@@ -7,6 +7,10 @@ import { z } from 'astro/zod';
  * hatasıdır. Dosyalar arası kurallar (yanılgı-quiz eşleşmesi, sim kimlikleri,
  * ön koşul çizgesi) `src/lib/content/validate.ts` içindedir.
  *
+ * Bütün nesneler katıdır (`z.strictObject`): tanınmayan anahtar hatadır. Gevşek
+ * nesnede yanlış yazılmış isteğe bağlı bir alan (`tolerence`, `unlock`) sessizce
+ * atılır ve içerik yazarın sandığından farklı davranır.
+ *
  * Kimlikler dosya yolundan türetilir; dosya adı aynı zamanda URL parçasıdır:
  *   concepts/tr/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi.mdx
  *   -> /makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/
@@ -24,9 +28,15 @@ const tier = z.enum(['A', 'B', 'C']);
 const paramValue = z.union([z.number(), z.string(), z.boolean()]);
 const paramRecord = z.record(z.string(), paramValue);
 
-const source = z.object({
+const source = z.strictObject({
   title: z.string().min(3),
-  url: z.url().optional(),
+  /** Şablon bunu doğrudan `href` içine yazar; `javascript:` ve `data:` adresleri bu yüzden reddedilir. */
+  url: z.url({ protocol: /^https$/ }).optional(),
+  /** Başlık Türkçe değilse dili (ör. `en`): ekran okuyucu doğru seslendirmeye geçer. */
+  lang: z
+    .string()
+    .regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, { error: 'lang bir dil etiketi olmalı (ör. en, de, en-GB)' })
+    .optional(),
   note: z.string().optional(),
 });
 
@@ -34,7 +44,7 @@ const source = z.object({
 
 const disciplines = defineCollection({
   loader: glob({ base: './src/content/disciplines', pattern: '*.yaml', generateId: pathId }),
-  schema: z.object({
+  schema: z.strictObject({
     canonical_id: canonicalId(1),
     title: z.string(),
     title_en: z.string(),
@@ -46,7 +56,7 @@ const disciplines = defineCollection({
 
 const courses = defineCollection({
   loader: glob({ base: './src/content/courses', pattern: '*/*.yaml', generateId: pathId }),
-  schema: z.object({
+  schema: z.strictObject({
     canonical_id: canonicalId(2),
     discipline: reference('disciplines'),
     title: z.string(),
@@ -56,13 +66,13 @@ const courses = defineCollection({
     status,
     requires: z.array(reference('courses')).default([]),
     /** Dersin en animasyonlanabilir kavramları (plan aşamasındaki vitrin listesi) */
-    highlights: z.array(z.object({ tr: z.string(), en: z.string() })).default([]),
+    highlights: z.array(z.strictObject({ tr: z.string(), en: z.string() })).default([]),
   }),
 });
 
 const topics = defineCollection({
   loader: glob({ base: './src/content/topics', pattern: '*/*/*.yaml', generateId: pathId }),
-  schema: z.object({
+  schema: z.strictObject({
     canonical_id: canonicalId(3),
     course: reference('courses'),
     title: z.string(),
@@ -76,7 +86,7 @@ const topics = defineCollection({
      */
     concepts: z
       .array(
-        z.object({
+        z.strictObject({
           canonical_id: canonicalId(4),
           title: z.string(),
           title_en: z.string(),
@@ -90,19 +100,19 @@ const topics = defineCollection({
 // ---------------------------------------------------------------- simülasyon
 
 const condition = z.union([
-  z.object({ quantity: z.string(), op: z.enum(['lt', 'lte', 'gt', 'gte']), value: z.number() }),
-  z.object({
+  z.strictObject({ quantity: z.string(), op: z.enum(['lt', 'lte', 'gt', 'gte']), value: z.number() }),
+  z.strictObject({
     quantity: z.string(),
     op: z.literal('approx'),
     value: z.number(),
     tolerance: z.number().positive().max(0.5),
   }),
-  z.object({ quantity: z.string(), op: z.literal('is'), value: z.union([z.boolean(), z.string()]) }),
+  z.strictObject({ quantity: z.string(), op: z.literal('is'), value: z.union([z.boolean(), z.string()]) }),
 ]);
 
-const choiceOption = z.object({ id: z.string(), label: z.string() });
+const choiceOption = z.strictObject({ id: z.string(), label: z.string() });
 
-const challenge = z.object({
+const challenge = z.strictObject({
   id: z.string(),
   goal: z.string().max(160),
   hint: z.string(),
@@ -121,7 +131,7 @@ const challenge = z.object({
   unlocks: z.string().optional(),
 });
 
-const sim = z.object({
+const sim = z.strictObject({
   /** `src/lib/sim/registry.ts` içindeki anahtar */
   component: z.string(),
   defaults: paramRecord.default({}),
@@ -131,7 +141,7 @@ const sim = z.object({
   secondary: z.array(z.string()).default([]),
   presets: z
     .array(
-      z.object({
+      z.strictObject({
         id: z.string(),
         label: z.string().max(32),
         description: z.string().optional(),
@@ -150,8 +160,8 @@ const sim = z.object({
 
 /** Sayısal cevap: ya sabit bir değer ya da fizik modelinden hesaplanan bir büyüklük. */
 const numericAnswer = z.union([
-  z.object({ value: z.number() }),
-  z.object({
+  z.strictObject({ value: z.number() }),
+  z.strictObject({
     quantity: z.string(),
     /** Verilen parametreler. `live`: öğrencinin o anki simülasyon durumu. */
     given: z.union([paramRecord, z.literal('live')]).default({}),
@@ -160,7 +170,7 @@ const numericAnswer = z.union([
 
 const concepts = defineCollection({
   loader: glob({ base: './src/content/concepts', pattern: '**/*.mdx', generateId: pathId }),
-  schema: z.object({
+  schema: z.strictObject({
     canonical_id: canonicalId(4),
     /** Kısa, opak kimlik: derin bağlantı ve QR için (ileride /c/<short_id>) */
     short_id: z.string().regex(/^[A-Za-z0-9]{8}$/),
@@ -175,11 +185,11 @@ const concepts = defineCollection({
     /** Ön koşul kavramların canonical_id'leri (planlanan kavramlar da olabilir) */
     requires: z.array(canonicalId(4)).default([]),
 
-    predict: z.object({
+    predict: z.strictObject({
       prompt: z.string(),
       options: z
         .array(
-          z.object({
+          z.strictObject({
             id: z.string(),
             label: z.string(),
             correct: z.boolean().default(false),
@@ -195,7 +205,7 @@ const concepts = defineCollection({
 
     formulas: z
       .array(
-        z.object({
+        z.strictObject({
           id: z.string(),
           label: z.string(),
           latex: z.string(),
@@ -206,14 +216,14 @@ const concepts = defineCollection({
     assumptions: z.array(z.string()).min(1),
 
     derivation: z
-      .array(z.object({ title: z.string(), latex: z.string().optional(), text: z.string() }))
+      .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: z.string() }))
       .min(1),
     /** "Nerede bozulur?": denklemin geçersiz olduğu durumlar */
-    breaks: z.array(z.object({ condition: z.string(), why: z.string() })).min(1),
+    breaks: z.array(z.strictObject({ condition: z.string(), why: z.string() })).min(1),
 
     applications: z
       .array(
-        z.object({
+        z.strictObject({
           id: z.string(),
           title: z.string(),
           description: z.string(),
@@ -227,20 +237,20 @@ const concepts = defineCollection({
 
     misconceptions: z.array(reference('misconceptions')).default([]),
 
-    worked: z.object({
+    worked: z.strictObject({
       title: z.string(),
       intro: z.string(),
       steps: z
-        .array(z.object({ title: z.string(), latex: z.string().optional(), text: z.string() }))
+        .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: z.string() }))
         .min(2),
       /** İpuçları kaldırılmış ikinci örnek: öğrenci kendi çözer */
-      faded: z.object({
+      faded: z.strictObject({
         title: z.string(),
         prompt: z.string(),
         given: paramRecord,
         fields: z
           .array(
-            z.object({
+            z.strictObject({
               id: z.string(),
               label: z.string(),
               unit: z.string().optional(),
@@ -273,13 +283,13 @@ const quizBase = {
 };
 
 const quizItem = z.discriminatedUnion('type', [
-  z.object({
+  z.strictObject({
     ...quizBase,
     type: z.literal('choice'),
     options: z.array(choiceOption).min(2).max(5),
     correct: z.string(),
   }),
-  z.object({
+  z.strictObject({
     ...quizBase,
     type: z.literal('numeric'),
     answer: numericAnswer,
@@ -290,11 +300,11 @@ const quizItem = z.discriminatedUnion('type', [
 
 const cards = defineCollection({
   loader: glob({ base: './src/content/cards', pattern: '**/*.yaml', generateId: pathId }),
-  schema: z.object({
+  schema: z.strictObject({
     /** Kafaya kazınacak veriler: 3, en fazla 5 (çalışma belleği ~4 öbek) */
     sticky: z
       .array(
-        z.object({
+        z.strictObject({
           id: z.string(),
           kind: z.enum(['scaling', 'magnitude', 'mechanism', 'limit', 'story']),
           text: z.string().max(200),
@@ -303,7 +313,7 @@ const cards = defineCollection({
       .min(3)
       .max(5),
     /** Aralıklı tekrar kartları */
-    flashcards: z.array(z.object({ id: z.string(), front: z.string(), back: z.string() })).min(3).max(8),
+    flashcards: z.array(z.strictObject({ id: z.string(), front: z.string(), back: z.string() })).min(3).max(8),
     quiz: z.array(quizItem).min(4).max(8),
     selfExplainPrompt: z.string(),
   }),
@@ -311,7 +321,7 @@ const cards = defineCollection({
 
 const misconceptions = defineCollection({
   loader: glob({ base: './src/content/misconceptions', pattern: '*.yaml', generateId: pathId }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string().max(60),
     /** Yanılgının kendisi, savunanın ağzından */
     claim: z.string(),

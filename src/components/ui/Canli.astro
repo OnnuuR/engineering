@@ -3,9 +3,9 @@ import { liveSpan } from '@/lib/sim/display';
 
 /**
  * MDX gövdesinde simülasyona bağlı canlı değer: `<Canli id="v2" />`.
- * Derleme anında varsayılan parametrelerle hesaplanan değeri yazar; tarayıcıda
- * `src/scripts/concept-page.ts` günceller. Birim ve basamak sayısı simülasyon
- * tanımından gelir; yazar yalnızca kimliği verir.
+ * Derleme anında, sayfa şablonunun verdiği durumla (gösterinin bittiği durum)
+ * hesaplanan değeri yazar; tarayıcıda `src/scripts/concept-page.ts` günceller.
+ * Birim ve basamak sayısı simülasyon tanımından gelir; yazar yalnızca kimliği verir.
  */
 interface Props {
   id: string;

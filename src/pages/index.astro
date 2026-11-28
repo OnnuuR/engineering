@@ -22,7 +22,7 @@ const steps = [
   },
   {
     title: 'Unutmadan hatırla',
-    text: 'Quiz ve aralıklı tekrar kartları, bilgiyi tam unutmak üzereyken yeniden sorar. Kalıcı öğrenme buradan gelir.',
+    text: 'Quiz ve aralıklı tekrar kartları, bilgiyi sen tam unutmak üzereyken yeniden sorar. Kalıcı öğrenme buradan gelir.',
   },
 ];
 ---
@@ -77,7 +77,7 @@ const steps = [
             <li>
               {d.data.status === 'active' ? (
                 <a class="card" href={taxonomyUrl(d.id)}>
-                  <span class="tag tag--ok">Yayında</span>
+                  <span class="tag tag--ok">Açık</span>
                   <h3>{d.data.title}</h3>
                   <p class="muted">{d.data.summary}</p>
                 </a>
