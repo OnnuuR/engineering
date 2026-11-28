@@ -1,13 +1,13 @@
 import { FLUIDS, isFluidId, type FluidId } from '@/lib/physics/fluids';
 import { solveVenturi, type VenturiInput, type VenturiResult } from '@/lib/physics/venturi';
-import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './types';
+import type { ChoiceParam, NumberRange, SimDefinition, SimParams, SimQuantities, ToggleParam } from './types';
 
 /** Giriş kesiti sabittir; öğrenci yalnızca boğazı değiştirir. */
 export const VENTURI_A1_CM2 = 50;
 
 const CM2_TO_M2 = 1e-4;
 
-/** Klasik Venturi için temsili kalıcı kayıp: diferansiyel basıncın %10'u (tipik aralık %5-20). */
+/** Klasik Venturi için temsili kalıcı kayıp: giriş-boğaz basınç farkının %10'u (tipik aralık %5-20). */
 export const VENTURI_LOSS_FRACTION = 0.1;
 
 const P1_DEFAULT: Record<FluidId, number> = { water: 50_000, oil: 50_000, air: 200 };
@@ -158,29 +158,41 @@ function toQuantities(p: VenturiParams, r: VenturiResult): SimQuantities {
   };
 }
 
+/**
+ * Akışkan seçimi. Açıklama, seçeneklerin vaat etmediği bir karşılaştırmayı önler:
+ * model sürtünmesizdir, "Yağ" sudan yalnızca yoğunluğuyla ayrılır ve buhar basıncı
+ * tanımlı olmadığı için kavitasyona girmez.
+ *
+ * `hint` sözleşmede şimdilik yalnızca anahtar parametrelerinde tanımlı; tip bu
+ * yüzden kesişimle yazıldı (ParamControls açıklamayı her tür parametrede gösterir).
+ */
+const FLUID_PARAM: ChoiceParam & Pick<ToggleParam, 'hint'> = {
+  id: 'fluid',
+  kind: 'choice',
+  label: 'Akışkan',
+  symbol: 'ρ',
+  options: [
+    { value: 'water', label: 'Su' },
+    { value: 'air', label: 'Hava' },
+    { value: 'oil', label: 'Yağ' },
+  ],
+  hint: 'Bu modelde viskozite hesaba katılmaz: yağ sudan yalnızca yoğunluğuyla ayrılır; kavitasyon uyarısı da yalnızca suda çıkar.',
+};
+
 export const venturiSim: SimDefinition = {
   key: 'venturi',
   params: [
-    {
-      id: 'fluid',
-      kind: 'choice',
-      label: 'Akışkan',
-      symbol: 'ρ',
-      options: [
-        { value: 'water', label: 'Su' },
-        { value: 'air', label: 'Hava' },
-        { value: 'oil', label: 'Yağ' },
-      ],
-    },
+    FLUID_PARAM,
     { id: 'a2', kind: 'number', label: 'Boğaz kesit alanı', symbol: 'A₂', unit: 'cm²', digits: 1 },
     { id: 'v1', kind: 'number', label: 'Giriş hızı', symbol: 'v₁', unit: 'm/s', digits: 1 },
     { id: 'p1', kind: 'number', label: 'Giriş basıncı (gösterge)', symbol: 'p₁', unit: 'Pa', digits: 0 },
     {
       id: 'loss',
       kind: 'toggle',
-      label: 'Gerçek akışkan (yük kaybı)',
+      // Kayıp boru sürtünmesi değil, difüzördeki yerel kayıptır: düz boruda sıfırdır.
+      label: 'Gerçek akışkan (difüzör kaybı)',
       symbol: 'h_L',
-      hint: 'Difüzörde diferansiyel basıncın %10’u geri kazanılamaz (klasik Venturi için tipik %5-20).',
+      hint: "Difüzörde giriş-boğaz basınç farkının %10'u geri kazanılamaz (klasik Venturi için tipik değer %5-20).",
     },
   ],
   quantities: {
@@ -210,7 +222,7 @@ export const venturiSim: SimDefinition = {
     headDrop: { kind: 'number', label: 'Basınç düşüşü (akışkan sütunu)', symbol: 'Δh', unit: 'm', digits: 2 },
     lossPressure: { kind: 'pressure', label: 'Kalıcı basınç kaybı', symbol: 'Δp_kayıp' },
     mach2: { kind: 'number', label: 'Boğazda Mach sayısı', symbol: 'Ma₂', digits: 2 },
-    belowAtmosphere: { kind: 'flag', label: 'Boğaz basıncı atmosferin altında', symbol: 'p₂ < 0' },
+    belowAtmosphere: { kind: 'flag', label: 'Boğaz basıncı atmosfer basıncının altında', symbol: 'p₂ < 0' },
     cavitating: { kind: 'flag', label: 'Kavitasyon', symbol: 'p₂ ≤ p_v' },
     unphysical: { kind: 'flag', label: 'Model geçersiz', symbol: 'p₂,mutlak ≤ 0' },
     compressibilityWarning: { kind: 'flag', label: 'Sıkıştırılabilirlik uyarısı', symbol: 'Ma₂ > 0,3' },

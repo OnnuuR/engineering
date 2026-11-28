@@ -1,5 +1,5 @@
 import { formatById } from '@/lib/sim/display';
-import { initSim, setParams, simHighlight, simQuantities, simUnlocked } from '@/lib/sim/store';
+import { initSim, setParams, simHighlight, simPinned, simQuantities, simUnlocked } from '@/lib/sim/store';
 import type { SimParams } from '@/lib/sim/types';
 
 /**
@@ -49,19 +49,19 @@ function start(root: HTMLElement): void {
 
   // --- formül terimleri <-> çizim vurgusu
   const terms = [...document.querySelectorAll<HTMLElement>('[data-hl]')];
-  let pinned: string | null = null;
   for (const term of terms) {
     const kind = term.dataset.hl ?? null;
     // Üzerine gelme yalnızca farede; dokunmatikte terime dokunmak vurguyu sabitler/kaldırır.
+    // Sabitlenen terim depodadır: simülasyondaki tablo satırları da geçici vurgudan ona döner.
     term.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'mouse') simHighlight.set(kind);
     });
     term.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'mouse') simHighlight.set(pinned);
+      if (event.pointerType === 'mouse') simHighlight.set(simPinned.get());
     });
     term.addEventListener('click', () => {
-      pinned = pinned === kind ? null : kind;
-      simHighlight.set(pinned);
+      simPinned.set(simPinned.get() === kind ? null : kind);
+      simHighlight.set(simPinned.get());
     });
   }
   simHighlight.subscribe((active) => {

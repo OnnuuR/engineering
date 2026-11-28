@@ -27,6 +27,8 @@
   const metaOf = (id: string): ParamMeta | undefined => sim.params.find((p) => p.id === id);
   const primaryParams = $derived(primary.map(metaOf).filter((p): p is ParamMeta => p !== undefined));
   const secondaryParams = $derived(secondary.map(metaOf).filter((p): p is ParamMeta => p !== undefined));
+  /** Kontrolün altındaki kısa açıklama; hangi tür parametrede tanımlıysa orada gösterilir. */
+  const hintOf = (param: ParamMeta): string | undefined => ('hint' in param ? param.hint : undefined);
 
   function display(param: ParamMeta): string {
     const value = $simParams[param.id];
@@ -53,6 +55,7 @@
 </script>
 
 {#snippet control(param: ParamMeta)}
+  {@const hint = hintOf(param)}
   {#if param.kind === 'number'}
     {@const range = sim.range(param.id, $simParams)}
     {@const value = Number($simParams[param.id])}
@@ -93,6 +96,7 @@
           </label>
         {/each}
       </div>
+      {#if hint}<p class="hint small muted">{hint}</p>{/if}
     </fieldset>
   {:else}
     <div class="field">
@@ -105,7 +109,7 @@
         />
         <span>{param.label}</span>
       </label>
-      {#if param.hint}<p class="hint small muted">{param.hint}</p>{/if}
+      {#if hint}<p class="hint small muted">{hint}</p>{/if}
     </div>
   {/if}
 {/snippet}
@@ -237,6 +241,8 @@
     flex: 1;
     display: grid;
     place-items: center;
+    /* Genel `label` kuralındaki space-between ızgara sütununu sola yaslar; etiket ortalanmalı. */
+    justify-content: center;
     min-height: 2.25rem;
     margin: 0;
     border-radius: 6px;
@@ -280,6 +286,10 @@
 
   .hint {
     margin: 0;
+  }
+
+  .choice .hint {
+    margin-top: 0.35rem;
   }
 
   details {

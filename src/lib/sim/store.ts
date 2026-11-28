@@ -31,6 +31,14 @@ export const simContext = computed([paramsInternal, simQuantities], (params, qua
 /** Vurgulanan enerji terimi (formül ↔ çizim eşleşmesi): 'static' | 'dynamic' | 'elevation' | null */
 export const simHighlight = atom<string | null>(null);
 
+/**
+ * Formülde dokunularak sabitlenen terim. Geçici vurgular (fareyle bir terimin ya da
+ * tablo satırının üzerine gelmek) bittiğinde `simHighlight` buna döner. Depoda durur
+ * çünkü sabitleyen (sayfa betiği) ile geçici vurgulayan (simülasyon adası) ayrı
+ * modüllerdir; her biri kendi kopyasını tutsaydı sabitleme sessizce kaybolurdu.
+ */
+export const simPinned = atom<string | null>(null);
+
 /** Tahmin kapısı açıldı mı? Simülasyon cevap verilene dek kilitlidir. */
 export const simGateOpen = atom<boolean>(false);
 

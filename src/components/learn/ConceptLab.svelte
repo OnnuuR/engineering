@@ -12,6 +12,10 @@
    * Kavram laboratuvarı: tahmin kapısı -> simülasyon -> kontroller -> görevler.
    * Simülasyondan bağımsızdır; hangi görünümün çizileceğini `simKey` belirler ve
    * görünüm kodu ancak gerektiğinde indirilir.
+   *
+   * Kontroller görünüme `children` olarak verilir; görünüm onları çiziminin hemen
+   * altına, açıklama ve tablodan önce yerleştirir. Böylece telefonda kaydırıcı ile
+   * çizim aynı anda ekranda kalır.
    */
   interface Props {
     conceptId: string;
@@ -106,6 +110,10 @@
   });
 </script>
 
+{#snippet controls()}
+  <ParamControls {sim} {primary} {secondary} {presets} disabled={!open} oninteract={onInteract} />
+{/snippet}
+
 <div class="lab">
   <PredictGate {predict} chosen={prediction} onchoose={choose} />
 
@@ -113,14 +121,15 @@
     <div class="bench-inner" inert={!open} aria-hidden={!open}>
       {#await viewPromise}
         <div class="placeholder" aria-hidden="true"></div>
+        {@render controls()}
       {:then view}
         {@const View = view.default}
-        <View locked={!open} {reducedMotion} oninteract={onInteract} />
+        <View locked={!open} {reducedMotion} oninteract={onInteract} children={controls} />
       {:catch}
+        <!-- Çizim yoksa da kontroller kalır: sayfadaki canlı değerler ve çözümlü örnek onlara bağlıdır. -->
         <p class="notice">Simülasyon yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+        {@render controls()}
       {/await}
-
-      <ParamControls {sim} {primary} {secondary} {presets} disabled={!open} oninteract={onInteract} />
     </div>
     {#if !open}
       <p class="lock"><span>Simülasyonu açmak için yukarıdan tahminini seç.</span></p>

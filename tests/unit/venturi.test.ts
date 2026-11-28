@@ -4,6 +4,7 @@ import { FLUIDS } from '@/lib/physics/fluids';
 import {
   PROFILE,
   areaAt,
+  pressureFloor,
   solveVenturi,
   staticPressureAt,
   throatBlend,
@@ -106,6 +107,19 @@ describe('solveVenturi: geçerlilik sınırları', () => {
     const ratio = v2 / textbook.v1;
     expect(solveVenturi({ ...textbook, a2: textbook.a1 / (ratio * 0.999) }).cavitating).toBe(false);
     expect(solveVenturi({ ...textbook, a2: textbook.a1 / (ratio * 1.001) }).cavitating).toBe(true);
+  });
+
+  it('geçerlilik tabanı: suda buhar basıncı, buhar basıncı tanımlı değilse mutlak sıfır', () => {
+    expect(pressureFloor(FLUIDS.water)).toBe((FLUIDS.water.vaporPressure as number) - P_ATM);
+    expect(pressureFloor(FLUIDS.air)).toBe(-P_ATM);
+    expect(pressureFloor(FLUIDS.oil)).toBe(-P_ATM);
+    // Bayraklar tam bu tabanda kalkar: hemen üstünde model geçerli, altında değil.
+    const atFloor = (fluid: typeof FLUIDS.water, margin: number) =>
+      solveVenturi({ fluid, v1: 0, a1: 1, a2: 1, p1Gauge: pressureFloor(fluid) + margin });
+    expect(atFloor(FLUIDS.water, 1).cavitating).toBe(false);
+    expect(atFloor(FLUIDS.water, -1).cavitating).toBe(true);
+    expect(atFloor(FLUIDS.oil, 1).unphysical).toBe(false);
+    expect(atFloor(FLUIDS.oil, -1).unphysical).toBe(true);
   });
 
   it('gazda Ma > 0,3 sıkıştırılabilirlik uyarısı verir; sıvıda vermez', () => {
