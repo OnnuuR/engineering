@@ -47,9 +47,9 @@ test('simülasyon tahmin yapılmadan açılmaz; tahmin sonrası gösteri boğaz�
   await expect(lockedBench(page)).toHaveCount(0);
   await expect(throatSlider(page)).toBeEnabled();
 
-  // Gösteri: A2 50 -> 12,5 cm² (alan oranı 4): hız 4 kat, basınç 30 kPa düşer.
-  await expect(live(page, 'v2')).toHaveText('8,00 m/s');
-  await expect(live(page, 'p2')).toHaveText('20,0 kPa');
+  // Gösteri: A2 50 -> 20 cm² (alan oranı 2,5): hız 2,5 kat, basınç 10,5 kPa düşer.
+  await expect(live(page, 'v2')).toHaveText('5,00 m/s');
+  await expect(live(page, 'p2')).toHaveText('39,5 kPa');
   await expect(live(page, 'total')).toHaveText('52,0 kPa');
 });
 

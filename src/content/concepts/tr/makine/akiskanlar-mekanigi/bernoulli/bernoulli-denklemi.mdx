@@ -47,7 +47,8 @@ sim:
   defaults: { fluid: water, v1: 2, a2: 50, p1: 50000, loss: false }
   primary: [a2, v1, fluid]
   secondary: [p1, loss]
-  demo: { param: a2, to: 12.5, durationMs: 2600 }
+  # Gösteri hiçbir görevin hedef durumunda bitmemeli (doğrulayıcı denetler).
+  demo: { param: a2, to: 20, durationMs: 2600 }
   presets:
     - id: duz-boru
       label: Düz boru
@@ -85,12 +86,12 @@ sim:
           Kesit alanı çapın karesiyle değişir: çap yarıya inerse alan dörtte
           bire iner, süreklilik gereği hız 4 katına çıkar. Dinamik basınç ise
           hızın karesiyle, yani 16 katına çıkar.
-      hint: "Çap oranı, alan oranının kareköküdür: d₂/d₁ = 0,50 için A₂ = A₁/4 = 12,5 cm²."
+      hint: "d₂/d₁ = √(A₂/A₁). Çap oranı 0,50 için A₂ = A₁/4 = 12,5 cm²."
       conditions:
-        - { quantity: diameterRatio, op: approx, value: 0.5, tolerance: 0.02 }
+        - { quantity: diameterRatio, op: approx, value: 0.5, tolerance: 0.005 }
       success: >-
-        Çap 1/2, alan 1/4, hız 4 kat, dinamik basınç 16 kat. Küçük bir daralma
-        büyük bir basınç düşüşü demektir.
+        Çap 1/2, alan 1/4, hız 4 kat, dinamik basınç 16 kat. Çapı yarıya
+        indirmek basınç düşüşünü çok hızlı büyütür.
       unlocks: venturimetre
     - id: kavitasyon
       goal: Akışkan su iken boğazda kavitasyona ulaş (mutlak basınç 2,3 kPa'nın altına insin).
