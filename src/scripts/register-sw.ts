@@ -3,28 +3,54 @@
  * Güncelleme kullanıcı onaylıdır: yeni sürüm arka planda iner, sayfa ancak
  * kullanıcı "Yenile"ye basınca değişir. Böylece simülasyonla uğraşan biri
  * sayfanın altından çekilmesiyle karşılaşmaz.
+ *
+ * Servis çalışanı sekmeler arasında ortaktır. Bir sekmede onaylanan sürüm öbür
+ * sekmeleri de devralır ve eski sürümün dosyalarını ön-önbellekten siler; o
+ * sekmelerdeki belge eski kalır. Onlar da yenilenmez (aynı söz geçerli), ama
+ * bildirimleri açık ve düğmeleri çalışır durumda kalır.
  */
 async function register(): Promise<void> {
+  const toast = document.getElementById('sw-toast');
+  const button = toast?.querySelector<HTMLButtonElement>('[data-sw-reload]');
+  if (!toast || !button) return;
+
   const { Workbox } = await import('workbox-window');
   const wb = new Workbox('/sw.js');
+  let registration: ServiceWorkerRegistration | undefined;
+  /** Bu sekmede "Yenile"ye basıldı; yeni çalışan devralınca sayfa yenilenecek. */
+  let accepted = false;
+  // workbox-window'un `isUpdate` bayrağı kayıt anında sabitlenir: ilk ziyarette açık
+  // kalan sekmede sonraki güncellemeler için de `false` kalır. Denetim burada izlenir.
+  let controlled = navigator.serviceWorker.controller !== null;
 
-  wb.addEventListener('waiting', () => {
-    const toast = document.getElementById('sw-toast');
-    const button = toast?.querySelector<HTMLButtonElement>('[data-sw-reload]');
-    if (!toast || !button) return;
+  const prompt = () => {
     toast.hidden = false;
-    button.addEventListener(
-      'click',
-      () => {
-        button.disabled = true;
-        wb.addEventListener('controlling', () => window.location.reload());
-        wb.messageSkipWaiting();
-      },
-      { once: true },
-    );
+    button.disabled = false;
+  };
+
+  wb.addEventListener('waiting', prompt);
+
+  wb.addEventListener('controlling', () => {
+    // İlk kurulumda da devralma olur (clientsClaim); o an belge zaten günceldir.
+    const firstInstall = !controlled;
+    controlled = true;
+    if (accepted) window.location.reload();
+    // Güncellemeyi başka bir sekme onayladı: bu belge artık eski sürüm.
+    else if (!firstInstall) prompt();
   });
 
-  await wb.register();
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    if (registration?.waiting) {
+      accepted = true;
+      wb.messageSkipWaiting();
+    } else {
+      // Bekleyen sürüm başka bir sekmede çoktan etkinleşti; atlatılacak bekleme yok.
+      window.location.reload();
+    }
+  });
+
+  registration = await wb.register();
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

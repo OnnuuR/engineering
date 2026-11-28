@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,14 +15,17 @@ permissions:
 jobs:
   verify:
     name: Denetle, test et, derle
+    # Depodaki bir dalın PR'ı zaten `push` ile koşar. `pull_request` yalnızca
+    # çatallardan gelen PR'lar içindir; aynı iş her PR'da iki kez koşmasın.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -44,9 +48,10 @@ jobs:
       - name: Uçtan uca testler
         run: pnpm test:e2e
 
+      # Başarısız testin ekran görüntüsü ve yeniden denemenin izi (playwright.config.ts).
       - name: Test çıktılarını sakla
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-sonuclari
           path: test-results/

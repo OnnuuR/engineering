@@ -25,7 +25,15 @@ export const GET: APIRoute = () => {
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
-    shortcuts: [{ name: 'Tekrar', url: '/tekrar/', description: 'Bugünkü tekrar kartları' }],
+    shortcuts: [
+      {
+        name: 'Tekrar',
+        url: '/tekrar/',
+        description: 'Bugünkü tekrar kartları',
+        // Simgesiz kısayolu Bubblewrap atlar; Android paketinde uzun basma kısayolu çıkmaz.
+        icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+      },
+    ],
   };
   return new Response(JSON.stringify(manifest), {
     headers: { 'Content-Type': 'application/manifest+json; charset=utf-8' },

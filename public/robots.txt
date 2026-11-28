@@ -1,4 +1,4 @@
+# /tekrar/ ve /cevrimdisi/ burada yasaklanmaz: ikisi de `noindex` taşır ve
+# arama motoru bu etiketi ancak sayfayı okuyabilirse görür.
 User-agent: *
 Allow: /
-Disallow: /tekrar/
-Disallow: /cevrimdisi/
