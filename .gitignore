@@ -1,0 +1,24 @@
+# bağımlılıklar
+node_modules/
+
+# derleme çıktıları
+dist/
+.astro/
+
+# test çıktıları
+test-results/
+playwright-report/
+coverage/
+
+# ortam ve yerel dosyalar
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Android (Bubblewrap/Capacitor) derleme çıktıları ve imza anahtarları
+android/**/build/
+android/**/.gradle/
+*.keystore
+*.jks

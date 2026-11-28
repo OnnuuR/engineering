@@ -1,0 +1,19 @@
+title: Eşit geçiş süresi
+claim: >-
+  Kanadın üstünden giden hava, alttan gidenle aynı anda arka kenara varmak
+  zorundadır; üst yol daha uzun olduğu için hızlanır ve basıncı düşer.
+whyWrong: >-
+  Böyle bir zorunluluk yoktur. Duman darbeli rüzgâr tüneli deneylerinde üstten
+  giden hava arka kenara alttan gidenden daha erken varır. Yol farkına dayanan
+  hesap gerçek kaldırmanın çok küçük bir kısmını verir; simetrik kanatların ve
+  ters uçuşun nasıl kaldırma ürettiğini de açıklayamaz.
+correct: >-
+  Kanat, akışı aşağı doğru saptırır. Eğrilen akım çizgileri, akım çizgisine dik
+  bir basınç gradyanı gerektirir; üst yüzeyde basınç düşer. Üst yüzeydeki
+  hızlanma Bernoulli denklemiyle tutarlıdır, ama hızlanmanın nedeni eşit geçiş
+  süresi değildir.
+sources:
+  - title: "NASA Glenn Research Center: Incorrect Lift Theory #1 (Equal Transit Theory)"
+    url: https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/wrong1.html
+  - title: "Babinsky, H. (2003). How do wings work? Physics Education, 38(6), 497-503."
+    url: https://www.cam.ac.uk/research/news/how-wings-really-work

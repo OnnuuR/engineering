@@ -1,0 +1,100 @@
+---
+import { SITE } from '@/config/site';
+
+const path = Astro.url.pathname;
+const links = [
+  { href: '/makine/', label: 'Dersler', active: path.startsWith('/makine/') },
+  { href: '/tekrar/', label: 'Tekrar', active: path.startsWith('/tekrar/') },
+];
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="/" aria-label={`${SITE.name} ana sayfa`}>
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="var(--surface-2)"></rect>
+        <path
+          d="M3 9h7c4 0 5 4 6 4s2-4 6-4h7M3 23h7c4 0 5-4 6-4s2 4 6 4h7"
+          fill="none"
+          stroke="var(--c-static)"
+          stroke-width="2.2"
+          stroke-linecap="round"></path>
+        <path d="M5 16h22" stroke="var(--c-dynamic)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3.4"
+        ></path>
+      </svg>
+      <span>{SITE.name}</span>
+    </a>
+    <nav aria-label="Ana menü">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={link.active ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text);
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.8rem;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+</style>

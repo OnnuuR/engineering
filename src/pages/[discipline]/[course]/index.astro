@@ -1,0 +1,71 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ConceptList from '@/components/ui/ConceptList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { taxonomyUrl } from '@/lib/content/paths';
+import {
+  getActiveCourses,
+  getConceptListings,
+  getTopics,
+  type Course,
+  type Discipline,
+} from '@/lib/content/queries';
+
+export const getStaticPaths = (async () => {
+  return (await getActiveCourses()).map(({ course, discipline }) => {
+    const [disciplineSlug, courseSlug] = course.id.split('/') as [string, string];
+    return { params: { discipline: disciplineSlug, course: courseSlug }, props: { course, discipline } };
+  });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  course: Course;
+  discipline: Discipline;
+}
+
+const { course, discipline } = Astro.props;
+const topics = await Promise.all(
+  (await getTopics(course.id)).map(async (topic) => ({ topic, listings: await getConceptListings(topic) })),
+);
+const total = topics.reduce((sum, t) => sum + t.listings.length, 0);
+const live = topics.reduce((sum, t) => sum + t.listings.filter((l) => l.url !== null).length, 0);
+---
+
+<BaseLayout title={course.data.title} description={course.data.summary}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs
+        items={[{ label: discipline.data.title, href: taxonomyUrl(discipline.id) }, { label: course.data.title }]}
+      />
+      <h1>{course.data.title}</h1>
+      <p class="lede">{course.data.summary}</p>
+      <p class="muted small">{total} planlanan kavramdan {live} tanesi hazır.</p>
+    </div>
+  </section>
+
+  {
+    topics.map(({ topic, listings }) => (
+      <section class="section">
+        <div class="container">
+          <h2>
+            <a href={taxonomyUrl(topic.id)}>{topic.data.title}</a>
+          </h2>
+          <p class="muted">{topic.data.summary}</p>
+          <ConceptList listings={listings} />
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+  }
+</style>

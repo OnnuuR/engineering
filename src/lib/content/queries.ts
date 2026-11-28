@@ -1,0 +1,215 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { findCycle, topologicalOrder } from './graph';
+import { DEFAULT_LOCALE, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from './paths';
+import { validateConcept } from './validate';
+
+export type Discipline = CollectionEntry<'disciplines'>;
+export type Course = CollectionEntry<'courses'>;
+export type Topic = CollectionEntry<'topics'>;
+export type Concept = CollectionEntry<'concepts'>;
+export type Cards = CollectionEntry<'cards'>;
+export type Misconception = CollectionEntry<'misconceptions'>;
+
+/** Taksonomideki bir kavram satırı: yayımlanmışsa bağlantısı vardır, yoksa "yakında". */
+export interface ConceptListing {
+  canonicalId: string;
+  title: string;
+  titleEn: string;
+  tier: 'A' | 'B' | 'C';
+  /** Yayımlanmış (taslak olmayan) sayfanın adresi; yoksa `null` */
+  url: string | null;
+  status: 'planned' | 'review' | 'published';
+  minutes: number | null;
+}
+
+const isDev = import.meta.env.DEV;
+
+/** Taslaklar yalnızca geliştirme sunucusunda görünür. */
+function isVisible(concept: Concept): boolean {
+  return isDev || concept.data.status !== 'draft';
+}
+
+function byOrder<T extends { data: { order: number } }>(a: T, b: T): number {
+  return a.data.order - b.data.order;
+}
+
+/** Kök dizindeki sabit sayfalarla çakışacak disiplin adları. */
+const RESERVED_ROOT_SEGMENTS = new Set(['tekrar', 'cevrimdisi', 'veri', 'ara', 'c', 'en', 'icons', '_astro']);
+
+export async function getDisciplines(): Promise<Discipline[]> {
+  const all = (await getCollection('disciplines')).sort(byOrder);
+  const clash = all.find((d) => RESERVED_ROOT_SEGMENTS.has(d.id));
+  if (clash) throw new Error(`Disiplin adı "${clash.id}" ayrılmış bir yol; başka bir dosya adı seç.`);
+  return all;
+}
+
+/** Sayfası üretilen (yayındaki) dersler. Planlanan dersler yalnızca listede görünür. */
+export async function getActiveCourses(): Promise<Array<{ course: Course; discipline: Discipline }>> {
+  const result: Array<{ course: Course; discipline: Discipline }> = [];
+  for (const discipline of await getDisciplines()) {
+    if (discipline.data.status !== 'active') continue;
+    for (const course of await getCourses(discipline.id)) {
+      if (course.data.status === 'active') result.push({ course, discipline });
+    }
+  }
+  return result;
+}
+
+/** Öğrenme sırasındaki ilk yayımlanmış kavram (ana sayfadaki "başla" düğmesi için). */
+export async function getStartingPoint(): Promise<{ title: string; url: string } | null> {
+  for (const { course } of await getActiveCourses()) {
+    for (const topic of await getTopics(course.id)) {
+      const first = (await getConceptListings(topic)).find((l) => l.url !== null);
+      if (first?.url) return { title: first.title, url: first.url };
+    }
+  }
+  return null;
+}
+
+/** Bir disiplinin dersleri, ön koşullar önce gelecek şekilde. */
+export async function getCourses(disciplineId: string): Promise<Course[]> {
+  const all = (await getCollection('courses')).filter((c) => c.data.discipline.id === disciplineId).sort(byOrder);
+  const cycle = findCycle(new Map(all.map((c) => [c.id, c.data.requires.map((r) => r.id)])));
+  if (cycle) throw new Error(`Ders ön koşullarında döngü var: ${cycle.join(' -> ')}`);
+  return topologicalOrder(
+    all,
+    (c) => c.id,
+    (c) => c.data.requires.map((r) => r.id),
+  );
+}
+
+export async function getTopics(courseId: string): Promise<Topic[]> {
+  return (await getCollection('topics')).filter((t) => t.data.course.id === courseId).sort(byOrder);
+}
+
+async function getVisibleConcepts(locale: string = DEFAULT_LOCALE): Promise<Concept[]> {
+  const all = await getCollection('concepts');
+  return all.filter((c) => parseConceptId(c.id).locale === locale && isVisible(c));
+}
+
+/** Bir konunun kavram listesi: taksonomideki sıra + yayımlanma durumu. */
+export async function getConceptListings(topic: Topic): Promise<ConceptListing[]> {
+  const published = new Map((await getVisibleConcepts()).map((c) => [c.data.canonical_id, c]));
+  return topic.data.concepts.map((stub) => {
+    const entry = published.get(stub.canonical_id);
+    return {
+      canonicalId: stub.canonical_id,
+      title: entry?.data.title ?? stub.title,
+      titleEn: stub.title_en,
+      tier: stub.tier,
+      url: entry ? conceptUrl(entry.id) : null,
+      status: entry ? (entry.data.status === 'published' ? 'published' : 'review') : 'planned',
+      minutes: entry?.data.estimated_minutes ?? null,
+    };
+  });
+}
+
+/** canonical_id -> liste satırı (ön koşul bağlantıları için). */
+export async function getConceptIndex(): Promise<Map<string, ConceptListing & { topicUrl: string }>> {
+  const index = new Map<string, ConceptListing & { topicUrl: string }>();
+  for (const topic of await getCollection('topics')) {
+    for (const listing of await getConceptListings(topic)) {
+      index.set(listing.canonicalId, { ...listing, topicUrl: taxonomyUrl(topic.id) });
+    }
+  }
+  return index;
+}
+
+export interface ConceptPage {
+  concept: Concept;
+  cards: Cards;
+  topic: Topic;
+  course: Course;
+  discipline: Discipline;
+  misconceptions: Misconception[];
+  requires: Array<ConceptListing & { topicUrl: string }>;
+  next: ConceptListing | null;
+}
+
+/**
+ * Yayımlanacak tüm kavram sayfalarını, ilişkili verileriyle birlikte döndürür.
+ * Dosyalar arası içerik kuralları burada çalışır; ihlal derlemeyi durdurur.
+ */
+export async function getConceptPages(): Promise<ConceptPage[]> {
+  const [concepts, allCards, topics, courses, disciplines, misconceptions, index] = await Promise.all([
+    getVisibleConcepts(),
+    getCollection('cards'),
+    getCollection('topics'),
+    getCollection('courses'),
+    getCollection('disciplines'),
+    getCollection('misconceptions'),
+    getConceptIndex(),
+  ]);
+
+  const cardsById = new Map(allCards.map((c) => [c.id, c]));
+  const topicsById = new Map(topics.map((t) => [t.id, t]));
+  const coursesById = new Map(courses.map((c) => [c.id, c]));
+  const disciplinesById = new Map(disciplines.map((d) => [d.id, d]));
+  const misconceptionsById = new Map(misconceptions.map((m) => [m.id, m]));
+  const knownConceptIds = new Set(index.keys());
+
+  const problems: string[] = [];
+  const pages: ConceptPage[] = [];
+
+  const cycle = findCycle(new Map(concepts.map((c) => [c.data.canonical_id, c.data.requires])));
+  if (cycle) problems.push(`Kavram ön koşullarında döngü var: ${cycle.join(' -> ')}`);
+
+  const seenCanonical = new Map<string, string>();
+  const seenShort = new Map<string, string>();
+
+  for (const concept of concepts) {
+    const where = `src/content/concepts/${concept.id}.mdx`;
+    const cards = cardsById.get(concept.id);
+    const topic = topicsById.get(concept.data.topic.id);
+    const course = topic ? coursesById.get(topic.data.course.id) : undefined;
+    const discipline = course ? disciplinesById.get(course.data.discipline.id) : undefined;
+
+    for (const [seen, value, label] of [
+      [seenCanonical, concept.data.canonical_id, 'canonical_id'],
+      [seenShort, concept.data.short_id, 'short_id'],
+    ] as const) {
+      const other = seen.get(value);
+      if (other) problems.push(`${where}: ${label} "${value}" ${other} ile çakışıyor`);
+      else seen.set(value, where);
+    }
+
+    const errors = validateConcept(concept.data, cards?.data, {
+      topicIdFromPath: topicIdOf(concept.id),
+      topicIdDeclared: concept.data.topic.id,
+      topicConceptIds: topic?.data.concepts.map((c) => c.canonical_id) ?? [],
+      knownConceptIds,
+      knownMisconceptionIds: new Set(misconceptionsById.keys()),
+    });
+    problems.push(...errors.map((e) => `${where}: ${e}`));
+
+    if (!cards || !topic || !course || !discipline) {
+      if (!topic) problems.push(`${where}: topic "${concept.data.topic.id}" bulunamadı`);
+      continue;
+    }
+
+    const listings = await getConceptListings(topic);
+    const position = listings.findIndex((l) => l.canonicalId === concept.data.canonical_id);
+
+    pages.push({
+      concept,
+      cards,
+      topic,
+      course,
+      discipline,
+      misconceptions: concept.data.misconceptions.flatMap((ref) => {
+        const m = misconceptionsById.get(ref.id);
+        return m ? [m] : [];
+      }),
+      requires: concept.data.requires.flatMap((id) => {
+        const listing = index.get(id);
+        return listing ? [listing] : [];
+      }),
+      next: position >= 0 ? (listings[position + 1] ?? null) : null,
+    });
+  }
+
+  if (problems.length > 0) {
+    throw new Error(`İçerik doğrulaması başarısız (${problems.length} sorun):\n- ${problems.join('\n- ')}`);
+  }
+  return pages;
+}

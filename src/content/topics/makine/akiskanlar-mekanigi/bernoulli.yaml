@@ -1,0 +1,39 @@
+canonical_id: me.fluid-mechanics.bernoulli
+course: makine/akiskanlar-mekanigi
+title: Bernoulli Denklemi ve Uygulamaları
+title_en: The Bernoulli Equation and Its Applications
+summary: Basınç, hız ve yükseklik arasındaki alışveriş; ölçüm cihazları, geçerlilik sınırları ve en yaygın yanılgılar.
+order: 3
+concepts:
+  - canonical_id: me.fluid-mechanics.bernoulli.bernoulli-equation
+    title: Bernoulli Denklemi
+    title_en: The Bernoulli Equation
+    tier: A
+  - canonical_id: me.fluid-mechanics.bernoulli.three-pressures
+    title: Statik, Dinamik ve Durma Basıncı
+    title_en: Static, Dynamic and Stagnation Pressure
+    tier: B
+  - canonical_id: me.fluid-mechanics.bernoulli.venturi-effect
+    title: Venturi Etkisi ve Venturimetre
+    title_en: The Venturi Effect and Venturi Meter
+    tier: B
+  - canonical_id: me.fluid-mechanics.bernoulli.pitot-tube
+    title: Pitot Tüpü
+    title_en: The Pitot Tube
+    tier: B
+  - canonical_id: me.fluid-mechanics.bernoulli.torricelli-and-siphon
+    title: Torricelli Yasası ve Sifon
+    title_en: Torricelli's Law and the Siphon
+    tier: B
+  - canonical_id: me.fluid-mechanics.bernoulli.normal-pressure-gradient
+    title: Akım Çizgisine Dik Basınç Gradyanı ve Coanda Etkisi
+    title_en: Pressure Gradient Normal to Streamlines and the Coanda Effect
+    tier: A
+  - canonical_id: me.fluid-mechanics.bernoulli.airfoil-lift
+    title: Kanat Nasıl Kaldırma Üretir? Eşit Geçiş Süresi Yanılgısı
+    title_en: How Wings Generate Lift and the Equal-Transit Fallacy
+    tier: A
+  - canonical_id: me.fluid-mechanics.bernoulli.everyday-gallery
+    title: "Günlük Hayatta Bernoulli: Doğru ve Yanlış Örnekler"
+    title_en: "Bernoulli in Everyday Life: Genuine and Misattributed Examples"
+    tier: C

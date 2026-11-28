@@ -1,0 +1,126 @@
+# Mühendislik Atlası (çalışma adı)
+
+Mühendislik teorisini etkileşimli simülasyon, yanılgı çürütme ve aralıklı tekrarla öğreten, Türkçe öncelikli bir öğrenme sitesi. Tek kod tabanından web sitesi, kurulabilir PWA ve Android uygulaması çıkar. İlk disiplin Makine Mühendisliği, ilk kavram Bernoulli Denklemi.
+
+> "Mühendislik Atlası" bir yer tutucudur. Ad kararı verilince yalnızca `src/config/site.ts` ve `public/` altındaki simgeler değişir.
+
+## Durum
+
+Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile **ilk dikey dilimini** içerir.
+
+| Parça | Durum |
+| --- | --- |
+| İçerik şeması, taksonomi (12 ders), derleme anında içerik doğrulama | Hazır |
+| Bernoulli Denklemi sayfası (tahmin kapısı, Venturi simülasyonu, görevler, türetim, yanılgılar, çözümlü örnek, quiz) | Hazır, **hakem bekliyor** |
+| Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
+| PWA: manifest, simgeler, çevrimdışı çalışan servis çalışanı | Hazır |
+| Birim testleri (90) ve uçtan uca testler (masaüstü + mobil) | Hazır |
+| Android paketi (TWA) | Adımlar yazılı, alan adı ve Play hesabı bekliyor: [docs/android.md](docs/android.md) |
+| Arama, site haritası, paylaşım görselleri, İngilizce, kısa video dışa aktarımı | Planlandı, henüz yok |
+
+Bernoulli sayfasının durumu bilinçli olarak `review`: sayısal sonuçlar birim testli fizik modelinden gelir, ama anlatım henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez.
+
+## Çalıştırma
+
+Node 24 ve pnpm 10 gerekir (`.nvmrc` ve `packageManager` alanı sürümleri sabitler).
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+Geliştirme sunucusu `http://localhost:4321` adresinde açılır. Servis çalışanı yalnızca üretim derlemesinde devrededir.
+
+| Komut | Ne yapar |
+| --- | --- |
+| `pnpm dev` | Geliştirme sunucusu |
+| `pnpm build` | `dist/` altına statik site + `sw.js` |
+| `pnpm preview` | Derlenmiş siteyi yerelde sunar |
+| `pnpm check` | Tip denetimi (Astro + Svelte) |
+| `pnpm test` | Birim testleri (Vitest) |
+| `pnpm test:e2e` | Uçtan uca testler (Playwright; önce `pnpm build`) |
+| `pnpm verify` | check + test + build |
+| `pnpm icons` | `public/icons/` altındaki simgeleri yeniden üretir |
+
+Uçtan uca testler için tarayıcı bir kez kurulur:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+Yayın alan adı belli olunca kanonik bağlantılar için `SITE_URL` ortam değişkeni verilir:
+
+```bash
+SITE_URL=https://ornek.com pnpm build
+```
+
+## Mimari
+
+Ayrıntı ve gerekçeler: [docs/adr/0001-mimari.md](docs/adr/0001-mimari.md).
+
+```
+src/
+├─ content.config.ts        Zod şeması: şema ihlali derleme hatasıdır
+├─ content/                 İçerik (Git'te MDX + YAML)
+│  ├─ disciplines/ courses/ topics/      taksonomi
+│  ├─ concepts/tr/…/*.mdx                kavram sayfaları (dosya yolu = URL)
+│  ├─ cards/tr/…/*.yaml                  akılda kalacak veriler, tekrar kartları, quiz
+│  └─ misconceptions/*.yaml              paylaşılan yanılgı kaydı
+├─ lib/
+│  ├─ physics/              saf TypeScript fizik modelleri (DOM yok, birim testli)
+│  ├─ sim/                  simülasyon sözleşmesi, kayıt defteri, paylaşılan durum
+│  ├─ content/              içerik sorguları ve dosyalar arası doğrulama
+│  ├─ srs/                  aralıklı tekrar (FSRS) ve IndexedDB
+│  └─ format.ts             Türkçe sayı biçimi
+├─ components/
+│  ├─ ui/                   Astro bileşenleri (istemciye JavaScript göndermez)
+│  ├─ learn/                Svelte adaları: laboratuvar, quiz, tekrar kuyruğu
+│  └─ sims/venturi/         Venturi görünümü: Canvas çizimi + ölçek
+├─ pages/                   rotalar
+└─ scripts/                 ada dışı HTML'i simülasyona bağlayan küçük betikler
+integrations/service-worker.ts   derleme sonunda sw.js üretir (workbox-build)
+tests/unit  tests/e2e
+```
+
+Üç ilke:
+
+1. **İçerik veridir.** Kavram sayfası bir MDX dosyası ve bir YAML dosyasıdır. Sayfa düzenini şablon belirler; yazar sırayı bozamaz.
+2. **Sayılar elle yazılmaz.** Çözümlü örnek ve quiz cevapları derleme anında fizik modelinden hesaplanır. Model birim testlidir; içerikteki bir sayı modelle çelişemez.
+3. **Fizik ve içerik çerçeveden bağımsızdır.** `src/lib/physics` ve `src/content` Astro ya da Svelte bilmez. Çerçeve değişse de bu iki varlık kalır.
+
+## Yeni kavram eklemek
+
+1. Kavramı ilgili konunun listesine ekle: `src/content/topics/<disiplin>/<ders>/<konu>.yaml` içindeki `concepts`.
+2. Sayfayı yaz: `src/content/concepts/tr/<disiplin>/<ders>/<konu>/<kavram>.mdx`. Örnek olarak `bernoulli-denklemi.mdx` dosyasını kullan.
+3. Kartları yaz: aynı yolda `src/content/cards/tr/…/<kavram>.yaml`.
+4. `pnpm build` çalıştır. Eksik ya da tutarsız içerik, dosya adı ve nedeniyle birlikte derlemeyi durdurur.
+
+Derlemenin denetlediği kurallardan bazıları:
+
+- Her yanılgı en az bir quiz maddesiyle sınanır.
+- Akılda kalacak veriler 3 ile 5 arasındadır ve en az üç farklı türdedir.
+- Simülasyona yüklenen varsayılan ve hazır ayar değerleri kaydırıcı aralığındadır (sessiz kırpma olmaz).
+- Canlı metindeki `{{kimlik}}` belirteçleri simülasyonun gerçek bir büyüklüğüne karşılık gelir.
+- Hakemsiz içerik `published` olamaz.
+- Ön koşul ilişkilerinde döngü yoktur.
+
+Şu anki sayfa şablonu simülasyonlu kavramlar içindir (Katman A ve B). Yalnızca okuma içeren Katman C sayfaları için şablon henüz yazılmadı.
+
+## Yeni simülasyon eklemek
+
+1. Fizik modelini `src/lib/physics/` altına saf fonksiyon olarak yaz ve test et.
+2. `src/lib/sim/<ad>.sim.ts` içinde bir `SimDefinition` tanımla ve `registry.ts` dosyasına ekle.
+3. Görünümü `src/components/sims/<ad>/` altına yaz ve `ConceptLab.svelte` içindeki `VIEWS` kaydına bir satır ekle.
+
+Sözleşmenin iki yolu bilinçli olarak ayrıdır: `normalize` kullanıcı etkileşimini arayüz aralığına sıkıştırır, `solve` ise verilen değeri olduğu gibi çözer. İçerikteki "10 m/s", kaydırıcı 6'da bitiyor diye 6 olmaz.
+
+## Bilinen sınırlar
+
+- Tek kavram yayında. İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
+- Venturi modeli tek boyutlu, kararlı ve sıkıştırılamazdır. Geçersiz olduğu yerde (kavitasyon, Ma > 0,3) uyarı verir, sonucu düzeltmez.
+- "Gerçek akışkan" anahtarındaki kalıcı kayıp temsilidir: diferansiyel basıncın sabit %10'u.
+- Tekrar hatırlatması yok. PWA ve TWA yerel bildirim zamanlayamaz; bu, Capacitor aşamasının gerekçesidir.
+- Koyu tema tek temadır. Renkler `src/styles/global.css` içindeki belirteçlerdedir.

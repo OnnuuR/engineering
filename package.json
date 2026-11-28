@@ -1,0 +1,46 @@
+{
+  "name": "muhendislik-atlasi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Animasyonlu ve etkileşimli mühendislik anlatımları: tek kod tabanından web sitesi, PWA ve Android uygulaması.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "icons": "node scripts/generate-icons.mjs",
+    "verify": "pnpm check && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/svelte": "^9.1.6",
+    "astro": "^7.4.13",
+    "dexie": "^4.4.7",
+    "katex": "^0.19.1",
+    "nanostores": "^1.5.5",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "svelte": "^5.59.2",
+    "ts-fsrs": "^6.0.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.19.4",
+    "sharp": "^0.35.6",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  }
+}

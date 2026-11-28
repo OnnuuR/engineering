@@ -1,0 +1,22 @@
+---
+import { liveSpan } from '@/lib/sim/display';
+
+/**
+ * MDX gövdesinde simülasyona bağlı canlı değer: `<Canli id="v2" />`.
+ * Derleme anında varsayılan parametrelerle hesaplanan değeri yazar; tarayıcıda
+ * `src/scripts/concept-page.ts` günceller. Birim ve basamak sayısı simülasyon
+ * tanımından gelir; yazar yalnızca kimliği verir.
+ */
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const context = Astro.locals.liveContext;
+if (!context) {
+  throw new Error(`<Canli id="${id}" /> yalnızca simülasyonu olan bir kavram sayfasında kullanılabilir.`);
+}
+const html = liveSpan(context.sim, context.quantities, id);
+---
+
+<Fragment set:html={html} />

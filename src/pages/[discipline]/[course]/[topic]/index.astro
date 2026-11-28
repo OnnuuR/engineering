@@ -1,0 +1,60 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ConceptList from '@/components/ui/ConceptList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { taxonomyUrl } from '@/lib/content/paths';
+import {
+  getActiveCourses,
+  getConceptListings,
+  getTopics,
+  type Course,
+  type Discipline,
+  type Topic,
+} from '@/lib/content/queries';
+
+export const getStaticPaths = (async () => {
+  const paths = [];
+  for (const { course, discipline } of await getActiveCourses()) {
+    for (const topic of await getTopics(course.id)) {
+      const [disciplineSlug, courseSlug, topicSlug] = topic.id.split('/') as [string, string, string];
+      paths.push({
+        params: { discipline: disciplineSlug, course: courseSlug, topic: topicSlug },
+        props: { topic, course, discipline },
+      });
+    }
+  }
+  return paths;
+}) satisfies GetStaticPaths;
+
+interface Props {
+  topic: Topic;
+  course: Course;
+  discipline: Discipline;
+}
+
+const { topic, course, discipline } = Astro.props;
+const listings = await getConceptListings(topic);
+---
+
+<BaseLayout title={topic.data.title} description={topic.data.summary}>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: discipline.data.title, href: taxonomyUrl(discipline.id) },
+          { label: course.data.title, href: taxonomyUrl(course.id) },
+          { label: topic.data.title },
+        ]}
+      />
+      <h1>{topic.data.title}</h1>
+      <p class="lede">{topic.data.summary}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <h2>Kavramlar</h2>
+      <ConceptList listings={listings} />
+    </div>
+  </section>
+</BaseLayout>

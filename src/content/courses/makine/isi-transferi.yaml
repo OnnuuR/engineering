@@ -1,0 +1,16 @@
+canonical_id: me.heat-transfer
+discipline: makine
+title: "Isı Transferi"
+title_en: "Heat Transfer"
+summary: "İletim, taşınım ve ışınım. Isı değiştiriciler ve kanatçıklar."
+order: 9
+status: planned
+requires:
+  - makine/termodinamik
+  - makine/akiskanlar-mekanigi
+highlights:
+  - { tr: "Isıl direnç devreleri", en: "Thermal resistance networks" }
+  - { tr: "Kanatçıklar", en: "Fins" }
+  - { tr: "Toplu sistem ve Biot sayısı", en: "Lumped capacitance and Biot number" }
+  - { tr: "Kaynama eğrisi", en: "Boiling curve" }
+  - { tr: "Isı değiştiriciler: LMTD ve ε-NTU", en: "Heat exchangers: LMTD and ε-NTU" }

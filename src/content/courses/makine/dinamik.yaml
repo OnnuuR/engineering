@@ -1,0 +1,16 @@
+canonical_id: me.dynamics
+discipline: makine
+title: "Dinamik"
+title_en: "Dynamics"
+summary: "Hareket halindeki cisimler: kinematik, kuvvet-ivme, iş-enerji ve momentum."
+order: 4
+status: planned
+requires:
+  - makine/statik
+highlights:
+  - { tr: "Eğrisel hareket: n-t ve r-θ bileşenleri", en: "Curvilinear motion" }
+  - { tr: "İş-enerji ilkesi", en: "Work-energy principle" }
+  - { tr: "Çarpışma", en: "Impact" }
+  - { tr: "Ani dönme merkezi", en: "Instantaneous center" }
+  - { tr: "Coriolis ivmesi", en: "Coriolis acceleration" }
+  - { tr: "Jiroskopik etki", en: "Gyroscopic effect" }

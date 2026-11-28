@@ -1,0 +1,7 @@
+title: Daralan yerde basınç artar
+claim: Akışkan dar bir yere girince sıkışır, bu yüzden basıncı artar.
+whyWrong: >-
+  Sıvılar ve düşük hızdaki gazlar pratikte sıkışmaz. Dar kesitten aynı debinin
+  geçebilmesi için akışkan hızlanmak zorundadır; hızlanabilmesi için de
+  arkasındaki basıncın önündekinden büyük olması gerekir.
+correct: Daralan kesitte hız artar, statik basınç düşer.

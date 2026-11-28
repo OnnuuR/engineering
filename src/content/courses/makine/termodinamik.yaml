@@ -1,0 +1,14 @@
+canonical_id: me.thermodynamics
+discipline: makine
+title: "Termodinamik"
+title_en: "Thermodynamics"
+summary: "Enerji, entropi ve çevrimler. Isıl-akışkan gövdenin kökü."
+order: 2
+status: planned
+highlights:
+  - { tr: "P-v ve T-v diyagramları", en: "Phase diagrams" }
+  - { tr: "Sınır işi", en: "Boundary work" }
+  - { tr: "Carnot çevrimi ve T-s diyagramı", en: "Carnot cycle and T-s diagram" }
+  - { tr: "Rankine çevrimi", en: "Rankine cycle" }
+  - { tr: "Otto ve Diesel çevrimleri", en: "Otto and Diesel cycles" }
+  - { tr: "Buhar sıkıştırmalı soğutma", en: "Vapor-compression refrigeration" }

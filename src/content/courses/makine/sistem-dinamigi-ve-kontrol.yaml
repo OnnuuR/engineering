@@ -1,0 +1,15 @@
+canonical_id: me.control
+discipline: makine
+title: "Sistem Dinamiği ve Kontrol"
+title_en: "System Dynamics and Control"
+summary: "Sistem cevabı, kararlılık ve geri besleme. PID ile başlar."
+order: 10
+status: planned
+requires:
+  - makine/dinamik
+highlights:
+  - { tr: "Birinci mertebe cevap ve zaman sabiti", en: "First-order response and time constant" }
+  - { tr: "İkinci mertebe cevap: ζ, ωn, aşım", en: "Second-order response" }
+  - { tr: "Kutuplar ve sıfırlar", en: "Poles and zeros" }
+  - { tr: "PID kontrol", en: "PID control" }
+  - { tr: "Bode diyagramı", en: "Bode plot" }

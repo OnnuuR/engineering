@@ -1,0 +1,727 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import ConceptLab from '@/components/learn/ConceptLab.svelte';
+import FadedExample from '@/components/learn/FadedExample.svelte';
+import Quiz from '@/components/learn/Quiz.svelte';
+import type { FadedField, QuizItemView } from '@/components/learn/types';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Canli from '@/components/ui/Canli.astro';
+import Formula from '@/components/ui/Formula.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
+import { getConceptPages, type ConceptPage } from '@/lib/content/queries';
+import { formatById, renderLiveText } from '@/lib/sim/display';
+import { getSim } from '@/lib/sim/registry';
+import type { SimParams } from '@/lib/sim/types';
+
+export const getStaticPaths = (async () => {
+  return (await getConceptPages()).map((page) => {
+    const { discipline, course, topic, concept } = parseConceptId(page.concept.id);
+    return { params: { discipline, course, topic, concept }, props: { page } };
+  });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: ConceptPage;
+}
+
+const { concept, cards, topic, course, discipline, misconceptions, requires, next } = Astro.props.page;
+const data = concept.data;
+
+if (!data.sim) {
+  throw new Error(`${concept.id}: bu sayfa şablonu simülasyonlu kavramlar içindir (Katman A/B).`);
+}
+
+// ---- simülasyon: varsayılan durum derleme anında hesaplanır
+const simConfig = data.sim;
+const sim = getSim(simConfig.component);
+const simDefaults = sim.normalize(simConfig.defaults);
+const quantities = sim.solve(simDefaults);
+// İçerikte verilen değerler arayüz aralığına sıkıştırılmadan, olduğu gibi çözülür.
+const solveWith = (given: SimParams) => sim.solve(given);
+const live = (text: string) => renderLiveText(text, sim, quantities);
+
+// MDX gövdesindeki <Canli id="..." /> bileşenleri bu bağlamdan okur.
+Astro.locals.liveContext = { sim, quantities };
+const { Content } = await render(concept);
+
+// ---- sayısal cevaplar elle yazılmaz, fizik modelinden hesaplanır
+const numberOf = (solved: Record<string, number | boolean>, id: string, where: string): number => {
+  const value = solved[id];
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`${concept.id}: ${where} için "${id}" sayısal bir değer vermedi`);
+  }
+  return value;
+};
+
+const fadedSolved = solveWith(data.worked.faded.given);
+const fadedFields: FadedField[] = data.worked.faded.fields.map((field) => ({
+  id: field.id,
+  label: field.label,
+  unit: field.unit,
+  answer: numberOf(fadedSolved, field.quantity, `worked.faded.${field.id}`),
+  answerText: formatById(sim, fadedSolved, field.quantity),
+  tolerance: field.tolerance,
+  hint: field.hint,
+}));
+
+const misconceptionTitles = new Map(misconceptions.map((m) => [m.id, m.data.title]));
+const quizItems: QuizItemView[] = cards.data.quiz.map((item) => {
+  const base = {
+    id: item.id,
+    prompt: item.prompt,
+    explanation: item.explanation,
+    misconceptionTitle: item.misconception ? misconceptionTitles.get(item.misconception.id) : undefined,
+  };
+  if (item.type === 'choice') return { ...base, type: 'choice', options: item.options, correct: item.correct };
+  const { answer } = item;
+  const resolved =
+    'value' in answer
+      ? { value: answer.value }
+      : answer.given === 'live'
+        ? { live: answer.quantity }
+        : { value: numberOf(solveWith(answer.given), answer.quantity, `quiz.${item.id}`) };
+  return { ...base, type: 'numeric', unit: item.unit, tolerance: item.tolerance, answer: resolved };
+});
+
+const cardKeys = cards.data.flashcards.map((card) => cardKey(data.canonical_id, card.id));
+const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
+
+// ---- etiketler
+const LEVELS = ['Giriş', 'Temel', 'Orta', 'İleri'] as const;
+const VERDICTS = {
+  genuine: { label: 'Gerçekten bu ilke', tone: 'tag--ok' },
+  partial: { label: 'Kısmen', tone: 'tag--warn' },
+  misattributed: { label: 'Yanlış atfedilir', tone: 'tag--bad' },
+} as const;
+const STICKY_KINDS = {
+  scaling: 'Ölçek',
+  magnitude: 'Büyüklük',
+  mechanism: 'Mekanizma',
+  limit: 'Sınır',
+  story: 'Hikâye',
+} as const;
+
+const sections = [
+  { id: 'simulasyon', label: 'Simülasyon' },
+  { id: 'aciklama', label: 'Ne oluyor?' },
+  { id: 'formul', label: 'Formül' },
+  { id: 'turetim', label: 'Türetim' },
+  { id: 'uygulamalar', label: 'Gerçek dünya' },
+  { id: 'yanilgilar', label: 'Yanılgılar' },
+  { id: 'ornek', label: 'Örnek' },
+  { id: 'akilda-kalsin', label: 'Akılda kalsın' },
+  { id: 'quiz', label: 'Quiz' },
+];
+
+const updated = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.updated);
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: data.title,
+  headline: data.seo_title,
+  description: data.description,
+  inLanguage: 'tr',
+  learningResourceType: 'Etkileşimli simülasyon',
+  educationalLevel: LEVELS[data.level - 1],
+  timeRequired: `PT${data.estimated_minutes}M`,
+  dateModified: data.updated.toISOString().slice(0, 10),
+  isAccessibleForFree: true,
+  teaches: data.title,
+  about: [course.data.title, topic.data.title],
+}).replace(/</g, '\\u003c');
+---
+
+<BaseLayout title={data.seo_title} description={data.description}>
+  <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
+
+  <article data-concept-root data-sim={sim.key} data-sim-defaults={JSON.stringify(simDefaults)}>
+    <header class="section head">
+      <div class="container">
+        <Breadcrumbs
+          items={[
+            { label: discipline.data.title, href: taxonomyUrl(discipline.id) },
+            { label: course.data.title, href: taxonomyUrl(course.id) },
+            { label: topic.data.title, href: taxonomyUrl(topic.id) },
+            { label: data.title },
+          ]}
+        />
+        <h1>{data.title}</h1>
+        <p class="lede">{data.hook}</p>
+        <p class="meta">
+          <span class="tag">{data.estimated_minutes} dk</span>
+          <span class="tag">{LEVELS[data.level - 1]}</span>
+          {
+            data.status === 'published' ? (
+              <span class="tag tag--ok">Hakemli</span>
+            ) : (
+              <span class="tag tag--warn">Hakem bekliyor</span>
+            )
+          }
+        </p>
+        {
+          requires.length > 0 && (
+            <p class="small muted requires">
+              Ön koşullar:{' '}
+              {requires.map((item, index) => (
+                <>
+                  {index > 0 && ', '}
+                  {item.url ? <a href={item.url}>{item.title}</a> : <span>{item.title} (yakında)</span>}
+                </>
+              ))}
+            </p>
+          )
+        }
+        {
+          data.status !== 'published' && (
+            <div class="notice">
+              <p>
+                <strong>Bu sayfa henüz alan uzmanı incelemesinden geçmedi.</strong> Sayısal sonuçlar birim testli fizik
+                modelinden hesaplanır; anlatımda bir hata görürsen sayfa sonundaki kaynaklarla karşılaştır.
+              </p>
+            </div>
+          )
+        }
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="Sayfa içi">
+      <div class="container">
+        <ul>
+          {
+            sections.map((s) => (
+              <li>
+                <a href={`#${s.id}`}>{s.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+
+    <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
+      <div class="container">
+        <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
+        <ConceptLab
+          client:only="svelte"
+          conceptId={data.canonical_id}
+          simKey={sim.key}
+          defaults={simDefaults}
+          primary={simConfig.primary}
+          secondary={simConfig.secondary}
+          presets={simConfig.presets}
+          demo={simConfig.demo}
+          predict={{
+            prompt: data.predict.prompt,
+            options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
+          }}
+          challenges={simConfig.challenges}
+        >
+          <div slot="fallback" class="lab-fallback">
+            <p class="prompt">{data.predict.prompt}</p>
+            <p class="muted small">Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.</p>
+          </div>
+        </ConceptLab>
+      </div>
+    </section>
+
+    <section class="section" id="aciklama" aria-labelledby="aciklama-baslik">
+      <div class="prose">
+        <h2 id="aciklama-baslik">Ne oluyor?</h2>
+        <Content components={{ Canli }} />
+      </div>
+    </section>
+
+    <section class="section" id="formul" aria-labelledby="formul-baslik">
+      <div class="prose">
+        <h2 id="formul-baslik">Formül</h2>
+        <p class="small muted">Renkli terimlere dokun: simülasyonda aynı renkli öğe öne çıkar.</p>
+        <div class="stack">
+          {
+            data.formulas.map((formula, index) => (
+              <figure class:list={['formula', { 'formula--main': index === 0 }]}>
+                <figcaption>{formula.label}</figcaption>
+                <Formula latex={formula.latex} display />
+                {formula.note && <p class="small muted">{formula.note}</p>}
+              </figure>
+            ))
+          }
+        </div>
+
+        <h3>Geçerli olduğu koşullar</h3>
+        <ul class="assumptions">
+          {data.assumptions.map((assumption) => <li>{assumption}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="turetim" aria-labelledby="turetim-baslik">
+      <div class="prose">
+        <h2 id="turetim-baslik">Türetim</h2>
+        <p class="small muted">Her adımı açmadan önce bir sonrakini tahmin etmeyi dene.</p>
+        <ol class="steps">
+          {
+            data.derivation.map((step, index) => (
+              <li>
+                <details open={index === 0}>
+                  <summary>
+                    <span class="step-no">{index + 1}</span>
+                    {step.title}
+                  </summary>
+                  {step.latex && <Formula latex={step.latex} display />}
+                  <p>{step.text}</p>
+                </details>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h3>Nerede bozulur?</h3>
+        <p class="small muted">Mühendisi yakan formülü bilmemek değil, geçerli olmadığı yerde kullanmaktır.</p>
+        <dl class="breaks">
+          {
+            data.breaks.map((item) => (
+              <div>
+                <dt>{item.condition}</dt>
+                <dd>{item.why}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="uygulamalar" aria-labelledby="uygulamalar-baslik">
+      <div class="container">
+        <h2 id="uygulamalar-baslik">Gerçek dünyada</h2>
+        <p class="muted">
+          Her örnek etiketlidir: gerçekten bu ilkeyle mi açıklanıyor, kısmen mi, yoksa yaygın ama yanlış bir atıf mı?
+        </p>
+        <ul class="grid">
+          {
+            data.applications.map((app) => {
+              const verdict = VERDICTS[app.verdict];
+              const preset = app.preset ? presetValues.get(app.preset) : undefined;
+              return (
+                <li>
+                  <div class="card application" data-application={app.id}>
+                    <p class="tags">
+                      <span class:list={['tag', verdict.tone]}>{verdict.label}</span>
+                      <span class="tag tag--ok unlocked-tag">Görevle açıldı</span>
+                    </p>
+                    <h3>{app.title}</h3>
+                    <p class="muted">{app.description}</p>
+                    {preset && (
+                      <button type="button" class="button" data-preset={JSON.stringify(preset)} hidden>
+                        Simülasyonda göster
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </section>
+
+    {
+      misconceptions.length > 0 && (
+        <section class="section" id="yanilgilar" aria-labelledby="yanilgilar-baslik">
+          <div class="prose">
+            <h2 id="yanilgilar-baslik">Yaygın yanılgılar</h2>
+            <div class="stack">
+              {misconceptions.map((m) => (
+                <article class="misconception">
+                  <h3>{m.data.title}</h3>
+                  <p class="claim">
+                    <span class="tag tag--bad">Yanılgı</span> {m.data.claim}
+                  </p>
+                  <p>
+                    <strong>Neden yanlış?</strong> {m.data.whyWrong}
+                  </p>
+                  <p class="correct">
+                    <span class="tag tag--ok">Doğrusu</span> {m.data.correct}
+                  </p>
+                  {m.data.sources.length > 0 && (
+                    <p class="small muted">
+                      Kaynak:{' '}
+                      {m.data.sources.map((s, index) => (
+                        <>
+                          {index > 0 && '; '}
+                          {s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}
+                        </>
+                      ))}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section" id="ornek" aria-labelledby="ornek-baslik">
+      <div class="prose">
+        <h2 id="ornek-baslik">{data.worked.title}</h2>
+        <p set:html={live(data.worked.intro)} />
+        <ol class="worked">
+          {
+            data.worked.steps.map((step) => (
+              <li>
+                <h3>{step.title}</h3>
+                {step.latex && <Formula latex={step.latex} display />}
+                <p set:html={live(step.text)} />
+              </li>
+            ))
+          }
+        </ol>
+
+        <FadedExample
+          client:visible
+          title={data.worked.faded.title}
+          prompt={data.worked.faded.prompt}
+          fields={fadedFields}
+        />
+      </div>
+    </section>
+
+    <section class="section" id="akilda-kalsin" aria-labelledby="akilda-kalsin-baslik">
+      <div class="container">
+        <h2 id="akilda-kalsin-baslik">Akılda kalsın</h2>
+        <ul class="grid sticky">
+          {
+            cards.data.sticky.map((fact) => (
+              <li class="card">
+                <span class="eyebrow">{STICKY_KINDS[fact.kind]}</span>
+                <p>{fact.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="quiz" aria-labelledby="quiz-baslik">
+      <div class="prose">
+        <h2 id="quiz-baslik">Hatırlıyor musun?</h2>
+        <p class="muted">
+          Sayfayı yukarı kaydırmadan cevaplamayı dene. Hatırlamaya çalışmak, yeniden okumaktan çok daha kalıcı öğretir.
+        </p>
+        <Quiz
+          client:only="svelte"
+          conceptId={data.canonical_id}
+          items={quizItems}
+          cardKeys={cardKeys}
+          selfExplainPrompt={cards.data.selfExplainPrompt}
+          simKey={sim.key}
+          simDefaults={simDefaults}
+        >
+          <p slot="fallback" class="muted small">Quiz yükleniyor…</p>
+        </Quiz>
+      </div>
+    </section>
+
+    <footer class="section">
+      <div class="prose">
+        {
+          next && (
+            <p class="next">
+              <span class="eyebrow">Sıradaki kavram</span>
+              {next.url ? <a href={next.url}>{next.title}</a> : <span>{next.title} (yakında)</span>}
+            </p>
+          )
+        }
+        <h2>Kaynaklar</h2>
+        <ul class="small">
+          {
+            data.sources.map((s) => (
+              <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}</li>
+            ))
+          }
+        </ul>
+        <p class="small muted">
+          Sürüm {data.version} · Son güncelleme {updated}
+          {data.reviewedBy.length > 0 && <> · Hakem: {data.reviewedBy.join(', ')}</>}
+        </p>
+      </div>
+    </footer>
+  </article>
+
+  <script>
+    import '@/scripts/concept-page';
+  </script>
+</BaseLayout>
+
+<style>
+  .head {
+    padding-bottom: 1.5rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .requires {
+    margin-bottom: 1rem;
+  }
+
+  .toc {
+    border-block: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+  }
+
+  /* Yalnızca geniş ekranda yapışkan; telefonda dikey alan simülasyona kalsın. */
+  @media (min-width: 48rem) {
+    .toc {
+      position: sticky;
+      top: 3.5rem;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+  }
+
+  .toc ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .toc li {
+    margin: 0;
+  }
+
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .toc a:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .section[id] {
+    scroll-margin-top: 4rem;
+  }
+
+  @media (min-width: 48rem) {
+    .section[id] {
+      scroll-margin-top: 6.5rem;
+    }
+  }
+
+  .lab-fallback {
+    min-height: 24rem;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .lab-fallback .prompt {
+    font-size: 1.15rem;
+    font-weight: 650;
+  }
+
+  .formula {
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .formula--main {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  }
+
+  .formula--main :global(.katex) {
+    font-size: 1.45em;
+  }
+
+  .formula figcaption {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+
+  .formula p {
+    margin: 0;
+  }
+
+  .assumptions {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .assumptions li {
+    margin: 0;
+    padding: 0.5rem 0.8rem 0.5rem 2.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    position: relative;
+  }
+
+  .assumptions li::before {
+    content: '✓';
+    position: absolute;
+    left: 0.8rem;
+    color: var(--ok);
+    font-weight: 800;
+  }
+
+  .steps,
+  .worked {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps li,
+  .worked li {
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  .steps summary {
+    font-weight: 650;
+  }
+
+  .step-no {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .steps p,
+  .worked p {
+    margin: 0.4rem 0 0;
+  }
+
+  .worked {
+    margin-bottom: 1.5rem;
+  }
+
+  .worked h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .breaks {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .breaks div {
+    padding: 0.7rem 1rem;
+    border-left: 3px solid var(--warn);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--surface);
+  }
+
+  .breaks dt {
+    font-weight: 700;
+  }
+
+  .breaks dd {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+  }
+
+  .application {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .application .button {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .unlocked-tag {
+    display: none;
+  }
+
+  .application:global(.is-unlocked) {
+    border-color: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent);
+  }
+
+  .application:global(.is-unlocked) .unlocked-tag {
+    display: inline-flex;
+  }
+
+  .misconception {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .misconception p:last-child {
+    margin-bottom: 0;
+  }
+
+  .claim {
+    font-style: italic;
+  }
+
+  .sticky .card {
+    border-top: 3px solid var(--c-dynamic);
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .next {
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-weight: 650;
+  }
+</style>

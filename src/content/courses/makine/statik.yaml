@@ -1,0 +1,13 @@
+canonical_id: me.statics
+discipline: makine
+title: "Statik"
+title_en: "Statics"
+summary: "Dengedeki cisimler: kuvvet, moment ve serbest cisim diyagramı. Mekanik gövdenin kökü."
+order: 1
+status: planned
+highlights:
+  - { tr: "Serbest cisim diyagramı", en: "Free-body diagram" }
+  - { tr: "Moment ve kuvvet çifti", en: "Moment and couples" }
+  - { tr: "Kafes sistemler: kesim yöntemi", en: "Trusses: method of sections" }
+  - { tr: "Kesme kuvveti ve eğilme momenti diyagramları", en: "Shear and moment diagrams" }
+  - { tr: "Sürtünme: kama, vida, kayış", en: "Friction: wedges, screws, belts" }

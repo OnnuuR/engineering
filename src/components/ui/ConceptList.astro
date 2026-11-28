@@ -1,0 +1,98 @@
+---
+import type { ConceptListing } from '@/lib/content/queries';
+
+interface Props {
+  listings: ConceptListing[];
+}
+
+const { listings } = Astro.props;
+const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon varyantı', C: 'Okuma' } as const;
+---
+
+<ol class="concepts">
+  {
+    listings.map((item, index) => (
+      <li class:list={{ planned: item.url === null }}>
+        <span class="no" aria-hidden="true">
+          {index + 1}
+        </span>
+        <div class="body">
+          {item.url ? <a href={item.url}>{item.title}</a> : <span class="title">{item.title}</span>}
+          <span class="meta">
+            <span class="tag">{TIER_LABEL[item.tier]}</span>
+            {item.minutes !== null && <span class="tag">{item.minutes} dk</span>}
+            {item.status === 'planned' && <span class="tag">Yakında</span>}
+            {item.status === 'review' && <span class="tag tag--warn">Hakem bekliyor</span>}
+            {item.status === 'published' && <span class="tag tag--ok">Yayında</span>}
+          </span>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .concepts {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  li.planned {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  .no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  a,
+  .title {
+    font-weight: 650;
+  }
+
+  .planned .title {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+</style>

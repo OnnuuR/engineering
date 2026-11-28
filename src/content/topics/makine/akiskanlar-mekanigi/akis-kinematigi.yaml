@@ -1,0 +1,15 @@
+canonical_id: me.fluid-mechanics.kinematics
+course: makine/akiskanlar-mekanigi
+title: Akış Kinematiği ve Süreklilik
+title_en: Flow Kinematics and Continuity
+summary: Akışı tarif etmenin dili (akım çizgisi, debi) ve kütlenin korunumu.
+order: 2
+concepts:
+  - canonical_id: me.fluid-mechanics.kinematics.streamlines
+    title: Akım Çizgisi
+    title_en: Streamlines
+    tier: B
+  - canonical_id: me.fluid-mechanics.kinematics.continuity
+    title: Süreklilik Denklemi
+    title_en: Continuity Equation
+    tier: A

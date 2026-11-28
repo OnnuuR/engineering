@@ -1,0 +1,12 @@
+title: Hız basıncı düşürür
+claim: Akışkan hızlı aktığı için basıncı düşer; hız neden, düşük basınç sonuçtur.
+whyWrong: >-
+  Nedensellik ters kurulmuş. Bir akışkan parçacığı ancak üzerine net kuvvet
+  etkirse hızlanır; bu kuvveti basınç farkı sağlar. Hız tek başına basıncı
+  düşürmez: açık havaya çıkan serbest bir su jeti hızlıdır ama basıncı
+  çevresiyle aynıdır (atmosfer basıncı).
+correct: >-
+  Akım çizgisi boyunca hız ve basınç birlikte değişir; hızlanmayı üreten şey
+  basınç gradyanıdır.
+sources:
+  - title: "Weltner, K., Ingelman-Sundberg, M. Misinterpretations of Bernoulli's Law."

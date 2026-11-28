@@ -1,0 +1,26 @@
+---
+import ReviewQueue from '@/components/learn/ReviewQueue.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getStartingPoint } from '@/lib/content/queries';
+
+const start = await getStartingPoint();
+---
+
+<BaseLayout
+  title="Tekrar"
+  description="Aralıklı tekrar kuyruğun: kartlar tam unutmak üzereyken yeniden sorulur."
+  noindex
+>
+  <section class="section">
+    <div class="container">
+      <h1>Tekrar</h1>
+      <p class="lede">
+        Öğrendiğin kavramların kartları, unutma eğrine göre zamanlanır. Günde birkaç dakika yeter; önemli olan kartı
+        çevirmeden önce cevabı hatırlamaya çalışmak.
+      </p>
+      <ReviewQueue client:only="svelte" cardsUrl="/veri/kartlar.json" startUrl={start?.url ?? null}>
+        <p slot="fallback" class="muted">Kartlar yükleniyor…</p>
+      </ReviewQueue>
+    </div>
+  </section>
+</BaseLayout>

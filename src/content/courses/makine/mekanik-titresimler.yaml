@@ -1,0 +1,15 @@
+canonical_id: me.vibrations
+discipline: makine
+title: "Mekanik Titreşimler"
+title_en: "Mechanical Vibrations"
+summary: "Doğal frekans, sönüm, rezonans ve titreşim yalıtımı."
+order: 11
+status: planned
+requires:
+  - makine/dinamik
+highlights:
+  - { tr: "Tek serbestlik dereceli sistem ve doğal frekans", en: "SDOF system and natural frequency" }
+  - { tr: "Sönüm rejimleri", en: "Damping regimes" }
+  - { tr: "Rezonans ve faz", en: "Resonance and phase" }
+  - { tr: "İletilebilirlik", en: "Transmissibility" }
+  - { tr: "Ayarlı kütle sönümleyici", en: "Tuned mass damper" }

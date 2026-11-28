@@ -1,0 +1,19 @@
+canonical_id: me.fluid-mechanics.fluid-statics
+course: makine/akiskanlar-mekanigi
+title: Akışkan Statiği
+title_en: Fluid Statics
+summary: Duran akışkanda basınç derinlikle nasıl değişir, yüzeylere nasıl kuvvet uygular?
+order: 1
+concepts:
+  - canonical_id: me.fluid-mechanics.fluid-statics.hydrostatic-pressure
+    title: Hidrostatik Basınç
+    title_en: Hydrostatic Pressure
+    tier: A
+  - canonical_id: me.fluid-mechanics.fluid-statics.manometers
+    title: Manometreler
+    title_en: Manometers
+    tier: B
+  - canonical_id: me.fluid-mechanics.fluid-statics.buoyancy
+    title: Kaldırma Kuvveti
+    title_en: Buoyancy
+    tier: A

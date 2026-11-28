@@ -1,0 +1,23 @@
+import type { SimDefinition } from './types';
+import { venturiSim } from './venturi.sim';
+
+/**
+ * Simülasyon kayıt defteri. İçerik dosyaları `sim.component` alanıyla buradaki
+ * anahtarlara başvurur. Burada Svelte/DOM bağımlılığı yoktur: derleme anında
+ * (içerik doğrulama, varsayılan değerlerin hesaplanması) ve testlerde de kullanılır.
+ */
+const SIMS: Readonly<Record<string, SimDefinition>> = {
+  [venturiSim.key]: venturiSim,
+};
+
+export const SIM_KEYS = Object.keys(SIMS);
+
+export function hasSim(key: string): boolean {
+  return Object.hasOwn(SIMS, key);
+}
+
+export function getSim(key: string): SimDefinition {
+  const sim = SIMS[key];
+  if (!sim) throw new Error(`Bilinmeyen simülasyon: "${key}". Kayıtlı olanlar: ${SIM_KEYS.join(', ')}`);
+  return sim;
+}

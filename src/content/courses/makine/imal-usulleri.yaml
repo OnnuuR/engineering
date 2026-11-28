@@ -1,0 +1,15 @@
+canonical_id: me.manufacturing
+discipline: makine
+title: "İmal Usulleri"
+title_en: "Manufacturing Processes"
+summary: "Döküm, plastik şekil verme, talaşlı imalat ve kaynak."
+order: 12
+status: planned
+requires:
+  - makine/malzeme-bilimi
+highlights:
+  - { tr: "Katılaşma", en: "Solidification" }
+  - { tr: "Geri yaylanma", en: "Springback" }
+  - { tr: "Talaş oluşumu: Merchant dairesi", en: "Chip formation: Merchant circle" }
+  - { tr: "Takım ömrü: Taylor", en: "Tool life: Taylor" }
+  - { tr: "Isıdan etkilenen bölge", en: "Heat-affected zone" }

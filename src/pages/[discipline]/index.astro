@@ -1,0 +1,103 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { taxonomyUrl } from '@/lib/content/paths';
+import { getCourses, getDisciplines, type Discipline } from '@/lib/content/queries';
+
+export const getStaticPaths = (async () => {
+  const disciplines = await getDisciplines();
+  return disciplines
+    .filter((d) => d.data.status === 'active')
+    .map((discipline) => ({ params: { discipline: discipline.id }, props: { discipline } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  discipline: Discipline;
+}
+
+const { discipline } = Astro.props;
+const courses = await getCourses(discipline.id);
+const titleById = new Map(courses.map((c) => [c.id, c.data.title]));
+---
+
+<BaseLayout
+  title={discipline.data.title}
+  description={`${discipline.data.title} dersleri: ${courses.map((c) => c.data.title).join(', ')}.`}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={[{ label: discipline.data.title }]} />
+      <h1>{discipline.data.title}</h1>
+      <p class="lede">{discipline.data.summary}</p>
+      <p class="muted small">
+        Dersler ön koşul sırasıyla listelenir. Müfredat düz bir zincir değil, iki gövdeli bir ağaçtır: mekanik
+        (Statik'ten başlar) ve ısıl-akışkan (Termodinamik'ten başlar).
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="sr-only">Dersler</h2>
+      <ol class="courses">
+        {
+          courses.map((course) => {
+            const active = course.data.status === 'active';
+            const requires = course.data.requires.map((r) => titleById.get(r.id)).filter(Boolean);
+            return (
+              <li class:list={['card', { 'card--muted': !active }]}>
+                <div class="head">
+                  <h3>{active ? <a href={taxonomyUrl(course.id)}>{course.data.title}</a> : course.data.title}</h3>
+                  {active ? <span class="tag tag--ok">Yayında</span> : <span class="tag">Planlandı</span>}
+                </div>
+                <p class="muted">{course.data.summary}</p>
+                {requires.length > 0 && <p class="small muted">Ön koşul: {requires.join(', ')}</p>}
+                {course.data.highlights.length > 0 && (
+                  <details>
+                    <summary class="small">Öne çıkan kavramlar ({course.data.highlights.length})</summary>
+                    <ul class="small muted">
+                      {course.data.highlights.map((h) => (
+                        <li>{h.tr}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .courses {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .courses > li {
+    margin: 0;
+  }
+
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  details {
+    margin-top: 0.5rem;
+  }
+
+  details ul {
+    margin-top: 0.5rem;
+  }
+</style>

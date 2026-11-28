@@ -1,0 +1,139 @@
+<script lang="ts">
+  import type { PredictConfig } from './types';
+
+  /**
+   * Tahmin kapısı: öğrenci bir tahmine bağlanmadan simülasyon açılmaz.
+   * Tahmin-gözlem farkı merak boşluğu açar; yanlış tahmin, ardından gelen
+   * gösterimi daha akılda kalıcı yapar.
+   */
+  interface Props {
+    predict: PredictConfig;
+    chosen: string | undefined;
+    onchoose: (id: string) => void;
+  }
+
+  let { predict, chosen, onchoose }: Props = $props();
+
+  const chosenOption = $derived(predict.options.find((o) => o.id === chosen));
+  const answered = $derived(chosenOption !== undefined);
+</script>
+
+<fieldset class="gate" class:answered>
+  <legend>
+    <span class="eyebrow">{answered ? 'Tahminin' : 'Önce tahmin et'}</span>
+    <span class="prompt">{predict.prompt}</span>
+  </legend>
+
+  <div class="options">
+    {#each predict.options as option (option.id)}
+      {@const isChosen = option.id === chosen}
+      <button
+        type="button"
+        class="option"
+        class:chosen={isChosen}
+        class:correct={answered && option.correct}
+        class:wrong={isChosen && !option.correct}
+        aria-pressed={isChosen}
+        disabled={answered}
+        onclick={() => onchoose(option.id)}
+      >
+        {option.label}
+        {#if answered && option.correct}<span class="mark" aria-hidden="true">✓</span>{/if}
+        {#if isChosen && !option.correct}<span class="mark" aria-hidden="true">✗</span>{/if}
+      </button>
+    {/each}
+  </div>
+
+  <div class="feedback" aria-live="polite">
+    {#if chosenOption}
+      <p>
+        <strong>{chosenOption.correct ? 'Doğru tahmin.' : 'Yaygın bir tahmin, ama yanlış.'}</strong>
+        {chosenOption.feedback}
+      </p>
+    {:else}
+      <p class="muted small">Cevabını seçince simülasyon açılır ve sonucu kendi gözünle görürsün.</p>
+    {/if}
+  </div>
+</fieldset>
+
+<style>
+  .gate {
+    margin: 0;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  legend {
+    padding: 0;
+    float: left;
+    width: 100%;
+    margin-bottom: 0.9rem;
+  }
+
+  .prompt {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .options {
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .option {
+    flex: 1 1 8rem;
+    min-height: 3rem;
+    padding: 0.6rem 1rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .option:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .option.correct {
+    border-color: var(--ok);
+    opacity: 1;
+  }
+
+  .option.wrong {
+    border-color: var(--bad);
+    opacity: 1;
+  }
+
+  .mark {
+    margin-left: 0.4em;
+    font-weight: 800;
+  }
+
+  .correct .mark {
+    color: var(--ok);
+  }
+
+  .wrong .mark {
+    color: var(--bad);
+  }
+
+  .feedback {
+    margin-top: 0.9rem;
+  }
+
+  .feedback p {
+    margin: 0;
+  }
+</style>

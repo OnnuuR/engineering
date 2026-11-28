@@ -1,0 +1,13 @@
+canonical_id: me.materials-science
+discipline: makine
+title: "Malzeme Bilimi"
+title_en: "Materials Science"
+summary: "Atomdan mikroyapıya: malzemeler neden böyle davranır? İmal usullerinin kökü."
+order: 3
+status: planned
+highlights:
+  - { tr: "Kristal yapılar: HMK, YMK, SPH", en: "Crystal structures: BCC, FCC, HCP" }
+  - { tr: "Dislokasyon ve pekleşme", en: "Dislocations and strain hardening" }
+  - { tr: "Demir-karbon diyagramı ve kaldıraç kuralı", en: "Iron-carbon diagram and lever rule" }
+  - { tr: "TTT diyagramı ve martenzit", en: "TTT diagram and martensite" }
+  - { tr: "Yorulma ve S-N eğrisi", en: "Fatigue and S-N curve" }

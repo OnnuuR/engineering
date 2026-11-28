@@ -1,0 +1,32 @@
+---
+import { SITE } from '@/config/site';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      <strong>{SITE.name}</strong> hesap istemez; ilerlemen ve tekrar kartların yalnızca bu cihazda saklanır.
+    </p>
+    <p class="muted small">
+      İçerikler alan uzmanı incelemesinden geçmeden "yayımlandı" sayılmaz. Bir hata görürsen kaynaklarla birlikte bildir.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 3rem;
+    padding-block: 2rem calc(2rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  p {
+    margin: 0 0 0.4rem;
+  }
+
+  strong {
+    color: var(--text);
+  }
+</style>

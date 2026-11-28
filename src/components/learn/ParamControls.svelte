@@ -1,0 +1,302 @@
+<script lang="ts">
+  import { formatNumber } from '@/lib/format';
+  import { formatQuantity } from '@/lib/sim/display';
+  import { resetParams, setParam, setParams, simParams } from '@/lib/sim/store';
+  import type { ParamMeta, SimDefinition } from '@/lib/sim/types';
+  import type { PresetConfig } from './types';
+
+  /**
+   * Simülasyon parametreleri. Birincil parametreler her zaman görünür (en fazla 3:
+   * çalışma belleği sınırı); diğerleri "Gelişmiş" altındadır. Klavye ve ekran
+   * okuyucu kullanıcıları için tek kontrol yolu burasıdır; tuval üzerindeki
+   * sürükleme tutamacı bunun dokunmatik kısayoludur.
+   */
+  interface Props {
+    sim: SimDefinition;
+    primary: string[];
+    secondary: string[];
+    presets: PresetConfig[];
+    disabled?: boolean;
+    /** Kullanıcı bir kontrolü değiştirdiğinde (gösteriyi durdurmak ve görevleri etkinleştirmek için) */
+    oninteract: () => void;
+  }
+
+  let { sim, primary, secondary, presets, disabled = false, oninteract }: Props = $props();
+
+  const uid = $props.id();
+  const metaOf = (id: string): ParamMeta | undefined => sim.params.find((p) => p.id === id);
+  const primaryParams = $derived(primary.map(metaOf).filter((p): p is ParamMeta => p !== undefined));
+  const secondaryParams = $derived(secondary.map(metaOf).filter((p): p is ParamMeta => p !== undefined));
+
+  function display(param: ParamMeta): string {
+    const value = $simParams[param.id];
+    if (typeof value !== 'number') return '';
+    const quantity = sim.quantities[param.id];
+    if (quantity) return formatQuantity(quantity, value);
+    return param.kind === 'number' ? `${formatNumber(value, param.digits)} ${param.unit}` : '';
+  }
+
+  function change(id: string, value: number | string | boolean): void {
+    oninteract();
+    setParam(id, value);
+  }
+
+  function applyPreset(preset: PresetConfig): void {
+    oninteract();
+    setParams(preset.values);
+  }
+
+  function reset(): void {
+    oninteract();
+    resetParams();
+  }
+</script>
+
+{#snippet control(param: ParamMeta)}
+  {#if param.kind === 'number'}
+    {@const range = sim.range(param.id, $simParams)}
+    {@const value = Number($simParams[param.id])}
+    <div class="field">
+      <label for="{uid}-{param.id}">
+        <span>{param.label} <span class="symbol">{param.symbol}</span></span>
+        <output for="{uid}-{param.id}">{display(param)}</output>
+      </label>
+      <input
+        id="{uid}-{param.id}"
+        type="range"
+        min={range.min}
+        max={range.max}
+        step={range.step}
+        {value}
+        {disabled}
+        aria-valuetext={display(param)}
+        oninput={(event) => change(param.id, event.currentTarget.valueAsNumber)}
+      />
+    </div>
+  {:else if param.kind === 'choice'}
+    <!-- Yerel radyo düğmeleri: ok tuşlarıyla gezinme ve ekran okuyucu desteği tarayıcıdan gelir. -->
+    <fieldset class="field choice">
+      <legend>{param.label}</legend>
+      <div class="segmented">
+        {#each param.options as option (option.value)}
+          {@const selected = $simParams[param.id] === option.value}
+          <label class="segment" class:selected>
+            <input
+              type="radio"
+              name="{uid}-{param.id}"
+              value={option.value}
+              checked={selected}
+              {disabled}
+              onchange={() => change(param.id, option.value)}
+            />
+            <span>{option.label}</span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+  {:else}
+    <div class="field">
+      <label class="toggle">
+        <input
+          type="checkbox"
+          checked={$simParams[param.id] === true}
+          {disabled}
+          onchange={(event) => change(param.id, event.currentTarget.checked)}
+        />
+        <span>{param.label}</span>
+      </label>
+      {#if param.hint}<p class="hint small muted">{param.hint}</p>{/if}
+    </div>
+  {/if}
+{/snippet}
+
+<div class="controls">
+  {#if presets.length > 0}
+    <div class="presets" role="group" aria-label="Hazır ayarlar">
+      {#each presets as preset (preset.id)}
+        <button type="button" class="chip" title={preset.description} {disabled} onclick={() => applyPreset(preset)}>
+          {preset.label}
+        </button>
+      {/each}
+      <button type="button" class="chip chip--ghost" {disabled} onclick={reset}>Sıfırla</button>
+    </div>
+  {/if}
+
+  <div class="fields">
+    {#each primaryParams as param (param.id)}
+      {@render control(param)}
+    {/each}
+  </div>
+
+  {#if secondaryParams.length > 0}
+    <details>
+      <summary>Gelişmiş</summary>
+      <div class="fields">
+        {#each secondaryParams as param (param.id)}
+          {@render control(param)}
+        {/each}
+      </div>
+    </details>
+  {/if}
+</div>
+
+<style>
+  .controls {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chip:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .chip--ghost {
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .fields {
+    display: grid;
+    gap: 1rem 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .symbol {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  output {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .choice {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choice legend {
+    padding: 0;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .segmented {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+
+  .segment {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 2.25rem;
+    margin: 0;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .segment input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .segment.selected {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .segment:has(input:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .segment:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .toggle {
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 2.5rem;
+    cursor: pointer;
+  }
+
+  .toggle input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--accent);
+  }
+
+  .hint {
+    margin: 0;
+  }
+
+  details {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  summary {
+    padding-block: 0.6rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  button:disabled,
+  input:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+</style>

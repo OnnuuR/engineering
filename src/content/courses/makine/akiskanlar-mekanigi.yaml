@@ -1,0 +1,17 @@
+canonical_id: me.fluid-mechanics
+discipline: makine
+title: "Akışkanlar Mekaniği"
+title_en: "Fluid Mechanics"
+summary: "Duran ve akan akışkanlar: basınç, süreklilik, Bernoulli, boru akışı ve sınır tabaka."
+order: 6
+status: active
+requires:
+  - makine/termodinamik
+highlights:
+  - { tr: "Hidrostatik basınç", en: "Hydrostatic pressure" }
+  - { tr: "Süreklilik denklemi", en: "Continuity equation" }
+  - { tr: "Bernoulli denklemi", en: "Bernoulli equation" }
+  - { tr: "Reynolds sayısı ve Moody diyagramı", en: "Reynolds number and Moody chart" }
+  - { tr: "Sınır tabaka ve akış ayrılması", en: "Boundary layer and separation" }
+  - { tr: "Kanat ve perdövites", en: "Airfoil and stall" }
+  - { tr: "Kavitasyon ve NPSH", en: "Cavitation and NPSH" }

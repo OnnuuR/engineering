@@ -1,0 +1,10 @@
+title: Bernoulli her yerde geçerlidir
+claim: Akıştaki herhangi iki nokta arasına Bernoulli denklemi yazılabilir.
+whyWrong: >-
+  Denklem kararlı, sıkıştırılamaz ve sürtünmesiz akış için, aynı akım çizgisi
+  boyunca türetilir. Arada pompa ya da türbin varsa, viskoz kayıplar
+  önemliyse, gaz hızlıysa (Ma > 0,3) ya da akış kararsızsa (su darbesi) tek
+  başına kullanılamaz.
+correct: >-
+  Önce varsayımları kontrol et. Sağlanmıyorsa yük kaybı ve makine işi
+  terimlerini içeren enerji denklemini kullan.

@@ -1,0 +1,248 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { isWithinTolerance, parseUserNumber } from '@/lib/format';
+  import type { FadedField } from './types';
+
+  /**
+   * İpuçları kaldırılmış ikinci örnek. Çözümlü örneği izlemek yetmez; öğrenci
+   * aynı adımları kendisi atmalıdır. İpucu istenirse açılır, iki yanlış denemeden
+   * sonra çözüm gösterilebilir.
+   */
+  interface Props {
+    title: string;
+    prompt: string;
+    fields: FadedField[];
+  }
+
+  let { title, prompt, fields }: Props = $props();
+
+  type Status = 'idle' | 'correct' | 'wrong' | 'invalid' | 'revealed';
+  interface FieldState {
+    raw: string;
+    status: Status;
+    attempts: number;
+    hintOpen: boolean;
+  }
+
+  const uid = $props.id();
+  const REVEAL_AFTER = 2;
+
+  /**
+   * Bu ada sunucuda çizilir ve ekrana girince canlanır. O ana kadar girdiler
+   * kapalıdır: canlanmadan önce Enter'a basılırsa form yerel olarak gönderilir
+   * ve sayfa yenilenirdi.
+   */
+  let ready = $state(false);
+  onMount(() => {
+    ready = true;
+  });
+
+  // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
+  // svelte-ignore state_referenced_locally
+  let entries = $state<Record<string, FieldState>>(
+    Object.fromEntries(fields.map((f) => [f.id, { raw: '', status: 'idle', attempts: 0, hintOpen: false }])),
+  );
+
+  const solved = $derived(fields.filter((f) => entries[f.id]?.status === 'correct').length);
+
+  function check(field: FadedField): void {
+    const current = entries[field.id];
+    if (!current || current.status === 'correct' || current.status === 'revealed') return;
+    const value = parseUserNumber(current.raw);
+    if (value === null) {
+      current.status = 'invalid';
+      return;
+    }
+    current.attempts += 1;
+    current.status = isWithinTolerance(value, field.answer, field.tolerance) ? 'correct' : 'wrong';
+  }
+
+  function reveal(field: FadedField): void {
+    const current = entries[field.id];
+    if (current) current.status = 'revealed';
+  }
+
+  function onSubmit(event: SubmitEvent, field: FadedField): void {
+    event.preventDefault();
+    check(field);
+  }
+</script>
+
+<div class="faded">
+  <header>
+    <h3>{title}</h3>
+    <span class="tag" class:tag--ok={solved === fields.length}>{solved} / {fields.length}</span>
+  </header>
+  <p>{prompt}</p>
+
+  <ol>
+    {#each fields as field (field.id)}
+      {@const s = entries[field.id]}
+      {#if s}
+        {@const locked = s.status === 'correct' || s.status === 'revealed'}
+        <li>
+          <form onsubmit={(event) => onSubmit(event, field)} novalidate>
+            <label for="{uid}-{field.id}">{field.label}</label>
+            <div class="row">
+              <div class="input" class:ok={s.status === 'correct'} class:bad={s.status === 'wrong' || s.status === 'invalid'}>
+                <input
+                  id="{uid}-{field.id}"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  enterkeyhint="done"
+                  bind:value={s.raw}
+                  disabled={!ready || locked}
+                  aria-describedby="{uid}-{field.id}-fb"
+                  aria-invalid={s.status === 'wrong' || s.status === 'invalid'}
+                />
+                {#if field.unit}<span class="unit">{field.unit}</span>{/if}
+              </div>
+              <button type="submit" class="button" disabled={!ready || locked || s.raw.trim() === ''}>Kontrol et</button>
+            </div>
+          </form>
+
+          <div class="feedback small" id="{uid}-{field.id}-fb" aria-live="polite">
+            {#if s.status === 'correct'}
+              <p class="ok-text"><strong>Doğru.</strong> {field.answerText}</p>
+            {:else if s.status === 'revealed'}
+              <p><strong>Cevap:</strong> {field.answerText}. Hangi adımda takıldığını bulmak için ipucuna bak.</p>
+            {:else if s.status === 'invalid'}
+              <p class="bad-text">Bir sayı yaz (ör. 12,5).</p>
+            {:else if s.status === 'wrong'}
+              <p class="bad-text">Tutmadı. Birimi ve işlem sırasını kontrol et.</p>
+            {/if}
+          </div>
+
+          {#if s.status !== 'correct'}
+            <div class="helpers">
+              <button type="button" class="link" aria-expanded={s.hintOpen} onclick={() => (s.hintOpen = !s.hintOpen)}>
+                {s.hintOpen ? 'İpucunu gizle' : 'İpucu'}
+              </button>
+              {#if s.attempts >= REVEAL_AFTER && s.status !== 'revealed'}
+                <button type="button" class="link" onclick={() => reveal(field)}>Cevabı göster</button>
+              {/if}
+            </div>
+            {#if s.hintOpen}<p class="small muted hint">{field.hint}</p>{/if}
+          {/if}
+        </li>
+      {/if}
+    {/each}
+  </ol>
+</div>
+
+<style>
+  .faded {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h3 {
+    margin: 0 0 0.4rem;
+  }
+
+  ol {
+    display: grid;
+    gap: 1.1rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .input {
+    display: flex;
+    align-items: center;
+    flex: 1 1 10rem;
+    max-width: 16rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+
+  .input:focus-within {
+    border-color: var(--accent);
+  }
+
+  .input.ok {
+    border-color: var(--ok);
+  }
+
+  .input.bad {
+    border-color: var(--bad);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  .unit {
+    padding-right: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .feedback p,
+  .hint {
+    margin: 0.4rem 0 0;
+  }
+
+  .ok-text {
+    color: var(--ok);
+  }
+
+  .bad-text {
+    color: var(--bad);
+  }
+
+  .helpers {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.3rem;
+  }
+
+  .link {
+    min-height: 2rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+</style>

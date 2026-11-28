@@ -1,0 +1,15 @@
+canonical_id: me.machine-design
+discipline: makine
+title: "Makine Elemanları"
+title_en: "Machine Design"
+summary: "Parçaların boyutlandırılması: yorulma, cıvata, rulman, dişli ve mil."
+order: 8
+status: planned
+requires:
+  - makine/mukavemet
+highlights:
+  - { tr: "Yorulma tasarımı: Goodman", en: "Fatigue design: Goodman" }
+  - { tr: "Cıvata ön yükü", en: "Bolt preload" }
+  - { tr: "Rulman ömrü: L10", en: "Bearing life: L10" }
+  - { tr: "Evolvent dişli ve kavrama hattı", en: "Involute gears and line of action" }
+  - { tr: "Mil kritik hızı", en: "Shaft critical speed" }

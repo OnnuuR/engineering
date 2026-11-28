@@ -1,0 +1,19 @@
+---
+import 'katex/dist/katex.min.css';
+import katex from 'katex';
+import { KATEX_OPTIONS } from '@/lib/math/katex-options';
+
+/**
+ * Derleme anında KaTeX: istemciye yalnızca HTML + CSS gider, JavaScript gitmez.
+ * Geçersiz LaTeX derlemeyi durdurur (throwOnError).
+ */
+interface Props {
+  latex: string;
+  display?: boolean;
+}
+
+const { latex, display = false } = Astro.props;
+const html = katex.renderToString(latex, { ...KATEX_OPTIONS, displayMode: display });
+---
+
+<Fragment set:html={html} />

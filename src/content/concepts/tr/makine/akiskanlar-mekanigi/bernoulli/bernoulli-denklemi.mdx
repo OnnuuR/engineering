@@ -1,0 +1,259 @@
+---
+canonical_id: me.fluid-mechanics.bernoulli.bernoulli-equation
+short_id: k7Qm2xYz
+title: Bernoulli Denklemi
+seo_title: "Bernoulli Denklemi: Formülü, Türetimi ve Örnek Sorular"
+description: >-
+  Bernoulli denklemi nedir, nerede geçerlidir? Etkileşimli Venturi simülasyonu,
+  türetim, çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
+hook: >-
+  Basınç farkı akışkanı hızlandırır; hızlandığı yerde basınç düşüktür.
+  Karbüratör, Pitot tüpü ve sığ suda dibe oturan gemi aynı denklemin sonucudur.
+topic: makine/akiskanlar-mekanigi/bernoulli
+tier: A
+level: 2
+estimated_minutes: 12
+requires:
+  - me.fluid-mechanics.kinematics.continuity
+  - me.fluid-mechanics.fluid-statics.hydrostatic-pressure
+  - me.fluid-mechanics.kinematics.streamlines
+
+predict:
+  prompt: Su, yatay bir borudan akıyor. Borunun ortası daralırsa, dar kısımdaki (boğazdaki) basınç ne olur?
+  options:
+    - id: artar
+      label: Artar
+      misconception: faster-means-higher-pressure
+      feedback: >-
+        Sezgi böyle der: "sıkışan akışkanın basıncı artar". Oysa su sıkışmaz;
+        dar yerden aynı debiyi geçirmek için hızlanmak zorundadır. Onu
+        hızlandıran, arkasındaki yüksek basınç ile önündeki düşük basınç
+        arasındaki farktır. Yani boğazda basınç düşer.
+    - id: azalir
+      label: Azalır
+      correct: true
+      feedback: >-
+        Akışkan boğaza girerken hızlanır; hızlanabilmesi için arkasındaki
+        basıncın önündekinden büyük olması gerekir. Boğazda basınç düşer.
+    - id: degismez
+      label: Değişmez
+      feedback: >-
+        Değişmeseydi akışkanı boğaza doğru hızlandıracak net bir kuvvet
+        olmazdı. Hız arttığına göre bir basınç farkı olmak zorunda: boğazda
+        basınç düşer.
+
+sim:
+  component: venturi
+  defaults: { fluid: water, v1: 2, a2: 50, p1: 50000, loss: false }
+  primary: [a2, v1, fluid]
+  secondary: [p1, loss]
+  demo: { param: a2, to: 12.5, durationMs: 2600 }
+  presets:
+    - id: duz-boru
+      label: Düz boru
+      description: Daralma yok; hız ve basınç her kesitte aynı.
+      values: { fluid: water, v1: 2, a2: 50, p1: 50000, loss: false }
+    - id: venturimetre
+      label: Venturimetre
+      description: Su; boğaz çapı girişin yarısı (alan oranı 4).
+      values: { fluid: water, v1: 2, a2: 12.5, p1: 50000, loss: false }
+    - id: karburator
+      label: Karbüratör
+      description: Hava; girişte atmosfer basıncı. Boğazdaki vakum yakıtı emer.
+      values: { fluid: air, v1: 4, a2: 5, p1: 0, loss: false }
+  challenges:
+    - id: vakum
+      goal: Boğazdaki basıncı atmosfer basıncının altına düşür.
+      hint: Gösterge basıncı sıfırın altına inmeli. Boğazı daralt ya da giriş hızını artır.
+      conditions:
+        - { quantity: p2, op: lt, value: 0 }
+      success: >-
+        Boğaz artık dışarıdan içeri emiyor. Karbüratör ve boya tabancası tam
+        olarak bunu kullanır: boğaza açılan ince bir kanaldan yakıt ya da boya
+        akışa çekilir.
+      unlocks: karburator
+    - id: cap-yari
+      goal: Boğaz çapını giriş çapının yarısına indir (d₂/d₁ = 0,50).
+      ask:
+        prompt: "Önce tahmin et: çap yarıya inerse boğazdaki hız kaç katına çıkar?"
+        options:
+          - { id: iki, label: 2 katına }
+          - { id: dort, label: 4 katına }
+          - { id: sekiz, label: 8 katına }
+        correct: dort
+        explanation: >-
+          Kesit alanı çapın karesiyle değişir: çap yarıya inerse alan dörtte
+          bire iner, süreklilik gereği hız 4 katına çıkar. Dinamik basınç ise
+          hızın karesiyle, yani 16 katına çıkar.
+      hint: "Çap oranı, alan oranının kareköküdür: d₂/d₁ = 0,50 için A₂ = A₁/4 = 12,5 cm²."
+      conditions:
+        - { quantity: diameterRatio, op: approx, value: 0.5, tolerance: 0.02 }
+      success: >-
+        Çap 1/2, alan 1/4, hız 4 kat, dinamik basınç 16 kat. Küçük bir daralma
+        büyük bir basınç düşüşü demektir.
+      unlocks: venturimetre
+    - id: kavitasyon
+      goal: Akışkan su iken boğazda kavitasyona ulaş (mutlak basınç 2,3 kPa'nın altına insin).
+      hint: >-
+        Mutlak basınç = gösterge basıncı + 101,3 kPa. Boğazı iyice daralt;
+        gerekirse giriş hızını artır ya da giriş basıncını düşür.
+      conditions:
+        - { quantity: fluid, op: is, value: water }
+        - { quantity: cavitating, op: is, value: true }
+      success: >-
+        Bu basınçta su oda sıcaklığında kaynar: buhar kabarcıkları oluşur,
+        basınç yeniden yükselince şiddetle çökerler. Pompa çarklarını ve gemi
+        pervanelerini oyan kavitasyon budur. Bu noktadan sonra Bernoulli
+        denklemi tek başına geçerli değildir.
+      unlocks: kavitasyon
+
+formulas:
+  - id: bernoulli
+    label: Bernoulli denklemi (basınç biçimi)
+    latex: '\st{p} + \dy{\tfrac{1}{2}\rho v^2} + \el{\rho g z} = \text{sabit}'
+    note: >-
+      Aynı akım çizgisi boyunca. Her terim Pa birimindedir: birim hacim başına
+      enerji. Yatay boruda yükseklik terimi iki tarafta aynıdır ve sadeleşir.
+  - id: head
+    label: Yük (head) biçimi
+    latex: '\st{\frac{p}{\rho g}} + \dy{\frac{v^2}{2g}} + \el{z} = H'
+    note: Aynı denklemin ρg'ye bölünmüş hali. Her terim metre birimindedir; boru hesaplarında bu biçim kullanılır.
+  - id: continuity
+    label: Süreklilik (sıkıştırılamaz akış)
+    latex: 'A_1 v_1 = A_2 v_2'
+    note: Bernoulli tek başına yetmez; hızı kesit alanına bağlayan denklem budur.
+  - id: stagnation
+    label: Durma (toplam) basıncı
+    latex: 'p_0 = \st{p} + \dy{\tfrac{1}{2}\rho v^2}'
+    note: Akışkan bir noktada durdurulursa dinamik basıncın tamamı statik basınca dönüşür. Pitot tüpü bunu ölçer.
+
+assumptions:
+  - Kararlı akış (bir noktadaki hız ve basınç zamanla değişmiyor)
+  - Sıkıştırılamaz akışkan (gazlarda Ma < 0,3)
+  - Sürtünmesiz akış (viskoz kayıplar ihmal ediliyor)
+  - Aynı akım çizgisi üzerindeki iki nokta
+  - Arada pompa, türbin ya da ısı alışverişi yok
+
+derivation:
+  - title: Akım çizgisi boyunca Newton'un ikinci yasası
+    latex: '\rho\, v \frac{dv}{ds} = -\frac{dp}{ds} - \rho g \frac{dz}{ds}'
+    text: >-
+      Küçük bir akışkan parçacığına akım çizgisi yönünde iki kuvvet etkir:
+      basınç farkı ve ağırlığın bu yöndeki bileşeni. Kararlı akışta parçacığın
+      ivmesi v·dv/ds'dir. Sürtünme kuvveti yok sayıldı.
+  - title: ds ile çarp ve düzenle
+    latex: 'dp + \rho\, v\, dv + \rho g\, dz = 0'
+    text: Bu, akım çizgisi boyunca Euler denklemidir. Henüz yoğunluk hakkında bir kabul yapılmadı.
+  - title: Yoğunluk sabitken integre et
+    latex: 'p + \tfrac{1}{2}\rho v^2 + \rho g z = \text{sabit}'
+    text: Sıkıştırılamazlık kabulü burada girer. Sabit, her akım çizgisi için ayrı bir değerdir.
+  - title: Ne anlama geliyor?
+    latex: '\frac{p_1}{\rho g} + \frac{v_1^2}{2g} + z_1 = \frac{p_2}{\rho g} + \frac{v_2^2}{2g} + z_2 + h_L'
+    text: >-
+      Bernoulli denklemi, yalnızca yukarıdaki kısıtlar altında mekanik
+      enerjinin korunumudur. Gerçek akışta sürtünme mekanik enerjiyi ısıya
+      çevirir; o zaman yük kaybı (h_L) terimli enerji denklemi kullanılır.
+
+breaks:
+  - condition: Gaz hızlıysa (Ma > 0,3)
+    why: Yoğunluk belirgin biçimde değişir; sıkıştırılabilir akış bağıntıları gerekir. Simülasyonda havayı seçip boğazı daraltarak bu uyarıyı görebilirsin.
+  - condition: Viskoz etkiler önemliyse
+    why: Uzun borularda ve sınır tabakada sürtünme toplam basıncı düşürür. Yük kaybı Darcy-Weisbach bağıntısıyla hesaplanır. Simülasyondaki "Gerçek akışkan" anahtarı bunun en basit halini gösterir.
+  - condition: Noktalar farklı akım çizgilerindeyse
+    why: Dönümlü (girdaplı) akışta denklemdeki sabit her akım çizgisi için farklıdır.
+  - condition: Arada pompa ya da türbin varsa
+    why: Makine akışkana enerji ekler ya da akışkandan enerji çeker; denkleme iş terimi girer.
+  - condition: Akış kararsızsa
+    why: Vana aniden kapanınca oluşan su darbesi bir basınç dalgasıdır; Bernoulli denklemiyle hesaplanamaz.
+  - condition: Basınç buhar basıncına inerse
+    why: Sıvı kaynar (kavitasyon); akış artık tek fazlı değildir ve basınç daha fazla düşemez.
+
+applications:
+  - id: venturimetre
+    title: Venturimetre
+    verdict: genuine
+    preset: venturimetre
+    description: Giriş ile boğaz arasındaki basınç farkı ölçülür; süreklilik ve Bernoulli birlikte debiyi verir. Hareketli parçası yoktur, kalıcı kaybı düşüktür.
+  - id: pitot
+    title: Pitot tüpü
+    verdict: genuine
+    description: Akışa bakan ucunda akışkan durur ve basınç p₀ = p + ½ρv² değerine çıkar. Durma basıncı ile statik basınç arasındaki fark hızı verir; uçakların hız göstergesi böyle çalışır.
+  - id: karburator
+    title: Karbüratör ve boya tabancası
+    verdict: genuine
+    preset: karburator
+    description: Hava dar bir boğazdan geçerken basıncı atmosferin altına iner; boğaza açılan kanaldan yakıt ya da boya akışa emilir.
+  - id: kavitasyon
+    title: Kavitasyon
+    verdict: genuine
+    description: Pompa girişinde ya da pervane kanadında hız artınca basınç buhar basıncına inebilir. Oluşan kabarcıklar çökerken metali oyar; pompa seçiminde NPSH hesabı bunu önlemek içindir.
+  - id: kanat
+    title: Uçak kanadı
+    verdict: partial
+    description: Üst yüzeydeki hızlı akış ve düşük basınç Bernoulli denklemiyle tutarlıdır. Ama denklem havanın neden üstte hızlandığını söylemez; "eşit geçiş süresi" açıklaması ise yanlıştır.
+  - id: uflenen-kagit
+    title: Üflenen kâğıt şeridi
+    verdict: misattributed
+    description: Sık sık Bernoulli deneyi diye gösterilir. Ağızdan çıkan jet atmosfer basıncındadır; kâğıdı kaldıran, eğri yüzeyi izleyen akışın (Coanda etkisi) yarattığı akım çizgisine dik basınç farkıdır.
+
+misconceptions:
+  - faster-means-higher-pressure
+  - velocity-causes-low-pressure
+  - equal-transit-time
+  - always-valid
+
+worked:
+  title: "Çözümlü örnek: senin ayarlarınla"
+  intro: Simülasyondaki o anki değerlerle adım adım çözelim. Kaydırıcıları değiştirdikçe buradaki sayılar da güncellenir.
+  steps:
+    - title: Verilenler
+      text: "ρ = {{rho}}, v₁ = {{v1}}, A₁ = {{a1}}, A₂ = {{a2}}, p₁ = {{p1}} (gösterge)."
+    - title: "Süreklilik: boğazdaki hız"
+      latex: 'v_2 = v_1 \,\frac{A_1}{A_2}'
+      text: "v₂ = {{v1}} × {{areaRatio}} = {{v2}}"
+    - title: "Bernoulli: boğazdaki basınç"
+      latex: 'p_2 = p_1 + \tfrac{1}{2}\rho\,(v_1^2 - v_2^2)'
+      text: "Dinamik basınç girişte {{dyn1}}, boğazda {{dyn2}}. Buna göre p₂ = {{p1}} + {{dyn1}} − {{dyn2}} = {{p2}}"
+    - title: Yorum
+      text: "Basınç düşüşü Δp = {{deltaP}}. Bu, {{headDrop}} yüksekliğindeki bir akışkan sütununun basıncına eşittir."
+  faded:
+    title: Sıra sende
+    prompt: Hava (ρ = 1,2 kg/m³), çapı 50 mm olan bir borudan 10 m/s hızla akıyor. Boğaz çapı 25 mm. İpucu kullanmadan çözmeyi dene.
+    given: { fluid: air, v1: 10, a2: 12.5, p1: 0, loss: false }
+    fields:
+      - id: v2
+        label: Boğazdaki hız v₂
+        unit: m/s
+        quantity: v2
+        hint: Çap yarıya indi. Kesit alanı kaçta kaça indi? Hız aynı oranda artar.
+      - id: dp
+        label: Basınç düşüşü Δp
+        unit: Pa
+        quantity: deltaP
+        hint: "Δp = ½ρ(v₂² − v₁²). Hava için ρ = 1,2 kg/m³."
+      - id: mach
+        label: Boğazdaki Mach sayısı (ses hızı 343 m/s)
+        quantity: mach2
+        tolerance: 0.06
+        hint: "Ma = v₂ / 343. Sonuç 0,3'ün altındaysa sıkıştırılamazlık kabulü makuldür."
+
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 5: Bernoulli ve enerji denklemleri."
+  - title: "White, F. M. Fluid Mechanics. Bölüm 3: Integral relations for a control volume."
+  - title: "NASA Glenn Research Center: Bernoulli's Equation"
+    url: https://www.grc.nasa.gov/www/k-12/airplane/bern.html
+  - title: "Weltner, K., Ingelman-Sundberg, M. Misinterpretations of Bernoulli's Law."
+  - title: "ISO 5167-4: Venturi tüpleri (kalıcı basınç kaybı aralığı için)"
+status: review
+reviewedBy: []
+updated: 2026-11-28
+version: 1
+---
+
+Yukarıdaki boruda akışkan soldan sağa akıyor. Girişte hız <Canli id="v1" />, boğazda <Canli id="v2" />. Borudan birim zamanda geçen akışkan miktarı (debi, <Canli id="q" />) her kesitte aynı olmak zorunda; çünkü akışkan sıkışmıyor ve boruda birikemiyor. Bu yüzden kesit daraldıkça hız artar: $A_1 v_1 = A_2 v_2$.
+
+Peki akışkanı boğaza doğru **hızlandıran** nedir? Bir akışkan parçacığı ancak üzerine net kuvvet etkirse hızlanır. Borunun içinde bu kuvveti basınç farkı sağlar: parçacığın arkasındaki basınç önündekinden büyüktür. Yani hızın arttığı yönde basınç düşmek zorundadır. Şu an girişte <Canli id="p1" />, boğazda <Canli id="p2" /> okunuyor.
+
+Bernoulli denklemi bu alışverişin muhasebesidir. Statik basınç $p$ ile dinamik basınç $\tfrac{1}{2}\rho v^2$ toplamı akım çizgisi boyunca sabit kalır (burada <Canli id="total" />): biri artarsa diğeri aynı miktarda azalır. Simülasyondaki sütunlarda mavi dilim küçülürken turuncu dilimin aynı miktarda büyüdüğünü görürsün. Toplam değişmez, yalnızca el değiştirir.
+
+Dikkat: "hız arttığı için basınç düşer" demek nedenselliği ters kurar. İkisi birlikte değişir; hızlanmayı başlatan şey basınç farkıdır.

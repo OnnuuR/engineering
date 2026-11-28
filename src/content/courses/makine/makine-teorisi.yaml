@@ -1,0 +1,16 @@
+canonical_id: me.theory-of-machines
+discipline: makine
+title: "Makine Teorisi"
+title_en: "Theory of Machines"
+summary: "Mekanizmaların kinematiği ve dinamiği: dört çubuk, kam, dişli ve dengeleme."
+order: 7
+status: planned
+requires:
+  - makine/dinamik
+highlights:
+  - { tr: "Serbestlik derecesi: Grübler", en: "Degrees of freedom: Grübler" }
+  - { tr: "Dört çubuk mekanizması ve Grashof", en: "Four-bar linkage and Grashof" }
+  - { tr: "Kam profilleri", en: "Cam profiles" }
+  - { tr: "Planet dişli sistemleri", en: "Planetary gear trains" }
+  - { tr: "Volan", en: "Flywheel" }
+  - { tr: "Dengeleme", en: "Balancing" }
