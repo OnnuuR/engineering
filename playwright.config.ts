@@ -1,6 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+/**
+ * Önizleme, geliştirme sunucusundan (4321) ayrı bir kökende çalışır. Servis
+ * çalışanı kökene bağlıdır; aynı port kullanılsaydı önizlemede kurulan
+ * çalışan `pnpm dev` isteklerine eski derlemeyi sunardı.
+ * `E2E_PORT` yalnızca aynı makinede birden çok çalışma ağacı test edilirken gerekir.
+ */
+const PORT = Number(process.env.E2E_PORT ?? 4322);
 
 /**
  * Uçtan uca testler derlenmiş siteye karşı çalışır (`pnpm build` sonrası).
@@ -23,7 +29,9 @@ export default defineConfig({
     { name: 'mobil', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `pnpm preview --port ${PORT}`,
+    // `--ignore-lock`: Astro 7 bazı kabuklarda önizlemeyi arka plana alıp ön
+    // plandaki süreci bitirir; Playwright bunu çökmüş sunucu sayar.
+    command: `pnpm exec astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

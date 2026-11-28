@@ -38,7 +38,7 @@ Geliştirme sunucusu `http://localhost:4321` adresinde açılır. Servis çalı�
 | --- | --- |
 | `pnpm dev` | Geliştirme sunucusu |
 | `pnpm build` | `dist/` altına statik site + `sw.js` |
-| `pnpm preview` | Derlenmiş siteyi yerelde sunar |
+| `pnpm preview` | Derlenmiş siteyi `http://localhost:4322` adresinde sunar. Geliştirme sunucusundan ayrı köken: servis çalışanı `pnpm dev` ile karışmaz |
 | `pnpm check` | Tip denetimi (Astro + Svelte) |
 | `pnpm test` | Birim testleri (Vitest) |
 | `pnpm test:e2e` | Uçtan uca testler (Playwright; önce `pnpm build`) |
