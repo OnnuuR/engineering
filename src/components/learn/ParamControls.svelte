@@ -62,7 +62,9 @@
     <div class="field">
       <label for="{uid}-{param.id}">
         <span>{param.label} <span class="symbol">{param.symbol}</span></span>
-        <output for="{uid}-{param.id}">{display(param)}</output>
+        <!-- <output> değil: o bir canlı bölgedir ve her adımda okunur; değeri ekran okuyucuya
+             zaten aria-valuetext söyler. -->
+        <span class="value" aria-hidden="true">{display(param)}</span>
       </label>
       <input
         id="{uid}-{param.id}"
@@ -78,7 +80,7 @@
     </div>
   {:else if param.kind === 'choice'}
     <!-- Yerel radyo düğmeleri: ok tuşlarıyla gezinme ve ekran okuyucu desteği tarayıcıdan gelir. -->
-    <fieldset class="field choice">
+    <fieldset class="field choice" aria-describedby={hint ? `${uid}-${param.id}-hint` : undefined}>
       <legend>{param.label}</legend>
       <div class="segmented">
         {#each param.options as option (option.value)}
@@ -96,7 +98,7 @@
           </label>
         {/each}
       </div>
-      {#if hint}<p class="hint small muted">{hint}</p>{/if}
+      {#if hint}<p id="{uid}-{param.id}-hint" class="hint small muted">{hint}</p>{/if}
     </fieldset>
   {:else}
     <div class="field">
@@ -105,11 +107,12 @@
           type="checkbox"
           checked={$simParams[param.id] === true}
           {disabled}
+          aria-describedby={hint ? `${uid}-${param.id}-hint` : undefined}
           onchange={(event) => change(param.id, event.currentTarget.checked)}
         />
         <span>{param.label}</span>
       </label>
-      {#if hint}<p class="hint small muted">{hint}</p>{/if}
+      {#if hint}<p id="{uid}-{param.id}-hint" class="hint small muted">{hint}</p>{/if}
     </div>
   {/if}
 {/snippet}
@@ -118,9 +121,19 @@
   {#if presets.length > 0}
     <div class="presets" role="group" aria-label="Hazır ayarlar">
       {#each presets as preset (preset.id)}
-        <button type="button" class="chip" title={preset.description} {disabled} onclick={() => applyPreset(preset)}>
+        <!-- `title` yalnızca farede görünür; açıklama klavye ve ekran okuyucu için ayrıca bağlanır.
+             Bağlanan metin gizlidir: açıklama olarak okunur, akışta ikinci kez karşılaşılmaz. -->
+        <button
+          type="button"
+          class="chip"
+          title={preset.description}
+          aria-describedby={preset.description ? `${uid}-preset-${preset.id}` : undefined}
+          {disabled}
+          onclick={() => applyPreset(preset)}
+        >
           {preset.label}
         </button>
+        {#if preset.description}<span id="{uid}-preset-{preset.id}" hidden>{preset.description}</span>{/if}
       {/each}
       <button type="button" class="chip chip--ghost" {disabled} onclick={reset}>Sıfırla</button>
     </div>
@@ -156,8 +169,9 @@
     gap: 0.5rem;
   }
 
+  /* Etkileşimli öğelerin tümü en az 2.75rem (44 px): telefonda parmakla rahat tutulur. */
   .chip {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0.35rem 0.9rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -176,9 +190,11 @@
     color: var(--muted);
   }
 
+  /* Satır aralığı dar: 44 px'lik kaydırıcı kutusunun kendi iç boşluğu aralığın kalanını verir.
+     Böylece telefonda tuval ile iki ana kaydırıcı aynı ekrana sığmayı sürdürür. */
   .fields {
     display: grid;
-    gap: 1rem 1.5rem;
+    gap: 0.625rem 1.5rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   }
 
@@ -201,7 +217,7 @@
     font-weight: 500;
   }
 
-  output {
+  .value {
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     white-space: nowrap;
@@ -209,7 +225,7 @@
 
   input[type='range'] {
     width: 100%;
-    height: 2rem;
+    height: 2.75rem;
     margin: 0;
     accent-color: var(--accent);
     cursor: pointer;
@@ -243,7 +259,7 @@
     place-items: center;
     /* Genel `label` kuralındaki space-between ızgara sütununu sola yaslar; etiket ortalanmalı. */
     justify-content: center;
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     margin: 0;
     border-radius: 6px;
     font-weight: 600;
@@ -274,7 +290,7 @@
   .toggle {
     justify-content: flex-start;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     cursor: pointer;
   }
 

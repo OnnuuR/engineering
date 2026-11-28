@@ -367,7 +367,9 @@
     align-items: center;
     flex: 1 1 10rem;
     max-width: 16rem;
-    border: 2px solid var(--border);
+    /* Girdi alanını zeminden ayıran tek şey kenarlığıdır; --border ile kontrast 1,5:1'de kalır.
+       Belirteç tanımlı değilse bildirim geçersiz sayılıp kenarlık tümden kaybolmasın diye yedek var. */
+    border: 2px solid var(--field-border, var(--muted));
     border-radius: var(--radius-sm);
     background: var(--surface-2);
   }
@@ -434,10 +436,16 @@
   textarea {
     width: 100%;
     padding: 0.65rem 0.8rem;
-    border: 2px solid var(--border);
+    border: 2px solid var(--field-border, var(--muted));
     border-radius: var(--radius-sm);
     background: var(--surface-2);
     resize: vertical;
+  }
+
+  /* Yer tutucu bilgi taşıyor ("yalnızca bu cihazda saklanır"); tarayıcının soluk grisi okunmuyor. */
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
   }
 
   textarea:focus {

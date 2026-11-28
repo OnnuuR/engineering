@@ -42,6 +42,13 @@ export const simPinned = atom<string | null>(null);
 /** Tahmin kapısı açıldı mı? Simülasyon cevap verilene dek kilitlidir. */
 export const simGateOpen = atom<boolean>(false);
 
+/**
+ * Ada dışından gelen kullanıcı eylemlerinin sayacı (ör. kartlardaki "Simülasyonda
+ * göster"). Laboratuvar bunu dinler: gösteriyi durdurur ve görevleri etkinleştirir.
+ * Ada içindeki kontroller aynı işi doğrudan `oninteract` ile yapar.
+ */
+export const simUserAction = atom(0);
+
 /** Görevlerle açılan gerçek dünya kartlarının kimlikleri */
 export const simUnlocked = atom<ReadonlyArray<string>>([]);
 
@@ -80,6 +87,34 @@ export function setParam(id: string, value: ParamValue): void {
 export function resetParams(): void {
   requireSim();
   paramsInternal.set(initialDefaults);
+}
+
+/**
+ * Ada dışındaki bir betikten gelen kullanıcı değişikliği. Tahmin kapısı kapalıyken
+ * hiçbir şey yapmaz ve `false` döner: kilitli simülasyon arkadan değiştirilemez.
+ */
+export function userSetParams(patch: SimParams): boolean {
+  if (!simGateOpen.get()) return false;
+  // Dinleyiciler değişiklikten önce çalışmalı: süren gösteri durmazsa yeni değeri ezer.
+  simUserAction.set(simUserAction.get() + 1);
+  setParams(patch);
+  return true;
+}
+
+/**
+ * Sayısal parametreyi kaydırıcının adımına oturtur. Gösteri animasyonu ara değerler
+ * yazar; yarıda kesilince depo adım dışı bir değerde kalırsa, değerini kendisi adıma
+ * yuvarlayan kaydırıcı ile okumalar birbirini tutmaz.
+ */
+export function snapParam(id: string): void {
+  const sim = requireSim();
+  const params = paramsInternal.get();
+  const value = params[id];
+  if (typeof value !== 'number' || !Number.isFinite(value)) return;
+  const { min, step } = sim.range(id, params);
+  // toPrecision: 0,1 gibi adımlarda kayan nokta artığını (3,0000000000000004) temizler.
+  const snapped = Number((min + Math.round((value - min) / step) * step).toPrecision(12));
+  if (snapped !== value) setParam(id, snapped);
 }
 
 export function unlock(id: string): void {

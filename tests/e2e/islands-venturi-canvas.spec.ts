@@ -26,9 +26,9 @@ const CARBURETOR: VenturiParams = { fluid: 'air', v1: 4, a2: 5, p1: 0, loss: fal
 async function openGate(page: Page): Promise<void> {
   await page.goto(CONCEPT);
   await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-  // Hareket azaltılmışken gösteri, kısa bir gecikmeden sonra boğazı doğrudan 20 cm²'ye getirir.
-  await expect(throatSlider(page)).toHaveValue('20');
+  // Gösteri, çizim ekrana girince oynar; hareket azaltılmışken boğazı doğrudan 20 cm²'ye getirir.
   await canvas(page).scrollIntoViewIfNeeded();
+  await expect(throatSlider(page)).toHaveValue('20');
 }
 
 /** Tuvalin CSS boyutundan, çizimin kullandığı yerleşim. */

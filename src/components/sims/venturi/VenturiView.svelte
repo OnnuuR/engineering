@@ -303,7 +303,8 @@
 </script>
 
 <div class="view">
-  <div class="stage" bind:this={container} style:height="{size.height || 320}px">
+  <!-- `data-sim-stage`: laboratuvar, gösteriyi bu alan ekrana girince başlatır (ConceptLab). -->
+  <div class="stage" data-sim-stage bind:this={container} style:height="{size.height || 320}px">
     <!-- Resim rolü kapsayıcıda değil tuvaldedir: resmin içinde düğme (tutamaç) olamaz.
          Tuval etkileşimli değildir; Svelte'in uyarısı burada yanlış alarmdır. -->
     <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
@@ -331,7 +332,12 @@
   </div>
 
   <div class="toolbar">
-    <p class="small muted">Boğazı daraltmak için tutamacı sürükle.</p>
+    <!-- Tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
+         aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
+         tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
+    <p class="small muted">
+      Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da aşağıdaki kaydırıcıyı kullan</span>.
+    </p>
     {#if !locked && !reducedMotion}
       <!-- Duraklatılınca akış, hareket azaltılmış kipteki hız oklarıyla gösterilir. -->
       <button type="button" class="motion-toggle" onclick={() => (paused = !paused)}>

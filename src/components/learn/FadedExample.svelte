@@ -179,7 +179,9 @@
     align-items: center;
     flex: 1 1 10rem;
     max-width: 16rem;
-    border: 2px solid var(--border);
+    /* Girdi alanını zeminden ayıran tek şey kenarlığıdır; --border ile kontrast 1,5:1'de kalır.
+       Belirteç tanımlı değilse bildirim geçersiz sayılıp kenarlık tümden kaybolmasın diye yedek var. */
+    border: 2px solid var(--field-border, var(--muted));
     border-radius: var(--radius-sm);
     background: var(--surface-2);
   }
@@ -234,13 +236,15 @@
   }
 
   .link {
-    min-height: 2rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     padding: 0.25rem 0;
     border: 0;
     background: none;
     color: var(--accent);
     font-size: 0.9rem;
     font-weight: 600;
+    text-align: start;
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;

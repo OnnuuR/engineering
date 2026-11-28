@@ -27,6 +27,8 @@
   <div class="options">
     {#each predict.options as option (option.id)}
       {@const isChosen = option.id === chosen}
+      <!-- `disabled` değil `aria-disabled`: kapanan düğme odağı <body>'ye düşürür, ekran okuyucu
+           kullanıcısı yerini kaybeder. Cevaplanmış kapıda tıklamayı `onchoose` zaten yok sayar. -->
       <button
         type="button"
         class="option"
@@ -34,7 +36,7 @@
         class:correct={answered && option.correct}
         class:wrong={isChosen && !option.correct}
         aria-pressed={isChosen}
-        disabled={answered}
+        aria-disabled={answered}
         onclick={() => onchoose(option.id)}
       >
         {option.label}
@@ -97,11 +99,11 @@
     cursor: pointer;
   }
 
-  .option:hover:not(:disabled) {
+  .option:hover:not([aria-disabled='true']) {
     border-color: var(--accent);
   }
 
-  .option:disabled {
+  .option[aria-disabled='true'] {
     cursor: default;
     opacity: 0.6;
   }

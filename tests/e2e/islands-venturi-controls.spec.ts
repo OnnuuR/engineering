@@ -193,6 +193,7 @@ test.describe('hareket azaltılmış', () => {
 
   test('tuval kendi başına bir resimdir; etiketi durumu anlatır, tutamaç resmin içinde değildir', async ({ page }) => {
     await openGate(page);
+    await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
     await expect(page.getByRole('img', { name: /^Venturi borusu: .*boğazda hızlanır/ })).toBeVisible();
     await expect(stage(page)).not.toHaveAttribute('role');
     await expect(page.locator('[role="img"] button, [role="img"] [tabindex]')).toHaveCount(0);
@@ -270,8 +271,8 @@ test.describe('animasyonlu', () => {
     expect(await framesDuring(page, 600)).toBeLessThanOrEqual(1);
 
     await page.getByRole('button', { name: 'Azalır', exact: true }).click();
+    await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
     await expect(live(page, 'a2')).toHaveText('20,0 cm²'); // gösteri bitti
-    await stage(page).scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     expect(await framesDuring(page, 600)).toBeGreaterThan(10);
 
@@ -287,8 +288,8 @@ test.describe('animasyonlu', () => {
   test('akış duraklatılıp sürdürülebilir', async ({ page }) => {
     await countFrames(page);
     await openGate(page);
+    await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
     await expect(live(page, 'a2')).toHaveText('20,0 cm²'); // gösteri bitti
-    await stage(page).scrollIntoViewIfNeeded();
 
     const pause = page.getByRole('button', { name: 'Akışı duraklat' });
     await expect(pause).toBeVisible();
