@@ -4,10 +4,10 @@ sticky:
     text: "Hız 2 katına çıkarsa dinamik basınç 4 katına çıkar. Boru çapını yarıya indir: hız 4 kat, dinamik basınç 16 kat."
   - id: s2
     kind: magnitude
-    text: "Su için 1 m/s ≈ 0,5 kPa, 10 m/s ≈ 50 kPa. Hava için 10 m/s yalnızca ≈ 60 Pa. Kanatların büyük olmasının sebebi bu."
+    text: "Dinamik basınç: suda 1 m/s'de ≈ 0,5 kPa, 10 m/s'de ≈ 50 kPa; havada 10 m/s'de yalnızca ≈ 60 Pa. Uçak kanatlarının bu kadar büyük olmasının sebebi bu."
   - id: s3
     kind: mechanism
-    text: "Basınç farkı akışkanı hızlandırır; hızlandığı yerde basınç düşüktür. Sebep sıkışma değildir."
+    text: "Basınç farkı akışkanı hızlandırır; akışkan hızlanırken basıncı düşer. Sebep sıkışma değildir."
 
 flashcards:
   - id: f1
@@ -15,7 +15,7 @@ flashcards:
     back: "p + ½ρv² + ρgz = sabit (aynı akım çizgisi boyunca). p: statik basınç, ½ρv²: dinamik basınç, ρgz: yükseklik terimi."
   - id: f2
     front: Bernoulli denklemi hangi varsayımlar altında geçerlidir?
-    back: "Kararlı, sıkıştırılamaz (gazda Ma < 0,3) ve sürtünmesiz akış; aynı akım çizgisi; arada pompa ya da türbin yok."
+    back: "Daimi, sıkıştırılamaz (gazda Ma < 0,3) ve sürtünmesiz akış; aynı akım çizgisi; arada pompa ya da türbin yok."
   - id: f3
     front: Venturi boğazında hız ve basınç nasıl değişir? Neden?
     back: "Hız artar (süreklilik: A₁v₁ = A₂v₂), statik basınç düşer. Akışkanı boğaza doğru hızlandıran şey basınç farkıdır."
@@ -23,7 +23,7 @@ flashcards:
     front: Boru çapı yarıya inerse hız ve dinamik basınç kaç katına çıkar?
     back: "Hız 4 kat (alan dörtte bire iner), dinamik basınç 16 kat (hızın karesiyle artar)."
   - id: f5
-    front: 10 m/s hızın dinamik basıncı su için yaklaşık kaçtır? Hava için?
+    front: 10 m/s hızda dinamik basınç su için yaklaşık ne kadardır? Hava için?
     back: "Su: ½·1000·10² = 50 kPa. Hava: ½·1,2·10² = 60 Pa. Arada yaklaşık 800 kat fark var."
 
 quiz:
@@ -42,7 +42,7 @@ quiz:
     explanation: Su sıkışmaz. Dar kesitten aynı debi geçeceği için hızlanır; hızlanması için arkasındaki basınç önündekinden büyük olmalıdır.
   - id: q2
     type: numeric
-    prompt: "Simülasyondaki şu anki ayarlarında A₁/A₂ = {{areaRatio}}. Boğazdaki dinamik basınç, giriştekinin kaç katıdır?"
+    prompt: "Simülasyondaki şu anki ayarlarınla A₁/A₂ = {{areaRatio}}. Boğazdaki dinamik basınç, giriştekinin kaç katıdır?"
     answer: { quantity: dynRatio, given: live }
     tolerance: 0.05
     unit: kat
@@ -69,31 +69,31 @@ quiz:
     explanation: Eşit geçiş süresi diye bir zorunluluk yoktur. Üstteki hava daha da hızlıdır ve arka kenara önce varır. Bernoulli denklemi düşük hızdaki havada geçerlidir; yanlış olan, hızlanmanın gerekçesidir.
   - id: q5
     type: choice
-    prompt: Bir kompresör çıkışında hava 200 m/s hızla akıyor. Bernoulli denklemini kullanmak isteyen biri hangi varsayımı ihlal eder?
+    prompt: Bir rüzgâr tünelinde hava 200 m/s hızla akıyor. Bernoulli denklemini kullanmak isteyen biri hangi varsayımı ihlal eder?
     options:
       - id: a
-        label: "Kararlı akış"
+        label: "Daimi akış"
       - id: b
-        label: "Sıkıştırılamaz akışkan"
+        label: "Sıkıştırılamaz akış"
       - id: c
         label: "Aynı akım çizgisi"
       - id: d
         label: "Hiçbirini; denklem her hızda geçerlidir"
     correct: b
     misconception: always-valid
-    explanation: "200 m/s yaklaşık Ma = 0,58 eder. Ma > 0,3 olduğunda havanın yoğunluğu belirgin biçimde değişir; sıkıştırılabilir akış bağıntıları gerekir."
+    explanation: "Ses hızı yaklaşık 343 m/s olduğundan 200 m/s yaklaşık Ma = 0,58 eder. Ma > 0,3 olduğunda havanın yoğunluğu belirgin biçimde değişir; sıkıştırılabilir akış bağıntıları gerekir."
   - id: q6
     type: choice
-    prompt: Venturi boğazında basıncın düşük, hızın yüksek olmasını en doğru hangisi açıklar?
+    prompt: Venturi boğazında basıncın düşük, hızın yüksek olmasını aşağıdakilerden hangisi en doğru biçimde açıklar?
     options:
       - id: a
         label: "Hız arttığı için basınç düşer; hız neden, basınç sonuçtur"
       - id: b
         label: "Giriş ile boğaz arasındaki basınç farkı akışkanı hızlandırır; hız ve basınç birlikte değişir"
       - id: c
-        label: "Akışkan parçacıkları boğazda birbirinden uzaklaştığı için basınç düşer"
+        label: "Akışkan boğazda seyreldiği (yoğunluğu düştüğü) için basınç düşer"
     correct: b
     misconception: velocity-causes-low-pressure
-    explanation: Newton'un ikinci yasası gereği parçacığı hızlandıran net kuvvettir; bu kuvveti basınç farkı sağlar. Sıkıştırılamaz akışta parçacıklar birbirinden uzaklaşmaz.
+    explanation: Newton'un ikinci yasası gereği parçacığı hızlandıran net kuvvettir; bu kuvveti basınç farkı sağlar. Sıkıştırılamaz akışta yoğunluk değişmez; parçacıklar akış yönünde aralanır ama yanlardan birbirine yaklaşır, birim hacimdeki madde miktarı aynı kalır. Basıncı düşüren şey seyrelme değildir.
 
 selfExplainPrompt: Boğazdaki basınç sütunu neden düştü? Bir cümleyle, kendi kelimelerinle yaz.

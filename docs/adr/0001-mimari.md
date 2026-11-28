@@ -29,7 +29,7 @@ Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıld
 
 **Node 24.** ts-fsrs 6 ve Capacitor 9 (sürüm adayı) Node 24 istiyor. Astro 7 için 22.23 yeterdi.
 
-**GSAP henüz yok.** Tahmin kapısından sonraki gösteri, bir parametrenin hedefe yumuşakça kaydırılmasıdır ve 15 satırla çözülür. GSAP, ilk çok vuruşlu anlatım sahnesi ve kısa video dışa aktarımı ile birlikte gelecek.
+**GSAP henüz yok.** Tahmin kapısından sonraki gösteri, bir parametrenin hedefe yumuşakça kaydırılmasıdır ve 15 satırla çözülür. GSAP, ilk çok adımlı (sıralı) anlatım sahnesi ve kısa video dışa aktarımı ile birlikte gelecek.
 
 **Tailwind yok.** Site az sayıda düzenden oluşuyor; tasarım belirteçleri `src/styles/global.css` içinde, bileşen stilleri kapsamlı (scoped). Bir bağımlılık ve bir yükseltme yükü eksik.
 

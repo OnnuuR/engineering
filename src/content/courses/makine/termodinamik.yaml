@@ -6,7 +6,7 @@ summary: "Enerji, entropi ve çevrimler. Isıl-akışkan gövdenin kökü."
 order: 2
 status: planned
 highlights:
-  - { tr: "P-v ve T-v diyagramları", en: "Phase diagrams" }
+  - { tr: "P-v ve T-v diyagramları", en: "P-v and T-v diagrams" }
   - { tr: "Sınır işi", en: "Boundary work" }
   - { tr: "Carnot çevrimi ve T-s diyagramı", en: "Carnot cycle and T-s diagram" }
   - { tr: "Rankine çevrimi", en: "Rankine cycle" }

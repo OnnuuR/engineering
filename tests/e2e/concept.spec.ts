@@ -131,7 +131,7 @@ test('quiz sonucu, tekrar kuyruğuna kayıt ve tekrar oturumu', async ({ page })
   await numeric.nth(1).press('Enter');
   await quiz.getByRole('button', { name: /Doğrudur; Bernoulli/ }).click(); // yanılgı
   await expect(quiz.getByText('Yaygın yanılgı: Eşit geçiş süresi')).toBeVisible();
-  await quiz.getByRole('button', { name: 'Sıkıştırılamaz akışkan' }).click();
+  await quiz.getByRole('button', { name: 'Sıkıştırılamaz akış', exact: true }).click();
   await quiz.getByRole('button', { name: /Giriş ile boğaz arasındaki/ }).click();
   await expect(quiz.locator('.result h3')).toHaveText('5 / 6 doğru');
 

@@ -13,12 +13,12 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | İçerik şeması, taksonomi (12 ders), derleme anında içerik doğrulama | Hazır |
 | Bernoulli Denklemi sayfası (tahmin kapısı, Venturi simülasyonu, görevler, türetim, yanılgılar, çözümlü örnek, quiz) | Hazır, **hakem bekliyor** |
 | Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
-| PWA: manifest, simgeler, çevrimdışı çalışan servis çalışanı | Hazır |
+| PWA: manifest, simgeler, çevrim dışı çalışan servis çalışanı | Hazır |
 | Birim testleri (90) ve uçtan uca testler (masaüstü + mobil) | Hazır |
 | Android paketi (TWA) | Adımlar yazılı, alan adı ve Play hesabı bekliyor: [docs/android.md](docs/android.md) |
 | Arama, site haritası, paylaşım görselleri, İngilizce, kısa video dışa aktarımı | Planlandı, henüz yok |
 
-Bernoulli sayfasının durumu bilinçli olarak `review`: sayısal sonuçlar birim testli fizik modelinden gelir, ama anlatım henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez.
+Bernoulli sayfasının durumu bilinçli olarak `review`: simülasyon, çözümlü örnek ve hesaplanan cevaplar birim testli fizik modelinden gelir, ama anlatım ve metindeki sabit sayılar henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez.
 
 ## Çalıştırma
 
@@ -88,7 +88,7 @@ tests/unit  tests/e2e
 Üç ilke:
 
 1. **İçerik veridir.** Kavram sayfası bir MDX dosyası ve bir YAML dosyasıdır. Sayfa düzenini şablon belirler; yazar sırayı bozamaz.
-2. **Sayılar elle yazılmaz.** Çözümlü örnek ve quiz cevapları derleme anında fizik modelinden hesaplanır. Model birim testlidir; içerikteki bir sayı modelle çelişemez.
+2. **Hesaplanan sayılar elle yazılmaz.** Çözümlü örnek, "Sıra sende" ve canlı quiz cevapları derleme anında fizik modelinden hesaplanır ve modelle çelişemez. Düz metindeki sabit sayılar (akılda kalacak veriler, sabit cevaplı quiz maddeleri) elle yazılır ve hakem kontrolüne tabidir.
 3. **Fizik ve içerik çerçeveden bağımsızdır.** `src/lib/physics` ve `src/content` Astro ya da Svelte bilmez. Çerçeve değişse de bu iki varlık kalır.
 
 ## Yeni kavram eklemek
@@ -119,8 +119,8 @@ Sözleşmenin iki yolu bilinçli olarak ayrıdır: `normalize` kullanıcı etkil
 
 ## Bilinen sınırlar
 
-- Tek kavram yayında. İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
-- Venturi modeli tek boyutlu, kararlı ve sıkıştırılamazdır. Geçersiz olduğu yerde (kavitasyon, Ma > 0,3) uyarı verir, sonucu düzeltmez.
-- "Gerçek akışkan" anahtarındaki kalıcı kayıp temsilidir: diferansiyel basıncın sabit %10'u.
+- Tek kavram hazır (hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
+- Venturi modeli tek boyutlu, daimi ve sıkıştırılamazdır. Geçersiz olduğu yerde (kavitasyon, Ma > 0,3) uyarı verir, sonucu düzeltmez.
+- "Gerçek akışkan" anahtarındaki kalıcı kayıp temsilidir: giriş-boğaz basınç farkının sabit %10'u. Boru sürtünmesi modellenmez; düz boruda kayıp sıfırdır.
 - Tekrar hatırlatması yok. PWA ve TWA yerel bildirim zamanlayamaz; bu, Capacitor aşamasının gerekçesidir.
 - Koyu tema tek temadır. Renkler `src/styles/global.css` içindeki belirteçlerdedir.
