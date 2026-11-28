@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { isWithinTolerance, parseUserNumber } from '@/lib/format';
+  import { tick } from 'svelte';
+  import { isWithinTolerance, joinValue, parseUserNumber } from '@/lib/format';
   import { getProgress, updateProgress } from '@/lib/progress';
-  import { formatById } from '@/lib/sim/display';
+  import { formatById, formatQuantity, liveTokens } from '@/lib/sim/display';
   import { initSim, simQuantities } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
+  import AnswerMark from './AnswerMark.svelte';
   import type { QuizItemView } from './types';
 
   /**
@@ -32,6 +33,8 @@
     invalid: boolean;
     /** Sayısal maddede kontrol anındaki doğru değer */
     expected?: number;
+    /** Cevap anında sorudaki canlı değerlerin metni (büyüklük kimliği -> metin) */
+    frozen?: Record<string, string>;
   }
 
   const uid = $props.id();
@@ -45,14 +48,25 @@
     Object.fromEntries(items.map((item) => [item.id, { raw: '', invalid: false }])),
   );
   // svelte-ignore state_referenced_locally
-  let selfExplain = $state(getProgress(conceptId).selfExplain ?? '');
-  let enrolled = $state<'unknown' | 'no' | 'yes'>('unknown');
+  const stored = getProgress(conceptId);
+  let selfExplain = $state(stored.selfExplain ?? '');
+  /** Önceki ziyarette bitirilen quizin sonucu. Cevaplar saklanmaz: yeniden hatırlamak işin kendisidir. */
+  const lastQuiz = stored.quiz;
+  /** Kavramın kartlarından tekrar kuyruğunda olmayanların sayısı; `null`: henüz sorulmadı. */
+  let missing = $state<number | null>(null);
   let enrollError = $state(false);
   let enrolling = $state(false);
+
+  let root = $state<HTMLElement>();
+  let reviewLink = $state<HTMLAnchorElement>();
+  /** Quiz ekrana yaklaştı mı? Ada sayfa açılır açılmaz canlanır; bu ise öğrencinin buraya indiğini söyler. */
+  let near = $state(false);
 
   const answered = $derived(items.filter((item) => answers[item.id]?.verdict !== undefined).length);
   const correct = $derived(items.filter((item) => answers[item.id]?.verdict === 'correct').length);
   const finished = $derived(answered === items.length);
+  /** Kendi cümlen ve kart kaydı: quiz bitince, daha önce bitirildiyse baştan görünür. */
+  const showAfter = $derived(finished || lastQuiz !== undefined);
 
   /** Soru metnini düz metin ve canlı değer parçalarına ayırır ({{id}} belirteçleri). */
   function segments(text: string): Array<{ text: string } | { live: string }> {
@@ -83,12 +97,25 @@
     updateProgress(conceptId, { quiz: { correct, total: items.length, at: new Date().toISOString() } });
   }
 
+  /**
+   * Hükmü yazar ve sorudaki canlı değerleri o anki halleriyle dondurur. Hüküm ve "doğru
+   * cevap" cevap anına aittir; soru simülasyonu izlemeyi sürdürseydi, öğrenci kaydırıcıyı
+   * oynatıp geri döndüğünde başka bir soruya verilmiş cevaba bakıyor olurdu.
+   */
+  function grade(item: QuizItemView, answer: Answer, verdict: Verdict): void {
+    if (sim) {
+      const quantities = simQuantities.get();
+      answer.frozen = Object.fromEntries(liveTokens(item.prompt).map((id) => [id, formatById(sim, quantities, id)]));
+    }
+    answer.verdict = verdict;
+    settle();
+  }
+
   function chooseOption(item: Extract<QuizItemView, { type: 'choice' }>, optionId: string): void {
     const answer = answers[item.id];
     if (!answer || answer.verdict) return;
     answer.raw = optionId;
-    answer.verdict = optionId === item.correct ? 'correct' : 'wrong';
-    settle();
+    grade(item, answer, optionId === item.correct ? 'correct' : 'wrong');
   }
 
   function checkNumeric(event: SubmitEvent, item: Extract<QuizItemView, { type: 'numeric' }>): void {
@@ -103,40 +130,76 @@
     }
     answer.invalid = false;
     answer.expected = expected;
-    answer.verdict = isWithinTolerance(given, expected, item.tolerance) ? 'correct' : 'wrong';
-    settle();
+    grade(item, answer, isWithinTolerance(given, expected, item.tolerance) ? 'correct' : 'wrong');
   }
 
   function expectedText(item: Extract<QuizItemView, { type: 'numeric' }>, answer: Answer): string {
     if (answer.expected === undefined) return '';
-    if ('live' in item.answer && sim && sim.quantities[item.answer.live]) {
-      return formatById(sim, { [item.answer.live]: answer.expected }, item.answer.live);
-    }
-    const text = String(Number(answer.expected.toFixed(3))).replace('.', ',');
-    return item.unit ? `${text} ${item.unit}` : text;
+    const meta = 'live' in item.answer ? sim?.quantities[item.answer.live] : undefined;
+    // Canlı cevap büyüklüğün kendi biçimiyle yazılır. Kendi birimi olan büyüklüğe (kPa, m/s)
+    // maddenin birimi ikinci kez eklenmez; birimsiz orana eklenir ("25,0 kat").
+    const text = meta
+      ? formatQuantity(meta, answer.expected)
+      : String(Number(answer.expected.toFixed(3))).replace('.', ',');
+    const ownUnit = meta !== undefined && (meta.kind !== 'number' || meta.unit !== undefined);
+    return joinValue({ value: text, unit: ownUnit ? '' : (item.unit ?? '') });
   }
 
-  function saveSelfExplain(): void {
-    updateProgress(conceptId, { selfExplain: selfExplain.trim() || undefined });
+  /** Sayısal alanın açıklaması: birim (varsa) ve geri bildirim. Ekran okuyucu ikisini de alanla birlikte okur. */
+  function describedBy(item: Extract<QuizItemView, { type: 'numeric' }>): string {
+    const feedback = `${uid}-${item.id}-fb`;
+    return item.unit ? `${uid}-${item.id}-unit ${feedback}` : feedback;
   }
 
-  // Dexie yalnızca gerektiğinde indirilir (quiz bitince ya da kayıt durumu sorulunca).
-  onMount(async () => {
-    try {
-      const { countEnrolled } = await import('@/lib/srs/db');
-      enrolled = (await countEnrolled(conceptId)) > 0 ? 'yes' : 'no';
-    } catch {
-      enrolled = 'no';
-    }
+  /**
+   * Her değişiklikte yazılır. Yalnızca odaktan çıkınca yazılsaydı, alan odaktayken sayfa
+   * yenilenir ya da sekme kapanırsa cümle kaybolurdu.
+   */
+  function saveSelfExplain(text: string): void {
+    selfExplain = text;
+    updateProgress(conceptId, { selfExplain: text.trim() || undefined });
+  }
+
+  $effect(() => {
+    if (!root || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) near = true;
+      },
+      { rootMargin: '50%' },
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  });
+
+  // Dexie ve IndexedDB yalnızca gerektiğinde yüklenir: kart kaydı görünür olacaksa ve öğrenci
+  // quize inmişse. Sayfaya girip quize hiç inmeyen ziyaretçi sayfanın en büyük betiğini indirmez.
+  let checking = false;
+  $effect(() => {
+    if (!showAfter || !near || missing !== null || checking) return;
+    checking = true;
+    import('@/lib/srs/db')
+      .then(({ countMissing }) => countMissing(conceptId, cardKeys))
+      .then(
+        (count) => (missing = count),
+        // Depolama açılamıyorsa düğme yine de açılır; asıl hata eklerken gösterilir.
+        () => (missing = cardKeys.length),
+      );
   });
 
   async function enroll(): Promise<void> {
+    if (enrolling || missing === null) return;
     enrolling = true;
     enrollError = false;
     try {
-      const { enrollCards } = await import('@/lib/srs/db');
+      const { enrollCards, requestPersistence } = await import('@/lib/srs/db');
       await enrollCards(conceptId, cardKeys, Date.now());
-      enrolled = 'yes';
+      missing = 0;
+      void requestPersistence();
+      // Düğme yerini onay metnine bırakır ve odak <body>'ye düşer; sıradaki adıma, Tekrar
+      // bağlantısına taşınır. Öğrenci bu arada başka bir yere geçtiyse odağı çalınmaz.
+      await tick();
+      if (document.activeElement === document.body) reviewLink?.focus();
     } catch {
       enrollError = true;
     } finally {
@@ -145,17 +208,21 @@
   }
 </script>
 
-<div class="quiz">
+<div class="quiz" bind:this={root}>
   <ol class="items">
     {#each items as item, index (item.id)}
       {@const answer = answers[item.id]}
       {#if answer}
+        {@const graded = answer.verdict !== undefined}
         <li class:correct={answer.verdict === 'correct'} class:wrong={answer.verdict === 'wrong'}>
           <p class="prompt" id="{uid}-{item.id}-prompt">
             <span class="no" aria-hidden="true">{index + 1}</span>
             <span>
               {#each segments(item.prompt) as part}
-                {#if 'live' in part}<span class="live">{liveText(part.live)}</span>{:else}{part.text}{/if}
+                {#if 'live' in part}
+                  <!-- Dondurulan değer artık simülasyonu izlemez; canlı değer görünümünü de taşımaz. -->
+                  <span class:live={!answer.frozen}>{answer.frozen?.[part.live] ?? liveText(part.live)}</span>
+                {:else}{part.text}{/if}
               {/each}
             </span>
           </p>
@@ -164,43 +231,56 @@
             <div class="options" role="group" aria-labelledby="{uid}-{item.id}-prompt">
               {#each item.options as option (option.id)}
                 {@const chosen = answer.raw === option.id}
+                {@const isCorrect = graded && option.id === item.correct}
+                {@const isWrong = chosen && answer.verdict === 'wrong'}
+                <!-- `disabled` değil `aria-disabled`: odak cevaplanan düğmede kalır (bkz. PredictGate).
+                     Cevaplanmış maddede tıklamayı `chooseOption` yok sayar. -->
                 <button
                   type="button"
                   class="option"
-                  class:is-correct={answer.verdict !== undefined && option.id === item.correct}
-                  class:is-wrong={chosen && answer.verdict === 'wrong'}
+                  class:is-correct={isCorrect}
+                  class:is-wrong={isWrong}
                   aria-pressed={chosen}
-                  disabled={answer.verdict !== undefined}
+                  aria-disabled={graded}
                   onclick={() => chooseOption(item, option.id)}
                 >
-                  {option.label}
+                  <span>{option.label}</span>
+                  {#if isCorrect}
+                    <AnswerMark correct />
+                  {:else if isWrong}
+                    <AnswerMark correct={false} />
+                  {/if}
                 </button>
               {/each}
             </div>
           {:else}
             <form class="numeric" onsubmit={(event) => checkNumeric(event, item)} novalidate>
               <div class="input" class:bad={answer.invalid}>
+                <!-- Cevaplanınca alan `disabled` değil `readonly`, düğme `aria-disabled` olur: kapanan
+                     kontrol odağı <body>'ye düşürürdü. İkinci gönderimi `checkNumeric` yok sayar. -->
                 <input
                   type="text"
                   inputmode="decimal"
                   autocomplete="off"
                   enterkeyhint="done"
                   aria-labelledby="{uid}-{item.id}-prompt"
+                  aria-describedby={describedBy(item)}
                   aria-invalid={answer.invalid}
                   bind:value={answer.raw}
-                  disabled={answer.verdict !== undefined}
+                  readonly={graded}
                 />
-                {#if item.unit}<span class="unit">{item.unit}</span>{/if}
+                {#if item.unit}<span class="unit" id="{uid}-{item.id}-unit">{item.unit}</span>{/if}
               </div>
-              <button type="submit" class="button" disabled={answer.verdict !== undefined || answer.raw.trim() === ''}>
+              <button type="submit" class="button" disabled={answer.raw.trim() === ''} aria-disabled={graded}>
                 Kontrol et
               </button>
             </form>
-            {#if answer.invalid}<p class="small bad-text">Bir sayı yaz (ör. 12,5).</p>{/if}
           {/if}
 
-          <div class="feedback" aria-live="polite">
-            {#if answer.verdict}
+          <div class="feedback" id="{uid}-{item.id}-fb" aria-live="polite">
+            {#if answer.invalid}
+              <p class="small bad-text">Bir sayı yaz (ör. 12,5).</p>
+            {:else if answer.verdict}
               <p>
                 <strong class={answer.verdict === 'correct' ? 'ok-text' : 'bad-text'}>
                   {answer.verdict === 'correct' ? 'Doğru.' : 'Yanlış.'}
@@ -231,11 +311,15 @@
         {/if}
       </p>
     {:else}
-      <p class="muted small">{answered} / {items.length} soru cevaplandı.</p>
+      <p class="muted small">
+        {answered} / {items.length} soru cevaplandı.
+        <!-- Ayrı düğüm: sayaç her cevapta canlı bölgede okunur, değişmeyen bu cümle yinelenmez. -->
+        {#if lastQuiz}<span class="last">Son denemen: {lastQuiz.correct} / {lastQuiz.total} doğru.</span>{/if}
+      </p>
     {/if}
   </div>
 
-  {#if finished}
+  {#if showAfter}
     <div class="after">
       <label for="{uid}-explain">{selfExplainPrompt}</label>
       <textarea
@@ -243,22 +327,36 @@
         rows="2"
         maxlength="400"
         placeholder="Kendi cümlen. Yalnızca bu cihazda saklanır."
-        bind:value={selfExplain}
-        onblur={saveSelfExplain}
+        bind:value={() => selfExplain, saveSelfExplain}
       ></textarea>
 
-      <div class="enroll">
-        {#if enrolled === 'yes'}
+      <!-- role="status": "Kartlar tekrar kuyruğunda" onayı ve kayıt hatası ekran okuyucuya da söylenir. -->
+      <div class="enroll" role="status">
+        {#if missing === 0}
           <p>
             <strong class="ok-text">Kartlar tekrar kuyruğunda.</strong>
-            Zamanı gelince <a href="/tekrar/">Tekrar</a> sayfasında karşına çıkacaklar.
+            Zamanı gelince <a href="/tekrar/" bind:this={reviewLink}>Tekrar</a> sayfasında karşına çıkacaklar.
           </p>
         {:else}
+          <!-- Kavrama sonradan kart eklendiyse eski kayıt sahibine yalnızca yeni kartlar önerilir. -->
+          {@const partial = missing !== null && missing < cardKeys.length}
           <p>
-            Bu kavramın {cardKeys.length} kartını tekrar kuyruğuna ekle. Kartlar, tam unutmak üzereyken yeniden sorulur.
+            {#if partial}
+              Bu kavrama {missing} yeni kart eklendi; onlar henüz tekrar kuyruğunda değil.
+            {:else}
+              Bu kavramın {cardKeys.length} kartını tekrar kuyruğuna ekle. Kartlar, sen tam unutmak üzereyken yeniden
+              sorulur.
+            {/if}
           </p>
-          <button type="button" class="button button--primary" disabled={enrolling || enrolled === 'unknown'} onclick={enroll}>
-            Tekrar kuyruğuna ekle
+          <!-- Eklerken `aria-disabled`: `disabled` odağı düşürür, kayıt başarısız olursa öğrenci düğmeyi arardı. -->
+          <button
+            type="button"
+            class="button button--primary"
+            disabled={missing === null}
+            aria-disabled={enrolling}
+            onclick={enroll}
+          >
+            {partial ? 'Yeni kartları ekle' : 'Tekrar kuyruğuna ekle'}
           </button>
           {#if enrollError}
             <p class="small bad-text">Kartlar kaydedilemedi. Tarayıcın gizli modda olabilir ya da depolama dolu.</p>
@@ -327,6 +425,10 @@
   }
 
   .option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     min-height: 3rem;
     padding: 0.65rem 1rem;
     border: 2px solid var(--border);
@@ -337,11 +439,11 @@
     cursor: pointer;
   }
 
-  .option:hover:not(:disabled) {
+  .option:hover:not([aria-disabled='true']) {
     border-color: var(--accent);
   }
 
-  .option:disabled {
+  .option[aria-disabled='true'] {
     cursor: default;
     opacity: 0.6;
   }
@@ -393,10 +495,20 @@
     outline: none;
   }
 
+  input[readonly] {
+    cursor: default;
+  }
+
   .unit {
     padding-right: 0.75rem;
     color: var(--muted);
     font-size: 0.9rem;
+  }
+
+  /* `aria-disabled` düğme tarayıcıdan kapalı görünüm almaz; genel `.button:disabled` kuralı da ona uymaz. */
+  .button[aria-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
   }
 
   .feedback p {
@@ -418,6 +530,11 @@
 
   .result p {
     margin: 0;
+  }
+
+  /* Dar ekranda "6 / 6" ortasından bölünmesin; cümle bütün olarak alt satıra geçer. */
+  .last {
+    white-space: nowrap;
   }
 
   .after {

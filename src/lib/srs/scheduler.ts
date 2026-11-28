@@ -56,11 +56,24 @@ function scheduler(): Promise<FsrsScheduler> {
   return schedulerPromise;
 }
 
+/**
+ * Yeni tekrar kaydının zaman damgası: kartın günlüğündeki son kayıttan hep ileridedir.
+ * Günlük zaman damgasına göre oynatılır (bkz. `replay`); kart ekrandayken cihazın saati
+ * geri alınırsa `now` önceki kaydın gerisine düşer ve öğrencinin son cevabı
+ * öncekilerden önce oynatılırdı.
+ */
+export function nextReviewTs(history: ReadonlyArray<ReviewEvent>, now: number): number {
+  return history.reduce((ts, event) => Math.max(ts, event.ts + 1), now);
+}
+
 function replay(s: FsrsScheduler, cardKey: string, enrolledAt: number, events: ReadonlyArray<ReviewEvent>): FsrsCard {
   let card = s.newCard({ now: new Date(enrolledAt), cardId: cardKey });
   let lastTs = enrolledAt;
+  // Sıra zaman damgasından gelir, girdi sırasından değil: aynı günlük hangi sırayla okunursa
+  // okunsun aynı durumu verir. Damgaların kart içinde artması yazarken sağlanır (`nextReviewTs`).
   for (const event of [...events].sort((a, b) => a.ts - b.ts)) {
-    // Saat geri alınmış cihazlarda zaman geriye gidebilir; günlüğü bozmadan ileri sabitle.
+    // Kayıt anından önce damgalanmış tekrar (saat geri alınmış) kayıt anına sabitlenir;
+    // FSRS geçen süreyi eksi göremez.
     const ts = Math.max(event.ts, lastTs);
     card = s.review({ card, grade: event.grade, now: new Date(ts) }).card;
     lastTs = ts;
@@ -98,7 +111,8 @@ export async function previewGrades(
 ): Promise<Record<Grade, number>> {
   const s = await scheduler();
   const card = replay(s, cardKey, enrolledAt, events);
-  const at = new Date(Math.max(now, enrolledAt, ...events.map((e) => e.ts)));
+  // Not verilirse kaydın alacağı damgayla aynı an: önizleme ile gerçek sonuç ayrışmaz.
+  const at = new Date(Math.max(nextReviewTs(events, now), enrolledAt));
   const result = {} as Record<Grade, number>;
   for (const item of s.preview({ card, now: at })) {
     if (isGrade(item.grade)) result[item.grade] = new Date(item.card.dueAt).getTime();
@@ -109,14 +123,31 @@ export async function previewGrades(
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+const YEAR = 365 * DAY;
+const MONTH = YEAR / 12;
 
-/** "10 dk", "5 saat", "3 gün", "2 ay" gibi kısa Türkçe süre. */
+/**
+ * "10 dk", "5 saat", "3 gün", "2 ay" gibi kısa Türkçe süre. Birim yuvarlanmış değere
+ * göre seçilir: 59,7 dakika "60 dk" değil "1 saat", 29,6 gün "30 gün" değil "1 ay" olur.
+ */
 export function formatInterval(ms: number): string {
   if (ms < MINUTE) return '1 dk içinde';
-  if (ms < HOUR) return `${Math.round(ms / MINUTE)} dk`;
-  if (ms < DAY) return `${Math.round(ms / HOUR)} saat`;
-  const days = ms / DAY;
-  if (days < 30) return `${Math.round(days)} gün`;
-  if (days < 365) return `${Math.round(days / 30)} ay`;
-  return `${(days / 365).toFixed(1).replace('.', ',')} yıl`;
+  const minutes = Math.round(ms / MINUTE);
+  if (minutes < 60) return `${minutes} dk`;
+  const hours = Math.round(ms / HOUR);
+  if (hours < 24) return `${hours} saat`;
+  const days = Math.round(ms / DAY);
+  if (days < 30) return `${days} gün`;
+  const months = Math.round(ms / MONTH);
+  if (months < 12) return `${months} ay`;
+  return `${(ms / YEAR).toFixed(1).replace('.', ',')} yıl`;
+}
+
+/**
+ * Bir kartın ne zaman hazır olacağı, cümle içinde: "bir dakika içinde", "yaklaşık 5 gün sonra".
+ * Bir dakikadan kısa süre ayrı söylenir; `formatInterval` orada süre değil hazır bir ifade
+ * ("1 dk içinde") döndürdüğü için "sonra" ile birleşmez.
+ */
+export function formatDueIn(ms: number): string {
+  return ms < MINUTE ? 'bir dakika içinde' : `yaklaşık ${formatInterval(ms)} sonra`;
 }

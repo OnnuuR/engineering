@@ -413,9 +413,9 @@
           {#each stations as station (station.no)}
             <!-- Geçerlilik sınırının altındaki basınç gerçek değildir: üstü çizilir. -->
             {#if invalid(station.p)}
-              <td class="invalid">{pressure(station.p)}<span class="sr-only"> (model geçersiz)</span></td>
+              <td class="invalid">{pressure(station.p)}<span class="sr-only">{' '}(model geçersiz)</span></td>
             {:else if station.doubtful}
-              <td class="doubtful">{pressure(station.p)}<span class="sr-only"> (Ma &gt; 0,3: güvenilir değil)</span></td>
+              <td class="doubtful">{pressure(station.p)}<span class="sr-only">{' '}(Ma &gt; 0,3: güvenilir değil)</span></td>
             {:else}
               <td>{pressure(station.p)}</td>
             {/if}

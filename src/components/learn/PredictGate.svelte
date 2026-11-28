@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AnswerMark from './AnswerMark.svelte';
   import type { PredictConfig } from './types';
 
   /**
@@ -40,8 +41,11 @@
         onclick={() => onchoose(option.id)}
       >
         {option.label}
-        {#if answered && option.correct}<span class="mark" aria-hidden="true">✓</span>{/if}
-        {#if isChosen && !option.correct}<span class="mark" aria-hidden="true">✗</span>{/if}
+        {#if answered && option.correct}
+          <AnswerMark correct />
+        {:else if isChosen}
+          <AnswerMark correct={false} wrongText="senin tahminin, yanlış" />
+        {/if}
       </button>
     {/each}
   </div>
@@ -116,19 +120,6 @@
   .option.wrong {
     border-color: var(--bad);
     opacity: 1;
-  }
-
-  .mark {
-    margin-left: 0.4em;
-    font-weight: 800;
-  }
-
-  .correct .mark {
-    color: var(--ok);
-  }
-
-  .wrong .mark {
-    color: var(--bad);
   }
 
   .feedback {

@@ -3,6 +3,7 @@
   import { getProgress, updateProgress } from '@/lib/progress';
   import { evaluateConditions } from '@/lib/sim/conditions';
   import { simContext, unlock } from '@/lib/sim/store';
+  import AnswerMark from './AnswerMark.svelte';
   import type { ChallengeConfig } from './types';
 
   /**
@@ -133,6 +134,11 @@
                     onclick={() => answerAsk(challenge, option.id)}
                   >
                     {option.label}
+                    {#if answer !== undefined && option.id === ask.correct}
+                      <AnswerMark correct />
+                    {:else if answer === option.id}
+                      <AnswerMark correct={false} />
+                    {/if}
                   </button>
                 {/each}
               </div>

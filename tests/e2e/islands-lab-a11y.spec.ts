@@ -32,14 +32,16 @@ test.beforeEach(async ({ page }) => {
 
 test('tahmin klavyeyle seçilince odak seçilen düğmede kalır; kapı ikinci kez cevaplanamaz', async ({ page }) => {
   await page.goto(CONCEPT);
-  const chosen = option(page, 'Azalır');
+  // Cevaptan sonra düğmenin adına "(doğru cevap)" eklenir; bu yüzden tam adla değil kapı içinde aranır.
+  const gate = page.locator('.gate');
+  const chosen = gate.getByRole('button', { name: 'Azalır' });
   await activate(page, chosen);
   await expect(page.locator('.gate.answered')).toBeVisible();
   await expect(chosen).toBeFocused();
   await expect(chosen).toHaveAttribute('aria-pressed', 'true');
   await expect(chosen).toHaveAttribute('aria-disabled', 'true');
 
-  const other = option(page, 'Artar');
+  const other = gate.getByRole('button', { name: 'Artar' });
   await activate(page, other);
   await expect(other).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByText('Doğru tahmin.')).toBeVisible();
