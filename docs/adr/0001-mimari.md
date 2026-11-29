@@ -49,6 +49,8 @@ Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıld
 
 **Çizim, çürüttüğü yanılgıyı üretmemeli.** Parçacıklar "hacim koordinatında" sabit hızla ilerliyor; böylece süreklilik denklemi yapı gereği tam sağlanıyor ve dar kesitte parçacıklar sıkışmış görünmüyor. Sayfanın ana mesajı zaten "sebep sıkışma değildir".
 
+**Yerleşim testi, ölçtüğü stilin uygulandığını beklemeli.** Hareket azaltılmışken stil dosyası her geçişe 0,01 ms verir; geçiş özelliği `all` kaldığı için sonradan eklenen bir stil aynı karede değil bir sonraki karede oturur. Metni genişletip hemen ölçen testler kimi koşuda eski yerleşimi ölçüyor, arada bir de kırılıyordu. Testler stili artık `tests/e2e/support/wide-text.ts` içindeki yardımcılarla ekler: yardımcı geçişleri kapatır ve stil uygulanana dek bekler. CI'da yeniden denemede geçen test de işi kırar; yoksa böyle bir yarış yeşil görünür.
+
 **Grafik ölçeği kademeli.** Boğazdaki dinamik basınç, girişteki toplam basıncın yüzlerce katına çıkabiliyor. Sabit ölçek taşıyor, sürekli otomatik ölçek ise değişmeyen sütunları oynatıyor. Ölçek 1, 1/2, 1/4… kademeleriyle ve histerezisle uzaklaşıyor; her kademede oranlar doğru.
 
 **Sayfa yüklendikten sonra canlanan adalarda form tuzağı.** Canlanmadan önce Enter'a basılırsa form yerel olarak gönderilip sayfa yenileniyordu. Girdiler ada hazır olana dek kapalı.
@@ -56,5 +58,5 @@ Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıld
 ## Sonuçlar
 
 - Kavram başına istemciye giden kod küçük: sayfa HTML'i ve KaTeX CSS'i statik, simülasyon görünümü ayrı ve tembel yüklenen bir parça.
-- Yeni simülasyon eklemek üç dosya ve iki kayıt satırıdır.
+- Yeni simülasyonun kendi parçaları üç dosya (fizik modeli, `SimDefinition`, görünüm) ve iki kayıt satırıdır; ama iş bugün bununla bitmez. Tek simülasyon Venturi olduğu için sayfa şablonu, sayfa betiği ve stil dosyası onun geçerlilik bayraklarını, vurgulanan terimlerini ve ölçülmüş yüksekliklerini tanıyor; uçtan uca testler de tek kavramın adresine bağlı. Liste README'de, "Yeni simülasyon eklemek" başlığındadır. Soyutlama tek örnekten kurulmadı; ikinci simülasyon başlarken geçerlilik ve vurgu terimleri `SimDefinition` içine taşınacak.
 - Astro yılda bir iki ana sürüm çıkarıyor. Fizik, içerik ve durum katmanı ondan bağımsız olduğu için yükseltme maliyeti rotalar ve yapılandırmayla sınırlı.

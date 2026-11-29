@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { WIDE_TEXT } from './support/wide-text';
+import { applyWideText } from './support/wide-text';
 
 /**
  * Yazı tipinden bağımsız yerleşim: metin genişleyince (geniş bir sistem yazı tipi
@@ -36,7 +36,7 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
   for (const path of PAGES) {
     test(`${path} yana taşmaz`, async ({ page }) => {
       await page.goto(path);
-      await page.addStyleTag({ content: WIDE_TEXT });
+      await applyWideText(page);
       expect(await overflowingText(page)).toEqual([]);
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
@@ -51,7 +51,7 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
   for (const path of ['/', '/makine/', '/makine/akiskanlar-mekanigi/']) {
     test(`${path} yazı iki katına büyütülünce de yana taşmaz`, async ({ page }) => {
       await page.goto(path);
-      await page.addStyleTag({ content: `${WIDE_TEXT} html { font-size: 200% !important; }` });
+      await applyWideText(page, 'html { font-size: 200% !important; }');
       expect(await overflowingText(page)).toEqual([]);
     });
   }
@@ -61,7 +61,7 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
     await page.goto(CONCEPT);
     await page.getByRole('button', { name: 'Azalır', exact: true }).click();
     await expect(page.getByRole('slider', { name: /Boğaz kesit alanı/ })).toBeEnabled();
-    await page.addStyleTag({ content: WIDE_TEXT });
+    await applyWideText(page);
     expect(await overflowingText(page)).toEqual([]);
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

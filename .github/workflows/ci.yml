@@ -48,11 +48,14 @@ jobs:
       - name: Uçtan uca testler
         run: pnpm test:e2e
 
-      # Başarısız testin ekran görüntüsü ve yeniden denemenin izi (playwright.config.ts).
+      # Başarısız denemenin ekran görüntüsü ve yeniden denemenin izi (playwright.config.ts).
+      # İptal edilmeyen her koşuda çalışır; testler çıktı bırakmadıysa (hepsi ilk denemede
+      # geçti ya da iş test adımına varmadan kırıldı) klasör yoktur ve bu hata sayılmaz.
       - name: Test çıktılarını sakla
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-sonuclari
           path: test-results/
+          if-no-files-found: ignore
           retention-days: 7

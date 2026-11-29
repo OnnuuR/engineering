@@ -18,12 +18,17 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Yeniden denemede geçen test de işi kırar: kararsız test yeşil görünürse yarış fark edilmeden
+  // birikir. Yeniden deneme yine de kalır; aşağıdaki izi o üretir.
+  failOnFlakyTests: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'tr-TR',
-    // CI'da başarısız test bir kez yeniden denenir; iz ve ekran görüntüsü
-    // `test-results/` altına yazılır ve iş çıktısı olarak saklanır.
+    // CI'da başarısız test bir kez yeniden denenir. İz yalnızca yeniden denemede kaydedilir:
+    // ikinci denemede geçen (kararsız) testin izi geçen denemeye aittir; başarısız ilk denemeden
+    // ekran görüntüsü ile `error-context.md` kalır. Hepsi `test-results/` altına yazılır ve iş
+    // çıktısı olarak saklanır.
     trace: process.env.CI ? 'on-first-retry' : 'off',
     screenshot: 'only-on-failure',
   },
