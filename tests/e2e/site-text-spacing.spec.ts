@@ -19,7 +19,9 @@ async function overflowingText(page: Page): Promise<string[]> {
       const parent = node.parentElement;
       if (!parent || !node.textContent?.trim()) continue;
       // Kendi kutusunda yana kayan alanlar (içindekiler şeridi, tablo) sayfayı taşırmaz.
-      if (parent.closest('.sr-only, [hidden], .toc, .readout, .katex-display')) continue;
+      // Formülün ekran okuyucu kopyası (`.katex-mathml`) da `.sr-only` gibi 1 px'e kırpılıdır:
+      // satır sonuna düşen bir formülde ölçüsü görünüm alanını aşar ama ne çizilir ne sayfayı taşırır.
+      if (parent.closest('.sr-only, [hidden], .toc, .readout, .katex-display, .katex-mathml')) continue;
       range.selectNodeContents(node);
       const right = Math.max(0, ...Array.from(range.getClientRects(), (rect) => rect.right));
       if (right > width + 0.5) found.push(`${node.textContent.trim().slice(0, 40)} (${Math.round(right)} px)`);

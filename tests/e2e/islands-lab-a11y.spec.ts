@@ -99,7 +99,7 @@ test('ipuçları ve hazır ayar açıklamaları kontrollerine bağlıdır', asyn
   );
   await expect(page.getByRole('group', { name: 'Akışkan' })).toHaveAccessibleDescription(/viskozite hesaba katılmaz/);
 
-  await page.getByText('Gelişmiş').click();
+  await page.getByText('Gelişmiş', { exact: true }).click();
   await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toHaveAccessibleDescription(/geri kazanılamaz/);
 
   // Tutamaç ekran okuyucuya kapalıdır; sürükleme ipucu herkesin kullanabildiği kaydırıcıyı da söyler.
@@ -109,7 +109,7 @@ test('ipuçları ve hazır ayar açıklamaları kontrollerine bağlıdır', asyn
 test('telefonda laboratuvarın kontrolleri en az 44 px yüksekliğindedir', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openGate(page);
-  await page.getByText('Gelişmiş').click();
+  await page.getByText('Gelişmiş', { exact: true }).click();
 
   const targets = await heights(
     page.locator(

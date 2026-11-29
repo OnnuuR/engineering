@@ -6,5 +6,6 @@ whyWrong: >-
   önemliyse, gaz hızlıysa (Ma > 0,3) ya da akış daimi değilse (su darbesi)
   tek başına kullanılamaz.
 correct: >-
-  Önce varsayımları kontrol et. Sağlanmıyorsa yük kaybı ve makine işi
-  terimlerini içeren enerji denklemini kullan.
+  Önce varsayımları kontrol et. Kayıp ya da makine varsa yük kaybı ve makine
+  işi terimlerini içeren enerji denklemini, gaz hızlıysa sıkıştırılabilir akış
+  bağıntılarını kullan.

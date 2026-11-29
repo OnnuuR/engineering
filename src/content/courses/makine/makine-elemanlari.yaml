@@ -10,6 +10,6 @@ requires:
 highlights:
   - { tr: "Yorulma tasarımı: Goodman", en: "Fatigue design: Goodman" }
   - { tr: "Cıvata ön yükü", en: "Bolt preload" }
-  - { tr: "Rulman ömrü: L10", en: "Bearing life: L10" }
+  - { tr: "Rulman ömrü: L₁₀", en: "Bearing life: L10" }
   - { tr: "Evolvent dişli ve kavrama doğrusu", en: "Involute gears and line of action" }
   - { tr: "Mil kritik hızı", en: "Shaft critical speed" }

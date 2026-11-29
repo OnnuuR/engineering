@@ -7,8 +7,8 @@ description: >-
   Bernoulli denklemi nedir, nerede geçerlidir? Etkileşimli Venturi simülasyonu,
   türetim, çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
 hook: >-
-  Basınç farkı akışkanı hızlandırır; akışkan hızlanırken basıncı düşer.
-  Karbüratör, Pitot tüpü ve sığ suda dibe doğru çekilen gemi aynı denklemin sonucudur.
+  Su, daralan bir borudan geçerken hızlanmak zorundadır. Peki basıncına ne olur?
+  Cevap; karbüratörü, Pitot tüpünü ve sığ suda dibe doğru çekilen gemiyi birlikte açıklar.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: A
 level: 2
@@ -25,9 +25,9 @@ predict:
       label: Artar
       misconception: faster-means-higher-pressure
       feedback: >-
-        Sezgi böyle der: "sıkışan akışkanın basıncı artar". Oysa su sıkışmaz;
-        dar yerden aynı debiyi geçirmek için hızlanmak zorundadır. Onu
-        hızlandıran, arkasındaki yüksek basınç ile önündeki düşük basınç
+        Sezgi böyle der: "Sıkışan akışkanın basıncı artar." Oysa su pratikte
+        sıkışmaz; dar yerden aynı debiyle geçebilmek için hızlanmak zorundadır.
+        Onu hızlandıran, arkasındaki yüksek basınç ile önündeki düşük basınç
         arasındaki farktır. Yani boğazda basınç düşer.
     - id: azalir
       label: Azalır
@@ -64,7 +64,7 @@ sim:
       values: { fluid: air, v1: 4, a2: 5, p1: 0, loss: false }
     - id: hizli-hava
       label: Hızlı hava
-      description: Hava; boğazda Ma ≈ 0,44. Sıkıştırılamazlık varsayımı artık geçerli değil.
+      description: Hava; boğazda Mach sayısı ≈ 0,44. Sıkıştırılamazlık varsayımı artık geçerli değil.
       values: { fluid: air, v1: 6, a2: 2, p1: 200, loss: false }
   challenges:
     - id: vakum
@@ -121,7 +121,7 @@ formulas:
   - id: head
     label: Yük (head) biçimi
     latex: '\st{\frac{p}{\rho g}} + \dy{\frac{v^2}{2g}} + \el{z} = H'
-    note: Aynı denklemin ρg'ye bölünmüş hali. Her terim metre birimindedir; boru hesaplarında bu biçim kullanılır.
+    note: Aynı denklemin ρg'ye bölünmüş hâli. Her terim metre birimindedir; boru hesaplarında bu biçim kullanılır.
   - id: continuity
     label: Süreklilik (sıkıştırılamaz akış)
     latex: 'A_1 v_1 = A_2 v_2'
@@ -133,7 +133,7 @@ formulas:
 
 assumptions:
   - Daimi akış (kararlı akış da denir; bir noktadaki hız ve basınç zamanla değişmez)
-  - Sıkıştırılamaz akış (sıvılar; gazlarda Ma < 0,3)
+  - Sıkıştırılamaz akış (sıvılar; gazlarda Mach sayısı Ma < 0,3)
   - Sürtünmesiz akış (viskoz kayıplar ihmal ediliyor)
   - Aynı akım çizgisi üzerindeki iki nokta
   - Arada pompa, türbin ya da ısı alışverişi yok
@@ -143,8 +143,9 @@ derivation:
     latex: '\rho\, v \frac{dv}{ds} = -\frac{dp}{ds} - \rho g \frac{dz}{ds}'
     text: >-
       Küçük bir akışkan parçacığına akım çizgisi yönünde iki kuvvet etkir:
-      basınç farkı ve ağırlığın bu yöndeki bileşeni. Daimi akışta parçacığın
-      akım çizgisi yönündeki ivmesi v·dv/ds'dir. Sürtünme kuvveti yok sayıldı.
+      basınç farkından doğan kuvvet ve ağırlığın bu yöndeki bileşeni. Daimi
+      akışta parçacığın akım çizgisi yönündeki ivmesi v·dv/ds'dir. Sürtünme
+      kuvveti yok sayıldı.
   - title: ds ile çarp ve düzenle
     latex: 'dp + \rho\, v\, dv + \rho g\, dz = 0'
     text: Bu, akım çizgisi boyunca Euler denklemidir. Henüz yoğunluk hakkında bir varsayım yapılmadı.
@@ -169,12 +170,13 @@ breaks:
   - condition: Viskoz etkiler önemliyse
     why: >-
       Uzun borularda ve sınır tabakada sürtünme toplam basıncı düşürür; boru
-      sürtünmesi Darcy-Weisbach bağıntısıyla hesaplanır. Simülasyondaki "Gerçek
-      akışkan" anahtarı boru sürtünmesini değil, yalnızca Venturi difüzöründeki
-      kalıcı kaybı gösterir (giriş-boğaz basınç farkının %10'u); bu yüzden düz
-      boruda kayıp sıfır görünür.
+      sürtünmesi Darcy-Weisbach bağıntısıyla hesaplanır. Simülasyonda "Gelişmiş"
+      altındaki "Gerçek akışkan" anahtarı boru sürtünmesini değil, yalnızca
+      boğazdan sonra genişleyen bölümdeki (difüzör) kalıcı kaybı gösterir
+      (giriş-boğaz basınç farkının %10'u); bu yüzden düz boruda kayıp sıfır
+      görünür.
   - condition: Noktalar farklı akım çizgilerindeyse
-    why: Dönümlü (girdaplı) akışta denklemdeki sabit her akım çizgisi için farklıdır.
+    why: Dönümlü (girdaplı) akışta denklemdeki sabit akım çizgisinden akım çizgisine değişebilir.
   - condition: Arada pompa ya da türbin varsa
     why: Makine akışkana enerji ekler ya da akışkandan enerji çeker; denkleme iş terimi girer.
   - condition: Akış daimi değilse (zamanla değişiyorsa)
@@ -200,7 +202,7 @@ applications:
   - id: kavitasyon
     title: Kavitasyon
     verdict: genuine
-    description: Pompa girişinde ya da pervane kanadında akışın hızlandığı bölgede basınç buhar basıncına inebilir. Oluşan kabarcıklar çökerken metali oyar; pompa seçiminde NPSH (emmedeki net pozitif yük) hesabı bunu önlemek içindir.
+    description: Pompa girişinde ya da pervane kanadında akışın hızlandığı bölgede basınç buhar basıncına inebilir. Oluşan kabarcıklar çökerken metali oyar; pompa seçiminde NPSH (net pozitif emme yükü) hesabı bunu önlemek içindir.
   - id: squat
     title: Sığ suda gemi çökmesi (squat)
     verdict: genuine
@@ -212,7 +214,7 @@ applications:
   - id: uflenen-kagit
     title: Üflenen kâğıt şeridi
     verdict: misattributed
-    description: Sık sık Bernoulli deneyi diye gösterilir. Ağızdan çıkan jet atmosfer basıncındadır; kâğıdı kaldıran, eğri yüzeyi izleyen akışın (Coanda etkisi) yarattığı akım çizgisine dik basınç farkıdır.
+    description: Sık sık Bernoulli deneyi diye gösterilir. Ağızdan çıkan jet atmosfer basıncındadır; kâğıdı kaldıran, eğri yüzeyi izleyen akışın (Coanda etkisi) akım çizgilerine dik yönde yarattığı basınç farkıdır.
 
 misconceptions:
   - faster-means-higher-pressure
@@ -222,7 +224,7 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: senin ayarlarınla"
-  intro: Simülasyondaki şu anki değerlerle adım adım çözelim. Kaydırıcıları değiştirdikçe buradaki sayılar da güncellenir.
+  intro: Simülasyondaki şu anki değerlerle adım adım çözelim. Ayarları değiştirdikçe buradaki sayılar da güncellenir.
   steps:
     - title: Verilenler
       text: "ρ = {{rho}}, v₁ = {{v1}}, A₁ = {{a1}}, A₂ = {{a2}}, p₁ = {{p1}} (gösterge)."
@@ -236,7 +238,7 @@ worked:
       text: "Basınç düşüşü Δp = {{deltaP}}. Bu, akan akışkanın kendisinden oluşan {{headDrop}} yüksekliğinde bir sütunun basıncına eşittir (hava akıyorsa hava sütunu)."
   faded:
     title: Sıra sende
-    prompt: Hava (ρ = 1,2 kg/m³), kesit alanı 50 cm² olan bir borudan 10 m/s hızla akıyor. Boğaz çapı giriş çapının yarısı. İpucu kullanmadan çözmeyi dene.
+    prompt: Hava (ρ = 1,2 kg/m³), giriş kesit alanı 50 cm² olan yatay bir Venturi borusuna 10 m/s hızla giriyor. Boğaz çapı giriş çapının yarısı. İpucu kullanmadan çözmeyi dene.
     # Soru metni modelin çözdüğü boruyu anlatmalı: giriş kesiti modelde 50 cm² sabittir.
     # Her alan, metinde verilenlerden hesaplanabilir olmalı.
     given: { fluid: air, v1: 10, a2: 12.5, p1: 0, loss: false }
@@ -245,7 +247,7 @@ worked:
         label: Boğazdaki hız v₂
         unit: m/s
         quantity: v2
-        hint: Çap yarıya indi. Kesit alanı kaçta kaça indi? Alan kaç kat küçüldüyse hız o kadar kat artar.
+        hint: Çap yarıya indi. Kesit alanı kaçta kaça indi? Alan kaçta bire indiyse hız o kadar katına çıkar.
       - id: dp
         label: Basınç düşüşü Δp
         unit: Pa
@@ -259,23 +261,25 @@ worked:
 
 sources:
   - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 5: Bernoulli ve enerji denklemleri."
-  - title: "White, F. M. Fluid Mechanics. Bölüm 3: Integral relations for a control volume."
+  - title: "White, F. M. Fluid Mechanics. Chapter 3: Integral Relations for a Control Volume."
+    lang: en
   - title: "NASA Glenn Research Center: Bernoulli's Equation"
     url: https://www.grc.nasa.gov/www/k-12/airplane/bern.html
     lang: en
   - title: "Weltner, K., Ingelman-Sundberg, M. Misinterpretations of Bernoulli's Law."
     lang: en
-  - title: "ISO 5167-4: Venturi tüpleri (kalıcı basınç kaybı aralığı için)"
+  - title: "ISO 5167-4: Venturi tüpleri"
+    note: kalıcı basınç kaybı aralığı için
 status: review
 reviewedBy: []
-updated: 2026-11-28
+updated: 2026-11-29
 version: 1
 ---
 
-Yukarıdaki boruda akışkan soldan sağa akıyor. Girişte hız <Canli id="v1" />, boğazda <Canli id="v2" />. Borudan birim zamanda geçen akışkan miktarı (debi, <Canli id="q" />) her kesitte aynı olmak zorunda; çünkü akışkan sıkışmıyor ve boruda birikemiyor. Bu yüzden kesit daraldıkça hız artar: $A_1 v_1 = A_2 v_2$.
+Yukarıdaki boruda akışkan soldan sağa akıyor. Girişte hız <Canli id="v1" />, boğazda <Canli id="v2" />. Borudan birim zamanda geçen akışkan hacmi (debi, <Canli id="q" />) her kesitte aynı olmak zorunda; çünkü akışkan sıkışmıyor ve boruda birikemiyor. Bu yüzden kesit daraldıkça hız artar: $A_1 v_1 = A_2 v_2$.
 
 Peki akışkanı boğaza doğru **hızlandıran** nedir? Bir akışkan parçacığı ancak üzerine net kuvvet etkirse hızlanır. Borunun içinde bu kuvveti basınç farkı sağlar: parçacığın arkasındaki basınç önündekinden büyüktür. Yani hızın arttığı yönde basınç düşmek zorundadır. Model şu an girişte <Canli id="p1" />, boğazda <Canli id="p2" /> veriyor.
 
-Bernoulli denklemi bu alışverişin muhasebesidir. Statik basınç ($p$) ile dinamik basıncın ($\tfrac{1}{2}\rho v^2$) toplamı akım çizgisi boyunca sabit kalır (burada <Canli id="total" />): biri artarsa diğeri aynı miktarda azalır. Simülasyondaki sütunlarda mavi dilim küçülürken turuncu dilimin aynı miktarda büyüdüğünü görürsün. Toplam değişmez; değişen yalnızca toplamın statik ve dinamik basınç arasındaki paylaşımıdır.
+Bernoulli denklemi bu alışverişin muhasebesidir. Yatay bir boruda statik basınç ($p$) ile dinamik basıncın ($\tfrac{1}{2}\rho v^2$) toplamı, sürtünme yoksa akım çizgisi boyunca sabit kalır: biri artarsa diğeri aynı miktarda azalır. Bu toplama toplam basınç denir; girişteki değeri şu an <Canli id="total" />. Simülasyondaki sütunlarda mavi dilim küçülürken turuncu dilimin aynı miktarda büyüdüğünü görürsün. Sürtünmesiz akışta toplam değişmez; değişen yalnızca toplamın statik ve dinamik basınç arasındaki paylaşımıdır. "Gelişmiş" altındaki "Gerçek akışkan" anahtarı açıkken ise toplam basınç, boğazdan sonra genişleyen bölümde kalıcı kayıp kadar düşer; simülasyondaki tablonun "Toplam" satırında girişle çıkışı karşılaştır.
 
-Dikkat: "hız arttığı için basınç düşer" demek nedenselliği ters kurar. İkisi birlikte değişir; hızlanmayı başlatan şey basınç farkıdır. Simülasyonda debiyi sen belirliyorsun; gerçekte o debiyi sağlayan şey borunun iki ucu arasındaki basınç farkıdır (pompa ya da depo).
+Dikkat: "hız arttığı için basınç düşer" demek nedenselliği ters kurar. İkisi birlikte değişir; parçacığı hızlandıran şey basınç farkıdır. Simülasyonda debiyi sen belirliyorsun. Gerçek bir tesisatta akışı başlatan ve sürtünme kayıplarını karşılayan basınç farkını pompa ya da depo sağlar; debi, bu farkın kayıpları tam karşıladığı değerde dengelenir. "Gerçek akışkan" anahtarı kapalıyken model sürtünmesizdir: giriş ve çıkış basıncı eşittir (tabloya bak); basınç yalnızca hızın değiştiği yerde değişir.
