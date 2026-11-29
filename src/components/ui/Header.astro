@@ -10,7 +10,12 @@ const links = [
 
 <header class="site-header">
   <div class="container bar">
-    <a class="brand" href="/" aria-label={`${SITE.name} ana sayfa`}>
+    {
+      /* Erişilebilir ad görünen yazıdan kurulur (WCAG 2.5.3): `aria-label` tam adı verseydi,
+         telefonda görünen kısa adı söyleyen sesle kumanda kullanıcısı bağlantıyı açamazdı.
+         O genişlikte gizlenen ad `display: none` olduğu için ada girmez. */
+    }
+    <a class="brand" href="/">
       <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
         <rect width="32" height="32" rx="8" fill="var(--surface-2)"></rect>
         <path
@@ -23,7 +28,8 @@ const links = [
         ></path>
       </svg>
       <span class="brand-full">{SITE.name}</span>
-      <span class="brand-short" aria-hidden="true">{SITE.shortName}</span>
+      <span class="brand-short">{SITE.shortName}</span>
+      <span class="sr-only"> ana sayfa</span>
     </a>
     <nav aria-label="Ana menü">
       <ul>

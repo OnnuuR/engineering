@@ -93,7 +93,8 @@ test.describe('telefon genişliğinde site başlığı', () => {
 
   test('marka kısa adıyla tek satırdadır', async ({ page }) => {
     await page.goto('/');
-    const brand = page.getByRole('link', { name: 'Mühendislik Atlası ana sayfa' });
+    // Ad görünen yazıdan kurulur: bu genişlikte kısa ad.
+    const brand = page.getByRole('link', { name: 'Müh. Atlası ana sayfa', exact: true });
     await expect(brand.locator('.brand-short')).toBeVisible();
     await expect(brand.locator('.brand-full')).toBeHidden();
     // Tek satır: adın kendi kutusu bir satır kutusunu (yazı boyutunun 1,65 katı) aşmaz.
