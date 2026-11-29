@@ -22,7 +22,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'tr-TR',
-    trace: 'off',
+    // CI'da başarısız test bir kez yeniden denenir; iz ve ekran görüntüsü
+    // `test-results/` altına yazılır ve iş çıktısı olarak saklanır.
+    trace: process.env.CI ? 'on-first-retry' : 'off',
+    screenshot: 'only-on-failure',
   },
   projects: [
     { name: 'masaustu', use: { ...devices['Desktop Chrome'] } },

@@ -3,12 +3,16 @@ import { findCycle, topologicalOrder } from '@/lib/content/graph';
 import { cardKey, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from '@/lib/content/paths';
 import {
   validateConcept,
+  validateTaxonomy,
   type CardsForValidation,
   type ConceptForValidation,
+  type TaxonomyForValidation,
   type ValidationContext,
 } from '@/lib/content/validate';
 
 const ID = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
+/** Hazır ayarlar her parametreyi verir (o anki duruma yama olarak uygulanırlar). */
+const VENTURIMETRE = { fluid: 'water', v1: 2, a2: 12.5, p1: 50_000, loss: false };
 
 function concept(overrides: Partial<ConceptForValidation> = {}): ConceptForValidation {
   return {
@@ -28,7 +32,7 @@ function concept(overrides: Partial<ConceptForValidation> = {}): ConceptForValid
       defaults: { fluid: 'water', v1: 2, a2: 50 },
       primary: ['a2', 'v1', 'fluid'],
       secondary: ['p1', 'loss'],
-      presets: [{ id: 'venturimetre', values: { a2: 12.5 } }],
+      presets: [{ id: 'venturimetre', values: VENTURIMETRE }],
       demo: { param: 'a2', to: 12.5 },
       challenges: [
         {
@@ -117,6 +121,17 @@ describe('validateConcept', () => {
     expect(errorsOf(none)).toEqual([expect.stringContaining('tam olarak bir doğru seçenek')]);
   });
 
+  it('tahmin seçeneğinin bağlandığı yanılgı kayıtlı olmalı', () => {
+    const options = (misconception: string) => [
+      { id: 'artar', correct: false, misconception: { id: misconception } },
+      { id: 'azalir', correct: true },
+    ];
+    expect(errorsOf(concept({ predict: { options: options('always-valid') } }))).toEqual([]);
+    expect(errorsOf(concept({ predict: { options: options('boyle-bir-yanilgi-yok') } }))).toEqual([
+      'predict.options.artar: misconception "boyle-bir-yanilgi-yok" kayıtlı değil',
+    ]);
+  });
+
   it('bilinmeyen simülasyonu ve simülasyonsuz Katman A kavramı reddeder', () => {
     const base = concept();
     // Simülasyon çözülemeyince ona bağlı quiz maddeleri de ayrıca raporlanır; ilk hata kök nedendir.
@@ -154,17 +169,92 @@ describe('validateConcept', () => {
     expect(errorsOf({ ...base, sim: { ...sim, defaults: { v1: 10 } } }).join('\n')).toContain(
       'sim.defaults: "v1" = 10 arayüz aralığının dışında (6 olarak kırpılır)',
     );
-    expect(errorsOf({ ...base, sim: { ...sim, presets: [{ id: 'venturimetre', values: { a2: 1 } }] } }).join('\n')).toContain(
-      'sim.presets.venturimetre: "a2" = 1 arayüz aralığının dışında',
-    );
+    const withPreset = (values: Record<string, number | string | boolean>) =>
+      errorsOf({ ...base, sim: { ...sim, presets: [{ id: 'venturimetre', values }] } });
+    expect(withPreset({ ...VENTURIMETRE, a2: 1 })).toEqual([
+      expect.stringContaining('sim.presets.venturimetre: "a2" = 1 arayüz aralığının dışında'),
+    ]);
     expect(errorsOf({ ...base, sim: { ...sim, demo: { param: 'a2', to: 80 } } }).join('\n')).toContain(
       'sim.demo: hedef 80',
     );
     // Akışkanla birlikte verilen basınç o akışkanın aralığında değerlendirilir
-    expect(errorsOf({ ...base, sim: { ...sim, presets: [{ id: 'venturimetre', values: { fluid: 'air', p1: 0 } }] } })).toEqual([]);
-    expect(
-      errorsOf({ ...base, sim: { ...sim, presets: [{ id: 'venturimetre', values: { fluid: 'air', p1: 50_000 } }] } }).join('\n'),
-    ).toContain('"p1" = 50000 arayüz aralığının dışında');
+    expect(withPreset({ ...VENTURIMETRE, fluid: 'air', p1: 0 })).toEqual([]);
+    expect(withPreset({ ...VENTURIMETRE, fluid: 'air', p1: 50_000 })).toEqual([
+      expect.stringContaining('"p1" = 50000 arayüz aralığının dışında'),
+    ]);
+  });
+
+  it('hazır ayar her parametreyi vermeli: eksik kalan, öğrencinin o anki durumunda kırpılabilir', () => {
+    const base = concept();
+    // Tek başına geçerli görünür (su için 100 kPa aralıkta); ama öğrenci havadayken
+    // uygulanırsa giriş basıncı 2 kPa'ya kırpılır.
+    const partial = { ...base, sim: { ...base.sim!, presets: [{ id: 'venturimetre', values: { p1: 100_000 } }] } };
+    expect(errorsOf(partial)).toEqual([
+      expect.stringContaining('sim.presets.venturimetre: eksik parametre(ler): fluid, a2, v1, loss'),
+    ]);
+  });
+
+  it('kaydırıcı adımına oturmayan değerleri reddeder (kaydırıcı başka bir sayı gösterir)', () => {
+    const base = concept();
+    const sim = base.sim!;
+    expect(errorsOf({ ...base, sim: { ...sim, defaults: { a2: 12.3 } } })).toEqual([
+      expect.stringContaining('sim.defaults: "a2" = 12.3 kaydırıcı adımına (0.5) oturmuyor'),
+    ]);
+    expect(errorsOf({ ...base, sim: { ...sim, presets: [{ id: 'venturimetre', values: { ...VENTURIMETRE, v1: 2.05 } }] } })).toEqual([
+      expect.stringContaining('sim.presets.venturimetre: "v1" = 2.05 kaydırıcı adımına (0.1) oturmuyor'),
+    ]);
+    expect(errorsOf({ ...base, sim: { ...sim, demo: { param: 'a2', to: 20.3 } } })).toEqual([
+      expect.stringContaining('sim.demo: hedef 20.3 kaydırıcı adımına (0.5) oturmuyor'),
+    ]);
+    // Adım, kayan nokta payıyla değerlendirilir: 0,2 + 18 × 0,1 tam 2 etmez.
+    expect(errorsOf({ ...base, sim: { ...sim, defaults: { v1: 2, a2: 50 } } })).toEqual([]);
+  });
+
+  it('koşulun türü hedefiyle uyuşmalı: sağlanamayan koşul görevi tamamlanamaz bırakır', () => {
+    const base = concept();
+    const withCondition = (condition: NonNullable<ConceptForValidation['sim']>['challenges'][number]['conditions'][number]) =>
+      errorsOf({ ...base, sim: { ...base.sim!, challenges: [{ id: 'c', conditions: [condition] }] } });
+
+    expect(withCondition({ quantity: 'fluid', op: 'lt', value: 3 })).toEqual([
+      expect.stringContaining('sim.challenges.c: "fluid" sayısal değil'),
+    ]);
+    expect(withCondition({ quantity: 'cavitating', op: 'gt', value: 0 })).toEqual([
+      expect.stringContaining('sim.challenges.c: "cavitating" sayısal değil'),
+    ]);
+    expect(withCondition({ quantity: 'p2', op: 'is', value: true })).toEqual([
+      expect.stringContaining('sim.challenges.c: "p2" sayısal; "is" yerine'),
+    ]);
+    expect(withCondition({ quantity: 'fluid', op: 'is', value: 'civa' })).toEqual([
+      expect.stringContaining('"fluid" için "civa" bir seçenek değil (water, air, oil)'),
+    ]);
+    expect(withCondition({ quantity: 'cavitating', op: 'is', value: 'evet' })).toEqual([
+      expect.stringContaining('"cavitating" doğru/yanlış değer alır'),
+    ]);
+    // Anahtar parametresi koşulda kullanılabilir: aynı adlı bir büyüklük onu ezmez.
+    expect(withCondition({ quantity: 'loss', op: 'is', value: true })).toEqual([]);
+    expect(withCondition({ quantity: 'fluid', op: 'is', value: 'air' })).toEqual([]);
+    expect(withCondition({ quantity: 'cavitating', op: 'is', value: true })).toEqual([]);
+  });
+
+  it('görev, öğrenci bir şey yapmadan sağlanıyor olamaz (başlangıç ve gösteri sonu)', () => {
+    const base = concept();
+    const sim = base.sim!;
+    const halfDiameter = {
+      id: 'cap-yari',
+      conditions: [{ quantity: 'diameterRatio', op: 'approx' as const, value: 0.5, tolerance: 0.005 }],
+    };
+
+    // Gösteri A₂ = 12,5 cm²'de biter: tam olarak görevin istediği durum.
+    expect(errorsOf({ ...base, sim: { ...sim, demo: { param: 'a2', to: 12.5 }, challenges: [halfDiameter] } })).toEqual([
+      'sim.challenges.cap-yari: koşul sim.demo durumunda zaten sağlanıyor (öğrenci bir şey yapmadan tamamlanır)',
+    ]);
+    expect(errorsOf({ ...base, sim: { ...sim, demo: { param: 'a2', to: 20 }, challenges: [halfDiameter] } })).toEqual([]);
+
+    // Sayfa açıldığında sağlanan koşul (düz boruda boğaz basıncı zaten pozitif)
+    const alreadyTrue = { id: 'pozitif', conditions: [{ quantity: 'p2', op: 'gt' as const, value: 0 }] };
+    expect(errorsOf({ ...base, sim: { ...sim, demo: undefined, challenges: [alreadyTrue] } })).toEqual([
+      expect.stringContaining('sim.challenges.pozitif: koşul sim.defaults durumunda zaten sağlanıyor'),
+    ]);
   });
 
   it('canlı metin ve çözümlü örnek kimliklerini denetler', () => {
@@ -179,6 +269,29 @@ describe('validateConcept', () => {
     expect(errorsOf({ ...base, applications: [{ id: 'karburator', preset: 'yok' }] }).join('\n')).toContain(
       'preset "yok" tanımlı değil',
     );
+  });
+
+  it('bayraklar (doğru/yanlış) metinde canlı değer ya da sayısal cevap olamaz', () => {
+    const base = concept();
+    const flag = '"cavitating" bir bayrak';
+    expect(errorsOf({ ...base, worked: { ...base.worked, intro: 'Kavitasyon: {{cavitating}}' } })).toEqual([
+      expect.stringContaining(`worked.intro içindeki {{cavitating}}: ${flag}`),
+    ]);
+    expect(
+      errorsOf({ ...base, worked: { ...base.worked, faded: { given: {}, fields: [{ id: 'x', quantity: 'cavitating' }] } } }),
+    ).toEqual([expect.stringContaining(`worked.faded.fields.x: ${flag}`)]);
+
+    const withItem = (item: CardsForValidation['quiz'][number]) => errorsOf(base, cards({ quiz: [cards().quiz[0]!, item] }));
+    // Canlı sayısal madde bir bayrağa bağlanırsa öğrenci ne yazsa "bir sayı yaz" yanıtını alır.
+    expect(withItem({ id: 'x', type: 'numeric', prompt: '?', answer: { quantity: 'cavitating', given: 'live' } })).toEqual([
+      expect.stringContaining(`quiz.x: ${flag}`),
+    ]);
+    expect(withItem({ id: 'x', type: 'numeric', prompt: '?', answer: { quantity: 'cavitating', given: { a2: 5 } } })).toEqual([
+      expect.stringContaining(`quiz.x: ${flag}`),
+    ]);
+    expect(withItem({ id: 'x', type: 'numeric', prompt: '{{cavitating}} iken?', answer: { value: 1 } })).toEqual([
+      expect.stringContaining(`quiz.x sorusundaki {{cavitating}}: ${flag}`),
+    ]);
   });
 
   it('kart dosyası zorunludur', () => {
@@ -217,6 +330,75 @@ describe('validateConcept', () => {
       errorsOf(concept(), withItem({ id: 'x', type: 'numeric', prompt: '{{yok}}?', answer: { value: 1 } })).join('\n'),
     ).toContain('{{yok}}');
     expect(errorsOf(concept(), cards({ quiz: [base.quiz[0]!, base.quiz[0]!] })).join('\n')).toContain('yinelenen kimlik');
+  });
+});
+
+describe('validateTaxonomy', () => {
+  const taxonomy = (overrides: Partial<TaxonomyForValidation> = {}): TaxonomyForValidation => ({
+    disciplines: [{ id: 'makine' }, { id: 'elektrik-elektronik' }],
+    courses: [
+      { id: 'makine/termodinamik', data: { discipline: { id: 'makine' }, requires: [] } },
+      {
+        id: 'makine/akiskanlar-mekanigi',
+        data: { discipline: { id: 'makine' }, requires: [{ id: 'makine/termodinamik' }] },
+      },
+    ],
+    topics: [{ id: 'makine/akiskanlar-mekanigi/bernoulli', data: { course: { id: 'makine/akiskanlar-mekanigi' } } }],
+    ...overrides,
+  });
+
+  it('bağlantıları tam taksonomide hata vermez', () => {
+    expect(validateTaxonomy(taxonomy())).toEqual([]);
+  });
+
+  it('var olmayan derse bağlanan konuyu raporlar (sayfalar sessizce düşmesin)', () => {
+    const broken = taxonomy({
+      topics: [{ id: 'makine/akiskanlar-mekanigi/bernoulli', data: { course: { id: 'makine/akiskanlar-mekanigii' } } }],
+    });
+    expect(validateTaxonomy(broken)).toEqual([
+      'src/content/topics/makine/akiskanlar-mekanigi/bernoulli.yaml: course "makine/akiskanlar-mekanigii" bulunamadı',
+    ]);
+  });
+
+  it('var olmayan disiplini ve ön koşul dersini raporlar', () => {
+    const broken = taxonomy({
+      courses: [{ id: 'makine/termodinamik', data: { discipline: { id: 'makina' }, requires: [{ id: 'makine/statikk' }] } }],
+      topics: [],
+    });
+    expect(validateTaxonomy(broken)).toEqual([
+      'src/content/courses/makine/termodinamik.yaml: discipline "makina" bulunamadı',
+      'src/content/courses/makine/termodinamik.yaml: requires "makine/statikk" bulunamadı',
+    ]);
+  });
+
+  it('dosya konumuyla uyuşmayan bağlantıyı raporlar', () => {
+    const misplaced = taxonomy({
+      courses: [{ id: 'makine/termodinamik', data: { discipline: { id: 'elektrik-elektronik' }, requires: [] } }],
+      topics: [{ id: 'makine/statik/denge', data: { course: { id: 'makine/termodinamik' } } }],
+    });
+    expect(validateTaxonomy(misplaced)).toEqual([
+      expect.stringContaining('courses/makine/termodinamik.yaml: discipline "elektrik-elektronik" dosya konumuyla uyuşmuyor'),
+      expect.stringContaining('topics/makine/statik/denge.yaml: course "makine/termodinamik" dosya konumuyla uyuşmuyor'),
+    ]);
+  });
+
+  it('ön koşul döngüsünü disiplinler arasında da bulur', () => {
+    const cyclic = taxonomy({
+      courses: [
+        {
+          id: 'makine/termodinamik',
+          data: { discipline: { id: 'makine' }, requires: [{ id: 'elektrik-elektronik/devreler' }] },
+        },
+        {
+          id: 'elektrik-elektronik/devreler',
+          data: { discipline: { id: 'elektrik-elektronik' }, requires: [{ id: 'makine/termodinamik' }] },
+        },
+      ],
+      topics: [],
+    });
+    expect(validateTaxonomy(cyclic)).toEqual([
+      'Ders ön koşullarında döngü var: makine/termodinamik -> elektrik-elektronik/devreler -> makine/termodinamik',
+    ]);
   });
 });
 

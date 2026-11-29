@@ -32,6 +32,8 @@ interface ParamBase {
   id: string;
   label: string;
   symbol: string;
+  /** Kontrolün altında gösterilen kısa açıklama (ör. anahtarın neyi açtığı, seçimin modeldeki sınırı) */
+  hint?: string;
 }
 
 export interface NumberParam extends ParamBase {
@@ -47,8 +49,6 @@ export interface ChoiceParam extends ParamBase {
 
 export interface ToggleParam extends ParamBase {
   kind: 'toggle';
-  /** Açıkken gösterilecek kısa açıklama */
-  hint?: string;
 }
 
 export type ParamMeta = NumberParam | ChoiceParam | ToggleParam;

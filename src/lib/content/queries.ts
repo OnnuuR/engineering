@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { findCycle, topologicalOrder } from './graph';
 import { DEFAULT_LOCALE, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from './paths';
-import { validateConcept } from './validate';
+import { validateConcept, validateTaxonomy } from './validate';
 
 export type Discipline = CollectionEntry<'disciplines'>;
 export type Course = CollectionEntry<'courses'>;
@@ -33,11 +33,42 @@ function byOrder<T extends { data: { order: number } }>(a: T, b: T): number {
   return a.data.order - b.data.order;
 }
 
+function contentError(problems: ReadonlyArray<string>): Error {
+  return new Error(`İçerik doğrulaması başarısız (${problems.length} sorun):\n- ${problems.join('\n- ')}`);
+}
+
+interface Taxonomy {
+  disciplines: Discipline[];
+  courses: Course[];
+  topics: Topic[];
+}
+
+async function loadTaxonomy(): Promise<Taxonomy> {
+  const [disciplines, courses, topics] = await Promise.all([
+    getCollection('disciplines'),
+    getCollection('courses'),
+    getCollection('topics'),
+  ]);
+  return { disciplines, courses, topics };
+}
+
+/**
+ * Bağlantıları denetlenmiş taksonomi. Liste sorguları buradan geçer: kopuk bir
+ * bağlantı (ör. yanlış yazılmış `course`) sayfayı listeden sessizce düşürmek
+ * yerine, hangi sayfa önce üretilirse üretilsin derlemeyi durdurur.
+ */
+async function getTaxonomy(): Promise<Taxonomy> {
+  const taxonomy = await loadTaxonomy();
+  const problems = validateTaxonomy(taxonomy);
+  if (problems.length > 0) throw contentError(problems);
+  return taxonomy;
+}
+
 /** Kök dizindeki sabit sayfalarla çakışacak disiplin adları. */
 const RESERVED_ROOT_SEGMENTS = new Set(['tekrar', 'cevrimdisi', 'veri', 'ara', 'c', 'en', 'icons', '_astro']);
 
 export async function getDisciplines(): Promise<Discipline[]> {
-  const all = (await getCollection('disciplines')).sort(byOrder);
+  const all = (await getTaxonomy()).disciplines.sort(byOrder);
   const clash = all.find((d) => RESERVED_ROOT_SEGMENTS.has(d.id));
   if (clash) throw new Error(`Disiplin adı "${clash.id}" ayrılmış bir yol; başka bir dosya adı seç.`);
   return all;
@@ -68,18 +99,16 @@ export async function getStartingPoint(): Promise<{ title: string; url: string }
 
 /** Bir disiplinin dersleri, ön koşullar önce gelecek şekilde. */
 export async function getCourses(disciplineId: string): Promise<Course[]> {
-  const all = (await getCollection('courses')).filter((c) => c.data.discipline.id === disciplineId).sort(byOrder);
-  const cycle = findCycle(new Map(all.map((c) => [c.id, c.data.requires.map((r) => r.id)])));
-  if (cycle) throw new Error(`Ders ön koşullarında döngü var: ${cycle.join(' -> ')}`);
+  const { courses } = await getTaxonomy();
   return topologicalOrder(
-    all,
+    courses.filter((c) => c.data.discipline.id === disciplineId).sort(byOrder),
     (c) => c.id,
     (c) => c.data.requires.map((r) => r.id),
   );
 }
 
 export async function getTopics(courseId: string): Promise<Topic[]> {
-  return (await getCollection('topics')).filter((t) => t.data.course.id === courseId).sort(byOrder);
+  return (await getTaxonomy()).topics.filter((t) => t.data.course.id === courseId).sort(byOrder);
 }
 
 async function getVisibleConcepts(locale: string = DEFAULT_LOCALE): Promise<Concept[]> {
@@ -131,15 +160,14 @@ export interface ConceptPage {
  * Dosyalar arası içerik kuralları burada çalışır; ihlal derlemeyi durdurur.
  */
 export async function getConceptPages(): Promise<ConceptPage[]> {
-  const [concepts, allCards, topics, courses, disciplines, misconceptions, index] = await Promise.all([
+  const [concepts, allCards, taxonomy, misconceptions, index] = await Promise.all([
     getVisibleConcepts(),
     getCollection('cards'),
-    getCollection('topics'),
-    getCollection('courses'),
-    getCollection('disciplines'),
+    loadTaxonomy(),
     getCollection('misconceptions'),
     getConceptIndex(),
   ]);
+  const { topics, courses, disciplines } = taxonomy;
 
   const cardsById = new Map(allCards.map((c) => [c.id, c]));
   const topicsById = new Map(topics.map((t) => [t.id, t]));
@@ -148,7 +176,8 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
   const misconceptionsById = new Map(misconceptions.map((m) => [m.id, m]));
   const knownConceptIds = new Set(index.keys());
 
-  const problems: string[] = [];
+  // Taksonomi sorunları kavram sorunlarıyla aynı listede raporlanır: yazar hepsini tek derlemede görür.
+  const problems: string[] = validateTaxonomy(taxonomy);
   const pages: ConceptPage[] = [];
 
   const cycle = findCycle(new Map(concepts.map((c) => [c.data.canonical_id, c.data.requires])));
@@ -182,10 +211,10 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
     });
     problems.push(...errors.map((e) => `${where}: ${e}`));
 
-    if (!cards || !topic || !course || !discipline) {
-      if (!topic) problems.push(`${where}: topic "${concept.data.topic.id}" bulunamadı`);
-      continue;
-    }
+    if (!topic) problems.push(`${where}: topic "${concept.data.topic.id}" bulunamadı`);
+    // Buradan sessizce çıkılmaz; her eksik yukarıda raporlandı: kartlar `validateConcept`,
+    // konu bir üst satırda, ders ve disiplin `validateTaxonomy` içinde.
+    if (!cards || !topic || !course || !discipline) continue;
 
     const listings = await getConceptListings(topic);
     const position = listings.findIndex((l) => l.canonicalId === concept.data.canonical_id);
@@ -208,8 +237,6 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
     });
   }
 
-  if (problems.length > 0) {
-    throw new Error(`İçerik doğrulaması başarısız (${problems.length} sorun):\n- ${problems.join('\n- ')}`);
-  }
+  if (problems.length > 0) throw contentError(problems);
   return pages;
 }

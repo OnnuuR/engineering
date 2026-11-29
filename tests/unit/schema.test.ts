@@ -1,0 +1,129 @@
+import { z } from 'astro/zod';
+import { describe, expect, it } from 'vitest';
+import { collections } from '@/content.config';
+
+/**
+ * Şemanın kendisi: tek dosyanın biçim kuralları. Dosyalar arası kurallar
+ * `content.test.ts` içinde sınanır. `astro:content` burada küçük bir karşılığa
+ * yönlendirilir (`tests/unit/stubs/astro-content.ts`).
+ */
+function schemaOf(name: keyof typeof collections) {
+  const { schema } = collections[name];
+  if (!schema || typeof schema === 'function') throw new Error(`${name}: şema bir Zod nesnesi olmalı`);
+  return schema;
+}
+
+const misconception = (overrides: Record<string, unknown> = {}) => ({
+  title: 'Eşit geçiş süresi',
+  claim: 'Üstten giden hava alttan gidenle aynı anda varmak zorundadır.',
+  whyWrong: 'Böyle bir zorunluluk yoktur.',
+  correct: 'Kanat akışı aşağı saptırır.',
+  ...overrides,
+});
+
+const cards = (quizItem: Record<string, unknown> = {}) => ({
+  sticky: ['scaling', 'magnitude', 'mechanism'].map((kind, i) => ({ id: `s${i}`, kind, text: 'Akılda kalacak veri.' })),
+  flashcards: [1, 2, 3].map((i) => ({ id: `f${i}`, front: 'Ön yüz', back: 'Arka yüz' })),
+  quiz: [
+    ...[1, 2, 3].map((i) => ({
+      id: `q${i}`,
+      type: 'choice',
+      prompt: 'Hangisi?',
+      explanation: 'Çünkü.',
+      options: [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+      ],
+      correct: 'a',
+    })),
+    { id: 'q4', type: 'numeric', prompt: 'Kaç kat?', explanation: 'Çünkü.', answer: { value: 4 }, ...quizItem },
+  ],
+  selfExplainPrompt: 'Kendi cümlenle yaz.',
+});
+
+/** Zod şema ağacının, içinde gezinmek için gereken kadarı (`_zod.def`: Zod'un şema tanımı). */
+interface SchemaNode {
+  _zod: {
+    def: {
+      type: string;
+      shape?: Readonly<Record<string, SchemaNode>>;
+      catchall?: SchemaNode;
+      element?: SchemaNode;
+      innerType?: SchemaNode;
+      valueType?: SchemaNode;
+      in?: SchemaNode;
+      out?: SchemaNode;
+      options?: ReadonlyArray<SchemaNode>;
+    };
+  };
+}
+
+/** Tanınmayan anahtarı kabul eden (katı olmayan) nesnelerin şema içindeki yolları. */
+function looseObjects(node: SchemaNode, path: string): string[] {
+  const { def } = node._zod;
+  const children: Array<[path: string, child: SchemaNode | undefined]> = [
+    ...Object.entries(def.shape ?? {}).map(([key, child]): [string, SchemaNode] => [`${path}.${key}`, child]),
+    ...(def.options ?? []).map((option): [string, SchemaNode] => [path, option]),
+    [`${path}[]`, def.element],
+    [path, def.innerType],
+    [path, def.valueType],
+    [path, def.in],
+    [path, def.out],
+  ];
+  const own = def.type === 'object' && def.catchall?._zod.def.type !== 'never' ? [path] : [];
+  return [...own, ...children.flatMap(([childPath, child]) => (child ? looseObjects(child, childPath) : []))];
+}
+
+/** Tanınmayan anahtar hatası: Zod bunu anahtarın adıyla birlikte raporlar. */
+const unrecognized = (...keys: string[]) => expect.objectContaining({ code: 'unrecognized_keys', keys });
+
+describe('içerik şeması', () => {
+  it('geçerli örnekleri kabul eder', () => {
+    expect(schemaOf('misconceptions').safeParse(misconception()).success).toBe(true);
+    expect(schemaOf('cards').safeParse(cards()).success).toBe(true);
+  });
+
+  it('yanlış yazılmış isteğe bağlı anahtarı sessizce atmaz', () => {
+    // `tolerence` atılsaydı madde varsayılan %5 toleransla yayımlanırdı.
+    const typo = schemaOf('cards').safeParse(cards({ tolerence: 0.01 }));
+    expect(typo.error?.issues).toEqual([unrecognized('tolerence')]);
+
+    const topLevel = schemaOf('misconceptions').safeParse(misconception({ kaynaklar: [] }));
+    expect(topLevel.error?.issues).toEqual([unrecognized('kaynaklar')]);
+
+    // Sayısal cevap ya sabit bir değerdir ya da modelden gelir; ikisi birden verilemez.
+    const both = cards({ answer: { value: 4, quantity: 'dynRatio' } });
+    expect(schemaOf('cards').safeParse(both).success).toBe(false);
+  });
+
+  it('iç içe nesnelerin hepsi katıdır', () => {
+    // Tek bir gevşek nesne o alandaki yazım hatasını yutar: `sim.demo` içinde `durationMS`
+    // yerine yazılan fazladan bir anahtar ya da görevin tahmin sorusundaki `ipucu` sessizce
+    // atılır. Şema büyüdükçe her nesneyi elle sınamak yerine ağacın tamamı gezilir.
+    const nested = z.strictObject({ liste: z.array(z.object({ ad: z.string() })).optional() });
+    expect(looseObjects(nested, 'örnek')).toEqual(['örnek.liste[]']);
+
+    for (const name of Object.keys(collections) as Array<keyof typeof collections>) {
+      expect(looseObjects(schemaOf(name), name), name).toEqual([]);
+    }
+  });
+
+  describe('kaynaklar', () => {
+    const withSource = (source: Record<string, unknown>) =>
+      schemaOf('misconceptions').safeParse(misconception({ sources: [{ title: 'NASA Glenn: Incorrect Lift Theory', ...source }] }));
+
+    it('bağlantı yalnızca https olabilir: şablon adresi doğrudan href içine yazar', () => {
+      expect(withSource({ url: 'https://www.grc.nasa.gov/www/k-12/airplane/bern.html' }).success).toBe(true);
+      expect(withSource({}).success).toBe(true);
+      for (const url of ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'ftp://ornek.com/x', 'http://ornek.com/']) {
+        expect(withSource({ url }).success, url).toBe(false);
+      }
+    });
+
+    it('başlığın dili bir dil etiketi olmalı', () => {
+      expect(withSource({ lang: 'en' }).success).toBe(true);
+      expect(withSource({ lang: 'en-GB' }).success).toBe(true);
+      expect(withSource({ lang: 'İngilizce' }).success).toBe(false);
+    });
+  });
+});

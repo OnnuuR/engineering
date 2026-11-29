@@ -8,6 +8,7 @@ import type { FadedField, QuizItemView } from '@/components/learn/types';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Canli from '@/components/ui/Canli.astro';
 import Formula from '@/components/ui/Formula.astro';
+import SourceRef from '@/components/ui/SourceRef.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
 import { getConceptPages, type ConceptPage } from '@/lib/content/queries';
@@ -33,17 +34,25 @@ if (!data.sim) {
   throw new Error(`${concept.id}: bu sayfa şablonu simülasyonlu kavramlar içindir (Katman A/B).`);
 }
 
-// ---- simülasyon: varsayılan durum derleme anında hesaplanır
+// ---- simülasyon: iki durum derleme anında hesaplanır
 const simConfig = data.sim;
 const sim = getSim(simConfig.component);
+// Adaların açıldığı durum. Tahmin kapısı cevabı ele vermesin diye yalındır (düz boru).
 const simDefaults = sim.normalize(simConfig.defaults);
-const quantities = sim.solve(simDefaults);
+// Statik metindeki canlı değerler ise gösterinin bittiği durumla yazılır. Varsayılan
+// durumda "kesit daralınca hız artar" anlatımının yanında giriş ve boğaz için aynı
+// sayılar, çözümlü örnekte de Δp = 0 dururdu; JS'siz okuyan ve arama motoru bunu görür.
+// Kapı açılana dek sayfa betiği bu değerleri değiştirmez; sonrası canlıdır.
+const shownParams = simConfig.demo
+  ? sim.normalize({ [simConfig.demo.param]: simConfig.demo.to }, simDefaults)
+  : simDefaults;
+const shownQuantities = sim.solve(shownParams);
 // İçerikte verilen değerler arayüz aralığına sıkıştırılmadan, olduğu gibi çözülür.
 const solveWith = (given: SimParams) => sim.solve(given);
-const live = (text: string) => renderLiveText(text, sim, quantities);
+const live = (text: string) => renderLiveText(text, sim, shownQuantities);
 
 // MDX gövdesindeki <Canli id="..." /> bileşenleri bu bağlamdan okur.
-Astro.locals.liveContext = { sim, quantities };
+Astro.locals.liveContext = { sim, quantities: shownQuantities };
 const { Content } = await render(concept);
 
 // ---- sayısal cevaplar elle yazılmaz, fizik modelinden hesaplanır
@@ -87,6 +96,21 @@ const quizItems: QuizItemView[] = cards.data.quiz.map((item) => {
 
 const cardKeys = cards.data.flashcards.map((card) => cardKey(data.canonical_id, card.id));
 const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
+
+// ---- formül terimlerinin vurgu düğmeleri
+// Renkli terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve klavyeyle
+// odaklanamaz; aynı vurguyu gerçek düğmeler de yapar. Yalnızca bu sayfanın
+// formüllerinde geçen terimler için düğme çıkar (makrolar: src/lib/math/katex-options.ts).
+const HIGHLIGHT_TERMS = [
+  { kind: 'static', macro: '\\st', label: 'statik basınç' },
+  { kind: 'dynamic', macro: '\\dy', label: 'dinamik basınç' },
+  { kind: 'elevation', macro: '\\el', label: 'yükseklik' },
+] as const;
+const pageLatex = [
+  ...[...data.formulas, ...data.derivation, ...data.worked.steps].map((item) => item.latex ?? ''),
+  concept.body ?? '',
+].join('\n');
+const highlightTerms = HIGHLIGHT_TERMS.filter(({ macro }) => pageLatex.includes(`${macro}{`));
 
 // ---- etiketler
 const LEVELS = ['Giriş', 'Temel', 'Orta', 'İleri'] as const;
@@ -178,8 +202,10 @@ const jsonLd = JSON.stringify({
           data.status !== 'published' && (
             <div class="notice">
               <p>
-                <strong>Bu sayfa henüz alan uzmanı incelemesinden geçmedi.</strong> Sayısal sonuçlar birim testli fizik
-                modelinden hesaplanır; anlatımda bir hata görürsen sayfa sonundaki kaynaklarla karşılaştır.
+                <strong>Bu sayfa henüz alan uzmanı incelemesinden geçmedi.</strong> Simülasyon, çözümlü örnek ve "Sıra
+                sende" cevapları birim testli fizik modelinden hesaplanır; açıklama metinleri ve metindeki sabit sayılar
+                henüz bağımsız bir uzman tarafından doğrulanmadı. Bir hata görürsen sayfa sonundaki kaynaklarla
+                karşılaştır.
               </p>
             </div>
           )
@@ -204,26 +230,30 @@ const jsonLd = JSON.stringify({
     <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
       <div class="container">
         <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
-        <ConceptLab
-          client:only="svelte"
-          conceptId={data.canonical_id}
-          simKey={sim.key}
-          defaults={simDefaults}
-          primary={simConfig.primary}
-          secondary={simConfig.secondary}
-          presets={simConfig.presets}
-          demo={simConfig.demo}
-          predict={{
-            prompt: data.predict.prompt,
-            options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
-          }}
-          challenges={simConfig.challenges}
-        >
-          <div slot="fallback" class="lab-fallback">
-            <p class="prompt">{data.predict.prompt}</p>
-            <p class="muted small">Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.</p>
-          </div>
-        </ConceptLab>
+        <div class="lab-slot">
+          <ConceptLab
+            client:only="svelte"
+            conceptId={data.canonical_id}
+            simKey={sim.key}
+            defaults={simDefaults}
+            primary={simConfig.primary}
+            secondary={simConfig.secondary}
+            presets={simConfig.presets}
+            demo={simConfig.demo}
+            predict={{
+              prompt: data.predict.prompt,
+              options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
+            }}
+            challenges={simConfig.challenges}
+          >
+            <div slot="fallback" class="lab-fallback">
+              <p class="prompt">{data.predict.prompt}</p>
+              <p class="muted small">
+                Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
+              </p>
+            </div>
+          </ConceptLab>
+        </div>
       </div>
     </section>
 
@@ -238,6 +268,17 @@ const jsonLd = JSON.stringify({
       <div class="prose">
         <h2 id="formul-baslik">Formül</h2>
         <p class="small muted">Renkli terimlere dokun: simülasyonda aynı renkli öğe öne çıkar.</p>
+        {/* Düğmeleri sayfa betiği açar (`hidden` kalkar) ve basılı durumu `aria-pressed` ile bildirir. */}
+        <div class="actions hl-toggles" role="group" aria-labelledby="vurgu-etiketi">
+          <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
+          {
+            highlightTerms.map(({ kind, label }) => (
+              <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" hidden>
+                {label}
+              </button>
+            ))
+          }
+        </div>
         <div class="stack">
           {
             data.formulas.map((formula, index) => (
@@ -250,7 +291,7 @@ const jsonLd = JSON.stringify({
           }
         </div>
 
-        <h3>Geçerli olduğu koşullar</h3>
+        <h3>Varsayımlar: geçerli olduğu koşullar</h3>
         <ul class="assumptions">
           {data.assumptions.map((assumption) => <li>{assumption}</li>)}
         </ul>
@@ -260,7 +301,7 @@ const jsonLd = JSON.stringify({
     <section class="section" id="turetim" aria-labelledby="turetim-baslik">
       <div class="prose">
         <h2 id="turetim-baslik">Türetim</h2>
-        <p class="small muted">Her adımı açmadan önce bir sonrakini tahmin etmeyi dene.</p>
+        <p class="small muted">Bir sonraki adımı açmadan önce ne geleceğini tahmin etmeyi dene.</p>
         <ol class="steps">
           {
             data.derivation.map((step, index) => (
@@ -279,7 +320,7 @@ const jsonLd = JSON.stringify({
         </ol>
 
         <h3>Nerede bozulur?</h3>
-        <p class="small muted">Mühendisi yakan formülü bilmemek değil, geçerli olmadığı yerde kullanmaktır.</p>
+        <p class="small muted">Mühendisi yakan şey formülü bilmemek değil, onu geçerli olmadığı yerde kullanmaktır.</p>
         <dl class="breaks">
           {
             data.breaks.map((item) => (
@@ -348,10 +389,10 @@ const jsonLd = JSON.stringify({
                   {m.data.sources.length > 0 && (
                     <p class="small muted">
                       Kaynak:{' '}
-                      {m.data.sources.map((s, index) => (
+                      {m.data.sources.map((source, index) => (
                         <>
                           {index > 0 && '; '}
-                          {s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}
+                          <SourceRef source={source} />
                         </>
                       ))}
                     </p>
@@ -368,6 +409,10 @@ const jsonLd = JSON.stringify({
       <div class="prose">
         <h2 id="ornek-baslik">{data.worked.title}</h2>
         <p set:html={live(data.worked.intro)} />
+        <p class="notice model-note">
+          Bu ayarlarda model geçerli değil (kavitasyon ya da Ma &gt; 0,3): aşağıdaki boğaz basıncı gerçek bir değer değil,
+          denklemin geçerlilik sınırının dışında verdiği sayıdır.
+        </p>
         <ol class="worked">
           {
             data.worked.steps.map((step) => (
@@ -420,7 +465,7 @@ const jsonLd = JSON.stringify({
           simKey={sim.key}
           simDefaults={simDefaults}
         >
-          <p slot="fallback" class="muted small">Quiz yükleniyor…</p>
+          <p slot="fallback" class="quiz-fallback muted small">Quiz yükleniyor…</p>
         </Quiz>
       </div>
     </section>
@@ -438,8 +483,10 @@ const jsonLd = JSON.stringify({
         <h2>Kaynaklar</h2>
         <ul class="small">
           {
-            data.sources.map((s) => (
-              <li>{s.url ? <a href={s.url} rel="noopener">{s.title}</a> : s.title}</li>
+            data.sources.map((source) => (
+              <li>
+                <SourceRef source={source} />
+              </li>
             ))
           }
         </ul>
@@ -485,6 +532,16 @@ const jsonLd = JSON.stringify({
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
     }
+
+    /*
+     * Site başlığının altına ikinci bir yapışkan çubuk eklendi. Kaydırma payı
+     * ikisini de karşılamalı; yoksa klavyeyle geri gidilirken (Shift+Tab)
+     * odaklanan öğe bu çubuğun altında kalır. Değer, çubuğun alt çizgisinin
+     * konumudur: başlık (3,5rem) + bağlantı (2,25rem) + iç pay (2 × 0,4rem) + üst çizgi.
+     */
+    :global(html) {
+      --sticky-height: calc(6.55rem + 1px);
+    }
   }
 
   .toc ul {
@@ -519,27 +576,96 @@ const jsonLd = JSON.stringify({
     color: var(--text);
   }
 
-  .section[id] {
-    scroll-margin-top: 4rem;
-  }
-
-  @media (min-width: 48rem) {
-    .section[id] {
-      scroll-margin-top: 6.5rem;
-    }
-  }
-
   .lab-fallback {
-    min-height: 24rem;
     padding: 1.1rem 1.2rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
   }
 
+  /*
+   * Adalar canlanana dek kaplayacakları yükseklik baştan ayrılır. Yoksa `#ornek`
+   * gibi bir çapayla açılan sayfada tarayıcı hedefe kaydıktan sonra adalar büyür
+   * ve hedef ekranın dışına itilir.
+   *
+   * Değerler ilk ziyaretteki (kapı kilitli) adalardan ölçüldü. Yükseklik metnin
+   * satır kırılımına bağlı olduğu için genişliğe göre kademelidir (px, yaklaşık):
+   *   genişlik      360    412    480    587    588    768   1280
+   *   laboratuvar  1730   1690   1570   1580   1465   1375   1375
+   *   quiz         2440   2195   1910   1725   1725   1565   1565
+   * Laboratuvar 588 px'te basamak yapar: çizim 520 px'ten darken daha yüksek bir
+   * orana geçer ve çizimin iki yanında 68 px pay vardır; kademe sınırı bu yüzden
+   * 36,75rem'dir.
+   * Kademeler ölçülenin biraz altında tutulur: fazla ayrılan yer adayla birlikte
+   * geri alınır ve hedefi yapışkan başlığın altına çeker; eksik ayrılan ise hedefi
+   * yalnızca biraz aşağıda bırakır.
+   * Adaların yerleşimi değişirse `tests/e2e/site-layout.spec.ts` uyarır.
+   */
+  .lab-slot {
+    --reserve: 98rem;
+  }
+
+  .quiz-fallback {
+    --reserve: 136rem;
+  }
+
+  @media (min-width: 30rem) {
+    .quiz-fallback {
+      --reserve: 112rem;
+    }
+  }
+
+  @media (min-width: 36.75rem) {
+    .lab-slot {
+      --reserve: 82rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .quiz-fallback {
+      --reserve: 98rem;
+    }
+  }
+
+  /* JavaScript kapalıysa adalar hiç gelmez; ayrılan boşluk sayfada boş bir kutu olarak kalmasın. */
+  @media (scripting: none) {
+    .lab-slot,
+    .quiz-fallback {
+      --reserve: 0;
+    }
+  }
+
+  /*
+   * Laboratuvar iki adımda gelir: önce ada canlanır, çizim ise ayrı bir parça
+   * olarak sonradan iner ve o arada yerini küçük bir kutu (`.placeholder`) tutar.
+   * Ayrılan yükseklik çizim gelene dek korunur; yoksa sayfa önce kısalıp sonra
+   * yeniden uzar.
+   */
+  .lab-fallback,
+  .lab-slot:has(:global(.placeholder)),
+  .quiz-fallback {
+    min-height: var(--reserve);
+  }
+
   .lab-fallback .prompt {
     font-size: 1.15rem;
     font-weight: 650;
+  }
+
+  .hl-toggles {
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  /* Betik düğmeleri açana dek (ya da JavaScript yoksa) grupta basılacak bir şey yoktur; etiketiyle birlikte gizlenir. */
+  .hl-toggles:not(:has(> button:not([hidden]))) {
+    display: none;
+  }
+
+  /* Basılı düğme renkle değil çerçeveyle ayrışır: dolgu koyulaşırsa renkli yazının kontrastı düşer. */
+  .hl-toggles [aria-pressed='true'] {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
   }
 
   .formula {
@@ -548,6 +674,11 @@ const jsonLd = JSON.stringify({
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
+  }
+
+  /* `.stack` aralığını yukarıdaki `margin: 0` ezer (kapsamlı seçici daha özgül); kartlar birbirine yapışmasın. */
+  .formula + .formula {
+    margin-top: var(--space);
   }
 
   .formula--main {
@@ -595,6 +726,8 @@ const jsonLd = JSON.stringify({
   .steps,
   .worked {
     display: grid;
+    /* `minmax(0, …)`: kutu, içindeki geniş formül kadar genişlemez; formül kendi kutusunda yana kayar. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     padding: 0;
     list-style: none;
@@ -637,6 +770,42 @@ const jsonLd = JSON.stringify({
   .worked h3 {
     margin: 0;
     font-size: 1rem;
+  }
+
+  /*
+   * Model geçersizken (kavitasyon, mutlak sıfırın altı) boğaz basıncına bağlı
+   * canlı değerler gerçek bir okuma değildir; sayfanın neresinde geçerlerse
+   * geçsinler üstleri çizilir. Öznitelikleri sayfa betiği (`concept-page.ts`)
+   * simülasyon durumuna göre açıp kapatır: `data-model-invalid` değerleri çizer,
+   * `data-model-doubtful` (geçersiz ya da Ma > 0,3) çözümlü örnekteki notu açar.
+   * Soluklaştırma yok: üstü çizili değer de okunabilir kalmalı.
+   *
+   * Etkilenen büyüklükler şimdilik Venturi'ye özgüdür; ikinci simülasyonla
+   * birlikte simülasyon sözleşmesine taşınmalı.
+   */
+  [data-model-invalid] :global(:is([data-live='p2'], [data-live='deltaP'], [data-live='headDrop'])) {
+    text-decoration: line-through;
+    text-decoration-color: var(--bad);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Çizgi yalnızca görseldir; ekran okuyucu aynı bilgiyi sözle alır (`.sr-only` ile aynı gizleme). */
+  [data-model-invalid] :global(:is([data-live='p2'], [data-live='deltaP'], [data-live='headDrop']))::after {
+    content: ' (model geçersiz)';
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .model-note {
+    display: none;
+  }
+
+  [data-model-doubtful] .model-note {
+    display: block;
   }
 
   .breaks {

@@ -30,11 +30,17 @@ export function liveTokens(text: string): string[] {
 }
 
 /**
- * Canlı değer span'ı. Derleme anında varsayılan parametrelerle hesaplanan değer
+ * Canlı değer span'ı. Derleme anında, sayfanın verdiği durumla hesaplanan değer
  * yazılır (JS'siz ve arama motorunda gerçek sayı görünür); tarayıcıda
- * `src/scripts/live-bindings.ts` aynı biçimlendirmeyle günceller.
+ * `src/scripts/concept-page.ts` aynı biçimlendirmeyle günceller.
+ *
+ * Bayraklar (doğru/yanlış) reddedilir: `formatQuantity` onları "—" yazar ve
+ * metinde anlamsız bir tire kalır. MDX gövdesindeki `<Canli />` de buradan geçer.
  */
 export function liveSpan(sim: SimDefinition, quantities: SimQuantities, id: string): string {
+  if (sim.quantities[id]?.kind === 'flag') {
+    throw new Error(`${sim.key}: "${id}" bir bayrak (doğru/yanlış); metinde canlı değer olarak gösterilemez`);
+  }
   const text = formatById(sim, quantities, id);
   return `<span class="live" data-live="${escapeHtml(id)}">${escapeHtml(text)}</span>`;
 }

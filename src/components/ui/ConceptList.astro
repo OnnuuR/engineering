@@ -6,7 +6,9 @@ interface Props {
 }
 
 const { listings } = Astro.props;
-const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon varyantı', C: 'Okuma' } as const;
+// A ile B arasındaki fark (yeni sahne mi, var olan sahnenin başka ayarı mı) bir üretim
+// ayrıntısıdır; öğrenci için ikisi de simülasyonlu sayfadır.
+const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Okuma' } as const;
 ---
 
 <ol class="concepts">
@@ -23,7 +25,7 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon varyantı', C: 'Okuma' } 
             {item.minutes !== null && <span class="tag">{item.minutes} dk</span>}
             {item.status === 'planned' && <span class="tag">Yakında</span>}
             {item.status === 'review' && <span class="tag tag--warn">Hakem bekliyor</span>}
-            {item.status === 'published' && <span class="tag tag--ok">Yayında</span>}
+            {item.status === 'published' && <span class="tag tag--ok">Hakemli</span>}
           </span>
         </div>
       </li>
@@ -42,6 +44,7 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon varyantı', C: 'Okuma' } 
 
   li {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 0.85rem;
     margin: 0;
@@ -77,7 +80,12 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon varyantı', C: 'Okuma' } 
     justify-content: space-between;
     gap: 0.4rem 1rem;
     flex: 1;
-    min-width: 0;
+    /*
+     * Başlık ve etiketler önce gövdenin içinde alt alta dizilir. Yazı büyütüldüğünde
+     * tek bir sözcük ya da etiket bile numaranın yanına sığmayabilir; o zaman gövde
+     * numaranın altına iner. `min-width: 0` olsaydı satır sayfayı yana taşırırdı.
+     */
+    min-width: min-content;
   }
 
   a,

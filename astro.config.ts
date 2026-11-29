@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
@@ -31,7 +32,9 @@ export default defineConfig({
   integrations: [svelte(), mdx(), serviceWorker()],
   vite: {
     resolve: {
-      alias: { '@': new URL('./src', import.meta.url).pathname },
+      // `URL.pathname` yüzde kodludur: yolunda boşluk ya da Türkçe harf olan bir
+      // klasörde ("Masaüstü") var olmayan bir dizini gösterir ve derleme kırılır.
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
   },
 });

@@ -29,8 +29,9 @@ test('sayfa JavaScript beklemeden okunur: başlık, formül ve varsayılan değe
   expect(html).toContain('<h1');
   expect(html).toContain('Bernoulli Denklemi');
   expect(html).toContain('class="katex"');
-  // Canlı değerler derleme anında varsayılanlarla yazılır (düz boru: v2 = v1 = 2 m/s)
-  expect(html).toMatch(/data-live="v2">2,00 m\/s</);
+  // Canlı değerler derleme anında gösterinin bittiği durumla yazılır (A₂ = 20 cm²: v₂ = 2,5 × 2 m/s).
+  // Varsayılan düz boruda giriş ve boğaz aynı sayıyı gösterirdi; anlatım ise daralan boruyu anlatır.
+  expect(html).toMatch(/data-live="v2">5,00 m\/s</);
   expect(html).toContain('application/ld+json');
 });
 

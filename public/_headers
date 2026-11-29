@@ -1,0 +1,17 @@
+# Cloudflare statik varlıklarının okuduğu başlık dosyası. Başka bir barındırıcıda
+# aynı kurallar onun yapılandırmasına taşınır (bkz. docs/android.md, "Barındırma").
+
+# X-Frame-Options: site başka bir sayfanın içine gömülemez. LMS gömme (docs/PLAN.md)
+# gündeme gelirse yerine izinli alan adlarını sayan `frame-ancestors` yazılır.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
+# Dosya adında içerik özeti var; içerik değişince ad da değişir.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Yeni sürümün fark edilmesi, bu dosyanın her seferinde sunucuya sorulmasına bağlı.
+/sw.js
+  Cache-Control: no-cache

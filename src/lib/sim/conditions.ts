@@ -1,4 +1,4 @@
-import type { ParamValue } from './types';
+import type { ParamValue, SimDefinition } from './types';
 
 /**
  * Görev (challenge) koşulları. İçerik dosyalarında veri olarak yazılır;
@@ -42,4 +42,45 @@ export function evaluateConditions(conditions: ReadonlyArray<Condition>, ctx: Co
 /** Koşullarda geçen tüm kimlikler (içerik doğrulaması için). */
 export function conditionQuantities(conditions: ReadonlyArray<Condition>): string[] {
   return [...new Set(conditions.map((c) => c.quantity))];
+}
+
+/** Bağlamdaki bir kimliğin alabileceği değerler: sayı, doğru/yanlış ya da sabit bir seçenek listesi. */
+type ContextKind = 'numeric' | 'boolean' | { options: ReadonlyArray<string> };
+
+/**
+ * Koşul bağlamı parametreleri ve büyüklükleri tek kayıtta toplar; aynı kimlik
+ * ikisinde de varsa büyüklük geçerlidir (bkz. `store.ts`, `simContext`).
+ */
+function contextKind(sim: SimDefinition, id: string): ContextKind | null {
+  if (Object.hasOwn(sim.quantities, id)) return sim.quantities[id]?.kind === 'flag' ? 'boolean' : 'numeric';
+  const param = sim.params.find((p) => p.id === id);
+  if (!param) return null;
+  if (param.kind === 'choice') return { options: param.options.map((o) => o.value) };
+  return param.kind === 'toggle' ? 'boolean' : 'numeric';
+}
+
+/**
+ * Koşul bu simülasyonda hiç sağlanabilir mi? `holds` tür uyuşmazlığında sessizce
+ * `false` döner (sayısal bir büyüklükte `is`, bir bayrakta `gt`, listede olmayan
+ * bir seçenek); öğrenci o görevi asla tamamlayamaz. İçerik doğrulaması bunu
+ * derleme hatasına çevirir.
+ *
+ * @returns sağlanamıyorsa nedeni; sorun yoksa ya da kimlik bilinmiyorsa `null`
+ *   (bilinmeyen kimlik ayrıca raporlanır)
+ */
+export function conditionProblem(condition: Condition, sim: SimDefinition): string | null {
+  const { quantity: id, op, value } = condition;
+  const kind = contextKind(sim, id);
+  if (kind === null) return null;
+
+  if (op !== 'is') {
+    return kind === 'numeric' ? null : `"${id}" sayısal değil; "${op}" karşılaştırması hiç sağlanmaz ("is" kullan)`;
+  }
+  if (kind === 'numeric') return `"${id}" sayısal; "is" yerine lt, lte, gt, gte ya da approx kullan`;
+  if (kind === 'boolean') {
+    return typeof value === 'boolean' ? null : `"${id}" doğru/yanlış değer alır; "${value}" ile hiç eşleşmez`;
+  }
+  return typeof value === 'string' && kind.options.includes(value)
+    ? null
+    : `"${id}" için "${String(value)}" bir seçenek değil (${kind.options.join(', ')})`;
 }

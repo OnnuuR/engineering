@@ -1,7 +1,8 @@
-import { conditionQuantities, type Condition } from '@/lib/sim/conditions';
+import { conditionProblem, conditionQuantities, evaluateConditions, type Condition } from '@/lib/sim/conditions';
 import { liveTokens } from '@/lib/sim/display';
 import { getSim, hasSim } from '@/lib/sim/registry';
-import type { ParamValue, SimDefinition } from '@/lib/sim/types';
+import type { NumberRange, ParamValue, SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
+import { findCycle } from './graph';
 
 /**
  * Dosyalar arası içerik kuralları. Zod şeması tek dosyanın biçimini denetler;
@@ -28,7 +29,7 @@ export interface ConceptForValidation {
   status: 'draft' | 'review' | 'published';
   reviewedBy: string[];
   requires: string[];
-  predict: { options: { id: string; correct: boolean }[] };
+  predict: { options: { id: string; correct: boolean; misconception?: Ref }[] };
   sim?: {
     component: string;
     defaults: Record<string, ParamValue>;
@@ -71,6 +72,13 @@ export interface ValidationContext {
   knownMisconceptionIds: ReadonlySet<string>;
 }
 
+/** Taksonominin, bağlantı kurallarının ihtiyaç duyduğu kadarı (koleksiyon girdileriyle aynı biçimde). */
+export interface TaxonomyForValidation {
+  disciplines: ReadonlyArray<{ id: string }>;
+  courses: ReadonlyArray<{ id: string; data: { discipline: Ref; requires: ReadonlyArray<Ref> } }>;
+  topics: ReadonlyArray<{ id: string; data: { course: Ref } }>;
+}
+
 const MIN_STICKY_KINDS = 3;
 
 function duplicates(ids: ReadonlyArray<string>): string[] {
@@ -91,8 +99,9 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
 
   const paramIds = new Set(sim.params.map((p) => p.id));
   const numberParamIds = new Set(sim.params.filter((p) => p.kind === 'number').map((p) => p.id));
-  const quantityIds = new Set(Object.keys(sim.quantities));
-  const contextIds = new Set([...paramIds, ...quantityIds]);
+  const contextIds = new Set([...paramIds, ...Object.keys(sim.quantities)]);
+  /** Sayfa açıldığında simülasyonun durduğu durum. */
+  const start = sim.normalize(config.defaults);
 
   const requireParams = (label: string, ids: Iterable<string>) => {
     for (const id of ids) {
@@ -101,54 +110,93 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
   };
 
   /**
-   * Arayüze yüklenen değerler (varsayılanlar, hazır ayarlar) kaydırıcı aralığında
-   * olmalı; yoksa `normalize` onları sessizce kırpar ve içerik başka bir şey gösterir.
+   * Arayüze yüklenen değerler (varsayılanlar, hazır ayarlar) kaydırıcıda aynen
+   * görünebilmeli: aralık dışındaki değeri `normalize` sessizce kırpar, adıma
+   * oturmayan değerde ise kaydırıcı saklanan değerden başka bir sayı gösterir.
    */
-  const requireWithinRanges = (label: string, values: Record<string, ParamValue>) => {
+  const requireLoadable = (label: string, values: Record<string, ParamValue>) => {
     const applied = sim.normalize(values);
     for (const [id, value] of Object.entries(values)) {
-      if (paramIds.has(id) && applied[id] !== value) {
+      if (!paramIds.has(id)) continue; // ayrıca raporlanıyor
+      if (applied[id] !== value) {
         errors.push(`${label}: "${id}" = ${String(value)} arayüz aralığının dışında (${String(applied[id])} olarak kırpılır)`);
+      } else if (typeof value === 'number' && numberParamIds.has(id)) {
+        const range = sim.range(id, applied);
+        if (!isOnStep(value, range)) errors.push(`${label}: "${id}" = ${value} ${offStep(range)}`);
       }
     }
   };
 
   requireParams('sim.defaults', Object.keys(config.defaults));
-  requireWithinRanges('sim.defaults', config.defaults);
+  requireLoadable('sim.defaults', config.defaults);
   requireParams('sim.primary', config.primary);
   requireParams('sim.secondary', config.secondary);
   checkUnique('sim.primary + sim.secondary', [...config.primary, ...config.secondary], errors);
 
   checkUnique('sim.presets', config.presets.map((p) => p.id), errors);
   for (const preset of config.presets) {
-    requireParams(`sim.presets.${preset.id}`, Object.keys(preset.values));
-    requireWithinRanges(`sim.presets.${preset.id}`, preset.values);
+    const label = `sim.presets.${preset.id}`;
+    requireParams(label, Object.keys(preset.values));
+    // Hazır ayar o anki duruma yama olarak uygulanır. Vermediği parametre öğrencinin
+    // son değerinde kalır ve verdiği değer başka bir aralıkta kırpılabilir (akışkan
+    // hava iken 100 kPa giriş basıncı 2 kPa olur); bu yüzden her parametreyi vermeli.
+    const missing = [...paramIds].filter((id) => !Object.hasOwn(preset.values, id));
+    if (missing.length > 0) {
+      errors.push(`${label}: eksik parametre(ler): ${missing.join(', ')} (hazır ayar o anki duruma yama olarak uygulanır)`);
+    }
+    requireLoadable(label, preset.values);
   }
 
+  /** Öğrenci bir şey yapmadan simülasyonun durduğu durumlar: sayfa açılışı ve gösterinin sonu. */
+  const idleStates: Array<[label: string, params: SimParams]> = [['sim.defaults', start]];
   if (config.demo) {
-    if (!numberParamIds.has(config.demo.param)) {
-      errors.push(`sim.demo: "${config.demo.param}" sayısal bir parametre değil`);
+    const { param, to } = config.demo;
+    if (!numberParamIds.has(param)) {
+      errors.push(`sim.demo: "${param}" sayısal bir parametre değil`);
     } else {
-      const { min, max } = sim.range(config.demo.param, sim.normalize(config.defaults));
-      if (config.demo.to < min || config.demo.to > max) {
-        errors.push(`sim.demo: hedef ${config.demo.to}, "${config.demo.param}" aralığının (${min}-${max}) dışında`);
+      const range = sim.range(param, start);
+      if (to < range.min || to > range.max) {
+        errors.push(`sim.demo: hedef ${to}, "${param}" aralığının (${range.min}-${range.max}) dışında`);
+      } else if (!isOnStep(to, range)) {
+        errors.push(`sim.demo: hedef ${to} ${offStep(range)}`);
       }
+      idleStates.push(['sim.demo', sim.normalize({ [param]: to }, start)]);
     }
   }
 
   checkUnique('sim.challenges', config.challenges.map((c) => c.id), errors);
   const applicationIds = new Set(concept.applications.map((a) => a.id));
   for (const challenge of config.challenges) {
+    const label = `sim.challenges.${challenge.id}`;
     for (const id of conditionQuantities(challenge.conditions)) {
-      if (!contextIds.has(id)) {
-        errors.push(`sim.challenges.${challenge.id}: koşuldaki "${id}" bilinmiyor`);
-      }
+      if (!contextIds.has(id)) errors.push(`${label}: koşuldaki "${id}" bilinmiyor`);
+    }
+    for (const condition of challenge.conditions) {
+      const problem = conditionProblem(condition, sim);
+      if (problem) errors.push(`${label}: ${problem}`);
     }
     if (challenge.ask && !challenge.ask.options.some((o) => o.id === challenge.ask?.correct)) {
-      errors.push(`sim.challenges.${challenge.id}.ask: doğru cevap "${challenge.ask.correct}" seçeneklerde yok`);
+      errors.push(`${label}.ask: doğru cevap "${challenge.ask.correct}" seçeneklerde yok`);
     }
     if (challenge.unlocks && !applicationIds.has(challenge.unlocks)) {
-      errors.push(`sim.challenges.${challenge.id}: unlocks "${challenge.unlocks}" bir uygulama kartı değil`);
+      errors.push(`${label}: unlocks "${challenge.unlocks}" bir uygulama kartı değil`);
+    }
+  }
+
+  // Görev, öğrencinin kendi yaptığı bir değişiklikle tamamlanmalı. Koşul boştaki bir
+  // durumda zaten sağlanıyorsa, öğrenci simülasyona ilk dokunduğunda (ya da görevin
+  // tahmin sorusunu cevapladığında) görev hiçbir şey yapılmadan tamamlanmış sayılır.
+  for (const [label, params] of idleStates) {
+    const quantities = solveOrReport(label, sim, params, errors);
+    if (!quantities) continue;
+    // Çalışma anındaki koşul bağlamıyla aynı birleşim (store.ts, `simContext`).
+    const context = { ...params, ...quantities };
+    for (const challenge of config.challenges) {
+      if (evaluateConditions(challenge.conditions, context)) {
+        errors.push(
+          `sim.challenges.${challenge.id}: koşul ${label} durumunda zaten sağlanıyor (öğrenci bir şey yapmadan tamamlanır)`,
+        );
+      }
     }
   }
 
@@ -159,42 +207,65 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
     }
   }
 
-  const requireQuantity = (label: string, id: string) => {
-    if (!quantityIds.has(id)) errors.push(`${label}: "${id}" ${sim.key} simülasyonunun bir büyüklüğü değil`);
-  };
-
   const liveTexts: Array<[string, string]> = [
     ['worked.intro', concept.worked.intro],
     ...concept.worked.steps.map((step, i): [string, string] => [`worked.steps[${i}]`, step.text]),
   ];
   for (const [label, text] of liveTexts) {
-    for (const token of liveTokens(text)) requireQuantity(`${label} içindeki {{${token}}}`, token);
+    for (const token of liveTokens(text)) requireNumericQuantity(`${label} içindeki {{${token}}}`, sim, token, errors);
   }
 
   requireParams('worked.faded.given', Object.keys(concept.worked.faded.given));
   checkUnique('worked.faded.fields', concept.worked.faded.fields.map((f) => f.id), errors);
   for (const field of concept.worked.faded.fields) {
-    requireQuantity(`worked.faded.fields.${field.id}`, field.quantity);
-    requireSolvable(`worked.faded.fields.${field.id}`, sim, concept.worked.faded.given, field.quantity, errors);
+    const label = `worked.faded.fields.${field.id}`;
+    if (requireNumericQuantity(label, sim, field.quantity, errors)) {
+      requireSolvable(label, sim, concept.worked.faded.given, field.quantity, errors);
+    }
   }
 }
 
-/** Verilen parametrelerle model çözülebilmeli ve istenen büyüklük sonlu bir sayı çıkmalı. */
-function requireSolvable(
-  label: string,
-  sim: SimDefinition,
-  given: Record<string, ParamValue>,
-  quantity: string,
-  errors: string[],
-): void {
-  if (!Object.hasOwn(sim.quantities, quantity)) return; // ayrıca raporlanıyor
+/** Değer, kaydırıcının adımlarından birine denk geliyor mu? (kayan nokta payıyla) */
+function isOnStep(value: number, { min, step }: NumberRange): boolean {
+  const steps = (value - min) / step;
+  return Math.abs(steps - Math.round(steps)) < 1e-9;
+}
+
+function offStep({ step }: NumberRange): string {
+  return `kaydırıcı adımına (${step}) oturmuyor; kaydırıcı başka bir değer gösterir`;
+}
+
+/**
+ * Metinde gösterilen ya da sayısal cevap olarak beklenen büyüklük: tanımlı olmalı
+ * ve bayrak olmamalı. Bayrak metinde "—" olarak çıkar; sayısal quiz maddesinde
+ * ise öğrenci ne yazarsa yazsın "bir sayı yaz" yanıtını alır.
+ *
+ * @returns büyüklük sayısal olarak kullanılabiliyorsa `true`
+ */
+function requireNumericQuantity(label: string, sim: SimDefinition, id: string, errors: string[]): boolean {
+  const meta = Object.hasOwn(sim.quantities, id) ? sim.quantities[id] : undefined;
+  if (!meta) errors.push(`${label}: "${id}" ${sim.key} simülasyonunun bir büyüklüğü değil`);
+  else if (meta.kind === 'flag') errors.push(`${label}: "${id}" bir bayrak (doğru/yanlış); sayı olarak kullanılamaz`);
+  return meta !== undefined && meta.kind !== 'flag';
+}
+
+/** Modeli verilen parametrelerle çözer; çözülemiyorsa nedeni raporlayıp `null` döner. */
+function solveOrReport(label: string, sim: SimDefinition, params: SimParams, errors: string[]): SimQuantities | null {
   try {
-    const value = sim.solve(given)[quantity];
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
-      errors.push(`${label}: "${quantity}" bu değerlerle sayısal bir sonuç vermiyor`);
-    }
+    return sim.solve(params);
   } catch (error) {
     errors.push(`${label}: model bu değerlerle çözülemiyor (${error instanceof Error ? error.message : String(error)})`);
+    return null;
+  }
+}
+
+/** Verilen parametrelerle model çözülebilmeli ve istenen (sayısal) büyüklük sonlu bir sayı çıkmalı. */
+function requireSolvable(label: string, sim: SimDefinition, given: SimParams, quantity: string, errors: string[]): void {
+  const solved = solveOrReport(label, sim, given, errors);
+  if (!solved) return;
+  const value = solved[quantity];
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    errors.push(`${label}: "${quantity}" bu değerlerle sayısal bir sonuç vermiyor`);
   }
 }
 
@@ -217,22 +288,19 @@ function validateQuiz(
       if (!sim) {
         errors.push(`${label}: modelden hesaplanan cevap için kavramın simülasyonu olmalı`);
       } else {
-        if (!Object.hasOwn(sim.quantities, item.answer.quantity)) {
-          errors.push(`${label}: "${item.answer.quantity}" ${sim.key} simülasyonunun bir büyüklüğü değil`);
-        }
+        const numeric = requireNumericQuantity(label, sim, item.answer.quantity, errors);
         if (item.answer.given !== 'live') {
           const paramIds = new Set(sim.params.map((p) => p.id));
           for (const id of Object.keys(item.answer.given)) {
             if (!paramIds.has(id)) errors.push(`${label}.answer.given: "${id}" parametre değil`);
           }
-          requireSolvable(label, sim, item.answer.given, item.answer.quantity, errors);
+          if (numeric) requireSolvable(label, sim, item.answer.given, item.answer.quantity, errors);
         }
       }
     }
     for (const token of liveTokens(item.prompt)) {
-      if (!sim || !Object.hasOwn(sim.quantities, token)) {
-        errors.push(`${label}: sorudaki {{${token}}} bilinmeyen bir büyüklük`);
-      }
+      if (sim) requireNumericQuantity(`${label} sorusundaki {{${token}}}`, sim, token, errors);
+      else errors.push(`${label}: sorudaki {{${token}}} için kavramın simülasyonu olmalı`);
     }
   }
 
@@ -279,6 +347,11 @@ export function validateConcept(
 
   // --- tahmin kapısı
   checkUnique('predict.options', concept.predict.options.map((o) => o.id), errors);
+  for (const option of concept.predict.options) {
+    if (option.misconception && !ctx.knownMisconceptionIds.has(option.misconception.id)) {
+      errors.push(`predict.options.${option.id}: misconception "${option.misconception.id}" kayıtlı değil`);
+    }
+  }
   const correctCount = concept.predict.options.filter((o) => o.correct).length;
   if (correctCount !== 1) errors.push(`predict: tam olarak bir doğru seçenek olmalı (bulunan: ${correctCount})`);
 
@@ -309,4 +382,41 @@ export function validateConcept(
   validateQuiz(concept, cards, sim, errors);
 
   return errors;
+}
+
+/**
+ * Taksonomi bağlantıları: konu -> ders -> disiplin ve ders ön koşulları.
+ *
+ * Astro'nun `reference()` alanı hedefin var olduğunu denetlemez. Tek harflik bir
+ * yazım hatası (`course: makine/akiskanlar-mekanigii`) o dalın bütün sayfalarını
+ * ve tekrar kartlarını hata vermeden yayından düşürür; bu yüzden her bağlantı
+ * burada açıkça aranır. Kimlik dosya yolundan geldiği için bağlantı yolla da
+ * uyuşmalıdır: `courses/makine/x.yaml` başka bir disipline bağlanamaz.
+ */
+export function validateTaxonomy({ disciplines, courses, topics }: TaxonomyForValidation): string[] {
+  const problems: string[] = [];
+  const disciplineIds = new Set(disciplines.map((d) => d.id));
+  const courseIds = new Set(courses.map((c) => c.id));
+
+  const checkParent = (where: string, id: string, field: string, parent: string, known: ReadonlySet<string>) => {
+    if (!known.has(parent)) problems.push(`${where}: ${field} "${parent}" bulunamadı`);
+    else if (!id.startsWith(`${parent}/`)) problems.push(`${where}: ${field} "${parent}" dosya konumuyla uyuşmuyor`);
+  };
+
+  for (const course of courses) {
+    const where = `src/content/courses/${course.id}.yaml`;
+    checkParent(where, course.id, 'discipline', course.data.discipline.id, disciplineIds);
+    for (const ref of course.data.requires) {
+      if (!courseIds.has(ref.id)) problems.push(`${where}: requires "${ref.id}" bulunamadı`);
+    }
+  }
+  for (const topic of topics) {
+    checkParent(`src/content/topics/${topic.id}.yaml`, topic.id, 'course', topic.data.course.id, courseIds);
+  }
+
+  // Döngü bütün derslerde aranır: ön koşul başka bir disiplinin dersi olabilir.
+  const cycle = findCycle(new Map(courses.map((c) => [c.id, c.data.requires.map((r) => r.id)])));
+  if (cycle) problems.push(`Ders ön koşullarında döngü var: ${cycle.join(' -> ')}`);
+
+  return problems;
 }

@@ -7,7 +7,7 @@ import { SITE } from '@/config/site';
 interface Props {
   title: string;
   description?: string;
-  /** Arama motorlarından gizle (ör. kişisel tekrar kuyruğu, çevrimdışı sayfası) */
+  /** Arama motorlarından gizle (ör. kişisel tekrar kuyruğu, çevrim dışı sayfası) */
   noindex?: boolean;
 }
 
@@ -93,9 +93,5 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : nu
     border-radius: var(--radius);
     background: var(--surface-2);
     box-shadow: var(--shadow);
-  }
-
-  .sw-toast[hidden] {
-    display: none;
   }
 </style>

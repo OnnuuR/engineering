@@ -14,6 +14,8 @@
   --surface: #121a2e;
   --surface-2: #19243f;
   --border: #2a3757;
+  /* Yazılabilir alanların çerçevesi: sınırı dolgudan 3:1 ayırt edilmeli (--border 1,5:1'de kalır). */
+  --field-border: #6b7ba3;
   --text: #e8edf7;
   --muted: #a3b0cb;
   --accent: #5cc8ff;
@@ -46,11 +48,29 @@
   box-sizing: border-box;
 }
 
+/*
+ * `hidden` her zaman gizler. Tarayıcının kendi kuralı, `display` veren herhangi bir
+ * sınıfa (`.button`, `.tag`) yenilir: betiğin sonradan açacağı düğmeler JavaScript
+ * yokken de görünür ve basılınca hiçbir şey yapmaz.
+ */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  /*
+   * Kaydırma payı: yapışkan çubukların yüksekliği ve yarım rem. Klavyeyle
+   * odaklanan öğe (ve odak çerçevesi) çubukların altında kalmaz.
+   *
+   * `--sticky-height` varsayılanı site başlığıdır. Altına başka bir yapışkan
+   * çubuk ekleyen sayfa bu değişkeni büyütür (kavram sayfasının içindekiler
+   * çubuğu). Özelliğin kendisini sayfa stilinde ezmek işe yaramaz: sayfa stilleri
+   * bu dosyadan önce yüklenir ve buradaki kural kazanır.
+   */
+  scroll-padding-top: calc(var(--sticky-height, 3.5rem) + 0.5rem);
 }
 
 body {
@@ -79,6 +99,8 @@ h3 {
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
+  /* Yazı büyütüldüğünde tek bir uzun sözcük ("Mühendisliği") satıra sığmayıp sayfayı yana taşırmasın. */
+  overflow-wrap: break-word;
   margin: 0 0 0.5em;
 }
 
@@ -163,6 +185,16 @@ details > summary {
   border-top: 1px solid var(--border);
 }
 
+/*
+ * Çapayla gidilen bölüm yapışkan çubuğa bitişik durur: kaydırma payındaki yarım
+ * rem geri alınır, bölümün üst çizgisi çubuğun alt çizgisiyle çakışır ve arada
+ * önceki bölümden bir şerit görünmez. Başlığın üstündeki boşluğu bölümün kendi iç
+ * payı verir.
+ */
+.section[id] {
+  scroll-margin-top: -0.5rem;
+}
+
 .stack > * + * {
   margin-top: var(--space);
 }
@@ -212,8 +244,15 @@ a.card:hover {
   margin-bottom: 0;
 }
 
+/*
+ * Henüz açılmamış (planlanan) kart. Soluklaştırma (`opacity`) kullanılmaz: kartın
+ * içindeki küçük etiket metninin kontrastını da 4,5:1'in altına düşürüyordu.
+ * Onun yerine dolgu kalkar ve çerçeve kesikli olur; kavram listesindeki
+ * planlanan satırlarla aynı görsel dil.
+ */
 .card--muted {
-  opacity: 0.72;
+  background: transparent;
+  border-style: dashed;
 }
 
 .eyebrow {
@@ -275,6 +314,9 @@ a.card:hover {
   justify-content: center;
   gap: 0.5em;
   min-height: 2.75rem;
+  /* Yazı büyütüldüğünde uzun bir etiket ("Simülasyonda göster") kutusundan taşıp sayfayı yana kaydırmasın. */
+  max-width: 100%;
+  overflow-wrap: break-word;
   padding: 0.55em 1.1em;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -302,6 +344,13 @@ a.card:hover {
 
 .button--primary:hover:not(:disabled) {
   filter: brightness(1.08);
+}
+
+/* Yan yana düğmeler: aralarında boşluk kalır, sığmayınca alt satıra inerler. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .notice {
@@ -360,15 +409,18 @@ a.card:hover {
   transition: background-color 0.15s ease;
 }
 
-.katex [data-hl='static'] {
+.katex [data-hl='static'],
+[data-hl-toggle='static'] {
   color: var(--c-static);
 }
 
-.katex [data-hl='dynamic'] {
+.katex [data-hl='dynamic'],
+[data-hl-toggle='dynamic'] {
   color: var(--c-dynamic);
 }
 
-.katex [data-hl='elevation'] {
+.katex [data-hl='elevation'],
+[data-hl-toggle='elevation'] {
   color: var(--c-elevation);
 }
 
