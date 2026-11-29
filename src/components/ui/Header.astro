@@ -133,14 +133,32 @@ const links = [
     color: var(--text);
   }
 
-  /* En dar telefonlarda (320 px) kısa ad ile iki bağlantı tek satıra ancak sıkı aralıkla sığar. */
-  @media (max-width: 22.4rem) {
+  /* Telefonda boşluklar daralır: kısa ad ile iki bağlantı, sistem yazı tipi geniş olsa da
+     (ör. DejaVu Sans, Inter'den yaklaşık %10 geniş) 360 px'te tek satırda kalır.
+     Temel kurallardan sonra durur; önce yazılırsa aynı özgüllükteki temel kural onu ezer. */
+  @media (max-width: 26rem) {
     .bar {
       column-gap: 0.5rem;
     }
 
+    .brand {
+      gap: 0.45rem;
+    }
+
+    ul {
+      gap: 0;
+    }
+
     nav a {
-      padding-inline: 0.45rem;
+      padding-inline: 0.5rem;
+    }
+  }
+
+  /* En dar telefonlarda (320 px) kısa ad ile iki bağlantı tek satıra ancak sıkı aralıkla sığar.
+     Çok geniş bir yazı tipinde burada menü yine alt satıra iner; taşma olmaz. */
+  @media (max-width: 22.4rem) {
+    nav a {
+      padding-inline: 0.35rem;
     }
   }
 </style>

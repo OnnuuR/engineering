@@ -51,6 +51,8 @@ Uçtan uca testler için tarayıcı bir kez kurulur:
 pnpm exec playwright install chromium
 ```
 
+Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: aynı senaryolar genişletilmiş metin aralığıyla da koşar (`tests/e2e/support/wide-text.ts`). Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır.
+
 Yayın alan adı belli olunca kanonik bağlantılar için `SITE_URL` ortam değişkeni verilir:
 
 ```bash

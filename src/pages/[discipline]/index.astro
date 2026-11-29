@@ -98,10 +98,15 @@ const titleById = new Map(courses.map((c) => [c.id, c.data.title]));
    * Uzun başlık önce kendi içinde satır kırar, etiket sağda kalır ("Sistem Dinamiği
    * ve Kontrol"). Etiket ancak başlığın en uzun sözcüğü yanına sığmadığında
    * (büyütülmüş yazı) alt satıra iner.
+   *
+   * Taban genişlik en uzun sözcüktür ama alt sınır değildir: sözcük kartın kendisinden
+   * genişse ("Termodinamik", iki kat yazıda) başlık karta kadar daralır ve sözcük
+   * içinden bölünür. Alt sınır olsaydı kart yana taşardı.
    */
   .head h3 {
-    flex: 1 1 0;
-    min-width: min-content;
+    flex: 1 1 auto; /* `min-content` tabanını tanımayan eski tarayıcılar için */
+    flex: 1 1 min-content;
+    min-width: 0;
   }
 
   details {

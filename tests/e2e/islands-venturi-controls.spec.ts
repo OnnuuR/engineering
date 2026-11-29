@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { computeLayout, draggedAreaFraction } from '@/components/sims/venturi/renderer';
+import { WIDE_TEXT } from './support/wide-text';
 
 /**
  * Venturi görünümünün etkileşimleri: yerleşim (kontroller tuvalin altında),
@@ -104,6 +105,15 @@ test.describe('hareket azaltılmış', () => {
   test('telefonda tuval ve iki ana kaydırıcı aynı anda ekrandadır', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
+    await expectCanvasAndSlidersTogether(page);
+  });
+
+  // Aynı güvence yazı tipinden bağımsız olmalı: geniş bir sistem yazı tipi düğmeleri ve
+  // etiketleri alt satıra böler. Kaydırıcılar hazır ayarlardan önce geldiği için ekranda kalır.
+  test('telefonda metin genişleyince de tuval ve iki ana kaydırıcı aynı anda ekrandadır', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    await page.addStyleTag({ content: WIDE_TEXT });
     await expectCanvasAndSlidersTogether(page);
   });
 

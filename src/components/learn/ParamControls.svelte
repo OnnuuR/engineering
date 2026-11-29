@@ -116,6 +116,14 @@
 {/snippet}
 
 <div class="controls">
+  <!-- Önce ana kaydırıcılar, sonra hazır ayarlar: telefonda çizim ile kaydırıcılar aynı ekranda kalır.
+       Hazır ayar sayısı ya da yazı tipinin genişliği (düğmeler kaç satıra bölünürse bölünsün) bunu bozamaz. -->
+  <div class="fields">
+    {#each primaryParams as param (param.id)}
+      {@render control(param)}
+    {/each}
+  </div>
+
   {#if presets.length > 0}
     <div class="presets" role="group" aria-label="Hazır ayarlar">
       {#each presets as preset (preset.id)}
@@ -136,12 +144,6 @@
       <button type="button" class="chip chip--ghost" {disabled} onclick={reset}>Sıfırla</button>
     </div>
   {/if}
-
-  <div class="fields">
-    {#each primaryParams as param (param.id)}
-      {@render control(param)}
-    {/each}
-  </div>
 
   {#if secondaryParams.length > 0}
     <details>

@@ -85,6 +85,9 @@ body {
   font-family: var(--font);
   font-size: 1.0625rem;
   line-height: 1.65;
+  /* Yazı büyütüldüğünde ya da geniş bir sistem yazı tipinde tek bir uzun sözcük ("boyutlandırılması")
+     kutusuna sığmayabilir. Taşıp sayfayı yana kaydırmak yerine sözcük içinden bölünür. */
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -99,8 +102,6 @@ h3 {
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  /* Yazı büyütüldüğünde tek bir uzun sözcük ("Mühendisliği") satıra sığmayıp sayfayı yana taşırmasın. */
-  overflow-wrap: break-word;
   margin: 0 0 0.5em;
 }
 
