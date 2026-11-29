@@ -2,13 +2,22 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ParticleField,
   arrowSize,
+  arrowSpan,
   chartDrop,
   computeLayout,
   draggedAreaFraction,
+  drawScene,
+  machCue,
+  placeCaption,
+  placeStacks,
   pressureLimit,
   pressureShade,
+  pressureTrust,
   readTheme,
   speedShade,
+  totalPressureRuns,
+  type Box,
+  type Highlight,
   type Theme,
 } from '@/components/sims/venturi/renderer';
 import { chartScale, positionOf, requiredZoom } from '@/components/sims/venturi/scale';
@@ -89,7 +98,7 @@ describe('geçerlilik sınırı ve grafik ölçeği', () => {
     expect(chartDrop(input, solveVenturi(input))).toBe(32_000);
   });
 
-  it('kavitasyonda sınır buhar basıncıdır; başka akışkanda mutlak sıfır', () => {
+  it('kavitasyonda sınır buhar basıncıdır; başka akışkanda mutlak vakum', () => {
     const cavitating = water(2);
     expect(pressureLimit(cavitating, solveVenturi(cavitating))).toBe((FLUIDS.water.vaporPressure as number) - P_ATM);
     const oil = toVenturiInput({ fluid: 'oil', v1: 2, a2: 2, p1: 50_000, loss: false });
@@ -140,6 +149,17 @@ describe('hız okları (durağan gösterim)', () => {
 
   it('çok küçük hızda ok seçilebilir bir alt sınırda kalır', () => {
     expect(arrowSize(0.1, 150, MAX).length).toBe(4);
+  });
+
+  it('ölçek girişe bağlı ve kademelidir: en uzun ok giriş hızının 4, 8, 16... katıdır', () => {
+    // Düz boru, gösterinin sonu (2,5) ve Venturimetre (4) aynı kademededir.
+    expect(arrowSpan(1)).toBe(4);
+    expect(arrowSpan(2.5)).toBe(4);
+    expect(arrowSpan(4)).toBe(4);
+    expect(arrowSpan(50 / 12)).toBe(8); // A₂ = 12 cm²: oran 4,17
+    expect(arrowSpan(25)).toBe(32);
+    // Venturimetre ayarının oranı kayan noktada tam 4 çıkmasa da üst kademeye atlamaz.
+    expect(arrowSpan(solveVenturi(water(12.5)).areaRatio)).toBe(4);
   });
 });
 
@@ -314,5 +334,553 @@ describe('tema', () => {
     expect(theme.elevation).toBe('#00ff00');
     expect(theme.dynamic).toBe('#ff9d4d');
     vi.unstubAllGlobals();
+  });
+});
+
+/** Tuval yerine: çizim çağrılarını, o anki durumla (renk, hiza, yazı tipi, kesik çizgi) kaydeder. */
+interface Call {
+  name: string;
+  args: unknown[];
+  fillStyle: string;
+  strokeStyle: string;
+  textAlign: string;
+  textBaseline: string;
+  font: string;
+  dash: number[];
+  /** Kırpma etkin mi? (boru içi ve taramalar) */
+  clipped: boolean;
+}
+
+const THEME: Theme = {
+  text: '#e8edf7',
+  muted: '#a3b0cb',
+  border: '#2a3757',
+  surface: '#121a2e',
+  staticColor: '#6aa8ff',
+  staticDeep: '#1d4ed8',
+  staticPale: '#cfe1ff',
+  dynamic: '#ff9d4d',
+  elevation: '#5fd38d',
+  loss: '#8e9bb5',
+  warn: '#fbbf24',
+  bad: '#ff7b7b',
+};
+
+/**
+ * Yarı kalın 11 px yazıda karakter başına genişlik [px]; tuvaldeki etiketlerde ölçülen aralığın
+ * üst ucu: Inter 5,4-6,0; DejaVu Sans 6,4-7,3.
+ */
+const INTER = 6.0;
+const DEJAVU = 7.2;
+
+interface Recording {
+  calls: Call[];
+  /** Hız oklarının gövdeleri: [başlangıç x, bitiş x] */
+  shafts: Array<[number, number]>;
+}
+
+/**
+ * Sahneyi kayıt tutan sahte bir tuvale çizer. Metin genişliği karakter sayısıyla orantılıdır;
+ * `charWidth` ile dar ve geniş sistem yazı tipleri taklit edilir (tuval metni CSS'ten etkilenmez,
+ * gerçek genişlik ancak cihazda belli olur).
+ */
+function record(
+  width: number,
+  params: VenturiParams,
+  options: { charWidth?: number; highlight?: Highlight } = {},
+): Recording {
+  const { charWidth = DEJAVU, highlight = null } = options;
+  const paths: Array<Array<{ move: boolean; x: number }>> = [];
+  vi.stubGlobal(
+    'Path2D',
+    class {
+      readonly points: Array<{ move: boolean; x: number }> = [];
+      constructor() {
+        paths.push(this.points);
+      }
+      moveTo(x: number): void {
+        this.points.push({ move: true, x });
+      }
+      lineTo(x: number): void {
+        this.points.push({ move: false, x });
+      }
+      closePath(): void {}
+    },
+  );
+
+  const calls: Call[] = [];
+  type State = Record<string, unknown> & { dash: number[]; clipped: boolean };
+  let state: State = {
+    fillStyle: '',
+    strokeStyle: '',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
+    font: '10px sans-serif',
+    globalAlpha: 1,
+    lineWidth: 1,
+    dash: [],
+    clipped: false,
+  };
+  const saved: State[] = [];
+  const fontPx = () => Number(/([\d.]+)px/.exec(String(state.font))?.[1] ?? 10);
+  const methods: Record<string, (...args: never[]) => unknown> = {
+    save: () => saved.push({ ...state }),
+    restore: () => {
+      state = saved.pop() ?? state;
+    },
+    setLineDash: (dash: number[]) => {
+      state.dash = dash;
+    },
+    clip: () => {
+      state.clipped = true;
+    },
+    measureText: (text: string) => ({ width: [...text].length * charWidth * (fontPx() / 11) }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+  const ctx = new Proxy(
+    {},
+    {
+      get(_, key: string) {
+        if (key in state) return state[key];
+        return (...args: unknown[]) => {
+          calls.push({
+            name: key,
+            args,
+            fillStyle: String(state.fillStyle),
+            strokeStyle: String(state.strokeStyle),
+            textAlign: String(state.textAlign),
+            textBaseline: String(state.textBaseline),
+            font: String(state.font),
+            dash: state.dash,
+            clipped: state.clipped,
+          });
+          return (methods[key] as ((...a: unknown[]) => unknown) | undefined)?.(...args);
+        };
+      },
+      set(_, key: string, value) {
+        state[key] = value;
+        return true;
+      },
+    },
+  ) as unknown as CanvasRenderingContext2D;
+
+  const height = Math.round(Math.min(460, Math.max(300, width * (width < 520 ? 0.8 : 0.52))));
+  const input = toVenturiInput(params);
+  const result = solveVenturi(input);
+  const zoom = requiredZoom(result.total1, chartDrop(input, result));
+  drawScene(ctx, {
+    layout: computeLayout(width, height),
+    input,
+    result,
+    theme: THEME,
+    highlight,
+    particles: new ParticleField(0),
+    still: true,
+    timeSeconds: 0,
+    scale: chartScale(result.total1, zoom),
+    zoom,
+  });
+  vi.unstubAllGlobals();
+
+  // Okların gövde yolu, uç yolundan önce kurulur: iki noktalı (git, çiz) parçalardır.
+  const shaftPath = paths.find((points) => points.length > 0 && points.every((_, i) => points[i]?.move === (i % 2 === 0)));
+  const shafts: Array<[number, number]> = [];
+  for (let i = 0; i + 1 < (shaftPath?.length ?? 0); i += 2) {
+    shafts.push([(shaftPath as Array<{ x: number }>)[i]?.x ?? 0, (shaftPath as Array<{ x: number }>)[i + 1]?.x ?? 0]);
+  }
+  return { calls, shafts };
+}
+
+interface Label extends Box {
+  text: string;
+  color: string;
+  index: number;
+  /** Metin, ayrılan genişliğe sığması için sıkıştırıldı mı? */
+  squeezed: boolean;
+}
+
+/** Kaydedilen `fillText` çağrılarının kapladığı kutular. */
+function labelsOf(calls: Call[], charWidth = DEJAVU): Label[] {
+  return calls.flatMap((call, index) => {
+    if (call.name !== 'fillText') return [];
+    const [text, x, y, maxWidth] = call.args as [string, number, number, number | undefined];
+    const size = Number(/([\d.]+)px/.exec(call.font)?.[1] ?? 10);
+    const natural = [...text].length * charWidth * (size / 11);
+    const width = maxWidth === undefined ? natural : Math.min(natural, maxWidth);
+    const left = call.textAlign === 'right' ? x - width : call.textAlign === 'center' ? x - width / 2 : x;
+    const top = call.textBaseline === 'bottom' ? y - size : call.textBaseline === 'top' ? y : y - size / 2;
+    return [
+      { text, color: call.fillStyle, index, left, right: left + width, top, bottom: top + size, squeezed: natural > width },
+    ];
+  });
+}
+
+/** Sütunların ve taramaların kapladığı kutular (`fillRect`, `strokeRect` ve tarama kırpması `rect`). */
+function barsOf(calls: Call[]): Box[] {
+  return calls.flatMap((call) => {
+    if (!['fillRect', 'strokeRect', 'rect'].includes(call.name)) return [];
+    const [x, y, w, h] = call.args as [number, number, number, number];
+    if (Math.abs(w) < 0.5 || Math.abs(h) < 0.5) return [];
+    return [{ left: Math.min(x, x + w), right: Math.max(x, x + w), top: Math.min(y, y + h), bottom: Math.max(y, y + h) }];
+  });
+}
+
+const intersects = (a: Box, b: Box, slack = 0.5) =>
+  Math.min(a.right, b.right) - Math.max(a.left, b.left) > slack && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > slack;
+
+const DEMO_END: VenturiParams = { fluid: 'water', v1: 2, a2: 20, p1: 50_000, loss: false };
+const FAST_AIR: VenturiParams = { fluid: 'air', v1: 6, a2: 2, p1: 200, loss: false };
+const CAVITATING: VenturiParams = { fluid: 'water', v1: 6, a2: 2, p1: 50_000, loss: false };
+const OIL_BELOW_ZERO: VenturiParams = { fluid: 'oil', v1: 6, a2: 2, p1: 50_000, loss: false };
+
+/** Sayfanın ulaşabildiği durumlar: hazır ayarlar, gösteri sonu, geçersiz bölgeler, kayıp açık. */
+const STATES: Record<string, VenturiParams> = {
+  'düz boru': { ...DEMO_END, a2: 50 },
+  'gösteri sonu': DEMO_END,
+  venturimetre: { ...DEMO_END, a2: 12.5 },
+  karbüratör: { fluid: 'air', v1: 4, a2: 5, p1: 0, loss: false },
+  'hızlı hava': FAST_AIR,
+  'hızlı hava, en yüksek giriş basıncı': { ...FAST_AIR, p1: 2000 },
+  kavitasyon: CAVITATING,
+  'kavitasyon sınırı': { ...DEMO_END, a2: 5.5 },
+  'kavitasyon, giriş basıncı 0': { ...CAVITATING, p1: 0 },
+  'kavitasyon, giriş basıncı 200 kPa': { ...CAVITATING, p1: 200_000 },
+  'yağ, mutlak basınç sıfırın altında': OIL_BELOW_ZERO,
+  'yağ, giriş basıncı 0': { ...OIL_BELOW_ZERO, p1: 0 },
+  'gösteri sonu + kayıp': { ...DEMO_END, loss: true },
+  'venturimetre + kayıp': { ...DEMO_END, a2: 12.5, loss: true },
+  'kavitasyon + kayıp': { ...CAVITATING, loss: true },
+  'yağ + kayıp': { ...OIL_BELOW_ZERO, loss: true },
+  'hızlı hava + kayıp': { ...FAST_AIR, loss: true },
+};
+
+/** Tuval genişlikleri: 320, 360 ve 412 px'lik telefonlar, dar sütunlu masaüstü, geniş masaüstü. */
+const WIDTHS = [260, 300, 352, 520, 640, 988];
+
+describe('tuval etiketleri', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('hiçbir durumda, genişlikte ve yazı tipinde iki yazı üst üste binmez; yazı sütunun üstüne ya da tuvalin dışına düşmez', () => {
+    const problems: string[] = [];
+    for (const [name, params] of Object.entries(STATES)) {
+      for (const width of WIDTHS) {
+        for (const charWidth of [INTER, DEJAVU, DEJAVU * 1.1]) {
+          for (const highlight of [null, 'elevation'] as const) {
+            const layout = computeLayout(width, Math.round(Math.min(460, Math.max(300, width * (width < 520 ? 0.8 : 0.52)))));
+            const { calls } = record(width, params, { charWidth, highlight });
+            // Kesit adları ("giriş", "boğaz", "çıkış") borunun altındadır ve kendi kuralıyla
+            // yerleşir (bkz. e2e: "çıkış" etiketi tuvalden taşmaz); burada grafiğin yazıları sınanır.
+            const labels = labelsOf(calls, charWidth).filter((label) => label.top < layout.centerY);
+            const bars = barsOf(calls);
+            const where = `${name}, ${width} px, ${charWidth.toFixed(1)} px/karakter`;
+            labels.forEach((a, i) => {
+              for (const b of labels.slice(i + 1)) {
+                if (intersects(a, b)) problems.push(`${where}: "${a.text}" ile "${b.text}"`);
+              }
+              if (bars.some((bar) => intersects(a, bar, 1))) problems.push(`${where}: "${a.text}" sütunun üstünde`);
+              if (a.left < -0.5 || a.right > width + 0.5) problems.push(`${where}: "${a.text}" tuvalden taşıyor`);
+            });
+          }
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('değer etiketleri sütunlardan ve toplam basınç çizgisinden sonra çizilir', () => {
+    for (const params of [CAVITATING, { ...CAVITATING, loss: true }, { ...DEMO_END, a2: 12.5, loss: true }]) {
+      const { calls } = record(300, params);
+      const lastBar = calls.findLastIndex((call) => ['fillRect', 'strokeRect'].includes(call.name));
+      const totalLine = calls.findIndex((call) => call.name === 'stroke' && call.dash.join() === '7,5');
+      expect(totalLine).toBeGreaterThan(lastBar);
+      const values = labelsOf(calls).filter((label) => /Pa$|m\/s$/.test(label.text));
+      expect(values.length).toBeGreaterThanOrEqual(6);
+      for (const label of values) expect(label.index).toBeGreaterThan(totalLine);
+    }
+  });
+
+  it('her kesitin yanında dinamik basınç, statik basınç ve hız yazar; dar ekranda çıkışınkiler yazılmaz', () => {
+    const texts = (width: number) =>
+      labelsOf(record(width, DEMO_END).calls)
+        .filter((label) => /Pa$|m\/s$/.test(label.text))
+        .map((label) => [label.text.replace(' ', ' '), label.color]);
+    const inlet = [
+      ['2,0 kPa', THEME.dynamic],
+      ['50,0 kPa', THEME.staticColor],
+      ['2,00 m/s', THEME.dynamic],
+    ];
+    // ½·1000·5² = 12,5 kPa; 50 + 2 − 12,5 = 39,5 kPa; 2 · 50/20 = 5 m/s
+    const throat = [
+      ['12,5 kPa', THEME.dynamic],
+      ['39,5 kPa', THEME.staticColor],
+      ['5,00 m/s', THEME.dynamic],
+    ];
+    expect(texts(300)).toEqual([...inlet, ...throat]);
+    expect(texts(988)).toEqual([...inlet, ...throat, ...inlet]);
+  });
+
+  it('dar tuvalde geniş yazı tipiyle uzun boğaz değeri çıkış sütununa varmadan biter', () => {
+    const layout = computeLayout(260, 300);
+    const exitBarLeft = layout.pipeLeft + PROFILE.station3 * (layout.pipeRight - layout.pipeLeft) - layout.barWidth / 2;
+    const labels = labelsOf(record(260, CAVITATING).calls);
+    // ½·1000·150² = 11,25 MPa; 50 + 18 − 11 250 = −11 182 kPa
+    const throatStatic = labels.find((label) => label.text === '−11,18 MPa');
+    expect(throatStatic?.squeezed).toBe(true);
+    expect(throatStatic?.right).toBeLessThanOrEqual(exitBarLeft - 3);
+    // Aynı değer geniş tuvalde sıkıştırılmaz.
+    expect(labelsOf(record(988, CAVITATING).calls).some((label) => label.squeezed)).toBe(false);
+  });
+
+  it('toplam basınç çizgisinin etiketinde terimler kendi rengindedir', () => {
+    const runs = (width: number, highlight: Highlight = null) =>
+      record(width, DEMO_END, { highlight }).calls.filter(
+        (call) => call.name === 'fillText' && ['toplam basınç  ', 'p', ' + ', '½ρv²'].includes(call.args[0] as string),
+      );
+    for (const width of [260, 988]) {
+      expect(runs(width).map((call) => [call.args[0], call.fillStyle])).toEqual([
+        ['toplam basınç  ', THEME.text],
+        ['p', THEME.staticColor],
+        [' + ', THEME.text],
+        ['½ρv²', THEME.dynamic],
+      ]);
+    }
+    // Parçalar art arda, aralıksız yazılır: her biri öncekinin bittiği yerde başlar.
+    const xs = runs(988).map((call) => call.args[1] as number);
+    const widths = runs(988).map((call) => [...(call.args[0] as string)].length * DEJAVU * (12.5 / 11));
+    xs.slice(1).forEach((x, i) => expect(x).toBeCloseTo((xs[i] as number) + (widths[i] as number), 6));
+  });
+
+  it('Ma > 0,3 iken boğaz yığınının altında uyarı yazar; boğaz basıncının altı dalgalı çizilir', () => {
+    // v₂ = 6 · 25 = 150 m/s; Ma = 150 / 343 = 0,44
+    const wide = labelsOf(record(988, FAST_AIR).calls);
+    const cue = wide.find((label) => label.text.startsWith('Ma'));
+    expect(cue?.text).toBe('Ma = 0,44 > 0,3');
+    expect(cue?.color).toBe(THEME.warn);
+    const throatSpeed = wide.find((label) => label.text === '150,00 m/s');
+    expect(cue?.left).toBe(throatSpeed?.left);
+    expect(cue?.top).toBeGreaterThan(throatSpeed?.top ?? Infinity);
+    // Dar tuvalde sayı atılır, sınırın aşıldığı bilgisi kalır.
+    expect(labelsOf(record(260, FAST_AIR).calls).map((label) => label.text)).toContain('Ma > 0,3');
+
+    const waves = (params: VenturiParams) =>
+      record(988, params).calls.filter((call) => call.name === 'quadraticCurveTo' && call.strokeStyle === THEME.warn);
+    expect(waves(FAST_AIR).length).toBeGreaterThan(4);
+    expect(waves(DEMO_END)).toHaveLength(0);
+    expect(labelsOf(record(988, DEMO_END).calls).some((label) => label.text.startsWith('Ma'))).toBe(false);
+  });
+
+  it('sınır çizgisinin adı: suda buhar basıncı, buhar basıncı tanımsızsa mutlak vakum', () => {
+    const texts = (params: VenturiParams) => labelsOf(record(988, params).calls).map((label) => label.text);
+    expect(texts(CAVITATING)).toContain('buhar basıncı');
+    expect(texts(OIL_BELOW_ZERO)).toContain('mutlak vakum');
+    // "Mutlak sıfır" sıcaklığın sıfırıdır; basınç için kullanılmaz.
+    expect(texts(OIL_BELOW_ZERO)).not.toContain('mutlak sıfır');
+    expect(texts(DEMO_END)).not.toContain('buhar basıncı');
+  });
+
+  it('geçersiz değerin üstü, sığdırıldığı genişlik kadar çizilir', () => {
+    const { calls } = record(260, CAVITATING);
+    const label = labelsOf(calls).find((item) => item.text === '−11,18 MPa') as Label;
+    const y = (label.top + label.bottom) / 2;
+    // Üstü çizme: etiketten hemen sonra, aynı renkte, satırın ortasından yatay bir çizgi.
+    const after = calls.slice(label.index + 1, label.index + 6);
+    const from = after.find((call) => call.name === 'moveTo')?.args as [number, number];
+    const to = after.find((call) => call.name === 'lineTo')?.args as [number, number];
+    expect(after.find((call) => call.name === 'stroke')?.strokeStyle).toBe(THEME.staticColor);
+    expect(from).toEqual([label.left, y]);
+    expect(to[0]).toBeCloseTo(label.right, 6);
+    expect(to[1]).toBe(y);
+  });
+
+  it('atmosfer çizgisinin adı: yer varsa sağda çizginin altında, yoksa boş kalan yerde', () => {
+    const caption = (width: number, params: VenturiParams, charWidth = DEJAVU) =>
+      labelsOf(record(width, params, { charWidth }).calls, charWidth).find((label) => label.text.startsWith('atm'));
+    // Varsayılan: sağ kenara dayalı, tam ad.
+    const usual = caption(260, DEMO_END);
+    expect(usual?.text).toBe('atmosfer');
+    expect(usual?.right).toBe(computeLayout(260, 300).pipeRight);
+    // Kayıp açık, çıkış vakumda: taralı sütun çizginin iki yanına taşar; ad sola geçer.
+    const lossy = caption(260, { ...CAVITATING, loss: true });
+    expect(lossy?.left).toBe(computeLayout(260, 300).pipeLeft);
+    // Geniş tuvalde her durumda tam ad yazılır.
+    for (const params of Object.values(STATES)) expect(caption(988, params)?.text).toBe('atmosfer');
+  });
+});
+
+describe('hız oklarının ölçeği (çizimde)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const lengths = (params: VenturiParams) => record(988, params).shafts.map(([from, to]) => to - from);
+
+  it('boğaz daralırken giriş ve çıkış oku yerinde durur, boğaz oku gerçek oranla uzar', () => {
+    const [inlet, throat, exit] = lengths({ ...DEMO_END, a2: 50 }) as [number, number, number];
+    expect(throat).toBeCloseTo(inlet, 6);
+    expect(exit).toBeCloseTo(inlet, 6);
+
+    for (const a2 of [20, 12.5]) {
+      const [inletNow, throatNow, exitNow] = lengths({ ...DEMO_END, a2 }) as [number, number, number];
+      expect(inletNow).toBeCloseTo(inlet, 6);
+      expect(exitNow).toBeCloseTo(inlet, 6);
+      // Gövde, okun ucunun içine kadar çizilir; oran okların tam boyunda aranır (bkz. arrowSize).
+      expect(throatNow).toBeGreaterThan(inletNow * (50 / a2) * 0.9);
+    }
+  });
+});
+
+describe('statik basınç değerlerine güven', () => {
+  const trust = (params: VenturiParams) => {
+    const input = toVenturiInput(params);
+    return pressureTrust(input, solveVenturi(input));
+  };
+
+  it('model geçerliyken her değer güvenilirdir', () => {
+    expect(trust(DEMO_END)).toEqual(['ok', 'ok', 'ok']);
+    expect(trust({ ...DEMO_END, loss: true })).toEqual(['ok', 'ok', 'ok']);
+  });
+
+  it('kavitasyonda yalnızca boğaz geçersizdir; çıkış giriş basıncına döner', () => {
+    expect(trust(CAVITATING)).toEqual(['ok', 'invalid', 'ok']);
+    expect(trust(OIL_BELOW_ZERO)).toEqual(['ok', 'invalid', 'ok']);
+  });
+
+  it('kayıp açıkken çıkış, sınırın üstünde kalsa bile geçersizdir: gerçek olmayan bir farktan türer', () => {
+    // A₂ = 5,5 cm²: model boğazda −113 kPa verir (kavitasyon); kayıp o düşüşün %10'u, çıkış 33,7 kPa.
+    const params = { ...DEMO_END, a2: 5.5, loss: true };
+    const result = solveVenturi(toVenturiInput(params));
+    expect(result.cavitating).toBe(true);
+    expect(result.p3Gauge).toBeGreaterThan(30_000);
+    expect(trust(params)).toEqual(['ok', 'invalid', 'invalid']);
+    expect(trust({ ...OIL_BELOW_ZERO, loss: true })).toEqual(['ok', 'invalid', 'invalid']);
+  });
+
+  it('Ma > 0,3 iken boğaz şüphelidir; kayıp açıksa ondan türeyen çıkış da', () => {
+    expect(trust(FAST_AIR)).toEqual(['ok', 'doubtful', 'ok']);
+    expect(trust({ ...FAST_AIR, loss: true })).toEqual(['ok', 'doubtful', 'doubtful']);
+  });
+});
+
+describe('değer etiketlerinin yerleşimi', () => {
+  const LINE = 14;
+  /** Giriş, boğaz ve çıkış sütunlarının sol kenarı */
+  const lefts = (layout: ReturnType<typeof computeLayout>) =>
+    [PROFILE.station1, PROFILE.station2, PROFILE.station3].map(
+      (station) => layout.pipeLeft + station * (layout.pipeRight - layout.pipeLeft) - layout.barWidth / 2,
+    );
+  const request = (layout: ReturnType<typeof computeLayout>, widths: number[][], yTotal = 24) =>
+    lefts(layout).map((barLeft, i) => ({ barLeft, yTotal, widths: widths[i] as number[] }));
+
+  it('dar ekranda çıkışın etiketi yoktur; öbür yığınlar komşu sütuna 3 px kala biter', () => {
+    const layout = computeLayout(260, 300);
+    const [inletLeft, throatLeft, exitLeft] = lefts(layout) as [number, number, number];
+    const [inlet, throat, exit] = placeStacks(layout, request(layout, [[52, 52, 50], [63, 72, 67], [52, 52, 50]]), LINE);
+    expect(exit).toBeNull();
+    expect(inlet).toMatchObject({ x: inletLeft + layout.barWidth + 6, align: 'left' });
+    expect(inlet?.maxWidth).toBeCloseTo(throatLeft - 3 - (inlet?.x ?? 0), 10);
+    expect(throat?.maxWidth).toBeCloseTo(exitLeft - 3 - (throat?.x ?? 0), 10);
+    // DejaVu Sans ile 72 px tutan "−11,18 MPa" bu aralığa sığmaz: sıkıştırılarak yazılır.
+    expect(throat?.maxWidth).toBeLessThan(72);
+    expect(throat?.maxWidth).toBeGreaterThan(60);
+  });
+
+  it('satırlar toplam basınç çizgisinin hemen altından, satır aralığıyla dizilir', () => {
+    const layout = computeLayout(260, 300);
+    const [inlet] = placeStacks(layout, request(layout, [[52, 52, 50], [52, 52, 50], [52, 52, 50]], 40), LINE);
+    expect(inlet?.rows).toEqual([47, 61, 75]);
+  });
+
+  it('yığın grafiğin altından taşmaz: satır sayısı kadar yukarı çekilir', () => {
+    const layout = computeLayout(988, 460);
+    const stacks = placeStacks(layout, request(layout, [[60, 60, 60], [60, 60, 60, 100], [60, 60, 60]], layout.clipY), LINE);
+    for (const stack of stacks) expect((stack?.rows.at(-1) ?? 0) + LINE / 2).toBeCloseTo(layout.clipY, 10);
+    expect(stacks[1]?.rows).toHaveLength(4);
+  });
+
+  it('boğaz ile çıkış yığınları karşılıklı durur: sığmıyorlarsa aradaki yeri orantılı bölüşürler', () => {
+    const layout = computeLayout(520, 300);
+    const wide = request(layout, [[60, 60, 60], [90, 100, 90], [60, 70, 60]]);
+    const [, throat, exit] = placeStacks(layout, wide, LINE);
+    const free = (exit?.x ?? 0) - (throat?.x ?? 0) - 8;
+    expect(100 + 70).toBeGreaterThan(free);
+    expect(throat?.maxWidth).toBeCloseTo((free * 100) / 170, 10);
+    expect(exit?.maxWidth).toBeCloseTo((free * 70) / 170, 10);
+    expect((throat?.x ?? 0) + (throat?.maxWidth ?? 0)).toBeLessThanOrEqual((exit?.x ?? 0) - (exit?.maxWidth ?? 0) - 8 + 1e-9);
+
+    // Sığıyorlarsa hiçbiri daralmaz: her birine, ötekinin bıraktığı yer kalır.
+    const narrow = request(layout, [[40, 40, 40], [50, 60, 50], [40, 45, 40]]);
+    const [, throatFits, exitFits] = placeStacks(layout, narrow, LINE);
+    expect(throatFits?.maxWidth).toBeGreaterThanOrEqual(60);
+    expect(exitFits?.maxWidth).toBeGreaterThanOrEqual(45);
+  });
+});
+
+describe('atmosfer çizgisinin adının yeri', () => {
+  /** 320 px'lik telefonun grafiği; ad DejaVu Sans ile 56 px, kısa yazımı 24 px. */
+  const area = { left: 8, right: 252, top: 15, bottom: 159, lineY: 48 };
+  const NAMES = [
+    { text: 'atmosfer', width: 56 },
+    { text: 'atm', width: 24 },
+  ];
+  const HEIGHT = 11;
+  const inletBar: Box = { left: 25, right: 49, top: 24, bottom: 48 };
+  const exitBar: Box = { left: 216, right: 240, top: 24, bottom: 48 };
+
+  it('boşken: sağda, çizginin hemen altında', () => {
+    expect(placeCaption(NAMES, HEIGHT, area, [inletBar, exitBar])).toEqual({ text: 'atmosfer', x: 252, align: 'right', top: 51 });
+  });
+
+  it('sağ alt doluysa sırayla sağ üst, sol alt, sol üst denenir', () => {
+    const throatLabel: Box = { left: 148, right: 213, top: 53, bottom: 64 };
+    // Sağ üstte çıkış sütunu var; sol altta engel yok.
+    expect(placeCaption(NAMES, HEIGHT, area, [inletBar, exitBar, throatLabel])).toEqual({
+      text: 'atmosfer',
+      x: 8,
+      align: 'left',
+      top: 51,
+    });
+    // Sütunlar çizgiye değmiyorsa (çizgi sütunların altında) sağ üst boştur.
+    const high = (bar: Box) => ({ ...bar, bottom: 30 });
+    expect(placeCaption(NAMES, HEIGHT, area, [high(inletBar), high(exitBar), throatLabel])).toMatchObject({
+      align: 'right',
+      top: 48 - 3 - HEIGHT,
+    });
+  });
+
+  it('tam ad hiçbir yere sığmıyorsa kısa yazım, çizgiye bitişik kalarak yazılır', () => {
+    const inletLabels: Box = { left: 55, right: 105, top: 25, bottom: 64 };
+    const throatLabels: Box = { left: 148, right: 213, top: 25, bottom: 64 };
+    expect(placeCaption(NAMES, HEIGHT, area, [inletBar, exitBar, inletLabels, throatLabels])).toEqual({
+      text: 'atm',
+      x: 252,
+      align: 'right',
+      top: 51,
+    });
+  });
+
+  it('kısa yazıma da yer yoksa ad yazılmaz; grafiğin dışına da taşmaz', () => {
+    const everything: Box = { left: 0, right: 260, top: 0, bottom: 200 };
+    expect(placeCaption(NAMES, HEIGHT, area, [everything])).toBeNull();
+    // Çizgi grafiğin en üstündeyken "üstü" grafiğin dışıdır: yalnızca altı denenir.
+    const top = placeCaption(NAMES, HEIGHT, { ...area, lineY: 16 }, [{ left: 150, right: 260, top: 16, bottom: 40 }]);
+    expect(top).toEqual({ text: 'atmosfer', x: 8, align: 'left', top: 19 });
+  });
+});
+
+describe('toplam basınç etiketi ve Mach uyarısı (yazım seçimi)', () => {
+  const measure = (text: string) => [...text].length * 7;
+
+  it('ad ile formül sığıyorsa birlikte, sığmıyorsa yalnızca renkli formül', () => {
+    const full = totalPressureRuns(200, measure);
+    expect(full.map((run) => run.text).join('')).toBe('toplam basınç  p + ½ρv²');
+    expect(full.map((run) => run.kind)).toEqual(['plain', 'static', 'plain', 'dynamic']);
+    // 23 karakter · 7 px = 161 px
+    expect(totalPressureRuns(161, measure)).toHaveLength(4);
+    const short = totalPressureRuns(160, measure);
+    expect(short.map((run) => run.text).join('')).toBe('p + ½ρv²');
+    expect(short.map((run) => run.kind)).toEqual(['static', 'plain', 'dynamic']);
+  });
+
+  it('Mach uyarısı: yer varsa sayıyla, yoksa yalnızca sınırla', () => {
+    expect(machCue(150 / 343, 200, measure)).toBe('Ma = 0,44 > 0,3');
+    expect(machCue(150 / 343, 60, measure)).toBe('Ma > 0,3');
   });
 });

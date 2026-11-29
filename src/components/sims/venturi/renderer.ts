@@ -1,5 +1,6 @@
-import { formatPressure, joinValue } from '@/lib/format';
+import { formatNumber, formatPressure, joinValue } from '@/lib/format';
 import {
+  MACH_LIMIT,
   PROFILE,
   areaAt,
   pressureFloor,
@@ -19,8 +20,8 @@ import { positionOf, type ChartScale } from './scale';
  *   üstte basınç sütunları (statik mavi + dinamik turuncu = toplam, kesikli çizgi)
  *   altta boru (dolgu rengi statik basıncı, akan çizgiler hızı gösterir)
  *
- * Çizimin sayısal kararları (ton, ok boyu, sürükleme, geçerlilik sınırı) aşağıda
- * saf fonksiyonlardır; tuval gerektirmeden birim testlerinde sınanırlar.
+ * Çizimin sayısal kararları (ton, ok boyu, sürükleme, geçerlilik sınırı, yazıların yeri)
+ * aşağıda saf fonksiyonlardır; tuval gerektirmeden birim testlerinde sınanırlar.
  */
 export interface Theme {
   text: string;
@@ -33,6 +34,7 @@ export interface Theme {
   dynamic: string;
   elevation: string;
   loss: string;
+  warn: string;
   bad: string;
 }
 
@@ -92,6 +94,7 @@ export function readTheme(element: Element): Theme {
     dynamic: v('--c-dynamic', '#ff9d4d'),
     elevation: v('--c-elevation', '#5fd38d'),
     loss: v('--c-loss', '#8e9bb5'),
+    warn: v('--warn', '#fbbf24'),
     bad: v('--bad', '#ff7b7b'),
   };
 }
@@ -148,13 +151,39 @@ export function draggedAreaFraction(layout: Layout, startFraction: number, delta
 }
 
 /**
- * Model geçerliliğini yitirdiyse (kavitasyon ya da mutlak sıfırın altı) çizimin
+ * Model geçerliliğini yitirdiyse (kavitasyon ya da sıfırın altında mutlak basınç) çizimin
  * inebildiği en düşük basınç [Pa, gösterge]; model geçerliyken `null`. Sınırın
  * altında modelin verdiği sayı gerçek bir basınç değildir: grafik ve boru rengi
  * orada durur, sütun eksi megapaskallara uzamaz.
  */
 export function pressureLimit(input: VenturiInput, result: VenturiResult): number | null {
   return result.cavitating || result.unphysical ? pressureFloor(input.fluid) : null;
+}
+
+export type Trust = 'ok' | 'doubtful' | 'invalid';
+
+/**
+ * Üç kesitteki (giriş, boğaz, çıkış) statik basınç değerine ne kadar güvenilebileceği.
+ * Tuval ve tablo aynı kararı buradan alır: `invalid` değerin üstü çizilir, `doubtful`
+ * değerin altı dalgalı çizilir.
+ *
+ * Kayıp, giriş-boğaz basınç farkının bir kesridir. Model geçersizken o fark gerçek
+ * değildir; ondan türeyen kayıp ve çıkış değerleri de (sınırın üstünde kalsalar bile)
+ * gerçek değildir. Ma > 0,3 iken fark yanlıştır, türeyenler de şüphelidir.
+ */
+export function pressureTrust(input: VenturiInput, result: VenturiResult): [Trust, Trust, Trust] {
+  const limit = pressureLimit(input, result);
+  const below = (pa: number) => limit !== null && pa <= limit;
+  const lossy = result.loss > 0;
+  return [
+    below(result.p1Gauge) ? 'invalid' : 'ok',
+    below(result.p2Gauge) ? 'invalid' : result.compressibilityWarning ? 'doubtful' : 'ok',
+    below(result.p3Gauge) || (limit !== null && lossy)
+      ? 'invalid'
+      : result.compressibilityWarning && lossy
+        ? 'doubtful'
+        : 'ok',
+  ];
 }
 
 /** Çizimde gösterilen basınç: geçerlilik sınırı varsa onun altına inmez. */
@@ -195,6 +224,18 @@ export function pressureShade(x: number, input: VenturiInput, result: VenturiRes
 export function speedShade(speed: number, result: VenturiResult): number {
   const reference = Math.max(result.v2 - result.v1, result.v1, 1e-9);
   return clamp01((speed - result.v1) / reference);
+}
+
+/**
+ * Hız oklarının ölçeği: en uzun okun karşılık geldiği hız, en yavaş kesitin (giriş)
+ * hızının kaç katıdır? Ölçek en hızlı kesite bağlansaydı boğaz oku hep aynı boyda kalır,
+ * boğaz daraldıkça giriş oku kısalırdı: "giriş yavaşladı" diye okunur, oysa değişen
+ * boğazdır. Kat, grafik ölçeği gibi kademelidir (4, 8, 16, ...): kademe içinde giriş oku
+ * yerinde durur, boğaz oku gerçek oranla uzar; oklar ancak kademe atlanınca yarıya iner.
+ */
+export function arrowSpan(speedRatio: number): number {
+  // Küçük pay: tam kademe sınırındaki oran (ör. 4) kayan nokta artığıyla üst kademeye atlamasın.
+  return 2 ** Math.max(2, Math.ceil(Math.log2(Math.max(1, speedRatio)) - 1e-9));
 }
 
 /**
@@ -478,15 +519,219 @@ function hatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
  * ve çizgilerin geçtiği yerde durur; halesiz metnin ortasından geçen eğri, üstü
  * çizili (yani "geçersiz") bir değer gibi okunur.
  */
-function haloText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number): void {
+function haloText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
+  // Sonlu olmayan `maxWidth` ile tuval hiçbir şey çizmez; sınır yoksa bağımsız değişken verilmez.
+  const limit = maxWidth !== undefined && Number.isFinite(maxWidth) ? [maxWidth] : [];
   ctx.save();
   ctx.globalAlpha = 1;
   ctx.lineJoin = 'round';
   ctx.lineWidth = 4;
   ctx.strokeStyle = BACKDROP;
-  ctx.strokeText(text, x, y);
+  ctx.strokeText(text, x, y, ...limit);
   ctx.restore();
-  ctx.fillText(text, x, y);
+  ctx.fillText(text, x, y, ...limit);
+}
+
+/** Tuvalde bir metnin ya da sütunun kapladığı dikdörtgen [px]. */
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function overlaps(a: Box, b: Box, padX: number, padY: number): boolean {
+  return a.left < b.right + padX && a.right > b.left - padX && a.top < b.bottom + padY && a.bottom > b.top - padY;
+}
+
+/** Sütun ile yanındaki değer etiketleri arasındaki boşluk [px]. */
+const LABEL_GAP = 6;
+/** Bir etiket komşu sütuna en fazla bu kadar yaklaşır [px]. */
+const BAR_CLEARANCE = 3;
+/** Karşılıklı duran iki etiket yığını arasında kalan en az boşluk [px]. */
+const STACK_SPACING = 8;
+
+export interface StackRequest {
+  /** Sütunun sol kenarı [px] */
+  barLeft: number;
+  /** Kesitteki toplam basıncın y'si: yığın, sütunun tepesinin hemen altından başlar */
+  yTotal: number;
+  /** Satırların ölçülen genişlikleri, yukarıdan aşağı [px] */
+  widths: readonly number[];
+}
+
+export interface Stack {
+  x: number;
+  align: 'left' | 'right';
+  /** Satırların düşey merkezleri, yukarıdan aşağı */
+  rows: number[];
+  /** Satırlara ayrılan genişlik; daha geniş metin buna sıkıştırılır (fillText `maxWidth`) */
+  maxWidth: number;
+}
+
+/**
+ * Sütunların yanındaki değer etiketlerinin (dinamik basınç, statik basınç, hız, ...)
+ * yeri. Etiketler sütunun sağında durur; son kesitte (çıkış) solunda, sağa hizalı.
+ *
+ * Yazı tipi tuvalin değil cihazındır: aynı metin bir makinede 56, ötekinde 72 px tutar.
+ * Bu yüzden her yığına, komşu sütuna ya da karşıdaki yığına varmadan bittiği bir genişlik
+ * verilir; sığmayan metin taşmak yerine o genişliğe sıkışır. Dar ekranda çıkışın
+ * etiketleri boğazınkilerle aynı aralığa düşerdi; orada çıkış değerlerini yalnızca tablo
+ * gösterir (`null`).
+ */
+export function placeStacks(
+  layout: Layout,
+  requests: readonly StackRequest[],
+  lineHeight: number,
+): Array<Stack | null> {
+  const { topY, clipY, barWidth, compact } = layout;
+  const last = requests.length - 1;
+  const widest = (request: StackRequest) => Math.max(0, ...request.widths);
+
+  const stacks = requests.map((request, i): Stack | null => {
+    const isLast = i === last;
+    if (compact && isLast) return null;
+    const first = Math.min(
+      Math.max(request.yTotal, topY) + lineHeight / 2,
+      clipY - (request.widths.length - 0.5) * lineHeight,
+    );
+    const x = isLast ? request.barLeft - LABEL_GAP : request.barLeft + barWidth + LABEL_GAP;
+    const neighbour = requests[isLast ? i - 1 : i + 1];
+    // Komşu sütuna kadar olan yer; komşu yoksa (tek kesit) tuvalin kenarına kadar.
+    const room = isLast
+      ? x - (neighbour ? neighbour.barLeft + barWidth + BAR_CLEARANCE : layout.pipeLeft)
+      : (neighbour ? neighbour.barLeft - BAR_CLEARANCE : layout.pipeRight) - x;
+    return {
+      x,
+      align: isLast ? 'right' : 'left',
+      rows: request.widths.map((_, row) => first + row * lineHeight),
+      maxWidth: Math.max(1, room),
+    };
+  });
+
+  // Sondan bir önceki yığın sağa, sonuncusu sola doğru yazar: aynı aralığı paylaşırlar.
+  const a = stacks[last - 1];
+  const b = stacks[last];
+  const requestA = requests[last - 1];
+  const requestB = requests[last];
+  if (a && b && requestA && requestB) {
+    const sameRows =
+      (a.rows[0] ?? 0) - lineHeight < (b.rows.at(-1) ?? 0) && (b.rows[0] ?? 0) - lineHeight < (a.rows.at(-1) ?? 0);
+    const free = b.x - a.x - STACK_SPACING;
+    const [widthA, widthB] = [widest(requestA), widest(requestB)];
+    if (sameRows && free > 0) {
+      if (widthA + widthB <= free) {
+        a.maxWidth = Math.min(a.maxWidth, free - widthB);
+        b.maxWidth = Math.min(b.maxWidth, free - widthA);
+      } else {
+        // İkisi birlikte sığmıyor: yer, istedikleri genişlikle orantılı bölüşülür.
+        a.maxWidth = Math.min(a.maxWidth, (free * widthA) / (widthA + widthB));
+        b.maxWidth = Math.min(b.maxWidth, (free * widthB) / (widthA + widthB));
+      }
+    }
+  }
+  return stacks;
+}
+
+export interface CaptionSpot {
+  text: string;
+  x: number;
+  align: 'left' | 'right';
+  /** Metnin üst kenarı */
+  top: number;
+}
+
+/**
+ * Yatay bir çizginin (atmosfer çizgisi) adı için boş yer. Sabit bir köşe yoktur: çizgi
+ * ölçeğe göre grafiğin her yüksekliğine gelebilir ve o köşede bir değer etiketi ya da
+ * (vakumda, kayıp açıkken) çizginin iki yanına taşan bir sütun olabilir.
+ *
+ * Ad hep çizgisine bitişik yazılır; uzağa konan ad başka bir çizginin adı gibi okunur.
+ * Sırayla denenir: sağda çizginin altı, sağda üstü, solda altı, solda üstü. Hiçbiri boş
+ * değilse aynı sıra bir sonraki (daha kısa) yazımla denenir. Yine yer yoksa `null`: ad,
+ * başka bir yazının üstüne binmektense yazılmaz.
+ */
+export function placeCaption(
+  variants: ReadonlyArray<{ text: string; width: number }>,
+  height: number,
+  area: Box & { lineY: number },
+  obstacles: readonly Box[],
+): CaptionSpot | null {
+  const GAP = 3;
+  const tops = { below: area.lineY + GAP, above: area.lineY - GAP - height };
+  const order = [
+    ['right', tops.below],
+    ['right', tops.above],
+    ['left', tops.below],
+    ['left', tops.above],
+  ] as const;
+  for (const { text, width } of variants) {
+    for (const [align, top] of order) {
+      if (top < area.top || top + height > area.bottom) continue;
+      const left = align === 'right' ? area.right - width : area.left;
+      const box: Box = { left, right: left + width, top, bottom: top + height };
+      // Yanlarda 3 px pay; düşeyde pay yok: satır kutuları harflerin kendisinden zaten yüksektir.
+      if (!obstacles.some((obstacle) => overlaps(box, obstacle, 3, 0))) {
+        return { text, x: align === 'right' ? area.right : area.left, align, top };
+      }
+    }
+  }
+  return null;
+}
+
+export interface TextRun {
+  text: string;
+  /** Hangi terimin renginde yazılacağı; `plain` düz metin rengidir. */
+  kind: 'plain' | 'static' | 'dynamic';
+}
+
+const TOTAL_FORMULA: readonly TextRun[] = [
+  { text: 'p', kind: 'static' },
+  { text: ' + ', kind: 'plain' },
+  { text: '½ρv²', kind: 'dynamic' },
+];
+
+/**
+ * Toplam basınç çizgisinin etiketi. Terimler sütunlarıyla (ve sayfadaki formülle) aynı
+ * renktedir: çizgi neyin toplamıysa onların rengini taşır. Ad ile formül birlikte
+ * sığmıyorsa formül kalır; renk bağını o taşır.
+ */
+export function totalPressureRuns(available: number, measure: (text: string) => number): readonly TextRun[] {
+  const full: readonly TextRun[] = [{ text: 'toplam basınç  ', kind: 'plain' }, ...TOTAL_FORMULA];
+  const width = full.reduce((sum, run) => sum + measure(run.text), 0);
+  return width <= available ? full : TOTAL_FORMULA;
+}
+
+/**
+ * Ma > 0,3 iken boğaz etiketlerinin altına yazılan uyarı. Uyarı kutusu ve tablo
+ * telefonda tuvalin ekranlarca altındadır; kaydırıcıyı oynatan öğrenci boğaz basıncının
+ * artık güvenilmez olduğunu baktığı yerde görmelidir. Yer darsa Mach sayısı atılır,
+ * sınırın aşıldığı bilgisi kalır.
+ */
+export function machCue(mach: number, available: number, measure: (text: string) => number): string {
+  const limit = formatNumber(MACH_LIMIT, 1);
+  const full = `Ma = ${formatNumber(mach, 2)} > ${limit}`;
+  return measure(full) <= available ? full : `Ma > ${limit}`;
+}
+
+/** Tuvaldeki hız etiketi; tablodaki yazımla aynıdır. */
+function speedLabel(speed: number): string {
+  return joinValue({ value: formatNumber(speed, 2), unit: 'm/s' });
+}
+
+/** Metnin altına dalgalı çizgi: tablodaki "şüpheli değer" işaretinin tuvaldeki karşılığı. */
+function wavyLine(ctx: CanvasRenderingContext2D, from: number, to: number, y: number): void {
+  const HALF_PERIOD = 2.5;
+  // Eğrinin tepesi denetim noktasının yarı yüksekliğindedir: dalga ±1 px salınır.
+  const BEND = 2;
+  ctx.beginPath();
+  ctx.moveTo(from, y);
+  for (let x = from, up = true; x < to; up = !up) {
+    const next = Math.min(to, x + HALF_PERIOD);
+    ctx.quadraticCurveTo((x + next) / 2, y + (up ? -BEND : BEND), next, y);
+    x = next;
+  }
+  ctx.stroke();
 }
 
 function drawChart(
@@ -511,6 +756,7 @@ function drawChart(
   const zeroY = yOf(0);
   const alphaOf = (kind: Exclude<Highlight, null>) => (highlight === null || highlight === kind ? 1 : DIM_ALPHA);
   const fontSize = compact ? 11 : 12.5;
+  const lineHeight = fontSize + 3;
 
   // Atmosfer (gösterge sıfırı) çizgisi
   ctx.save();
@@ -542,15 +788,22 @@ function drawChart(
   const totals = [result.total1, result.total2, result.total3] as const;
   const statics = [result.p1Gauge, result.p2Gauge, result.p3Gauge] as const;
   const dynamics = [result.dyn1, result.dyn2, result.dyn3] as const;
+  const speeds = [result.v1, result.v2, result.v3] as const;
+  const yIdeal = yOf(result.total1);
+  /**
+   * Sütunların kapladığı yer; yazılar bunlara göre yerleştirilir. Sütun ideal toplam basınçtan
+   * başlar (kayıp varsa taralı kısım oradan iner), vakumda atmosfer çizgisinin altına uzanır.
+   */
+  const columns: Box[] = [];
 
   STATIONS.forEach((station, i) => {
     const cx = xToPx(layout, station);
     const left = cx - barWidth / 2;
     const p = statics[i] as number;
-    const q = dynamics[i] as number;
     const total = totals[i] as number;
     const yP = yOf(shown(p));
     const yTotal = yOf(shown(total));
+    columns.push({ left, right: left + barWidth, top: yIdeal, bottom: Math.max(zeroY, yP) });
 
     // Dinamik basınç: statik seviyenin üstüne biner, toplam basınca kadar çıkar.
     ctx.globalAlpha = alphaOf('dynamic');
@@ -588,47 +841,12 @@ function drawChart(
     // Kalıcı kayıp: çıkışta toplam basıncın eksik kalan kısmı
     const lost = result.total1 - total;
     if (lost > 0) {
-      const yIdeal = yOf(result.total1);
       ctx.globalAlpha = 1;
       ctx.fillStyle = withAlpha(theme.loss, 0.35);
       ctx.fillRect(left, yIdeal, barWidth, yTotal - yIdeal);
       hatch(ctx, left, yIdeal, barWidth, yTotal - yIdeal, theme.loss);
     }
     ctx.globalAlpha = 1;
-
-    // Değer etiketleri: sütunun yanında, çıkışta sola hizalı. Dar ekranda çıkış
-    // etiketleri boğazınkilerle çakışır; orada yalnızca tablo gösterir.
-    const isLast = i === STATIONS.length - 1;
-    if (!(compact && isLast)) {
-      const labelX = isLast ? left - 6 : left + barWidth + 6;
-      ctx.textAlign = isLast ? 'right' : 'left';
-      ctx.textBaseline = 'middle';
-      ctx.font = `600 ${fontSize}px ${FONT}`;
-      const lineHeight = fontSize + 3;
-      const dynamicLabelY = Math.min(
-        Math.max(yTotal + lineHeight / 2, topY + lineHeight / 2),
-        clipY - lineHeight * 1.5,
-      );
-      ctx.globalAlpha = alphaOf('dynamic');
-      ctx.fillStyle = theme.dynamic;
-      haloText(ctx, joinValue(formatPressure(q)), labelX, dynamicLabelY);
-      ctx.globalAlpha = alphaOf('static');
-      ctx.fillStyle = theme.staticColor;
-      const staticLabel = joinValue(formatPressure(p));
-      const staticLabelY = dynamicLabelY + lineHeight;
-      haloText(ctx, staticLabel, labelX, staticLabelY);
-      if (limit !== null && p <= limit) {
-        // Sınırın altındaki sayı modelin çıktısıdır, gerçek bir basınç değil: tablodaki gibi üstü çizilir.
-        const width = ctx.measureText(staticLabel).width;
-        ctx.strokeStyle = theme.staticColor;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(labelX, staticLabelY);
-        ctx.lineTo(labelX + (isLast ? -width : width), staticLabelY);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
 
     // İstasyonu sütuna bağlayan kılavuz çizgi
     ctx.save();
@@ -658,9 +876,21 @@ function drawChart(
   ctx.stroke();
   ctx.restore();
 
+  // Buradan sonrası yazıdır. Bütün yazılar sütunlardan ve çizgilerden SONRA çizilir:
+  // sonradan çizilen bir sütun komşusunun etiketini keser, kayıp açıkken düşen toplam
+  // basınç çizgisi de boğaz değerlerinin üstünden geçip onları "üstü çizili" gösterirdi.
   ctx.font = `600 ${fontSize}px ${FONT}`;
-  ctx.textBaseline = 'bottom';
-  ctx.textAlign = 'left';
+  const measure = (text: string) => ctx.measureText(text).width;
+  /**
+   * Atmosfer çizgisinin adının üstüne binmemesi gereken her şey: sütunlar, toplam basınç
+   * çizgisi (kayıp varsa difüzördeki inişi ve çıkıştaki alçak kolu) ve o ana dek yazılanlar.
+   */
+  const yExitTotal = yOf(shown(result.total3));
+  const taken: Box[] = [
+    ...columns,
+    { left: layout.pipeLeft, right: layout.pipeRight, top: yIdeal - 1, bottom: yIdeal + 1 },
+    { left: xToPx(layout, PROFILE.throatEnd), right: layout.pipeRight, top: yIdeal - 1, bottom: yExitTotal + 1 },
+  ];
 
   // Geçerlilik sınırı: basınç gerçekte bunun altına inemez. Etiket solda durur;
   // giriş basıncı sıfırın altına inmediği için grafiğin o köşesi hep boştur.
@@ -675,20 +905,114 @@ function drawChart(
     ctx.lineTo(layout.pipeRight, limitY);
     ctx.stroke();
     ctx.restore();
+    // "Mutlak sıfır" denmez: o, sıcaklığın sıfırıdır (0 K). Burada sıfır olan mutlak basınçtır.
+    const name = input.fluid.vaporPressure === null ? 'mutlak vakum' : 'buhar basıncı';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
     ctx.fillStyle = theme.bad;
-    haloText(ctx, input.fluid.vaporPressure === null ? 'mutlak sıfır' : 'buhar basıncı', layout.pipeLeft, limitY - 3);
+    haloText(ctx, name, layout.pipeLeft, limitY - 3);
+    taken.push(
+      { left: layout.pipeLeft, right: layout.pipeLeft + measure(name), top: limitY - 3 - fontSize, bottom: limitY - 3 },
+      // Çizginin kendisi de: üstüne yazılan bir ad onun adı sanılır.
+      { left: layout.pipeLeft, right: layout.pipeRight, top: limitY - 1, bottom: limitY + 1 },
+    );
   }
 
-  ctx.fillStyle = theme.text;
+  // Toplam basınç çizgisinin etiketi, terimlerin renginde
   const afterFirstBar = xToPx(layout, PROFILE.station1) + barWidth / 2 + 8;
-  ctx.fillText(compact ? 'toplam basınç' : 'toplam basınç  p + ½ρv²', afterFirstBar, yOf(result.total1) - 4);
+  const totalLabelY = yIdeal - 4;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  let cursor = afterFirstBar;
+  for (const run of totalPressureRuns(layout.pipeRight - afterFirstBar, measure)) {
+    ctx.globalAlpha = run.kind === 'plain' ? 1 : alphaOf(run.kind);
+    ctx.fillStyle = run.kind === 'static' ? theme.staticColor : run.kind === 'dynamic' ? theme.dynamic : theme.text;
+    ctx.fillText(run.text, cursor, totalLabelY);
+    cursor += measure(run.text);
+  }
+  ctx.globalAlpha = 1;
+  taken.push({ left: afterFirstBar, right: cursor, top: totalLabelY - fontSize, bottom: totalLabelY });
+
+  // Değer etiketleri: sütunun yanında dinamik basınç, statik basınç ve hız.
+  interface Line {
+    text: string;
+    color: string;
+    alpha: number;
+    trust?: Trust;
+  }
+  const trust = pressureTrust(input, result);
+  const lines = STATIONS.map((_, i): Line[] => [
+    { text: joinValue(formatPressure(dynamics[i] as number)), color: theme.dynamic, alpha: alphaOf('dynamic') },
+    {
+      text: joinValue(formatPressure(statics[i] as number)),
+      color: theme.staticColor,
+      alpha: alphaOf('static'),
+      trust: trust[i],
+    },
+    { text: speedLabel(speeds[i] as number), color: theme.dynamic, alpha: alphaOf('dynamic') },
+  ]);
+  const requests = () =>
+    lines.map(
+      (stationLines, i): StackRequest => ({
+        barLeft: (columns[i] as Box).left,
+        yTotal: yOf(shown(totals[i] as number)),
+        widths: stationLines.map((line) => measure(line.text)),
+      }),
+    );
+  let stacks = placeStacks(layout, requests(), lineHeight);
+  const throat = stacks[1];
+  if (result.compressibilityWarning && throat) {
+    // Uyarı, boğaz yığınına ayrılan genişliğe göre seçilir; yığın sonra bir satır uzar.
+    (lines[1] as Line[]).push({ text: machCue(result.mach2, throat.maxWidth, measure), color: theme.warn, alpha: 1 });
+    stacks = placeStacks(layout, requests(), lineHeight);
+  }
+
+  ctx.textBaseline = 'middle';
+  stacks.forEach((stack, i) => {
+    if (!stack) return;
+    ctx.textAlign = stack.align;
+    (lines[i] as Line[]).forEach((line, row) => {
+      const y = stack.rows[row] as number;
+      const width = Math.min(measure(line.text), stack.maxWidth);
+      const from = stack.align === 'left' ? stack.x : stack.x - width;
+      ctx.globalAlpha = line.alpha;
+      ctx.fillStyle = line.color;
+      haloText(ctx, line.text, stack.x, y, stack.maxWidth);
+      ctx.lineWidth = 1.5;
+      if (line.trust === 'invalid') {
+        // Sınırın altındaki sayı modelin çıktısıdır, gerçek bir basınç değil: tablodaki gibi üstü çizilir.
+        ctx.strokeStyle = line.color;
+        ctx.beginPath();
+        ctx.moveTo(from, y);
+        ctx.lineTo(from + width, y);
+        ctx.stroke();
+      } else if (line.trust === 'doubtful') {
+        ctx.strokeStyle = theme.warn;
+        wavyLine(ctx, from, from + width, y + fontSize / 2);
+      }
+      taken.push({ left: from, right: from + width, top: y - fontSize / 2, bottom: y + fontSize / 2 });
+    });
+  });
+  ctx.globalAlpha = 1;
+
+  // Atmosfer çizgisinin adı: en son, kalan boş yere.
   ctx.fillStyle = theme.muted;
   ctx.textBaseline = 'top';
-  ctx.textAlign = 'right';
-  ctx.fillText('atmosfer', layout.pipeRight, zeroY + 3);
+  const caption = placeCaption(
+    // Kısa yazım yalnızca yedektir: dar tuvalde, değer etiketleri çizginin iki yanını da doldurunca.
+    ['atmosfer', 'atm'].map((text) => ({ text, width: measure(text) })),
+    fontSize,
+    { left: layout.pipeLeft, right: layout.pipeRight, top: topY, bottom: clipY, lineY: zeroY },
+    taken,
+  );
+  if (caption) {
+    ctx.textAlign = caption.align;
+    haloText(ctx, caption.text, caption.x, caption.top);
+  }
 
   // Grafik uzaklaştıysa belirt: sütunlar küçüldü çünkü ölçek değişti, basınç değil.
   if (zoom > 1) {
+    ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
     ctx.fillText(`ölçek 1/${zoom}`, layout.pipeRight, clipY + (compact ? 14 : 15));
   }
@@ -721,7 +1045,7 @@ function drawStations(ctx: CanvasRenderingContext2D, layout: Layout, theme: Them
   });
 }
 
-/** Akış durağan çizilirken parçacık yerine: boyu hızla orantılı oklar (bkz. arrowSize). */
+/** Akış durağan çizilirken parçacık yerine: boyu hızla orantılı oklar (bkz. arrowSize, arrowSpan). */
 function drawVelocityArrows(
   ctx: CanvasRenderingContext2D,
   layout: Layout,
@@ -730,7 +1054,8 @@ function drawVelocityArrows(
   theme: Theme,
 ): void {
   const maxLength = (layout.pipeRight - layout.pipeLeft) * 0.16;
-  const fastest = Math.max(result.v2, result.v1, 1e-9);
+  const slowest = Math.max(Math.min(result.v1, result.v2), 1e-9);
+  const fastest = slowest * arrowSpan(Math.max(result.v1, result.v2) / slowest);
   const y = layout.centerY;
   const shafts = new Path2D();
   const heads = new Path2D();

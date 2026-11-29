@@ -189,7 +189,7 @@ export const venturiSim: SimDefinition = {
       // Kayıp boru sürtünmesi değil, difüzördeki yerel kayıptır: düz boruda sıfırdır.
       label: 'Gerçek akışkan (difüzör kaybı)',
       symbol: 'h_L',
-      hint: "Difüzörde giriş-boğaz basınç farkının %10'u geri kazanılamaz (klasik Venturi için tipik değer %5-20).",
+      hint: "Boğazdan sonra genişleyen bölümde (difüzör) giriş-boğaz basınç farkının %10'u geri kazanılamaz; buna kalıcı kayıp denir (klasik Venturi için tipik değer %5-20).",
     },
   ],
   quantities: {
@@ -203,7 +203,8 @@ export const venturiSim: SimDefinition = {
     areaRatio: { kind: 'number', label: 'Alan oranı', symbol: 'A₁/A₂', digits: 2 },
     diameterRatio: { kind: 'number', label: 'Çap oranı', symbol: 'd₂/d₁', digits: 2 },
     velRatio: { kind: 'number', label: 'Hız oranı', symbol: 'v₂/v₁', digits: 2 },
-    dynRatio: { kind: 'number', label: 'Dinamik basınç oranı', symbol: 'q₂/q₁', digits: 1 },
+    // İki ondalık: oran (A₁/A₂)² diye anlatılır ve 2,50² = 6,25'tir; tek ondalık "6,3" yazardı.
+    dynRatio: { kind: 'number', label: 'Dinamik basınç oranı', symbol: 'q₂/q₁', digits: 2, trimZeros: true },
     q: { kind: 'number', label: 'Debi', symbol: 'Q', unit: 'L/s', digits: 2 },
     rho: { kind: 'number', label: 'Yoğunluk', symbol: 'ρ', unit: 'kg/m³', digits: 1, trimZeros: true },
     p1: { kind: 'pressure', label: 'Giriş statik basıncı', symbol: 'p₁' },

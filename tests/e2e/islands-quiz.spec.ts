@@ -87,13 +87,13 @@ test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async 
 
   await submit(item(page, 2).getByRole('textbox'), '7');
   // Birimsiz oran maddenin birimini alır; sabit cevaplı maddeyle ("4 kat") aynı biçimde.
-  await expect(feedback).toContainText('Yanlış. Doğru cevap: 25,0 kat.');
+  await expect(feedback).toContainText('Yanlış. Doğru cevap: 25 kat.');
 
   // Simülasyon değişir, sayfadaki canlı değer onu izler; cevaplanmış soru ise cevap anında kalır.
   await throatSlider(page).fill('25');
   await expect(live(page, 'areaRatio')).toHaveText('2,00');
   await expect(question).toContainText('A₁/A₂ = 5,00');
-  await expect(feedback).toContainText('Doğru cevap: 25,0 kat.');
+  await expect(feedback).toContainText('Doğru cevap: 25 kat.');
 
   await submit(item(page, 3).getByRole('textbox'), '3');
   await expect(item(page, 3).locator('.feedback')).toContainText('Yanlış. Doğru cevap: 4 kat.');

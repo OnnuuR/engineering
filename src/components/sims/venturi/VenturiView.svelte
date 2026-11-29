@@ -13,11 +13,13 @@
     drawScene,
     handlePosition,
     pressureLimit,
+    pressureTrust,
     readTheme,
     type Highlight,
     type Layout,
     type Theme,
   } from './renderer';
+  import { formatLoss } from './readout';
   import { chartScale, requiredZoom, scaleFromRange } from './scale';
 
   /**
@@ -75,13 +77,20 @@
 
   const pressure = (pa: number) => joinValue(formatPressure(pa));
   const speed = (v: number) => `${formatNumber(v, 2)} m/s`;
-  const invalid = (p: number) => limit !== null && p <= limit;
+  /**
+   * Kesitlerdeki statik basınca güven: geçerlilik sınırının altındaki değerin üstü çizilir;
+   * Ma > 0,3 iken boğaz basıncı imkânsız değil ama yanlıştır, şüpheli diye işaretlenir.
+   * Kayıp açıkken çıkış değerleri boğazdaki düşüşten türer ve onun kaderini paylaşır.
+   */
+  const trust = $derived(pressureTrust(input, result));
+  /** Model geçersizken kayıp da hesaplanamaz: gerçek olmayan bir basınç farkının kesridir. */
+  const lossInvalid = $derived(limit !== null && result.loss > 0);
 
   const stations = $derived([
-    { name: 'Giriş', no: 1, v: result.v1, p: result.p1Gauge, q: result.dyn1 },
-    // Ma > 0,3 iken boğaz basıncı imkânsız değil ama yanlıştır: üstü çizilmez, şüpheli diye işaretlenir.
-    { name: 'Boğaz', no: 2, v: result.v2, p: result.p2Gauge, q: result.dyn2, doubtful: result.compressibilityWarning },
-    { name: 'Çıkış', no: 3, v: result.v3, p: result.p3Gauge, q: result.dyn3 },
+    { name: 'Giriş', no: 1, v: result.v1, p: result.p1Gauge, q: result.dyn1, trust: trust[0], totalTrust: 'ok' },
+    // Boğazdaki toplam, yapı gereği giriştekine eşittir: statik değer geçersizken de doğrudur.
+    { name: 'Boğaz', no: 2, v: result.v2, p: result.p2Gauge, q: result.dyn2, trust: trust[1], totalTrust: 'ok' },
+    { name: 'Çıkış', no: 3, v: result.v3, p: result.p3Gauge, q: result.dyn3, trust: trust[2], totalTrust: trust[2] },
   ]);
 
   const stageLabel = $derived(
@@ -103,7 +112,7 @@
           ? ' Boğazda vakum var.'
           : '') +
       (result.compressibilityWarning ? ' Uyarı: Mach sayısı sınırın üstünde.' : '') +
-      (result.loss > 0 ? ` Kalıcı kayıp ${pressure(result.loss)}.` : ''),
+      (lossInvalid ? ' Kalıcı kayıp hesaplanamıyor.' : result.loss > 0 ? ` Kalıcı kayıp ${formatLoss(result.loss)}.` : ''),
   );
 
   const summary = $derived(
@@ -115,9 +124,21 @@
   // Ekran okuyucuya her kare değil, değerler durulunca tek bir özet okunur. Uyarılar da
   // bu özete eklenir: uyarı kutuları canlı bölge olsaydı içlerindeki sayı her adımda
   // değiştiği için bütün cümle her adımda yeniden okunurdu.
+  //
+  // Sayfa açılışındaki durum duyurulmaz: canlı bölgenin ilk içeriği de okunur ve geri gelen
+  // ziyaretçi (kapı açık) hiçbir şeye dokunmadan bir simülasyon özeti dinlerdi. İlk çalışma
+  // yalnızca başlangıç metnini kaydeder; duyuru, o metnin değişmesini bekler.
+  let settled: string | null = null;
   $effect(() => {
     const text = summary;
-    const timer = setTimeout(() => (announcement = text), 900);
+    if (settled === null) {
+      settled = text;
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (text !== settled) announcement = text;
+      settled = text;
+    }, 900);
     return () => clearTimeout(timer);
   });
 
@@ -348,12 +369,14 @@
 
   {@render children?.()}
 
-  <p class="legend small muted">
-    <span><i class="swatch swatch--static"></i>statik basınç (koyu: yüksek, açık: düşük; girişe göre)</span>
-    <span><i class="swatch swatch--dynamic"></i>hız ve dinamik basınç</span>
-    <span><i class="swatch swatch--vacuum"></i>taralı: atmosfer basıncının altı (vakum)</span>
-    <span><i class="swatch swatch--loss"></i>gri taralı: kalıcı kayıp</span>
-  </p>
+  <!-- Liste: ekran okuyucu dört girdiyi tek cümle gibi art arda okumasın. Her girdi görsel
+       anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
+  <ul class="legend small muted">
+    <li><i class="swatch swatch--static"></i>mavi: statik basınç (koyu: yüksek, açık: düşük; girişe göre)</li>
+    <li><i class="swatch swatch--dynamic"></i>turuncu: hız ve dinamik basınç</li>
+    <li><i class="swatch swatch--vacuum"></i>taralı: atmosfer basıncının altı (vakum)</li>
+    <li><i class="swatch swatch--loss"></i>gri taralı: kalıcı kayıp</li>
+  </ul>
 
   {#if hasAlerts}
     <div class="alerts">
@@ -375,17 +398,38 @@
       {/if}
       {#if result.compressibilityWarning}
         <p class="alert alert--warn">
-          <strong>Ma = {formatNumber(result.mach2, 2)} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Bu hızda havanın yoğunluğu
-          belirgin biçimde değişir; Bernoulli denklemi buradaki basıncı yanlış verir.
+          <strong>Ma = {formatNumber(result.mach2, 2)} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Mach sayısı sınırın üstünde:
+          bu hızda havanın yoğunluğu belirgin biçimde değişir; Bernoulli denklemi buradaki basıncı yanlış verir.
         </p>
       {/if}
-      {#if result.loss > 0}
+      {#if lossInvalid}
         <p class="alert">
-          <strong>Kalıcı kayıp {pressure(result.loss)}.</strong> Çıkış basıncı giriş değerine geri dönemiyor; fark ısıya dönüştü.
+          <strong>Kalıcı kayıp hesaplanamıyor.</strong> Kayıp, giriş ile boğaz arasındaki basınç farkının %10'udur; model bu
+          ayarlarda o farkı doğru veremiyor. Çıkış değerleri de gerçek değildir.
+        </p>
+      {:else if result.loss > 0}
+        <p class="alert">
+          <strong>Kalıcı kayıp {formatLoss(result.loss)}</strong> (giriş-boğaz basınç farkının %10'u). Çıkış basıncı giriş
+          değerine geri dönemiyor; fark ısıya dönüştü.
         </p>
       {/if}
     </div>
   {/if}
+
+  <!-- Değer ile birimi arasında yalnızca en dar telefonda açılan bir kırılma yeri (bkz. `td wbr`).
+       Metin değişmez: aradaki dar bölünemez boşluk yerinde durur. -->
+  {#snippet quantity(text: string)}
+    {@const cut = text.lastIndexOf('\u202f') + 1}{text.slice(0, cut)}<wbr />{text.slice(cut)}
+  {/snippet}
+  {#snippet cell(text: string, state: string)}
+    {#if state === 'invalid'}
+      <td class="invalid">{@render quantity(text)}<span class="sr-only">{' '}(model geçersiz)</span></td>
+    {:else if state === 'doubtful'}
+      <td class="doubtful">{@render quantity(text)}<span class="sr-only">{' '}(Ma &gt; 0,3: güvenilir değil)</span></td>
+    {:else}
+      <td>{@render quantity(text)}</td>
+    {/if}
+  {/snippet}
 
   <div class="readout">
     <table>
@@ -401,7 +445,7 @@
       <tbody>
         <tr>
           <th scope="row">Hız <span class="symbol">v</span></th>
-          {#each stations as station (station.no)}<td>{speed(station.v)}</td>{/each}
+          {#each stations as station (station.no)}<td>{@render quantity(speed(station.v))}</td>{/each}
         </tr>
         <tr
           class="row-static"
@@ -410,16 +454,7 @@
           onpointerleave={(event) => hover(event, null)}
         >
           <th scope="row">Statik basınç <span class="symbol">p</span></th>
-          {#each stations as station (station.no)}
-            <!-- Geçerlilik sınırının altındaki basınç gerçek değildir: üstü çizilir. -->
-            {#if invalid(station.p)}
-              <td class="invalid">{pressure(station.p)}<span class="sr-only">{' '}(model geçersiz)</span></td>
-            {:else if station.doubtful}
-              <td class="doubtful">{pressure(station.p)}<span class="sr-only">{' '}(Ma &gt; 0,3: güvenilir değil)</span></td>
-            {:else}
-              <td>{pressure(station.p)}</td>
-            {/if}
-          {/each}
+          {#each stations as station (station.no)}{@render cell(pressure(station.p), station.trust)}{/each}
         </tr>
         <tr
           class="row-dynamic"
@@ -428,11 +463,11 @@
           onpointerleave={(event) => hover(event, null)}
         >
           <th scope="row">Dinamik basınç <span class="symbol">½ρv²</span></th>
-          {#each stations as station (station.no)}<td>{pressure(station.q)}</td>{/each}
+          {#each stations as station (station.no)}<td>{@render quantity(pressure(station.q))}</td>{/each}
         </tr>
         <tr class="row-total">
           <th scope="row">Toplam</th>
-          {#each stations as station (station.no)}<td>{pressure(station.p + station.q)}</td>{/each}
+          {#each stations as station (station.no)}{@render cell(pressure(station.p + station.q), station.totalTrust)}{/each}
         </tr>
       </tbody>
     </table>
@@ -545,6 +580,12 @@
     flex-wrap: wrap;
     gap: 0.3rem 1.25rem;
     margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend li {
+    margin: 0;
   }
 
   .swatch {
@@ -606,6 +647,9 @@
   }
 
   .readout {
+    /* Hücrelerdeki görsel olarak gizli metinler mutlak konumludur; kapsayıcıları bu kutu
+       olmazsa kaydırma kutusunun kırpmasından kaçıp bütün sayfayı yana doğru genişletirler. */
+    position: relative;
     overflow-x: auto;
   }
 
@@ -671,6 +715,11 @@
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 
+  /* Değer ile birimi arasındaki kırılma yeri yalnızca en dar telefonda açılır (aşağıda). */
+  td wbr {
+    display: none;
+  }
+
   td.invalid {
     text-decoration: line-through;
   }
@@ -708,6 +757,31 @@
 
     thead .no {
       display: none;
+    }
+  }
+
+  /* 320 px sınıfı ekranlar: "−11,18 MPa" gibi değerlerle dört sütun yan yana sığmaz ve çıkış
+     sütunu kutunun dışında kalırdı. Birim sayının altına inebilir. Daha geniş telefonda aynı
+     izin her hücreyi iki satıra bölerdi; orada kapalıdır. */
+  @media (max-width: 22.4rem) {
+    td wbr {
+      display: revert;
+    }
+  }
+
+  /* Zorlanmış renkler (Windows kontrast temaları): tuvalin renkleri koyu zemine göre seçilmiştir
+     ve tema onlara dokunamaz. Zemin temanın açık rengine dönerse toplam basınç çizgisi ve
+     etiketler beyaz üstünde beyaz kalır; sahne kendi renklerini korur. Açıklamadaki renk
+     anahtarları yalnızca arka plandır ve tema onları siler: renklerini korurlar, çerçeve de
+     boyanmayan bir anahtarın yerini belli eder. */
+  @media (forced-colors: active) {
+    .stage {
+      forced-color-adjust: none;
+    }
+
+    .swatch {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
     }
   }
 </style>

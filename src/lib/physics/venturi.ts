@@ -77,7 +77,7 @@ export const MACH_LIMIT = 0.3;
 
 /**
  * Modelin anlamlı kaldığı en düşük statik basınç [Pa, gösterge]: sıvıda buhar
- * basıncı (altında akışkan kaynar), buhar basıncı tanımlı değilse mutlak sıfır.
+ * basıncı (altında akışkan kaynar), buhar basıncı tanımlı değilse mutlak vakum.
  * Boğaz basıncı buraya inince `cavitating` ya da `unphysical` bayrağı kalkar;
  * modelin bunun altında verdiği sayı gerçek bir basınç değildir.
  */

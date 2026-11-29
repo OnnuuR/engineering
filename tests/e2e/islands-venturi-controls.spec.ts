@@ -196,7 +196,9 @@ test.describe('hareket azaltılmış', () => {
     await openGate(page);
     await preset(page, 'Düz boru');
     const status = page.locator('.view > [role="status"]');
-    await expect(status).toContainText('Boğazda hız 2,00 m/s');
+    // Açılıştaki durum duyurulmaz; özet, öğrencinin yaptığı bir değişiklikten sonra okunur.
+    await throatSlider(page).fill('25');
+    await expect(status).toContainText('Boğazda hız 4,00 m/s');
     await expect(page.locator('.alerts')).toHaveCount(0);
     await expect(status).not.toContainText('Uyarı');
 

@@ -42,6 +42,22 @@ describe('venturiSim sözleşmesi', () => {
     expect(q.diameterRatio).toBeCloseTo(0.5, 10);
   });
 
+  it('dinamik basınç oranı iki ondalıkla yazılır: (A₁/A₂)² ile aynı sayı', () => {
+    const ratio = (a2: number) => formatById(venturiSim, venturiSim.solve({ ...defaults, a2 }), 'dynRatio');
+    // Gösterinin bittiği durum: A₁/A₂ = 2,50 ve 2,5² = 6,25 (tek ondalık "6,3" yazardı).
+    expect(ratio(20)).toBe('6,25');
+    expect(ratio(10)).toBe('25');
+    expect(ratio(12.5)).toBe('16');
+    expect(ratio(5.5)).toBe('82,64');
+  });
+
+  it('kayıp anahtarının açıklaması difüzörü ve kalıcı kaybı tanımlar', () => {
+    const loss = venturiSim.params.find((param) => param.id === 'loss');
+    expect(loss?.label).toBe('Gerçek akışkan (difüzör kaybı)');
+    expect(loss?.hint).toContain('genişleyen bölümde (difüzör)');
+    expect(loss?.hint).toContain('buna kalıcı kayıp denir');
+  });
+
   it('normalize aralık dışını sıkıştırır ve bozuk değerleri onarır', () => {
     const n = venturiSim.normalize({ fluid: 'cıva', v1: 99, a2: -5, p1: Number.NaN, loss: 'evet' });
     expect(n).toEqual({ fluid: 'water', v1: 6, a2: 2, p1: 50_000, loss: false });
