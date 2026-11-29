@@ -17,11 +17,16 @@
     secondary: string[];
     presets: PresetConfig[];
     disabled?: boolean;
-    /** Kullanıcı bir kontrolü değiştirdiğinde (gösteriyi durdurmak ve görevleri etkinleştirmek için) */
-    oninteract: () => void;
+    /** Açılış gösterisi sürüyor: kaydırıcı kendiliğinden hareket ediyor. */
+    demoRunning?: boolean;
+    /**
+     * Kullanıcı bir kontrolü kullandığında (gösteriyi durdurmak için). `manual`: değeri kendisi
+     * ayarladı; `given`: durumu hazır aldı (hazır ayar, sıfırlama). Görevler yalnızca ilkini sayar.
+     */
+    oninteract: (kind: 'manual' | 'given') => void;
   }
 
-  let { sim, primary, secondary, presets, disabled = false, oninteract }: Props = $props();
+  let { sim, primary, secondary, presets, disabled = false, demoRunning = false, oninteract }: Props = $props();
 
   const uid = $props.id();
   const metaOf = (id: string): ParamMeta | undefined => sim.params.find((p) => p.id === id);
@@ -36,18 +41,49 @@
     return param.kind === 'number' ? `${formatNumber(value, param.digits)} ${param.unit}` : '';
   }
 
+  /**
+   * Kaydırıcının ekran okuyucuya söylenen değeri. Gösteri sürerken son kararlı metinde kalır,
+   * gösteri bitince son değer bir kez yazılır: ekran okuyucular odaktaki kaydırıcının her değer
+   * değişimini okur; klavyeyle kaydırıcıya gelen kullanıcı, yapmadığı bir değişikliğin yüzden
+   * fazla ara değerini dinlerdi. Görünen değer (aria-hidden) animasyonu izlemeyi sürdürür.
+   */
+  const settledText = new Map<string, string>();
+  function valueText(param: ParamMeta): string {
+    const text = display(param);
+    if (demoRunning) return settledText.get(param.id) ?? text;
+    settledText.set(param.id, text);
+    return text;
+  }
+
   function change(id: string, value: number | string | boolean): void {
-    oninteract();
+    oninteract('manual');
     setParam(id, value);
   }
 
+  /**
+   * Dokunmayla başlayan hareketin, başladığı andaki değeri. Yerel kaydırıcı, parmak izine
+   * değdiği anda değerini oraya taşır; hareket sayfayı kaydırmaya dönerse (tarayıcı bunu
+   * `pointercancel` ile bildirir) değer değişmiş olarak kalırdı. O durumda eski değer geri
+   * yüklenir. Dokunup bırakmak ve yatay sürüklemek etkilenmez.
+   */
+  let touchStart: { id: string; value: number } | null = null;
+
+  function onRangePointerDown(event: PointerEvent & { currentTarget: HTMLInputElement }, id: string): void {
+    touchStart = event.pointerType === 'touch' ? { id, value: event.currentTarget.valueAsNumber } : null;
+  }
+
+  function onRangePointerCancel(): void {
+    if (touchStart) setParam(touchStart.id, touchStart.value);
+    touchStart = null;
+  }
+
   function applyPreset(preset: PresetConfig): void {
-    oninteract();
+    oninteract('given');
     setParams(preset.values);
   }
 
   function reset(): void {
-    oninteract();
+    oninteract('given');
     resetParams();
   }
 </script>
@@ -72,8 +108,11 @@
         step={range.step}
         {value}
         {disabled}
-        aria-valuetext={display(param)}
+        aria-valuetext={valueText(param)}
         oninput={(event) => change(param.id, event.currentTarget.valueAsNumber)}
+        onpointerdown={(event) => onRangePointerDown(event, param.id)}
+        onpointerup={() => (touchStart = null)}
+        onpointercancel={onRangePointerCancel}
       />
     </div>
   {:else if param.kind === 'choice'}

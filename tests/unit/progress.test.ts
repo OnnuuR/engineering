@@ -94,3 +94,47 @@ describe('ilerleme kaydı', () => {
     expect(progress.getProgress(CONCEPT).challenges).toEqual(['vakum']);
   });
 });
+
+describe('iki sekme: ekleme, depodaki güncel kaydın üstüne yapılır', () => {
+  /** Öbür sekmenin yazdığı kayıt: bu modülün haberi olmadan depolamaya düşer. */
+  function writtenElsewhere(storage: ReturnType<typeof fakeStorage>, record: Record<string, unknown>): void {
+    storage.data.set(KEY, JSON.stringify({ [CONCEPT]: record }));
+  }
+
+  it('tamamlanan görev, öbür sekmede tamamlananları ezmez', () => {
+    const storage = fakeStorage();
+    vi.stubGlobal('localStorage', storage);
+    progress.addCompletedChallenge(CONCEPT, 'cap-yari');
+    writtenElsewhere(storage, { challenges: ['cap-yari', 'vakum'], asks: {} });
+
+    // Bu sekmenin açılışta okuduğu liste ['cap-yari'] idi; onu yazsaydı 'vakum' kaybolurdu.
+    expect(progress.addCompletedChallenge(CONCEPT, 'kavitasyon').challenges).toEqual(['cap-yari', 'vakum', 'kavitasyon']);
+    expect(progress.getProgress(CONCEPT).challenges).toEqual(['cap-yari', 'vakum', 'kavitasyon']);
+  });
+
+  it('aynı görev iki kez eklenmez; kaydın öbür alanları yerinde kalır', () => {
+    const storage = fakeStorage();
+    vi.stubGlobal('localStorage', storage);
+    progress.updateProgress(CONCEPT, { prediction: 'azalir', selfExplain: 'Kendi cümlem.' });
+    progress.addCompletedChallenge(CONCEPT, 'vakum');
+    progress.addCompletedChallenge(CONCEPT, 'vakum');
+    expect(progress.getProgress(CONCEPT)).toEqual({
+      prediction: 'azalir',
+      selfExplain: 'Kendi cümlem.',
+      challenges: ['vakum'],
+      asks: {},
+    });
+  });
+
+  it('görev sorusunun cevabı, öbür sekmede verilen cevapları ezmez', () => {
+    const storage = fakeStorage();
+    vi.stubGlobal('localStorage', storage);
+    progress.addAskAnswer(CONCEPT, 'cap-yari', 'dort');
+    writtenElsewhere(storage, { challenges: ['vakum'], asks: { 'cap-yari': 'dort', 'baska-gorev': 'iki' } });
+
+    expect(progress.addAskAnswer(CONCEPT, 'ucuncu-gorev', 'sekiz')).toMatchObject({
+      challenges: ['vakum'],
+      asks: { 'cap-yari': 'dort', 'baska-gorev': 'iki', 'ucuncu-gorev': 'sekiz' },
+    });
+  });
+});

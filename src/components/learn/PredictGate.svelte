@@ -21,7 +21,9 @@
 
 <fieldset class="gate" class:answered>
   <legend>
-    <span class="eyebrow">{answered ? 'Tahminin' : 'Önce tahmin et'}</span>
+    <!-- İki blok görsel olarak alt alta durur; grubun erişilebilir adında ise art arda okunur
+         ("Tahminin Su, ortası daralan…"). Gizli iki nokta ikisini ayırır. -->
+    <span class="eyebrow">{answered ? 'Tahminin' : 'Önce tahmin et'}</span><span class="sr-only">:</span>
     <span class="prompt">{predict.prompt}</span>
   </legend>
 

@@ -1,5 +1,15 @@
 import { formatById } from '@/lib/sim/display';
-import { initSim, simGateOpen, simHighlight, simPinned, simQuantities, simUnlocked, userSetParams } from '@/lib/sim/store';
+import {
+  initSim,
+  simDemoPending,
+  simGateOpen,
+  simHighlight,
+  simPinned,
+  simQuantities,
+  simUnlocked,
+  togglePin,
+  userSetParams,
+} from '@/lib/sim/store';
 import type { SimParams } from '@/lib/sim/types';
 
 /**
@@ -7,7 +17,8 @@ import type { SimParams } from '@/lib/sim/types';
  * - metindeki canlı değerler (`[data-live]`) ve modelin geçerlilik durumu
  * - gerçek dünya kartlarındaki "simülasyonda göster" düğmeleri (`[data-preset]`)
  * - formül terimleri (`[data-hl]`) ve vurgu düğmeleri (`[data-hl-toggle]`):
- *   seçilince çizimde aynı renkli öğe vurgulanır
+ *   seçilince çizimde aynı renkli öğe vurgulanır; "Simülasyonda gör" (`[data-hl-show]`)
+ *   öğrenciyi çizime götürür
  * - görevlerle açılan kartlar (`[data-application]`)
  *
  * Sayfa JavaScript'siz de okunur: değerler derleme anında yazılmıştır.
@@ -30,11 +41,13 @@ function start(root: HTMLElement): void {
   const liveNodes = [...document.querySelectorAll<HTMLElement>('[data-live]')];
   /**
    * Tahmin kapısı kapalıyken derleme anında yazılan metne dokunulmaz: o metin, öğrencinin
-   * henüz görmediği kilitli simülasyonu değil anlatımın örnek durumunu gösterir. Kapı açılınca
-   * (önceki ziyarette cevaplandıysa hemen) değerler simülasyonu izler.
+   * henüz görmediği kilitli simülasyonu değil anlatımın örnek durumunu gösterir. Kapı açıldıktan
+   * sonra da gösteri oynayana dek öyle kalır: gösteri çizim ekrana girince başlar; tahminini
+   * yapıp çizimi görmeden aşağı inen öğrenci yoksa düz borunun sayılarını (Δp = 0) okurdu.
+   * Önceki ziyarette cevaplanan kapıda simülasyon zaten örnek durumda açılır; metin onu hemen izler.
    */
   const renderLive = (): void => {
-    if (!simGateOpen.get()) return;
+    if (!simGateOpen.get() || simDemoPending.get()) return;
     const quantities = simQuantities.get();
     for (const node of liveNodes) {
       const id = node.dataset.live;
@@ -50,31 +63,38 @@ function start(root: HTMLElement): void {
   };
   simQuantities.subscribe(renderLive);
   simGateOpen.listen(renderLive);
+  simDemoPending.listen(renderLive);
 
   // --- hazır ayar düğmeleri
   const stage = document.getElementById('simulasyon');
   const stageHeading = document.getElementById('simulasyon-baslik');
   // Başlık yalnızca betikle odaklanır; sekme sırasına girmez.
   stageHeading?.setAttribute('tabindex', '-1');
+  /**
+   * Görünümü ve odağı simülasyona taşır. Kapı açıksa hedef tezgâhtır (çizim ve kontroller):
+   * bölümün başında cevaplanmış tahmin kapısı durur ve telefonda tek başına bir ekranı doldurur;
+   * oraya inen öğrenci "simülasyonda göster" deyip eski tahminine bakardı. Kapı kapalıysa
+   * öğrenci bölümün başına, yani tahmin sorusuna iner.
+   */
+  const showStage = (): void => {
+    const bench = simGateOpen.get() ? document.querySelector<HTMLElement>('[data-sim-bench]') : null;
+    // Odak görünümle birlikte taşınır; yoksa ekranın çok altında kalan düğmede kalırdı. Kapı açıkken
+    // başlığa değil tezgâha: başlık kapının üstündedir, sonraki Tab sayfayı kapıya geri çekerdi.
+    (bench ?? stageHeading)?.focus({ preventScroll: true });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (bench ?? stage)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  };
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-preset]')) {
     button.hidden = false;
     button.addEventListener('click', () => {
       // Kapı kapalıysa ayar uygulanmaz; öğrenci yine simülasyon bölümüne, yani tahmin kapısına iner.
       userSetParams(parseJson<SimParams>(button.dataset.preset, {}));
-      // Odak görünümle birlikte taşınır; yoksa ekranın çok altında kalan düğmede kalırdı.
-      stageHeading?.focus({ preventScroll: true });
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      stage?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      showStage();
     });
   }
 
   // --- formül terimleri <-> çizim vurgusu
   // Sabitlenen terim depodadır: simülasyondaki tablo satırları da geçici vurgudan ona döner.
-  const togglePin = (kind: string | null): void => {
-    simPinned.set(simPinned.get() === kind ? null : kind);
-    simHighlight.set(simPinned.get());
-  };
-
   const terms = [...document.querySelectorAll<HTMLElement>('[data-hl]')];
   for (const term of terms) {
     const kind = term.dataset.hl ?? null;
@@ -103,6 +123,20 @@ function start(root: HTMLElement): void {
       toggle.setAttribute('aria-pressed', String(pinned !== null && toggle.dataset.hlToggle === pinned));
     }
   });
+
+  // Formül ile çizim hiçbir ekranda birlikte görünmez; sabitlenen vurguyu görmenin yolu bu
+  // düğmedir. Yalnızca bir terim sabitken ve gösterecek açık bir simülasyon varken görünür.
+  // Kapı açıkken satırı baştan yer tutar (`is-idle`: görünmez ama yerinde): terime dokunulunca
+  // araya girseydi formül parmağın altından aşağı kayardı.
+  const showPinned = document.querySelector<HTMLElement>('[data-hl-show]');
+  showPinned?.querySelector('button')?.addEventListener('click', showStage);
+  const syncShowPinned = (): void => {
+    if (!showPinned) return;
+    showPinned.hidden = !simGateOpen.get();
+    showPinned.classList.toggle('is-idle', simPinned.get() === null);
+  };
+  simPinned.subscribe(syncShowPinned);
+  simGateOpen.listen(syncShowPinned);
 
   // --- görevlerle açılan gerçek dünya kartları
   simUnlocked.subscribe((ids) => {

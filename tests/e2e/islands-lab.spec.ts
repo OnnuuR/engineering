@@ -163,13 +163,14 @@ test.describe('hareket azaltılmış', () => {
     for (const node of await page.locator('[data-live="v2"]').all()) await expect(node).toHaveText('10,00 m/s');
   });
 
-  test('önceki ziyarette cevaplanan kapıda metin, simülasyonu hemen izler', async ({ page }) => {
+  test('önceki ziyarette cevaplanan kapıda simülasyon gösterinin bittiği durumda açılır; metin onu hemen izler', async ({ page }) => {
     await seedProgress(page, JSON.stringify({ [CONCEPT_ID]: { prediction: 'azalir', challenges: [], asks: {} } }));
     await markBuildTimeValues(page);
     await page.goto(CONCEPT);
     await expect(page.locator('.gate.answered')).toBeVisible();
-    // Simülasyon varsayılan durumda (düz boru) açılır; metin de onu gösterir.
-    for (const node of await page.locator('[data-live="v2"]').all()) await expect(node).toHaveText('2,00 m/s');
+    // Gösteri yeniden oynamaz; simülasyon onun bittiği durumda (boğaz 20 cm²) açılır, metin de onu gösterir.
+    await expect(throatSlider(page)).toHaveValue('20');
+    for (const node of await page.locator('[data-live="v2"]').all()) await expect(node).toHaveText('5,00 m/s');
   });
 
   test('model geçerliliğini yitirince sayfa kökü işaretlenir', async ({ page }) => {

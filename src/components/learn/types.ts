@@ -1,3 +1,4 @@
+import type { Snippet } from 'svelte';
 import type { Condition } from '@/lib/sim/conditions';
 import type { SimParams } from '@/lib/sim/types';
 
@@ -27,9 +28,30 @@ export interface DemoConfig {
   durationMs: number;
 }
 
+/**
+ * Laboratuvarın bir simülasyon görünümüne verdiği prop'lar. Görünüm kaydı (`VIEWS`) bu tipe
+ * göre yazılır: yeni bir görünüm tek bir simülasyonun bileşenine değil bu sözleşmeye uyar.
+ */
+export interface SimViewProps {
+  /** Tahmin kapısı kapalı: görünüm animasyon oynatmaz, sürükleme tutamacını göstermez. */
+  locked?: boolean;
+  reducedMotion?: boolean;
+  /** Öğrenci çizim üzerinden bir parametreyi kendisi değiştirmeye başladı. */
+  oninteract?: () => void;
+  /**
+   * Çizimin hemen yanında gösterilecek kısa satır (o anki görev ya da "tamamlandı" iletisi).
+   * Boşsa görünüm kendi kullanım ipucunu gösterir.
+   */
+  status?: string;
+  /** Parametre kontrolleri; görünüm onları çiziminin hemen altına yerleştirir. */
+  children?: Snippet;
+}
+
 export interface ChallengeConfig {
   id: string;
   goal: string;
+  /** Hedefin çizimin yanındaki tek satıra sığan kısa hali ("d₂/d₁ = 0,50") */
+  short?: string;
   hint: string;
   conditions: Condition[];
   ask?: {

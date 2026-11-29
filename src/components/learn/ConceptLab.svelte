@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick } from 'svelte';
+  import { onDestroy, onMount, tick, type Component } from 'svelte';
   import { getProgress, updateProgress } from '@/lib/progress';
-  import { initSim, setParams, simGateOpen, simParams, simUserAction, snapParam } from '@/lib/sim/store';
+  import { initSim, setParams, simDemoPending, simGateOpen, simParams, simUserAction, snapParam } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import Challenges from './Challenges.svelte';
   import ParamControls from './ParamControls.svelte';
   import PredictGate from './PredictGate.svelte';
-  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig } from './types';
+  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig, SimViewProps } from './types';
 
   /**
    * Kavram laboratuvarı: tahmin kapısı -> simülasyon -> kontroller -> görevler.
@@ -33,9 +33,10 @@
 
   /**
    * Simülasyon görünümleri. Yeni bir simülasyon eklemek: kayıt defterine tanım + buraya bir satır.
-   * Görünüm, çizim alanını `data-sim-stage` ile işaretler: gösteri o alan ekrana girince başlar.
+   * Görünüm `SimViewProps` sözleşmesine uyar ve çizim alanını `data-sim-stage` ile işaretler:
+   * gösteri o alan ekrana girince başlar.
    */
-  const VIEWS: Record<string, () => Promise<{ default: typeof import('@/components/sims/venturi/VenturiView.svelte').default }>> = {
+  const VIEWS: Record<string, () => Promise<{ default: Component<SimViewProps> }>> = {
     venturi: () => import('@/components/sims/venturi/VenturiView.svelte'),
   };
 
@@ -62,9 +63,25 @@
   // Kayıtlı tahmin içerikte artık yoksa (seçenek kimliği değişmiş olabilir) cevaplanmamış sayılır;
   // yoksa kapı "tahmin et" derken simülasyon açık kalır, düğmeler de hiçbir şey yapmazdı.
   // svelte-ignore state_referenced_locally
-  let prediction = $state(predict.options.some((o) => o.id === storedPrediction) ? storedPrediction : undefined);
+  const answeredBefore = predict.options.some((o) => o.id === storedPrediction);
+  let prediction = $state(answeredBefore ? storedPrediction : undefined);
+  // Kapı önceki ziyarette cevaplandıysa gösteri yeniden oynamaz; simülasyon gösterinin bittiği
+  // durumda açılır. Statik metin de o durumla yazılmıştır: canlı değerler canlanırken sıçramaz.
+  // Açılış durumunda (düz boru) kalsaydı anlatım, çözümlü örnek ve canlı quiz maddesi "daralma
+  // yok" durumunu gösterirdi (giriş = boğaz, Δp = 0). Bu durum hiçbir görevi sağlamaz (içerik
+  // doğrulayıcı denetler); "Sıfırla" yine açılış durumuna döner.
+  // svelte-ignore state_referenced_locally
+  if (answeredBefore && demo) setParams({ [demo.param]: demo.to });
   /** Öğrenci gösteriden sonra simülasyona kendisi dokundu mu? Görevler ancak o zaman sayılır. */
   let touched = $state(false);
+  /**
+   * Simülasyonun o anki durumunu öğrenci kendi kontrolleriyle mi üretti (kaydırıcı, tutamaç),
+   * yoksa hazır mı aldı (hazır ayar, karttaki düğme, sıfırlama, gösteri)? Görev yalnızca
+   * öğrencinin kendi vardığı hedef durumda sayılır.
+   */
+  let learnerDriven = $state(false);
+  /** Görevlerin çizimin yanında gösterilecek kısa satırı (o anki hedef ya da "tamamlandı"). */
+  let taskLine = $state('');
   /** Tahmin yapıldı; gösteri, çizimin ekrana girmesini bekliyor. */
   let demoArmed = $state(false);
   let demoRunning = $state(false);
@@ -85,8 +102,14 @@
   $effect(() => {
     if (!demoArmed || !viewSettled || !demo) return;
     const drawing = benchEl?.querySelector('[data-sim-stage]');
-    if (!drawing) return;
     const config = demo;
+    if (!drawing) {
+      // Çizim inemedi: gösterinin oynayacağı yer yok. Beklemeyi sürdürmek metni kontrollerden
+      // koparırdı; simülasyon doğrudan gösterinin bittiği duruma alınır.
+      armDemo(false);
+      setParams({ [config.param]: config.to });
+      return;
+    }
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -94,7 +117,7 @@
         clearTimeout(timer);
         if ((entries.at(-1)?.intersectionRatio ?? 0) < DEMO_VISIBLE_RATIO) return;
         timer = setTimeout(() => {
-          demoArmed = false;
+          armDemo(false);
           playDemo(config);
         }, DEMO_DELAY_MS);
       },
@@ -107,8 +130,19 @@
     };
   });
 
+  /**
+   * Gösteriyi beklemeye alır ya da beklemeden çıkarır. Paylaşılan bayrak aynı anda yazılır:
+   * sayfa metni ve canlı quiz maddesi, bekleyen gösteri boyunca derleme anındaki örnek durumu
+   * gösterir. Bir etkiye bırakılsaydı kapının açılmasıyla yarışırdı; kapı önce açılırsa metin
+   * açılış durumuyla (düz boru) yazılır ve gösteri oynayana dek öyle kalırdı.
+   */
+  function armDemo(armed: boolean): void {
+    demoArmed = armed;
+    simDemoPending.set(armed);
+  }
+
   function stopDemo(): void {
-    demoArmed = false;
+    armDemo(false);
     if (!demoRunning) return;
     demoRunning = false;
     cancelAnimationFrame(demoFrame);
@@ -139,18 +173,25 @@
 
   function choose(id: string): void {
     if (prediction !== undefined) return;
+    // Kapıdan önce: kapının açıldığını gören herkes gösterinin beklediğini de görmeli.
+    armDemo(demo !== undefined);
     prediction = id;
     updateProgress(conceptId, { prediction: id });
-    demoArmed = demo !== undefined;
   }
 
-  function onInteract(): void {
+  /**
+   * `manual`: öğrenci bir kontrolü kendisi oynattı. `given`: durum hazır geldi (hazır ayar,
+   * sıfırlama, karttaki düğme). İkisi de gösteriyi durdurur; görevleri yalnızca ilki etkinleştirir.
+   */
+  function onInteract(kind: 'manual' | 'given' = 'manual'): void {
     stopDemo();
-    touched = true;
+    learnerDriven = kind === 'manual';
+    if (kind === 'manual') touched = true;
   }
 
-  // Ada dışındaki kullanıcı eylemleri (kartlardaki "Simülasyonda göster") de bir etkileşimdir.
-  const offUserAction = simUserAction.listen(onInteract);
+  // Ada dışındaki kullanıcı eylemleri (kartlardaki "Simülasyonda göster") gösteriyi durdurur,
+  // ama hazır ayar gibi sayılır: o durumu öğrenci üretmemiştir.
+  const offUserAction = simUserAction.listen(() => onInteract('given'));
 
   /**
    * Soğuk yüklemede `#bolum` bağlantısı: tarayıcı hedefe laboratuvar canlanmadan önce
@@ -195,20 +236,30 @@
 </script>
 
 {#snippet controls()}
-  <ParamControls {sim} {primary} {secondary} {presets} disabled={!open} oninteract={onInteract} />
+  <ParamControls {sim} {primary} {secondary} {presets} {demoRunning} disabled={!open} oninteract={onInteract} />
 {/snippet}
 
 <div class="lab">
   <PredictGate {predict} chosen={prediction} onchoose={choose} />
 
-  <div class="bench" class:locked={!open} bind:this={benchEl}>
+  <!-- `data-sim-bench`: ada dışındaki "Simülasyonda göster" ve "Simülasyonda gör" düğmeleri görünümü
+       ve odağı buraya taşır. Yalnızca betikle odaklanır; sekme sırasına girmez. -->
+  <div
+    class="bench"
+    class:locked={!open}
+    bind:this={benchEl}
+    data-sim-bench
+    tabindex="-1"
+    role="group"
+    aria-label="Simülasyon"
+  >
     <div class="bench-inner" inert={!open} aria-hidden={!open}>
       {#await viewPromise}
         <div class="placeholder" aria-hidden="true"></div>
         {@render controls()}
       {:then view}
         {@const View = view.default}
-        <View locked={!open} {reducedMotion} oninteract={onInteract} children={controls} />
+        <View locked={!open} {reducedMotion} status={taskLine} oninteract={onInteract} children={controls} />
       {:catch}
         <!-- Çizim yoksa da kontroller kalır: sayfadaki canlı değerler ve çözümlü örnek onlara bağlıdır. -->
         <p class="notice">Simülasyon yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
@@ -221,7 +272,13 @@
   </div>
 
   {#if open && challenges.length > 0}
-    <Challenges {conceptId} {challenges} active={touched && !demoRunning} />
+    <Challenges
+      {conceptId}
+      {challenges}
+      {learnerDriven}
+      active={touched && !demoRunning}
+      onstatus={(line) => (taskLine = line)}
+    />
   {/if}
 </div>
 

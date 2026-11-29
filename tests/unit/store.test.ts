@@ -39,6 +39,42 @@ describe('userSetParams: ada dışından gelen kullanıcı değişikliği', () =
   });
 });
 
+describe('togglePin: formül terimini sabitler', () => {
+  it('terimi sabitler ve vurgular; aynı terim yeniden seçilince ikisi de kalkar', () => {
+    store.togglePin('static');
+    expect(store.simPinned.get()).toBe('static');
+    expect(store.simHighlight.get()).toBe('static');
+
+    store.togglePin('static');
+    expect(store.simPinned.get()).toBeNull();
+    expect(store.simHighlight.get()).toBeNull();
+  });
+
+  it('başka bir terim seçilince sabitleme ona geçer', () => {
+    store.togglePin('static');
+    store.togglePin('dynamic');
+    expect(store.simPinned.get()).toBe('dynamic');
+    expect(store.simHighlight.get()).toBe('dynamic');
+  });
+
+  it('`null` sabitlemeyi her durumda kaldırır; geçici vurgu da sabit terime değil boşa döner', () => {
+    store.togglePin(null);
+    expect(store.simPinned.get()).toBeNull();
+
+    store.togglePin('dynamic');
+    store.simHighlight.set('static'); // fare başka bir terimin üzerinde
+    store.togglePin(null);
+    expect(store.simPinned.get()).toBeNull();
+    expect(store.simHighlight.get()).toBeNull();
+  });
+});
+
+describe('simDemoPending: gösteri bekliyor', () => {
+  it('başlangıçta kapalıdır: kapısı önceden cevaplanmış sayfada metin simülasyonu hemen izler', () => {
+    expect(store.simDemoPending.get()).toBe(false);
+  });
+});
+
 describe('snapParam: sayısal parametreyi kaydırıcı adımına oturtur', () => {
   it('yarıda kalan gösterinin bıraktığı ara değeri en yakın adıma yuvarlar', () => {
     store.setParams({ a2: 33.3333333 }); // normalize yalnızca aralığa sıkıştırır, adıma oturtmaz

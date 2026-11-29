@@ -24,6 +24,15 @@ async function openGate(page: Page): Promise<void> {
   await expect(throatSlider(page)).toBeEnabled();
 }
 
+/**
+ * Gösteri bitti. Metindeki canlı değer bunu söylemez: gösteri başlayana dek metin zaten
+ * gösterinin biteceği durumu gösterir. Kaydırıcının söylenen değeri ise gösteri boyunca
+ * yerinde kalır ve bittiği anda hedefe yazılır.
+ */
+async function demoFinished(page: Page): Promise<void> {
+  await expect(throatSlider(page)).toHaveAttribute('aria-valuetext', /^20,0\scm²$/, { timeout: 10_000 });
+}
+
 /** Sayfanın istediği animasyon karelerini sayar (yalnızca sayfanın kendi betikleri). */
 async function countFrames(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -309,7 +318,7 @@ test.describe('animasyonlu', () => {
 
     await page.getByRole('button', { name: 'Azalır', exact: true }).click();
     await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
-    await expect(live(page, 'a2')).toHaveText('20,0 cm²'); // gösteri bitti
+    await demoFinished(page);
     await page.waitForTimeout(300);
     expect(await framesDuring(page, 600)).toBeGreaterThan(10);
 
@@ -326,7 +335,7 @@ test.describe('animasyonlu', () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
     await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
-    await expect(live(page, 'a2')).toHaveText('20,0 cm²', { timeout: 10_000 }); // gösteri bitti
+    await demoFinished(page);
     // Animasyon açıkken tuval ile kontrollerin arasına duraklatma düğmesinin satırı girer.
     await expect(page.getByRole('button', { name: 'Akışı duraklat' })).toBeVisible();
     await expectCanvasAndSlidersTogether(page);
@@ -336,7 +345,7 @@ test.describe('animasyonlu', () => {
     await countFrames(page);
     await openGate(page);
     await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
-    await expect(live(page, 'a2')).toHaveText('20,0 cm²'); // gösteri bitti
+    await demoFinished(page);
 
     const pause = page.getByRole('button', { name: 'Akışı duraklat' });
     await expect(pause).toBeVisible();

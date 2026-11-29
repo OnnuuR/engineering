@@ -39,8 +39,25 @@ export const simHighlight = atom<string | null>(null);
  */
 export const simPinned = atom<string | null>(null);
 
+/**
+ * Terimi sabitler; aynı terim yeniden seçilirse sabitleme kalkar, `null` her durumda kaldırır.
+ * Sabitleyen iki yer vardır (formüldeki terimler ve çizimin yanındaki "Vurgu" düğmesi);
+ * ikisi de buradan geçer ki geçici vurgu ile sabitleme birbirinden kopmasın.
+ */
+export function togglePin(kind: string | null): void {
+  simPinned.set(kind === null || simPinned.get() === kind ? null : kind);
+  simHighlight.set(simPinned.get());
+}
+
 /** Tahmin kapısı açıldı mı? Simülasyon cevap verilene dek kilitlidir. */
 export const simGateOpen = atom<boolean>(false);
+
+/**
+ * Tahmin yapıldı ama gösteri henüz oynamadı (çizimin ekrana girmesi bekleniyor). Bu arada
+ * simülasyon hâlâ açılış durumundadır; sayfa metni ve canlı quiz maddesi onu değil,
+ * derleme anında yazılan örnek durumu göstermeyi sürdürür.
+ */
+export const simDemoPending = atom<boolean>(false);
 
 /**
  * Ada dışından gelen kullanıcı eylemlerinin sayacı (ör. kartlardaki "Simülasyonda
