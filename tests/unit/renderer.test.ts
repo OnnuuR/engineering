@@ -238,6 +238,73 @@ describe('parçacık izleri', () => {
   });
 });
 
+describe('akış izlerinin kılıfı', () => {
+  /** Çizim sırasını kaydeden tuval: her `stroke` çağrısının o anki rengi ve kalınlığı. */
+  function recordStrokes(field: ParticleField, input: VenturiInput) {
+    vi.stubGlobal(
+      'Path2D',
+      class {
+        moveTo(): void {}
+        lineTo(): void {}
+      },
+    );
+    const strokes: Array<{ style: string; width: number; path: unknown }> = [];
+    const state = { strokeStyle: '', lineWidth: 0, lineCap: '' };
+    const ctx = Object.assign(state, {
+      stroke: (path: unknown) => strokes.push({ style: state.strokeStyle, width: state.lineWidth, path }),
+    }) as unknown as CanvasRenderingContext2D;
+    field.draw(ctx, computeLayout(988, 460), input, solveVenturi(input), { dynamic: '#ff9d4d' } as Theme);
+    return strokes;
+  }
+
+  /** "rgb(r g b)" ya da "rgb(r g b / a)" -> kanallar ve alfa */
+  function parseRgb(color: string): { rgb: [number, number, number]; alpha: number } {
+    const match = /^rgb\((\d+) (\d+) (\d+)(?: \/ ([\d.]+))?\)$/.exec(color);
+    if (!match) throw new Error(`beklenmeyen renk: ${color}`);
+    return { rgb: [Number(match[1]), Number(match[2]), Number(match[3])], alpha: Number(match[4] ?? 1) };
+  }
+
+  /** WCAG göreli parlaklık */
+  const luminance = (rgb: readonly number[]) =>
+    rgb
+      .map((value) => value / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * ([0.2126, 0.7152, 0.0722][i] as number), 0);
+  const contrast = (a: readonly number[], b: readonly number[]) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('her iz önce daha kalın, koyu bir kılıfla, sonra kendi rengiyle çizilir', () => {
+    const strokes = recordStrokes(new ParticleField(60), water(12.5));
+    const casing = strokes.slice(0, strokes.length / 2);
+    const coloured = strokes.slice(strokes.length / 2);
+    expect(casing.length).toBeGreaterThan(0);
+    // Aynı yollar, aynı sırayla iki kez: altta kılıf, üstte renk.
+    expect(coloured.map((stroke) => stroke.path)).toEqual(casing.map((stroke) => stroke.path));
+    for (const stroke of casing) {
+      expect(stroke.style).toBe(casing[0]?.style);
+      expect(stroke.width).toBe((coloured[0]?.width ?? 0) + 2);
+    }
+    // Renk, giriş hızındaki kremden en hızlı kesitteki turuncuya gider.
+    expect(coloured[0]?.style).toBe('rgb(255 240 214)');
+    expect(coloured.at(-1)?.style).toBe('rgb(255 157 77)');
+  });
+
+  it('kılıf, en düşük basınçlı kesitin açık dolgusuna karşı en az 3:1 kontrast verir', () => {
+    const [first] = recordStrokes(new ParticleField(60), water(12.5));
+    const { rgb, alpha } = parseRgb(first?.style ?? '');
+    // Turuncu iz hep en açık dolgunun (--c-static-pale) üstündedir; tek başına 1,5:1'de kalır.
+    const pale = [207, 225, 255] as const;
+    expect(contrast([255, 157, 77], pale)).toBeLessThan(2);
+    // Yarı saydam kılıf dolgunun üstüne biner; izi zeminden ayıran odur.
+    const blended = rgb.map((channel, i) => channel * alpha + (pale[i] as number) * (1 - alpha));
+    expect(contrast(blended, pale)).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('tema', () => {
   it('yükseklik teriminin rengini de okur', () => {
     vi.stubGlobal('getComputedStyle', () => ({

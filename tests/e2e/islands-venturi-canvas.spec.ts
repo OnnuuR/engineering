@@ -9,8 +9,8 @@ import { toVenturiInput, type VenturiParams } from '@/lib/sim/venturi.sim';
  * kullandığı saf fonksiyonlardan (yerleşim, ölçek, fizik) hesaplanır; test çizimin
  * NE gösterdiğini sınar, sabit koordinat ezberlemez.
  *
- * Hareket azaltılmıştır: parçacık yerine sabit oklar çizilir, ölçek geçişleri
- * animasyonsuzdur; böylece okunan pikseller kararlıdır.
+ * Duraklatma testi dışında hareket azaltılmıştır: parçacık yerine sabit oklar çizilir,
+ * ölçek geçişleri animasyonsuzdur; böylece okunan pikseller kararlıdır.
  */
 const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
@@ -68,6 +68,7 @@ const isOrange = near([255, 157, 77]); // --c-dynamic
 const isStaticBlue = near([106, 168, 255]); // --c-static
 const isRed = near([255, 123, 123]); // --bad
 const isGreen = near([95, 211, 141]); // --c-elevation
+const isStreak = near([255, 240, 214]); // giriş hızındaki akış izi (krem)
 const isEmpty = (pixel: Rgba) => pixel[3] === 0;
 
 /** Basıncın grafikteki düşey konumu (CSS pikseli), çizimle aynı ölçek kuralından. */
@@ -197,6 +198,33 @@ test('boğazdaki hız okunun koyu kılıfı vardır: açık dolguya karşı en a
   expect(contrast(core, fill)).toBeLessThan(2);
   // ...oku zeminden ayıran, çevresindeki koyu kılıftır.
   expect(contrast(rim, fill)).toBeGreaterThanOrEqual(3);
+});
+
+test('akış duraklatılınca parçacıkların yerini hız okları alır', async ({ page }) => {
+  // Bu dosyadaki öbür testlerin aksine animasyon açıktır: duraklatılacak bir akış olmalı.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(CONCEPT);
+  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
+  await canvas(page).scrollIntoViewIfNeeded();
+  await expect(throatSlider(page)).toHaveValue('20', { timeout: 10_000 }); // gösteri bitti
+  const layout = await layoutOf(page);
+
+  // Giriş kesitinin, hız okunun uzanmadığı baş tarafı: akış sürerken içinden izler geçer.
+  const inlet = () =>
+    pixels(
+      page,
+      layout.pipeLeft + 4,
+      layout.centerY - layout.maxRadius * 0.8,
+      (stationX(layout, PROFILE.station1) - layout.pipeLeft) * 0.5,
+      layout.maxRadius * 1.6,
+    );
+  await expect.poll(async () => share(await inlet(), isStreak)).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: 'Akışı duraklat' }).click();
+  // Donmuş parçacıklar kalmaz; akış, hareket azaltılmış kipteki gibi oklarla gösterilir.
+  await expect.poll(async () => share(await inlet(), isStreak)).toBe(0);
+  const throatAxis = await pixels(page, stationX(layout, PROFILE.station2), layout.centerY - 0.5, 1, 1);
+  expect(isOrange(throatAxis[0] as Rgba)).toBe(true);
 });
 
 test('en dar telefonda "çıkış" etiketi tuvalden taşmaz', async ({ page }) => {

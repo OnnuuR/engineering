@@ -87,7 +87,7 @@ describe('solveVenturi: geçerlilik sınırları', () => {
     expect(r.belowAtmosphere).toBe(false);
   });
 
-  it('boğaz yeterince daralınca basınç atmosferin altına iner', () => {
+  it('boğaz yeterince daralınca basınç atmosfer basıncının altına iner', () => {
     const r = solveVenturi({ ...textbook, a2: textbook.a1 / 6 });
     expect(r.p2Gauge).toBeLessThan(0);
     expect(r.belowAtmosphere).toBe(true);

@@ -163,8 +163,8 @@ function toQuantities(p: VenturiParams, r: VenturiResult): SimQuantities {
  * model sürtünmesizdir, "Yağ" sudan yalnızca yoğunluğuyla ayrılır ve buhar basıncı
  * tanımlı olmadığı için kavitasyona girmez.
  *
- * `hint` sözleşmede şimdilik yalnızca anahtar parametrelerinde tanımlı; tip bu
- * yüzden kesişimle yazıldı (ParamControls açıklamayı her tür parametrede gösterir).
+ * Tip kesişimdir: açıklama (`hint`) alanını seçim parametresine de tanır.
+ * ParamControls açıklamayı hangi tür parametrede tanımlıysa onun altında gösterir.
  */
 const FLUID_PARAM: ChoiceParam & Pick<ToggleParam, 'hint'> = {
   id: 'fluid',

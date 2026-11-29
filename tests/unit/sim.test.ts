@@ -101,7 +101,7 @@ describe('venturiSim sözleşmesi', () => {
   });
 
   it('görev eşikleri arayüz aralığında erişilebilir', () => {
-    // Vakum: su, varsayılan p1 ile boğaz atmosferin altına inebilmeli
+    // Vakum: su, varsayılan p1 ile boğaz atmosfer basıncının altına inebilmeli
     expect(venturiSim.solve({ ...defaults, a2: 9 }).belowAtmosphere).toBe(true);
     // Kavitasyon: su, varsayılan v1 ve p1 ile en dar boğazdan önce başlamalı
     expect(venturiSim.solve({ ...defaults, a2: 5 }).cavitating).toBe(true);
@@ -168,7 +168,7 @@ describe('canlı metin', () => {
     expect(() => formatById(venturiSim, q, 'yok')).toThrow(/yok/);
   });
 
-  it('belirteçleri span’a çevirir, geri kalan metni kaçışlar', () => {
+  it("belirteçleri span'a çevirir, geri kalan metni kaçışlar", () => {
     const html = renderLiveText('Hız <b>{{v2}}</b> & basınç {{ p2 }}', venturiSim, q);
     expect(html).toBe(
       'Hız &lt;b&gt;<span class="live" data-live="v2">8,00 m/s</span>&lt;/b&gt; &amp; basınç ' +

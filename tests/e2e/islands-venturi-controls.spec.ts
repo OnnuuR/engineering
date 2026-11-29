@@ -58,6 +58,44 @@ async function layoutOf(page: Page) {
 
 const snap = (fraction: number) => Math.round((fraction * A1_CM2) / A2_STEP) * A2_STEP;
 
+/**
+ * Telefonda (360x740) tuval yapışkan başlığın hemen altına getirilince tuvalin tamamı ve
+ * iki ana kaydırıcı aynı ekrandadır: öğrenci parametreyi değiştirirken sonucu da görür.
+ * Sayfa çağrıdan önce 360x740 boyutunda açılmış ve tahmin kapısı geçilmiş olmalıdır.
+ */
+async function expectCanvasAndSlidersTogether(page: Page): Promise<void> {
+  // Sıra: tuval, kontroller, sonra açıklama ve tablo.
+  const order = await page.evaluate(() => {
+    const follows = (a: string, b: string) => {
+      const first = document.querySelector(a);
+      const second = document.querySelector(b);
+      if (!first || !second) throw new Error(`${a} ya da ${b} yok`);
+      return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    };
+    return [follows('.stage', '.controls'), follows('.controls', '.legend'), follows('.controls', '.readout')];
+  });
+  expect(order).toEqual([true, true, true]);
+
+  // Tuval yapışkan başlığın hemen altına gelecek şekilde kaydır.
+  await page.evaluate(() => {
+    const header = document.querySelector('.site-header') as HTMLElement;
+    const target = document.querySelector('.stage') as HTMLElement;
+    window.scrollBy({ top: target.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 4, behavior: 'instant' });
+  });
+  const headerBottom = (await page.locator('.site-header').boundingBox())?.height ?? 0;
+  const viewport = page.viewportSize()?.height ?? 0;
+  const stageBox = await stage(page).boundingBox();
+  expect(stageBox?.y).toBeGreaterThanOrEqual(headerBottom);
+  for (const slider of [throatSlider(page), speedSlider(page)]) {
+    const box = await slider.boundingBox();
+    expect(box).not.toBeNull();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport);
+  }
+  await expect(stage(page)).toBeInViewport({ ratio: 1 });
+  await expect(throatSlider(page)).toBeInViewport({ ratio: 1 });
+  await expect(speedSlider(page)).toBeInViewport({ ratio: 1 });
+}
+
 test.describe('hareket azaltılmış', () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -66,37 +104,7 @@ test.describe('hareket azaltılmış', () => {
   test('telefonda tuval ve iki ana kaydırıcı aynı anda ekrandadır', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
-
-    // Sıra: tuval, kontroller, sonra açıklama ve tablo.
-    const order = await page.evaluate(() => {
-      const follows = (a: string, b: string) => {
-        const first = document.querySelector(a);
-        const second = document.querySelector(b);
-        if (!first || !second) throw new Error(`${a} ya da ${b} yok`);
-        return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-      };
-      return [follows('.stage', '.controls'), follows('.controls', '.legend'), follows('.controls', '.readout')];
-    });
-    expect(order).toEqual([true, true, true]);
-
-    // Tuval yapışkan başlığın hemen altına gelecek şekilde kaydır.
-    await page.evaluate(() => {
-      const header = document.querySelector('.site-header') as HTMLElement;
-      const target = document.querySelector('.stage') as HTMLElement;
-      window.scrollBy(0, target.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 4);
-    });
-    const headerBottom = (await page.locator('.site-header').boundingBox())?.height ?? 0;
-    const viewport = page.viewportSize()?.height ?? 0;
-    const stageBox = await stage(page).boundingBox();
-    expect(stageBox?.y).toBeGreaterThanOrEqual(headerBottom);
-    for (const slider of [throatSlider(page), speedSlider(page)]) {
-      const box = await slider.boundingBox();
-      expect(box).not.toBeNull();
-      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport);
-    }
-    await expect(stage(page)).toBeInViewport({ ratio: 1 });
-    await expect(throatSlider(page)).toBeInViewport({ ratio: 1 });
-    await expect(speedSlider(page)).toBeInViewport({ ratio: 1 });
+    await expectCanvasAndSlidersTogether(page);
   });
 
   test('tutamaç kenarından yakalanınca değer sıçramaz; fare duvarı bire bir izler', async ({ page }) => {
@@ -222,6 +230,23 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.locator('td.invalid')).toHaveCount(0);
   });
 
+  test('kayıp çıkış basıncını da geçerlilik sınırının altına indirirse o değer de geçersiz işaretlenir', async ({ page }) => {
+    await openGate(page);
+    await speedSlider(page).fill('6');
+    await throatSlider(page).fill('2');
+    // Kayıpsız: yalnızca boğaz sınırın altındadır, çıkış giriş basıncına döner.
+    await expect(page.locator('td.invalid')).toHaveCount(1);
+
+    await page.getByText('Gelişmiş').click();
+    await page.getByLabel('Gerçek akışkan (difüzör kaybı)').check();
+    // Kayıp, modelin boğazda verdiği (gerçek olmayan) düşüşün %10'udur; çıkışı da buhar basıncının altına iter.
+    const cells = page.locator('tr.row-static td');
+    await expect(cells.nth(0)).not.toHaveClass(/invalid/);
+    await expect(cells.nth(1)).toHaveClass(/invalid/);
+    await expect(cells.nth(2)).toHaveClass(/invalid/);
+    await expect(cells.nth(2)).toContainText('(model geçersiz)');
+  });
+
   test('boşta çizim döngüsü uyur; piksel oranı değişince tuval yeniden çizilir', async ({ page }) => {
     await countFrames(page);
     // Başsız tarayıcıda piksel oranı gerçekten değiştirilemiyor (öykünme, ortam sorgusu olayını
@@ -283,6 +308,16 @@ test.describe('animasyonlu', () => {
     await stage(page).scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     expect(await framesDuring(page, 600)).toBeGreaterThan(10);
+  });
+
+  test('telefonda duraklatma düğmesi görünürken de tuval ve iki ana kaydırıcı aynı ekrandadır', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
+    await expect(live(page, 'a2')).toHaveText('20,0 cm²', { timeout: 10_000 }); // gösteri bitti
+    // Animasyon açıkken tuval ile kontrollerin arasına duraklatma düğmesinin satırı girer.
+    await expect(page.getByRole('button', { name: 'Akışı duraklat' })).toBeVisible();
+    await expectCanvasAndSlidersTogether(page);
   });
 
   test('akış duraklatılıp sürdürülebilir', async ({ page }) => {
