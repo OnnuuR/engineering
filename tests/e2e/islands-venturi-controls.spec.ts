@@ -225,7 +225,7 @@ test.describe('hareket azaltılmış', () => {
   test('akışkan seçiminin altında modelin sınırı yazar; kayıp anahtarı difüzör kaybıdır', async ({ page }) => {
     await openGate(page);
     await expect(page.getByText('Bu modelde viskozite hesaba katılmaz')).toBeVisible();
-    await page.getByText('Gelişmiş').click();
+    await page.getByText('Gelişmiş', { exact: true }).click();
     await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toBeVisible();
   });
 
@@ -247,7 +247,7 @@ test.describe('hareket azaltılmış', () => {
     // Kayıpsız: yalnızca boğaz sınırın altındadır, çıkış giriş basıncına döner.
     await expect(page.locator('td.invalid')).toHaveCount(1);
 
-    await page.getByText('Gelişmiş').click();
+    await page.getByText('Gelişmiş', { exact: true }).click();
     await page.getByLabel('Gerçek akışkan (difüzör kaybı)').check();
     // Kayıp, modelin boğazda verdiği (gerçek olmayan) düşüşün %10'udur; çıkışı da buhar basıncının altına iter.
     const cells = page.locator('tr.row-static td');
