@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatPressure, isWithinTolerance, joinValue, parseUserNumber } from '@/lib/format';
+import { formatNumber, formatPressure, isWithinTolerance, joinValue, parseUserNumber, tieUnits } from '@/lib/format';
 
 describe('formatNumber', () => {
   it('ondalık virgül ve gerçek eksi işareti kullanır', () => {
@@ -87,5 +87,40 @@ describe('isWithinTolerance', () => {
   it('beklenen 0 ise mutlak tolerans', () => {
     expect(isWithinTolerance(0.01, 0, 0.05)).toBe(true);
     expect(isWithinTolerance(0.1, 0, 0.05)).toBe(false);
+  });
+});
+
+describe('tieUnits', () => {
+  const NARROW = '\u202f';
+  const NBSP = '\u00a0';
+
+  it('değer ile birimi dar bölünemez boşlukla bağlar; ek almış birimi de', () => {
+    expect(tieUnits("mutlak basınç 2,3 kPa'dan düşük")).toBe(`mutlak basınç 2,3${NARROW}kPa'dan düşük`);
+    expect(tieUnits("hızı 10 m/s'den 20 m/s'ye çıkar")).toBe(`hızı 10${NARROW}m/s'den 20${NARROW}m/s'ye çıkar`);
+    expect(tieUnits('hava 200 m/s hızla, 50 cm² kesit, 1,2 kg/m³, 60 Pa, 11 MPa, 3 L/s')).toBe(
+      `hava 200${NARROW}m/s hızla, 50${NARROW}cm² kesit, 1,2${NARROW}kg/m³, 60${NARROW}Pa, 11${NARROW}MPa, 3${NARROW}L/s`,
+    );
+    // Hesaplanan değerlerle aynı yazım: `joinValue` da aynı boşluğu koyar.
+    expect(tieUnits('39,5 kPa')).toBe(joinValue({ value: '39,5', unit: 'kPa' }));
+  });
+
+  it('sayıdan önceki tek karşılaştırmayı bağlar, denklemin geri kalanını bölünebilir bırakır', () => {
+    expect(tieUnits('Ma ≈ 0,44 uyarısı')).toBe(`Ma${NBSP}≈${NBSP}0,44 uyarısı`);
+    expect(tieUnits('(d₂/d₁ = 0,50)')).toBe(`(d₂/d₁${NBSP}=${NBSP}0,50)`);
+    expect(tieUnits('gazlarda Ma < 0,3, hızlıysa Ma > 0,3')).toBe(`gazlarda Ma${NBSP}<${NBSP}0,3, hızlıysa Ma${NBSP}>${NBSP}0,3`);
+    expect(tieUnits('Δp = ½ρ(v₂² − v₁²)')).toBe('Δp = ½ρ(v₂² − v₁²)');
+    expect(tieUnits('A₁/A₂ = {{areaRatio}}')).toBe('A₁/A₂ = {{areaRatio}}');
+    // Zincirin yalnızca sayıyla biten halkası bağlanır; öncesinde satır yine bölünebilir.
+    expect(tieUnits('A₂ = A₁/4 = 12,5 cm²')).toBe(`A₂ = A₁/4${NBSP}=${NBSP}12,5${NARROW}cm²`);
+  });
+
+  it('birim olmayan sözcüklere ve sayı içermeyen metne dokunmaz', () => {
+    expect(tieUnits('3 Pascal, 4 kat, 12 dk, 2 katına')).toBe('3 Pascal, 4 kat, 12 dk, 2 katına');
+    expect(tieUnits('Basınç farkı akışkanı hızlandırır.')).toBe('Basınç farkı akışkanı hızlandırır.');
+  });
+
+  it('metnin uzunluğunu değiştirmez (şemadaki üst sınırlar aynı kalır)', () => {
+    const text = "Ma ≈ 0,44; 2,3 kPa'dan düşük; ρ = 1,2 kg/m³";
+    expect(tieUnits(text)).toHaveLength(text.length);
   });
 });
