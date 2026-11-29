@@ -115,6 +115,12 @@ const choiceOption = z.strictObject({ id: z.string(), label: z.string() });
 const challenge = z.strictObject({
   id: z.string(),
   goal: z.string().max(160),
+  /**
+   * Hedefin kısa hali: öğrenci kaydırıcıyı oynatırken çizimin yanında tek satırda görünür
+   * ("Görev 1/3: …"). Sınır, satırın dar telefonda kullanım ipucundan uzun olmaması içindir;
+   * yoksa çizim ile kaydırıcılar aynı ekrana sığmaz.
+   */
+  short: z.string().max(28).optional(),
   hint: z.string(),
   conditions: z.array(condition).min(1),
   /** Görevden önce sorulan kısa tahmin sorusu (isteğe bağlı) */

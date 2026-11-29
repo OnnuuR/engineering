@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
-  import { getProgress, updateProgress } from '@/lib/progress';
+  import { onDestroy, untrack } from 'svelte';
+  import { addAskAnswer, addCompletedChallenge, getProgress } from '@/lib/progress';
   import { evaluateConditions } from '@/lib/sim/conditions';
   import { simContext, unlock } from '@/lib/sim/store';
   import AnswerMark from './AnswerMark.svelte';
@@ -16,11 +16,20 @@
     challenges: ChallengeConfig[];
     /** Görevler yalnızca öğrenci simülasyonu kendisi oynatırken değerlendirilir. */
     active: boolean;
+    /** Simülasyonun o anki durumunu öğrenci kendi kontrolleriyle mi üretti (hazır ayar değil)? */
+    learnerDriven: boolean;
+    /**
+     * Çizimin yanında gösterilecek kısa satır değişti: o anki hedef ya da "tamamlandı" iletisi.
+     * Görev listesi tezgâhın altındadır; kaydırıcıyı oynatan öğrenci onu göremez.
+     */
+    onstatus?: (line: string) => void;
   }
 
-  let { conceptId, challenges, active }: Props = $props();
+  let { conceptId, challenges, active, learnerDriven, onstatus }: Props = $props();
 
   const DWELL_MS = 700;
+  /** "Tamamlandı" iletisinin çizimin yanında kaldığı süre; sonra sıradaki hedef görünür. */
+  const DONE_NOTICE_MS = 6000;
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
   const stored = getProgress(conceptId);
@@ -45,6 +54,16 @@
   let asks = $state(storedAsks);
   let hintsOpen = $state<Record<string, boolean>>({});
   let announcement = $state('');
+  /** Az önce tamamlanan görevlerin sıra numaraları; süre dolunca boşalır. */
+  let justDone = $state<number[]>([]);
+  let justDoneTimer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Hedef durumuna öğrencinin kendisi varmadığı görevler: durumu bir hazır ayar, karttaki düğme
+   * ya da sıfırlama getirmiştir. Öğrenci hedeften çıkıp kendi kontrolleriyle dönene dek sayılmaz;
+   * yoksa "Karbüratör"e tek dokunuş "vakum" görevini tamamlardı. Küme yalnızca hazır gelen
+   * durumla dolar: hedefi elle kurup görevin sorusunu sonra cevaplayan öğrenci engellenmez.
+   */
+  let given = $state.raw<ReadonlySet<string>>(new Set());
 
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -64,16 +83,47 @@
     timers.delete(challenge.id);
     if (completed.includes(challenge.id)) return;
     completed = [...completed, challenge.id];
-    updateProgress(conceptId, { challenges: completed });
+    addCompletedChallenge(conceptId, challenge.id);
     if (challenge.unlocks) unlock(challenge.unlocks);
     announcement = `Görev tamamlandı: ${challenge.goal}`;
+    justDone = [...justDone, challenges.indexOf(challenge) + 1].sort((a, b) => a - b);
+    clearTimeout(justDoneTimer);
+    justDoneTimer = setTimeout(() => (justDone = []), DONE_NOTICE_MS);
   }
+
+  /** "1", "1 ve 2", "1, 2 ve 3" */
+  function listNumbers(numbers: number[]): string {
+    if (numbers.length < 2) return numbers.join('');
+    return `${numbers.slice(0, -1).join(', ')} ve ${numbers.at(-1)}`;
+  }
+
+  // Kısa satır yalnızca öğrenci simülasyonu oynatırken görünür; o ana dek görünümün kendi
+  // kullanım ipucu durur. Kısa hali yazılmamış görev için satır boş kalır (hedefin tamamı
+  // çizimin yanına sığmaz).
+  const statusLine = $derived.by(() => {
+    if (!active) return '';
+    if (justDone.length > 0) return `✓ Görev ${listNumbers(justDone)} tamamlandı`;
+    const index = challenges.findIndex((challenge) => !completed.includes(challenge.id));
+    const short = challenges[index]?.short;
+    return short ? `Görev ${index + 1}/${challenges.length}: ${short}` : '';
+  });
+
+  $effect(() => {
+    onstatus?.(statusLine);
+  });
 
   $effect(() => {
     const context = $simContext;
+    const own = learnerDriven;
+    // Küme bu etkinin içinde hem okunur hem yazılır; izlenseydi etki kendini yeniden tetiklerdi.
+    const held = untrack(() => given);
+    const next = new Set(held);
     for (const challenge of challenges) {
-      const eligible = active && !completed.includes(challenge.id) && isReady(challenge);
-      if (eligible && evaluateConditions(challenge.conditions, context)) {
+      const met = evaluateConditions(challenge.conditions, context);
+      if (!met || completed.includes(challenge.id)) next.delete(challenge.id);
+      else if (!own) next.add(challenge.id);
+      const eligible = active && !next.has(challenge.id) && !completed.includes(challenge.id) && isReady(challenge);
+      if (eligible && met) {
         if (!timers.has(challenge.id)) {
           timers.set(
             challenge.id,
@@ -84,16 +134,18 @@
         clearTimer(challenge.id);
       }
     }
+    if (next.size !== held.size || [...next].some((id) => !held.has(id))) given = next;
   });
 
   onDestroy(() => {
     for (const id of [...timers.keys()]) clearTimer(id);
+    clearTimeout(justDoneTimer);
   });
 
   function answerAsk(challenge: ChallengeConfig, optionId: string): void {
     if (asks[challenge.id] !== undefined) return;
     asks = { ...asks, [challenge.id]: optionId };
-    updateProgress(conceptId, { asks });
+    addAskAnswer(conceptId, challenge.id, optionId);
   }
 </script>
 
@@ -154,7 +206,21 @@
             </div>
           {/if}
 
+          {#if !done && given.has(challenge.id)}
+            <p class="given small">Bu durum hazır ayarla geldi. Sayılması için değeri değiştir, sonra hedefe kendin ulaş.</p>
+          {/if}
+
           {#if done}
+            <!-- Sorunun sonucu görevle birlikte kaybolmaz: hedef önceden kurulmuşsa görev, cevaptan
+                 bir saniye geçmeden tamamlanır ve öğrenci cevabının neden yanlış olduğunu okuyamazdı. -->
+            {#if challenge.ask && answer !== undefined}
+              {@const ask = challenge.ask}
+              <p class="ask-result small">
+                Tahminin: {ask.options.find((option) => option.id === answer)?.label}.
+                <strong>{answer === ask.correct ? 'Doğru.' : 'Yanlış.'}</strong>
+                {ask.explanation}
+              </p>
+            {/if}
             <p class="success small">{challenge.success}</p>
           {:else if isReady(challenge)}
             <button
@@ -256,7 +322,8 @@
     margin-top: 0.5rem;
   }
 
-  .ask-feedback p {
+  .ask-feedback p,
+  .ask-result {
     margin-top: 0.5rem;
   }
 
@@ -312,5 +379,10 @@
 
   .hint {
     margin-top: 0.2rem;
+  }
+
+  .given {
+    margin-top: 0.4rem;
+    color: var(--warn);
   }
 </style>

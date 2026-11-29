@@ -96,3 +96,17 @@ export function updateProgress(conceptId: string, patch: Partial<ConceptProgress
   writeAll({ ...store, [conceptId]: next });
   return next;
 }
+
+/**
+ * Görevi tamamlananlara ekler. Liste her seferinde depodan okunur: sayfa başka bir sekmede de
+ * açıksa (ya da kurulu uygulamada) orada tamamlanan görevler bu sekmenin eski kopyasıyla ezilmez.
+ */
+export function addCompletedChallenge(conceptId: string, challengeId: string): ConceptProgress {
+  const current = getProgress(conceptId).challenges;
+  return updateProgress(conceptId, { challenges: current.includes(challengeId) ? current : [...current, challengeId] });
+}
+
+/** Görev sorusunun cevabını ekler; öbür görevlerin başka sekmede verilmiş cevapları korunur. */
+export function addAskAnswer(conceptId: string, challengeId: string, optionId: string): ConceptProgress {
+  return updateProgress(conceptId, { asks: { ...getProgress(conceptId).asks, [challengeId]: optionId } });
+}

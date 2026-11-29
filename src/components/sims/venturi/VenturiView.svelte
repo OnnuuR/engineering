@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { onMount, type Snippet } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import { formatNumber, formatPressure, joinValue } from '@/lib/format';
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
-  import { setParam, simHighlight, simParams, simPinned } from '@/lib/sim/store';
+  import { setParam, simHighlight, simParams, simPinned, togglePin } from '@/lib/sim/store';
   import { VENTURI_A1_CM2, parseVenturiParams, toVenturiInput, venturiSim } from '@/lib/sim/venturi.sim';
   import {
     ParticleField,
@@ -30,13 +30,18 @@
     reducedMotion?: boolean;
     oninteract?: () => void;
     /**
+     * Laboratuvarın tuvalin yanında göstermek istediği kısa satır (o anki görev ya da
+     * "tamamlandı" iletisi). Verilince kullanım ipucunun yerini alır; ayrı bir satır açmaz.
+     */
+    status?: string;
+    /**
      * Parametre kontrolleri. Tuvalin hemen altına yerleşir: telefonda kaydırıcı ile
      * tuval aynı anda ekranda olmazsa öğrenci parametreyi değiştirip sonucu göremez.
      */
     children?: Snippet;
   }
 
-  let { locked = false, reducedMotion = false, oninteract, children }: Props = $props();
+  let { locked = false, reducedMotion = false, oninteract, status = '', children }: Props = $props();
 
   const MAX_DPR = 2;
   const MAX_FRAME_SECONDS = 0.05;
@@ -67,6 +72,9 @@
       ? ($simHighlight satisfies Highlight)
       : null,
   );
+  /** Sabitlenen terimin adı; formül bölümündeki vurgu düğmeleriyle aynı sözcükler. */
+  const PIN_LABELS: Record<string, string> = { static: 'statik basınç', dynamic: 'dinamik basınç', elevation: 'yükseklik' };
+  const pinnedLabel = $derived($simPinned === null ? undefined : PIN_LABELS[$simPinned]);
   const animate = $derived(!locked && !reducedMotion && !paused);
   /** Akış durağan çizilir (parçacık yerine hız okları): hareket azaltılmış ya da kullanıcı duraklatmış. */
   const still = $derived(reducedMotion || paused);
@@ -300,6 +308,17 @@
   function hover(event: PointerEvent, kind: Highlight): void {
     if (event.pointerType === 'mouse') simHighlight.set(kind ?? simPinned.get());
   }
+
+  /** Sabit vurguyu tuvalin yanından kaldırır. */
+  async function unpin(): Promise<void> {
+    togglePin(null);
+    // Düğme kendini kaldırır ve odak <body>'ye düşer; laboratuvarın tezgâhına (`data-sim-bench`,
+    // ConceptLab) taşınır ki klavye kullanıcısı simülasyonun başında kalsın.
+    await tick();
+    if (document.activeElement === document.body) {
+      container?.closest<HTMLElement>('[data-sim-bench]')?.focus({ preventScroll: true });
+    }
+  }
 </script>
 
 <div class="view">
@@ -332,12 +351,26 @@
   </div>
 
   <div class="toolbar">
-    <!-- Tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
-         aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
-         tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
-    <p class="small muted">
-      Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da aşağıdaki kaydırıcıyı kullan</span>.
-    </p>
+    {#if pinnedLabel && !locked}
+      <!-- Formülde sabitlenen vurgu çizimin geri kalanını soluklaştırır; formül ekranlarca aşağıdadır.
+           Nedeni ve geri alma yolu çizimin yanında durur. Ayrı bir satır açmaz, ipucunun yerini alır:
+           açsaydı dar telefonda çizim ile iki kaydırıcı aynı ekrana sığmazdı. -->
+      <button type="button" class="pin-chip" onclick={unpin}>
+        Vurgu: {pinnedLabel}
+        <span aria-hidden="true">✕</span><span class="sr-only">(vurguyu kaldır)</span>
+      </button>
+    {:else if status}
+      <!-- Görevin tam metni ve tamamlanma duyurusu görev listesindedir (orada canlı bölge de var);
+           bu satır onların görünen kısa kopyasıdır, ekran okuyucuya ikinci kez okunmaz. -->
+      <p class="small status" aria-hidden="true">{status}</p>
+    {:else}
+      <!-- Tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
+           aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
+           tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
+      <p class="small muted">
+        Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da aşağıdaki kaydırıcıyı kullan</span>.
+      </p>
+    {/if}
     {#if !locked && !reducedMotion}
       <!-- Duraklatılınca akış, hareket azaltılmış kipteki hız oklarıyla gösterilir. -->
       <button type="button" class="motion-toggle" onclick={() => (paused = !paused)}>
@@ -518,10 +551,17 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
+    /* Düğme boyu: vurgu düğmesi ipucunun yerini alırken satır büyüyüp altındaki ve (kaydırma
+       sabitlemesi olmayan tarayıcıda) formül bölümündeki içeriği yerinden oynatmasın. */
+    min-height: 2.75rem;
   }
 
   .toolbar p {
     margin: 0;
+  }
+
+  .toolbar .status {
+    font-weight: 600;
   }
 
   .motion-toggle {
@@ -537,6 +577,26 @@
   }
 
   .motion-toggle:hover {
+    border-color: var(--accent);
+  }
+
+  /* Duraklatma düğmesiyle aynı görünüm; ama daralabilir: dar ekranda yazısı kendi içinde kırılır. */
+  .pin-chip {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 1.375rem;
+    background: var(--surface-2);
+    font-size: 0.92rem;
+    font-weight: 600;
+    /* İki satıra kırıldığında da yerini aldığı iki satırlık ipucuyla aynı boyda kalsın. */
+    line-height: 1.25;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .pin-chip:hover {
     border-color: var(--accent);
   }
 

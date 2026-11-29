@@ -71,11 +71,13 @@ test('"Simülasyonda göster" odağı da simülasyona taşır', async ({ page })
   await openGate(page);
   await activate(page, cardButton(page, 'karburator'));
 
-  const heading = page.locator('#simulasyon-baslik');
-  await expect(heading).toBeFocused();
-  await expect(heading).toBeInViewport();
-  // Başlık yalnızca betikle odaklanır; sekme sırasına girmez.
-  await expect(heading).toHaveAttribute('tabindex', '-1');
+  // Kapı açıkken hedef, bölüm başlığı değil tezgâhtır: başlığın altında cevaplanmış kapı durur.
+  const bench = page.locator('[data-sim-bench]');
+  await expect(bench).toBeFocused();
+  await expect(page.locator('.stage')).toBeInViewport();
+  // Tezgâh ve başlık yalnızca betikle odaklanır; sekme sırasına girmez.
+  await expect(bench).toHaveAttribute('tabindex', '-1');
+  await expect(page.locator('#simulasyon-baslik')).toHaveAttribute('tabindex', '-1');
 });
 
 test('kaydırıcı değeri canlı bölge değildir; değeri aria-valuetext taşır', async ({ page }) => {

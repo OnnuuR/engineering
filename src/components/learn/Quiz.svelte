@@ -3,7 +3,7 @@
   import { isWithinTolerance, joinValue, parseUserNumber } from '@/lib/format';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { formatById, formatQuantity, liveTokens } from '@/lib/sim/display';
-  import { initSim, simQuantities } from '@/lib/sim/store';
+  import { initSim, simDemoPending, simGateOpen, simQuantities } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import AnswerMark from './AnswerMark.svelte';
   import type { QuizItemView } from './types';
@@ -22,9 +22,11 @@
     /** Canlı (simülasyon durumuna bağlı) maddeler için */
     simKey?: string;
     simDefaults?: SimParams;
+    /** Öğrenci simülasyonu görene dek sayfa metninin gösterdiği örnek durum */
+    simShown?: SimParams;
   }
 
-  let { conceptId, items, cardKeys, selfExplainPrompt, simKey, simDefaults }: Props = $props();
+  let { conceptId, items, cardKeys, selfExplainPrompt, simKey, simDefaults, simShown }: Props = $props();
 
   type Verdict = 'correct' | 'wrong';
   interface Answer {
@@ -82,13 +84,21 @@
     return parts;
   }
 
+  // Canlı madde, sayfa metniyle aynı kuralı izler: tahmin kapısı kapalıyken ya da gösteri henüz
+  // oynamamışken simülasyon açılış durumundadır (düz boru) ve öğrenci onu görmemiştir. Madde o
+  // durumu okusaydı, iki bölüm yukarıdaki çözümlü örnek 2,50 derken "A₁/A₂ = 1,00" diye sorar,
+  // cevap olarak da 1'i kabul ederdi. O ana dek metnin gösterdiği örnek durum okunur.
+  // svelte-ignore state_referenced_locally
+  const shownQuantities = sim && simShown ? sim.solve(simShown) : null;
+  const quantities = $derived(shownQuantities && (!$simGateOpen || $simDemoPending) ? shownQuantities : $simQuantities);
+
   function liveText(id: string): string {
-    return sim ? formatById(sim, $simQuantities, id) : '—';
+    return sim ? formatById(sim, quantities, id) : '—';
   }
 
   function expectedOf(item: Extract<QuizItemView, { type: 'numeric' }>): number | null {
     if ('value' in item.answer) return item.answer.value;
-    const value = simQuantities.get()[item.answer.live];
+    const value = quantities[item.answer.live];
     return typeof value === 'number' && Number.isFinite(value) ? value : null;
   }
 
@@ -104,8 +114,8 @@
    */
   function grade(item: QuizItemView, answer: Answer, verdict: Verdict): void {
     if (sim) {
-      const quantities = simQuantities.get();
-      answer.frozen = Object.fromEntries(liveTokens(item.prompt).map((id) => [id, formatById(sim, quantities, id)]));
+      const shown = quantities;
+      answer.frozen = Object.fromEntries(liveTokens(item.prompt).map((id) => [id, formatById(sim, shown, id)]));
     }
     answer.verdict = verdict;
     settle();
