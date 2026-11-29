@@ -199,6 +199,8 @@
 <style>
   .controls {
     display: grid;
+    /* `minmax(0, …)`: tek sütun, içeriğinin en dar hâli kadar genişlemez; büyütülmüş yazıda sayfa yana taşmaz. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
@@ -210,6 +212,8 @@
 
   /* Etkileşimli öğelerin tümü en az 2.75rem (44 px): telefonda parmakla rahat tutulur. */
   .chip {
+    /* Satırda tek başına kalan düğme satırdan genişse (iki kat yazıda "Venturimetre") daralır ve sözcük bölünür. */
+    min-width: 0;
     min-height: 2.75rem;
     padding: 0.35rem 0.9rem;
     border: 1px solid var(--border);
@@ -243,6 +247,8 @@
 
   label {
     display: flex;
+    /* Büyütülmüş yazıda bölünmeyen değer ("50,0 kPa") adın yanına sığmazsa alt satıra iner. */
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
@@ -316,6 +322,16 @@
     color: var(--accent-ink);
   }
 
+  /* Zorunlu renklerde (Windows karşıtlık temaları) dolgu silinir; yerel radyo düğmesi de görünmez
+     olduğu için seçili akışkan ayırt edilemezdi. Seçim sistemin vurgu renkleriyle gösterilir. */
+  @media (forced-colors: active) {
+    .segment.selected {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   .segment:has(input:focus-visible) {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
@@ -327,6 +343,8 @@
   }
 
   .toggle {
+    /* Onay kutusu ile metni ayrılmaz: uzun metin kutunun yanında kendi içinde satır kırar. */
+    flex-wrap: nowrap;
     justify-content: flex-start;
     align-items: center;
     min-height: 2.75rem;

@@ -289,8 +289,12 @@
 <style>
   .review {
     display: grid;
+    /* `minmax(0, …)`: tek sütun, içeriğinin en dar hâli kadar genişlemez; büyütülmüş yazıda sayfa yana taşmaz. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
     max-width: 38rem;
+    /* Not düğmelerinin sütun sayısı ekranın değil bu kutunun genişliğine bakar (aşağıda `.grades`). */
+    container-type: inline-size;
   }
 
   p {
@@ -340,7 +344,24 @@
   .grades {
     display: grid;
     gap: 0.5rem;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /*
+   * Dört, iki ya da tek sütun; üç sütun olmaz (dördüncü düğme tek başına alt satırda kalırdı).
+   * Eşikler kutunun rem cinsinden genişliğidir: yazı büyüdükçe aynı ekranda daha az düğme yan
+   * yana sığar ve "Zorlanarak hatırladım" gibi bir açıklama sütununu taşırmaz.
+   */
+  @container (min-width: 30rem) {
+    .grades {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 15rem) {
+    .grades {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .grade {
@@ -409,11 +430,5 @@
 
   .empty h2 {
     margin: 0;
-  }
-
-  @media (max-width: 28rem) {
-    .grades {
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
 </style>

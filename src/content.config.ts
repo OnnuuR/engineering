@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { tieUnits } from './lib/format';
 
 /**
  * İçerik şeması. İçerik Git'te MDX + YAML olarak durur; şema ihlali derleme
@@ -22,6 +23,14 @@ const canonicalId = (segments: number) =>
   z.string().regex(new RegExp(`^${slugPart}(?:\\.${slugPart}){${segments - 1}}$`), {
     error: `canonical_id ${segments} parçalı, küçük harfli ve noktalı olmalı (ör. me.fluid-mechanics)`,
   });
+
+/**
+ * Öğrencinin okuduğu düz metin. Elle yazılan değer ile birimi ("2,3 kPa'dan") satır sonunda
+ * ayrılmaz (bkz. `tieUnits`); hesaplanan değerlerde aynı kural zaten geçerlidir. Tek tek
+ * dizgelerde elle düzeltmek tutmaz: hangi satırın bölüneceği yazı tipine ve genişliğe bağlıdır.
+ * `<title>` ve meta etiketlerine giden alanlar (title, description, hook) bu yoldan geçmez.
+ */
+const prose = (max?: number) => (max ? z.string().max(max) : z.string()).transform(tieUnits);
 
 const status = z.enum(['active', 'planned']);
 const tier = z.enum(['A', 'B', 'C']);
@@ -114,25 +123,25 @@ const choiceOption = z.strictObject({ id: z.string(), label: z.string() });
 
 const challenge = z.strictObject({
   id: z.string(),
-  goal: z.string().max(160),
+  goal: prose(160),
   /**
    * Hedefin kısa hali: öğrenci kaydırıcıyı oynatırken çizimin yanında tek satırda görünür
    * ("Görev 1/3: …"). Sınır, satırın dar telefonda kullanım ipucundan uzun olmaması içindir;
    * yoksa çizim ile kaydırıcılar aynı ekrana sığmaz.
    */
-  short: z.string().max(28).optional(),
-  hint: z.string(),
+  short: prose(28).optional(),
+  hint: prose(),
   conditions: z.array(condition).min(1),
   /** Görevden önce sorulan kısa tahmin sorusu (isteğe bağlı) */
   ask: z
     .strictObject({
-      prompt: z.string(),
+      prompt: prose(),
       options: z.array(choiceOption).min(2).max(4),
       correct: z.string(),
-      explanation: z.string(),
+      explanation: prose(),
     })
     .optional(),
-  success: z.string(),
+  success: prose(),
   /** Tamamlanınca öne çıkarılacak gerçek dünya kartının kimliği */
   unlocks: z.string().optional(),
 });
@@ -150,7 +159,7 @@ const sim = z.strictObject({
       z.strictObject({
         id: z.string(),
         label: z.string().max(32),
-        description: z.string().optional(),
+        description: prose().optional(),
         values: paramRecord,
       }),
     )
@@ -183,6 +192,11 @@ const concepts = defineCollection({
     title: z.string().max(70),
     seo_title: z.string().max(70),
     description: z.string().min(50).max(170),
+    /**
+     * Sayfanın açılış cümlesi; tahmin sorusunun üstünde durur. `predict` sorusunun cevabını
+     * söylememelidir: cevabı okuyan öğrenci tahmin etmez, yineler; gösteriyi akılda tutan
+     * tahmin hatası da hiç oluşmaz. Merak uyandırsın, sonucu vermesin.
+     */
     hook: z.string().max(220),
     topic: reference('topics'),
     tier,
@@ -192,14 +206,14 @@ const concepts = defineCollection({
     requires: z.array(canonicalId(4)).default([]),
 
     predict: z.strictObject({
-      prompt: z.string(),
+      prompt: prose(),
       options: z
         .array(
           z.strictObject({
             id: z.string(),
             label: z.string(),
             correct: z.boolean().default(false),
-            feedback: z.string(),
+            feedback: prose(),
             misconception: reference('misconceptions').optional(),
           }),
         )
@@ -215,24 +229,24 @@ const concepts = defineCollection({
           id: z.string(),
           label: z.string(),
           latex: z.string(),
-          note: z.string().optional(),
+          note: prose().optional(),
         }),
       )
       .min(1),
-    assumptions: z.array(z.string()).min(1),
+    assumptions: z.array(prose()).min(1),
 
     derivation: z
-      .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: z.string() }))
+      .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: prose() }))
       .min(1),
     /** "Nerede bozulur?": denklemin geçersiz olduğu durumlar */
-    breaks: z.array(z.strictObject({ condition: z.string(), why: z.string() })).min(1),
+    breaks: z.array(z.strictObject({ condition: prose(), why: prose() })).min(1),
 
     applications: z
       .array(
         z.strictObject({
           id: z.string(),
           title: z.string(),
-          description: z.string(),
+          description: prose(),
           /** Bu olgu gerçekten bu kavramla mı açıklanır? */
           verdict: z.enum(['genuine', 'partial', 'misattributed']),
           preset: z.string().optional(),
@@ -245,24 +259,24 @@ const concepts = defineCollection({
 
     worked: z.strictObject({
       title: z.string(),
-      intro: z.string(),
+      intro: prose(),
       steps: z
-        .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: z.string() }))
+        .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: prose() }))
         .min(2),
       /** İpuçları kaldırılmış ikinci örnek: öğrenci kendi çözer */
       faded: z.strictObject({
         title: z.string(),
-        prompt: z.string(),
+        prompt: prose(),
         given: paramRecord,
         fields: z
           .array(
             z.strictObject({
               id: z.string(),
-              label: z.string(),
+              label: prose(),
               unit: z.string().optional(),
               quantity: z.string(),
               tolerance: z.number().positive().max(0.25).default(0.05),
-              hint: z.string(),
+              hint: prose(),
             }),
           )
           .min(1)
@@ -282,8 +296,8 @@ const concepts = defineCollection({
 
 const quizBase = {
   id: z.string(),
-  prompt: z.string(),
-  explanation: z.string(),
+  prompt: prose(),
+  explanation: prose(),
   /** Bu madde hangi yanılgıyı hedefliyor? */
   misconception: reference('misconceptions').optional(),
 };
@@ -313,13 +327,13 @@ const cards = defineCollection({
         z.strictObject({
           id: z.string(),
           kind: z.enum(['scaling', 'magnitude', 'mechanism', 'limit', 'story']),
-          text: z.string().max(200),
+          text: prose(200),
         }),
       )
       .min(3)
       .max(5),
     /** Aralıklı tekrar kartları */
-    flashcards: z.array(z.strictObject({ id: z.string(), front: z.string(), back: z.string() })).min(3).max(8),
+    flashcards: z.array(z.strictObject({ id: z.string(), front: prose(), back: prose() })).min(3).max(8),
     quiz: z.array(quizItem).min(4).max(8),
     selfExplainPrompt: z.string(),
   }),
@@ -330,9 +344,9 @@ const misconceptions = defineCollection({
   schema: z.strictObject({
     title: z.string().max(60),
     /** Yanılgının kendisi, savunanın ağzından */
-    claim: z.string(),
-    whyWrong: z.string(),
-    correct: z.string(),
+    claim: prose(),
+    whyWrong: prose(),
+    correct: prose(),
     sources: z.array(source).default([]),
   }),
 });

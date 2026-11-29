@@ -36,6 +36,8 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Okuma' } as const;
 <style>
   .concepts {
     display: grid;
+    /* `minmax(0, …)`: satır, içindeki en uzun sözcük kadar genişleyip sayfayı yana taşırmaz. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     margin: 0;
     padding: 0;
@@ -43,6 +45,7 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Okuma' } as const;
   }
 
   li {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -79,18 +82,32 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Okuma' } as const;
     align-items: center;
     justify-content: space-between;
     gap: 0.4rem 1rem;
-    flex: 1;
     /*
      * Başlık ve etiketler önce gövdenin içinde alt alta dizilir. Yazı büyütüldüğünde
      * tek bir sözcük ya da etiket bile numaranın yanına sığmayabilir; o zaman gövde
-     * numaranın altına iner. `min-width: 0` olsaydı satır sayfayı yana taşırırdı.
+     * numaranın altına iner.
+     *
+     * Taban genişlik en uzun sözcüktür ama alt sınır değildir: sözcük satırın kendisinden
+     * genişse (iki kat yazıda "Hidrostatik") gövde satıra kadar daralır ve sözcük içinden
+     * bölünür. Alt sınır olsaydı metin kutunun kenarından taşardı.
      */
-    min-width: min-content;
+    flex: 1; /* `min-content` tabanını tanımayan eski tarayıcılar için: gövde numaranın yanında kalır */
+    flex: 1 1 min-content;
+    min-width: 0;
   }
 
   a,
   .title {
+    /* Esnek kutunun çocuğu: `min-width: 0` olmadan en uzun sözcüğünden dar olamaz ve sözcük bölünemez. */
+    min-width: 0;
     font-weight: 650;
+  }
+
+  /* Dokunma hedefi başlığın metni değil bütün satırdır; satırda başka bir denetim yoktur. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 
   .planned .title {
@@ -102,5 +119,10 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Okuma' } as const;
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
+  }
+
+  /* Etiket önce alt satıra iner; ancak tek başına satırdan genişse ("Hakem bekliyor", iki kat yazıda) kendi içinde kırılır. */
+  .meta .tag {
+    white-space: normal;
   }
 </style>

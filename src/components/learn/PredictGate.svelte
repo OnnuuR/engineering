@@ -66,6 +66,8 @@
 
 <style>
   .gate {
+    /* `fieldset` varsayılan olarak içeriğinin en dar hâlinden dar olamaz; büyütülmüş yazıda sütunu taşırır. */
+    min-width: 0;
     margin: 0;
     padding: 1.1rem 1.2rem;
     border: 1px solid var(--border);
@@ -96,6 +98,8 @@
 
   .option {
     flex: 1 1 8rem;
+    /* Satırda tek başına kalan seçenek kutudan genişse (iki kat yazıda "Değişmez") daralır ve sözcük bölünür. */
+    min-width: 0;
     min-height: 3rem;
     padding: 0.6rem 1rem;
     border: 2px solid var(--border);

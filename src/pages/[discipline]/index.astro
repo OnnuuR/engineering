@@ -109,11 +109,22 @@ const titleById = new Map(courses.map((c) => [c.id, c.data.title]));
     min-width: 0;
   }
 
-  details {
-    margin-top: 0.5rem;
+  /*
+   * Ders bağlantısı telefonda parmakla tutulur: dokunma alanı en az 44 px. Satır içi öğede dikey
+   * iç pay yerleşimi değiştirmez, yalnızca tıklanan kutuyu büyütür; başlık etiketle aynı hizada
+   * kalır ve uzun başlık eskisi gibi satır kırar.
+   */
+  .head h3 a {
+    padding-block: 0.75rem;
+  }
+
+  /* "Öne çıkan kavramlar" da 44 px: aralığı kenar boşluğu değil başlığın kendi iç payı verir
+     (`display` değişmez; değişseydi açılır ok kaybolurdu). */
+  summary {
+    padding-block: 0.65rem;
   }
 
   details ul {
-    margin-top: 0.5rem;
+    margin-top: 0;
   }
 </style>

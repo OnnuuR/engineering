@@ -69,7 +69,7 @@ async function layoutOf(page: Page) {
 const snap = (fraction: number) => Math.round((fraction * A1_CM2) / A2_STEP) * A2_STEP;
 
 /**
- * Telefonda (360x740) tuval yapışkan başlığın hemen altına getirilince tuvalin tamamı ve
+ * Telefonda (360x740) tuval ekranın üstüne getirilince tuvalin tamamı ve
  * iki ana kaydırıcı aynı ekrandadır: öğrenci parametreyi değiştirirken sonucu da görür.
  * Sayfa çağrıdan önce 360x740 boyutunda açılmış ve tahmin kapısı geçilmiş olmalıdır.
  */
@@ -86,13 +86,15 @@ async function expectCanvasAndSlidersTogether(page: Page): Promise<void> {
   });
   expect(order).toEqual([true, true, true]);
 
-  // Tuval yapışkan başlığın hemen altına gelecek şekilde kaydır.
-  await page.evaluate(() => {
+  // Tuval ekranın üstüne gelecek şekilde kaydır. Site başlığı telefonda yapışkan değildir ve
+  // sayfayla birlikte kayar; yapışkan olduğu genişlikte tuval onun hemen altına getirilir.
+  const headerBottom = await page.evaluate(() => {
     const header = document.querySelector('.site-header') as HTMLElement;
     const target = document.querySelector('.stage') as HTMLElement;
-    window.scrollBy({ top: target.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 4, behavior: 'instant' });
+    const bar = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
+    window.scrollBy({ top: target.getBoundingClientRect().top - bar - 4, behavior: 'instant' });
+    return bar;
   });
-  const headerBottom = (await page.locator('.site-header').boundingBox())?.height ?? 0;
   const viewport = page.viewportSize()?.height ?? 0;
   const stageBox = await stage(page).boundingBox();
   expect(stageBox?.y).toBeGreaterThanOrEqual(headerBottom);

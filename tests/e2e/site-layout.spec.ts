@@ -13,10 +13,11 @@ async function settled(page: Page): Promise<void> {
   await expect(page.locator('.quiz')).toBeVisible();
 }
 
-/** Ekranın üstüne yapışmış çubukların (site başlığı, varsa içindekiler) alt kenarı. */
+/** Ekranın üstüne yapışmış çubukların (site başlığı, varsa içindekiler) alt kenarı; telefonda çubuk yoktur (0). */
 const stickyBottom = (page: Page) =>
   page.evaluate(() =>
     Math.max(
+      0,
       ...Array.from(document.querySelectorAll('.site-header, .toc'))
         .filter((bar) => getComputedStyle(bar).position === 'sticky')
         .map((bar) => bar.getBoundingClientRect().bottom),

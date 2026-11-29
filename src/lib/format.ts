@@ -63,6 +63,19 @@ export function joinValue({ value, unit }: FormattedValue): string {
   return unit ? `${value} ${unit}` : value;
 }
 
+/**
+ * Elle yazılmış metindeki değer-birim çiftlerini ("2,3 kPa'dan", "200 m/s") ve kısa
+ * karşılaştırmaları ("Ma ≈ 0,44") satır sonunda ayrılmaz yapar; hesaplanan değerlerde
+ * aynı işi `joinValue` görür. Uzun denklemler bölünebilir kalır: yalnızca sayıdan hemen
+ * önceki tek işleç bağlanır. Her boşluğun yerine tek karakter gelir; metnin uzunluğu
+ * (şemadaki üst sınırlar) değişmez.
+ */
+export function tieUnits(text: string): string {
+  return text
+    .replace(/(\d) (?=(?:[kM]?Pa|m\/s|cm²|kg\/m³|L\/s)(?!\p{L}))/gu, '$1\u202f')
+    .replace(/(\S) ([=≈<>]) (?=\d)/g, '$1\u00a0$2\u00a0');
+}
+
 /** Binlik noktası olduğu kesin olan yazımlar: "1.234,5" (ondalık virgül de var) ve "1.000.000" (birden çok grup). */
 const GROUPED = /^[-+]?\d{1,3}(\.\d{3})+,\d+$|^[-+]?\d{1,3}(\.\d{3}){2,}$/;
 

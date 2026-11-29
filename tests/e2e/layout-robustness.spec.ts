@@ -1,0 +1,527 @@
+import { expect, test, type Page } from '@playwright/test';
+import { WIDE_TEXT } from './support/wide-text';
+
+/**
+ * Yerleşimin dayanıklılığı: büyütülmüş yazı, geniş sistem yazı tipi, klavye, zorunlu
+ * renkler ve parmakla dokunma. Buradaki her test, tek bir makinenin yazı tipinde ve
+ * varsayılan yazı boyutunda görünmeyen bir kusuru yakalar.
+ */
+const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
+const COURSE = '/makine/akiskanlar-mekanigi/';
+
+/** Ölçümden önce geçişler kapatılır: yarım kalmış bir geçişin ortasındaki yerleşim ölçülmesin. */
+const NO_TRANSITIONS = '*, *::before, *::after { transition: none !important; }';
+
+const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
+
+/** Adalar canlandı ve çizim indi: yerleşim bundan sonra kendiliğinden değişmez. */
+async function settled(page: Page): Promise<void> {
+  await expect(page.locator('.lab canvas')).toBeAttached();
+  await expect(page.locator('.quiz')).toBeVisible();
+}
+
+async function openGate(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
+  await expect(throatSlider(page)).toBeEnabled();
+}
+
+/** Sistem yazı ölçeğinin (Android, tarayıcının metin yakınlaştırması) kaba karşılığı. */
+async function enlargeText(page: Page, percent: number): Promise<void> {
+  await page.addStyleTag({ content: `${NO_TRANSITIONS} html { font-size: ${percent}% !important; }` });
+}
+
+/** Sayfa yana kaymıyor: belgenin genişliği görünüm alanını aşmaz. */
+async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), {
+      message: `${where}: sayfa yana taşıyor (px)`,
+    })
+    .toBe(0);
+}
+
+/** Dört seçmeli sorunun hepsini yanlış cevaplar: her birinin altında "Yaygın yanılgı: …" etiketi çıkar. */
+async function answerQuizWrong(page: Page): Promise<void> {
+  const quiz = page.locator('.quiz');
+  await quiz.scrollIntoViewIfNeeded();
+  for (const wrong of [/^Artar; çünkü/, /^Doğrudur; Bernoulli/, 'Daimi akış', /^Hız arttığı için/]) {
+    await quiz.getByRole('button', { name: wrong }).click();
+  }
+  await expect(quiz.locator('.feedback .tag')).toHaveCount(4);
+}
+
+/**
+ * Tekrar kuyruğuna vadesi gelmiş kartlar koyar ve ilk kartın arka yüzünü açar. Kartlar quiz
+ * yerine doğrudan depoya yazılır; kayıt iki gün öncesine tarihlenir ki ilk tekrarın ne zaman
+ * istendiğinden bağımsız olarak vadesi gelmiş olsun.
+ */
+async function openReviewCardBack(page: Page): Promise<void> {
+  await page.goto('/tekrar/');
+  await expect(page.getByRole('heading', { name: 'Henüz kart eklemedin' })).toBeVisible();
+  const cards = (await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, unknown>;
+  await page.evaluate(async (cardKeys) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('atlas');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const transaction = database.transaction('enrollments', 'readwrite');
+    for (const cardKey of cardKeys) {
+      transaction
+        .objectStore('enrollments')
+        .put({ cardKey, conceptId: cardKey.split('#')[0], enrolledAt: Date.now() - 2 * 24 * 60 * 60_000 });
+    }
+    await new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    });
+    database.close();
+  }, Object.keys(cards).slice(0, 2));
+  await page.reload();
+  await page.getByRole('button', { name: 'Cevabı göster' }).click();
+  await expect(page.locator('.grades')).toBeVisible();
+}
+
+/**
+ * Klavyeyle sondan başa (Shift+Tab) dolaşır ve üstü yapışkan bir çubukla örtülen durakları
+ * döndürür. Odak çerçevesi de sayılır: öğenin 5 px üstü (3 px çerçeve + 2 px boşluk) çubuğun
+ * altında kalıyorsa çerçevenin üst kenarı görünmez.
+ */
+async function stopsUnderStickyBars(page: Page): Promise<{ stops: number; covered: string[] }> {
+  await page.locator('main a[href], main button').last().focus();
+  const covered: string[] = [];
+  let stops = 0;
+  for (; stops < 200; stops++) {
+    await page.keyboard.press('Shift+Tab');
+    const stop = await page.evaluate(async () => {
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      // Bir kare beklenir: odakla değişen konum (atlama bağlantısı) bir sonraki karede yerine oturur.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      // Yerel girdisi görünmez tutulan denetimlerde (bölmeli seçim gibi) görünen kutu, girdiyi saran etikettir.
+      const target = element.closest('label') ?? element;
+      const box = target.getBoundingClientRect();
+      // Atlama bağlantısı sayılmaz: odaklanınca çubukların üstünde çizilir.
+      if (element.matches('.skip-link')) return { label: 'atlama bağlantısı', under: false };
+      const bars = Array.from(document.querySelectorAll('.site-header, .toc')).filter(
+        (bar) => getComputedStyle(bar).position === 'sticky' && !bar.contains(element),
+      );
+      const under = bars.some((bar) => {
+        const rect = bar.getBoundingClientRect();
+        return rect.bottom > box.top - 5 && rect.top < box.bottom;
+      });
+      return { label: `<${element.tagName.toLowerCase()}> ${(target.textContent?.trim() || element.id).slice(0, 40)}`, under };
+    });
+    if (!stop) break;
+    if (stop.under) covered.push(stop.label);
+  }
+  return { stops, covered };
+}
+
+/** Ekranın üstüne yapışmış çubukların alt kenarı; yapışkan çubuk yoksa 0. */
+const stickyBottom = (page: Page) =>
+  page.evaluate(() =>
+    Math.max(
+      0,
+      ...Array.from(document.querySelectorAll('.site-header, .toc'))
+        .filter((bar) => getComputedStyle(bar).position === 'sticky')
+        .map((bar) => bar.getBoundingClientRect().bottom),
+    ),
+  );
+
+test.describe('yapışkan çubuklar', () => {
+  test.beforeEach(async ({ page }) => {
+    // Kaydırma anında bitsin; ölçüm yumuşak kaydırmanın ortasına denk gelmesin.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  // Telefonda başlık yapışkan değildir: büyütülmüş yazıda menü alt satıra iner ve yapışkan bir
+  // başlık ekranın üçte birini, yarısını kaplayıp gidilen başlığı ve odaklanan denetimi örterdi.
+  for (const percent of [130, 200]) {
+    test(`telefonda yazı %${percent} büyükken hiçbir çubuk içeriği örtmez`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.goto(CONCEPT);
+      await settled(page);
+      await openGate(page);
+      await enlargeText(page, percent);
+
+      const { stops, covered } = await stopsUnderStickyBars(page);
+      expect(stops).toBeGreaterThan(30);
+      expect(covered).toEqual([]);
+
+      await page.locator('.toc a[href="#formul"]').click();
+      await expect(page).toHaveURL(/#formul$/);
+      const heading = page.locator('#formul h2');
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      // Başlığın ortasındaki noktada gerçekten başlık var; üstünü bir çubuk örtmüyor.
+      const onTop = await heading.evaluate((h2) => {
+        const box = h2.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return hit !== null && (h2.contains(hit) || hit.contains(h2)) && !hit.closest('.site-header, .toc');
+      });
+      expect(onTop).toBe(true);
+
+      // Sayfa kaydırılmışken ekranın üstünde yapışmış bir şey kalmaz.
+      expect(await stickyBottom(page)).toBe(0);
+    });
+  }
+
+  test.describe('geniş ekranda', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(CONCEPT);
+      await settled(page);
+    });
+
+    test('kaydırma payı iki çubuğun gerçek yüksekliğini karşılar; odak çerçevesi de örtülmez', async ({ page }) => {
+      await page.locator('#quiz').scrollIntoViewIfNeeded();
+      const bars = await stickyBottom(page);
+      // Başlık ile içindekiler çubuğu yapışıktır.
+      expect(bars).toBeGreaterThan(100);
+      const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+      // Pay, çubukların alt kenarından odak çerçevesi kadar (3 px + 2 px) fazladır.
+      expect(padding).toBeGreaterThanOrEqual(bars + 5);
+
+      await openGate(page);
+      const { stops, covered } = await stopsUnderStickyBars(page);
+      expect(stops).toBeGreaterThan(30);
+      expect(covered).toEqual([]);
+    });
+
+    // Çubuklar yarı saydamdır; bulanıklık olmazsa altlarından kayan metin etiketlerine karışır.
+    // Derleme, bildirimi tarayıcının tanımadığı önekli biçime indirgerse hesaplanan değer `none` olur.
+    test('yapışkan çubukların arkası bulanıktır', async ({ page }) => {
+      for (const selector of ['.site-header', '.toc']) {
+        const bar = page.locator(selector);
+        expect(await bar.evaluate((element) => getComputedStyle(element).position), selector).toBe('sticky');
+        expect(await bar.evaluate((element) => getComputedStyle(element).backdropFilter), selector).toMatch(/blur\(/);
+      }
+    });
+  });
+});
+
+test.describe('kavram sayfasının düzeni', () => {
+  test('"Akılda kalsın" quizden sonra gelir; içindekiler aynı sırayı izler', async ({ page }) => {
+    await page.goto(CONCEPT);
+    const sections = await page.locator('article > section[id]').evaluateAll((nodes) => nodes.map((node) => node.id));
+    // Özet kartları quizin üstünde dursaydı sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
+    expect(sections.slice(-3)).toEqual(['ornek', 'quiz', 'akilda-kalsin']);
+    const links = await page.locator('.toc a').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
+    expect(links).toEqual(sections.map((id) => `#${id}`));
+  });
+
+  test('alt başlık, üstündeki kart yığınına ya da adım listesine yapışmaz', async ({ page }) => {
+    await page.goto(CONCEPT);
+    for (const selector of ['#formul .prose > h3', '#turetim .prose > h3']) {
+      const gap = await page.locator(selector).evaluate((heading) => {
+        const previous = heading.previousElementSibling;
+        if (!previous) throw new Error('alt başlıktan önce bir öğe olmalı');
+        return heading.getBoundingClientRect().top - previous.getBoundingClientRect().bottom;
+      });
+      expect(gap, selector).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test('etiketler ve notlar olanı söyler', async ({ page }) => {
+    await page.goto(CONCEPT);
+    // Kart baştan beri açıktır; görev onu açmaz, yalnızca işaretler.
+    await expect(page.locator('.unlocked-tag').first()).toHaveText('Görevde gördün');
+    // "Ölçek" çizimin ölçeği, "büyüklük" de tablodaki nicelik için kullanılır; kart türleri onlarla karışmaz.
+    const kinds = await page.locator('#akilda-kalsin .eyebrow').allTextContents();
+    expect(kinds.length).toBeGreaterThanOrEqual(3);
+    expect(kinds).toContain('Ölçekleme');
+    expect(kinds).toContain('Büyüklük mertebesi');
+    expect(kinds).not.toContain('Ölçek');
+    expect(kinds).not.toContain('Büyüklük');
+    // Hakem uyarısı yazılım jargonu ("birim testli") kullanmaz ve etiketle aynı sözcüğü ("hakem") taşır.
+    const notice = page.locator('header .notice');
+    await expect(notice).toContainText('Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.');
+    await expect(notice).toContainText('otomatik testlerle denetlenen fizik modelinden');
+    // Not üç ayrı durumda görünür; yalnızca ikisini sayan bir parantez yanlış nedeni gösterirdi.
+    const note = page.locator('.model-note');
+    await expect(note).toContainText('Nedeni simülasyondaki uyarıda yazıyor.');
+    await expect(note).not.toContainText('kavitasyon');
+  });
+
+  test('alt bilgi, sitede olmayan bir bildirim yolunu göstermez', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.locator('.site-footer');
+    await expect(footer).toContainText('İçerikler hakem (alan uzmanı) incelemesinden geçmeden "Hakemli" etiketi almaz.');
+    await expect(footer).not.toContainText('bildir');
+  });
+
+  test('ders sayfası kavram sayısını Türkçe söz dizimiyle verir', async ({ page }) => {
+    await page.goto(COURSE);
+    await expect(page.locator('main')).toContainText(/Planlanan \d+ kavramdan \d+ tanesi hazır\./);
+  });
+
+  test('elle yazılmış değer ile birimi satır sonunda ayrılmaz', async ({ page }) => {
+    await page.goto(CONCEPT);
+    // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa", "Ma > 0,3"); şema bağlar.
+    const authored = await page
+      .locator('#akilda-kalsin .card p, #formul .assumptions li, #turetim .breaks div')
+      .evaluateAll((nodes) => nodes.map((node) => node.textContent ?? '').join('\n'));
+    expect(authored).toMatch(/\d (?:kPa|Pa|m\/s)/);
+    expect(authored).toMatch(/Ma [<>] 0,3/);
+    expect(authored).not.toMatch(/\d (?:[kM]?Pa|m\/s|cm²|kg\/m³)(?!\p{L})/u);
+  });
+});
+
+test.describe('büyütülmüş yazıda yana taşma', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  // Cevap alanının doğal genişliği (16rem) büyütülmüş yazıda telefon sütunundan geniştir; tek
+  // sütunlu ızgaralar içeriklerinin en dar hâli kadar genişlerse bütün sayfa yana kayar.
+  const CASES = [
+    { width: 360, height: 740, percents: [130, 150, 200] },
+    { width: 320, height: 568, percents: [130, 150] },
+  ];
+  for (const { width, height, percents } of CASES) {
+    for (const percent of percents) {
+      test(`${width} px, yazı %${percent}: kavram sayfası ve tekrar kartı yana taşmaz`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(CONCEPT);
+        await settled(page);
+        await enlargeText(page, percent);
+        await expectNoSidewaysScroll(page, 'tahmin kapısı kapalı');
+
+        await openGate(page);
+        await expectNoSidewaysScroll(page, 'simülasyon açık');
+
+        // "Sıra sende": yanlış bir alan, açık bir ipucu.
+        const faded = page.locator('.faded');
+        const field = faded.getByRole('textbox').first();
+        await expect(field).toBeEnabled();
+        await field.fill('1');
+        await field.press('Enter');
+        await expect(faded.getByText('Tutmadı.')).toBeVisible();
+        await faded.getByRole('button', { name: 'İpucu' }).first().click();
+        await expectNoSidewaysScroll(page, 'sıra sende, yanlış cevap ve ipucu');
+
+        await answerQuizWrong(page);
+        await expectNoSidewaysScroll(page, 'quiz, yanlış cevaplar');
+
+        await openReviewCardBack(page);
+        await enlargeText(page, percent);
+        await expectNoSidewaysScroll(page, 'tekrar kartının arka yüzü');
+        // Not düğmeleri sütunlarına sığar: açıklaması ("Zorlanarak hatırladım") düğmeden taşmaz.
+        const spill = await page.locator('.grade').evaluateAll((buttons) =>
+          buttons.map((button) => button.scrollWidth - button.clientWidth).filter((extra) => extra > 0),
+        );
+        expect(spill).toEqual([]);
+      });
+    }
+  }
+
+  for (const path of ['/makine/', COURSE, '/makine/akiskanlar-mekanigi/bernoulli/']) {
+    test(`320 px, yazı %200: ${path} yana taşmaz`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.goto(path);
+      await enlargeText(page, 200);
+      await expectNoSidewaysScroll(page, path);
+    });
+  }
+
+  // "Yaygın yanılgı: …" etiketi serbest uzunlukta bir başlık taşır; tek satıra zorlanırsa soru
+  // kartını, onunla birlikte bütün sayfayı yana taşırır. Varsayılan yazı boyutunda da olur.
+  for (const { width, height } of [
+    { width: 360, height: 740 },
+    { width: 320, height: 568 },
+  ]) {
+    test(`${width} px: quiz yanlış cevaplanınca sayfa yana taşmaz; metin genişleyince de`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(CONCEPT);
+      await settled(page);
+      // Cevaplanmamış kartlar da sütunlarından geniş değildir (sağ kenarda sayfa payı kalır).
+      const column = await page.locator('.quiz').evaluate((quiz) => quiz.getBoundingClientRect().right);
+      const cards = await page.locator('.quiz .items > li').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
+      expect(cards.length).toBeGreaterThan(3);
+      for (const right of cards) expect(right).toBeLessThanOrEqual(column + 0.5);
+
+      await answerQuizWrong(page);
+      await page.addStyleTag({ content: NO_TRANSITIONS });
+      await expectNoSidewaysScroll(page, 'varsayılan metin');
+      await page.addStyleTag({ content: WIDE_TEXT });
+      await expectNoSidewaysScroll(page, 'genişletilmiş metin');
+    });
+  }
+});
+
+test.describe('klavye', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  // Ada ekrana girince canlansaydı, klavyeyle inen öğrenci ona ekranın çok altındayken ulaşır,
+  // kapalı ilk alan atlanır ve odak henüz çalışmayan "İpucu" düğmesine düşerdi.
+  test('Tab ile inen öğrenci "Sıra sende"nin ilk cevap alanına ulaşır', async ({ page }) => {
+    await page.goto(CONCEPT);
+    await settled(page);
+    const first = page.locator('.faded').getByRole('textbox').first();
+    // Ada, ekrana girmeden canlanır: sayfa hiç kaydırılmadı.
+    await expect(first).not.toBeInViewport();
+    await expect(first).toBeEnabled();
+
+    let reached = false;
+    for (let presses = 0; presses < 150 && !reached; presses++) {
+      await page.keyboard.press('Tab');
+      reached = await page.evaluate(() => Boolean(document.activeElement?.closest('.faded')));
+    }
+    expect(reached).toBe(true);
+    await expect(first).toBeFocused();
+  });
+
+  test('yazı alanlarında odak, öteki denetimlerle aynı çerçeveyi alır', async ({ page }) => {
+    await page.goto(CONCEPT);
+    await settled(page);
+    const ring = (selector: string) =>
+      page.evaluate((query) => {
+        const style = getComputedStyle(document.querySelector(query) as Element);
+        return `${style.outlineStyle} ${style.outlineWidth}`;
+      }, selector);
+
+    const fadedField = page.locator('.faded').getByRole('textbox').first();
+    await fadedField.scrollIntoViewIfNeeded();
+    await expect(fadedField).toBeEnabled();
+    await fadedField.focus();
+    expect(await ring('.faded .input:focus-within')).toBe('solid 3px');
+
+    const quiz = page.locator('.quiz');
+    await quiz.getByRole('textbox').first().focus();
+    expect(await ring('.quiz .input:focus-within')).toBe('solid 3px');
+
+    // Kendini açıklama kutusu quiz bitince çıkar: kalan sorular da cevaplanır.
+    await answerQuizWrong(page);
+    for (const numeric of await quiz.locator('.numeric input').all()) {
+      await numeric.fill('1');
+      await numeric.press('Enter');
+    }
+    const explain = quiz.locator('textarea');
+    await explain.focus();
+    expect(await ring('.quiz textarea:focus')).toBe('solid 3px');
+  });
+});
+
+test.describe('zorunlu renkler', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    await page.goto(CONCEPT);
+    await settled(page);
+    await openGate(page);
+  });
+
+  /** Sistem renginin (Highlight, Canvas…) bu temadaki karşılığı. */
+  const systemColor = (page: Page, name: string) =>
+    page.evaluate((keyword) => {
+      const probe = document.createElement('div');
+      probe.style.cssText = `forced-color-adjust: none; background-color: ${keyword};`;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    }, name);
+  const background = (page: Page, selector: string) =>
+    page.locator(selector).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  // Zorunlu renklerde dolgu, çerçeve rengi ve gölge silinir: seçili durum yalnızca onlarla gösterilirse
+  // seçili olan ötekilerle aynı görünür. Seçim sistemin vurgu rengiyle (Highlight) boyanır.
+  test('seçili akışkan sistemin vurgu rengiyle gösterilir', async ({ page }) => {
+    const highlight = await systemColor(page, 'Highlight');
+    expect(highlight).not.toBe(await systemColor(page, 'Canvas'));
+    await expect(page.locator('.segment.selected')).toHaveCount(1);
+    expect(await background(page, '.segment.selected')).toBe(highlight);
+    expect(await background(page, '.segment:not(.selected)')).not.toBe(highlight);
+  });
+
+  test('basılı vurgu düğmesi sistemin vurgu rengiyle gösterilir', async ({ page }) => {
+    const toggles = page.locator('.hl-toggles button');
+    await toggles.first().click();
+    await expect(toggles.first()).toHaveAttribute('aria-pressed', 'true');
+    const highlight = await systemColor(page, 'Highlight');
+    expect(await background(page, '.hl-toggles button[aria-pressed="true"]')).toBe(highlight);
+    expect(await background(page, '.hl-toggles button[aria-pressed="false"]')).not.toBe(highlight);
+  });
+});
+
+test.describe('telefonda gezinme hedefleri', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  const heights = (page: Page, selector: string) =>
+    page.locator(selector).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+
+  test('konum bağlantıları alt alta gelen satırlarda da tutulabilir', async ({ page }) => {
+    await page.goto(CONCEPT);
+    const links = await heights(page, '.crumbs a');
+    expect(links.length).toBeGreaterThanOrEqual(4);
+    for (const height of links) expect(height).toBeGreaterThanOrEqual(24);
+  });
+
+  test('kavram listesinde bütün satır bağlantıdır', async ({ page }) => {
+    await page.goto(COURSE);
+    const rows = await page.locator('.concepts li:has(a)').evaluateAll((items) =>
+      items.map((item) => {
+        item.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const box = item.getBoundingClientRect();
+        const link = item.querySelector('a');
+        // Satırın başlıktan uzak iki köşesi de bağlantıya gider.
+        const corners = [
+          document.elementFromPoint(box.left + 6, box.bottom - 6),
+          document.elementFromPoint(box.right - 6, box.top + 6),
+        ];
+        return { height: box.height, whole: corners.every((hit) => hit !== null && hit.closest('a') === link) };
+      }),
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.whole).toBe(true);
+      expect(row.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test('ders kartında başlık bağlantısı ve "Öne çıkan kavramlar" en az 44 px yüksekliğindedir', async ({ page }) => {
+    await page.goto('/makine/');
+    const titles = await heights(page, '.courses .head h3 a');
+    const summaries = await heights(page, '.courses summary');
+    expect(titles.length).toBeGreaterThan(0);
+    expect(summaries.length).toBeGreaterThan(5);
+    for (const height of [...titles, ...summaries]) expect(height).toBeGreaterThanOrEqual(44);
+    // Açılır ok yerinde kalır: başlık hâlâ bir liste öğesi gibi çizilir.
+    expect(await page.locator('.courses summary').first().evaluate((summary) => getComputedStyle(summary).display)).toBe('list-item');
+  });
+});
+
+test.describe('adalar için ayrılan yer', () => {
+  /** Ayrılan yükseklik, adanın gerçek yüksekliğinden en çok bu oranda sapabilir. */
+  const TOLERANCE = 0.15;
+  const heightOf = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
+
+  // Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır: ayrılan yer genişliğe göre kademelidir
+  // ve her kademe kendi genişliğinde sınanır.
+  for (const width of [360, 412, 480, 600, 1280]) {
+    test(`${width} px: yedek içerik, canlanan adanın kaplayacağı yüksekliği ayırır`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      // Ada betikleri bekletilir: önce yedek içerik ölçülür.
+      const held = Promise.withResolvers<void>();
+      await page.route(/\/_astro\/(ConceptLab|Quiz)\.[^/]+\.js$/, async (route) => {
+        await held.promise;
+        await route.continue();
+      });
+      await page.goto(CONCEPT);
+      await expect(page.locator('.lab-fallback')).toBeVisible();
+      const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-fallback') };
+
+      held.resolve();
+      await settled(page);
+      const actual = { lab: await heightOf(page, '.lab'), quiz: await heightOf(page, '.quiz') };
+
+      for (const island of ['lab', 'quiz'] as const) {
+        const ratio = reserved[island] / actual[island];
+        const message = `${island}: ayrılan ${reserved[island]} px, gerçek ${actual[island]} px`;
+        expect(ratio, message).toBeGreaterThan(1 - TOLERANCE);
+        expect(ratio, message).toBeLessThan(1 + TOLERANCE);
+      }
+    });
+  }
+});

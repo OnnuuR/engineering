@@ -399,11 +399,14 @@
 <style>
   .quiz {
     display: grid;
+    /* `minmax(0, …)`: tek sütun, içeriğinin en dar hâli kadar genişlemez; büyütülmüş yazıda sayfa yana taşmaz. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
 
   .items {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     margin: 0;
     padding: 0;
@@ -435,6 +438,12 @@
     line-height: 1.5;
   }
 
+  /* Esnek kutunun çocuğu en uzun sözcüğünden dar olamaz; `min-width: 0` ile sözcük içinden bölünebilir. */
+  .prompt > span:last-child,
+  .option > span:first-child {
+    min-width: 0;
+  }
+
   .no {
     flex: none;
     display: grid;
@@ -450,6 +459,7 @@
 
   .options {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
   }
 
@@ -497,6 +507,9 @@
     display: flex;
     align-items: center;
     flex: 1 1 10rem;
+    /* Metin girdisinin doğal genişliği (yaklaşık 20 karakter) kutunun alt sınırı olmasın:
+       büyütülmüş yazıda 16rem telefon sütunundan geniştir ve kartı sayfanın dışına iterdi. */
+    min-width: 0;
     max-width: 16rem;
     /* Girdi alanını zeminden ayıran tek şey kenarlığıdır; --border ile kontrast 1,5:1'de kalır.
        Belirteç tanımlı değilse bildirim geçersiz sayılıp kenarlık tümden kaybolmasın diye yedek var. */
@@ -505,8 +518,12 @@
     background: var(--surface-2);
   }
 
+  /* Odak, öteki denetimlerle aynı çerçeveyi alır; yalnızca kenarlık rengi değişseydi fark 2,2:1'de kalırdı.
+     Çerçeve görünen kutudadır (sarmalayıcı); içteki girdinin kendi çerçevesi bu yüzden kapalıdır. */
   .input:focus-within {
     border-color: var(--accent);
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .input.bad {
@@ -544,6 +561,12 @@
     margin: 0.8rem 0 0;
   }
 
+  /* Yanılgı başlığı serbest uzunluktadır: tek satıra zorlanırsa kartı ve sayfayı yana taşırır. */
+  .feedback .tag {
+    border-radius: var(--radius-sm);
+    white-space: normal;
+  }
+
   .ok-text {
     color: var(--ok);
   }
@@ -568,6 +591,7 @@
 
   .after {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     padding: 1.1rem 1.2rem;
     border: 1px solid var(--border);
@@ -596,7 +620,6 @@
 
   textarea:focus {
     border-color: var(--accent);
-    outline: none;
   }
 
   .enroll {

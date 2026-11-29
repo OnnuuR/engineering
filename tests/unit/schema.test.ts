@@ -108,6 +108,36 @@ describe('içerik şeması', () => {
     }
   });
 
+  it('öğrencinin okuduğu metinde değer ile birim satır sonunda ayrılmaz', () => {
+    // Bağlama şemada yapılır; içerik dosyasında sıradan boşlukla yazılır.
+    const parsed = schemaOf('misconceptions').parse(
+      misconception({ whyWrong: "Su 10 m/s'de 50 kPa verir; gazda Ma > 0,3 ise denklem tutmaz." }),
+    );
+    // Başlık olduğu gibi kalır: sekme adına ve etiketlere de gider.
+    expect(parsed).toMatchObject({
+      title: 'Eşit geçiş süresi',
+      whyWrong: "Su 10\u202fm/s'de 50\u202fkPa verir; gazda Ma\u00a0>\u00a00,3 ise denklem tutmaz.",
+    });
+
+    const deck = schemaOf('cards').parse({
+      ...cards(),
+      flashcards: [1, 2, 3].map((i) => ({ id: `f${i}`, front: 'Hava 200 m/s hızla akıyor.', back: 'Yaklaşık Ma = 0,58 eder.' })),
+    });
+    expect(deck).toMatchObject({
+      flashcards: Array(3).fill(expect.objectContaining({ front: 'Hava 200\u202fm/s hızla akıyor.', back: 'Yaklaşık Ma\u00a0=\u00a00,58 eder.' })),
+    });
+
+    // Üst sınır yazılan metne uygulanır: bağlama uzunluğu değiştirmez, sınırdaki metin reddedilmez.
+    const atLimit = `${'a'.repeat(192)} 50 kPa.`;
+    expect(atLimit).toHaveLength(200);
+    const sticky = (text: string) => ({
+      ...cards(),
+      sticky: ['scaling', 'magnitude', 'mechanism'].map((kind, i) => ({ id: `s${i}`, kind, text })),
+    });
+    expect(schemaOf('cards').safeParse(sticky(atLimit)).success).toBe(true);
+    expect(schemaOf('cards').safeParse(sticky(`${atLimit}.`)).success).toBe(false);
+  });
+
   describe('kaynaklar', () => {
     const withSource = (source: Record<string, unknown>) =>
       schemaOf('misconceptions').safeParse(misconception({ sources: [{ title: 'NASA Glenn: Incorrect Lift Theory', ...source }] }));

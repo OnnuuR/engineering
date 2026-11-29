@@ -187,7 +187,7 @@ test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap göst
   await expect(faded.locator('header .tag')).toHaveText('1 / 3');
   await expect(fields.nth(0)).toBeFocused();
   await expect(fields.nth(0)).toHaveJSProperty('readOnly', true);
-  await expect(fields.nth(0)).toHaveAccessibleDescription(/^m\/s Doğru\. 40,00 m\/s$/);
+  await expect(fields.nth(0)).toHaveAccessibleDescription(/^m\/s Doğru\. 40,00 m\/s\.$/);
 
   // Düğmeyle: odak düğmede kalır.
   await fields.nth(1).fill('900');
@@ -295,6 +295,9 @@ test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler �
 
   await page.reload();
   const status = quizOf(page).getByRole('status');
+  // Kart kaydı, quiz ekrana yaklaşınca denetlenir. Quiz sayfanın son bölümü değildir: yenilemeden
+  // sonra tarayıcının geri getirdiği kaydırma konumu onun altında kalabilir.
+  await status.scrollIntoViewIfNeeded();
   await expect(status).toContainText('Bu kavrama 2 yeni kart eklendi');
   await status.getByRole('button', { name: 'Yeni kartları ekle' }).click();
   await expect(status).toContainText('Kartlar tekrar kuyruğunda.');

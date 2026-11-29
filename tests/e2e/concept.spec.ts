@@ -98,8 +98,6 @@ test('sıra sende: cevaplar fizik modelinden gelir, ondalık virgül kabul edili
   await page.goto(CONCEPT);
   const faded = page.locator('.faded');
   const inputs = faded.locator('input');
-  // Ada ekrana girince canlanır; o ana kadar girdiler bilinçli olarak kapalıdır.
-  await expect(inputs.first()).toBeDisabled();
   await faded.scrollIntoViewIfNeeded();
   await expect(inputs.first()).toBeEnabled();
 

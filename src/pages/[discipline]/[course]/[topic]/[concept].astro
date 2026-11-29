@@ -122,8 +122,8 @@ const VERDICTS = {
   misattributed: { label: 'Yanlış atfedilir', tone: 'tag--bad' },
 } as const;
 const STICKY_KINDS = {
-  scaling: 'Ölçek',
-  magnitude: 'Büyüklük',
+  scaling: 'Ölçekleme',
+  magnitude: 'Büyüklük mertebesi',
   mechanism: 'Mekanizma',
   limit: 'Sınır',
   story: 'Hikâye',
@@ -137,8 +137,10 @@ const sections = [
   { id: 'uygulamalar', label: 'Gerçek dünya' },
   { id: 'yanilgilar', label: 'Yanılgılar' },
   { id: 'ornek', label: 'Örnek' },
-  { id: 'akilda-kalsin', label: 'Akılda kalsın' },
+  // "Akılda kalsın" quizden sonra gelir: özet kartları quizin hemen üstünde dursaydı
+  // sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
   { id: 'quiz', label: 'Quiz' },
+  { id: 'akilda-kalsin', label: 'Akılda kalsın' },
 ];
 
 const updated = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.updated);
@@ -204,10 +206,10 @@ const jsonLd = JSON.stringify({
           data.status !== 'published' && (
             <div class="notice">
               <p>
-                <strong>Bu sayfa henüz alan uzmanı incelemesinden geçmedi.</strong> Simülasyon, çözümlü örnek ve "Sıra
-                sende" cevapları birim testli fizik modelinden hesaplanır; açıklama metinleri ve metindeki sabit sayılar
-                henüz bağımsız bir uzman tarafından doğrulanmadı. Bir hata görürsen sayfa sonundaki kaynaklarla
-                karşılaştır.
+                <strong>Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.</strong> Simülasyon, çözümlü örnek ve
+                "Sıra sende" cevapları otomatik testlerle denetlenen fizik modelinden hesaplanır; açıklama metinleri ve
+                metindeki sabit sayılar henüz bağımsız bir uzman tarafından doğrulanmadı. Bir hata görürsen sayfa
+                sonundaki kaynaklarla karşılaştır.
               </p>
             </div>
           )
@@ -358,7 +360,7 @@ const jsonLd = JSON.stringify({
                   <div class="card application" data-application={app.id}>
                     <p class="tags">
                       <span class:list={['tag', verdict.tone]}>{verdict.label}</span>
-                      <span class="tag tag--ok unlocked-tag">Görevle açıldı</span>
+                      <span class="tag tag--ok unlocked-tag">Görevde gördün</span>
                     </p>
                     <h3>{app.title}</h3>
                     <p class="muted">{app.description}</p>
@@ -418,8 +420,8 @@ const jsonLd = JSON.stringify({
         <h2 id="ornek-baslik">{data.worked.title}</h2>
         <p set:html={live(data.worked.intro)} />
         <p class="notice model-note">
-          Bu ayarlarda model geçerli değil (kavitasyon ya da Ma &gt; 0,3): aşağıdaki boğaz basıncı gerçek bir değer değil,
-          denklemin geçerlilik sınırının dışında verdiği sayıdır.
+          Bu ayarlarda model geçerli değil: aşağıdaki boğaz basıncı gerçek bir değer değil, denklemin geçerlilik
+          sınırının dışında verdiği sayıdır. Nedeni simülasyondaki uyarıda yazıyor.
         </p>
         <ol class="worked">
           {
@@ -433,28 +435,17 @@ const jsonLd = JSON.stringify({
           }
         </ol>
 
+        {/*
+          `client:idle`, `client:visible` değil: ada ekrana girmeden canlanmalı. Klavyeyle (Tab) inen
+          öğrenci adaya o daha ekranın altındayken ulaşır; canlanmamış adanın ilk alanı kapalı olduğu
+          için odak onu atlayıp henüz çalışmayan "İpucu" düğmesine düşerdi.
+        */}
         <FadedExample
-          client:visible
+          client:idle
           title={data.worked.faded.title}
           prompt={data.worked.faded.prompt}
           fields={fadedFields}
         />
-      </div>
-    </section>
-
-    <section class="section" id="akilda-kalsin" aria-labelledby="akilda-kalsin-baslik">
-      <div class="container">
-        <h2 id="akilda-kalsin-baslik">Akılda kalsın</h2>
-        <ul class="grid sticky">
-          {
-            cards.data.sticky.map((fact) => (
-              <li class="card">
-                <span class="eyebrow">{STICKY_KINDS[fact.kind]}</span>
-                <p>{fact.text}</p>
-              </li>
-            ))
-          }
-        </ul>
       </div>
     </section>
 
@@ -476,6 +467,22 @@ const jsonLd = JSON.stringify({
         >
           <p slot="fallback" class="quiz-fallback muted small">Quiz yükleniyor…</p>
         </Quiz>
+      </div>
+    </section>
+
+    <section class="section" id="akilda-kalsin" aria-labelledby="akilda-kalsin-baslik">
+      <div class="container">
+        <h2 id="akilda-kalsin-baslik">Akılda kalsın</h2>
+        <ul class="grid sticky">
+          {
+            cards.data.sticky.map((fact) => (
+              <li class="card">
+                <span class="eyebrow">{STICKY_KINDS[fact.kind]}</span>
+                <p>{fact.text}</p>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
 
@@ -532,24 +539,31 @@ const jsonLd = JSON.stringify({
     background: color-mix(in srgb, var(--bg) 90%, transparent);
   }
 
-  /* Yalnızca geniş ekranda yapışkan; telefonda dikey alan simülasyona kalsın. */
+  /* Bağlantının yüksekliği iki yerde geçer: bağlantının kendisi ve kaydırma payı. Tek yerden değişsin. */
+  :global(html) {
+    --toc-link: 2.75rem;
+  }
+
+  /*
+   * Yalnızca geniş ekranda yapışkan; telefonda dikey alan simülasyona kalsın.
+   * Bulanıklık yalnızca standart adıyla yazılır (gerekçe: Header.astro).
+   */
   @media (min-width: 48rem) {
     .toc {
       position: sticky;
       top: 3.5rem;
       z-index: 40;
       backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
     }
 
     /*
      * Site başlığının altına ikinci bir yapışkan çubuk eklendi. Kaydırma payı
      * ikisini de karşılamalı; yoksa klavyeyle geri gidilirken (Shift+Tab)
      * odaklanan öğe bu çubuğun altında kalır. Değer, çubuğun alt çizgisinin
-     * konumudur: başlık (3,5rem) + bağlantı (2,25rem) + iç pay (2 × 0,4rem) + üst çizgi.
+     * konumudur: başlık (3,5rem) + bağlantı + iç pay (2 × 0,4rem) + iki çizgi.
      */
     :global(html) {
-      --sticky-height: calc(6.55rem + 1px);
+      --sticky-height: calc(3.5rem + var(--toc-link) + 0.8rem + 2px);
     }
   }
 
@@ -570,7 +584,7 @@ const jsonLd = JSON.stringify({
   .toc a {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: var(--toc-link);
     padding: 0 0.75rem;
     border-radius: 999px;
     color: var(--muted);
@@ -597,36 +611,68 @@ const jsonLd = JSON.stringify({
    * gibi bir çapayla açılan sayfada tarayıcı hedefe kaydıktan sonra adalar büyür
    * ve hedef ekranın dışına itilir.
    *
-   * Değerler ilk ziyaretteki (kapı kilitli) adalardan ölçüldü. Yükseklik metnin
-   * satır kırılımına bağlı olduğu için genişliğe göre kademelidir (px, yaklaşık):
-   *   genişlik      360    412    480    587    588    768   1280
-   *   laboratuvar  1730   1690   1570   1580   1465   1375   1375
-   *   quiz         2440   2195   1910   1725   1725   1565   1565
+   * Değerler ilk ziyaretteki (kapı kilitli) adalardan, dar (Inter) ve geniş (DejaVu Sans)
+   * iki sistem yazı tipiyle ölçüldü. Yükseklik metnin satır kırılımına bağlı olduğu için
+   * genişliğe göre kademelidir (px, yaklaşık; dar yazı tipi - geniş yazı tipi):
+   *   genişlik         320        360        412        480        600       1280
+   *   laboratuvar  1940-2030  1725-1805  1690-1725  1570-1615  1410-1465  1375-1380
+   *   quiz         2690-2845  2440-2645  2085-2160  1910-2010  1710-1810  1565-1615
    * Laboratuvar 588 px'te basamak yapar: çizim 520 px'ten darken daha yüksek bir
    * orana geçer ve çizimin iki yanında 68 px pay vardır; kademe sınırı bu yüzden
-   * 36,75rem'dir.
+   * 36,75rem'dir. Quiz 360-390 px arasında basamak yapar (seçenek metinleri birer satır
+   * kısalır), ama basamağın yeri yazı tipine göre değişir; o aralığın kademesi iki
+   * yazı tipinin ortasıdır.
    * Kademeler ölçülenin biraz altında tutulur: fazla ayrılan yer adayla birlikte
-   * geri alınır ve hedefi yapışkan başlığın altına çeker; eksik ayrılan ise hedefi
-   * yalnızca biraz aşağıda bırakır.
-   * Adaların yerleşimi değişirse `tests/e2e/site-layout.spec.ts` uyarır.
+   * geri alınır ve hedefi ekranın üst kenarının (geniş ekranda yapışkan başlığın)
+   * ardına çeker; eksik ayrılan ise hedefi yalnızca biraz aşağıda bırakır.
+   * Adaların yerleşimi değişirse `tests/e2e/site-layout.spec.ts` ve
+   * `tests/e2e/layout-robustness.spec.ts` uyarır.
    */
   .lab-slot {
-    --reserve: 98rem;
+    --reserve: 118rem;
   }
 
   .quiz-fallback {
-    --reserve: 136rem;
+    --reserve: 165rem;
   }
 
-  @media (min-width: 30rem) {
+  @media (min-width: 22.5rem) {
+    .lab-slot {
+      --reserve: 106rem;
+    }
+
     .quiz-fallback {
-      --reserve: 112rem;
+      --reserve: 150rem;
+    }
+  }
+
+  @media (min-width: 24rem) {
+    .quiz-fallback {
+      --reserve: 132rem;
+    }
+  }
+
+  @media (min-width: 26.25rem) {
+    .lab-slot {
+      --reserve: 98rem;
+    }
+  }
+
+  @media (min-width: 28rem) {
+    .quiz-fallback {
+      --reserve: 118rem;
+    }
+  }
+
+  @media (min-width: 35rem) {
+    .quiz-fallback {
+      --reserve: 106rem;
     }
   }
 
   @media (min-width: 36.75rem) {
     .lab-slot {
-      --reserve: 82rem;
+      --reserve: 86rem;
     }
   }
 
@@ -686,6 +732,20 @@ const jsonLd = JSON.stringify({
     visibility: hidden;
   }
 
+  /*
+   * Zorunlu renklerde (Windows karşıtlık temaları) çerçeve rengi de gölge de silinir ve basılı
+   * düğme ötekilerden ayırt edilemez. Seçim sistemin vurgu renkleriyle gösterilir; dış çizgi
+   * kullanılmaz, o odak çerçevesine ayrılmıştır.
+   */
+  @media (forced-colors: active) {
+    .hl-toggles [aria-pressed='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   .formula {
     margin: 0;
     padding: 0.9rem 1.1rem;
@@ -717,8 +777,14 @@ const jsonLd = JSON.stringify({
     margin: 0;
   }
 
+  /* Kart yığınından ya da adım listesinden sonra gelen alt başlık yeni bir bloktur; karta yapışırsa onun alt yazısı gibi okunur. */
+  .prose :is(.stack, .steps) + h3 {
+    margin-top: 1.75rem;
+  }
+
   .assumptions {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
     padding: 0;
     list-style: none;
@@ -829,6 +895,7 @@ const jsonLd = JSON.stringify({
 
   .breaks {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     margin: 0;
   }
@@ -868,6 +935,11 @@ const jsonLd = JSON.stringify({
     flex-wrap: wrap;
     gap: 0.35rem;
     margin-bottom: 0.6rem;
+  }
+
+  /* Etiket önce alt satıra iner; ancak tek başına karttan genişse (iki kat yazıda "Gerçekten bu ilke") kendi içinde kırılır. */
+  .tags .tag {
+    white-space: normal;
   }
 
   .unlocked-tag {

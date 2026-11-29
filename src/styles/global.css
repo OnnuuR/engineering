@@ -40,6 +40,16 @@
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
   --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+
+  /* Site başlığı: tek satır ve alt çizgisi. Yalnızca geniş ekranda yapışkandır (Header.astro). */
+  --header-height: calc(3.5rem + 1px);
+  --header-sticky: 0rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --header-sticky: var(--header-height);
+  }
 }
 
 *,
@@ -65,12 +75,14 @@ html {
    * Kaydırma payı: yapışkan çubukların yüksekliği ve yarım rem. Klavyeyle
    * odaklanan öğe (ve odak çerçevesi) çubukların altında kalmaz.
    *
-   * `--sticky-height` varsayılanı site başlığıdır. Altına başka bir yapışkan
-   * çubuk ekleyen sayfa bu değişkeni büyütür (kavram sayfasının içindekiler
-   * çubuğu). Özelliğin kendisini sayfa stilinde ezmek işe yaramaz: sayfa stilleri
-   * bu dosyadan önce yüklenir ve buradaki kural kazanır.
+   * Varsayılan, site başlığının yapışkan olduğu yerdeki yüksekliğidir
+   * (`--header-sticky`; telefonda sıfır). Altına başka bir yapışkan çubuk ekleyen
+   * sayfa `--sticky-height` değişkenini tanımlar (kavram sayfasının içindekiler
+   * çubuğu). Değişken burada tanımlanmaz: sayfa stilleri bu dosyadan önce yüklenir
+   * ve buradaki kural sayfanınkini ezerdi; aynı nedenle özelliğin kendisini sayfa
+   * stilinde ezmek de işe yaramaz.
    */
-  scroll-padding-top: calc(var(--sticky-height, 3.5rem) + 0.5rem);
+  scroll-padding-top: calc(var(--sticky-height, var(--header-sticky)) + 0.5rem);
 }
 
 body {
