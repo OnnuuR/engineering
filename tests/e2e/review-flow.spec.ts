@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT, finishQuiz, quizOf } from './support/concept';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -6,7 +7,6 @@ import { applyWideText } from './support/wide-text';
  * içeriği, not düğmelerindeki süreler, ağ ve depolama hatalarının ayrı söylenmesi, iki sekmenin
  * aynı kuyruğu görmesi ve eğik çizgisiz adresin çevrim dışı açılması.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 const HOUR = 60 * 60_000;
 
 interface CardContent {
@@ -20,8 +20,6 @@ interface LoggedReview {
   ts: number;
 }
 
-const quizOf = (page: Page) => page.locator('.quiz');
-const item = (page: Page, no: number) => quizOf(page).locator('.items > li').nth(no - 1);
 const enrollButton = (page: Page) => quizOf(page).getByRole('button', { name: 'Tekrar kuyruğuna ekle' });
 const enrollStatus = (page: Page) => quizOf(page).getByRole('status');
 
@@ -32,25 +30,6 @@ const showAnswer = (page: Page) => page.getByRole('button', { name: 'Cevabı gö
 const gradeButton = (page: Page, label: string) => page.getByRole('button', { name: new RegExp(`^${label}`) });
 const doneHeading = (page: Page) => page.getByRole('heading', { name: 'Şimdilik bu kadar' });
 const emptyHeading = (page: Page) => page.getByRole('heading', { name: 'Henüz kart eklemedin' });
-
-async function submit(input: Locator, value: string): Promise<void> {
-  await input.fill(value);
-  await input.press('Enter');
-}
-
-/** Altı maddeyi de doğru cevaplar. Canlı maddenin cevabı sorudaki alan oranından hesaplanır. */
-async function finishQuiz(page: Page): Promise<void> {
-  const quiz = quizOf(page);
-  await quiz.getByRole('button', { name: /Azalır; çünkü/ }).click();
-  const prompt = await item(page, 2).locator('.prompt').innerText();
-  const ratio = Number(/=\s*([\d,]+)/.exec(prompt)?.[1]?.replace(',', '.'));
-  await submit(item(page, 2).getByRole('textbox'), String(ratio * ratio).replace('.', ','));
-  await submit(item(page, 3).getByRole('textbox'), '4');
-  await quiz.getByRole('button', { name: /Yanlıştır; deneylerde/ }).click();
-  await quiz.getByRole('button', { name: 'Sıkıştırılamaz akış', exact: true }).click();
-  await quiz.getByRole('button', { name: /Giriş ile boğaz arasındaki/ }).click();
-  await expect(quiz.locator('.result h3')).toHaveText('6 / 6 doğru');
-}
 
 const cardKeys = async (page: Page): Promise<string[]> =>
   Object.keys((await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, CardContent>);

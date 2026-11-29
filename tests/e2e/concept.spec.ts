@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT, live, openGate, throatSlider } from './support/concept';
 
 /**
  * Kavram sayfasının uçtan uca duman testi: derlenmiş siteye karşı çalışır.
@@ -6,18 +7,9 @@ import { expect, test, type Page } from '@playwright/test';
  * tarayıcıda birbirine gerçekten bağlandığını sınar (adalar arası paylaşılan
  * durum, kalıcılık, tekrar kuyruğu).
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
-const live = (page: Page, id: string) => page.locator(`[data-live="${id}"]`).first();
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
 /** Kilitliyken simülasyon erişilebilirlik ağacında yoktur; bu yüzden rol ile değil CSS ile bulunur. */
 const lockedBench = (page: Page) => page.locator('.bench-inner[inert]');
-
-async function openGate(page: Page, answer: 'Artar' | 'Azalır' | 'Değişmez' = 'Azalır'): Promise<void> {
-  await page.goto(CONCEPT);
-  await page.getByRole('button', { name: answer, exact: true }).click();
-  await expect(throatSlider(page)).toBeEnabled();
-}
 
 test.beforeEach(async ({ page }) => {
   // Kavram başına gösteri animasyonunu beklememek için hareketi azalt: değer doğrudan hedefe atlar.

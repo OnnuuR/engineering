@@ -1,4 +1,20 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  CONCEPT,
+  CONCEPT_ID,
+  demoFinished,
+  expectBenchOnOneScreen,
+  live,
+  markBuildTimeValues,
+  openGate,
+  predict,
+  pressHandle as pressHandleInView,
+  quizItem,
+  seedStorage,
+  speedSlider,
+  STORAGE_KEY,
+  throatSlider,
+} from './support/concept';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -6,15 +22,10 @@ import { applyWideText } from './support/wide-text';
  * öğrencinin kendi vardığı durumun ayrımı, çizimin yanındaki görev satırı, formül vurgusunun
  * çizime taşınması, iki sekme ve dokunmatik kaydırma.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
-const CONCEPT_ID = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
-const STORAGE_KEY = 'atlas.progress.v1';
+
 /** Görevin bekleme süresi 700 ms'dir; bu kadar beklenince tamamlanacak görev tamamlanmıştır. */
 const PAST_DWELL_MS = 1300;
 
-const live = (page: Page, id: string) => page.locator(`[data-live="${id}"]`).first();
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-const speedSlider = (page: Page) => page.getByRole('slider', { name: /Giriş hızı/ });
 const stage = (page: Page) => page.locator('[data-sim-stage]');
 const bench = (page: Page) => page.locator('[data-sim-bench]');
 const counter = (page: Page) => page.locator('.challenges header .tag');
@@ -24,46 +35,19 @@ const taskLine = (page: Page) => page.locator('.toolbar .status');
 const chip = (page: Page, name: string) => page.locator('.presets').getByRole('button', { name, exact: true });
 const cardButton = (page: Page, id: string) => page.locator(`[data-application="${id}"] button`);
 const option = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const quizItem = (page: Page, no: number) => page.locator('.quiz .items > li').nth(no - 1);
 const pinToggle = (page: Page, kind: string) => page.locator(`#formul button[data-hl-toggle="${kind}"]`);
 const showInSim = (page: Page) => page.getByRole('button', { name: 'Simülasyonda gör', exact: true });
 const unpinChip = (page: Page) => page.getByRole('button', { name: /^Vurgu: / });
 
-async function predict(page: Page, answer = 'Azalır'): Promise<void> {
-  await option(page, answer).click();
-  await expect(throatSlider(page)).toBeEnabled();
-}
-
-async function openGate(page: Page): Promise<void> {
-  await page.goto(CONCEPT);
-  await predict(page);
-}
-
-/** Gösteri bitti: kaydırıcının ekran okuyucuya söylenen değeri gösterinin hedefine yazıldı. */
-async function demoFinished(page: Page): Promise<void> {
-  await expect(throatSlider(page)).toHaveAttribute('aria-valuetext', /^20,0\scm²$/, { timeout: 10_000 });
-}
-
-/** Tutamaca sürüklemeden basıp bırakır. */
+/** Tutamaca sürüklemeden basıp bırakır; önce çizimi ekrana getirir. */
 async function pressHandle(page: Page): Promise<void> {
   await stage(page).scrollIntoViewIfNeeded();
-  const box = await page.locator('.handle').boundingBox();
-  if (!box) throw new Error('tutamaç görünmüyor');
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.up();
+  await pressHandleInView(page);
 }
 
 /** Kayıtlı ilerlemeyi sayfa betiklerinden önce yazar; sayfa yenilenince yeniden yazmaz. */
 async function seedProgress(page: Page, progress: Record<string, unknown>): Promise<void> {
-  await page.addInitScript(
-    ([key, value]) => {
-      if (sessionStorage.getItem('test-seeded')) return;
-      sessionStorage.setItem('test-seeded', '1');
-      localStorage.setItem(key as string, value as string);
-    },
-    [STORAGE_KEY, JSON.stringify({ [CONCEPT_ID]: { challenges: [], asks: {}, ...progress } })],
-  );
+  await seedStorage(page, JSON.stringify({ [CONCEPT_ID]: { challenges: [], asks: {}, ...progress } }));
 }
 
 const storedProgress = (page: Page) =>
@@ -72,53 +56,10 @@ const storedProgress = (page: Page) =>
     [STORAGE_KEY, CONCEPT_ID],
   );
 
-/**
- * Derleme anında yazılan canlı değerlerin yerine tanınabilir bir işaret koyar: "betik bu
- * metne dokundu mu?" sorusu, derlenen değer ne olursa olsun sınanabilir.
- */
-async function markBuildTimeValues(page: Page): Promise<void> {
-  await page.route(
-    (url) => url.pathname === CONCEPT,
-    async (route) => {
-      const response = await route.fetch();
-      const html = (await response.text()).replace(/(data-live="v2">)[^<]*</g, '$1DERLEME<');
-      await route.fulfill({ response, body: html });
-    },
-  );
-}
-
 async function expectAllLive(page: Page, id: string, text: string | RegExp): Promise<void> {
   const nodes = await page.locator(`[data-live="${id}"]`).all();
   expect(nodes.length).toBeGreaterThan(1);
   for (const node of nodes) await expect(node).toHaveText(text);
-}
-
-/**
- * Telefonda tuval ekranın en üstüne (site başlığı yapışkansa onun hemen altına) getirilince
- * tuvalin tamamı, iki ana kaydırıcı ve (verildiyse) tuvalin yanındaki öğe aynı ekrandadır;
- * sayfa yana taşmaz.
- */
-async function expectBenchOnOneScreen(page: Page, beside?: Locator): Promise<void> {
-  const covered = await page.evaluate(() => {
-    const header = document.querySelector('.site-header') as HTMLElement;
-    const target = document.querySelector('[data-sim-stage]') as HTMLElement;
-    // Yapışkan başlık ekranın üstünü kaplar; yapışkan değilse kaydırınca ekrandan çıkar.
-    const stuck = ['sticky', 'fixed'].includes(getComputedStyle(header).position) ? header.getBoundingClientRect().height : 0;
-    window.scrollBy({ top: target.getBoundingClientRect().top - stuck - 4, behavior: 'instant' });
-    return stuck;
-  });
-  const viewport = page.viewportSize()?.height ?? 0;
-  expect((await stage(page).boundingBox())?.y).toBeGreaterThanOrEqual(covered);
-  for (const slider of [throatSlider(page), speedSlider(page)]) {
-    const box = await slider.boundingBox();
-    expect(box).not.toBeNull();
-    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport);
-  }
-  await expect(stage(page)).toBeInViewport({ ratio: 1 });
-  await expect(throatSlider(page)).toBeInViewport({ ratio: 1 });
-  await expect(speedSlider(page)).toBeInViewport({ ratio: 1 });
-  if (beside) await expect(beside).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
 
 test.describe('hareket azaltılmış', () => {
@@ -641,6 +582,13 @@ test.describe('animasyonlu', () => {
     await expect(unpinChip(page)).toBeVisible();
     await expect(stage(page)).toBeInViewport({ ratio: 1 }); // yumuşak kaydırma bitti
     await expectBenchOnOneScreen(page, unpinChip(page));
+
+    // Geniş yazı tipinde düğmenin ve görev satırının yazısı kendi içinde kırılır; kaydırıcılar yine ekrandadır.
+    await applyWideText(page);
+    await expectBenchOnOneScreen(page, unpinChip(page));
+    await unpinChip(page).click();
+    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+    await expectBenchOnOneScreen(page, taskLine(page));
   });
 
   test('dokunmatik: kaydırıcının üzerinden başlayan sayfa kaydırması değeri değiştirmez', async ({ page, hasTouch }) => {

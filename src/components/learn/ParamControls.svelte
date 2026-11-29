@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatNumber } from '@/lib/format';
+  import { formatNumber, joinValue } from '@/lib/format';
   import { formatQuantity } from '@/lib/sim/display';
   import { resetParams, setParam, setParams, simParams } from '@/lib/sim/store';
   import type { ParamMeta, SimDefinition } from '@/lib/sim/types';
@@ -38,7 +38,7 @@
     if (typeof value !== 'number') return '';
     const quantity = sim.quantities[param.id];
     if (quantity) return formatQuantity(quantity, value);
-    return param.kind === 'number' ? `${formatNumber(value, param.digits)} ${param.unit}` : '';
+    return param.kind === 'number' ? joinValue({ value: formatNumber(value, param.digits), unit: param.unit }) : '';
   }
 
   /**

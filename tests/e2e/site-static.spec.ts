@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { CONCEPT } from './support/concept';
 
 /** Derleme çıktısının kendisine dair denetimler: formül işaretlemesi ve arama motoru yönergeleri. */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
 test('formüller tek KaTeX sürümüyle üretilir: işaretleme yayımlanan stil dosyasıyla eşleşir', async ({ page, request }) => {
   // İkinci bir KaTeX kopyası (ör. rehype-katex'in kendi bağımlılığı) MDX gövdesini

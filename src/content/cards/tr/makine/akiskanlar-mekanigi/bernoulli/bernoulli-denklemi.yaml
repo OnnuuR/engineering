@@ -50,10 +50,10 @@ quiz:
         label: "Değişmez; çünkü debi sabittir"
     correct: b
     misconception: faster-means-higher-pressure
-    explanation: Su sıkışmaz. Dar kesitten aynı debi geçeceği için hızlanır; hızlanması için arkasındaki basınç önündekinden büyük olmalıdır.
+    explanation: Su pratikte sıkışmaz. Dar kesitten aynı debi geçeceği için hızlanır; hızlanması için arkasındaki basınç önündekinden büyük olmalıdır.
   - id: q2
     type: numeric
-    prompt: "Simülasyondaki şu anki ayarlarınla A₁/A₂ = {{areaRatio}}. Boğazdaki dinamik basınç, giriştekinin kaç katıdır?"
+    prompt: "Simülasyonda A₁/A₂ = {{areaRatio}} iken boğazdaki dinamik basınç, giriştekinin kaç katıdır?"
     answer: { quantity: dynRatio, given: live }
     tolerance: 0.05
     unit: kat

@@ -2,7 +2,7 @@
   import { tick } from 'svelte';
   import { isWithinTolerance, joinValue, parseUserNumber } from '@/lib/format';
   import { getProgress, updateProgress } from '@/lib/progress';
-  import { formatById, formatQuantity, liveTokens } from '@/lib/sim/display';
+  import { formatById, formatQuantity, liveTokens, tokenize } from '@/lib/sim/display';
   import { initSim, simDemoPending, simGateOpen, simQuantities } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import AnswerMark from './AnswerMark.svelte';
@@ -43,7 +43,6 @@
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
   const sim = simKey ? initSim(simKey, simDefaults) : null;
-  const TOKEN = /\{\{\s*([A-Za-z][A-Za-z0-9]*)\s*\}\}/g;
 
   // svelte-ignore state_referenced_locally
   let answers = $state<Record<string, Answer>>(
@@ -76,20 +75,6 @@
   const finished = $derived(answered === items.length);
   /** Kendi cümlen ve kart kaydı: quiz bitince, daha önce bitirildiyse baştan görünür. */
   const showAfter = $derived(finished || lastQuiz !== undefined);
-
-  /** Soru metnini düz metin ve canlı değer parçalarına ayırır ({{id}} belirteçleri). */
-  function segments(text: string): Array<{ text: string } | { live: string }> {
-    const parts: Array<{ text: string } | { live: string }> = [];
-    let cursor = 0;
-    for (const match of text.matchAll(TOKEN)) {
-      const index = match.index ?? 0;
-      if (index > cursor) parts.push({ text: text.slice(cursor, index) });
-      parts.push({ live: match[1] as string });
-      cursor = index + match[0].length;
-    }
-    if (cursor < text.length) parts.push({ text: text.slice(cursor) });
-    return parts;
-  }
 
   // Canlı madde, sayfa metniyle aynı kuralı izler: tahmin kapısı kapalıyken ya da gösteri henüz
   // oynamamışken simülasyon açılış durumundadır (düz boru) ve öğrenci onu görmemiştir. Madde o
@@ -239,7 +224,7 @@
           <p class="prompt" id="{uid}-{item.id}-prompt">
             <span class="no" aria-hidden="true">{index + 1}</span>
             <span>
-              {#each segments(item.prompt) as part}
+              {#each tokenize(item.prompt) as part}
                 {#if 'live' in part}
                   <!-- Dondurulan değer artık simülasyonu izlemez; canlı değer görünümünü de taşımaz. -->
                   <span class:live={!answer.frozen}>{answer.frozen?.[part.live] ?? liveText(part.live)}</span>
@@ -326,9 +311,9 @@
       <h3>{correct} / {items.length} doğru</h3>
       <p class="muted">
         {#if correct === items.length}
-          Hepsi doğru. Asıl sınav birkaç gün sonra: bugün bildiğini o gün de hatırlayacak mısın?
+          Hepsi doğru. Asıl sınav bundan sonra: bugün bildiğini yarın da hatırlayacak mısın?
         {:else}
-          Yanlışlar şimdi öğrendiklerin. Kalıcı olması için birkaç gün sonra yeniden hatırlaman gerekiyor.
+          Yanlışlar şimdi öğrendiklerin. Kalıcı olması için yarın ve sonraki günlerde yeniden hatırlaman gerekiyor.
         {/if}
       </p>
     {:else}

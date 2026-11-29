@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT } from './support/concept';
 
 /**
  * Kavram sayfası şablonunun, sayfa betiğiyle arasındaki sözleşme. Betik
@@ -7,7 +8,6 @@ import { expect, test, type Page } from '@playwright/test';
  * elle konur: sınanan, simülasyon değil şablondur. Formül terimlerinin vurgu
  * düğmeleri de aynı ayrımdadır: şablon yazar, betik açar ve bağlar.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
 const setRootAttributes = (page: Page, attributes: string[]) =>
   page.locator('[data-concept-root]').evaluate((root, names) => {

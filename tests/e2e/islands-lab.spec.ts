@@ -1,17 +1,23 @@
 import { expect, test, type Page } from '@playwright/test';
+import {
+  CONCEPT,
+  CONCEPT_ID,
+  live,
+  markBuildTimeValues,
+  predict,
+  pressHandle,
+  seedStorage,
+  speedSlider,
+  STORAGE_KEY,
+  throatSlider,
+} from './support/concept';
 
 /**
  * Kavram laboratuvarının akışı: tahmin kapısı, gösteri, kartlardaki "Simülasyonda
  * göster" düğmeleri, görevler, kayıtlı ilerleme, sayfa içi bağlantılar ve ada
  * dışındaki canlı metin.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
-const CONCEPT_ID = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
-const STORAGE_KEY = 'atlas.progress.v1';
 
-const live = (page: Page, id: string) => page.locator(`[data-live="${id}"]`).first();
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-const speedSlider = (page: Page) => page.getByRole('slider', { name: /Giriş hızı/ });
 const stage = (page: Page) => page.locator('.stage');
 const counter = (page: Page) => page.locator('.challenges header .tag');
 const cardButton = (page: Page, id: string) => page.locator(`[data-application="${id}"] button`);
@@ -21,23 +27,9 @@ const lockedBench = (page: Page) => page.locator('.bench-inner[inert]');
 const root = (page: Page) => page.locator('[data-concept-root]');
 const a2 = async (page: Page) => Number(await throatSlider(page).inputValue());
 
-async function predict(page: Page, answer = 'Azalır'): Promise<void> {
-  await option(page, answer).click();
-  await expect(throatSlider(page)).toBeEnabled();
-}
-
 /** Gösteri sürerken boğaz alanı bu değerin altına inene dek bekler. */
 async function demoBelow(page: Page, value: number): Promise<void> {
   await expect.poll(() => a2(page), { intervals: [40] }).toBeLessThan(value);
-}
-
-/** Tutamaca sürüklemeden basıp bırakır. */
-async function pressHandle(page: Page): Promise<void> {
-  const box = await page.locator('.handle').boundingBox();
-  if (!box) throw new Error('tutamaç görünmüyor');
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.up();
 }
 
 /**
@@ -47,33 +39,6 @@ async function pressHandle(page: Page): Promise<void> {
 async function settleView(page: Page): Promise<void> {
   await expect(stage(page)).toBeAttached();
   await page.waitForTimeout(500);
-}
-
-/** Kayıtlı ilerlemeyi sayfa betiklerinden önce yazar; sayfa yenilenince yeniden yazmaz. */
-async function seedProgress(page: Page, raw: string): Promise<void> {
-  await page.addInitScript(
-    ([key, value]) => {
-      if (sessionStorage.getItem('test-seeded')) return;
-      sessionStorage.setItem('test-seeded', '1');
-      localStorage.setItem(key as string, value as string);
-    },
-    [STORAGE_KEY, raw],
-  );
-}
-
-/**
- * Derleme anında yazılan canlı değerlerin yerine tanınabilir bir işaret koyar. Böylece
- * "betik bu metne dokundu mu?" sorusu, derlenen değer ne olursa olsun sınanabilir.
- */
-async function markBuildTimeValues(page: Page): Promise<void> {
-  await page.route(
-    (url) => url.pathname === CONCEPT,
-    async (route) => {
-      const response = await route.fetch();
-      const html = (await response.text()).replace(/(data-live="v2">)[^<]*</g, '$1DERLEME<');
-      await route.fulfill({ response, body: html });
-    },
-  );
 }
 
 test.describe('hareket azaltılmış', () => {
@@ -111,7 +76,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('içerikle eşleşmeyen kayıt: kapı cevaplanmamış açılır, bilinmeyen görev ve cevap sayılmaz', async ({ page }) => {
-    await seedProgress(
+    await seedStorage(
       page,
       JSON.stringify({
         [CONCEPT_ID]: {
@@ -141,7 +106,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('bozuk kayıt ilerlemeyi kalıcı olarak kapatmaz: ilk yazma üzerine yazar', async ({ page }) => {
-    await seedProgress(page, '{bozuk');
+    await seedStorage(page, '{bozuk');
     await page.goto(CONCEPT);
     await predict(page);
 
@@ -164,7 +129,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('önceki ziyarette cevaplanan kapıda simülasyon gösterinin bittiği durumda açılır; metin onu hemen izler', async ({ page }) => {
-    await seedProgress(page, JSON.stringify({ [CONCEPT_ID]: { prediction: 'azalir', challenges: [], asks: {} } }));
+    await seedStorage(page, JSON.stringify({ [CONCEPT_ID]: { prediction: 'azalir', challenges: [], asks: {} } }));
     await markBuildTimeValues(page);
     await page.goto(CONCEPT);
     await expect(page.locator('.gate.answered')).toBeVisible();

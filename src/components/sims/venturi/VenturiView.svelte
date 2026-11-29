@@ -84,7 +84,7 @@
   const limit = $derived(pressureLimit(input, result));
 
   const pressure = (pa: number) => joinValue(formatPressure(pa));
-  const speed = (v: number) => `${formatNumber(v, 2)} m/s`;
+  const speed = (v: number) => joinValue({ value: formatNumber(v, 2), unit: 'm/s' });
   /**
    * Kesitlerdeki statik basınca güven: geçerlilik sınırının altındaki değerin üstü çizilir;
    * Ma > 0,3 iken boğaz basıncı imkânsız değil ama yanlıştır, şüpheli diye işaretlenir.
@@ -686,6 +686,8 @@
 
   .alerts {
     display: grid;
+    /* `minmax(0, …)`: uyarı kutusu en uzun sözcüğü ("hesaplanamıyor.") kadar genişlemez; büyütülmüş yazıda sözcük içinden bölünür. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
   }
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT, islandsSettled, stickyBottom } from './support/concept';
 import { enlargeText } from './support/wide-text';
 
 /**
@@ -6,31 +7,13 @@ import { enlargeText } from './support/wide-text';
  * payı, dar ekranda site başlığı, adalar canlanmadan önce ayrılan yer. Bunlar
  * CSS'in ve yerleşimin sonucudur; birim testiyle sınanamaz.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
-
-/** Adalar canlandı ve çizim indi: yerleşim bundan sonra kendiliğinden değişmez. */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('.lab canvas')).toBeAttached();
-  await expect(page.locator('.quiz')).toBeVisible();
-}
-
-/** Ekranın üstüne yapışmış çubukların (site başlığı, varsa içindekiler) alt kenarı; telefonda çubuk yoktur (0). */
-const stickyBottom = (page: Page) =>
-  page.evaluate(() =>
-    Math.max(
-      0,
-      ...Array.from(document.querySelectorAll('.site-header, .toc'))
-        .filter((bar) => getComputedStyle(bar).position === 'sticky')
-        .map((bar) => bar.getBoundingClientRect().bottom),
-    ),
-  );
 
 test.describe('kaydırma payı', () => {
   test.beforeEach(async ({ page }) => {
     // Kaydırma anında bitsin; ölçüm yumuşak kaydırmanın ortasına denk gelmesin.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(CONCEPT);
-    await settled(page);
+    await islandsSettled(page);
   });
 
   test('klavyeyle geri gidilirken odak yapışkan çubukların altında kalmaz', async ({ page }) => {
@@ -187,7 +170,7 @@ test.describe('adalar için ayrılan yer', () => {
     expect(await heightOf(page, '.lab-slot')).toBeGreaterThanOrEqual(reserved.lab);
 
     held.view.resolve();
-    await settled(page);
+    await islandsSettled(page);
     const actual = { lab: await heightOf(page, '.lab'), quiz: await heightOf(page, '.quiz') };
 
     for (const island of ['lab', 'quiz'] as const) {

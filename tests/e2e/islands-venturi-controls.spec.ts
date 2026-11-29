@@ -1,5 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
-import { computeLayout, draggedAreaFraction } from '@/components/sims/venturi/renderer';
+import { draggedAreaFraction } from '@/components/sims/venturi/renderer';
+import {
+  CONCEPT,
+  demoFinished,
+  expectBenchOnOneScreen,
+  layoutOf,
+  live,
+  openGate,
+  speedSlider,
+  throatSlider,
+} from './support/concept';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -7,31 +17,12 @@ import { applyWideText } from './support/wide-text';
  * sürükleme, duraklatma, çizim döngüsünün uyuması, vurgu sabitleme ve ekran
  * okuyucu duyuruları.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 const A1_CM2 = 50;
 const A2_STEP = 0.5;
 
-const live = (page: Page, id: string) => page.locator(`[data-live="${id}"]`).first();
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-const speedSlider = (page: Page) => page.getByRole('slider', { name: /Giriş hızı/ });
 const stage = (page: Page) => page.locator('.stage');
 const preset = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const a2 = async (page: Page) => Number(await throatSlider(page).inputValue());
-
-async function openGate(page: Page): Promise<void> {
-  await page.goto(CONCEPT);
-  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-  await expect(throatSlider(page)).toBeEnabled();
-}
-
-/**
- * Gösteri bitti. Metindeki canlı değer bunu söylemez: gösteri başlayana dek metin zaten
- * gösterinin biteceği durumu gösterir. Kaydırıcının söylenen değeri ise gösteri boyunca
- * yerinde kalır ve bittiği anda hedefe yazılır.
- */
-async function demoFinished(page: Page): Promise<void> {
-  await expect(throatSlider(page)).toHaveAttribute('aria-valuetext', /^20,0\scm²$/, { timeout: 10_000 });
-}
 
 /** Sayfanın istediği animasyon karelerini sayar (yalnızca sayfanın kendi betikleri). */
 async function countFrames(page: Page): Promise<void> {
@@ -61,11 +52,6 @@ async function handleCentre(page: Page): Promise<{ x: number; y: number }> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-async function layoutOf(page: Page) {
-  const box = await page.locator('.stage canvas').evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
-  return computeLayout(box.width, box.height);
-}
-
 const snap = (fraction: number) => Math.round((fraction * A1_CM2) / A2_STEP) * A2_STEP;
 
 /**
@@ -86,26 +72,7 @@ async function expectCanvasAndSlidersTogether(page: Page): Promise<void> {
   });
   expect(order).toEqual([true, true, true]);
 
-  // Tuval ekranın üstüne gelecek şekilde kaydır. Site başlığı telefonda yapışkan değildir ve
-  // sayfayla birlikte kayar; yapışkan olduğu genişlikte tuval onun hemen altına getirilir.
-  const headerBottom = await page.evaluate(() => {
-    const header = document.querySelector('.site-header') as HTMLElement;
-    const target = document.querySelector('.stage') as HTMLElement;
-    const bar = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
-    window.scrollBy({ top: target.getBoundingClientRect().top - bar - 4, behavior: 'instant' });
-    return bar;
-  });
-  const viewport = page.viewportSize()?.height ?? 0;
-  const stageBox = await stage(page).boundingBox();
-  expect(stageBox?.y).toBeGreaterThanOrEqual(headerBottom);
-  for (const slider of [throatSlider(page), speedSlider(page)]) {
-    const box = await slider.boundingBox();
-    expect(box).not.toBeNull();
-    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport);
-  }
-  await expect(stage(page)).toBeInViewport({ ratio: 1 });
-  await expect(throatSlider(page)).toBeInViewport({ ratio: 1 });
-  await expect(speedSlider(page)).toBeInViewport({ ratio: 1 });
+  await expectBenchOnOneScreen(page);
 }
 
 test.describe('hareket azaltılmış', () => {
@@ -340,6 +307,9 @@ test.describe('animasyonlu', () => {
     await demoFinished(page);
     // Animasyon açıkken tuval ile kontrollerin arasına duraklatma düğmesinin satırı girer.
     await expect(page.getByRole('button', { name: 'Akışı duraklat' })).toBeVisible();
+    await expectCanvasAndSlidersTogether(page);
+    // En dar durum: geniş yazı tipinde kullanım ipucu düğmenin yanında dört beş satıra kırılır.
+    await applyWideText(page);
     await expectCanvasAndSlidersTogether(page);
   });
 

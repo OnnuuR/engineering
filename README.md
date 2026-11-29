@@ -51,7 +51,7 @@ Uçtan uca testler için tarayıcı bir kez kurulur:
 pnpm exec playwright install chromium
 ```
 
-Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: aynı senaryolar genişletilmiş metin aralığıyla da koşar. Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır. Stili teste kendin ekleme, `tests/e2e/support/wide-text.ts` içindeki iki yardımcıyı kullan: `applyWideText(page)` metin aralığını genişletir, `enlargeText(page, yüzde)` yazıyı büyütür. İkisi de stil sayfaya uygulanana dek bekler. Hareket azaltılmışken site her stil değişikliğini bir karelik geçişe çevirir; stili ekleyip hemen ölçen test kimi koşuda eski yerleşimi ölçer.
+Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: aynı senaryolar genişletilmiş metin aralığıyla da koşar. Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır. Stili teste kendin ekleme, `tests/e2e/support/wide-text.ts` içindeki iki yardımcıyı kullan: `applyWideText(page)` metin aralığını genişletir, `enlargeText(page, yüzde)` yazıyı büyütür. İkisi de stil sayfaya uygulanana dek bekler. Kavram sayfasını süren ortak adımlar (adres, kaydırıcılar, tahmin kapısını geçmek, quizi bitirmek) `tests/e2e/support/concept.ts` içindedir; spec dosyasına kopyalama. Hareket azaltılmışken site her stil değişikliğini bir karelik geçişe çevirir; stili ekleyip hemen ölçen test kimi koşuda eski yerleşimi ölçer.
 
 `tests/e2e/a11y-axe.spec.ts` her sayfayı ve kavram sayfasının öğrencinin ulaşabildiği durumlarını (kapı kapalı, uyarılar açık, yanlış cevaplar, biten quiz, tekrar kartının iki yüzü) axe-core ile tarar: WCAG 2.2 A ve AA kuralları, iki projede de. Kural kapatılmaz; gerçek ihlal kodda düzeltilir. Yeni bir sayfa ya da ada durumu eklediğinde taramaya da ekle.
 
@@ -117,8 +117,8 @@ tests/unit  tests/e2e
 - **Önce tahmin.** Simülasyon, tahmin sorusu cevaplanana dek kilitlidir. Cevaptan sonra gösteri bir kez oynar; hareket azaltılmışsa tek adımda biter.
 - **Dönüş ziyareti gösterinin bittiği durumda açılır.** Tahmin kayıtlıysa gösteri yeniden oynamaz, simülasyon gösterinin vardığı değerle başlar. Böylece açıklama, çözümlü örnek ve canlı quiz maddesi düz boruyu değil daralmış boruyu anlatır. "Sıfırla" yine düz boruya döner.
 - **Görev, öğrencinin kendi ulaştığı durumda sayılır.** Hedef durum bir hazır ayarla ya da karttaki "Simülasyonda göster" düğmesiyle hazır gelirse görev tamamlanmaz; öğrenci bir değeri değiştirip hedefe kendisi ulaşır. Hazır ayarlar ve kart düğmeleri hiçbir zaman kilitli değildir.
-- **Hedef çizimin yanındadır.** Öğrenci kaydırıcıyı oynatırken o anki görevin kısa hali (içerikteki `short` alanı) ve tamamlanınca kısa bir onay, çizimin hemen yanındaki satırda görünür. Tam hedef, ipucu ve açıklama görev listesinde kalır.
-- **Formül ile çizim bağlıdır.** Formülde bir enerji terimi seçilince "Simülasyonda gör" düğmesi çizime götürür ve aynı renkli öğe öne çıkar; çizimin yanındaki "Vurgu: … ✕" düğmesi vurguyu kaldırır.
+- **Hedef çizimin yanındadır.** Öğrenci kaydırıcıyı oynatırken o anki görevin kısa hali (içerikteki `short` alanı, en çok 28 karakter) ve tamamlanınca kısa bir onay, çizimin hemen yanındaki satırda görünür. Tam hedef, ipucu ve açıklama görev listesinde kalır; cevaplanan görev sorusunun sonucu ve açıklaması da görev tamamlandıktan sonra orada durur.
+- **Formül ile çizim bağlıdır.** Formülde bir enerji terimi seçilince "Simülasyonda gör" düğmesi çizime götürür ve aynı renkli öğe öne çıkar; çizimin yanındaki "Vurgu: … ✕" düğmesi vurguyu kaldırır. Bu düğme görev satırının yerini alır: dar telefonda ikisi birlikte çizim ile kaydırıcıları aynı ekrana sığdırmaz.
 - **Özet quizden sonra gelir.** "Akılda kalsın" quizin altındadır; üstünde dursaydı cevaplar sorularla aynı ekranda olurdu.
 - **İlk tekrar ertesi güne kalır.** Quizden sonra tekrar kuyruğuna eklenen kartın ilk vadesi yaklaşık 20 saat sonradır (`src/lib/srs/scheduler.ts`). Quiz aynı günün geri çağırması sayılır; hemen sorulan kart hafızayı değil az önce okunanı ölçerdi.
 - **Site başlığı yalnızca geniş ekranda yapışkandır** (48rem ve üstü). Telefonda ve büyütülmüş yazıda başlık sayfayla birlikte kayar; yapışkan kalsaydı alt satıra inen menü, gidilen başlığı ve klavyeyle odaklanan denetimi örterdi. İçindekiler şeridi de aynı genişlikten itibaren yapışır.
@@ -155,7 +155,7 @@ Sözleşmenin iki yolu bilinçli olarak ayrıdır: `normalize` kullanıcı etkil
 
 Bu üç adım bugün yetmez. Tek simülasyon Venturi olduğu için genel sayılan katmanın birkaç yeri onu tanıyor; ikinci simülasyonda şunlar da elden geçer:
 
-- **Modelin geçerliliği.** `src/scripts/concept-page.ts` geçersiz ve şüpheli durumu Venturi'nin `cavitating`, `unphysical` ve `compressibilityWarning` büyüklüklerinden okur. Şablon geçersiz durumda yalnızca `p2`, `deltaP` ve `headDrop` canlı değerlerinin üstünü çizer; çözümlü örnekteki model notu kavitasyondan ve Mach sayısından söz eder.
+- **Modelin geçerliliği.** `src/scripts/concept-page.ts` geçersiz ve şüpheli durumu Venturi'nin `cavitating`, `unphysical` ve `compressibilityWarning` büyüklüklerinden okur. Şablon geçersiz durumda yalnızca `p2`, `deltaP` ve `headDrop` canlı değerlerinin üstünü çizer; çözümlü örnekteki model notu da nedeni simülasyonun kendi uyarısına bırakır.
 - **Vurgulanan terimler.** Statik, dinamik ve yükseklik terimleri dört yerde ayrı ayrı yazılıdır: şablondaki `HIGHLIGHT_TERMS`, `src/lib/math/katex-options.ts` içindeki `KATEX_MACROS`, `src/styles/global.css` içindeki `data-hl` renkleri ve Venturi görünümünün kendi vurgu türü (`renderer.ts` içindeki `Highlight`).
 - **Ayrılan yükseklik.** Adalar canlanmadan önce sayfanın zıplamaması için şablonda ayrılan yer (`--reserve`) bu sayfanın laboratuvarı ve quizi ölçülerek yazıldı. Görev ya da quiz maddesi sayısı farklı olan bir kavramda yeniden ölçülür.
 - **Uçtan uca testler.** `tests/e2e` altındaki dosyalar Bernoulli sayfasının adresine ve metinlerine bağlıdır; yeni kavram kendi testlerini ister.
@@ -165,8 +165,8 @@ Bunlar için soyutlama bilinçli olarak yazılmadı: tek örnekten çıkarılan 
 ## Bilinen sınırlar
 
 - Tek kavram hazır (hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
-- Venturi modeli tek boyutlu, daimi ve sıkıştırılamazdır. Geçersiz olduğu yerde (kavitasyon, Ma > 0,3) uyarı verir, sonucu düzeltmez. Çizim, geçersiz bölgede buhar basıncı ya da mutlak sıfır çizgisinde durur; tablodaki değerin üstü çizilir.
+- Venturi modeli tek boyutlu, daimi ve sıkıştırılamazdır. Geçersiz olduğu yerde (kavitasyon, Ma > 0,3) uyarı verir, sonucu düzeltmez. Çizim, geçersiz bölgede buhar basıncı ya da mutlak vakum çizgisinde durur; tablodaki değerin üstü çizilir.
 - "Gerçek akışkan" anahtarındaki kalıcı kayıp temsilidir: giriş-boğaz basınç farkının sabit %10'u. Boru sürtünmesi modellenmez; düz boruda kayıp sıfırdır.
-- Tekrar verisi yalnızca tarayıcı deposundadır (IndexedDB). Tarayıcı verisi silinirse ya da Safari'de site 7 gün hiç açılmazsa kaybolabilir; dışa aktarma ve hesapla eşitleme henüz yok.
+- Tekrar verisi yalnızca tarayıcı deposundadır (IndexedDB). Tarayıcı verisi silinirse ya da Safari'de site 7 gün hiç açılmazsa kaybolabilir; dışa aktarma ve hesapla eşitleme henüz yok. Aynı tarayıcıdaki sekmeler birbirini ezmez: tekrar kuyruğu sekmeye her dönüşte depoyu yeniden okur, görev ve cevap kayıtları yazılmadan önce depodaki güncel haliyle birleştirilir.
 - Tekrar hatırlatması yok. PWA ve TWA yerel bildirim zamanlayamaz; bu, Capacitor aşamasının gerekçesidir.
 - Koyu tema tek temadır. Renkler `src/styles/global.css` içindeki belirteçlerdedir.

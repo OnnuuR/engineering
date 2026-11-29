@@ -1,26 +1,13 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { activate, CONCEPT, openGate, throatSlider } from './support/concept';
 
 /**
  * Kavram laboratuvarının erişilebilirliği: odak yönetimi, canlı bölgeler, kontrollere
  * bağlı açıklamalar, dokunma hedefleri ve kilit iletisinin konumu.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
 const option = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const cardButton = (page: Page, id: string) => page.locator(`[data-application="${id}"] button`);
-
-async function openGate(page: Page): Promise<void> {
-  await page.goto(CONCEPT);
-  await option(page, 'Azalır').click();
-  await expect(throatSlider(page)).toBeEnabled();
-}
-
-/** Klavyeyle etkinleştirir: odaklanıp Enter'a basar. */
-async function activate(page: Page, target: Locator): Promise<void> {
-  await target.focus();
-  await page.keyboard.press('Enter');
-}
 
 const heights = (targets: Locator) =>
   targets.evaluateAll((elements) => elements.map((el) => Math.round(el.getBoundingClientRect().height)));
@@ -173,10 +160,6 @@ test('kilit iletisi kilitli simülasyonun üstünde durur ve kaydırırken ekran
 
 test('formül terimleri klavyeyle de vurgulanır', async ({ page }) => {
   await openGate(page);
-  const toggles = page.locator('button[data-hl-toggle]');
-  // Düğmeler sayfa şablonundadır; şablon onları içerdiği andan itibaren bu test çalışır.
-  test.skip((await toggles.count()) === 0, 'sayfa şablonunda vurgu düğmeleri (data-hl-toggle) yok');
-
   const staticToggle = page.locator('button[data-hl-toggle="static"]');
   const staticTerm = page.locator('.katex [data-hl="static"]').first();
   await expect(staticToggle).toHaveAttribute('aria-pressed', 'false');

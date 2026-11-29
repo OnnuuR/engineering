@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { conditionQuantities, evaluateConditions, type Condition } from '@/lib/sim/conditions';
-import { formatById, liveTokens, renderLiveText } from '@/lib/sim/display';
+import { formatById, liveTokens, renderLiveText, tokenize } from '@/lib/sim/display';
 import { getSim, hasSim } from '@/lib/sim/registry';
 import { VENTURI_A1_CM2, venturiSim } from '@/lib/sim/venturi.sim';
 
@@ -195,5 +195,19 @@ describe('canlı metin', () => {
   it('belirteç kimliklerini çıkarır', () => {
     expect(liveTokens('{{v1}} ve {{ areaRatio }} ama {tek} değil')).toEqual(['v1', 'areaRatio']);
     expect(liveTokens('belirteç yok')).toEqual([]);
+  });
+
+  it('tokenize metni sırayla düz metin ve belirteç parçalarına ayırır; boş parça üretmez', () => {
+    expect(tokenize('{{v1}} ve {{ areaRatio }} ama {tek} değil')).toEqual([
+      { live: 'v1' },
+      { text: ' ve ' },
+      { live: 'areaRatio' },
+      { text: ' ama {tek} değil' },
+    ]);
+    expect(tokenize('belirteç yok')).toEqual([{ text: 'belirteç yok' }]);
+    expect(tokenize('')).toEqual([]);
+    // Doğrulayıcının gördüğü kimlikler ile quizin gösterdiği parçalar aynı dil bilgisinden çıkar.
+    const text = 'A₁/A₂ = {{areaRatio}} iken {{ dynRatio }}';
+    expect(tokenize(text).flatMap((part) => ('live' in part ? [part.live] : []))).toEqual(liveTokens(text));
   });
 });

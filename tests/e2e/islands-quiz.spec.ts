@@ -1,49 +1,23 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  activate,
+  CONCEPT,
+  finishQuiz,
+  live,
+  openGate,
+  quizItem,
+  quizOf,
+  submit,
+  throatSlider,
+} from './support/concept';
 
 /**
  * Geri çağırma adaları (quiz ve "sıra sende"): cevap anının dondurulması, renkten bağımsız
  * doğru/yanlış işareti, odağın ve açıklamaların korunması, tekrar verisinin tembel yüklenmesi
  * ve yenilemeye dayanan kayıt.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
-const live = (page: Page, id: string) => page.locator(`[data-live="${id}"]`).first();
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-const quizOf = (page: Page) => page.locator('.quiz');
-/** Quiz maddesi; `no` sayfadaki sıra numarasıdır (1'den başlar). */
-const item = (page: Page, no: number) => quizOf(page).locator('.items > li').nth(no - 1);
 const enrollButton = (page: Page) => quizOf(page).getByRole('button', { name: 'Tekrar kuyruğuna ekle' });
-
-async function openGate(page: Page): Promise<void> {
-  await page.goto(CONCEPT);
-  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-  await expect(throatSlider(page)).toBeEnabled();
-}
-
-/** Klavyeyle etkinleştirir: odaklanıp Enter'a basar. */
-async function activate(page: Page, target: Locator): Promise<void> {
-  await target.focus();
-  await page.keyboard.press('Enter');
-}
-
-async function submit(input: Locator, value: string): Promise<void> {
-  await input.fill(value);
-  await input.press('Enter');
-}
-
-/** Altı maddeyi de doğru cevaplar. Canlı maddenin cevabı sorudaki alan oranından hesaplanır. */
-async function finishQuiz(page: Page): Promise<void> {
-  const quiz = quizOf(page);
-  await quiz.getByRole('button', { name: /Azalır; çünkü/ }).click();
-  const prompt = await item(page, 2).locator('.prompt').innerText();
-  const ratio = Number(/=\s*([\d,]+)/.exec(prompt)?.[1]?.replace(',', '.'));
-  await submit(item(page, 2).getByRole('textbox'), String(ratio * ratio).replace('.', ','));
-  await submit(item(page, 3).getByRole('textbox'), '4');
-  await quiz.getByRole('button', { name: /Yanlıştır; deneylerde/ }).click();
-  await quiz.getByRole('button', { name: 'Sıkıştırılamaz akış', exact: true }).click();
-  await quiz.getByRole('button', { name: /Giriş ile boğaz arasındaki/ }).click();
-  await expect(quiz.locator('.result h3')).toHaveText('6 / 6 doğru');
-}
 
 /** Tekrar verisi yüklendi mi? Veritabanı açıldı mı, Dexie'yi taşıyan parça sayfaya indi mi? */
 const storageState = (page: Page) =>
@@ -76,8 +50,8 @@ test.beforeEach(async ({ page }) => {
 
 test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async ({ page }) => {
   await openGate(page);
-  const question = item(page, 2).locator('.prompt');
-  const feedback = item(page, 2).locator('.feedback');
+  const question = quizItem(page, 2).locator('.prompt');
+  const feedback = quizItem(page, 2).locator('.feedback');
 
   // Cevaplanana dek soru simülasyonu izler.
   await throatSlider(page).fill('25');
@@ -85,7 +59,7 @@ test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async 
   await throatSlider(page).fill('10');
   await expect(question).toContainText('A₁/A₂ = 5,00');
 
-  await submit(item(page, 2).getByRole('textbox'), '7');
+  await submit(quizItem(page, 2).getByRole('textbox'), '7');
   // Birimsiz oran maddenin birimini alır; sabit cevaplı maddeyle ("4 kat") aynı biçimde.
   await expect(feedback).toContainText('Yanlış. Doğru cevap: 25 kat.');
 
@@ -95,13 +69,13 @@ test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async 
   await expect(question).toContainText('A₁/A₂ = 5,00');
   await expect(feedback).toContainText('Doğru cevap: 25 kat.');
 
-  await submit(item(page, 3).getByRole('textbox'), '3');
-  await expect(item(page, 3).locator('.feedback')).toContainText('Yanlış. Doğru cevap: 4 kat.');
+  await submit(quizItem(page, 3).getByRole('textbox'), '3');
+  await expect(quizItem(page, 3).locator('.feedback')).toContainText('Yanlış. Doğru cevap: 4 kat.');
 });
 
 test('seçenekler doğruyu ve yanlışı renkten bağımsız söyler; odak cevapta kalır', async ({ page }) => {
   await page.goto(CONCEPT);
-  const first = item(page, 1);
+  const first = quizItem(page, 1);
   const wrong = first.getByRole('button', { name: /Artar; çünkü/ });
   const right = first.getByRole('button', { name: /Azalır; çünkü/ });
   const other = first.getByRole('button', { name: /Değişmez; çünkü/ });
@@ -140,8 +114,8 @@ test('tahmin kapısı ve görev sorusu da doğruyu ve yanlışı adıyla söyler
 
 test('sayısal madde: birim ve hata alana bağlıdır, hata canlı bölgeye yazılır; odak korunur', async ({ page }) => {
   await page.goto(CONCEPT);
-  const input = item(page, 3).getByRole('textbox');
-  const region = item(page, 3).locator('[aria-live="polite"]');
+  const input = quizItem(page, 3).getByRole('textbox');
+  const region = quizItem(page, 3).locator('[aria-live="polite"]');
   await expect(input).toHaveAccessibleDescription('kat');
 
   await submit(input, 'dört');
@@ -160,12 +134,12 @@ test('sayısal madde: birim ve hata alana bağlıdır, hata canlı bölgeye yaz�
   await expect(region).toContainText('Doğru.');
 
   // Düğmeyle gönderilince odak düğmede kalır.
-  const live2 = item(page, 2).getByRole('textbox');
-  const button = item(page, 2).getByRole('button', { name: 'Kontrol et' });
+  const live2 = quizItem(page, 2).getByRole('textbox');
+  const button = quizItem(page, 2).getByRole('button', { name: 'Kontrol et' });
   await expect(button).toHaveJSProperty('disabled', true);
   await live2.fill('2');
   await activate(page, button);
-  await expect(item(page, 2).locator('.feedback')).toContainText(/Doğru\.|Yanlış\./);
+  await expect(quizItem(page, 2).locator('.feedback')).toContainText(/Doğru\.|Yanlış\./);
   await expect(button).toBeFocused();
   await expect(button).toHaveAttribute('aria-disabled', 'true');
   await expect(button).toHaveJSProperty('disabled', false);
@@ -207,7 +181,7 @@ test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap göst
 
 test('Dexie ve IndexedDB quiz bitene kadar yüklenmez', async ({ page }) => {
   await page.goto(CONCEPT);
-  await expect(item(page, 1)).toBeVisible();
+  await expect(quizItem(page, 1)).toBeVisible();
   await quizOf(page).scrollIntoViewIfNeeded();
   await page.waitForLoadState('networkidle');
   expect(await storageState(page)).toEqual({ databases: [], chunks: 0 });

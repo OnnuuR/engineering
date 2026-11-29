@@ -46,17 +46,28 @@ export function liveSpan(sim: SimDefinition, quantities: SimQuantities, id: stri
 }
 
 /**
+ * Metni düz metin ve `{{id}}` belirteci parçalarına ayırır. Belirteç dil bilgisinin tek yeri
+ * burasıdır: derleme anındaki işleme, içerik doğrulaması ve quiz aynı parçaları görür.
+ */
+export function tokenize(text: string): Array<{ text: string } | { live: string }> {
+  const parts: Array<{ text: string } | { live: string }> = [];
+  let cursor = 0;
+  for (const match of text.matchAll(TOKEN)) {
+    const index = match.index ?? 0;
+    if (index > cursor) parts.push({ text: text.slice(cursor, index) });
+    parts.push({ live: match[1] as string });
+    cursor = index + match[0].length;
+  }
+  if (cursor < text.length) parts.push({ text: text.slice(cursor) });
+  return parts;
+}
+
+/**
  * İçerik metnini güvenli HTML'e çevirir: metin kaçışlanır, `{{id}}` belirteçleri
  * canlı değer span'larına dönüşür. YAML'daki düz metin alanları için kullanılır.
  */
 export function renderLiveText(text: string, sim: SimDefinition, quantities: SimQuantities): string {
-  let html = '';
-  let cursor = 0;
-  for (const match of text.matchAll(TOKEN)) {
-    const index = match.index ?? 0;
-    html += escapeHtml(text.slice(cursor, index));
-    html += liveSpan(sim, quantities, match[1] as string);
-    cursor = index + match[0].length;
-  }
-  return html + escapeHtml(text.slice(cursor));
+  return tokenize(text)
+    .map((part) => ('live' in part ? liveSpan(sim, quantities, part.live) : escapeHtml(part.text)))
+    .join('');
 }

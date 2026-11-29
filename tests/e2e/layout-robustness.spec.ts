@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT, islandsSettled, predict, speedSlider, stickyBottom, throatSlider } from './support/concept';
 import { applyWideText, enlargeText } from './support/wide-text';
 
 /**
@@ -6,24 +7,10 @@ import { applyWideText, enlargeText } from './support/wide-text';
  * renkler ve parmakla dokunma. Buradaki her test, tek bir makinenin yazı tipinde ve
  * varsayılan yazı boyutunda görünmeyen bir kusuru yakalar.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 const COURSE = '/makine/akiskanlar-mekanigi/';
 
 /** Ölçümden önce geçişler kapatılır: yarım kalmış bir geçişin ortasındaki yerleşim ölçülmesin. */
 const NO_TRANSITIONS = '*, *::before, *::after { transition: none !important; }';
-
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-
-/** Adalar canlandı ve çizim indi: yerleşim bundan sonra kendiliğinden değişmez. */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('.lab canvas')).toBeAttached();
-  await expect(page.locator('.quiz')).toBeVisible();
-}
-
-async function openGate(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-  await expect(throatSlider(page)).toBeEnabled();
-}
 
 /** Sayfa yana kaymıyor: belgenin genişliği görünüm alanını aşmaz. */
 async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
@@ -112,17 +99,6 @@ async function stopsUnderStickyBars(page: Page): Promise<{ stops: number; covere
   return { stops, covered };
 }
 
-/** Ekranın üstüne yapışmış çubukların alt kenarı; yapışkan çubuk yoksa 0. */
-const stickyBottom = (page: Page) =>
-  page.evaluate(() =>
-    Math.max(
-      0,
-      ...Array.from(document.querySelectorAll('.site-header, .toc'))
-        .filter((bar) => getComputedStyle(bar).position === 'sticky')
-        .map((bar) => bar.getBoundingClientRect().bottom),
-    ),
-  );
-
 test.describe('yapışkan çubuklar', () => {
   test.beforeEach(async ({ page }) => {
     // Kaydırma anında bitsin; ölçüm yumuşak kaydırmanın ortasına denk gelmesin.
@@ -135,8 +111,8 @@ test.describe('yapışkan çubuklar', () => {
     test(`telefonda yazı %${percent} büyükken hiçbir çubuk içeriği örtmez`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(CONCEPT);
-      await settled(page);
-      await openGate(page);
+      await islandsSettled(page);
+      await predict(page);
       await enlargeText(page, percent);
 
       const { stops, covered } = await stopsUnderStickyBars(page);
@@ -164,7 +140,7 @@ test.describe('yapışkan çubuklar', () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(CONCEPT);
-      await settled(page);
+      await islandsSettled(page);
     });
 
     test('kaydırma payı iki çubuğun gerçek yüksekliğini karşılar; odak çerçevesi de örtülmez', async ({ page }) => {
@@ -176,7 +152,7 @@ test.describe('yapışkan çubuklar', () => {
       // Pay, çubukların alt kenarından odak çerçevesi kadar (3 px + 2 px) fazladır.
       expect(padding).toBeGreaterThanOrEqual(bars + 5);
 
-      await openGate(page);
+      await predict(page);
       const { stops, covered } = await stopsUnderStickyBars(page);
       expect(stops).toBeGreaterThan(30);
       expect(covered).toEqual([]);
@@ -277,12 +253,23 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
       test(`${width} px, yazı %${percent}: kavram sayfası ve tekrar kartı yana taşmaz`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await page.goto(CONCEPT);
-        await settled(page);
+        await islandsSettled(page);
         await enlargeText(page, percent);
         await expectNoSidewaysScroll(page, 'tahmin kapısı kapalı');
 
-        await openGate(page);
+        await predict(page);
         await expectNoSidewaysScroll(page, 'simülasyon açık');
+
+        // Kavitasyon ve kalıcı kayıp: en uzun uyarılar ve tablodaki gizli "(model geçersiz)" metinleri.
+        await throatSlider(page).fill('2');
+        await speedSlider(page).fill('6');
+        await page.locator('.controls summary').click();
+        await page.getByLabel(/Gerçek akışkan/).check();
+        await expect(page.locator('.alerts')).toContainText('Kalıcı kayıp hesaplanamıyor.');
+        await expectNoSidewaysScroll(page, 'kavitasyon ve kalıcı kayıp');
+        // Sonraki adımlar sayfanın örnek durumuyla sürer.
+        await page.getByRole('button', { name: 'Sıfırla', exact: true }).click();
+        await throatSlider(page).fill('20');
 
         // "Sıra sende": yanlış bir alan, açık bir ipucu.
         const faded = page.locator('.faded');
@@ -327,7 +314,7 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
     test(`${width} px: quiz yanlış cevaplanınca sayfa yana taşmaz; metin genişleyince de`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto(CONCEPT);
-      await settled(page);
+      await islandsSettled(page);
       // Cevaplanmamış kartlar da sütunlarından geniş değildir (sağ kenarda sayfa payı kalır).
       const column = await page.locator('.quiz').evaluate((quiz) => quiz.getBoundingClientRect().right);
       const cards = await page.locator('.quiz .items > li').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
@@ -352,7 +339,7 @@ test.describe('klavye', () => {
   // kapalı ilk alan atlanır ve odak henüz çalışmayan "İpucu" düğmesine düşerdi.
   test('Tab ile inen öğrenci "Sıra sende"nin ilk cevap alanına ulaşır', async ({ page }) => {
     await page.goto(CONCEPT);
-    await settled(page);
+    await islandsSettled(page);
     const first = page.locator('.faded').getByRole('textbox').first();
     // Ada, ekrana girmeden canlanır: sayfa hiç kaydırılmadı.
     await expect(first).not.toBeInViewport();
@@ -369,7 +356,7 @@ test.describe('klavye', () => {
 
   test('yazı alanlarında odak, öteki denetimlerle aynı çerçeveyi alır', async ({ page }) => {
     await page.goto(CONCEPT);
-    await settled(page);
+    await islandsSettled(page);
     const ring = (selector: string) =>
       page.evaluate((query) => {
         const style = getComputedStyle(document.querySelector(query) as Element);
@@ -402,8 +389,8 @@ test.describe('zorunlu renkler', () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await page.goto(CONCEPT);
-    await settled(page);
-    await openGate(page);
+    await islandsSettled(page);
+    await predict(page);
   });
 
   /** Sistem renginin (Highlight, Canvas…) bu temadaki karşılığı. */
@@ -508,7 +495,7 @@ test.describe('adalar için ayrılan yer', () => {
       const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-fallback') };
 
       held.resolve();
-      await settled(page);
+      await islandsSettled(page);
       const actual = { lab: await heightOf(page, '.lab'), quiz: await heightOf(page, '.quiz') };
 
       for (const island of ['lab', 'quiz'] as const) {

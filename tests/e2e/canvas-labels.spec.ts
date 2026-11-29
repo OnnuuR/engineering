@@ -1,6 +1,16 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { computeLayout, type Layout } from '@/components/sims/venturi/renderer';
+import type { Layout } from '@/components/sims/venturi/renderer';
 import { PROFILE } from '@/lib/physics/venturi';
+import {
+  canvas,
+  layoutOf,
+  openGateAfterDemo,
+  pixels,
+  speedSlider,
+  stationX,
+  throatSlider,
+  type Rgba,
+} from './support/concept';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -12,28 +22,16 @@ import { applyWideText } from './support/wide-text';
  * `measureText` genişletilir. Çizim etiketleri ölçerek yerleştirir: daha geniş bir yazı tipinde
  * vereceği kararları burada verir, kaydedilen kutular da aynı (geniş) ölçüyle hesaplanır.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 /**
  * Tuvaldeki etiketlerde DejaVu Sans (CI'daki sistem yazı tipi) Inter'den %10-30 geniştir. Bu katsayıyla
  * Inter, DejaVu kadar; DejaVu ise yaygın arayüz yazı tiplerinin hepsinden geniş ölçülür.
  */
 const WIDEN = 1.25;
 
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-const speedSlider = (page: Page) => page.getByRole('slider', { name: /Giriş hızı/ });
-const canvas = (page: Page) => page.locator('.stage canvas');
 const preset = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const fluid = (page: Page, name: string) => page.locator('label.segment', { hasText: name }).click();
 const alerts = (page: Page) => page.locator('.alerts');
 const status = (page: Page) => page.locator('.view > [role="status"]');
-
-async function openGate(page: Page): Promise<void> {
-  await page.goto(CONCEPT);
-  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-  // Gösteri, çizim ekrana girince oynar; hareket azaltılmışken boğazı doğrudan 20 cm²'ye getirir.
-  await canvas(page).scrollIntoViewIfNeeded();
-  await expect(throatSlider(page)).toHaveValue('20');
-}
 
 async function openAdvanced(page: Page): Promise<void> {
   const details = page.locator('.controls details');
@@ -132,11 +130,6 @@ const frameOf = (page: Page): Promise<Frame> =>
 /** Çizilen yazılar (birim boşluğu sıradan boşluğa çevrilmiş). */
 const textsOf = async (page: Page) => (await frameOf(page)).texts.map((item) => item.text.replace(' ', ' '));
 
-async function layoutOf(page: Page): Promise<Layout> {
-  const box = await canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
-  return computeLayout(box.width, box.height);
-}
-
 /** Karedeki çakışmalar: yazı-yazı, yazı-sütun ve tuvalin yan kenarından taşma. */
 function collisions(frame: Frame, layout: Layout): string[] {
   const overlap = (a: Frame['bars'][number], b: Frame['bars'][number], slack: number) =>
@@ -152,38 +145,14 @@ function collisions(frame: Frame, layout: Layout): string[] {
   return found;
 }
 
-type Rgba = [number, number, number, number];
-
-/** Tuvalden bir dikdörtgenin pikselleri (CSS pikseli koordinatlarıyla; satır satır). */
-async function pixels(page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> {
-  return canvas(page).evaluate(
-    (el, area) => {
-      const k = (el as HTMLCanvasElement).width / el.clientWidth;
-      const ctx = (el as HTMLCanvasElement).getContext('2d');
-      if (!ctx) throw new Error('tuval bağlamı yok');
-      const { data } = ctx.getImageData(
-        Math.round(area.x * k),
-        Math.round(area.y * k),
-        Math.max(1, Math.round(area.width * k)),
-        Math.max(1, Math.round(area.height * k)),
-      );
-      const out: [number, number, number, number][] = [];
-      for (let i = 0; i < data.length; i += 4) {
-        out.push([data[i] as number, data[i + 1] as number, data[i + 2] as number, data[i + 3] as number]);
-      }
-      return out;
-    },
-    { x, y, width, height },
-  );
-}
-
 const isOrange = (pixel: Rgba) =>
   pixel[3] > 200 && [255, 157, 77].every((channel, i) => Math.abs((pixel[i] as number) - channel) <= 28); // --c-dynamic
 
-const stationX = (layout: Layout, station: number) => layout.pipeLeft + station * (layout.pipeRight - layout.pipeLeft);
-
 /** Verilen kesitteki hız okunun boru ekseni üzerindeki boyu [CSS px]. */
 async function arrowLength(page: Page, layout: Layout, station: number): Promise<number> {
+  // Çizim döngüsü tuval ekranda değilken uyur; telefonda bir hazır ayara dokunmak tuvali ekranın
+  // dışına kaydırır ve ölçülen kare eski durumda kalırdı.
+  await canvas(page).scrollIntoViewIfNeeded();
   const centre = stationX(layout, station);
   const reach = (layout.pipeRight - layout.pipeLeft) * 0.12;
   const row = await pixels(page, centre - reach, layout.centerY - 0.5, reach * 2, 1);
@@ -235,7 +204,7 @@ for (const width of [320, 360]) {
   test(`${width} px'lik telefonda, daha geniş bir yazı tipiyle de tuvaldeki yazılar çakışmaz`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await recordCanvas(page, WIDEN);
-    await openGate(page);
+    await openGateAfterDemo(page);
     for (const [name, enter] of Object.entries(CROWDED)) {
       await preset(page, 'Düz boru');
       await enter(page);
@@ -253,7 +222,7 @@ for (const width of [320, 360]) {
 test('geniş tuvalde hiçbir yazı sıkıştırılmaz ve çakışmaz', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await recordCanvas(page, WIDEN);
-  await openGate(page);
+  await openGateAfterDemo(page);
   for (const [name, enter] of Object.entries(CROWDED)) {
     await preset(page, 'Düz boru');
     await enter(page);
@@ -271,7 +240,7 @@ test('geniş tuvalde hiçbir yazı sıkıştırılmaz ve çakışmaz', async ({ 
 
 test('tuvalde her kesitin hızı yazar; Ma > 0,3 iken boğazın yanında uyarı çıkar', async ({ page }) => {
   await recordCanvas(page);
-  await openGate(page);
+  await openGateAfterDemo(page);
   // Gösteri sonu: v₂ = 2 · 50/20 = 5 m/s.
   await expect.poll(() => textsOf(page)).toEqual(expect.arrayContaining(['2,00 m/s', '5,00 m/s', '12,5 kPa', '39,5 kPa']));
   expect((await textsOf(page)).some((text) => text.startsWith('Ma'))).toBe(false);
@@ -286,7 +255,7 @@ test('tuvalde her kesitin hızı yazar; Ma > 0,3 iken boğazın yanında uyarı 
 
 test('toplam basınç çizgisinin etiketi formüldeki terimlerin rengindedir', async ({ page }) => {
   await recordCanvas(page);
-  await openGate(page);
+  await openGateAfterDemo(page);
   await expect.poll(() => textsOf(page)).toContain('½ρv²');
   const colour = async (text: string) => (await frameOf(page)).texts.find((item) => item.text === text)?.color;
   expect(await colour('p')).toBe('#6aa8ff'); // --c-static
@@ -300,7 +269,7 @@ test('toplam basınç çizgisinin etiketi formüldeki terimlerin rengindedir', a
 
 test('buhar basıncı tanımsız akışkanda sınır çizgisinin adı "mutlak vakum"dur', async ({ page }) => {
   await recordCanvas(page);
-  await openGate(page);
+  await openGateAfterDemo(page);
   await fluid(page, 'Yağ');
   await throatSlider(page).fill('2');
   await speedSlider(page).fill('6');
@@ -310,7 +279,7 @@ test('buhar basıncı tanımsız akışkanda sınır çizgisinin adı "mutlak va
 });
 
 test('durağan gösterimde boğaz daralırken giriş oku kısalmaz, boğaz oku uzar', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   const layout = await layoutOf(page);
   const inlet = () => arrowLength(page, layout, PROFILE.station1);
   const throat = () => arrowLength(page, layout, PROFILE.station2);
@@ -331,7 +300,7 @@ test('durağan gösterimde boğaz daralırken giriş oku kısalmaz, boğaz oku u
 
 test.describe('kalıcı kayıp', () => {
   test('gösteri sonunda 1,05 kPa yazar ve neyin yüzdesi olduğunu söyler', async ({ page }) => {
-    await openGate(page);
+    await openGateAfterDemo(page);
     await enableLoss(page);
     // ½·1000·(5² − 2²) = 10,5 kPa; %10'u 1,05 kPa. Tabloda çıkış 49,0 kPa görünür.
     await expect(alerts(page)).toContainText(/Kalıcı kayıp 1,05\s?kPa \(giriş-boğaz basınç farkının %10'u\)\./);
@@ -341,7 +310,7 @@ test.describe('kalıcı kayıp', () => {
   });
 
   test('model geçersizken kayıp sayı olarak verilmez; çıkış değerleri de geçersiz işaretlenir', async ({ page }) => {
-    await openGate(page);
+    await openGateAfterDemo(page);
     // A₂ = 5,5 cm²: kavitasyon başlamıştır; kayıp açılınca çıkış 33,7 kPa ile sınırın üstünde kalır.
     await throatSlider(page).fill('5.5');
     await enableLoss(page);
@@ -364,7 +333,7 @@ test.describe('kalıcı kayıp', () => {
   });
 
   test('Ma > 0,3 iken kayıptan türeyen çıkış değerleri de şüpheli işaretlenir', async ({ page }) => {
-    await openGate(page);
+    await openGateAfterDemo(page);
     await preset(page, 'Hızlı hava');
     await expect(page.locator('td.doubtful')).toHaveCount(1);
     await enableLoss(page);
@@ -376,7 +345,7 @@ test.describe('kalıcı kayıp', () => {
   });
 
   test('anahtarın açıklaması difüzörü ve kalıcı kaybı tanımlar', async ({ page }) => {
-    await openGate(page);
+    await openGateAfterDemo(page);
     await openAdvanced(page);
     await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toHaveAccessibleDescription(
       /Boğazdan sonra genişleyen bölümde \(difüzör\).*geri kazanılamaz; buna kalıcı kayıp denir/,
@@ -385,7 +354,7 @@ test.describe('kalıcı kayıp', () => {
 });
 
 test('Mach uyarısı kısaltmayı açar', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   await preset(page, 'Hızlı hava');
   const alert = alerts(page).locator('.alert--warn');
   await expect(alert).toHaveText(/^Ma = 0,44 > 0,3\./);
@@ -393,7 +362,7 @@ test('Mach uyarısı kısaltmayı açar', async ({ page }) => {
 });
 
 test('açıklama dört girdili bir listedir; her girdi görsel anahtarıyla başlar', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   const legend = page.locator('.legend');
   await expect(legend).toHaveRole('list');
   await expect(legend.getByRole('listitem')).toHaveText([
@@ -405,7 +374,7 @@ test('açıklama dört girdili bir listedir; her girdi görsel anahtarıyla baş
 });
 
 test('canlı quiz maddesinin doğru cevabı formüldeki sayıdır: 2,50² = 6,25', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   const item = page.locator('.quiz .items > li').nth(1);
   await expect(item.locator('.prompt')).toContainText('A₁/A₂ = 2,50');
   const input = item.getByRole('textbox');
@@ -415,7 +384,7 @@ test('canlı quiz maddesinin doğru cevabı formüldeki sayıdır: 2,50² = 6,25
 });
 
 test('geri gelen ziyaretçiye sayfa açılışında simülasyon özeti okunmaz', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   await page.reload();
   // Kapı açıktır (tahmin kayıtlı): duyuru bölgesi ekran okuyucuya açıktır ama boş kalır.
   await expect(throatSlider(page)).toBeEnabled();
@@ -434,7 +403,7 @@ test.describe('okuma tablosu', () => {
     page.locator('.readout').evaluate((el) => (el.querySelector('table') as HTMLElement).scrollWidth - el.clientWidth);
 
   async function enterCavitationWithLoss(page: Page): Promise<void> {
-    await openGate(page);
+    await openGateAfterDemo(page);
     await throatSlider(page).fill('2');
     await speedSlider(page).fill('6');
     await enableLoss(page);
@@ -467,7 +436,7 @@ test.describe('okuma tablosu', () => {
   for (const wide of [false, true]) {
     test(`360 px ekranda değer ile birimi aynı satırda kalır${wide ? ' (geniş metin)' : ''}`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });
-      await openGate(page);
+      await openGateAfterDemo(page);
       if (wide) await applyWideText(page);
       const cell = page.locator('tr.row-static td').first();
       await expect(cell).toHaveText(/^50,0\s?kPa$/);
@@ -488,7 +457,7 @@ test.describe('zorlanmış renkler', () => {
   test.use({ forcedColors: 'active' });
 
   test('sahne kendi koyu zeminini korur; açıklamadaki renk anahtarları görünür kalır', async ({ page }) => {
-    await openGate(page);
+    await openGateAfterDemo(page);
     const stage = page.locator('.stage');
     expect(await stage.evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe('none');
     // Tema zemini açık renge çevirseydi tuvalin beyaz çizgileri ve etiketleri görünmez olurdu.

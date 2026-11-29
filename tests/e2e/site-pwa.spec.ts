@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT } from './support/concept';
 
 /**
  * Kurulu uygulamanın (PWA, Android paketi) çevrim dışı davranışı: manifestin
  * gösterdiği adresler ön-önbellekten açılır, cihazda olmayan adres açıklayıcı
  * sayfaya düşer, formül yazı tipleri ağ olmadan yüklenir.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 const OFFLINE_HEADING = 'Çevrim dışısın';
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });

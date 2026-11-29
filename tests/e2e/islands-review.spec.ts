@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { activate } from './support/concept';
 
 /**
  * Tekrar oturumu: not düğmelerindeki süreler, "Tekrar" denen kartın kendiliğinden geri
@@ -20,12 +21,6 @@ const back = (page: Page) => page.locator('.back');
 const showAnswer = (page: Page) => page.getByRole('button', { name: 'Cevabı göster' });
 const gradeButton = (page: Page, label: string) => page.getByRole('button', { name: new RegExp(`^${label}`) });
 const doneHeading = (page: Page) => page.getByRole('heading', { name: 'Şimdilik bu kadar' });
-
-/** Klavyeyle etkinleştirir: odaklanıp Enter'a basar. */
-async function activate(page: Page, target: Locator): Promise<void> {
-  await target.focus();
-  await page.keyboard.press('Enter');
-}
 
 /**
  * Saati kurar ve kuyruğa `count` kart ekler. Kartlar quiz yerine doğrudan depoya yazılır:

@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT } from './support/concept';
 import { applyWideText } from './support/wide-text';
 
 /**
  * Yazı tipinden bağımsız yerleşim: metin genişleyince (geniş bir sistem yazı tipi
  * ya da kullanıcının metin aralığı ayarı) hiçbir sayfa yana kaymaz.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 const PAGES = ['/', '/makine/', '/makine/akiskanlar-mekanigi/', '/makine/akiskanlar-mekanigi/bernoulli/', CONCEPT, '/tekrar/', '/cevrimdisi/', '/boyle-bir-sayfa-yok/'];
 
 /** Görünüm alanının sağına taşan ilk metin parçaları; boş dizi taşma olmadığını gösterir. */

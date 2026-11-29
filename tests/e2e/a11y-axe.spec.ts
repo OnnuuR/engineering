@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { CONCEPT, speedSlider, submit, throatSlider } from './support/concept';
 
 /**
  * Erişilebilirlik taraması (axe-core): adlar, roller, iç içe etkileşimli öğeler, etiketler,
@@ -14,7 +15,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * gerçekten oluştuğu taramadan önce doğrulanır; yoksa metni değişen bir sayfada tarama sessizce
  * yanlış durumu ölçerdi.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 const REVIEW = '/tekrar/';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const DAY = 24 * 60 * 60 * 1000;
@@ -41,8 +41,6 @@ const PAGES = builtPages();
 /** Durumları aşağıda tek tek taranan etkileşimli sayfalar. */
 const SCANNED_BY_STATE = [CONCEPT, REVIEW];
 
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-const speedSlider = (page: Page) => page.getByRole('slider', { name: /Giriş hızı/ });
 const quizItems = (page: Page) => page.locator('.quiz .items > li');
 const fadedFields = (page: Page) => page.locator('.faded ol > li');
 
@@ -89,11 +87,6 @@ async function openGate(page: Page, prediction = 'Azalır'): Promise<void> {
   await page.locator('[data-sim-stage]').scrollIntoViewIfNeeded();
   await expect(throatSlider(page)).toBeEnabled();
   await expect(throatSlider(page)).not.toHaveValue(initial);
-}
-
-async function submit(input: Locator, value: string): Promise<void> {
-  await input.fill(value);
-  await input.press('Enter');
 }
 
 /**

@@ -1,8 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { chartDrop, computeLayout, handlePosition, type Layout } from '@/components/sims/venturi/renderer';
+import { chartDrop, handlePosition, type Layout } from '@/components/sims/venturi/renderer';
 import { chartScale, positionOf, requiredZoom } from '@/components/sims/venturi/scale';
 import { PROFILE, pressureFloor, solveVenturi, type VenturiInput } from '@/lib/physics/venturi';
 import { toVenturiInput, type VenturiParams } from '@/lib/sim/venturi.sim';
+import {
+  canvas,
+  CONCEPT,
+  layoutOf,
+  openGateAfterDemo,
+  pixels,
+  stationX,
+  throatSlider,
+  type Rgba,
+} from './support/concept';
 
 /**
  * Venturi tuvalinin çizimi: piksel okuyarak sınanır. Beklenen konumlar, çizimin
@@ -12,53 +22,11 @@ import { toVenturiInput, type VenturiParams } from '@/lib/sim/venturi.sim';
  * Duraklatma testi dışında hareket azaltılmıştır: parçacık yerine sabit oklar çizilir,
  * ölçek geçişleri animasyonsuzdur; böylece okunan pikseller kararlıdır.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
-type Rgba = [number, number, number, number];
-
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
-const canvas = (page: Page) => page.locator('.stage canvas');
 const preset = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 
 const WATER: VenturiParams = { fluid: 'water', v1: 2, a2: 50, p1: 50_000, loss: false };
 const CARBURETOR: VenturiParams = { fluid: 'air', v1: 4, a2: 5, p1: 0, loss: false };
-
-async function openGate(page: Page): Promise<void> {
-  await page.goto(CONCEPT);
-  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-  // Gösteri, çizim ekrana girince oynar; hareket azaltılmışken boğazı doğrudan 20 cm²'ye getirir.
-  await canvas(page).scrollIntoViewIfNeeded();
-  await expect(throatSlider(page)).toHaveValue('20');
-}
-
-/** Tuvalin CSS boyutundan, çizimin kullandığı yerleşim. */
-async function layoutOf(page: Page): Promise<Layout> {
-  const box = await canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
-  return computeLayout(box.width, box.height);
-}
-
-/** Tuvalden bir dikdörtgenin pikselleri (CSS pikseli koordinatlarıyla; satır satır). */
-async function pixels(page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> {
-  return canvas(page).evaluate(
-    (el, rect) => {
-      const k = (el as HTMLCanvasElement).width / el.clientWidth;
-      const ctx = (el as HTMLCanvasElement).getContext('2d');
-      if (!ctx) throw new Error('tuval bağlamı yok');
-      const { data } = ctx.getImageData(
-        Math.round(rect.x * k),
-        Math.round(rect.y * k),
-        Math.max(1, Math.round(rect.width * k)),
-        Math.max(1, Math.round(rect.height * k)),
-      );
-      const out: [number, number, number, number][] = [];
-      for (let i = 0; i < data.length; i += 4) {
-        out.push([data[i] as number, data[i + 1] as number, data[i + 2] as number, data[i + 3] as number]);
-      }
-      return out;
-    },
-    { x, y, width, height },
-  );
-}
 
 const share = (list: Rgba[], test: (pixel: Rgba) => boolean) => list.filter(test).length / list.length;
 const near = (target: [number, number, number], tolerance = 28) => (pixel: Rgba) =>
@@ -78,7 +46,6 @@ function chartY(layout: Layout, input: VenturiInput): (pa: number) => number {
   return (pa) => layout.topY + positionOf(pa, scale) * (layout.clipY - layout.topY);
 }
 
-const stationX = (layout: Layout, station: number) => layout.pipeLeft + station * (layout.pipeRight - layout.pipeLeft);
 
 /** Göreli parlaklık ve kontrast (WCAG); tuval pikseli sahne zemininin üstüne bindirilir. */
 function luminance([r, g, b, a]: Rgba): number {
@@ -99,7 +66,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('tuval, piksel boyutuyla aynı CSS kutusuna çizilir; tutamaç çizilen duvarın üstündedir', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   await expect
     .poll(() =>
       canvas(page).evaluate((el) => {
@@ -125,7 +92,7 @@ test('tuval, piksel boyutuyla aynı CSS kutusuna çizilir; tutamaç çizilen duv
 });
 
 test('vakumda boğaz sütunu turuncu kalır: atmosferin altı dolguyla kapatılmaz', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   await preset(page, 'Karbüratör');
   const layout = await layoutOf(page);
   const input = toVenturiInput(CARBURETOR);
@@ -143,7 +110,7 @@ test('vakumda boğaz sütunu turuncu kalır: atmosferin altı dolguyla kapatılm
 });
 
 test('kavitasyonda grafik buhar basıncında durur: sınır çizgisi var, altında sütun yok', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   await throatSlider(page).fill('2');
   const layout = await layoutOf(page);
   const input = toVenturiInput({ ...WATER, a2: 2 });
@@ -166,7 +133,7 @@ test('kavitasyonda grafik buhar basıncında durur: sınır çizgisi var, altın
 });
 
 test('ρgz terimine dokununca çizim soluklaşmaz; boru ekseni yeşille gösterilir', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   const layout = await layoutOf(page);
   const y = chartY(layout, toVenturiInput({ ...WATER, a2: 20 }));
   const bar = { x: stationX(layout, PROFILE.station1), y: (y(0) + y(50_000)) / 2 };
@@ -185,7 +152,7 @@ test('ρgz terimine dokununca çizim soluklaşmaz; boru ekseni yeşille gösteri
 });
 
 test('boğazdaki hız okunun koyu kılıfı vardır: açık dolguya karşı en az 3:1 kontrast', async ({ page }) => {
-  await openGate(page);
+  await openGateAfterDemo(page);
   await preset(page, 'Venturimetre');
   const layout = await layoutOf(page);
   const x = stationX(layout, PROFILE.station2);
@@ -229,7 +196,7 @@ test('akış duraklatılınca parçacıkların yerini hız okları alır', async
 
 test('en dar telefonda "çıkış" etiketi tuvalden taşmaz', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await openGate(page);
+  await openGateAfterDemo(page);
   const layout = await layoutOf(page);
   expect(layout.width).toBeLessThan(300);
   const y = layout.centerY + layout.maxRadius + 14;

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { CONCEPT, openGate, throatSlider } from './support/concept';
 
 /**
  * Kavram metninin sayfanın geri kalanıyla tutarlılığı. Metin elle yazılır ve
@@ -6,9 +7,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * gerçekten öyle olmasıdır: giriş cümlesi tahmin sorusunu boşa çıkarmaz, adı
  * anılan kontrol söylenen yerdedir, modelin tablosu metindeki iddiayı doğrular.
  */
-const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
-const throatSlider = (page: Page) => page.getByRole('slider', { name: /Boğaz kesit alanı/ });
 /** Etiketin parantez içindeki açıklaması değişebilir; metin kontrolü yalnızca adıyla anar. */
 const lossSwitch = (page: Page) => page.getByLabel('Gerçek akışkan');
 const advanced = (page: Page) => page.getByText('Gelişmiş', { exact: true });
@@ -20,12 +19,6 @@ async function numberIn(cell: Locator): Promise<number> {
   const value = Number(text.replace('−', '-').replace(/[^\d,-]/g, '').replace(',', '.'));
   if (!Number.isFinite(value)) throw new Error(`sayı okunamadı: "${text}"`);
   return value;
-}
-
-async function openGate(page: Page): Promise<void> {
-  await page.goto(CONCEPT);
-  await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-  await expect(throatSlider(page)).toBeEnabled();
 }
 
 test.beforeEach(async ({ page }) => {
