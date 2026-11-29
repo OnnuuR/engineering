@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { enlargeText } from './support/wide-text';
 
 /**
  * Sayfa iskeletinin tarayıcıda ölçülen davranışı: yapışkan çubuklar ve kaydırma
@@ -110,9 +111,7 @@ test.describe('telefon genişliğinde site başlığı', () => {
     test(`yazı iki katına büyütülünce ${path} yana taşmaz`, async ({ page }) => {
       await page.goto(path);
       // Sistem yazı ölçeğinin (Android, metin yakınlaştırması) kaba karşılığı.
-      await page.evaluate(() => {
-        document.documentElement.style.fontSize = '200%';
-      });
+      await enlargeText(page, 200);
       const { scrollWidth, clientWidth, navRight } = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { computeLayout, draggedAreaFraction } from '@/components/sims/venturi/renderer';
-import { WIDE_TEXT } from './support/wide-text';
+import { applyWideText } from './support/wide-text';
 
 /**
  * Venturi görünümünün etkileşimleri: yerleşim (kontroller tuvalin altında),
@@ -113,7 +113,7 @@ test.describe('hareket azaltılmış', () => {
   test('telefonda metin genişleyince de tuval ve iki ana kaydırıcı aynı anda ekrandadır', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
-    await page.addStyleTag({ content: WIDE_TEXT });
+    await applyWideText(page);
     await expectCanvasAndSlidersTogether(page);
   });
 
@@ -225,7 +225,7 @@ test.describe('hareket azaltılmış', () => {
   test('akışkan seçiminin altında modelin sınırı yazar; kayıp anahtarı difüzör kaybıdır', async ({ page }) => {
     await openGate(page);
     await expect(page.getByText('Bu modelde viskozite hesaba katılmaz')).toBeVisible();
-    await page.getByText('Gelişmiş').click();
+    await page.getByText('Gelişmiş', { exact: true }).click();
     await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toBeVisible();
   });
 
@@ -247,7 +247,7 @@ test.describe('hareket azaltılmış', () => {
     // Kayıpsız: yalnızca boğaz sınırın altındadır, çıkış giriş basıncına döner.
     await expect(page.locator('td.invalid')).toHaveCount(1);
 
-    await page.getByText('Gelişmiş').click();
+    await page.getByText('Gelişmiş', { exact: true }).click();
     await page.getByLabel('Gerçek akışkan (difüzör kaybı)').check();
     // Kayıp, modelin boğazda verdiği (gerçek olmayan) düşüşün %10'udur; çıkışı da buhar basıncının altına iter.
     const cells = page.locator('tr.row-static td');
