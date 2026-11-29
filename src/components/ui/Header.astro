@@ -43,13 +43,27 @@ const links = [
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
     border-bottom: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /*
+   * Başlık yalnızca geniş ekranda yapışkandır. Telefonda ve büyütülmüş yazıda menü alt
+   * satıra iner (aşağıdaki `.bar`); yapışkan kalsaydı iki üç satırlık başlık ekranın
+   * yarısına kadar büyür, çapayla gidilen başlığı ve klavyeyle odaklanan denetimi örterdi.
+   * Sınır rem iledir: yazısını büyüten kullanıcı aynı genişlikte yapışkan olmayan düzene düşer.
+   * Eşik ve yükseklik `global.css` içindeki `--header-sticky` ile aynı olmalıdır.
+   *
+   * Bulanıklık yalnızca standart adıyla yazılır: `-webkit-` önekli eşi de yazılınca CSS
+   * küçültücü ikisini önekli olana indirger ve Chromium ile Firefox bulanıklığı hiç almaz.
+   */
+  @media (min-width: 48rem) {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
   }
 
   /*

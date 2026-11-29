@@ -51,7 +51,7 @@ Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıld
 
 **Grafik ölçeği kademeli.** Boğazdaki dinamik basınç, girişteki toplam basıncın yüzlerce katına çıkabiliyor. Sabit ölçek taşıyor, sürekli otomatik ölçek ise değişmeyen sütunları oynatıyor. Ölçek 1, 1/2, 1/4… kademeleriyle ve histerezisle uzaklaşıyor; her kademede oranlar doğru.
 
-**Ekrana girince canlanan adalarda form tuzağı.** Canlanmadan önce Enter'a basılırsa form yerel olarak gönderilip sayfa yenileniyordu. Girdiler ada hazır olana dek kapalı.
+**Sayfa yüklendikten sonra canlanan adalarda form tuzağı.** Canlanmadan önce Enter'a basılırsa form yerel olarak gönderilip sayfa yenileniyordu. Girdiler ada hazır olana dek kapalı.
 
 ## Sonuçlar
 

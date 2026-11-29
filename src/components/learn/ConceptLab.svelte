@@ -228,6 +228,8 @@
 <style>
   .lab {
     display: grid;
+    /* `minmax(0, …)`: tek sütun, içeriğinin en dar hâli kadar genişlemez; büyütülmüş yazıda sayfa yana taşmaz. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
 
@@ -237,6 +239,7 @@
 
   .bench-inner {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     padding: 1rem;
     border: 1px solid var(--border);
@@ -268,8 +271,12 @@
 
   .lock span {
     position: sticky;
-    /* Yapışkan üst çubuğun hemen altı */
-    top: 4.5rem;
+    /* Telefonda üstte yapışkan çubuk yoktur; ileti ekranın üst kenarına yakın durur. */
+    top: 1rem;
+    /* Ortalanan ızgara öğesi en uzun sözcüğünden dar olamaz; büyütülmüş yazıda ileti tezgâhın dışına
+       taşmasın diye hem alt sınır kalkar hem genişlik hücreyle sınırlanır. */
+    min-width: 0;
+    max-width: 100%;
     padding: 0.7rem 1.1rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -285,7 +292,7 @@
     background: var(--surface-2);
   }
 
-  /* Geniş ekranda sayfa içi gezinme çubuğu da yapışkandır. */
+  /* Geniş ekranda site başlığı ile sayfa içi gezinme çubuğu yapışkandır; ileti ikisinin altında durur. */
   @media (min-width: 48rem) {
     .lock span {
       top: 8rem;

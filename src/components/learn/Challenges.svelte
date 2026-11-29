@@ -180,6 +180,7 @@
 <style>
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -192,6 +193,8 @@
 
   ol {
     display: grid;
+    /* `minmax(0, …)`: görev kutusu en uzun sözcüğü kadar genişlemez; büyütülmüş yazıda sözcük içinden bölünür. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     margin: 0;
     padding: 0;

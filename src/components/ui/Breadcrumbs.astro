@@ -49,7 +49,12 @@ const { items } = Astro.props;
     opacity: 0.5;
   }
 
+  /* Bağlantılar satır yüksekliğinde kalsaydı (17 px) alt alta gelen satırlarda parmakla ayırt
+     edilemezdi; 24 px, başlığı aşağı itmeden tutulabilen en küçük hedeftir. */
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
     color: var(--muted);
   }
 

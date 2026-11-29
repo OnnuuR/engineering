@@ -28,7 +28,7 @@
   const REVEAL_AFTER = 2;
 
   /**
-   * Bu ada sunucuda çizilir ve ekrana girince canlanır. O ana kadar girdiler
+   * Bu ada sunucuda çizilir ve tarayıcı boşta kalınca canlanır. O ana kadar girdiler
    * kapalıdır: canlanmadan önce Enter'a basılırsa form yerel olarak gönderilir
    * ve sayfa yenilenirdi.
    */
@@ -122,7 +122,7 @@
 
           <div class="feedback small" id="{uid}-{field.id}-fb" aria-live="polite">
             {#if s.status === 'correct'}
-              <p class="ok-text"><strong>Doğru.</strong> {field.answerText}</p>
+              <p class="ok-text"><strong>Doğru.</strong> {field.answerText}.</p>
             {:else if s.status === 'revealed'}
               <p><strong>Cevap:</strong> {field.answerText}. Hangi adımda takıldığını bulmak için ipucuna bak.</p>
             {:else if s.status === 'invalid'}
@@ -165,6 +165,7 @@
 
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -176,6 +177,8 @@
 
   ol {
     display: grid;
+    /* `minmax(0, …)`: tek sütun, içeriğinin en dar hâli kadar genişlemez; büyütülmüş yazıda sayfa yana taşmaz. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.1rem;
     margin: 1rem 0 0;
     padding: 0;
@@ -202,6 +205,8 @@
     display: flex;
     align-items: center;
     flex: 1 1 10rem;
+    /* Metin girdisinin doğal genişliği kutunun alt sınırı olmasın (büyütülmüş yazıda sütundan geniştir). */
+    min-width: 0;
     max-width: 16rem;
     /* Girdi alanını zeminden ayıran tek şey kenarlığıdır; --border ile kontrast 1,5:1'de kalır.
        Belirteç tanımlı değilse bildirim geçersiz sayılıp kenarlık tümden kaybolmasın diye yedek var. */
@@ -210,8 +215,11 @@
     background: var(--surface-2);
   }
 
+  /* Odak, öteki denetimlerle aynı çerçeveyi alır; çerçeve görünen kutudadır (sarmalayıcı). */
   .input:focus-within {
     border-color: var(--accent);
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .input.ok {

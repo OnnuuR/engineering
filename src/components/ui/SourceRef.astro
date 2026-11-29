@@ -3,12 +3,16 @@
  * Kaynakça girdisi: başlık, varsa bağlantısıyla. Başlık Türkçe değilse `lang`
  * ile işaretlenir; ekran okuyucu İngilizce bir başlığı Türkçe ses kurallarıyla
  * okumak yerine doğru dile geçer.
+ *
+ * `note` başlığa eklenen Türkçe açıklamadır ("3. bölüm", "rüzgâr tüneli videosu").
+ * Dil işaretinin dışında yazılır: başlığın içinde dursaydı yabancı dilin ses
+ * kurallarıyla okunurdu.
  */
 interface Props {
-  source: { title: string; url?: string; lang?: string };
+  source: { title: string; url?: string; lang?: string; note?: string };
 }
 
-const { title, url, lang } = Astro.props.source;
+const { title, url, lang, note } = Astro.props.source;
 ---
 
-{url ? <a href={url} rel="noopener" lang={lang}>{title}</a> : lang ? <span lang={lang}>{title}</span> : title}
+{url ? <a href={url} rel="noopener" lang={lang}>{title}</a> : lang ? <span lang={lang}>{title}</span> : title}{note && <> ({note})</>}
