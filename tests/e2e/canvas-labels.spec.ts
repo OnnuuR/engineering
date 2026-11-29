@@ -3,6 +3,7 @@ import type { Layout } from '@/components/sims/venturi/renderer';
 import { PROFILE } from '@/lib/physics/venturi';
 import {
   canvas,
+  canvasOnScreen,
   layoutOf,
   openGateAfterDemo,
   pixels,
@@ -120,12 +121,14 @@ async function recordCanvas(page: Page, widen = 1): Promise<void> {
   }, widen);
 }
 
-const frameOf = (page: Page): Promise<Frame> =>
-  page.evaluate(() => {
+async function frameOf(page: Page): Promise<Frame> {
+  await canvasOnScreen(page);
+  return page.evaluate(() => {
     const frame = (window as unknown as { __frame: { texts: Recorded[]; bars: Frame['bars'] } }).__frame;
     const element = document.querySelector('.stage canvas') as HTMLCanvasElement;
     return { texts: frame.texts, bars: frame.bars, width: element.clientWidth };
   });
+}
 
 /** Çizilen yazılar (birim boşluğu sıradan boşluğa çevrilmiş). */
 const textsOf = async (page: Page) => (await frameOf(page)).texts.map((item) => item.text.replace(' ', ' '));
@@ -150,9 +153,6 @@ const isOrange = (pixel: Rgba) =>
 
 /** Verilen kesitteki hız okunun boru ekseni üzerindeki boyu [CSS px]. */
 async function arrowLength(page: Page, layout: Layout, station: number): Promise<number> {
-  // Çizim döngüsü tuval ekranda değilken uyur; telefonda bir hazır ayara dokunmak tuvali ekranın
-  // dışına kaydırır ve ölçülen kare eski durumda kalırdı.
-  await canvas(page).scrollIntoViewIfNeeded();
   const centre = stationX(layout, station);
   const reach = (layout.pipeRight - layout.pipeLeft) * 0.12;
   const row = await pixels(page, centre - reach, layout.centerY - 0.5, reach * 2, 1);

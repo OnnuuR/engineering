@@ -62,10 +62,33 @@ export async function layoutOf(page: Page): Promise<Layout> {
   return computeLayout(box.width, box.height);
 }
 
+/**
+ * Tuvali ekrana getirir ve çizim döngüsüne bir kare çizecek kadar zaman tanır. Döngü, tuval
+ * ekranda değilken uyur: telefonda bir hazır ayara ya da alttaki bir kontrole dokunmak tuvali
+ * ekranın dışına kaydırır ve durum değişse de tuvalde eski kare kalır. Değişikliğin son karesinin
+ * çizilip çizilmediği, kaydırmanın gözlemciye ne zaman bildirildiğine bağlı bir yarıştır; tuvali
+ * okuyan her yardımcı önce bunu çağırır.
+ */
+export async function canvasOnScreen(page: Page): Promise<void> {
+  await canvas(page).scrollIntoViewIfNeeded();
+  // Görünürlük bildirimi bir kare sonra gelir, çizim ondan sonraki karededir.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const wait = (frames: number): void => {
+          if (frames === 0) resolve();
+          else requestAnimationFrame(() => wait(frames - 1));
+        };
+        wait(3);
+      }),
+  );
+}
+
 export type Rgba = [number, number, number, number];
 
 /** Tuvalden bir dikdörtgenin pikselleri (CSS pikseli koordinatlarıyla; satır satır). */
 export async function pixels(page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> {
+  await canvasOnScreen(page);
   return canvas(page).evaluate(
     (el, area) => {
       const k = (el as HTMLCanvasElement).width / el.clientWidth;
