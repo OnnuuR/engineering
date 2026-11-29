@@ -49,9 +49,9 @@ Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıld
 
 **Çizim, çürüttüğü yanılgıyı üretmemeli.** Parçacıklar "hacim koordinatında" sabit hızla ilerliyor; böylece süreklilik denklemi yapı gereği tam sağlanıyor ve dar kesitte parçacıklar sıkışmış görünmüyor. Sayfanın ana mesajı zaten "sebep sıkışma değildir".
 
-**Grafik ölçeği kademeli.** Boğazdaki dinamik basınç, girişteki toplam basıncın yüzlerce katına çıkabiliyor. Sabit ölçek taşıyor, sürekli otomatik ölçek ise değişmeyen sütunları oynatıyor. Ölçek 1, 1/2, 1/4… kademeleriyle ve histerezisle uzaklaşıyor; her kademede oranlar doğru.
-
 **Yerleşim testi, ölçtüğü stilin uygulandığını beklemeli.** Hareket azaltılmışken stil dosyası her geçişe 0,01 ms verir; geçiş özelliği `all` kaldığı için sonradan eklenen bir stil aynı karede değil bir sonraki karede oturur. Metni genişletip hemen ölçen testler kimi koşuda eski yerleşimi ölçüyor, arada bir de kırılıyordu. Testler stili artık `tests/e2e/support/wide-text.ts` içindeki yardımcılarla ekler: yardımcı geçişleri kapatır ve stil uygulanana dek bekler. CI'da yeniden denemede geçen test de işi kırar; yoksa böyle bir yarış yeşil görünür.
+
+**Grafik ölçeği kademeli.** Boğazdaki dinamik basınç, girişteki toplam basıncın yüzlerce katına çıkabiliyor. Sabit ölçek taşıyor, sürekli otomatik ölçek ise değişmeyen sütunları oynatıyor. Ölçek 1, 1/2, 1/4… kademeleriyle ve histerezisle uzaklaşıyor; her kademede oranlar doğru.
 
 **Ekrana girince canlanan adalarda form tuzağı.** Canlanmadan önce Enter'a basılırsa form yerel olarak gönderilip sayfa yenileniyordu. Girdiler ada hazır olana dek kapalı.
 
