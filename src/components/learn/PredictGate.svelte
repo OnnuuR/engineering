@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AnswerMark from './AnswerMark.svelte';
   import type { PredictConfig } from './types';
 
   /**
@@ -27,6 +28,8 @@
   <div class="options">
     {#each predict.options as option (option.id)}
       {@const isChosen = option.id === chosen}
+      <!-- `disabled` değil `aria-disabled`: kapanan düğme odağı <body>'ye düşürür, ekran okuyucu
+           kullanıcısı yerini kaybeder. Cevaplanmış kapıda tıklamayı `onchoose` zaten yok sayar. -->
       <button
         type="button"
         class="option"
@@ -34,12 +37,15 @@
         class:correct={answered && option.correct}
         class:wrong={isChosen && !option.correct}
         aria-pressed={isChosen}
-        disabled={answered}
+        aria-disabled={answered}
         onclick={() => onchoose(option.id)}
       >
         {option.label}
-        {#if answered && option.correct}<span class="mark" aria-hidden="true">✓</span>{/if}
-        {#if isChosen && !option.correct}<span class="mark" aria-hidden="true">✗</span>{/if}
+        {#if answered && option.correct}
+          <AnswerMark correct />
+        {:else if isChosen}
+          <AnswerMark correct={false} wrongText="senin tahminin, yanlış" />
+        {/if}
       </button>
     {/each}
   </div>
@@ -97,11 +103,11 @@
     cursor: pointer;
   }
 
-  .option:hover:not(:disabled) {
+  .option:hover:not([aria-disabled='true']) {
     border-color: var(--accent);
   }
 
-  .option:disabled {
+  .option[aria-disabled='true'] {
     cursor: default;
     opacity: 0.6;
   }
@@ -114,19 +120,6 @@
   .option.wrong {
     border-color: var(--bad);
     opacity: 1;
-  }
-
-  .mark {
-    margin-left: 0.4em;
-    font-weight: 800;
-  }
-
-  .correct .mark {
-    color: var(--ok);
-  }
-
-  .wrong .mark {
-    color: var(--bad);
   }
 
   .feedback {

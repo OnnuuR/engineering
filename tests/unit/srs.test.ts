@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { buildQueue, groupEvents, type Enrollment } from '@/lib/srs/queue';
-import { computeState, formatInterval, isGrade, previewGrades, type ReviewEvent } from '@/lib/srs/scheduler';
+import {
+  computeState,
+  formatDueIn,
+  formatInterval,
+  isGrade,
+  nextReviewTs,
+  previewGrades,
+  type ReviewEvent,
+} from '@/lib/srs/scheduler';
 
 const T0 = Date.UTC(2026, 0, 1);
 const MIN = 60_000;
@@ -60,6 +68,39 @@ describe('computeState', () => {
   });
 });
 
+describe('nextReviewTs', () => {
+  const at = (ts: number): ReviewEvent => ({ cardKey: KEY, grade: 3, ts });
+
+  it('saat ilerideyse şimdiki zamanı verir', () => {
+    expect(nextReviewTs([], T0)).toBe(T0);
+    expect(nextReviewTs([at(T0), at(T0 + DAY)], T0 + 2 * DAY)).toBe(T0 + 2 * DAY);
+  });
+
+  it('saat geri alınmışsa kartın son kaydının hemen sonrasını verir (günlük sırası karışık olsa da)', () => {
+    expect(nextReviewTs([at(T0 + 10 * DAY), at(T0)], T0 + 5 * DAY)).toBe(T0 + 10 * DAY + 1);
+    expect(nextReviewTs([at(T0)], T0)).toBe(T0 + 1);
+  });
+
+  it('saat geri alınsa da öğrencinin son cevabı en son oynatılır', async () => {
+    const earlier: ReviewEvent[] = [
+      { cardKey: KEY, grade: 3, ts: T0 },
+      { cardKey: KEY, grade: 3, ts: T0 + 10 * DAY },
+    ];
+    // Kart ekrandayken saat beş gün geri alındı ve öğrenci "Tekrar" dedi.
+    const clock = T0 + 5 * DAY;
+    const again: ReviewEvent = { cardKey: KEY, grade: 1, ts: nextReviewTs(earlier, clock) };
+    const state = await computeState(KEY, T0, [...earlier, again]);
+    expect(state.lapses).toBe(1);
+    // Son cevap "Tekrar": kart dakikalar içinde geri gelir, ikinci "İyi"nin günler sonrasına kalmaz.
+    expect(state.dueAt - again.ts).toBeLessThan(30 * MIN);
+
+    // Damga saatten olduğu gibi alınsaydı "Tekrar", ikinci "İyi"den önce oynatılır ve kart
+    // son cevap "İyi" imiş gibi günler sonraya kalırdı.
+    const naive = await computeState(KEY, T0, [...earlier, { ...again, ts: clock }]);
+    expect(naive.dueAt - state.dueAt).toBeGreaterThan(12 * 60 * MIN);
+  });
+});
+
 describe('previewGrades', () => {
   it('dört not için artan sırada tarih verir', async () => {
     const preview = await previewGrades(KEY, T0, [], T0);
@@ -74,6 +115,15 @@ describe('previewGrades', () => {
     const preview = await previewGrades(KEY, T0, [], T0);
     const actual = await computeState(KEY, T0, [{ cardKey: KEY, grade: 3, ts: T0 }]);
     expect(preview[3]).toBe(actual.dueAt);
+  });
+
+  it('saat geri alınmışken de önizleme, kaydın alacağı damgayla hesaplanır', async () => {
+    const history: ReviewEvent[] = [{ cardKey: KEY, grade: 3, ts: T0 + 10 * DAY }];
+    const clock = T0 + 5 * DAY;
+    const preview = await previewGrades(KEY, T0, history, clock);
+    const again: ReviewEvent = { cardKey: KEY, grade: 1, ts: nextReviewTs(history, clock) };
+    const actual = await computeState(KEY, T0, [...history, again]);
+    expect(preview[1]).toBe(actual.dueAt);
   });
 });
 
@@ -131,5 +181,26 @@ describe('yardımcılar', () => {
     expect(formatInterval(3 * DAY)).toBe('3 gün');
     expect(formatInterval(60 * DAY)).toBe('2 ay');
     expect(formatInterval(730 * DAY)).toBe('2,0 yıl');
+  });
+
+  it('formatInterval birimi yuvarlanmış değere göre seçer: "60 dk", "24 saat", "30 gün", "12 ay" yazmaz', () => {
+    expect(formatInterval(89_000)).toBe('1 dk');
+    expect(formatInterval(59.4 * MIN)).toBe('59 dk');
+    expect(formatInterval(59.7 * MIN)).toBe('1 saat');
+    expect(formatInterval(23.4 * 60 * MIN)).toBe('23 saat');
+    expect(formatInterval(23.6 * 60 * MIN)).toBe('1 gün');
+    expect(formatInterval(29.4 * DAY)).toBe('29 gün');
+    expect(formatInterval(29.6 * DAY)).toBe('1 ay');
+    expect(formatInterval(345 * DAY)).toBe('11 ay');
+    expect(formatInterval(364.9 * DAY)).toBe('1,0 yıl');
+  });
+
+  it('formatDueIn cümleye oturur: bir dakikadan kısa süre "sonra" ile birleşmez', () => {
+    expect(formatDueIn(30_000)).toBe('bir dakika içinde');
+    // Vadesi geçmiş ama ekran henüz yenilenmemiş kart
+    expect(formatDueIn(-5_000)).toBe('bir dakika içinde');
+    expect(formatDueIn(10 * MIN)).toBe('yaklaşık 10 dk sonra');
+    expect(formatDueIn(5 * DAY)).toBe('yaklaşık 5 gün sonra');
+    for (const ms of [0, 59_999, 60_000, 90_000, 3 * DAY]) expect(formatDueIn(ms)).not.toMatch(/içinde sonra/);
   });
 });

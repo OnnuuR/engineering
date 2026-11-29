@@ -56,13 +56,21 @@ function sanitize(raw: unknown): ConceptProgress {
 
 function readAll(): Store {
   if (memoryFallback) return memoryFallback;
+  let raw: string | null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : {};
-    return isRecord(parsed) ? (parsed as Store) : {};
+    raw = localStorage.getItem(STORAGE_KEY);
   } catch {
     memoryFallback = {};
     return memoryFallback;
+  }
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isRecord(parsed) ? (parsed as Store) : {};
+  } catch {
+    // Bozuk kayıt, erişilemeyen depolama değildir: boş sayılır ki sonraki yazma üzerine yazsın.
+    // Belleğe düşülseydi bozuk değer hiç silinmez, hiçbir ziyarette ilerleme kaydedilmezdi.
+    return {};
   }
 }
 

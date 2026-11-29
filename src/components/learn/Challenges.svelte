@@ -3,6 +3,7 @@
   import { getProgress, updateProgress } from '@/lib/progress';
   import { evaluateConditions } from '@/lib/sim/conditions';
   import { simContext, unlock } from '@/lib/sim/store';
+  import AnswerMark from './AnswerMark.svelte';
   import type { ChallengeConfig } from './types';
 
   /**
@@ -24,18 +25,28 @@
   // svelte-ignore state_referenced_locally
   const stored = getProgress(conceptId);
 
-  let completed = $state<string[]>(stored.challenges);
-  let asks = $state<Record<string, string>>(stored.asks);
+  // Kayıt içerikle eşleşmeyebilir (görev ya da seçenek kimliği sonradan değişmiş olabilir).
+  // Bilinmeyen kimlikler sayılmaz: yoksa sayaç "4 / 3" gösterir, tanınmayan bir cevap da
+  // soruyu hiçbir seçenek işaretli olmadan kilitlerdi.
+  const storedCompleted: string[] = [];
+  const storedAsks: Record<string, string> = {};
+  // svelte-ignore state_referenced_locally
+  for (const challenge of challenges) {
+    if (stored.challenges.includes(challenge.id)) {
+      storedCompleted.push(challenge.id);
+      // Önceki ziyarette tamamlanan görevlerin açtığı kartlar yine açık gelsin.
+      if (challenge.unlocks) unlock(challenge.unlocks);
+    }
+    const answer = stored.asks[challenge.id];
+    if (answer !== undefined && challenge.ask?.options.some((o) => o.id === answer)) storedAsks[challenge.id] = answer;
+  }
+
+  let completed = $state(storedCompleted);
+  let asks = $state(storedAsks);
   let hintsOpen = $state<Record<string, boolean>>({});
   let announcement = $state('');
 
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
-
-  // Önceki ziyarette tamamlanan görevlerin açtığı kartlar yine açık gelsin.
-  // svelte-ignore state_referenced_locally
-  for (const challenge of challenges) {
-    if (challenge.unlocks && stored.challenges.includes(challenge.id)) unlock(challenge.unlocks);
-  }
 
   function isReady(challenge: ChallengeConfig): boolean {
     return !challenge.ask || asks[challenge.id] !== undefined;
@@ -112,25 +123,34 @@
               <p class="small">{ask.prompt}</p>
               <div class="ask-options">
                 {#each ask.options as option (option.id)}
+                  <!-- `disabled` değil `aria-disabled`: odak cevaplanan düğmede kalır (bkz. PredictGate). -->
                   <button
                     type="button"
                     class="chip"
                     class:correct={answer !== undefined && option.id === ask.correct}
                     class:wrong={answer === option.id && option.id !== ask.correct}
                     aria-pressed={answer === option.id}
-                    disabled={answer !== undefined}
+                    aria-disabled={answer !== undefined}
                     onclick={() => answerAsk(challenge, option.id)}
                   >
                     {option.label}
+                    {#if answer !== undefined && option.id === ask.correct}
+                      <AnswerMark correct />
+                    {:else if answer === option.id}
+                      <AnswerMark correct={false} />
+                    {/if}
                   </button>
                 {/each}
               </div>
-              {#if answer !== undefined}
-                <p class="small" aria-live="polite">
-                  <strong>{answer === ask.correct ? 'Doğru.' : 'Değil.'}</strong>
-                  {ask.explanation} Şimdi simülasyonda dene.
-                </p>
-              {/if}
+              <!-- Canlı bölge baştan DOM'dadır: içeriğiyle birlikte eklenen bölgeyi ekran okuyucular atlayabilir. -->
+              <div class="ask-feedback" aria-live="polite">
+                {#if answer !== undefined}
+                  <p class="small">
+                    <strong>{answer === ask.correct ? 'Doğru.' : 'Yanlış.'}</strong>
+                    {ask.explanation} Şimdi simülasyonda dene.
+                  </p>
+                {/if}
+              </div>
             </div>
           {/if}
 
@@ -225,19 +245,23 @@
   }
 
   .ask {
-    display: grid;
-    gap: 0.5rem;
     margin-top: 0.6rem;
   }
 
+  /* Aralıklar ızgara boşluğuyla değil kenar boşluğuyla verilir: boş canlı bölge yer tutmamalı. */
   .ask-options {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+
+  .ask-feedback p {
+    margin-top: 0.5rem;
   }
 
   .chip {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0.3rem 0.85rem;
     border: 1.5px solid var(--border);
     border-radius: 999px;
@@ -247,11 +271,11 @@
     cursor: pointer;
   }
 
-  .chip:hover:not(:disabled) {
+  .chip:hover:not([aria-disabled='true']) {
     border-color: var(--accent);
   }
 
-  .chip:disabled {
+  .chip[aria-disabled='true'] {
     cursor: default;
     opacity: 0.6;
   }
@@ -273,12 +297,14 @@
   .hint-toggle {
     margin-top: 0.4rem;
     padding: 0.35rem 0;
-    min-height: 2rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     border: 0;
     background: none;
     color: var(--accent);
     font-size: 0.9rem;
     font-weight: 600;
+    text-align: start;
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;

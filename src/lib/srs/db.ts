@@ -30,19 +30,48 @@ function db(): AtlasDatabase {
   return instance;
 }
 
+/**
+ * Verilen kartlardan henüz kuyrukta olmayanlar. Sayı değil anahtar karşılaştırılır:
+ * içerikten sonradan çıkarılmış bir kartın kaydı durur ve sayıyı tuttururdu.
+ */
+async function missingKeys(
+  database: AtlasDatabase,
+  conceptId: string,
+  cardKeys: ReadonlyArray<string>,
+): Promise<string[]> {
+  const existing = new Set(await database.enrollments.where('conceptId').equals(conceptId).primaryKeys());
+  return cardKeys.filter((key) => !existing.has(key));
+}
+
 /** Kartları tekrar kuyruğuna ekler. Zaten kayıtlı kartların tarihi değişmez. Eklenen kart sayısını döndürür. */
 export async function enrollCards(conceptId: string, cardKeys: ReadonlyArray<string>, now: number): Promise<number> {
   const database = db();
   return database.transaction('rw', database.enrollments, async () => {
-    const existing = new Set(await database.enrollments.where('conceptId').equals(conceptId).primaryKeys());
-    const fresh = cardKeys.filter((key) => !existing.has(key));
+    const fresh = await missingKeys(database, conceptId, cardKeys);
     await database.enrollments.bulkAdd(fresh.map((cardKey) => ({ cardKey, conceptId, enrolledAt: now })));
     return fresh.length;
   });
 }
 
-export async function countEnrolled(conceptId: string): Promise<number> {
-  return db().enrollments.where('conceptId').equals(conceptId).count();
+/** Kavramın kartlarından kaçı kuyrukta değil? Kavrama sonradan kart eklenince 0 ile hepsi arasında kalır. */
+export async function countMissing(conceptId: string, cardKeys: ReadonlyArray<string>): Promise<number> {
+  return (await missingKeys(db(), conceptId, cardKeys)).length;
+}
+
+/**
+ * Tarayıcıdan bu sitenin verisini kalıcı saymasını ister. Varsayılan depolama "en iyi
+ * çaba"dır: yer daralınca tarayıcı tekrar günlüğünü, yani öğrencinin tek kopyasını,
+ * sormadan silebilir. Bazı tarayıcılar isteği yalnızca kullanıcı eylemi sırasında
+ * değerlendirir ya da izin sorar; bu yüzden kart ekleme tıklamasından çağrılır.
+ * Reddedilmesi hata değildir: veri yine saklanır, yalnızca silinmeye karşı korunmaz.
+ */
+export async function requestPersistence(): Promise<boolean> {
+  try {
+    // Güvenli olmayan bağlamda `navigator.storage` tanımsızdır; eski tarayıcılarda `persist` yoktur.
+    return (await navigator.storage?.persist?.()) ?? false;
+  } catch {
+    return false;
+  }
 }
 
 export async function logReview(cardKey: string, grade: Grade, ts: number): Promise<void> {

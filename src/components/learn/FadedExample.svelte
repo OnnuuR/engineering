@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { isWithinTolerance, parseUserNumber } from '@/lib/format';
   import type { FadedField } from './types';
 
@@ -43,6 +43,8 @@
     Object.fromEntries(fields.map((f) => [f.id, { raw: '', status: 'idle', attempts: 0, hintOpen: false }])),
   );
 
+  let hintToggles = $state<Record<string, HTMLButtonElement>>({});
+
   const solved = $derived(fields.filter((f) => entries[f.id]?.status === 'correct').length);
 
   function check(field: FadedField): void {
@@ -57,9 +59,20 @@
     current.status = isWithinTolerance(value, field.answer, field.tolerance) ? 'correct' : 'wrong';
   }
 
-  function reveal(field: FadedField): void {
+  async function reveal(field: FadedField): Promise<void> {
     const current = entries[field.id];
-    if (current) current.status = 'revealed';
+    if (!current) return;
+    current.status = 'revealed';
+    // "Cevabı göster" düğmesi kalkar ve odak <body>'ye düşerdi; yanındaki ipucu düğmesine geçer.
+    // Cevabı canlı bölge okur, metnin önerdiği sıradaki adım ("ipucuna bak") da elin altındadır.
+    await tick();
+    hintToggles[field.id]?.focus();
+  }
+
+  /** Alanın açıklaması: birim (varsa) ve geri bildirim. */
+  function describedBy(field: FadedField): string {
+    const feedback = `${uid}-${field.id}-fb`;
+    return field.unit ? `${uid}-${field.id}-unit ${feedback}` : feedback;
   }
 
   function onSubmit(event: SubmitEvent, field: FadedField): void {
@@ -85,6 +98,8 @@
             <label for="{uid}-{field.id}">{field.label}</label>
             <div class="row">
               <div class="input" class:ok={s.status === 'correct'} class:bad={s.status === 'wrong' || s.status === 'invalid'}>
+                <!-- Çözülünce alan `disabled` değil `readonly`, düğme `aria-disabled` olur: kapanan
+                     kontrol odağı <body>'ye düşürürdü. Kilitli alanda gönderimi `check` yok sayar. -->
                 <input
                   id="{uid}-{field.id}"
                   type="text"
@@ -92,13 +107,16 @@
                   autocomplete="off"
                   enterkeyhint="done"
                   bind:value={s.raw}
-                  disabled={!ready || locked}
-                  aria-describedby="{uid}-{field.id}-fb"
+                  disabled={!ready}
+                  readonly={locked}
+                  aria-describedby={describedBy(field)}
                   aria-invalid={s.status === 'wrong' || s.status === 'invalid'}
                 />
-                {#if field.unit}<span class="unit">{field.unit}</span>{/if}
+                {#if field.unit}<span class="unit" id="{uid}-{field.id}-unit">{field.unit}</span>{/if}
               </div>
-              <button type="submit" class="button" disabled={!ready || locked || s.raw.trim() === ''}>Kontrol et</button>
+              <button type="submit" class="button" disabled={!ready || s.raw.trim() === ''} aria-disabled={locked}>
+                Kontrol et
+              </button>
             </div>
           </form>
 
@@ -116,7 +134,13 @@
 
           {#if s.status !== 'correct'}
             <div class="helpers">
-              <button type="button" class="link" aria-expanded={s.hintOpen} onclick={() => (s.hintOpen = !s.hintOpen)}>
+              <button
+                type="button"
+                class="link"
+                aria-expanded={s.hintOpen}
+                bind:this={hintToggles[field.id]}
+                onclick={() => (s.hintOpen = !s.hintOpen)}
+              >
                 {s.hintOpen ? 'İpucunu gizle' : 'İpucu'}
               </button>
               {#if s.attempts >= REVEAL_AFTER && s.status !== 'revealed'}
@@ -179,7 +203,9 @@
     align-items: center;
     flex: 1 1 10rem;
     max-width: 16rem;
-    border: 2px solid var(--border);
+    /* Girdi alanını zeminden ayıran tek şey kenarlığıdır; --border ile kontrast 1,5:1'de kalır.
+       Belirteç tanımlı değilse bildirim geçersiz sayılıp kenarlık tümden kaybolmasın diye yedek var. */
+    border: 2px solid var(--field-border, var(--muted));
     border-radius: var(--radius-sm);
     background: var(--surface-2);
   }
@@ -207,11 +233,21 @@
     outline: none;
   }
 
+  input[readonly] {
+    cursor: default;
+  }
+
   .unit {
     padding-right: 0.75rem;
     color: var(--muted);
     font-size: 0.9rem;
     white-space: nowrap;
+  }
+
+  /* `aria-disabled` düğme tarayıcıdan kapalı görünüm almaz; genel `.button:disabled` kuralı da ona uymaz. */
+  .button[aria-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
   }
 
   .feedback p,
@@ -234,13 +270,15 @@
   }
 
   .link {
-    min-height: 2rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     padding: 0.25rem 0;
     border: 0;
     background: none;
     color: var(--accent);
     font-size: 0.9rem;
     font-weight: 600;
+    text-align: start;
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;

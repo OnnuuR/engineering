@@ -30,6 +30,14 @@ describe('formatPressure', () => {
     expect(joinValue(formatPressure(11_200_000))).toBe('11,20 MPa');
     expect(joinValue(formatPressure(Number.NaN))).toBe('— Pa');
   });
+
+  it('birimi yuvarlanmış değere göre seçer: "1000 Pa" ya da "1000,0 kPa" yazmaz', () => {
+    expect(joinValue(formatPressure(999.4))).toBe('999 Pa');
+    expect(joinValue(formatPressure(999.6))).toBe('1,0 kPa');
+    expect(joinValue(formatPressure(-999.6))).toBe('−1,0 kPa');
+    expect(joinValue(formatPressure(999_940))).toBe('999,9 kPa');
+    expect(joinValue(formatPressure(999_960))).toBe('1,00 MPa');
+  });
 });
 
 describe('parseUserNumber', () => {
@@ -44,6 +52,26 @@ describe('parseUserNumber', () => {
 
   it('geçersiz girdide null döner', () => {
     for (const raw of ['', '  ', 'abc', '1,2,3', '4x', '1e3', '--2', '.']) {
+      expect(parseUserNumber(raw)).toBeNull();
+    }
+  });
+
+  it('binlik noktasını yalnızca başka türlü okunamayacağı yerde kabul eder', () => {
+    expect(parseUserNumber('1.234,5')).toBe(1234.5);
+    expect(parseUserNumber('−12.345,67')).toBe(-12_345.67);
+    expect(parseUserNumber('1.000.000')).toBe(1_000_000);
+    // Sitenin kendi yazdığı sayı geri okunabilir.
+    expect(parseUserNumber(formatNumber(12_345.6, 1))).toBe(12_345.6);
+  });
+
+  it('tek noktalı yazım ondalık kalır: noktayla yazılmış doğru cevap bin katına çıkmaz', () => {
+    expect(parseUserNumber('0.117')).toBe(0.117);
+    expect(parseUserNumber('1.125')).toBe(1.125);
+    expect(parseUserNumber('1.000')).toBe(1);
+  });
+
+  it('bozuk gruplamayı sayı saymaz', () => {
+    for (const raw of ['1.23,4', '1.2345,6', '1234.567,8', '1.000.00', '1,234.5', '.123.456']) {
       expect(parseUserNumber(raw)).toBeNull();
     }
   });

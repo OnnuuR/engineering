@@ -22,7 +22,7 @@ export interface VenturiInput {
   /** Boğazın ve çıkışın girişe göre yüksekliği [m]; yukarı pozitif. Varsayılan 0. */
   dz?: number;
   /**
-   * Kalıcı basınç kaybı oranı: ideal diferansiyel basıncın (½ρ(v2² − v1²)) kesri.
+   * Kalıcı basınç kaybı oranı: ideal giriş-boğaz basınç farkının (½ρ(v2² − v1²)) kesri.
    * 0 = ideal (sürtünmesiz). Klasik Venturi için tipik değer 0,05-0,20.
    */
   lossFraction?: number;
@@ -62,7 +62,7 @@ export interface VenturiResult {
   headDrop: number;
   /** Boğazdaki Mach sayısı (v2 / ses hızı) */
   mach2: number;
-  /** Boğaz basıncı atmosferin altında mı? */
+  /** Boğaz basıncı atmosfer basıncının altında mı? */
   belowAtmosphere: boolean;
   /** Sıvı için: boğaz mutlak basıncı buhar basıncına indi mi? */
   cavitating: boolean;
@@ -74,6 +74,16 @@ export interface VenturiResult {
 
 /** Sıkıştırılamazlık varsayımının makul sayıldığı Mach sınırı. */
 export const MACH_LIMIT = 0.3;
+
+/**
+ * Modelin anlamlı kaldığı en düşük statik basınç [Pa, gösterge]: sıvıda buhar
+ * basıncı (altında akışkan kaynar), buhar basıncı tanımlı değilse mutlak sıfır.
+ * Boğaz basıncı buraya inince `cavitating` ya da `unphysical` bayrağı kalkar;
+ * modelin bunun altında verdiği sayı gerçek bir basınç değildir.
+ */
+export function pressureFloor(fluid: Fluid): number {
+  return (fluid.vaporPressure ?? 0) - P_ATM;
+}
 
 function assertFinite(name: string, value: number): void {
   if (!Number.isFinite(value)) throw new RangeError(`${name} sonlu bir sayı olmalı (gelen: ${value})`);

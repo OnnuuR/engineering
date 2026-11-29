@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import { getProgress, updateProgress } from '@/lib/progress';
-  import { initSim, setParams, simGateOpen, simParams } from '@/lib/sim/store';
+  import { initSim, setParams, simGateOpen, simParams, simUserAction, snapParam } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import Challenges from './Challenges.svelte';
   import ParamControls from './ParamControls.svelte';
@@ -12,6 +12,10 @@
    * Kavram laboratuvarı: tahmin kapısı -> simülasyon -> kontroller -> görevler.
    * Simülasyondan bağımsızdır; hangi görünümün çizileceğini `simKey` belirler ve
    * görünüm kodu ancak gerektiğinde indirilir.
+   *
+   * Kontroller görünüme `children` olarak verilir; görünüm onları çiziminin hemen
+   * altına, açıklama ve tablodan önce yerleştirir. Böylece telefonda kaydırıcı ile
+   * çizim aynı anda ekranda kalır.
    */
   interface Props {
     conceptId: string;
@@ -27,12 +31,18 @@
 
   let { conceptId, simKey, defaults, primary, secondary, presets, demo, predict, challenges }: Props = $props();
 
-  /** Simülasyon görünümleri. Yeni bir simülasyon eklemek: kayıt defterine tanım + buraya bir satır. */
+  /**
+   * Simülasyon görünümleri. Yeni bir simülasyon eklemek: kayıt defterine tanım + buraya bir satır.
+   * Görünüm, çizim alanını `data-sim-stage` ile işaretler: gösteri o alan ekrana girince başlar.
+   */
   const VIEWS: Record<string, () => Promise<{ default: typeof import('@/components/sims/venturi/VenturiView.svelte').default }>> = {
     venturi: () => import('@/components/sims/venturi/VenturiView.svelte'),
   };
 
+  /** Gösteri, çizim bu süre boyunca ekranda kaldıktan sonra başlar; kilidin bulanıklığı da o arada kalkar. */
   const DEMO_DELAY_MS = 500;
+  /** Çizimin en az bu kadarı görünüyorsa ekranda sayılır. */
+  const DEMO_VISIBLE_RATIO = 0.6;
 
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
@@ -48,12 +58,20 @@
   motionQuery.addEventListener('change', onMotionChange);
 
   // svelte-ignore state_referenced_locally
-  let prediction = $state(getProgress(conceptId).prediction);
+  const storedPrediction = getProgress(conceptId).prediction;
+  // Kayıtlı tahmin içerikte artık yoksa (seçenek kimliği değişmiş olabilir) cevaplanmamış sayılır;
+  // yoksa kapı "tahmin et" derken simülasyon açık kalır, düğmeler de hiçbir şey yapmazdı.
+  // svelte-ignore state_referenced_locally
+  let prediction = $state(predict.options.some((o) => o.id === storedPrediction) ? storedPrediction : undefined);
   /** Öğrenci gösteriden sonra simülasyona kendisi dokundu mu? Görevler ancak o zaman sayılır. */
   let touched = $state(false);
+  /** Tahmin yapıldı; gösteri, çizimin ekrana girmesini bekliyor. */
+  let demoArmed = $state(false);
   let demoRunning = $state(false);
   let demoFrame = 0;
-  let demoTimer: ReturnType<typeof setTimeout> | undefined;
+  let benchEl = $state<HTMLDivElement>();
+  /** Görünüm indi (ya da inemedi) ve DOM'a yerleşti: çizim alanı ancak bundan sonra aranabilir. */
+  let viewSettled = $state(false);
 
   const open = $derived(prediction !== undefined);
 
@@ -61,10 +79,41 @@
     simGateOpen.set(open);
   });
 
+  // Gösteri sabit bir gecikmeyle değil, çizim ekranda kalınca başlar. Tahmin düğmeleri çoğu
+  // ekranda çizimden bir ekran yukarıdadır; gösteri hemen başlasaydı kimse görmeden biterdi.
+  // Sayfa zorla kaydırılmaz: öğrenci önce kapıdaki geri bildirimi okur.
+  $effect(() => {
+    if (!demoArmed || !viewSettled || !demo) return;
+    const drawing = benchEl?.querySelector('[data-sim-stage]');
+    if (!drawing) return;
+    const config = demo;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Çizim süre dolmadan ekrandan çıkarsa (ör. bağlantıyla üzerinden geçilirken) sayaç sıfırlanır.
+        clearTimeout(timer);
+        if ((entries.at(-1)?.intersectionRatio ?? 0) < DEMO_VISIBLE_RATIO) return;
+        timer = setTimeout(() => {
+          demoArmed = false;
+          playDemo(config);
+        }, DEMO_DELAY_MS);
+      },
+      { threshold: DEMO_VISIBLE_RATIO },
+    );
+    observer.observe(drawing);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  });
+
   function stopDemo(): void {
+    demoArmed = false;
+    if (!demoRunning) return;
     demoRunning = false;
     cancelAnimationFrame(demoFrame);
-    clearTimeout(demoTimer);
+    // Animasyon ara değerler yazar; yarıda kesilince parametre kaydırıcı adımına oturtulur.
+    if (demo) snapParam(demo.param);
   }
 
   /** Kapı açılınca oynayan kısa gösteri: parametre hedefe yumuşakça kayar. */
@@ -92,7 +141,7 @@
     if (prediction !== undefined) return;
     prediction = id;
     updateProgress(conceptId, { prediction: id });
-    if (demo) demoTimer = setTimeout(() => playDemo(demo), DEMO_DELAY_MS);
+    demoArmed = demo !== undefined;
   }
 
   function onInteract(): void {
@@ -100,27 +149,71 @@
     touched = true;
   }
 
+  // Ada dışındaki kullanıcı eylemleri (kartlardaki "Simülasyonda göster") de bir etkileşimdir.
+  const offUserAction = simUserAction.listen(onInteract);
+
+  /**
+   * Soğuk yüklemede `#bolum` bağlantısı: tarayıcı hedefe laboratuvar canlanmadan önce
+   * kaydırır; laboratuvar büyüyünce (yüzlerce piksel) hedef ekranın dışına itilir. Görünüm
+   * yerleşince hedef yeniden hizalanır. Kullanıcı o arada sayfaya dokunduysa karışılmaz.
+   *
+   * Yalnızca yeni gezinmede: yenilemede ve geri/ileri gezinmede tarayıcı önceki kaydırma
+   * konumunu geri yükler; adresteki bağlantı hedefini dayatmak kullanıcıyı oradan koparırdı.
+   */
+  function keepHashTarget(settled: Promise<void>): () => void {
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (!location.hash || navigation?.type !== 'navigate') return () => {};
+    const pending = new AbortController();
+    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+      addEventListener(type, () => pending.abort(), { passive: true, signal: pending.signal });
+    }
+    void settled.then(() => {
+      // İki kare beklenir: ilkinde görünüm tuval yüksekliğini ölçer, ikincisinde yerleşim kesindir.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (pending.signal.aborted) return;
+          pending.abort();
+          // CSS'teki yumuşak kaydırma burada istenmez: düzeltme fark edilmemeli.
+          document.querySelector(':target')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }),
+      );
+    });
+    return () => pending.abort();
+  }
+
+  onMount(() => {
+    const settled = viewPromise.then(tick, tick);
+    void settled.then(() => (viewSettled = true));
+    return keepHashTarget(settled);
+  });
+
   onDestroy(() => {
     stopDemo();
+    offUserAction();
     motionQuery.removeEventListener('change', onMotionChange);
   });
 </script>
 
+{#snippet controls()}
+  <ParamControls {sim} {primary} {secondary} {presets} disabled={!open} oninteract={onInteract} />
+{/snippet}
+
 <div class="lab">
   <PredictGate {predict} chosen={prediction} onchoose={choose} />
 
-  <div class="bench" class:locked={!open}>
+  <div class="bench" class:locked={!open} bind:this={benchEl}>
     <div class="bench-inner" inert={!open} aria-hidden={!open}>
       {#await viewPromise}
         <div class="placeholder" aria-hidden="true"></div>
+        {@render controls()}
       {:then view}
         {@const View = view.default}
-        <View locked={!open} {reducedMotion} oninteract={onInteract} />
+        <View locked={!open} {reducedMotion} oninteract={onInteract} children={controls} />
       {:catch}
+        <!-- Çizim yoksa da kontroller kalır: sayfadaki canlı değerler ve çözümlü örnek onlara bağlıdır. -->
         <p class="notice">Simülasyon yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+        {@render controls()}
       {/await}
-
-      <ParamControls {sim} {primary} {secondary} {presets} disabled={!open} oninteract={onInteract} />
     </div>
     {#if !open}
       <p class="lock"><span>Simülasyonu açmak için yukarıdan tahminini seç.</span></p>
@@ -161,17 +254,22 @@
     user-select: none;
   }
 
+  /* Kilit iletisi tezgâhın ortasında değil üstünde durur ve kaydırırken ekranda kalır: tezgâh
+     bir ekrandan uzundur; ortalanınca öğrenci açıklaması görünmeyen bulanık bir tuvale bakardı. */
   .lock {
     position: absolute;
     inset: 0;
     display: grid;
-    place-items: center;
+    place-items: start center;
     margin: 0;
-    padding: 1rem;
+    padding: 5rem 1rem 1rem;
     text-align: center;
   }
 
   .lock span {
+    position: sticky;
+    /* Yapışkan üst çubuğun hemen altı */
+    top: 4.5rem;
     padding: 0.7rem 1.1rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -185,6 +283,13 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface-2);
+  }
+
+  /* Geniş ekranda sayfa içi gezinme çubuğu da yapışkandır. */
+  @media (min-width: 48rem) {
+    .lock span {
+      top: 8rem;
+    }
   }
 
   @media (max-width: 30rem) {

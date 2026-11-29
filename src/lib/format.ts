@@ -23,6 +23,11 @@ function formatter(digits: number, trimZeros: boolean): Intl.NumberFormat {
   return f;
 }
 
+/** Yazılacak basamağa yuvarlanmış değer; birim seçimi de aynı yuvarlamaya bakar. */
+function roundTo(value: number, digits: number): number {
+  return Number(value.toFixed(digits));
+}
+
 /**
  * @param digits ondalık basamak sayısı
  * @param trimZeros sondaki anlamsız sıfırları at (1000,0 yerine 1000; 1,2 aynen kalır)
@@ -30,7 +35,7 @@ function formatter(digits: number, trimZeros: boolean): Intl.NumberFormat {
 export function formatNumber(value: number, digits = 2, trimZeros = false): string {
   if (!Number.isFinite(value)) return '—';
   // -0,00 gibi çıktıları önle
-  const rounded = Number(value.toFixed(digits));
+  const rounded = roundTo(value, digits);
   const text = formatter(digits, trimZeros).format(Object.is(rounded, -0) ? 0 : rounded);
   return text.replace('-', MINUS);
 }
@@ -40,12 +45,16 @@ export interface FormattedValue {
   unit: string;
 }
 
-/** Basıncı büyüklüğüne göre Pa / kPa / MPa ile yazar. */
+/**
+ * Basıncı büyüklüğüne göre Pa / kPa / MPa ile yazar. Birim, yazılacak (yuvarlanmış)
+ * değere göre seçilir: ham değere bakılsaydı 999,6 Pa "1000 Pa", 999,96 kPa da
+ * "1000,0 kPa" diye yazılırdı.
+ */
 export function formatPressure(pa: number): FormattedValue {
   if (!Number.isFinite(pa)) return { value: '—', unit: 'Pa' };
   const abs = Math.abs(pa);
-  if (abs >= 1_000_000) return { value: formatNumber(pa / 1_000_000, 2), unit: 'MPa' };
-  if (abs >= 1000) return { value: formatNumber(pa / 1000, 1), unit: 'kPa' };
+  if (roundTo(abs / 1000, 1) >= 1000) return { value: formatNumber(pa / 1_000_000, 2), unit: 'MPa' };
+  if (roundTo(abs, 0) >= 1000) return { value: formatNumber(pa / 1000, 1), unit: 'kPa' };
   return { value: formatNumber(pa, 0), unit: 'Pa' };
 }
 
@@ -54,15 +63,23 @@ export function joinValue({ value, unit }: FormattedValue): string {
   return unit ? `${value} ${unit}` : value;
 }
 
+/** Binlik noktası olduğu kesin olan yazımlar: "1.234,5" (ondalık virgül de var) ve "1.000.000" (birden çok grup). */
+const GROUPED = /^[-+]?\d{1,3}(\.\d{3})+,\d+$|^[-+]?\d{1,3}(\.\d{3}){2,}$/;
+
 /**
  * Kullanıcının yazdığı sayıyı çözer. Türkçe klavyede ondalık ayırıcı virgüldür;
  * "8,5" ve "8.5" ikisi de kabul edilir. Geçersiz girdide `null` döner.
+ *
+ * Nokta yalnızca başka türlü okunamayacağı yerde binlik ayırıcı sayılır. Tek noktalı
+ * "1.000" ondalık kalır (1): binlik sayılsaydı "0.117" ya da "1.125" gibi noktayla
+ * yazılmış doğru cevaplar bin katına çıkardı.
  */
 export function parseUserNumber(raw: string): number | null {
   const cleaned = raw.trim().replace(/\s/g, '').replace(MINUS, '-');
   if (cleaned === '') return null;
-  if (!/^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(cleaned)) return null;
-  const value = Number(cleaned.replace(',', '.'));
+  const plain = GROUPED.test(cleaned) ? cleaned.replaceAll('.', '') : cleaned;
+  if (!/^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(plain)) return null;
+  const value = Number(plain.replace(',', '.'));
   return Number.isFinite(value) ? value : null;
 }
 

@@ -1,16 +1,18 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { formatNumber, formatPressure, joinValue } from '@/lib/format';
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
-  import { setParam, simHighlight, simParams } from '@/lib/sim/store';
+  import { setParam, simHighlight, simParams, simPinned } from '@/lib/sim/store';
   import { VENTURI_A1_CM2, parseVenturiParams, toVenturiInput, venturiSim } from '@/lib/sim/venturi.sim';
   import {
     ParticleField,
-    areaFractionFromY,
+    chartDrop,
     computeLayout,
+    draggedAreaFraction,
     drawScene,
     handlePosition,
+    pressureLimit,
     readTheme,
     type Highlight,
     type Layout,
@@ -27,20 +29,32 @@
     locked?: boolean;
     reducedMotion?: boolean;
     oninteract?: () => void;
+    /**
+     * Parametre kontrolleri. Tuvalin hemen altına yerleşir: telefonda kaydırıcı ile
+     * tuval aynı anda ekranda olmazsa öğrenci parametreyi değiştirip sonucu göremez.
+     */
+    children?: Snippet;
   }
 
-  let { locked = false, reducedMotion = false, oninteract }: Props = $props();
+  let { locked = false, reducedMotion = false, oninteract, children }: Props = $props();
 
   const MAX_DPR = 2;
   const MAX_FRAME_SECONDS = 0.05;
   /** Ölçek kademesi değişince grafiğin yeni ölçeğe yaklaşma hızı (zaman sabiti, saniye) */
   const ZOOM_TIME_CONSTANT = 0.12;
+  /**
+   * Dokunmatik sürüklemede parmağın yolu tutamacın yolunun bu kadar katıdır. Fare
+   * imleci tutamacı bire bir izler; parmak için 30 px'lik yol fazla kısadır.
+   */
+  const TOUCH_DRAG_GAIN = 3;
   const A2_RANGE = venturiSim.range('a2', {});
 
   let container = $state<HTMLDivElement>();
   let canvas = $state<HTMLCanvasElement>();
   let size = $state({ width: 0, height: 0 });
-  let dragging = $state(false);
+  /** Süren sürükleme: tutamacın yakalandığı an (işaretçi konumu, o andaki alan kesri, kazanç). */
+  let grab = $state.raw<{ y: number; fraction: number; gain: number } | null>(null);
+  let paused = $state(false);
   let announcement = $state('');
 
   const params = $derived(parseVenturiParams($simParams));
@@ -53,24 +67,54 @@
       ? ($simHighlight satisfies Highlight)
       : null,
   );
-  const animate = $derived(!locked && !reducedMotion);
+  const animate = $derived(!locked && !reducedMotion && !paused);
+  /** Akış durağan çizilir (parçacık yerine hız okları): hareket azaltılmış ya da kullanıcı duraklatmış. */
+  const still = $derived(reducedMotion || paused);
+  /** Model geçerliliğini yitirdiyse basıncın inebildiği en düşük değer; altındaki sayılar gerçek değildir. */
+  const limit = $derived(pressureLimit(input, result));
 
   const pressure = (pa: number) => joinValue(formatPressure(pa));
   const speed = (v: number) => `${formatNumber(v, 2)} m/s`;
+  const invalid = (p: number) => limit !== null && p <= limit;
 
   const stations = $derived([
     { name: 'Giriş', no: 1, v: result.v1, p: result.p1Gauge, q: result.dyn1 },
-    // Kavitasyondan sonra modelin verdiği boğaz basıncı gerçek değildir; tabloda üstü çizilir.
-    { name: 'Boğaz', no: 2, v: result.v2, p: result.p2Gauge, q: result.dyn2, invalid: result.cavitating || result.unphysical },
+    // Ma > 0,3 iken boğaz basıncı imkânsız değil ama yanlıştır: üstü çizilmez, şüpheli diye işaretlenir.
+    { name: 'Boğaz', no: 2, v: result.v2, p: result.p2Gauge, q: result.dyn2, doubtful: result.compressibilityWarning },
     { name: 'Çıkış', no: 3, v: result.v3, p: result.p3Gauge, q: result.dyn3 },
   ]);
 
-  const summary = $derived(
-    `Boğazda hız ${speed(result.v2)}, statik basınç ${pressure(result.p2Gauge)}. ` +
-      `Girişte hız ${speed(result.v1)}, statik basınç ${pressure(result.p1Gauge)}.`,
+  const stageLabel = $derived(
+    (result.areaRatio > 1.01
+      ? 'Venturi borusu: akışkan soldan sağa akar, ortadaki boğazda hızlanır ve basıncı düşer.'
+      : 'Düz boru: daralma yok, hız ve basınç her kesitte aynı.') + ' Güncel değerler aşağıdaki tabloda.',
   );
 
-  // Ekran okuyucuya her kare değil, değerler durulunca tek bir özet okunur.
+  const hasAlerts = $derived(
+    result.cavitating || result.unphysical || result.belowAtmosphere || result.compressibilityWarning || result.loss > 0,
+  );
+
+  const warnings = $derived(
+    (result.cavitating
+      ? ' Uyarı: kavitasyon, model geçerli değil.'
+      : result.unphysical
+        ? ' Uyarı: model geçersiz.'
+        : result.belowAtmosphere
+          ? ' Boğazda vakum var.'
+          : '') +
+      (result.compressibilityWarning ? ' Uyarı: Mach sayısı sınırın üstünde.' : '') +
+      (result.loss > 0 ? ` Kalıcı kayıp ${pressure(result.loss)}.` : ''),
+  );
+
+  const summary = $derived(
+    `Boğazda hız ${speed(result.v2)}, statik basınç ${pressure(result.p2Gauge)}. ` +
+      `Girişte hız ${speed(result.v1)}, statik basınç ${pressure(result.p1Gauge)}.` +
+      warnings,
+  );
+
+  // Ekran okuyucuya her kare değil, değerler durulunca tek bir özet okunur. Uyarılar da
+  // bu özete eklenir: uyarı kutuları canlı bölge olsaydı içlerindeki sayı her adımda
+  // değiştiği için bütün cümle her adımda yeniden okunurdu.
   $effect(() => {
     const text = summary;
     const timer = setTimeout(() => (announcement = text), 900);
@@ -82,11 +126,18 @@
   let particles: ParticleField | null = null;
   let dirty = true;
   let visible = true;
+  /**
+   * Çizim döngüsü yalnızca çizilecek bir şey varken döner (animasyon, ölçek geçişi
+   * ya da değişen bir değer); aksi halde uyur ki sekme boşta kalabilsin. `wake`
+   * uyuyan döngüden bir kare ister; döngü kurulunca (onMount) atanır.
+   */
+  let wake: () => void = () => {};
 
   // Çizimi etkileyen her şey değişince bir kare daha çizilmeli.
   $effect(() => {
-    void [input, result, layout, highlight, animate];
+    void [input, result, layout, highlight, animate, still];
     dirty = true;
+    wake();
   });
 
   function particleCount(width: number): number {
@@ -104,22 +155,8 @@
 
     theme = readTheme(document.documentElement);
 
-    const resize = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const width = Math.round(entry.contentRect.width);
-      // Dar ekranda sütunlar ve boru sıkışmasın diye daha uzun bir oran.
-      const height = Math.round(Math.min(460, Math.max(300, width * (width < 520 ? 0.8 : 0.52))));
-      if (width !== size.width || height !== size.height) size = { width, height };
-    });
-    resize.observe(root);
-
-    const intersection = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? true;
-    });
-    intersection.observe(root);
-
     let frame = 0;
-    let last = performance.now();
+    let last = 0;
     let backingWidth = 0;
     let backingHeight = 0;
     let zoom = 1;
@@ -127,12 +164,13 @@
     let shownRange = 0;
 
     const tick = (now: number) => {
-      frame = requestAnimationFrame(tick);
-      const dt = Math.min(MAX_FRAME_SECONDS, (now - last) / 1000);
+      frame = 0;
+      const dt = Math.min(MAX_FRAME_SECONDS, Math.max(0, (now - last) / 1000));
       last = now;
+      // Görünmüyorken döngü uyur; görünür olunca gözlemciler yeniden uyandırır.
       if (!layout || !theme || !visible || document.hidden) return;
 
-      zoom = requiredZoom(result.total1, Math.max(result.dyn1, result.dyn2), zoom);
+      zoom = requiredZoom(result.total1, chartDrop(input, result), zoom);
       const goalRange = chartScale(result.total1, zoom).range;
       const settling = shownRange > 0 && Math.abs(shownRange - goalRange) > goalRange * 0.002;
       if (!animate && !dirty && !settling) return;
@@ -152,7 +190,10 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      particles ??= new ParticleField(particleCount(layout.width));
+      // Parçacık sayısı genişliğe bağlıdır; ekran döndürülünce ya da pencere daralınca güncellenir.
+      const count = particleCount(layout.width);
+      particles ??= new ParticleField(count);
+      particles.resize(count);
       if (animate) particles.advance(dt, input);
       drawScene(ctx, {
         layout,
@@ -161,71 +202,119 @@
         theme,
         highlight,
         particles,
-        reducedMotion,
+        still,
         timeSeconds: now / 1000,
         scale,
         zoom,
       });
       dirty = false;
+      if (animate || settling) frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+
+    wake = () => {
+      if (frame !== 0) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const resize = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const width = Math.round(entry.contentRect.width);
+      // Dar ekranda sütunlar ve boru sıkışmasın diye daha uzun bir oran.
+      const height = Math.round(Math.min(460, Math.max(300, width * (width < 520 ? 0.8 : 0.52))));
+      if (width !== size.width || height !== size.height) size = { width, height };
+    });
+    resize.observe(root);
+
+    // Tek geri çağrıda birden çok kayıt gelebilir; geçerli durum en sonuncusudur.
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? true;
+      if (visible) wake();
+    });
+    intersection.observe(root);
+
+    const listeners = new AbortController();
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (!document.hidden) wake();
+      },
+      { signal: listeners.signal },
+    );
+
+    // Piksel oranı değişince (pencere başka ekrana taşındı, tarayıcı yakınlaştırması) tuvalin
+    // piksel boyutu da değişmeli. Sorgu o anki orana bağlıdır; her değişimde yeniden kurulur.
+    const watchPixelRatio = () => {
+      window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+        'change',
+        () => {
+          watchPixelRatio();
+          dirty = true;
+          wake();
+        },
+        { once: true, signal: listeners.signal },
+      );
+    };
+    watchPixelRatio();
+
+    wake();
 
     return () => {
+      wake = () => {};
       cancelAnimationFrame(frame);
       resize.disconnect();
       intersection.disconnect();
+      listeners.abort();
     };
   });
 
   // ------------------------------------------------------------ sürükleme
-  function dragTo(event: PointerEvent): void {
-    if (!layout || !canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const y = ((event.clientY - rect.top) / rect.height) * layout.height;
-    const raw = areaFractionFromY(layout, y) * VENTURI_A1_CM2;
-    const snapped = Math.round(raw / A2_RANGE.step) * A2_RANGE.step;
-    setParam('a2', snapped);
-  }
-
   function onPointerDown(event: PointerEvent): void {
     if (locked) return;
     event.preventDefault();
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    dragging = true;
+    grab = {
+      y: event.clientY,
+      fraction: params.a2 / VENTURI_A1_CM2,
+      gain: event.pointerType === 'mouse' ? 1 : TOUCH_DRAG_GAIN,
+    };
     oninteract?.();
   }
 
   function onPointerMove(event: PointerEvent): void {
-    if (dragging) dragTo(event);
+    if (!grab || !layout) return;
+    const fraction = draggedAreaFraction(layout, grab.fraction, event.clientY - grab.y, grab.gain);
+    setParam('a2', Math.round((fraction * VENTURI_A1_CM2) / A2_RANGE.step) * A2_RANGE.step);
   }
 
   function onPointerUp(event: PointerEvent): void {
-    dragging = false;
+    grab = null;
     const target = event.currentTarget as HTMLElement;
     if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
   }
 
-  /** Satır üzerine gelince çizimde ilgili öğe vurgulanır. Yalnızca fare: dokunmatikte "ayrılma" olayı gelmez. */
+  /**
+   * Satır üzerine gelince çizimde ilgili öğe vurgulanır; ayrılınca vurgu, formülde
+   * sabitlenmiş terime (varsa) döner. Yalnızca fare: dokunmatikte "ayrılma" olayı gelmez.
+   */
   function hover(event: PointerEvent, kind: Highlight): void {
-    if (event.pointerType === 'mouse') simHighlight.set(kind);
+    if (event.pointerType === 'mouse') simHighlight.set(kind ?? simPinned.get());
   }
 </script>
 
 <div class="view">
-  <div
-    class="stage"
-    bind:this={container}
-    style:height="{size.height || 320}px"
-    role="img"
-    aria-label="Venturi borusu: akışkan soldan sağa akar, ortadaki boğazda hızlanır ve basıncı düşer. Güncel değerler aşağıdaki tabloda."
-  >
-    <canvas bind:this={canvas} aria-hidden="true"></canvas>
+  <!-- `data-sim-stage`: laboratuvar, gösteriyi bu alan ekrana girince başlatır (ConceptLab). -->
+  <div class="stage" data-sim-stage bind:this={container} style:height="{size.height || 320}px">
+    <!-- Resim rolü kapsayıcıda değil tuvaldedir: resmin içinde düğme (tutamaç) olamaz.
+         Tuval etkileşimli değildir; Svelte'in uyarısı burada yanlış alarmdır. -->
+    <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+    <canvas bind:this={canvas} role="img" aria-label={stageLabel}></canvas>
     {#if handle && !locked}
       <!-- Dokunmatik kısayol; klavye ve ekran okuyucu için aynı parametre aşağıdaki kaydırıcıdadır. -->
       <button
         type="button"
         class="handle"
-        class:dragging
+        class:dragging={grab !== null}
         tabindex="-1"
         aria-hidden="true"
         style:left="{handle.x}px"
@@ -242,45 +331,65 @@
     {/if}
   </div>
 
-  <p class="legend small muted">
-    <span><i class="swatch swatch--static"></i>statik basınç (koyu: yüksek, açık: düşük)</span>
-    <span><i class="swatch swatch--dynamic"></i>hız ve dinamik basınç</span>
-    <span>Boğazı daraltmak için tutamacı sürükle.</span>
-  </p>
-
-  <div class="alerts" aria-live="polite">
-    {#if result.cavitating}
-      <p class="alert alert--bad">
-        <strong>Kavitasyon.</strong> Boğazdaki mutlak basınç suyun buhar basıncına ({pressure(
-          FLUIDS.water.vaporPressure ?? 0,
-        )}) indi. Gerçekte basınç daha fazla düşemez, su kaynar. Bu noktadan sonra model geçerli değil.
-      </p>
-    {:else if result.unphysical}
-      <p class="alert alert--bad">
-        <strong>Model geçersiz.</strong> Mutlak basınç sıfırın altına inemez. Bu ayarlarda akış bu şekilde kurulamaz.
-      </p>
-    {:else if result.belowAtmosphere}
-      <p class="alert">
-        <strong>Vakum.</strong> Boğaz basıncı atmosferin {pressure(-result.p2Gauge)} altında: boğaza açılan bir delik
-        dışarıdan içeri emer.
-      </p>
-    {/if}
-    {#if result.compressibilityWarning}
-      <p class="alert alert--warn">
-        <strong>Ma = {formatNumber(result.mach2, 2)} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Hava bu hızda artık sıkıştırılamaz
-        sayılamaz; Bernoulli denklemi buradaki basıncı yanlış verir.
-      </p>
-    {/if}
-    {#if result.loss > 0}
-      <p class="alert">
-        <strong>Kalıcı kayıp {pressure(result.loss)}.</strong> Çıkış basıncı giriş değerine geri dönemiyor; fark ısıya dönüştü.
-      </p>
+  <div class="toolbar">
+    <!-- Tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
+         aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
+         tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
+    <p class="small muted">
+      Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da aşağıdaki kaydırıcıyı kullan</span>.
+    </p>
+    {#if !locked && !reducedMotion}
+      <!-- Duraklatılınca akış, hareket azaltılmış kipteki hız oklarıyla gösterilir. -->
+      <button type="button" class="motion-toggle" onclick={() => (paused = !paused)}>
+        {paused ? 'Akışı sürdür' : 'Akışı duraklat'}
+      </button>
     {/if}
   </div>
 
+  {@render children?.()}
+
+  <p class="legend small muted">
+    <span><i class="swatch swatch--static"></i>statik basınç (koyu: yüksek, açık: düşük; girişe göre)</span>
+    <span><i class="swatch swatch--dynamic"></i>hız ve dinamik basınç</span>
+    <span><i class="swatch swatch--vacuum"></i>taralı: atmosfer basıncının altı (vakum)</span>
+    <span><i class="swatch swatch--loss"></i>gri taralı: kalıcı kayıp</span>
+  </p>
+
+  {#if hasAlerts}
+    <div class="alerts">
+      {#if result.cavitating}
+        <p class="alert alert--bad">
+          <strong>Kavitasyon.</strong> Boğazdaki mutlak basınç suyun buhar basıncına ({pressure(
+            FLUIDS.water.vaporPressure ?? 0,
+          )}) indi. Gerçekte basınç daha fazla düşemez, su kaynar. Bu noktadan sonra model geçerli değil.
+        </p>
+      {:else if result.unphysical}
+        <p class="alert alert--bad">
+          <strong>Model geçersiz.</strong> Mutlak basınç sıfırın altına inemez; bu ayarlarla böyle bir akış gerçekte oluşamaz.
+        </p>
+      {:else if result.belowAtmosphere}
+        <p class="alert">
+          <strong>Vakum.</strong> Boğaz basıncı atmosfer basıncının {pressure(-result.p2Gauge)} altında: boğaza açılan bir
+          delikten dışarıdaki akışkan içeri emilir.
+        </p>
+      {/if}
+      {#if result.compressibilityWarning}
+        <p class="alert alert--warn">
+          <strong>Ma = {formatNumber(result.mach2, 2)} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Bu hızda havanın yoğunluğu
+          belirgin biçimde değişir; Bernoulli denklemi buradaki basıncı yanlış verir.
+        </p>
+      {/if}
+      {#if result.loss > 0}
+        <p class="alert">
+          <strong>Kalıcı kayıp {pressure(result.loss)}.</strong> Çıkış basıncı giriş değerine geri dönemiyor; fark ısıya dönüştü.
+        </p>
+      {/if}
+    </div>
+  {/if}
+
   <div class="readout">
     <table>
-      <caption class="sr-only">İstasyonlara göre hız ve basınç</caption>
+      <caption class="sr-only">Kesitlere göre hız ve basınç</caption>
       <thead>
         <tr>
           <th scope="col"><span class="sr-only">Büyüklük</span></th>
@@ -302,9 +411,14 @@
         >
           <th scope="row">Statik basınç <span class="symbol">p</span></th>
           {#each stations as station (station.no)}
-            <td class:invalid={station.invalid}>
-              {pressure(station.p)}{#if station.invalid}<span class="sr-only"> (model geçersiz)</span>{/if}
-            </td>
+            <!-- Geçerlilik sınırının altındaki basınç gerçek değildir: üstü çizilir. -->
+            {#if invalid(station.p)}
+              <td class="invalid">{pressure(station.p)}<span class="sr-only">{' '}(model geçersiz)</span></td>
+            {:else if station.doubtful}
+              <td class="doubtful">{pressure(station.p)}<span class="sr-only">{' '}(Ma &gt; 0,3: güvenilir değil)</span></td>
+            {:else}
+              <td>{pressure(station.p)}</td>
+            {/if}
           {/each}
         </tr>
         <tr
@@ -323,8 +437,8 @@
       </tbody>
     </table>
     <p class="small muted">
-      Basınçlar gösterge basıncıdır (atmosfere göre). Alan oranı A₁/A₂ = {formatNumber(result.areaRatio, 2)}, çap oranı
-      d₂/d₁ = {formatNumber(result.diameterRatio, 2)}.
+      Basınçlar gösterge basıncıdır (atmosfer basıncına göre). Alan oranı A₁/A₂ = {formatNumber(result.areaRatio, 2)}, çap
+      oranı d₂/d₁ = {formatNumber(result.diameterRatio, 2)}.
     </p>
   </div>
 
@@ -339,7 +453,9 @@
 
   .stage {
     position: relative;
-    width: 100%;
+    /* Satır içi yükseklik içerik kutusunu belirlemeli: kenarlık yükseklikten düşülürse
+       tuval, piksel boyutundan 2 px kısa bir kutuya sıkıştırılıp bulanıklaşır. */
+    box-sizing: content-box;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: linear-gradient(180deg, #0d1426, #0a0f1d);
@@ -397,6 +513,33 @@
     }
   }
 
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .toolbar p {
+    margin: 0;
+  }
+
+  .motion-toggle {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .motion-toggle:hover {
+    border-color: var(--accent);
+  }
+
   .legend {
     display: flex;
     flex-wrap: wrap;
@@ -421,13 +564,27 @@
     background: var(--c-dynamic);
   }
 
+  /* Tuvaldeki taramalarla aynı: turuncu sütun üstünde koyu çizgi ve mavi çerçeve. */
+  .swatch--vacuum {
+    border: 1px solid var(--c-static);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--c-dynamic) 0 3px,
+      color-mix(in srgb, var(--surface) 50%, var(--c-dynamic)) 3px 4.5px
+    );
+  }
+
+  .swatch--loss {
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--c-loss) 35%, transparent) 0 3px,
+      var(--c-loss) 3px 4.5px
+    );
+  }
+
   .alerts {
     display: grid;
     gap: 0.5rem;
-  }
-
-  .alerts:empty {
-    display: none;
   }
 
   .alert {
@@ -516,7 +673,11 @@
 
   td.invalid {
     text-decoration: line-through;
-    opacity: 0.6;
+  }
+
+  td.doubtful {
+    text-decoration: underline wavy var(--warn);
+    text-underline-offset: 0.2em;
   }
 
   .row-total th,
@@ -539,7 +700,7 @@
       padding: 0.4rem 0.3rem;
     }
 
-    /* Satır başlıkları iki satıra kırılabilsin ki üç istasyon da ekrana sığsın. */
+    /* Satır başlıkları iki satıra kırılabilsin ki üç kesit de ekrana sığsın. */
     tbody th {
       white-space: normal;
       line-height: 1.25;

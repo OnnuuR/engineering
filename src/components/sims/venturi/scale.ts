@@ -26,7 +26,7 @@ export interface ChartScale {
   range: number;
 }
 
-/** Verilen kademede grafiğin sığdırabildiği en büyük dinamik basınç [Pa]. */
+/** Verilen kademede grafiğin toplam basınç çizgisinden aşağı sığdırabildiği en büyük düşüş [Pa]. */
 function capacity(total: number, zoom: number): number {
   return (1 - TOP_MARGIN) * BASE_SPAN * total * zoom;
 }
@@ -36,16 +36,18 @@ function capacity(total: number, zoom: number): number {
  * yakınlaşma ancak değer alt kademeye rahatça sığınca olur.
  *
  * @param total toplam basınç p + ½ρv² [Pa], > 0
- * @param largestDynamic istasyonlardaki en büyük dinamik basınç [Pa]
+ * @param largestDrop grafiğin toplam basınçtan aşağı sığdırması gereken en büyük
+ *   düşüş [Pa]: kesitlerdeki en büyük dinamik basınç; model geçersizse geçerlilik
+ *   sınırına kadar olan kısmı (bkz. renderer `chartDrop`)
  */
-export function requiredZoom(total: number, largestDynamic: number, current = 1): number {
-  if (!(total > 0) || !Number.isFinite(largestDynamic)) return 1;
+export function requiredZoom(total: number, largestDrop: number, current = 1): number {
+  if (!(total > 0) || !Number.isFinite(largestDrop)) return 1;
   let zoom = 1;
-  while (zoom < MAX_ZOOM && largestDynamic > capacity(total, zoom)) zoom *= 2;
+  while (zoom < MAX_ZOOM && largestDrop > capacity(total, zoom)) zoom *= 2;
   if (zoom >= current) return zoom;
   // Yakınlaşma: her kademe için, alt kademenin sınırının belirgin biçimde altına inilmiş olmalı.
   let candidate = current;
-  while (candidate > zoom && largestDynamic < capacity(total, candidate / 2) * ZOOM_IN_HYSTERESIS) candidate /= 2;
+  while (candidate > zoom && largestDrop < capacity(total, candidate / 2) * ZOOM_IN_HYSTERESIS) candidate /= 2;
   return candidate;
 }
 
