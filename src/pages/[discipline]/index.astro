@@ -86,13 +86,22 @@ const titleById = new Map(courses.map((c) => [c.id, c.data.title]));
     margin: 0;
   }
 
-  /* Başlık ile etiket yan yana sığmazsa (büyütülmüş yazı) etiket alt satıra iner. */
   .head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: 0 0.75rem;
+  }
+
+  /*
+   * Uzun başlık önce kendi içinde satır kırar, etiket sağda kalır ("Sistem Dinamiği
+   * ve Kontrol"). Etiket ancak başlığın en uzun sözcüğü yanına sığmadığında
+   * (büyütülmüş yazı) alt satıra iner.
+   */
+  .head h3 {
+    flex: 1 1 0;
+    min-width: min-content;
   }
 
   details {

@@ -119,7 +119,7 @@ const challenge = z.strictObject({
   conditions: z.array(condition).min(1),
   /** Görevden önce sorulan kısa tahmin sorusu (isteğe bağlı) */
   ask: z
-    .object({
+    .strictObject({
       prompt: z.string(),
       options: z.array(choiceOption).min(2).max(4),
       correct: z.string(),
@@ -151,7 +151,7 @@ const sim = z.strictObject({
     .default([]),
   /** Tahmin kapısı açılınca oynayan kısa gösteri: bir parametre hedef değere kayar. */
   demo: z
-    .object({ param: z.string(), to: z.number(), durationMs: z.number().int().min(500).max(8000) })
+    .strictObject({ param: z.string(), to: z.number(), durationMs: z.number().int().min(500).max(8000) })
     .optional(),
   challenges: z.array(challenge).max(3).default([]),
 });

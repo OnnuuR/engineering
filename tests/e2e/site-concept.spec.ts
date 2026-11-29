@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
  * Kavram sayfası şablonunun, sayfa betiğiyle arasındaki sözleşme. Betik
  * (`src/scripts/concept-page.ts`) modelin geçerlilik durumunu kök öğedeki iki
  * öznitelikle bildirir; işaretlemeyi şablonun stili yapar. Burada öznitelikler
- * elle konur: sınanan, simülasyon değil şablondur.
+ * elle konur: sınanan, simülasyon değil şablondur. Formül terimlerinin vurgu
+ * düğmeleri de aynı ayrımdadır: şablon yazar, betik açar ve bağlar.
  */
 const CONCEPT = '/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/';
 
@@ -47,4 +48,48 @@ test('model geçersizken boğaz basıncına bağlı değerler çizilir ve çöz�
 
   await setRootAttributes(page, []);
   await expect(note).toBeHidden();
+});
+
+test('formüldeki her renkli terimin klavyeyle basılabilen bir vurgu düğmesi vardır', async ({ page }) => {
+  // Terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve odaklanamaz. Düğmeleri şablon
+  // yazar, sayfa betiği açar ve bağlar; burada sınanan, şablonun terimlerle bire bir eşleşmesidir.
+  await page.goto(CONCEPT);
+  const kinds = (selector: string, attribute: string) =>
+    page.locator(selector).evaluateAll((nodes, name) => [...new Set(nodes.map((node) => node.getAttribute(name)))].sort(), attribute);
+
+  const terms = await kinds('#formul .katex [data-hl]', 'data-hl');
+  expect(terms.length).toBeGreaterThan(0);
+  expect(await kinds('#formul button[data-hl-toggle]', 'data-hl-toggle')).toEqual(terms);
+
+  const group = page.locator('#formul .hl-toggles');
+  await expect(group).toHaveAttribute('role', 'group');
+  const labelId = await group.getAttribute('aria-labelledby');
+  await expect(page.locator(`[id="${labelId}"]`)).toHaveText('Simülasyonda vurgula:');
+  for (const toggle of await group.locator('button').all()) {
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(toggle).toHaveAttribute('type', 'button');
+    expect((await toggle.textContent())?.trim()).toBeTruthy();
+    // Düğme, vurguladığı terimle aynı renktedir.
+    const kind = await toggle.getAttribute('data-hl-toggle');
+    const colors = await page.evaluate(
+      (name) =>
+        [`button[data-hl-toggle="${name}"]`, `.katex [data-hl="${name}"]`].map(
+          (selector) => getComputedStyle(document.querySelector(selector) as Element).color,
+        ),
+      kind,
+    );
+    expect(colors[0], String(kind)).toBe(colors[1]);
+  }
+});
+
+test('formül kartları arasında boşluk vardır', async ({ page }) => {
+  await page.goto(CONCEPT);
+  const boxes = await page.locator('#formul .formula').evaluateAll((cards) =>
+    cards.map((card) => ({ top: card.getBoundingClientRect().top, bottom: card.getBoundingClientRect().bottom })),
+  );
+  expect(boxes.length).toBeGreaterThan(1);
+  for (const [index, box] of boxes.entries()) {
+    const previous = boxes[index - 1];
+    if (previous) expect(box.top - previous.bottom, `kart ${index + 1}`).toBeGreaterThanOrEqual(8);
+  }
 });

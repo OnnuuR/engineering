@@ -22,7 +22,7 @@ import { unusedFontFiles } from './font-usage';
  *   sayfaları eski servis çalışanının yutmasını engeller.
  *
  * Ölçek notu: ~300 sayfayı aşınca "hepsini ön-önbelleğe al" yerine kabuk +
- * ders bazlı "Çevrim dışı indir" modeline geçilir (docs/PLAN.md, "Çevrimdışı" başlığı).
+ * ders bazlı "Çevrim dışı indir" modeline geçilir (docs/PLAN.md, "Çevrim dışı" başlığı).
  *
  * Denetim notu: workbox-build 7.4.1'in glob ve minimatch bağımlılıkları için açık
  * iki uyarı (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249) bilinçli olarak kabul edildi

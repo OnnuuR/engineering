@@ -97,6 +97,21 @@ const quizItems: QuizItemView[] = cards.data.quiz.map((item) => {
 const cardKeys = cards.data.flashcards.map((card) => cardKey(data.canonical_id, card.id));
 const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
 
+// ---- formül terimlerinin vurgu düğmeleri
+// Renkli terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve klavyeyle
+// odaklanamaz; aynı vurguyu gerçek düğmeler de yapar. Yalnızca bu sayfanın
+// formüllerinde geçen terimler için düğme çıkar (makrolar: src/lib/math/katex-options.ts).
+const HIGHLIGHT_TERMS = [
+  { kind: 'static', macro: '\\st', label: 'statik basınç' },
+  { kind: 'dynamic', macro: '\\dy', label: 'dinamik basınç' },
+  { kind: 'elevation', macro: '\\el', label: 'yükseklik' },
+] as const;
+const pageLatex = [
+  ...[...data.formulas, ...data.derivation, ...data.worked.steps].map((item) => item.latex ?? ''),
+  concept.body ?? '',
+].join('\n');
+const highlightTerms = HIGHLIGHT_TERMS.filter(({ macro }) => pageLatex.includes(`${macro}{`));
+
 // ---- etiketler
 const LEVELS = ['Giriş', 'Temel', 'Orta', 'İleri'] as const;
 const VERDICTS = {
@@ -253,6 +268,17 @@ const jsonLd = JSON.stringify({
       <div class="prose">
         <h2 id="formul-baslik">Formül</h2>
         <p class="small muted">Renkli terimlere dokun: simülasyonda aynı renkli öğe öne çıkar.</p>
+        {/* Düğmeleri sayfa betiği açar (`hidden` kalkar) ve basılı durumu `aria-pressed` ile bildirir. */}
+        <div class="actions hl-toggles" role="group" aria-labelledby="vurgu-etiketi">
+          <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
+          {
+            highlightTerms.map(({ kind, label }) => (
+              <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" hidden>
+                {label}
+              </button>
+            ))
+          }
+        </div>
         <div class="stack">
           {
             data.formulas.map((formula, index) => (
@@ -563,10 +589,13 @@ const jsonLd = JSON.stringify({
    * ve hedef ekranın dışına itilir.
    *
    * Değerler ilk ziyaretteki (kapı kilitli) adalardan ölçüldü. Yükseklik metnin
-   * satır kırılımına bağlı olduğu için genişliğe göre kademelidir (px):
-   *   genişlik      360    412    480    600    768   1280
-   *   laboratuvar  1673   1636   1540   1368   1356   1340
-   *   quiz         2415   2171   1884   1712   1564   1564
+   * satır kırılımına bağlı olduğu için genişliğe göre kademelidir (px, yaklaşık):
+   *   genişlik      360    412    480    587    588    768   1280
+   *   laboratuvar  1730   1690   1570   1580   1465   1375   1375
+   *   quiz         2440   2195   1910   1725   1725   1565   1565
+   * Laboratuvar 588 px'te basamak yapar: çizim 520 px'ten darken daha yüksek bir
+   * orana geçer ve çizimin iki yanında 68 px pay vardır; kademe sınırı bu yüzden
+   * 36,75rem'dir.
    * Kademeler ölçülenin biraz altında tutulur: fazla ayrılan yer adayla birlikte
    * geri alınır ve hedefi yapışkan başlığın altına çeker; eksik ayrılan ise hedefi
    * yalnızca biraz aşağıda bırakır.
@@ -586,7 +615,7 @@ const jsonLd = JSON.stringify({
     }
   }
 
-  @media (min-width: 36rem) {
+  @media (min-width: 36.75rem) {
     .lab-slot {
       --reserve: 82rem;
     }
@@ -623,12 +652,33 @@ const jsonLd = JSON.stringify({
     font-weight: 650;
   }
 
+  .hl-toggles {
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  /* Betik düğmeleri açana dek (ya da JavaScript yoksa) grupta basılacak bir şey yoktur; etiketiyle birlikte gizlenir. */
+  .hl-toggles:not(:has(> button:not([hidden]))) {
+    display: none;
+  }
+
+  /* Basılı düğme renkle değil çerçeveyle ayrışır: dolgu koyulaşırsa renkli yazının kontrastı düşer. */
+  .hl-toggles [aria-pressed='true'] {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
   .formula {
     margin: 0;
     padding: 0.9rem 1.1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
+  }
+
+  /* `.stack` aralığını yukarıdaki `margin: 0` ezer (kapsamlı seçici daha özgül); kartlar birbirine yapışmasın. */
+  .formula + .formula {
+    margin-top: var(--space);
   }
 
   .formula--main {
@@ -676,6 +726,8 @@ const jsonLd = JSON.stringify({
   .steps,
   .worked {
     display: grid;
+    /* `minmax(0, …)`: kutu, içindeki geniş formül kadar genişlemez; formül kendi kutusunda yana kayar. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
     padding: 0;
     list-style: none;

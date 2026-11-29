@@ -103,7 +103,8 @@ test.describe('telefon genişliğinde site başlığı', () => {
     expect(height).toBeLessThanOrEqual(lineHeight + 1);
   });
 
-  for (const path of ['/', '/makine/', '/cevrimdisi/']) {
+  // Ders ve konu sayfaları kavram listesini taşır: satırdaki numara, başlık ve etiketler dar kalınca alt alta dizilir.
+  for (const path of ['/', '/makine/', '/makine/akiskanlar-mekanigi/', '/makine/akiskanlar-mekanigi/bernoulli/', '/cevrimdisi/']) {
     test(`yazı iki katına büyütülünce ${path} yana taşmaz`, async ({ page }) => {
       await page.goto(path);
       // Sistem yazı ölçeğinin (Android, metin yakınlaştırması) kaba karşılığı.
@@ -122,6 +123,37 @@ test.describe('telefon genişliğinde site başlığı', () => {
     });
   }
 });
+
+test('ders kartında etiket başlığın yanında kalır; uzun başlık kendi içinde satır kırar', async ({ page }) => {
+  await page.goto('/makine/');
+  const heads = await page.locator('.courses .head').evaluateAll((nodes) =>
+    nodes.map((head) => {
+      const title = head.querySelector('h3')?.getBoundingClientRect();
+      const tag = head.querySelector('.tag')?.getBoundingClientRect();
+      return { name: head.textContent?.trim() ?? '', drop: (tag?.top ?? 0) - (title?.top ?? 0), gap: (tag?.left ?? 0) - (title?.right ?? 0) };
+    }),
+  );
+  expect(heads.length).toBeGreaterThan(5);
+  for (const head of heads) {
+    // Etiket başlığın ilk satırıyla aynı hizada ve sağındadır (alt satıra düşseydi `drop` bir satır kadar olurdu).
+    expect(head.drop, head.name).toBeLessThan(10);
+    expect(head.gap, head.name).toBeGreaterThanOrEqual(0);
+  }
+});
+
+for (const path of ['/cevrimdisi/', '/sayfa-yok/']) {
+  test(`${path}: yan yana düğmeler birbirine yapışmaz`, async ({ page }) => {
+    await page.goto(path);
+    const boxes = await page.locator('main .actions .button').evaluateAll((buttons) =>
+      buttons.map((button) => button.getBoundingClientRect().toJSON() as DOMRect),
+    );
+    expect(boxes).toHaveLength(2);
+    const [first, second] = boxes as [DOMRect, DOMRect];
+    // Aynı satırdaysa yatayda, alt alta inmişse dikeyde aralık kalır.
+    const gap = Math.max(second.left - first.right, second.top - first.bottom);
+    expect(gap).toBeGreaterThanOrEqual(8);
+  });
+}
 
 test.describe('adalar için ayrılan yer', () => {
   /** Ayrılan yükseklik, adanın gerçek yüksekliğinden en çok bu oranda sapabilir. */
@@ -171,6 +203,17 @@ test.describe('adalar için ayrılan yer', () => {
       const viewport = page.viewportSize()?.height ?? 0;
       expect(await heightOf(page, '.lab-slot')).toBeLessThan(viewport / 2);
       expect(await heightOf(page, '.quiz-fallback')).toBeLessThan(viewport / 2);
+    });
+
+    test('betiğin açacağı düğmeler görünmez (basılınca hiçbir şey yapmayan düğme kalmaz)', async ({ page }) => {
+      await page.goto(CONCEPT);
+      // `hidden` özniteliği, `display` veren `.button` sınıfına yenilmemeli.
+      for (const selector of ['button[data-preset]', 'button[data-hl-toggle]']) {
+        const buttons = page.locator(selector);
+        expect(await buttons.count(), selector).toBeGreaterThan(0);
+        for (const button of await buttons.all()) await expect(button, selector).toBeHidden();
+      }
+      await expect(page.locator('.hl-toggles')).toBeHidden();
     });
   });
 });

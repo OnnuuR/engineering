@@ -44,6 +44,7 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Okuma' } as const;
 
   li {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 0.85rem;
     margin: 0;
@@ -79,7 +80,12 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Okuma' } as const;
     justify-content: space-between;
     gap: 0.4rem 1rem;
     flex: 1;
-    min-width: 0;
+    /*
+     * Başlık ve etiketler önce gövdenin içinde alt alta dizilir. Yazı büyütüldüğünde
+     * tek bir sözcük ya da etiket bile numaranın yanına sığmayabilir; o zaman gövde
+     * numaranın altına iner. `min-width: 0` olsaydı satır sayfayı yana taşırırdı.
+     */
+    min-width: min-content;
   }
 
   a,

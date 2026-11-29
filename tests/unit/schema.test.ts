@@ -1,3 +1,4 @@
+import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import { collections } from '@/content.config';
 
@@ -40,6 +41,39 @@ const cards = (quizItem: Record<string, unknown> = {}) => ({
   selfExplainPrompt: 'Kendi cümlenle yaz.',
 });
 
+/** Zod şema ağacının, içinde gezinmek için gereken kadarı (`_zod.def`: Zod'un şema tanımı). */
+interface SchemaNode {
+  _zod: {
+    def: {
+      type: string;
+      shape?: Readonly<Record<string, SchemaNode>>;
+      catchall?: SchemaNode;
+      element?: SchemaNode;
+      innerType?: SchemaNode;
+      valueType?: SchemaNode;
+      in?: SchemaNode;
+      out?: SchemaNode;
+      options?: ReadonlyArray<SchemaNode>;
+    };
+  };
+}
+
+/** Tanınmayan anahtarı kabul eden (katı olmayan) nesnelerin şema içindeki yolları. */
+function looseObjects(node: SchemaNode, path: string): string[] {
+  const { def } = node._zod;
+  const children: Array<[path: string, child: SchemaNode | undefined]> = [
+    ...Object.entries(def.shape ?? {}).map(([key, child]): [string, SchemaNode] => [`${path}.${key}`, child]),
+    ...(def.options ?? []).map((option): [string, SchemaNode] => [path, option]),
+    [`${path}[]`, def.element],
+    [path, def.innerType],
+    [path, def.valueType],
+    [path, def.in],
+    [path, def.out],
+  ];
+  const own = def.type === 'object' && def.catchall?._zod.def.type !== 'never' ? [path] : [];
+  return [...own, ...children.flatMap(([childPath, child]) => (child ? looseObjects(child, childPath) : []))];
+}
+
 /** Tanınmayan anahtar hatası: Zod bunu anahtarın adıyla birlikte raporlar. */
 const unrecognized = (...keys: string[]) => expect.objectContaining({ code: 'unrecognized_keys', keys });
 
@@ -60,6 +94,18 @@ describe('içerik şeması', () => {
     // Sayısal cevap ya sabit bir değerdir ya da modelden gelir; ikisi birden verilemez.
     const both = cards({ answer: { value: 4, quantity: 'dynRatio' } });
     expect(schemaOf('cards').safeParse(both).success).toBe(false);
+  });
+
+  it('iç içe nesnelerin hepsi katıdır', () => {
+    // Tek bir gevşek nesne o alandaki yazım hatasını yutar: `sim.demo` içinde `durationMS`
+    // yerine yazılan fazladan bir anahtar ya da görevin tahmin sorusundaki `ipucu` sessizce
+    // atılır. Şema büyüdükçe her nesneyi elle sınamak yerine ağacın tamamı gezilir.
+    const nested = z.strictObject({ liste: z.array(z.object({ ad: z.string() })).optional() });
+    expect(looseObjects(nested, 'örnek')).toEqual(['örnek.liste[]']);
+
+    for (const name of Object.keys(collections) as Array<keyof typeof collections>) {
+      expect(looseObjects(schemaOf(name), name), name).toEqual([]);
+    }
   });
 
   describe('kaynaklar', () => {
