@@ -714,8 +714,8 @@ export function machCue(mach: number, available: number, measure: (text: string)
   return measure(full) <= available ? full : `Ma > ${limit}`;
 }
 
-/** Tuvaldeki hız etiketi; tablodaki yazımla aynıdır. */
-function speedLabel(speed: number): string {
+/** Hızın yazımı; tuvaldeki etiket, tablo ve ekran okuyucu özeti aynı metni kullanır. */
+export function speedLabel(speed: number): string {
   return joinValue({ value: formatNumber(speed, 2), unit: 'm/s' });
 }
 

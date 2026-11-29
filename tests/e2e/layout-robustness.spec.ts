@@ -481,7 +481,7 @@ test.describe('adalar için ayrılan yer', () => {
 
   // Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır: ayrılan yer genişliğe göre kademelidir
   // ve her kademe kendi genişliğinde sınanır.
-  for (const width of [360, 412, 480, 600, 1280]) {
+  for (const width of [360, 375, 412, 480, 600, 1280]) {
     test(`${width} px: yedek içerik, canlanan adanın kaplayacağı yüksekliği ayırır`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       // Ada betikleri bekletilir: önce yedek içerik ölçülür.

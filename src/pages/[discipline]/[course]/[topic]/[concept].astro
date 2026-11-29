@@ -615,13 +615,14 @@ const jsonLd = JSON.stringify({
    * iki sistem yazı tipiyle ölçüldü. Yükseklik metnin satır kırılımına bağlı olduğu için
    * genişliğe göre kademelidir (px, yaklaşık; dar yazı tipi - geniş yazı tipi):
    *   genişlik         320        360        412        480        600       1280
-   *   laboratuvar  1940-2030  1725-1805  1690-1725  1570-1615  1410-1465  1375-1380
-   *   quiz         2690-2845  2440-2645  2085-2160  1910-2010  1710-1810  1565-1615
+   *   laboratuvar  1985-2060  1745-1825  1710-1745  1590-1660  1430-1485  1400-1400
+   *   quiz         2665-2820  2440-2620  2085-2160  1885-2010  1710-1785  1565-1615
    * Laboratuvar 588 px'te basamak yapar: çizim 520 px'ten darken daha yüksek bir
    * orana geçer ve çizimin iki yanında 68 px pay vardır; kademe sınırı bu yüzden
    * 36,75rem'dir. Quiz 360-390 px arasında basamak yapar (seçenek metinleri birer satır
-   * kısalır), ama basamağın yeri yazı tipine göre değişir; o aralığın kademesi iki
-   * yazı tipinin ortasıdır.
+   * kısalır), ama basamağın yeri yazı tipine göre değişir: dar yazı tipinde 375 px'te
+   * 2135'e iner, geniş yazı tipi 380 px'e dek 2520'de kalır. O aralık (en yaygın telefon
+   * genişliği 375 px oradadır) iki ara kademeyle geçilir; her biri iki yazı tipinin ortasıdır.
    * Kademeler ölçülenin biraz altında tutulur: fazla ayrılan yer adayla birlikte
    * geri alınır ve hedefi ekranın üst kenarının (geniş ekranda yapışkan başlığın)
    * ardına çeker; eksik ayrılan ise hedefi yalnızca biraz aşağıda bırakır.
@@ -646,6 +647,12 @@ const jsonLd = JSON.stringify({
     }
   }
 
+  @media (min-width: 23rem) {
+    .quiz-fallback {
+      --reserve: 145rem;
+    }
+  }
+
   @media (min-width: 24rem) {
     .quiz-fallback {
       --reserve: 132rem;
@@ -654,7 +661,7 @@ const jsonLd = JSON.stringify({
 
   @media (min-width: 26.25rem) {
     .lab-slot {
-      --reserve: 98rem;
+      --reserve: 100rem;
     }
   }
 
@@ -672,7 +679,7 @@ const jsonLd = JSON.stringify({
 
   @media (min-width: 36.75rem) {
     .lab-slot {
-      --reserve: 86rem;
+      --reserve: 88rem;
     }
   }
 
@@ -968,6 +975,16 @@ const jsonLd = JSON.stringify({
 
   .claim {
     font-style: italic;
+  }
+
+  /*
+   * Dört veri, otomatik ızgarada geniş ekranda 3 + 1 dizilir ve son kart tek başına kalır;
+   * iki sütunla 2 × 2 olur. Üç ve beş veride otomatik dizilim (3, 3 + 2) zaten dengelidir.
+   */
+  @media (min-width: 48rem) {
+    .sticky:has(> li:nth-child(4):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .sticky .card {

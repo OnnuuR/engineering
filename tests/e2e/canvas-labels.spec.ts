@@ -433,22 +433,34 @@ test.describe('okuma tablosu', () => {
     expect(await hidden.first().evaluate((el) => (el as HTMLElement).offsetParent?.className)).toContain('readout');
   });
 
+  // Hücrenin metni kaç satırdır? Satır yüksekliğini, iki satıra kırılabilen satır başlığı da büyütür;
+  // bu yüzden hücrenin değil metnin kutularına bakılır.
+  const lines = (target: Locator) =>
+    target.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set(Array.from(range.getClientRects(), (box) => Math.round(box.top))).size;
+    });
+
+  test('360 px ekranda değerler sığdıkça birimiyle aynı satırda kalır', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGateAfterDemo(page);
+    // Kırılma izni açıktır ama tablo sığdığı sürece kullanılmaz: hiçbir değer bölünmez.
+    const cells = page.locator('.readout td');
+    await expect(cells.first()).toHaveText(/^2,00\s?m\/s$/);
+    for (const cell of await cells.all()) expect(await lines(cell)).toBe(1);
+  });
+
   for (const wide of [false, true]) {
-    test(`360 px ekranda değer ile birimi aynı satırda kalır${wide ? ' (geniş metin)' : ''}`, async ({ page }) => {
+    test(`360 px ekranda en uzun değerlerle de çıkış sütunu kutunun içindedir${wide ? ' (geniş metin)' : ''}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 360, height: 740 });
-      await openGateAfterDemo(page);
+      await enterCavitationWithLoss(page);
       if (wide) await applyWideText(page);
-      const cell = page.locator('tr.row-static td').first();
-      await expect(cell).toHaveText(/^50,0\s?kPa$/);
-      // Hücrenin metni tek satırdır (satır yüksekliğini, iki satıra kırılabilen satır başlığı da büyütür;
-      // bu yüzden hücrenin değil metnin kutularına bakılır).
-      const lines = (target: Locator) =>
-        target.evaluate((el) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return new Set(Array.from(range.getClientRects(), (box) => Math.round(box.top))).size;
-        });
-      await expect.poll(() => lines(cell)).toBe(1);
+      // Sığmayan değerin birimi alt satıra iner; sütun kutunun dışına taşıp kesilmez.
+      await expect.poll(() => tableOverflow(page)).toBeLessThanOrEqual(0);
+      expect(await pageOverflow(page)).toBe(0);
     });
   }
 });

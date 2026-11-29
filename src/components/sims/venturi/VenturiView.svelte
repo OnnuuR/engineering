@@ -15,6 +15,7 @@
     pressureLimit,
     pressureTrust,
     readTheme,
+    speedLabel as speed,
     type Highlight,
     type Layout,
     type Theme,
@@ -84,7 +85,6 @@
   const limit = $derived(pressureLimit(input, result));
 
   const pressure = (pa: number) => joinValue(formatPressure(pa));
-  const speed = (v: number) => joinValue({ value: formatNumber(v, 2), unit: 'm/s' });
   /**
    * Kesitlerdeki statik basınca güven: geçerlilik sınırının altındaki değerin üstü çizilir;
    * Ma > 0,3 iken boğaz basıncı imkânsız değil ama yanlıştır, şüpheli diye işaretlenir.
@@ -823,10 +823,15 @@
     }
   }
 
-  /* 320 px sınıfı ekranlar: "−11,18 MPa" gibi değerlerle dört sütun yan yana sığmaz ve çıkış
-     sütunu kutunun dışında kalırdı. Birim sayının altına inebilir. Daha geniş telefonda aynı
-     izin her hücreyi iki satıra bölerdi; orada kapalıdır. */
-  @media (max-width: 22.4rem) {
+  /* Dar telefon: "−11,18 MPa" gibi değerlerle dört sütun yan yana sığmaz ve çıkış sütunu kutunun
+     dışında kalırdı. Birim sayının altına inebilir. Satır başlığı sütunu en dar hâline çekilir
+     (zaten iki satırdır): boşalan yer değer sütunlarına kalır ve değerler ancak gerçekten
+     sığmadıklarında bölünür. Bu olmadan tablo, eksiği bütün sütunlara dağıtıp her hücreyi bölerdi. */
+  @media (max-width: 24rem) {
+    tbody th {
+      width: 1%;
+    }
+
     td wbr {
       display: revert;
     }
