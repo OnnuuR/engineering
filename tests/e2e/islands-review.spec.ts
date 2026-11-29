@@ -29,7 +29,8 @@ async function activate(page: Page, target: Locator): Promise<void> {
 
 /**
  * Saati kurar ve kuyruğa `count` kart ekler. Kartlar quiz yerine doğrudan depoya yazılır:
- * bu testlerin konusu kayıt akışı değil, oturumun kendisidir.
+ * bu testlerin konusu kayıt akışı değil, oturumun kendisidir. Kartlar bir gün önce eklenmiş
+ * sayılır: yeni kartın ilk tekrarı kayıttan yaklaşık 20 saat sonradır.
  */
 async function openWithCards(page: Page, count: number): Promise<void> {
   await page.clock.install({ time: START });
@@ -47,7 +48,7 @@ async function openWithCards(page: Page, count: number): Promise<void> {
     for (const cardKey of cardKeys) {
       transaction
         .objectStore('enrollments')
-        .put({ cardKey, conceptId: cardKey.split('#')[0], enrolledAt: Date.now() - 1000 });
+        .put({ cardKey, conceptId: cardKey.split('#')[0], enrolledAt: Date.now() - 24 * 60 * 60_000 });
     }
     await new Promise<void>((resolve, reject) => {
       transaction.oncomplete = () => resolve();
@@ -85,8 +86,8 @@ test('not düğmelerindeki süre cevabın gösterildiği andan ölçülür, dü�
   // Öğrenci soruya beş dakika bakar.
   await page.clock.fastForward(5 * MINUTE);
   await showAnswer(page).click();
-  await expect(gradeButton(page, 'Tekrar').locator('.grade-interval')).toHaveText('1 dk');
-  await expect(gradeButton(page, 'İyi').locator('.grade-interval')).toHaveText(/^\d+ gün$/);
+  await expect(gradeButton(page, 'Tekrar').locator('.grade-interval')).toHaveText('1 dk sonra');
+  await expect(gradeButton(page, 'İyi').locator('.grade-interval')).toHaveText(/^\d+ gün sonra$/);
 });
 
 test('"Tekrar" denen son karttan sonra cümle düzgündür; kart vadesi gelince kendiliğinden gelir', async ({ page }) => {
@@ -163,7 +164,7 @@ test('kart ekrandayken saat geri alınsa da kayıt damgası kartın son kaydınd
   expect(log[1]?.ts).toBe((log[0]?.ts ?? 0) + 1);
 
   // Düğmenin söz verdiği süre tutulur: son cevap "İyi"dir, önceki "Tekrar"ın arkasına düşmez.
-  await expect(page.locator('.empty p')).toContainText(`yaklaşık ${promised} sonra`);
+  await expect(page.locator('.empty p')).toContainText(`yaklaşık ${promised}`);
 });
 
 test('boş kuyruk ve sayfa açıklaması unutanın kim olduğunu söyler', async ({ page }) => {

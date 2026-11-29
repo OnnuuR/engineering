@@ -81,11 +81,18 @@ function replay(s: FsrsScheduler, cardKey: string, enrolledAt: number, events: R
   return card;
 }
 
+/**
+ * Yeni kartın ilk tekrarına kadar geçen süre. Kart quizin hemen ardından eklenir; o an verilen
+ * not hafızayı değil az önce okunanı ölçer, ama ilk aralığı o belirler ("Kolay" kartı yaklaşık
+ * iki ay sonraya atar). Quiz aynı günün geri çağırması sayılır, ilk tekrar ertesi güne kalır.
+ * 24 değil 20 saat: ertesi gün aynı saatten biraz önce oturan öğrencinin kartları da hazır olur.
+ */
+export const FIRST_REVIEW_DELAY_MS = 20 * 60 * 60_000;
+
 function toState(cardKey: string, card: FsrsCard, hasEvents: boolean, enrolledAt: number): CardState {
   return {
     cardKey,
-    // Yeni kart hemen sorulur.
-    dueAt: hasEvents ? new Date(card.dueAt).getTime() : enrolledAt,
+    dueAt: hasEvents ? new Date(card.dueAt).getTime() : enrolledAt + FIRST_REVIEW_DELAY_MS,
     reps: card.reps,
     lapses: card.lapses,
     isNew: !hasEvents,
@@ -141,6 +148,14 @@ export function formatInterval(ms: number): string {
   const months = Math.round(ms / MONTH);
   if (months < 12) return `${months} ay`;
   return `${(ms / YEAR).toFixed(1).replace('.', ',')} yıl`;
+}
+
+/**
+ * Not düğmesindeki süre: "5 gün sonra". Tek başına "5 gün" neyin süresi olduğunu söylemez;
+ * "sonra" ile kartın o kadar zaman sonra yeniden sorulacağı okunur.
+ */
+export function formatAfter(ms: number): string {
+  return ms < MINUTE ? formatInterval(ms) : `${formatInterval(ms)} sonra`;
 }
 
 /**

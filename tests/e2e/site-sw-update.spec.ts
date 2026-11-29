@@ -76,6 +76,7 @@ const test = base.extend<{ site: Site }>({
 });
 
 const toast = (page: Page) => page.locator('#sw-toast');
+const STALE_MESSAGE = 'Site güncellendi. Sayfayı yenileyene kadar bazı bölümler çalışmayabilir.';
 const reloadButton = (page: Page) => page.getByRole('button', { name: 'Yenile' });
 const newVersion = (page: Page) => page.locator('html[data-surum="yeni"]');
 /** Belgeye konan işaret yeniden yüklemede kaybolur: sayfanın yenilenmediğini gösterir. */
@@ -106,6 +107,8 @@ for (const accepting of ['kuran', 'sonradan açılan'] as const) {
     });
     await expect(toast(installer)).toBeVisible();
     await expect(toast(later)).toBeVisible();
+    await expect(toast(installer)).toContainText('Yeni sürüm hazır.');
+    await expect(toast(later)).toContainText('Yeni sürüm hazır.');
 
     const [accepter, other] = accepting === 'kuran' ? [installer, later] : [later, installer];
     await mark(accepter);
@@ -126,6 +129,12 @@ for (const accepting of ['kuran', 'sonradan açılan'] as const) {
     await expect(marked(other)).toBeAttached();
     await expect(newVersion(other)).not.toBeAttached();
     await expect(toast(other)).toBeVisible();
+    // Eski belgenin sonradan isteyeceği dosyalar artık önbellekte yok; bildirim bunu söyler.
+    await expect(toast(other)).toContainText(STALE_MESSAGE);
+    // Uzun uyarı düğmenin yanında dar bir sütuna sıkışmaz: düğme metnin altına iner.
+    const text = await toast(other).locator('[data-sw-message]').boundingBox();
+    const button = await reloadButton(other).boundingBox();
+    expect(button?.y).toBeGreaterThanOrEqual((text?.y ?? 0) + (text?.height ?? Infinity));
     await expect(reloadButton(other)).toBeEnabled();
     expect(otherNavigations).toBe(0);
 

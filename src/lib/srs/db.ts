@@ -74,8 +74,19 @@ export async function requestPersistence(): Promise<boolean> {
   }
 }
 
-export async function logReview(cardKey: string, grade: Grade, ts: number): Promise<void> {
-  await db().reviewLog.add({ cardKey, grade, ts });
+/**
+ * Notu günlüğe ekler. `seen`, not verilirken ekrandaki kartın günlükte görülen kayıt sayısıdır.
+ * Kart ekrandayken başka bir sekme aynı karta not verdiyse sayı tutmaz; kayıt eklenmez ve
+ * `false` döner. Yoksa bayat ekrandan gelen "Tekrar", öbür sekmede günler sonraya atılmış
+ * kartı sıfırlardı. Sayım ve ekleme tek işlemdedir: aynı anda yazan iki sekmeden biri geçer.
+ */
+export async function logReview(cardKey: string, grade: Grade, ts: number, seen: number): Promise<boolean> {
+  const database = db();
+  return database.transaction('rw', database.reviewLog, async () => {
+    if ((await database.reviewLog.where('cardKey').equals(cardKey).count()) !== seen) return false;
+    await database.reviewLog.add({ cardKey, grade, ts });
+    return true;
+  });
 }
 
 export async function loadAll(): Promise<{ enrollments: Enrollment[]; events: ReviewEvent[] }> {

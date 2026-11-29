@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildQueue, groupEvents, type Enrollment } from '@/lib/srs/queue';
+import { AUTO_REFRESH_MAX_MS, autoRefreshDelay, buildQueue, groupEvents, type Enrollment } from '@/lib/srs/queue';
 import {
+  FIRST_REVIEW_DELAY_MS,
   computeState,
+  formatAfter,
   formatDueIn,
   formatInterval,
   isGrade,
@@ -16,9 +18,20 @@ const DAY = 24 * 60 * MIN;
 const KEY = 'me.fluid-mechanics.bernoulli.bernoulli-equation#f1';
 
 describe('computeState', () => {
-  it('yeni kart hemen sorulur', async () => {
+  it('yeni kartın ilk tekrarı kayıttan yaklaşık 20 saat sonradır, kayıt anında değil', async () => {
     const state = await computeState(KEY, T0, []);
-    expect(state).toEqual({ cardKey: KEY, dueAt: T0, reps: 0, lapses: 0, isNew: true });
+    expect(state).toEqual({ cardKey: KEY, dueAt: T0 + FIRST_REVIEW_DELAY_MS, reps: 0, lapses: 0, isNew: true });
+    expect(FIRST_REVIEW_DELAY_MS).toBe(20 * 60 * MIN);
+    // Kart ekleme onayındaki "yaklaşık 20 saat sonra" (Quiz.svelte) bu sabitle aynı şeyi söyler.
+    expect(formatDueIn(FIRST_REVIEW_DELAY_MS)).toBe('yaklaşık 20 saat sonra');
+  });
+
+  it('ilk tekrar ertelense de ilk notun sonucu notun verildiği andan ölçülür', async () => {
+    const at = T0 + FIRST_REVIEW_DELAY_MS;
+    const good = await computeState(KEY, T0, [{ cardKey: KEY, grade: 3, ts: at }]);
+    expect(good.dueAt - at).toBeGreaterThan(DAY);
+    const again = await computeState(KEY, T0, [{ cardKey: KEY, grade: 1, ts: at }]);
+    expect(again.dueAt - at).toBe(MIN);
   });
 
   it('"İyi" notu kartı günler sonraya, "Tekrar" dakikalar sonraya erteler', async () => {
@@ -134,16 +147,21 @@ describe('buildQueue', () => {
     enrolledAt: T0,
   }));
 
-  it('yeni kartların hepsi sıradadır', async () => {
-    const queue = await buildQueue(enrollments, [], T0);
+  it('yeni kartlar eklendiği gün sıraya girmez; ilk tekrar süresi dolunca hepsi sıradadır', async () => {
+    const sameDay = await buildQueue(enrollments, [], T0 + 5 * MIN);
+    expect(sameDay.due).toEqual([]);
+    expect(sameDay.upcoming.map((c) => c.cardKey)).toEqual(['c#f1', 'c#f2', 'c#f3']);
+    expect(sameDay.total).toBe(3);
+
+    const queue = await buildQueue(enrollments, [], T0 + FIRST_REVIEW_DELAY_MS);
     expect(queue.due.map((c) => c.cardKey)).toEqual(['c#f1', 'c#f2', 'c#f3']);
     expect(queue.upcoming).toEqual([]);
     expect(queue.total).toBe(3);
   });
 
   it('tekrar edilen kart sıradan çıkar, vadesi gelince geri döner', async () => {
-    const events: ReviewEvent[] = [{ cardKey: 'c#f1', grade: 3, ts: T0 }];
-    const now = await buildQueue(enrollments, events, T0 + MIN);
+    const events: ReviewEvent[] = [{ cardKey: 'c#f1', grade: 3, ts: T0 + DAY }];
+    const now = await buildQueue(enrollments, events, T0 + DAY + MIN);
     expect(now.due.map((c) => c.cardKey)).toEqual(['c#f2', 'c#f3']);
     expect(now.upcoming.map((c) => c.cardKey)).toEqual(['c#f1']);
 
@@ -155,6 +173,24 @@ describe('buildQueue', () => {
 
   it('boş kuyruk', async () => {
     expect(await buildQueue([], [], T0)).toEqual({ due: [], upcoming: [], total: 0 });
+  });
+});
+
+describe('autoRefreshDelay', () => {
+  it('yakın vadeyi olduğu gibi bekler', () => {
+    expect(autoRefreshDelay(T0 + MIN, T0)).toBe(MIN);
+  });
+
+  it('vadesi geçmiş kart için beklemez', () => {
+    expect(autoRefreshDelay(T0 - DAY, T0)).toBe(0);
+  });
+
+  it('uzak vadede en çok bir saat bekler: setTimeout 2^31 ms üstünü hemen ateşler', () => {
+    expect(AUTO_REFRESH_MAX_MS).toBe(60 * MIN);
+    // 40 gün 2^31 ms'yi aşar; kırpılmasaydı zamanlayıcı durmadan yeniden kurulurdu.
+    expect(40 * DAY).toBeGreaterThan(2 ** 31);
+    expect(autoRefreshDelay(T0 + 40 * DAY, T0)).toBe(AUTO_REFRESH_MAX_MS);
+    expect(autoRefreshDelay(T0 + 2 * 60 * MIN, T0)).toBe(AUTO_REFRESH_MAX_MS);
   });
 });
 
@@ -193,6 +229,14 @@ describe('yardımcılar', () => {
     expect(formatInterval(29.6 * DAY)).toBe('1 ay');
     expect(formatInterval(345 * DAY)).toBe('11 ay');
     expect(formatInterval(364.9 * DAY)).toBe('1,0 yıl');
+  });
+
+  it('formatAfter not düğmesindeki süreyi "… sonra" diye verir; bir dakikadan kısası "sonra" almaz', () => {
+    expect(formatAfter(MIN)).toBe('1 dk sonra');
+    expect(formatAfter(14 * 60 * MIN)).toBe('14 saat sonra');
+    expect(formatAfter(5 * DAY)).toBe('5 gün sonra');
+    expect(formatAfter(60 * DAY)).toBe('2 ay sonra');
+    expect(formatAfter(30_000)).toBe('1 dk içinde');
   });
 
   it('formatDueIn cümleye oturur: bir dakikadan kısa süre "sonra" ile birleşmez', () => {

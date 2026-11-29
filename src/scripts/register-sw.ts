@@ -7,11 +7,17 @@
  * Servis çalışanı sekmeler arasında ortaktır. Bir sekmede onaylanan sürüm öbür
  * sekmeleri de devralır ve eski sürümün dosyalarını ön-önbellekten siler; o
  * sekmelerdeki belge eski kalır. Onlar da yenilenmez (aynı söz geçerli), ama
- * bildirimleri açık ve düğmeleri çalışır durumda kalır.
+ * bildirimleri açık ve düğmeleri çalışır durumda kalır. Eski belgenin sonradan
+ * isteyeceği dosyalar (ekrana girince canlanan bölümler, kart kaydı) artık
+ * önbellekte olmadığı için bildirim bunu da söyler; yoksa çalışmayan bir bölümü
+ * "Yenile" düğmesine bağlayan hiçbir şey olmazdı.
  */
+const STALE_MESSAGE = 'Site güncellendi. Sayfayı yenileyene kadar bazı bölümler çalışmayabilir.';
+
 async function register(): Promise<void> {
   const toast = document.getElementById('sw-toast');
   const button = toast?.querySelector<HTMLButtonElement>('[data-sw-reload]');
+  const message = toast?.querySelector<HTMLElement>('[data-sw-message]');
   if (!toast || !button) return;
 
   const { Workbox } = await import('workbox-window');
@@ -36,7 +42,11 @@ async function register(): Promise<void> {
     controlled = true;
     if (accepted) window.location.reload();
     // Güncellemeyi başka bir sekme onayladı: bu belge artık eski sürüm.
-    else if (!firstInstall) prompt();
+    else if (!firstInstall) {
+      if (message) message.textContent = STALE_MESSAGE;
+      toast.dataset.stale = '';
+      prompt();
+    }
   });
 
   button.addEventListener('click', () => {

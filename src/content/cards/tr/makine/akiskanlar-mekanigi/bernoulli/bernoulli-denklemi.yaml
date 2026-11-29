@@ -1,30 +1,41 @@
 sticky:
   - id: s1
     kind: scaling
-    text: "Hız 2 katına çıkarsa dinamik basınç 4 katına çıkar. Boru çapını yarıya indir: hız 4 kat, dinamik basınç 16 kat."
+    text: "Hız 2 katına çıkarsa dinamik basınç 4 katına çıkar. Aynı debide boğaz çapını yarıya indir: hız 4 katına, dinamik basınç 16 katına çıkar."
   - id: s2
     kind: magnitude
     text: "Dinamik basınç: suda 1 m/s'de ≈ 0,5 kPa, 10 m/s'de ≈ 50 kPa; havada 10 m/s'de yalnızca ≈ 60 Pa. Uçak kanatlarının bu kadar büyük olmasının sebebi bu."
   - id: s3
     kind: mechanism
     text: "Basınç farkı akışkanı hızlandırır; akışkan hızlanırken basıncı düşer. Sebep sıkışma değildir."
+  - id: s4
+    kind: limit
+    text: "Kullanmadan önce dört soru: akış daimi mi, sıkıştırılamaz mı (havada ≈ 100 m/s'ye kadar), sürtünme ihmal edilebilir mi, iki nokta aynı akım çizgisinde mi?"
 
 flashcards:
   - id: f1
     front: Bernoulli denklemini basınç biçiminde yaz. Her terim neyi temsil eder?
     back: "p + ½ρv² + ρgz = sabit (aynı akım çizgisi boyunca). p: statik basınç, ½ρv²: dinamik basınç, ρgz: yükseklik terimi."
-  - id: f2
-    front: Bernoulli denklemi hangi varsayımlar altında geçerlidir?
-    back: "Daimi, sıkıştırılamaz (gazda Ma < 0,3) ve sürtünmesiz akış; aynı akım çizgisi; arada pompa ya da türbin yok."
   - id: f3
     front: Venturi boğazında hız ve basınç nasıl değişir? Neden?
     back: "Hız artar (süreklilik: A₁v₁ = A₂v₂), statik basınç düşer. Akışkanı boğaza doğru hızlandıran şey basınç farkıdır."
   - id: f4
-    front: Boru çapı yarıya inerse hız ve dinamik basınç kaç katına çıkar?
-    back: "Hız 4 kat (alan dörtte bire iner), dinamik basınç 16 kat (hızın karesiyle artar)."
+    front: Debi sabitken boru çapı yarıya inerse hız ve dinamik basınç kaç katına çıkar?
+    back: "Hız 4 katına çıkar (alan dörtte bire iner); dinamik basınç 16 katına çıkar (hızın karesiyle değişir)."
   - id: f5
     front: 10 m/s hızda dinamik basınç su için yaklaşık ne kadardır? Hava için?
     back: "Su: ½·1000·10² = 50 kPa. Hava: ½·1,2·10² = 60 Pa. Arada yaklaşık 800 kat fark var."
+  # f2 kimliği kullanılmaz: eski "bütün varsayımlar" kartıydı. Kart anahtarı öğrencinin tekrar
+  # geçmişini taşır; aynı kimlikle başka bir soru yazılırsa o geçmiş yanlış karta geçer.
+  - id: f6
+    front: Bernoulli denklemini havada hangi Mach sayısına kadar kullanırsın? Oda sıcaklığında bu yaklaşık kaç m/s eder?
+    back: "Ma < 0,3. Ses hızı ≈ 343 m/s olduğundan yaklaşık 100 m/s. Bu sınırın üstünde havanın yoğunluğu belirgin biçimde değişir."
+  - id: f7
+    front: Bir pompanın girişi ile çıkışı arasında Bernoulli denklemi yazılır mı?
+    back: "Hayır. Pompa akışkana enerji ekler, toplam basınç artar. Pompa işini ve kayıpları içeren enerji denklemi gerekir."
+  - id: f8
+    front: Bir hortumun ucundan açık havaya hızla çıkan su jetinin içindeki basınç ne kadardır?
+    back: "Atmosfer basıncı: jet açık havayla çevrilidir. Hız tek başına basıncı düşürmez; basınç, akışkan hızlanırken düşer."
 
 quiz:
   - id: q1
@@ -96,4 +107,4 @@ quiz:
     misconception: velocity-causes-low-pressure
     explanation: Newton'un ikinci yasası gereği parçacığı hızlandıran net kuvvettir; bu kuvveti basınç farkı sağlar. Sıkıştırılamaz akışta yoğunluk değişmez; parçacıklar akış yönünde aralanır ama yanlardan birbirine yaklaşır, birim hacimdeki madde miktarı aynı kalır. Basıncı düşüren şey seyrelme değildir.
 
-selfExplainPrompt: Boğazdaki basınç sütunu neden düştü? Bir cümleyle, kendi kelimelerinle yaz.
+selfExplainPrompt: Boğazda statik basınç neden düştü? Bir cümleyle, kendi kelimelerinle yaz.

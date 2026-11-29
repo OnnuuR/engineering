@@ -259,12 +259,14 @@ test('kart ekleme: onay duyurulur, odak Tekrar bağlantısına geçer, kalıcı 
   const status = quizOf(page).getByRole('status');
   await expect(status).toContainText('Kartlar, sen tam unutmak üzereyken yeniden sorulur.');
   await expect(page.locator('html')).not.toHaveAttribute('data-persist-requested');
+  // Düğme, tekrar verisini taşıyan parça inene dek kapalıdır; kapalı düğme odak almaz ve Enter boşa gider.
+  await expect(enrollButton(page)).toBeEnabled();
   await activate(page, enrollButton(page));
 
   await expect(status).toContainText('Kartlar tekrar kuyruğunda.');
   await expect(status.getByRole('link', { name: 'Tekrar' })).toBeFocused();
   await expect(page.locator('html')).toHaveAttribute('data-persist-requested', 'true');
-  expect(await enrolledKeys(page)).toHaveLength(5);
+  expect(await enrolledKeys(page)).toHaveLength(7);
 });
 
 test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler önerilir', async ({ page }) => {
@@ -273,9 +275,9 @@ test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler �
   await enrollButton(page).click();
   await expect(quizOf(page).getByText('Kartlar tekrar kuyruğunda.')).toBeVisible();
   const all = await enrolledKeys(page);
-  expect(all).toHaveLength(5);
+  expect(all).toHaveLength(7);
 
-  // Kavramın beş kartından ikisi, öğrenci ilk üçünü ekledikten sonra yazılmış olsun.
+  // Kavramın yedi kartından ikisi, öğrenci ilk beşini ekledikten sonra yazılmış olsun.
   await page.evaluate(async (late) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('atlas');
@@ -289,7 +291,7 @@ test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler �
       transaction.onerror = () => reject(transaction.error);
     });
     database.close();
-  }, all.slice(3));
+  }, all.slice(5));
 
   await page.reload();
   const status = quizOf(page).getByRole('status');
