@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { WIDE_TEXT } from './support/wide-text';
+import { applyWideText } from './support/wide-text';
 
 /**
  * Kart kaydından tekrar oturumuna uzanan akış: ilk tekrarın ertesi güne kalması, kartların
@@ -227,7 +227,7 @@ test.describe('tekrar oturumu', () => {
     await openWithCards(page, 1);
     await showAnswer(page).click();
     await expect(gradeButton(page, 'Kolay').locator('.grade-interval')).toHaveText(/sonra$/);
-    await page.addStyleTag({ content: WIDE_TEXT });
+    await applyWideText(page);
 
     const layout = () =>
       page.evaluate(() => ({

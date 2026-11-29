@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { WIDE_TEXT } from './support/wide-text';
+import { applyWideText } from './support/wide-text';
 
 /**
  * Öğrencinin laboratuvardaki yolu: dönüş ziyareti, bekleyen gösteri, hazır ayar ile
@@ -91,16 +91,6 @@ async function expectAllLive(page: Page, id: string, text: string | RegExp): Pro
   const nodes = await page.locator(`[data-live="${id}"]`).all();
   expect(nodes.length).toBeGreaterThan(1);
   for (const node of nodes) await expect(node).toHaveText(text);
-}
-
-/**
- * Metni genişletir (bkz. support/wide-text.ts) ve stilin uygulandığını bekler. Site, hareket
- * azaltılmışken her stil değişimini bir karelik geçişe çevirir; geçişler burada kapatılır ki
- * ölçüm yarı genişlemiş bir sayfada yapılmasın.
- */
-async function widenText(page: Page): Promise<void> {
-  await page.addStyleTag({ content: `*, *::before, *::after { transition: none !important; } ${WIDE_TEXT}` });
-  await page.waitForFunction(() => getComputedStyle(document.body).letterSpacing !== 'normal');
 }
 
 /**
@@ -349,7 +339,7 @@ test.describe('hareket azaltılmış', () => {
       await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
       // Görünen kopya ekran okuyucuya ikinci kez okunmaz; duyuru görev listesindeki canlı bölgededir.
       await expect(taskLine(page)).toHaveAttribute('aria-hidden', 'true');
-      if (wide) await widenText(page);
+      if (wide) await applyWideText(page);
       await expectBenchOnOneScreen(page, taskLine(page));
       // Görev listesinin kendisi bu sırada ekranın dışındadır.
       await expect(task(page, 1)).not.toBeInViewport();
@@ -492,7 +482,7 @@ test.describe('hareket azaltılmış', () => {
       await pinToggle(page, 'dynamic').click();
       await showInSim(page).click();
       await expect(unpinChip(page)).toBeVisible();
-      if (wide) await widenText(page);
+      if (wide) await applyWideText(page);
       await expectBenchOnOneScreen(page, unpinChip(page));
 
       // Vurgu kalkınca görev satırı yerine döner.

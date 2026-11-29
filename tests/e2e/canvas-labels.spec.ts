@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { computeLayout, type Layout } from '@/components/sims/venturi/renderer';
 import { PROFILE } from '@/lib/physics/venturi';
-import { WIDE_TEXT } from './support/wide-text';
+import { applyWideText } from './support/wide-text';
 
 /**
  * Venturi tuvalinin yazıları ve sayısal okumalar: tuvaldeki etiketler birbirine ve sütunlara
@@ -457,7 +457,7 @@ test.describe('okuma tablosu', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await enterCavitationWithLoss(page);
     // Geniş metinde tablo kutusuna sığmayabilir (kutu kendi içinde kayar); sayfa yine de kaymamalı.
-    await page.addStyleTag({ content: WIDE_TEXT });
+    await applyWideText(page);
     await expect.poll(() => pageOverflow(page)).toBe(0);
     const hidden = page.locator('.readout td .sr-only');
     await expect(hidden).toHaveCount(3);
@@ -468,7 +468,7 @@ test.describe('okuma tablosu', () => {
     test(`360 px ekranda değer ile birimi aynı satırda kalır${wide ? ' (geniş metin)' : ''}`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await openGate(page);
-      if (wide) await page.addStyleTag({ content: WIDE_TEXT });
+      if (wide) await applyWideText(page);
       const cell = page.locator('tr.row-static td').first();
       await expect(cell).toHaveText(/^50,0\s?kPa$/);
       // Hücrenin metni tek satırdır (satır yüksekliğini, iki satıra kırılabilen satır başlığı da büyütür;

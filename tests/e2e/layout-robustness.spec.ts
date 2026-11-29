@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { WIDE_TEXT } from './support/wide-text';
+import { applyWideText, enlargeText } from './support/wide-text';
 
 /**
  * Yerleşimin dayanıklılığı: büyütülmüş yazı, geniş sistem yazı tipi, klavye, zorunlu
@@ -23,11 +23,6 @@ async function settled(page: Page): Promise<void> {
 async function openGate(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Azalır', exact: true }).click();
   await expect(throatSlider(page)).toBeEnabled();
-}
-
-/** Sistem yazı ölçeğinin (Android, tarayıcının metin yakınlaştırması) kaba karşılığı. */
-async function enlargeText(page: Page, percent: number): Promise<void> {
-  await page.addStyleTag({ content: `${NO_TRANSITIONS} html { font-size: ${percent}% !important; }` });
 }
 
 /** Sayfa yana kaymıyor: belgenin genişliği görünüm alanını aşmaz. */
@@ -342,7 +337,7 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
       await answerQuizWrong(page);
       await page.addStyleTag({ content: NO_TRANSITIONS });
       await expectNoSidewaysScroll(page, 'varsayılan metin');
-      await page.addStyleTag({ content: WIDE_TEXT });
+      await applyWideText(page);
       await expectNoSidewaysScroll(page, 'genişletilmiş metin');
     });
   }
