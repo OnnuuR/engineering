@@ -26,8 +26,8 @@ async function openGate(page: Page): Promise<void> {
 }
 
 /** Sistem yazı ölçeğinin (Android, tarayıcının metin yakınlaştırması) kaba karşılığı. */
-async function enlargeText(page: Page, percent: number, extra = ''): Promise<void> {
-  await page.addStyleTag({ content: `${NO_TRANSITIONS} html { font-size: ${percent}% !important; } ${extra}` });
+async function enlargeText(page: Page, percent: number): Promise<void> {
+  await page.addStyleTag({ content: `${NO_TRANSITIONS} html { font-size: ${percent}% !important; }` });
 }
 
 /** Sayfa yana kaymıyor: belgenin genişliği görünüm alanını aşmaz. */
