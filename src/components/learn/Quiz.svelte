@@ -54,7 +54,14 @@
   const lastQuiz = stored.quiz;
   /** Kavramın kartlarından tekrar kuyruğunda olmayanların sayısı; `null`: henüz sorulmadı. */
   let missing = $state<number | null>(null);
-  let enrollError = $state(false);
+  /**
+   * Kayıt neden olmadı? `load`: kayıt kodu inmedi (bağlantı yok ya da site güncellendi ve bu
+   * sekmenin istediği dosya artık yayında değil); `storage`: cihaz deposu yazmadı. Çareleri
+   * farklıdır; ilkinde gizli pencereyi suçlamak öğrenciyi yanlış yere gönderir.
+   */
+  let enrollError = $state<'load' | 'storage' | null>(null);
+  /** Bu ziyarette eklenen kart sayısı: ilk tekrarın ne zaman olduğu yalnızca yeni eklenene söylenir. */
+  let enrolledNow = $state(0);
   let enrolling = $state(false);
 
   let root = $state<HTMLElement>();
@@ -190,18 +197,22 @@
   async function enroll(): Promise<void> {
     if (enrolling || missing === null) return;
     enrolling = true;
-    enrollError = false;
+    enrollError = null;
     try {
-      const { enrollCards, requestPersistence } = await import('@/lib/srs/db');
-      await enrollCards(conceptId, cardKeys, Date.now());
+      const db = await import('@/lib/srs/db').catch(() => null);
+      if (!db) {
+        enrollError = 'load';
+        return;
+      }
+      enrolledNow = await db.enrollCards(conceptId, cardKeys, Date.now());
       missing = 0;
-      void requestPersistence();
+      void db.requestPersistence();
       // Düğme yerini onay metnine bırakır ve odak <body>'ye düşer; sıradaki adıma, Tekrar
       // bağlantısına taşınır. Öğrenci bu arada başka bir yere geçtiyse odağı çalınmaz.
       await tick();
       if (document.activeElement === document.body) reviewLink?.focus();
     } catch {
-      enrollError = true;
+      enrollError = 'storage';
     } finally {
       enrolling = false;
     }
@@ -335,6 +346,12 @@
         {#if missing === 0}
           <p>
             <strong class="ok-text">Kartlar tekrar kuyruğunda.</strong>
+            <!-- Süre `FIRST_REVIEW_DELAY_MS` ile aynıdır; zamanlayıcı buraya alınmaz, sayfaya FSRS'i indirirdi. -->
+            {#if enrolledNow === cardKeys.length}
+              İlk tekrar yaklaşık 20 saat sonra.
+            {:else if enrolledNow > 0}
+              Yeni kartların ilk tekrarı yaklaşık 20 saat sonra.
+            {/if}
             Zamanı gelince <a href="/tekrar/" bind:this={reviewLink}>Tekrar</a> sayfasında karşına çıkacaklar.
           </p>
         {:else}
@@ -358,7 +375,9 @@
           >
             {partial ? 'Yeni kartları ekle' : 'Tekrar kuyruğuna ekle'}
           </button>
-          {#if enrollError}
+          {#if enrollError === 'load'}
+            <p class="small bad-text">Kart kaydı yüklenemedi. Bağlantını kontrol et ya da sayfayı yenile.</p>
+          {:else if enrollError === 'storage'}
             <p class="small bad-text">Kartlar kaydedilemedi. Tarayıcın gizli modda olabilir ya da depolama dolu.</p>
           {/if}
         {/if}

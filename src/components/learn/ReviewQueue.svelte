@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { loadAll, logReview } from '@/lib/srs/db';
-  import { buildQueue, type Enrollment, type QueueSnapshot } from '@/lib/srs/queue';
+  import { autoRefreshDelay, buildQueue, type Enrollment, type QueueSnapshot } from '@/lib/srs/queue';
   import {
     GRADES,
+    formatAfter,
     formatDueIn,
-    formatInterval,
     nextReviewTs,
     previewGrades,
     type Grade,
@@ -35,13 +35,14 @@
   type Phase = 'loading' | 'error' | 'ready';
 
   /**
-   * Kendiliğinden yenilemenin en uzun bekleyişi. setTimeout 2^31 ms'yi (yaklaşık 25 gün)
-   * aşan gecikmeyi hemen ateşler; "Kolay" notu kartı aylar sonraya atar. Saatte bir
-   * yenilemek "… sonra hazır olacak" metnini de güncel tutar.
+   * Hatanın kaynağı çareyi belirler: kart dosyası inmediyse yeniden denemek yeter, cihaz
+   * deposu açılmadıysa yeniden denemek işe yaramaz ve öğrenciye başka pencere önerilir.
    */
-  const AUTO_REFRESH_MAX_MS = 60 * 60_000;
+  type Failure = 'network' | 'storage';
 
   let phase = $state<Phase>('loading');
+  let failure = $state<Failure>('storage');
+  let retrying = $state(false);
   let content = $state<Record<string, CardContent>>({});
   let enrollments = $state<Enrollment[]>([]);
   let events = $state<ReviewEvent[]>([]);
@@ -58,6 +59,7 @@
   let frontEl = $state<HTMLElement>();
   let backEl = $state<HTMLElement>();
   let doneEl = $state<HTMLElement>();
+  let emptyEl = $state<HTMLElement>();
 
   /** İçeriği hâlâ yayında olan, sırası gelmiş ilk kart */
   const current = $derived(queue.due.find((card) => content[card.cardKey] !== undefined));
@@ -67,27 +69,59 @@
   const remaining = $derived(queue.due.filter((card) => content[card.cardKey] !== undefined).length);
   const nextUp = $derived(queue.upcoming.find((card) => content[card.cardKey] !== undefined));
 
-  async function refresh(): Promise<void> {
+  /** Kuyruğu depodan yeniden kurar. `afterGrade`: az önce not verildi, kart her durumda soru yüzüne döner. */
+  async function refresh(afterGrade = false): Promise<void> {
+    const before = current?.cardKey;
+    // Her seferinde depodan okunur: başka bir sekme (ya da kurulu uygulama) bu arada kart
+    // eklemiş ya da not vermiş olabilir. Bellekteki kopya o sekmenin yazdıklarını görmezdi.
+    const stored = await loadAll();
+    enrollments = stored.enrollments;
+    events = stored.events;
     now = Date.now();
     queue = await buildQueue(enrollments, events, now);
-    revealed = false;
-    previews = {};
+    // Ekrandaki kart aynıysa çevrilmiş cevap yerinde kalır: sekmeye dönüşte başlayan okuma,
+    // öğrenci o arada "Cevabı göster"e bastıktan sonra biterse cevabı geri kapatmamalı.
+    if (afterGrade || current?.cardKey !== before) {
+      revealed = false;
+      previews = {};
+    }
   }
 
-  onMount(async () => {
-    try {
-      const [response, stored] = await Promise.all([fetch(cardsUrl), loadAll()]);
-      if (!response.ok) throw new Error(`Kartlar alınamadı: ${response.status}`);
-      content = (await response.json()) as Record<string, CardContent>;
-      enrollments = stored.enrollments;
-      events = stored.events;
-      await refresh();
+  function fail(kind: Failure, error: unknown): void {
+    console.error(error);
+    failure = kind;
+    phase = 'error';
+  }
+
+  async function fetchCards(): Promise<Record<string, CardContent>> {
+    const response = await fetch(cardsUrl);
+    if (!response.ok) throw new Error(`Kartlar alınamadı: ${response.status}`);
+    return (await response.json()) as Record<string, CardContent>;
+  }
+
+  /** Kart metinlerini ve kuyruğu yükler. İkisi ayrı sonuçlanır ki hangisinin düştüğü bilinsin. */
+  async function load(): Promise<void> {
+    const [cards, stored] = await Promise.allSettled([fetchCards(), refresh()]);
+    // Depo açılmıyorsa kart metinleri inse de oturum yürümez; önce o söylenir.
+    if (stored.status === 'rejected') fail('storage', stored.reason);
+    else if (cards.status === 'rejected') fail('network', cards.reason);
+    else {
+      content = cards.value;
       phase = 'ready';
-    } catch (error) {
-      console.error(error);
-      phase = 'error';
     }
-  });
+  }
+
+  onMount(() => void load());
+
+  async function retry(): Promise<void> {
+    if (retrying) return;
+    retrying = true;
+    await load();
+    retrying = false;
+    await tick();
+    // Başarılıysa hata kutusu düğmesiyle birlikte kalkar; odak gelen içeriğe taşınır.
+    if (phase === 'ready') (frontEl ?? doneEl ?? emptyEl)?.focus();
+  }
 
   /*
    * Odak yönetimi: "Cevabı göster" ve not düğmeleri basılınca DOM'dan kalkar, odak <body>'ye
@@ -110,17 +144,15 @@
     if (!current || saving) return;
     saving = true;
     try {
-      const event: ReviewEvent = { cardKey: current.cardKey, grade: value, ts: nextReviewTs(history, Date.now()) };
-      await logReview(event.cardKey, event.grade, event.ts);
-      events = [...events, event];
-      reviewedThisSession += 1;
-      await refresh();
+      const ts = nextReviewTs(history, Date.now());
+      // Kart bu ekrandayken başka bir sekmede notlandıysa kayıt eklenmez; kuyruk yenilenince sıradaki kart gelir.
+      if (await logReview(current.cardKey, value, ts, history.length)) reviewedThisSession += 1;
+      await refresh(true);
       await tick();
       // Sıradaki kartın sorusu; kart kalmadıysa bitiş başlığı (ikisinden yalnızca biri DOM'dadır).
       (frontEl ?? doneEl)?.focus();
     } catch (error) {
-      console.error(error);
-      phase = 'error';
+      fail('storage', error);
     } finally {
       saving = false;
     }
@@ -130,38 +162,50 @@
   async function recheck(): Promise<void> {
     // Kendiliğinden yenilemede odak başka yerdeyse (ör. üst menüde) çalınmaz.
     const hadFocus = root?.contains(document.activeElement) ?? false;
+    const before = current?.cardKey;
     try {
       await refresh();
     } catch (error) {
-      console.error(error);
-      phase = 'error';
+      fail('storage', error);
       return;
     }
     await tick();
-    // Kart geldiyse "Yeniden kontrol et" düğmesi kalkmıştır.
-    if (hadFocus) frontEl?.focus();
+    // Kart geldiyse "Yeniden kontrol et" düğmesi, kart gittiyse "Cevabı göster" kalkmıştır.
+    // Ekrandaki kart aynıysa odak yerinde kalır: sekmeye her dönüş onu düğmeden almamalı.
+    if (hadFocus && current?.cardKey !== before) (frontEl ?? doneEl)?.focus();
   }
 
   // Sırada kart yokken en yakın kartın vadesi beklenir: "Tekrar" denen kart bir dakika sonra
   // kendiliğinden gelir, ekran "hazır olacak" demeye devam etmez.
   $effect(() => {
     if (phase !== 'ready' || current || !nextUp) return;
-    const wait = Math.min(Math.max(nextUp.dueAt - Date.now(), 0), AUTO_REFRESH_MAX_MS);
-    const timer = setTimeout(() => void recheck(), wait + 250);
-    // Uyuyan cihazda zamanlayıcı da uyur; sekmeye dönülünce beklemeden bakılır.
+    const timer = setTimeout(() => void recheck(), autoRefreshDelay(nextUp.dueAt, Date.now()) + 250);
+    return () => clearTimeout(timer);
+  });
+
+  // Sekmeye her dönüşte yeniden bakılır: uyuyan cihazda zamanlayıcı da uyur, başka bir sekmede
+  // kart eklenmiş ya da çalışılmış olabilir. Çevrilmiş kart öğrencinin önünden alınmaz; o
+  // durumda bayat not `logReview` içinde elenir.
+  $effect(() => {
+    if (phase !== 'ready') return;
     const onVisible = (): void => {
-      if (document.visibilityState === 'visible') void recheck();
+      if (document.visibilityState === 'visible' && !revealed && !saving) void recheck();
+    };
+    // Geri/ileri önbelleğinden dönen sayfa görünürlük olayı almayabilir.
+    const onPageShow = (event: PageTransitionEvent): void => {
+      if (event.persisted) onVisible();
     };
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
-      clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onPageShow);
     };
   });
 
   function intervalLabel(value: Grade): string {
     const dueAt = previews[value];
-    return dueAt === undefined ? '' : formatInterval(dueAt - previewAt);
+    return dueAt === undefined ? '' : formatAfter(dueAt - previewAt);
   }
 </script>
 
@@ -170,14 +214,22 @@
     <p class="muted">Kartlar yükleniyor…</p>
   {:else if phase === 'error'}
     <div class="notice" role="alert">
-      <p>
-        <strong>Tekrar kuyruğu açılamadı.</strong> Tarayıcın gizli modda olabilir ya da cihaz depolaması kapalı. Normal bir
-        pencerede yeniden dene.
-      </p>
+      {#if failure === 'network'}
+        <p><strong>Kartlar yüklenemedi.</strong> Bağlantını kontrol edip yeniden dene.</p>
+        <!-- Denerken `aria-disabled`: `disabled` odağı düşürürdü. İkinci tıklamayı `retry` yok sayar. -->
+        <button type="button" class="button" aria-disabled={retrying} onclick={retry}>
+          {retrying ? 'Deneniyor…' : 'Yeniden dene'}
+        </button>
+      {:else}
+        <p>
+          <strong>Tekrar kuyruğu açılamadı.</strong> Tarayıcın gizli modda olabilir ya da cihaz depolaması kapalı. Normal
+          bir pencerede yeniden dene.
+        </p>
+      {/if}
     </div>
   {:else if queue.total === 0}
     <div class="empty">
-      <h2>Henüz kart eklemedin</h2>
+      <h2 tabindex="-1" bind:this={emptyEl}>Henüz kart eklemedin</h2>
       <p class="muted">
         Bir kavramın quizini bitirdiğinde kartlarını buraya ekleyebilirsin. Kartlar, sen tam unutmak üzereyken yeniden
         sorulur; kalıcı öğrenme buradan gelir.
@@ -203,7 +255,9 @@
       <p class="muted small">Cevabı önce aklından söyle, sonra kartı çevir.</p>
       <button type="button" class="button button--primary wide" onclick={reveal}>Cevabı göster</button>
     {:else}
-      <p class="muted small">Ne kadar zorlandın?</p>
+      <p class="muted small">
+        Ne kadar zorlandın? Her düğmedeki süre, kartın ne zaman yeniden sorulacağını gösterir.
+      </p>
       <div class="grades">
         {#each GRADES as option (option.grade)}
           <!-- Kaydederken `aria-disabled`: `disabled` odağı düşürürdü. İkinci tıklamayı `grade` yok sayar. -->
@@ -249,6 +303,18 @@
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow);
+  }
+
+  /*
+   * Kavram bağlantısı dokunma hedefidir; yazı yüksekliğinde kalırsa parmakla tutturmak zorlaşır.
+   * Eksi kenar boşlukları büyüyen hedefi kartın iç boşluğuna taşırır: yazı eski yerinde durur.
+   */
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 2.75rem;
+    margin: -0.7rem 0 -0.3rem;
   }
 
   .front {
@@ -327,6 +393,12 @@
 
   .grade--4 .grade-label {
     color: var(--accent);
+  }
+
+  .notice {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
   }
 
   .empty {

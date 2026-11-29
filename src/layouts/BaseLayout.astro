@@ -50,7 +50,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : nu
     <Footer />
 
     <div id="sw-toast" class="sw-toast" role="status" hidden>
-      <span>Yeni sürüm hazır.</span>
+      <span data-sw-message>Yeni sürüm hazır.</span>
       <button type="button" class="button button--primary" data-sw-reload>Yenile</button>
     </div>
 
@@ -93,5 +93,15 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : nu
     border-radius: var(--radius);
     background: var(--surface-2);
     box-shadow: var(--shadow);
+  }
+
+  /* Eski sekme uyarısı uzundur; düğmeyle aynı satırda dar bir sütuna sıkışmasın diye düğme alta iner. */
+  .sw-toast[data-stale] {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+  }
+
+  .sw-toast[data-stale] [data-sw-reload] {
+    margin-inline-start: auto;
   }
 </style>

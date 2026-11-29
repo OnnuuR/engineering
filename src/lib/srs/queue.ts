@@ -42,3 +42,15 @@ export async function buildQueue(
     total: states.length,
   };
 }
+
+/**
+ * Kendiliğinden yenilemenin en uzun bekleyişi. setTimeout 2^31 ms'yi (yaklaşık 25 gün)
+ * aşan gecikmeyi hemen ateşler; "Kolay" notu kartı aylar sonraya atar. Saatte bir
+ * yenilemek "… sonra hazır olacak" metnini de güncel tutar.
+ */
+export const AUTO_REFRESH_MAX_MS = 60 * 60_000;
+
+/** Vadesi `dueAt` olan kart için kuyruğa yeniden bakmadan önce beklenecek süre [ms]. */
+export function autoRefreshDelay(dueAt: number, now: number): number {
+  return Math.min(Math.max(dueAt - now, 0), AUTO_REFRESH_MAX_MS);
+}

@@ -16,4 +16,17 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       </p>
     </div>
   </section>
+  <!--
+    Eğik çizgisiz adres (/tekrar) ön-önbellekteki sayfayla eşleşmez ve buraya düşer; çevrim içiyken
+    sunucu onu eğik çizgili biçime yönlendirir. Sayfa cihazdaysa aynı yönlendirme burada yapılır.
+    Cihazda olmayan adreste eşleşme çıkmaz, bu sayfada kalınır (döngü olmaz).
+  -->
+  <script is:inline>
+    if (!location.pathname.endsWith('/') && 'caches' in window) {
+      const path = location.pathname + '/';
+      caches.match(path + 'index.html', { ignoreSearch: true }).then((hit) => {
+        if (hit) location.replace(path + location.search + location.hash);
+      });
+    }
+  </script>
 </BaseLayout>

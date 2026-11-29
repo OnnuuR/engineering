@@ -140,15 +140,17 @@ test('quiz sonucu, tekrar kuyruğuna kayıt ve tekrar oturumu', async ({ page })
   await quiz.getByRole('button', { name: 'Tekrar kuyruğuna ekle' }).click();
   await expect(quiz.getByText('Kartlar tekrar kuyruğunda.')).toBeVisible();
 
+  // Yeni kartın ilk tekrarı kayıttan yaklaşık 20 saat sonradır; öğrenci ertesi gün döner.
+  await page.clock.install({ time: Date.now() + 24 * 60 * 60_000 });
   await page.goto('/tekrar/');
-  await expect(page.getByText('Sırada 5 kart var')).toBeVisible();
+  await expect(page.getByText('Sırada 7 kart var')).toBeVisible();
   await page.getByRole('button', { name: 'Cevabı göster' }).click();
   await page.getByRole('button', { name: /^İyi/ }).click();
-  await expect(page.getByText('Sırada 4 kart var')).toBeVisible();
+  await expect(page.getByText('Sırada 6 kart var')).toBeVisible();
 
   // Kayıt kalıcıdır: sayfa yenilenince çalışılan kart sıraya geri dönmez.
   await page.reload();
-  await expect(page.getByText('Sırada 4 kart var')).toBeVisible();
+  await expect(page.getByText('Sırada 6 kart var')).toBeVisible();
 });
 
 test('tekrar kuyruğu boşken ilk kavrama yönlendirir', async ({ page }) => {
