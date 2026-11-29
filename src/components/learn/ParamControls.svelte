@@ -27,8 +27,6 @@
   const metaOf = (id: string): ParamMeta | undefined => sim.params.find((p) => p.id === id);
   const primaryParams = $derived(primary.map(metaOf).filter((p): p is ParamMeta => p !== undefined));
   const secondaryParams = $derived(secondary.map(metaOf).filter((p): p is ParamMeta => p !== undefined));
-  /** Kontrolün altındaki kısa açıklama; hangi tür parametrede tanımlıysa orada gösterilir. */
-  const hintOf = (param: ParamMeta): string | undefined => ('hint' in param ? param.hint : undefined);
 
   function display(param: ParamMeta): string {
     const value = $simParams[param.id];
@@ -55,7 +53,7 @@
 </script>
 
 {#snippet control(param: ParamMeta)}
-  {@const hint = hintOf(param)}
+  {@const hint = param.hint}
   {#if param.kind === 'number'}
     {@const range = sim.range(param.id, $simParams)}
     {@const value = Number($simParams[param.id])}

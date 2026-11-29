@@ -16,7 +16,9 @@ correct: >-
 sources:
   - title: "NASA Glenn Research Center: Incorrect Lift Theory #1 (Equal Transit Theory)"
     url: https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/wrong1.html
+    lang: en
   - title: "Babinsky, H. (2003). How do wings work? Physics Education, 38(6), 497-503."
     url: https://doi.org/10.1088/0031-9120/38/6/001
+    lang: en
   - title: "University of Cambridge (2012). How wings really work (kesikli dumanlı rüzgâr tüneli videosu)."
     url: https://www.cam.ac.uk/research/news/how-wings-really-work

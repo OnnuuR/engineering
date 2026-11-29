@@ -25,6 +25,8 @@ export default defineConfig({
     // Astro 7'nin varsayılan işleyicisi Sätteri'dir; remark/rehype eklentileri
     // (derleme anında KaTeX) için unified işleyicisi açıkça seçilir. MDX bunu devralır.
     processor: unified({
+      // YAML ve şablon metinleri düz tırnak kullanır; MDX gövdesi de aynı kalsın diye kapalı.
+      smartypants: false,
       remarkPlugins: [remarkMath],
       rehypePlugins: [[rehypeKatex, KATEX_OPTIONS]],
     }),

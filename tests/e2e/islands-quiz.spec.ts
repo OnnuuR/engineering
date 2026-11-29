@@ -40,7 +40,7 @@ async function finishQuiz(page: Page): Promise<void> {
   await submit(item(page, 2).getByRole('textbox'), String(ratio * ratio).replace('.', ','));
   await submit(item(page, 3).getByRole('textbox'), '4');
   await quiz.getByRole('button', { name: /Yanlıştır; deneylerde/ }).click();
-  await quiz.getByRole('button', { name: 'Sıkıştırılamaz akışkan' }).click();
+  await quiz.getByRole('button', { name: 'Sıkıştırılamaz akış', exact: true }).click();
   await quiz.getByRole('button', { name: /Giriş ile boğaz arasındaki/ }).click();
   await expect(quiz.locator('.result h3')).toHaveText('6 / 6 doğru');
 }

@@ -14,7 +14,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | Bernoulli Denklemi sayfası (tahmin kapısı, Venturi simülasyonu, görevler, türetim, yanılgılar, çözümlü örnek, quiz) | Hazır, **hakem bekliyor** |
 | Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
 | PWA: manifest, simgeler, çevrim dışı çalışan servis çalışanı | Hazır |
-| Birim testleri (90) ve uçtan uca testler (masaüstü + mobil) | Hazır |
+| Birim testleri ve uçtan uca testler (masaüstü + mobil) | Hazır |
 | Android paketi (TWA) | Adımlar yazılı, alan adı ve Play hesabı bekliyor: [docs/android.md](docs/android.md) |
 | Arama, site haritası, paylaşım görselleri, İngilizce, kısa video dışa aktarımı | Planlandı, henüz yok |
 
@@ -57,6 +57,17 @@ Yayın alan adı belli olunca kanonik bağlantılar için `SITE_URL` ortam deği
 SITE_URL=https://ornek.com pnpm build
 ```
 
+## Barındırma
+
+`dist/` klasörünü sunan her statik barındırıcı yeter. Servis çalışanı barındırıcıdan dört şey ister:
+
+- `sw.js` ve HTML uzun süre önbelleklenmez. Yoksa yeni sürüm fark edilmez.
+- `/_astro/*` kalıcı önbelleklenebilir. Dosya adlarında içerik özeti vardır.
+- Bilinmeyen adres `404.html` ile ve 404 koduyla yanıtlanır. Ana sayfayı 200 ile döndüren "tek sayfa uygulaması" ayarı kapalı olmalıdır.
+- Adresler sondaki eğik çizgili biçime yönlendirilir (`/tekrar` → `/tekrar/`).
+
+İlk iki kural ve temel güvenlik başlıkları `public/_headers` dosyasındadır; Cloudflare statik varlıkları bu dosyayı kendiliğinden okur. İçerik güvenlik politikası (CSP) henüz yok; eklenirken Astro'nun `security.csp` seçeneği kullanılmalıdır. Ayrıntı: [docs/android.md](docs/android.md), "Barındırma".
+
 ## Mimari
 
 Ayrıntı ve gerekçeler: [docs/adr/0001-mimari.md](docs/adr/0001-mimari.md).
@@ -81,7 +92,9 @@ src/
 │  └─ sims/venturi/         Venturi görünümü: Canvas çizimi + ölçek
 ├─ pages/                   rotalar
 └─ scripts/                 ada dışı HTML'i simülasyona bağlayan küçük betikler
-integrations/service-worker.ts   derleme sonunda sw.js üretir (workbox-build)
+integrations/
+├─ service-worker.ts         derleme sonunda sw.js üretir (workbox-build)
+└─ font-usage.ts             hiçbir sayfanın kullanmadığı yazı tiplerini ön-önbellek dışında bırakır
 tests/unit  tests/e2e
 ```
 
@@ -103,6 +116,10 @@ Derlemenin denetlediği kurallardan bazıları:
 - Her yanılgı en az bir quiz maddesiyle sınanır.
 - Akılda kalacak veriler 3 ile 5 arasındadır ve en az üç farklı türdedir.
 - Simülasyona yüklenen varsayılan ve hazır ayar değerleri kaydırıcı aralığındadır (sessiz kırpma olmaz).
+- Hazır ayarlar her parametreyi sayar ve değerleri kaydırıcı adımına oturur.
+- Bir görevin koşulu sayfa açılışında ya da gösterinin bittiği durumda zaten sağlanmış olamaz.
+- İçerik dosyasındaki tanınmayan anahtar (yazım hatası dahil) derleme hatasıdır.
+- Taksonomi bağlantıları (konu → ders → disiplin) var olan dosyaları gösterir.
 - Canlı metindeki `{{kimlik}}` belirteçleri simülasyonun gerçek bir büyüklüğüne karşılık gelir.
 - Hakemsiz içerik `published` olamaz.
 - Ön koşul ilişkilerinde döngü yoktur.
@@ -113,14 +130,15 @@ Derlemenin denetlediği kurallardan bazıları:
 
 1. Fizik modelini `src/lib/physics/` altına saf fonksiyon olarak yaz ve test et.
 2. `src/lib/sim/<ad>.sim.ts` içinde bir `SimDefinition` tanımla ve `registry.ts` dosyasına ekle.
-3. Görünümü `src/components/sims/<ad>/` altına yaz ve `ConceptLab.svelte` içindeki `VIEWS` kaydına bir satır ekle.
+3. Görünümü `src/components/sims/<ad>/` altına yaz ve `ConceptLab.svelte` içindeki `VIEWS` kaydına bir satır ekle. Görünümde çizim alanını `data-sim-stage` ile işaretle; tahmin sonrası gösteri o alan ekrana girince başlar.
 
 Sözleşmenin iki yolu bilinçli olarak ayrıdır: `normalize` kullanıcı etkileşimini arayüz aralığına sıkıştırır, `solve` ise verilen değeri olduğu gibi çözer. İçerikteki "10 m/s", kaydırıcı 6'da bitiyor diye 6 olmaz.
 
 ## Bilinen sınırlar
 
 - Tek kavram hazır (hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
-- Venturi modeli tek boyutlu, daimi ve sıkıştırılamazdır. Geçersiz olduğu yerde (kavitasyon, Ma > 0,3) uyarı verir, sonucu düzeltmez.
+- Venturi modeli tek boyutlu, daimi ve sıkıştırılamazdır. Geçersiz olduğu yerde (kavitasyon, Ma > 0,3) uyarı verir, sonucu düzeltmez. Çizim, geçersiz bölgede buhar basıncı ya da mutlak sıfır çizgisinde durur; tablodaki değerin üstü çizilir.
 - "Gerçek akışkan" anahtarındaki kalıcı kayıp temsilidir: giriş-boğaz basınç farkının sabit %10'u. Boru sürtünmesi modellenmez; düz boruda kayıp sıfırdır.
+- Tekrar verisi yalnızca tarayıcı deposundadır (IndexedDB). Tarayıcı verisi silinirse ya da Safari'de site 7 gün hiç açılmazsa kaybolabilir; dışa aktarma ve hesapla eşitleme henüz yok.
 - Tekrar hatırlatması yok. PWA ve TWA yerel bildirim zamanlayamaz; bu, Capacitor aşamasının gerekçesidir.
 - Koyu tema tek temadır. Renkler `src/styles/global.css` içindeki belirteçlerdedir.

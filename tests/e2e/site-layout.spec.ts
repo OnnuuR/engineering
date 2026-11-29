@@ -95,12 +95,14 @@ test.describe('telefon genişliğinde site başlığı', () => {
     const brand = page.getByRole('link', { name: 'Mühendislik Atlası ana sayfa' });
     await expect(brand.locator('.brand-short')).toBeVisible();
     await expect(brand.locator('.brand-full')).toBeHidden();
-    // Tek satır: yükseklik bir satır kutusunu (yazı boyutunun 1,65 katı) aşmaz.
-    const { height, lineHeight } = await brand.evaluate((link) => ({
-      height: link.getBoundingClientRect().height,
-      lineHeight: parseFloat(getComputedStyle(link).lineHeight),
+    // Tek satır: adın kendi kutusu bir satır kutusunu (yazı boyutunun 1,65 katı) aşmaz.
+    // Bağlantının kutusu ölçülmez: o, dokunma hedefi olarak en az 44 px yüksektir.
+    const { height, lineHeight } = await brand.locator('.brand-short').evaluate((name) => ({
+      height: name.getBoundingClientRect().height,
+      lineHeight: parseFloat(getComputedStyle(name).lineHeight),
     }));
     expect(height).toBeLessThanOrEqual(lineHeight + 1);
+    expect((await brand.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 
   // Ders ve konu sayfaları kavram listesini taşır: satırdaki numara, başlık ve etiketler dar kalınca alt alta dizilir.

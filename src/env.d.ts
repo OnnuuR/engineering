@@ -12,8 +12,8 @@ interface ImportMeta {
 declare namespace App {
   interface Locals {
     /**
-     * Kavram sayfası, MDX gövdesini çizmeden önce simülasyonun varsayılan
-     * değerlerini buraya koyar; `<Canli id="..." />` bileşeni buradan okur.
+     * Kavram sayfası, MDX gövdesini çizmeden önce statik metinde gösterilecek durumun
+     * (gösterinin bittiği durum) değerlerini buraya koyar; `<Canli id="..." />` bileşeni buradan okur.
      */
     liveContext?: {
       sim: import('./lib/sim/types').SimDefinition;

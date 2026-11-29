@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('sayfa JavaScript beklemeden okunur: başlık, formül ve varsayılan değerler HTML içinde', async ({ request }) => {
+test('sayfa JavaScript beklemeden okunur: başlık, formül ve canlı değerler HTML içinde', async ({ request }) => {
   const html = await (await request.get(CONCEPT)).text();
   expect(html).toContain('<h1');
   expect(html).toContain('Bernoulli Denklemi');
@@ -167,7 +167,7 @@ test('gezinme: ana sayfa -> disiplin -> ders -> kavram', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Bernoulli Denklemi' })).toBeVisible();
 });
 
-test('servis çalışanı kurulur ve sayfa çevrimdışı açılır', async ({ page, context }) => {
+test('servis çalışanı kurulur ve sayfa çevrim dışı açılır', async ({ page, context }) => {
   await page.goto(CONCEPT);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

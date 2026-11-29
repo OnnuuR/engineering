@@ -23,7 +23,7 @@ Hedef, tek kişinin sürdürebileceği, içerik ağırlıklı ve animasyonlu bir
 
 Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıldık.
 
-**Servis çalışanı `@vite-pwa/astro` ile değil, doğrudan `workbox-build` ile üretiliyor.** Eklentinin 2.x sürümü 31 Ekim 2026'da çıktı ve ilk yayımı 3 Ekim 2026 olan, 0.0.10 sürümlü `@unplugin-pwa` çekirdeğine dayanıyor; bir ayda beş yama aldı. Servis çalışanı hataları kullanıcıyı bayat içeriğe kilitleyebildiği için en pahalı hata sınıfıdır. `workbox-build` 7 olgun ve `integrations/service-worker.ts` 60 satırdır. Eklenti olgunlaşınca geri dönmek kolaydır.
+**Servis çalışanı `@vite-pwa/astro` ile değil, doğrudan `workbox-build` ile üretiliyor.** Eklentinin 2.x sürümü 31 Ekim 2026'da çıktı ve ilk yayımı 3 Ekim 2026 olan, 0.0.10 sürümlü `@unplugin-pwa` çekirdeğine dayanıyor; bir ayda beş yama aldı. Servis çalışanı hataları kullanıcıyı bayat içeriğe kilitleyebildiği için en pahalı hata sınıfıdır. `workbox-build` 7 olgun ve bütün yerel bütünleştirme (`integrations/service-worker.ts` ile `integrations/font-usage.ts`) iki küçük dosyadır. Eklenti olgunlaşınca geri dönmek kolaydır.
 
 **TypeScript 6, 7 değil.** TypeScript 7 yayımlandı ama `@astrojs/svelte` 9.1 eş bağımlılığı `^5.3.3 || ^6.0.0` ile sınırlı.
 
@@ -35,7 +35,9 @@ Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıld
 
 **Yükseklik (dz) arayüzde yok.** Model destekliyor ve testli; ama yatay boruda sıfır olduğu için ilk sayfada üçüncü terimi göstermek dikkati dağıtırdı. Torricelli ve sifon kavramlarında açılacak.
 
-**Tüm sayfalar ön-önbellekte.** Plan kabuk + ders bazlı indirme öneriyor. On sayfada tümünü ön-önbelleğe almak daha basit ve tutarlı. Yaklaşık 300 sayfada plana dönülmeli.
+**Tüm sayfalar ön-önbellekte.** Plan kabuk + ders bazlı indirme öneriyor. On sayfada tümünü ön-önbelleğe almak daha basit ve tutarlı. Yaklaşık 300 sayfada plana dönülmeli. Hiçbir sayfanın kullanmadığı yazı tipi aileleri ve 404 sayfası ön-önbellek dışındadır (`integrations/font-usage.ts`). Bu ayıklama, matematiğin derleme anında işlenmesine dayanır: KaTeX istemcide çalıştırılırsa sınıf adları birleştirilerek üretildiği için bazı aileler yanlışlıkla kullanılmıyor sayılabilir.
+
+**Derleme anı güvenlik uyarıları kabul edildi.** `workbox-build` 7.4.1 üzerinden gelen iki uyarı (glob GHSA-3g3m-2fjr-6pw4, minimatch GHSA-g3hv-75wg-m249) yalnızca derlemede ve depodaki desenlerle çalışan kodu ilgilendirir; düzeltme glob 14 ve minimatch 11 gerektirir. `package.json` içindeki `pnpm.auditConfig.ignoreGhsas` listesindedirler; `workbox-build` bağımlılığını yükseltince silinmelidir.
 
 **Ertelenenler:** Pagefind araması, site haritası, paylaşım görselleri, `/c/<short_id>` kısa bağlantıları, İngilizce, kısa video dışa aktarımı, Katman C sayfa şablonu. Şema bunların alanlarını (`short_id`, `canonical_id`, yerel ayar dizini) şimdiden taşıyor.
 

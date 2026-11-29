@@ -1,6 +1,6 @@
 import { FLUIDS, isFluidId, type FluidId } from '@/lib/physics/fluids';
 import { solveVenturi, type VenturiInput, type VenturiResult } from '@/lib/physics/venturi';
-import type { ChoiceParam, NumberRange, SimDefinition, SimParams, SimQuantities, ToggleParam } from './types';
+import type { ChoiceParam, NumberRange, SimDefinition, SimParams, SimQuantities } from './types';
 
 /** Giriş kesiti sabittir; öğrenci yalnızca boğazı değiştirir. */
 export const VENTURI_A1_CM2 = 50;
@@ -162,11 +162,8 @@ function toQuantities(p: VenturiParams, r: VenturiResult): SimQuantities {
  * Akışkan seçimi. Açıklama, seçeneklerin vaat etmediği bir karşılaştırmayı önler:
  * model sürtünmesizdir, "Yağ" sudan yalnızca yoğunluğuyla ayrılır ve buhar basıncı
  * tanımlı olmadığı için kavitasyona girmez.
- *
- * Tip kesişimdir: açıklama (`hint`) alanını seçim parametresine de tanır.
- * ParamControls açıklamayı hangi tür parametrede tanımlıysa onun altında gösterir.
  */
-const FLUID_PARAM: ChoiceParam & Pick<ToggleParam, 'hint'> = {
+const FLUID_PARAM: ChoiceParam = {
   id: 'fluid',
   kind: 'choice',
   label: 'Akışkan',
