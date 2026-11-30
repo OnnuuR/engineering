@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { CONCEPT, finishQuiz, quizOf } from './support/concept';
+import { BERNOULLI, cardKeysOf } from './support/concepts';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -58,11 +59,15 @@ async function seedCards(page: Page, keys: string[], hoursAgo: number): Promise<
   );
 }
 
-/** Tekrar sayfasını, bir gün önce eklenmiş (ilk tekrarı gelmiş) `count` kartla açar. */
-async function openWithCards(page: Page, count: number): Promise<void> {
+/**
+ * Tekrar sayfasını, bir gün önce eklenmiş (ilk tekrarı gelmiş) `count` kartla açar. `conceptId`
+ * verilirse kartlar o kavramdan, verilmezse kart dosyasının başından alınır.
+ */
+async function openWithCards(page: Page, count: number, conceptId?: string): Promise<void> {
   await page.goto('/tekrar/');
   await expect(emptyHeading(page)).toBeVisible();
-  await seedCards(page, (await cardKeys(page)).slice(0, count), 24);
+  const keys = conceptId ? await cardKeysOf(page, conceptId) : await cardKeys(page);
+  await seedCards(page, keys.slice(0, count), 24);
   await page.reload();
   await expect(counter(page)).toContainText(`Sırada ${count} kart var`);
 }
@@ -117,7 +122,7 @@ test.describe('ilk tekrar', () => {
 
     // Süre dolunca kartlar kendiliğinden gelir.
     await page.clock.fastForward(20 * HOUR);
-    await expect(counter(page)).toContainText('Sırada 7 kart var');
+    await expect(counter(page)).toContainText(`Sırada ${BERNOULLI.flashcards} kart var`);
     await expect(showAnswer(page)).toBeVisible();
   });
 
@@ -137,7 +142,7 @@ test.describe('ilk tekrar', () => {
     );
 
     // Kavrama iki kart sonradan yazılmış olsun.
-    const late = (await cardKeys(page)).slice(5);
+    const late = (await cardKeysOf(page, BERNOULLI.id)).slice(5);
     await page.evaluate(async (keys) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open('atlas');
@@ -162,10 +167,11 @@ test.describe('ilk tekrar', () => {
 });
 
 test.describe('kart içeriği', () => {
-  test('her kart tek bilgi sorar; eski liste kartının kimliği başka soruya verilmez', async ({ request }) => {
-    const cards = (await (await request.get('/veri/kartlar.json')).json()) as Record<string, CardContent>;
-    const fronts = Object.values(cards).map((card) => card.front);
-    expect(fronts).toHaveLength(7);
+  test('her kart tek bilgi sorar; eski liste kartının kimliği başka soruya verilmez', async ({ page }) => {
+    const cards = (await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, CardContent>;
+    const keys = await cardKeysOf(page, BERNOULLI.id);
+    const fronts = keys.map((key) => cards[key]?.front);
+    expect(fronts).toHaveLength(BERNOULLI.flashcards);
     // Beş maddelik "bütün varsayımlar" kartı yok; yerine tek bilgilik üç kart var.
     expect(fronts.join('\n')).not.toContain('hangi varsayımlar');
     expect(fronts).toContainEqual(expect.stringContaining('hangi Mach sayısına kadar'));
@@ -174,7 +180,7 @@ test.describe('kart içeriği', () => {
     // Ölçek kartı koşulunu taşır: debi sabit değilse "çap yarıya, hız 4 katına" doğru olmaz.
     expect(fronts).toContainEqual(expect.stringMatching(/^Debi sabitken boru çapı yarıya inerse/));
     // Kart anahtarı tekrar geçmişini taşır; eski kartın geçmişi yeni bir soruya geçmemeli.
-    expect(Object.keys(cards).filter((key) => key.endsWith('#f2'))).toEqual([]);
+    expect(keys.filter((key) => key.endsWith('#f2'))).toEqual([]);
   });
 
   test('akılda kalacak veriler: ölçek cümlesi debi koşulunu, liste geçerlilik sınırını içerir', async ({ page }) => {
@@ -233,9 +239,9 @@ test.describe('tekrar oturumu', () => {
   });
 
   test('karttaki kavram bağlantısı parmakla tutulacak yüksekliktedir', async ({ page }) => {
-    await openWithCards(page, 1);
+    await openWithCards(page, 1, BERNOULLI.id);
     const link = page.locator('.card-face a.eyebrow');
-    await expect(link).toHaveText('Bernoulli Denklemi');
+    await expect(link).toHaveText(BERNOULLI.title);
     expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
 });
@@ -434,7 +440,7 @@ test.describe('çevrim dışı', () => {
     await expect(page).toHaveURL(/\/tekrar\/\?kaynak=kisayol#ust$/);
 
     await page.goto(CONCEPT.slice(0, -1));
-    await expect(heading(page)).toHaveText('Bernoulli Denklemi');
+    await expect(heading(page)).toHaveText(BERNOULLI.title);
 
     await page.goto('/boyle-bir-sayfa-yok');
     await expect(heading(page)).toHaveText('Çevrim dışısın');

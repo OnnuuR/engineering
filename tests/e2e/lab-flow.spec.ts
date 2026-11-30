@@ -15,6 +15,7 @@ import {
   STORAGE_KEY,
   throatSlider,
 } from './support/concept';
+import { BERNOULLI } from './support/concepts';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -549,7 +550,7 @@ test.describe('hareket azaltılmış', () => {
   // ------------------------------------------------------------ çizim inemezse
 
   test('çizim inemezse uyarı çıkar; kontroller ve metin birbirini tutar', async ({ page }) => {
-    await page.route(/\/_astro\/VenturiView\.[^/]+\.js$/, (route) => route.abort());
+    await page.route(BERNOULLI.viewChunk, (route) => route.abort());
     await page.goto(CONCEPT);
     await predict(page);
     await expect(page.getByText('Simülasyon yüklenemedi.')).toBeVisible();

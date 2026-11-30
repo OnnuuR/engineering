@@ -1,12 +1,20 @@
 import { expect, test, type Page } from './support/test';
-import { CONCEPT } from './support/concept';
+import { CONCEPTS, predictOn } from './support/concepts';
 import { applyWideText } from './support/wide-text';
 
 /**
  * Yazı tipinden bağımsız yerleşim: metin genişleyince (geniş bir sistem yazı tipi
  * ya da kullanıcının metin aralığı ayarı) hiçbir sayfa yana kaymaz.
  */
-const PAGES = ['/', '/makine/', '/makine/akiskanlar-mekanigi/', '/makine/akiskanlar-mekanigi/bernoulli/', CONCEPT, '/tekrar/', '/cevrimdisi/', '/boyle-bir-sayfa-yok/'];
+const PAGES = [
+  '/',
+  '/makine/',
+  '/makine/akiskanlar-mekanigi/',
+  ...CONCEPTS.flatMap((concept) => [concept.topicUrl, concept.url]),
+  '/tekrar/',
+  '/cevrimdisi/',
+  '/boyle-bir-sayfa-yok/',
+];
 
 /** Görünüm alanının sağına taşan ilk metin parçaları; boş dizi taşma olmadığını gösterir. */
 async function overflowingText(page: Page): Promise<string[]> {
@@ -56,17 +64,18 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
     });
   }
 
-  test('kavram sayfası, simülasyon açıkken de yana taşmaz', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(CONCEPT);
-    await page.getByRole('button', { name: 'Azalır', exact: true }).click();
-    await expect(page.getByRole('slider', { name: /Boğaz kesit alanı/ })).toBeEnabled();
-    await applyWideText(page);
-    expect(await overflowingText(page)).toEqual([]);
-    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }));
-    expect(scrollWidth).toBe(clientWidth);
-  });
+  for (const concept of CONCEPTS) {
+    test(`${concept.key}: kavram sayfası, simülasyon açıkken de yana taşmaz`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(concept.url);
+      await predictOn(page, concept);
+      await applyWideText(page);
+      expect(await overflowingText(page)).toEqual([]);
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(scrollWidth).toBe(clientWidth);
+    });
+  }
 });

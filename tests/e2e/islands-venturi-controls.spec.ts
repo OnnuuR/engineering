@@ -10,6 +10,7 @@ import {
   speedSlider,
   throatSlider,
 } from './support/concept';
+import { BERNOULLI } from './support/concepts';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -102,7 +103,7 @@ test.describe('hareket azaltılmış', () => {
     // Parça test bırakana dek tutulur; süreye bağlı bir bekleme yoktur.
     let release = (): void => {};
     const held = new Promise<void>((resolve) => (release = resolve));
-    await page.route(/\/_astro\/VenturiView\.[^/]+\.js$/, async (route) => {
+    await page.route(BERNOULLI.viewChunk, async (route) => {
       await held;
       await route.continue();
     });

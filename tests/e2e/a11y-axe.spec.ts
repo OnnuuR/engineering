@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './support/test';
-import { CONCEPT, speedSlider, submit, throatSlider } from './support/concept';
+import { CONCEPTS, slider, submit, type ConceptFixture } from './support/concepts';
 
 /**
  * Erişilebilirlik taraması (axe-core): adlar, roller, iç içe etkileşimli öğeler, etiketler,
@@ -39,7 +39,7 @@ function builtPages(): { path: string; interactive: boolean }[] {
 
 const PAGES = builtPages();
 /** Durumları aşağıda tek tek taranan etkileşimli sayfalar. */
-const SCANNED_BY_STATE = [CONCEPT, REVIEW];
+const SCANNED_BY_STATE = [...CONCEPTS.map((concept) => concept.url), REVIEW];
 
 const quizItems = (page: Page) => page.locator('.quiz .items > li');
 const fadedFields = (page: Page) => page.locator('.faded ol > li');
@@ -75,8 +75,8 @@ async function conceptReady(page: Page): Promise<void> {
 }
 
 /** Tahmin kapısını geçer ve gösterinin bittiği durumu bekler. */
-async function openGate(page: Page, prediction = 'Azalır'): Promise<void> {
-  await page.goto(CONCEPT);
+async function openGate(page: Page, concept: ConceptFixture, prediction = concept.gate.correct): Promise<void> {
+  await page.goto(concept.url);
   await conceptReady(page);
   // Kilitliyken simülasyon erişilebilirlik ağacında yoktur; kaydırıcı CSS ile okunur.
   const initial = await page.locator('.controls input[type="range"]').first().inputValue();
@@ -84,8 +84,8 @@ async function openGate(page: Page, prediction = 'Azalır'): Promise<void> {
   await expect(page.locator('.gate.answered')).toBeVisible();
   // Gösteri, çizim alanı ekrana girince oynar; hareket azaltılmışken tek adımda biter.
   await page.locator('[data-sim-stage]').scrollIntoViewIfNeeded();
-  await expect(throatSlider(page)).toBeEnabled();
-  await expect(throatSlider(page)).not.toHaveValue(initial);
+  await expect(slider(page, concept)).toBeEnabled();
+  await expect(slider(page, concept)).not.toHaveValue(initial);
 }
 
 /**
@@ -131,8 +131,8 @@ async function finishQuiz(page: Page): Promise<void> {
 }
 
 /** Kavramın kartlarını quiz üzerinden tekrar kuyruğuna ekler. */
-async function enroll(page: Page): Promise<void> {
-  await openGate(page);
+async function enroll(page: Page, concept: ConceptFixture): Promise<void> {
+  await openGate(page, concept);
   await finishQuiz(page);
   const button = page.locator('.quiz .enroll button');
   await expect(button).toBeEnabled();
@@ -145,7 +145,8 @@ async function enroll(page: Page): Promise<void> {
  * eklendiği anda da, ertesi güne ertelenmiş olsa da gelmiştir.
  */
 async function openDueCard(page: Page): Promise<void> {
-  await enroll(page);
+  // Tekrar sayfası için hangi kavramın kartlarının sorulduğu fark etmez.
+  await enroll(page, CONCEPTS[0]);
   await page.clock.setFixedTime(Date.now() + 2 * DAY);
   await page.goto(REVIEW);
   await expect(page.locator('.review .front')).toBeVisible();
@@ -169,106 +170,103 @@ test.describe('statik sayfalar', () => {
   }
 
   test('etkileşimli her sayfanın durumları ayrıca taranır', () => {
-    // Burada kırılıyorsa yeni bir etkileşimli sayfa eklenmiştir: durumlarını bu dosyada tara
-    // ve adresini SCANNED_BY_STATE listesine yaz.
+    // Burada kırılıyorsa yeni bir etkileşimli sayfa eklenmiştir: kavram sayfasıysa fikstürünü
+    // `support/concepts.ts` içine yaz, değilse durumlarını bu dosyada tara ve adresini
+    // SCANNED_BY_STATE listesine ekle.
     expect(PAGES.length).toBeGreaterThan(0);
     expect(PAGES.filter((page) => page.interactive).map((page) => page.path)).toEqual([...SCANNED_BY_STATE].sort());
   });
 });
 
-test.describe('kavram sayfası', () => {
-  test('tahmin kapısı kapalıyken ihlalsizdir', async ({ page }) => {
-    await page.goto(CONCEPT);
-    await conceptReady(page);
-    await expect(page.locator('.gate')).not.toHaveClass(/answered/);
-    expect(await violations(page)).toEqual([]);
+for (const concept of CONCEPTS) {
+  test.describe(`kavram sayfası: ${concept.key}`, () => {
+    test('tahmin kapısı kapalıyken ihlalsizdir', async ({ page }) => {
+      await page.goto(concept.url);
+      await conceptReady(page);
+      await expect(page.locator('.gate')).not.toHaveClass(/answered/);
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test('yanlış tahminden sonra ihlalsizdir', async ({ page }) => {
+      await openGate(page, concept, concept.gate.wrong);
+      await expect(page.locator('.gate .option.wrong')).toHaveCount(1);
+      await expect(page.locator('.gate .option.correct')).toHaveCount(1);
+      expect(await violations(page)).toEqual([]);
+    });
+
+    // Simülasyona özgü durumlar: uyarıların açıldığı uçlar.
+    for (const state of concept.states) {
+      test(`${state.name} ihlalsizdir`, async ({ page }) => {
+        await openGate(page, concept);
+        await state.reach(page);
+        expect(await violations(page)).toEqual([]);
+      });
+    }
+
+    test('görev sorusu cevaplanmış ve ipucu açıkken ihlalsizdir', async ({ page }) => {
+      await openGate(page, concept);
+      const ask = page.locator('.challenges .ask').first();
+      await ask.locator('.chip').first().click();
+      await expect(ask.locator('.chip').first()).toHaveAttribute('aria-pressed', 'true');
+      await expect(ask.locator('.ask-feedback')).not.toBeEmpty();
+      const hint = page.locator('.challenges .hint-toggle').first();
+      await hint.click();
+      await expect(hint).toHaveAttribute('aria-expanded', 'true');
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test('formülde bir terim vurgulanmışken ihlalsizdir', async ({ page }) => {
+      await openGate(page, concept);
+      const toggle = page.locator('[data-hl-toggle]').first();
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test('"Sıra sende": yanlış, geçersiz ve gösterilmiş cevaplarla ihlalsizdir', async ({ page }) => {
+      await page.goto(concept.url);
+      await conceptReady(page);
+      const fields = fadedFields(page);
+      // Üç ayrı durum üç ayrı alan ister.
+      await expect(fields).toHaveCount(concept.fadedFields);
+      expect(concept.fadedFields).toBeGreaterThanOrEqual(3);
+
+      // Birinci alan: iki yanlış denemeden sonra cevap gösterilir.
+      const first = fields.first();
+      await submit(first.locator('input'), '0');
+      await expect(first.locator('input')).toHaveAttribute('aria-invalid', 'true');
+      await first.locator('input').press('Enter');
+      await first.locator('.helpers .link').last().click();
+      await expect(first.locator('input')).toHaveAttribute('readonly', '');
+
+      // İkinci alan: sayı olmayan cevap. Son alan: yanlış cevap, ipucu açık.
+      const last = fields.last();
+      await submit(fields.nth(1).locator('input'), 'abc');
+      await submit(last.locator('input'), '0');
+      await last.locator('.helpers .link').first().click();
+      await expect(last.locator('.hint')).toBeVisible();
+      await expect(page.locator('.faded input[aria-invalid="true"]')).toHaveCount(2);
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test('quiz: bir yanlış seçenek ve geçersiz bir sayıyla ihlalsizdir', async ({ page }) => {
+      await openGate(page, concept);
+      await answerSomeWrong(page);
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test('quiz bitince ihlalsizdir', async ({ page }) => {
+      await openGate(page, concept);
+      await finishQuiz(page);
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test('kartlar tekrar kuyruğuna eklenince ihlalsizdir', async ({ page }) => {
+      await enroll(page, concept);
+      expect(await violations(page)).toEqual([]);
+    });
   });
-
-  test('yanlış tahminden sonra ihlalsizdir', async ({ page }) => {
-    await openGate(page, 'Artar');
-    await expect(page.locator('.gate .option.wrong')).toHaveCount(1);
-    await expect(page.locator('.gate .option.correct')).toHaveCount(1);
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('kavitasyon ve kalıcı kayıp uyarıları açıkken ihlalsizdir', async ({ page }) => {
-    await openGate(page);
-    await speedSlider(page).fill('6');
-    await throatSlider(page).fill('2');
-    await page.locator('.controls summary').click();
-    await page.getByRole('checkbox', { name: /Gerçek akışkan/ }).check();
-    // Geçersiz model uyarısı ile kayıp uyarısı birlikte: tablodaki üstü çizili hücreler de taranır.
-    await expect(page.locator('.alerts .alert--bad')).toBeVisible();
-    await expect(page.locator('.alerts .alert')).toHaveCount(2);
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('sıkıştırılabilirlik uyarısı açıkken ihlalsizdir', async ({ page }) => {
-    await openGate(page);
-    await page.locator('.controls').getByRole('button', { name: 'Hızlı hava', exact: true }).click();
-    await expect(page.locator('.alerts .alert--warn')).toBeVisible();
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('görev sorusu cevaplanmış ve ipucu açıkken ihlalsizdir', async ({ page }) => {
-    await openGate(page);
-    const ask = page.locator('.challenges .ask').first();
-    await ask.locator('.chip').first().click();
-    await expect(ask.locator('.chip').first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(ask.locator('.ask-feedback')).not.toBeEmpty();
-    const hint = page.locator('.challenges .hint-toggle').first();
-    await hint.click();
-    await expect(hint).toHaveAttribute('aria-expanded', 'true');
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('formülde bir terim vurgulanmışken ihlalsizdir', async ({ page }) => {
-    await openGate(page);
-    const toggle = page.locator('[data-hl-toggle]').first();
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('"Sıra sende": yanlış, geçersiz ve gösterilmiş cevaplarla ihlalsizdir', async ({ page }) => {
-    await page.goto(CONCEPT);
-    await conceptReady(page);
-    const fields = fadedFields(page);
-
-    // Birinci alan: iki yanlış denemeden sonra cevap gösterilir.
-    const first = fields.nth(0);
-    await submit(first.locator('input'), '0');
-    await expect(first.locator('input')).toHaveAttribute('aria-invalid', 'true');
-    await first.locator('input').press('Enter');
-    await first.locator('.helpers .link').last().click();
-    await expect(first.locator('input')).toHaveAttribute('readonly', '');
-
-    // İkinci alan: sayı olmayan cevap. Üçüncü alan: yanlış cevap, ipucu açık.
-    await submit(fields.nth(1).locator('input'), 'abc');
-    await submit(fields.nth(2).locator('input'), '0');
-    await fields.nth(2).locator('.helpers .link').first().click();
-    await expect(fields.nth(2).locator('.hint')).toBeVisible();
-    await expect(page.locator('.faded input[aria-invalid="true"]')).toHaveCount(2);
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('quiz: bir yanlış seçenek ve geçersiz bir sayıyla ihlalsizdir', async ({ page }) => {
-    await openGate(page);
-    await answerSomeWrong(page);
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('quiz bitince ihlalsizdir', async ({ page }) => {
-    await openGate(page);
-    await finishQuiz(page);
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('kartlar tekrar kuyruğuna eklenince ihlalsizdir', async ({ page }) => {
-    await enroll(page);
-    expect(await violations(page)).toEqual([]);
-  });
-});
+}
 
 test.describe('tekrar sayfası', () => {
   test('kuyruk boşken ihlalsizdir', async ({ page }) => {

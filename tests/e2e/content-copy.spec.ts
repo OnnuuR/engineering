@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from './support/test';
 import { CONCEPT, openGate, throatSlider } from './support/concept';
+import { CONCEPTS } from './support/concepts';
 
 /**
  * Kavram metninin sayfanın geri kalanıyla tutarlılığı. Metin elle yazılır ve
@@ -26,16 +27,19 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('giriş cümlesi tahmin sorusunun cevabını önceden söylemez', async ({ page }) => {
-  await page.goto(CONCEPT);
-  const lede = (await page.locator('.lede').innerText()).toLocaleLowerCase('tr');
+for (const concept of CONCEPTS) {
+  test(`${concept.key}: giriş cümlesi tahmin sorusunun cevabını önceden söylemez`, async ({ page }) => {
+    await page.goto(concept.url);
+    const lede = (await page.locator('.lede').innerText()).toLocaleLowerCase('tr');
 
-  // Kapının üç seçeneği ve doğru cevabın metinlerdeki eş anlamlısı. Cevabı okuyan
-  // öğrenci tahmin etmez, tekrar eder; gösteriyi akılda tutan şaşkınlık da oluşmaz.
-  for (const verdict of ['artar', 'azalır', 'değişmez', 'düşer']) expect(lede, verdict).not.toContain(verdict);
-  // Cümle yine de soruyu kurar: basınca ne olacağını sorar, cevabı kapıya bırakır.
-  expect(lede).toContain('basıncına ne olur?');
-});
+    // Kapının seçeneklerindeki cevap sözcükleri. Cevabı okuyan öğrenci tahmin etmez,
+    // tekrar eder; gösteriyi akılda tutan şaşkınlık da oluşmaz.
+    expect(concept.lede.forbidden.length).toBeGreaterThan(0);
+    for (const verdict of concept.lede.forbidden) expect(lede, verdict).not.toContain(verdict);
+    // Cümle yine de soruyu kurar ve cevabı kapıya bırakır.
+    expect(lede).toContain(concept.lede.asks);
+  });
+}
 
 test('metnin andığı kontroller simülasyonda o adla ve söylenen yerde durur', async ({ page }) => {
   await openGate(page);

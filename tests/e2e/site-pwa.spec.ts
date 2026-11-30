@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { CONCEPT } from './support/concept';
+import { CONCEPTS } from './support/concepts';
 
 /**
  * Kurulu uygulamanın (PWA, Android paketi) çevrim dışı davranışı: manifestin
@@ -44,8 +44,10 @@ test('sorgu dizgisi ön-önbellekteki sayfayı gizlemez', async ({ page, context
   await context.setOffline(true);
   await page.goto('/tekrar/?kaynak=kisayol');
   await expect(heading(page)).toHaveText('Tekrar');
-  await page.goto(`${CONCEPT}?ref=paylasim#formul`);
-  await expect(heading(page)).toHaveText('Bernoulli Denklemi');
+  for (const concept of CONCEPTS) {
+    await page.goto(`${concept.url}?ref=paylasim#formul`);
+    await expect(heading(page)).toHaveText(concept.title);
+  }
 });
 
 test('cihazda olmayan adres çevrim dışıyken açıklayıcı sayfaya düşer', async ({ page, context }) => {
@@ -74,7 +76,7 @@ test('ön-önbellekteki her sayfa çevrim dışı açılır ve yazı tiplerini a
     }
     return urls;
   });
-  expect(pages).toContain(CONCEPT);
+  for (const concept of CONCEPTS) expect(pages).toContain(concept.url);
 
   await context.setOffline(true);
   const loaded = new Set<string>();

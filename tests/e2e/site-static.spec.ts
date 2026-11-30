@@ -1,25 +1,30 @@
 import { expect, test } from './support/test';
-import { CONCEPT } from './support/concept';
+import { CONCEPTS } from './support/concepts';
 
 /** Derleme çıktısının kendisine dair denetimler: formül işaretlemesi ve arama motoru yönergeleri. */
 
-test('formüller tek KaTeX sürümüyle üretilir: işaretleme yayımlanan stil dosyasıyla eşleşir', async ({ page, request }) => {
-  // İkinci bir KaTeX kopyası (ör. rehype-katex'in kendi bağımlılığı) MDX gövdesini
-  // eski sınıf adlarıyla üretir; yayımlanan stil dosyası onları tanımaz, alt simge
-  // ve kesirler tam boy çizilir.
-  const html = await (await request.get(CONCEPT)).text();
-  expect(html).toContain('class="katex"');
-  expect(html).not.toMatch(/class="(base|strut|sizing)[ "]/);
+for (const concept of CONCEPTS) {
+  test(`${concept.key}: formüller tek KaTeX sürümüyle üretilir: işaretleme yayımlanan stil dosyasıyla eşleşir`, async ({
+    page,
+    request,
+  }) => {
+    // İkinci bir KaTeX kopyası (ör. rehype-katex'in kendi bağımlılığı) MDX gövdesini
+    // eski sınıf adlarıyla üretir; yayımlanan stil dosyası onları tanımaz, alt simge
+    // ve kesirler tam boy çizilir.
+    const html = await (await request.get(concept.url)).text();
+    expect(html).toContain('class="katex"');
+    expect(html).not.toMatch(/class="(base|strut|sizing)[ "]/);
 
-  // Sınıf adından bağımsız ölçüt: her formülün satır kutusu stil almış olmalı.
-  await page.goto(CONCEPT);
-  const unstyled = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('.katex-html > span'))
-      .filter((box) => getComputedStyle(box).display !== 'inline-block')
-      .map((box) => `#${box.closest('section')?.id}: ${box.textContent}`),
-  );
-  expect(unstyled).toEqual([]);
-});
+    // Sınıf adından bağımsız ölçüt: her formülün satır kutusu stil almış olmalı.
+    await page.goto(concept.url);
+    const unstyled = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.katex-html > span'))
+        .filter((box) => getComputedStyle(box).display !== 'inline-block')
+        .map((box) => `#${box.closest('section')?.id}: ${box.textContent}`),
+    );
+    expect(unstyled).toEqual([]);
+  });
+}
 
 test('noindex taşıyan sayfalar robots.txt ile yasaklanmaz', async ({ request }) => {
   // Yasaklanan sayfa okunmaz; okunmayan sayfanın `noindex` etiketi de görülmez

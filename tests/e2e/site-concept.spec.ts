@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { CONCEPT } from './support/concept';
+import { BERNOULLI, CONCEPTS } from './support/concepts';
 
 /**
  * Kavram sayfası şablonunun, sayfa betiğiyle arasındaki sözleşme. Betik
@@ -18,7 +18,7 @@ const decorationOf = (page: Page, id: string) =>
   page.locator(`#ornek [data-live="${id}"]`).first().evaluate((node) => getComputedStyle(node).textDecorationLine);
 
 test('model geçersizken boğaz basıncına bağlı değerler çizilir ve çözümlü örnek uyarır', async ({ page }) => {
-  await page.goto(CONCEPT);
+  await page.goto(BERNOULLI.url);
   const note = page.locator('#ornek .model-note');
 
   const worked = page.locator('#ornek .worked');
@@ -50,40 +50,44 @@ test('model geçersizken boğaz basıncına bağlı değerler çizilir ve çöz�
   await expect(note).toBeHidden();
 });
 
-test('formüldeki her renkli terimin klavyeyle basılabilen bir vurgu düğmesi vardır', async ({ page }) => {
-  // Terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve odaklanamaz. Düğmeleri şablon
-  // yazar, sayfa betiği açar ve bağlar; burada sınanan, şablonun terimlerle bire bir eşleşmesidir.
-  await page.goto(CONCEPT);
-  const kinds = (selector: string, attribute: string) =>
-    page.locator(selector).evaluateAll((nodes, name) => [...new Set(nodes.map((node) => node.getAttribute(name)))].sort(), attribute);
+for (const concept of CONCEPTS) {
+  test(`${concept.key}: formüldeki her renkli terimin klavyeyle basılabilen bir vurgu düğmesi vardır`, async ({ page }) => {
+    // Terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve odaklanamaz. Düğmeleri şablon
+    // yazar, sayfa betiği açar ve bağlar; burada sınanan, şablonun terimlerle bire bir eşleşmesidir.
+    await page.goto(concept.url);
+    const kinds = (selector: string, attribute: string) =>
+      page
+        .locator(selector)
+        .evaluateAll((nodes, name) => [...new Set(nodes.map((node) => node.getAttribute(name)))].sort(), attribute);
 
-  const terms = await kinds('#formul .katex [data-hl]', 'data-hl');
-  expect(terms.length).toBeGreaterThan(0);
-  expect(await kinds('#formul button[data-hl-toggle]', 'data-hl-toggle')).toEqual(terms);
+    const terms = await kinds('#formul .katex [data-hl]', 'data-hl');
+    expect(terms.length).toBeGreaterThan(0);
+    expect(await kinds('#formul button[data-hl-toggle]', 'data-hl-toggle')).toEqual(terms);
 
-  const group = page.locator('#formul .hl-toggles');
-  await expect(group).toHaveAttribute('role', 'group');
-  const labelId = await group.getAttribute('aria-labelledby');
-  await expect(page.locator(`[id="${labelId}"]`)).toHaveText('Simülasyonda vurgula:');
-  for (const toggle of await group.locator('button').all()) {
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await expect(toggle).toHaveAttribute('type', 'button');
-    expect((await toggle.textContent())?.trim()).toBeTruthy();
-    // Düğme, vurguladığı terimle aynı renktedir.
-    const kind = await toggle.getAttribute('data-hl-toggle');
-    const colors = await page.evaluate(
-      (name) =>
-        [`button[data-hl-toggle="${name}"]`, `.katex [data-hl="${name}"]`].map(
-          (selector) => getComputedStyle(document.querySelector(selector) as Element).color,
-        ),
-      kind,
-    );
-    expect(colors[0], String(kind)).toBe(colors[1]);
-  }
-});
+    const group = page.locator('#formul .hl-toggles');
+    await expect(group).toHaveAttribute('role', 'group');
+    const labelId = await group.getAttribute('aria-labelledby');
+    await expect(page.locator(`[id="${labelId}"]`)).toHaveText('Simülasyonda vurgula:');
+    for (const toggle of await group.locator('button').all()) {
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      await expect(toggle).toHaveAttribute('type', 'button');
+      expect((await toggle.textContent())?.trim()).toBeTruthy();
+      // Düğme, vurguladığı terimle aynı renktedir.
+      const kind = await toggle.getAttribute('data-hl-toggle');
+      const colors = await page.evaluate(
+        (name) =>
+          [`button[data-hl-toggle="${name}"]`, `.katex [data-hl="${name}"]`].map(
+            (selector) => getComputedStyle(document.querySelector(selector) as Element).color,
+          ),
+        kind,
+      );
+      expect(colors[0], String(kind)).toBe(colors[1]);
+    }
+  });
+}
 
 test('formül kartları arasında boşluk vardır', async ({ page }) => {
-  await page.goto(CONCEPT);
+  await page.goto(BERNOULLI.url);
   const boxes = await page.locator('#formul .formula').evaluateAll((cards) =>
     cards.map((card) => ({ top: card.getBoundingClientRect().top, bottom: card.getBoundingClientRect().bottom })),
   );

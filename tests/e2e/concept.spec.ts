@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { CONCEPT, live, openGate, throatSlider } from './support/concept';
+import { BERNOULLI, CONCEPTS } from './support/concepts';
 
 /**
  * Kavram sayfasının uçtan uca duman testi: derlenmiş siteye karşı çalışır.
@@ -133,21 +134,22 @@ test('quiz sonucu, tekrar kuyruğuna kayıt ve tekrar oturumu', async ({ page })
   // Yeni kartın ilk tekrarı kayıttan yaklaşık 20 saat sonradır; öğrenci ertesi gün döner.
   await page.clock.install({ time: Date.now() + 24 * 60 * 60_000 });
   await page.goto('/tekrar/');
-  await expect(page.getByText('Sırada 7 kart var')).toBeVisible();
+  await expect(page.getByText(`Sırada ${BERNOULLI.flashcards} kart var`)).toBeVisible();
   await page.getByRole('button', { name: 'Cevabı göster' }).click();
   await page.getByRole('button', { name: /^İyi/ }).click();
-  await expect(page.getByText('Sırada 6 kart var')).toBeVisible();
+  await expect(page.getByText(`Sırada ${BERNOULLI.flashcards - 1} kart var`)).toBeVisible();
 
   // Kayıt kalıcıdır: sayfa yenilenince çalışılan kart sıraya geri dönmez.
   await page.reload();
-  await expect(page.getByText('Sırada 6 kart var')).toBeVisible();
+  await expect(page.getByText(`Sırada ${BERNOULLI.flashcards - 1} kart var`)).toBeVisible();
 });
 
 test('tekrar kuyruğu boşken ilk kavrama yönlendirir', async ({ page }) => {
   await page.goto('/tekrar/');
   await expect(page.getByRole('heading', { name: 'Henüz kart eklemedin' })).toBeVisible();
   await page.getByRole('link', { name: 'İlk kavrama git' }).click();
-  await expect(page).toHaveURL(new RegExp(`${CONCEPT}$`));
+  // Öğrenme sırasındaki ilk kavram.
+  await expect(page).toHaveURL(new RegExp(`${CONCEPTS[0].url}$`));
 });
 
 test('gezinme: ana sayfa -> disiplin -> ders -> kavram', async ({ page }) => {
