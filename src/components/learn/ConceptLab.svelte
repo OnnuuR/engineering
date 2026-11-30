@@ -224,7 +224,12 @@
    * değerin sonucunu göremiyordu. Çizimin altındaki her kontrole, çizimin üst kenarına kadar
    * uzanan bir kaydırma payı (`scroll-margin-top`) verilir: odaklanınca tarayıcı çizimi de
    * gösterir. Pay ekrandan büyükse tarayıcı onu yok sayar; bu yüzden ekranın kontrolü ve kaydırma
-   * payını (yapışkan çubuklar) aşmayan kısmı kadardır. Değerler yerleşim değiştikçe yeniden ölçülür.
+   * payını (yapışkan çubuklar) aşmayan kısmı kadardır. Kontrol çizimden ekranın sığdırabileceğinden
+   * daha aşağıdaysa kontrol ekranın altına oturur; çizimin yalnızca sığmayan üst kısmı görünmez.
+   *
+   * Pay odak anında hesaplanamaz: tarayıcı, Tab ile gelen kontrolü odak olaylarından önce kaydırır.
+   * Değerler yerleşim değiştikçe (boyut) ve kontroller değiştikçe (görev satırı ipucunun yerini alır,
+   * vurgu düğmesi çıkar) yeniden ölçülür.
    */
   function reserveStageAbove(bench: HTMLElement): void {
     const stage = bench.querySelector('[data-sim-stage]');
@@ -233,11 +238,14 @@
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const room = window.innerHeight - padding - FOCUS_BOTTOM_GAP_PX;
     for (const control of bench.querySelectorAll<HTMLElement>(FOCUSABLE)) {
-      const box = control.getBoundingClientRect();
+      const own = control.getBoundingClientRect();
+      // Yerel girdisi görünmez tutulan denetimde (akışkan seçimi) görünen kutu, girdiyi saran etikettir;
+      // pay girdiye yazılır ama etiketin tamamı ekrana sığmalıdır.
+      const box = (control.closest('label') ?? control).getBoundingClientRect();
       const reach = box.top - stageTop;
       // Kapalı bir bölümdeki (boyutsuz) ya da çizimin üstündeki kontrol pay almaz.
-      const margin = box.height > 0 && reach > 0 ? Math.max(0, Math.min(reach, room - box.height)) : 0;
-      control.style.scrollMarginTop = margin > 0 ? `${Math.round(margin)}px` : '';
+      const margin = own.height > 0 && reach > 0 ? Math.max(0, Math.min(reach, room - box.height)) : 0;
+      control.style.scrollMarginTop = margin > 0 ? `${Math.round(margin + own.top - box.top)}px` : '';
     }
   }
 
@@ -245,11 +253,14 @@
     const bench = benchEl;
     if (!viewSettled || !bench) return;
     const update = () => reserveStageAbove(bench);
-    const observer = new ResizeObserver(update);
-    observer.observe(bench);
+    const resized = new ResizeObserver(update);
+    resized.observe(bench);
+    const changed = new MutationObserver(update);
+    changed.observe(bench, { childList: true, subtree: true });
     addEventListener('resize', update);
     return () => {
-      observer.disconnect();
+      resized.disconnect();
+      changed.disconnect();
       removeEventListener('resize', update);
     };
   });
