@@ -104,6 +104,21 @@ describe('tieUnits', () => {
     expect(tieUnits('39,5 kPa')).toBe(joinValue({ value: '39,5', unit: 'kPa' }));
   });
 
+  it('uzunluk, alan, hacim, kuvvet ve basınç birimlerini de bağlar', () => {
+    expect(tieUnits("10 m derinlikte, 10 m'de, 2 m² taban, 3 m³ su, 760 mm cıva, 8,6 km'de")).toBe(
+      `10${NARROW}m derinlikte, 10${NARROW}m'de, 2${NARROW}m² taban, 3${NARROW}m³ su, 760${NARROW}mm cıva, 8,6${NARROW}km'de`,
+    );
+    expect(tieUnits("1 atm'lik, 1,013 bar, 760 mmHg, 19,62 kN, 60 N, 9810 N/m³, 9,81 m/s², 100 L")).toBe(
+      `1${NARROW}atm'lik, 1,013${NARROW}bar, 760${NARROW}mmHg, 19,62${NARROW}kN, 60${NARROW}N, 9810${NARROW}N/m³, 9,81${NARROW}m/s², 100${NARROW}L`,
+    );
+  });
+
+  it('"ton" birimini bağlar; ek almış sözcüğü bağlamaz', () => {
+    // Hesaplanan kütle de "ton" birimiyle yazılır; elle yazılan aynı görünmeli.
+    expect(tieUnits('5,5 ton su, 4,2 ton.')).toBe(`5,5${NARROW}ton su, 4,2${NARROW}ton.`);
+    expect(tieUnits('3 tonu geçmeyen, 3 tondan az')).toBe('3 tonu geçmeyen, 3 tondan az');
+  });
+
   it('sayıdan önceki tek karşılaştırmayı bağlar, denklemin geri kalanını bölünebilir bırakır', () => {
     expect(tieUnits('Ma ≈ 0,44 uyarısı')).toBe(`Ma${NBSP}≈${NBSP}0,44 uyarısı`);
     expect(tieUnits('(d₂/d₁ = 0,50)')).toBe(`(d₂/d₁${NBSP}=${NBSP}0,50)`);
@@ -114,13 +129,18 @@ describe('tieUnits', () => {
     expect(tieUnits('A₂ = A₁/4 = 12,5 cm²')).toBe(`A₂ = A₁/4${NBSP}=${NBSP}12,5${NARROW}cm²`);
   });
 
+  it('"en az" ve "en çok" karşılaştırmalarını da bağlar', () => {
+    expect(tieUnits('F/W ≥ 6, V ≤ 3 m³')).toBe(`F/W${NBSP}≥${NBSP}6, V${NBSP}≤${NBSP}3${NARROW}m³`);
+  });
+
   it('birim olmayan sözcüklere ve sayı içermeyen metne dokunmaz', () => {
     expect(tieUnits('3 Pascal, 4 kat, 12 dk, 2 katına')).toBe('3 Pascal, 4 kat, 12 dk, 2 katına');
+    expect(tieUnits('3 madde, 5 metre, 2 Newton, 100 litre, 4 bardak, 2 mol')).toBe('3 madde, 5 metre, 2 Newton, 100 litre, 4 bardak, 2 mol');
     expect(tieUnits('Basınç farkı akışkanı hızlandırır.')).toBe('Basınç farkı akışkanı hızlandırır.');
   });
 
   it('metnin uzunluğunu değiştirmez (şemadaki üst sınırlar aynı kalır)', () => {
-    const text = "Ma ≈ 0,44; 2,3 kPa'dan düşük; ρ = 1,2 kg/m³";
+    const text = "Ma ≈ 0,44; 2,3 kPa'dan düşük; ρ = 1,2 kg/m³; h ≥ 10 m; 3 ton";
     expect(tieUnits(text)).toHaveLength(text.length);
   });
 });

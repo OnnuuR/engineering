@@ -64,16 +64,22 @@ export function joinValue({ value, unit }: FormattedValue): string {
 }
 
 /**
+ * Sayıdan sonra birim sayılan yazımlar: basınç (Pa, kPa, MPa, bar, atm, mmHg), kuvvet ve özgül
+ * ağırlık (N, kN, N/m³), yoğunluk, hız ve ivme (m/s, m/s²), uzunluk, alan ve hacim (mm, cm, m, km
+ * ile kare ve küpleri), kütle (ton), hacim ve debi (L, L/s). Ardından harf gelen yazım birim
+ * değil sözcüktür ("5 metre", "2 Newton", "3 tonu") ve bağlanmaz.
+ */
+const UNIT = /(\d) (?=(?:[kM]?Pa|bar|atm|mmHg|k?N(?:\/m³)?|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|L(?:\/s)?)(?!\p{L}))/gu;
+
+/**
  * Elle yazılmış metindeki değer-birim çiftlerini ("2,3 kPa'dan", "200 m/s") ve kısa
- * karşılaştırmaları ("Ma ≈ 0,44") satır sonunda ayrılmaz yapar; hesaplanan değerlerde
- * aynı işi `joinValue` görür. Uzun denklemler bölünebilir kalır: yalnızca sayıdan hemen
- * önceki tek işleç bağlanır. Her boşluğun yerine tek karakter gelir; metnin uzunluğu
+ * karşılaştırmaları ("Ma ≈ 0,44", "F/W ≥ 6") satır sonunda ayrılmaz yapar; hesaplanan
+ * değerlerde aynı işi `joinValue` görür. Uzun denklemler bölünebilir kalır: yalnızca sayıdan
+ * hemen önceki tek işleç bağlanır. Her boşluğun yerine tek karakter gelir; metnin uzunluğu
  * (şemadaki üst sınırlar) değişmez.
  */
 export function tieUnits(text: string): string {
-  return text
-    .replace(/(\d) (?=(?:[kM]?Pa|m\/s|cm²|kg\/m³|L\/s)(?!\p{L}))/gu, '$1\u202f')
-    .replace(/(\S) ([=≈<>]) (?=\d)/g, '$1\u00a0$2\u00a0');
+  return text.replace(UNIT, '$1\u202f').replace(/(\S) ([=≈<>≤≥]) (?=\d)/g, '$1\u00a0$2\u00a0');
 }
 
 /** Binlik noktası olduğu kesin olan yazımlar: "1.234,5" (ondalık virgül de var) ve "1.000.000" (birden çok grup). */
