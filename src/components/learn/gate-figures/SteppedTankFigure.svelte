@@ -1,7 +1,7 @@
 <!--
-  Hidrostatik Basınç kapısının figürü: aynı tabanlı iki depo, ikisinde de su 6 m'de. Soldaki dik
-  çeperli, sağdakinin ilk metresinden yukarısı ince bir boru. Etiketler yalnızca kapının sorusunda
-  verilenleri taşır (iki ağırlık); sağdaki tabanın kuvveti bir soru işaretidir, cevap çizilmez.
+  Hidrostatik Basınç kapısının figürü: aynı tabanlı iki depo, ikisinde de su 6 m yükseklikte.
+  Soldaki dik çeperli, sağdakinin ilk metresinden yukarısı ince bir boru. Etiketler yalnızca kapının
+  sorusunda verilenleri taşır (iki ağırlık); sağdaki tabanın kuvveti bir soru işaretidir, cevap çizilmez.
   Çizim durağandır ve ölçekli değildir: boru, telefonda da görünsün diye gerçeğinden kalındır.
 
   Yazılar 14 birimdir: en dar telefonda (320 px) figür yaklaşık 248 px'e, yani 280 birimlik

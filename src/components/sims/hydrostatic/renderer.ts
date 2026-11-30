@@ -364,7 +364,7 @@ function drawDimension(ctx: CanvasRenderingContext2D, layout: Layout, surfaceY: 
 /** B bölgesi: derinliğe göre basınç. Yalnızca yoğunluğa ve sıvı yüksekliğine bakar. */
 function drawChart(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const { layout, input, result, theme, highlight } = scene;
-  const { baseY, wedgeX, chart } = layout;
+  const { baseY, wedgeX } = layout;
   const surfaceY = levelToY(layout, input.level);
   const guideX = atmosphereX(layout);
 
