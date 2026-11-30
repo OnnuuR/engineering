@@ -627,6 +627,6 @@ test.describe('animasyonlu', () => {
     // tek düğme, gösterinin sonunda görevlere işaret eden satırdır.
     await expect(canvas(page)).toBeVisible();
     await expect(page.locator('.toolbar .motion-toggle')).toHaveCount(0);
-    await expect(page.locator('.toolbar button')).toHaveAccessibleName('3 görev seni bekliyor');
+    await expect(page.locator('.toolbar button')).toHaveAccessibleName('3 görev seni bekliyor, görevlere git');
   });
 });
