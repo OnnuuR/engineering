@@ -15,6 +15,35 @@ describe('formatNumber', () => {
     expect(formatNumber(900, 1, false)).toBe('900,0');
   });
 
+  it('ondalık değere göre yuvarlar: kenardaki sayı okuldaki gibi yukarı gider', () => {
+    // İkili saklamada 49,05 aslında 49,04999…, 14,715 de 14,71499…'dur; `toFixed` bunları aşağı
+    // yuvarlar ve ekran, aynı hesabı elle yapan öğrencinin bulduğundan bir basamak eksik yazar.
+    expect(formatNumber(49.05, 1)).toBe('49,1');
+    expect(formatNumber(14.715, 2)).toBe('14,72');
+    expect(formatNumber(1.005, 2)).toBe('1,01');
+    expect(formatNumber(73.575, 2)).toBe('73,58');
+    // Hesaplanan değer kenarın yazılışından bir iki adım uzakta saklanabilir; yine kenar sayılır.
+    expect(1.15 * 3).not.toBe(3.45);
+    expect(formatNumber(1.15 * 3, 1)).toBe('3,5');
+  });
+
+  it('yarım, sıfırdan uzağa yuvarlanır', () => {
+    expect(formatNumber(-49.05, 1)).toBe('−49,1');
+    expect(formatNumber(2.5, 0)).toBe('3');
+    expect(formatNumber(-2.5, 0)).toBe('−3');
+    expect(formatNumber(-0.005, 2)).toBe('−0,01');
+  });
+
+  it('kenarda olmayan değerleri değiştirmez', () => {
+    expect(formatNumber(49.0499, 1)).toBe('49,0');
+    expect(formatNumber(14.7149, 2)).toBe('14,71');
+    expect(formatNumber(0.4999999, 0)).toBe('0');
+    // Çok büyük sayıda kenar payı yazılan son basamağa yaklaşır; orada uygulanmaz.
+    expect(formatNumber(1_000_000_000_000, 0)).toBe('1.000.000.000.000');
+    expect(formatNumber(123_456_789_012.4, 0)).toBe('123.456.789.012');
+    expect(formatNumber(98_765_432_109.87, 1)).toBe('98.765.432.109,9');
+  });
+
   it('eksi sıfır yazmaz, sonlu olmayanı tire ile gösterir', () => {
     expect(formatNumber(-0.001, 2)).toBe('0,00');
     expect(formatNumber(Number.NaN)).toBe('—');
@@ -37,6 +66,12 @@ describe('formatPressure', () => {
     expect(joinValue(formatPressure(-999.6))).toBe('−1,0 kPa');
     expect(joinValue(formatPressure(999_940))).toBe('999,9 kPa');
     expect(joinValue(formatPressure(999_960))).toBe('1,00 MPa');
+  });
+
+  it('kenardaki basıncı da ondalık değere göre yuvarlar', () => {
+    expect(joinValue(formatPressure(49_050))).toBe('49,1 kPa');
+    expect(joinValue(formatPressure(-49_050))).toBe('−49,1 kPa');
+    expect(joinValue(formatPressure(1_005_000))).toBe('1,01 MPa');
   });
 });
 

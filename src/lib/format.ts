@@ -23,9 +23,31 @@ function formatter(digits: number, trimZeros: boolean): Intl.NumberFormat {
   return f;
 }
 
-/** Yazılacak basamağa yuvarlanmış değer; birim seçimi de aynı yuvarlamaya bakar. */
+/**
+ * Yuvarlama kenarına bu bağıl uzaklıktan yakın değer kenarda sayılır. Çift duyarlıklı hesabın
+ * hatasından (1e-16 dolayı) çok büyük, yazılan son basamaktan çok küçüktür.
+ */
+const EDGE_SLACK = 1e-12;
+
+/**
+ * Yazılan son basamağın biriminde bu büyüklüğe varan sayıda pay, basamağın binde birini aşar ve
+ * kenarda olmayan değeri de değiştirmeye başlar; oradan sonra pay uygulanmaz.
+ */
+const SLACK_LIMIT = 1e9;
+
+/**
+ * Yazılacak basamağa yuvarlanmış değer; birim seçimi de aynı yuvarlamaya bakar.
+ *
+ * Ondalık değere göre, yarım sıfırdan uzağa yuvarlanır (okuldaki kural). `toFixed` saklanan ikili
+ * değere bakar: 49,05 aslında 49,04999… olduğu için "49,0", 14,715 de "14,71" yazılırdı ve aynı
+ * hesabı elle yapan öğrenci ekrandan bir basamak farklı bulurdu. Kenarın saklama hatası kadar
+ * altında kalmış değer, küçük bir payla kenara taşınır; kenardan uzak değerler değişmez.
+ */
 function roundTo(value: number, digits: number): number {
-  return Number(value.toFixed(digits));
+  const scale = 10 ** digits;
+  const scaled = Math.abs(value) * scale;
+  const units = Math.round(scaled < SLACK_LIMIT ? scaled * (1 + EDGE_SLACK) : scaled);
+  return (Math.sign(value) * units) / scale;
 }
 
 /**
