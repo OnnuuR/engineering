@@ -2,7 +2,8 @@
   import { onDestroy, onMount, tick } from 'svelte';
   import { VIEWS } from '@/components/sims/views';
   import { getProgress, updateProgress } from '@/lib/progress';
-  import { initSim, setParams, simDemoPending, simGateOpen, simParams, simUserAction, snapParam } from '@/lib/sim/store';
+  import { startDemo, type DemoRun } from '@/lib/sim/demo';
+  import { initSim, setParams, simDemoPending, simGateOpen, simUserAction } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import Challenges from './Challenges.svelte';
   import ParamControls from './ParamControls.svelte';
@@ -77,7 +78,7 @@
   /** Tahmin yapıldı; gösteri, çizimin ekrana girmesini bekliyor. */
   let demoArmed = $state(false);
   let demoRunning = $state(false);
-  let demoFrame = 0;
+  let demoRun: DemoRun | null = null;
   let benchEl = $state<HTMLDivElement>();
   /** Görünüm indi (ya da inemedi) ve DOM'a yerleşti: çizim alanı ancak bundan sonra aranabilir. */
   let viewSettled = $state(false);
@@ -135,32 +136,27 @@
 
   function stopDemo(): void {
     armDemo(false);
-    if (!demoRunning) return;
-    demoRunning = false;
-    cancelAnimationFrame(demoFrame);
     // Animasyon ara değerler yazar; yarıda kesilince parametre kaydırıcı adımına oturtulur.
-    if (demo) snapParam(demo.param);
+    demoRun?.stop();
   }
+
+  const FRAMES = {
+    now: () => performance.now(),
+    request: (callback: FrameRequestCallback) => requestAnimationFrame(callback),
+    cancel: (handle: number) => cancelAnimationFrame(handle),
+  };
 
   /** Kapı açılınca oynayan kısa gösteri: parametre hedefe yumuşakça kayar. */
   function playDemo(config: DemoConfig): void {
-    const from = Number(simParams.get()[config.param]);
-    if (!Number.isFinite(from)) return;
     if (reducedMotion) {
       setParams({ [config.param]: config.to });
       return;
     }
-    const start = performance.now();
-    demoRunning = true;
-    const step = (now: number) => {
-      if (!demoRunning) return;
-      const t = Math.min(1, (now - start) / config.durationMs);
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-      setParams({ [config.param]: from + (config.to - from) * eased });
-      if (t < 1) demoFrame = requestAnimationFrame(step);
-      else demoRunning = false;
-    };
-    demoFrame = requestAnimationFrame(step);
+    demoRun = startDemo(config, FRAMES, () => {
+      demoRunning = false;
+      demoRun = null;
+    });
+    demoRunning = demoRun !== null;
   }
 
   function choose(id: string): void {
