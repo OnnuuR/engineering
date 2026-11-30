@@ -16,6 +16,7 @@ import {
   predict,
   readoutCells,
   selectFluid,
+  valueIn,
 } from './support/hydrostatic';
 import { applyWideText } from './support/wide-text';
 
@@ -108,21 +109,24 @@ test.describe('hareket azaltılmış', () => {
     const figure = gate.getByRole('img');
     await expect(figure).toHaveCount(1);
     // Metin karşılığı figürün etiketlerini taşır; tabandaki kuvvet yalnızca soru işaretidir.
-    const name = (await figure.getAttribute('aria-label')) ?? '';
-    expect(name).toMatch(/118 kN/);
-    expect(name).toMatch(/29 kN/);
-    expect(name).toMatch(/soru işareti/);
-    const drawn = ((await figure.textContent()) ?? '').replace(/\s+/g, ' ');
-    expect(drawn).toMatch(/≈ 118 kN/);
-    expect(drawn).toMatch(/≈ 29 kN/);
-    expect(drawn).toContain('?');
+    await expect(figure).toHaveAttribute('aria-label', /118 kN/);
+    await expect(figure).toHaveAttribute('aria-label', /29 kN/);
+    await expect(figure).toHaveAttribute('aria-label', /soru işareti/);
+    await expect(figure).toHaveText(/≈ 118 kN/);
+    await expect(figure).toHaveText(/≈ 29 kN/);
+    await expect(figure).toContainText('?');
     // Figür ne çizimde ne metninde cevabı söyler: sağdaki taban için bir kuvvet ya da kat yoktur.
+    const name = (await figure.getAttribute('aria-label')) ?? '';
+    const drawn = ((await figure.textContent()) ?? '').replace(/\s+/g, ' ');
     expect(`${name} ${drawn}`).not.toMatch(/4 kat|88|117,72|58,86/);
 
     // Figür kapının sütununa sığar.
-    const [figureBox, gateBox] = await Promise.all([figure.boundingBox(), gate.boundingBox()]);
-    expect(figureBox!.x).toBeGreaterThanOrEqual(gateBox!.x);
-    expect(figureBox!.x + figureBox!.width).toBeLessThanOrEqual(gateBox!.x + gateBox!.width);
+    await expect
+      .poll(async () => {
+        const [figureBox, gateBox] = await Promise.all([figure.boundingBox(), gate.boundingBox()]);
+        return figureBox!.x >= gateBox!.x && figureBox!.x + figureBox!.width <= gateBox!.x + gateBox!.width;
+      })
+      .toBe(true);
 
     // Düzeneği figür anlattığı için soru kısadır: 360 px'te en çok altı, 320 px'te en çok sekiz satır.
     const promptLines = () =>
@@ -131,7 +135,7 @@ test.describe('hareket azaltılmış', () => {
         range.selectNodeContents(prompt);
         return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
       });
-    expect(await promptLines()).toBeLessThanOrEqual(6);
+    await expect.poll(promptLines).toBeLessThanOrEqual(6);
     await page.setViewportSize({ width: 320, height: 740 });
     await expect.poll(promptLines).toBeLessThanOrEqual(8);
   });
@@ -253,6 +257,9 @@ test.describe('hareket azaltılmış', () => {
         await areaSlider(page).fill(String(state.a2));
         await levelSlider(page).fill(String(state.h));
         if (state.fluid === 'gasoline') await selectFluid(page, 'gasoline');
+        // Tablo yeni durumun değerlerini yazana dek beklenir; eski değerlerle ölçmek uç durumu sınamaz.
+        await expect(readoutCells(page, 'Hacim V')).toHaveText(valueIn(state, 'volume'));
+        await expect(readoutCells(page, 'Taban').nth(1)).toHaveText(valueIn(state, 'pBottom'));
         for (const table of await tables()) {
           expect(table.content, JSON.stringify(state)).toBeLessThanOrEqual(table.box);
           expect(table.broken, JSON.stringify(state)).toEqual([]);
@@ -284,10 +291,17 @@ test.describe('hareket azaltılmış', () => {
     await expect(areaSlider(page)).toHaveAccessibleName('Üst bölüm kesiti A₂');
     for (const no of [0, 1]) {
       const label = page.locator('.controls .field label').nth(no);
-      const [name, value] = await label.evaluate((element) =>
-        Array.from(element.children, (child) => Math.round(child.getBoundingClientRect().top)),
-      );
-      expect(value, `kaydırıcı ${no + 1}`).toBe(name);
+      await expect
+        .poll(
+          async () => {
+            const [name, value] = await label.evaluate((element) =>
+              Array.from(element.children, (child) => Math.round(child.getBoundingClientRect().top)),
+            );
+            return value === name;
+          },
+          { message: `kaydırıcı ${no + 1}` },
+        )
+        .toBe(true);
     }
   });
 
@@ -412,7 +426,7 @@ test.describe('hareket azaltılmış', () => {
     await page.mouse.move(centre.x, centre.y - 40, { steps: 4 });
     await page.mouse.up();
     await expect(levelSlider(page)).not.toHaveValue('6');
-    expect(await draws()).toBeGreaterThan(before);
+    await expect.poll(draws).toBeGreaterThan(before);
   });
 
   test('benzin seçiliyken sıvının adı çizimdedir ve "az su, büyük kuvvet" görevi benzinle de tamamlanır', async ({ page }) => {
@@ -434,7 +448,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.locator('.controls details')).toHaveAttribute('open', '');
     await expect(page.locator('.segment.selected')).toHaveText('Benzin');
     await expect.poll(drawn).toContain('Benzin');
-    expect(await drawn()).not.toContain('Su');
+    await expect.poll(drawn).not.toContain('Su');
 
     // F/W ile V sıvıya bağlı değildir: 0,1 m² ve 9,5 m benzinle de hedeftir (V = 2,85 m³, F/W = 6,67).
     await areaSlider(page).fill('0.1');
@@ -630,13 +644,14 @@ test.describe('animasyonlu', () => {
     await demoFinished(page);
     await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
 
-    const seen = await page.evaluate(() => {
-      const state = window as unknown as { __spoken: string[]; __shown: Set<string> };
-      return { spoken: state.__spoken, shown: state.__shown.size };
-    });
-    expect(seen.spoken.map((text) => text.replace(/\s/g, ' '))).toEqual(['0,2 m²']);
+    const seen = () =>
+      page.evaluate(() => {
+        const state = window as unknown as { __spoken: string[]; __shown: Set<string> };
+        return { spoken: state.__spoken.map((text) => text.replace(/\s/g, ' ')), shown: state.__shown.size };
+      });
+    await expect.poll(async () => (await seen()).spoken).toEqual(['0,2 m²']);
     // Görünen değer animasyonu izler: 2,0 m²'den 0,2 m²'ye ara değerlerden geçer.
-    expect(seen.shown).toBeGreaterThan(10);
+    await expect.poll(async () => (await seen()).shown).toBeGreaterThan(10);
     // Görünümün kendi hareketi yoktur: gösteri bitince duraklatılacak bir şey kalmaz. Satırdaki
     // tek düğme, gösterinin sonunda görevlere işaret eden satırdır.
     await expect(canvas(page)).toBeVisible();

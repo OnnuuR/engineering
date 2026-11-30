@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { expect, test, type Page } from './support/test';
 import {
   areaToWidth,
@@ -10,7 +9,7 @@ import {
 } from '@/components/sims/hydrostatic/geometry';
 import { solveSteppedVessel } from '@/lib/physics/hydrostatic';
 import { HYDRO_BASE_AREA_M2, HYDRO_BODY_HEIGHT_M, toVesselInput, type HydrostaticParams } from '@/lib/sim/hydrostatic.sim';
-import { readPixels, recordCanvas, recordedFrame, type Frame, type Rgba } from './support/canvas';
+import { digestPixels, readPixels, recordCanvas, recordedFrame, type Frame, type Rgba } from './support/canvas';
 import { areaSlider, layoutOf, levelSlider, openGateAfterDemo, readoutCells, setState, valueIn } from './support/hydrostatic';
 
 /**
@@ -35,22 +34,20 @@ const isGrey = near([142, 155, 181]); // --c-loss
 const isGreenLine = near([95, 211, 141], 150); // --c-elevation
 const share = (list: Rgba[], test: (pixel: Rgba) => boolean) => list.filter(test).length / list.length;
 
-const digest = (pixels: Rgba[]): string => createHash('sha1').update(Buffer.from(pixels.flat())).digest('hex');
-
 /** B bölgesi: derinlik ölçüsünden üçgenin tam ölçeğine, üst bandın altından tuvalin dibine. */
 const chartRegion = (page: Page, layout: Layout) =>
-  readPixels(page, layout.dimensionX - 4, layout.chart.top, layout.chart.right - layout.dimensionX + 4, layout.height - layout.chart.top);
+  digestPixels(page, layout.dimensionX - 4, layout.chart.top, layout.chart.right - layout.dimensionX + 4, layout.height - layout.chart.top);
 
 /** Sütunun grafik alanındaki bütün dikdörtgeni: dolu kısmı ve üstündeki boşluk, tam ölçeğe kadar. */
 const columnRegion = (page: Page, layout: Layout, left: number) =>
-  readPixels(page, left, layout.chart.top, layout.barWidth, layout.plotHeight);
+  digestPixels(page, left, layout.chart.top, layout.barWidth, layout.plotHeight);
 
 /**
  * Sütun ve altındaki satırlar, tuvalin dibine dek: adı ve (geniş sahnede) yanındaki etiketlerin
  * F'nin altına taşan hiçbir parçası.
  */
 const columnWithRows = (page: Page, layout: Layout, left: number) =>
-  readPixels(page, left, layout.chart.top, layout.barWidth, layout.height - layout.chart.top);
+  digestPixels(page, left, layout.chart.top, layout.barWidth, layout.height - layout.chart.top);
 
 const isPainted = (pixel: Rgba) => pixel[3] > 0;
 
@@ -154,9 +151,9 @@ test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altın
   const layout = await layoutOf(page);
   const force = solve(WATER).bottomForce;
   const read = async () => ({
-    chart: digest(await chartRegion(page, layout)),
-    forceBar: digest(await columnWithRows(page, layout, layout.forceBarX)),
-    weightBar: digest(await columnRegion(page, layout, layout.weightBarX)),
+    chart: await chartRegion(page, layout),
+    forceBar: await columnWithRows(page, layout, layout.forceBarX),
+    weightBar: await columnRegion(page, layout, layout.weightBarX),
   });
 
   // Okunan bölgeler boş değildir: üçgen mavi, F sütunu mavi, W sütunu gridir.
@@ -168,11 +165,16 @@ test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altın
 
   const reference = await read();
   const weights = new Set([reference.weightBar]);
+  let previous = reference.weightBar;
   // Kaydırıcının bütün aralığı: en ince boru, dar boru, dik çeperli depo, geniş hazne, en geniş hazne.
   for (const a2 of [0.1, 1, 2, 3.3, 4.5]) {
     await areaSlider(page).fill(String(a2));
     await expect(readoutCells(page, 'Hacim V')).toHaveText(valueIn({ ...WATER, a2 }, 'volume'));
+    // Her kesitin W sütunu bir öncekinden başkadır: yeni kare çizilene dek beklenir. Değişmeyen
+    // bölgeler ancak yeni kare okunduktan sonra karşılaştırılır; eski kare onları da "aynı" gösterirdi.
+    await expect.poll(async () => (await read()).weightBar, { message: `A₂ = ${a2}: W sütunu yeni kareyle değişir` }).not.toBe(previous);
     const now = await read();
+    previous = now.weightBar;
     expect(now.chart, `A₂ = ${a2}: B bölgesi`).toBe(reference.chart);
     expect(now.forceBar, `A₂ = ${a2}: F sütunu`).toBe(reference.forceBar);
     weights.add(now.weightBar);
@@ -182,16 +184,16 @@ test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altın
 
   // Sıvı yüksekliği ise ikisini de değiştirir: üçgen büyür, F sütunu eski tepesinin üstüne uzar.
   await areaSlider(page).fill(String(WATER.a2));
-  expect(await read()).toEqual(reference);
+  await expect.poll(read).toEqual(reference);
   const aboveForce = () =>
     readPixels(page, layout.forceBarX + 1, layout.baseY - barHeight(force, layout) - 3, layout.barWidth - 2, 1);
   expect(share(await aboveForce(), isStaticBlue)).toBe(0);
   await levelSlider(page).fill('9');
   await expect(readoutCells(page, 'Taban').nth(0)).toHaveText(valueIn({ ...WATER, h: 9 }, 'h'));
+  await expect.poll(async () => share(await aboveForce(), isStaticBlue)).toBe(1);
   const raised = await read();
   expect(raised.chart).not.toBe(reference.chart);
   expect(raised.weightBar).not.toBe(reference.weightBar);
-  expect(share(await aboveForce(), isStaticBlue)).toBe(1);
 });
 
 test('basınç üçgeninin ucu ve sütunların tepesi modelin verdiği yerdedir', async ({ page }) => {
@@ -281,7 +283,7 @@ test('sabitlenen terimin katmanı parlak kalır, ötekiler solar; tutamaç sıv�
   const forceBar = () => pixelAt(page, layout.forceBarX + layout.barWidth / 2, layout.baseY - 4);
   const weightBar = () => pixelAt(page, layout.weightBarX + layout.barWidth / 2, layout.baseY - 4);
   const dimension = () => dimensionRow(page, layout);
-  const handleOpacity = () => page.locator('.handle').evaluate((el) => getComputedStyle(el).opacity);
+  const handle = page.locator('.handle');
   const pin = async (kind: string) => {
     const toggle = page.locator(`#formul button[data-hl-toggle="${kind}"]`);
     await toggle.click();
@@ -292,17 +294,18 @@ test('sabitlenen terimin katmanı parlak kalır, ötekiler solar; tutamaç sıv�
   expect(isGrey(await weightBar())).toBe(true);
   expect((await dimension()).some(isGreenLine)).toBe(true);
 
+  // Vurgu çizime bir kare sonra, tutamacın solması da CSS geçişiyle ulaşır: her okuma durumu bekler.
   // Basınç: sıvı, üçgen ve F sütunu parlak; W sütunu, ölçü çizgisi ve tutamaç soluk (alfa 0,2).
   await pin('static');
   await expect.poll(async () => (await weightBar())[3]).toBeLessThan(80);
-  expect(isStaticBlue(await forceBar())).toBe(true);
-  expect((await dimension()).every((pixel) => pixel[3] < 80)).toBe(true);
-  expect(await handleOpacity()).toBe('0.2');
+  await expect.poll(async () => isStaticBlue(await forceBar())).toBe(true);
+  await expect.poll(async () => (await dimension()).every((pixel) => pixel[3] < 80)).toBe(true);
+  await expect(handle).toHaveCSS('opacity', '0.2');
 
   // Sıvı sütunu: ölçü çizgisi ve tutamaç parlak; iki sütun da soluk.
   await pin('elevation');
   await expect.poll(async () => (await forceBar())[3]).toBeLessThan(80);
-  expect((await dimension()).some(isGreenLine)).toBe(true);
-  expect((await weightBar())[3]).toBeLessThan(80);
-  expect(await handleOpacity()).toBe('1');
+  await expect.poll(async () => (await dimension()).some(isGreenLine)).toBe(true);
+  await expect.poll(async () => (await weightBar())[3]).toBeLessThan(80);
+  await expect(handle).toHaveCSS('opacity', '1');
 });

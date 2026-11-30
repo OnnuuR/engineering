@@ -120,27 +120,43 @@ export function recordedFrame(page: Page): Promise<Frame> {
 export type Rgba = [number, number, number, number];
 
 /**
- * Tuvalin o an taşıdığı karenin bir dikdörtgeninin pikselleri (CSS pikseli koordinatlarıyla;
- * satır satır). Karenin güncel olduğunu çağıran güvenceye alır.
+ * Tuvalin o an taşıdığı karenin bir dikdörtgeni, CSS pikseli koordinatlarıyla. Alan tarayıcıda okunur:
+ * telefon boyutunda bile yüzbinlerce sayıyı sayfadan teste taşımak, sınanan iddiadan uzun sürer. Bu
+ * yüzden iki çıktı vardır: pikseller ya da yalnızca parmak izi. Karenin güncel olduğunu çağıran
+ * güvenceye alır.
  */
-export function readPixels(page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> {
+function sample(page: Page, x: number, y: number, width: number, height: number, as: 'pixels'): Promise<Rgba[]>;
+function sample(page: Page, x: number, y: number, width: number, height: number, as: 'digest'): Promise<string>;
+function sample(page: Page, x: number, y: number, width: number, height: number, as: 'pixels' | 'digest') {
   return canvas(page).evaluate(
-    (el, area) => {
+    async (el, request) => {
       const k = (el as HTMLCanvasElement).width / el.clientWidth;
       const ctx = (el as HTMLCanvasElement).getContext('2d');
       if (!ctx) throw new Error('tuval bağlamı yok');
       const { data } = ctx.getImageData(
-        Math.round(area.x * k),
-        Math.round(area.y * k),
-        Math.max(1, Math.round(area.width * k)),
-        Math.max(1, Math.round(area.height * k)),
+        Math.round(request.x * k),
+        Math.round(request.y * k),
+        Math.max(1, Math.round(request.width * k)),
+        Math.max(1, Math.round(request.height * k)),
       );
+      if (request.as === 'digest') {
+        const hash = await crypto.subtle.digest('SHA-1', data);
+        return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      }
       const out: [number, number, number, number][] = [];
       for (let i = 0; i < data.length; i += 4) {
         out.push([data[i] as number, data[i + 1] as number, data[i + 2] as number, data[i + 3] as number]);
       }
       return out;
     },
-    { x, y, width, height },
+    { x, y, width, height, as },
   );
 }
+
+/** Dikdörtgenin pikselleri (satır satır). */
+export const readPixels = (page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> =>
+  sample(page, x, y, width, height, 'pixels');
+
+/** Dikdörtgenin parmak izi: iki karenin o bölgesi pikseli pikseline aynıysa izleri de aynıdır. */
+export const digestPixels = (page: Page, x: number, y: number, width: number, height: number): Promise<string> =>
+  sample(page, x, y, width, height, 'digest');
