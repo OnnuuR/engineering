@@ -103,7 +103,8 @@ describe('hydrostaticSim sözleşmesi', () => {
       { value: 'water', label: 'Su' },
       { value: 'gasoline', label: 'Benzin' },
     ]);
-    expect(fluid?.hint).toBe('Bu modelde sıvılar yalnızca yoğunluklarıyla ayrılır: su 1000, benzin 750 kg/m³.');
+    // İpucu içerik şemasından geçmez; değer ile birim yine dar bölünemez boşlukla bağlıdır.
+    expect(fluid?.hint).toBe('Bu modelde sıvılar yalnızca yoğunluklarıyla ayrılır: su 1000, benzin 750\u202fkg/m³.');
     expect(printed(solve({ fluid: 'gasoline' }), 'rho')).toBe('750 kg/m³');
     expect(printed(solve(), 'rho')).toBe('1000 kg/m³');
     // Sayısal parametrelerde açıklama yoktur: kaydırıcının altında gösterilmezdi.

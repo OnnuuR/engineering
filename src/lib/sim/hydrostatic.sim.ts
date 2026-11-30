@@ -1,3 +1,4 @@
+import { tieUnits } from '@/lib/format';
 import { G } from '@/lib/physics/constants';
 import {
   LIQUIDS,
@@ -155,7 +156,8 @@ const FLUID_PARAM: ChoiceParam = {
     { value: 'water', label: 'Su' },
     { value: 'gasoline', label: 'Benzin' },
   ],
-  hint: 'Bu modelde sıvılar yalnızca yoğunluklarıyla ayrılır: su 1000, benzin 750 kg/m³.',
+  // İpucu içerik şemasından geçmez; değer ile birim burada bağlanır ki satır sonunda ayrılmasın.
+  hint: tieUnits('Bu modelde sıvılar yalnızca yoğunluklarıyla ayrılır: su 1000, benzin 750 kg/m³.'),
 };
 
 export const hydrostaticSim: SimDefinition = {
