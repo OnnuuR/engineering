@@ -45,6 +45,13 @@ const chartRegion = (page: Page, layout: Layout) =>
 const columnRegion = (page: Page, layout: Layout, left: number) =>
   readPixels(page, left, layout.chart.top, layout.barWidth, layout.plotHeight);
 
+/**
+ * Sütun ve altındaki satırlar, tuvalin dibine dek: adı ve (geniş sahnede) yanındaki etiketlerin
+ * F'nin altına taşan hiçbir parçası.
+ */
+const columnWithRows = (page: Page, layout: Layout, left: number) =>
+  readPixels(page, left, layout.chart.top, layout.barWidth, layout.height - layout.chart.top);
+
 const isPainted = (pixel: Rgba) => pixel[3] > 0;
 
 const pixelAt = async (page: Page, x: number, y: number): Promise<Rgba> => (await readPixels(page, x, y, 1, 1))[0] as Rgba;
@@ -140,7 +147,7 @@ test('tuvaldeki her değer okuma tablosundaki hücreyle aynı metindir', async (
   expect(colourOf('h = ')).toBe('#5fd38d'); // --c-elevation
 });
 
-test('üst bölümün kesiti değişirken basınç üçgeni ve F sütunu pikseli pikseline yerinde durur; W sütunu değişir', async ({
+test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altındaki satırlar pikseli pikseline yerinde durur; W sütunu değişir', async ({
   page,
 }) => {
   await openGateAfterDemo(page);
@@ -148,7 +155,7 @@ test('üst bölümün kesiti değişirken basınç üçgeni ve F sütunu pikseli
   const force = solve(WATER).bottomForce;
   const read = async () => ({
     chart: digest(await chartRegion(page, layout)),
-    forceBar: digest(await columnRegion(page, layout, layout.forceBarX)),
+    forceBar: digest(await columnWithRows(page, layout, layout.forceBarX)),
     weightBar: digest(await columnRegion(page, layout, layout.weightBarX)),
   });
 

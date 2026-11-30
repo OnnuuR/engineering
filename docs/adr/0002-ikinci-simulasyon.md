@@ -71,7 +71,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ayrıldı; sonraki okuyucu bunları hata saymasın:
 
 - **Terazinin tablası** depo tabanının çeperine değer (tabandan 2 px aşağıda başlar); belgedeki sabit oran değil. Tablanın ortasında belgenin anlatmadığı bir gösterge penceresi (ibresiyle) vardır; pencere olmadan tabla bir kaide gibi okunuyordu.
-- **"Tavan" ve "basamak" etiketi ile değeri** geniş sahnede taralı parçanın üzerine değil çubukların altına, taralı bir renk örneğiyle birlikte yazılır.
+- **"Tavan" ve "basamak" etiketi ile değeri** geniş sahnede taralı parçanın üzerine değil W sütununun altına, taralı bir renk örneğiyle birlikte ve bileşimin sağ kenarına (üstteki F, W, F/W bandıyla aynı hizaya) yaslı yazılır. F sütunu ve altındaki satırlar her A₂'de aynıdır; etiket F'nin altına taşacak kadar dar olan sahnede (yaklaşık 520-600 px genişliğindeki sahne) yazılmaz, fark taralı W'de ve okuma tablosunda kalır.
 - **Serbest yüzey üçgeni** (∇) tutamacın yanına sığmıyorsa çizilmez: telefonda üst bölüm yaklaşık 1,9 m²'den dardır, yani gösterinin bittiği durumda üçgen yoktur. Yüzey çizgisi her durumda çizilir.
 - **Düzey çizgisi.** Depodan ölçü çizgisine uzanan noktalı bir çizgi eklendi (belgede yok). Başlangıcı A₂'ye bağlıdır ama B bölgesine girmez; çizgi ölçü çizgisinin yanındaki sabit ucundan çizildiği için A₂ değişirken kesikler kaymaz.
 - **Dışa açılan adlar.** `wedgeWidth`, `barHeight`, `PRESSURE_FULL_SCALE` ve `FORCE_FULL_SCALE` belgenin listelediği gibi `renderer.ts` içinden değil `geometry.ts` içinden açılır; çizim ve yerleşim testleri oradan okur.

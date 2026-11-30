@@ -114,6 +114,15 @@ function columnDrawing(recording: Recording, layout: Layout, left = layout.force
   return JSON.stringify(recording.shapes.filter((shape) => overlaps(shape, column)));
 }
 
+/** Sütunun altındaki satırlar (adı ve altı), tuvalin alt kenarına dek: yazılar ve şekiller. */
+function rowsBelowColumn(recording: Recording, layout: Layout, left = layout.forceBarX): string {
+  const rows: Box = { left, right: left + layout.barWidth, top: layout.baseY + 1, bottom: layout.height };
+  return JSON.stringify([
+    recording.shapes.filter((shape) => overlaps(shape, rows)),
+    recording.texts.filter((text) => overlaps(text, rows)),
+  ]);
+}
+
 /** B bölgesine (grafik ve altındaki etiketler) düşen her çizim, çizildiği sırayla. */
 function chartDrawing(recording: Recording, layout: Layout): string {
   const region: Box = { left: layout.chart.left - 4, right: layout.chart.right, top: layout.chart.top, bottom: layout.height };
@@ -280,12 +289,14 @@ describe('sahnenin çizimi', () => {
     }
   });
 
-  it('A₂ bütün aralığında değişirken B bölgesine ve F sütununa çizilen hiçbir şey değişmez; W sütunu ve sıvının sınırı değişir', () => {
-    for (const layout of [layoutFor(260), PHONE, WIDE]) {
+  it('A₂ bütün aralığında değişirken B bölgesine ve F sütununa (altındaki satırlar dahil) çizilen hiçbir şey değişmez; W sütunu ve sıvının sınırı değişir', () => {
+    // 520 ve 600: farkın adının W'nin altına sığmadığı en dar geniş sahneler.
+    for (const layout of [layoutFor(260), PHONE, layoutFor(520), layoutFor(600), WIDE]) {
       for (const h of [1, 6, 12]) {
         const first = draw(layout, { h, a2: AREAS[0] as number });
         const chart = chartDrawing(first, layout);
         const forceColumn = columnDrawing(first, layout);
+        const forceRows = rowsBelowColumn(first, layout);
         const weights = new Set<string>();
         const liquids = new Set<string>();
         for (const a2 of AREAS) {
@@ -295,6 +306,8 @@ describe('sahnenin çizimi', () => {
           expect(forceBar(recording), where).toEqual(forceBar(first));
           // F sütununun bütün dikdörtgeni: farkın taraması dahil hiçbir şey ona binmez (A₂ > 2 de).
           expect(columnDrawing(recording, layout), where).toBe(forceColumn);
+          // Altındaki satırlar da: farkın adı ve değeri ("tavan", "basamak", kN) W'nin altındadır.
+          expect(rowsBelowColumn(recording, layout), where).toBe(forceRows);
           expect(wedge(recording, layout), where).toEqual(wedge(first, layout));
           weights.add(columnDrawing(recording, layout, layout.weightBarX));
           liquids.add(JSON.stringify(liquid(recording, layout).points));
@@ -469,6 +482,21 @@ describe('sahnenin çizimi', () => {
       for (const text of ['0', '4', '8', '12 m', '49,05 kPa', 'eksik sıvı', 'tavan', '88,29 kN']) expect(roof).toContain(text);
       const ledge = textsOf(draw(WIDE, { a2: 4 }));
       for (const text of ['49,05 kPa', 'basamaktaki sıvı', 'basamak', '98,10 kN']) expect(ledge).toContain(text);
+    });
+
+    it("farkın adı ve değeri W'nin altında, bileşimin sağ kenarına yaslıdır; sığmayan sahnede yazılmaz", () => {
+      for (const layout of [layoutFor(520), layoutFor(600), layoutFor(700), WIDE]) {
+        const recording = draw(layout, { h: 12, a2: 4.5 });
+        const drawn = [/^basamak$/, /^269,78\skN$/].map((text) => recording.texts.find((candidate) => text.test(candidate.text)));
+        const between = (layout.forceBarX + layout.barWidth + layout.weightBarX) / 2;
+        for (const text of drawn) if (text) expect(text.left, `${layout.width} px`).toBeGreaterThanOrEqual(between);
+        // Değer, W'nin altındaki satırda bileşimin sağ kenarında biter.
+        if (drawn[1]) expect(drawn[1].right).toBeCloseTo(layout.composition.right - 6, 6);
+        expect(drawn.every(Boolean) || drawn.every((text) => !text), `${layout.width} px: ad ile değer birlikte`).toBe(true);
+      }
+      // Geniş sahnede yer vardır; en dar geniş sahnede yoktur.
+      expect(textsOf(draw(WIDE, { h: 12, a2: 4.5 }))).toContain('basamak');
+      expect(textsOf(draw(layoutFor(520), { h: 12, a2: 4.5 }))).not.toContain('basamak');
     });
 
     it('sütun notu sıvının adını değil "sıvı" der: benzinle de doğrudur', () => {

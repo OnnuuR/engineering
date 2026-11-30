@@ -422,9 +422,17 @@ export interface LabelAnchors {
     stepPressure: LabelAnchor;
     /** Kesikli sütunun eksiği ya da fazlası ("eksik sıvı", "basamaktaki sıvı"), deponun üstünde */
     columnNote: LabelAnchor;
-    /** Taralı farkın adı ve değeri, sütunların altında */
+    /**
+     * Taralı farkın adı ve değeri, W sütununun altında, bileşimin sağ kenarına yaslı. Fark W'de
+     * çizilir; adı da onun altındadır, F sütununa ve altındaki satırlara girmez.
+     */
     wallTag: LabelAnchor;
     wallValue: LabelAnchor;
+    /**
+     * Farkın adının ve değerinin sol sınırı (iki sütunun arası). Yazı bu sınırı aşacak kadar
+     * genişse (en dar geniş sahnelerde) çizilmez: F sütunu her A₂'de aynı kalmalıdır.
+     */
+    wallLeft: number;
   } | null;
 }
 
@@ -443,7 +451,6 @@ export function labelAnchors(layout: Layout): LabelAnchors {
   });
   const below = (row: number): number => baseY + BELOW_BASE_GAP + half + row * (fontSize + BELOW_LINE_GAP);
   const chartX = (chart.left + chart.right) / 2;
-  const barsX = (forceBarX + weightBarX + barWidth) / 2;
 
   return {
     force: band(0),
@@ -466,8 +473,9 @@ export function labelAnchors(layout: Layout): LabelAnchors {
             align: 'left',
           },
           columnNote: { x: axisX, y: band(0).y, align: 'center' },
-          wallTag: { x: barsX, y: below(1), align: 'center' },
-          wallValue: { x: barsX, y: below(2), align: 'center' },
+          wallTag: { x: composition.right - EDGE_PAD, y: below(1), align: 'right' },
+          wallValue: { x: composition.right - EDGE_PAD, y: below(2), align: 'right' },
+          wallLeft: (forceBarX + barWidth + weightBarX) / 2,
         },
   };
 }

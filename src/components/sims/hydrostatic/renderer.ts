@@ -449,6 +449,19 @@ interface TextPart {
   swatch?: (box: Box) => void;
 }
 
+const toRuns = (parts: ReadonlyArray<string | TextPart>): TextPart[] =>
+  parts.map((part) => (typeof part === 'string' ? { text: part } : part));
+
+/** Parçaların genişlikleri; renk anahtarı yazının önündeki kare ve aralığıdır. */
+function runWidths(ctx: CanvasRenderingContext2D, runs: readonly TextPart[], fontSize: number): number[] {
+  return runs.map((run) => ctx.measureText(run.text).width + (run.swatch ? fontSize - 3 + SWATCH_GAP : 0));
+}
+
+/** Etiketin bütün genişliği. */
+function labelWidth(ctx: CanvasRenderingContext2D, parts: ReadonlyArray<string | TextPart>, fontSize: number): number {
+  return runWidths(ctx, toRuns(parts), fontSize).reduce((sum, width) => sum + width, 0);
+}
+
 /**
  * Etiketi sabit yerine yazar. Parçalar ayrı ayrı çizilir: değer her zaman kendi `fillText`
  * çağrısıdır ve metni okuma tablosundaki hücreyle aynıdır (testler çağrıyı hücreyle karşılaştırır).
@@ -460,9 +473,9 @@ function drawLabel(
   fontSize: number,
   halo = false,
 ): void {
-  const runs = parts.map((part) => (typeof part === 'string' ? { text: part } : part));
+  const runs = toRuns(parts);
   const swatchSize = fontSize - 3;
-  const widths = runs.map((run) => ctx.measureText(run.text).width + (run.swatch ? swatchSize + SWATCH_GAP : 0));
+  const widths = runWidths(ctx, runs, fontSize);
   const total = widths.reduce((sum, width) => sum + width, 0);
   let x = anchor.align === 'right' ? anchor.x - total : anchor.align === 'center' ? anchor.x - total / 2 : anchor.x;
   ctx.textAlign = 'left';
@@ -532,8 +545,15 @@ function drawLabels(ctx: CanvasRenderingContext2D, scene: Scene): void {
       };
       const differenceKey = (box: Box) => drawDifference(ctx, box, theme);
       write(wide.columnNote, [{ text: COLUMN_NOTES[wall], swatch: elevationKey }], theme.elevation, depth);
-      write(wide.wallTag, [{ text: WALL_NAMES[wall], swatch: differenceKey }], theme.text, neutral);
-      write(wide.wallValue, [labels.stepForce.value], theme.text, neutral);
+      const tag = [{ text: WALL_NAMES[wall], swatch: differenceKey }];
+      const value = [labels.stepForce.value];
+      // Farkın adı W'nin altındadır; sığmadığı dar sahnede F'nin altına taşacağına hiç yazılmaz
+      // (fark taralı W'de ve okuma tablosunda kalır).
+      const widest = Math.max(labelWidth(ctx, tag, fontSize), labelWidth(ctx, value, fontSize));
+      if (wide.wallTag.x - widest >= wide.wallLeft) {
+        write(wide.wallTag, tag, theme.text, neutral);
+        write(wide.wallValue, value, theme.text, neutral);
+      }
     }
   }
 }
