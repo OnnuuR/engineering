@@ -338,6 +338,10 @@
   }
 
   .chip {
+    /* Esnek kutunun çocuğu en uzun sözcüğünden dar olamaz; cümle uzunluğundaki seçenek iki kat
+       yazıda ("ağırlığının") sütunu, onunla birlikte sayfayı yana taşırır. `min-width: 0` ile daralır
+       ve sözcük içinden bölünür. */
+    min-width: 0;
     min-height: 2.75rem;
     padding: 0.3rem 0.85rem;
     border: 1.5px solid var(--border);
