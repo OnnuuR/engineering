@@ -487,6 +487,23 @@
     opacity: 1;
   }
 
+  /*
+   * Büyütülmüş yazıda seçeneğin bir sözcüğü ("Sıkıştırılamaz", "19,62 kPa'dan") neredeyse sütun
+   * kadar geniştir. Kartın ve seçeneğin yan payları küçülür ki sözcük bölünmeden sığsın; kartın sol
+   * şeridi (doğru, yanlış) yerinde kalır. Eşik: global.css, `body`.
+   */
+  @container page (max-width: 16em) {
+    .items > li,
+    .option {
+      padding-inline: 0.25rem;
+    }
+
+    /* Cevaplanınca çıkan işaret (✓, ✗) yazının yanından yer çalmaz, son satırın altına iner. */
+    .option {
+      flex-wrap: wrap;
+    }
+  }
+
   .numeric {
     display: flex;
     flex-wrap: wrap;

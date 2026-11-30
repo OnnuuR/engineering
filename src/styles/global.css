@@ -101,6 +101,14 @@ body {
      kutusuna sığmayabilir. Taşıp sayfayı yana kaydırmak yerine sözcük içinden bölünür. */
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
+  /*
+   * Sorgu kabı: yazı ekrana göre çok büyüdüğünde (telefonda yaklaşık %150 ve üstü) sayfanın
+   * kenar payı ve çerçeveli kutuların iç payları küçülür; düğme yazısının bir satıra sığabilecek
+   * sözcüğü bölünmez. Eşik `em` iledir, yani yazı boyutuna göredir: `@container page
+   * (max-width: 16em)`. Varsayılan yazıda en dar telefonda (320 px) bile sayfa yaklaşık 19em'dir;
+   * koşul orada hiç tutmaz.
+   */
+  container: page / inline-size;
 }
 
 main {
@@ -188,6 +196,17 @@ details > summary {
 .prose {
   width: min(100% - 2rem, var(--measure));
   margin-inline: auto;
+}
+
+/* Büyütülmüş yazıda (eşik: `body`) iki yandaki 1rem'lik pay sütunun beşte birini yiyordu; yarıya iner. */
+@container page (max-width: 16em) {
+  .container {
+    width: min(100% - 1rem, var(--wide));
+  }
+
+  .prose {
+    width: min(100% - 1rem, var(--measure));
+  }
 }
 
 .section {

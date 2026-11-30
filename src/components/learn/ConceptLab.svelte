@@ -394,4 +394,11 @@
       padding: 0.75rem;
     }
   }
+
+  /* Büyütülmüş yazıda tezgâhın yan payı kontrollerin düğmelerine kalır (eşik: global.css, `body`). */
+  @container page (max-width: 16em) {
+    .bench-inner {
+      padding-inline: 0.25rem;
+    }
+  }
 </style>

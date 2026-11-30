@@ -323,6 +323,13 @@
     background: var(--surface-2);
   }
 
+  /* Büyütülmüş yazıda kutunun yan payı seçeneklere kalır: uzun sözcük ("ağırlığının") bölünmez. Eşik: global.css, `body`. */
+  @container page (max-width: 16em) {
+    li {
+      padding-inline: 0.25rem;
+    }
+  }
+
   li.done {
     border-color: color-mix(in srgb, var(--ok) 55%, transparent);
     background: color-mix(in srgb, var(--ok) 7%, var(--surface-2));
@@ -404,9 +411,11 @@
       padding-top: calc(1.75rem + 0.5rem);
     }
 
+    /* Birkaç satıra inen düğmenin yuvarlak uçları yazının köşesini kesmesin. */
     .chip {
       flex: 1 1 100%;
       padding-inline: 0.6rem;
+      border-radius: var(--radius-sm);
     }
   }
 

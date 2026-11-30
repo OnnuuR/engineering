@@ -122,13 +122,12 @@
     cursor: pointer;
   }
 
+  /* Tek sütunlu ızgara, esnek sütun değil: Chromium esnek sütundaki düğmeyi sütunun değil kendi
+     içeriğinin genişliğine göre boyutlandırır; iki kat yazıda seçenekler kapıdan, onunla birlikte
+     sayfadan taşıyordu. Izgaranın `minmax(0, …)` sütunu düğmeyi kapının genişliğinde tutar. */
   .options.stacked {
-    flex-direction: column;
-  }
-
-  /* Sütunda esneme payı yüksekliğe uygulanırdı: seçenek kendi içeriği kadar yer tutar. */
-  .options.stacked .option {
-    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .option:hover:not([aria-disabled='true']) {
@@ -148,6 +147,18 @@
   .option.wrong {
     border-color: var(--bad);
     opacity: 1;
+  }
+
+  /*
+   * Büyütülmüş yazıda kapının ve seçeneklerin yan payı yazıya kalır: seçeneğin uzun sözcüğü
+   * ("ağırlığının") bölünmez. JavaScript'siz kapı aynı payı alır (şablon, `.lab-fallback`):
+   * soru satırları canlanırken yerinden oynamaz. Eşik: global.css, `body`.
+   */
+  @container page (max-width: 16em) {
+    .gate,
+    .option {
+      padding-inline: 0.25rem;
+    }
   }
 
   .feedback {

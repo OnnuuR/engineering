@@ -665,6 +665,13 @@ const jsonLd = JSON.stringify({
     background: var(--surface);
   }
 
+  /* Canlanan kapıyla aynı pay (PredictGate.svelte): büyütülmüş yazıda da soru satırları yerinde kalır. */
+  @container page (max-width: 16em) {
+    .lab-fallback {
+      padding-inline: 0.25rem;
+    }
+  }
+
   /*
    * Adalar canlanana dek kaplayacakları yükseklik baştan ayrılır. Yoksa `#ornek`
    * gibi bir çapayla açılan sayfada tarayıcı hedefe kaydıktan sonra adalar büyür

@@ -248,6 +248,18 @@
     border-color: var(--accent);
   }
 
+  /*
+   * Büyütülmüş yazıda tek bir sözcük ("Venturimetre") satır kadar geniştir. Düğmenin payı küçülür ki
+   * sözcük bölünmeden sığsın; iki satıra inen düğmenin yuvarlak uçları yazının köşesini kesmesin
+   * diye köşeler de küçülür. Eşik: global.css, `body`.
+   */
+  @container page (max-width: 16em) {
+    .chip {
+      padding-inline: 0.25rem;
+      border-radius: var(--radius-sm);
+    }
+  }
+
   .chip--ghost {
     background: transparent;
     color: var(--muted);
@@ -309,8 +321,10 @@
     font-weight: 600;
   }
 
+  /* Seçenekler yan yana sığmazsa alt satıra iner: büyütülmüş yazıda son seçenek ("Yağ") kutunun dışına taşıyordu. */
   .segmented {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.25rem;
     border: 1px solid var(--border);
