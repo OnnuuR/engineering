@@ -9,5 +9,6 @@ import type { SimViewProps } from '@/components/learn/types';
  * Görünümler dinamik içe aktarılır: kodu, o simülasyonu gösteren sayfa açılınca iner.
  */
 export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewProps> }>> = {
+  hydrostatic: () => import('./hydrostatic/HydrostaticView.svelte'),
   venturi: () => import('./venturi/VenturiView.svelte'),
 };

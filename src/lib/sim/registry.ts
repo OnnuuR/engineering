@@ -1,3 +1,4 @@
+import { hydrostaticSim } from './hydrostatic.sim';
 import type { SimDefinition } from './types';
 import { venturiSim } from './venturi.sim';
 
@@ -7,6 +8,7 @@ import { venturiSim } from './venturi.sim';
  * (içerik doğrulama, varsayılan değerlerin hesaplanması) ve testlerde de kullanılır.
  */
 const SIMS: Readonly<Record<string, SimDefinition>> = {
+  [hydrostaticSim.key]: hydrostaticSim,
   [venturiSim.key]: venturiSim,
 };
 

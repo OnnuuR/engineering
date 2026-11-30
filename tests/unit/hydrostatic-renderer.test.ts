@@ -1,0 +1,500 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  FORCE_FULL_SCALE,
+  PRESSURE_FULL_SCALE,
+  areaToWidth,
+  barHeight,
+  computeLayout,
+  levelToY,
+  stageHeight,
+  wallMarks,
+  wedgeWidth,
+  type Layout,
+} from '@/components/sims/hydrostatic/geometry';
+import {
+  SCENE_QUANTITIES,
+  drawScene,
+  pressureShade,
+  type Highlight,
+  type Scene,
+  type SceneLabel,
+  type SceneQuantity,
+} from '@/components/sims/hydrostatic/renderer';
+import { DIM_ALPHA, type Box, type Theme } from '@/components/sims/shared/canvas';
+import { P_ATM } from '@/lib/physics/constants';
+import { gaugeAtDepth, LIQUIDS, solveSteppedVessel } from '@/lib/physics/hydrostatic';
+import { formatById } from '@/lib/sim/display';
+import {
+  HYDRO_BASE_AREA_M2,
+  HYDRO_BODY_HEIGHT_M,
+  HYDRO_PREVIEW_UPPER_AREA,
+  HYDRO_RIM_M,
+  hydrostaticSim,
+  toVesselInput,
+  type HydrostaticParams,
+} from '@/lib/sim/hydrostatic.sim';
+import { controlGrid, sliderValues } from './support/hydrostatic-grid';
+import { RecordedPath, recordingCanvas, type DrawnShape, type DrawnText, type Recording } from './support/recording-canvas';
+
+const THEME: Theme = {
+  text: '#e8edf7',
+  muted: '#a3b0cb',
+  border: '#2a3757',
+  surface: '#121a2e',
+  staticColor: '#6aa8ff',
+  staticDeep: '#1d4ed8',
+  staticPale: '#cfe1ff',
+  dynamic: '#ff9d4d',
+  elevation: '#5fd38d',
+  loss: '#8e9bb5',
+  warn: '#fbbf24',
+  bad: '#ff7b7b',
+};
+
+const DEFAULTS: HydrostaticParams = { fluid: 'water', h: 6, a2: 2 };
+const layoutFor = (width: number): Layout => computeLayout(width, stageHeight(width));
+const PHONE = layoutFor(300);
+const WIDE = layoutFor(988);
+const AREAS = sliderValues('a2');
+const vessel = (params: Partial<HydrostaticParams> = {}) => solveSteppedVessel(toVesselInput({ ...DEFAULTS, ...params }));
+
+function sceneFor(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight; locked?: boolean } = {}): Scene {
+  const params = { ...DEFAULTS, ...patch };
+  const quantities = hydrostaticSim.solve({ ...params });
+  const input = toVesselInput(params);
+  const labels = Object.fromEntries(
+    SCENE_QUANTITIES.map((id): [SceneQuantity, SceneLabel] => [
+      id,
+      { symbol: hydrostaticSim.quantities[id]?.symbol ?? '', value: formatById(hydrostaticSim, quantities, id) },
+    ]),
+  ) as Record<SceneQuantity, SceneLabel>;
+  return {
+    layout,
+    input,
+    result: solveSteppedVessel(input),
+    wall: quantities.forceAboveWeight === true ? 'roof' : quantities.forceBelowWeight === true ? 'ledge' : null,
+    labels,
+    theme: THEME,
+    highlight: extra.highlight ?? null,
+    locked: extra.locked ?? false,
+  };
+}
+
+function draw(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight; locked?: boolean } = {}): Recording {
+  const { ctx, recording } = recordingCanvas();
+  drawScene(ctx, sceneFor(layout, patch, extra));
+  return recording;
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+const textsOf = (recording: Recording): string[] => recording.texts.map((text) => text.text);
+const findText = (recording: Recording, text: string): DrawnText => {
+  const found = recording.texts.find((candidate) => candidate.text === text);
+  if (!found) throw new Error(`"${text}" çizilmedi; çizilenler: ${textsOf(recording).join(' | ')}`);
+  return found;
+};
+const bars = (recording: Recording, color: string): DrawnShape[] =>
+  recording.shapes.filter((shape) => shape.kind === 'fillRect' && shape.color === color);
+const forceBar = (recording: Recording): DrawnShape => bars(recording, THEME.staticColor)[0] as DrawnShape;
+const weightBar = (recording: Recording): DrawnShape => bars(recording, THEME.loss)[0] as DrawnShape;
+/** Sıvının dolgusu: derinliğe göre geçişle doldurulan, depo eksenini içine alan şekil. */
+const liquid = (recording: Recording, layout: Layout): DrawnShape =>
+  recording.shapes.find(
+    (shape) => shape.kind === 'fill' && shape.color.startsWith('gradient') && shape.left < layout.axisX && shape.right > layout.axisX,
+  ) as DrawnShape;
+const wedge = (recording: Recording, layout: Layout): DrawnShape =>
+  recording.shapes.find((shape) => shape.kind === 'fill' && shape.color.startsWith('gradient') && shape.left >= layout.chart.left) as DrawnShape;
+
+/** B bölgesine (grafik ve altındaki etiketler) düşen her çizim, çizildiği sırayla. */
+function chartDrawing(recording: Recording, layout: Layout): string {
+  const region: Box = { left: layout.chart.left - 4, right: layout.chart.right, top: layout.chart.top, bottom: layout.height };
+  return JSON.stringify([
+    recording.shapes.filter((shape) => overlaps(shape, region)),
+    recording.texts.filter((text) => overlaps(text, region)),
+  ]);
+}
+
+beforeEach(() => {
+  vi.stubGlobal('Path2D', RecordedPath);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('sabit eksenler', () => {
+  it('tam ölçekler: basınç 125 kPa, kuvvet 520 kN', () => {
+    expect(PRESSURE_FULL_SCALE).toBe(125_000);
+    expect(FORCE_FULL_SCALE).toBe(520_000);
+  });
+
+  it('kaydırıcılarla ulaşılan hiçbir durum eksenlerden taşmaz', () => {
+    let maxGauge = 0;
+    let maxForce = 0;
+    for (const params of controlGrid()) {
+      const result = solveSteppedVessel(toVesselInput(params));
+      maxGauge = Math.max(maxGauge, result.bottomGauge);
+      maxForce = Math.max(maxForce, result.bottomForce, result.weight);
+    }
+    // Su, 12 m: 117,72 kPa. Su, 12 m, 4,5 m²: W = 505,2 kN.
+    expect(maxGauge).toBeCloseTo(117_720, 6);
+    expect(maxForce).toBeCloseTo(505_215, 6);
+    expect(maxGauge).toBeLessThan(PRESSURE_FULL_SCALE);
+    expect(maxForce).toBeLessThan(FORCE_FULL_SCALE);
+  });
+});
+
+describe('basınç üçgeninin genişliği', () => {
+  it('gösterge basıncıyla doğru orantılıdır: yüzeyde sıfır, tam ölçekte bölgenin genişliği', () => {
+    for (const layout of [PHONE, WIDE]) {
+      expect(wedgeWidth(0, layout)).toBe(0);
+      expect(wedgeWidth(PRESSURE_FULL_SCALE, layout)).toBe(layout.wedgeSpan);
+      expect(wedgeWidth(50_000, layout)).toBeCloseTo(2 * wedgeWidth(25_000, layout), 10);
+      expect(wedgeWidth(vessel().bottomGauge, layout)).toBeCloseTo((58_860 / 125_000) * layout.wedgeSpan, 10);
+    }
+    // Sahne genişliğinin 0,185'i tam ölçektir.
+    expect(PHONE.wedgeSpan).toBeCloseTo(0.185 * PHONE.width, 10);
+  });
+
+  it('üst bölümün kesitine bağlı değildir', () => {
+    for (const h of [1, 6, 12]) {
+      const widths = new Set(AREAS.map((a2) => wedgeWidth(vessel({ h, a2 }).bottomGauge, PHONE)));
+      expect(widths.size, `h=${h}`).toBe(1);
+    }
+  });
+
+  it('üçgenin ucu "1 atm" çizgisine su ile yaklaşık 10,3 m\'de değer', () => {
+    const guide = wedgeWidth(P_ATM, PHONE);
+    expect(wedgeWidth(vessel({ h: 10.3 }).bottomGauge, PHONE)).toBeLessThan(guide);
+    expect(wedgeWidth(vessel({ h: 10.4 }).bottomGauge, PHONE)).toBeGreaterThan(guide);
+  });
+
+  it('eksenin dışındaki değer bölgeden taşmaz', () => {
+    expect(wedgeWidth(2 * PRESSURE_FULL_SCALE, PHONE)).toBe(PHONE.wedgeSpan);
+    expect(wedgeWidth(-1, PHONE)).toBe(0);
+  });
+});
+
+describe('sütun boyu', () => {
+  it('alt sınırın üstünde kuvvetle doğru orantılıdır', () => {
+    for (const layout of [PHONE, WIDE]) {
+      expect(barHeight(200_000, layout)).toBeCloseTo(2 * barHeight(100_000, layout), 10);
+      expect(barHeight(FORCE_FULL_SCALE, layout)).toBeCloseTo(layout.plotHeight, 10);
+    }
+    // Telefonda (198 px): varsayılan 117,72 kN 44,8 px; gösteri sonundaki 29,43 kN 11,2 px; en küçük 14,72 kN 5,6 px.
+    expect(barHeight(117_720, PHONE)).toBeCloseTo(44.82, 2);
+    expect(barHeight(29_430, PHONE)).toBeCloseTo(11.21, 2);
+    expect(barHeight(14_715, PHONE)).toBeCloseTo(5.6, 2);
+  });
+
+  it('en az 3 px\'tir ve grafiğin yüksekliğini aşmaz', () => {
+    expect(barHeight(0, PHONE)).toBe(3);
+    expect(barHeight(1000, PHONE)).toBe(3);
+    expect(barHeight(2 * FORCE_FULL_SCALE, PHONE)).toBe(PHONE.plotHeight);
+    for (const params of controlGrid()) {
+      const { bottomForce, weight } = solveSteppedVessel(toVesselInput(params));
+      for (const force of [bottomForce, weight]) {
+        const height = barHeight(force, PHONE);
+        if (height < 3 || height > PHONE.plotHeight) expect.fail(`${JSON.stringify(params)}: ${height} px`);
+      }
+    }
+  });
+});
+
+describe('sıvının tonu', () => {
+  it('serbest yüzeyde en açık, tam ölçekte en koyudur; ötesinde doyar', () => {
+    expect(pressureShade(0)).toBe(0);
+    expect(pressureShade(PRESSURE_FULL_SCALE)).toBe(1);
+    expect(pressureShade(3 * PRESSURE_FULL_SCALE)).toBe(1);
+    expect(pressureShade(62_500)).toBe(0.5);
+  });
+
+  it('derinlikle tekdüze koyulaşır', () => {
+    for (const { density } of Object.values(LIQUIDS)) {
+      let previous = -1;
+      for (let depth = 0; depth <= 12; depth += 0.1) {
+        const shade = pressureShade(gaugeAtDepth(density, depth));
+        expect(shade).toBeGreaterThan(previous);
+        previous = shade;
+      }
+    }
+  });
+
+  it('benzin aynı derinlikte sudan açıktır; depoyu daraltmak dipteki tonu değiştirmez', () => {
+    expect(pressureShade(vessel({ fluid: 'gasoline' }).bottomGauge)).toBeCloseTo(0.75 * pressureShade(vessel().bottomGauge), 12);
+    const shades = new Set(AREAS.map((a2) => pressureShade(vessel({ h: 12, a2 }).bottomGauge)));
+    expect(shades.size).toBe(1);
+  });
+});
+
+describe('sahnenin çizimi', () => {
+  it('her değer kendi çağrısıyla, okuma tablosundaki metinle yazılır', () => {
+    for (const layout of [PHONE, WIDE]) {
+      const scene = sceneFor(layout, { a2: 0.2 });
+      const { ctx, recording } = recordingCanvas();
+      drawScene(ctx, scene);
+      const texts = textsOf(recording);
+      // Gösterinin bittiği durum: metnin andığı sayılar.
+      for (const value of ['117,72 kN', '29,43 kN', '4,00', '58,86 kPa', '6,0 m', '3 m³']) {
+        expect(texts, `${layout.width} px`).toContain(value);
+      }
+      for (const symbol of ['F = ', 'W = ', 'F/W = ', 'h = ', 'V = ', 'F', 'W', '1 atm']) expect(texts).toContain(symbol);
+      // Simge ile değer bitişik iki parçadır: değer simgenin bittiği yerde başlar.
+      const symbol = findText(recording, 'F/W = ');
+      const value = findText(recording, scene.labels.forceRatio.value);
+      expect(value.left).toBeCloseTo(symbol.right, 10);
+      expect(value.right).toBeCloseTo(layout.width - 6, 10);
+    }
+  });
+
+  it('A₂ bütün aralığında değişirken B bölgesine çizilen hiçbir şey ve F sütunu değişmez; W sütunu ve sıvının sınırı değişir', () => {
+    for (const layout of [layoutFor(260), PHONE, WIDE]) {
+      for (const h of [1, 6, 12]) {
+        const first = draw(layout, { h, a2: AREAS[0] as number });
+        const chart = chartDrawing(first, layout);
+        const weights = new Set<number>();
+        const liquids = new Set<string>();
+        for (const a2 of AREAS) {
+          const recording = draw(layout, { h, a2 });
+          const where = `${layout.width} px, h=${h}, A₂=${a2}`;
+          expect(chartDrawing(recording, layout), where).toBe(chart);
+          expect(forceBar(recording), where).toEqual(forceBar(first));
+          expect(wedge(recording, layout), where).toEqual(wedge(first, layout));
+          weights.add(weightBar(recording).top);
+          liquids.add(JSON.stringify(liquid(recording, layout).points));
+        }
+        // Sıvı gövdeyi ancak dolduruyorsa (h = 1 m) üst bölümde sıvı yoktur: ağırlık da sınır da A₂'ye bakmaz.
+        expect(weights.size, `h=${h}: W sütunu`).toBe(h > HYDRO_BODY_HEIGHT_M ? AREAS.length : 1);
+        expect(liquids.size, `h=${h}: sıvının sınırı`).toBe(h > HYDRO_BODY_HEIGHT_M ? AREAS.length : 1);
+      }
+    }
+  });
+
+  it('sıvı yüksekliği değişince üçgen ve iki sütun birlikte büyür', () => {
+    const low = draw(PHONE, { h: 3, a2: 0.2 });
+    const high = draw(PHONE, { h: 9, a2: 0.2 });
+    expect(wedge(high, PHONE).top).toBeLessThan(wedge(low, PHONE).top);
+    expect(wedge(high, PHONE).right).toBeGreaterThan(wedge(low, PHONE).right);
+    expect(forceBar(high).top).toBeLessThan(forceBar(low).top);
+    expect(weightBar(high).top).toBeLessThan(weightBar(low).top);
+  });
+
+  it('üçgen, depoyla aynı düşey ölçekte serbest yüzeyden tabana iner ve aynı geçişle doldurulur', () => {
+    for (const h of [1, 6, 12]) {
+      const recording = draw(PHONE, { h, a2: 0.2 });
+      const shape = wedge(recording, PHONE);
+      expect(shape.top).toBeCloseTo(levelToY(PHONE, h), 10);
+      expect(shape.bottom).toBe(PHONE.baseY);
+      expect(shape.left).toBe(PHONE.wedgeX);
+      expect(shape.right).toBeCloseTo(PHONE.wedgeX + wedgeWidth(vessel({ h }).bottomGauge, PHONE), 10);
+      expect(shape.color).toBe(liquid(recording, PHONE).color);
+    }
+  });
+
+  it('sütunlar taban çizgisinden yükselir; F mavi, W gri', () => {
+    const recording = draw(PHONE, { a2: 0.2 });
+    const force = forceBar(recording);
+    const weight = weightBar(recording);
+    expect(force).toMatchObject({ left: PHONE.forceBarX, bottom: PHONE.baseY });
+    expect(weight).toMatchObject({ left: PHONE.weightBarX, bottom: PHONE.baseY });
+    expect(force.bottom - force.top).toBeCloseTo(barHeight(117_720, PHONE), 10);
+    expect(weight.bottom - weight.top).toBeCloseTo(barHeight(29_430, PHONE), 10);
+  });
+
+  it('fark kısa sütunun üstünde, uzun sütunun boyuna kadar taranır; sütunlar eşitse taranmaz', () => {
+    const hatched = (recording: Recording) =>
+      recording.shapes.filter((shape) => shape.kind === 'fillRect' && shape.color !== THEME.staticColor && shape.color !== THEME.loss);
+
+    const narrow = draw(PHONE, { a2: 0.2 });
+    expect(hatched(narrow)).toHaveLength(1);
+    expect(hatched(narrow)[0]).toMatchObject({ left: PHONE.weightBarX, top: forceBar(narrow).top, bottom: weightBar(narrow).top });
+
+    const wide = draw(PHONE, { a2: 4 });
+    expect(hatched(wide)).toHaveLength(1);
+    expect(hatched(wide)[0]).toMatchObject({ left: PHONE.forceBarX, top: weightBar(wide).top, bottom: forceBar(wide).top });
+
+    expect(hatched(draw(PHONE))).toHaveLength(0);
+    expect(hatched(draw(PHONE, { fluid: 'gasoline', h: 8 }))).toHaveLength(0);
+  });
+
+  it('kilitliyken kapının sorusundaki boru kesikli çizilir; kilit açılınca çizilmez', () => {
+    const half = areaToWidth(PHONE, HYDRO_PREVIEW_UPPER_AREA) / 2;
+    const rimY = levelToY(PHONE, HYDRO_RIM_M);
+    const roofY = levelToY(PHONE, HYDRO_BODY_HEIGHT_M);
+    /** Deponun içinde, ağızdan tavana inen kesikli çizgiler. */
+    const preview = (recording: Recording) =>
+      recording.shapes.filter(
+        (shape) => shape.kind === 'stroke' && shape.dash.length > 0 && shape.color === THEME.text && shape.top === rimY && shape.bottom === roofY,
+      );
+
+    const locked = preview(draw(PHONE, {}, { locked: true }));
+    expect(locked).toHaveLength(2);
+    // Gösteri üst çeperi bu çizgilerin üstüne getirir: borunun sıvı yüzeyinin hemen dışındadırlar.
+    const inner = locked.map((shape) => (shape.left < PHONE.axisX ? shape.right : shape.left) - PHONE.axisX).sort((a, b) => a - b);
+    expect(inner[0]).toBeCloseTo(-half - 1, 10);
+    expect(inner[1]).toBeCloseTo(half + 1, 10);
+    expect(preview(draw(PHONE))).toHaveLength(0);
+    // Önizleme yalnızca bir çizgidir: sıvı, sütunlar ve yazılar kilitli ve açık durumda aynıdır.
+    expect(textsOf(draw(PHONE, {}, { locked: true }))).toEqual(textsOf(draw(PHONE)));
+  });
+
+  it('her basınç işareti için bir ok çizilir', () => {
+    for (const [patch, layout] of [
+      [{ a2: 0.2 }, PHONE],
+      [{ a2: 4 }, PHONE],
+      [{}, WIDE],
+    ] as const) {
+      const recording = draw(layout, patch);
+      const marks = wallMarks(layout, DEFAULTS.h, patch.a2 ?? DEFAULTS.a2);
+      // Okların uçları tek yolda doldurulur: ok başına üç köşe.
+      const heads = recording.shapes.filter((shape) => shape.kind === 'fill' && shape.color === THEME.text && shape.points.length % 3 === 0);
+      expect(heads.map((shape) => shape.points.length / 3)).toContain(marks.length);
+    }
+  });
+
+  describe('vurgu', () => {
+    const alphaOf = (recording: Recording, text: string) => findText(recording, text).alpha;
+
+    it('vurgu yokken her katman tam görünür', () => {
+      const recording = draw(PHONE, { a2: 0.2 });
+      expect(forceBar(recording).alpha).toBe(1);
+      expect(weightBar(recording).alpha).toBe(1);
+      expect(liquid(recording, PHONE).alpha).toBe(1);
+      expect(wedge(recording, PHONE).alpha).toBe(1);
+      for (const text of recording.texts) expect(text.alpha, text.text).toBe(1);
+    });
+
+    it('basınç vurgulanınca sıvı, üçgen, F sütunu ve etiketleri kalır; ötekiler solar', () => {
+      const recording = draw(PHONE, { a2: 0.2 }, { highlight: 'static' });
+      expect(liquid(recording, PHONE).alpha).toBe(1);
+      expect(wedge(recording, PHONE).alpha).toBe(1);
+      expect(forceBar(recording).alpha).toBe(1);
+      expect(alphaOf(recording, '58,86 kPa')).toBe(1);
+      expect(alphaOf(recording, '117,72 kN')).toBe(1);
+      expect(weightBar(recording).alpha).toBe(DIM_ALPHA);
+      for (const text of ['29,43 kN', '4,00', '6,0 m', '3 m³', '1 atm']) expect(alphaOf(recording, text), text).toBe(DIM_ALPHA);
+    });
+
+    it('sıvı sütunu vurgulanınca ölçü çizgisi, derinlik etiketi ve kesikli sütun kalır; ötekiler solar', () => {
+      const recording = draw(PHONE, { a2: 0.2 }, { highlight: 'elevation' });
+      expect(alphaOf(recording, '6,0 m')).toBe(1);
+      const green = recording.shapes.filter((shape) => shape.color === THEME.elevation);
+      expect(green.length).toBeGreaterThan(0);
+      for (const shape of green) expect(shape.alpha).toBe(1);
+      expect(liquid(recording, PHONE).alpha).toBe(DIM_ALPHA);
+      expect(wedge(recording, PHONE).alpha).toBe(DIM_ALPHA);
+      expect(forceBar(recording).alpha).toBe(DIM_ALPHA);
+      expect(weightBar(recording).alpha).toBe(DIM_ALPHA);
+      for (const text of ['58,86 kPa', '117,72 kN', '29,43 kN', '4,00']) expect(alphaOf(recording, text), text).toBe(DIM_ALPHA);
+    });
+  });
+
+  describe('yardımcı etiketler', () => {
+    const EXTRAS = ['tavan', 'basamak', 'eksik su', 'basamaktaki su', '12 m', '49,05 kPa', '88,29 kN', '98,10 kN'];
+
+    it('telefonda çizilmez', () => {
+      for (const a2 of [0.2, 4]) {
+        const texts = textsOf(draw(PHONE, { a2 }));
+        for (const extra of EXTRAS) expect(texts, `A₂=${a2}`).not.toContain(extra);
+        expect(texts).toHaveLength(14);
+      }
+    });
+
+    it('geniş sahnede: cetvel sayıları, tavan basıncı, sütun notu, farkın adı ve değeri', () => {
+      const roof = textsOf(draw(WIDE, { a2: 0.2 }));
+      for (const text of ['0', '4', '8', '12 m', '49,05 kPa', 'eksik su', 'tavan', '88,29 kN']) expect(roof).toContain(text);
+      const ledge = textsOf(draw(WIDE, { a2: 4 }));
+      for (const text of ['49,05 kPa', 'basamaktaki su', 'basamak', '98,10 kN']) expect(ledge).toContain(text);
+    });
+
+    it('dik çeperli depoda ve F/W "1,00" yazılırken çeperin adı ve notu yazılmaz', () => {
+      for (const patch of [{}, { h: 1.1, a2: 1.9 }, { h: 1.1, a2: 2.1 }] as const) {
+        const texts = textsOf(draw(WIDE, patch));
+        for (const extra of ['tavan', 'basamak', 'eksik su', 'basamaktaki su']) expect(texts).not.toContain(extra);
+        expect(texts).toContain('1,00');
+      }
+    });
+  });
+
+  it('hiçbir yazı ötekine değmez ve tuvalden taşmaz: uç durumlar, bütün genişlikler, geniş yazı tipi', () => {
+    const states: Array<Partial<HydrostaticParams>> = [
+      {},
+      { a2: 0.2 },
+      { h: 1, a2: 0.1 },
+      { h: 12, a2: 0.1 },
+      { h: 1, a2: 4.5 },
+      { h: 12, a2: 4.5 },
+      { h: 11.9, a2: 4.5 },
+      { h: 12, a2: 2.1 },
+      { fluid: 'gasoline', h: 1, a2: 2 },
+      { fluid: 'gasoline', h: 12, a2: 4.5 },
+    ];
+    for (const width of [260, 288, 300, 328, 352, 412, 519, 520, 600, 700, 840, 988, 1280]) {
+      const layout = layoutFor(width);
+      const canvas: Box = { left: 0, right: layout.width, top: 0, bottom: layout.height };
+      for (const state of states) {
+        const { texts } = draw(layout, state);
+        texts.forEach((text, index) => {
+          const where = `${width} px, ${JSON.stringify(state)}: "${text.text}"`;
+          expect(text.left >= canvas.left && text.right <= canvas.right && text.top >= canvas.top && text.bottom <= canvas.bottom, where).toBe(true);
+          for (const other of texts.slice(index + 1)) {
+            // Bir etiketin simgesi ile değeri bitişiktir; aralarındaki yuvarlama payı çakışma değildir.
+            const apart: Box = { ...other, left: other.left + 1e-6, right: other.right - 1e-6 };
+            expect(overlaps(text, apart), `${where} ile "${other.text}"`).toBe(false);
+          }
+        });
+      }
+    }
+  });
+
+  it('yazılar sütunlara, üçgene ve depoya değmez', () => {
+    for (const width of [260, 300, 412, 520, 700, 988]) {
+      const layout = layoutFor(width);
+      for (const state of [
+        { h: 12, a2: 4.5 },
+        { h: 12, a2: 0.1 },
+        { h: 1, a2: 4.5 },
+        { h: 6, a2: 0.2 },
+      ]) {
+        const recording = draw(layout, state);
+        // Sıvı iki dikdörtgendir (gövde ve üst bölüm); çevreleyen tek kutu basamağın altındaki boşluğu da sayardı.
+        const stepY = levelToY(layout, HYDRO_BODY_HEIGHT_M);
+        const halves = [areaToWidth(layout, HYDRO_BASE_AREA_M2) / 2, areaToWidth(layout, state.a2) / 2] as const;
+        const solids: Box[] = [
+          forceBar(recording),
+          weightBar(recording),
+          wedge(recording, layout),
+          { left: layout.axisX - halves[0], right: layout.axisX + halves[0], top: stepY, bottom: layout.baseY },
+          { left: layout.axisX - halves[1], right: layout.axisX + halves[1], top: levelToY(layout, state.h), bottom: stepY },
+        ];
+        for (const text of recording.texts) {
+          for (const solid of solids) {
+            expect(overlaps(text, solid), `${width} px, ${JSON.stringify(state)}: "${text.text}"`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it('çizim tuvali silerek başlar: kare öncekinin üstüne binmez', () => {
+    const { ctx, recording } = recordingCanvas();
+    drawScene(ctx, sceneFor(PHONE, { a2: 0.2 }));
+    const once = JSON.stringify(recording);
+    drawScene(ctx, sceneFor(PHONE, { a2: 0.2 }));
+    expect(JSON.stringify(recording)).toBe(once);
+  });
+
+  it('taban alanı sabittir: çizilen kesikli sütun gövdenin genişliğindedir ve serbest yüzeye uzanır', () => {
+    for (const a2 of [0.2, 4]) {
+      const column = draw(PHONE, { a2 }).shapes.find(
+        (shape) => shape.kind === 'stroke' && shape.color === THEME.elevation && shape.dash.length > 0 && shape.points.length === 4,
+      ) as DrawnShape;
+      expect(column.right - column.left).toBeCloseTo(areaToWidth(PHONE, HYDRO_BASE_AREA_M2), 10);
+      expect(column.top).toBeCloseTo(levelToY(PHONE, DEFAULTS.h), 10);
+      expect(column.bottom).toBe(PHONE.baseY);
+    }
+  });
+});

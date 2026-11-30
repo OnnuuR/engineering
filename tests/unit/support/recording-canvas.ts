@@ -1,0 +1,215 @@
+import type { Box } from '@/components/sims/shared/canvas';
+
+/**
+ * Çizim çağrılarını kaydeden sahte tuval. Tuval metni ve şekilleri DOM'da değildir; neyin nereye
+ * çizildiği ancak çağrılar kaydedilerek sınanır. Metin genişliği karakter sayısıyla orantılıdır:
+ * `charWidth` ile dar ve geniş sistem yazı tipleri taklit edilir (gerçek genişlik cihazda belli olur).
+ */
+type Point = [x: number, y: number];
+
+export interface DrawnText extends Box {
+  text: string;
+  color: string;
+  alpha: number;
+}
+
+export interface DrawnShape extends Box {
+  kind: 'fill' | 'stroke' | 'fillRect' | 'strokeRect';
+  /** Kırpılmamış köşe noktaları; `left`…`bottom` kırpma uygulanmış kutudur */
+  points: Point[];
+  color: string;
+  alpha: number;
+  lineWidth: number;
+  dash: number[];
+}
+
+export interface Recording {
+  texts: DrawnText[];
+  shapes: DrawnShape[];
+}
+
+/** 11 px yarı kalın yazıda karakter başına genişlik [px]: ölçülen aralığın üst ucu (DejaVu Sans 6,4-7,3). */
+export const DEJAVU_ADVANCE = 7.2;
+
+function bounds(points: readonly Point[]): Box {
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+}
+
+function intersect(a: Box, b: Box | null): Box {
+  if (!b) return a;
+  return {
+    left: Math.max(a.left, b.left),
+    right: Math.min(a.right, b.right),
+    top: Math.max(a.top, b.top),
+    bottom: Math.min(a.bottom, b.bottom),
+  };
+}
+
+/** `Path2D` karşılığı: yalnızca köşe noktalarını toplar. */
+class RecordedPath {
+  readonly points: Point[] = [];
+  moveTo(x: number, y: number): void {
+    this.points.push([x, y]);
+  }
+  lineTo(x: number, y: number): void {
+    this.points.push([x, y]);
+  }
+  closePath(): void {}
+}
+
+class RecordingContext {
+  fillStyle: string | object = '';
+  strokeStyle: string | object = '';
+  globalAlpha = 1;
+  lineWidth = 1;
+  lineJoin = 'miter';
+  lineCap = 'butt';
+  textAlign = 'start';
+  textBaseline = 'alphabetic';
+  font = '10px sans-serif';
+
+  readonly recording: Recording = { texts: [], shapes: [] };
+  private dash: number[] = [];
+  private clipBox: Box | null = null;
+  private path: Point[] = [];
+  private readonly stack: Array<Record<string, unknown>> = [];
+
+  constructor(private readonly charWidth: number) {}
+
+  private get fontPx(): number {
+    return Number(/([\d.]+)px/.exec(this.font)?.[1] ?? 10);
+  }
+
+  save(): void {
+    this.stack.push({
+      fillStyle: this.fillStyle,
+      strokeStyle: this.strokeStyle,
+      globalAlpha: this.globalAlpha,
+      lineWidth: this.lineWidth,
+      lineJoin: this.lineJoin,
+      lineCap: this.lineCap,
+      textAlign: this.textAlign,
+      textBaseline: this.textBaseline,
+      font: this.font,
+      dash: this.dash,
+      clipBox: this.clipBox,
+    });
+  }
+
+  restore(): void {
+    Object.assign(this, this.stack.pop());
+  }
+
+  setTransform(): void {}
+
+  clearRect(): void {
+    this.recording.texts.length = 0;
+    this.recording.shapes.length = 0;
+  }
+
+  setLineDash(dash: number[]): void {
+    this.dash = dash;
+  }
+
+  beginPath(): void {
+    this.path = [];
+  }
+
+  moveTo(x: number, y: number): void {
+    this.path.push([x, y]);
+  }
+
+  lineTo(x: number, y: number): void {
+    this.path.push([x, y]);
+  }
+
+  closePath(): void {}
+
+  roundRect(x: number, y: number, width: number, height: number): void {
+    this.path.push([x, y], [x + width, y + height]);
+  }
+
+  clip(): void {
+    this.clipBox = intersect(bounds(this.path), this.clipBox);
+  }
+
+  private shape(kind: DrawnShape['kind'], points: Point[]): void {
+    if (points.length === 0) return;
+    const filled = kind === 'fill' || kind === 'fillRect';
+    this.recording.shapes.push({
+      kind,
+      points,
+      ...intersect(bounds(points), this.clipBox),
+      color: String(filled ? this.fillStyle : this.strokeStyle),
+      alpha: this.globalAlpha,
+      lineWidth: this.lineWidth,
+      dash: this.dash,
+    });
+  }
+
+  fill(path?: RecordedPath): void {
+    this.shape('fill', [...(path?.points ?? this.path)]);
+  }
+
+  stroke(path?: RecordedPath): void {
+    this.shape('stroke', [...(path?.points ?? this.path)]);
+  }
+
+  fillRect(x: number, y: number, width: number, height: number): void {
+    this.shape('fillRect', [
+      [x, y],
+      [x + width, y + height],
+    ]);
+  }
+
+  strokeRect(x: number, y: number, width: number, height: number): void {
+    this.shape('strokeRect', [
+      [x, y],
+      [x + width, y + height],
+    ]);
+  }
+
+  createLinearGradient(x0: number, y0: number, x1: number, y1: number): { addColorStop(offset: number, color: string): void } {
+    // Dolgu rengi olarak okunabilsin diye geçişin kendisi metne çevrilir.
+    const stops: string[] = [];
+    return {
+      addColorStop: (offset, color) => void stops.push(`${offset}:${color}`),
+      toString: () => `gradient(${x0},${y0},${x1},${y1};${stops.join(';')})`,
+    } as { addColorStop(offset: number, color: string): void };
+  }
+
+  measureText(text: string): { width: number } {
+    return { width: [...text].length * this.charWidth * (this.fontPx / 11) };
+  }
+
+  strokeText(): void {}
+
+  fillText(text: string, x: number, y: number): void {
+    const size = this.fontPx;
+    const { width } = this.measureText(text);
+    const left = this.textAlign === 'right' ? x - width : this.textAlign === 'center' ? x - width / 2 : x;
+    const top = this.textBaseline === 'bottom' ? y - size : this.textBaseline === 'top' ? y : y - size / 2;
+    this.recording.texts.push({
+      text,
+      left,
+      right: left + width,
+      top,
+      bottom: top + size,
+      color: String(this.fillStyle),
+      alpha: this.globalAlpha,
+    });
+  }
+}
+
+/**
+ * Kayıt tutan tuval bağlamı ve `Path2D` karşılığı. Çizim `Path2D`'yi genel addan kurar; çağıran
+ * onu `vi.stubGlobal('Path2D', RecordedPath)` ile yerine koyar.
+ */
+export function recordingCanvas(charWidth = DEJAVU_ADVANCE): { ctx: CanvasRenderingContext2D; recording: Recording } {
+  const context = new RecordingContext(charWidth);
+  return { ctx: context as unknown as CanvasRenderingContext2D, recording: context.recording };
+}
+
+export { RecordedPath };
