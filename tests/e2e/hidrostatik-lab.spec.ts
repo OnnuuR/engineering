@@ -1,0 +1,412 @@
+import { expect, test, type Page } from './support/test';
+import { areaToWidth, draggedLevel, levelToY, WALL_WIDTH } from '@/components/sims/hydrostatic/geometry';
+import { HYDRO_PREVIEW_UPPER_AREA, HYDRO_RIM_M, hydrostaticSim } from '@/lib/sim/hydrostatic.sim';
+import { canvas, readPixels } from './support/canvas';
+import { BERNOULLI, HIDROSTATIK, islandsSettled, live, seedStorage } from './support/concepts';
+import {
+  areaSlider,
+  demoFinished,
+  expectBenchOnOneScreen,
+  layoutOf,
+  levelSlider,
+  markBuildTimeValues,
+  openGate,
+  PAGE,
+  PAGE_ID,
+  predict,
+} from './support/hydrostatic';
+import { applyWideText } from './support/wide-text';
+
+/**
+ * Depo görünümünün laboratuvarla sözleşmesi: kilitliyken tutamaç yoktur ve kapının sorusundaki
+ * boru kesikli çizilir; tahminden sonra gösteri üst bölümü o boruya daraltır; dönüş ziyareti
+ * gösterinin bittiği durumda açılır; tutamaçla varılan hedef öğrencinin kendi işi sayılır;
+ * vurgu düğmesi, görev satırı ve iki kaydırıcı telefonda çizimle aynı ekrandadır.
+ *
+ * Ortak adaların (görevler, kapı, vurgu) ayrıntılı davranışı Bernoulli sayfası üzerinden
+ * `lab-flow.spec.ts` içinde sınanır; burada sınanan, bu görünümün aynı sözleşmeyi karşılamasıdır.
+ */
+
+/** Görevin bekleme süresi 700 ms'dir; bu kadar beklenince tamamlanacak görev tamamlanmıştır. */
+const PAST_DWELL_MS = 1300;
+
+const LEVEL_RANGE = hydrostaticSim.range('h', hydrostaticSim.defaults());
+
+const stage = (page: Page) => page.locator('[data-sim-stage]');
+const bench = (page: Page) => page.locator('[data-sim-bench]');
+const handle = (page: Page) => page.locator('.handle');
+const counter = (page: Page) => page.locator('.challenges header .tag');
+const task = (page: Page, no: number) => page.locator('.challenges ol > li').nth(no - 1);
+const taskLine = (page: Page) => page.locator('.toolbar .status');
+const chip = (page: Page, name: string) => page.locator('.presets').getByRole('button', { name, exact: true });
+const option = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const pinToggle = (page: Page, kind: string) => page.locator(`#formul button[data-hl-toggle="${kind}"]`);
+const showInSim = (page: Page) => page.getByRole('button', { name: 'Simülasyonda gör', exact: true });
+const unpinChip = (page: Page) => page.getByRole('button', { name: /^Vurgu: / });
+const summary = (page: Page) => page.locator('.view > [role="status"]');
+
+/** Kayıtlı ilerlemeyi sayfa betiklerinden önce yazar. */
+async function seedProgress(page: Page, progress: Record<string, unknown>): Promise<void> {
+  await seedStorage(page, JSON.stringify({ [PAGE_ID]: { challenges: [], asks: {}, ...progress } }));
+}
+
+async function expectAllLive(page: Page, id: string, text: string | RegExp): Promise<void> {
+  const nodes = await page.locator(`[data-live="${id}"]`).all();
+  expect(nodes.length).toBeGreaterThan(1);
+  for (const node of nodes) await expect(node).toHaveText(text);
+}
+
+/**
+ * Tutamacı düşeyde sürükler ve çizimin o yolu çevirdiği sıvı yüksekliğini döndürür. Yol tam
+ * piksele yuvarlanır; beklenen değer görünümün kullandığı aynı saf fonksiyondan hesaplanır.
+ */
+async function dragHandle(page: Page, metres: number): Promise<number> {
+  await stage(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const layout = await layoutOf(page);
+  const from = Number(await levelSlider(page).inputValue());
+  const box = await handle(page).boundingBox();
+  if (!box) throw new Error('tutamaç görünmüyor');
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  // Yukarı sürüklemek sıvıyı yükseltir: ekranda aşağı pozitiftir.
+  const deltaY = -Math.round(metres * layout.metre);
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x, centre.y + deltaY, { steps: 6 });
+  await page.mouse.up();
+  return draggedLevel(layout, from, deltaY, LEVEL_RANGE);
+}
+
+test.describe('hareket azaltılmış', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  // ------------------------------------------------------------ kilitli tezgâh ve kapı
+
+  test('kilitli tezgâhta tutamaç yoktur; kapının sorusundaki boru deponun üstünde kesikli çizilir', async ({ page }) => {
+    await page.goto(PAGE);
+    await islandsSettled(page);
+    await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
+    await expect(page.locator('.bench-inner[inert]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(handle(page)).toHaveCount(0);
+
+    // Gösteri üst çeperi tam bu çizgilere getirir: çizimin bildiği kesit ile sayfanın gösterisi aynıdır.
+    expect(Number(HIDROSTATIK.demo.value)).toBe(HYDRO_PREVIEW_UPPER_AREA);
+
+    // Borunun sağ çeperinin geleceği yer, gövdenin tavanı ile deponun ağzı arasında: kilitliyken
+    // kesikli (aralıklı boyalı), gösteri bitince kesintisiz bir çeperdir.
+    const layout = await layoutOf(page);
+    const x = layout.axisX + areaToWidth(layout, HYDRO_PREVIEW_UPPER_AREA) / 2 + WALL_WIDTH / 2;
+    const top = levelToY(layout, HYDRO_RIM_M) + 2;
+    const bottom = levelToY(layout, hydrostaticSim.defaults().h as number) - 2;
+    const painted = async () => {
+      const column = await readPixels(page, x - 0.5, top, 1, bottom - top);
+      return column.filter((pixel) => pixel[3] > 128).length / column.length;
+    };
+    const dashed = await painted();
+    expect(dashed).toBeGreaterThan(0.3);
+    expect(dashed).toBeLessThan(0.8);
+
+    await predict(page);
+    await stage(page).scrollIntoViewIfNeeded();
+    await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
+    expect(await painted()).toBe(1);
+
+    // Dik çeperli depoda orada hiçbir şey yoktur: kesikli boru yalnızca kilitliyken çizilir.
+    await chip(page, 'Sıfırla').click();
+    await expect(areaSlider(page)).toHaveValue('2');
+    expect(await painted()).toBe(0);
+  });
+
+  for (const [answer, verdict] of [
+    [HIDROSTATIK.gate.correct, 'Doğru tahmin.'],
+    [HIDROSTATIK.gate.wrong, 'Yaygın bir tahmin, ama yanlış.'],
+  ] as const) {
+    test(`tahmin (${verdict}) tezgâhı açar; gösteri üst bölümü tek adımda boruya daraltır`, async ({ page }) => {
+      await page.goto(PAGE);
+      await predict(page, answer);
+      await expect(page.locator('.gate .feedback')).toContainText(verdict);
+      await expect(page.locator('.bench-inner[inert]')).toHaveCount(0);
+      await expect(levelSlider(page)).toBeEnabled();
+
+      // Gösteri, çizim ekrana girince oynar; hareket azaltılmışken parametre doğrudan hedefine gelir.
+      await stage(page).scrollIntoViewIfNeeded();
+      await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
+      await expect(handle(page)).toBeVisible();
+      await expect(page.locator('.alerts .alert')).toContainText('Paradoks.');
+      // Kuvvet yerinde durur, ağırlık dörtte birine iner.
+      await expect(live(page, 'force')).toHaveText(/^117,72\skN$/);
+      await expect(live(page, 'weight')).toHaveText(/^29,43\skN$/);
+    });
+  }
+
+  test('telefonda kapının cümle uzunluğundaki seçenekleri alt alta, tam genişlikte durur; kısa cevaplar yan yana kalır', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    /** Kapının seçenekleri: kutunun yeri ve metnin kaç satıra bölündüğü. Kapı, ada canlanınca gelir. */
+    const optionBoxes = async (count: number) => {
+      const options = page.locator('.gate .option');
+      await expect(options).toHaveCount(count);
+      return options.evaluateAll((elements) =>
+        elements.map((element) => {
+          const box = element.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(element);
+          const lines = new Set(Array.from(text.getClientRects(), (line) => Math.round(line.top))).size;
+          return { left: box.left, top: box.top, width: box.width, lines };
+        }),
+      );
+    };
+
+    await page.goto(PAGE);
+    const sentences = await optionBoxes(3);
+    for (const box of sentences) {
+      expect(box.left).toBe(sentences[0]?.left);
+      expect(box.width).toBe(sentences[0]?.width);
+      // Yan yana iki dar sütunda aynı cümle beş altı satıra bölünürdü.
+      expect(box.lines).toBeLessThanOrEqual(3);
+    }
+
+    // Bir iki sözcüklük cevaplar ("Azalır", "Artar") eskisi gibi aynı satırı paylaşır.
+    await page.goto(BERNOULLI.url);
+    const words = await optionBoxes(3);
+    expect(words[1]?.top).toBe(words[0]?.top);
+    expect(words[1]?.left).toBeGreaterThan(words[0]?.left ?? Infinity);
+    for (const box of words) expect(box.lines).toBe(1);
+  });
+
+  // ------------------------------------------------------------ dönüş ziyareti
+
+  test('dönüş ziyareti gösterinin bittiği durumda açılır; "Sıfırla" dik çeperli depoya döner', async ({ page }) => {
+    await seedProgress(page, { prediction: 'agirlik' });
+    await markBuildTimeValues(page);
+    await page.goto(PAGE);
+    await expect(page.locator('.gate.answered')).toBeVisible();
+
+    // Dik çeperli depoda açılsaydı "kuvvet ağırlığın 4 katı" diyen kapının altında F ile W eşit görünürdü.
+    await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
+    await expectAllLive(page, 'weight', /^29,43\skN$/);
+    await expect(live(page, 'stepForce')).toHaveText(/^88,29\skN$/);
+    await expect(page.getByRole('img', { name: /^Terazi üstünde, tabanı 2\sm² olan/ })).toBeAttached();
+
+    // Hazır gelen bu durum görev saydırmaz.
+    await expect(counter(page)).toHaveText('0 / 3');
+
+    await chip(page, 'Sıfırla').click();
+    await expect(areaSlider(page)).toHaveValue('2');
+    await expect(levelSlider(page)).toHaveValue('6');
+    await expectAllLive(page, 'weight', /^117,72\skN$/);
+    await expect(page.locator('.alerts')).toHaveCount(0);
+  });
+
+  // ------------------------------------------------------------ görevler ve tutamaç
+
+  test('hazır ayar ve tek kaydırıcı "az su, büyük kuvvet" görevini tamamlamaz; tutamaçla suyu indirmek tamamlar', async ({
+    page,
+  }) => {
+    await seedProgress(page, { prediction: 'ayni', asks: { 'az-su-buyuk-kuvvet': 'yirmi' } });
+    await page.goto(PAGE);
+    await expect(counter(page)).toHaveText('0 / 3');
+
+    // Hazır ayar (su, 12 m, 0,2 m²) hedefte değildir: 4,2 m³ su, F/W = 5,71.
+    await chip(page, 'Depo ve ince boru').click();
+    await expect(live(page, 'volume')).toHaveText(/^4,2\sm³$/);
+    await page.waitForTimeout(PAST_DWELL_MS);
+    await expect(counter(page)).toHaveText('0 / 3');
+
+    // Boruyu en ince hâline getirmek oranı aşırır (7,74) ama hacim 3,1 m³'tür: tek adım yetmez.
+    await areaSlider(page).fill('0.1');
+    await expect(live(page, 'volume')).toHaveText(/^3,1\sm³$/);
+    await expect(taskLine(page)).toHaveText('Görev 1/3: F/W ≥ 6, V ≤ 3 m³');
+    await page.waitForTimeout(PAST_DWELL_MS);
+    await expect(counter(page)).toHaveText('0 / 3');
+
+    // Tutamaç suyu 10,5 m'ye indirir (V = 2,95 m³, F/W = 7,12): sınırın (3 m³) üstünde durulmaz.
+    const level = await dragHandle(page, -1.5);
+    expect(level).toBe(10.5);
+    await expect(levelSlider(page)).toHaveValue('10.5');
+    await expect(live(page, 'volume')).toHaveText(/^2,95\sm³$/);
+    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
+    await expect(task(page, 1)).toHaveClass(/done/);
+    await expect(page.locator('[data-application="ince-boru"]')).toHaveClass(/is-unlocked/);
+  });
+
+  test('hazır ayardan sonra tutamaçla varılan hedef öğrencinin kendi işi sayılır', async ({ page }) => {
+    await seedProgress(page, { prediction: 'ayni', asks: { 'iki-atmosfer': 'bir-bucuk' } });
+    await page.goto(PAGE);
+    await chip(page, 'Depo ve ince boru').click();
+    await expect(levelSlider(page)).toHaveValue('12');
+
+    // 12 m'den yaklaşık 10,3 m'ye: mutlak basınç 2 atm. Kaydırıcıya hiç dokunulmadı.
+    const level = await dragHandle(page, -1.7);
+    expect([10.3, 10.4]).toContain(level);
+    await expect(levelSlider(page)).toHaveValue(String(level));
+    await expect(live(page, 'absRatio')).toHaveText(/^2,0[01]$/);
+    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(task(page, 3)).toHaveClass(/done/);
+    await expect(page.locator('[data-application="barometre"]')).toHaveClass(/is-unlocked/);
+  });
+
+  test('"Simülasyonda göster" hazır ayarı yükler ve çizime götürür; görev saydırmaz', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    await page.locator('[data-application="hidrostatik-test"] button').click();
+    await expect(stage(page)).toBeInViewport({ ratio: 1 });
+    await expect(bench(page)).toBeFocused();
+    await expect(page.locator('.segment.selected')).toHaveText('Benzin');
+    await expect(levelSlider(page)).toHaveValue('8');
+    await expect(counter(page)).toHaveText('0 / 3');
+  });
+
+  // ------------------------------------------------------------ vurgu, görev satırı, tek ekran
+
+  test('çizimin yanındaki vurgu düğmesi terimi formüldeki adıyla anar; kaldırınca odak tezgâhta kalır', async ({ page }) => {
+    await openGate(page);
+    const toggles = page.locator('#formul button[data-hl-toggle]');
+    await expect(toggles).toHaveCount(2);
+    for (const toggle of await toggles.all()) {
+      await toggle.click();
+      const label = (await toggle.innerText()).trim();
+      await expect(unpinChip(page)).toHaveAccessibleName(`Vurgu: ${label} (vurguyu kaldır)`);
+    }
+
+    await pinToggle(page, 'static').click();
+    await showInSim(page).click();
+    await expect(stage(page)).toBeInViewport({ ratio: 1 });
+    await expect(unpinChip(page)).toHaveAccessibleName('Vurgu: basınç (vurguyu kaldır)');
+    // Okuma tablosunda basınç hücreleri de vurguludur.
+    await expect(page.locator('td.cell-static.active')).not.toHaveCount(0);
+
+    await unpinChip(page).click();
+    await expect(unpinChip(page)).toHaveCount(0);
+    await expect(pinToggle(page, 'static')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('td.active')).toHaveCount(0);
+    await expect(bench(page)).toBeFocused();
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+  });
+
+  for (const wide of [false, true]) {
+    test(`telefonda çizim, iki kaydırıcı, vurgu düğmesi ve görev satırı aynı ekrandadır${wide ? ' (geniş metin)' : ''}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await seedProgress(page, { prediction: 'ayni', asks: { 'az-su-buyuk-kuvvet': 'yirmi' } });
+      await page.goto(PAGE);
+      await expect(page.locator('.gate.answered')).toBeVisible();
+      // Öğrenci simülasyona dokunana dek kullanım ipucu durur; sürekli hareket yoktur, duraklatma düğmesi de.
+      await expect(taskLine(page)).toHaveCount(0);
+      await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+      await expect(page.locator('.toolbar button')).toHaveCount(0);
+      await expectBenchOnOneScreen(page);
+
+      // Görevin iki büyüklüğü (F/W ve V) çizimde, kısa hedef çizimin hemen altındadır.
+      await levelSlider(page).fill('6.1');
+      await expect(taskLine(page)).toHaveText('Görev 1/3: F/W ≥ 6, V ≤ 3 m³');
+      await expect(taskLine(page)).toHaveAttribute('aria-hidden', 'true');
+      await pinToggle(page, 'elevation').click();
+      await showInSim(page).click();
+      await expect(unpinChip(page)).toHaveAccessibleName('Vurgu: sıvı sütunu (vurguyu kaldır)');
+      if (wide) await applyWideText(page);
+      await expectBenchOnOneScreen(page, unpinChip(page));
+      await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
+      // Görev listesinin kendisi bu sırada ekranın dışındadır.
+      await expect(task(page, 1)).not.toBeInViewport();
+    });
+  }
+
+  // ------------------------------------------------------------ ekran okuyucu özeti
+
+  test('simülasyon özeti sayfa açılışında okunmaz; öğrencinin değişikliğinden sonra okunur', async ({ page }) => {
+    await seedProgress(page, { prediction: 'ayni' });
+    await page.goto(PAGE);
+    await expect(levelSlider(page)).toBeEnabled();
+    await expect(summary(page)).toBeAttached();
+    // Özet değerler durulduktan 0,9 s sonra yazılır; açılış durumu için hiç yazılmaz.
+    await page.waitForTimeout(1500);
+    await expect(summary(page)).toHaveText('');
+
+    await levelSlider(page).fill('7');
+    await expect(summary(page)).toHaveText(
+      /^Sıvı yüksekliği 7,0\sm, üst bölüm kesiti 0,2\sm²\. Taban basıncı 68,67\skPa \(gösterge\)\. Tabandaki kuvvet 137,34\skN, sıvının ağırlığı 31,39\skN\. Paradoks\. /,
+    );
+  });
+
+  // ------------------------------------------------------------ çizim inemezse
+
+  test('çizim inemezse uyarı çıkar; kaydırıcılar ve metin birbirini tutar', async ({ page }) => {
+    await page.route(HIDROSTATIK.viewChunk, (route) => route.abort());
+    await page.goto(PAGE);
+    await predict(page);
+    await expect(page.getByText('Simülasyon yüklenemedi.')).toBeVisible();
+    // Gösterinin oynayacağı çizim yok: simülasyon doğrudan gösterinin bittiği duruma geçer.
+    await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
+    await expect(live(page, 'a2')).toHaveText(/^0,2\sm²$/);
+    await levelSlider(page).fill('8');
+    await expect(live(page, 'pBottom')).toHaveText(/^78,48\skPa$/);
+  });
+});
+
+test.describe('animasyonlu', () => {
+  test('tahminden sonra çizimi görmeden aşağı inen öğrenci dik çeperli deponun sayılarını okumaz', async ({ page }) => {
+    await markBuildTimeValues(page);
+    await page.goto(PAGE);
+    // Tahmin düğmeleri ekranın altında, çizim ekranın dışında.
+    await option(page, HIDROSTATIK.gate.correct).evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    await expect(stage(page)).not.toBeInViewport();
+    await predict(page);
+
+    // Kapı açık ama gösteri bekliyor: metin derleme anındaki örnek durumda (gösterinin bittiği durum).
+    await page.locator('#ornek-baslik').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.waitForTimeout(1200);
+    await expectAllLive(page, 'weight', 'DERLEME');
+    await expect(page.locator('#ornek [data-live="stepForce"]').first()).toHaveText(/^88,29\skN$/);
+    await expect(areaSlider(page)).toHaveValue('2');
+
+    // Çizime dönünce gösteri oynar; metin artık simülasyonu izler.
+    await stage(page).scrollIntoViewIfNeeded();
+    await demoFinished(page);
+    await expectAllLive(page, 'weight', /^29,43\skN$/);
+    await areaSlider(page).fill('4');
+    await expectAllLive(page, 'weight', /^215,82\skN$/);
+  });
+
+  test('gösteri üst bölümü boruya daraltırken kaydırıcının söylenen değeri akmaz; bitince bir kez yazılır', async ({ page }) => {
+    await page.goto(PAGE);
+    await option(page, HIDROSTATIK.gate.correct).evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    await predict(page);
+    await areaSlider(page).evaluate((element) => {
+      const state = window as unknown as { __spoken: string[]; __shown: Set<string> };
+      state.__spoken = [];
+      state.__shown = new Set();
+      new MutationObserver(() => state.__spoken.push(element.getAttribute('aria-valuetext') ?? '')).observe(element, {
+        attributes: true,
+        attributeFilter: ['aria-valuetext'],
+      });
+      const shown = element.closest('.field')?.querySelector('.value');
+      if (shown) {
+        new MutationObserver(() => state.__shown.add(shown.textContent ?? '')).observe(shown, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+      }
+    });
+
+    await stage(page).scrollIntoViewIfNeeded();
+    await demoFinished(page);
+    await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
+
+    const seen = await page.evaluate(() => {
+      const state = window as unknown as { __spoken: string[]; __shown: Set<string> };
+      return { spoken: state.__spoken, shown: state.__shown.size };
+    });
+    expect(seen.spoken.map((text) => text.replace(/\s/g, ' '))).toEqual(['0,2 m²']);
+    // Görünen değer animasyonu izler: 2,0 m²'den 0,2 m²'ye ara değerlerden geçer.
+    expect(seen.shown).toBeGreaterThan(10);
+    // Görünümün kendi hareketi yoktur: gösteri bitince duraklatılacak bir şey kalmaz.
+    await expect(canvas(page)).toBeVisible();
+    await expect(page.locator('.toolbar button')).toHaveCount(0);
+  });
+});
