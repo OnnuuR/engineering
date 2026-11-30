@@ -131,7 +131,7 @@ test.describe('hareket azaltılmış', () => {
     // Soru depoları adıyla anar ve sorduğu şeyin öznesini söyler; azalan su miktarını figür gösterir.
     const prompt = gate.locator('.prompt');
     await expect(prompt).toContainText('İki deponun tabanı aynı');
-    await expect(prompt).toContainText(/Sağdaki su tabanı kaç kN ile iter\?$/);
+    await expect(prompt).toContainText(/Sağdaki su, tabanı kaç kN ile iter\?$/);
     // Düzeneği figür anlattığı için soru kısadır: 360 px'te en çok altı, 320 px'te en çok sekiz satır.
     const promptLines = () =>
       prompt.evaluate((element) => {
