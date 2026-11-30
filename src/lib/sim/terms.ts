@@ -21,9 +21,24 @@ export function isTermKind(value: unknown): value is TermKind {
   return typeof value === 'string' && Object.hasOwn(TERM_MACROS, value);
 }
 
-/** LaTeX kaynağında (`\st{…}` biçiminde) kullanılan terim türleri, yinelenmeden. */
+/**
+ * Makronun bütün bir komut olarak geçtiği yerler: ardından harf gelmez (`\dy`, `\dying`in başı
+ * sayılmaz). Kaynaktaki ters bölü regex'te kaçışlanır.
+ */
+const commandPattern = (macro: string): RegExp => new RegExp(`${macro.replaceAll('\\', '\\\\')}(?![a-zA-Z])`);
+
+/**
+ * LaTeX kaynağında kullanılan terim türleri, yinelenmeden. KaTeX makronun bağımsız değişkenini
+ * süslü parantezsiz de alır (`\dy v`, `\dy\rho`): bu biçimler de sayılır ki renkli bir terim
+ * vurgu düğmesiz kalmasın; yazılmalarını ise `unbracedTermsIn` yasaklatır.
+ */
 export function termKindsIn(latex: string): TermKind[] {
-  return TERM_KINDS.filter((kind) => latex.includes(`${TERM_MACROS[kind]}{`));
+  return TERM_KINDS.filter((kind) => commandPattern(TERM_MACROS[kind]).test(latex));
+}
+
+/** Bağımsız değişkeni `{…}` içinde olmayan makrolar (`\dy v`, `\dy {v}`); terim yalnızca `\dy{v}` biçiminde yazılır. */
+export function unbracedTermsIn(latex: string): TermKind[] {
+  return TERM_KINDS.filter((kind) => new RegExp(`${commandPattern(TERM_MACROS[kind]).source}(?!\\{)`).test(latex));
 }
 
 /** Bir simülasyonun çiziminde öne çıkarabildiği terim ve o sayfadaki adı. */

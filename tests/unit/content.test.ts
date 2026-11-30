@@ -322,6 +322,14 @@ describe('validateConcept', () => {
     expect(termProblems(['p + \\rho g z'], pressureOnly)).toEqual([]);
   });
 
+  it('terim makrosunun bağımsız değişkeni süslü parantez içinde yazılır', () => {
+    // KaTeX `\\dy v` yazımını da renklendirir; doğrulayıcı yalnızca `{…}` biçimine izin verir.
+    const message = (macro: string) => `formüllerdeki "${macro}" terimi süslü parantezsiz yazılmış; "${macro}{…}" biçiminde yaz`;
+    expect(termProblems(['\\dy v + \\el\\rho'], venturiSim)).toEqual([message('\\dy'), message('\\el')]);
+    expect(termProblems(['\\st {p}'], venturiSim)).toEqual([message('\\st')]);
+    expect(termProblems(['\\st{p} + \\dy{v}'], venturiSim)).toEqual([]);
+  });
+
   it('simülasyonu olmayan kavramda terim makrosu kullanılamaz', () => {
     const plain = { ...concept(), tier: 'C' as const, sim: undefined, applications: [] };
     const simless = cards({ quiz: [cards().quiz[0]!] });

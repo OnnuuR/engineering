@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import { KATEX_MACROS, KATEX_OPTIONS } from '@/lib/math/katex-options';
-import { TERM_MACROS, isTermKind, termKindsIn, type TermKind } from '@/lib/sim/terms';
+import { TERM_MACROS, isTermKind, termKindsIn, unbracedTermsIn, type TermKind } from '@/lib/sim/terms';
 
 const KINDS = Object.keys(TERM_MACROS) as TermKind[];
 
@@ -26,6 +26,29 @@ describe('terim sözlüğü', () => {
     expect(termKindsIn('p + \\tfrac{1}{2}\\rho v^2')).toEqual([]);
     // Makro yalnızca bağımsız değişkeniyle birlikte sayılır: aynı harflerle başlayan komut terim değildir.
     expect(termKindsIn('\\stackrel{a}{b} + \\ell + \\dying{x}')).toEqual([]);
+  });
+});
+
+describe('parantezsiz terim makroları', () => {
+  // KaTeX makronun bağımsız değişkenini parantezsiz de alır ve terimi renklendirir.
+  const FORMS = (macro: string) => [`${macro} v`, `${macro}\\rho`, `${macro} {v}`];
+
+  it('KaTeX parantezsiz biçimi de terim olarak işaretler; termKindsIn bunları da bulur', () => {
+    for (const kind of KINDS) {
+      for (const form of FORMS(TERM_MACROS[kind])) {
+        expect(katex.renderToString(form, KATEX_OPTIONS), form).toContain(`data-hl="${kind}"`);
+        expect(termKindsIn(form), form).toEqual([kind]);
+      }
+    }
+  });
+
+  it('unbracedTermsIn yalnızca `\\makro{…}` dışındaki yazımları bildirir', () => {
+    for (const kind of KINDS) {
+      for (const form of FORMS(TERM_MACROS[kind])) expect(unbracedTermsIn(form), form).toEqual([kind]);
+      expect(unbracedTermsIn(`${TERM_MACROS[kind]}{v}`)).toEqual([]);
+    }
+    // Aynı harflerle başlayan başka komut terim sayılmaz.
+    expect(unbracedTermsIn('\\stackrel{a}{b} + \\dying x')).toEqual([]);
   });
 });
 
