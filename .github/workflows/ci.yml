@@ -16,10 +16,11 @@ jobs:
   verify:
     name: Denetle, test et, derle
     # Depodaki bir dalın PR'ı zaten `push` ile koşar. `pull_request` yalnızca
-    # çatallardan gelen PR'lar içindir; aynı iş her PR'da iki kez koşmasın.
+    # çatallardan gelen PR'lar içindir; aynı iş her PR'da iki kez koşmasın. Aşağıdaki
+    # uçtan uca işinde de aynı koşul vardır.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -42,20 +43,50 @@ jobs:
       - name: Derle (içerik doğrulaması dahil)
         run: pnpm build
 
+  # Uçtan uca testler tek işte 11 dakikayı bulmuştu ve her yeni sayfayla uzuyor. Üç parçaya
+  # bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda koşar. Parçalar testleri
+  # sayıca eşit dağıtır (`fullyParallel`); biri kırılınca öbürleri kesilmez, hepsinin sonucu görünür.
+  e2e:
+    name: Uçtan uca testler (${{ matrix.shard }}/3)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Bağımlılıkları kur
+        run: pnpm install --frozen-lockfile
+
+      # Testler derlenmiş siteyi sunar. Derleme saniyeler sürer; iş başka bir işin çıktısına bağlanmaz.
+      - name: Derle
+        run: pnpm build
+
       - name: Playwright tarayıcısını kur
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Uçtan uca testler
-        run: pnpm test:e2e
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/3
 
       # Başarısız denemenin ekran görüntüsü ve yeniden denemenin izi (playwright.config.ts).
       # İptal edilmeyen her koşuda çalışır; testler çıktı bırakmadıysa (hepsi ilk denemede
       # geçti ya da iş test adımına varmadan kırıldı) klasör yoktur ve bu hata sayılmaz.
+      # Her parçanın çıktısı kendi adıyla saklanır; aynı adla yüklemek ikincisinde hata verir.
       - name: Test çıktılarını sakla
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-sonuclari
+          name: playwright-sonuclari-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
