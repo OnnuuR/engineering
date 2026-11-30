@@ -259,7 +259,12 @@ const jsonLd = JSON.stringify({
             challenges={simConfig.challenges}
           >
             <div slot="fallback" class="lab-fallback">
-              <p class="prompt">{data.predict.prompt}</p>
+              {/* Canlanan kapının başlığıyla aynı üst satır, yazı ve satır aralığı: öğrencinin okuduğu satırlar
+                  ada canlanırken yerinden oynamaz (PredictGate.svelte, `legend`). */}
+              <p class="gate-question">
+                <span class="eyebrow">Önce tahmin et</span>
+                <span class="prompt">{data.predict.prompt}</span>
+              </p>
               {data.predict.figure && <GateFigure name={data.predict.figure} />}
               <p class="muted small">
                 Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
@@ -727,9 +732,15 @@ const jsonLd = JSON.stringify({
     min-height: var(--reserve);
   }
 
-  .lab-fallback .prompt {
+  .gate-question {
+    margin: 0 0 0.9rem;
+  }
+
+  .gate-question .prompt {
+    display: block;
     font-size: 1.15rem;
     font-weight: 650;
+    line-height: 1.4;
   }
 
   .hl-toggles {

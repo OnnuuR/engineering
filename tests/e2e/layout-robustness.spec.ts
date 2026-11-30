@@ -570,3 +570,53 @@ test.describe('adalar için ayrılan yer', () => {
     }
   }
 });
+
+test.describe('kapı canlanırken', () => {
+  /**
+   * Kapının sorusu, üst satırı ve figürü: belgeye göre konumlar. Canlanan kapının yerini ada
+   * alır, düğüm kaydırılmaz; CLS bu yüzden sıçramayı görmez, satırlar doğrudan karşılaştırılır.
+   */
+  const gateLayout = (page: Page, root: string) =>
+    page.locator(root).evaluate((gate) => {
+      const top = (rect: DOMRect) => Math.round(rect.top + window.scrollY);
+      const box = (element: Element | null) => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return [Math.round(rect.left), top(rect), Math.round(rect.width), Math.round(rect.height)];
+      };
+      const prompt = gate.querySelector('.prompt');
+      const range = document.createRange();
+      if (prompt) range.selectNodeContents(prompt);
+      return {
+        eyebrow: box(gate.querySelector('.eyebrow')),
+        lines: [...new Set([...range.getClientRects()].map(top))],
+        figure: box(gate.querySelector('.gate-figure')),
+      };
+    });
+
+  for (const width of [360, 1280]) {
+    for (const concept of CONCEPTS) {
+      test(`${concept.key}: ${width} px: sorunun satırları ve figür JavaScript'siz hâldeki yerinde kalır`, async ({
+        page,
+        browser,
+      }) => {
+        const viewport = { width, height: 800 };
+        // Canlanmadan önceki kapı: şablonun yedeği. JavaScript'siz bağlam onu kalıcı olarak gösterir.
+        const still = await browser.newContext({ viewport, javaScriptEnabled: false });
+        const fallbackPage = await still.newPage();
+        await fallbackPage.goto(concept.url);
+        const before = await gateLayout(fallbackPage, '.lab-fallback');
+        await still.close();
+
+        await page.setViewportSize(viewport);
+        await page.goto(concept.url);
+        await expect(page.locator('.gate')).toBeVisible();
+        const after = await gateLayout(page, '.gate');
+
+        expect(before.lines.length).toBeGreaterThan(1);
+        expect(before.eyebrow).not.toBeNull();
+        expect(after).toEqual(before);
+      });
+    }
+  }
+});
