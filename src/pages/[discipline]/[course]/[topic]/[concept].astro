@@ -12,6 +12,7 @@ import SourceRef from '@/components/ui/SourceRef.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
 import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
+import { reserveFor, reserveStyle } from '@/lib/layout/reserve';
 import { formatById, renderLiveText } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import { termKindsIn } from '@/lib/sim/terms';
@@ -110,6 +111,9 @@ const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
 const usedTerms = termKindsIn(conceptLatex(concept).join('\n'));
 const highlightTerms = sim.highlights.filter((term) => usedTerms.includes(term.kind));
 
+// ---- adalar canlanmadan önce ayrılan yer (stil bloğundaki açıklamaya bak)
+const reserve = reserveFor(data.canonical_id);
+
 // ---- etiketler
 const LEVELS = ['Giriş', 'Temel', 'Orta', 'İleri'] as const;
 const VERDICTS = {
@@ -161,7 +165,12 @@ const jsonLd = JSON.stringify({
 <BaseLayout title={data.seo_title} description={data.description}>
   <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
 
-  <article data-concept-root data-sim={sim.key} data-sim-defaults={JSON.stringify(simDefaults)}>
+  <article
+    data-concept-root
+    data-concept-id={data.canonical_id}
+    data-sim={sim.key}
+    data-sim-defaults={JSON.stringify(simDefaults)}
+  >
     <header class="section head">
       <div class="container">
         <Breadcrumbs
@@ -230,7 +239,7 @@ const jsonLd = JSON.stringify({
     <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
       <div class="container">
         <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
-        <div class="lab-slot">
+        <div class="lab-slot" style={reserve ? reserveStyle(reserve.lab) : undefined}>
           <ConceptLab
             client:only="svelte"
             conceptId={data.canonical_id}
@@ -463,7 +472,13 @@ const jsonLd = JSON.stringify({
           simDefaults={simDefaults}
           simShown={shownParams}
         >
-          <p slot="fallback" class="quiz-fallback muted small">Quiz yükleniyor…</p>
+          <p
+            slot="fallback"
+            class="quiz-fallback muted small"
+            style={reserve ? reserveStyle(reserve.quiz) : undefined}
+          >
+            Quiz yükleniyor…
+          </p>
         </Quiz>
       </div>
     </section>
@@ -609,81 +624,74 @@ const jsonLd = JSON.stringify({
    * gibi bir çapayla açılan sayfada tarayıcı hedefe kaydıktan sonra adalar büyür
    * ve hedef ekranın dışına itilir.
    *
-   * Değerler ilk ziyaretteki (kapı kilitli) adalardan, dar (Inter) ve geniş (DejaVu Sans)
-   * iki sistem yazı tipiyle ölçüldü. Yükseklik metnin satır kırılımına bağlı olduğu için
-   * genişliğe göre kademelidir (px, yaklaşık; dar yazı tipi - geniş yazı tipi):
-   *   genişlik         320        360        412        480        600       1280
-   *   laboratuvar  1985-2060  1745-1825  1710-1745  1590-1660  1430-1485  1400-1400
-   *   quiz         2665-2820  2440-2620  2085-2160  1885-2010  1710-1785  1565-1615
-   * Laboratuvar 588 px'te basamak yapar: çizim 520 px'ten darken daha yüksek bir
-   * orana geçer ve çizimin iki yanında 68 px pay vardır; kademe sınırı bu yüzden
-   * 36,75rem'dir. Quiz 360-390 px arasında basamak yapar (seçenek metinleri birer satır
-   * kısalır), ama basamağın yeri yazı tipine göre değişir: dar yazı tipinde 375 px'te
-   * 2135'e iner, geniş yazı tipi 380 px'e dek 2520'de kalır. O aralık (en yaygın telefon
-   * genişliği 375 px oradadır) iki ara kademeyle geçilir; her biri iki yazı tipinin ortasıdır.
-   * Kademeler ölçülenin biraz altında tutulur: fazla ayrılan yer adayla birlikte
-   * geri alınır ve hedefi ekranın üst kenarının (geniş ekranda yapışkan başlığın)
-   * ardına çeker; eksik ayrılan ise hedefi yalnızca biraz aşağıda bırakır.
-   * Adaların yerleşimi değişirse `tests/e2e/site-layout.spec.ts` ve
-   * `tests/e2e/layout-robustness.spec.ts` uyarır.
+   * Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır; laboratuvarı ve quizi
+   * farklı olan her kavramda da başkadır. Bu yüzden değerler burada durmaz: kavramın
+   * ölçülmüş değerleri (`src/data/island-reserve.json`, `pnpm reserve` yazar) satır içi
+   * `--reserve-0` … `--reserve-7` özellikleriyle gelir, aşağıdaki sabit kademeler de
+   * genişliğe göre birini seçer. Kademe sınırları `RESERVE_WIDTHS` ile aynıdır
+   * (px / 16); eşleşmeyi `tests/unit/reserve.test.ts` denetler. Ölçülmemiş kavramda
+   * özellik yoktur ve ayrılan yer 0 olur.
+   *
+   * Değer, ilk ziyaretteki (kapı kilitli) adanın dar ve geniş birer sistem yazı tipiyle
+   * ölçülen yüksekliklerinin ortalamasının biraz altındadır: fazla ayrılan yer adayla
+   * birlikte geri alınır ve hedefi ekranın üst kenarının (geniş ekranda yapışkan
+   * başlığın) ardına çeker; eksik ayrılan ise hedefi yalnızca biraz aşağıda bırakır.
+   * İki kademe arasındaki genişliklerde alttaki kademenin değeri geçerlidir. Adaların
+   * yerleşimi değişirse `tests/e2e/site-layout.spec.ts` ve
+   * `tests/e2e/layout-robustness.spec.ts` hangi kavramın, hangi adanın ve hangi
+   * genişliğin yeniden ölçülmesi gerektiğini söyler.
    */
-  .lab-slot {
-    --reserve: 118rem;
-  }
-
+  .lab-slot,
   .quiz-fallback {
-    --reserve: 165rem;
+    --reserve: var(--reserve-0, 0);
   }
 
   @media (min-width: 22.5rem) {
-    .lab-slot {
-      --reserve: 106rem;
-    }
-
+    .lab-slot,
     .quiz-fallback {
-      --reserve: 150rem;
+      --reserve: var(--reserve-1, 0);
     }
   }
 
-  @media (min-width: 23rem) {
+  @media (min-width: 23.4375rem) {
+    .lab-slot,
     .quiz-fallback {
-      --reserve: 145rem;
+      --reserve: var(--reserve-2, 0);
     }
   }
 
-  @media (min-width: 24rem) {
+  @media (min-width: 25.75rem) {
+    .lab-slot,
     .quiz-fallback {
-      --reserve: 132rem;
+      --reserve: var(--reserve-3, 0);
     }
   }
 
-  @media (min-width: 26.25rem) {
-    .lab-slot {
-      --reserve: 100rem;
-    }
-  }
-
-  @media (min-width: 28rem) {
+  @media (min-width: 30rem) {
+    .lab-slot,
     .quiz-fallback {
-      --reserve: 118rem;
+      --reserve: var(--reserve-4, 0);
     }
   }
 
-  @media (min-width: 35rem) {
+  @media (min-width: 37.5rem) {
+    .lab-slot,
     .quiz-fallback {
-      --reserve: 106rem;
-    }
-  }
-
-  @media (min-width: 36.75rem) {
-    .lab-slot {
-      --reserve: 88rem;
+      --reserve: var(--reserve-5, 0);
     }
   }
 
   @media (min-width: 48rem) {
+    .lab-slot,
     .quiz-fallback {
-      --reserve: 98rem;
+      --reserve: var(--reserve-6, 0);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .lab-slot,
+    .quiz-fallback {
+      --reserve: var(--reserve-7, 0);
     }
   }
 

@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "icons": "node scripts/generate-icons.mjs",
+    "reserve": "node scripts/measure-reserve.mjs",
     "verify": "pnpm check && pnpm test && pnpm build"
   },
   "dependencies": {

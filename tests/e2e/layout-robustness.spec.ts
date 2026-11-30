@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './support/test';
+import { RESERVE_WIDTHS } from '@/lib/layout/reserve-ladder';
 import {
   answerQuizWrongOf,
   BERNOULLI,
@@ -536,9 +537,10 @@ test.describe('adalar için ayrılan yer', () => {
     page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
 
   // Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır: ayrılan yer genişliğe göre kademelidir
-  // ve her kademe kendi genişliğinde sınanır.
+  // ve her kademe kendi genişliğinde sınanır. Genişlikler şablonun okuduğu merdivenden gelir:
+  // sınanmayan bir kademe eklenemez.
   for (const concept of CONCEPTS) {
-    for (const width of [360, 375, 412, 480, 600, 1280]) {
+    for (const width of RESERVE_WIDTHS) {
       test(`${concept.key}: ${width} px: yedek içerik, canlanan adanın kaplayacağı yüksekliği ayırır`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         // Ada betikleri bekletilir: önce yedek içerik ölçülür.
