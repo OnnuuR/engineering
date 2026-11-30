@@ -41,6 +41,51 @@ const cards = (quizItem: Record<string, unknown> = {}) => ({
   selfExplainPrompt: 'Kendi cümlenle yaz.',
 });
 
+/** Şemadan geçen en küçük kavram: her zorunlu alan bir kez. */
+const concept = (overrides: Record<string, unknown> = {}) => ({
+  canonical_id: 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure',
+  short_id: 'h2Kp9wRt',
+  title: 'Hidrostatik Basınç',
+  seo_title: 'Hidrostatik Basınç',
+  description: 'Durgun bir sıvıda basınç derinlikle nasıl değişir? Simülasyon ve çözümlü örnekle öğren.',
+  hook: 'Tabana gelen kuvvet neye bağlıdır?',
+  topic: 'makine/akiskanlar-mekanigi/akiskan-statigi',
+  tier: 'A',
+  level: 1,
+  estimated_minutes: 20,
+  predict: {
+    prompt: 'Su tabanı hangi kuvvetle iter?',
+    options: [
+      { id: 'agirlik', label: 'Ağırlığı kadar', feedback: 'Hayır.' },
+      { id: 'fazla', label: 'Ağırlığından fazla', correct: true, feedback: 'Evet.' },
+    ],
+  },
+  formulas: [{ id: 'temel', label: 'Temel bağıntı', latex: 'p = \\rho g h' }],
+  assumptions: ['Sıvı durgundur.'],
+  derivation: [{ title: 'Denge', text: 'Dilim dengededir.' }],
+  breaks: [{ condition: 'Sıvı ivmeleniyorsa', why: 'Denge bozulur.' }],
+  applications: [{ id: 'baraj', title: 'Baraj', description: 'Gövde dipte kalındır.', verdict: 'genuine' }],
+  worked: {
+    title: 'Depo',
+    intro: 'Bir depo düşün.',
+    steps: [
+      { title: 'Basınç', text: 'Önce basınç.' },
+      { title: 'Kuvvet', text: 'Sonra kuvvet.' },
+    ],
+    faded: {
+      title: 'Sıra sende',
+      prompt: 'Aynı depo, başka sıvı.',
+      given: { h: 10 },
+      fields: [{ id: 'p', label: 'Taban basıncı', quantity: 'pBottom', hint: 'ρgh' }],
+    },
+  },
+  sources: [{ title: 'Akışkanlar Mekaniği' }],
+  status: 'review',
+  updated: '2026-11-30',
+  version: 1,
+  ...overrides,
+});
+
 /** Zod şema ağacının, içinde gezinmek için gereken kadarı (`_zod.def`: Zod'un şema tanımı). */
 interface SchemaNode {
   _zod: {
@@ -81,6 +126,7 @@ describe('içerik şeması', () => {
   it('geçerli örnekleri kabul eder', () => {
     expect(schemaOf('misconceptions').safeParse(misconception()).success).toBe(true);
     expect(schemaOf('cards').safeParse(cards()).success).toBe(true);
+    expect(schemaOf('concepts').safeParse(concept()).success).toBe(true);
   });
 
   it('yanlış yazılmış isteğe bağlı anahtarı sessizce atmaz', () => {
@@ -136,6 +182,48 @@ describe('içerik şeması', () => {
     });
     expect(schemaOf('cards').safeParse(sticky(atLimit)).success).toBe(true);
     expect(schemaOf('cards').safeParse(sticky(`${atLimit}.`)).success).toBe(false);
+  });
+
+  it('seçenek etiketinde de değer ile birim ayrılmaz', () => {
+    // Etiket düğmenin içinde satır kırar: "29" bir satırın sonunda, "kN" ötekinin başında kalabilirdi.
+    const page = schemaOf('concepts').parse(
+      concept({
+        predict: {
+          prompt: 'Su tabanı hangi kuvvetle iter?',
+          options: [
+            { id: 'agirlik', label: 'Yaklaşık 29 kN: su, tabanı ağırlığı kadar iter', feedback: 'Hayır.' },
+            { id: 'fazla', label: 'Yaklaşık 118 kN: ağırlığının 4 katı', correct: true, feedback: 'Evet.' },
+          ],
+        },
+      }),
+    );
+    expect(page).toMatchObject({
+      predict: {
+        options: [
+          { label: 'Yaklaşık 29\u202fkN: su, tabanı ağırlığı kadar iter' },
+          { label: 'Yaklaşık 118\u202fkN: ağırlığının 4 katı' },
+        ],
+      },
+    });
+
+    // Quiz seçenekleri ile görevden önceki tahmin sorusunun seçenekleri aynı şemayı kullanır.
+    const [first, ...rest] = cards().quiz;
+    const deck = schemaOf('cards').parse({
+      ...cards(),
+      quiz: [
+        {
+          ...first,
+          options: [
+            { id: 'a', label: "19,62 kPa'dan az; boru dar" },
+            { id: 'b', label: 'p ≥ 2 atm' },
+          ],
+        },
+        ...rest,
+      ],
+    });
+    expect(deck).toMatchObject({
+      quiz: [{ options: [{ label: "19,62\u202fkPa'dan az; boru dar" }, { label: 'p\u00a0≥\u00a02\u202fatm' }] }, {}, {}, {}],
+    });
   });
 
   describe('kaynaklar', () => {

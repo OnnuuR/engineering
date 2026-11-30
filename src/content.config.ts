@@ -119,7 +119,8 @@ const condition = z.union([
   z.strictObject({ quantity: z.string(), op: z.literal('is'), value: z.union([z.boolean(), z.string()]) }),
 ]);
 
-const choiceOption = z.strictObject({ id: z.string(), label: z.string() });
+/** Quiz maddesinin ve görevden önceki tahmin sorusunun seçeneği. Etiket düğmenin içinde satır kırar. */
+const choiceOption = z.strictObject({ id: z.string(), label: prose() });
 
 const challenge = z.strictObject({
   id: z.string(),
@@ -211,7 +212,7 @@ const concepts = defineCollection({
         .array(
           z.strictObject({
             id: z.string(),
-            label: z.string(),
+            label: prose(),
             correct: z.boolean().default(false),
             feedback: prose(),
             misconception: reference('misconceptions').optional(),
