@@ -615,27 +615,18 @@ const jsonLd = JSON.stringify({
    * Bağlantılar sığmayınca şerit yana kayar (768 px'te "Quiz" ve "Akılda kalsın" ekranın
    * dışındadır) ve görünen son bağlantı kenarda temiz biter: devamı olduğu anlaşılmaz.
    * Kaydırılabilen yönün kenarı solar; yönleri sayfa betiği işaretler (`data-more-start`,
-   * `data-more-end`). Betik yoksa şerit eskisi gibidir.
+   * `data-more-end`) ve solan genişliği kenardaki bağlantıya göre yazar (`--fade-start`,
+   * `--fade-end`). Solma kenara yaklaştıkça hızlanır: bağlantının çoğu belirgin biçimde soluktur.
+   * Betik yoksa şerit eskisi gibidir.
    */
-  .toc ul {
-    --fade-start: 0px;
-    --fade-end: 0px;
-  }
-
-  .toc ul[data-more-start] {
-    --fade-start: 2.5rem;
-  }
-
-  .toc ul[data-more-end] {
-    --fade-end: 2.5rem;
-  }
-
   .toc ul:is([data-more-start], [data-more-end]) {
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 var(--fade-start),
-      #000 calc(100% - var(--fade-end)),
+      rgb(0 0 0 / 0.35) calc(var(--fade-start, 0px) * 0.6),
+      #000 var(--fade-start, 0px),
+      #000 calc(100% - var(--fade-end, 0px)),
+      rgb(0 0 0 / 0.35) calc(100% - var(--fade-end, 0px) * 0.6),
       transparent
     );
   }

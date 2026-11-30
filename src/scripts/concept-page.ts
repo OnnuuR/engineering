@@ -34,15 +34,36 @@ function parseJson<T>(raw: string | undefined, fallback: T): T {
   }
 }
 
+/** Solan kenarın en dar hâli [px]: kenardaki bağlantı ancak görünüyorsa da kenar belli olsun. */
+const FADE_MIN_PX = 40;
+/** Solan kenar şeridin bu kesrinden geniş olmaz; iki yan birden solarken ortası okunur kalır. */
+const FADE_MAX_SHARE = 0.4;
+
 /**
- * Yana kayan şeridin hangi yönde devamı olduğunu işaretler; stil o kenarı soldurur. Kaydırınca ve
- * şeridin boyu değişince (pencere, döndürme) yeniden hesaplanır; sığan şeritte işaret kalmaz.
+ * Yana kayan şeridin hangi yönde devamı olduğunu işaretler; stil o kenarı soldurur. Solan kısım,
+ * kenarda görünen son (ya da ilk) bağlantının başından kenara kadardır: bağlantının çoğu solar,
+ * şeridin orada bitmediği belli olur. Yalnızca kenarın son iki harfini soldurmak (2,5rem) şeridi
+ * bitmiş gösteriyordu. Kaydırınca ve şeridin boyu değişince (pencere, döndürme) yeniden hesaplanır;
+ * sığan şeritte işaret kalmaz.
  */
 function markOverflowEdges(strip: HTMLElement): void {
   const update = (): void => {
     const hidden = strip.scrollWidth - strip.clientWidth;
-    strip.toggleAttribute('data-more-start', strip.scrollLeft > 1);
-    strip.toggleAttribute('data-more-end', hidden - strip.scrollLeft > 1);
+    const moreStart = strip.scrollLeft > 1;
+    const moreEnd = hidden - strip.scrollLeft > 1;
+    strip.toggleAttribute('data-more-start', moreStart);
+    strip.toggleAttribute('data-more-end', moreEnd);
+
+    const edge = strip.getBoundingClientRect();
+    const links = Array.from(strip.querySelectorAll('a'), (link) => link.getBoundingClientRect());
+    const fade = (visible: number): string =>
+      `${Math.round(Math.min(Math.max(visible, FADE_MIN_PX), edge.width * FADE_MAX_SHARE))}px`;
+    // Kenarda görünen bağlantı: en az en dar solma kadarı şeridin içinde. Kenara yalnızca iç payı
+    // değen bir sonraki bağlantı sayılmaz; yoksa solma yine yazısız bir şeride düşerdi.
+    const first = links.find((link) => link.right > edge.left + FADE_MIN_PX);
+    const last = links.findLast((link) => link.left < edge.right - FADE_MIN_PX);
+    strip.style.setProperty('--fade-start', moreStart && first ? fade(first.right - edge.left) : '0px');
+    strip.style.setProperty('--fade-end', moreEnd && last ? fade(edge.right - last.left) : '0px');
   };
   strip.addEventListener('scroll', update, { passive: true });
   new ResizeObserver(update).observe(strip);

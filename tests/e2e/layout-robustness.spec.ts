@@ -256,32 +256,52 @@ test.describe('yapışkan çubuklar', () => {
   }
 
   // 768 px'te içindekiler şeridi yana kayar; son görünen bağlantı kenarda temiz bitse devamı
-  // olduğu anlaşılmazdı. Kaydırılabilen yönün kenarı solar; sığan şeritte kenar solmaz.
-  test('içindekiler şeridi sığmayınca kaydırılabilen yönün kenarı solar', async ({ page }) => {
-    /** Solan kenarlar: şeridin maskesindeki saydam uçların genişliği. */
-    const fades = () =>
-      page.locator('.toc ul').evaluate((list) => {
-        const style = getComputedStyle(list);
-        return {
-          start: style.getPropertyValue('--fade-start').trim(),
-          end: style.getPropertyValue('--fade-end').trim(),
-          masked: style.maskImage !== 'none',
-        };
-      });
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto(BERNOULLI.url);
-    const list = page.locator('.toc ul');
-    expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(40);
-    await expect.poll(fades).toEqual({ start: '0px', end: '2.5rem', masked: true });
+  // olduğu anlaşılmazdı. Kaydırılabilen yönün kenarı solar: kenarda görünen bağlantının başından
+  // kenara kadar, en az 40 px (yalnızca son iki harfi soldurmak yetmiyordu). Sığan şeritte kenar solmaz.
+  for (const concept of CONCEPTS) {
+    test(`${concept.key}: içindekiler şeridi sığmayınca kaydırılabilen yönün kenarındaki bağlantı solar`, async ({ page }) => {
+      /** Solan kenarlar ve kenarlarda görünen bağlantıların şeridin içinde kalan genişliği [px]. */
+      const edges = () =>
+        page.locator('.toc ul').evaluate((list) => {
+          const style = getComputedStyle(list);
+          const box = list.getBoundingClientRect();
+          const links = [...list.querySelectorAll('a')].map((link) => link.getBoundingClientRect());
+          // Kenarda görünen bağlantı: en az 40 px'i şeridin içinde.
+          const first = links.find((link) => link.right > box.left + 40);
+          const last = links.findLast((link) => link.left < box.right - 40);
+          return {
+            start: parseFloat(style.getPropertyValue('--fade-start')) || 0,
+            end: parseFloat(style.getPropertyValue('--fade-end')) || 0,
+            firstShown: first ? Math.min(first.right, box.right) - box.left : 0,
+            lastShown: last ? box.right - Math.max(last.left, box.left) : 0,
+            masked: style.maskImage !== 'none',
+            /** Solan kenarın üst sınırı: şeridin %40'ı */
+            cap: 0.4 * box.width,
+          };
+        });
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await page.goto(concept.url);
+      const list = page.locator('.toc ul');
+      expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(40);
 
-    await list.evaluate((element) => element.scrollTo({ left: element.scrollWidth, behavior: 'instant' }));
-    await expect.poll(fades).toEqual({ start: '2.5rem', end: '0px', masked: true });
+      // Başta: yalnızca sondaki kenar, sondaki bağlantının en az 40 px'i ve neredeyse tamamı solar.
+      await expect.poll(async () => (await edges()).end).toBeGreaterThanOrEqual(40);
+      let seen = await edges();
+      expect(seen).toMatchObject({ start: 0, masked: true });
+      expect(seen.end).toBeGreaterThanOrEqual(Math.min(seen.lastShown, seen.cap) - 1);
 
-    // Şerit sığınca (geniş ekran ya da döndürülen tablet) hiçbir kenar solmaz.
-    await page.setViewportSize({ width: 1280, height: 800 });
-    expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
-    await expect.poll(fades).toEqual({ start: '0px', end: '0px', masked: false });
-  });
+      await list.evaluate((element) => element.scrollTo({ left: element.scrollWidth, behavior: 'instant' }));
+      await expect.poll(async () => (await edges()).end).toBe(0);
+      seen = await edges();
+      expect(seen.start).toBeGreaterThanOrEqual(Math.max(40, Math.min(seen.firstShown, seen.cap) - 1));
+      expect(seen.masked).toBe(true);
+
+      // Şerit sığınca (geniş ekran ya da döndürülen tablet) hiçbir kenar solmaz.
+      await page.setViewportSize({ width: 1280, height: 800 });
+      expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      await expect.poll(edges).toMatchObject({ start: 0, end: 0, masked: false });
+    });
+  }
 
   // Çubuklar yarı saydamdır; bulanıklık olmazsa altlarından kayan metin etiketlerine karışır.
   // Derleme, bildirimi tarayıcının tanımadığı önekli biçime indirgerse hesaplanan değer `none` olur.
