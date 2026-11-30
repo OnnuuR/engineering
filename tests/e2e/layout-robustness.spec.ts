@@ -4,6 +4,7 @@ import {
   answerQuizWrongOf,
   BERNOULLI,
   CONCEPTS,
+  HIDROSTATIK,
   islandsSettled,
   predictOn,
   slider,
@@ -376,6 +377,41 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
         expect(spill).toEqual([]);
       });
     }
+  }
+
+  // Görev sorusunun seçenekleri dar sütunda sözcük içinden bölünüyordu ("ka / tın / a"). Sayfa
+  // yana taşmasın diye seçenek daralabilir; bölünmemesi için görev kutusu ona yer açar.
+  for (const { concept, width } of [
+    { concept: BERNOULLI, width: 320 },
+    { concept: HIDROSTATIK, width: 360 },
+  ]) {
+    test(`${concept.key}: ${width} px, yazı %200: görev sorusunun seçenekleri sözcük içinden bölünmez`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(concept.url);
+      await islandsSettled(page);
+      await enlargeText(page, 200);
+      await predictOn(page, concept);
+      const chips = page.locator('.challenges .ask-options button');
+      expect(await chips.count()).toBeGreaterThan(2);
+      const broken = await chips.evaluateAll((buttons) =>
+        buttons.flatMap((button) => {
+          const words: string[] = [];
+          const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+            for (const match of node.data.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(node, match.index);
+              range.setEnd(node, match.index + match[0].length);
+              const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+              if (lines.size > 1) words.push(match[0]);
+            }
+          }
+          return words;
+        }),
+      );
+      expect(broken).toEqual([]);
+      await expectNoSidewaysScroll(page, 'görev soruları');
+    });
   }
 
   for (const path of ['/makine/', COURSE, ...CONCEPTS.map((concept) => concept.topicUrl)]) {

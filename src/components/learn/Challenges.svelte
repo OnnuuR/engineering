@@ -312,6 +312,8 @@
   }
 
   li {
+    /* Sorgu kabı: dar görev kutusunda soru, numaranın altına da yayılır (aşağıda). */
+    container: task / inline-size;
     display: flex;
     gap: 0.8rem;
     margin: 0;
@@ -376,8 +378,8 @@
 
   .chip {
     /* Esnek kutunun çocuğu en uzun sözcüğünden dar olamaz; cümle uzunluğundaki seçenek iki kat
-       yazıda ("ağırlığının") sütunu, onunla birlikte sayfayı yana taşırır. `min-width: 0` ile daralır
-       ve sözcük içinden bölünür. */
+       yazıda ("ağırlığının") sütunu, onunla birlikte sayfayı yana taşırır. `min-width: 0` sayfayı
+       korur; sözcüğün bölünmemesi için seçeneklere yer aşağıdaki kuralla açılır. */
     min-width: 0;
     min-height: 2.75rem;
     padding: 0.3rem 0.85rem;
@@ -387,6 +389,25 @@
     font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  /*
+   * Büyütülmüş yazıda görev kutusunun metin sütunu, numara dairesi ve aralığıyla birlikte, en uzun
+   * seçenek sözcüğünden ("katına", "ağırlığının") dar kalıyordu: seçenekler sözcük içinden üç dört
+   * satıra bölünüyordu. Kutu dar olunca metin numaranın altından başlar ve kutunun bütün genişliğini
+   * kullanır; seçenekler tam genişlikte alt alta dizilir, iç payları küçülür. Eşik `em` iledir:
+   * varsayılan yazıda en dar telefonda (320 px) da kutu eşikten geniştir ve görünüm değişmez.
+   */
+  @container task (max-width: 12em) {
+    .body {
+      margin-inline-start: calc(-1.75rem - 0.8rem);
+      padding-top: calc(1.75rem + 0.5rem);
+    }
+
+    .chip {
+      flex: 1 1 100%;
+      padding-inline: 0.6rem;
+    }
   }
 
   .chip:hover:not([aria-disabled='true']) {
