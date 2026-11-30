@@ -128,11 +128,15 @@ test.describe('hareket azaltılmış', () => {
       })
       .toBe(true);
 
+    // Soru depoları adıyla anar ve sorduğu şeyin öznesini söyler; azalan su miktarını figür gösterir.
+    const prompt = gate.locator('.prompt');
+    await expect(prompt).toContainText('İki deponun tabanı aynı');
+    await expect(prompt).toContainText(/Sağdaki su tabanı kaç kN ile iter\?$/);
     // Düzeneği figür anlattığı için soru kısadır: 360 px'te en çok altı, 320 px'te en çok sekiz satır.
     const promptLines = () =>
-      gate.locator('.prompt').evaluate((prompt) => {
+      prompt.evaluate((element) => {
         const range = document.createRange();
-        range.selectNodeContents(prompt);
+        range.selectNodeContents(element);
         return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
       });
     await expect.poll(promptLines).toBeLessThanOrEqual(6);
