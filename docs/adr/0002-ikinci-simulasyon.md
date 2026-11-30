@@ -46,6 +46,8 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 **Etiketlerin yeri sabit.** Çakışmayı önleyen bir mantık yoktur; her etiketin yeri en uzun yazısına göre seçildi ve uçtan uca bir test bunu beş genişlikte, uç durumlarda sınar. Dar sahnede yalnızca görevlerin dayandığı etiketler çizilir (F, W, F/W, taban basıncı, h, V, "1 atm"), ayrıca sıvının adı ve cetvelin iki ucu: öğrenci kaydırıcıyı oynatırken okuma tablosuna inemez, sıvının seçimi de "Gelişmiş" altında kapalı kalabilir. 760 px'ten geniş sahnede bileşim ortadaki 760 px'lik bir banda yerleşir; bölgeler sahnenin kesirleriyle yayılsa depo, üçgen ve sütunlar birbirinden kopardı.
 
+**Kapının figürü, tezgâhta önizleme yok.** Sorunun düzeneği (dik çeperli depo ve ilk metresinden yukarısı ince boru olan depo) ilk sürümde 14 satırlık bir cümleydi; kilitli tezgâhta kesikli çizilen boru da bulanıklığın ve kilit iletisinin altında seçilmiyordu. Kapı artık isteğe bağlı bir figür taşır: içerikteki `predict.figure` anahtarı `src/components/learn/gate-figures/index.ts` kaydındaki durağan bir SVG bileşenine çözülür, doğrulayıcı bilinmeyen anahtarı derleme hatası sayar. Aynı bileşen şablonun JavaScript'siz kapısında ve canlanan kapıda çizilir; canlanırken yeri değişmez. Figür yalnızca sorunun verdiklerini (iki ağırlık) taşır, sağdaki tabanın kuvveti bir soru işaretidir. Figürsüz kavramın kapısı eskisi gibidir.
+
 ## Bilinçli olarak dokunulmayanlar
 
 - **Gösteri sözleşmesi.** Gösteri tek bir sayısal parametreyi tek bir hedefe kaydırır. Deponun şekli bu yüzden bir sayıdır (üst bölümün kesit alanı), seçenek değil.

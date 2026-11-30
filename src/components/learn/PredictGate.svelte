@@ -1,5 +1,6 @@
 <script lang="ts">
   import AnswerMark from './AnswerMark.svelte';
+  import GateFigure from './GateFigure.svelte';
   import type { PredictConfig } from './types';
 
   /**
@@ -34,6 +35,10 @@
     <span class="eyebrow">{answered ? 'Tahminin' : 'Önce tahmin et'}</span><span class="sr-only">:</span>
     <span class="prompt">{predict.prompt}</span>
   </legend>
+
+  {#if predict.figure}
+    <GateFigure name={predict.figure} />
+  {/if}
 
   <div class="options" class:stacked>
     {#each predict.options as option (option.id)}

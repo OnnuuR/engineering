@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import ConceptLab from '@/components/learn/ConceptLab.svelte';
 import FadedExample from '@/components/learn/FadedExample.svelte';
+import GateFigure from '@/components/learn/GateFigure.svelte';
 import Quiz from '@/components/learn/Quiz.svelte';
 import type { FadedField, QuizItemView } from '@/components/learn/types';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
@@ -251,12 +252,15 @@ const jsonLd = JSON.stringify({
             demo={simConfig.demo}
             predict={{
               prompt: data.predict.prompt,
+              // Figürsüz kapının adaya giden verisi eskisi gibidir: boş bir `figure` anahtarı da taşımaz.
+              ...(data.predict.figure && { figure: data.predict.figure }),
               options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
             }}
             challenges={simConfig.challenges}
           >
             <div slot="fallback" class="lab-fallback">
               <p class="prompt">{data.predict.prompt}</p>
+              {data.predict.figure && <GateFigure name={data.predict.figure} />}
               <p class="muted small">
                 Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
               </p>

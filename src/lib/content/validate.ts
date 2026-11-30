@@ -30,7 +30,7 @@ export interface ConceptForValidation {
   status: 'draft' | 'review' | 'published';
   reviewedBy: string[];
   requires: string[];
-  predict: { options: { id: string; correct: boolean; misconception?: Ref }[] };
+  predict: { figure?: string; options: { id: string; correct: boolean; misconception?: Ref }[] };
   sim?: {
     component: string;
     defaults: Record<string, ParamValue>;
@@ -73,6 +73,8 @@ export interface ValidationContext {
   knownConceptIds: ReadonlySet<string>;
   /** Kayıtlı yanılgı kimlikleri */
   knownMisconceptionIds: ReadonlySet<string>;
+  /** Tahmin kapısı figürlerinin kayıtlı anahtarları (figürler Svelte bileşenidir; doğrulayıcı onları içe aktarmaz) */
+  knownGateFigures: ReadonlySet<string>;
 }
 
 /** Taksonominin, bağlantı kurallarının ihtiyaç duyduğu kadarı (koleksiyon girdileriyle aynı biçimde). */
@@ -371,6 +373,9 @@ export function validateConcept(
     if (option.misconception && !ctx.knownMisconceptionIds.has(option.misconception.id)) {
       errors.push(`predict.options.${option.id}: misconception "${option.misconception.id}" kayıtlı değil`);
     }
+  }
+  if (concept.predict.figure !== undefined && !ctx.knownGateFigures.has(concept.predict.figure)) {
+    errors.push(`predict.figure: "${concept.predict.figure}" kayıtlı bir kapı figürü değil`);
   }
   const correctCount = concept.predict.options.filter((o) => o.correct).length;
   if (correctCount !== 1) errors.push(`predict: tam olarak bir doğru seçenek olmalı (bulunan: ${correctCount})`);

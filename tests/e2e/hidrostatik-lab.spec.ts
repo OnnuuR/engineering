@@ -92,6 +92,36 @@ test.describe('hareket azaltılmış', () => {
     await expect(handle(page)).toHaveCount(0);
   });
 
+  test('kapının figürü sorunun iki deposunu gösterir, cevabı göstermez; soru telefonda kısa kalır', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(PAGE);
+    const gate = page.locator('.gate');
+    const figure = gate.getByRole('img');
+    await expect(figure).toHaveCount(1);
+    // Metin karşılığı figürün etiketlerini taşır; tabandaki kuvvet yalnızca soru işaretidir.
+    const name = (await figure.getAttribute('aria-label')) ?? '';
+    expect(name).toMatch(/118 kN/);
+    expect(name).toMatch(/29 kN/);
+    expect(name).toMatch(/soru işareti/);
+    const drawn = ((await figure.textContent()) ?? '').replace(/\s+/g, ' ');
+    expect(drawn).toMatch(/≈ 118 kN/);
+    expect(drawn).toMatch(/≈ 29 kN/);
+    expect(drawn).toContain('?');
+    // Figür ne çizimde ne metninde cevabı söyler: sağdaki taban için bir kuvvet ya da kat yoktur.
+    expect(`${name} ${drawn}`).not.toMatch(/4 kat|88|117,72|58,86/);
+
+    // Figür kapının sütununa sığar; düzeneği o anlattığı için soru en çok sekiz satırdır.
+    const [figureBox, gateBox] = await Promise.all([figure.boundingBox(), gate.boundingBox()]);
+    expect(figureBox!.x).toBeGreaterThanOrEqual(gateBox!.x);
+    expect(figureBox!.x + figureBox!.width).toBeLessThanOrEqual(gateBox!.x + gateBox!.width);
+    const lines = await gate.locator('.prompt').evaluate((prompt) => {
+      const range = document.createRange();
+      range.selectNodeContents(prompt);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    });
+    expect(lines).toBeLessThanOrEqual(8);
+  });
+
   for (const [answer, verdict] of [
     [HIDROSTATIK.gate.correct, 'Doğru tahmin.'],
     [HIDROSTATIK.gate.wrong, 'Yaygın bir tahmin, ama yanlış.'],

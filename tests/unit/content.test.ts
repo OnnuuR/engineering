@@ -94,6 +94,7 @@ const ctx: ValidationContext = {
   topicConceptIds: [ID],
   knownConceptIds: new Set([ID, 'me.fluid-mechanics.kinematics.continuity']),
   knownMisconceptionIds: new Set(['equal-transit-time', 'always-valid']),
+  knownGateFigures: new Set(['stepped-tank']),
 };
 
 const errorsOf = (c: ConceptForValidation, k: CardsForValidation | undefined = cards(), context = ctx) =>
@@ -134,6 +135,16 @@ describe('validateConcept', () => {
     expect(errorsOf(concept({ predict: { options: options('boyle-bir-yanilgi-yok') } }))).toEqual([
       'predict.options.artar: misconception "boyle-bir-yanilgi-yok" kayıtlı değil',
     ]);
+  });
+
+  it('tahmin kapısının figürü kayıtlı bir figür olmalı; figürsüz kapı da geçerlidir', () => {
+    const withFigure = (figure: string | undefined) => {
+      const base = concept();
+      return concept({ predict: { ...base.predict, figure } });
+    };
+    expect(errorsOf(withFigure(undefined))).toEqual([]);
+    expect(errorsOf(withFigure('stepped-tank'))).toEqual([]);
+    expect(errorsOf(withFigure('stepped-tnak'))).toEqual(['predict.figure: "stepped-tnak" kayıtlı bir kapı figürü değil']);
   });
 
   it('bilinmeyen simülasyonu ve simülasyonsuz Katman A kavramı reddeder', () => {

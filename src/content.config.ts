@@ -219,6 +219,12 @@ const concepts = defineCollection({
 
     predict: z.strictObject({
       prompt: prose(),
+      /**
+       * Sorunun düzeneğini gösteren durağan figür (`src/components/learn/gate-figures/index.ts`
+       * içindeki anahtar). Uzun bir düzeneği yalnızca sözle anlatmak yerine gösterir; cevabı
+       * göstermemelidir. Bilinmeyen anahtar derleme hatasıdır.
+       */
+      figure: z.string().optional(),
       options: z
         .array(
           z.strictObject({

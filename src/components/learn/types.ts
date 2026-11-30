@@ -12,6 +12,8 @@ export interface PredictOption {
 
 export interface PredictConfig {
   prompt: string;
+  /** Sorunun düzeneğini gösteren durağan figürün anahtarı (`gate-figures/index.ts`) */
+  figure?: string;
   options: PredictOption[];
 }
 

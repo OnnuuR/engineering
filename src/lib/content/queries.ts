@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { GATE_FIGURES } from '@/components/learn/gate-figures';
 import { findCycle, topologicalOrder } from './graph';
 import { DEFAULT_LOCALE, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from './paths';
 import { validateConcept, validateTaxonomy } from './validate';
@@ -218,6 +219,7 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
       topicConceptIds: topic?.data.concepts.map((c) => c.canonical_id) ?? [],
       knownConceptIds,
       knownMisconceptionIds: new Set(misconceptionsById.keys()),
+      knownGateFigures: new Set(Object.keys(GATE_FIGURES)),
     });
     problems.push(...errors.map((e) => `${where}: ${e}`));
 
