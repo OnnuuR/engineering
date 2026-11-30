@@ -5,6 +5,7 @@ import {
   areaToWidth,
   barHeight,
   computeLayout,
+  labelAnchors,
   levelToY,
   stageHeight,
   WALL_WIDTH,
@@ -34,7 +35,14 @@ import {
   type HydrostaticParams,
 } from '@/lib/sim/hydrostatic.sim';
 import { controlGrid, sliderValues } from './support/hydrostatic-grid';
-import { RecordedPath, recordingCanvas, type DrawnShape, type DrawnText, type Recording } from './support/recording-canvas';
+import {
+  DEJAVU_ADVANCE,
+  RecordedPath,
+  recordingCanvas,
+  type DrawnShape,
+  type DrawnText,
+  type Recording,
+} from './support/recording-canvas';
 
 const THEME: Theme = {
   text: '#e8edf7',
@@ -51,6 +59,7 @@ const THEME: Theme = {
   bad: '#ff7b7b',
 };
 
+const WALL_NAME = { roof: 'tavan', ledge: 'basamak' } as const;
 const DEFAULTS: HydrostaticParams = { fluid: 'water', h: 6, a2: 2 };
 const layoutFor = (width: number): Layout => computeLayout(width, stageHeight(width));
 const PHONE = layoutFor(300);
@@ -290,7 +299,7 @@ describe('sahnenin çizimi', () => {
   });
 
   it('A₂ bütün aralığında değişirken B bölgesine ve F sütununa (altındaki satırlar dahil) çizilen hiçbir şey değişmez; W sütunu ve sıvının sınırı değişir', () => {
-    // 520 ve 600: farkın adının W'nin altına sığmadığı en dar geniş sahneler.
+    // 520 ve 600: sütunların farkın adına yer açmak için sola kaydığı en dar geniş sahneler.
     for (const layout of [layoutFor(260), PHONE, layoutFor(520), layoutFor(600), WIDE]) {
       for (const h of [1, 6, 12]) {
         const first = draw(layout, { h, a2: AREAS[0] as number });
@@ -484,19 +493,52 @@ describe('sahnenin çizimi', () => {
       for (const text of ['49,05 kPa', 'basamaktaki sıvı', 'basamak', '98,10 kN']) expect(ledge).toContain(text);
     });
 
-    it("farkın adı ve değeri W'nin altında, bileşimin sağ kenarına yaslıdır; sığmayan sahnede yazılmaz", () => {
-      for (const layout of [layoutFor(520), layoutFor(600), layoutFor(700), WIDE]) {
-        const recording = draw(layout, { h: 12, a2: 4.5 });
-        const drawn = [/^basamak$/, /^269,78\skN$/].map((text) => recording.texts.find((candidate) => text.test(candidate.text)));
-        const between = (layout.forceBarX + layout.barWidth + layout.weightBarX) / 2;
-        for (const text of drawn) if (text) expect(text.left, `${layout.width} px`).toBeGreaterThanOrEqual(between);
-        // Değer, W'nin altındaki satırda bileşimin sağ kenarında biter.
-        if (drawn[1]) expect(drawn[1].right).toBeCloseTo(layout.composition.right - 6, 6);
-        expect(drawn.every(Boolean) || drawn.every((text) => !text), `${layout.width} px: ad ile değer birlikte`).toBe(true);
+    it("farkın adı ve değeri her geniş sahnede, çeperin kuvveti varken yazılır: W'nin sol kenarından başlar, F'ye ve altına girmez, hiçbir yazıya değmez", () => {
+      // Sahnenin 520-1000 px genişlikleri, A₂'nin bütün aralığı, iki sıvı; DejaVu Sans genişliğinde ve
+      // ondan dörtte bir geniş yazı tipiyle (yer yetmeyince yazı küçülür, düşmez).
+      const widths = Array.from({ length: (1000 - 520) / 8 + 1 }, (_, index) => 520 + index * 8);
+      const failures: string[] = [];
+      for (const charWidth of [DEJAVU_ADVANCE, DEJAVU_ADVANCE * 1.25]) {
+        for (const width of widths) {
+          const layout = layoutFor(width);
+          const half = layout.fontSize / 2;
+          const wide = labelAnchors(layout).wide;
+          if (!wide) throw new Error(`${width} px: geniş sahnede yardımcı etiket yok`);
+          // F'nin sol kenarından W'nin sol kenarına, farkın iki satırının yüksekliğinde: burada hiçbir şey çizilmez.
+          const forbidden: Box = { left: layout.forceBarX, right: layout.weightBarX, top: wide.wallTag.y - half, bottom: wide.wallValue.y + half };
+          for (const fluid of ['water', 'gasoline'] as const) {
+            for (const h of [1.5, 6, 12]) {
+              for (const a2 of AREAS) {
+                const where = `${width} px, ${fluid}, h=${h}, A₂=${a2}, ${charWidth.toFixed(1)} px/karakter`;
+                const scene = sceneFor(layout, { fluid, h, a2 });
+                const { ctx, recording } = recordingCanvas(charWidth);
+                drawScene(ctx, scene);
+                const tag = recording.texts.find((text) => text.text === 'tavan' || text.text === 'basamak');
+                const value = recording.texts.find((text) => text.text === scene.labels.stepForce.value && text.top > layout.baseY);
+                // Taramada her durum için `expect` çağrısı testi dakikalarca uzatırdı: hatalar toplanır.
+                if (!scene.wall) {
+                  if (tag) failures.push(`${where}: çeperin kuvveti yokken "${tag.text}" yazıldı`);
+                  continue;
+                }
+                if (tag?.text !== WALL_NAME[scene.wall] || !value) {
+                  failures.push(`${where}: farkın adı ya da değeri çizilmedi`);
+                  continue;
+                }
+                if (Math.abs(value.left - layout.weightBarX) > 1e-9 || tag.left <= layout.weightBarX) failures.push(`${where}: W'nin sol kenarında başlamıyor`);
+                if (Math.max(tag.right, value.right) > layout.composition.right) failures.push(`${where}: bileşimden taşıyor`);
+                const intruders = [...recording.shapes, ...recording.texts].filter((item) => overlaps(item, forbidden));
+                if (intruders.length > 0) failures.push(`${where}: F ile W arasında ${intruders.length} çizim`);
+                for (const own of [tag, value]) {
+                  for (const other of recording.texts) {
+                    if (other !== tag && other !== value && overlaps(own, other)) failures.push(`${where}: "${own.text}" ile "${other.text}"`);
+                  }
+                }
+              }
+            }
+          }
+        }
       }
-      // Geniş sahnede yer vardır; en dar geniş sahnede yoktur.
-      expect(textsOf(draw(WIDE, { h: 12, a2: 4.5 }))).toContain('basamak');
-      expect(textsOf(draw(layoutFor(520), { h: 12, a2: 4.5 }))).not.toContain('basamak');
+      expect(failures).toEqual([]);
     });
 
     it('sütun notu sıvının adını değil "sıvı" der: benzinle de doğrudur', () => {

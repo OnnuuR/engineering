@@ -522,6 +522,23 @@ describe('etiketlerin sabit yerleri', () => {
     expect(anchors.weightName.x).toBeCloseTo(PHONE.weightBarX + PHONE.barWidth / 2, 10);
   });
 
+  it("geniş sahnede farkın iki satırı W'nin sol kenarından başlar ve DejaVu Sans'la sığar; sütunlar grafiğe değmez", () => {
+    // DejaVu Sans 12,5 px yarı kalın: renk anahtarıyla "basamak" 77,5 px, en uzun değer "269,78 kN" 71,4 px.
+    const DEJAVU_WIDEST = 77.5;
+    for (let width = 520; width <= 1000; width += 1) {
+      const layout = layoutFor(width);
+      const wide = labelAnchors(layout).wide;
+      if (!wide) throw new Error(`${width} px: geniş sahnede yardımcı etiket yok`);
+      const where = `${width} px`;
+      expect(wide.wallTag, where).toMatchObject({ x: layout.weightBarX, align: 'left' });
+      expect(wide.wallValue, where).toMatchObject({ x: layout.weightBarX, align: 'left' });
+      expect(wide.wallWidth, where).toBeGreaterThanOrEqual(DEJAVU_WIDEST);
+      expect(layout.weightBarX + wide.wallWidth, where).toBeLessThanOrEqual(layout.composition.right);
+      // Sola kayan sütunlar basınç grafiğine (ve en büyük basıncın üçgenine) değmez.
+      expect(layout.forceBarX, where).toBeGreaterThan(layout.chart.right);
+    }
+  });
+
   it('geniş sahnedeki yardımcı etiketler depoya, tutamaca ve grafiklere değmez', () => {
     for (const layout of LAYOUTS.filter((candidate) => !candidate.compact)) {
       const wide = labelAnchors(layout).wide;

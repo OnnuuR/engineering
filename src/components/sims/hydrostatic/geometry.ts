@@ -68,6 +68,14 @@ const BARS_RIGHT = 0.98;
 const BAR_MAX_WIDTH = 40;
 const BAR_WIDTH_SHARE = 0.08;
 const BAR_GAP = 8;
+/** Sütunların basınç grafiğine yaklaşabildiği en kısa uzaklık [px]. */
+const CHART_BAR_GAP = 8;
+/**
+ * Geniş sahnede farkın adı ile değerinin (iki satır) W sütununun sol kenarından başlayarak
+ * kapladığı genişlik [px]. Ölçüt, CI'daki ve yaygın yazı tiplerinin en genişi DejaVu Sans'tır:
+ * 12,5 px yarı kalın yazıda renk anahtarıyla "basamak" 77,5 px, en uzun değer "269,78 kN" 71,4 px.
+ */
+const WALL_TAG_WIDTH = 78;
 /** Sütunun en kısa boyu [px]: en küçük kuvvet de görünür kalır. */
 const BAR_MIN_HEIGHT = 3;
 
@@ -167,10 +175,20 @@ export function computeLayout(width: number, height: number): Layout {
   const left = (width - span) / 2;
   /** Bileşimin kesrinden sahnedeki x. */
   const at = (share: number): number => left + span * share;
+  const right = left + span;
   const axisX = at(TANK_AXIS);
-  const forceBarX = at(BARS_LEFT);
-  // En dar telefonda iki sütun ile aralarındaki boşluk bölgeye ancak sığar; sütun bölgeyi aşmaz.
-  const barWidth = Math.min(span * BAR_WIDTH_SHARE, BAR_MAX_WIDTH, (span * (BARS_RIGHT - BARS_LEFT) - BAR_GAP) / 2);
+  // Geniş sahnede W sütununun sol kenarından bileşimin sağ kenarındaki paya dek farkın adı ile
+  // değeri sığmalıdır. En dar geniş sahnelerde (yaklaşık 630 px'e kadar) sütunlar bu yüzden sola,
+  // grafiğe doğru kayar; yetmezse daralır. Telefonda bu etiket yoktur, sütunlar yerinde kalır.
+  const barsEnd = compact ? Infinity : right - EDGE_PAD - WALL_TAG_WIDTH;
+  const barWidth = Math.min(
+    span * BAR_WIDTH_SHARE,
+    BAR_MAX_WIDTH,
+    // En dar telefonda iki sütun ile aralarındaki boşluk bölgeye ancak sığar; sütun bölgeyi aşmaz.
+    (span * (BARS_RIGHT - BARS_LEFT) - BAR_GAP) / 2,
+    barsEnd - BAR_GAP - (at(CHART_RIGHT) + CHART_BAR_GAP),
+  );
+  const forceBarX = Math.min(at(BARS_LEFT), barsEnd - BAR_GAP - barWidth);
   const horizontal = metre * HORIZONTAL_EXAGGERATION;
   const widestHalf = (hydrostaticSim.range('a2', hydrostaticSim.defaults()).max / HYDRO_THICKNESS_M) * horizontal * 0.5;
   const baseHalf = (HYDRO_BASE_AREA_M2 / HYDRO_THICKNESS_M) * horizontal * 0.5;
@@ -178,7 +196,7 @@ export function computeLayout(width: number, height: number): Layout {
     width,
     height,
     compact,
-    composition: { left, right: left + span },
+    composition: { left, right },
     fontSize: compact ? 11 : 12.5,
     baseY,
     metre,
@@ -423,16 +441,14 @@ export interface LabelAnchors {
     /** Kesikli sütunun eksiği ya da fazlası ("eksik sıvı", "basamaktaki sıvı"), deponun üstünde */
     columnNote: LabelAnchor;
     /**
-     * Taralı farkın adı ve değeri, W sütununun altında, bileşimin sağ kenarına yaslı. Fark W'de
-     * çizilir; adı da onun altındadır, F sütununa ve altındaki satırlara girmez.
+     * Taralı farkın adı ve değeri, W sütununun altındaki iki satırda, W'nin sol kenarından başlar
+     * ve sağa uzar. Fark W'de çizilir; adı da onun altındadır, F sütununa ve altına hiç girmez.
+     * Yazı yerine göre sığdırılır, düşürülmez: bir A₂'de görünüp ötekinde kaybolmamalıdır.
      */
     wallTag: LabelAnchor;
     wallValue: LabelAnchor;
-    /**
-     * Farkın adının ve değerinin sol sınırı (iki sütunun arası). Yazı bu sınırı aşacak kadar
-     * genişse (en dar geniş sahnelerde) çizilmez: F sütunu her A₂'de aynı kalmalıdır.
-     */
-    wallLeft: number;
+    /** İki satırın en geniş olabileceği genişlik [px]: W'nin sol kenarından bileşimin sağ payına */
+    wallWidth: number;
   } | null;
 }
 
@@ -473,9 +489,9 @@ export function labelAnchors(layout: Layout): LabelAnchors {
             align: 'left',
           },
           columnNote: { x: axisX, y: band(0).y, align: 'center' },
-          wallTag: { x: composition.right - EDGE_PAD, y: below(1), align: 'right' },
-          wallValue: { x: composition.right - EDGE_PAD, y: below(2), align: 'right' },
-          wallLeft: (forceBarX + barWidth + weightBarX) / 2,
+          wallTag: { x: weightBarX, y: below(1), align: 'left' },
+          wallValue: { x: weightBarX, y: below(2), align: 'left' },
+          wallWidth: composition.right - EDGE_PAD - weightBarX,
         },
   };
 }

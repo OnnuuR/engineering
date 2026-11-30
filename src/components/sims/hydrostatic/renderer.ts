@@ -79,6 +79,8 @@ const HATCH_SPACING = 6;
  */
 const LEDGE_HATCH = { color: 'rgb(6 18 31 / 0.45)', spacing: 9 } as const;
 const SWATCH_GAP = 5;
+/** Sığmayan satırın yazı boyu bu adımlarla küçültülür [px]. */
+const FIT_STEP = 0.5;
 /** Tutamacın görünen çemberinin yarıçapı [px]; yüzey üçgeni çemberin dışında, yanında durur. */
 const GRIP_RADIUS = 13;
 const SURFACE_MARK_SIZE = 7;
@@ -462,6 +464,20 @@ function labelWidth(ctx: CanvasRenderingContext2D, parts: ReadonlyArray<string |
   return runWidths(ctx, toRuns(parts), fontSize).reduce((sum, width) => sum + width, 0);
 }
 
+/** Satırların hepsini `room` genişliğine sığdıran en büyük yazı boyu; en çok `size`, yarım piksellik adımlarla. */
+function fittingSize(
+  ctx: CanvasRenderingContext2D,
+  lines: ReadonlyArray<ReadonlyArray<string | TextPart>>,
+  size: number,
+  room: number,
+): number {
+  for (let fitted = size; fitted > FIT_STEP; fitted -= FIT_STEP) {
+    ctx.font = `600 ${fitted}px ${FONT}`;
+    if (lines.every((parts) => labelWidth(ctx, parts, fitted) <= room)) return fitted;
+  }
+  return FIT_STEP;
+}
+
 /**
  * Etiketi sabit yerine yazar. Parçalar ayrı ayrı çizilir: değer her zaman kendi `fillText`
  * çağrısıdır ve metni okuma tablosundaki hücreyle aynıdır (testler çağrıyı hücreyle karşılaştırır).
@@ -501,13 +517,13 @@ function drawLabels(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const pressure = alphaFor(highlight, 'static');
   const depth = alphaFor(highlight, 'elevation');
   const equation = (id: SceneQuantity): string[] => [`${labels[id].symbol} = `, labels[id].value];
-  const write = (anchor: LabelAnchor, parts: ReadonlyArray<string | TextPart>, color: string, alpha: number, halo = false) => {
+  const write = (anchor: LabelAnchor, parts: ReadonlyArray<string | TextPart>, color: string, alpha: number, halo = false, size = fontSize) => {
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    drawLabel(ctx, anchor, parts, fontSize, halo);
+    ctx.font = `600 ${size}px ${FONT}`;
+    drawLabel(ctx, anchor, parts, size, halo);
   };
 
-  ctx.font = `600 ${fontSize}px ${FONT}`;
   write(anchors.force, equation('force'), theme.staticColor, pressure);
   write(anchors.weight, equation('weight'), theme.text, neutral);
   write(anchors.forceRatio, equation('forceRatio'), theme.text, neutral);
@@ -547,13 +563,11 @@ function drawLabels(ctx: CanvasRenderingContext2D, scene: Scene): void {
       write(wide.columnNote, [{ text: COLUMN_NOTES[wall], swatch: elevationKey }], theme.elevation, depth);
       const tag = [{ text: WALL_NAMES[wall], swatch: differenceKey }];
       const value = [labels.stepForce.value];
-      // Farkın adı W'nin altındadır; sığmadığı dar sahnede F'nin altına taşacağına hiç yazılmaz
-      // (fark taralı W'de ve okuma tablosunda kalır).
-      const widest = Math.max(labelWidth(ctx, tag, fontSize), labelWidth(ctx, value, fontSize));
-      if (wide.wallTag.x - widest >= wide.wallLeft) {
-        write(wide.wallTag, tag, theme.text, neutral);
-        write(wide.wallValue, value, theme.text, neutral);
-      }
+      // Yerleşim bu iki satıra DejaVu Sans'ın genişliğinde yer ayırır. Daha geniş bir yazı tipinde
+      // satırlar küçültülür; düşürülmez ve F sütununun altına taşmaz.
+      const size = fittingSize(ctx, [tag, value], fontSize, wide.wallWidth);
+      write(wide.wallTag, tag, theme.text, neutral, false, size);
+      write(wide.wallValue, value, theme.text, neutral, false, size);
     }
   }
 }
