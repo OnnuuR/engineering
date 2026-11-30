@@ -197,6 +197,34 @@ test.describe('yapışkan çubuklar', () => {
     }
   }
 
+  // 768 px'te içindekiler şeridi yana kayar; son görünen bağlantı kenarda temiz bitse devamı
+  // olduğu anlaşılmazdı. Kaydırılabilen yönün kenarı solar; sığan şeritte kenar solmaz.
+  test('içindekiler şeridi sığmayınca kaydırılabilen yönün kenarı solar', async ({ page }) => {
+    /** Solan kenarlar: şeridin maskesindeki saydam uçların genişliği. */
+    const fades = () =>
+      page.locator('.toc ul').evaluate((list) => {
+        const style = getComputedStyle(list);
+        return {
+          start: style.getPropertyValue('--fade-start').trim(),
+          end: style.getPropertyValue('--fade-end').trim(),
+          masked: style.maskImage !== 'none',
+        };
+      });
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto(BERNOULLI.url);
+    const list = page.locator('.toc ul');
+    expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(40);
+    await expect.poll(fades).toEqual({ start: '0px', end: '2.5rem', masked: true });
+
+    await list.evaluate((element) => element.scrollTo({ left: element.scrollWidth, behavior: 'instant' }));
+    await expect.poll(fades).toEqual({ start: '2.5rem', end: '0px', masked: true });
+
+    // Şerit sığınca (geniş ekran ya da döndürülen tablet) hiçbir kenar solmaz.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    await expect.poll(fades).toEqual({ start: '0px', end: '0px', masked: false });
+  });
+
   // Çubuklar yarı saydamdır; bulanıklık olmazsa altlarından kayan metin etiketlerine karışır.
   // Derleme, bildirimi tarayıcının tanımadığı önekli biçime indirgerse hesaplanan değer `none` olur.
   test('geniş ekranda yapışkan çubukların arkası bulanıktır', async ({ page }) => {

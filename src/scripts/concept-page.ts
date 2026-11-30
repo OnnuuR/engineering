@@ -21,6 +21,7 @@ import { modelState } from '@/lib/sim/validity';
  *   seçilince çizimde aynı renkli öğe vurgulanır; "Simülasyonda gör" (`[data-hl-show]`)
  *   öğrenciyi çizime götürür
  * - görevlerle açılan kartlar (`[data-application]`)
+ * - içindekiler şeridinin taşan kenarları (`.toc ul`)
  *
  * Sayfa JavaScript'siz de okunur: değerler derleme anında yazılmıştır.
  */
@@ -33,7 +34,24 @@ function parseJson<T>(raw: string | undefined, fallback: T): T {
   }
 }
 
+/**
+ * Yana kayan şeridin hangi yönde devamı olduğunu işaretler; stil o kenarı soldurur. Kaydırınca ve
+ * şeridin boyu değişince (pencere, döndürme) yeniden hesaplanır; sığan şeritte işaret kalmaz.
+ */
+function markOverflowEdges(strip: HTMLElement): void {
+  const update = (): void => {
+    const hidden = strip.scrollWidth - strip.clientWidth;
+    strip.toggleAttribute('data-more-start', strip.scrollLeft > 1);
+    strip.toggleAttribute('data-more-end', hidden - strip.scrollLeft > 1);
+  };
+  strip.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(strip);
+}
+
 function start(root: HTMLElement): void {
+  const toc = root.querySelector<HTMLElement>('.toc ul');
+  if (toc) markOverflowEdges(toc);
+
   const simKey = root.dataset.sim;
   if (!simKey) return;
   const sim = initSim(simKey, parseJson<SimParams>(root.dataset.simDefaults, {}));
