@@ -42,10 +42,17 @@ const SLACK_LIMIT = 1e9;
  * değere bakar: 49,05 aslında 49,04999… olduğu için "49,0", 14,715 de "14,71" yazılırdı ve aynı
  * hesabı elle yapan öğrenci ekrandan bir basamak farklı bulurdu. Kenarın saklama hatası kadar
  * altında kalmış değer, küçük bir payla kenara taşınır; kenardan uzak değerler değişmez.
+ *
+ * Desteklenen büyüklük: yazılacak basamağa ölçeklenmiş değer (|değer| × 10^basamak) bir çift
+ * duyarlıklı sayının tam sayı sınırını (2^53 - 1, yaklaşık 9 × 10^15) aşmayan değerler; sitenin
+ * bütün sayıları (en büyüğü MPa mertebesinde) çok altındadır. Aşan değerde ölçekleme birimi
+ * ayırt edemez ve yanlış bir sayı yazardı (taşıyorsa "∞"); orada değer olduğu gibi döner ve
+ * `Intl` kendi yuvarlamasını yapar.
  */
 function roundTo(value: number, digits: number): number {
   const scale = 10 ** digits;
   const scaled = Math.abs(value) * scale;
+  if (!(scaled <= Number.MAX_SAFE_INTEGER)) return value;
   const units = Math.round(scaled < SLACK_LIMIT ? scaled * (1 + EDGE_SLACK) : scaled);
   return (Math.sign(value) * units) / scale;
 }

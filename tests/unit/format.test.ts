@@ -27,6 +27,21 @@ describe('formatNumber', () => {
     expect(formatNumber(1.15 * 3, 1)).toBe('3,5');
   });
 
+  it('ölçeklenmiş değer tam sayı sınırını aşınca yuvarlama değeri bozmaz, düz biçime düşer', () => {
+    // Sınırın içinde: kenardaki sayı yine okuldaki gibi yuvarlanır.
+    expect(formatNumber(123456789.125, 2)).toBe('123.456.789,13');
+    expect(formatNumber(1e13, 2)).toBe('10.000.000.000.000,00');
+    // Sınırın ötesinde ölçekleme birimi ayırt edemezdi: 1e21 yanlış bir sayı, 1e307 "∞" yazardı.
+    expect(formatNumber(1e21, 2)).toBe(`1${'.000'.repeat(7)},00`);
+    expect(formatNumber(-1e21, 2)).toBe(`−1${'.000'.repeat(7)},00`);
+    const huge = formatNumber(1e307, 2);
+    expect(huge).not.toContain('∞');
+    expect(huge.replaceAll('.', '')).toBe(`1${'0'.repeat(307)},00`);
+    // Sınırın iki yanı: ölçeklenmiş 1e15 desteklenir (yarım yukarı gider), 9 × 10^15'i aşan düz biçime düşer.
+    expect(formatNumber(1e13 + 0.125, 2)).toBe('10.000.000.000.000,13');
+    expect(formatNumber(9007199254740992, 2)).toBe('9.007.199.254.740.992,00');
+  });
+
   it('yarım, sıfırdan uzağa yuvarlanır', () => {
     expect(formatNumber(-49.05, 1)).toBe('−49,1');
     expect(formatNumber(2.5, 0)).toBe('3');
