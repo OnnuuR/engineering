@@ -379,7 +379,7 @@ test.describe('hareket azaltılmış', () => {
 
     await levelSlider(page).fill('7');
     await expect(summary(page)).toHaveText(
-      /^Sıvı yüksekliği 7,0\sm, üst bölüm kesiti 0,2\sm²\. Taban basıncı 68,67\skPa \(gösterge\)\. Tabandaki kuvvet 137,34\skN, sıvının ağırlığı 31,39\skN\. Paradoks\. /,
+      /^Su, sıvı yüksekliği 7,0\sm, üst bölüm kesiti 0,2\sm²\. Taban basıncı 68,67\skPa \(gösterge\)\. Tabandaki kuvvet 137,34\skN, sıvının ağırlığı 31,39\skN\. Paradoks\. /,
     );
   });
 

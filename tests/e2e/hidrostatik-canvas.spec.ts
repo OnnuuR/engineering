@@ -19,7 +19,8 @@ import { areaSlider, layoutOf, levelSlider, openGateAfterDemo, readoutCells, set
  * kaydedilen yazılar, doldurulan ok uçları ve pikseller.
  *
  * Sayfanın ana iletisi burada bir testtir: üst bölümün kesiti değişirken basınç üçgeni ve F
- * sütunu pikseli pikseline yerinde durur, yalnızca W sütunu değişir.
+ * sütunu (bütün sütun dikdörtgeni, üstündeki boşluk dahil) pikseli pikseline yerinde durur,
+ * yalnızca W sütunu değişir.
  */
 
 const WATER: HydrostaticParams = { fluid: 'water', h: 6, a2: 0.2 };
@@ -40,9 +41,11 @@ const digest = (pixels: Rgba[]): string => createHash('sha1').update(Buffer.from
 const chartRegion = (page: Page, layout: Layout) =>
   readPixels(page, layout.dimensionX - 4, layout.chart.top, layout.chart.right - layout.dimensionX + 4, layout.height - layout.chart.top);
 
-/** Sütunun dolu kısmının içi (kenar pikselleri hariç): `force` [N] büyüklüğündeki kuvvet için. */
-const barRegion = (page: Page, layout: Layout, left: number, force: number) =>
-  readPixels(page, left + 1, layout.baseY - barHeight(force, layout) + 1, layout.barWidth - 2, barHeight(force, layout) - 2);
+/** Sütunun grafik alanındaki bütün dikdörtgeni: dolu kısmı ve üstündeki boşluk, tam ölçeğe kadar. */
+const columnRegion = (page: Page, layout: Layout, left: number) =>
+  readPixels(page, left, layout.chart.top, layout.barWidth, layout.plotHeight);
+
+const isPainted = (pixel: Rgba) => pixel[3] > 0;
 
 const pixelAt = async (page: Page, x: number, y: number): Promise<Rgba> => (await readPixels(page, x, y, 1, 1))[0] as Rgba;
 
@@ -145,8 +148,8 @@ test('üst bölümün kesiti değişirken basınç üçgeni ve F sütunu pikseli
   const force = solve(WATER).bottomForce;
   const read = async () => ({
     chart: digest(await chartRegion(page, layout)),
-    forceBar: digest(await barRegion(page, layout, layout.forceBarX, force)),
-    weightBar: digest(await readPixels(page, layout.weightBarX, layout.chart.top, layout.barWidth, layout.plotHeight)),
+    forceBar: digest(await columnRegion(page, layout, layout.forceBarX)),
+    weightBar: digest(await columnRegion(page, layout, layout.weightBarX)),
   });
 
   // Okunan bölgeler boş değildir: üçgen mavi, F sütunu mavi, W sütunu gridir.
@@ -198,17 +201,18 @@ test('basınç üçgeninin ucu ve sütunların tepesi modelin verdiği yerdedir'
     expect((await pixelAt(page, foot - 3, layout.baseY - 1.5))[3], `${where}: üçgenin içi`).toBeGreaterThan(200);
     expect(isStaticBlue(await pixelAt(page, foot + 3, layout.baseY - 1.5)), `${where}: üçgenin dışı`).toBe(false);
 
-    // Sütunların tepesi: 2 px altındaki sıra baştan sona kendi rengidir; 2 px üstündeki değildir
-    // (kısa sütunun üstünde farkın taraması vardır: aralıklı çizgiler, dolu bir sıra değil).
-    for (const [left, value, own] of [
-      [layout.forceBarX, result.bottomForce, isStaticBlue],
-      [layout.weightBarX, result.weight, isGrey],
-    ] as const) {
-      const top = layout.baseY - barHeight(value, layout);
-      const row = (y: number) => readPixels(page, left + 1, y, layout.barWidth - 2, 1);
-      expect(share(await row(top + 2), own), `${where}: sütunun içi`).toBe(1);
-      expect(share(await row(top - 2), own), `${where}: sütunun üstü`).toBeLessThan(0.6);
-    }
+    // F sütunu: tepesinin 2 px altı baştan sona mavi, 2 px üstüne hiçbir şey çizilmez.
+    const row = (left: number, y: number) => readPixels(page, left + 1, y, layout.barWidth - 2, 1);
+    const forceTop = layout.baseY - barHeight(result.bottomForce, layout);
+    expect(share(await row(layout.forceBarX, forceTop + 2), isStaticBlue), `${where}: F sütununun içi`).toBe(1);
+    expect(share(await row(layout.forceBarX, forceTop - 2), isPainted), `${where}: F sütununun üstü`).toBe(0);
+    // W sütunu: dolu gri kısmı F ile W'den küçüğüne kadar; fark taralı olarak büyüğüne kadar uzanır.
+    const [low, high] = [Math.min(result.bottomForce, result.weight), Math.max(result.bottomForce, result.weight)];
+    const solidTop = layout.baseY - barHeight(low, layout);
+    const columnTop = layout.baseY - barHeight(high, layout);
+    expect(share(await row(layout.weightBarX, solidTop + 2), isGrey), `${where}: W sütununun dolu kısmı`).toBe(1);
+    expect(share(await row(layout.weightBarX, columnTop + 2), isPainted), `${where}: W sütununun tepesi`).toBe(1);
+    expect(share(await row(layout.weightBarX, columnTop - 2), isPainted), `${where}: W sütununun üstü`).toBe(0);
   }
 });
 

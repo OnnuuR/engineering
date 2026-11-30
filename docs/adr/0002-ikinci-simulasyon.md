@@ -44,7 +44,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 **Basınçlar iki ondalıklı kPa.** `pressure` türü 58,9 kPa yazardı; metin 58,86 kPa der. İki ondalık, yazılan sayıların birbirine çarpılarak tuttuğunu güvenceye almaz (222 durumun 110'unda p × 2 m², F'den son basamakta ayrılır). Çözümlü örnek bu yüzden her satırı verilenlerden hesaplar ve bir kez yuvarlar; okuma tablosu yüzey basıncını 101,325 kPa diye üç ondalıkla yazar ki satırlar yazılan basamağa kadar toplansın.
 
-**Etiketlerin yeri sabit.** Çakışmayı önleyen bir mantık yoktur; her etiketin yeri en uzun yazısına göre seçildi ve uçtan uca bir test bunu beş genişlikte, uç durumlarda sınar. Dar sahnede yalnızca görevlerin dayandığı etiketler çizilir (F, W, F/W, taban basıncı, h, V, "1 atm"): öğrenci kaydırıcıyı oynatırken okuma tablosuna inemez.
+**Etiketlerin yeri sabit.** Çakışmayı önleyen bir mantık yoktur; her etiketin yeri en uzun yazısına göre seçildi ve uçtan uca bir test bunu beş genişlikte, uç durumlarda sınar. Dar sahnede yalnızca görevlerin dayandığı etiketler çizilir (F, W, F/W, taban basıncı, h, V, "1 atm"), ayrıca sıvının adı ve cetvelin iki ucu: öğrenci kaydırıcıyı oynatırken okuma tablosuna inemez, sıvının seçimi de "Gelişmiş" altında kapalı kalabilir. 760 px'ten geniş sahnede bileşim ortadaki 760 px'lik bir banda yerleşir; bölgeler sahnenin kesirleriyle yayılsa depo, üçgen ve sütunlar birbirinden kopardı.
 
 **Kilitli önizleme.** Tahmin kapısı kapalıyken çizim, sorudaki boruyu deponun üstünde kesikli gösterir. Görünümün kapı hakkında bildiği tek şey dışa açılan bir sabittir; sayfanın gösterisi aynı değerde biter ve bir test ikisini karşılaştırır.
 
@@ -62,7 +62,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 **Cümle uzunluğundaki seçenekler ortak adalarda iki kusuru ortaya çıkardı.** Tahmin kapısı seçenekleri yan yana, en az 8rem'lik sütunlara koyuyordu; Bernoulli'nin tek sözcüklük cevaplarında doğrudur. Bu sayfanın seçenekleri birer cümledir ve telefonda altı satıra bölünüyordu. `PredictGate` uzun etiket görünce seçenekleri tam genişlikte alt alta dizer; kısa etiketli kapı değişmedi. Görev sorusunun seçenekleri ise en uzun sözcüklerinden dar olamıyordu: iki kat büyütülmüş yazıda "ağırlığının" sözcüğü 360 px'lik telefonda bütün sayfayı yana taşırdı. Kusur ilk sayfada da vardı, kısa seçenekler onu gizliyordu; yakalayan, her kavram sayfasında dönen büyütülmüş yazı testidir.
 
-**Sütunun "değişmediğini" sınamak, taralı farkı hesaba katmayı ister.** Üst bölüm genişken fark, kısa kalan F sütununun üstüne taranır. Piksel karşılaştırması sütunun dolu kısmını ölçer; üstündeki tarama değişir ve değişmelidir.
+**F sütununa farkın taraması da çizilmez.** İlk sürümde fark kısa sütunun üstüne taranıyordu: üst bölüm genişken tarama F sütununun üstünde büyüyor, öğrencinin "F sütunu" diye gördüğü şey A₂ ile uzuyordu; test ise yalnızca dolu kısmı karşılaştırdığı için bunu kaçırıyordu. Fark artık her iki yönde W sütunundadır (tavanda W'nin üstünde, basamakta W'nin üst kısmı) ve test F sütununun bütün dikdörtgenini, üstündeki boşlukla birlikte karşılaştırır. Aynı nedenle basamaktaki sıvı açık bir örtüyle değil seyrek bir taramayla ayrılır: örtü orayı daha sığ bir derinliğin tonuna boyuyordu.
 
 **Ok uçları piksel değil çizim çağrısı olarak sınanır.** Basınç işaretleri 7 px boyundadır; yönlerini pikselden okumak piksel oranına ve kenar yumuşatmaya bağlı kalırdı. Test kaydedicisi doldurulan yolları da kaydeder; işaretlerin yeri ve yönü oradan okunur.
 

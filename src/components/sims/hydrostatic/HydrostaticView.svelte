@@ -5,7 +5,7 @@
   import { P_ATM } from '@/lib/physics/constants';
   import { solveSteppedVessel } from '@/lib/physics/hydrostatic';
   import { formatById } from '@/lib/sim/display';
-  import { hydrostaticSim, parseHydrostaticParams, toVesselInput } from '@/lib/sim/hydrostatic.sim';
+  import { hydrostaticSim, liquidLabel, parseHydrostaticParams, toVesselInput } from '@/lib/sim/hydrostatic.sim';
   import { setParam, simHighlight, simParams, simPinned } from '@/lib/sim/store';
   import { isTermKind } from '@/lib/sim/terms';
   import { DIM_ALPHA, readTheme, type Theme } from '../shared/canvas';
@@ -104,8 +104,10 @@
 
   const differenceLabel = $derived(wall === 'roof' ? 'Tavanın karşıladığı' : wall === 'ledge' ? 'Basamağın taşıdığı' : 'Fark');
 
+  const liquid = $derived(liquidLabel(params.fluid));
+
   const summary = $derived(
-    `Sıvı yüksekliği ${text('h')}, üst bölüm kesiti ${text('a2')}. Taban basıncı ${text('pBottom')} (gösterge). ` +
+    `${liquid}, sıvı yüksekliği ${text('h')}, üst bölüm kesiti ${text('a2')}. Taban basıncı ${text('pBottom')} (gösterge). ` +
       `Tabandaki kuvvet ${text('force')}, sıvının ağırlığı ${text('weight')}.` +
       (alert ? ` ${alert.title} ${alert.body}` : ''),
   );
@@ -143,7 +145,7 @@
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    drawScene(ctx, { layout, input, result, wall, labels, theme, highlight, locked });
+    drawScene(ctx, { layout, input, result, wall, labels, liquid, theme, highlight, locked });
   });
 
   onMount(() => {

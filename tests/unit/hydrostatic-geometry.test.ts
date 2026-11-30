@@ -104,6 +104,32 @@ describe('sahnenin boyutu ve ölçeği', () => {
 });
 
 describe('bölgeler', () => {
+  it('760 px\'e kadar bileşim sahnenin tamamıdır; daha geniş sahnede ortadaki 760 px\'lik banttadır', () => {
+    for (const layout of LAYOUTS) {
+      const span = Math.min(layout.width, 760);
+      expect(layout.composition.right - layout.composition.left).toBeCloseTo(span, 10);
+      expect(layout.composition.left).toBeCloseTo((layout.width - span) / 2, 10);
+    }
+  });
+
+  it('geniş sahnede bölgeler arasındaki boşluklar 760 px\'lik sahnedekiyle aynıdır: kopmazlar', () => {
+    const reference = computeLayout(760, 420);
+    const gaps = (layout: Layout) => [
+      layout.dimensionX - (layout.axisX + areaToWidth(layout, AREA_MAX) / 2),
+      layout.forceBarX - layout.chart.right,
+      layout.wedgeX - layout.axisX,
+      layout.weightBarX + layout.barWidth - layout.axisX,
+    ];
+    for (const width of [840, 988, 1280]) {
+      const layout = computeLayout(width, stageHeight(width));
+      expect(layout.height).toBe(420);
+      gaps(layout).forEach((gap, index) => expect(gap, `${width} px, ${index}`).toBeCloseTo(gaps(reference)[index] as number, 10));
+    }
+    // 988 px'lik sahnede (1280 px'lik ekran) dik çeperli depo ile ölçü çizgisi arası 232 px değil, 170 px'tir.
+    const desktop = layoutFor(988);
+    expect(desktop.dimensionX - (desktop.axisX + areaToWidth(desktop, HYDRO_BASE_AREA_M2) / 2)).toBeCloseTo(170.5, 0);
+  });
+
   it('üç bölge soldan sağa dizilir, birbirine ve tuvalin dışına taşmaz', () => {
     for (const layout of LAYOUTS) {
       const { tank, chart, bars, width } = layout;
@@ -410,14 +436,15 @@ describe('etiketlerin sabit yerleri', () => {
       named('F adı', anchors.forceName, 'F'),
       named('W adı', anchors.weightName, 'W'),
       named('V', anchors.volume, 'V = 24,95 m³'),
+      named('sıvı', anchors.liquid, 'Benzin'),
+      ...anchors.ruler.map(({ level, anchor }) => named(`cetvel ${level}`, anchor, level === 12 ? '12 m' : String(level))),
     ];
     const { wide } = anchors;
     if (!wide) return list;
     return [
       ...list,
-      ...wide.ruler.map((anchor, index) => named(`cetvel ${index}`, anchor, index === wide.ruler.length - 1 ? '12 m' : '0')),
       named('tavan basıncı', wide.stepPressure, '107,91 kPa'),
-      named('sütun notu', wide.columnNote, 'basamaktaki su', true),
+      named('sütun notu', wide.columnNote, 'basamaktaki sıvı', true),
       named('fark adı', wide.wallTag, 'basamak', true),
       named('fark değeri', wide.wallValue, '269,78 kN'),
     ];
@@ -436,6 +463,34 @@ describe('etiketlerin sabit yerleri', () => {
     }
   });
 
+  it('telefonda cetvelin iki ucu yazılır: 0 taban çizgisinin altında, en üst değer deponun ağzının üstünde', () => {
+    for (const layout of LAYOUTS.filter((candidate) => candidate.compact)) {
+      const [bottom, top] = labelAnchors(layout).ruler;
+      const half = layout.fontSize / 2;
+      expect(bottom?.level).toBe(0);
+      expect(top?.level).toBe(LEVEL_MAX);
+      expect((bottom?.anchor.y ?? 0) - half).toBeGreaterThan(layout.baseY);
+      expect((top?.anchor.y ?? 0) + half).toBeLessThan(levelToY(layout, HYDRO_RIM_M));
+      // Tuvalin sol kenarından taşmaz; en geniş deponun çeperine ve en yüksek sıvıdaki tutamaca değmez.
+      const topBox = boxOf(layout, top?.anchor as LabelAnchor, '12 m');
+      expect(topBox.left).toBeGreaterThanOrEqual(0);
+      expect(topBox.right).toBeLessThan(handlePosition(layout, LEVEL_MAX).x - GRIP_RADIUS);
+      expect(boxOf(layout, bottom?.anchor as LabelAnchor, '0').right).toBeLessThan(layout.platform.left);
+    }
+  });
+
+  it('"1 atm" kılavuzun başında, grafik alanının en üstündedir; sütun adlarının satırında değildir', () => {
+    for (const layout of LAYOUTS) {
+      const anchors = labelAnchors(layout);
+      const half = layout.fontSize / 2;
+      expect(anchors.atmosphere.x).toBe(atmosphereX(layout));
+      expect(anchors.atmosphere.y - half).toBeGreaterThanOrEqual(layout.chart.top);
+      expect(anchors.atmosphere.y + half).toBeLessThan(anchors.forceName.y - half);
+      // Üstteki bandın son satırının altında kalır.
+      expect(anchors.atmosphere.y - half).toBeGreaterThanOrEqual(anchors.forceRatio.y + half);
+    }
+  });
+
   it('üst bant grafiklerin üstünde biter; alttaki etiketler taban çizgisinin altındadır', () => {
     for (const layout of LAYOUTS) {
       const anchors = labelAnchors(layout);
@@ -443,7 +498,7 @@ describe('etiketlerin sabit yerleri', () => {
       expect(anchors.force.y).toBeLessThan(anchors.weight.y);
       expect(anchors.weight.y).toBeLessThan(anchors.forceRatio.y);
       expect(anchors.forceRatio.y + half, `${layout.width} px`).toBeLessThanOrEqual(layout.chart.top);
-      for (const anchor of [anchors.atmosphere, anchors.pressure, anchors.depth, anchors.forceName, anchors.weightName]) {
+      for (const anchor of [anchors.pressure, anchors.depth, anchors.forceName, anchors.weightName]) {
         expect(anchor.y - half).toBeGreaterThan(layout.baseY);
       }
       expect(anchors.volume.y - half).toBeGreaterThan(layout.platform.bottom);
@@ -455,13 +510,14 @@ describe('etiketlerin sabit yerleri', () => {
     // Satırların düşey ortası; 11 px yazıda taban çizgisi bunun yaklaşık 4 px altındadır.
     expect([anchors.force, anchors.weight, anchors.forceRatio].map((anchor) => anchor.y)).toEqual([8, 21, 34]);
     expect(anchors.force).toMatchObject({ x: PHONE.width - 6, align: 'right' });
-    expect(anchors.atmosphere.y).toBe(PHONE.baseY + 9);
+    expect(anchors.forceName.y).toBe(PHONE.baseY + 9);
     expect(anchors.pressure.y).toBe(PHONE.baseY + 24);
     expect(anchors.depth.y).toBe(PHONE.baseY + 39);
-    expect(anchors.forceName.y).toBe(anchors.atmosphere.y);
+    expect(anchors.atmosphere.y).toBe(PHONE.chart.top + 7.5);
     expect(anchors.pressure.x).toBeCloseTo(PHONE.width * 0.64, 10);
     expect(anchors.atmosphere.x).toBe(atmosphereX(PHONE));
     expect(anchors.volume).toMatchObject({ x: PHONE.axisX, y: PHONE.baseY + 28, align: 'center' });
+    expect(anchors.liquid).toMatchObject({ x: PHONE.axisX, y: PHONE.baseY + 43, align: 'center' });
     expect(anchors.forceName.x).toBeCloseTo(PHONE.forceBarX + PHONE.barWidth / 2, 10);
     expect(anchors.weightName.x).toBeCloseTo(PHONE.weightBarX + PHONE.barWidth / 2, 10);
   });
@@ -480,10 +536,12 @@ describe('etiketlerin sabit yerleri', () => {
       expect(wide.stepPressure.y + half).toBeLessThanOrEqual(layout.platform.top);
       expect(boxOf(layout, wide.stepPressure, '107,91 kPa').right, `${layout.width} px`).toBeLessThan(layout.chart.left);
       // Cetvel sayıları çentiklerin solunda, kendi yüksekliklerinde.
-      wide.ruler.forEach((anchor, index) => {
-        expect(anchor.y).toBeCloseTo(levelToY(layout, RULER_MAJOR_LEVELS[index] as number), 10);
+      const ruler = labelAnchors(layout).ruler;
+      expect(ruler.map(({ level }) => level)).toEqual([...RULER_MAJOR_LEVELS]);
+      for (const { level, anchor } of ruler) {
+        expect(anchor.y).toBeCloseTo(levelToY(layout, level), 10);
         expect(anchor.x).toBeLessThan(layout.rulerX);
-      });
+      }
     }
   });
 });

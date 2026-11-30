@@ -115,9 +115,12 @@ for (const { width, height, compact } of [
         const frame = await frameIn(page, state);
         const stage = await canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
         expect(frame.width, where).toBe(stage.width);
-        // Dar sahne yalnızca görevlerin dayandığı etiketleri çizer; geniş sahnede cetvel sayıları da vardır.
+        // Dar sahne yalnızca görevlerin dayandığı etiketleri ve cetvelin iki ucunu çizer; geniş sahnede
+        // cetvelin ara sayıları da vardır. Sıvının adı her sahnededir.
         expect(stage.width < 520, where).toBe(compact);
-        expect(frame.texts.some((item) => item.text === '12 m'), where).toBe(!compact);
+        const texts = frame.texts.map((item) => item.text);
+        expect(texts, where).toEqual(expect.arrayContaining(['0', '12 m', state.fluid === 'water' ? 'Su' : 'Benzin']));
+        expect(texts.includes('4'), where).toBe(!compact);
         expect(collisions(frame, stage.height, await gripOf(page)), where).toEqual([]);
       }
     });

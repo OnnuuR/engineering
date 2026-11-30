@@ -160,6 +160,11 @@ const FLUID_PARAM: ChoiceParam = {
   hint: tieUnits('Bu modelde sıvılar yalnızca yoğunluklarıyla ayrılır: su 1000, benzin 750 kg/m³.'),
 };
 
+/** Sıvının seçimdeki adı ("Su", "Benzin"); çizim ve özet seçimle aynı adı kullanır. */
+export function liquidLabel(fluid: LiquidId): string {
+  return FLUID_PARAM.options.find((option) => option.value === fluid)?.label ?? fluid;
+}
+
 export const hydrostaticSim: SimDefinition = {
   key: 'hydrostatic',
   params: [

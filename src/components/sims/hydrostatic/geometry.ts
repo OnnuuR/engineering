@@ -48,7 +48,15 @@ const LEVEL_MAX = hydrostaticSim.range('h', hydrostaticSim.defaults()).max;
 const BASE_LINE = 0.8;
 const PLOT_SPAN = 0.66;
 
-/** Bölgelerin yatay sınırları (sahne genişliğinin kesri). */
+/**
+ * Bileşimin en geniş hâli [px]. Daha geniş sahnede bölgeler sahnenin ortasındaki bu genişlikte
+ * bir banda yerleşir: sahnenin kesirleriyle yayılsalar depo, üçgen ve sütunlar birbirinden
+ * kopar (988 px'lik sahnede depo ile ölçü çizgisi arası 230 px boş kalırdı) ve sütunların
+ * değerleri sütunlardan uzakta, sahnenin köşesinde kalırdı.
+ */
+const COMPOSITION_MAX = 760;
+
+/** Bölgelerin yatay sınırları (bileşim genişliğinin kesri). */
 const TANK_AXIS = 0.27;
 const TANK_RIGHT = 0.5;
 const CHART_LEFT = 0.54;
@@ -74,6 +82,8 @@ const RULER_LONG_TICK = 6;
 const RULER_SHORT_TICK = 3;
 const RULER_GAP = 4;
 const RULER_NUMBER_GAP = 4;
+/** Dar sahnede cetvelin üst sayısı ile deponun ağzı arasındaki boşluk [px]. */
+const RULER_TOP_GAP = 2;
 /** Uzun çentikli (geniş sahnede sayısı da yazılan) yükseklikler [m]. */
 export const RULER_MAJOR_LEVELS = [0, 4, 8, 12] as const;
 
@@ -95,6 +105,8 @@ const BELOW_BASE_GAP = 3.5;
 const BELOW_LINE_GAP = 4;
 const VOLUME_GAP = 7.5;
 const SIDE_LABEL_GAP = 8;
+/** "1 atm" adı ile kılavuz çizgisinin başı arasındaki boşluk [px]. */
+const GUIDE_LABEL_GAP = 2;
 /** Tavan hizasındaki basıncın yazıldığı yükseklik (gövde yüksekliğinin kesri): basamağın çeperinin altında kalır. */
 const STEP_LABEL_LEVEL = 0.42;
 
@@ -105,6 +117,8 @@ export interface Layout {
   height: number;
   /** Dar sahne (telefon): yardımcı etiketler çizilmez */
   compact: boolean;
+  /** Bileşimin yatay sınırları: dar sahnede sahnenin kendisi, geniş sahnede ortadaki bant */
+  composition: { left: number; right: number };
   /** Tuval yazılarının boyu [px] */
   fontSize: number;
   /** Üç bölgenin ortak taban çizgisi */
@@ -149,10 +163,14 @@ export function computeLayout(width: number, height: number): Layout {
   const plotHeight = height * PLOT_SPAN;
   const metre = plotHeight / LEVEL_MAX;
   const plotTop = baseY - plotHeight;
-  const axisX = width * TANK_AXIS;
-  const forceBarX = width * BARS_LEFT;
+  const span = Math.min(width, COMPOSITION_MAX);
+  const left = (width - span) / 2;
+  /** Bileşimin kesrinden sahnedeki x. */
+  const at = (share: number): number => left + span * share;
+  const axisX = at(TANK_AXIS);
+  const forceBarX = at(BARS_LEFT);
   // En dar telefonda iki sütun ile aralarındaki boşluk bölgeye ancak sığar; sütun bölgeyi aşmaz.
-  const barWidth = Math.min(width * BAR_WIDTH_SHARE, BAR_MAX_WIDTH, (width * (BARS_RIGHT - BARS_LEFT) - BAR_GAP) / 2);
+  const barWidth = Math.min(span * BAR_WIDTH_SHARE, BAR_MAX_WIDTH, (span * (BARS_RIGHT - BARS_LEFT) - BAR_GAP) / 2);
   const horizontal = metre * HORIZONTAL_EXAGGERATION;
   const widestHalf = (hydrostaticSim.range('a2', hydrostaticSim.defaults()).max / HYDRO_THICKNESS_M) * horizontal * 0.5;
   const baseHalf = (HYDRO_BASE_AREA_M2 / HYDRO_THICKNESS_M) * horizontal * 0.5;
@@ -160,14 +178,15 @@ export function computeLayout(width: number, height: number): Layout {
     width,
     height,
     compact,
+    composition: { left, right: left + span },
     fontSize: compact ? 11 : 12.5,
     baseY,
     metre,
     plotHeight,
     axisX,
-    tank: { left: 0, right: width * TANK_RIGHT, top: 0, bottom: height },
-    chart: { left: width * CHART_LEFT, right: width * CHART_RIGHT, top: plotTop, bottom: baseY },
-    bars: { left: forceBarX, right: width * BARS_RIGHT, top: plotTop, bottom: baseY },
+    tank: { left, right: at(TANK_RIGHT), top: 0, bottom: height },
+    chart: { left: at(CHART_LEFT), right: at(CHART_RIGHT), top: plotTop, bottom: baseY },
+    bars: { left: forceBarX, right: at(BARS_RIGHT), top: plotTop, bottom: baseY },
     // Cetvel en geniş deponun hemen solundadır: telefonda bu, tuvalin sol kenarıdır.
     rulerX: axisX - widestHalf - WALL_WIDTH - RULER_GAP,
     platform: {
@@ -177,9 +196,9 @@ export function computeLayout(width: number, height: number): Layout {
       top: baseY + WALL_WIDTH,
       bottom: height * PLATFORM_BOTTOM,
     },
-    dimensionX: width * CHART_LEFT,
-    wedgeX: width * WEDGE_LEFT,
-    wedgeSpan: width * (CHART_RIGHT - WEDGE_LEFT),
+    dimensionX: at(CHART_LEFT),
+    wedgeX: at(WEDGE_LEFT),
+    wedgeSpan: span * (CHART_RIGHT - WEDGE_LEFT),
     barWidth,
     forceBarX,
     weightBarX: forceBarX + barWidth + BAR_GAP,
@@ -365,13 +384,22 @@ export interface LabelAnchor {
   align: 'left' | 'center' | 'right';
 }
 
+/** Cetvelin sayısı yazılan bir yüksekliği; en üsttekinin yanında birim de yazılır. */
+export interface RulerLabel {
+  level: number;
+  anchor: LabelAnchor;
+}
+
 /** Etiketlerin sabit yerleri. Çakışma mantığı yoktur: her etiketin, hiçbir durumda başkasına değmeyen kendi yeri vardır. */
 export interface LabelAnchors {
   /** Sağ üstteki bant: F, W ve oranları */
   force: LabelAnchor;
   weight: LabelAnchor;
   forceRatio: LabelAnchor;
-  /** "1 atm" kılavuz çizgisinin adı */
+  /**
+   * "1 atm" kılavuz çizgisinin adı, çizginin başında. Sütun adlarıyla aynı satırda dursaydı
+   * telefonda "1 atm F W" diye üçüncü bir sütunun adı gibi okunurdu.
+   */
   atmosphere: LabelAnchor;
   /** Üçgenin altında taban basıncı ve derinlik */
   pressure: LabelAnchor;
@@ -379,15 +407,20 @@ export interface LabelAnchors {
   /** Sütunların adları */
   forceName: LabelAnchor;
   weightName: LabelAnchor;
-  /** Terazinin altında sıvı hacmi */
+  /** Terazinin altında sıvının hacmi ve onun altında sıvının adı */
   volume: LabelAnchor;
+  liquid: LabelAnchor;
+  /**
+   * Cetvel sayıları. Geniş sahnede `RULER_MAJOR_LEVELS` yüksekliklerinde, çentiklerin solunda.
+   * Telefonda cetvel tuvalin sol kenarındadır ve solunda yer yoktur: yalnızca 0 (taban çizgisinin
+   * altında) ve en üst değer (deponun ağzının üstünde) yazılır.
+   */
+  ruler: RulerLabel[];
   /** Yalnızca geniş sahnede çizilen yardımcı etiketler */
   wide: {
-    /** `RULER_MAJOR_LEVELS` sırasıyla cetvel sayıları */
-    ruler: LabelAnchor[];
     /** Tavan ya da basamak hizasındaki basınç, işaretlerinin yanında */
     stepPressure: LabelAnchor;
-    /** Kesikli sütunun eksiği ya da fazlası ("eksik su", "basamaktaki su"), deponun üstünde */
+    /** Kesikli sütunun eksiği ya da fazlası ("eksik sıvı", "basamaktaki sıvı"), deponun üstünde */
     columnNote: LabelAnchor;
     /** Taralı farkın adı ve değeri, sütunların altında */
     wallTag: LabelAnchor;
@@ -401,10 +434,10 @@ export function atmosphereX(layout: Layout): number {
 }
 
 export function labelAnchors(layout: Layout): LabelAnchors {
-  const { width, baseY, fontSize, axisX, chart, barWidth, forceBarX, weightBarX } = layout;
+  const { baseY, fontSize, axisX, chart, barWidth, forceBarX, weightBarX, composition } = layout;
   const half = fontSize / 2;
   const band = (row: number): LabelAnchor => ({
-    x: width - EDGE_PAD,
+    x: composition.right - EDGE_PAD,
     y: BAND_TOP + half + row * (fontSize + BAND_LINE_GAP),
     align: 'right',
   });
@@ -416,20 +449,17 @@ export function labelAnchors(layout: Layout): LabelAnchors {
     force: band(0),
     weight: band(1),
     forceRatio: band(2),
-    atmosphere: { x: atmosphereX(layout), y: below(0), align: 'center' },
+    atmosphere: { x: atmosphereX(layout), y: chart.top + GUIDE_LABEL_GAP + half, align: 'center' },
     pressure: { x: chartX, y: below(1), align: 'center' },
     depth: { x: chartX, y: below(2), align: 'center' },
     forceName: { x: forceBarX + barWidth / 2, y: below(0), align: 'center' },
     weightName: { x: weightBarX + barWidth / 2, y: below(0), align: 'center' },
     volume: { x: axisX, y: layout.platform.bottom + VOLUME_GAP + half, align: 'center' },
+    liquid: { x: axisX, y: layout.platform.bottom + VOLUME_GAP + half + fontSize + BELOW_LINE_GAP, align: 'center' },
+    ruler: layout.compact ? compactRuler(layout, below(0)) : wideRuler(layout),
     wide: layout.compact
       ? null
       : {
-          ruler: RULER_MAJOR_LEVELS.map((level) => ({
-            x: layout.rulerX - RULER_LONG_TICK - RULER_NUMBER_GAP,
-            y: levelToY(layout, level),
-            align: 'right',
-          })),
           stepPressure: {
             x: axisX + areaToWidth(layout, HYDRO_BASE_AREA_M2) / 2 + WALL_WIDTH + SIDE_LABEL_GAP,
             y: levelToY(layout, HYDRO_BODY_HEIGHT_M * STEP_LABEL_LEVEL),
@@ -440,6 +470,23 @@ export function labelAnchors(layout: Layout): LabelAnchors {
           wallValue: { x: barsX, y: below(2), align: 'center' },
         },
   };
+}
+
+/** Telefonda cetvelin iki sayısı: çentiğin sol ucundan başlar, sola taşmaz. */
+function compactRuler(layout: Layout, belowBaseY: number): RulerLabel[] {
+  const x = layout.rulerX - RULER_LONG_TICK;
+  const top = levelToY(layout, HYDRO_RIM_M) - RULER_TOP_GAP - layout.fontSize / 2;
+  return [
+    { level: 0, anchor: { x, y: belowBaseY, align: 'left' } },
+    { level: LEVEL_MAX, anchor: { x, y: top, align: 'left' } },
+  ];
+}
+
+function wideRuler(layout: Layout): RulerLabel[] {
+  return RULER_MAJOR_LEVELS.map((level) => ({
+    level,
+    anchor: { x: layout.rulerX - RULER_LONG_TICK - RULER_NUMBER_GAP, y: levelToY(layout, level), align: 'right' },
+  }));
 }
 
 /** Cetvelin çentikleri: her metrede kısa, `RULER_MAJOR_LEVELS` yüksekliklerinde uzun. */

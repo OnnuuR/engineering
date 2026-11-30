@@ -5,7 +5,6 @@ import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, 
 import {
   MARK_HEAD_WIDTH,
   PRESSURE_FULL_SCALE,
-  RULER_MAJOR_LEVELS,
   WALL_WIDTH,
   areaToWidth,
   atmosphereX,
@@ -30,7 +29,9 @@ import {
  *
  * Sayfanın tek iletisi çizimin kendisinde görünmelidir: A₂ değişirken B bölgesi (basınç üçgeni)
  * ve F sütunu yerinden oynamaz, yalnızca sıvının sınırı ile W sütunu değişir. Bu yüzden B
- * bölgesine ve F sütununa çizilen hiçbir şey `upperArea`'yı okumaz.
+ * bölgesine ve F sütununa çizilen hiçbir şey `upperArea`'yı okumaz; F ile W arasındaki fark da
+ * her iki yönde W sütununa çizilir. Sıvının tonu da yalnızca derinliğe bağlıdır: aynı yükseklikte
+ * deponun her yerinde aynıdır, çünkü basınç orada aynıdır.
  */
 
 export type Highlight = TermKind | null;
@@ -59,6 +60,8 @@ export interface Scene {
    */
   wall: WallSide | null;
   labels: Readonly<Record<SceneQuantity, SceneLabel>>;
+  /** Seçili sıvının adı ("Su", "Benzin"); seçim "Gelişmiş" altında kapalı kalabilir, çizim onu hep söyler. */
+  liquid: string;
   theme: Theme;
   highlight: Highlight;
   /** Tahmin kapısı kapalı: kapının sorusundaki boru, deponun üstünde kesikli çizilir. */
@@ -66,13 +69,17 @@ export interface Scene {
 }
 
 const WALL_NAMES: Readonly<Record<WallSide, string>> = { roof: 'tavan', ledge: 'basamak' };
-/** Kesikli sütunun depodaki sıvıdan farkı: dar üst bölümde eksik kalan, geniş üst bölümde dışına taşan su. */
-const COLUMN_NOTES: Readonly<Record<WallSide, string>> = { roof: 'eksik su', ledge: 'basamaktaki su' };
+/** Kesikli sütunun depodaki sıvıdan farkı: dar üst bölümde eksik kalan, geniş üst bölümde dışına taşan sıvı. */
+const COLUMN_NOTES: Readonly<Record<WallSide, string>> = { roof: 'eksik sıvı', ledge: 'basamaktaki sıvı' };
 const ATMOSPHERE_NAME = '1 atm';
 
-/** Kesikli sütunun dışında kalan sıvının (basamaktaki su) üstündeki açık örtü. */
-const OVERFLOW_VEIL = 'rgb(255 255 255 / 0.3)';
 const HATCH_SPACING = 6;
+/**
+ * Basamaktaki sıvının seyrek taraması: koyu, ince ve aralıklı çizgiler sıvının tonunu
+ * değiştirmeden onu kesikli sütunun içindekinden ayırır. Açık bir örtü ise orayı daha sığ bir
+ * derinliğin tonuna boyar ve "orada basınç düşük" der; bu, sayfanın çürüttüğü yanılgıdır.
+ */
+const LEDGE_HATCH = { color: 'rgb(6 18 31 / 0.45)', spacing: 9 } as const;
 const SWATCH_GAP = 5;
 /** Tutamacın görünen çemberinin yarıçapı [px]; yüzey üçgeni çemberin dışında, yanında durur. */
 const GRIP_RADIUS = 13;
@@ -109,7 +116,7 @@ function boxPoints({ left, right, top, bottom }: Box): Point[] {
 }
 
 /** Kutuyu çapraz çizgilerle tarar. Kırpma yolu çizgilerle kurulur: tarama bir sütun değildir. */
-function hatch(ctx: CanvasRenderingContext2D, box: Box, color: string): void {
+function hatch(ctx: CanvasRenderingContext2D, box: Box, color: string, spacing = HATCH_SPACING): void {
   const width = box.right - box.left;
   const height = box.bottom - box.top;
   if (width <= 0 || height <= 0) return;
@@ -119,7 +126,7 @@ function hatch(ctx: CanvasRenderingContext2D, box: Box, color: string): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  for (let d = -height; d < width; d += HATCH_SPACING) {
+  for (let d = -height; d < width; d += spacing) {
     ctx.moveTo(box.left + d, box.bottom);
     ctx.lineTo(box.left + d + height, box.top);
   }
@@ -193,16 +200,17 @@ function drawColumn(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const stepY = Math.max(surfaceY, levelToY(layout, HYDRO_BODY_HEIGHT_M));
 
   for (const side of [-1, 1] as const) {
-    const [near, far] = [axisX + side * Math.min(body, upper), axisX + side * Math.max(body, upper)];
-    const strip: Box = { left: Math.min(near, far), right: Math.max(near, far), top: surfaceY, bottom: stepY };
     if (upper < body) {
-      // Sütunun borunun dışında kalan kısmında sıvı yoktur: eksik su.
+      // Sütunun borunun dışında kalan kısmında sıvı yoktur: eksik sıvı. Tarama borunun
+      // çeperine ve gövdenin tavanına binmez; çeper çizgisi sıvının sınırının dışındadır.
+      const [near, far] = [axisX + side * (upper + WALL_WIDTH), axisX + side * body];
+      const strip: Box = { left: Math.min(near, far), right: Math.max(near, far), top: surfaceY, bottom: stepY - WALL_WIDTH };
       hatch(ctx, strip, withAlpha(theme.elevation, 0.55));
     } else if (upper > body) {
       // Sütunun dışındaki sıvıyı basamak taşır; tabana binmez.
-      ctx.fillStyle = OVERFLOW_VEIL;
-      trace(ctx, boxPoints(strip), true);
-      ctx.fill();
+      const [near, far] = [axisX + side * body, axisX + side * upper];
+      const strip: Box = { left: Math.min(near, far), right: Math.max(near, far), top: surfaceY, bottom: stepY };
+      hatch(ctx, strip, LEDGE_HATCH.color, LEDGE_HATCH.spacing);
     }
   }
 
@@ -243,6 +251,8 @@ function drawPreview(ctx: CanvasRenderingContext2D, layout: Layout, theme: Theme
 /**
  * Serbest yüzeyin hizası, depodan derinlik ölçüsüne uzanan ince çizgi: depo ile basınç üçgeninin
  * aynı düşey ekseni paylaştığını gösterir. B bölgesine girmez; orada A₂ ile değişen bir şey olmamalı.
+ * Çizgi ölçü çizgisinin yanındaki sabit ucundan depoya doğru çizilir: kesiklerin düzeni o uca
+ * bağlıdır ve yalnızca A₂ değişirken kesikler yerinde durur, kaymaz.
  */
 function drawLevelLine(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const { layout, input, theme } = scene;
@@ -257,8 +267,8 @@ function drawLevelLine(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.strokeStyle = withAlpha(theme.elevation, 0.6);
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(from, y);
-  ctx.lineTo(to, y);
+  ctx.moveTo(to, y);
+  ctx.lineTo(from, y);
   ctx.stroke();
   ctx.restore();
 }
@@ -386,14 +396,16 @@ function drawChart(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const surfaceY = levelToY(layout, input.level);
   const guideX = atmosphereX(layout);
 
-  // "1 atm" kılavuzu: üçgenin ucu su ile yaklaşık 10,3 m'de buraya değer.
+  // "1 atm" kılavuzu: üçgenin ucu su ile yaklaşık 10,3 m'de buraya değer. Çizgi, başındaki
+  // adın altından başlar.
+  const guideTop = labelAnchors(layout).atmosphere.y + layout.fontSize / 2 + 2;
   ctx.save();
   ctx.globalAlpha = 0.7 * alphaFor(highlight, null);
   ctx.setLineDash([3, 4]);
   ctx.strokeStyle = theme.muted;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(guideX, chart.top);
+  ctx.moveTo(guideX, guideTop);
   ctx.lineTo(guideX, baseY + 3);
   ctx.stroke();
   ctx.restore();
@@ -415,7 +427,7 @@ function drawChart(ctx: CanvasRenderingContext2D, scene: Scene): void {
   drawDimension(ctx, layout, surfaceY, theme.elevation);
 }
 
-/** Farkın taralı gösterimi: kısa sütunun üstünde, uzun sütunun boyuna kadar. */
+/** Farkın taralı gösterimi; W sütununda, F'nin boyu ile W'nin boyu arasında. */
 function drawDifference(ctx: CanvasRenderingContext2D, box: Box, theme: Theme): void {
   ctx.fillStyle = withAlpha(theme.loss, 0.3);
   ctx.fillRect(box.left, box.top, box.right - box.left, box.bottom - box.top);
@@ -433,17 +445,18 @@ function drawBars(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.fillStyle = theme.staticColor;
   ctx.fillRect(forceBarX, forceTop, barWidth, baseY - forceTop);
 
+  // F sütununa F'den başka hiçbir şey çizilmez: A₂ değişirken onun görünen boyu sabit kalmalı.
+  // Fark her iki yönde W sütunundadır. Tavan varken (F > W) W'nin üstünde, F'nin boyuna kadar:
+  // tavanın sıvıyı bastırdığı kuvvet. Basamak varken (F < W) W'nin üst kısmı taranır: ağırlığın
+  // basamağa binen payı; dolu kalan alt kısım tabana binen paydır ve F'ye eşittir.
   ctx.globalAlpha = alphaFor(highlight, null);
   ctx.fillStyle = theme.loss;
-  ctx.fillRect(weightBarX, weightTop, barWidth, baseY - weightTop);
-
-  if (Math.abs(forceTop - weightTop) >= 0.5) {
-    const left = forceTop < weightTop ? weightBarX : forceBarX;
-    drawDifference(
-      ctx,
-      { left, right: left + barWidth, top: Math.min(forceTop, weightTop), bottom: Math.max(forceTop, weightTop) },
-      theme,
-    );
+  const shown = Math.abs(forceTop - weightTop) >= 0.5;
+  const solidTop = shown ? Math.max(forceTop, weightTop) : weightTop;
+  ctx.fillRect(weightBarX, solidTop, barWidth, baseY - solidTop);
+  if (shown) {
+    const box = { left: weightBarX, right: weightBarX + barWidth, top: Math.min(forceTop, weightTop), bottom: solidTop };
+    drawDifference(ctx, box, theme);
   }
 }
 
@@ -519,14 +532,17 @@ function drawLabels(ctx: CanvasRenderingContext2D, scene: Scene): void {
   write(anchors.forceName, [labels.force.symbol], theme.staticColor, pressure);
   write(anchors.weightName, [labels.weight.symbol], theme.text, neutral);
   write(anchors.volume, equation('volume'), theme.text, neutral);
+  // Sıvının adı her sahnede çizimdedir: seçim "Gelişmiş" altında kapalı kalabilir.
+  write(anchors.liquid, [scene.liquid], theme.text, neutral);
+
+  // Birim yalnızca en üstteki sayıda yazılır.
+  const topLevel = Math.max(...anchors.ruler.map(({ level }) => level));
+  for (const { level, anchor } of anchors.ruler) {
+    write(anchor, [level === topLevel ? `${level} m` : String(level)], theme.muted, neutral);
+  }
 
   const { wide } = anchors;
   if (wide) {
-    RULER_MAJOR_LEVELS.forEach((level, index) => {
-      const anchor = wide.ruler[index];
-      // Birim yalnızca en üstteki sayıda yazılır.
-      if (anchor) write(anchor, [index === RULER_MAJOR_LEVELS.length - 1 ? `${level} m` : String(level)], theme.muted, neutral);
-    });
     const marked = wallMarks(layout, scene.input.level, scene.input.upperArea).some((mark) => mark.wall !== 'base');
     if (marked) write(wide.stepPressure, [labels.pStep.value], theme.staticColor, pressure, true);
     if (wall) {
@@ -534,8 +550,9 @@ function drawLabels(ctx: CanvasRenderingContext2D, scene: Scene): void {
         if (wall === 'roof') {
           hatch(ctx, box, theme.elevation);
         } else {
-          ctx.fillStyle = mix(parseHex(theme.staticColor), [255, 255, 255], 0.45);
+          ctx.fillStyle = theme.staticColor;
           ctx.fillRect(box.left, box.top, box.right - box.left, box.bottom - box.top);
+          hatch(ctx, box, LEDGE_HATCH.color, LEDGE_HATCH.spacing / 2);
         }
         ctx.strokeStyle = theme.elevation;
         ctx.lineWidth = 1;
