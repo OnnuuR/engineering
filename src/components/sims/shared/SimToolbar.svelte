@@ -55,8 +55,9 @@
   {#if status}
     <!-- Satır görev listesine giden bir düğmedir: liste telefonda çizimden ekranlarca aşağıdadır,
          satır da yalnızca kısa hedefi söyler. Tamamlanma duyurusu listenin canlı bölgesindedir;
-         düğmenin adı odaklanınca okunur, değiştikçe duyurulmaz. -->
-    <button type="button" class="small status" onclick={status.show}>
+         düğmenin adı odaklanınca okunur, değiştikçe duyurulmaz. Görünen ok eylemi yalnızca gören
+         kullanıcıya söyler; ad, görünen metinle başlar ve eylemle biter ("…, göreve git"). -->
+    <button type="button" class="small status" aria-label="{status.text}, {status.action}" onclick={status.show}>
       {status.text}
     </button>
   {:else if !pinned}

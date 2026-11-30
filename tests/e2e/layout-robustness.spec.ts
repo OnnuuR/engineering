@@ -528,7 +528,8 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
         await slider(page, concept).fill(concept.demo.value);
-        await expect(page.locator('.toolbar .status')).toBeVisible();
+        // Satır göreve götüren bir düğmedir; adı eylemini de söyler.
+        await expect(page.locator('.toolbar .status')).toHaveAccessibleName(/^Görev \d\/\d: .+, (göreve|soruya) git$/);
         await expectReadable('çizimin altındaki satır');
         await page.emulateMedia({ reducedMotion: 'reduce' });
 

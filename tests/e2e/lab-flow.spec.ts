@@ -303,9 +303,9 @@ test.describe('hareket azaltılmış', () => {
 
       await speedSlider(page).fill('2.1');
       await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
-      // Satır göreve götüren bir düğmedir; adı görünen metnidir (ok yalnızca görünür).
+      // Satır göreve götüren bir düğmedir; adı görünen metinle başlar ve eylemi söyler (ok yalnızca görünür).
       await expect(taskLine(page)).toHaveRole('button');
-      await expect(taskLine(page)).toHaveAccessibleName('Görev 1/3: p₂ atmosferin altına');
+      await expect(taskLine(page)).toHaveAccessibleName('Görev 1/3: p₂ atmosferin altına, göreve git');
       if (wide) await applyWideText(page);
       await expectBenchOnOneScreen(page, taskLine(page));
       // Görev listesinin kendisi bu sırada ekranın dışındadır.
@@ -351,10 +351,12 @@ test.describe('hareket azaltılmış', () => {
     await expect(question).not.toBeInViewport();
 
     // Klavyeyle de çalışır: odak doğrudan sorunun kutusuna geçer, seçenekleri hemen ardındadır.
+    await expect(taskLine(page)).toHaveAccessibleName('Görev 2/3: önce soruyu cevapla, soruya git');
     await taskLine(page).focus();
     await page.keyboard.press('Enter');
     await expect(question).toBeFocused();
     await expect(question).toBeInViewport();
+    await expect(question).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Tab');
     await expect(task(page, 2).getByRole('button', { name: '2 katına' })).toBeFocused();
   });
@@ -365,9 +367,15 @@ test.describe('hareket azaltılmış', () => {
     await page.goto(CONCEPT);
     await speedSlider(page).fill('2.1');
     await expect(taskLine(page)).toHaveText('Görev 2/3: d₂/d₁ = 0,50');
+    // Dokunuş ya da tıklama: tarayıcı böyle gelen odağa çerçeve çizmez; görev yine de nereye
+    // gelindiğini gösterir. Odak görevden ayrılınca çerçeve kalkar.
     await taskLine(page).click();
     await expect(task(page, 2)).toBeFocused();
     await expect(task(page, 2)).toBeInViewport();
+    await expect(task(page, 2)).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Tab');
+    await expect(task(page, 2)).not.toBeFocused();
+    await expect(task(page, 2)).toHaveCSS('outline-style', 'none');
   });
 
   test('gösteri kendiliğinden bitince satır bir kez görevlere işaret eder; sonra kullanım ipucu gelir', async ({ page }) => {
@@ -391,6 +399,7 @@ test.describe('hareket azaltılmış', () => {
     await openGate(page);
     await stage(page).scrollIntoViewIfNeeded();
     await demoFinished(page);
+    await expect(taskLine(page)).toHaveAccessibleName('3 görev seni bekliyor, görevlere git');
     await taskLine(page).click();
     await expect(task(page, 1)).toBeFocused();
     await expect(task(page, 1)).toBeInViewport();

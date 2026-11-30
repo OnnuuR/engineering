@@ -113,15 +113,24 @@
   });
 
   /**
+   * Görev satırının odağı taşıdığı yer (görev ya da sorusu); odak oradan ayrılınca boşalır.
+   * Tarayıcı, dokunuşla ya da fareyle başlayan odağa çerçeve çizmez; öğrenci nereye geldiğini
+   * görsün diye bu yer kendi çerçevesini alır.
+   */
+  let landed = $state<{ index: number; question: boolean } | null>(null);
+
+  /**
    * Görevi listede gösterir ve odağı ona taşır; sorusu bekleyen görevde sorusuna. Kaydırma
    * sayfanın kaydırma payına uyar (geniş ekranda yapışkan çubukların altında kalmaz).
    */
   function reveal(index: number, question: boolean): void {
     const item = section?.querySelectorAll<HTMLElement>(':scope > ol > li')[index];
-    const target = (question && item?.querySelector<HTMLElement>('.ask')) || item;
+    const ask = (question && item?.querySelector<HTMLElement>('.ask')) || null;
+    const target = ask ?? item;
     if (!target) return;
     target.scrollIntoView({ block: 'start' });
     target.focus({ preventScroll: true });
+    landed = { index, question: ask !== null };
   }
 
   // Kısa satır öğrenci simülasyonu oynatırken görünür; o ana dek görünümün kendi kullanım ipucu
@@ -131,27 +140,28 @@
   // tahmin, sonra deneme) ya da hedef durum hazır gelmiştir. Hedefi yinelemek, ona varmış ama
   // hiçbir karşılık görmeyen öğrenciyi nedensiz bırakırdı; açıklama ekranlarca aşağıdaki listededir.
   // Satır her zaman bir görevi anar ve o göreve götürür.
-  const statusLine = $derived.by((): { text: string; index: number; question: boolean } | undefined => {
+  const statusLine = $derived.by((): (Omit<StatusLine, 'show'> & { index: number; question: boolean }) | undefined => {
     if (!active) {
       return inviting && completed.length === 0
-        ? { text: `${challenges.length} görev seni bekliyor`, index: 0, question: false }
+        ? { text: `${challenges.length} görev seni bekliyor`, action: 'görevlere git', index: 0, question: false }
         : undefined;
     }
     if (justDone.length > 0) {
-      return { text: `✓ Görev ${listNumbers(justDone)} tamamlandı`, index: justDone[0]! - 1, question: false };
+      return { text: `✓ Görev ${listNumbers(justDone)} tamamlandı`, action: 'göreve git', index: justDone[0]! - 1, question: false };
     }
     const index = challenges.findIndex((challenge) => !completed.includes(challenge.id));
     const challenge = challenges[index];
     if (!challenge) return undefined;
     const prefix = `Görev ${index + 1}/${challenges.length}: `;
-    if (!isReady(challenge)) return { text: `${prefix}önce soruyu cevapla`, index, question: true };
-    if (given.has(challenge.id)) return { text: `${prefix}hedefe kendin ulaş`, index, question: false };
-    return challenge.short ? { text: prefix + challenge.short, index, question: false } : undefined;
+    if (!isReady(challenge)) return { text: `${prefix}önce soruyu cevapla`, action: 'soruya git', index, question: true };
+    const action = 'göreve git';
+    if (given.has(challenge.id)) return { text: `${prefix}hedefe kendin ulaş`, action, index, question: false };
+    return challenge.short ? { text: prefix + challenge.short, action, index, question: false } : undefined;
   });
 
   $effect(() => {
     const line = statusLine;
-    onstatus?.(line && { text: line.text, show: () => reveal(line.index, line.question) });
+    onstatus?.(line && { text: line.text, action: line.action, show: () => reveal(line.index, line.question) });
   });
 
   $effect(() => {
@@ -205,7 +215,12 @@
       {@const done = completed.includes(challenge.id)}
       {@const answer = asks[challenge.id]}
       <!-- `tabindex="-1"`: çizimin yanındaki görev satırı odağı buraya (ya da sorusuna) taşır. -->
-      <li class:done tabindex="-1">
+      <li
+        class:done
+        class:landed={landed?.index === index && !landed.question}
+        tabindex="-1"
+        onfocusout={() => (landed = null)}
+      >
         <span class="state" aria-hidden="true">{done ? '✓' : index + 1}</span>
         <div class="body">
           <p class="goal">
@@ -215,7 +230,7 @@
 
           {#if challenge.ask && !done}
             {@const ask = challenge.ask}
-            <div class="ask" tabindex="-1">
+            <div class="ask" class:landed={landed?.index === index && landed.question} tabindex="-1">
               <p class="small">{ask.prompt}</p>
               <div class="ask-options">
                 {#each ask.options as option (option.id)}
@@ -328,6 +343,12 @@
     li {
       padding-inline: 0.25rem;
     }
+  }
+
+  /* Görev satırının götürdüğü yer, odak oradayken (dokunuşla gelindiyse de) çerçevelenir. */
+  .landed:focus {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
 
   li.done {

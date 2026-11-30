@@ -36,6 +36,8 @@ export interface DemoConfig {
  */
 export interface StatusLine {
   text: string;
+  /** Düğmenin ne yaptığı ("göreve git"); erişilebilir adın sonunda okunur, görünmez. */
+  action: string;
   show: () => void;
 }
 
