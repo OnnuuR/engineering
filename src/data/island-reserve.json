@@ -3,6 +3,10 @@
     "me.fluid-mechanics.bernoulli.bernoulli-equation": {
       "lab": [123, 111, 111, 105, 99, 89, 86, 85],
       "quiz": [167, 154, 142, 129, 119, 107, 97, 97]
+    },
+    "me.fluid-mechanics.fluid-statics.hydrostatic-pressure": {
+      "lab": [152, 140, 137, 129, 119, 111, 104, 102],
+      "quiz": [231, 204, 193, 172, 152, 132, 113, 113]
     }
   },
   "widths": [320, 360, 375, 412, 480, 600, 768, 1280]

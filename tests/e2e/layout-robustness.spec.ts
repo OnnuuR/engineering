@@ -194,7 +194,8 @@ test.describe('kavram sayfasının düzeni', () => {
       // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar.
       const authored = await authoredText(page);
       expect(authored).toMatch(concept.units);
-      expect(authored).not.toMatch(/\d (?:[kM]?Pa|m\/s|cm²|kg\/m³)(?!\p{L})/u);
+      // Sıradan boşlukla kalan hiçbir değer-birim çifti yoktur: iki sayfanın yazdığı birimlerin hepsi.
+      expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton)(?!\p{L})/u);
     });
   }
 

@@ -293,5 +293,69 @@ export const BERNOULLI: ConceptFixture = {
   units: /\d (?:kPa|Pa|m\/s)/,
 };
 
+export const HIDROSTATIK: ConceptFixture = {
+  key: 'hidrostatik',
+  url: '/makine/akiskanlar-mekanigi/akiskan-statigi/hidrostatik-basinc/',
+  topicUrl: '/makine/akiskanlar-mekanigi/akiskan-statigi/',
+  id: 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure',
+  title: 'Hidrostatik Basınç',
+  viewChunk: /\/_astro\/HydrostaticView\.[^/]+\.js$/,
+  // Etiketlerde sayı ile birim dar bölünemez boşlukla bağlıdır; ad eşleştirmesi boşlukları tek tipe indirir.
+  gate: {
+    correct: 'Yaklaşık 118 kN: su, tabanı ağırlığının 4 katıyla iter',
+    wrong: 'Yaklaşık 29 kN: su, tabanı ağırlığı kadar iter',
+  },
+  sliders: [/Üst bölüm kesit alanı/, /Sıvı yüksekliği/],
+  // Gösteri üst bölümü 0,2 m²'lik boruya daraltır.
+  demo: { value: '0.2', valueText: /^0,2\sm²$/ },
+  // Gösteriden önce 117,72 kN, sonra 29,43 kN.
+  liveProbe: 'weight',
+  quiz: {
+    total: 6,
+    async solve(page) {
+      const quiz = quizOf(page);
+      await quiz.getByRole('button', { name: /^Göstergeler aynı değeri gösterir/ }).click();
+      // F = 156,96 kN; %2'lik pencere 153,82 ile 160,10 arasıdır.
+      await submit(quizItem(page, 2).getByRole('textbox'), '157');
+      await quiz.getByRole('button', { name: /^Eşit; ikisi de/ }).click();
+      await submit(quizItem(page, 4).getByRole('textbox'), '3,9');
+      await quiz.getByRole('button', { name: /^Haksız; basınç yaklaşık 59\skPa artar/ }).click();
+      await quiz.getByRole('button', { name: /^19,62\skPa$/ }).click();
+    },
+    wrong: [/^Göstergeler de teraziler de/, /^K'de daha büyük/, /^Haklı; basınç/, /^0\skPa; su/],
+  },
+  flashcards: 8,
+  fadedFields: 3,
+  states: [
+    {
+      // Üst bölüm en geniş hâlinde: tuvaldeki en geniş depo ve "Basamak taşıyor" uyarısı.
+      name: 'basamak uyarısı açıkken',
+      async reach(page) {
+        await slider(page, HIDROSTATIK, 0).fill('4.5');
+        await expect(page.locator('.alerts .alert')).toContainText('Basamak taşıyor.');
+      },
+    },
+    {
+      // En büyük sayılar: tablo hücreleri ve uyarı en uzun hâlindedir.
+      name: 'sıvı en yüksek hâlindeyken',
+      async reach(page) {
+        await slider(page, HIDROSTATIK, 1).fill('12');
+        await expect(page.locator('.readout').first().locator('tbody tr').last()).toContainText(/117,72\skPa/);
+      },
+    },
+    {
+      name: 'benzin seçiliyken',
+      async reach(page) {
+        await openAdvanced(page);
+        await page.locator('label.segment', { hasText: 'Benzin' }).click();
+        await expect(page.locator('.segment.selected')).toHaveText('Benzin');
+      },
+    },
+  ],
+  // Kapının cevabını ele veren özellikler: ağırlık, miktar, şekil, yükseklik, derinlik, kalınlık.
+  lede: { forbidden: ['ağırlı', 'miktar', 'şekl', 'şekil', 'yüksek', 'derin', 'kalın'], asks: 'aynı kısa bağıntı' },
+  units: /\d\u202f(?:m²|m³|m|kN|kPa|atm|bar|mm|ton)(?!\p{L})/u,
+};
+
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */
-export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [BERNOULLI];
+export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, BERNOULLI];

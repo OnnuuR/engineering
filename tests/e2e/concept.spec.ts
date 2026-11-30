@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { CONCEPT, live, openGate, throatSlider } from './support/concept';
-import { BERNOULLI, CONCEPTS } from './support/concepts';
+import { BERNOULLI, CONCEPTS, HIDROSTATIK } from './support/concepts';
 
 /**
  * Kavram sayfasının uçtan uca duman testi: derlenmiş siteye karşı çalışır.
@@ -25,6 +25,19 @@ test('sayfa JavaScript beklemeden okunur: başlık, formül ve canlı değerler 
   // Canlı değerler derleme anında gösterinin bittiği durumla yazılır (A₂ = 20 cm²: v₂ = 2,5 × 2 m/s).
   // Varsayılan düz boruda giriş ve boğaz aynı sayıyı gösterirdi; anlatım ise daralan boruyu anlatır.
   expect(html).toMatch(/data-live="v2">5,00 m\/s</);
+  expect(html).toContain('application/ld+json');
+});
+
+test('ikinci kavram sayfası da JavaScript beklemeden okunur; canlı değerler gösterinin bittiği durumdadır', async ({ request }) => {
+  const html = await (await request.get(HIDROSTATIK.url)).text();
+  expect(html).toContain('<h1');
+  expect(html).toContain(HIDROSTATIK.title);
+  expect(html).toContain('class="katex"');
+  // Üst bölüm 0,2 m²'lik boruyken: 3 ton su tabanı ağırlığının 4 katıyla iter. Varsayılan dik
+  // çeperli depoda kuvvet ile ağırlık aynı sayıyı gösterirdi; anlatım ise paradoksu anlatır.
+  expect(html).toMatch(/data-live="weight">29,43\skN</);
+  expect(html).toMatch(/data-live="force">117,72\skN</);
+  expect(html).toMatch(/data-live="forceRatio">4,00</);
   expect(html).toContain('application/ld+json');
 });
 
