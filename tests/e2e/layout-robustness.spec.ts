@@ -4,8 +4,8 @@ import {
   answerQuizWrongOf,
   BERNOULLI,
   CONCEPTS,
-  HIDROSTATIK,
   islandsSettled,
+  openAdvanced,
   predictOn,
   slider,
   stickyBottom,
@@ -352,8 +352,9 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
 
   // Cevap alanının doğal genişliği (16rem) büyütülmüş yazıda telefon sütunundan geniştir; tek
   // sütunlu ızgaralar içeriklerinin en dar hâli kadar genişlerse bütün sayfa yana kayar.
+  // %200, her iki genişlikte aşağıdaki tek testte sınanır.
   const CASES = [
-    { width: 360, height: 740, percents: [130, 150, 200] },
+    { width: 360, height: 740, percents: [130, 150] },
     { width: 320, height: 568, percents: [130, 150] },
   ];
   for (const { width, height, percents } of CASES) {
@@ -407,39 +408,94 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
     }
   }
 
-  // Görev sorusunun seçenekleri dar sütunda sözcük içinden bölünüyordu ("ka / tın / a"). Sayfa
-  // yana taşmasın diye seçenek daralabilir; bölünmemesi için görev kutusu ona yer açar.
-  for (const { concept, width } of [
-    { concept: BERNOULLI, width: 320 },
-    { concept: HIDROSTATIK, width: 360 },
-  ]) {
-    test(`${concept.key}: ${width} px, yazı %200: görev sorusunun seçenekleri sözcük içinden bölünmez`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 740 });
-      await page.goto(concept.url);
-      await islandsSettled(page);
-      await enlargeText(page, 200);
-      await predictOn(page, concept);
-      const chips = page.locator('.challenges .ask-options button');
-      expect(await chips.count()).toBeGreaterThan(2);
-      const broken = await chips.evaluateAll((buttons) =>
-        buttons.flatMap((button) => {
-          const words: string[] = [];
-          const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
-          for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
-            for (const match of node.data.matchAll(/\S+/g)) {
-              const range = document.createRange();
-              range.setStart(node, match.index);
-              range.setEnd(node, match.index + match[0].length);
-              const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
-              if (lines.size > 1) words.push(match[0]);
-            }
+  /**
+   * Düğme benzeri yazıda (kapının, hazır ayarların, görev sorularının, quizin seçenekleri, çizimin
+   * altındaki satır) sözcük içinden bölünen kelimeler. Kelime, sıradan boşluklar arasındaki parçadır:
+   * bağlı değer ile birim ("19,62 kPa'dan") tek parçadır. Bölünmesine yalnızca sayfanın sütunundan
+   * geniş olan kelimede izin verilir; daha darsa düzen ona bir satır açmalıydı.
+   */
+  const wordsBrokenInButtons = (page: Page): Promise<string[]> =>
+    page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position: absolute; visibility: hidden; white-space: nowrap;';
+      document.body.append(probe);
+      const broken: string[] = [];
+      for (const control of document.querySelectorAll<HTMLElement>('main :is(button, label.segment)')) {
+        if (control.getClientRects().length === 0) continue;
+        const column = control.closest('.container, .prose')?.clientWidth ?? document.documentElement.clientWidth;
+        const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+          for (const match of node.data.matchAll(/[^ \t\n]+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top)));
+            if (lines.size < 2) continue;
+            const style = getComputedStyle(node.parentElement as Element);
+            probe.style.font = style.font;
+            probe.style.letterSpacing = style.letterSpacing;
+            probe.textContent = match[0];
+            const width = probe.getBoundingClientRect().width;
+            if (width <= column) broken.push(`"${match[0]}" (${Math.round(width)} px, sütun ${column} px): ${control.textContent?.trim().slice(0, 40)}`);
           }
-          return words;
-        }),
-      );
-      expect(broken).toEqual([]);
-      await expectNoSidewaysScroll(page, 'görev soruları');
+        }
+      }
+      probe.remove();
+      return broken;
     });
+
+  // İki kat yazıda telefonda: kapının seçenekleri sayfayı yana taşırıyordu (320 px), duraklatma düğmesi
+  // çizimin altındaki satırdan taşıyordu; hazır ayarlar, görev ve quiz seçenekleri sözcük içinden
+  // bölünüyordu. Her durumda iki koşul birlikte sınanır; sayfa bir kez açılır.
+  for (const width of [320, 360]) {
+    for (const concept of CONCEPTS) {
+      test(`${concept.key}: ${width} px, yazı %200: sayfa yana taşmaz, düğme yazısı sözcük içinden bölünmez`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 740 });
+        await page.goto(concept.url);
+        await islandsSettled(page);
+        await enlargeText(page, 200);
+        const expectReadable = async (where: string) => {
+          await expectNoSidewaysScroll(page, where);
+          expect(await wordsBrokenInButtons(page), where).toEqual([]);
+        };
+        await expectReadable('tahmin kapısı kapalı');
+
+        // Kapı cevaplandı: görev soruları açık, "Gelişmiş" altındaki seçimler de görünür.
+        await predictOn(page, concept);
+        await openAdvanced(page);
+        await expectReadable('kapı cevaplandı, görev soruları');
+
+        // Hareket azaltılmamışken sürekli hareketi olan görünüm duraklatma düğmesini de çizer; öğrenci
+        // kaydırıcıya dokununca satırda görev yazar.
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+        await slider(page, concept).fill(concept.demo.value);
+        await expect(page.locator('.toolbar .status')).toBeVisible();
+        await expectReadable('çizimin altındaki satır');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+
+        // Simülasyonun uç durumları: en uzun uyarılar ve tablodaki gizli metinler.
+        for (const state of concept.states) {
+          await state.reach(page);
+          await expectNoSidewaysScroll(page, state.name);
+        }
+        await page.getByRole('button', { name: 'Sıfırla', exact: true }).click();
+        await slider(page, concept).fill(concept.demo.value);
+
+        // "Sıra sende": yanlış bir alan, açık bir ipucu.
+        const faded = page.locator('.faded');
+        const field = faded.getByRole('textbox').first();
+        await expect(field).toBeEnabled();
+        await field.fill('1');
+        await field.press('Enter');
+        await expect(faded.getByText('Tutmadı.')).toBeVisible();
+        await faded.getByRole('button', { name: 'İpucu' }).first().click();
+        await expectNoSidewaysScroll(page, 'sıra sende, yanlış cevap ve ipucu');
+
+        await answerQuizWrongOf(page, concept);
+        await expectReadable('quiz, yanlış cevaplar');
+      });
+    }
   }
 
   for (const path of ['/makine/', COURSE, ...CONCEPTS.map((concept) => concept.topicUrl)]) {
