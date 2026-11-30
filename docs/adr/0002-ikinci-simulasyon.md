@@ -46,8 +46,6 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 **Etiketlerin yeri sabit.** Çakışmayı önleyen bir mantık yoktur; her etiketin yeri en uzun yazısına göre seçildi ve uçtan uca bir test bunu beş genişlikte, uç durumlarda sınar. Dar sahnede yalnızca görevlerin dayandığı etiketler çizilir (F, W, F/W, taban basıncı, h, V, "1 atm"), ayrıca sıvının adı ve cetvelin iki ucu: öğrenci kaydırıcıyı oynatırken okuma tablosuna inemez, sıvının seçimi de "Gelişmiş" altında kapalı kalabilir. 760 px'ten geniş sahnede bileşim ortadaki 760 px'lik bir banda yerleşir; bölgeler sahnenin kesirleriyle yayılsa depo, üçgen ve sütunlar birbirinden kopardı.
 
-**Kilitli önizleme.** Tahmin kapısı kapalıyken çizim, sorudaki boruyu deponun üstünde kesikli gösterir. Görünümün kapı hakkında bildiği tek şey dışa açılan bir sabittir; sayfanın gösterisi aynı değerde biter ve bir test ikisini karşılaştırır.
-
 ## Bilinçli olarak dokunulmayanlar
 
 - **Gösteri sözleşmesi.** Gösteri tek bir sayısal parametreyi tek bir hedefe kaydırır. Deponun şekli bu yüzden bir sayıdır (üst bölümün kesit alanı), seçenek değil.

@@ -152,7 +152,7 @@
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    drawScene(ctx, { layout, input, result, wall, labels, liquid, theme, highlight, locked });
+    drawScene(ctx, { layout, input, result, wall, labels, liquid, theme, highlight });
   });
 
   onMount(() => {

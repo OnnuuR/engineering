@@ -28,8 +28,6 @@ import { formatById } from '@/lib/sim/display';
 import {
   HYDRO_BASE_AREA_M2,
   HYDRO_BODY_HEIGHT_M,
-  HYDRO_PREVIEW_UPPER_AREA,
-  HYDRO_RIM_M,
   hydrostaticSim,
   liquidLabel,
   toVesselInput,
@@ -60,7 +58,7 @@ const WIDE = layoutFor(988);
 const AREAS = sliderValues('a2');
 const vessel = (params: Partial<HydrostaticParams> = {}) => solveSteppedVessel(toVesselInput({ ...DEFAULTS, ...params }));
 
-function sceneFor(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight; locked?: boolean } = {}): Scene {
+function sceneFor(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight } = {}): Scene {
   const params = { ...DEFAULTS, ...patch };
   const quantities = hydrostaticSim.solve({ ...params });
   const input = toVesselInput(params);
@@ -79,11 +77,10 @@ function sceneFor(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra:
     liquid: liquidLabel(params.fluid),
     theme: THEME,
     highlight: extra.highlight ?? null,
-    locked: extra.locked ?? false,
   };
 }
 
-function draw(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight; locked?: boolean } = {}): Recording {
+function draw(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight } = {}): Recording {
   const { ctx, recording } = recordingCanvas();
   drawScene(ctx, sceneFor(layout, patch, extra));
   return recording;
@@ -402,27 +399,6 @@ describe('sahnenin çizimi', () => {
       }
       expect([...starts], `${layout.width} px`).toEqual([JSON.stringify([layout.dimensionX - 6, levelToY(layout, 6)])]);
     }
-  });
-
-  it('kilitliyken kapının sorusundaki boru kesikli çizilir; kilit açılınca çizilmez', () => {
-    const half = areaToWidth(PHONE, HYDRO_PREVIEW_UPPER_AREA) / 2;
-    const rimY = levelToY(PHONE, HYDRO_RIM_M);
-    const roofY = levelToY(PHONE, HYDRO_BODY_HEIGHT_M);
-    /** Deponun içinde, ağızdan tavana inen kesikli çizgiler. */
-    const preview = (recording: Recording) =>
-      recording.shapes.filter(
-        (shape) => shape.kind === 'stroke' && shape.dash.length > 0 && shape.color === THEME.text && shape.top === rimY && shape.bottom === roofY,
-      );
-
-    const locked = preview(draw(PHONE, {}, { locked: true }));
-    expect(locked).toHaveLength(2);
-    // Gösteri üst çeperi bu çizgilerin üstüne getirir: borunun sıvı yüzeyinin hemen dışındadırlar.
-    const inner = locked.map((shape) => (shape.left < PHONE.axisX ? shape.right : shape.left) - PHONE.axisX).sort((a, b) => a - b);
-    expect(inner[0]).toBeCloseTo(-half - 1, 10);
-    expect(inner[1]).toBeCloseTo(half + 1, 10);
-    expect(preview(draw(PHONE))).toHaveLength(0);
-    // Önizleme yalnızca bir çizgidir: sıvı, sütunlar ve yazılar kilitli ve açık durumda aynıdır.
-    expect(textsOf(draw(PHONE, {}, { locked: true }))).toEqual(textsOf(draw(PHONE)));
   });
 
   it('her basınç işareti için bir ok çizilir', () => {

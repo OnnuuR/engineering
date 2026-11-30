@@ -5,7 +5,6 @@ import { formatById } from '@/lib/sim/display';
 import {
   HYDRO_BASE_AREA_M2,
   HYDRO_BODY_HEIGHT_M,
-  HYDRO_PREVIEW_UPPER_AREA,
   HYDRO_RIM_M,
   HYDRO_THICKNESS_M,
   hydrostaticSim,
@@ -139,12 +138,6 @@ describe('aralıklar ve çizimin sabitleri', () => {
     expect(sliderValues('h')).toHaveLength(111);
     expect(sliderValues('a2')).toHaveLength(45);
     expect(controlGrid()).toHaveLength(2 * 111 * 45);
-  });
-
-  it('kilitli kapının arkasındaki boru bir kaydırıcı adımıdır ve gövdeden dardır', () => {
-    expect(sliderValues('a2')).toContain(HYDRO_PREVIEW_UPPER_AREA);
-    expect(HYDRO_PREVIEW_UPPER_AREA).toBeLessThan(HYDRO_BASE_AREA_M2);
-    expect(hydrostaticSim.normalize({ a2: HYDRO_PREVIEW_UPPER_AREA }).a2).toBe(HYDRO_PREVIEW_UPPER_AREA);
   });
 
   it('çizilen deponun ağzı en yüksek sıvının üstündedir', () => {

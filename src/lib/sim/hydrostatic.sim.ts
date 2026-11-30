@@ -20,12 +20,6 @@ export const HYDRO_THICKNESS_M = 1;
 /** Çizilen deponun ağzı [m]: en yüksek sıvı yüksekliğinde bile serbest yüzeyin üstünde çeper kalır. */
 export const HYDRO_RIM_M = 12.4;
 
-/**
- * Tahmin kapısı kilitliyken çizimde kesikli görünen borunun kesit alanı [m²]. Kapının sorusu bu
- * boruyu anlatır; sayfadaki gösteri de aynı değerde biter.
- */
-export const HYDRO_PREVIEW_UPPER_AREA = 0.2;
-
 // Büyüklükler metnin kullandığı birimlerle verilir. Bölme bilerek seçildi: 117 720 / 1000 tam
 // 117,72'ye en yakın sayıdır, 1e-3 ile çarpım son bitte ondan ayrılabilir.
 const PA_PER_KPA = 1000;

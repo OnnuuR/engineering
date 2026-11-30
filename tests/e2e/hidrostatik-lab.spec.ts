@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './support/test';
-import { areaToWidth, draggedLevel, levelToY, WALL_WIDTH } from '@/components/sims/hydrostatic/geometry';
-import { HYDRO_PREVIEW_UPPER_AREA, HYDRO_RIM_M, hydrostaticSim } from '@/lib/sim/hydrostatic.sim';
-import { canvas, readPixels, recordCanvas, recordedFrame } from './support/canvas';
+import { draggedLevel } from '@/components/sims/hydrostatic/geometry';
+import { hydrostaticSim } from '@/lib/sim/hydrostatic.sim';
+import { canvas, recordCanvas, recordedFrame } from './support/canvas';
 import { BERNOULLI, HIDROSTATIK, islandsSettled, live, seedStorage } from './support/concepts';
 import {
   areaSlider,
@@ -20,9 +20,8 @@ import {
 import { applyWideText } from './support/wide-text';
 
 /**
- * Depo görünümünün laboratuvarla sözleşmesi: kilitliyken tutamaç yoktur ve kapının sorusundaki
- * boru kesikli çizilir; tahminden sonra gösteri üst bölümü o boruya daraltır; dönüş ziyareti
- * gösterinin bittiği durumda açılır; tutamaçla varılan hedef öğrencinin kendi işi sayılır;
+ * Depo görünümünün laboratuvarla sözleşmesi: kilitliyken tutamaç yoktur; tahminden sonra gösteri
+ * üst bölümü kapının sorusundaki boruya daraltır; dönüş ziyareti gösterinin bittiği durumda açılır; tutamaçla varılan hedef öğrencinin kendi işi sayılır;
  * vurgu düğmesi, görev satırı ve iki kaydırıcı telefonda çizimle aynı ekrandadır.
  *
  * Ortak adaların (görevler, kapı, vurgu) ayrıntılı davranışı Bernoulli sayfası üzerinden
@@ -85,39 +84,12 @@ test.describe('hareket azaltılmış', () => {
 
   // ------------------------------------------------------------ kilitli tezgâh ve kapı
 
-  test('kilitli tezgâhta tutamaç yoktur; kapının sorusundaki boru deponun üstünde kesikli çizilir', async ({ page }) => {
+  test('kilitli tezgâhta tutamaç yoktur', async ({ page }) => {
     await page.goto(PAGE);
     await islandsSettled(page);
     await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
     await expect(page.locator('.bench-inner[inert]')).toHaveAttribute('aria-hidden', 'true');
     await expect(handle(page)).toHaveCount(0);
-
-    // Gösteri üst çeperi tam bu çizgilere getirir: çizimin bildiği kesit ile sayfanın gösterisi aynıdır.
-    expect(Number(HIDROSTATIK.demo.value)).toBe(HYDRO_PREVIEW_UPPER_AREA);
-
-    // Borunun sağ çeperinin geleceği yer, gövdenin tavanı ile deponun ağzı arasında: kilitliyken
-    // kesikli (aralıklı boyalı), gösteri bitince kesintisiz bir çeperdir.
-    const layout = await layoutOf(page);
-    const x = layout.axisX + areaToWidth(layout, HYDRO_PREVIEW_UPPER_AREA) / 2 + WALL_WIDTH / 2;
-    const top = levelToY(layout, HYDRO_RIM_M) + 2;
-    const bottom = levelToY(layout, hydrostaticSim.defaults().h as number) - 2;
-    const painted = async () => {
-      const column = await readPixels(page, x - 0.5, top, 1, bottom - top);
-      return column.filter((pixel) => pixel[3] > 128).length / column.length;
-    };
-    const dashed = await painted();
-    expect(dashed).toBeGreaterThan(0.3);
-    expect(dashed).toBeLessThan(0.8);
-
-    await predict(page);
-    await stage(page).scrollIntoViewIfNeeded();
-    await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
-    expect(await painted()).toBe(1);
-
-    // Dik çeperli depoda orada hiçbir şey yoktur: kesikli boru yalnızca kilitliyken çizilir.
-    await chip(page, 'Sıfırla').click();
-    await expect(areaSlider(page)).toHaveValue('2');
-    expect(await painted()).toBe(0);
   });
 
   for (const [answer, verdict] of [

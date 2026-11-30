@@ -1,4 +1,4 @@
-import { HYDRO_BASE_AREA_M2, HYDRO_BODY_HEIGHT_M, HYDRO_PREVIEW_UPPER_AREA, HYDRO_RIM_M } from '@/lib/sim/hydrostatic.sim';
+import { HYDRO_BASE_AREA_M2, HYDRO_BODY_HEIGHT_M } from '@/lib/sim/hydrostatic.sim';
 import type { SteppedVesselInput, SteppedVesselResult } from '@/lib/physics/hydrostatic';
 import type { TermKind } from '@/lib/sim/terms';
 import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
@@ -64,8 +64,6 @@ export interface Scene {
   liquid: string;
   theme: Theme;
   highlight: Highlight;
-  /** Tahmin kapısı kapalı: kapının sorusundaki boru, deponun üstünde kesikli çizilir. */
-  locked: boolean;
 }
 
 const WALL_NAMES: Readonly<Record<WallSide, string>> = { roof: 'tavan', ledge: 'basamak' };
@@ -223,31 +221,6 @@ function drawColumn(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.restore();
 }
 
-/** Kapının sorusundaki boru: kilit açılınca gösteri üst çeperi tam bu çizgilere getirir. */
-function drawPreview(ctx: CanvasRenderingContext2D, layout: Layout, theme: Theme): void {
-  const half = areaToWidth(layout, HYDRO_PREVIEW_UPPER_AREA) / 2 + WALL_WIDTH / 2;
-  const body = areaToWidth(layout, HYDRO_BASE_AREA_M2) / 2;
-  const roofY = levelToY(layout, HYDRO_BODY_HEIGHT_M);
-  const rimY = levelToY(layout, HYDRO_RIM_M);
-  ctx.save();
-  ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = theme.text;
-  ctx.lineWidth = 1.5;
-  for (const side of [-1, 1] as const) {
-    trace(
-      ctx,
-      [
-        [layout.axisX + side * half, rimY],
-        [layout.axisX + side * half, roofY],
-        [layout.axisX + side * body, roofY],
-      ],
-      false,
-    );
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
 /**
  * Serbest yüzeyin hizası, depodan derinlik ölçüsüne uzanan ince çizgi: depo ile basınç üçgeninin
  * aynı düşey ekseni paylaştığını gösterir. B bölgesine girmez; orada A₂ ile değişen bir şey olmamalı.
@@ -349,7 +322,6 @@ function drawTank(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.lineJoin = 'miter';
   trace(ctx, vesselOutline(layout, input.upperArea, WALL_WIDTH / 2), false);
   ctx.stroke();
-  if (scene.locked) drawPreview(ctx, layout, theme);
   drawSurface(ctx, scene);
 
   ctx.globalAlpha = alphaFor(highlight, 'elevation');
