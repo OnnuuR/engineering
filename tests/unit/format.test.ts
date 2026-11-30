@@ -146,6 +146,8 @@ describe('tieUnits', () => {
     expect(tieUnits("1 atm'lik, 1,013 bar, 760 mmHg, 19,62 kN, 60 N, 9810 N/m³, 9,81 m/s², 100 L")).toBe(
       `1${NARROW}atm'lik, 1,013${NARROW}bar, 760${NARROW}mmHg, 19,62${NARROW}kN, 60${NARROW}N, 9810${NARROW}N/m³, 9,81${NARROW}m/s², 100${NARROW}L`,
     );
+    // Hacim modülü gibi malzeme sabitleri gigapaskalla yazılır.
+    expect(tieUnits('hacim modülü yaklaşık 2,2 GPa')).toBe(`hacim modülü yaklaşık 2,2${NARROW}GPa`);
   });
 
   it('"ton" birimini bağlar; ek almış sözcüğü bağlamaz', () => {
