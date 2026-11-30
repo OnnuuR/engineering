@@ -322,7 +322,7 @@ export const HIDROSTATIK: ConceptFixture = {
       await quiz.getByRole('button', { name: /^Haksız; basınç yaklaşık 59\skPa artar/ }).click();
       await quiz.getByRole('button', { name: /^19,62\skPa$/ }).click();
     },
-    wrong: [/^Göstergeler de teraziler de/, /^K'de daha büyük/, /^Haklı; basınç/, /^0\skPa; su/],
+    wrong: [/^Göstergeler de teraziler de/, /^K'de daha büyük/, /^Haklı; basınç/, /^0\skPa$/],
   },
   flashcards: 8,
   fadedFields: 3,

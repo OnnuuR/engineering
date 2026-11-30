@@ -1,7 +1,7 @@
 sticky:
   - id: s1
     kind: scaling
-    text: "Derinlik 2 katına çıkarsa gösterge basıncı 2 katına çıkar; mutlak basınç çıkmaz: suda 10 m'de ≈ 2 atm, 20 m'de ≈ 3 atm. Depoyu genişletmek ya da daraltmak ise basıncı hiç değiştirmez."
+    text: "Derinlik 2 katına çıkarsa gösterge basıncı 2 katına çıkar; mutlak basınç çıkmaz, çünkü yüzeydeki 1 atm derinlikle büyümez. Depoyu genişletmek ya da daraltmak ise basıncı hiç değiştirmez."
   - id: s2
     kind: magnitude
     text: "Su: her metre derinlik 9,81 kPa ekler; kabaca 10 m su ≈ 1 atm ≈ 1 bar. Daha hassas: 1 atm ≈ 10,33 m su ≈ 760 mm cıva; cıva suyun 13,6 katı yoğundur."
@@ -121,15 +121,16 @@ quiz:
       rafın alt yüzüne, algılayıcı yüzü aşağı bakacak biçimde ikinci bir gösterge takılıyor.
       İkinci gösterge kaç kPa gösterir?
     options:
-      - { id: a, label: "0 kPa; su, rafın alt yüzüne basmaz" }
-      - { id: b, label: "19,62 kPa'dan az; basınç en çok aşağı doğru etkir" }
+      - { id: a, label: "0 kPa" }
+      - { id: b, label: "19,62 kPa'dan az" }
       - { id: c, label: "19,62 kPa" }
-      - { id: d, label: "19,62 kPa'dan çok; raf suyu sıkıştırır" }
+      - { id: d, label: "19,62 kPa'dan çok" }
     correct: c
     misconception: pressure-pushes-only-down
     explanation: >-
       Durgun akışkanda bir noktadaki basınç her yönde aynıdır; göstergenin hangi yöne baktığı
       gösterdiği değeri değiştirmez. Değişen yalnızca kuvvetin yönüdür: su yan çeperi yana,
-      rafın alt yüzünü yukarı iter.
+      rafın alt yüzünü yukarı iter. Su rafın altına basmasaydı ya da basınç en çok aşağı etkiseydi
+      ikinci gösterge daha az gösterirdi; raf ise suyu sıkıştırmaz, yalnızca ona karşılık verir.
 
 selfExplainPrompt: Dar borulu depoda su, tabanı kendi ağırlığından büyük bir kuvvetle nasıl itebiliyor? Bir cümleyle, kendi kelimelerinle yaz.

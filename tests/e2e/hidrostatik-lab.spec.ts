@@ -235,16 +235,16 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('hazır ayardan sonra tutamaçla varılan hedef öğrencinin kendi işi sayılır', async ({ page }) => {
-    await seedProgress(page, { prediction: 'ayni', asks: { 'iki-atmosfer': 'bir-bucuk' } });
+    await seedProgress(page, { prediction: 'ayni', asks: { 'iki-atmosfer': 'iki-atm-su' } });
     await page.goto(PAGE);
     await chip(page, 'Depo ve ince boru').click();
     await expect(levelSlider(page)).toHaveValue('12');
 
-    // 12 m'den yaklaşık 10,3 m'ye: mutlak basınç 2 atm. Kaydırıcıya hiç dokunulmadı.
+    // 12 m'den 10,3 m'ye: mutlak basınç 2 atm. Kaydırıcıya hiç dokunulmadı.
     const level = await dragHandle(page, -1.7);
-    expect([10.3, 10.4]).toContain(level);
-    await expect(levelSlider(page)).toHaveValue(String(level));
-    await expect(live(page, 'absRatio')).toHaveText(/^2,0[01]$/);
+    expect(level).toBe(10.3);
+    await expect(levelSlider(page)).toHaveValue('10.3');
+    await expect(live(page, 'absRatio')).toHaveText('2,00');
     await expect(counter(page)).toHaveText('1 / 3');
     await expect(task(page, 3)).toHaveClass(/done/);
     await expect(page.locator('[data-application="barometre"]')).toHaveClass(/is-unlocked/);
@@ -330,11 +330,27 @@ test.describe('hareket azaltılmış', () => {
     await expect(summary(page)).toHaveText(/^Benzin, sıvı yüksekliği 9,5\sm/);
   });
 
+  test('üçüncü görev yalnızca oranın "2,00" yazdığı durumda tamamlanır; ileti ekrandaki cıva sütunuyla tutar', async ({ page }) => {
+    await seedProgress(page, { prediction: 'ayni', asks: { 'iki-atmosfer': 'iki-atm-su' } });
+    await page.goto(PAGE);
+    // 10,4 m: oran 2,01 yazar; görev "2 atm" der, tamamlanmaz.
+    await levelSlider(page).fill('10.4');
+    await expect(live(page, 'absRatio')).toHaveText('2,01');
+    await page.waitForTimeout(PAST_DWELL_MS);
+    await expect(counter(page)).toHaveText('0 / 3');
+
+    await levelSlider(page).fill('10.3');
+    await expect(live(page, 'absRatio')).toHaveText('2,00');
+    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(live(page, 'mercuryHead')).toHaveText(/^757\smm$/);
+    await expect(task(page, 3).locator('.success')).toContainText(/yaklaşık 760\smm cıva/);
+  });
+
   test('üçüncü görevin kısa satırı suyu adıyla anar: benzinle çalışan öğrenci nedenini görür', async ({ page }) => {
     await seedProgress(page, {
       prediction: 'ayni',
       challenges: ['az-su-buyuk-kuvvet', 'yarim-kuvvet'],
-      asks: { 'iki-atmosfer': 'bir-bucuk' },
+      asks: { 'iki-atmosfer': 'iki-atm-su' },
     });
     await page.goto(PAGE);
     await selectFluid(page, 'gasoline');

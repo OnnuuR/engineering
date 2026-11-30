@@ -185,6 +185,13 @@ test('metnin andığı kontroller ve çizim öğeleri söylenen yerdedir', async
   // boşlukları tek tipe indirir; bağlayan karakter ham metinden okunur.)
   expect(await fluidHint.textContent()).toContain('750\u202fkg/m³');
 
+  // İkinci görevin ipucu, en geniş üst bölümün yetmediği sıvı yüksekliğini doğru söyler: 4,6 m'de
+  // oran 0,51 yazar, 4,7 m'de 0,50 (bkz. birim testi).
+  const halfTask = page.locator('.challenges ol > li').nth(1);
+  await halfTask.getByRole('button', { name: '0,50 olarak kalırdı' }).click();
+  await halfTask.getByRole('button', { name: 'İpucu' }).click();
+  await expect(halfTask.locator('.hint')).toContainText(/Sıvı yüksekliği 4,7\sm'nin altındaysa/);
+
   // Üçüncü görevin ipucu çizimdeki "1 atm" çizgisini gösterir.
   expect((await recordedFrame(page)).texts.map((item) => item.text)).toContain('1 atm');
   // 10,3 m su: mutlak basınç 2 atm, cıva sütunu yaklaşık 760 mm (model 757 mm verir).
@@ -246,10 +253,39 @@ test('quizin sabit sayısal maddeleri: ağırlık ve alansız basınç kabul edi
   await item(2).getByRole('textbox').press('Enter');
   await expect(item(2).locator('.feedback')).toContainText(/Yanlış\. Doğru cevap: 156,96\skN\./);
 
+  // q6: dört seçenek aynı yapıdadır; doğru olan tek "çıplak" sayı olarak göze batmaz.
+  await expect(item(6).getByRole('button')).toHaveText([/^0\skPa\s*$/, /^19,62\skPa'dan az\s*$/, /^19,62\skPa\s*$/, /^19,62\skPa'dan çok\s*$/]);
+
   // q4: (101,325 + 3 × 98,1) / 101,325 = 3,9 atm; "yaklaşık 4" de kabul edilir.
   await item(4).getByRole('textbox').fill('4');
   await item(4).getByRole('textbox').press('Enter');
   await expect(item(4).locator('.feedback')).toContainText('Doğru.');
+});
+
+test('tahmin sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', async ({ page }) => {
+  await page.goto(PAGE);
+  /** Kök metni, verilen bölümler çıkarılmış ve boşlukları tek tipe indirilmiş olarak. */
+  const textWithout = (...selectors: string[]) =>
+    page.locator('[data-concept-root]').evaluate((root, removed) => {
+      const copy = root.cloneNode(true) as HTMLElement;
+      for (const node of copy.querySelectorAll(removed.join(', '))) node.remove();
+      return (copy.textContent ?? '').replace(/\s+/g, ' ');
+    }, selectors);
+
+  // Üçüncü görevin sorusu: 10,3 m'de 2 atm ise 3 atm kaç metrededir? Cevap (yaklaşık 21 m) ve
+  // seçeneklerin derinlikleri başka yerde geçmez; "3 atm" de geçmez.
+  const outsideTasks = await textWithout('.challenges');
+  expect(outsideTasks).not.toMatch(/\b(?:15|15,5|20|20,7|21|31) m\b/);
+  expect(outsideTasks).not.toMatch(/\b3 atm\b/);
+  // Gösterge basıncı yanılgısının kartı görevle aynı derinlikleri kullanmaz.
+  const gaugeCard = page.locator('#yanilgilar article', { hasText: 'Gösterge basıncı ile mutlak basınç aynıdır' });
+  await expect(gaugeCard).toContainText(/3\sm'dekinin 3\skatıdır/);
+  expect(await gaugeCard.textContent()).not.toMatch(/\b10(?:,3)?\sm\b/);
+
+  // q2: 156,96 kN ("157" diye de yazılır). Uygulama kartı başka bir sayı verir.
+  const outsideQuiz = await textWithout('.quiz');
+  expect(outsideQuiz).not.toMatch(/156,96|\b157 kN/);
+  await expect(page.locator('[data-application="ince-boru"]')).toContainText(/3\sm × 3\sm tavanda bu yaklaşık 353\skN/);
 });
 
 test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', async ({ page }) => {
@@ -276,7 +312,7 @@ test('sayfanın elle yazılmış metinlerinde uzun tire ve kısa tire yoktur', a
       [PAGE_ID]: {
         prediction: 'agirlik',
         challenges: ['az-su-buyuk-kuvvet', 'yarim-kuvvet', 'iki-atmosfer'],
-        asks: { 'az-su-buyuk-kuvvet': 'agirlik', 'yarim-kuvvet': 'duser', 'iki-atmosfer': 'iki' },
+        asks: { 'az-su-buyuk-kuvvet': 'agirlik', 'yarim-kuvvet': 'duser', 'iki-atmosfer': 'orantili' },
       },
     }),
   );

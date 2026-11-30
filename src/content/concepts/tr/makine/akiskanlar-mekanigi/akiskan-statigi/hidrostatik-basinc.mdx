@@ -121,7 +121,7 @@ sim:
       hint: >-
         F = W/2 demek, depodaki sıvının hacmi kesikli sütunun hacminin 2 katı demektir.
         Üst bölümü genişlet: sütunun dışında kalan sıvı, içindeki kadar olsun. Sıvı yüksekliği
-        5 m'nin altındaysa önce onu artır: alçak depoda en geniş üst bölüm bile yetmez. Oran
+        4,7 m'nin altındaysa önce onu artır: alçak depoda en geniş üst bölüm bile yetmez. Oran
         0,50'ye tam oturmuyorsa sıvı yüksekliğini bir adım değiştir.
       conditions:
         - { quantity: forceRatio, op: approx, value: 0.5, tolerance: 0.01 }
@@ -134,25 +134,28 @@ sim:
       goal: Su ile, tabandaki mutlak basıncı atmosfer basıncının 2 katına çıkar. Deponun şekli sana kalmış.
       short: "Su ile, mutlak basınç 2 atm"
       ask:
-        prompt: "Önce tahmin et: bir dalgıç suda 10 m'den 20 m'ye inerse üzerindeki mutlak basınç kaç katına çıkar?"
+        prompt: "Önce tahmin et: suda 10,3 m derinlikte mutlak basınç 2 atm. 3 atm için kaç metreye inmek gerekir?"
         options:
-          - { id: iki, label: "2 katına" }
-          - { id: bir-bucuk, label: "Yaklaşık 1,5 katına" }
-          - { id: uc, label: "3 katına" }
-        correct: bir-bucuk
+          - { id: orantili, label: "Yaklaşık 15 m" }
+          - { id: iki-atm-su, label: "Yaklaşık 21 m" }
+          - { id: uc-atm-su, label: "Yaklaşık 31 m" }
+        correct: iki-atm-su
         explanation: >-
-          10 m'de mutlak basınç yaklaşık 2 atm'dir (1 atm hava + 1 atm su), 20 m'de yaklaşık
-          3 atm: oran 1,5. 2 katına çıkan gösterge basıncıdır.
+          Yüzeydeki 1 atm baştan vardır; 3 atm için suyun 2 atm eklemesi gerekir: 2 × 10,33 m ≈ 20,7 m.
+          15 m cevabı, mutlak basıncın derinlikle orantılı olduğunu varsayar; oysa yüzeydeki
+          1 atm derinlikle büyümez. 31 m cevabı ise 3 atm'nin hepsini suya yükler: gösterge
+          basıncını mutlak basınç sanmaktır.
       hint: >-
         Mutlak basınç = gösterge basıncı + 101,325 kPa. Mutlak basıncın 2 atm olması için
         suyun 1 atm daha eklemesi gerekir: h = 101,325 kPa / (9,81 kPa/m) ≈ 10,3 m.
         Çizimde mavi üçgenin ucu "1 atm" çizgisine değdiğinde oradasın.
       conditions:
         - { quantity: fluid, op: is, value: water }
-        - { quantity: absRatio, op: approx, value: 2, tolerance: 0.005 }
+        # Bağıl 0,002: kabul edilen her durum oranı "2,00" yazar (yalnızca 10,3 m; 10,4 m "2,01" yazar).
+        - { quantity: absRatio, op: approx, value: 2, tolerance: 0.002 }
       success: >-
         Yaklaşık 10,3 m su: gösterge basıncı 1 atm, mutlak basınç 2 atm. Aynı basınç için
-        760 mm cıva sütunu yeter; barometre bu sayıya dayanır. Üst bölümü daralt ya da genişlet:
+        yaklaşık 760 mm cıva sütunu yeter; barometre bu sayıya dayanır. Üst bölümü daralt ya da genişlet:
         sonuç değişmez.
       unlocks: barometre
 
@@ -270,7 +273,7 @@ applications:
     description: >-
       Dolu bir kabın üstüne bağlı ince borudaki su, hacmi ne kadar küçük olursa olsun,
       yüksekliği kadar basınç ekler. Ağzına kadar dolu bir tankın 4 m'lik havalandırma borusu
-      taşana kadar dolarsa tank tavanına 39,24 kPa biner; 2 m × 2 m tavanda bu yaklaşık 157 kN
+      taşana kadar dolarsa tank tavanına 39,24 kPa biner; 3 m × 3 m tavanda bu yaklaşık 353 kN
       eder. Borudaki su 2 litre bile olmayabilir.
   - id: su-kulesi
     title: Su kulesi
@@ -325,7 +328,7 @@ worked:
   intro: >-
     Simülasyondaki şu anki değerlerle adım adım çözelim. Ayarları değiştirdikçe buradaki sayılar
     da güncellenir. Her satır verilenlerden hesaplanır ve sonunda yuvarlanır; yuvarlanmış ara
-    sonuçlarla devam edersen son basamak 0,01 oynayabilir.
+    sonuçlarla devam edersen son basamakta birkaç birimlik fark çıkabilir.
   steps:
     - title: Verilenler
       text: "ρ = {{rho}}, sıvı yüksekliği h = {{h}}, taban alanı A₁ = {{a1}}, üst bölümün kesiti A₂ = {{a2}}, gövde yüksekliği h₁ = {{h1}}; g = 9,81 m/s², atmosfer basıncı 101,325 kPa."

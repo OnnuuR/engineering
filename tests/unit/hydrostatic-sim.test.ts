@@ -30,6 +30,22 @@ function printedNumber(text: string): number {
   return value;
 }
 
+/**
+ * hidrostatik-basinc.mdx'teki görevlerin koşulları. Görev, öğrencinin kendi bulduğu durumu sorar;
+ * ilk görevin sıvı koşulu kalktığı için benzinli durumlar da sınanır.
+ */
+const CHALLENGES: Record<string, Condition[]> = {
+  'az-su-buyuk-kuvvet': [
+    { quantity: 'volume', op: 'lte', value: 3 },
+    { quantity: 'forceRatio', op: 'gte', value: 6 },
+  ],
+  'yarim-kuvvet': [{ quantity: 'forceRatio', op: 'approx', value: 0.5, tolerance: 0.01 }],
+  'iki-atmosfer': [
+    { quantity: 'fluid', op: 'is', value: 'water' },
+    { quantity: 'absRatio', op: 'approx', value: 2, tolerance: 0.002 },
+  ],
+};
+
 describe('hydrostaticSim sözleşmesi', () => {
   const defaults = hydrostaticSim.defaults();
 
@@ -290,19 +306,6 @@ describe('solve: hesap yolu', () => {
   });
 
   it('görevlerin cevabını sayfa hazır vermez: hazır ayarlar, "Sıra sende" ve quiz durumu hiçbir görevi sağlamaz', () => {
-    // hidrostatik-basinc.mdx ile aynı koşullar ve durumlar. Görev, öğrencinin kendi bulduğu
-    // durumu sorar; ilk görevin sıvı koşulu kalktığı için benzinli durumlar da sınanır.
-    const challenges: Record<string, Condition[]> = {
-      'az-su-buyuk-kuvvet': [
-        { quantity: 'volume', op: 'lte', value: 3 },
-        { quantity: 'forceRatio', op: 'gte', value: 6 },
-      ],
-      'yarim-kuvvet': [{ quantity: 'forceRatio', op: 'approx', value: 0.5, tolerance: 0.01 }],
-      'iki-atmosfer': [
-        { quantity: 'fluid', op: 'is', value: 'water' },
-        { quantity: 'absRatio', op: 'approx', value: 2, tolerance: 0.005 },
-      ],
-    };
     const given: Record<string, SimParams> = {
       'sayfa açılışı': { fluid: 'water', h: 6, a2: 2 },
       'gösterinin sonu': { fluid: 'water', h: 6, a2: 0.2 },
@@ -315,18 +318,34 @@ describe('solve: hesap yolu', () => {
     };
     for (const [name, state] of Object.entries(given)) {
       const context = { ...state, ...hydrostaticSim.solve({ ...state }) };
-      for (const [id, conditions] of Object.entries(challenges)) {
+      for (const [id, conditions] of Object.entries(CHALLENGES)) {
         expect(evaluateConditions(conditions, context), `${name} -> ${id}`).toBe(false);
       }
     }
     // İlk görevin çözümleri iki sıvıda da aynıdır: 0,1 m², 8,2 ile 11,0 m arası (sıvı başına 29 durum).
     const solutions = controlGrid().filter((state) =>
-      evaluateConditions(challenges['az-su-buyuk-kuvvet'] ?? [], { ...state, ...hydrostaticSim.solve({ ...state }) }),
+      evaluateConditions(CHALLENGES['az-su-buyuk-kuvvet'] ?? [], { ...state, ...hydrostaticSim.solve({ ...state }) }),
     );
     expect(solutions).toHaveLength(58);
     expect(new Set(solutions.map((state) => state.a2))).toEqual(new Set([0.1]));
     expect(Math.min(...solutions.map((state) => state.h))).toBe(8.2);
     expect(Math.max(...solutions.map((state) => state.h))).toBe(11);
+  });
+
+  it('yaklaşık hedefli görevi tamamlayan her durum hedefin kendisini yazar', () => {
+    // Yaklaşık hedefli görevlerde kabul edilen her durum hedefin kendisini yazar: "F/W = 0,50"
+    // diyen görev 0,51'de, "2 atm" diyen görev 2,01'de tamamlanmaz.
+    const accepted = (id: string) =>
+      controlGrid().filter((state) => evaluateConditions(CHALLENGES[id] ?? [], { ...state, ...hydrostaticSim.solve({ ...state }) }));
+    const half = accepted('yarim-kuvvet');
+    expect(new Set(half.map((state) => printed(solve(state), 'forceRatio')))).toEqual(new Set(['0,50']));
+    // İpucu "4,7 m'nin altında en geniş üst bölüm bile yetmez" der.
+    expect(Math.min(...half.map((state) => state.h))).toBe(4.7);
+    const twoAtm = accepted('iki-atmosfer');
+    expect(new Set(twoAtm.map((state) => printed(solve(state), 'absRatio')))).toEqual(new Set(['2,00']));
+    // Tamamlanma iletisi "yaklaşık 10,3 m su" ve "yaklaşık 760 mm cıva" der; ekranda 757 mm yazar.
+    expect(new Set(twoAtm.map((state) => state.h))).toEqual(new Set([10.3]));
+    expect(new Set(twoAtm.map((state) => printed(solve(state), 'mercuryHead').replace('\u202f', ' ')))).toEqual(new Set(['757 mm']));
   });
 
   it('bayraklar anlatılan durumlarda beklenen yöndedir', () => {
