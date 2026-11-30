@@ -168,7 +168,7 @@ export function liquidLabel(fluid: LiquidId): string {
 export const hydrostaticSim: SimDefinition = {
   key: 'hydrostatic',
   params: [
-    { id: 'a2', kind: 'number', label: 'Üst bölüm kesit alanı', symbol: 'A₂', unit: 'm²', digits: 1 },
+    { id: 'a2', kind: 'number', label: 'Üst bölüm kesiti', symbol: 'A₂', unit: 'm²', digits: 1 },
     { id: 'h', kind: 'number', label: 'Sıvı yüksekliği', symbol: 'h', unit: 'm', digits: 1 },
     FLUID_PARAM,
   ],
@@ -177,7 +177,7 @@ export const hydrostaticSim: SimDefinition = {
   // koşullar, eksik bırakılmış örnek ve quiz aynı birimlerle çalışır.
   quantities: {
     h: { kind: 'number', label: 'Sıvı yüksekliği (tabanın serbest yüzeyden derinliği)', symbol: 'h', unit: 'm', digits: 1 },
-    a2: { kind: 'number', label: 'Üst bölüm kesit alanı', symbol: 'A₂', unit: 'm²', digits: 1 },
+    a2: { kind: 'number', label: 'Üst bölüm kesiti', symbol: 'A₂', unit: 'm²', digits: 1 },
     a1: { kind: 'number', label: 'Taban alanı', symbol: 'A₁', unit: 'm²', digits: 1, trimZeros: true },
     h1: { kind: 'number', label: 'Gövde yüksekliği', symbol: 'h₁', unit: 'm', digits: 1, trimZeros: true },
     hUpper: { kind: 'number', label: 'Üst bölümdeki sıvı yüksekliği', symbol: 'h − h₁', unit: 'm', digits: 1 },

@@ -14,6 +14,7 @@ import {
   PAGE,
   PAGE_ID,
   predict,
+  readoutCells,
   selectFluid,
 } from './support/hydrostatic';
 import { applyWideText } from './support/wide-text';
@@ -175,6 +176,85 @@ test.describe('hareket azaltılmış', () => {
     expect(words[1]?.top).toBe(words[0]?.top);
     expect(words[1]?.left).toBeGreaterThan(words[0]?.left ?? Infinity);
     for (const box of words) expect(box.lines).toBe(1);
+  });
+
+  for (const width of [320, 360]) {
+    test(`${width} px: okuma tabloları kutularına sığar; değer ile birimi ayrı satıra düşmez`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await seedProgress(page, { prediction: 'ayni' });
+      await page.goto(PAGE);
+      await expect(levelSlider(page)).toBeEnabled();
+
+      /** Her tablo: kutu ve içerik genişliği; birden çok satıra bölünen hücrelerin metni. */
+      const tables = () =>
+        page.locator('.readout').evaluateAll((boxes) =>
+          boxes.map((box) => ({
+            box: box.clientWidth,
+            content: box.scrollWidth,
+            // Görünen metnin satırları; görsel olarak gizli (mutlak konumlu) birim sayılmaz.
+            broken: Array.from(box.querySelectorAll('td'))
+              .filter((cell) => {
+                const lines = new Set<number>();
+                const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                  if (getComputedStyle(node.parentElement as Element).position === 'absolute') continue;
+                  const text = document.createRange();
+                  text.selectNodeContents(node);
+                  for (const line of text.getClientRects()) lines.add(Math.round(line.top));
+                }
+                return lines.size > 1;
+              })
+              .map((cell) => cell.textContent),
+          })),
+        );
+
+      // Uç durumlar: en uzun değerler (12 m, 117,72 / 219,0 kPa), en kısa sıvı, geniş basamak.
+      const states = [
+        { fluid: 'water', h: 12, a2: 0.1 },
+        { fluid: 'water', h: 11, a2: 4.5 },
+        { fluid: 'water', h: 1, a2: 4.5 },
+        { fluid: 'gasoline', h: 12, a2: 2 },
+      ] as const;
+      for (const state of states) {
+        await areaSlider(page).fill(String(state.a2));
+        await levelSlider(page).fill(String(state.h));
+        if (state.fluid === 'gasoline') await selectFluid(page, 'gasoline');
+        for (const table of await tables()) {
+          expect(table.content, JSON.stringify(state)).toBeLessThanOrEqual(table.box);
+          expect(table.broken, JSON.stringify(state)).toEqual([]);
+        }
+      }
+
+      // Dar sütunda satır adı kısalır, birim sütun başlığına çıkar; ekran okuyucu tam adı ve
+      // hücrenin birimini yine okur.
+      const depthTable = page.locator('.readout table').first();
+      await expect(depthTable.getByRole('rowheader', { name: 'Gövde tavanı hizası', exact: true })).toBeVisible();
+      await expect(depthTable.locator('tbody .short-name')).toHaveText(['Yüzey', 'Gövde üstü']);
+      for (const short of await depthTable.locator('tbody .short-name').all()) await expect(short).toBeVisible();
+      for (const full of await depthTable.locator('tbody .full-name').all()) {
+        expect((await full.boundingBox())?.width).toBeLessThanOrEqual(1);
+      }
+      await expect(depthTable.locator('thead .column-unit')).toHaveText(['(m)', '(kPa)', '(kPa)']);
+      await expect(depthTable.locator('thead .column-unit').first()).toBeVisible();
+      // Benzin, 12 m: 88,29 kPa. Hücrenin metni birimiyle durur; birim yalnızca görsel olarak gizlidir.
+      await expect(readoutCells(page, 'Taban').nth(1)).toHaveText(/^88,29\skPa$/);
+      const unit = await readoutCells(page, 'Taban').nth(1).locator('.unit').boundingBox();
+      expect(unit?.width).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test('320 px: üst bölüm kesitinin değeri etiketiyle aynı satırdadır; erişilebilir ad tamdır', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await seedProgress(page, { prediction: 'ayni' });
+    await page.goto(PAGE);
+    await expect(areaSlider(page)).toHaveAccessibleName('Üst bölüm kesiti A₂');
+    for (const no of [0, 1]) {
+      const label = page.locator('.controls .field label').nth(no);
+      const [name, value] = await label.evaluate((element) =>
+        Array.from(element.children, (child) => Math.round(child.getBoundingClientRect().top)),
+      );
+      expect(value, `kaydırıcı ${no + 1}`).toBe(name);
+    }
   });
 
   // ------------------------------------------------------------ dönüş ziyareti

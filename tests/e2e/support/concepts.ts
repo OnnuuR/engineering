@@ -305,7 +305,7 @@ export const HIDROSTATIK: ConceptFixture = {
     correct: 'Yaklaşık 118 kN: su, tabanı ağırlığının 4 katıyla iter',
     wrong: 'Yaklaşık 29 kN: su, tabanı ağırlığı kadar iter',
   },
-  sliders: [/Üst bölüm kesit alanı/, /Sıvı yüksekliği/],
+  sliders: [/Üst bölüm kesiti/, /Sıvı yüksekliği/],
   // Gösteri üst bölümü 0,2 m²'lik boruya daraltır.
   demo: { value: '0.2', valueText: /^0,2\sm²$/ },
   // Gösteriden önce 117,72 kN, sonra 29,43 kN.

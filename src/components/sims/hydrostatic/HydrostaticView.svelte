@@ -42,6 +42,9 @@
   const SURFACE_ABSOLUTE = joinValue({ value: formatNumber(P_ATM / 1000, 3), unit: 'kPa' });
   const SURFACE_DEPTH = joinValue({ value: formatNumber(0, 0), unit: 'm' });
   const SURFACE_GAUGE = joinValue({ value: formatNumber(0, 0), unit: 'kPa' });
+  /** Derinlik tablosunun sütun birimleri: dar telefonda hücrelerden sütun başlığına taşınırlar. */
+  const DEPTH_UNIT = hydrostaticSim.quantities.h?.unit ?? '';
+  const PRESSURE_UNIT = hydrostaticSim.quantities.pBottom?.unit ?? '';
 
   let container = $state<HTMLDivElement>();
   let canvas = $state<HTMLCanvasElement>();
@@ -259,10 +262,21 @@
     </div>
   {/if}
 
-  <!-- Değer ile birimi arasında yalnızca en dar telefonda açılan bir kırılma yeri (bkz. `td wbr`).
-       Metin değişmez: aradaki dar bölünemez boşluk yerinde durur. -->
+  <!-- Değer ile birimi bölünmez. Birim ayrı bir öğededir: derinlik tablosu dar telefonda onu
+       görünmez yapar (ekran okuyucu yine okur) ve sütun başlığında bir kez gösterir. Hücrenin
+       metni değişmez; tuvaldeki etiketle aynıdır. -->
   {#snippet quantity(value: string)}
-    {@const cut = value.lastIndexOf('\u202f') + 1}{value.slice(0, cut)}<wbr />{value.slice(cut)}
+    {@const cut = value.lastIndexOf('\u202f')}{#if cut < 0}{value}{:else}{value.slice(0, cut)}<span class="unit"
+        >{value.slice(cut)}</span
+      >{/if}
+  {/snippet}
+  <!-- Satır adı dar telefonda kısalır; erişilebilir ad her genişlikte tam addır. -->
+  {#snippet place(full: string, short: string)}
+    <span class="full-name">{full}</span><span class="short-name" aria-hidden="true">{short}</span
+    >
+  {/snippet}
+  {#snippet columnUnit(unit: string)}
+    <span class="column-unit" aria-hidden="true">({unit})</span>
   {/snippet}
   {#snippet cell(value: string, kind: Highlight)}
     <td
@@ -275,25 +289,25 @@
   {/snippet}
 
   <div class="readout">
-    <table>
+    <table class="by-depth">
       <caption>Derinliğe göre basınç</caption>
       <thead>
         <tr>
           <th scope="col"><span class="sr-only">Yer</span></th>
-          <th scope="col">Derinlik</th>
-          <th scope="col">Gösterge basıncı</th>
-          <th scope="col">Mutlak basınç</th>
+          <th scope="col">Derinlik{@render columnUnit(DEPTH_UNIT)}</th>
+          <th scope="col">Gösterge basıncı{@render columnUnit(PRESSURE_UNIT)}</th>
+          <th scope="col">Mutlak basınç{@render columnUnit(PRESSURE_UNIT)}</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">Serbest yüzey</th>
+          <th scope="row">{@render place('Serbest yüzey', 'Yüzey')}</th>
           {@render cell(SURFACE_DEPTH, 'elevation')}
           {@render cell(SURFACE_GAUGE, 'static')}
           {@render cell(SURFACE_ABSOLUTE, 'static')}
         </tr>
         <tr>
-          <th scope="row">Gövde tavanı hizası</th>
+          <th scope="row">{@render place('Gövde tavanı hizası', 'Gövde üstü')}</th>
           {@render cell(text('hUpper'), 'elevation')}
           {@render cell(text('pStep'), 'static')}
           {@render cell(text('pStepAbs'), 'static')}
@@ -500,8 +514,8 @@
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 
-  /* Değer ile birimi arasındaki kırılma yeri yalnızca en dar telefonda açılır (aşağıda). */
-  td wbr {
+  .short-name,
+  .column-unit {
     display: none;
   }
 
@@ -523,16 +537,44 @@
     }
   }
 
-  /* Dar telefon: dört sütun yan yana sığmazsa birim sayının altına inebilir. Satır başlığı sütunu
-     en dar hâline çekilir; boşalan yer değer sütunlarına kalır ve değerler ancak gerçekten
-     sığmadıklarında bölünür. */
+  /* Dar telefon (320 px'te 262 px'lik kutu): dört sütun birimleriyle yan yana sığmaz, değer ile
+     birimi de ayrı satıra düşmemeli. Derinlik tablosunda birim hücreden sütun başlığına çıkar,
+     satır adları kısalır ve satır başlığı sütunu en dar hâline çekilir. Gizlenen metin ekran
+     okuyucuda kalır (`.sr-only` ile aynı kırpma). Kenardaki hücrelerin dış boşluğu kalkar. */
   @media (max-width: 24rem) {
     thead + tbody th {
       width: 1%;
     }
 
-    td wbr {
-      display: revert;
+    .by-depth .unit,
+    .full-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .short-name {
+      display: inline;
+    }
+
+    /* Kendi satırında: "basıncı(kPa)" tek sözcük gibi bölünmeden sütunu genişletirdi. */
+    .column-unit {
+      display: block;
+    }
+
+    th:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
     }
   }
 
