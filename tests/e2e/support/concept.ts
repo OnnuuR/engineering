@@ -16,7 +16,18 @@ import {
  * üzerinden sınayan spec dosyaları sayfayı adıyla anmaz; buradaki adları kullanır. Sayfaya özgü
  * bilgi `support/concepts.ts` içindeki `BERNOULLI` fikstüründedir: sayfa değişince orası güncellenir.
  */
-export { activate, islandsSettled, live, quizItem, quizOf, seedStorage, stickyBottom, STORAGE_KEY, submit } from './concepts';
+export {
+  activate,
+  expectTaskShown,
+  islandsSettled,
+  live,
+  quizItem,
+  quizOf,
+  seedStorage,
+  stickyBottom,
+  STORAGE_KEY,
+  submit,
+} from './concepts';
 export { canvas, type Rgba } from './canvas';
 export { canvasOnScreen, layoutOf, pixels, pressHandle, stationX } from './venturi';
 

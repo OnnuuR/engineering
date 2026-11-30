@@ -4,6 +4,7 @@ import {
   CONCEPT_ID,
   demoFinished,
   expectBenchOnOneScreen,
+  expectTaskShown,
   live,
   markBuildTimeValues,
   openGate,
@@ -349,7 +350,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(counter(page)).toHaveText('2 / 3');
   });
 
-  test('görev satırı göreve götürür: soruyu bekleyen görevde sorusuna kaydırır ve odağı oraya taşır', async ({ page }) => {
+  test('görev satırı göreve götürür: soruyu bekleyen görevde odağı sorusuna taşır, hedefi de ekranda bırakır', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'] });
     await page.goto(CONCEPT);
@@ -363,6 +364,8 @@ test.describe('hareket azaltılmış', () => {
     await taskLine(page).focus();
     await page.keyboard.press('Enter');
     await expect(question).toBeFocused();
+    // Soru hedefi sorar: sayfa sorunun değil görevin başına kaydırılır, hedef de soruyla birlikte görünür.
+    await expectTaskShown(page, task(page, 2));
     await expect(question).toBeInViewport();
     await expect(question).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Tab');

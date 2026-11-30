@@ -93,6 +93,26 @@ export const stickyBottom = (page: Page): Promise<number> =>
   );
 
 /**
+ * Görev satırının götürdüğü görev ekrandadır: sığıyorsa bütünü (hedefi ve sorusu) yapışkan
+ * çubukların altında görünür; sığmıyorsa başı çubukların hemen altındadır (kaydırma payı kadar).
+ */
+export async function expectTaskShown(page: Page, item: Locator): Promise<void> {
+  await expect
+    .poll(async () => {
+      const [bars, box] = await Promise.all([stickyBottom(page), item.boundingBox()]);
+      const screen = page.viewportSize()?.height ?? 0;
+      if (!box) return 'görev yok';
+      const bottom = box.y + box.height;
+      const where = `görev ${Math.round(box.y)}-${Math.round(bottom)} px, çubuklar ${bars} px, ekran ${screen} px`;
+      if (box.y < bars - 0.5) return `görevin başı çubukların altında (${where})`;
+      if (box.height <= screen - bars) return bottom <= screen + 0.5 ? 'görünür' : `görevin sonu ekranın dışında (${where})`;
+      const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+      return box.y <= Math.max(bars, padding) + 0.5 ? 'görünür' : `görevin başı çubuklardan uzakta (${where})`;
+    })
+    .toBe('görünür');
+}
+
+/**
  * Sayfa açılmadan önce ilerleme deposuna ham değer yazar. Yalnızca ilk yüklemede:
  * yenilemede sayfanın kendi yazdığı kayıt korunur.
  */

@@ -2,7 +2,7 @@ import { expect, test, type Page } from './support/test';
 import { draggedLevel } from '@/components/sims/hydrostatic/geometry';
 import { hydrostaticSim } from '@/lib/sim/hydrostatic.sim';
 import { canvas, recordCanvas, recordedFrame } from './support/canvas';
-import { BERNOULLI, HIDROSTATIK, islandsSettled, live, seedStorage } from './support/concepts';
+import { BERNOULLI, expectTaskShown, HIDROSTATIK, islandsSettled, live, seedStorage } from './support/concepts';
 import {
   areaSlider,
   demoFinished,
@@ -153,7 +153,8 @@ test.describe('hareket azaltılmış', () => {
     await expect(task(page, 1)).not.toBeInViewport();
     await taskLine(page).click();
     await expect(task(page, 1)).toBeFocused();
-    await expect(task(page, 1)).toBeInViewport();
+    // Görevin hedefi ve sorusu birlikte ekrandadır.
+    await expectTaskShown(page, task(page, 1));
   });
 
   // Kapının üç seçeneği: her açıklama da okunur. Üçüncü yanlış seçenek fikstürde değil, yalnızca burada geçer.

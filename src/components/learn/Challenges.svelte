@@ -120,16 +120,17 @@
   let landed = $state<{ index: number; question: boolean } | null>(null);
 
   /**
-   * Görevi listede gösterir ve odağı ona taşır; sorusu bekleyen görevde sorusuna. Kaydırma
-   * sayfanın kaydırma payına uyar (geniş ekranda yapışkan çubukların altında kalmaz).
+   * Görevi listede gösterir ve odağı ona taşır; sorusu bekleyen görevde sorusuna. Sayfa sorusu
+   * olsa da görevin başına kaydırılır: soru hedefi sorar, hedef ekranın dışında kalırsa öğrenci
+   * neyi tahmin ettiğini göremez. Görev ekrana sığıyorsa bütünü görünür, sığmıyorsa başı görünür.
+   * Kaydırma sayfanın kaydırma payına uyar (geniş ekranda yapışkan çubukların altında kalmaz).
    */
   function reveal(index: number, question: boolean): void {
     const item = section?.querySelectorAll<HTMLElement>(':scope > ol > li')[index];
-    const ask = (question && item?.querySelector<HTMLElement>('.ask')) || null;
-    const target = ask ?? item;
-    if (!target) return;
-    target.scrollIntoView({ block: 'start' });
-    target.focus({ preventScroll: true });
+    if (!item) return;
+    const ask = (question && item.querySelector<HTMLElement>('.ask')) || null;
+    item.scrollIntoView({ block: 'start' });
+    (ask ?? item).focus({ preventScroll: true });
     landed = { index, question: ask !== null };
   }
 
