@@ -210,17 +210,20 @@ test.describe('yapışkan çubuklar', () => {
           for (const backwards of [false, true]) {
             const where = `${controls[index]} (${backwards ? 'Shift+Tab' : 'Tab'})`;
             // Ekranın öbür ucundan, sekme sırasında bir önceki (ya da sonraki) durağa odaklanılır.
-            await stops.nth(index).evaluate((target, back) => {
-              const all = [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, summary, textarea')].filter(
-                (element) =>
-                  element.getClientRects().length > 0 &&
-                  element.tabIndex >= 0 &&
-                  !(element as HTMLInputElement).disabled &&
-                  !((element as HTMLInputElement).type === 'radio' && !(element as HTMLInputElement).checked),
-              );
-              window.scrollTo({ top: back ? document.documentElement.scrollHeight : 0, behavior: 'instant' });
-              all[all.indexOf(target) + (back ? 1 : -1)]?.focus({ preventScroll: true });
-            }, backwards);
+            await stops.nth(index).evaluate(
+              (target, { back, selector }) => {
+                const all = [...document.querySelectorAll<HTMLInputElement>(selector)].filter(
+                  (element) =>
+                    element.getClientRects().length > 0 &&
+                    element.tabIndex >= 0 &&
+                    !element.disabled &&
+                    !(element.type === 'radio' && !element.checked),
+                );
+                window.scrollTo({ top: back ? document.documentElement.scrollHeight : 0, behavior: 'instant' });
+                all[all.indexOf(target as HTMLInputElement) + (back ? 1 : -1)]?.focus({ preventScroll: true });
+              },
+              { back: backwards, selector: order },
+            );
             await page.keyboard.press(backwards ? 'Shift+Tab' : 'Tab');
             await expect(stops.nth(index), where).toBeFocused();
             const seen = await stops.nth(index).evaluate((control) => {
