@@ -66,6 +66,24 @@ for (const concept of CONCEPTS) {
   });
 }
 
+for (const concept of CONCEPTS) {
+  // Görünüm sözleşmesi (`SimViewProps`): yeni bir görünümün ödeyeceği ve sessizce unutulacak borçlar.
+  // Çizim alanı tuval olmak zorunda değildir; sözleşme yalnızca `data-sim-stage`i ister.
+  test(`${concept.key}: görünüm çizim alanını ve kontrolleri kendi kökünde taşır; kapı kapalıyken tutamacı göstermez`, async ({
+    page,
+  }) => {
+    await page.goto(concept.url);
+    await islandsSettled(page);
+    const view = page.locator('.lab .view').filter({ has: page.locator('[data-sim-stage]') });
+    await expect(view).toHaveCount(1);
+    // `locked`: kapı cevaplanana dek sürükleme tutamacı yoktur.
+    await expect(view.locator('.handle')).toHaveCount(0);
+    await predictOn(page, concept);
+    // `children`: kontroller görünümün içinde, çizimin hemen altında çizilir (yedek konumda değil).
+    for (const name of concept.sliders) await expect(view.getByRole('slider', { name })).toHaveCount(1);
+  });
+}
+
 test('kart dosyası iki kavramın kartlarını ayrı öneklerle taşır', async ({ page }) => {
   const cards = (await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, unknown>;
   const own = await Promise.all(CONCEPTS.map((concept) => cardKeysOf(page, concept.id)));

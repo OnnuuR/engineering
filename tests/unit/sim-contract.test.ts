@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { tieUnits } from '@/lib/format';
 import { conditionProblem, evaluateConditions, type Condition } from '@/lib/sim/conditions';
 import { liveSpan, renderLiveText } from '@/lib/sim/display';
 import { SIM_KEYS, getSim } from '@/lib/sim/registry';
@@ -14,6 +15,23 @@ import { venturiSim } from '@/lib/sim/venturi.sim';
 describe.each(SIM_KEYS)('%s: simülasyon sözleşmesi', (key) => {
   const sim = getSim(key);
   const defaults = sim.normalize({});
+
+  it('tanımdaki her ipucu metni değer ile birimi bağlamıştır', () => {
+    // İpucu içerik şemasından geçmez, `prose()` dönüşümü ona uygulanmaz: "750 kg/m³" satır sonunda
+    // ayrılmasın diye tanımı yazan `tieUnits` ile bağlamalıdır. Bağlı metin dönüşümün sabit noktasıdır.
+    const hints: string[] = [];
+    const collect = (value: unknown): void => {
+      if (Array.isArray(value)) value.forEach(collect);
+      else if (value && typeof value === 'object') {
+        for (const [name, inner] of Object.entries(value)) {
+          if (name === 'hint' && typeof inner === 'string') hints.push(inner);
+          else collect(inner);
+        }
+      }
+    };
+    collect(sim);
+    for (const hint of hints) expect(tieUnits(hint), hint).toBe(hint);
+  });
 
   it('hem parametre hem büyüklük olan kimlik iki yerde de aynı sayıdır', () => {
     // Koşul bağlamı `{ ...parametreler, ...büyüklükler }` biçimindedir: aynı kimlikte
