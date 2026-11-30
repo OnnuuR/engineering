@@ -27,6 +27,13 @@ import { applyWideText } from './support/wide-text';
 /** Görevin bekleme süresi 700 ms'dir; bu kadar beklenince tamamlanacak görev tamamlanmıştır. */
 const PAST_DWELL_MS = 1300;
 
+/**
+ * Görev iletisi ile görevlere işaret 6 s sonra kalkar. Bunu bekleyen testler gerçek süre beklemez:
+ * sayfanın saati (`page.clock.install()` ile kurulmuş olmalı) ileri sarılır, kalkış zamanlayıcıları çalışır.
+ */
+const PAST_NOTICE_MS = 6500;
+const letNoticeExpire = (page: Page) => page.clock.runFor(PAST_NOTICE_MS);
+
 const stage = (page: Page) => page.locator('[data-sim-stage]');
 const bench = (page: Page) => page.locator('[data-sim-bench]');
 const counter = (page: Page) => page.locator('.challenges header .tag');
@@ -294,7 +301,7 @@ test.describe('hareket azaltılmış', () => {
 
   for (const wide of [false, true]) {
     test(`telefonda o anki görev ve tamamlanma iletisi çizimin yanında görünür${wide ? ' (geniş metin)' : ''}`, async ({ page }) => {
-      test.setTimeout(45_000);
+      await page.clock.install();
       await page.setViewportSize({ width: 360, height: 740 });
       await openGate(page);
       // Öğrenci simülasyona dokunana dek kullanım ipucu durur.
@@ -317,7 +324,8 @@ test.describe('hareket azaltılmış', () => {
       await expect(page.locator('.challenges [role="status"]')).toContainText('Görev tamamlandı: Boğazdaki basıncı');
 
       // İleti birkaç saniye sonra yerini sıradaki göreve bırakır; onun önce sorusu cevaplanır.
-      await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla', { timeout: 10_000 });
+      await letNoticeExpire(page);
+      await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
       await expectBenchOnOneScreen(page, taskLine(page));
     });
   }
@@ -379,7 +387,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('gösteri kendiliğinden bitince satır bir kez görevlere işaret eder; sonra kullanım ipucu gelir', async ({ page }) => {
-    test.setTimeout(45_000);
+    await page.clock.install();
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
     // Gösteri çizim ekrana girince oynar; o ana dek satır yoktur.
@@ -390,7 +398,8 @@ test.describe('hareket azaltılmış', () => {
     await expectBenchOnOneScreen(page, taskLine(page));
     await expect(task(page, 1)).not.toBeInViewport();
     // İşaret birkaç saniye sonra kalkar; kullanım ipucu geri gelir ve işaret bir daha çıkmaz.
-    await expect(taskLine(page)).toHaveCount(0, { timeout: 10_000 });
+    await letNoticeExpire(page);
+    await expect(taskLine(page)).toHaveCount(0);
     await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
   });
 
@@ -423,7 +432,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('aynı anda tamamlanan iki görev tek iletide söylenir; hepsi bitince satır ipucuna döner', async ({ page }) => {
-    test.setTimeout(45_000);
+    await page.clock.install();
     await seedProgress(page, { prediction: 'azalir', challenges: ['kavitasyon'], asks: { 'cap-yari': 'dort' } });
     await page.goto(CONCEPT);
     await expect(counter(page)).toHaveText('1 / 3');
@@ -433,7 +442,8 @@ test.describe('hareket azaltılmış', () => {
     await throatSlider(page).fill('12.5');
     await expect(counter(page)).toHaveText('3 / 3');
     await expect(taskLine(page)).toHaveText('✓ Görev 1 ve 2 tamamlandı');
-    await expect(taskLine(page)).toHaveCount(0, { timeout: 10_000 });
+    await letNoticeExpire(page);
+    await expect(taskLine(page)).toHaveCount(0);
     await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
   });
 
