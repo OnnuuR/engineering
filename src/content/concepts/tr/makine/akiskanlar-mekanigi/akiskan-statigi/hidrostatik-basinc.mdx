@@ -29,9 +29,9 @@ predict:
         ağırlığını değil kendi yüzeyindeki basıncı hisseder: 6 m suyun altında basınç
         58,86 kPa'dır (gösterge), depoda ne kadar su olursa olsun. Tavanın altında kalan
         köşelerde de basınç aynıdır: yandaki su, borunun altındaki basıncı oraya iletir.
-        2 m²'lik tabanda bu yine 117,72 kN eder. Aradaki 88,29 kN, deponun alt bölümünün
-        (gövdenin) boru çevresinde kalan yatay tavanından gelir: su tavanı yukarı iter, tavan
-        da suyu aynı kuvvetle aşağı bastırır.
+        2 m²'lik tabanda bu, soldakinde olduğu gibi 117,72 kN eder. Aradaki 88,29 kN, deponun
+        alt bölümünün (gövdenin) boru çevresinde kalan yatay tavanından gelir: su tavanı yukarı
+        iter, tavan da suyu aynı kuvvetle aşağı bastırır.
     - id: ayni
       label: "Yaklaşık 118 kN: su, tabanı ağırlığının 4 katıyla iter"
       correct: true
@@ -47,9 +47,9 @@ predict:
       feedback: >-
         Dar boru basıncı artırmaz: durgun sıvıda çeper, sıvının ona uyguladığı basınca yalnızca
         karşılık verir, basınç üretmez. Taban basıncı yalnızca su yüksekliğine ve yoğunluğa
-        bağlıdır ve ikisi de değişmedi: 58,86 kPa (gösterge), yani yine 117,72 kN. Asıl
-        şaşırtıcı olan başka: kuvvet aynı kalırken depodaki su dörtte birine indi. Su artık
-        tabanı kendi ağırlığının 4 katıyla itiyor.
+        bağlıdır ve bunlar iki depoda da aynıdır. Sağdaki tabanda da basınç 58,86 kPa (gösterge),
+        kuvvet 117,72 kN'dur. Asıl şaşırtıcı olan başka: sağdaki depoda soldakinin dörtte biri
+        kadar su var, kuvvet ise aynı. Sağdaki su, tabanı kendi ağırlığının 4 katıyla iter.
 
 sim:
   component: hydrostatic

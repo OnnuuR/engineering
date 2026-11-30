@@ -37,6 +37,9 @@ import { applyWideText } from './support/wide-text';
 const PAST_TIMERS_MS = 1300;
 const letTimersRun = (page: Page) => page.clock.runFor(PAST_TIMERS_MS);
 
+/** Zamanla bir değişimi anlatan sözcükler ("indi", "artık", "aynı kalırken", "değişmedi"…). */
+const CHANGE_OVER_TIME = /(?<!\p{L})(?:artık|kalırken|indi|iner|azaldı|arttı|düştü|daraldı|değişmedi)(?!\p{L})/iu;
+
 const LEVEL_RANGE = hydrostaticSim.range('h', hydrostaticSim.defaults());
 
 const stage = (page: Page) => page.locator('[data-sim-stage]');
@@ -145,14 +148,20 @@ test.describe('hareket azaltılmış', () => {
     await expect(task(page, 1)).toBeInViewport();
   });
 
+  // Kapının üç seçeneği: her açıklama da okunur. Üçüncü yanlış seçenek fikstürde değil, yalnızca burada geçer.
   for (const [answer, verdict] of [
     [HIDROSTATIK.gate.correct, 'Doğru tahmin.'],
     [HIDROSTATIK.gate.wrong, 'Yaygın bir tahmin, ama yanlış.'],
+    ["118 kN'dan fazla: dar boru suyu sıkıştırır", 'Yaygın bir tahmin, ama yanlış.'],
   ] as const) {
-    test(`tahmin (${verdict}) tezgâhı açar; gösteri üst bölümü tek adımda boruya daraltır`, async ({ page }) => {
+    test(`tahmin (${answer}) tezgâhı açar; gösteri üst bölümü tek adımda boruya daraltır`, async ({ page }) => {
       await page.goto(PAGE);
       await predict(page, answer);
-      await expect(page.locator('.gate .feedback')).toContainText(verdict);
+      const feedback = page.locator('.gate .feedback');
+      await expect(feedback).toContainText(verdict);
+      // Soru iki depoyu yan yana karşılaştırır; açıklama da karşılaştırır, zamanla bir değişimden söz etmez.
+      // Gösteri üst bölümü daraltır, ama açıklama gösteriden önce, sorunun kendisini anlatır.
+      await expect(feedback).not.toContainText(CHANGE_OVER_TIME);
       await expect(page.locator('.bench-inner[inert]')).toHaveCount(0);
       await expect(levelSlider(page)).toBeEnabled();
 
