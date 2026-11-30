@@ -28,8 +28,14 @@ import { applyWideText } from './support/wide-text';
  * `lab-flow.spec.ts` içinde sınanır; burada sınanan, bu görünümün aynı sözleşmeyi karşılamasıdır.
  */
 
-/** Görevin bekleme süresi 700 ms'dir; bu kadar beklenince tamamlanacak görev tamamlanmıştır. */
-const PAST_DWELL_MS = 1300;
+/**
+ * Zamana bağlı olmayan bir şeyin hâlâ olmadığını sınarken gerçek süre beklenmez: sayfanın saati
+ * (`page.clock.install()` ile kurulmuş olmalı) ileri sarılır ve o sürede kurulmuş her zamanlayıcı çalışır.
+ * Böylece "olmadı" iddiası yarış değil, zamanlayıcının ateşlendiği bir noktadan sonra verilir.
+ * Görevin bekleme süresi 700 ms'dir; kalan ikisi gösterinin başlama (500 ms) ve özetin yazılma (900 ms) süreleridir.
+ */
+const PAST_TIMERS_MS = 1300;
+const letTimersRun = (page: Page) => page.clock.runFor(PAST_TIMERS_MS);
 
 const LEVEL_RANGE = hydrostaticSim.range('h', hydrostaticSim.defaults());
 
@@ -300,6 +306,7 @@ test.describe('hareket azaltılmış', () => {
   test('hazır ayar ve tek kaydırıcı "az su, büyük kuvvet" görevini tamamlamaz; tutamaçla suyu indirmek tamamlar', async ({
     page,
   }) => {
+    await page.clock.install();
     await seedProgress(page, { prediction: 'ayni', asks: { 'az-su-buyuk-kuvvet': 'yirmi' } });
     await page.goto(PAGE);
     await expect(counter(page)).toHaveText('0 / 3');
@@ -307,14 +314,14 @@ test.describe('hareket azaltılmış', () => {
     // Hazır ayar (su, 12 m, 0,2 m²) hedefte değildir: 4,2 m³ su, F/W = 5,71.
     await chip(page, 'Depo ve ince boru').click();
     await expect(live(page, 'volume')).toHaveText(/^4,2\sm³$/);
-    await page.waitForTimeout(PAST_DWELL_MS);
+    await letTimersRun(page);
     await expect(counter(page)).toHaveText('0 / 3');
 
     // Boruyu en ince hâline getirmek oranı aşırır (7,74) ama hacim 3,1 m³'tür: tek adım yetmez.
     await areaSlider(page).fill('0.1');
     await expect(live(page, 'volume')).toHaveText(/^3,1\sm³$/);
     await expect(taskLine(page)).toHaveText('Görev 1/3: F/W ≥ 6, V ≤ 3 m³');
-    await page.waitForTimeout(PAST_DWELL_MS);
+    await letTimersRun(page);
     await expect(counter(page)).toHaveText('0 / 3');
 
     // Tutamaç suyu 10,5 m'ye indirir (V = 2,95 m³, F/W = 7,12): sınırın (3 m³) üstünde durulmaz.
@@ -425,12 +432,13 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('üçüncü görev yalnızca oranın "2,00" yazdığı durumda tamamlanır; ileti ekrandaki cıva sütunuyla tutar', async ({ page }) => {
+    await page.clock.install();
     await seedProgress(page, { prediction: 'ayni', asks: { 'iki-atmosfer': 'iki-atm-su' } });
     await page.goto(PAGE);
     // 10,4 m: oran 2,01 yazar; görev "2 atm" der, tamamlanmaz.
     await levelSlider(page).fill('10.4');
     await expect(live(page, 'absRatio')).toHaveText('2,01');
-    await page.waitForTimeout(PAST_DWELL_MS);
+    await letTimersRun(page);
     await expect(counter(page)).toHaveText('0 / 3');
 
     await levelSlider(page).fill('10.3');
@@ -525,12 +533,13 @@ test.describe('hareket azaltılmış', () => {
   // ------------------------------------------------------------ ekran okuyucu özeti
 
   test('simülasyon özeti sayfa açılışında okunmaz; öğrencinin değişikliğinden sonra okunur', async ({ page }) => {
+    await page.clock.install();
     await seedProgress(page, { prediction: 'ayni' });
     await page.goto(PAGE);
     await expect(levelSlider(page)).toBeEnabled();
     await expect(summary(page)).toBeAttached();
     // Özet değerler durulduktan 0,9 s sonra yazılır; açılış durumu için hiç yazılmaz.
-    await page.waitForTimeout(1500);
+    await letTimersRun(page);
     await expect(summary(page)).toHaveText('');
 
     // Tek kısa cümle: sıvı, h, A₂, F, W ve F/W birer kez; uyarı kutusunun metni tekrarlanmaz.
@@ -558,6 +567,7 @@ test.describe('hareket azaltılmış', () => {
 
 test.describe('animasyonlu', () => {
   test('tahminden sonra çizimi görmeden aşağı inen öğrenci dik çeperli deponun sayılarını okumaz', async ({ page }) => {
+    await page.clock.install();
     await markBuildTimeValues(page);
     await page.goto(PAGE);
     // Tahmin düğmeleri ekranın altında, çizim ekranın dışında.
@@ -567,7 +577,7 @@ test.describe('animasyonlu', () => {
 
     // Kapı açık ama gösteri bekliyor: metin derleme anındaki örnek durumda (gösterinin bittiği durum).
     await page.locator('#ornek-baslik').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await page.waitForTimeout(1200);
+    await letTimersRun(page);
     await expectAllLive(page, 'weight', 'DERLEME');
     await expect(page.locator('#ornek [data-live="stepForce"]').first()).toHaveText(/^88,29\skN$/);
     await expect(areaSlider(page)).toHaveValue('2');
