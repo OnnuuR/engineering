@@ -201,7 +201,8 @@ describe('içerik şeması', () => {
       predict: {
         options: [
           { label: 'Yaklaşık 29\u202fkN: su, tabanı ağırlığı kadar iter' },
-          { label: 'Yaklaşık 118\u202fkN: ağırlığının 4 katı' },
+          // Katsayı sözcüğü de sayısına bağlanır; o, tam genişlikte bölünemez boşlukla.
+          { label: 'Yaklaşık 118\u202fkN: ağırlığının 4\u00a0katı' },
         ],
       },
     });

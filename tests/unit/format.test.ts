@@ -170,14 +170,27 @@ describe('tieUnits', () => {
     expect(tieUnits('F/W ≥ 6, V ≤ 3 m³')).toBe(`F/W${NBSP}≥${NBSP}6, V${NBSP}≤${NBSP}3${NARROW}m³`);
   });
 
+  it('litreyi de birim olarak bağlar; ekli sözcük biçimine dokunmaz', () => {
+    expect(tieUnits("(100 litre, 0,8 litre su, 3 litre'lik)")).toBe(`(100${NARROW}litre, 0,8${NARROW}litre su, 3${NARROW}litre'lik)`);
+    expect(tieUnits('2 litreyi')).toBe('2 litreyi');
+  });
+
+  it('sayıyı ardından gelen "katı", "katına", "katıyla", "katından", "katıdır" sözcüğüne tam boşlukla bağlar', () => {
+    expect(tieUnits('6 katı, 2 katına, 4 katıyla, 3 katından, 1,5 katına, 2 katıdır')).toBe(
+      `6${NBSP}katı, 2${NBSP}katına, 4${NBSP}katıyla, 3${NBSP}katından, 1,5${NBSP}katına, 2${NBSP}katıdır`,
+    );
+    // Başka sözcükler ("kat", "katman", "katsayı") ve sayısız "katına" bağlanmaz.
+    expect(tieUnits('4 kat, 2 katman, 3 katsayı, iki katına')).toBe('4 kat, 2 katman, 3 katsayı, iki katına');
+  });
+
   it('birim olmayan sözcüklere ve sayı içermeyen metne dokunmaz', () => {
-    expect(tieUnits('3 Pascal, 4 kat, 12 dk, 2 katına')).toBe('3 Pascal, 4 kat, 12 dk, 2 katına');
-    expect(tieUnits('3 madde, 5 metre, 2 Newton, 100 litre, 4 bardak, 2 mol')).toBe('3 madde, 5 metre, 2 Newton, 100 litre, 4 bardak, 2 mol');
+    expect(tieUnits('3 Pascal, 4 kat, 12 dk')).toBe('3 Pascal, 4 kat, 12 dk');
+    expect(tieUnits('3 madde, 5 metre, 2 Newton, 4 bardak, 2 mol')).toBe('3 madde, 5 metre, 2 Newton, 4 bardak, 2 mol');
     expect(tieUnits('Basınç farkı akışkanı hızlandırır.')).toBe('Basınç farkı akışkanı hızlandırır.');
   });
 
   it('metnin uzunluğunu değiştirmez (şemadaki üst sınırlar aynı kalır)', () => {
-    const text = "Ma ≈ 0,44; 2,3 kPa'dan düşük; ρ = 1,2 kg/m³; h ≥ 10 m; 3 ton";
+    const text = "Ma ≈ 0,44; 2,3 kPa'dan düşük; ρ = 1,2 kg/m³; h ≥ 10 m; 3 ton; 2 litre; 4 katına";
     expect(tieUnits(text)).toHaveLength(text.length);
   });
 });

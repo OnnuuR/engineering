@@ -304,6 +304,21 @@ test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz',
   await expect(page.locator('#yanilgilar .misconception [lang="en"]')).toHaveText(/^White, F\. M\./);
 });
 
+test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', async ({ page }) => {
+  // Kapı açık gelir: üç görevin tahmin sorusu da sayfadadır ("100 litre", "6 katı").
+  await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
+  await page.goto(PAGE);
+  await expect(page.locator('.challenges .ask')).toHaveCount(3);
+  const authored = await page.locator('[data-concept-root]').evaluate((root) => {
+    const copy = root.cloneNode(true) as HTMLElement;
+    for (const computed of copy.querySelectorAll('.live, .readout, .katex')) computed.remove();
+    return copy.textContent ?? '';
+  });
+  expect(authored).toMatch(/100\u202flitre/);
+  expect(authored).toMatch(/6\u00a0katı/);
+  expect(authored).not.toMatch(/\d (?:litre|katı(?:na|yla|ndan|dır)?)(?!\p{L})/u);
+});
+
 test('sayfanın elle yazılmış metinlerinde uzun tire ve kısa tire yoktur', async ({ page }) => {
   // Bütün görevler tamamlanmış gelir: tamamlanma iletileri ve tahmin açıklamaları da sayfadadır.
   await seedStorage(

@@ -195,7 +195,9 @@ test.describe('kavram sayfasının düzeni', () => {
       const authored = await authoredText(page);
       expect(authored).toMatch(concept.units);
       // Sıradan boşlukla kalan hiçbir değer-birim çifti yoktur: iki sayfanın yazdığı birimlerin hepsi.
-      expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton)(?!\p{L})/u);
+      expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+      // Katsayı da sayısından ayrılmaz ("4 katına").
+      expect(authored).not.toMatch(/\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u);
     });
   }
 
