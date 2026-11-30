@@ -7,7 +7,6 @@ import {
   WATER_DENSITY,
   depthForGauge,
   gaugeAtDepth,
-  gaugeAtHeight,
   isLiquidId,
   solveSteppedVessel,
   type LiquidId,
@@ -64,10 +63,6 @@ describe('hidrostatik basınç: değişmezler', () => {
     forEachColumn((fluid, level) => {
       const column = { density: LIQUIDS[fluid].density, level };
       expect(gaugeAtDepth(column.density, 0)).toBe(0);
-      expect(gaugeAtHeight(level, column)).toBe(0);
-      // Yüzeyin üstünde sıvı yoktur: çizim orada da sıfır okur.
-      expect(gaugeAtHeight(level + 3, column)).toBe(0);
-      expect(gaugeAtHeight(0, column)).toBe(vessel(fluid, level, 0.2).bottomGauge);
       // Serbest yüzey gövde tavanının hizasında ya da altında: o hizada basınç atmosfer basıncıdır.
       const atStep = solveSteppedVessel({ ...column, baseArea: 2, bodyHeight: level, upperArea: 0.2 });
       const belowStep = solveSteppedVessel({ ...column, baseArea: 2, bodyHeight: level + 1, upperArea: 0.2 });
@@ -452,14 +447,11 @@ describe('geçersiz girdi', () => {
       expect(() => gaugeAtDepth(1000, 1, bad), `g = ${bad}`).toThrow(RangeError);
       expect(() => depthForGauge(1000, bad), `ρ = ${bad}`).toThrow(RangeError);
       expect(() => depthForGauge(1000, 1000, bad), `g = ${bad}`).toThrow(RangeError);
-      expect(() => gaugeAtHeight(1, { density: 1000, level: bad }), `h = ${bad}`).toThrow(RangeError);
-      expect(() => gaugeAtHeight(1, { density: bad, level: 6 }), `ρ = ${bad}`).toThrow(RangeError);
     }
     for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => gaugeAtDepth(1000, bad), `derinlik = ${bad}`).toThrow(RangeError);
       expect(() => depthForGauge(bad, 1000), `basınç = ${bad}`).toThrow(RangeError);
     }
-    expect(() => gaugeAtHeight(Number.NaN, { density: 1000, level: 6 })).toThrow(RangeError);
   });
 
   it('simülasyon: sıfır ya da negatif değer RangeError, bilinmeyen sıvı ve yanlış tip TypeError verir', () => {

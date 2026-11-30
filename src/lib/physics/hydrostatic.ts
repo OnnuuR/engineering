@@ -64,8 +64,8 @@ export function depthForGauge(gauge: number, density: number, gravity: number = 
 /**
  * Basamaklı depo: taban alanı A₁ ve yüksekliği h₁ olan gövdenin üstünde, kesit alanı A₂ olan bir
  * üst bölüm. A₂ < A₁ ise gövdenin yatay bir tavanı, A₂ > A₁ ise üst bölümün yatay bir basamağı
- * vardır. Çeperler ya düşey ya yataydır: sıvıya düşey kuvvet uygulayan tek çeper o yatay
- * parçadır ve kuvveti tek çarpımdır.
+ * vardır. Çeperler ya düşey ya yataydır: tabandan başka sıvıya düşey kuvvet uygulayan tek çeper
+ * o yatay parçadır ve kuvveti tek çarpımdır.
  */
 export interface SteppedVesselInput {
   /** Sıvı yoğunluğu [kg/m³], > 0 */
@@ -143,8 +143,8 @@ export function solveSteppedVessel(input: SteppedVesselInput): SteppedVesselResu
   const weight = mass * gravity;
   const bottomForce = bottomGauge * baseArea;
 
-  // Aradaki fark F − W çıkarmasından değil, sıvıya düşey kuvvet uygulayan tek çeperden hesaplanır:
-  // paradoksun çözümü budur, dik çeperli kapta da yuvarlama artığı değil tam sıfır çıkar.
+  // Aradaki fark F − W çıkarmasından değil, tabandan başka sıvıya düşey kuvvet uygulayan tek
+  // çeperden hesaplanır: paradoksun çözümü budur, dik çeperli kapta da yuvarlama artığı değil tam sıfır çıkar.
   // Sıvı gövde tavanına ulaşmadıysa ıslak yatay çeper yoktur (0 × negatif alan −0 verirdi).
   const wallForce = upperLevel > 0 ? stepGauge * (baseArea - upperArea) : 0;
 
@@ -168,11 +168,4 @@ export function solveSteppedVessel(input: SteppedVesselInput): SteppedVesselResu
     waterHead: depthForGauge(bottomGauge, WATER_DENSITY, gravity),
     mercuryHead: depthForGauge(bottomGauge, MERCURY_DENSITY, gravity),
   };
-}
-
-/** Tabandan `z` yüksekliğindeki gösterge basıncı [Pa]; serbest yüzeyde ve üstünde 0 (çizim için). */
-export function gaugeAtHeight(z: number, input: Pick<SteppedVesselInput, 'density' | 'level' | 'gravity'>): number {
-  if (!Number.isFinite(z)) throw new RangeError(`z sonlu bir sayı olmalı (gelen: ${z})`);
-  assertPositive('level', input.level);
-  return gaugeAtDepth(input.density, Math.max(0, input.level - z), input.gravity);
 }

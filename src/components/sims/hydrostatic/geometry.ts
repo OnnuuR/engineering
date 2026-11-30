@@ -31,8 +31,9 @@ export const PRESSURE_FULL_SCALE = 125_000;
 export const FORCE_FULL_SCALE = 520_000;
 
 /**
- * Depo yatayda bu kat geniş çizilir. Gerçek oranda telefonda gövde 33 px, boru ise 0,1 ve
- * 0,2 m²'de aynı 3 px olurdu; görevlerden biri tam bu iki değeri ayırır. Esneme tek biçimlidir:
+ * Depo yatayda bu kat geniş çizilir. Gerçek oranda (telefonda metre 16,5 px) gövde 33 px, boru
+ * ise 0,1 ve 0,2 m²'de 1,65 ile 3,3 px olurdu: ikisi de bir çeper çizgisinden ince, aradaki fark
+ * göze görünmez. Görevlerden biri tam bu iki değeri ayırır. Esneme tek biçimlidir:
  * çizilen sıvı alanı yine hacimle, genişlikler yine kesit alanıyla orantılıdır.
  */
 export const HORIZONTAL_EXAGGERATION = 1.5;
@@ -114,7 +115,11 @@ export interface Layout {
   plotHeight: number;
   /** Deponun düşey ekseni */
   axisX: number;
-  /** Bölgelerin kapladığı dikdörtgenler; B ve C'ninki grafik alanıdır (üst bant dışarıda kalır) */
+  /**
+   * Bölgelerin kapladığı dikdörtgenler; B ve C'ninki grafik alanıdır (üst bant dışarıda kalır).
+   * Çizim A bölgesinin kutusunu okumaz: depo eksenden çizilir. Kutu bir sözleşmedir; birim testi
+   * en geniş deponun cetveliyle birlikte onun içinde kaldığını ve bölgelerin örtüşmediğini sınar.
+   */
   tank: Box;
   chart: Box;
   bars: Box;
@@ -184,11 +189,6 @@ export function computeLayout(width: number, height: number): Layout {
 /** Tabandan `level` [m] yükseklikteki noktanın y'si. */
 export function levelToY(layout: Layout, level: number): number {
   return layout.baseY - level * layout.metre;
-}
-
-/** `levelToY`'nin tersi: y'deki noktanın tabandan yüksekliği [m]. */
-export function yToLevel(layout: Layout, y: number): number {
-  return (layout.baseY - y) / layout.metre;
 }
 
 /**

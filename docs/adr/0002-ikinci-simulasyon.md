@@ -38,7 +38,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 ## Simülasyonun kendi kararları
 
-**Basamaklı depo.** Gövde (2 m², 1 m) ve kesiti ayarlanan üst bölüm. Çeperler ya düşey ya yataydır: sıvıya düşey kuvvet uygulayan tek çeper yatay parçadır ve kuvveti öğrencinin elle yapabildiği tek çarpımdır. Model F − W farkını çıkarmadan değil o çeperden hesaplar; paradoksun çözümü bir değişmez testidir. Sıvılar su ve benzindir; cıva, 12 m'lik tank ölçeğinde 1,6 MPa verir ve eksenleri kademeli olmaya zorlardı. Barometre sayısı öğrenciye "mm cıva" okumasıyla ulaşır.
+**Basamaklı depo.** Gövde (2 m², 1 m) ve kesiti ayarlanan üst bölüm. Çeperler ya düşey ya yataydır: tabandan başka sıvıya düşey kuvvet uygulayan tek çeper yatay parçadır ve kuvveti öğrencinin elle yapabildiği tek çarpımdır. Model F − W farkını çıkarmadan değil o çeperden hesaplar; paradoksun çözümü bir değişmez testidir. Sıvılar su ve benzindir; cıva, 12 m'lik tank ölçeğinde 1,6 MPa verir ve eksenleri kademeli olmaya zorlardı. Barometre sayısı öğrenciye "mm cıva" okumasıyla ulaşır.
 
 **Eksenler sabit.** Basınç 125 kPa, kuvvet 520 kN tam ölçeklidir. Kademeli ölçek, öğrenci üst bölümün kesitini oynatırken üçgeni ya da F sütununu sıçratırdı; fiziksel hiçbir şey değişmemişken küçülen sütun sayfanın anlattığının tersini söyler. Sayfanın tek iletisi bir testtir: kesit bütün aralığında değişirken basınç bölgesi ve F sütunu pikseli pikseline aynı kalır.
 

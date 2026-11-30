@@ -35,7 +35,7 @@ import {
 
 export type Highlight = TermKind | null;
 
-/** Sıvıya düşey kuvvet uygulayan yatay çeper: gövdenin tavanı ya da üst bölümün basamağı. */
+/** F ile W arasındaki farkı karşılayan yatay çeper: gövdenin tavanı ya da üst bölümün basamağı. */
 export type WallSide = 'roof' | 'ledge';
 
 /** Tuvale yazılan büyüklükler; kimlikler simülasyon tanımındakilerdir. */

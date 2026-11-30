@@ -16,7 +16,6 @@ import {
   stageHeight,
   vesselOutline,
   wallMarks,
-  yToLevel,
   type LabelAnchor,
   type Layout,
   type Point,
@@ -94,14 +93,6 @@ describe('sahnenin boyutu ve ölçeği', () => {
     }
     // Telefonda metre başına 16,5 px.
     expect(PHONE.metre).toBeCloseTo(16.5, 10);
-  });
-
-  it('levelToY ile yToLevel birbirinin tersidir', () => {
-    for (const layout of LAYOUTS) {
-      for (const level of [0, 1, 3.37, 6, 12, HYDRO_RIM_M]) {
-        expect(yToLevel(layout, levelToY(layout, level))).toBeCloseTo(level, 10);
-      }
-    }
   });
 
   it('dar sahne 520 px altındadır: yazı 11 px, yardımcı etiket yok', () => {
