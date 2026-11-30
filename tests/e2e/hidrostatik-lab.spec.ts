@@ -249,6 +249,56 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.locator('[data-application="barometre"]')).toHaveClass(/is-unlocked/);
   });
 
+  test('tutamacı yalnızca birincil düğme sürükler; adımı değiştirmeyen hareket depoya yazılmaz', async ({ page }) => {
+    // Her kare `clearRect` ile başlar: sayaç, tuvalin kaç kez yeniden çizildiğidir.
+    await page.addInitScript(() => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const clearRect = proto.clearRect;
+      (window as unknown as { __draws: number }).__draws = 0;
+      proto.clearRect = function (...args: Parameters<typeof clearRect>) {
+        (window as unknown as { __draws: number }).__draws += 1;
+        return clearRect.apply(this, args);
+      };
+    });
+    const draws = () => page.evaluate(() => (window as unknown as { __draws: number }).__draws);
+    await seedProgress(page, { prediction: 'ayni' });
+    await page.goto(PAGE);
+    await stage(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(levelSlider(page)).toHaveValue('6');
+    const box = await handle(page).boundingBox();
+    if (!box) throw new Error('tutamaç görünmüyor');
+    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+    // Sağ ve orta tuş sürüklemez (sağ tuş masaüstünde bağlam menüsünü açar).
+    for (const button of ['right', 'middle'] as const) {
+      await page.mouse.move(centre.x, centre.y);
+      await page.mouse.down({ button });
+      await page.mouse.move(centre.x, centre.y + 40, { steps: 4 });
+      await page.mouse.up({ button });
+      await expect(levelSlider(page)).toHaveValue('6');
+    }
+
+    // Bırakma olayı kaybolmuşsa ilk düğmesiz hareket sürüklemeyi bitirir; değer değişmez.
+    await handle(page).dispatchEvent('pointerdown', { pointerId: 1, isPrimary: true, button: 0, buttons: 1, clientY: centre.y });
+    await expect(handle(page)).toHaveClass(/dragging/);
+    await handle(page).dispatchEvent('pointermove', { pointerId: 1, isPrimary: true, buttons: 0, clientY: centre.y + 40 });
+    await expect(handle(page)).not.toHaveClass(/dragging/);
+    await expect(levelSlider(page)).toHaveValue('6');
+
+    // Yatay hareket sıvı yüksekliğini değiştirmez: tuval yeniden çizilmez.
+    await page.mouse.move(centre.x, centre.y);
+    await page.mouse.down();
+    const before = await draws();
+    for (let step = 1; step <= 30; step += 1) await page.mouse.move(centre.x + step, centre.y);
+    await expect(levelSlider(page)).toHaveValue('6');
+    expect(await draws()).toBe(before);
+    // Düşey hareket değeri değiştirir ve kareyi yeniden çizer.
+    await page.mouse.move(centre.x, centre.y - 40, { steps: 4 });
+    await page.mouse.up();
+    await expect(levelSlider(page)).not.toHaveValue('6');
+    expect(await draws()).toBeGreaterThan(before);
+  });
+
   test('"Simülasyonda göster" hazır ayarı yükler ve çizime götürür; görev saydırmaz', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);

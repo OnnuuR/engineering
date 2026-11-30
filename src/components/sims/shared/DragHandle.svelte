@@ -16,11 +16,33 @@
     opacity?: number;
     onpointerdown: (event: PointerEvent) => void;
     onpointermove: (event: PointerEvent) => void;
-    /** Bırakma ve tarayıcının hareketi iptal etmesi (`pointercancel`) aynı yoldan biter. */
+    /**
+     * Bırakma, tarayıcının hareketi iptal etmesi (`pointercancel`) ve düğmesi bırakılmış bir
+     * hareket aynı yoldan biter.
+     */
     onpointerup: (event: PointerEvent) => void;
   }
 
   let { x, y, dragging, opacity, onpointerdown, onpointermove, onpointerup }: Props = $props();
+
+  // Sürüklemeyi yalnızca birincil işaretçinin birincil düğmesi başlatır. Sağ tuş bağlam menüsünü
+  // açar ve masaüstü tarayıcıda bırakma olayı menüde kaybolur; sürükleme açık kalır, düğmesiz
+  // fare hareketleri değeri değiştirmeyi sürdürürdü. İkinci parmak da sürüklemeyi devralmaz.
+  function down(event: PointerEvent): void {
+    if (event.button !== 0 || !event.isPrimary) return;
+    onpointerdown(event);
+  }
+
+  // Düğme bırakıldığı hâlde bırakma olayı gelmediyse (bkz. yukarı) ilk düğmesiz harekette sürükleme biter.
+  function move(event: PointerEvent): void {
+    if (!event.isPrimary) return;
+    if (dragging && event.buttons === 0) onpointerup(event);
+    else onpointermove(event);
+  }
+
+  function up(event: PointerEvent): void {
+    if (event.isPrimary) onpointerup(event);
+  }
 </script>
 
 <button
@@ -32,10 +54,10 @@
   style:left="{x}px"
   style:top="{y}px"
   style:opacity
-  {onpointerdown}
-  {onpointermove}
-  {onpointerup}
-  onpointercancel={onpointerup}
+  onpointerdown={down}
+  onpointermove={move}
+  onpointerup={up}
+  onpointercancel={up}
 >
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
     <path d="M12 3l4 5H8zM12 21l-4-5h8z" fill="currentColor" />

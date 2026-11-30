@@ -188,7 +188,10 @@
 
   function onPointerMove(event: PointerEvent): void {
     if (!grab || !layout) return;
-    setParam('h', draggedLevel(layout, grab.level, event.clientY - grab.y, LEVEL_RANGE));
+    const level = draggedLevel(layout, grab.level, event.clientY - grab.y, LEVEL_RANGE);
+    // Adıma oturan değer değişmediyse depoya yazılmaz: her yazım bütün dinleyicileri ve tuvali
+    // yeniden çalıştırır, yatay ya da bir adımdan kısa hareketler ise hiçbir şeyi değiştirmez.
+    if (level !== params.h) setParam('h', level);
   }
 
   function onPointerUp(event: PointerEvent): void {
