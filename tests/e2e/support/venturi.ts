@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { computeLayout, type Layout } from '@/components/sims/venturi/renderer';
-import { canvas } from './canvas';
+import { canvas, readPixels, type Rgba } from './canvas';
 
 /**
  * Venturi çizimini okuyan testlerin yardımcıları: çizimin yerleşimi, kesitlerin tuvaldeki yeri,
@@ -40,30 +40,10 @@ export async function canvasOnScreen(page: Page): Promise<void> {
   );
 }
 
-export type Rgba = [number, number, number, number];
-
-/** Tuvalden bir dikdörtgenin pikselleri (CSS pikseli koordinatlarıyla; satır satır). */
+/** Tuvalden bir dikdörtgenin pikselleri; önce tuval ekrana getirilir ki okunan kare güncel olsun. */
 export async function pixels(page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> {
   await canvasOnScreen(page);
-  return canvas(page).evaluate(
-    (el, area) => {
-      const k = (el as HTMLCanvasElement).width / el.clientWidth;
-      const ctx = (el as HTMLCanvasElement).getContext('2d');
-      if (!ctx) throw new Error('tuval bağlamı yok');
-      const { data } = ctx.getImageData(
-        Math.round(area.x * k),
-        Math.round(area.y * k),
-        Math.max(1, Math.round(area.width * k)),
-        Math.max(1, Math.round(area.height * k)),
-      );
-      const out: [number, number, number, number][] = [];
-      for (let i = 0; i < data.length; i += 4) {
-        out.push([data[i] as number, data[i + 1] as number, data[i + 2] as number, data[i + 3] as number]);
-      }
-      return out;
-    },
-    { x, y, width, height },
-  );
+  return readPixels(page, x, y, width, height);
 }
 
 /**

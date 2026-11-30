@@ -17,8 +17,8 @@ import {
  * bilgi `support/concepts.ts` içindeki `BERNOULLI` fikstüründedir: sayfa değişince orası güncellenir.
  */
 export { activate, islandsSettled, live, quizItem, quizOf, seedStorage, stickyBottom, STORAGE_KEY, submit } from './concepts';
-export { canvas } from './canvas';
-export { canvasOnScreen, layoutOf, pixels, pressHandle, stationX, type Rgba } from './venturi';
+export { canvas, type Rgba } from './canvas';
+export { canvasOnScreen, layoutOf, pixels, pressHandle, stationX } from './venturi';
 
 export const CONCEPT = BERNOULLI.url;
 export const CONCEPT_ID = BERNOULLI.id;

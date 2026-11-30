@@ -19,22 +19,25 @@ export interface Recorded {
   squeezed: boolean;
 }
 
-/** Tuvale çizilen son kare: yazılar, dikdörtgenler ve tuvalin CSS genişliği. */
+/** Tuvale çizilen son kare: yazılar, dikdörtgenler, doldurulan yollar ve tuvalin CSS genişliği. */
 export interface Frame {
   texts: Recorded[];
   bars: Array<Pick<Recorded, 'left' | 'right' | 'top' | 'bottom'>>;
+  /** `Path2D` olarak doldurulan çokgenler (ok uçları), köşe köşe [CSS px] */
+  shapes: Array<Array<[x: number, y: number]>>;
   width: number;
 }
 
 /**
- * Tuvale çizilen son karenin yazılarını ve dikdörtgenlerini kaydeder (kare `clearRect` ile başlar).
- * Sayfa açılmadan önce çağrılır. `widen`, yazı genişliği ölçümünü o katla büyütür: çizim etiketleri
- * ölçerek yerleştirir, daha geniş bir yazı tipinde vereceği kararları böylece burada verir.
+ * Tuvale çizilen son karenin yazılarını, dikdörtgenlerini ve doldurulan `Path2D` çokgenlerini
+ * kaydeder (kare `clearRect` ile başlar). Sayfa açılmadan önce çağrılır. `widen`, yazı genişliği
+ * ölçümünü o katla büyütür: çizim etiketleri ölçerek yerleştirir, daha geniş bir yazı tipinde
+ * vereceği kararları böylece burada verir.
  */
 export async function recordCanvas(page: Page, widen = 1): Promise<void> {
   await page.addInitScript((factor) => {
     const proto = CanvasRenderingContext2D.prototype;
-    const frame = { texts: [] as unknown[], bars: [] as unknown[] };
+    const frame = { texts: [] as unknown[], bars: [] as unknown[], shapes: [] as number[][][] };
     (window as unknown as { __frame: typeof frame }).__frame = frame;
     const measure = proto.measureText;
     proto.measureText = function (text: string) {
@@ -44,7 +47,25 @@ export async function recordCanvas(page: Page, widen = 1): Promise<void> {
     proto.clearRect = function (...args: Parameters<typeof clearRect>) {
       frame.texts = [];
       frame.bars = [];
+      frame.shapes = [];
       return clearRect.apply(this, args);
+    };
+    // Yol nesnesi köşelerini kendisi taşımaz: kurulurken alt yolları ayrıca tutulur, doldurulunca kareye geçer.
+    const subpaths = new WeakMap<Path2D, number[][][]>();
+    const moveTo = Path2D.prototype.moveTo;
+    Path2D.prototype.moveTo = function (x: number, y: number) {
+      subpaths.set(this, [...(subpaths.get(this) ?? []), [[x, y]]]);
+      return moveTo.call(this, x, y);
+    };
+    const lineTo = Path2D.prototype.lineTo;
+    Path2D.prototype.lineTo = function (x: number, y: number) {
+      subpaths.get(this)?.at(-1)?.push([x, y]);
+      return lineTo.call(this, x, y);
+    };
+    const fill = proto.fill;
+    proto.fill = function (...args: unknown[]) {
+      if (args[0] instanceof Path2D) frame.shapes.push(...(subpaths.get(args[0]) ?? []));
+      return (fill as (...rest: unknown[]) => void).apply(this, args);
     };
     const bar = (x: number, y: number, w: number, h: number) => {
       if (Math.abs(w) < 0.5 || Math.abs(h) < 0.5) return;
@@ -90,8 +111,36 @@ export async function recordCanvas(page: Page, widen = 1): Promise<void> {
 /** `recordCanvas` ile kaydedilen son kare. Karenin güncel olduğunu çağıran güvenceye alır. */
 export function recordedFrame(page: Page): Promise<Frame> {
   return page.evaluate(() => {
-    const frame = (window as unknown as { __frame: { texts: Recorded[]; bars: Frame['bars'] } }).__frame;
+    const frame = (window as unknown as { __frame: Omit<Frame, 'width'> }).__frame;
     const element = document.querySelector('.stage canvas') as HTMLCanvasElement;
-    return { texts: frame.texts, bars: frame.bars, width: element.clientWidth };
+    return { ...frame, width: element.clientWidth };
   });
+}
+
+export type Rgba = [number, number, number, number];
+
+/**
+ * Tuvalin o an taşıdığı karenin bir dikdörtgeninin pikselleri (CSS pikseli koordinatlarıyla;
+ * satır satır). Karenin güncel olduğunu çağıran güvenceye alır.
+ */
+export function readPixels(page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> {
+  return canvas(page).evaluate(
+    (el, area) => {
+      const k = (el as HTMLCanvasElement).width / el.clientWidth;
+      const ctx = (el as HTMLCanvasElement).getContext('2d');
+      if (!ctx) throw new Error('tuval bağlamı yok');
+      const { data } = ctx.getImageData(
+        Math.round(area.x * k),
+        Math.round(area.y * k),
+        Math.max(1, Math.round(area.width * k)),
+        Math.max(1, Math.round(area.height * k)),
+      );
+      const out: [number, number, number, number][] = [];
+      for (let i = 0; i < data.length; i += 4) {
+        out.push([data[i] as number, data[i + 1] as number, data[i + 2] as number, data[i + 3] as number]);
+      }
+      return out;
+    },
+    { x, y, width, height },
+  );
 }
