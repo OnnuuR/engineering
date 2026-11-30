@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { RESERVE_WIDTHS } from '@/lib/layout/reserve-ladder';
+import { RESERVE_TOLERANCE, RESERVE_WIDTHS } from '@/lib/layout/reserve-ladder';
 import {
   answerQuizWrongOf,
   BERNOULLI,
@@ -630,16 +630,19 @@ test.describe('telefonda gezinme hedefleri', () => {
 });
 
 test.describe('adalar için ayrılan yer', () => {
-  /** Ayrılan yükseklik, adanın gerçek yüksekliğinden en çok bu oranda sapabilir. */
-  const TOLERANCE = 0.15;
+  /**
+   * Her kademenin başında ve son genişliğinde (bir sonraki kademeden bir piksel önce) sınanır: değer
+   * kademenin başında ölçülür, ada ise aralıkta genellikle daralır; en büyük sapma çoğunlukla aralığın sonundadır.
+   * Aradaki genişlikleri ve dar yazı tipini `pnpm reserve --check` süpürür; CI'da çalışmaz.
+   */
+  const WIDTHS = [...RESERVE_WIDTHS, ...RESERVE_WIDTHS.slice(1).map((width) => width - 1)].sort((a, b) => a - b);
   const heightOf = (page: Page, selector: string) =>
     page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
 
-  // Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır: ayrılan yer genişliğe göre kademelidir
-  // ve her kademe kendi genişliğinde sınanır. Genişlikler şablonun okuduğu merdivenden gelir:
-  // sınanmayan bir kademe eklenemez.
+  // Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır: ayrılan yer genişliğe göre kademelidir.
+  // Genişlikler şablonun okuduğu merdivenden gelir: sınanmayan bir kademe eklenemez.
   for (const concept of CONCEPTS) {
-    for (const width of RESERVE_WIDTHS) {
+    for (const width of WIDTHS) {
       test(`${concept.key}: ${width} px: yedek içerik, canlanan adanın kaplayacağı yüksekliği ayırır`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         // Ada betikleri bekletilir: önce yedek içerik ölçülür.
@@ -659,8 +662,8 @@ test.describe('adalar için ayrılan yer', () => {
         for (const island of ['lab', 'quiz'] as const) {
           const ratio = reserved[island] / actual[island];
           const message = `${island}: ayrılan ${reserved[island]} px, gerçek ${actual[island]} px`;
-          expect(ratio, message).toBeGreaterThan(1 - TOLERANCE);
-          expect(ratio, message).toBeLessThan(1 + TOLERANCE);
+          expect(ratio, message).toBeGreaterThan(1 - RESERVE_TOLERANCE);
+          expect(ratio, message).toBeLessThan(1 + RESERVE_TOLERANCE);
         }
       });
     }

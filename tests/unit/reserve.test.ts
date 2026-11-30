@@ -27,6 +27,14 @@ describe('adalar için ayrılan yer', () => {
     expect(data.widths).toEqual([...RESERVE_WIDTHS]);
   });
 
+  it('merdiven artan sıradadır ve telefonun en dar genişliğinden başlar', () => {
+    // Betik ve şablon "genişliği aşmayan en büyük kademe"yi seçer; sıra bozulursa değerler kayar.
+    expect(RESERVE_WIDTHS[0]).toBe(320);
+    for (const [rung, width] of RESERVE_WIDTHS.entries()) {
+      if (rung > 0) expect(width, `${width} px`).toBeGreaterThan(RESERVE_WIDTHS[rung - 1]!);
+    }
+  });
+
   it('her kaydın iki adası için kademe başına bir pozitif değer vardır', () => {
     const entries = Object.entries(data.concepts);
     expect(entries.length).toBeGreaterThan(0);

@@ -673,19 +673,24 @@ const jsonLd = JSON.stringify({
    * Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır; laboratuvarı ve quizi
    * farklı olan her kavramda da başkadır. Bu yüzden değerler burada durmaz: kavramın
    * ölçülmüş değerleri (`src/data/island-reserve.json`, `pnpm reserve` yazar) satır içi
-   * `--reserve-0` … `--reserve-7` özellikleriyle gelir, aşağıdaki sabit kademeler de
+   * `--reserve-0` … `--reserve-10` özellikleriyle gelir, aşağıdaki sabit kademeler de
    * genişliğe göre birini seçer. Kademe sınırları `RESERVE_WIDTHS` ile aynıdır
    * (px / 16); eşleşmeyi `tests/unit/reserve.test.ts` denetler. Ölçülmemiş kavramda
    * özellik yoktur ve ayrılan yer 0 olur.
    *
    * Değer, ilk ziyaretteki (kapı kilitli) adanın dar ve geniş birer sistem yazı tipiyle
-   * ölçülen yüksekliklerinin ortalamasının biraz altındadır: fazla ayrılan yer adayla
-   * birlikte geri alınır ve hedefi ekranın üst kenarının (geniş ekranda yapışkan
-   * başlığın) ardına çeker; eksik ayrılan ise hedefi yalnızca biraz aşağıda bırakır.
-   * İki kademe arasındaki genişliklerde alttaki kademenin değeri geçerlidir. Adaların
-   * yerleşimi değişirse `tests/e2e/site-layout.spec.ts` ve
-   * `tests/e2e/layout-robustness.spec.ts` hangi kavramın, hangi adanın ve hangi
-   * genişliğin yeniden ölçülmesi gerektiğini söyler.
+   * ölçülen yüksekliklerinin ortalamasının %98'idir; ölçüm kademenin kendi genişliğinde yapılır.
+   * İki kademe arasındaki genişliklerde alttaki kademenin değeri geçerlidir. Sözleşme: 320 ile
+   * 800 px arasındaki her genişlikte ve iki yazı tipinde ayrılan yer adanın gerçek yüksekliğinin
+   * ±%15'i içinde kalır; bu, iki yazı tipinin yüksekliği birbirinden yaklaşık %30'dan az ayrıldığı
+   * sürece tek bir değerle mümkündür.
+   * Fazla ayrılan yer adayla birlikte geri alınır ve çapa hedefini yapışkan çubukların ardına
+   * çeker; eksik ayrılan hedefi biraz aşağıda bırakır, ikisi de sınır içinde kalmalıdır.
+   * Sözleşmeyi kademelerin kendisi değil sıklıkları taşır: yüksekliği genişlikle hızlı düşen bir ada
+   * için araya kademe eklenir. `pnpm reserve --check` 8 px aralıkla süpürür ve ihlal edilen
+   * genişlikleri tablolar; `pnpm reserve` aynı denetimi yazdıktan sonra da yapar. Adaların
+   * yerleşimi değişirse `tests/e2e/site-layout.spec.ts` ve `tests/e2e/layout-robustness.spec.ts`
+   * hangi kavramın, hangi adanın ve hangi genişliğin yeniden ölçülmesi gerektiğini söyler.
    */
   .lab-slot,
   .quiz-fallback {
@@ -706,38 +711,59 @@ const jsonLd = JSON.stringify({
     }
   }
 
-  @media (min-width: 25.75rem) {
+  @media (min-width: 24rem) {
     .lab-slot,
     .quiz-fallback {
       --reserve: var(--reserve-3, 0);
     }
   }
 
-  @media (min-width: 30rem) {
+  @media (min-width: 25.75rem) {
     .lab-slot,
     .quiz-fallback {
       --reserve: var(--reserve-4, 0);
     }
   }
 
-  @media (min-width: 37.5rem) {
+  @media (min-width: 30rem) {
     .lab-slot,
     .quiz-fallback {
       --reserve: var(--reserve-5, 0);
     }
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 31.5rem) {
     .lab-slot,
     .quiz-fallback {
       --reserve: var(--reserve-6, 0);
     }
   }
 
-  @media (min-width: 80rem) {
+  @media (min-width: 37.5rem) {
     .lab-slot,
     .quiz-fallback {
       --reserve: var(--reserve-7, 0);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .lab-slot,
+    .quiz-fallback {
+      --reserve: var(--reserve-8, 0);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .lab-slot,
+    .quiz-fallback {
+      --reserve: var(--reserve-9, 0);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .lab-slot,
+    .quiz-fallback {
+      --reserve: var(--reserve-10, 0);
     }
   }
 

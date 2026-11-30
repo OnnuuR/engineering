@@ -4,4 +4,7 @@
  * Kendi modülünde ve içe aktarmasız durur: ölçüm betiği ile Playwright testleri de bunu okur ve
  * Node'un modül yükleyicisi ardından gelecek düz bir JSON içe aktarmasını kabul etmez.
  */
-export const RESERVE_WIDTHS = [320, 360, 375, 412, 480, 600, 768, 1280] as const;
+export const RESERVE_WIDTHS = [320, 360, 375, 384, 412, 480, 504, 600, 640, 768, 1280] as const;
+
+/** Ayrılan yüksekliğin adanın gerçek yüksekliğinden en çok sapabileceği oran (her iki yönde). */
+export const RESERVE_TOLERANCE = 0.15;
