@@ -14,6 +14,9 @@ import {
   type SteppedVesselInput,
   type SteppedVesselResult,
 } from '@/lib/physics/hydrostatic';
+import { hydrostaticSim, type HydrostaticParams } from '@/lib/sim/hydrostatic.sim';
+import type { ParamValue } from '@/lib/sim/types';
+import { controlGrid } from './support/hydrostatic-grid';
 
 const LIQUID_IDS = Object.keys(LIQUIDS) as LiquidId[];
 
@@ -457,5 +460,54 @@ describe('geçersiz girdi', () => {
       expect(() => depthForGauge(bad, 1000), `basınç = ${bad}`).toThrow(RangeError);
     }
     expect(() => gaugeAtHeight(Number.NaN, { density: 1000, level: 6 })).toThrow(RangeError);
+  });
+
+  it('simülasyon: sıfır ya da negatif değer RangeError, bilinmeyen sıvı ve yanlış tip TypeError verir', () => {
+    const solve = (params: Partial<Record<keyof HydrostaticParams, ParamValue>>) => hydrostaticSim.solve(params);
+    expect(() => solve({ h: 0 })).toThrow(RangeError);
+    expect(() => solve({ h: -2 })).toThrow(RangeError);
+    expect(() => solve({ a2: 0 })).toThrow(RangeError);
+    expect(() => solve({ a2: -0.1 })).toThrow(RangeError);
+    expect(() => solve({ fluid: 'mercury' })).toThrow(TypeError);
+    expect(() => solve({ fluid: 'oil' })).toThrow(TypeError);
+    expect(() => solve({ fluid: true })).toThrow(TypeError);
+    expect(() => solve({ h: '6' })).toThrow(TypeError);
+    expect(() => solve({ a2: Number.NaN })).toThrow(TypeError);
+    expect(() => solve({ a2: Number.POSITIVE_INFINITY })).toThrow(TypeError);
+    expect(() => solve({ h: true })).toThrow(TypeError);
+  });
+});
+
+describe('simülasyonun iki bayrağı', () => {
+  const grid = controlGrid();
+
+  it('kontrol ızgarasında ikisi birlikte kalkmaz; oran 1 ± 0,005 içindeyken hiçbiri kalkmaz', () => {
+    for (const state of grid) {
+      const q = hydrostaticSim.solve({ ...state });
+      // Geometriden, modele bakmadan: F/W = A₁h / (A₁h₁ + A₂(h − h₁))
+      const ratio = (2 * state.h) / (2 + state.a2 * (state.h - 1));
+      expect(q.forceAboveWeight, JSON.stringify(state)).toBe(ratio > 1.005);
+      expect(q.forceBelowWeight, JSON.stringify(state)).toBe(ratio < 0.995);
+      expect(q.forceAboveWeight && q.forceBelowWeight).toBe(false);
+    }
+  });
+
+  it('bayraksız durumlar: dik çeperli depo, gövdeyi aşmayan sıvı ve farkın yazılamayacak kadar küçük olduğu iki durum', () => {
+    const quiet = grid.filter((state) => {
+      const q = hydrostaticSim.solve({ ...state });
+      return !q.forceAboveWeight && !q.forceBelowWeight;
+    });
+    const expected = grid.filter(({ h, a2 }) => a2 === 2 || h === 1 || (h === 1.1 && (a2 === 1.9 || a2 === 2.1)));
+    expect(quiet).toEqual(expected);
+    // Sıvı başına 111 dik çeperli durum, 1 m'de 44 başka kesit ve o iki durum.
+    expect(quiet).toHaveLength(2 * (111 + 44 + 2));
+
+    // O iki durumda fark gerçektir ama oran 1,00 yazılır: su için |F − W| = 0,10 kN.
+    const narrow = hydrostaticSim.solve({ fluid: 'water', h: 1.1, a2: 1.9 } satisfies HydrostaticParams);
+    const wide = hydrostaticSim.solve({ fluid: 'water', h: 1.1, a2: 2.1 } satisfies HydrostaticParams);
+    expect(narrow.forceRatio).toBeCloseTo(1.0046, 4);
+    expect(wide.forceRatio).toBeCloseTo(0.9955, 4);
+    expectClose(narrow.stepForce as number, 0.0981);
+    expectClose(wide.stepForce as number, 0.0981);
   });
 });
