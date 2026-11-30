@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick, type Component } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
+  import { VIEWS } from '@/components/sims/views';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { initSim, setParams, simDemoPending, simGateOpen, simParams, simUserAction, snapParam } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import Challenges from './Challenges.svelte';
   import ParamControls from './ParamControls.svelte';
   import PredictGate from './PredictGate.svelte';
-  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig, SimViewProps } from './types';
+  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig } from './types';
 
   /**
    * Kavram laboratuvarı: tahmin kapısı -> simülasyon -> kontroller -> görevler.
@@ -30,15 +31,6 @@
   }
 
   let { conceptId, simKey, defaults, primary, secondary, presets, demo, predict, challenges }: Props = $props();
-
-  /**
-   * Simülasyon görünümleri. Yeni bir simülasyon eklemek: kayıt defterine tanım + buraya bir satır.
-   * Görünüm `SimViewProps` sözleşmesine uyar ve çizim alanını `data-sim-stage` ile işaretler:
-   * gösteri o alan ekrana girince başlar.
-   */
-  const VIEWS: Record<string, () => Promise<{ default: Component<SimViewProps> }>> = {
-    venturi: () => import('@/components/sims/venturi/VenturiView.svelte'),
-  };
 
   /** Gösteri, çizim bu süre boyunca ekranda kaldıktan sonra başlar; kilidin bulanıklığı da o arada kalkar. */
   const DEMO_DELAY_MS = 500;

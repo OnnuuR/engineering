@@ -11,6 +11,7 @@ import {
   type VenturiResult,
 } from '@/lib/physics/venturi';
 import type { TermKind } from '@/lib/sim/terms';
+import { DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Rgb, type Theme } from '../shared/canvas';
 import { positionOf, type ChartScale } from './scale';
 
 /**
@@ -24,20 +25,9 @@ import { positionOf, type ChartScale } from './scale';
  * Çizimin sayısal kararları (ton, ok boyu, sürükleme, geçerlilik sınırı, yazıların yeri)
  * aşağıda saf fonksiyonlardır; tuval gerektirmeden birim testlerinde sınanırlar.
  */
-export interface Theme {
-  text: string;
-  muted: string;
-  border: string;
-  surface: string;
-  staticColor: string;
-  staticDeep: string;
-  staticPale: string;
-  dynamic: string;
-  elevation: string;
-  loss: string;
-  warn: string;
-  bad: string;
-}
+
+// Tema görünümlerin ortak parçasıdır (`shared/canvas.ts`); bu çizimi kullananlar onu buradan da alır.
+export { readTheme, type Theme } from '../shared/canvas';
 
 export type Highlight = TermKind | null;
 
@@ -55,11 +45,8 @@ export interface Layout {
   compact: boolean;
 }
 
-type Rgb = readonly [number, number, number];
-
 const STATIONS = [PROFILE.station1, PROFILE.station2, PROFILE.station3] as const;
 const STATION_NAMES = ['giriş', 'boğaz', 'çıkış'] as const;
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Görsel hız ölçeği: 1 m/s, saniyede boru boyunun bu kadarını kat eder. */
 const SPEED_SCALE = 1 / 9;
 /** Parçacık izinin "pozlama süresi" [s]: iz, parçacığın bu sürede aldığı yoldur. */
@@ -72,33 +59,11 @@ const TRAIL_MIN_LENGTH = 2;
 /** Hız okunun en kısa boyu [px]; bunun altında ok seçilemez. */
 const ARROW_MIN_LENGTH = 4;
 const ARROW_MAX_HEAD = 8;
-const DIM_ALPHA = 0.2;
-/** Sahnenin zemin rengi (VenturiView `.stage`); etiketlerin arkasındaki hale bu renktedir. */
-const BACKDROP = '#0c1324';
 /**
  * Akış izlerinin ve hız oklarının koyu kılıfı. En hızlı (turuncu) izler hep en düşük
  * basınçlı (en açık mavi) kesitte çizilir; kılıf olmadan kontrast 1,5:1'de kalır.
  */
 const CASING = 'rgb(6 18 31 / 0.55)';
-
-export function readTheme(element: Element): Theme {
-  const style = getComputedStyle(element);
-  const v = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
-  return {
-    text: v('--text', '#e8edf7'),
-    muted: v('--muted', '#a3b0cb'),
-    border: v('--border', '#2a3757'),
-    surface: v('--surface', '#121a2e'),
-    staticColor: v('--c-static', '#6aa8ff'),
-    staticDeep: v('--c-static-deep', '#1d4ed8'),
-    staticPale: v('--c-static-pale', '#cfe1ff'),
-    dynamic: v('--c-dynamic', '#ff9d4d'),
-    elevation: v('--c-elevation', '#5fd38d'),
-    loss: v('--c-loss', '#8e9bb5'),
-    warn: v('--warn', '#fbbf24'),
-    bad: v('--bad', '#ff7b7b'),
-  };
-}
 
 export function computeLayout(width: number, height: number): Layout {
   const compact = width < 520;
@@ -247,25 +212,6 @@ export function arrowSpan(speedRatio: number): number {
 export function arrowSize(speed: number, fastest: number, maxLength: number): { length: number; head: number } {
   const length = Math.max(ARROW_MIN_LENGTH, (speed / fastest) * maxLength);
   return { length, head: Math.min(ARROW_MAX_HEAD, length * 0.8) };
-}
-
-function parseHex(color: string): Rgb {
-  const hex = color.replace('#', '');
-  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
-  const n = Number.parseInt(full, 16);
-  if (full.length !== 6 || Number.isNaN(n)) return [128, 128, 128];
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function mix(a: Rgb, b: Rgb, t: number): string {
-  const c = clamp01(t);
-  const ch = (i: 0 | 1 | 2) => Math.round(a[i] + (b[i] - a[i]) * c);
-  return `rgb(${ch(0)} ${ch(1)} ${ch(2)})`;
-}
-
-function withAlpha(color: string, alpha: number): string {
-  const [r, g, b] = parseHex(color);
-  return `rgb(${r} ${g} ${b} / ${alpha})`;
 }
 
 /** Belirlenimci sözde rastgele sayı üreteci (görsel testlerin kararlı olması için). */
@@ -513,24 +459,6 @@ function hatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   }
   ctx.stroke();
   ctx.restore();
-}
-
-/**
- * Metni, arkasında zemin renginde bir haleyle yazar. Değer etiketleri eğrilerin
- * ve çizgilerin geçtiği yerde durur; halesiz metnin ortasından geçen eğri, üstü
- * çizili (yani "geçersiz") bir değer gibi okunur.
- */
-function haloText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
-  // Sonlu olmayan `maxWidth` ile tuval hiçbir şey çizmez; sınır yoksa bağımsız değişken verilmez.
-  const limit = maxWidth !== undefined && Number.isFinite(maxWidth) ? [maxWidth] : [];
-  ctx.save();
-  ctx.globalAlpha = 1;
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = BACKDROP;
-  ctx.strokeText(text, x, y, ...limit);
-  ctx.restore();
-  ctx.fillText(text, x, y, ...limit);
 }
 
 /** Tuvalde bir metnin ya da sütunun kapladığı dikdörtgen [px]. */
