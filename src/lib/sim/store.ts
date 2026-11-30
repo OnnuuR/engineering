@@ -101,6 +101,12 @@ export function setParam(id: string, value: ParamValue): void {
   setParams({ [id]: value });
 }
 
+/** Sayfanın açılış durumu: içeriğin varsayılanları ("Sıfırla" buna döner). */
+export function startParams(): SimParams {
+  requireSim();
+  return initialDefaults;
+}
+
 export function resetParams(): void {
   requireSim();
   paramsInternal.set(initialDefaults);

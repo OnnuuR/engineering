@@ -1,7 +1,8 @@
 <script lang="ts">
   import { formatNumber, joinValue } from '@/lib/format';
   import { formatQuantity } from '@/lib/sim/display';
-  import { resetParams, setParam, setParams, simParams } from '@/lib/sim/store';
+  import { onDestroy } from 'svelte';
+  import { resetParams, setParam, setParams, simParams, simUserAction, startParams } from '@/lib/sim/store';
   import type { ParamMeta, SimDefinition } from '@/lib/sim/types';
   import type { PresetConfig } from './types';
 
@@ -77,10 +78,29 @@
     touchStart = null;
   }
 
+  /** "Gelişmiş" bölümü açık mı? Öğrenci açıp kapatabilir; hazır verilen durum gerekirse açar. */
+  let advancedOpen = $state(false);
+
+  /**
+   * Hazır verilen durum (hazır ayar, karttaki "Simülasyonda göster") "Gelişmiş" altındaki bir
+   * parametreyi açılış değerinden ayırdıysa bölüm açılır. Kapalı kalsaydı değişiklik görünmezdi:
+   * öğrenci örneğin benzinle çalıştığını bilmeden, suya bağlı bir görevde takılırdı.
+   */
+  function revealChangedSecondary(): void {
+    const start = startParams();
+    if (secondary.some((id) => $simParams[id] !== start[id])) advancedOpen = true;
+  }
+
   function applyPreset(preset: PresetConfig): void {
     oninteract('given');
     setParams(preset.values);
+    revealChangedSecondary();
   }
+
+  // Ada dışındaki düğme, eylemi değişiklikten önce bildirir (bkz. `userSetParams`); değişiklik aynı
+  // görevde yazılır, bakmak için o görevin bitmesi beklenir.
+  const offUserAction = simUserAction.listen(() => queueMicrotask(revealChangedSecondary));
+  onDestroy(offUserAction);
 
   function reset(): void {
     oninteract('given');
@@ -185,7 +205,7 @@
   {/if}
 
   {#if secondaryParams.length > 0}
-    <details>
+    <details bind:open={advancedOpen}>
       <summary>Gelişmiş</summary>
       <div class="fields">
         {#each secondaryParams as param (param.id)}

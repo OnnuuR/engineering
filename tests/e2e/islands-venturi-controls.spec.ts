@@ -115,6 +115,18 @@ test.describe('hareket azaltılmış', () => {
     await measured;
   });
 
+  test('hazır ayar "Gelişmiş" altındaki bir değeri açılıştakinden ayırırsa bölüm açılır', async ({ page }) => {
+    await openGate(page);
+    const advanced = page.locator('.controls details');
+    // Venturimetre giriş basıncını açılıştaki 50 kPa'da bırakır: bölüm kapalı kalır.
+    await preset(page, 'Venturimetre');
+    await expect(throatSlider(page)).toHaveValue('12.5');
+    await expect(advanced).not.toHaveAttribute('open');
+    // Karbüratör girişte atmosfer basıncı (0 Pa, gösterge) verir: değer görünsün diye bölüm açılır.
+    await preset(page, 'Karbüratör');
+    await expect(advanced).toHaveAttribute('open', '');
+  });
+
   test('tutamaç kenarından yakalanınca değer sıçramaz; fare duvarı bire bir izler', async ({ page }) => {
     await openGate(page);
     await preset(page, 'Venturimetre');
