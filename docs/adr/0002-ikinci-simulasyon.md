@@ -80,11 +80,23 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 
 ## Kabul edilen sınırlar
 
-İkisi de bilinen ve bu sürümde değiştirilmeyen şablon düzeyi davranışlardır; yeni bir kavram sayfası da bunları devralır.
+Üçü de bilinen ve bu sürümde değiştirilmeyen şablon düzeyi davranışlardır; yeni bir kavram sayfası da bunları devralır.
 
 **Kapı cevaplanmamışken kapının altındaki metin cevabı taşır.** Tahmin kapısı cevaplanana dek simülasyon kilitlidir, ama sayfanın altındaki metin (çözümlü örnek, yanılgı kartları, canlı değerler) gösterinin vardığı durumu söyler: Hidrostatik sayfada dik çeperli depo değil ince borulu depo. Bu durum kapının cevabını içerir; kapıyı atlayıp aşağı inen öğrenci cevabı okuyabilir. Canlı değerleri gizlemek sorunu kapatmazdı: çözümlü örnek ve yanılgı kartları aynı olguları durağan metin olarak söyler. Kapıyı gerçekten kapatmak içerik düzeyinde (cevabın sayfanın altında hiç yazılmaması) bir karardır ve içeriğin öğretim işlevine zarar verir. Test, kapı kapalıyken canlı değerlerin derleme anı durumunu gösterdiğini sınar; metnin cevabı taşıdığı kabul edilmiştir.
 
 **Daha önce gelmiş öğrencinin laboratuvarı ayrılan yerden uzundur.** Ayrılan yer ilk ziyaretteki (kapı kilitli) yüksekliğe göre ölçülür. Kapısı cevaplanmış öğrencinin laboratuvarı görev satırı ve açık kontroller yüzünden daha uzundur; canlanınca sayfa uzar. Bir çapayla (`#ornek` gibi) açılan sayfada hedef, adalar büyürken kayabilir. Ölçümü cevaplanmış kapıya göre yapmak ilk ziyareti, yani sayfayı çoğunlukla ilk kez açan öğrenciyi bozardı; bu yüzden ilk ziyaret ölçülür ve ikincisi sınır olarak kabul edilir.
+
+**Geniş ama alçak ekranda klavye odağı çizimin üstünü örtebilir.** Tezgâhtaki her kontrol, çizimin üst kenarına uzanan bir kaydırma payı taşır: Tab ile gelinen kontrolün üstünde çizim de görünür. Kontrol ile çizim yapışkan çubukların altına birlikte sığmıyorsa kural şudur: kontrol bütünüyle görünür, çizimin yalnızca sığmayan üst kısmı çubukların altında kalır. Kontroller çizimin altına dizildiği için bu, alçak ekranlarda çizimden uzaktaki kontrollerde olur. Ölçülen durumlar (çubukların altında kalan çizim yüksekliği; çubukların alt kenarı 57 px):
+
+| Kontrol | 1280x800 | 1024x768 |
+| --- | --- | --- |
+| Hidrostatik: "Gelişmiş" altındaki sıvı seçimi | 37 px | 69 px |
+| Bernoulli: hazır ayar düğmeleri ve "Sıfırla" | 17 px | 49 px |
+| Bernoulli: "Gelişmiş" | 82 px | 114 px |
+| Bernoulli: "Gerçek akışkan (difüzör kaybı)" | 120 px | 152 px |
+| Bernoulli: giriş basıncı p₁ kaydırıcısı | 157 px | 189 px |
+
+Öteki kontrollerde çizim örtülmez. Sınırı kaldıracak olan bir yerleşim değişikliğidir: geniş ekranda kontrollerin çizimin altına değil yanına alınması. Laboratuvarın geniş ekrandaki yerleşimine bu sürümde dokunulmadı. Uçtan uca test kuralın kendisini sınar: sığan kontrolde çizimin hiçbir pikseli örtülmez, sığmayan kontrol ekranın altına oturur.
 
 ## Sonuçlar
 
