@@ -821,14 +821,20 @@ test.describe('kapı canlanırken', () => {
       const prompt = gate.querySelector('.prompt');
       const range = document.createRange();
       if (prompt) range.selectNodeContents(prompt);
+      // Figürün en küçük yazısının ekrandaki boyu [px]: yazı boyu, figürün ölçeğiyle çarpılır.
+      const labels = [...gate.querySelectorAll<SVGTextElement>('.gate-figure text')].map(
+        (text) => parseFloat(getComputedStyle(text).fontSize) * (text.getScreenCTM()?.a ?? 0),
+      );
       return {
         eyebrow: box(gate.querySelector('.eyebrow')),
         lines: [...new Set([...range.getClientRects()].map(top))],
         figure: box(gate.querySelector('.gate-figure')),
+        smallestLabel: labels.length > 0 ? Math.round(Math.min(...labels) * 10) / 10 : null,
       };
     });
 
-  for (const width of [360, 1280]) {
+  // 320 px: figür en dar telefonda da okunur; yazılarının hiçbiri 12 px'ten küçük değildir.
+  for (const width of [320, 360, 1280]) {
     for (const concept of CONCEPTS) {
       test(`${concept.key}: ${width} px: sorunun satırları ve figür JavaScript'siz hâldeki yerinde kalır`, async ({
         page,
@@ -849,6 +855,7 @@ test.describe('kapı canlanırken', () => {
 
         expect(before.lines.length).toBeGreaterThan(1);
         expect(before.eyebrow).not.toBeNull();
+        if (before.figure) expect(before.smallestLabel, 'figürün en küçük yazısı (px)').toBeGreaterThanOrEqual(12);
         expect(after).toEqual(before);
       });
     }
