@@ -34,17 +34,35 @@ function parseJson<T>(raw: string | undefined, fallback: T): T {
   }
 }
 
-/** Solan kenarın en dar hâli [px]: kenardaki bağlantı ancak görünüyorsa da kenar belli olsun. */
+/** Kenarda kesilen bağlantının üstündeki solmanın en dar hâli [px]: bağlantının ancak bir ucu görünse de kenar belli olsun. */
 const FADE_MIN_PX = 40;
 /** Solan kenar şeridin bu kesrinden geniş olmaz; iki yan birden solarken ortası okunur kalır. */
 const FADE_MAX_SHARE = 0.4;
 
+/** Bir bağlantının şeridin bir kenarına göre yeri [px]: yakın ve uzak ucunun kenardan uzaklığı (kenarın dışında eksi). */
+interface EdgeSpan {
+  near: number;
+  far: number;
+}
+
 /**
- * Yana kayan şeridin hangi yönde devamı olduğunu işaretler; stil o kenarı soldurur. Solan kısım,
- * kenarda görünen son (ya da ilk) bağlantının başından kenara kadardır: bağlantının çoğu solar,
- * şeridin orada bitmediği belli olur. Yalnızca kenarın son iki harfini soldurmak (2,5rem) şeridi
- * bitmiş gösteriyordu. Kaydırınca ve şeridin boyu değişince (pencere, döndürme) yeniden hesaplanır;
- * sığan şeritte işaret kalmaz.
+ * Bir kenardaki solmanın genişliği [px]. Kenarda kesilen bağlantı devamın işaretidir: solma onun
+ * görünen kısmını örter (en az `FADE_MIN_PX`) ve kenara yakın tam görünen bağlantıya geçmez.
+ * Kenar iki bağlantının arasındaki boşluğa düşüyorsa solma en yakın tam görünen bağlantıya
+ * uzanır, ama onun en çok yarısını örter: okunabilen bir bağlantı silinmez.
+ */
+function fadeWidth(spans: readonly EdgeSpan[], limit: number): number {
+  const clipped = spans.find((span) => span.near < 0 && span.far > 0);
+  if (clipped) return Math.min(Math.max(clipped.far, FADE_MIN_PX), limit);
+  const next = spans.filter((span) => span.near >= 0).sort((a, b) => a.near - b.near)[0];
+  return next ? Math.min(next.near + (next.far - next.near) / 2, limit) : 0;
+}
+
+/**
+ * Yana kayan şeridin hangi yönde devamı olduğunu işaretler; stil o kenarı soldurur (bkz.
+ * `fadeWidth`). Yalnızca kenarın son iki harfini soldurmak (2,5rem) şeridi bitmiş gösteriyordu.
+ * Kaydırınca ve şeridin boyu değişince (pencere, döndürme) yeniden hesaplanır; sığan şeritte işaret
+ * kalmaz.
  */
 function markOverflowEdges(strip: HTMLElement): void {
   const update = (): void => {
@@ -56,14 +74,11 @@ function markOverflowEdges(strip: HTMLElement): void {
 
     const edge = strip.getBoundingClientRect();
     const links = Array.from(strip.querySelectorAll('a'), (link) => link.getBoundingClientRect());
-    const fade = (visible: number): string =>
-      `${Math.round(Math.min(Math.max(visible, FADE_MIN_PX), edge.width * FADE_MAX_SHARE))}px`;
-    // Kenarda görünen bağlantı: en az en dar solma kadarı şeridin içinde. Kenara yalnızca iç payı
-    // değen bir sonraki bağlantı sayılmaz; yoksa solma yine yazısız bir şeride düşerdi.
-    const first = links.find((link) => link.right > edge.left + FADE_MIN_PX);
-    const last = links.findLast((link) => link.left < edge.right - FADE_MIN_PX);
-    strip.style.setProperty('--fade-start', moreStart && first ? fade(first.right - edge.left) : '0px');
-    strip.style.setProperty('--fade-end', moreEnd && last ? fade(edge.right - last.left) : '0px');
+    const limit = edge.width * FADE_MAX_SHARE;
+    const start = links.map((link) => ({ near: link.left - edge.left, far: link.right - edge.left }));
+    const end = links.map((link) => ({ near: edge.right - link.right, far: edge.right - link.left }));
+    strip.style.setProperty('--fade-start', moreStart ? `${Math.round(fadeWidth(start, limit))}px` : '0px');
+    strip.style.setProperty('--fade-end', moreEnd ? `${Math.round(fadeWidth(end, limit))}px` : '0px');
   };
   strip.addEventListener('scroll', update, { passive: true });
   new ResizeObserver(update).observe(strip);

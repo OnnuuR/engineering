@@ -256,45 +256,102 @@ test.describe('yapışkan çubuklar', () => {
   }
 
   // 768 px'te içindekiler şeridi yana kayar; son görünen bağlantı kenarda temiz bitse devamı
-  // olduğu anlaşılmazdı. Kaydırılabilen yönün kenarı solar: kenarda görünen bağlantının başından
-  // kenara kadar, en az 40 px (yalnızca son iki harfi soldurmak yetmiyordu). Sığan şeritte kenar solmaz.
+  // olduğu anlaşılmazdı. Kaydırılabilen yönün kenarı solar (yalnızca son iki harfi soldurmak
+  // yetmiyordu), ama okunabilen bir bağlantıyı silmez. Kenarda kesilen bağlantı devamın işaretidir:
+  // solma onun görünen kısmını örter (en az 40 px) ve ötesine geçmez. Kenar iki bağlantının
+  // arasındaki boşluğa düşüyorsa solma en yakın bağlantıya uzanır, en çok yarısını örter.
+  // Sığan şeritte kenar solmaz.
   for (const concept of CONCEPTS) {
-    test(`${concept.key}: içindekiler şeridi sığmayınca kaydırılabilen yönün kenarındaki bağlantı solar`, async ({ page }) => {
-      /** Solan kenarlar ve kenarlarda görünen bağlantıların şeridin içinde kalan genişliği [px]. */
+    test(`${concept.key}: içindekiler şeridi sığmayınca kaydırılabilen yönün kenarı solar, okunabilen bağlantıyı silmez`, async ({
+      page,
+    }) => {
+      const list = page.locator('.toc ul');
+      /** İki kenarın solması [px], kenara düşen durum ve kuralın çiğnendiği yerler. */
       const edges = () =>
-        page.locator('.toc ul').evaluate((list) => {
-          const style = getComputedStyle(list);
-          const box = list.getBoundingClientRect();
-          const links = [...list.querySelectorAll('a')].map((link) => link.getBoundingClientRect());
-          // Kenarda görünen bağlantı: en az 40 px'i şeridin içinde.
-          const first = links.find((link) => link.right > box.left + 40);
-          const last = links.findLast((link) => link.left < box.right - 40);
+        list.evaluate((element) => {
+          const style = getComputedStyle(element);
+          const box = element.getBoundingClientRect();
+          const links = [...element.querySelectorAll('a')].map((link) => link.getBoundingClientRect());
+          const cap = 0.4 * box.width;
+          const breaches: string[] = [];
+          /** Bağlantıların kenara göre yakın ve uzak uçları (kenarın dışında eksi). */
+          const judge = (name: string, fade: number, spans: Array<{ near: number; far: number }>) => {
+            if (fade === 0) return 'yok';
+            const clipped = spans.find((span) => span.near < 0 && span.far > 0);
+            if (clipped) {
+              const wanted = Math.min(Math.max(clipped.far, 40), cap);
+              if (Math.abs(fade - wanted) > 1) breaches.push(`${name}: kesilen bağlantı ${clipped.far} px görünüyor, solma ${fade} px`);
+              return 'kesik';
+            }
+            const next = spans.filter((span) => span.near >= 0).sort((a, b) => a.near - b.near)[0];
+            if (!next) return 'boş';
+            if (fade <= next.near) breaches.push(`${name}: solma ${fade} px bağlantıya (${next.near} px) varmıyor`);
+            if (fade > next.near + (next.far - next.near) / 2 + 1) breaches.push(`${name}: solma ${fade} px bağlantının yarısını aşıyor`);
+            return 'boşluk';
+          };
+          const start = parseFloat(style.getPropertyValue('--fade-start')) || 0;
+          const end = parseFloat(style.getPropertyValue('--fade-end')) || 0;
           return {
-            start: parseFloat(style.getPropertyValue('--fade-start')) || 0,
-            end: parseFloat(style.getPropertyValue('--fade-end')) || 0,
-            firstShown: first ? Math.min(first.right, box.right) - box.left : 0,
-            lastShown: last ? box.right - Math.max(last.left, box.left) : 0,
+            start,
+            end,
+            startCase: judge('baş', start, links.map((link) => ({ near: link.left - box.left, far: link.right - box.left }))),
+            endCase: judge('son', end, links.map((link) => ({ near: box.right - link.right, far: box.right - link.left }))),
+            breaches,
             masked: style.maskImage !== 'none',
-            /** Solan kenarın üst sınırı: şeridin %40'ı */
-            cap: 0.4 * box.width,
           };
         });
+      /** Şeridi kaydırır: ortaya, sona ya da bir kenarı iki bağlantının arasındaki boşluğa getirerek. */
+      const scrollTo = (place: 'middle' | 'end' | 'gap-start' | 'gap-end') =>
+        list.evaluate((element, where) => {
+          const box = element.getBoundingClientRect();
+          const links = [...element.querySelectorAll('a')].map((link) => link.getBoundingClientRect());
+          const max = element.scrollWidth - element.clientWidth;
+          // Kenarı bir bağlantının hemen önündeki (baş) ya da hemen ardındaki (son) 4 px'lik boşluğa
+          // getiren kaydırmalar; iki yönde de devamı kalanlar.
+          const inside = (lefts: number[]) => lefts.filter((left) => left > 1 && left < max - 1);
+          const before = inside(links.map((link) => element.scrollLeft + link.left - box.left - 2));
+          const after = inside(links.map((link) => element.scrollLeft + link.right - box.right + 2));
+          const left = {
+            middle: max / 2,
+            end: max,
+            'gap-start': before[0] ?? Number.NaN,
+            'gap-end': after.at(-1) ?? Number.NaN,
+          }[where];
+          if (Number.isNaN(left)) throw new Error(`${where}: şeridin ortasında böyle bir boşluk yok`);
+          element.scrollTo({ left, behavior: 'instant' });
+        }, place);
+
       await page.setViewportSize({ width: 768, height: 1024 });
       await page.goto(concept.url);
-      const list = page.locator('.toc ul');
       expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(40);
 
-      // Başta: yalnızca sondaki kenar, sondaki bağlantının en az 40 px'i ve neredeyse tamamı solar.
+      // Başta yalnızca sondaki kenar solar.
       await expect.poll(async () => (await edges()).end).toBeGreaterThanOrEqual(40);
-      let seen = await edges();
-      expect(seen).toMatchObject({ start: 0, masked: true });
-      expect(seen.end).toBeGreaterThanOrEqual(Math.min(seen.lastShown, seen.cap) - 1);
+      expect(await edges()).toMatchObject({ start: 0, masked: true, breaches: [] });
 
-      await list.evaluate((element) => element.scrollTo({ left: element.scrollWidth, behavior: 'instant' }));
-      await expect.poll(async () => (await edges()).end).toBe(0);
-      seen = await edges();
-      expect(seen.start).toBeGreaterThanOrEqual(Math.max(40, Math.min(seen.firstShown, seen.cap) - 1));
-      expect(seen.masked).toBe(true);
+      // Ortada iki kenar birden; ayrıca kenarın iki bağlantı arasına düştüğü iki yer ve sonda yalnızca baştaki kenar.
+      const seen = new Set<string>();
+      for (const { place, start, end } of [
+        { place: 'middle', start: true, end: true },
+        { place: 'gap-start', start: true, end: true },
+        { place: 'gap-end', start: true, end: true },
+        { place: 'end', start: true, end: false },
+      ] as const) {
+        await scrollTo(place);
+        await expect
+          .poll(async () => {
+            const now = await edges();
+            return { start: now.start > 0, end: now.end > 0, breaches: now.breaches };
+          }, { message: place })
+          .toEqual({ start, end, breaches: [] });
+        const now = await edges();
+        expect(now.masked).toBe(true);
+        seen.add(now.startCase).add(now.endCase);
+        if (place === 'gap-start') expect(now.startCase, place).toBe('boşluk');
+        if (place === 'gap-end') expect(now.endCase, place).toBe('boşluk');
+      }
+      // Kenarda kesilen bağlantının durumu da sınandı.
+      expect(seen.has('kesik')).toBe(true);
 
       // Şerit sığınca (geniş ekran ya da döndürülen tablet) hiçbir kenar solmaz.
       await page.setViewportSize({ width: 1280, height: 800 });
