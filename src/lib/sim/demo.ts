@@ -28,25 +28,26 @@ function ease(t: number): number {
 }
 
 /**
- * Gösteriyi başlatır; bitince ya da durdurulunca `onEnd` bir kez çağrılır. Başlangıç değeri sayı
- * değilse hiçbir şey yapmaz ve `null` döner.
+ * Gösteriyi başlatır; bitince ya da durdurulunca `onEnd` bir kez çağrılır. `arrived`, gösterinin
+ * hedefine kendiliğinden vardığını söyler (durdurulduysa `false`): laboratuvar yalnızca o zaman
+ * görevlere işaret eder. Başlangıç değeri sayı değilse hiçbir şey yapmaz ve `null` döner.
  *
  * Gösteri kendiliğinden bittiğinde de parametre adıma oturtulur, yarıda kesildiğindeki gibi: ara
  * değer formülü son karede hedefi kayan nokta artığıyla verir (2 + (0,2 − 2) × 1 =
  * 0,19999999999999996). Oturtulmasa ilk ziyaretteki durum, gösteriyi yeniden oynatmayan dönüş
  * ziyaretindekinden (tam 0,2) ayrılır ve parametreye eşitlik koşulu koyan bir görev tutmazdı.
  */
-export function startDemo(target: DemoTarget, clock: FrameClock, onEnd: () => void): DemoRun | null {
+export function startDemo(target: DemoTarget, clock: FrameClock, onEnd: (arrived: boolean) => void): DemoRun | null {
   const from = Number(simParams.get()[target.param]);
   if (!Number.isFinite(from)) return null;
   const start = clock.now();
   let running = true;
   let frame = 0;
 
-  const finish = () => {
+  const finish = (arrived: boolean) => {
     running = false;
     snapParam(target.param);
-    onEnd();
+    onEnd(arrived);
   };
 
   const step = (now: number) => {
@@ -54,7 +55,7 @@ export function startDemo(target: DemoTarget, clock: FrameClock, onEnd: () => vo
     const t = Math.min(1, (now - start) / target.durationMs);
     setParams({ [target.param]: from + (target.to - from) * ease(t) });
     if (t < 1) frame = clock.request(step);
-    else finish();
+    else finish(true);
   };
   frame = clock.request(step);
 
@@ -62,7 +63,7 @@ export function startDemo(target: DemoTarget, clock: FrameClock, onEnd: () => vo
     stop() {
       if (!running) return;
       clock.cancel(frame);
-      finish();
+      finish(false);
     },
   };
 }

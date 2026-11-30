@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
+  import type { StatusLine } from '@/components/learn/types';
   import { formatNumber, formatPressure, joinValue } from '@/lib/format';
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
@@ -40,7 +41,7 @@
      * "tamamlandı" iletisi). Verilince kullanım ipucunun yerini alır; ayrı bir satırı yalnızca
      * vurgu düğmesiyle birlikteyken açar.
      */
-    status?: string;
+    status?: StatusLine;
     /**
      * Parametre kontrolleri. Tuvalin hemen altına yerleşir: telefonda kaydırıcı ile
      * tuval aynı anda ekranda olmazsa öğrenci parametreyi değiştirip sonucu göremez.
@@ -48,7 +49,7 @@
     children?: Snippet;
   }
 
-  let { locked = false, reducedMotion = false, oninteract, status = '', children }: Props = $props();
+  let { locked = false, reducedMotion = false, oninteract, status, children }: Props = $props();
 
   const MAX_DPR = 2;
   const MAX_FRAME_SECONDS = 0.05;

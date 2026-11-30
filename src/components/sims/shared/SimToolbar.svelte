@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
+  import type { StatusLine } from '@/components/learn/types';
   import { simPinned, togglePin } from '@/lib/sim/store';
   import type { SimDefinition } from '@/lib/sim/types';
 
@@ -13,8 +14,8 @@
   interface Props {
     sim: SimDefinition;
     locked: boolean;
-    /** Laboratuvarın kısa satırı; boşsa `hint` görünür */
-    status: string;
+    /** Laboratuvarın kısa satırı; yoksa `hint` görünür */
+    status: StatusLine | undefined;
     /** Görünümün kendi kullanım ipucu (sürükleme tutamacını anlatan cümle) */
     hint: Snippet;
     /** Yalnızca sürekli hareketi olan görünüm verir; verilmezse duraklatma düğmesi çıkmaz */
@@ -52,9 +53,12 @@
     </button>
   {/if}
   {#if status}
-    <!-- Görevin tam metni ve tamamlanma duyurusu görev listesindedir (orada canlı bölge de var);
-         bu satır onların görünen kısa kopyasıdır, ekran okuyucuya ikinci kez okunmaz. -->
-    <p class="small status" aria-hidden="true">{status}</p>
+    <!-- Satır görev listesine giden bir düğmedir: liste telefonda çizimden ekranlarca aşağıdadır,
+         satır da yalnızca kısa hedefi söyler. Tamamlanma duyurusu listenin canlı bölgesindedir;
+         düğmenin adı odaklanınca okunur, değiştikçe duyurulmaz. -->
+    <button type="button" class="small status" onclick={status.show}>
+      {status.text}
+    </button>
   {:else if !pinned}
     <p class="small muted">{@render hint()}</p>
   {/if}
@@ -81,8 +85,29 @@
     margin: 0;
   }
 
+  /* Bağlantı gibi görünen düğme: satırın yerini ve boyunu ipucu satırıyla paylaşır. */
   .toolbar .status {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
     font-weight: 600;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .toolbar .status:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Ok yalnızca görünür: erişilebilir adda (boş seçenek metni) ve metin içeriğinde yer almaz. */
+  .toolbar .status::after {
+    content: ' ↓' / '';
+    color: var(--accent);
   }
 
   /* Vurgu düğmesi varken görev satırı kendi satırına iner: vurguyu açık bırakan öğrenci de

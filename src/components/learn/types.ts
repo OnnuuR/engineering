@@ -31,6 +31,15 @@ export interface DemoConfig {
 }
 
 /**
+ * Çizimin hemen yanındaki kısa görev satırı. Satır her zaman bir görevi anar; `show` o görevi
+ * (sorusu bekliyorsa sorusunu) görev listesinde gösterir ve odağı oraya taşır.
+ */
+export interface StatusLine {
+  text: string;
+  show: () => void;
+}
+
+/**
  * Laboratuvarın bir simülasyon görünümüne verdiği prop'lar. Görünüm kaydı (`VIEWS`) bu tipe
  * göre yazılır: yeni bir görünüm tek bir simülasyonun bileşenine değil bu sözleşmeye uyar.
  */
@@ -41,10 +50,10 @@ export interface SimViewProps {
   /** Öğrenci çizim üzerinden bir parametreyi kendisi değiştirmeye başladı. */
   oninteract?: () => void;
   /**
-   * Çizimin hemen yanında gösterilecek kısa satır (o anki görev ya da "tamamlandı" iletisi).
-   * Boşsa görünüm kendi kullanım ipucunu gösterir.
+   * Çizimin hemen yanında gösterilecek kısa satır (o anki görev, "tamamlandı" iletisi ya da
+   * gösteriden sonra görevlere bir işaret). Yoksa görünüm kendi kullanım ipucunu gösterir.
    */
-  status?: string;
+  status?: StatusLine;
   /** Parametre kontrolleri; görünüm onları çiziminin hemen altına yerleştirir. */
   children?: Snippet;
 }

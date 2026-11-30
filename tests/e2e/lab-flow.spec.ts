@@ -303,8 +303,9 @@ test.describe('hareket azaltılmış', () => {
 
       await speedSlider(page).fill('2.1');
       await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
-      // Görünen kopya ekran okuyucuya ikinci kez okunmaz; duyuru görev listesindeki canlı bölgededir.
-      await expect(taskLine(page)).toHaveAttribute('aria-hidden', 'true');
+      // Satır göreve götüren bir düğmedir; adı görünen metnidir (ok yalnızca görünür).
+      await expect(taskLine(page)).toHaveRole('button');
+      await expect(taskLine(page)).toHaveAccessibleName('Görev 1/3: p₂ atmosferin altına');
       if (wide) await applyWideText(page);
       await expectBenchOnOneScreen(page, taskLine(page));
       // Görev listesinin kendisi bu sırada ekranın dışındadır.
@@ -338,6 +339,71 @@ test.describe('hareket azaltılmış', () => {
     await task(page, 2).getByRole('button', { name: '4 katına' }).click();
     await expect(taskLine(page)).toHaveText('✓ Görev 2 tamamlandı');
     await expect(counter(page)).toHaveText('2 / 3');
+  });
+
+  test('görev satırı göreve götürür: soruyu bekleyen görevde sorusuna kaydırır ve odağı oraya taşır', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'] });
+    await page.goto(CONCEPT);
+    await speedSlider(page).fill('2.1');
+    await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
+    const question = task(page, 2).locator('.ask');
+    await expect(question).not.toBeInViewport();
+
+    // Klavyeyle de çalışır: odak doğrudan sorunun kutusuna geçer, seçenekleri hemen ardındadır.
+    await taskLine(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(question).toBeFocused();
+    await expect(question).toBeInViewport();
+    await page.keyboard.press('Tab');
+    await expect(task(page, 2).getByRole('button', { name: '2 katına' })).toBeFocused();
+  });
+
+  test('cevaplanmış görevin satırı görevin kendisine götürür', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'], asks: { 'cap-yari': 'dort' } });
+    await page.goto(CONCEPT);
+    await speedSlider(page).fill('2.1');
+    await expect(taskLine(page)).toHaveText('Görev 2/3: d₂/d₁ = 0,50');
+    await taskLine(page).click();
+    await expect(task(page, 2)).toBeFocused();
+    await expect(task(page, 2)).toBeInViewport();
+  });
+
+  test('gösteri kendiliğinden bitince satır bir kez görevlere işaret eder; sonra kullanım ipucu gelir', async ({ page }) => {
+    test.setTimeout(45_000);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    // Gösteri çizim ekrana girince oynar; o ana dek satır yoktur.
+    await expect(taskLine(page)).toHaveCount(0);
+    await stage(page).scrollIntoViewIfNeeded();
+    await demoFinished(page);
+    await expect(taskLine(page)).toHaveText('3 görev seni bekliyor');
+    await expectBenchOnOneScreen(page, taskLine(page));
+    await expect(task(page, 1)).not.toBeInViewport();
+    // İşaret birkaç saniye sonra kalkar; kullanım ipucu geri gelir ve işaret bir daha çıkmaz.
+    await expect(taskLine(page)).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+  });
+
+  test('gösterinin sonundaki işaret görev listesinin başına götürür', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    await stage(page).scrollIntoViewIfNeeded();
+    await demoFinished(page);
+    await taskLine(page).click();
+    await expect(task(page, 1)).toBeFocused();
+    await expect(task(page, 1)).toBeInViewport();
+  });
+
+  test('görevi tamamlanmış öğrenciye işaret çıkmaz', async ({ page }) => {
+    await seedProgress(page, { challenges: ['vakum'] });
+    await page.goto(CONCEPT);
+    await predict(page);
+    await stage(page).scrollIntoViewIfNeeded();
+    await demoFinished(page);
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+    await expect(taskLine(page)).toHaveCount(0);
   });
 
   test('sorusu cevaplanmış görevde satır kısa hedefi gösterir', async ({ page }) => {

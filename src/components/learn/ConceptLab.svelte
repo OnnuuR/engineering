@@ -8,7 +8,7 @@
   import Challenges from './Challenges.svelte';
   import ParamControls from './ParamControls.svelte';
   import PredictGate from './PredictGate.svelte';
-  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig } from './types';
+  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig, StatusLine } from './types';
 
   /**
    * Kavram laboratuvarı: tahmin kapısı -> simülasyon -> kontroller -> görevler.
@@ -74,7 +74,9 @@
    */
   let learnerDriven = $state(false);
   /** Görevlerin çizimin yanında gösterilecek kısa satırı (o anki hedef ya da "tamamlandı"). */
-  let taskLine = $state('');
+  let taskLine = $state<StatusLine>();
+  /** Gösteri kendiliğinden sonuna vardı (öğrenci kesmedi): görev listesi bir kez işaret edilir. */
+  let demoEnded = $state(false);
   /** Tahmin yapıldı; gösteri, çizimin ekrana girmesini bekliyor. */
   let demoArmed = $state(false);
   let demoRunning = $state(false);
@@ -150,11 +152,13 @@
   function playDemo(config: DemoConfig): void {
     if (reducedMotion) {
       setParams({ [config.param]: config.to });
+      demoEnded = true;
       return;
     }
-    demoRun = startDemo(config, FRAMES, () => {
+    demoRun = startDemo(config, FRAMES, (arrived) => {
       demoRunning = false;
       demoRun = null;
+      demoEnded = arrived;
     });
     demoRunning = demoRun !== null;
   }
@@ -265,6 +269,7 @@
       {challenges}
       {learnerDriven}
       active={touched && !demoRunning}
+      invite={demoEnded}
       onstatus={(line) => (taskLine = line)}
     />
   {/if}

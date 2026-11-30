@@ -122,6 +122,18 @@ test.describe('hareket azaltılmış', () => {
     expect(lines).toBeLessThanOrEqual(8);
   });
 
+  test('gösteri bitince çizimin yanındaki satır görevlere işaret eder ve listeye götürür', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    await stage(page).scrollIntoViewIfNeeded();
+    await demoFinished(page);
+    await expect(taskLine(page)).toHaveText('3 görev seni bekliyor');
+    await expect(task(page, 1)).not.toBeInViewport();
+    await taskLine(page).click();
+    await expect(task(page, 1)).toBeFocused();
+    await expect(task(page, 1)).toBeInViewport();
+  });
+
   for (const [answer, verdict] of [
     [HIDROSTATIK.gate.correct, 'Doğru tahmin.'],
     [HIDROSTATIK.gate.wrong, 'Yaygın bir tahmin, ama yanlış.'],
@@ -498,7 +510,7 @@ test.describe('hareket azaltılmış', () => {
       // Görevin iki büyüklüğü (F/W ve V) çizimde, kısa hedef çizimin hemen altındadır.
       await levelSlider(page).fill('6.1');
       await expect(taskLine(page)).toHaveText('Görev 1/3: F/W ≥ 6, V ≤ 3 m³');
-      await expect(taskLine(page)).toHaveAttribute('aria-hidden', 'true');
+      await expect(taskLine(page)).toHaveRole('button');
       await pinToggle(page, 'elevation').click();
       await showInSim(page).click();
       await expect(unpinChip(page)).toHaveAccessibleName('Vurgu: sıvı sütunu (vurguyu kaldır)');
@@ -601,8 +613,10 @@ test.describe('animasyonlu', () => {
     expect(seen.spoken.map((text) => text.replace(/\s/g, ' '))).toEqual(['0,2 m²']);
     // Görünen değer animasyonu izler: 2,0 m²'den 0,2 m²'ye ara değerlerden geçer.
     expect(seen.shown).toBeGreaterThan(10);
-    // Görünümün kendi hareketi yoktur: gösteri bitince duraklatılacak bir şey kalmaz.
+    // Görünümün kendi hareketi yoktur: gösteri bitince duraklatılacak bir şey kalmaz. Satırdaki
+    // tek düğme, gösterinin sonunda görevlere işaret eden satırdır.
     await expect(canvas(page)).toBeVisible();
-    await expect(page.locator('.toolbar button')).toHaveCount(0);
+    await expect(page.locator('.toolbar .motion-toggle')).toHaveCount(0);
+    await expect(page.locator('.toolbar button')).toHaveAccessibleName('3 görev seni bekliyor');
   });
 });

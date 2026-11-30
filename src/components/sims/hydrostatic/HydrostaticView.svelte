@@ -29,7 +29,7 @@
    * etkileyen bir şey (parametre, boyut, vurgu, piksel oranı) değişince bir kez yeniden çizilir;
    * açılış gösterisinde parametreyi kare kare laboratuvar yazar, animasyon odur.
    */
-  let { locked = false, oninteract, status = '', children }: SimViewProps = $props();
+  let { locked = false, oninteract, status, children }: SimViewProps = $props();
 
   const MAX_DPR = 2;
   /** Tuvalin erişilebilir adı. Sahnenin düzeni durumla değişmez; sayılar tablodadır. */

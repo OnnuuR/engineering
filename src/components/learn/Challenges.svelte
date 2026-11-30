@@ -4,7 +4,7 @@
   import { evaluateConditions } from '@/lib/sim/conditions';
   import { simContext, unlock } from '@/lib/sim/store';
   import AnswerMark from './AnswerMark.svelte';
-  import type { ChallengeConfig } from './types';
+  import type { ChallengeConfig, StatusLine } from './types';
 
   /**
    * Hedefli görevler. Serbest keşif tek başına zayıf öğretir; her görev
@@ -19,13 +19,18 @@
     /** Simülasyonun o anki durumunu öğrenci kendi kontrolleriyle mi üretti (hazır ayar değil)? */
     learnerDriven: boolean;
     /**
-     * Çizimin yanında gösterilecek kısa satır değişti: o anki hedef ya da "tamamlandı" iletisi.
-     * Görev listesi tezgâhın altındadır; kaydırıcıyı oynatan öğrenci onu göremez.
+     * Gösteri az önce kendiliğinden bitti. Hiçbir görev tamamlanmamışsa çizimin yanındaki satır bir
+     * kez, kısa bir süre görevlere işaret eder: liste telefonda çizimden ekranlarca aşağıdadır.
      */
-    onstatus?: (line: string) => void;
+    invite: boolean;
+    /**
+     * Çizimin yanında gösterilecek kısa satır değişti: o anki hedef, "tamamlandı" iletisi ya da
+     * görevlere işaret. Görev listesi tezgâhın altındadır; kaydırıcıyı oynatan öğrenci onu göremez.
+     */
+    onstatus?: (line: StatusLine | undefined) => void;
   }
 
-  let { conceptId, challenges, active, learnerDriven, onstatus }: Props = $props();
+  let { conceptId, challenges, active, learnerDriven, invite, onstatus }: Props = $props();
 
   const DWELL_MS = 700;
   /** "Tamamlandı" iletisinin çizimin yanında kaldığı süre; sonra sıradaki hedef görünür. */
@@ -57,6 +62,10 @@
   /** Az önce tamamlanan görevlerin sıra numaraları; süre dolunca boşalır. */
   let justDone = $state<number[]>([]);
   let justDoneTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Gösteriden sonra satır görevlere işaret ediyor; süre dolunca kullanım ipucu geri gelir. */
+  let inviting = $state(false);
+  let inviteTimer: ReturnType<typeof setTimeout> | undefined;
+  let section = $state<HTMLElement>();
   /**
    * Hedef durumuna öğrencinin kendisi varmadığı görevler: durumu bir hazır ayar, karttaki düğme
    * ya da sıfırlama getirmiştir. Öğrenci hedeften çıkıp kendi kontrolleriyle dönene dek sayılmaz;
@@ -97,26 +106,52 @@
     return `${numbers.slice(0, -1).join(', ')} ve ${numbers.at(-1)}`;
   }
 
-  // Kısa satır yalnızca öğrenci simülasyonu oynatırken görünür; o ana dek görünümün kendi
-  // kullanım ipucu durur. Kısa hali yazılmamış görev için satır boş kalır (hedefin tamamı
-  // çizimin yanına sığmaz).
+  $effect(() => {
+    if (!invite || untrack(() => completed.length) > 0) return;
+    inviting = true;
+    inviteTimer = setTimeout(() => (inviting = false), DONE_NOTICE_MS);
+  });
+
+  /**
+   * Görevi listede gösterir ve odağı ona taşır; sorusu bekleyen görevde sorusuna. Kaydırma
+   * sayfanın kaydırma payına uyar (geniş ekranda yapışkan çubukların altında kalmaz).
+   */
+  function reveal(index: number, question: boolean): void {
+    const item = section?.querySelectorAll<HTMLElement>(':scope > ol > li')[index];
+    const target = (question && item?.querySelector<HTMLElement>('.ask')) || item;
+    if (!target) return;
+    target.scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
+  }
+
+  // Kısa satır öğrenci simülasyonu oynatırken görünür; o ana dek görünümün kendi kullanım ipucu
+  // durur (gösteri bitince birkaç saniyelik işaret dışında). Kısa hali yazılmamış görev için satır
+  // boş kalır (hedefin tamamı çizimin yanına sığmaz).
   // Görev şu an sayılamıyorsa satır hedefi değil engeli söyler: sorusu cevaplanmamıştır (önce
   // tahmin, sonra deneme) ya da hedef durum hazır gelmiştir. Hedefi yinelemek, ona varmış ama
   // hiçbir karşılık görmeyen öğrenciyi nedensiz bırakırdı; açıklama ekranlarca aşağıdaki listededir.
-  const statusLine = $derived.by(() => {
-    if (!active) return '';
-    if (justDone.length > 0) return `✓ Görev ${listNumbers(justDone)} tamamlandı`;
+  // Satır her zaman bir görevi anar ve o göreve götürür.
+  const statusLine = $derived.by((): { text: string; index: number; question: boolean } | undefined => {
+    if (!active) {
+      return inviting && completed.length === 0
+        ? { text: `${challenges.length} görev seni bekliyor`, index: 0, question: false }
+        : undefined;
+    }
+    if (justDone.length > 0) {
+      return { text: `✓ Görev ${listNumbers(justDone)} tamamlandı`, index: justDone[0]! - 1, question: false };
+    }
     const index = challenges.findIndex((challenge) => !completed.includes(challenge.id));
     const challenge = challenges[index];
-    if (!challenge) return '';
+    if (!challenge) return undefined;
     const prefix = `Görev ${index + 1}/${challenges.length}: `;
-    if (!isReady(challenge)) return `${prefix}önce soruyu cevapla`;
-    if (given.has(challenge.id)) return `${prefix}hedefe kendin ulaş`;
-    return challenge.short ? prefix + challenge.short : '';
+    if (!isReady(challenge)) return { text: `${prefix}önce soruyu cevapla`, index, question: true };
+    if (given.has(challenge.id)) return { text: `${prefix}hedefe kendin ulaş`, index, question: false };
+    return challenge.short ? { text: prefix + challenge.short, index, question: false } : undefined;
   });
 
   $effect(() => {
-    onstatus?.(statusLine);
+    const line = statusLine;
+    onstatus?.(line && { text: line.text, show: () => reveal(line.index, line.question) });
   });
 
   $effect(() => {
@@ -147,6 +182,7 @@
   onDestroy(() => {
     for (const id of [...timers.keys()]) clearTimer(id);
     clearTimeout(justDoneTimer);
+    clearTimeout(inviteTimer);
   });
 
   function answerAsk(challenge: ChallengeConfig, optionId: string): void {
@@ -156,7 +192,7 @@
   }
 </script>
 
-<section class="challenges" aria-labelledby="gorevler-baslik">
+<section class="challenges" aria-labelledby="gorevler-baslik" bind:this={section}>
   <header>
     <h3 id="gorevler-baslik">Görevler</h3>
     <span class="tag" class:tag--ok={completed.length === challenges.length}>
@@ -168,7 +204,8 @@
     {#each challenges as challenge, index (challenge.id)}
       {@const done = completed.includes(challenge.id)}
       {@const answer = asks[challenge.id]}
-      <li class:done>
+      <!-- `tabindex="-1"`: çizimin yanındaki görev satırı odağı buraya (ya da sorusuna) taşır. -->
+      <li class:done tabindex="-1">
         <span class="state" aria-hidden="true">{done ? '✓' : index + 1}</span>
         <div class="body">
           <p class="goal">
@@ -178,7 +215,7 @@
 
           {#if challenge.ask && !done}
             {@const ask = challenge.ask}
-            <div class="ask">
+            <div class="ask" tabindex="-1">
               <p class="small">{ask.prompt}</p>
               <div class="ask-options">
                 {#each ask.options as option (option.id)}

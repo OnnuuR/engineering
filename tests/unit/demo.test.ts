@@ -55,7 +55,7 @@ describe('startDemo', () => {
 
     clock.advance(3000);
     expect(store.simParams.get().a2).toBe(0.2);
-    expect(ended).toHaveBeenCalledOnce();
+    expect(ended).toHaveBeenCalledExactlyOnceWith(true);
     expect(clock.pending()).toBe(false);
   });
 
@@ -76,7 +76,8 @@ describe('startDemo', () => {
     const between = store.simParams.get().a2 as number;
     run?.stop();
     expect(store.simParams.get().a2).toBe(Number(between.toFixed(1)));
-    expect(ended).toHaveBeenCalledOnce();
+    // Durdurulan gösteri hedefine varmış sayılmaz.
+    expect(ended).toHaveBeenCalledExactlyOnceWith(false);
     expect(clock.pending()).toBe(false);
     // İkinci durdurma bir şey yapmaz.
     run?.stop();
