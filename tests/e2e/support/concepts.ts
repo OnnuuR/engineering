@@ -72,9 +72,12 @@ export const quizOf = (page: Page): Locator => page.locator('.quiz');
 /** Quiz maddesi; `no` sayfadaki sıra numarasıdır (1'den başlar). */
 export const quizItem = (page: Page, no: number): Locator => quizOf(page).locator('.items > li').nth(no - 1);
 
-/** Adalar yerleşti: laboratuvarın tuvali ve quiz sayfada. Yerleşim ölçen testler bunu bekler. */
+/**
+ * Adalar yerleşti: laboratuvarın çizim alanı ve quiz sayfada. Yerleşim ölçen testler bunu bekler.
+ * Görünüm sözleşmesinin zorunlu kıldığı `data-sim-stage`i bekler; çizimin tuval olması gerekmez.
+ */
 export async function islandsSettled(page: Page): Promise<void> {
-  await expect(page.locator('.lab canvas')).toBeAttached();
+  await expect(page.locator('.lab [data-sim-stage]')).toBeAttached();
   await expect(quizOf(page)).toBeVisible();
 }
 
