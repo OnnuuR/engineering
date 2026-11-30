@@ -1,6 +1,6 @@
 # Mühendislik Öğrenme Platformu: Mimari ve İçerik Planı
 
-Tarih: 2026-11-28. Okuyucu: depo sahibi (solo geliştirici). Dört bağımsız mimari önerisi, beş araştırma raporu, üç jüri değerlendirmesi ve bir eleştirmen turunun sentezi. Bu depodaki iskeletin plandan bilinçli sapmaları `docs/adr/0001-mimari.md` içinde. Sözlük: "Aşama A/B" yalnızca Android paketleme yolu (önce TWA, sonra Capacitor); "Faz 0-4" yol haritası. Oturum ağı remotion.dev, rive.app, support.google.com gibi siteleri engelledi; o kaynaklı rakamlar "doğrula" notlu. Sürümler bugün npm kayıt defterinden doğrulandı.
+Tarih: 2026-11-28. Okuyucu: depo sahibi (solo geliştirici). Dört bağımsız mimari önerisi, beş araştırma raporu, üç jüri değerlendirmesi ve bir eleştirmen turunun sentezi. Bu depodaki iskeletin plandan bilinçli sapmaları `docs/adr/0001-mimari.md` içinde. Durum (2026-11-30): iki kavram sayfası hazır ve hakem bekliyor (Hidrostatik Basınç, Bernoulli Denklemi); ikinci simülasyonla alınan kararlar `docs/adr/0002-ikinci-simulasyon.md` içinde. Sözlük: "Aşama A/B" yalnızca Android paketleme yolu (önce TWA, sonra Capacitor); "Faz 0-4" yol haritası. Oturum ağı remotion.dev, rive.app, support.google.com gibi siteleri engelledi; o kaynaklı rakamlar "doğrula" notlu. Sürümler bugün npm kayıt defterinden doğrulandı.
 
 ## Özet ve Karar
 
