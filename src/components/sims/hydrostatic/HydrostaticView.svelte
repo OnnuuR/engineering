@@ -109,15 +109,19 @@
 
   const liquid = $derived(liquidLabel(params.fluid));
 
+  /**
+   * Durulan her değişiklikten sonra okunan tek kısa cümle: sıvı, iki kaydırıcı ve görevlerin
+   * dili olan F, W, F/W birer kez. Uyarı kutusunun metni tekrarlanmaz; uzun cümle her ok tuşu
+   * adımında yeniden okunur ve F ile W'yi üçer kez söylerdi. Oran, uyarının söylediğini sayıyla verir.
+   */
   const summary = $derived(
-    `${liquid}, sıvı yüksekliği ${text('h')}, üst bölüm kesiti ${text('a2')}. Taban basıncı ${text('pBottom')} (gösterge). ` +
-      `Tabandaki kuvvet ${text('force')}, sıvının ağırlığı ${text('weight')}.` +
-      (alert ? ` ${alert.title} ${alert.body}` : ''),
+    `${liquid}, sıvı yüksekliği ${text('h')}, üst bölüm kesiti ${text('a2')}: tabandaki kuvvet ${text('force')}, ` +
+      `ağırlık ${text('weight')}, F/W ${text('forceRatio')}.`,
   );
 
-  // Ekran okuyucuya her kare değil, değerler durulunca tek bir özet okunur. Uyarı da bu özete
-  // eklenir: uyarı kutusu canlı bölge olsaydı içindeki sayı her adımda değiştiği için bütün
-  // cümle her adımda yeniden okunurdu.
+  // Ekran okuyucuya her kare değil, değerler durulunca tek bir özet okunur. Uyarı kutusu bu
+  // yüzden canlı bölge değildir: içindeki sayı her adımda değiştiği için bütün cümle her adımda
+  // yeniden okunurdu.
   //
   // Sayfa açılışındaki durum duyurulmaz: canlı bölgenin ilk içeriği de okunur ve geri gelen
   // ziyaretçi (kapı açık) hiçbir şeye dokunmadan bir simülasyon özeti dinlerdi. İlk çalışma

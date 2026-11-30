@@ -52,6 +52,20 @@ test('bir sayfada cevaplanan tahmin kapısı öteki sayfanın kapısını açmaz
   await expect(page.locator('.gate .option.correct')).toHaveAttribute('aria-pressed', 'true');
 });
 
+for (const concept of CONCEPTS) {
+  test(`${concept.key}: kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır`, async ({ page }) => {
+    await page.goto(concept.url);
+    await predictOn(page, concept);
+    const cards = page.locator('[data-application]').filter({ has: page.locator('button') });
+    expect(await cards.count()).toBeGreaterThan(1);
+    for (const card of await cards.all()) {
+      const title = ((await card.locator('h3').textContent()) ?? '').trim();
+      // Görünür metin adın başındadır (görünen ad, söylenen ad); başlık listede düğmeleri ayırır.
+      await expect(card.getByRole('button')).toHaveAccessibleName(`Simülasyonda göster: ${title}`);
+    }
+  });
+}
+
 test('kart dosyası iki kavramın kartlarını ayrı öneklerle taşır', async ({ page }) => {
   const cards = (await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, unknown>;
   const own = await Promise.all(CONCEPTS.map((concept) => cardKeysOf(page, concept.id)));

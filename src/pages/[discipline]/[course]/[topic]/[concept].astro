@@ -374,8 +374,16 @@ const jsonLd = JSON.stringify({
                     </p>
                     <h3>{app.title}</h3>
                     <p class="muted">{app.description}</p>
+                    {/* Kartların düğmeleri aynı görünür metni taşır; erişilebilir ad, düğme listesinde
+                        ayırt edilebilsin diye kartın başlığını da söyler (görünür metinle başlar). */}
                     {preset && (
-                      <button type="button" class="button" data-preset={JSON.stringify(preset)} hidden>
+                      <button
+                        type="button"
+                        class="button"
+                        data-preset={JSON.stringify(preset)}
+                        aria-label={`Simülasyonda göster: ${app.title}`}
+                        hidden
+                      >
                         Simülasyonda göster
                       </button>
                     )}

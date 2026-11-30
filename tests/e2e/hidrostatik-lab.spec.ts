@@ -519,10 +519,12 @@ test.describe('hareket azaltılmış', () => {
     await page.waitForTimeout(1500);
     await expect(summary(page)).toHaveText('');
 
+    // Tek kısa cümle: sıvı, h, A₂, F, W ve F/W birer kez; uyarı kutusunun metni tekrarlanmaz.
     await levelSlider(page).fill('7');
     await expect(summary(page)).toHaveText(
-      /^Su, sıvı yüksekliği 7,0\sm, üst bölüm kesiti 0,2\sm²\. Taban basıncı 68,67\skPa \(gösterge\)\. Tabandaki kuvvet 137,34\skN, sıvının ağırlığı 31,39\skN\. Paradoks\. /,
+      /^Su, sıvı yüksekliği 7,0\sm, üst bölüm kesiti 0,2\sm²: tabandaki kuvvet 137,34\skN, ağırlık 31,39\skN, F\/W 4,38\.$/,
     );
+    await expect(page.locator('.alerts .alert')).toContainText('Paradoks.');
   });
 
   // ------------------------------------------------------------ çizim inemezse
