@@ -298,7 +298,10 @@ test.describe('yükleme ve kayıt hataları', () => {
     await expect(enrollButton(page)).toBeVisible();
   });
 
-  test('kart ekleme: kayıt kodu inemezse bağlantı söylenir; bağlantı gelince aynı düğme ekler', async ({ page }) => {
+  // Yeniden basınca eklenmesi beklenmez: başarısız olan dinamik import'u Chromium'un kimi sürümü
+  // (ve Safari) sayfa kapanana dek hatırlar, kimi sürümü yeniden indirir. Her tarayıcıda çalışan
+  // yol sayfayı yenilemektir; ileti de onu söyler.
+  test('kart ekleme: kayıt kodu inemezse bağlantı söylenir; sayfa yenilenince düğme ekler', async ({ page }) => {
     let online = false;
     await page.route(/\/_astro\/db\.[^/]+\.js$/, (route) => (online ? route.continue() : route.abort()));
     await page.goto(CONCEPT);
@@ -306,11 +309,20 @@ test.describe('yükleme ve kayıt hataları', () => {
     await expect(enrollButton(page)).toBeEnabled();
     await enrollButton(page).click();
     await expect(enrollStatus(page)).toContainText(
-      'Kart kaydı yüklenemedi. Bağlantını kontrol et ya da sayfayı yenile.',
+      'Kart kaydı yüklenemedi. Bağlantını kontrol edip sayfayı yenile; quiz sonucun saklı kalır.',
     );
+    await expect(enrollStatus(page)).not.toContainText('gizli modda');
+    // Düğme yerinde ve basılabilir kalır; ikinci basış sayfayı bozmaz, depolamayı da suçlamaz.
+    await enrollButton(page).click();
+    await expect(enrollButton(page)).toHaveAttribute('aria-disabled', 'false');
     await expect(enrollStatus(page)).not.toContainText('gizli modda');
 
     online = true;
+    await page.reload();
+    // Quiz sonucu saklıdır: kart kaydı, quiz yeniden çözülmeden görünür. Düğme, quiz ekrana
+    // yaklaşınca açılır.
+    await enrollButton(page).scrollIntoViewIfNeeded();
+    await expect(enrollButton(page)).toBeEnabled();
     await enrollButton(page).click();
     await expect(enrollStatus(page)).toContainText('Kartlar tekrar kuyruğunda.');
   });

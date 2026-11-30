@@ -51,6 +51,8 @@ Uçtan uca testler için tarayıcı bir kez kurulur:
 pnpm exec playwright install chromium
 ```
 
+Bu komut, `@playwright/test` sürümüne bağlı Chromium derlemesini indirir; CI da aynısını kullanır. Testleri başka bir Chromium sürümüyle koşarsan sonuç ayrışabilir: örneğin başarısız olan bir dinamik `import()` kimi sürümde sayfa kapanana dek hatırlanır, kimi sürümde yeniden indirilir. Bu yüzden indirilemeyen bir parça için arayüz "yeniden dene" demez, sayfayı yenilemeyi söyler; testler de bunu sınar.
+
 Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: aynı senaryolar genişletilmiş metin aralığıyla da koşar. Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır. Stili teste kendin ekleme, `tests/e2e/support/wide-text.ts` içindeki iki yardımcıyı kullan: `applyWideText(page)` metin aralığını genişletir, `enlargeText(page, yüzde)` yazıyı büyütür. İkisi de stil sayfaya uygulanana dek bekler. Kavram sayfasını süren ortak adımlar (adres, kaydırıcılar, tahmin kapısını geçmek, quizi bitirmek) `tests/e2e/support/concept.ts` içindedir; spec dosyasına kopyalama. Hareket azaltılmışken site her stil değişikliğini bir karelik geçişe çevirir; stili ekleyip hemen ölçen test kimi koşuda eski yerleşimi ölçer.
 
 Spec dosyaları `test` ile `expect`i `@playwright/test` yerine `tests/e2e/support/test.ts` içinden alır. Oradaki ortak denetim, sayfada yakalanmamış bir hata (bir adada fırlayan istisna, sahipsiz kalan reddedilmiş söz) varsa testi düşürür; yoksa böyle bir hata çoğu zaman arayüzde iz bırakmaz ve testler yeşil kalır.

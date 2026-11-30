@@ -371,7 +371,12 @@
             {partial ? 'Yeni kartları ekle' : 'Tekrar kuyruğuna ekle'}
           </button>
           {#if enrollError === 'load'}
-            <p class="small bad-text">Kart kaydı yüklenemedi. Bağlantını kontrol et ya da sayfayı yenile.</p>
+            <!-- "Yeniden dene" denmez: kimi tarayıcı başarısız olan dinamik import'u sayfa kapanana dek
+                 hatırlar, düğmeye yeniden basmak orada hiçbir şey indirmez. Yenilemek her tarayıcıda
+                 çalışır; quiz sonucu saklı olduğu için bu bölüm yenilenen sayfada yine açıktır. -->
+            <p class="small bad-text">
+              Kart kaydı yüklenemedi. Bağlantını kontrol edip sayfayı yenile; quiz sonucun saklı kalır.
+            </p>
           {:else if enrollError === 'storage'}
             <p class="small bad-text">Kartlar kaydedilemedi. Tarayıcın gizli modda olabilir ya da depolama dolu.</p>
           {/if}
