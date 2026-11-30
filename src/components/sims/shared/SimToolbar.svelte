@@ -70,8 +70,15 @@
 </div>
 
 <style>
+  /*
+   * Satır kırılabilir: büyütülmüş yazıda duraklatma düğmesi metnin yanına sığmaz ve sayfayı yana
+   * taşırıyordu; şimdi kendi satırına iner. Metin (ipucu ya da görev satırı) sıfırdan esner: satıra
+   * sığıp sığmadığı en uzun sözcüğüyle ölçülür, düğme yalnızca o da sığmazsa alt satıra iner.
+   * Varsayılan yazıda düğme eskisi gibi metnin yanında kalır.
+   */
   .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
@@ -85,9 +92,13 @@
     margin: 0;
   }
 
+  .toolbar p,
+  .toolbar .status {
+    flex: 1 1 0;
+  }
+
   /* Bağlantı gibi görünen düğme: satırın yerini ve boyunu ipucu satırıyla paylaşır. */
   .toolbar .status {
-    min-width: 0;
     min-height: 2.75rem;
     padding: 0;
     border: 0;
@@ -129,8 +140,10 @@
     grid-column: 1 / -1;
   }
 
+  /* Kendi satırında da satırdan genişse daralır; yazısı sözcük arasından kırılır. */
   .motion-toggle {
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
     min-height: 2.75rem;
     padding: 0.35rem 0.9rem;
     border: 1px solid var(--border);
