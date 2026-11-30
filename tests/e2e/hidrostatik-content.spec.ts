@@ -241,7 +241,7 @@ test('"Sıra sende": cevaplar modelden gelir; g = 10 ile bulunan sonuç kabul ed
   await expect(faded.locator('header .tag')).toHaveText('3 / 3');
 });
 
-test('quizin sabit sayısal maddeleri: ağırlık ve alansız basınç kabul edilmez; 4 atm ve 3,9 atm edilir', async ({ page }) => {
+test('quizin sabit maddeleri: ağırlık ve alansız basınç kabul edilmez; 4 atm ve 3,9 atm edilir; q6 her yanlışın sonucunu söyler', async ({ page }) => {
   await page.goto(PAGE);
   const quiz = page.locator('.quiz');
   await quiz.scrollIntoViewIfNeeded();
@@ -255,6 +255,13 @@ test('quizin sabit sayısal maddeleri: ağırlık ve alansız basınç kabul edi
 
   // q6: dört seçenek aynı yapıdadır; doğru olan tek "çıplak" sayı olarak göze batmaz.
   await expect(item(6).getByRole('button')).toHaveText([/^0\skPa\s*$/, /^19,62\skPa'dan az\s*$/, /^19,62\skPa\s*$/, /^19,62\skPa'dan çok\s*$/]);
+  // Açıklama her yanlış inanca kendi sonucunu verir: su rafa hiç basmasaydı 0, basınç en çok aşağı
+  // etkiseydi daha az, raf suyu sıkıştırsaydı daha çok.
+  await item(6).getByRole('button').first().click();
+  const explanation = item(6).locator('.feedback');
+  await expect(explanation).toContainText(/hiç basmasaydı ikinci gösterge 0\skPa\sgösterirdi;/);
+  await expect(explanation).toContainText(/aşağı doğru etkiseydi 19,62\skPa'dan az;/);
+  await expect(explanation).toContainText(/sıkıştırsaydı\s19,62\skPa'dan çok\./);
 
   // q4: (101,325 + 3 × 98,1) / 101,325 = 3,9 atm; "yaklaşık 4" de kabul edilir.
   await item(4).getByRole('textbox').fill('4');

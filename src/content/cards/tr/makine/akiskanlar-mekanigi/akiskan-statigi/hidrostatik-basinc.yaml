@@ -130,7 +130,8 @@ quiz:
     explanation: >-
       Durgun akışkanda bir noktadaki basınç her yönde aynıdır; göstergenin hangi yöne baktığı
       gösterdiği değeri değiştirmez. Değişen yalnızca kuvvetin yönüdür: su yan çeperi yana,
-      rafın alt yüzünü yukarı iter. Su rafın altına basmasaydı ya da basınç en çok aşağı etkiseydi
-      ikinci gösterge daha az gösterirdi; raf ise suyu sıkıştırmaz, yalnızca ona karşılık verir.
+      rafın alt yüzünü yukarı iter. Su rafın altına hiç basmasaydı ikinci gösterge 0 kPa
+      gösterirdi; basınç en çok aşağı doğru etkiseydi 19,62 kPa'dan az; raf suyu sıkıştırsaydı
+      19,62 kPa'dan çok. Oysa raf suyu sıkıştırmaz, yalnızca ona karşılık verir.
 
 selfExplainPrompt: Dar borulu depoda su, tabanı kendi ağırlığından büyük bir kuvvetle nasıl itebiliyor? Bir cümleyle, kendi kelimelerinle yaz.
