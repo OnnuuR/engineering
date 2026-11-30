@@ -15,8 +15,16 @@
 
   let { predict, chosen, onchoose }: Props = $props();
 
+  /**
+   * Yan yana duran seçeneklerin sütunu telefonda 8rem'e iner: bir iki sözcüklük cevap ("Azalır")
+   * oraya sığar, cümle uzunluğundaki seçenek ise beş altı satıra bölünür ve seçenekler satır satır
+   * karşılaştırılamaz. Bu uzunluğu aşan bir seçenek varsa hepsi alt alta, tam genişlikte dizilir.
+   */
+  const SIDE_BY_SIDE_MAX_CHARS = 24;
+
   const chosenOption = $derived(predict.options.find((o) => o.id === chosen));
   const answered = $derived(chosenOption !== undefined);
+  const stacked = $derived(predict.options.some((o) => o.label.length > SIDE_BY_SIDE_MAX_CHARS));
 </script>
 
 <fieldset class="gate" class:answered>
@@ -27,7 +35,7 @@
     <span class="prompt">{predict.prompt}</span>
   </legend>
 
-  <div class="options">
+  <div class="options" class:stacked>
     {#each predict.options as option (option.id)}
       {@const isChosen = option.id === chosen}
       <!-- `disabled` değil `aria-disabled`: kapanan düğme odağı <body>'ye düşürür, ekran okuyucu
@@ -107,6 +115,15 @@
     background: var(--surface-2);
     font-weight: 650;
     cursor: pointer;
+  }
+
+  .options.stacked {
+    flex-direction: column;
+  }
+
+  /* Sütunda esneme payı yüksekliğe uygulanırdı: seçenek kendi içeriği kadar yer tutar. */
+  .options.stacked .option {
+    flex: none;
   }
 
   .option:hover:not([aria-disabled='true']) {
