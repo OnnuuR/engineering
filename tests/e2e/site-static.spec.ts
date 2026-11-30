@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support/test';
 import { CONCEPT } from './support/concept';
 
 /** Derleme çıktısının kendisine dair denetimler: formül işaretlemesi ve arama motoru yönergeleri. */

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import {
   CONCEPT,
   CONCEPT_ID,
@@ -141,10 +141,13 @@ test.describe('hareket azaltılmış', () => {
     await page.waitForTimeout(PAST_DWELL_MS);
     await expect(counter(page)).toHaveText('0 / 3');
     await expect(task(page, 1).locator('.given')).toBeVisible();
+    // Çizimin yanındaki satır, sağlanmış görünen hedefi yinelemez; neden sayılmadığını söyler.
+    await expect(taskLine(page)).toHaveText('Görev 1/3: hedefe kendin ulaş');
 
     // Hedeften çıkınca uyarı kalkar; kendi kaydırıcısıyla dönünce görev tamamlanır.
     await throatSlider(page).fill('50');
     await expect(givenNote(page)).toHaveCount(0);
+    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
     await throatSlider(page).fill('10');
     await expect(counter(page)).toHaveText('1 / 3');
     await expect(task(page, 1)).toHaveClass(/done/);
@@ -214,6 +217,27 @@ test.describe('hareket azaltılmış', () => {
     await throatSlider(page).fill('9');
     await expect(page.locator('.alert--bad')).toHaveCount(0);
     await expect(counter(page)).toHaveText('2 / 3');
+  });
+
+  test('Ma > 0,3 iken boğaz basıncı "vakum" görevini tamamlamaz; uyarı kalkınca tamamlar', async ({ page }) => {
+    await openGate(page);
+    await speedSlider(page).fill('6');
+    await page.locator('label.segment', { hasText: 'Hava' }).click();
+    await throatSlider(page).fill('2');
+    // Boğaz basıncı atmosferin altında, ama sayfa o sayıya "güvenilir değil" diyor.
+    await expect(live(page, 'p2')).toHaveText(/^−/);
+    await expect(page.getByText(/^Ma = 0,44 > 0,3\./)).toBeVisible();
+    await page.waitForTimeout(PAST_DWELL_MS);
+    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(task(page, 1)).not.toHaveClass(/done/);
+    await expect(task(page, 1).locator('.goal')).toContainText('Mach uyarısı çıkmasın');
+
+    // 10 cm²: Ma = 0,09; basınç yine atmosferin altında.
+    await throatSlider(page).fill('10');
+    await expect(page.getByText(/^Ma = /)).toHaveCount(0);
+    await expect(live(page, 'p2')).toHaveText(/^−/);
+    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(task(page, 1)).toHaveClass(/done/);
   });
 
   test('kaydırıcı hedefin üzerinden geçerken görev tamamlanmaz; hedefte kalınca tamamlanır', async ({ page }) => {
@@ -290,11 +314,37 @@ test.describe('hareket azaltılmış', () => {
       await expectBenchOnOneScreen(page, taskLine(page));
       await expect(page.locator('.challenges [role="status"]')).toContainText('Görev tamamlandı: Boğazdaki basıncı');
 
-      // İleti birkaç saniye sonra yerini sıradaki hedefe bırakır.
-      await expect(taskLine(page)).toHaveText('Görev 2/3: d₂/d₁ = 0,50', { timeout: 10_000 });
+      // İleti birkaç saniye sonra yerini sıradaki göreve bırakır; onun önce sorusu cevaplanır.
+      await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla', { timeout: 10_000 });
       await expectBenchOnOneScreen(page, taskLine(page));
     });
   }
+
+  test('sorusu cevaplanmamış görevde satır hedefi değil soruyu söyler; cevaptan sonra hedefi', async ({ page }) => {
+    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'] });
+    await page.goto(CONCEPT);
+    await expect(counter(page)).toHaveText('1 / 3');
+    await speedSlider(page).fill('2.1');
+    await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
+
+    // Hedefe varmak görevi saydırmaz; satır hedefi gösterseydi öğrenci nedenini göremezdi.
+    await throatSlider(page).fill('12.5');
+    await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
+    await page.waitForTimeout(PAST_DWELL_MS);
+    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
+
+    await task(page, 2).getByRole('button', { name: '4 katına' }).click();
+    await expect(taskLine(page)).toHaveText('✓ Görev 2 tamamlandı');
+    await expect(counter(page)).toHaveText('2 / 3');
+  });
+
+  test('sorusu cevaplanmış görevde satır kısa hedefi gösterir', async ({ page }) => {
+    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'], asks: { 'cap-yari': 'dort' } });
+    await page.goto(CONCEPT);
+    await speedSlider(page).fill('2.1');
+    await expect(taskLine(page)).toHaveText('Görev 2/3: d₂/d₁ = 0,50');
+  });
 
   test('aynı anda tamamlanan iki görev tek iletide söylenir; hepsi bitince satır ipucuna döner', async ({ page }) => {
     test.setTimeout(45_000);
@@ -396,6 +446,49 @@ test.describe('hareket azaltılmış', () => {
     await expect(term).not.toHaveClass(/is-active/);
   });
 
+  for (const anchoring of [true, false]) {
+    test(`görev satırı varken terime dokunmak formülü yerinden oynatmaz${anchoring ? '' : ' (kaydırma sabitlemesi olmayan tarayıcı)'}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await openGate(page);
+      await speedSlider(page).fill('2.1');
+      await expect(taskLine(page)).toBeVisible();
+      // Sabitleme kapatılınca Chromium, onu hiç uygulamayan tarayıcılar gibi davranır.
+      if (!anchoring) await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+
+      const toggle = pinToggle(page, 'static');
+      const top = () => toggle.evaluate((el) => el.getBoundingClientRect().top);
+      const labHeight = () => page.locator('.lab').evaluate((el) => el.getBoundingClientRect().height);
+      await toggle.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const before = { top: await top(), lab: await labHeight() };
+
+      // Vurgu düğmesi görev satırını alt satıra iter: yukarıdaki laboratuvar uzar.
+      await toggle.click();
+      await expect(unpinChip(page)).toBeAttached();
+      await expect.poll(labHeight).toBeGreaterThan(before.lab + 16);
+      await expect.poll(async () => Math.abs((await top()) - before.top)).toBeLessThan(1.5);
+
+      // Bırakınca da: laboratuvar kısalır, düğme yine parmağın altındadır.
+      await toggle.click();
+      await expect(unpinChip(page)).toHaveCount(0);
+      await expect.poll(labHeight).toBeLessThan(before.lab + 1);
+      await expect.poll(async () => Math.abs((await top()) - before.top)).toBeLessThan(1.5);
+    });
+  }
+
+  test('çizimin yanındaki vurgu düğmesi, terimi formüldeki düğmenin adıyla anar', async ({ page }) => {
+    await openGate(page);
+    const toggles = page.locator('#formul button[data-hl-toggle]');
+    await expect(toggles).toHaveCount(3);
+    // Adlar iki ayrı yerde yazılıdır; biri değişip öbürü kalırsa aynı terim iki adla anılırdı.
+    for (const toggle of await toggles.all()) {
+      await toggle.click();
+      const label = (await toggle.innerText()).trim();
+      await expect(unpinChip(page)).toHaveAccessibleName(`Vurgu: ${label} (vurguyu kaldır)`);
+    }
+  });
+
   test('kapı kapalıyken "Simülasyonda gör" çıkmaz; kapı açılınca sabit terim için belirir', async ({ page }) => {
     await page.goto(CONCEPT);
     await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
@@ -425,10 +518,21 @@ test.describe('hareket azaltılmış', () => {
       await expect(unpinChip(page)).toBeVisible();
       if (wide) await applyWideText(page);
       await expectBenchOnOneScreen(page, unpinChip(page));
-
-      // Vurgu kalkınca görev satırı yerine döner.
-      await unpinChip(page).click();
+      // Vurgu düğmesi görev satırını örtmez: ikisi de çizimin yanındadır.
       await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+      await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
+
+      // Vurgu açıkken tamamlanan görev de çizimin yanında söylenir.
+      await throatSlider(page).fill('9');
+      await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
+      await expect(unpinChip(page)).toBeVisible();
+      await expectBenchOnOneScreen(page, taskLine(page));
+      await expect(unpinChip(page)).toBeInViewport({ ratio: 1 });
+
+      // Vurgu kalkınca görev satırı ipucunun yerine döner.
+      await unpinChip(page).click();
+      await expect(unpinChip(page)).toHaveCount(0);
+      await expect(taskLine(page)).toBeVisible();
       await expectBenchOnOneScreen(page, taskLine(page));
     });
   }
@@ -580,14 +684,26 @@ test.describe('animasyonlu', () => {
     await page.locator('#formul [data-hl="static"]').first().click();
     await showInSim(page).click();
     await expect(unpinChip(page)).toBeVisible();
-    await expect(stage(page)).toBeInViewport({ ratio: 1 }); // yumuşak kaydırma bitti
+    await expect(stage(page)).toBeInViewport({ ratio: 1 });
     await expectBenchOnOneScreen(page, unpinChip(page));
+    // En kalabalık durum: vurgu düğmesi, duraklatma düğmesi ve altlarında görev satırı.
+    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+    await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
 
     // Geniş yazı tipinde düğmenin ve görev satırının yazısı kendi içinde kırılır; kaydırıcılar yine ekrandadır.
     await applyWideText(page);
     await expectBenchOnOneScreen(page, unpinChip(page));
+    await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
+
+    // Vurgu açıkken tamamlanan görev de çizimin yanında söylenir.
+    await throatSlider(page).fill('9');
+    await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
+    await expectBenchOnOneScreen(page, taskLine(page));
+    await expect(unpinChip(page)).toBeInViewport({ ratio: 1 });
+
     await unpinChip(page).click();
-    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+    await expect(unpinChip(page)).toHaveCount(0);
+    await expect(taskLine(page)).toBeVisible();
     await expectBenchOnOneScreen(page, taskLine(page));
   });
 

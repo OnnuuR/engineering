@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import type { Layout } from '@/components/sims/venturi/renderer';
 import { PROFILE } from '@/lib/physics/venturi';
 import {

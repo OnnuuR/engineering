@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { CONCEPT, islandsSettled, stickyBottom } from './support/concept';
 import { enlargeText } from './support/wide-text';
 

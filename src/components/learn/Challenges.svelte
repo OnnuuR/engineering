@@ -100,12 +100,19 @@
   // Kısa satır yalnızca öğrenci simülasyonu oynatırken görünür; o ana dek görünümün kendi
   // kullanım ipucu durur. Kısa hali yazılmamış görev için satır boş kalır (hedefin tamamı
   // çizimin yanına sığmaz).
+  // Görev şu an sayılamıyorsa satır hedefi değil engeli söyler: sorusu cevaplanmamıştır (önce
+  // tahmin, sonra deneme) ya da hedef durum hazır gelmiştir. Hedefi yinelemek, ona varmış ama
+  // hiçbir karşılık görmeyen öğrenciyi nedensiz bırakırdı; açıklama ekranlarca aşağıdaki listededir.
   const statusLine = $derived.by(() => {
     if (!active) return '';
     if (justDone.length > 0) return `✓ Görev ${listNumbers(justDone)} tamamlandı`;
     const index = challenges.findIndex((challenge) => !completed.includes(challenge.id));
-    const short = challenges[index]?.short;
-    return short ? `Görev ${index + 1}/${challenges.length}: ${short}` : '';
+    const challenge = challenges[index];
+    if (!challenge) return '';
+    const prefix = `Görev ${index + 1}/${challenges.length}: `;
+    if (!isReady(challenge)) return `${prefix}önce soruyu cevapla`;
+    if (given.has(challenge.id)) return `${prefix}hedefe kendin ulaş`;
+    return challenge.short ? prefix + challenge.short : '';
   });
 
   $effect(() => {

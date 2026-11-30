@@ -8,7 +8,7 @@
  * sekmeleri de devralır ve eski sürümün dosyalarını ön-önbellekten siler; o
  * sekmelerdeki belge eski kalır. Onlar da yenilenmez (aynı söz geçerli), ama
  * bildirimleri açık ve düğmeleri çalışır durumda kalır. Eski belgenin sonradan
- * isteyeceği dosyalar (ekrana girince canlanan bölümler, kart kaydı) artık
+ * isteyeceği dosyalar (sonradan indirilen parçalar, kart kaydı gibi) artık
  * önbellekte olmadığı için bildirim bunu da söyler; yoksa çalışmayan bir bölümü
  * "Yenile" düğmesine bağlayan hiçbir şey olmazdı.
  */

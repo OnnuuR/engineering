@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { CONCEPT } from './support/concept';
 import { applyWideText } from './support/wide-text';
 

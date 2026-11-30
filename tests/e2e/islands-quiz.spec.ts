@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import {
   activate,
   CONCEPT,
@@ -155,6 +155,13 @@ test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap göst
   await expect(fields.nth(0)).toHaveAccessibleDescription('m/s');
   await expect(fields.nth(1)).toHaveAccessibleDescription('Pa');
   await expect(fields.nth(2)).toHaveAccessibleDescription('');
+
+  // İpucu oranı Türkçenin kurduğu gibi kurar: alan "dörtte bire iner", hız "4 katına çıkar".
+  // "Kaç kat küçüldüyse o kadar kat artar" iki ayrı büyüklüğü aynı sayıyla söyletirdi.
+  const firstHint = faded.getByRole('button', { name: 'İpucu' }).first();
+  await firstHint.click();
+  await expect(faded.locator('.hint').first()).toHaveText(/Alan kaçta bire indiyse hız o kadar katına çıkar\.$/);
+  await faded.getByRole('button', { name: 'İpucunu gizle' }).click();
 
   // Enter ile: odak alanda kalır, sonuç alanın açıklamasına eklenir.
   await submit(fields.nth(0), '40');

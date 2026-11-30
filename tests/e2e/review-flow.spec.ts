@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { CONCEPT, finishQuiz, quizOf } from './support/concept';
 import { applyWideText } from './support/wide-text';
 
@@ -29,6 +29,7 @@ const back = (page: Page) => page.locator('.back');
 const showAnswer = (page: Page) => page.getByRole('button', { name: 'Cevabı göster' });
 const gradeButton = (page: Page, label: string) => page.getByRole('button', { name: new RegExp(`^${label}`) });
 const doneHeading = (page: Page) => page.getByRole('heading', { name: 'Şimdilik bu kadar' });
+const waitingHeading = (page: Page) => page.getByRole('heading', { name: 'Kartların sırada bekliyor' });
 const emptyHeading = (page: Page) => page.getByRole('heading', { name: 'Henüz kart eklemedin' });
 
 const cardKeys = async (page: Page): Promise<string[]> =>
@@ -105,11 +106,13 @@ test.describe('ilk tekrar', () => {
       'Kartlar tekrar kuyruğunda. İlk tekrar yaklaşık 20 saat sonra. Zamanı gelince Tekrar sayfasında karşına çıkacaklar.',
     );
 
-    // Aynı gün Tekrar sayfası kart sormaz; onaydaki süreyi yineler.
+    // Aynı gün Tekrar sayfası kart sormaz; onaydaki süreyi yineler. Henüz hiçbir kart
+    // çalışılmadı: oturum sonu başlığı ("Şimdilik bu kadar") burada yanlış şeyi söylerdi.
     await page.clock.install({ time: Date.now() });
     await page.goto('/tekrar/');
-    await expect(doneHeading(page)).toBeVisible();
-    await expect(page.locator('.empty p')).toHaveText('Sıradaki kart yaklaşık 20 saat sonra hazır olacak.');
+    await expect(waitingHeading(page)).toBeVisible();
+    await expect(doneHeading(page)).toHaveCount(0);
+    await expect(page.locator('.empty p')).toHaveText('İlk tekrar yaklaşık 20 saat sonra; o zaman burada sorulacaklar.');
     await expect(showAnswer(page)).toHaveCount(0);
 
     // Süre dolunca kartlar kendiliğinden gelir.
@@ -185,6 +188,15 @@ test.describe('kart içeriği', () => {
     await page.goto(CONCEPT);
     await finishQuiz(page);
     await expect(quizOf(page).getByRole('textbox', { name: /^Boğazda statik basınç neden düştü\?/ })).toBeVisible();
+  });
+
+  test('quiz sonucu tekrar için bir takvim söylemez; süreyi kart ekleme onayı verir', async ({ page }) => {
+    await page.goto(CONCEPT);
+    await finishQuiz(page);
+    // İlk tekrar eklemeden yaklaşık 20 saat sonradır; "birkaç gün sonra" diyen sonuç cümlesi onayla çelişirdi.
+    const result = quizOf(page).locator('.result');
+    await expect(result).toContainText('Asıl sınav bundan sonra: bugün bildiğini yarın da hatırlayacak mısın?');
+    await expect(result).not.toContainText(/birkaç gün|\d+ (saat|gün) sonra/);
   });
 });
 

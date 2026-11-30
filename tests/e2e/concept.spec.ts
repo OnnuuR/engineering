@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { CONCEPT, live, openGate, throatSlider } from './support/concept';
 
 /**

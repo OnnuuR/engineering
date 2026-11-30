@@ -95,6 +95,23 @@ function start(root: HTMLElement): void {
 
   // --- formül terimleri <-> çizim vurgusu
   // Sabitlenen terim depodadır: simülasyondaki tablo satırları da geçici vurgudan ona döner.
+  /**
+   * Terimi sabitler ya da bırakır; dokunulan öğe ekrandaki yerinde kalır. Çizimin yanında
+   * vurgu düğmesi belirince (ya da kalkınca) yukarıdaki laboratuvarın boyu bir satır değişebilir.
+   * Kaydırma sabitlemesi olan tarayıcı bunu kendisi dengeler; olmayanda formül parmağın altından
+   * kayardı. Ölçüm iki kare sonra yapılır: ada DOM'u güncellemiş, tarayıcı (yapıyorsa) kendi
+   * düzeltmesini uygulamıştır; kalan fark kadar kaydırılır.
+   */
+  const pinFrom = (source: HTMLElement, kind: string | null): void => {
+    const top = source.getBoundingClientRect().top;
+    togglePin(kind);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const shift = source.getBoundingClientRect().top - top;
+        if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' });
+      }),
+    );
+  };
   const terms = [...document.querySelectorAll<HTMLElement>('[data-hl]')];
   for (const term of terms) {
     const kind = term.dataset.hl ?? null;
@@ -105,7 +122,7 @@ function start(root: HTMLElement): void {
     term.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'mouse') simHighlight.set(simPinned.get());
     });
-    term.addEventListener('click', () => togglePin(kind));
+    term.addEventListener('click', () => pinFrom(term, kind));
   }
   simHighlight.subscribe((active) => {
     for (const term of terms) term.classList.toggle('is-active', active !== null && term.dataset.hl === active);
@@ -116,7 +133,7 @@ function start(root: HTMLElement): void {
   const toggles = [...document.querySelectorAll<HTMLButtonElement>('button[data-hl-toggle]')];
   for (const toggle of toggles) {
     toggle.hidden = false;
-    toggle.addEventListener('click', () => togglePin(toggle.dataset.hlToggle ?? null));
+    toggle.addEventListener('click', () => pinFrom(toggle, toggle.dataset.hlToggle ?? null));
   }
   simPinned.subscribe((pinned) => {
     for (const toggle of toggles) {

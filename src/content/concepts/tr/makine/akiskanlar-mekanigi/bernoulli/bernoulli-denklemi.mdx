@@ -70,17 +70,19 @@ sim:
     - id: vakum
       goal: >-
         Boğazdaki basıncı atmosfer basıncının altına düşür, ama model geçerli
-        kalsın (kavitasyon ya da "model geçersiz" uyarısı çıkmasın).
+        kalsın (kavitasyon, "model geçersiz" ya da Mach uyarısı çıkmasın).
       short: p₂ atmosferin altına
       hint: >-
         Gösterge basıncı sıfırın altına inmeli. Boğazı daralt ya da giriş
         hızını artır; uyarı çıkarsa boğazı biraz geri aç.
       # Geçerlilik koşulları: boğazı sonuna kadar kısmak bu görevi de kavitasyon görevini de
-      # aynı anda, sayfanın "model geçersiz" dediği bir durumda tamamlamasın.
+      # aynı anda, sayfanın "model geçersiz" dediği bir durumda tamamlamasın. Ma > 0,3 iken de
+      # sayfa boğaz basıncına "güvenilir değil" der; o sayı görev tamamlatmaz.
       conditions:
         - { quantity: p2, op: lt, value: 0 }
         - { quantity: cavitating, op: is, value: false }
         - { quantity: unphysical, op: is, value: false }
+        - { quantity: compressibilityWarning, op: is, value: false }
       success: >-
         Boğaz artık dışarıdan içeri emiyor. Karbüratör tam olarak bunu
         kullanır: boğaza açılan ince bir kanaldan yakıt akışa çekilir.

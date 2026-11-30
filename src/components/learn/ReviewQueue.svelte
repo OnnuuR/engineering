@@ -68,6 +68,12 @@
   const currentContent = $derived(current ? content[current.cardKey] : undefined);
   const remaining = $derived(queue.due.filter((card) => content[card.cardKey] !== undefined).length);
   const nextUp = $derived(queue.upcoming.find((card) => content[card.cardKey] !== undefined));
+  /**
+   * Kartlar eklendi ama hiçbiri henüz sorulmadı. İlk tekrar yaklaşık 20 saat sonra olduğu için
+   * yeni öğrencinin bu sayfada ilk gördüğü ekran budur; oturum sonu başlığı ("Şimdilik bu kadar")
+   * hiçbir şey çalışmamış birine yanlış şeyi söylerdi.
+   */
+  const awaitingFirst = $derived(reviewedThisSession === 0 && events.length === 0);
 
   /** Kuyruğu depodan yeniden kurar. `afterGrade`: az önce not verildi, kart her durumda soru yüzüne döner. */
   async function refresh(afterGrade = false): Promise<void> {
@@ -276,10 +282,14 @@
     {/if}
   {:else}
     <div class="empty">
-      <h2 tabindex="-1" bind:this={doneEl}>Şimdilik bu kadar</h2>
+      <h2 tabindex="-1" bind:this={doneEl}>{awaitingFirst ? 'Kartların sırada bekliyor' : 'Şimdilik bu kadar'}</h2>
       <p class="muted">
-        {#if reviewedThisSession > 0}Bu oturumda {reviewedThisSession} kart çalıştın.{/if}
-        {#if nextUp}Sıradaki kart {formatDueIn(nextUp.dueAt - now)} hazır olacak.{/if}
+        {#if awaitingFirst}
+          {#if nextUp}İlk tekrar {formatDueIn(nextUp.dueAt - now)}; o zaman burada sorulacaklar.{/if}
+        {:else}
+          {#if reviewedThisSession > 0}Bu oturumda {reviewedThisSession} kart çalıştın.{/if}
+          {#if nextUp}Sıradaki kart {formatDueIn(nextUp.dueAt - now)} hazır olacak.{/if}
+        {/if}
       </p>
       <button type="button" class="button" onclick={recheck}>Yeniden kontrol et</button>
     </div>

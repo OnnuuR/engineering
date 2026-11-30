@@ -204,6 +204,24 @@ export async function markBuildTimeValues(page: Page): Promise<void> {
  */
 export async function expectBenchOnOneScreen(page: Page, beside?: Locator): Promise<void> {
   const stage = page.locator('[data-sim-stage]');
+  // Kontroller, görünümün parçası inmeden önce de sayfadadır; çizim alanı sonradan gelir.
+  await expect(stage).toBeVisible();
+  // Önceki adım (bir kaydırıcıya odaklanmak, "Simülasyonda gör") yumuşak bir kaydırma başlatmış
+  // olabilir. O sürerken verilen göreli kaydırma hedefi birkaç piksel aşar; önce sayfa durmalı.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = window.scrollY;
+        let still = 0;
+        const tick = (): void => {
+          if (window.scrollY === last) still += 1;
+          else [last, still] = [window.scrollY, 0];
+          if (still >= 6) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
   const covered = await page.evaluate(() => {
     const header = document.querySelector('.site-header') as HTMLElement;
     const target = document.querySelector('[data-sim-stage]') as HTMLElement;

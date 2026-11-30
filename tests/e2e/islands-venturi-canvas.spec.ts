@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { chartDrop, handlePosition, type Layout } from '@/components/sims/venturi/renderer';
 import { chartScale, positionOf, requiredZoom } from '@/components/sims/venturi/scale';
 import { PROFILE, pressureFloor, solveVenturi, type VenturiInput } from '@/lib/physics/venturi';

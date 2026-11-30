@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { CONCEPT, islandsSettled, predict, speedSlider, stickyBottom, throatSlider } from './support/concept';
 import { applyWideText, enlargeText } from './support/wide-text';
 
@@ -180,6 +180,25 @@ test.describe('kavram sayfasının düzeni', () => {
     expect(links).toEqual(sections.map((id) => `#${id}`));
   });
 
+  test('geniş ekranda dört "Akılda kalsın" kartı 2 × 2 dizilir; son kart tek başına kalmaz', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(CONCEPT);
+    const cards = page.locator('#akilda-kalsin .sticky > li');
+    await expect(cards).toHaveCount(4);
+    const boxes = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { left, top } = node.getBoundingClientRect();
+        return { left: Math.round(left), top: Math.round(top) };
+      }),
+    );
+    const [first, second, third, fourth] = boxes;
+    expect(second?.top).toBe(first?.top);
+    expect(second?.left).toBeGreaterThan(first?.left ?? 0);
+    expect(third).toEqual({ left: first?.left, top: fourth?.top });
+    expect(fourth?.left).toBe(second?.left);
+    expect(third?.top).toBeGreaterThan(first?.top ?? 0);
+  });
+
   test('alt başlık, üstündeki kart yığınına ya da adım listesine yapışmaz', async ({ page }) => {
     await page.goto(CONCEPT);
     for (const selector of ['#formul .prose > h3', '#turetim .prose > h3']) {
@@ -207,6 +226,8 @@ test.describe('kavram sayfasının düzeni', () => {
     const notice = page.locator('header .notice');
     await expect(notice).toContainText('Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.');
     await expect(notice).toContainText('otomatik testlerle denetlenen fizik modelinden');
+    // "Ma" ilk geçtiği yerde açılır: varsayım listesi kısaltmayı adıyla birlikte verir.
+    await expect(page.locator('#formul .assumptions')).toContainText('gazlarda Mach sayısı Ma');
     // Not üç ayrı durumda görünür; yalnızca ikisini sayan bir parantez yanlış nedeni gösterirdi.
     const note = page.locator('.model-note');
     await expect(note).toContainText('Nedeni simülasyondaki uyarıda yazıyor.');
@@ -223,6 +244,16 @@ test.describe('kavram sayfasının düzeni', () => {
   test('ders sayfası kavram sayısını Türkçe söz dizimiyle verir', async ({ page }) => {
     await page.goto(COURSE);
     await expect(page.locator('main')).toContainText(/Planlanan \d+ kavramdan \d+ tanesi hazır\./);
+  });
+
+  test('ana sayfa ve disiplin sayfasındaki özetler TDK yazımıyla ve eksiksiz tamlamayla yazılır', async ({ page }) => {
+    await page.goto('/');
+    // "kontrole makine mühendisliğinin" diye okunmasın: "…-den …-e kadar".
+    await expect(page.locator('main')).toContainText('termodinamikten kontrole kadar makine mühendisliğinin temel teorisi');
+    await page.goto('/makine/');
+    await expect(page.locator('main')).toContainText('Hareket hâlindeki cisimler');
+    // Alt simge sayfanın geri kalanındaki gibi Unicode ile yazılır (v₁, p₂).
+    await expect(page.locator('main')).toContainText('Rulman ömrü: L₁₀');
   });
 
   test('elle yazılmış değer ile birimi satır sonunda ayrılmaz', async ({ page }) => {

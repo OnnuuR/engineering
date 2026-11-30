@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import { CONCEPT, openGate, throatSlider } from './support/concept';
 
 /**
@@ -63,6 +63,10 @@ test('toplam basıncın korunumu koşuluyla söylenir; tablo iki durumda da metn
   const prose = await page.locator('#aciklama').innerText();
   expect(prose).not.toMatch(/\. Toplam değişmez/);
   expect(prose).toContain('Sürtünmesiz akışta toplam değişmez');
+  // Pompa ya da deponun sağladığı fark kayıpları karşılar. "Akışı borunun iki ucu arasındaki
+  // basınç farkı sağlar" cümlesi, giriş ile çıkışı eşit gösteren aşağıdaki tabloyla çelişirdi.
+  expect(prose).not.toContain('borunun iki ucu arasındaki basınç farkıdır');
+  expect(prose).toContain('giriş ve çıkış basıncı eşittir');
 
   // Kayıp kapalı: "giriş ve çıkış basıncı eşittir", toplam üç kesitte aynıdır.
   await expect(cells(page, 'static').nth(1)).toHaveText(/^20,0\skPa$/);
@@ -77,6 +81,24 @@ test('toplam basıncın korunumu koşuluyla söylenir; tablo iki durumda da metn
   await expect.poll(() => numberIn(cells(page, 'total').nth(2))).toBeLessThan(total);
   expect(await numberIn(cells(page, 'total').nth(1))).toBe(total);
   expect(await numberIn(cells(page, 'static').nth(2))).toBeLessThan(await numberIn(cells(page, 'static').nth(0)));
+});
+
+test('kavram metni TDK yazımını izler; alıntı ve uzun tamlama ilk okuyuşta doğru anlaşılır', async ({ page }) => {
+  await page.goto(CONCEPT);
+
+  // "hâl" düzeltme işaretiyle yazılır (sitenin geri kalanı: rüzgâr, kâğıt).
+  await expect(page.locator('#formul')).toContainText("Aynı denklemin ρg'ye bölünmüş hâli.");
+  // "akışın yarattığı akım çizgisi" diye okunmasın: yaratılan şey basınç farkıdır.
+  await expect(page.locator('.application', { hasText: 'Üflenen kâğıt şeridi' })).toContainText(
+    'eğri yüzeyi izleyen akışın (Coanda etkisi) akım çizgilerine dik yönde yarattığı basınç farkıdır.',
+  );
+
+  // Alıntılanan tam cümle büyük harfle başlar, noktası tırnağın içindedir; hızlanan sudur
+  // ("aynı debiyle geçebilmek için"), boru değil.
+  await page.getByRole('button', { name: 'Artar', exact: true }).click();
+  await expect(page.locator('.gate')).toContainText(
+    'Sezgi böyle der: "Sıkışan akışkanın basıncı artar." Oysa su pratikte sıkışmaz; dar yerden aynı debiyle geçebilmek için hızlanmak zorundadır.',
+  );
 });
 
 test('İngilizce kaynak başlıkları dil etiketi taşır; Türkçe açıklama başlığın içinde kalmaz', async ({ page }) => {

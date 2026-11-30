@@ -34,7 +34,8 @@
     oninteract?: () => void;
     /**
      * Laboratuvarın tuvalin yanında göstermek istediği kısa satır (o anki görev ya da
-     * "tamamlandı" iletisi). Verilince kullanım ipucunun yerini alır; ayrı bir satır açmaz.
+     * "tamamlandı" iletisi). Verilince kullanım ipucunun yerini alır; ayrı bir satırı yalnızca
+     * vurgu düğmesiyle birlikteyken açar.
      */
     status?: string;
     /**
@@ -78,6 +79,8 @@
   /** Sabitlenen terimin adı; formül bölümündeki vurgu düğmeleriyle aynı sözcükler. */
   const PIN_LABELS: Record<string, string> = { static: 'statik basınç', dynamic: 'dinamik basınç', elevation: 'yükseklik' };
   const pinnedLabel = $derived($simPinned === null ? undefined : PIN_LABELS[$simPinned]);
+  /** Vurgu düğmesi çizimin yanında: bir terim sabit ve simülasyon açık. */
+  const pinned = $derived(pinnedLabel !== undefined && !locked);
   const animate = $derived(!locked && !reducedMotion && !paused);
   /** Akış durağan çizilir (parçacık yerine hız okları): hareket azaltılmış ya da kullanıcı duraklatmış. */
   const still = $derived(reducedMotion || paused);
@@ -371,20 +374,20 @@
     {/if}
   </div>
 
-  <div class="toolbar">
-    {#if pinnedLabel && !locked}
+  <div class="toolbar" class:toolbar--pinned={pinned}>
+    {#if pinned}
       <!-- Formülde sabitlenen vurgu çizimin geri kalanını soluklaştırır; formül ekranlarca aşağıdadır.
-           Nedeni ve geri alma yolu çizimin yanında durur. Ayrı bir satır açmaz, ipucunun yerini alır:
-           açsaydı dar telefonda çizim ile iki kaydırıcı aynı ekrana sığmazdı. -->
+           Nedeni ve geri alma yolu çizimin yanında durur; kullanım ipucunun yerini alır. -->
       <button type="button" class="pin-chip" onclick={unpin}>
         Vurgu: {pinnedLabel}
         <span aria-hidden="true">✕</span><span class="sr-only">(vurguyu kaldır)</span>
       </button>
-    {:else if status}
+    {/if}
+    {#if status}
       <!-- Görevin tam metni ve tamamlanma duyurusu görev listesindedir (orada canlı bölge de var);
            bu satır onların görünen kısa kopyasıdır, ekran okuyucuya ikinci kez okunmaz. -->
       <p class="small status" aria-hidden="true">{status}</p>
-    {:else}
+    {:else if !pinned}
       <!-- Tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
            aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
            tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
@@ -587,8 +590,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    /* Düğme boyu: vurgu düğmesi ipucunun yerini alırken satır büyüyüp altındaki ve (kaydırma
-       sabitlemesi olmayan tarayıcıda) formül bölümündeki içeriği yerinden oynatmasın. */
+    /* Düğme boyu: vurgu düğmesi ipucunun yerini alırken satır büyüyüp altındaki içeriği yerinden
+       oynatmasın. Görev satırı da varken düğme bir satır ekler; formül bölümünde terime dokunan
+       parmağın altındaki yeri sayfa betiği korur (`pinFrom`, concept-page.ts). */
     min-height: 2.75rem;
   }
 
@@ -598,6 +602,25 @@
 
   .toolbar .status {
     font-weight: 600;
+  }
+
+  /* Vurgu düğmesi varken görev satırı kendi satırına iner: vurguyu açık bırakan öğrenci de
+     hedefi ve "tamamlandı" iletisini çizimin yanında görür. Düğme, satır ve duraklatma düğmesi
+     dar telefonda yan yana sığmaz; alt alta ise çizim ile iki kaydırıcı yine aynı ekrandadır.
+     Izgara, satır kıran esnek kutu değil: orada vurgu düğmesi daralmaz, duraklatma düğmesini
+     üçüncü bir satıra iterdi. */
+  .toolbar--pinned {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .toolbar--pinned .pin-chip {
+    justify-self: start;
+  }
+
+  .toolbar--pinned .status {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 
   .motion-toggle {

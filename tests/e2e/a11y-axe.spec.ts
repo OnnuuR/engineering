@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { CONCEPT, speedSlider, submit, throatSlider } from './support/concept';
 
 /**
@@ -64,9 +64,8 @@ async function violations(page: Page): Promise<string[]> {
 }
 
 /**
- * Kavram sayfasının bütün adaları canlanana dek bekler. "Sıra sende" ekrana girince canlanır;
- * taranmadan önce canlandırılmazsa alanlarının kapalı mı açık mı tarandığı görünüm alanının
- * yüksekliğine kalırdı.
+ * Kavram sayfasının bütün adaları canlanana dek bekler. "Sıra sende" tarayıcı boşta kalınca
+ * canlanır; alanları açılana dek beklenmezse kapalı mı açık mı tarandıkları zamanlamaya kalırdı.
  */
 async function conceptReady(page: Page): Promise<void> {
   await expect(page.locator('.lab canvas')).toBeAttached();

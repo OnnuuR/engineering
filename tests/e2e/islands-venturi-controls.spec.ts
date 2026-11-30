@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './support/test';
 import { draggedAreaFraction } from '@/components/sims/venturi/renderer';
 import {
   CONCEPT,
@@ -60,6 +60,8 @@ const snap = (fraction: number) => Math.round((fraction * A1_CM2) / A2_STEP) * A
  * Sayfa çağrıdan önce 360x740 boyutunda açılmış ve tahmin kapısı geçilmiş olmalıdır.
  */
 async function expectCanvasAndSlidersTogether(page: Page): Promise<void> {
+  // Kaydırıcılar, görünümün parçası inmeden önce de sayfadadır; çizim alanı sonradan gelir.
+  await expect(page.locator('[data-sim-stage]')).toBeVisible();
   // Sıra: tuval, kontroller, sonra açıklama ve tablo.
   const order = await page.evaluate(() => {
     const follows = (a: string, b: string) => {
@@ -93,6 +95,23 @@ test.describe('hareket azaltılmış', () => {
     await openGate(page);
     await applyWideText(page);
     await expectCanvasAndSlidersTogether(page);
+  });
+
+  test('görünümün parçası geç inince de telefon ölçümü çizimi bekler', async ({ page }) => {
+    // Yavaş ağ: kapı açılır, kaydırıcılar kullanılır olur, çizim ise parçası inince gelir.
+    // Parça test bırakana dek tutulur; süreye bağlı bir bekleme yoktur.
+    let release = (): void => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/_astro\/VenturiView\.[^/]+\.js$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    await expect(stage(page)).toHaveCount(0);
+    const measured = expectCanvasAndSlidersTogether(page);
+    release();
+    await measured;
   });
 
   test('tutamaç kenarından yakalanınca değer sıçramaz; fare duvarı bire bir izler', async ({ page }) => {
