@@ -165,33 +165,88 @@ test.describe('yapışkan çubuklar', () => {
     });
   }
 
-  // Tarayıcı klavyeyle odaklanan kaydırıcıyı ortalar; çizim o sırada çubukların altına kayıyordu
-  // (1280x800'de yarısı). Öğrenci değiştirdiği değerin sonucunu görmeli.
+  // Tarayıcı klavyeyle odaklanan kontrolü ortalar; çizim o sırada çubukların altına kayıyordu
+  // (1280x800'de yarısı). Öğrenci değiştirdiği değerin sonucunu görmeli. Tezgâhtaki her kontrol
+  // ("Gelişmiş" altındakiler, görev satırı dahil) iki yönden, ekranın öbür ucundan gelinerek sınanır.
+  // Kontrol ile çizim ekrana birlikte sığıyorsa çizimin hiçbir satırı örtülmez; sığmıyorsa kontrol
+  // ekranın altına oturur ve çizimin yalnızca sığmayan kısmı ekran dışında kalır.
   for (const { width, height } of [
     { width: 1280, height: 800 },
     { width: 1024, height: 768 },
   ]) {
     for (const concept of CONCEPTS) {
-      test(`${concept.key}: ${width}x${height}: klavyeyle kaydırıcıya geçince çizim çubukların altında kalmaz`, async ({ page }) => {
+      test(`${concept.key}: ${width}x${height}: klavyeyle tezgâhtaki her kontrole geçince çizim gereğinden fazla örtülmez`, async ({
+        page,
+      }) => {
+        // Saat durur: gösterinin sonunda kendiliğinden çıkan görev satırı (bir düğme, ipucunun yerini
+        // alır, tezgâhın boyu değişmez) dolaşma boyunca kalkmaz.
+        await page.clock.install();
         await page.setViewportSize({ width, height });
         await page.goto(concept.url);
         await islandsSettled(page);
         await predictOn(page, concept);
-        const stage = page.locator('[data-sim-stage]');
-        for (let index = 0; index < concept.sliders.length; index++) {
-          // Kapıdan, çizim ekranın dışındayken başlanır: tarayıcı kaydırıcıya gitmek için kaydırır.
-          await page.locator('.gate').scrollIntoViewIfNeeded();
-          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-          await page.locator('.gate button[aria-pressed="true"]').focus();
-          const target = slider(page, concept, index);
-          for (let step = 0; step < 40; step++) {
-            await page.keyboard.press('Tab');
-            if (await target.evaluate((element) => element === document.activeElement)) break;
+        await openAdvanced(page);
+        await page.locator('[data-sim-stage]').scrollIntoViewIfNeeded();
+        await page.clock.runFor(2000);
+        await expect(page.locator('.toolbar .status')).toHaveText(/görev seni bekliyor/);
+
+        /** Sekme sırasındaki kontroller; bir radyo grubundan yalnızca seçili olan. */
+        const order = 'a[href], button, input, select, summary, textarea';
+        const controls = await page.locator(`[data-sim-bench] :is(${order})`).evaluateAll((elements) =>
+          elements
+            .filter((element) => {
+              const control = element as HTMLInputElement;
+              return control.getClientRects().length > 0 && control.tabIndex >= 0 && !(control.type === 'radio' && !control.checked);
+            })
+            .map((element) => {
+              element.setAttribute('data-test-stop', '');
+              return (element.textContent?.trim() || (element as HTMLInputElement).type).slice(0, 30);
+            }),
+        );
+        expect(controls.length).toBeGreaterThan(concept.sliders.length + 4);
+        const stops = page.locator('[data-test-stop]');
+
+        for (let index = 0; index < controls.length; index++) {
+          for (const backwards of [false, true]) {
+            const where = `${controls[index]} (${backwards ? 'Shift+Tab' : 'Tab'})`;
+            // Ekranın öbür ucundan, sekme sırasında bir önceki (ya da sonraki) durağa odaklanılır.
+            await stops.nth(index).evaluate((target, back) => {
+              const all = [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, summary, textarea')].filter(
+                (element) =>
+                  element.getClientRects().length > 0 &&
+                  element.tabIndex >= 0 &&
+                  !(element as HTMLInputElement).disabled &&
+                  !((element as HTMLInputElement).type === 'radio' && !(element as HTMLInputElement).checked),
+              );
+              window.scrollTo({ top: back ? document.documentElement.scrollHeight : 0, behavior: 'instant' });
+              all[all.indexOf(target) + (back ? 1 : -1)]?.focus({ preventScroll: true });
+            }, backwards);
+            await page.keyboard.press(backwards ? 'Shift+Tab' : 'Tab');
+            await expect(stops.nth(index), where).toBeFocused();
+            const seen = await stops.nth(index).evaluate((control) => {
+              const stage = (document.querySelector('[data-sim-stage]') as Element).getBoundingClientRect();
+              const box = (control.closest('label') ?? control).getBoundingClientRect();
+              const bars = Math.max(
+                0,
+                ...Array.from(document.querySelectorAll('.site-header, .toc'))
+                  .filter((bar) => getComputedStyle(bar).position === 'sticky')
+                  .map((bar) => bar.getBoundingClientRect().bottom),
+              );
+              const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+              return {
+                // Kontrolün alt kenarı, kaydırma payının altında ekranın alt kenarına 16 px kalana dek sığar mı?
+                fits: box.bottom - stage.top <= window.innerHeight - padding - 16,
+                covered: Math.max(0, bars - stage.top),
+                // Kontrolün üstü çubukların altında kalmaz; odak çerçevesi (3 px + 2 px) da sayılır.
+                top: box.top - 5 - bars,
+                below: window.innerHeight - box.bottom,
+              };
+            });
+            expect(seen.top, `${where}: kontrolün üstü çubukların altında`).toBeGreaterThanOrEqual(0);
+            expect(seen.below, `${where}: kontrol ekranın altında`).toBeGreaterThanOrEqual(0);
+            if (seen.fits) expect(seen.covered, `${where}: çizimin örtülen kısmı (px)`).toBe(0);
+            else expect(seen.below, `${where}: kontrol ekranın altına oturmadı (px)`).toBeLessThanOrEqual(20);
           }
-          await expect(target).toBeFocused();
-          await expect(target).toBeInViewport({ ratio: 1 });
-          const [top, bars] = await Promise.all([stage.evaluate((element) => element.getBoundingClientRect().top), stickyBottom(page)]);
-          expect(top, `${index + 1}. kaydırıcı odaktayken çizimin çubuk altında kalan kısmı (px)`).toBeGreaterThanOrEqual(bars);
         }
       });
     }
