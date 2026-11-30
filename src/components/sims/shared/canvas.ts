@@ -20,9 +20,23 @@ export interface Theme {
 
 export type Rgb = readonly [number, number, number];
 
+/** Tuvalde bir metnin, sütunun ya da bölgenin kapladığı dikdörtgen [px]. */
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Vurgulanmayan katmanların saydamlığı: bir terim öne çıkarılınca ötekiler bu kadar solar. */
 export const DIM_ALPHA = 0.2;
+/**
+ * Sıvının üstüne çizilen ince işaretlerin (akış izleri, oklar) koyu kılıfı. Sıvının tonu basınçla
+ * en açık maviden en koyusuna değişir; kılıf olmadan açık renkli işaret açık mavinin üstünde
+ * kaybolur (turuncu iz için kontrast 1,5:1'de kalır).
+ */
+export const CASING = 'rgb(6 18 31 / 0.55)';
 /** Sahnenin zemin rengi (görünümün `.stage` kutusu); etiketlerin arkasındaki hale bu renktedir. */
 const BACKDROP = '#0c1324';
 

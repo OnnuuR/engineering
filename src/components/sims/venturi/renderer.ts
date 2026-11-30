@@ -11,7 +11,7 @@ import {
   type VenturiResult,
 } from '@/lib/physics/venturi';
 import type { TermKind } from '@/lib/sim/terms';
-import { DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Rgb, type Theme } from '../shared/canvas';
+import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Rgb, type Theme } from '../shared/canvas';
 import { positionOf, type ChartScale } from './scale';
 
 /**
@@ -26,8 +26,8 @@ import { positionOf, type ChartScale } from './scale';
  * aşağıda saf fonksiyonlardır; tuval gerektirmeden birim testlerinde sınanırlar.
  */
 
-// Tema görünümlerin ortak parçasıdır (`shared/canvas.ts`); bu çizimi kullananlar onu buradan da alır.
-export { readTheme, type Theme } from '../shared/canvas';
+// Tema ve kutu görünümlerin ortak parçasıdır (`shared/canvas.ts`); bu çizimi kullananlar onları buradan da alır.
+export { readTheme, type Box, type Theme } from '../shared/canvas';
 
 export type Highlight = TermKind | null;
 
@@ -59,11 +59,6 @@ const TRAIL_MIN_LENGTH = 2;
 /** Hız okunun en kısa boyu [px]; bunun altında ok seçilemez. */
 const ARROW_MIN_LENGTH = 4;
 const ARROW_MAX_HEAD = 8;
-/**
- * Akış izlerinin ve hız oklarının koyu kılıfı. En hızlı (turuncu) izler hep en düşük
- * basınçlı (en açık mavi) kesitte çizilir; kılıf olmadan kontrast 1,5:1'de kalır.
- */
-const CASING = 'rgb(6 18 31 / 0.55)';
 
 export function computeLayout(width: number, height: number): Layout {
   const compact = width < 520;
@@ -459,14 +454,6 @@ function hatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   }
   ctx.stroke();
   ctx.restore();
-}
-
-/** Tuvalde bir metnin ya da sütunun kapladığı dikdörtgen [px]. */
-export interface Box {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
 }
 
 function overlaps(a: Box, b: Box, padX: number, padY: number): boolean {
