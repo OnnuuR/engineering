@@ -116,16 +116,21 @@ test.describe('hareket azaltılmış', () => {
     // Figür ne çizimde ne metninde cevabı söyler: sağdaki taban için bir kuvvet ya da kat yoktur.
     expect(`${name} ${drawn}`).not.toMatch(/4 kat|88|117,72|58,86/);
 
-    // Figür kapının sütununa sığar; düzeneği o anlattığı için soru en çok sekiz satırdır.
+    // Figür kapının sütununa sığar.
     const [figureBox, gateBox] = await Promise.all([figure.boundingBox(), gate.boundingBox()]);
     expect(figureBox!.x).toBeGreaterThanOrEqual(gateBox!.x);
     expect(figureBox!.x + figureBox!.width).toBeLessThanOrEqual(gateBox!.x + gateBox!.width);
-    const lines = await gate.locator('.prompt').evaluate((prompt) => {
-      const range = document.createRange();
-      range.selectNodeContents(prompt);
-      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
-    });
-    expect(lines).toBeLessThanOrEqual(8);
+
+    // Düzeneği figür anlattığı için soru kısadır: 360 px'te en çok altı, 320 px'te en çok sekiz satır.
+    const promptLines = () =>
+      gate.locator('.prompt').evaluate((prompt) => {
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+      });
+    expect(await promptLines()).toBeLessThanOrEqual(6);
+    await page.setViewportSize({ width: 320, height: 740 });
+    await expect.poll(promptLines).toBeLessThanOrEqual(8);
   });
 
   test('gösteri bitince çizimin yanındaki satır görevlere işaret eder ve listeye götürür', async ({ page }) => {
