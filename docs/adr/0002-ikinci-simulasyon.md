@@ -14,7 +14,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 | --- | --- |
 | Vurgulanan terimler | Site genelinde tek tür sözlüğü (`src/lib/sim/terms.ts`); her simülasyon çiziminin gösterebildiği türleri ve o sayfadaki adlarını bildirir (`SimDefinition.highlights`) |
 | Modelin geçerliliği | `SimDefinition.validity`: bayrak kimlikleri, etkilenen büyüklükler ve not metni. İsteğe bağlı; yoksa model her durumda geçerlidir |
-| Adalar için ayrılan yükseklik | Sabit genişlik merdiveni (8 kademe), kavram başına ölçülmüş değerler (`src/data/island-reserve.json`), `pnpm reserve` |
+| Adalar için ayrılan yükseklik | Sabit genişlik merdiveni (11 kademe), kavram başına ölçülmüş değerler (`src/data/island-reserve.json`), `pnpm reserve`; 320-800 px'te iki yazı tipinde ±%15 sözleşmesi, `pnpm reserve --check` |
 | Görünümlerin ortak kabuğu | `src/components/sims/shared/`: araç çubuğu, sürükleme tutamacı, tuval yardımcıları. Görünüm kaydı `views.ts` içinde, simülasyon kayıt defterinden ayrı |
 | Durağan sahnenin çizimi | Canvas 2D, çizim döngüsü yok: durum değişince tek kare |
 | Uçtan uca testler | Kavram başına bir fikstür (`tests/e2e/support/concepts.ts`); ortak testler fikstür listesinde döner |
@@ -26,7 +26,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 **Geçerlilik bildirimdir, kod değil.** Sayfa betiği geçersiz durumu Venturi'nin üç bayrağından, şablon da üstü çizilecek değerleri üç kimlikten okuyordu. `validity` bunları veriye çevirir; betik ve şablon büyüklük adı bilmez. Hidrostatik depo alanı yazmaz: kaydırıcı aralıklarında model tam hidrostatiktir (12 m'de suyun sıkışması yüz binde 5, hava sütununun payı 141 Pa). Deponun iki bayrağı (kuvvet ağırlıktan büyük, küçük) bir gözlemdir; bilgi uyarısı açar, değerin üstünü çizmez.
 
-**Ayrılan yükseklik ölçülür, yazılmaz.** Laboratuvarın ve quizin boyu içeriğe bağlıdır (görev metinleri, madde sayısı, seçenek uzunlukları); ikinci sayfanın değerleri ilkinden %15-40 büyüktür ve şablonda elle tutulan on bir kademe paylaşılamazdı. Merdiven tek listedir (320, 360, 375, 412, 480, 600, 768, 1280 px); betik, şablonun medya sorguları ve testler aynısını okur. `scripts/measure-reserve.mjs` derlenmiş her kavram sayfasını her kademede iki yazı tipiyle (dar ve geniş) açar, iki ölçümün ortalamasının %98'ini rem olarak yazar. Değerler satır içi özel özelliklerle uygulanır; üretilen stil yoktur. Veri ön bilgide değil ayrı dosyadadır: sayılar yazılmaz, ölçülür, ve YAML'ı yeniden yazan bir betik yorumları silerdi. Eksik kayıt derlemeyi kırmaz (ölçüm derlenmiş sayfayı ister); birim testi ve her kademedeki yerleşim testi kırılır. İş akışı: içeriği yaz, `pnpm build`, `pnpm reserve`, dosyayı depoya ekle.
+**Ayrılan yükseklik ölçülür, yazılmaz.** Laboratuvarın ve quizin boyu içeriğe bağlıdır (görev metinleri, madde sayısı, seçenek uzunlukları); ikinci sayfanın değerleri ilkinden %15-40 büyüktür ve şablonda elle tutulan on bir kademe paylaşılamazdı. Merdiven tek listedir (320, 360, 375, 384, 412, 480, 504, 600, 640, 768, 1280 px); betik, şablonun medya sorguları ve testler aynısını okur. `scripts/measure-reserve.mjs` derlenmiş her kavram sayfasını her kademede iki yazı tipiyle (dar ve geniş) açar, iki ölçümün ortalamasının %98'ini rem olarak yazar. İki kademe arasında alttaki kademenin değeri geçerlidir; sözleşme, 320-800 px arasındaki her genişlikte ve iki yazı tipinde ayrılan yerin gerçek yüksekliğin ±%15'i içinde kalmasıdır. Bunu kademelerin kendisi değil sıklıkları taşır: ilk sekiz kademede Hidrostatik quizi, ara genişliklerde (ör. 720-767 px) dar yazı tipiyle %17 fazla ayrılıyordu ve 384, 504, 640 px kademeleri bu yüzden eklendi. Betik yazdıktan sonra 8 px aralıklı bir süpürmeyle sözleşmeyi doğrular, ihlali tablolar ve kademe önerir; `pnpm reserve --check` hiçbir şey yazmadan yalnızca denetler (geliştirici aracı, CI adımı değil). Uçtan uca test her kademenin başını ve son genişliğini CI'ın yazı tipiyle sınar. Değerler satır içi özel özelliklerle uygulanır; üretilen stil yoktur. Veri ön bilgide değil ayrı dosyadadır: sayılar yazılmaz, ölçülür, ve YAML'ı yeniden yazan bir betik yorumları silerdi. Eksik kayıt derlemeyi kırmaz (ölçüm derlenmiş sayfayı ister); birim testi ve her kademedeki yerleşim testi kırılır. İş akışı: içeriği yaz, `pnpm build`, `pnpm reserve`, dosyayı depoya ekle.
 
 **Ortak kabuk, iki kayıt.** Çizimin altındaki satır (vurgu düğmesi, görev satırı, kullanım ipucu, isteğe bağlı duraklatma) laboratuvarın ve testlerin dayandığı davranıştır; `SimToolbar` her görünümde aynısını verir. Görünüm kaydı `ConceptLab.svelte` içinden `views.ts` dosyasına çıktı: kayıt defteri (`registry.ts`) derleme anında da yüklendiği için Svelte içe aktaramaz, iki liste ayrı kalır ve eşliklerini bir birim testi denetler.
 
@@ -52,7 +52,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 - **Gösteri sözleşmesi.** Gösteri tek bir sayısal parametreyi tek bir hedefe kaydırır. Deponun şekli bu yüzden bir sayıdır (üst bölümün kesit alanı), seçenek değil.
 - **Ortak adalar.** `ParamControls`, `Challenges`, `Quiz`, `FadedExample`, koşul değerlendirici ve depo Venturi mantığı taşımıyordu; davranışları değişmedi. İki istisna da yerleşimdedir ve aşağıda anlatılır: tahmin kapısının ve görev sorusunun cümle uzunluğundaki seçenekleri.
-- **Okuma tablosunun stili ve ekran okuyucu özeti** iki görünümde ayrı ayrı yazılıdır. Biçimleri farklıdır (biri kesitleri sütunlar, öteki derinlikleri satırlar); ortak biçim üçüncü görünümde belli olur.
+- **İki görünümde yinelenen parçalar.** Okuma tablosunun stili ve ekran okuyucu özeti, çizim alanının boyut ve piksel oranı gözlemcisiyle boyuta göre çizen etki, `.stage` kutusu, gösterge ve renk örneği stilleri, uyarı kutusu, `td wbr` kuralı ve vurgu işlevi her iki görünümde ayrı ayrı yazılıdır. Biçimleri benzer ama aynı değildir (biri kesitleri sütunlar, öteki derinlikleri satırlar); iki örnekten ortak biçim çıkarmak yanlış soyutlama olurdu. Üçüncü görünümde hangisinin gerçekten ortak olduğu belli olur; o zaman ortaklaştırılır.
 - **Yeni terim türü.** Atmosfer basıncı, yüzey, ağırlık ve ivme için ayrı renkler önerildi ve reddedildi. Yeni tür sözlüğe bir satır ve bir renk kuralıdır; ihtiyaç doğunca eklenir.
 - **Düzlem yüzeylere etkiyen kuvvet ve Pascal ilkesi** bu sayfada yoktur; kendi kavram sayfalarını bekler.
 
@@ -64,11 +64,31 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 
 **F sütununa farkın taraması da çizilmez.** İlk sürümde fark kısa sütunun üstüne taranıyordu: üst bölüm genişken tarama F sütununun üstünde büyüyor, öğrencinin "F sütunu" diye gördüğü şey A₂ ile uzuyordu; test ise yalnızca dolu kısmı karşılaştırdığı için bunu kaçırıyordu. Fark artık her iki yönde W sütunundadır (tavanda W'nin üstünde, basamakta W'nin üst kısmı) ve test F sütununun bütün dikdörtgenini, üstündeki boşlukla birlikte karşılaştırır. Aynı nedenle basamaktaki sıvı açık bir örtüyle değil seyrek bir taramayla ayrılır: örtü orayı daha sığ bir derinliğin tonuna boyuyordu.
 
-**Ok uçları piksel değil çizim çağrısı olarak sınanır.** Basınç işaretleri 7 px boyundadır; yönlerini pikselden okumak piksel oranına ve kenar yumuşatmaya bağlı kalırdı. Test kaydedicisi doldurulan yolları da kaydeder; işaretlerin yeri ve yönü oradan okunur.
+**Ok uçları piksel değil çizim çağrısı olarak sınanır.** Basınç işaretleri telefondaki sahnede 7 px boyundadır (420 px'lik sahnede yaklaşık 10 px); yönlerini pikselden okumak piksel oranına ve kenar yumuşatmaya bağlı kalırdı. Test kaydedicisi doldurulan yolları da kaydeder; işaretlerin yeri ve yönü oradan okunur.
+
+## Tasarımdan kalıcı sapmalar
+
+Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ayrıldı; sonraki okuyucu bunları hata saymasın:
+
+- **Terazinin tablası** depo tabanının çeperine değer (tabandan 2 px aşağıda başlar); belgedeki sabit oran değil. Tablanın ortasında belgenin anlatmadığı bir gösterge penceresi (ibresiyle) vardır; pencere olmadan tabla bir kaide gibi okunuyordu.
+- **"Tavan" ve "basamak" etiketi ile değeri** geniş sahnede taralı parçanın üzerine değil çubukların altına, taralı bir renk örneğiyle birlikte yazılır.
+- **Serbest yüzey üçgeni** (∇) tutamacın yanına sığmıyorsa çizilmez: telefonda üst bölüm yaklaşık 1,9 m²'den dardır, yani gösterinin bittiği durumda üçgen yoktur. Yüzey çizgisi her durumda çizilir.
+- **Düzey çizgisi.** Depodan ölçü çizgisine uzanan noktalı bir çizgi eklendi (belgede yok). Başlangıcı A₂'ye bağlıdır ama B bölgesine girmez; çizgi ölçü çizgisinin yanındaki sabit ucundan çizildiği için A₂ değişirken kesikler kaymaz.
+- **Dışa açılan adlar.** `wedgeWidth`, `barHeight`, `PRESSURE_FULL_SCALE` ve `FORCE_FULL_SCALE` belgenin listelediği gibi `renderer.ts` içinden değil `geometry.ts` içinden açılır; çizim ve yerleşim testleri oradan okur.
+- **Yuvarlama.** Biçimlendirici, ölçeklenmiş değer bir çift duyarlıklı sayının tam sayı sınırını (yaklaşık 9 × 10^15) aşınca yuvarlamayı bırakır ve değeri `Intl`e verir (`src/lib/format.ts`). Sitenin hiçbir sayısı oraya yaklaşmaz; koruma yalnızca yanlış sayı ya da "∞" yazılmasını önler.
+- **Sahne genişlikleri.** Kenarlardaki iki sınır genişlik 300 ve 260 px'tir (belgenin 328 ve 288 px'i değil); birim testinin genişlik listesi ikisini de kapsar.
+
+## Kabul edilen sınırlar
+
+İkisi de bilinen ve bu sürümde değiştirilmeyen şablon düzeyi davranışlardır; yeni bir kavram sayfası da bunları devralır.
+
+**Kapı cevaplanmamışken kapının altındaki metin cevabı taşır.** Tahmin kapısı cevaplanana dek simülasyon kilitlidir, ama sayfanın altındaki metin (çözümlü örnek, yanılgı kartları, canlı değerler) gösterinin vardığı durumu söyler: Hidrostatik sayfada dik çeperli depo değil ince borulu depo. Bu durum kapının cevabını içerir; kapıyı atlayıp aşağı inen öğrenci cevabı okuyabilir. Canlı değerleri gizlemek sorunu kapatmazdı: çözümlü örnek ve yanılgı kartları aynı olguları durağan metin olarak söyler. Kapıyı gerçekten kapatmak içerik düzeyinde (cevabın sayfanın altında hiç yazılmaması) bir karardır ve içeriğin öğretim işlevine zarar verir. Test, kapı kapalıyken canlı değerlerin derleme anı durumunu gösterdiğini sınar; metnin cevabı taşıdığı kabul edilmiştir.
+
+**Daha önce gelmiş öğrencinin laboratuvarı ayrılan yerden uzundur.** Ayrılan yer ilk ziyaretteki (kapı kilitli) yüksekliğe göre ölçülür. Kapısı cevaplanmış öğrencinin laboratuvarı görev satırı ve açık kontroller yüzünden daha uzundur; canlanınca sayfa uzar. Bir çapayla (`#ornek` gibi) açılan sayfada hedef, adalar büyürken kayabilir. Ölçümü cevaplanmış kapıya göre yapmak ilk ziyareti, yani sayfayı çoğunlukla ilk kez açan öğrenciyi bozardı; bu yüzden ilk ziyaret ölçülür ve ikincisi sınır olarak kabul edilir.
 
 ## Sonuçlar
 
 - Yeni simülasyonun parçaları yine üç dosya ailesi (fizik modeli, `SimDefinition`, görünüm) ve iki kayıt satırıdır; bu kez iş bununla ve bir ölçümle (`pnpm reserve`) biter. Şablon, sayfa betiği ve stil dosyası hiçbir simülasyonun adını bilmez.
-- Yeni kavram sayfası ortak testlerin hepsini bir fikstürle alır. İki sayfayla uçtan uca koşu 704 testtir ve dört çekirdekli bir makinede, CI'ın tarayıcısı ve yazı tipiyle yaklaşık 9 dakika sürer (tek sayfayla 518 test, 6 dakikaydı). CI işinin sınırı 15 dakikadır: üçüncü sayfa eklenmeden önce süre yeniden ölçülmelidir.
+- Yeni kavram sayfası ortak testlerin hepsini bir fikstürle alır. İki sayfayla uçtan uca koşu 826 testtir (2'si atlanır) ve dört çekirdekli bir makinede, CI'ın tarayıcısı ve yazı tipiyle yaklaşık 9,7 dakika sürer; ikinci sayfa eklenirken koşu 520 testten (yaklaşık 6 dakika) 704 teste çıkmıştı. Üç sayı da koşulan test sayısıdır, atlananlar dahil. CI işinin sınırı 15 dakikadır: üçüncü sayfa eklenmeden önce süre yeniden ölçülmelidir.
 - Sitenin başlangıç noktası öğrenme sırasındaki ilk kavramdır: ana sayfa ve boş tekrar kuyruğu artık Hidrostatik Basınç sayfasına götürür. Bernoulli sayfasındaki ön koşul adı bağlantı oldu.
 - Sayfa `review` durumundadır. Hakemin bakacağı yerler: "etkin basınç" ve "basınç göstergesi" terimleri, benzinin 750 kg/m³ değeri, iki eğitim araştırması kaynağının cilt ve sayfa bilgisi.
