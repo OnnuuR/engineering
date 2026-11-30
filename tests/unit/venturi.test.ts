@@ -41,6 +41,13 @@ describe('solveVenturi: ders kitabı örneği', () => {
     expect(r.headDrop).toBeCloseTo(3.06, 2);
   });
 
+  it('akışkan sütunu site genelindeki g = 9,81 m/s² ile hesaplanır', () => {
+    // Elle hesabın değeri: bir metre su tam 9,81 kPa eder ve her sayfa aynı basıncı aynı
+    // sütuna çevirir. Standart 9,80665 ile 30 kPa 3,0591 m ederdi.
+    expect(G).toBe(9.81);
+    expect(r.headDrop).toBeCloseTo(3.0581, 4);
+  });
+
   it('dinamik basınç hızın karesiyle ölçeklenir: 4x hız -> 16x', () => {
     expect(r.dyn2 / r.dyn1).toBeCloseTo(16, 10);
   });
