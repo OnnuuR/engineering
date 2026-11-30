@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './support/test';
 import { areaToWidth, draggedLevel, levelToY, WALL_WIDTH } from '@/components/sims/hydrostatic/geometry';
 import { HYDRO_PREVIEW_UPPER_AREA, HYDRO_RIM_M, hydrostaticSim } from '@/lib/sim/hydrostatic.sim';
-import { canvas, readPixels } from './support/canvas';
+import { canvas, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { BERNOULLI, HIDROSTATIK, islandsSettled, live, seedStorage } from './support/concepts';
 import {
   areaSlider,
@@ -14,6 +14,7 @@ import {
   PAGE,
   PAGE_ID,
   predict,
+  selectFluid,
 } from './support/hydrostatic';
 import { applyWideText } from './support/wide-text';
 
@@ -299,6 +300,49 @@ test.describe('hareket azaltılmış', () => {
     expect(await draws()).toBeGreaterThan(before);
   });
 
+  test('benzin seçiliyken sıvının adı çizimdedir ve "az su, büyük kuvvet" görevi benzinle de tamamlanır', async ({ page }) => {
+    await recordCanvas(page);
+    await seedProgress(page, { prediction: 'ayni', asks: { 'az-su-buyuk-kuvvet': 'yirmi' } });
+    await page.goto(PAGE);
+    // Kaydedilen kare tuvalden okunur: önce görünüm inmiş olmalı.
+    await expect(handle(page)).toBeVisible();
+    const drawn = async () => (await recordedFrame(page)).texts.map((item) => item.text);
+    await expect.poll(drawn).toContain('Su');
+
+    // Sıvıyı değiştirmeyen hazır ayar "Gelişmiş"i kapalı bırakır.
+    await chip(page, 'Depo ve ince boru').click();
+    await expect(levelSlider(page)).toHaveValue('12');
+    await expect(page.locator('.controls details')).not.toHaveAttribute('open');
+
+    // Hazır ayar sıvıyı benzine çevirir: "Gelişmiş" açılır, çizim ve özet sıvının adını söyler.
+    await chip(page, 'Akaryakıt tankı').click();
+    await expect(page.locator('.controls details')).toHaveAttribute('open', '');
+    await expect(page.locator('.segment.selected')).toHaveText('Benzin');
+    await expect.poll(drawn).toContain('Benzin');
+    expect(await drawn()).not.toContain('Su');
+
+    // F/W ile V sıvıya bağlı değildir: 0,1 m² ve 9,5 m benzinle de hedeftir (V = 2,85 m³, F/W = 6,67).
+    await areaSlider(page).fill('0.1');
+    await levelSlider(page).fill('9.5');
+    await expect(live(page, 'volume')).toHaveText(/^2,85\sm³$/);
+    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(task(page, 1)).toHaveClass(/done/);
+    await expect(summary(page)).toHaveText(/^Benzin, sıvı yüksekliği 9,5\sm/);
+  });
+
+  test('üçüncü görevin kısa satırı suyu adıyla anar: benzinle çalışan öğrenci nedenini görür', async ({ page }) => {
+    await seedProgress(page, {
+      prediction: 'ayni',
+      challenges: ['az-su-buyuk-kuvvet', 'yarim-kuvvet'],
+      asks: { 'iki-atmosfer': 'bir-bucuk' },
+    });
+    await page.goto(PAGE);
+    await selectFluid(page, 'gasoline');
+    await levelSlider(page).fill('10.3');
+    await expect(taskLine(page)).toHaveText('Görev 3/3: Su ile, mutlak basınç 2 atm');
+    await expect(counter(page)).toHaveText('2 / 3');
+  });
+
   test('"Simülasyonda göster" hazır ayarı yükler ve çizime götürür; görev saydırmaz', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
@@ -306,6 +350,8 @@ test.describe('hareket azaltılmış', () => {
     await expect(stage(page)).toBeInViewport({ ratio: 1 });
     await expect(bench(page)).toBeFocused();
     await expect(page.locator('.segment.selected')).toHaveText('Benzin');
+    // Sıvı "Gelişmiş" altındadır: kart sıvıyı değiştirdiği için bölüm açılır.
+    await expect(page.locator('.controls details')).toHaveAttribute('open', '');
     await expect(levelSlider(page)).toHaveValue('8');
     await expect(counter(page)).toHaveText('0 / 3');
   });

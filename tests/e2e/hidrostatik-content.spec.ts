@@ -220,17 +220,17 @@ test('"Sıra sende": cevaplar modelden gelir; g = 10 ile bulunan sonuç kabul ed
   await inputs.nth(0).press('Enter');
   await expect(faded.locator('ol > li').nth(0)).toContainText(/Doğru\. 73,58\skPa\./);
 
-  // Kuvvet yerine benzinin ağırlığını (21,34 kN) yazan öğrenci geçmez.
-  await inputs.nth(1).fill('21,34');
+  // Kuvvet yerine benzinin ağırlığını (27,96 kN) yazan öğrenci geçmez.
+  await inputs.nth(1).fill('27,96');
   await inputs.nth(1).press('Enter');
   await expect(faded.getByText('Tutmadı.')).toBeVisible();
   await inputs.nth(1).fill('147,15');
   await inputs.nth(1).press('Enter');
   await expect(faded.locator('ol > li').nth(1)).toContainText(/Doğru\. 147,15\skN\./);
 
-  await inputs.nth(2).fill('21.3');
+  await inputs.nth(2).fill('27.9');
   await inputs.nth(2).press('Enter');
-  await expect(faded.locator('ol > li').nth(2)).toContainText(/Doğru\. 21,34\skN\./);
+  await expect(faded.locator('ol > li').nth(2)).toContainText(/Doğru\. 27,96\skN\./);
   await expect(faded.locator('header .tag')).toHaveText('3 / 3');
 });
 

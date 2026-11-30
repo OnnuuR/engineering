@@ -79,8 +79,8 @@ sim:
   challenges:
     - id: az-su-buyuk-kuvvet
       goal: >-
-        Su ile: tabandaki kuvvet suyun ağırlığının en az 6 katı olsun, ama depoda 3 m³'ten
-        (3 ton) fazla su bulunmasın.
+        Tabandaki kuvvet sıvının ağırlığının en az 6 katı olsun, ama depoda 3 m³'ten fazla
+        sıvı bulunmasın.
       short: "F/W ≥ 6, V ≤ 3 m³"
       ask:
         prompt: "Önce tahmin et: kesiti 0,1 m² olan boruya 1 m daha su eklenirse (100 litre, ağırlığı yaklaşık 1 kN) tabandaki kuvvet ne kadar artar?"
@@ -94,17 +94,16 @@ sim:
           19,62 kN eder. Borunun kesiti hesaba girmez. Eklenen 100 litre suyun ağırlığı ise
           yalnızca 0,98 kN'dur; aradaki farkı yine gövdenin tavanı karşılar.
       hint: >-
-        Kuvvet yalnızca su yüksekliğiyle büyür; ağırlık ise üst bölümün kesitiyle de büyür.
-        Önce üst bölümü en ince hâline getir (0,1 m²), sonra su yüksekliğini artır. Hacim
+        Kuvvet yalnızca sıvı yüksekliğiyle büyür; ağırlık ise üst bölümün kesitiyle de büyür.
+        Önce üst bölümü en ince hâline getir (0,1 m²), sonra sıvı yüksekliğini artır. Hacim
         3 m³'ü geçerse yüksekliği biraz azalt.
       conditions:
-        - { quantity: fluid, op: is, value: water }
         - { quantity: volume, op: lte, value: 3 }
         - { quantity: forceRatio, op: gte, value: 6 }
       success: >-
-        3 tonu geçmeyen su, tabanı ağırlığının en az 6 katı kuvvetle itiyor. Pascal'a atfedilen
-        fıçı deneyinin özü budur: ince boruya eklenen her metre su, borunun kesiti ne olursa
-        olsun, altındaki her yüzeye 9,81 kPa ekler.
+        3 m³'ü geçmeyen sıvı, tabanı ağırlığının en az 6 katı kuvvetle itiyor. Pascal'a atfedilen
+        fıçı deneyinin özü budur: ince boruya eklenen her metre sıvı, borunun kesiti ne olursa
+        olsun, altındaki her yüzeye ρg × 1 m kadar basınç ekler; suda bu 9,81 kPa'dır.
       unlocks: ince-boru
     - id: yarim-kuvvet
       goal: Depoyu öyle ayarla ki sıvı, tabanı kendi ağırlığının yarısı kadar kuvvetle itsin (F/W = 0,50).
@@ -128,11 +127,12 @@ sim:
         - { quantity: forceRatio, op: approx, value: 0.5, tolerance: 0.01 }
       success: >-
         Tabandaki kuvvet ağırlığın yarısı; öbür yarısını basamak taşıyor. Tahminini sına:
-        "Gelişmiş" altından benzini seç. Kuvvet de ağırlık da dörtte bir azalır, oran 0,50 kalır.
+        "Gelişmiş" altından benzini seç. Kuvvet de ağırlık da dörtte bir azalır, oran 0,50 kalır;
+        sonra suya geri dön.
       unlocks: su-kulesi
     - id: iki-atmosfer
       goal: Su ile, tabandaki mutlak basıncı atmosfer basıncının 2 katına çıkar. Deponun şekli sana kalmış.
-      short: "mutlak basınç = 2 atm"
+      short: "Su ile, mutlak basınç 2 atm"
       ask:
         prompt: "Önce tahmin et: bir dalgıç suda 10 m'den 20 m'ye inerse üzerindeki mutlak basınç kaç katına çıkar?"
         options:
@@ -346,10 +346,10 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Tabanı 2 m² olan bir deponun 1 m yüksekliğindeki gövdesine, kesiti 0,1 m² olan dik bir
+      Tabanı 2 m² olan bir deponun 1 m yüksekliğindeki gövdesine, kesiti 0,2 m² olan dik bir
       boru bağlı. Depo ve boru, tabandan 10 m yüksekliğe kadar benzinle dolu (ρ = 750 kg/m³).
       İpucu kullanmadan çözmeyi dene.
-    given: { fluid: gasoline, h: 10, a2: 0.1 }
+    given: { fluid: gasoline, h: 10, a2: 0.2 }
     fields:
       - id: p
         label: Taban basıncı (gösterge)
@@ -368,7 +368,7 @@ worked:
         unit: kN
         quantity: weight
         tolerance: 0.02
-        hint: "Hacmi iki parçada topla: gövde 2 m² × 1 m, boru 0,1 m² × 9 m. W = ρgV."
+        hint: "Hacmi iki parçada topla: gövde 2 m² × 1 m, boru 0,2 m² × 9 m. W = ρgV."
 
 sources:
   - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 3: Basınç ve akışkan statiği."

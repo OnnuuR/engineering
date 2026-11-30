@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatNumber, parseUserNumber } from '@/lib/format';
+import { evaluateConditions, type Condition } from '@/lib/sim/conditions';
 import { formatById } from '@/lib/sim/display';
 import {
   HYDRO_BASE_AREA_M2,
@@ -268,9 +269,9 @@ describe('solve: hesap yolu', () => {
         },
       },
       {
-        // Kenardaki değer okuldaki gibi yukarı yuvarlanır: 73,575 kPa
-        state: { fluid: 'gasoline', h: 10, a2: 0.1 },
-        prints: { pBottom: '73,58 kPa', force: '147,15 kN', volume: '2,9 m³', weight: '21,34 kN', forceRatio: '6,90' },
+        // "Sıra sende". Kenardaki değer okuldaki gibi yukarı yuvarlanır: 73,575 kPa
+        state: { fluid: 'gasoline', h: 10, a2: 0.2 },
+        prints: { pBottom: '73,58 kPa', force: '147,15 kN', volume: '3,8 m³', weight: '27,96 kN', forceRatio: '5,26' },
       },
       {
         state: { fluid: 'water', h: 10.3, a2: 2 },
@@ -286,6 +287,46 @@ describe('solve: hesap yolu', () => {
       const actual = Object.fromEntries(Object.keys(prints).map((id) => [id, printed(q, id).replace(' ', ' ')]));
       expect(actual, JSON.stringify(state)).toEqual(prints);
     }
+  });
+
+  it('görevlerin cevabını sayfa hazır vermez: hazır ayarlar, "Sıra sende" ve quiz durumu hiçbir görevi sağlamaz', () => {
+    // hidrostatik-basinc.mdx ile aynı koşullar ve durumlar. Görev, öğrencinin kendi bulduğu
+    // durumu sorar; ilk görevin sıvı koşulu kalktığı için benzinli durumlar da sınanır.
+    const challenges: Record<string, Condition[]> = {
+      'az-su-buyuk-kuvvet': [
+        { quantity: 'volume', op: 'lte', value: 3 },
+        { quantity: 'forceRatio', op: 'gte', value: 6 },
+      ],
+      'yarim-kuvvet': [{ quantity: 'forceRatio', op: 'approx', value: 0.5, tolerance: 0.01 }],
+      'iki-atmosfer': [
+        { quantity: 'fluid', op: 'is', value: 'water' },
+        { quantity: 'absRatio', op: 'approx', value: 2, tolerance: 0.005 },
+      ],
+    };
+    const given: Record<string, SimParams> = {
+      'sayfa açılışı': { fluid: 'water', h: 6, a2: 2 },
+      'gösterinin sonu': { fluid: 'water', h: 6, a2: 0.2 },
+      'Dik çeperli depo': { fluid: 'water', h: 6, a2: 2 },
+      'Depo ve ince boru': { fluid: 'water', h: 12, a2: 0.2 },
+      'Geniş hazne': { fluid: 'water', h: 6, a2: 4 },
+      'Akaryakıt tankı': { fluid: 'gasoline', h: 8, a2: 2 },
+      'Sıra sende': { fluid: 'gasoline', h: 10, a2: 0.2 },
+      'quiz q2': { fluid: 'water', h: 8, a2: 0.5 },
+    };
+    for (const [name, state] of Object.entries(given)) {
+      const context = { ...state, ...hydrostaticSim.solve({ ...state }) };
+      for (const [id, conditions] of Object.entries(challenges)) {
+        expect(evaluateConditions(conditions, context), `${name} -> ${id}`).toBe(false);
+      }
+    }
+    // İlk görevin çözümleri iki sıvıda da aynıdır: 0,1 m², 8,2 ile 11,0 m arası (sıvı başına 29 durum).
+    const solutions = controlGrid().filter((state) =>
+      evaluateConditions(challenges['az-su-buyuk-kuvvet'] ?? [], { ...state, ...hydrostaticSim.solve({ ...state }) }),
+    );
+    expect(solutions).toHaveLength(58);
+    expect(new Set(solutions.map((state) => state.a2))).toEqual(new Set([0.1]));
+    expect(Math.min(...solutions.map((state) => state.h))).toBe(8.2);
+    expect(Math.max(...solutions.map((state) => state.h))).toBe(11);
   });
 
   it('bayraklar anlatılan durumlarda beklenen yöndedir', () => {
