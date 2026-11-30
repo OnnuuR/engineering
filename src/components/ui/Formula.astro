@@ -6,14 +6,51 @@ import { KATEX_OPTIONS } from '@/lib/math/katex-options';
 /**
  * Derleme anında KaTeX: istemciye yalnızca HTML + CSS gider, JavaScript gitmez.
  * Geçersiz LaTeX derlemeyi durdurur (throwOnError).
+ *
+ * `narrow` verilirse aynı formülün dar sütun yazımı da çıkar; hangisinin görüneceğine sütunun
+ * genişliği karar verir (kapsayıcı sorgusu). Görünmeyen yazım `display: none` ile ekran okuyucudan
+ * da çıkar: formül bir kez okunur.
  */
 interface Props {
   latex: string;
+  narrow?: string | undefined;
   display?: boolean;
 }
 
-const { latex, display = false } = Astro.props;
-const html = katex.renderToString(latex, { ...KATEX_OPTIONS, displayMode: display });
+const { latex, narrow, display = false } = Astro.props;
+const render = (source: string) => katex.renderToString(source, { ...KATEX_OPTIONS, displayMode: display });
 ---
 
-<Fragment set:html={html} />
+{
+  narrow === undefined ? (
+    <Fragment set:html={render(latex)} />
+  ) : (
+    <div class="formula-switch">
+      <div class="wide" set:html={render(latex)} />
+      <div class="narrow" set:html={render(narrow)} />
+    </div>
+  )
+}
+
+<style>
+  .formula-switch {
+    container-type: inline-size;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  /* Telefonun metin sütunu (360 px'te 294 px, 320 px'te 254 px) 20rem'den dardır: dar yazım
+     telefonda, tek satırlık yazım daha geniş ekranda görünür. `narrow`, tek satırı 20rem'e
+     sığmayan formül için yazılır. */
+  @container (width < 20rem) {
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: block;
+    }
+  }
+</style>

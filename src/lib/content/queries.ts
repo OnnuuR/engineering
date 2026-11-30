@@ -150,7 +150,8 @@ export async function getConceptIndex(): Promise<Map<string, ConceptListing & { 
  */
 export function conceptLatex(concept: Concept): string[] {
   const { formulas, derivation, worked } = concept.data;
-  return [...[...formulas, ...derivation, ...worked.steps].flatMap((item) => item.latex ?? []), concept.body ?? ''];
+  const steps = [...derivation, ...worked.steps].flatMap((step) => [step.latex, step.latexNarrow]);
+  return [...formulas.map((formula) => formula.latex), ...steps, concept.body ?? ''].filter((latex) => latex !== undefined);
 }
 
 export interface ConceptPage {

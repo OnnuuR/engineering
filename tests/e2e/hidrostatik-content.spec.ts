@@ -288,6 +288,24 @@ test('tahmin sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', a
   await expect(page.locator('[data-application="ince-boru"]')).toContainText(/3\sm × 3\sm tavanda bu yaklaşık 353\skN/);
 });
 
+for (const width of [320, 360, 1280]) {
+  test(`${width} px: türetimin ve çözümlü örneğin formülleri kutularına sığar`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(PAGE);
+    for (const step of await page.locator('#turetim details').all()) await step.evaluate((node) => ((node as HTMLDetailsElement).open = true));
+    const formulas = await page.locator('#turetim .katex-display, #ornek .katex-display').evaluateAll((nodes) =>
+      nodes
+        .filter((node) => node.checkVisibility())
+        .map((node) => ({ text: node.querySelector('.katex-mathml annotation')?.textContent ?? '', box: node.clientWidth, content: node.scrollWidth })),
+    );
+    // Her formül bir kez görünür: dar yazımı olanlar telefonda iki satır, geniş ekranda tek satırdır.
+    expect(formulas).toHaveLength(9);
+    for (const formula of formulas) expect(formula.content, formula.text).toBeLessThanOrEqual(formula.box);
+    const twoLine = formulas.filter((formula) => formula.text.includes('aligned'));
+    expect(twoLine).toHaveLength(width < 1000 ? 3 : 0);
+  });
+}
+
 test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', async ({ page }) => {
   await page.goto(PAGE);
   const sources = page.locator('article > footer ul li');

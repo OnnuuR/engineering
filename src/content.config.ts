@@ -122,6 +122,17 @@ const condition = z.union([
 /** Quiz maddesinin ve görevden önceki tahmin sorusunun seçeneği. Etiket düğmenin içinde satır kırar. */
 const choiceOption = z.strictObject({ id: z.string(), label: prose() });
 
+/**
+ * Türetimin ve çözümlü örneğin bir adımı. `latexNarrow`: telefonda tek satıra sığmayan formülün
+ * iki satırlık yazımı (ör. `aligned` ile "=" altında hizalı). Dar sütunda o, geniş sütunda
+ * `latex` görünür; ikisi aynı formüldür.
+ */
+const formulaStep = z
+  .strictObject({ title: z.string(), latex: z.string().optional(), latexNarrow: z.string().optional(), text: prose() })
+  .refine((step) => step.latexNarrow === undefined || step.latex !== undefined, {
+    message: 'latexNarrow yalnızca latex ile birlikte yazılır',
+  });
+
 const challenge = z.strictObject({
   id: z.string(),
   goal: prose(160),
@@ -236,9 +247,7 @@ const concepts = defineCollection({
       .min(1),
     assumptions: z.array(prose()).min(1),
 
-    derivation: z
-      .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: prose() }))
-      .min(1),
+    derivation: z.array(formulaStep).min(1),
     /** "Nerede bozulur?": denklemin geçersiz olduğu durumlar */
     breaks: z.array(z.strictObject({ condition: prose(), why: prose() })).min(1),
 
@@ -261,9 +270,7 @@ const concepts = defineCollection({
     worked: z.strictObject({
       title: z.string(),
       intro: prose(),
-      steps: z
-        .array(z.strictObject({ title: z.string(), latex: z.string().optional(), text: prose() }))
-        .min(2),
+      steps: z.array(formulaStep).min(2),
       /** İpuçları kaldırılmış ikinci örnek: öğrenci kendi çözer */
       faded: z.strictObject({
         title: z.string(),

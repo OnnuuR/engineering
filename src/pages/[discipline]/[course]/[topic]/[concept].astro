@@ -331,7 +331,7 @@ const jsonLd = JSON.stringify({
                     <span class="step-no">{index + 1}</span>
                     {step.title}
                   </summary>
-                  {step.latex && <Formula latex={step.latex} display />}
+                  {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
                   <p>{step.text}</p>
                 </details>
               </li>
@@ -435,7 +435,7 @@ const jsonLd = JSON.stringify({
             data.worked.steps.map((step) => (
               <li>
                 <h3>{step.title}</h3>
-                {step.latex && <Formula latex={step.latex} display />}
+                {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
                 <p set:html={live(step.text)} />
               </li>
             ))

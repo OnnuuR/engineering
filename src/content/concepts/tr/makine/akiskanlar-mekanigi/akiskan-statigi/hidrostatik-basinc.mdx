@@ -229,6 +229,7 @@ derivation:
       mesafedir; sıvının içinden izlenen yolun biçimi önemli değildir.
   - title: Tabandaki kuvvet ile ağırlık arasındaki fark
     latex: 'F - W = \rho g\,(h - h_1)\,(A_1 - A_2)'
+    latexNarrow: '\begin{aligned} F - W &= \rho g\,(h - h_1) \\ &\quad \times (A_1 - A_2) \end{aligned}'
     text: >-
       Simülasyondaki depo için F = ρghA₁ ve W = ρg[A₁h₁ + A₂(h − h₁)]. Farkları, gövdenin
       tavanı hizasındaki basınç ile yatay çeperin alanının çarpımıdır: tavan sıvıyı aşağı
@@ -340,9 +341,11 @@ worked:
       text: "F = {{rho}} × 9,81 m/s² × {{h}} × {{a1}} = {{force}}. Kısa yol: 1 kPa × 1 m² = 1 kN."
     - title: Sıvının ağırlığı
       latex: 'W = \rho g V = \rho g\,\bigl[A_1 h_1 + A_2\,(h - h_1)\bigr]'
+      latexNarrow: '\begin{aligned} W &= \rho g V \\ &= \rho g\,\bigl[A_1 h_1 + A_2\,(h - h_1)\bigr] \end{aligned}'
       text: "Hacim iki parçadır: gövde ({{a1}} × {{h1}}) ve üst bölüm ({{a2}} × {{hUpper}}). V = {{volume}}. W = {{rho}} × 9,81 m/s² × {{volume}} = {{weight}}; bu, {{mass}} sıvının ağırlığıdır."
     - title: Fark nerede?
       latex: 'F - W = \rho g\,(h - h_1)\,(A_1 - A_2)'
+      latexNarrow: '\begin{aligned} F - W &= \rho g\,(h - h_1) \\ &\quad \times (A_1 - A_2) \end{aligned}'
       text: "Gövdenin tavanı hizasında basınç {{pStep}} (gösterge), yatay çeperin alanı {{stepArea}}. Bu çepere gelen kuvvet: {{rho}} × 9,81 m/s² × {{hUpper}} × {{stepArea}} = {{stepForce}}. Bu, F ile W arasındaki farkın kendisidir. Oran F/W = {{forceRatio}}."
     - title: Yorum
       text: "Terazi {{weight}} gösterir, taban ise {{force}} taşır. Depo dik çeperliyse (A₂ = A₁) ikisi eşittir ve fark sıfırdır."
