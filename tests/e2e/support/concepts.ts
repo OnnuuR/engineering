@@ -167,7 +167,8 @@ export async function answerQuizWrongOf(page: Page, concept: ConceptFixture): Pr
  * dokunmadığı böyle ayırt edilir.
  */
 export async function markBuildTimeValuesOf(page: Page, concept: ConceptFixture): Promise<void> {
-  const written = new RegExp(`(data-live="${concept.liveProbe}">)[^<]*<`, 'g');
+  // Öznitelik listesi kimlikle bitmeyebilir (`data-live-guarded`).
+  const written = new RegExp(`(data-live="${concept.liveProbe}"[^>]*>)[^<]*<`, 'g');
   await page.route(
     (url) => url.pathname === concept.url,
     async (route) => {

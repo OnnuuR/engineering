@@ -188,7 +188,8 @@ describe('canlı metin', () => {
     const html = renderLiveText('Hız <b>{{v2}}</b> & basınç {{ p2 }}', venturiSim, q);
     expect(html).toBe(
       'Hız &lt;b&gt;<span class="live" data-live="v2">8,00 m/s</span>&lt;/b&gt; &amp; basınç ' +
-        '<span class="live" data-live="p2">20,0 kPa</span>',
+        // Boğaz basıncı, model geçersizken gerçek olmayan büyüklüklerdendir (`validity.affected`).
+        '<span class="live" data-live="p2" data-live-guarded>20,0 kPa</span>',
     );
   });
 

@@ -4,6 +4,8 @@
  * yalnızca bu sözleşmedeki kimliklerle (param/quantity id) konuşur. Böylece
  * pedagojik bileşenler simülasyondan bağımsız kalır.
  */
+import type { SimHighlight } from './terms';
+
 export type ParamValue = number | string | boolean;
 export type SimParams = Record<string, ParamValue>;
 export type SimQuantities = Record<string, number | boolean>;
@@ -59,10 +61,25 @@ export interface NumberRange {
   step: number;
 }
 
+/** Modelin geçerlilik bildirimi. Tanımlı değilse model her durumda geçerli sayılır. */
+export interface SimValidity {
+  /** Bayrak kimlikleri. Herhangi biri doğruysa model geçersizdir. */
+  invalidWhen: ReadonlyArray<string>;
+  /** Bayrak kimlikleri. Herhangi biri doğruysa sonuç imkânsız değil ama güvenilmezdir. */
+  doubtfulWhen: ReadonlyArray<string>;
+  /** Model geçersizken gerçek bir okuma olmayan büyüklükler; canlı metinde üstleri çizilir. */
+  affected: ReadonlyArray<string>;
+  /** Çözümlü örneğin başında, model geçersiz ya da şüpheliyken görünen not. */
+  note: string;
+}
+
 export interface SimDefinition {
   key: string;
   params: ReadonlyArray<ParamMeta>;
   quantities: Readonly<Record<string, QuantityMeta>>;
+  /** Görünümün öne çıkarabildiği terimler. Vurgusu olmayan simülasyon boş dizi verir. */
+  highlights: ReadonlyArray<SimHighlight>;
+  validity?: SimValidity;
   /** Kodun bildiği güvenli varsayılanlar; içerik bunları `sim.defaults` ile ezebilir. */
   defaults(): SimParams;
   /** Sayısal parametrenin o anki geçerli aralığı (başka parametrelere bağlı olabilir). */

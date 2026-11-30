@@ -11,9 +11,10 @@ import Formula from '@/components/ui/Formula.astro';
 import SourceRef from '@/components/ui/SourceRef.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
-import { getConceptPages, type ConceptPage } from '@/lib/content/queries';
+import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
 import { formatById, renderLiveText } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
+import { termKindsIn } from '@/lib/sim/terms';
 import type { SimParams } from '@/lib/sim/types';
 
 export const getStaticPaths = (async () => {
@@ -37,11 +38,13 @@ if (!data.sim) {
 // ---- simülasyon: iki durum derleme anında hesaplanır
 const simConfig = data.sim;
 const sim = getSim(simConfig.component);
-// Adaların ilk ziyarette açıldığı durum. Tahmin kapısı cevabı ele vermesin diye yalındır (düz boru).
+// Adaların ilk ziyarette açıldığı durum. Tahmin kapısı cevabı ele vermesin diye yalındır
+// (Bernoulli sayfasında düz boru).
 const simDefaults = sim.normalize(simConfig.defaults);
 // Statik metindeki canlı değerler ise gösterinin bittiği durumla yazılır. Varsayılan
-// durumda "kesit daralınca hız artar" anlatımının yanında giriş ve boğaz için aynı
-// sayılar, çözümlü örnekte de Δp = 0 dururdu; JS'siz okuyan ve arama motoru bunu görür.
+// durumda anlatım gösterinin sonucunu anlatırken sayılar henüz hiçbir şeyin değişmediği
+// durumu gösterirdi (Bernoulli sayfasında "kesit daralınca hız artar" cümlesinin yanında giriş
+// ve boğaz için aynı sayılar, çözümlü örnekte Δp = 0); JS'siz okuyan ve arama motoru bunu görür.
 // Kapı açılıp gösteri oynayana dek sayfa betiği bu değerleri değiştirmez, canlı quiz maddesi
 // de aynı durumu okur; sonrası canlıdır. Kapı önceki ziyarette cevaplandıysa laboratuvar
 // doğrudan bu durumda açılır: gösteri yeniden oynamaz, metin de yerinden oynamaz.
@@ -101,18 +104,11 @@ const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
 
 // ---- formül terimlerinin vurgu düğmeleri
 // Renkli terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve klavyeyle
-// odaklanamaz; aynı vurguyu gerçek düğmeler de yapar. Yalnızca bu sayfanın
-// formüllerinde geçen terimler için düğme çıkar (makrolar: src/lib/math/katex-options.ts).
-const HIGHLIGHT_TERMS = [
-  { kind: 'static', macro: '\\st', label: 'statik basınç' },
-  { kind: 'dynamic', macro: '\\dy', label: 'dinamik basınç' },
-  { kind: 'elevation', macro: '\\el', label: 'yükseklik' },
-] as const;
-const pageLatex = [
-  ...[...data.formulas, ...data.derivation, ...data.worked.steps].map((item) => item.latex ?? ''),
-  concept.body ?? '',
-].join('\n');
-const highlightTerms = HIGHLIGHT_TERMS.filter(({ macro }) => pageLatex.includes(`${macro}{`));
+// odaklanamaz; aynı vurguyu gerçek düğmeler de yapar. Düğmelerin adı simülasyonun
+// tanımından gelir (çizimin yanındaki "Vurgu: …" düğmesi de oradan okur) ve yalnızca bu
+// sayfanın formüllerinde geçen terimler için düğme çıkar (makrolar: src/lib/sim/terms.ts).
+const usedTerms = termKindsIn(conceptLatex(concept).join('\n'));
+const highlightTerms = sim.highlights.filter((term) => usedTerms.includes(term.kind));
 
 // ---- etiketler
 const LEVELS = ['Giriş', 'Temel', 'Orta', 'İleri'] as const;
@@ -271,24 +267,29 @@ const jsonLd = JSON.stringify({
     <section class="section" id="formul" aria-labelledby="formul-baslik">
       <div class="prose">
         <h2 id="formul-baslik">Formül</h2>
-        <p class="small muted">
-          Renkli bir terime dokun, sonra "Simülasyonda gör" ile çizime dön: aynı renkli öğe öne çıkar.
-        </p>
-        {/* Düğmeleri sayfa betiği açar (`hidden` kalkar) ve basılı durumu `aria-pressed` ile bildirir. */}
-        <div class="actions hl-toggles" role="group" aria-labelledby="vurgu-etiketi">
-          <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
-          {
-            highlightTerms.map(({ kind, label }) => (
-              <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" hidden>
-                {label}
-              </button>
-            ))
-          }
-        </div>
-        {/* Sayfa betiği açar. Grubun dışındadır: bir vurgu düğmesi değildir, basılı durumu yoktur. */}
-        <p class="hl-show" data-hl-show hidden>
-          <button type="button" class="button button--primary">Simülasyonda gör</button>
-        </p>
+        {
+          // Formüllerinde renkli terim olmayan sayfada vurgulanacak bir şey de yoktur.
+          highlightTerms.length > 0 && (
+            <>
+              <p class="small muted">
+                Renkli bir terime dokun, sonra "Simülasyonda gör" ile çizime dön: aynı renkli öğe öne çıkar.
+              </p>
+              {/* Düğmeleri sayfa betiği açar (`hidden` kalkar) ve basılı durumu `aria-pressed` ile bildirir. */}
+              <div class="actions hl-toggles" role="group" aria-labelledby="vurgu-etiketi">
+                <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
+                {highlightTerms.map(({ kind, label }) => (
+                  <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" hidden>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {/* Sayfa betiği açar. Grubun dışındadır: bir vurgu düğmesi değildir, basılı durumu yoktur. */}
+              <p class="hl-show" data-hl-show hidden>
+                <button type="button" class="button button--primary">Simülasyonda gör</button>
+              </p>
+            </>
+          )
+        }
         <div class="stack">
           {
             data.formulas.map((formula, index) => (
@@ -419,10 +420,7 @@ const jsonLd = JSON.stringify({
       <div class="prose">
         <h2 id="ornek-baslik">{data.worked.title}</h2>
         <p set:html={live(data.worked.intro)} />
-        <p class="notice model-note">
-          Bu ayarlarda model geçerli değil: aşağıdaki boğaz basıncı gerçek bir değer değil, denklemin geçerlilik
-          sınırının dışında verdiği sayıdır. Nedeni simülasyondaki uyarıda yazıyor.
-        </p>
+        {sim.validity && <p class="notice model-note">{sim.validity.note}</p>}
         <ol class="worked">
           {
             data.worked.steps.map((step) => (
@@ -865,24 +863,22 @@ const jsonLd = JSON.stringify({
   }
 
   /*
-   * Model geçersizken (kavitasyon, sıfırın altında mutlak basınç) boğaz basıncına bağlı
-   * canlı değerler gerçek bir okuma değildir; sayfanın neresinde geçerlerse
-   * geçsinler üstleri çizilir. Öznitelikleri sayfa betiği (`concept-page.ts`)
-   * simülasyon durumuna göre açıp kapatır: `data-model-invalid` değerleri çizer,
-   * `data-model-doubtful` (geçersiz ya da Ma > 0,3) çözümlü örnekteki notu açar.
-   * Soluklaştırma yok: üstü çizili değer de okunabilir kalmalı.
-   *
-   * Etkilenen büyüklükler şimdilik Venturi'ye özgüdür; ikinci simülasyonla
-   * birlikte simülasyon sözleşmesine taşınmalı.
+   * Model geçersizken (Venturi'de kavitasyon, sıfırın altında mutlak basınç) ondan etkilenen
+   * canlı değerler gerçek bir okuma değildir; sayfanın neresinde geçerlerse geçsinler
+   * üstleri çizilir. Hangi büyüklüklerin etkilendiğini simülasyon bildirir
+   * (`validity.affected`); `liveSpan` onları `data-live-guarded` ile işaretler.
+   * Öznitelikleri sayfa betiği (`concept-page.ts`) simülasyon durumuna göre açıp kapatır:
+   * `data-model-invalid` değerleri çizer, `data-model-doubtful` (geçersiz ya da şüpheli)
+   * çözümlü örnekteki notu açar. Soluklaştırma yok: üstü çizili değer de okunabilir kalmalı.
    */
-  [data-model-invalid] :global(:is([data-live='p2'], [data-live='deltaP'], [data-live='headDrop'])) {
+  [data-model-invalid] :global([data-live-guarded]) {
     text-decoration: line-through;
     text-decoration-color: var(--bad);
     text-decoration-thickness: 2px;
   }
 
   /* Çizgi yalnızca görseldir; ekran okuyucu aynı bilgiyi sözle alır (`.sr-only` ile aynı gizleme). */
-  [data-model-invalid] :global(:is([data-live='p2'], [data-live='deltaP'], [data-live='headDrop']))::after {
+  [data-model-invalid] :global([data-live-guarded])::after {
     content: ' (model geçersiz)';
     position: absolute;
     width: 1px;

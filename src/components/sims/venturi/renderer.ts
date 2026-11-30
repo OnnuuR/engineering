@@ -10,6 +10,7 @@ import {
   type VenturiInput,
   type VenturiResult,
 } from '@/lib/physics/venturi';
+import type { TermKind } from '@/lib/sim/terms';
 import { positionOf, type ChartScale } from './scale';
 
 /**
@@ -38,7 +39,7 @@ export interface Theme {
   bad: string;
 }
 
-export type Highlight = 'static' | 'dynamic' | 'elevation' | null;
+export type Highlight = TermKind | null;
 
 export interface Layout {
   width: number;

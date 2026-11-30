@@ -225,6 +225,19 @@ export const venturiSim: SimDefinition = {
     unphysical: { kind: 'flag', label: 'Model geçersiz', symbol: 'p₂,mutlak ≤ 0' },
     compressibilityWarning: { kind: 'flag', label: 'Sıkıştırılabilirlik uyarısı', symbol: 'Ma₂ > 0,3' },
   },
+  highlights: [
+    { kind: 'static', label: 'statik basınç' },
+    { kind: 'dynamic', label: 'dinamik basınç' },
+    { kind: 'elevation', label: 'yükseklik' },
+  ],
+  // Kavitasyonda ve mutlak sıfırın altında boğaz basıncı gerçek bir okuma değildir; ondan türeyen
+  // değerler de öyle. Ma > 0,3 iken sonuç imkânsız değil ama yanlıştır.
+  validity: {
+    invalidWhen: ['cavitating', 'unphysical'],
+    doubtfulWhen: ['compressibilityWarning'],
+    affected: ['p2', 'deltaP', 'headDrop'],
+    note: 'Bu ayarlarda model geçerli değil: aşağıdaki boğaz basıncı gerçek bir değer değil, denklemin geçerlilik sınırının dışında verdiği sayıdır. Nedeni simülasyondaki uyarıda yazıyor.',
+  },
   defaults: () => ({ ...DEFAULTS }),
   range(id, params) {
     return rangeFor(id, isFluidId(params.fluid) ? params.fluid : DEFAULTS.fluid);

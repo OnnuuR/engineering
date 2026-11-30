@@ -36,13 +36,17 @@ export function liveTokens(text: string): string[] {
  *
  * Bayraklar (doğru/yanlış) reddedilir: `formatQuantity` onları "—" yazar ve
  * metinde anlamsız bir tire kalır. MDX gövdesindeki `<Canli />` de buradan geçer.
+ *
+ * Model geçersizken gerçek bir okuma olmayan büyüklükler (`validity.affected`)
+ * `data-live-guarded` ile işaretlenir; sayfa stili o durumda üstlerini çizer.
  */
 export function liveSpan(sim: SimDefinition, quantities: SimQuantities, id: string): string {
   if (sim.quantities[id]?.kind === 'flag') {
     throw new Error(`${sim.key}: "${id}" bir bayrak (doğru/yanlış); metinde canlı değer olarak gösterilemez`);
   }
   const text = formatById(sim, quantities, id);
-  return `<span class="live" data-live="${escapeHtml(id)}">${escapeHtml(text)}</span>`;
+  const guarded = sim.validity?.affected.includes(id) ? ' data-live-guarded' : '';
+  return `<span class="live" data-live="${escapeHtml(id)}"${guarded}>${escapeHtml(text)}</span>`;
 }
 
 /**

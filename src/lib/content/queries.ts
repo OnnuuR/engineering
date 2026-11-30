@@ -144,6 +144,15 @@ export async function getConceptIndex(): Promise<Map<string, ConceptListing & { 
   return index;
 }
 
+/**
+ * Kavram sayfasındaki bütün LaTeX kaynakları. Terim makroları (`\st{…}`) bunlarda aranır:
+ * doğrulama "çizilmeyen terim renklendirilmiş mi?" diye, şablon "hangi vurgu düğmeleri gerekli?" diye bakar.
+ */
+export function conceptLatex(concept: Concept): string[] {
+  const { formulas, derivation, worked } = concept.data;
+  return [...[...formulas, ...derivation, ...worked.steps].flatMap((item) => item.latex ?? []), concept.body ?? ''];
+}
+
 export interface ConceptPage {
   concept: Concept;
   cards: Cards;
@@ -202,7 +211,7 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
       else seen.set(value, where);
     }
 
-    const errors = validateConcept(concept.data, cards?.data, {
+    const errors = validateConcept({ ...concept.data, latex: conceptLatex(concept) }, cards?.data, {
       topicIdFromPath: topicIdOf(concept.id),
       topicIdDeclared: concept.data.topic.id,
       topicConceptIds: topic?.data.concepts.map((c) => c.canonical_id) ?? [],

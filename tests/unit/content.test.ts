@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { findCycle, topologicalOrder } from '@/lib/content/graph';
 import { cardKey, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from '@/lib/content/paths';
 import {
+  termProblems,
   validateConcept,
   validateTaxonomy,
   type CardsForValidation,
@@ -9,6 +10,8 @@ import {
   type TaxonomyForValidation,
   type ValidationContext,
 } from '@/lib/content/validate';
+import type { SimDefinition } from '@/lib/sim/types';
+import { venturiSim } from '@/lib/sim/venturi.sim';
 
 const ID = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
 /** Hazır ayarlar her parametreyi verir (o anki duruma yama olarak uygulanırlar). */
@@ -45,6 +48,7 @@ function concept(overrides: Partial<ConceptForValidation> = {}): ConceptForValid
     },
     applications: [{ id: 'karburator', preset: 'venturimetre' }],
     misconceptions: [{ id: 'equal-transit-time' }],
+    latex: ['\\st{p} + \\dy{\\tfrac{1}{2}\\rho v^2} = \\text{sabit}', 'v_2 = v_1 \\, \\frac{A_1}{A_2}'],
     worked: {
       intro: 'Şu an v₂ = {{v2}}.',
       steps: [{ text: '{{v1}} × {{areaRatio}} = {{v2}}' }],
@@ -291,6 +295,28 @@ describe('validateConcept', () => {
     ]);
     expect(withItem({ id: 'x', type: 'numeric', prompt: '{{cavitating}} iken?', answer: { value: 1 } })).toEqual([
       expect.stringContaining(`quiz.x sorusundaki {{cavitating}}: ${flag}`),
+    ]);
+  });
+
+  it('formül, çizimin göstermediği bir terimi renklendiremez', () => {
+    // Renkli terim "simülasyonda aynı renkli öğe öne çıkar" sözünü verir; çizim o terimi
+    // göstermiyorsa vurgu düğmesi de çıkmaz ve terime dokunmak hiçbir şey yapmaz.
+    const pressureOnly: SimDefinition = { ...venturiSim, highlights: [{ kind: 'static', label: 'basınç' }] };
+    const latex = ['\\st{p} + \\el{\\rho g z}', '\\dy{q} + \\dy{q}'];
+    expect(termProblems(latex, venturiSim)).toEqual([]);
+    expect(termProblems(latex, pressureOnly)).toEqual([
+      'formüllerdeki "\\dy" terimi: venturi simülasyonu "dynamic" vurgusunu çizmiyor',
+      'formüllerdeki "\\el" terimi: venturi simülasyonu "elevation" vurgusunu çizmiyor',
+    ]);
+    expect(termProblems(['p + \\rho g z'], pressureOnly)).toEqual([]);
+  });
+
+  it('simülasyonu olmayan kavramda terim makrosu kullanılamaz', () => {
+    const plain = { ...concept(), tier: 'C' as const, sim: undefined, applications: [] };
+    const simless = cards({ quiz: [cards().quiz[0]!] });
+    expect(errorsOf({ ...plain, latex: ['p + \\rho g z'] }, simless)).toEqual([]);
+    expect(errorsOf({ ...plain, latex: ['\\st{p} + \\rho g z'] }, simless)).toEqual([
+      'formüllerdeki "\\st" terimi: kavramın simülasyonu yok',
     ]);
   });
 

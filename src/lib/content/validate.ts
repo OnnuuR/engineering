@@ -1,6 +1,7 @@
 import { conditionProblem, conditionQuantities, evaluateConditions, type Condition } from '@/lib/sim/conditions';
 import { liveTokens } from '@/lib/sim/display';
 import { getSim, hasSim } from '@/lib/sim/registry';
+import { TERM_MACROS, termKindsIn } from '@/lib/sim/terms';
 import type { NumberRange, ParamValue, SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
 import { findCycle } from './graph';
 
@@ -46,6 +47,8 @@ export interface ConceptForValidation {
   };
   applications: { id: string; preset?: string }[];
   misconceptions: Ref[];
+  /** Sayfadaki bütün LaTeX kaynakları: formüller, türetim ve örnek adımları, MDX gövdesi */
+  latex: string[];
   worked: {
     intro: string;
     steps: { text: string }[];
@@ -215,6 +218,8 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
     for (const token of liveTokens(text)) requireNumericQuantity(`${label} içindeki {{${token}}}`, sim, token, errors);
   }
 
+  errors.push(...termProblems(concept.latex, sim));
+
   requireParams('worked.faded.given', Object.keys(concept.worked.faded.given));
   checkUnique('worked.faded.fields', concept.worked.faded.fields.map((f) => f.id), errors);
   for (const field of concept.worked.faded.fields) {
@@ -223,6 +228,21 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
       requireSolvable(label, sim, concept.worked.faded.given, field.quantity, errors);
     }
   }
+}
+
+/**
+ * Formül, çizimin gösteremediği bir terimi renklendiremez: renkli terim "simülasyonda aynı
+ * renkli öğe öne çıkar" sözünü verir ve vurgu düğmesi yalnızca görünümün çizdiği terimler
+ * için vardır. Simülasyonu olmayan kavramda (`sim` yok) hiçbir terim makrosu kullanılamaz.
+ */
+export function termProblems(latex: ReadonlyArray<string>, sim: SimDefinition | null): string[] {
+  const drawn = new Set(sim?.highlights.map((highlight) => highlight.kind));
+  return termKindsIn(latex.join('\n'))
+    .filter((kind) => !drawn.has(kind))
+    .map((kind) => {
+      const reason = sim ? `${sim.key} simülasyonu "${kind}" vurgusunu çizmiyor` : 'kavramın simülasyonu yok';
+      return `formüllerdeki "${TERM_MACROS[kind]}" terimi: ${reason}`;
+    });
 }
 
 /** Değer, kaydırıcının adımlarından birine denk geliyor mu? (kayan nokta payıyla) */
@@ -364,8 +384,9 @@ export function validateConcept(
       sim = getSim(concept.sim.component);
       validateSim(concept, sim, errors);
     }
-  } else if (concept.tier !== 'C') {
-    errors.push(`sim: Katman ${concept.tier} kavramın simülasyonu olmalı`);
+  } else {
+    if (concept.tier !== 'C') errors.push(`sim: Katman ${concept.tier} kavramın simülasyonu olmalı`);
+    errors.push(...termProblems(concept.latex, null));
   }
 
   // --- kartlar

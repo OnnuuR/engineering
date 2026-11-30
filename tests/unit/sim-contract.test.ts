@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { conditionProblem, evaluateConditions, type Condition } from '@/lib/sim/conditions';
 import { liveSpan, renderLiveText } from '@/lib/sim/display';
 import { SIM_KEYS, getSim } from '@/lib/sim/registry';
+import { isTermKind } from '@/lib/sim/terms';
+import type { SimDefinition } from '@/lib/sim/types';
+import { modelState } from '@/lib/sim/validity';
 import { venturiSim } from '@/lib/sim/venturi.sim';
 
 /**
@@ -22,6 +25,60 @@ describe.each(SIM_KEYS)('%s: simülasyon sözleşmesi', (key) => {
       expect(param.kind, param.id).toBe('number');
       expect(sim.quantities[param.id]?.kind, param.id).not.toBe('flag');
       expect(solved[param.id], param.id).toBe(defaults[param.id]);
+    }
+  });
+
+  it('çözümün verdiği her büyüklük tanımlıdır, tanımlı her büyüklük de çözümde vardır', () => {
+    // Tanımsız büyüklük metinde biçimlendirilemez; çözümde olmayan tanım ise "—" yazar.
+    expect(Object.keys(sim.solve(defaults)).sort()).toEqual(Object.keys(sim.quantities).sort());
+  });
+
+  it('sayısal parametrelerin aralığı geçerlidir ve varsayılan değer kaydırıcının bir adımıdır', () => {
+    for (const param of sim.params) {
+      if (param.kind !== 'number') continue;
+      const { min, max, step } = sim.range(param.id, defaults);
+      expect(min, param.id).toBeLessThan(max);
+      expect(step, param.id).toBeGreaterThan(0);
+      const value = defaults[param.id] as number;
+      expect(value, param.id).toBeGreaterThanOrEqual(min);
+      expect(value, param.id).toBeLessThanOrEqual(max);
+      const steps = (value - min) / step;
+      expect(Math.abs(steps - Math.round(steps)), param.id).toBeLessThan(1e-9);
+    }
+  });
+
+  it('vurgulanabilen terimler sözlükten seçilir; tür ve ad yinelenmez', () => {
+    const kinds = sim.highlights.map((highlight) => highlight.kind);
+    const labels = sim.highlights.map((highlight) => highlight.label);
+    for (const kind of kinds) expect(isTermKind(kind), kind).toBe(true);
+    for (const label of labels) expect(label.trim()).not.toBe('');
+    expect(new Set(kinds).size).toBe(kinds.length);
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it('geçerlilik bildirimi yalnızca tanımlı bayraklara ve sayısal büyüklüklere başvurur', () => {
+    const { validity } = sim;
+    if (!validity) {
+      // Bildirim yoksa model her durumda geçerli sayılır.
+      expect(modelState(sim, sim.solve(defaults))).toBe('ok');
+      return;
+    }
+    const flags = [...validity.invalidWhen, ...validity.doubtfulWhen];
+    expect(flags.length).toBeGreaterThan(0);
+    for (const id of flags) expect(sim.quantities[id]?.kind, id).toBe('flag');
+    for (const id of validity.affected) {
+      expect(sim.quantities[id], id).toBeDefined();
+      expect(sim.quantities[id]?.kind, id).not.toBe('flag');
+    }
+    expect(validity.note.trim()).not.toBe('');
+
+    // Durum yalnızca bildirilen bayraklardan okunur; geçersizlik şüpheden önce gelir.
+    const lowered = { ...sim.solve(defaults), ...Object.fromEntries(flags.map((id) => [id, false])) };
+    expect(modelState(sim, lowered)).toBe('ok');
+    for (const id of validity.doubtfulWhen) expect(modelState(sim, { ...lowered, [id]: true }), id).toBe('doubtful');
+    for (const id of validity.invalidWhen) {
+      const raised = { ...lowered, [id]: true, ...Object.fromEntries(validity.doubtfulWhen.map((flag) => [flag, true])) };
+      expect(modelState(sim, raised), id).toBe('invalid');
     }
   });
 
@@ -56,11 +113,36 @@ describe('koşulun sağlanabilirliği', () => {
   });
 });
 
+describe('modelin geçerlilik durumu', () => {
+  it('Venturi: kavitasyon ve mutlak sıfırın altı geçersiz, Ma > 0,3 şüphelidir', () => {
+    const stateOf = (params: Parameters<SimDefinition['solve']>[0]) => modelState(venturiSim, venturiSim.solve(params));
+    expect(stateOf({})).toBe('ok');
+    // Boğazda vakum tek başına geçersizlik değildir.
+    expect(stateOf({ a2: 9 })).toBe('ok');
+    expect(stateOf({ a2: 5 })).toBe('invalid');
+    expect(stateOf({ fluid: 'oil', a2: 2, v1: 6 })).toBe('invalid');
+    expect(stateOf({ fluid: 'air', a2: 2, v1: 6 })).toBe('doubtful');
+  });
+
+  it('bildirimi olmayan simülasyon hangi bayrak kalkarsa kalksın geçerlidir', () => {
+    const { validity: _omitted, ...withoutValidity } = venturiSim;
+    expect(modelState(withoutValidity, venturiSim.solve({ a2: 5 }))).toBe('ok');
+  });
+});
+
 describe('canlı metinde bayrak', () => {
   it('bayrak büyüklük canlı değer olarak yazılamaz (metinde "—" kalırdı)', () => {
     const quantities = venturiSim.solve(venturiSim.normalize({}));
     expect(() => liveSpan(venturiSim, quantities, 'cavitating')).toThrow(/bir bayrak/);
     expect(() => renderLiveText('Kavitasyon: {{cavitating}}', venturiSim, quantities)).toThrow(/bir bayrak/);
     expect(liveSpan(venturiSim, quantities, 'v2')).toMatch(/^<span class="live" data-live="v2">2,00\sm\/s<\/span>$/);
+  });
+
+  it('model geçersizken gerçek olmayan büyüklükler işaretlenir, ötekiler işaretlenmez', () => {
+    const quantities = venturiSim.solve(venturiSim.normalize({}));
+    for (const id of ['p2', 'deltaP', 'headDrop']) {
+      expect(liveSpan(venturiSim, quantities, id), id).toMatch(new RegExp(`^<span class="live" data-live="${id}" data-live-guarded>`));
+    }
+    expect(renderLiveText('{{p2}} ve {{p1}}', venturiSim, quantities).match(/data-live-guarded/g)).toHaveLength(1);
   });
 });

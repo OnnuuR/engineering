@@ -11,6 +11,7 @@ import {
   userSetParams,
 } from '@/lib/sim/store';
 import type { SimParams } from '@/lib/sim/types';
+import { modelState } from '@/lib/sim/validity';
 
 /**
  * Kavram sayfasının ada dışı (statik HTML) kısımlarını simülasyona bağlar:
@@ -56,10 +57,11 @@ function start(root: HTMLElement): void {
       if (node.textContent !== text) node.textContent = text;
     }
     // Model geçerliliğini yitirdiğinde metindeki sayılar gerçek değildir; sayfa stili bu
-    // nitelikleri okuyup ilgili değerleri işaretler ve uyarı notunu gösterir.
-    const invalid = quantities.cavitating === true || quantities.unphysical === true;
-    root.toggleAttribute('data-model-invalid', invalid);
-    root.toggleAttribute('data-model-doubtful', invalid || quantities.compressibilityWarning === true);
+    // nitelikleri okuyup ilgili değerleri işaretler ve uyarı notunu gösterir. Hangi durumun
+    // geçersiz, hangisinin şüpheli olduğunu simülasyon bildirir (`validity`).
+    const state = modelState(sim, quantities);
+    root.toggleAttribute('data-model-invalid', state === 'invalid');
+    root.toggleAttribute('data-model-doubtful', state !== 'ok');
   };
   simQuantities.subscribe(renderLive);
   simGateOpen.listen(renderLive);

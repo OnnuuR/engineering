@@ -4,6 +4,7 @@
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
   import { setParam, simHighlight, simParams, simPinned, togglePin } from '@/lib/sim/store';
+  import { isTermKind } from '@/lib/sim/terms';
   import { VENTURI_A1_CM2, parseVenturiParams, toVenturiInput, venturiSim } from '@/lib/sim/venturi.sim';
   import {
     ParticleField,
@@ -71,14 +72,12 @@
   const result = $derived(solveVenturi(input));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
   const handle = $derived(layout ? handlePosition(layout, input) : null);
-  const highlight = $derived(
-    $simHighlight === 'static' || $simHighlight === 'dynamic' || $simHighlight === 'elevation'
-      ? ($simHighlight satisfies Highlight)
-      : null,
+  /** Depodaki vurgu, bu çizimin gösterebildiği bir terimse; değilse vurgu yok sayılır. */
+  const highlight = $derived<Highlight>(
+    isTermKind($simHighlight) && venturiSim.highlights.some((term) => term.kind === $simHighlight) ? $simHighlight : null,
   );
-  /** Sabitlenen terimin adı; formül bölümündeki vurgu düğmeleriyle aynı sözcükler. */
-  const PIN_LABELS: Record<string, string> = { static: 'statik basınç', dynamic: 'dinamik basınç', elevation: 'yükseklik' };
-  const pinnedLabel = $derived($simPinned === null ? undefined : PIN_LABELS[$simPinned]);
+  /** Sabitlenen terimin adı; formül bölümündeki vurgu düğmeleri de aynı tanımdan yazılır. */
+  const pinnedLabel = $derived(venturiSim.highlights.find((term) => term.kind === $simPinned)?.label);
   /** Vurgu düğmesi çizimin yanında: bir terim sabit ve simülasyon açık. */
   const pinned = $derived(pinnedLabel !== undefined && !locked);
   const animate = $derived(!locked && !reducedMotion && !paused);

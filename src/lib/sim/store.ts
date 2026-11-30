@@ -28,7 +28,7 @@ export const simContext = computed([paramsInternal, simQuantities], (params, qua
   ...quantities,
 }));
 
-/** Vurgulanan enerji terimi (formül ↔ çizim eşleşmesi): 'static' | 'dynamic' | 'elevation' | null */
+/** Vurgulanan terim türü (formül ↔ çizim eşleşmesi); türlerin sözlüğü `terms.ts` içindedir. */
 export const simHighlight = atom<string | null>(null);
 
 /**

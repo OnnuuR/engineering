@@ -1,20 +1,21 @@
 import type { KatexOptions } from 'katex';
+// Göreli yol: bu dosyayı `astro.config.ts` de yükler ve orada `@` takma adı henüz yoktur.
+import { TERM_MACROS } from '../sim/terms';
 
 /**
  * Derleme anında KaTeX ayarları. Hem MDX gövdesi (rehype-katex) hem de
  * ön bilgideki formüller (`Formula.astro`) aynı ayarları kullanır.
  *
- * Enerji terimi makroları formülü çizimle eşler: `\st{p}` statik basınç terimini
+ * Terim makroları formülü çizimle eşler: `\st{p}` statik basınç terimini
  * `data-hl="static"` ile işaretler; stil dosyası onu mavi yazar, terime
  * dokununca simülasyonda aynı renkli öğe vurgulanır (src/scripts/concept-page.ts).
+ * Makrolar terim sözlüğünden (src/lib/sim/terms.ts) türer.
  */
-const term = (name: string) => `\\htmlData{hl=${name}}{#1}`;
+const term = (kind: string) => `\\htmlData{hl=${kind}}{#1}`;
 
-export const KATEX_MACROS: Record<string, string> = {
-  '\\st': term('static'),
-  '\\dy': term('dynamic'),
-  '\\el': term('elevation'),
-};
+export const KATEX_MACROS: Record<string, string> = Object.fromEntries(
+  Object.entries(TERM_MACROS).map(([kind, macro]) => [macro, term(kind)]),
+);
 
 const HTML_COMMANDS = new Set(['\\htmlData']);
 
