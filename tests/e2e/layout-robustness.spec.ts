@@ -164,6 +164,38 @@ test.describe('yapışkan çubuklar', () => {
     });
   }
 
+  // Tarayıcı klavyeyle odaklanan kaydırıcıyı ortalar; çizim o sırada çubukların altına kayıyordu
+  // (1280x800'de yarısı). Öğrenci değiştirdiği değerin sonucunu görmeli.
+  for (const { width, height } of [
+    { width: 1280, height: 800 },
+    { width: 1024, height: 768 },
+  ]) {
+    for (const concept of CONCEPTS) {
+      test(`${concept.key}: ${width}x${height}: klavyeyle kaydırıcıya geçince çizim çubukların altında kalmaz`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(concept.url);
+        await islandsSettled(page);
+        await predictOn(page, concept);
+        const stage = page.locator('[data-sim-stage]');
+        for (let index = 0; index < concept.sliders.length; index++) {
+          // Kapıdan, çizim ekranın dışındayken başlanır: tarayıcı kaydırıcıya gitmek için kaydırır.
+          await page.locator('.gate').scrollIntoViewIfNeeded();
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          await page.locator('.gate button[aria-pressed="true"]').focus();
+          const target = slider(page, concept, index);
+          for (let step = 0; step < 40; step++) {
+            await page.keyboard.press('Tab');
+            if (await target.evaluate((element) => element === document.activeElement)) break;
+          }
+          await expect(target).toBeFocused();
+          await expect(target).toBeInViewport({ ratio: 1 });
+          const [top, bars] = await Promise.all([stage.evaluate((element) => element.getBoundingClientRect().top), stickyBottom(page)]);
+          expect(top, `${index + 1}. kaydırıcı odaktayken çizimin çubuk altında kalan kısmı (px)`).toBeGreaterThanOrEqual(bars);
+        }
+      });
+    }
+  }
+
   // Çubuklar yarı saydamdır; bulanıklık olmazsa altlarından kayan metin etiketlerine karışır.
   // Derleme, bildirimi tarayıcının tanımadığı önekli biçime indirgerse hesaplanan değer `none` olur.
   test('geniş ekranda yapışkan çubukların arkası bulanıktır', async ({ page }) => {

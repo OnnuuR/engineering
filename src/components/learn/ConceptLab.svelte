@@ -37,6 +37,10 @@
   const DEMO_DELAY_MS = 500;
   /** Çizimin en az bu kadarı görünüyorsa ekranda sayılır. */
   const DEMO_VISIBLE_RATIO = 0.6;
+  /** Tezgâhta klavyeyle odaklanabilen kontroller (sürükleme tutamacı sekme sırasında değildir). */
+  const FOCUSABLE = 'a[href], button, input, select, summary, textarea, [tabindex]:not([tabindex="-1"])';
+  /** Odaklanan kontrolün altında, ekranın alt kenarına kadar bırakılan pay [px]. */
+  const FOCUS_BOTTOM_GAP_PX = 16;
 
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
@@ -213,6 +217,42 @@
     });
     return () => pending.abort();
   }
+
+  /**
+   * Klavyeyle bir kaydırıcıya geçen tarayıcı, ekranda değilse onu ortalar; çizim o sırada geniş
+   * ekranda yapışkan çubukların altına kayıyordu (1280x800'de yarısı) ve öğrenci değiştirdiği
+   * değerin sonucunu göremiyordu. Çizimin altındaki her kontrole, çizimin üst kenarına kadar
+   * uzanan bir kaydırma payı (`scroll-margin-top`) verilir: odaklanınca tarayıcı çizimi de
+   * gösterir. Pay ekrandan büyükse tarayıcı onu yok sayar; bu yüzden ekranın kontrolü ve kaydırma
+   * payını (yapışkan çubuklar) aşmayan kısmı kadardır. Değerler yerleşim değiştikçe yeniden ölçülür.
+   */
+  function reserveStageAbove(bench: HTMLElement): void {
+    const stage = bench.querySelector('[data-sim-stage]');
+    if (!stage) return;
+    const stageTop = stage.getBoundingClientRect().top;
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const room = window.innerHeight - padding - FOCUS_BOTTOM_GAP_PX;
+    for (const control of bench.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+      const box = control.getBoundingClientRect();
+      const reach = box.top - stageTop;
+      // Kapalı bir bölümdeki (boyutsuz) ya da çizimin üstündeki kontrol pay almaz.
+      const margin = box.height > 0 && reach > 0 ? Math.max(0, Math.min(reach, room - box.height)) : 0;
+      control.style.scrollMarginTop = margin > 0 ? `${Math.round(margin)}px` : '';
+    }
+  }
+
+  $effect(() => {
+    const bench = benchEl;
+    if (!viewSettled || !bench) return;
+    const update = () => reserveStageAbove(bench);
+    const observer = new ResizeObserver(update);
+    observer.observe(bench);
+    addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      removeEventListener('resize', update);
+    };
+  });
 
   onMount(() => {
     const settled = viewPromise.then(tick, tick);
