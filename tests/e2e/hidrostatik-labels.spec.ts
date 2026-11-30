@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './support/test';
-import type { HydrostaticParams } from '@/lib/sim/hydrostatic.sim';
+import { hydrostaticSim, type HydrostaticParams } from '@/lib/sim/hydrostatic.sim';
 import { canvas, recordCanvas, recordedFrame, type Frame } from './support/canvas';
-import { openGateAfterDemo, setState, valueIn } from './support/hydrostatic';
+import { layoutOf, openGateAfterDemo, setState, valueIn } from './support/hydrostatic';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -70,6 +70,12 @@ function collisions(frame: Frame, height: number, grip: Rect): string[] {
   return found;
 }
 
+/** Farkı karşılayan çeperin tuvaldeki adı; F/W "1,00" yazılırken ve üst bölümde sıvı yokken farkın adı yoktur. */
+function wallNameIn(state: HydrostaticParams): string | undefined {
+  const quantities = hydrostaticSim.solve({ ...state });
+  return quantities.forceAboveWeight === true ? 'tavan' : quantities.forceBelowWeight === true ? 'basamak' : undefined;
+}
+
 /** Sayfayı duruma getirir ve o durumun çizildiği kareyi döndürür. */
 async function frameIn(page: Page, state: HydrostaticParams): Promise<Frame> {
   await setState(page, state);
@@ -122,6 +128,17 @@ for (const { width, height, compact } of [
         expect(texts, where).toEqual(expect.arrayContaining(['0', '12 m', state.fluid === 'water' ? 'Su' : 'Benzin']));
         expect(texts.includes('4'), where).toBe(!compact);
         expect(collisions(frame, stage.height, await gripOf(page)), where).toEqual([]);
+        if (compact) continue;
+        // Geniş sahnede farkın adı ve değeri, çeperin kuvveti varken her zaman yazılır ve W sütununun
+        // sol kenarından başlar: F sütununa ve altına girmez.
+        const name = wallNameIn(state);
+        const tag = frame.texts.find((item) => item.text === 'tavan' || item.text === 'basamak');
+        expect(tag?.text, where).toBe(name);
+        if (!name) continue;
+        const { weightBarX, baseY } = await layoutOf(page);
+        const value = frame.texts.find((item) => item.text === valueIn(state, 'stepForce') && item.top > baseY);
+        expect(value?.left, `${where}: farkın değeri`).toBeCloseTo(weightBarX, 6);
+        expect(tag?.left, `${where}: farkın adı`).toBeGreaterThan(weightBarX);
       }
     });
   }
