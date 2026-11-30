@@ -1,0 +1,16 @@
+title: Su çoksa ya da kap darsa basınç değişir
+claim: >-
+  Dipteki basınç su miktarına ve kabın şekline bağlıdır: geniş kapta su çoktur, basınç
+  büyüktür; dar boruda su sıkışır, basınç yine artar. Tersi de söylenir: ince borudaki bir
+  avuç su, altındaki büyük tankın basıncını değiştiremez.
+whyWrong: >-
+  Çeperler sıvıyı sıkıştırıp basınç biriktirmez; durgun sıvıda çeper yalnızca sıvının ona
+  uyguladığı basınca karşılık verir. Basıncı serbest yüzeyin yüksekliği belirler: 10 m
+  yüksekliğinde, 1 cm iç çaplı bir borudaki yaklaşık 0,8 litre su, tabanında 10 m
+  derinliğindeki bir gölle aynı basıncı yaratır: 98,1 kPa (gösterge).
+correct: >-
+  Aynı sıvıda, aynı derinlikte basınç aynıdır; kabın şekli yalnızca sıvının ağırlığının ne
+  kadarını çeperlerin taşıdığını belirler. Tasarımda sorulacak soru "ne kadar su var?" değil,
+  "serbest yüzey ne kadar yukarıda?" sorusudur.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 3: Basınç ve akışkan statiği."

@@ -1,0 +1,14 @@
+title: Basınç yalnızca aşağı doğru iter
+claim: >-
+  Su basıncı suyun ağırlığından gelir, ağırlık da aşağı doğrudur; o hâlde basınç tabana etkir,
+  yan çepere daha az etkir, bir tavanın alt yüzüne ise hiç etkimez.
+whyWrong: >-
+  Ağırlık bir kuvvettir ve yönü vardır; basınç skaler bir büyüklüktür: durgun akışkanda bir
+  noktadaki basınç her yönde aynıdır ve değdiği her yüzeye dik etkir. Yer altı suyu yükselince
+  boş bir gömülü tankın yerinden kalkması bunun sonucudur.
+correct: >-
+  Aynı derinlikteki bir noktada basınç, o noktadan geçen yüzey yatay da olsa düşey de olsa
+  aynıdır. Kaldırma kuvveti, cismin alt yüzündeki basıncın üst yüzündekinden büyük olmasından
+  doğar.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 3: Basınç ve akışkan statiği."

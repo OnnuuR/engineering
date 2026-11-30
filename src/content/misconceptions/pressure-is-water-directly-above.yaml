@@ -1,0 +1,15 @@
+title: Basınç, üstümdeki suyun ağırlığıdır
+claim: >-
+  Bir noktadaki basınç, tam üstünde duran suyun ağırlığından gelir. Bir çıkıntının ya da
+  tavanın altında, üstünde az su olan noktada basınç da azdır.
+whyWrong: >-
+  p = ρgh'deki h, noktanın üstündeki su yüksekliği değil, serbest yüzeyden ölçülen derinliktir;
+  ikisi ancak noktanın üstü serbest yüzeye kadar kesintisiz sıvıyla doluysa aynıdır. Aynı
+  yükseklikteki iki nokta arasında basınç farkı olsaydı su yana doğru ivmelenirdi: 6 m dolu
+  dar borulu depoda, üstünde yalnızca 1 m su bulunan taban köşesinde de basınç 58,86 kPa'dır
+  (gösterge).
+correct: >-
+  Kesintisiz, durgun, tek bir akışkanın içinde basınç yalnızca serbest yüzeyden olan derinliğe
+  bağlıdır; aynı yükseklikteki her noktada aynıdır.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 3: Basınç ve akışkan statiği."

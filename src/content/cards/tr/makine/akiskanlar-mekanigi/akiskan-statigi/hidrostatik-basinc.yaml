@@ -1,0 +1,135 @@
+sticky:
+  - id: s1
+    kind: scaling
+    text: "Derinlik 2 katına çıkarsa gösterge basıncı 2 katına çıkar; mutlak basınç çıkmaz: suda 10 m'de ≈ 2 atm, 20 m'de ≈ 3 atm. Depoyu genişletmek ya da daraltmak ise basıncı hiç değiştirmez."
+  - id: s2
+    kind: magnitude
+    text: "Su: her metre derinlik 9,81 kPa ekler; kabaca 10 m su ≈ 1 atm ≈ 1 bar. Daha hassas: 1 atm ≈ 10,33 m su ≈ 760 mm cıva; cıva suyun 13,6 katı yoğundur."
+  - id: s3
+    kind: mechanism
+    text: "Taban, üstündeki sıvının ağırlığını değil yüzeyindeki basıncı hisseder: F = ρghA. Dar borulu depoda F, sıvının ağırlığını aşar; farkı gövdenin tavanı karşılar, terazi yine ağırlığı gösterir."
+  - id: s4
+    kind: limit
+    text: "\"Aynı yükseklikte aynı basınç\" demeden önce üç soru: akışkan durgun mu, iki nokta aynı akışkanda mı, aralarında kesintisiz yol var mı? Her basınçta gösterge mi mutlak mı olduğunu belirt."
+
+flashcards:
+  - id: f1
+    front: Açık bir kapta serbest yüzeyden h kadar derindeki mutlak basınç nedir?
+    back: "p = atmosfer basıncı + ρgh. h, serbest yüzeyden ölçülen düşey derinliktir."
+  - id: f2
+    front: 1 atm basınç kaç metre su sütununa karşılık gelir?
+    back: "Yaklaşık 10,3 m: 101,325 kPa / (9,81 kPa/m). Kabaca 10 m su ≈ 1 atm ≈ 1 bar."
+  - id: f3
+    front: 1 atm kaç milimetre cıva sütununa eşittir?
+    back: "Yaklaşık 760 mm. Cıva sudan 13,6 kat yoğundur: 10,33 m / 13,6 ≈ 0,76 m."
+  - id: f4
+    front: Tabanları ve sıvı yükseklikleri aynı, şekilleri farklı kaplar aynı sıvıyla dolu. Taban basınçları eşit midir?
+    back: "Eşittir: taban basıncı yalnızca derinliğe ve yoğunluğa bağlıdır. Farklı olan, kaplardaki sıvının ağırlığıdır."
+  - id: f5
+    front: Dar borulu bir depoda sıvının tabana uyguladığı kuvvet, sıvının ağırlığından büyüktür. Aradaki fark nereden gelir?
+    back: "Gövdenin tavanından. Tavan hizasında basınç sıfır değildir: sıvı tavanı yukarı iter, tavan sıvıyı aynı kuvvetle aşağı bastırır. Fark = tavan hizasındaki basınç × tavan alanı."
+  - id: f6
+    front: Suda 10 m derinlikte mutlak basınç yaklaşık 2 atm'dir. 20 m'de yaklaşık kaç atm olur?
+    back: "Yaklaşık 3 atm. Her 10 m su yaklaşık 1 atm ekler; yüzeydeki 1 atm baştan vardır. 2 katına çıkan gösterge basıncıdır."
+  - id: f7
+    front: Kapalı bir vananın iki yanında, aynı yükseklikte iki nokta var; ikisi de suyun içinde. Basınçları eşit olmak zorunda mı?
+    back: "Hayır. Vana sıvının bağını keser. \"Aynı yükseklikte aynı basınç\" kuralı yalnızca aynı durgun sıvının kesintisiz bağlı bölgesinde geçerlidir."
+  - id: f8
+    front: Musluk açılıp boruda su akmaya başlayınca borudaki basınç hidrostatik değerinde kalır mı?
+    back: "Hayır. Hidrostatik bağıntı durgun akışkan içindir. Akışta basınç, hızlanma ve sürtünme nedeniyle düşer; Bernoulli denklemi ve enerji denklemi gerekir."
+
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Tabanları eşit üç kap aynı yüksekliğe kadar suyla dolu: biri dik çeperli, biri yukarı
+      doğru genişliyor, biri daralıyor. Her kabın tabanında bir basınç göstergesi, altında
+      darası alınmış bir terazi var. Hangisi doğrudur?
+    options:
+      - { id: a, label: "Göstergeler de teraziler de üç kapta aynı değeri gösterir" }
+      - { id: b, label: "Göstergeler aynı değeri gösterir; teraziler farklı değerler gösterir" }
+      - { id: c, label: "Göstergeler farklı değerler gösterir; teraziler aynı değeri gösterir" }
+      - { id: d, label: "En çok su olan kapta hem gösterge hem terazi en büyük değeri gösterir" }
+    correct: b
+    misconception: bottom-force-equals-weight
+    explanation: >-
+      Taban basıncı yalnızca su yüksekliğine bağlıdır; üç göstergede aynıdır. Terazi ise
+      kaptaki suyun ağırlığını tartar: genişleyen kapta en büyük, daralan kapta en küçük
+      değeri gösterir. Aradaki farkı kabın eğik ya da yatay çeperleri karşılar.
+  - id: q2
+    type: numeric
+    prompt: >-
+      Tabanı 2 m² olan bir deponun 1 m yüksekliğindeki gövdesine, kesiti 0,5 m² olan dik bir
+      üst bölüm bağlı. Depo tabandan 8 m yüksekliğe kadar suyla dolu; içinde 5,5 ton su var.
+      Su tabanı kaç kilonewtonla iter? (g = 9,81 m/s²)
+    answer: { quantity: force, given: { fluid: water, h: 8, a2: 0.5 } }
+    tolerance: 0.02
+    unit: kN
+    explanation: >-
+      F = ρghA₁ = 1000 × 9,81 × 8 × 2 = 156,96 kN. 5,5 ton suyun ağırlığı yaklaşık 54 kN'dur;
+      üst bölümün kesiti ve su miktarı soruda verildi ama hesaba girmez.
+  - id: q3
+    type: choice
+    prompt: >-
+      Gövdesi geniş, üstü dar borulu bir depo borunun ağzına kadar suyla dolu. K noktası
+      tabanda, borunun tam altında; L noktası yine tabanda ama gövdenin tavanının altında,
+      tam üstünde yalnızca 1 m su var. İki noktadaki basınç için hangisi doğrudur?
+    options:
+      - { id: a, label: "K'de daha büyük; üstünde daha uzun bir su sütunu var" }
+      - { id: b, label: "Eşit; ikisi de serbest yüzeyden aynı düşey derinlikte" }
+      - { id: c, label: "L'de daha büyük; tavan suyu sıkıştırır" }
+    correct: b
+    misconception: pressure-is-water-directly-above
+    explanation: >-
+      Durgun sıvıda aynı yükseklikteki bağlı noktaların basıncı eşittir; yoksa su K'den L'ye
+      doğru akardı. L'nin üstündeki eksik su sütununun yerini tavan tutar: suyu, o sütunun
+      uygulayacağı basınçla aşağı bastırır.
+  - id: q4
+    type: numeric
+    prompt: >-
+      Bir gölde 10 m derinlikte mutlak basınç yaklaşık 2 atm'dir. 30 m derinlikte mutlak
+      basınç yaklaşık kaç atm olur?
+    answer: { value: 3.9 }
+    tolerance: 0.05
+    unit: atm
+    misconception: gauge-reads-absolute
+    explanation: >-
+      Her 10 m su yaklaşık 1 atm ekler (98,1 kPa); yüzeydeki 1 atm baştan vardır: 1 + 3 ≈ 4 atm
+      (daha hassas değer 3,9). 3 katına çıkan gösterge basıncıdır: 1 atm'den 3 atm'ye.
+  - id: q5
+    type: choice
+    prompt: >-
+      Ağzına kadar su dolu kapalı bir tankın tavanına 6 m yüksekliğinde ince bir havalandırma
+      borusu bağlı. Dolum sırasında boru da tepesine kadar doluyor. Tasarımcı "Boruda 3 litre
+      su var, tankta 20 ton; etkisi ihmal edilir" diyor. Tank tabanındaki basınç için hangisi
+      doğrudur?
+    options:
+      - { id: a, label: "Haklı; basınç 3 litre suyun ağırlığının taban alanına bölümü kadar artar" }
+      - { id: b, label: "Haksız; basınç yaklaşık 59 kPa artar, borunun kesiti önemli değildir" }
+      - { id: c, label: "Haksız; su ince boruda sıkıştığı için basınç 59 kPa'dan da fazla artar" }
+    correct: b
+    misconception: vessel-shape-sets-pressure
+    explanation: >-
+      Serbest yüzey 6 m yükseldi: tankın her noktasında basınç ρg × 6 m = 1000 × 9,81 × 6 ≈
+      59 kPa artar; borunun inceliği sonucu değiştirmez. Tank tavanı hesaplanırken borunun
+      tepesine kadar dolu durum da göz önüne alınmalıdır.
+  - id: q6
+    type: choice
+    prompt: >-
+      Suyla dolu durgun bir tankta, 2 m derinlikte yan çepere takılı bir basınç göstergesi
+      19,62 kPa gösteriyor (gösterge basıncı). Aynı derinlikte, tankın içine uzanan yatay bir
+      rafın alt yüzüne, algılayıcı yüzü aşağı bakacak biçimde ikinci bir gösterge takılıyor.
+      İkinci gösterge kaç kPa gösterir?
+    options:
+      - { id: a, label: "0 kPa; su, rafın alt yüzüne basmaz" }
+      - { id: b, label: "19,62 kPa'dan az; basınç en çok aşağı doğru etkir" }
+      - { id: c, label: "19,62 kPa" }
+      - { id: d, label: "19,62 kPa'dan çok; raf suyu sıkıştırır" }
+    correct: c
+    misconception: pressure-pushes-only-down
+    explanation: >-
+      Durgun akışkanda bir noktadaki basınç her yönde aynıdır; göstergenin hangi yöne baktığı
+      gösterdiği değeri değiştirmez. Değişen yalnızca kuvvetin yönüdür: su yan çeperi yana,
+      rafın alt yüzünü yukarı iter.
+
+selfExplainPrompt: Dar borulu depoda su, tabanı kendi ağırlığından büyük bir kuvvetle nasıl itebiliyor? Bir cümleyle, kendi kelimelerinle yaz.
