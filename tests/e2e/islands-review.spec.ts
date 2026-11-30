@@ -142,6 +142,9 @@ test('odak her adımda yeni içeriğe geçer: cevap, sıradaki kart, bitiş baş
 test('kart ekrandayken saat geri alınsa da kayıt damgası kartın son kaydından ileridedir', async ({ page }) => {
   await openWithCards(page, 1);
   await answer(page, 'Tekrar');
+  // Not depoya yazılana dek beklenir. Saat ondan önce oynatılırsa sayaç notlanmamış kartı sayan
+  // eski ekranda zaten "1 kart" der; test ilerler, kuyruk geri alınmış saatle kurulur ve kart gelmez.
+  await expect(doneHeading(page)).toBeVisible();
   await page.clock.fastForward(2 * MINUTE);
   await expect(counter(page)).toContainText('Sırada 1 kart var');
 
