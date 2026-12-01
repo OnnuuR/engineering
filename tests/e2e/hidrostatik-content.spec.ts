@@ -139,7 +139,7 @@ test('iki uyarı da anlattığı durumda çıkar; fark yazılan oranda görünm�
   await expect(alerts(page)).toHaveCount(0);
 });
 
-test('hazır ayarların ve uygulama kartlarının andığı sayılar simülasyonun gösterdikleridir', async ({ page }) => {
+test('hazır ayarların andığı sayılar simülasyonun gösterdikleridir', async ({ page }) => {
   await openGateAfterDemo(page);
   const describedBy = async (name: string) =>
     text(page.locator(`[id="${await chip(page, name).getAttribute('aria-describedby')}"]`));
@@ -159,12 +159,11 @@ test('hazır ayarların ve uygulama kartlarının andığı sayılar simülasyon
     expect(reservoir, row).toContain(await text(readoutCells(page, row)));
   }
 
-  // "8 m benzinin taban basıncı 6 m suyunkiyle aynıdır: 58,86 kPa (gösterge)."
+  // "Benzin, 8 m. Taban basıncı 6 m suyunkiyle aynı": 58,86 kPa (gösterge).
   await chip(page, 'Akaryakıt tankı').click();
   await expect(page.locator('.segment.selected')).toHaveText('Benzin');
   await expect(readoutCells(page, 'Taban').nth(0)).toHaveText(/^8,0\sm$/);
   await expect(readoutCells(page, 'Taban').nth(1)).toHaveText(/^58,86\skPa$/);
-  await expect(page.locator('[data-application="hidrostatik-test"]')).toContainText(/8\sm benzinin taban basıncı 6\sm suyunkiyle aynıdır: 58,86\skPa/);
   // "Aynı yükseklikteki su üçte bir daha fazla basınç yapar": 78,48 / 58,86 = 4/3.
   await selectFluid(page, 'water');
   await expect(readoutCells(page, 'Taban').nth(1)).toHaveText(/^78,48\skPa$/);

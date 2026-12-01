@@ -74,6 +74,8 @@ test('hazır ayar, akışkanla birlikte verilen giriş basıncını korur (karb�
   await openGate(page);
   await page.locator('[data-application="karburator"] button').click();
   await expect(live(page, 'v2')).toHaveText('40,00 m/s');
+  // Kart "Gelişmiş" altındaki giriş basıncını açılıştakinden ayırır: değer görünsün diye bölüm açılır.
+  await expect(page.locator('.controls details')).toHaveAttribute('open', '');
   await expect(live(page, 'p2')).toHaveText('−950 Pa');
   await expect(page.getByText('Vakum.')).toBeVisible();
 });

@@ -182,42 +182,31 @@ applications:
     verdict: genuine
     preset: ince-boru
     description: >-
-      Dolu bir kabın üstüne bağlı ince borudaki su, hacmi ne kadar küçük olursa olsun,
-      yüksekliği kadar basınç ekler. Ağzına kadar dolu bir tankın 4 m'lik havalandırma borusu
-      taşana kadar dolarsa tank tavanına 39,24 kPa biner; 3 m × 3 m tavanda bu yaklaşık 353 kN
-      eder. Borudaki su 2 litre bile olmayabilir.
+      Dolu bir kabın üstündeki ince borudaki su, hacmi ne kadar küçük olursa olsun, yüksekliği
+      kadar basınç ekler. Ağzına kadar dolu bir tankın 4 m'lik havalandırma borusu da dolarsa tank
+      tavanına 39,24 kPa biner; 3 m × 3 m tavanda bu yaklaşık 353 kN eder.
   - id: su-kulesi
     title: Su kulesi
     verdict: genuine
     preset: genis-hazne
     description: >-
-      Şebeke basıncını haznenin hacmi değil, su yüzeyinin musluktan ne kadar yüksekte olduğu
-      belirler. 30 m yükseklik, akış yokken musluklarda yaklaşık 294 kPa (2,9 bar) gösterge
-      basıncı verir. Hazne büyüdükçe basınç artmaz; yalnızca su daha uzun süre yeter.
+      Şebeke basıncını haznenin hacmi değil, su yüzeyinin musluktan yüksekliği belirler: 30 m,
+      akış yokken yaklaşık 294 kPa (2,9 bar) gösterge basıncı verir. Hazne büyüdükçe basınç
+      artmaz, yalnızca su daha uzun süre yeter.
   - id: baraj
     title: Baraj duvarı
     verdict: genuine
     description: >-
-      Duvara etkiyen basınç derinlikle doğrusal artar: 100 m derinlikte 981 kPa (gösterge).
-      Duvar bu yüzden tabana doğru kalınlaşır. Gölün kaç kilometre uzandığı hesaba girmez;
-      yalnızca duvarın önündeki su derinliği girer.
-  - id: hidrostatik-test
-    title: Depolama tankı ve hidrostatik test
-    verdict: genuine
-    preset: yakit-tanki
-    description: >-
-      Silindirik tankın çeperi en çok dipte zorlanır; alt sac sıraları bu yüzden daha kalındır.
-      Tank işletmeye alınmadan önce suyla doldurulup test edilir: su, akaryakıtların çoğundan
-      yoğun olduğu için test yükü işletme yükünden büyüktür. Simülasyonda 8 m benzinin taban
-      basıncı 6 m suyunkiyle aynıdır: 58,86 kPa (gösterge). Tabandaki basınç göstergesi aynı
-      bağıntıyla sıvı yüksekliğini verir: h = p/(ρg).
+      Duvara etkiyen basınç derinlikle doğrusal artar: 100 m derinlikte 981 kPa (gösterge); duvar
+      bu yüzden tabana doğru kalınlaşır. Gölün ne kadar uzandığı hesaba girmez, yalnızca duvarın
+      önündeki su derinliği girer.
   - id: acik-musluk
     title: Açık musluktaki basınç
     verdict: misattributed
     description: >-
       Kule yüksekliğinden hesaplanan ρgh, musluk kapalıyken ölçülen statik basınçtır. Musluk
-      açılınca basınç, borudaki sürtünme kayıpları ve suyun kazandığı hız kadar düşer. Aynı
-      hatta ikinci bir musluk açılınca basıncın düşmesini hidrostatik bağıntı açıklamaz.
+      açılınca basınç, borudaki sürtünme kayıpları ve suyun kazandığı hız kadar düşer; bunu
+      hidrostatik bağıntı açıklamaz.
 
 misconceptions:
   - bottom-force-equals-weight

@@ -470,13 +470,13 @@ test.describe('hareket azaltılmış', () => {
   test('"Simülasyonda göster" hazır ayarı yükler ve çizime götürür; görev saydırmaz', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
-    await page.locator('[data-application="hidrostatik-test"] button').click();
+    await page.locator('[data-application="ince-boru"] button').click();
     await expect(stage(page)).toBeInViewport({ ratio: 1 });
     await expect(bench(page)).toBeFocused();
-    await expect(page.locator('.segment.selected')).toHaveText('Benzin');
-    // Sıvı "Gelişmiş" altındadır: kart sıvıyı değiştirdiği için bölüm açılır.
-    await expect(page.locator('.controls details')).toHaveAttribute('open', '');
-    await expect(levelSlider(page)).toHaveValue('8');
+    await expect(levelSlider(page)).toHaveValue('12');
+    await expect(areaSlider(page)).toHaveValue('0.2');
+    // Kart sıvıyı değiştirmez: "Gelişmiş" kapalı kalır.
+    await expect(page.locator('.controls details')).not.toHaveAttribute('open');
     await expect(counter(page)).toHaveText('0 / 2');
   });
 
