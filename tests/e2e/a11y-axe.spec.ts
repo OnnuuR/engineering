@@ -227,9 +227,10 @@ for (const concept of CONCEPTS) {
       await page.goto(concept.url);
       await conceptReady(page);
       const fields = fadedFields(page);
-      // Üç ayrı durum üç ayrı alan ister.
+      // Üç durum: gösterilmiş cevap, sayı olmayan cevap, ipucu açık yanlış cevap. Son ikisi aynı
+      // alanda sırayla sınanır; iki alanlı sayfa da üçünü taşır.
       await expect(fields).toHaveCount(concept.fadedFields);
-      expect(concept.fadedFields).toBeGreaterThanOrEqual(3);
+      expect(concept.fadedFields).toBeGreaterThanOrEqual(2);
 
       // Birinci alan: iki yanlış denemeden sonra cevap gösterilir.
       const first = fields.first();
@@ -239,13 +240,15 @@ for (const concept of CONCEPTS) {
       await first.locator('.helpers .link').last().click();
       await expect(first.locator('input')).toHaveAttribute('readonly', '');
 
-      // İkinci alan: sayı olmayan cevap. Son alan: yanlış cevap, ipucu açık.
+      // Son alan: önce sayı olmayan cevap, sonra ipucu açıkken yanlış cevap.
       const last = fields.last();
-      await submit(fields.nth(1).locator('input'), 'abc');
+      await submit(last.locator('input'), 'abc');
+      await expect(last.locator('input')).toHaveAttribute('aria-invalid', 'true');
+      expect(await violations(page)).toEqual([]);
       await submit(last.locator('input'), '0');
       await last.locator('.helpers .link').first().click();
       await expect(last.locator('.hint')).toBeVisible();
-      await expect(page.locator('.faded input[aria-invalid="true"]')).toHaveCount(2);
+      await expect(page.locator('.faded input[aria-invalid="true"]')).toHaveCount(1);
       expect(await violations(page)).toEqual([]);
     });
 

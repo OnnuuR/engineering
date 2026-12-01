@@ -93,12 +93,12 @@ test('gösteri sonunda tavanın karşıladığı kuvvet 88,29 kN yazar; çözüm
   await expect(readoutCells(page, 'F/W')).toHaveText('4,00');
   await expect(readoutCells(page, 'Kütle m')).toHaveText(/^3\ston$/);
 
-  // Çözümlü örneğin "Fark nerede?" adımı aynı kuvveti çeperden hesaplar: 49,05 kPa × 1,8 m².
-  const fifth = page.locator('#ornek .worked > li').nth(4);
-  await expect(fifth).toContainText('Fark nerede?');
-  await expect(fifth.locator('[data-live="pStep"]')).toHaveText(/^49,05\skPa$/);
-  await expect(fifth.locator('[data-live="stepArea"]').first()).toHaveText(/^1,8\sm²$/);
-  await expect(fifth.locator('[data-live="stepForce"]')).toHaveText(/^88,29\skN$/);
+  // Çözümlü örneğin son adımı aynı ağırlığı, oranı ve farkı yazar.
+  const last = page.locator('#ornek .worked > li').nth(2);
+  await expect(last).toContainText('Ağırlık ve F/W');
+  await expect(last.locator('[data-live="weight"]')).toHaveText(/^29,43\skN$/);
+  await expect(last.locator('[data-live="forceRatio"]')).toHaveText('4,00');
+  await expect(last.locator('[data-live="stepForce"]')).toHaveText(/^88,29\skN$/);
 
   // Kapının açıklamasındaki sabit sayılar, simülasyonun bu durumda gösterdikleridir.
   const feedback = await text(page.locator('.gate .feedback'));
@@ -210,23 +210,19 @@ test('"Sıra sende": cevaplar modelden gelir; g = 10 ile bulunan sonuç kabul ed
   await faded.scrollIntoViewIfNeeded();
   await expect(inputs.first()).toBeEnabled();
 
-  // 750 × 9,81 × 10 = 73,575 kPa; g = 10 ile 75 kPa (%1,9 fazla) kabul edilir.
-  await inputs.nth(0).fill('75');
-  await inputs.nth(0).press('Enter');
-  await expect(faded.locator('ol > li').nth(0)).toContainText(/Doğru\. 73,58\skPa\./);
-
   // Kuvvet yerine benzinin ağırlığını (27,96 kN) yazan öğrenci geçmez.
-  await inputs.nth(1).fill('27,96');
-  await inputs.nth(1).press('Enter');
+  await inputs.nth(0).fill('27,96');
+  await inputs.nth(0).press('Enter');
   await expect(faded.getByText('Tutmadı.')).toBeVisible();
-  await inputs.nth(1).fill('147,15');
-  await inputs.nth(1).press('Enter');
-  await expect(faded.locator('ol > li').nth(1)).toContainText(/Doğru\. 147,15\skN\./);
+  // 750 × 9,81 × 10 × 2 = 147,15 kN; g = 10 ile 150 kN (%1,9 fazla) kabul edilir.
+  await inputs.nth(0).fill('150');
+  await inputs.nth(0).press('Enter');
+  await expect(faded.locator('ol > li').nth(0)).toContainText(/Doğru\. 147,15\skN\./);
 
-  await inputs.nth(2).fill('27.9');
-  await inputs.nth(2).press('Enter');
-  await expect(faded.locator('ol > li').nth(2)).toContainText(/Doğru\. 27,96\skN\./);
-  await expect(faded.locator('header .tag')).toHaveText('3 / 3');
+  await inputs.nth(1).fill('27.9');
+  await inputs.nth(1).press('Enter');
+  await expect(faded.locator('ol > li').nth(1)).toContainText(/Doğru\. 27,96\skN\./);
+  await expect(faded.locator('header .tag')).toHaveText('2 / 2');
 });
 
 test('quizin sabit maddeleri: kuvvet yerine ağırlık kabul edilmez; 4 atm ve 3,9 atm edilir', async ({ page }) => {
@@ -279,10 +275,10 @@ for (const width of [320, 360, 1280]) {
         .map((node) => ({ text: node.querySelector('.katex-mathml annotation')?.textContent ?? '', box: node.clientWidth, content: node.scrollWidth })),
     );
     // Her formül bir kez görünür: dar yazımı olanlar telefonda iki satır, geniş ekranda tek satırdır.
-    expect(formulas).toHaveLength(6);
+    expect(formulas).toHaveLength(5);
     for (const formula of formulas) expect(formula.content, formula.text).toBeLessThanOrEqual(formula.box);
     const twoLine = formulas.filter((formula) => formula.text.includes('aligned'));
-    expect(twoLine).toHaveLength(width < 1000 ? 2 : 0);
+    expect(twoLine).toHaveLength(width < 1000 ? 1 : 0);
   });
 }
 

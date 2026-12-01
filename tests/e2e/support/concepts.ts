@@ -346,7 +346,7 @@ export const HIDROSTATIK: ConceptFixture = {
     wrong: [/^Haklı; basınç/, /^Göstergeler de teraziler de/],
   },
   flashcards: 5,
-  fadedFields: 3,
+  fadedFields: 2,
   states: [
     {
       // Üst bölüm en geniş hâlinde: tuvaldeki en geniş depo ve "Basamak taşıyor" uyarısı.
