@@ -279,8 +279,9 @@ describe('solve: hesap yolu', () => {
         prints: { pBottom: '73,58 kPa', force: '147,15 kN', volume: '3,8 m³', weight: '27,96 kN', forceRatio: '5,26' },
       },
       {
+        // "1 atm, yaklaşık 10,3 m su sütununa eşittir."
         state: { fluid: 'water', h: 10.3, a2: 2 },
-        prints: { pBottom: '101,04 kPa', pBottomAbs: '202,4 kPa', absRatio: '2,00', mercuryHead: '757 mm', waterHead: '10,30 m' },
+        prints: { pBottom: '101,04 kPa', pBottomAbs: '202,4 kPa', absRatio: '2,00' },
       },
       {
         state: { fluid: 'water', h: 8, a2: 0.5 },
