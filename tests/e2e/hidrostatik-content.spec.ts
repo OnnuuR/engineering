@@ -285,13 +285,8 @@ for (const width of [320, 360, 1280]) {
 test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', async ({ page }) => {
   await page.goto(PAGE);
   const sources = page.locator('article > footer ul li');
-  await expect(sources).toHaveCount(5);
-  await expect(sources.locator('[lang="en"]')).toHaveText([
-    /^White, F\. M\. Fluid Mechanics\./,
-    /^Munson, B\. R\./,
-    /^Loverude, M\. E\./,
-    /^Besson, U\./,
-  ]);
+  await expect(sources).toHaveCount(3);
+  await expect(sources.locator('[lang="en"]')).toHaveText([/^White, F\. M\. Fluid Mechanics\./, /^Munson, B\. R\./]);
   await expect(sources.first()).toContainText('Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği');
   await expect(sources.first().locator('[lang]')).toHaveCount(0);
   // Yanılgı kartlarındaki İngilizce kaynak da etiketlidir.
