@@ -1,15 +1,13 @@
 title: Gösterge basıncı ile mutlak basınç aynıdır
 claim: >-
   Basınç göstergesinde gördüğüm değer akışkanın gerçek basıncıdır. 9 m derinlikte dalgıcın
-  üzerindeki toplam basınç, 3 m'dekinin 3 katıdır; ciğerindeki hava da üçte bir hacme iner.
+  üzerindeki toplam basınç, 3 m'dekinin 3 katıdır.
 whyWrong: >-
-  Basınç göstergesi gösterge basıncını (etkin basınç) gösterir: açık havada 0 gösterirken
-  mutlak basınç 101,325 kPa'dır. Suda 3 m derinlikte mutlak basınç 101,325 + 29,43 = 130,76 kPa,
-  9 m'de 101,325 + 88,29 = 189,62 kPa eder: mutlak basınçların oranı 3 değil 1,45'tir; 3 katına
-  çıkan yalnızca gösterge basıncıdır.
+  Gösterge, atmosfer basıncının üstünde kalan kısmı gösterir: açık havada 0 gösterirken mutlak
+  basınç 101,325 kPa'dır. Suda 3 m'de mutlak basınç 130,76 kPa, 9 m'de 189,62 kPa eder; oran 3
+  değil 1,45'tir.
 correct: >-
-  Mutlak basınç = gösterge basıncı + atmosfer basıncı. Gaz yasaları, buhar basıncı ve
-  kavitasyon hesapları mutlak basınç ister; iki yüzünde de atmosfer olan çeperlerde gösterge
-  basıncı kullanılır. Bir basınç değeri yazarken hangisi olduğunu belirt.
+  Mutlak basınç = gösterge basıncı + atmosfer basıncı. Bir basınç değeri yazarken hangisi olduğunu
+  belirt.
 sources:
   - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 3: Basınç ve akışkan statiği."

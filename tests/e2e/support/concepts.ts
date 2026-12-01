@@ -334,20 +334,18 @@ export const HIDROSTATIK: ConceptFixture = {
   // Gösteriden önce 117,72 kN, sonra 29,43 kN.
   liveProbe: 'weight',
   quiz: {
-    total: 6,
+    total: 4,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: /^Göstergeler aynı değeri gösterir/ }).click();
+      await quiz.getByRole('button', { name: /^Haksız; basınç yaklaşık 59\skPa artar/ }).click();
       // F = 156,96 kN; %2'lik pencere 153,82 ile 160,10 arasıdır.
       await submit(quizItem(page, 2).getByRole('textbox'), '157');
-      await quiz.getByRole('button', { name: /^Eşit; ikisi de/ }).click();
-      await submit(quizItem(page, 4).getByRole('textbox'), '3,9');
-      await quiz.getByRole('button', { name: /^Haksız; basınç yaklaşık 59\skPa artar/ }).click();
-      await quiz.getByRole('button', { name: /^19,62\skPa$/ }).click();
+      await submit(quizItem(page, 3).getByRole('textbox'), '3,9');
+      await quiz.getByRole('button', { name: /^Göstergeler aynı değeri gösterir/ }).click();
     },
-    wrong: [/^Göstergeler de teraziler de/, /^K'de daha büyük/, /^Haklı; basınç/, /^0\skPa$/],
+    wrong: [/^Haklı; basınç/, /^Göstergeler de teraziler de/],
   },
-  flashcards: 8,
+  flashcards: 5,
   fadedFields: 3,
   states: [
     {
