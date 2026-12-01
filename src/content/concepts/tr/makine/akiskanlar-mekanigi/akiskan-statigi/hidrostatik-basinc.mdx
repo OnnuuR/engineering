@@ -134,101 +134,47 @@ formulas:
     label: Gösterge basıncı
     latex: '\st{p_{\text{gösterge}}} = \st{p} - p_{\text{atm}} = \el{\rho g h}'
     note: >-
-      Atmosfer basıncının üstünde kalan kısım; etkin basınç da denir. Basınç göstergelerinin çoğu
-      bunu gösterir. Gaz hacmi, buhar basıncı ve kavitasyon hesaplarında mutlak basınç gerekir.
-  - id: two-points
-    label: Aynı sıvıda iki nokta
-    latex: '\st{p_2} - \st{p_1} = \el{\rho g\,(z_1 - z_2)}'
-    note: >-
-      z yukarı doğru ölçülür. Aynı sıvının kesintisiz bağlı bölgesinde aynı yükseklikteki
-      noktaların basıncı eşittir. Bernoulli denkleminin hızsız hâlidir: p + ρgz = sabit.
+      Atmosfer basıncının üstünde kalan kısım; basınç göstergelerinin çoğu bunu gösterir. Gaz
+      hacmi, buhar basıncı ve kavitasyon hesapları ise mutlak basınç ister.
   - id: bottom-force
     label: Yatay tabana etkiyen kuvvet
     latex: 'F = \st{p_{\text{gösterge}}}\,A = \el{\rho g h}\,A'
     note: >-
-      Atmosfer basıncı serbest yüzeye ve deponun dış yüzlerine de etkir; etkisi net kuvvette ve
-      terazide birbirini götürür. Bu yüzden gösterge basıncı kullanılır. Sıvının ağırlığı
-      W = ρgV'dir. Dik çeperli kapta F = W'dir; genelde F = W ancak kaptaki hacim A·h'ye eşitse
-      sağlanır.
-  - id: head
-    label: Basınç yükü
-    latex: '\el{h} = \frac{\st{p_{\text{gösterge}}}}{\rho g}'
-    note: >-
-      Basıncın sıvı sütunu yüksekliği olarak ifadesi. 1 atm ≈ 10,33 m su ≈ 760 mm cıva;
-      1 bar ≈ 10,2 m su.
+      Atmosfer basıncı deponun dış yüzlerine de etkir ve net kuvvette birbirini götürür; bu yüzden
+      gösterge basıncı kullanılır. Sıvının ağırlığı W = ρgV'dir; F ile W ancak kaptaki hacim A·h'ye
+      eşitse (örneğin dik çeperli kapta) eşittir.
 
 assumptions:
-  - Akışkan durgun (hiçbir parçası diğerine göre hareket etmiyor; kayma gerilmesi yok)
-  - Yoğunluk sabit (sıvılar; gazlarda yalnızca küçük yükseklik farklarında)
-  - Yerçekimi ivmesi sabit ve düşey (g = 9,81 m/s²)
-  - İki nokta aynı sıvının kesintisiz bağlı bölgesinde
+  - Sıvı durgun (hiçbir parçası diğerine göre hareket etmiyor)
+  - Yoğunluk sabit (sıvılarda; gazlarda yalnızca küçük yükseklik farklarında)
   - Serbest yüzeydeki basınç biliniyor (açık kapta atmosfer basıncı)
-  - Yüzey gerilimi ihmal ediliyor (milimetre çapındaki kılcal borular dışında)
 
 derivation:
-  - title: Durgun sıvıda küçük bir dilimin dengesi
-    latex: 'p\,A - (p + dp)\,A - \rho g\,A\,dz = 0'
-    text: >-
-      Sıvının içinde, çepere değmeyen, yan yüzleri düşey küçük bir dilim düşün: kesit alanı A,
-      kalınlığı dz; z yukarı doğru ölçülsün. Dilim ivmelenmiyor: alt yüzündeki basınç kuvveti,
-      üst yüzündeki basınç kuvveti ile dilimin ağırlığını dengeler. Yan yüzlerdeki basınç
-      kuvvetleri yataydır, düşey dengeye girmez; sıvı durgun olduğu için kayma gerilmesi de
-      yoktur.
-  - title: Sadeleştir
+  - title: İnce bir dilimin dengesi
     latex: '\frac{dp}{dz} = -\rho g'
     text: >-
-      Basınç yukarı çıkıldıkça azalır, aşağı inildikçe artar; suda metre başına 9,81 kPa.
-      A sadeleşti: sonuç dilimin büyüklüğüne bağlı değildir ve sıvının her noktasında
-      geçerlidir. Kabın şekli bu dengeye hiç girmedi.
-  - title: Yatay yönde basınç değişmez
-    latex: '\frac{\partial p}{\partial x} = \frac{\partial p}{\partial y} = 0'
-    text: >-
-      Yatay yönde dengelenecek ağırlık yoktur; aynı yükseklikteki bağlı noktaların basıncı
-      eşittir. Tavanın altındaki bir noktaya basıncı, tam üstündeki sıvı değil, yanındaki
-      sıvı iletir.
-  - title: Yoğunluk sabitken serbest yüzeyden aşağı integre et
+      Sıvının içinde kesiti A, kalınlığı dz olan yatay bir dilim düşün; z yukarı doğru ölçülsün.
+      Dilim ivmelenmediği için alttaki basınç kuvveti, üstteki basınç kuvvetini ve dilimin
+      ağırlığını dengeler: pA − (p + dp)A − ρgA dz = 0, buradan dp/dz = −ρg.
+  - title: Serbest yüzeyden aşağı integre et
     latex: '\st{p} = p_{\text{atm}} + \el{\rho g h}'
     text: >-
-      Sabit yoğunluk varsayımı burada girer. h, serbest yüzeyden noktaya kadar olan düşey
-      mesafedir; sıvının içinden izlenen yolun biçimi önemli değildir.
-  - title: Tabandaki kuvvet ile ağırlık arasındaki fark
-    latex: 'F - W = \rho g\,(h - h_1)\,(A_1 - A_2)'
-    latexNarrow: '\begin{aligned} F - W &= \rho g\,(h - h_1) \\ &\quad \times (A_1 - A_2) \end{aligned}'
-    text: >-
-      Simülasyondaki depo için F = ρghA₁ ve W = ρg[A₁h₁ + A₂(h − h₁)]. Farkları, gövdenin
-      tavanı hizasındaki basınç ile yatay çeperin alanının çarpımıdır: tavan sıvıyı aşağı
-      bastırır (A₂ < A₁) ya da basamak sıvıyı taşır (A₂ > A₁). Deponun bütünü için düşey
-      denge yine W'yi verir; terazi W'yi gösterir.
+      Yoğunluk sabitse basınç derinlikle doğrusal artar; yüzeyde p = p_atm'dir. h, serbest
+      yüzeyden noktaya kadar olan düşey derinliktir; kabın şekli hesaba hiç girmez.
 
 breaks:
   - condition: Sıvı akıyorsa
     why: >-
-      Musluk açılınca borudaki basınç hidrostatik değerin altına iner: sıvı hızlanır ve
-      sürtünme kayıp yaratır. Akan sıvıda Bernoulli denklemi ve enerji denklemi kullanılır;
-      hidrostatik bağıntı onların hızsız hâlidir.
+      Musluk açılınca borudaki basınç hidrostatik değerin altına iner: sıvı hızlanır ve sürtünme
+      kayıp yaratır. Akan sıvıda Bernoulli denklemi ve enerji denklemi kullanılır.
   - condition: Kap ivmeleniyorsa ya da dönüyorsa
     why: >-
-      Fren yapan tankerde ya da dönen kapta serbest yüzey eğilir; basınç yatay yönde de
-      değişir. Sıvı kaba göre durgunsa hesap yapılabilir, ama ivme terimleri eklenerek.
-  - condition: Yoğunluk sabit değilse (gazlar, çok derin su)
+      Fren yapan tankerde ya da dönen kapta serbest yüzey eğilir ve basınç yatay yönde de değişir.
+      Hesaba ivme terimleri eklenmelidir.
+  - condition: Yoğunluk sabit değilse (gazlar)
     why: >-
-      Gazın yoğunluğu basınçla değişir. Hava sabit yoğunluklu (1,2 kg/m³) olsaydı atmosfer
-      yaklaşık 8,6 km'de biterdi ve Everest'in zirvesi (yaklaşık 8,8 km) dışarıda kalırdı.
-      Küçük yüksekliklerde ise gazın payı ihmal edilir: 10 m hava sütunu yalnızca yaklaşık
-      118 Pa eder. Su da sıkışır, ama çok az (hacim modülü yaklaşık 2,2 GPa): 1000 m derinlikte
-      yoğunluk yaklaşık yüzde 0,45 artar ve sabit yoğunlukla hesaplanan basınç yalnızca
-      yüzde 0,2 kadar düşük kalır.
-  - condition: İki nokta aynı sıvının kesintisiz bağlı bölgesinde değilse
-    why: >-
-      Kapalı bir vana sıvının bağını keser: iki yandaki basınçlar birbirinden bağımsızdır.
-      Araya giren hava cebi ya da başka bir sıvı ise basıncı iletir, ama yol artık aynı sıvının
-      içinden geçmez: iki yanda aynı yükseklikteki noktaların basıncı eşit olmak zorunda
-      değildir. Hesap ara yüzeyden ara yüzeye, her tabakanın kendi yoğunluğuyla yapılır;
-      manometre hesabı buna dayanır.
-  - condition: Yüzeydeki basınç atmosfer basıncı değilse
-    why: >-
-      Kapalı ve basınçlandırılmış bir tankta (hidrofor) derinlik terimi aynıdır, ama başlangıç
-      değeri değişir: p = yüzeydeki basınç + ρgh. Simülasyon yalnızca üstü açık depoyu çözer.
+      Gazın yoğunluğu basınçla değişir; atmosferde basınç yükseklikle doğrusal azalmaz. Gazlarda
+      bağıntı yalnızca küçük yükseklik farklarında kullanılır.
 
 applications:
   - id: ince-boru

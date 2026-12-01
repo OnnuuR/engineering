@@ -290,10 +290,10 @@ for (const width of [320, 360, 1280]) {
         .map((node) => ({ text: node.querySelector('.katex-mathml annotation')?.textContent ?? '', box: node.clientWidth, content: node.scrollWidth })),
     );
     // Her formül bir kez görünür: dar yazımı olanlar telefonda iki satır, geniş ekranda tek satırdır.
-    expect(formulas).toHaveLength(9);
+    expect(formulas).toHaveLength(6);
     for (const formula of formulas) expect(formula.content, formula.text).toBeLessThanOrEqual(formula.box);
     const twoLine = formulas.filter((formula) => formula.text.includes('aligned'));
-    expect(twoLine).toHaveLength(width < 1000 ? 3 : 0);
+    expect(twoLine).toHaveLength(width < 1000 ? 2 : 0);
   });
 }
 
