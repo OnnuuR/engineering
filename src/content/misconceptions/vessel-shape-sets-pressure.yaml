@@ -1,7 +1,7 @@
 title: Su çoksa ya da kap darsa basınç değişir
 claim: >-
   Dipteki basınç su miktarına ve kabın şekline bağlıdır: geniş kapta su çoktur, dar boruda su
-  sıkışır; ikisinde de basınç büyür.
+  sıkışır; ikisinde de basınç büyür. İnce borudaki birkaç litre su ise basıncı değiştiremez.
 whyWrong: >-
   Çeper sıvıyı sıkıştırmaz, yalnızca sıvının ona uyguladığı basınca karşılık verir. 10 m
   yüksekliğinde, 1 cm iç çaplı bir borudaki yaklaşık 0,8 litre su, tabanında 10 m derinliğindeki

@@ -44,7 +44,7 @@ predict:
       feedback: >-
         Dar boru basıncı artırmaz: durgun sıvıda çeper basınç üretmez, yalnızca sıvının basıncına
         karşılık verir. Taban basıncı yalnızca su yüksekliğine ve yoğunluğa bağlıdır; sağdaki
-        tabanda da 58,86 kPa (gösterge), yani 117,72 kN'dur. Şaşırtıcı olan, bu kuvvetin sağdaki
+        tabanda da basınç 58,86 kPa (gösterge), kuvvet 117,72 kN'dur. Şaşırtıcı olan, bu kuvvetin sağdaki
         suyun ağırlığının 4 katı olmasıdır.
 
 sim:
@@ -140,8 +140,8 @@ formulas:
     label: Yatay tabana etkiyen kuvvet
     latex: 'F = \st{p_{\text{gösterge}}}\,A = \el{\rho g h}\,A'
     note: >-
-      Atmosfer basıncı deponun dış yüzlerine de etkir ve net kuvvette birbirini götürür; bu yüzden
-      gösterge basıncı kullanılır. Sıvının ağırlığı W = ρgV'dir; F ile W ancak kaptaki hacim A·h'ye
+      Atmosfer basıncı hem serbest yüzeye hem deponun dış yüzlerine etkir; net kuvvette bu iki etki
+      birbirini götürür, bu yüzden gösterge basıncı kullanılır. Sıvının ağırlığı W = ρgV'dir; F ile W ancak kaptaki hacim A·h'ye
       eşitse (örneğin dik çeperli kapta) eşittir.
 
 assumptions:
@@ -190,8 +190,8 @@ applications:
     verdict: genuine
     preset: genis-hazne
     description: >-
-      Şebeke basıncını haznenin hacmi değil, su yüzeyinin musluktan yüksekliği belirler: 30 m,
-      akış yokken yaklaşık 294 kPa (2,9 bar) gösterge basıncı verir. Hazne büyüdükçe basınç
+      Şebeke basıncını haznenin hacmi değil, su yüzeyinin musluktan yüksekliği belirler: 30 m'lik
+      yükseklik, akış yokken yaklaşık 294 kPa (2,9 bar) gösterge basıncı verir. Hazne büyüdükçe basınç
       artmaz, yalnızca su daha uzun süre yeter.
   - id: baraj
     title: Baraj duvarı
@@ -227,7 +227,7 @@ worked:
     - title: Ağırlık ve F/W
       latex: 'W = \rho g V = \rho g\,\bigl[A_1 h_1 + A_2\,(h - h_1)\bigr]'
       latexNarrow: '\begin{aligned} W &= \rho g V \\ &= \rho g\,\bigl[A_1 h_1 + A_2\,(h - h_1)\bigr] \end{aligned}'
-      text: "Hacim, gövde ({{a1}} × {{h1}}) ile üst bölümün ({{a2}} × {{hUpper}}) toplamıdır: V = {{volume}}, W = {{rho}} × 9,81 m/s² × {{volume}} = {{weight}}. Oran F/W = {{forceRatio}}. Aradaki {{stepForce}} yatay çepere biner: üst bölüm darsa tavana, genişse basamağa; dik çeperli depoda fark sıfırdır."
+      text: "Hacim, gövdenin ({{a1}} × {{h1}}) ve üst bölümün ({{a2}} × {{hUpper}}) hacimlerinin toplamıdır: V = {{volume}}. Ağırlık W = {{rho}} × 9,81 m/s² × {{volume}} = {{weight}}, oran F/W = {{forceRatio}}. Aradaki {{stepForce}} yatay çepere biner: üst bölüm darsa tavana, genişse basamağa; dik çeperli depoda fark sıfırdır."
   faded:
     title: Sıra sende
     prompt: >-
@@ -261,8 +261,8 @@ updated: 2026-12-01
 version: 2
 ---
 
-Yukarıdaki depoda sıvı yüksekliği <Canli id="h" />, tabandaki gösterge basıncı <Canli id="pBottom" />. Bu sayı yalnızca iki şeye bağlıdır: sıvının yoğunluğuna (<Canli id="rho" />) ve serbest yüzeyden ölçülen derinliğe, yani p = ρgh. Her metre derinlik basınca ρg ekler, şu an <Canli id="gradient" />; mavi üçgen bu doğrusal artışı gösterir. Üst bölümün kesitini (şu an <Canli id="a2" />) değiştir: depodaki sıvı (<Canli id="volume" />) değişir, mavi üçgen ise yerinden kıpırdamaz.
+Yukarıdaki depoda sıvı yüksekliği <Canli id="h" />, tabandaki gösterge basıncı <Canli id="pBottom" />. Bu sayı yalnızca iki şeye bağlıdır: sıvının yoğunluğuna (<Canli id="rho" />) ve serbest yüzeyden ölçülen derinliğe, yani p = ρgh. Basınç değdiği her yüzeyi dik iter ve aynı derinlikteki her noktada aynıdır. Her metre derinlik basınca ρg ekler, şu an <Canli id="gradient" />; mavi üçgen bu doğrusal artışı gösterir. Üst bölümün kesitini (şu an <Canli id="a2" />) değiştir: depodaki sıvı (<Canli id="volume" />) değişir, mavi üçgen ise yerinden kıpırdamaz.
 
-Paradoks buradan doğar. Sıvı tabanı <Canli id="force" /> ile itiyor, sıvının ağırlığı ise <Canli id="weight" />. Tabandaki kuvvet ρghA'dır: kesikli yeşil sütunun (<Canli id="columnVolume" />) ağırlığı kadardır, depoda o kadar sıvı olsa da olmasa da. Aradaki fark (<Canli id="stepForce" />) deponun yatay çeperindedir. Üst bölüm darsa tavan sıvıyı aşağı bastırır, genişse fazla sıvıyı basamak taşır. Terazi her durumda sıvının ağırlığını gösterir.
+Paradoks buradan doğar. Sıvı tabanı <Canli id="force" /> ile itiyor, sıvının ağırlığı ise <Canli id="weight" />. Tabandaki kuvvet ρghA'dır: kesikli yeşil sütunun (<Canli id="columnVolume" />) ağırlığı kadardır, depoda o kadar sıvı olsa da olmasa da. Aradaki farkı (<Canli id="stepForce" />) deponun yatay çeperi karşılar. Üst bölüm darsa tavan sıvıyı aşağı bastırır, genişse fazla sıvıyı basamak taşır. Terazi her durumda sıvının ağırlığını gösterir.
 
-Buraya kadarki basınçlar gösterge basıncıydı: atmosfer basıncının üstünde kalan kısım. Basınç göstergelerinin çoğu bunu ölçer; açık havada sıfır gösterirler. Mutlak basınç için yüzeydeki 101,325 kPa eklenir: tabanda şu an <Canli id="pBottomAbs" />. 1 atm, yaklaşık 10,3 m su sütununa eşittir. Derinliği iki katına çıkarmak gösterge basıncını da iki katına çıkarır, mutlak basıncı çıkarmaz.
+Buraya kadarki basınçlar gösterge basıncıydı: atmosfer basıncının üstünde kalan kısım. Basınç göstergelerinin çoğu bunu ölçer; açık havada sıfır gösterirler. Mutlak basınç için yüzeydeki atmosfer basıncı (1 atm = 101,325 kPa) eklenir: tabanda şu an <Canli id="pBottomAbs" />. 1 atm, yaklaşık 10,3 m su sütununa eşittir. Derinliği iki katına çıkarmak gösterge basıncını da iki katına çıkarır, mutlak basıncı çıkarmaz.

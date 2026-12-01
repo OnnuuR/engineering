@@ -3,9 +3,8 @@ claim: >-
   Kabın tabanına etkiyen kuvvet, kaptaki sıvının ağırlığına eşittir; sıvı, ağırlığından fazla
   bastıramaz.
 whyWrong: >-
-  Taban, sıvının ağırlığını değil kendi yüzeyindeki basıncı (ρgh) hisseder. Tabanı 2 m² olan,
-  1 m'den yukarısı 0,2 m² kesitli boruya dönüşen depoda 6 m su 29,43 kN ağırlığındadır ama
-  tabanı 117,72 kN ile iter.
+  Taban, sıvının ağırlığını değil kendi yüzeyindeki basıncı (ρgh) hisseder. Sıvının ağırlığından
+  fazlasını ya da eksiğini kabın yatay ve eğik çeperleri karşılar.
 correct: >-
   Tabandaki kuvvet F = ρghA, sıvının ağırlığı W = ρgV'dir; ikisi dik çeperli kapta eşittir,
   genelde eşit değildir. Kabın altındaki terazi her durumda W'yi gösterir.

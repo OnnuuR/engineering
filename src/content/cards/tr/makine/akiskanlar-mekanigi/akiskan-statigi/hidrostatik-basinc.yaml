@@ -4,10 +4,10 @@ sticky:
     text: "Basınç derinlikle doğrusal artar: suda her metre derinlik 9,81 kPa ekler."
   - id: s2
     kind: mechanism
-    text: "Tabandaki kuvvet ρghA'dır: borulu depoda 29,43 kN'luk su, tabanı 117,72 kN ile iter."
+    text: "Tabandaki kuvvet ρghA'dır, kabın şekline bağlı değildir: borulu depoda ağırlığı 29,43 kN olan su, tabanı 117,72 kN ile iter."
   - id: s3
     kind: magnitude
-    text: "Mutlak basınç, gösterge basıncına 101,325 kPa eklenerek bulunur; 1 atm yaklaşık 10,3 m su eder."
+    text: "Mutlak basınç, gösterge basıncına atmosfer basıncı (1 atm = 101,325 kPa) eklenerek bulunur; 1 atm yaklaşık 10,3 m su eder."
 
 flashcards:
   - id: f1
