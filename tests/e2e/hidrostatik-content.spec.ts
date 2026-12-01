@@ -189,7 +189,9 @@ test('metnin andığı kontroller ve çizim öğeleri söylenen yerdedir', async
   const halfTask = page.locator('.challenges ol > li').nth(1);
   await halfTask.getByRole('button', { name: '0,50 olarak kalırdı' }).click();
   await halfTask.getByRole('button', { name: 'İpucu' }).click();
-  await expect(halfTask.locator('.hint')).toContainText(/Sıvı yüksekliği 4,7\sm'nin altındaysa/);
+  await expect(halfTask.locator('.hint')).toContainText(
+    /Alçak depoda en geniş üst bölüm bile yetmez: sıvı yüksekliği 4,7\sm'nin altındaysa/,
+  );
 
   // Açıklama, çizimdeki renkleri adlarıyla anar.
   await expect(page.locator('.legend').getByRole('listitem')).toHaveText([

@@ -114,8 +114,9 @@ sim:
           Yoğunluk tabandaki kuvveti (ρghA₁) ve ağırlığı (ρgV) aynı oranda değiştirir; benzinle
           ikisi de dörtte bir azalır. Oranları F/W = A₁h/V yalnızca geometriye bağlıdır.
       hint: >-
-        Üst bölümü genişlet: depodaki sıvı, kesikli sütunun 2 katı olmalı. Sıvı yüksekliği
-        4,7 m'nin altındaysa önce onu artır; oran 0,50'ye tam oturmazsa yüksekliği bir adım değiştir.
+        Üst bölümü genişlet: depodaki sıvı, kesikli sütunun 2 katı olmalı. Alçak depoda en geniş üst
+        bölüm bile yetmez: sıvı yüksekliği 4,7 m'nin altındaysa önce onu artır, oran 0,50'ye tam
+        oturmazsa yüksekliği bir adım değiştir.
       conditions:
         - { quantity: forceRatio, op: approx, value: 0.5, tolerance: 0.01 }
       success: >-

@@ -329,7 +329,7 @@ describe('solve: hesap yolu', () => {
       controlGrid().filter((state) => evaluateConditions(CHALLENGES[id] ?? [], { ...state, ...hydrostaticSim.solve({ ...state }) }));
     const half = accepted('yarim-kuvvet');
     expect(new Set(half.map((state) => printed(solve(state), 'forceRatio')))).toEqual(new Set(['0,50']));
-    // İpucu "Sıvı yüksekliği 4,7 m'nin altındaysa önce onu artır" der.
+    // İpucu "en geniş üst bölüm bile yetmez: sıvı yüksekliği 4,7 m'nin altındaysa önce onu artır" der.
     expect(Math.min(...half.map((state) => state.h))).toBe(4.7);
   });
 
