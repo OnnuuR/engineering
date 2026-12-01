@@ -341,9 +341,9 @@ export const HIDROSTATIK: ConceptFixture = {
       // F = 156,96 kN; %2'lik pencere 153,82 ile 160,10 arasıdır.
       await submit(quizItem(page, 2).getByRole('textbox'), '157');
       await submit(quizItem(page, 3).getByRole('textbox'), '3,9');
-      await quiz.getByRole('button', { name: /^Göstergeler aynı değeri gösterir/ }).click();
+      await quiz.getByRole('button', { name: /^Göstergeler aynı, teraziler farklı/ }).click();
     },
-    wrong: [/^Haklı; basınç/, /^Göstergeler de teraziler de/],
+    wrong: [/^Haklı; artış/, /^Göstergeler de teraziler de/],
   },
   flashcards: 5,
   fadedFields: 2,

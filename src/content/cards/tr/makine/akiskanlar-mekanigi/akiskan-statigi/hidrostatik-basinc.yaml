@@ -30,14 +30,13 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Ağzına kadar su dolu kapalı bir tankın tavanına 6 m yüksekliğinde ince bir havalandırma
-      borusu bağlı. Dolum sırasında boru da tepesine kadar doluyor. Tasarımcı "Boruda 3 litre
-      su var, tankta 20 ton; etkisi ihmal edilir" diyor. Tank tabanındaki basınç için hangisi
-      doğrudur?
+      Ağzına kadar su dolu kapalı bir tankın tavanındaki 6 m'lik ince havalandırma borusu da
+      tepesine kadar doluyor. Tasarımcı "Boruda 3 litre su var, ihmal edilir" diyor. Tank
+      tabanındaki basınç için hangisi doğrudur?
     options:
-      - { id: a, label: "Haklı; basınç 3 litre suyun ağırlığının taban alanına bölümü kadar artar" }
-      - { id: b, label: "Haksız; basınç yaklaşık 59 kPa artar, borunun kesiti önemli değildir" }
-      - { id: c, label: "Haksız; su ince boruda sıkıştığı için basınç 59 kPa'dan da fazla artar" }
+      - { id: a, label: "Haklı; artış ihmal edilecek kadar küçüktür" }
+      - { id: b, label: "Haksız; basınç yaklaşık 59 kPa artar" }
+      - { id: c, label: "Haksız; dar boru suyu sıkıştırır, artış 59 kPa'dan fazladır" }
     correct: b
     misconception: vessel-shape-sets-pressure
     explanation: >-
@@ -46,20 +45,18 @@ quiz:
   - id: q2
     type: numeric
     prompt: >-
-      Tabanı 2 m² olan bir deponun 1 m yüksekliğindeki gövdesine, kesiti 0,5 m² olan dik bir
-      üst bölüm bağlı. Depo tabandan 8 m yüksekliğe kadar suyla dolu; içinde 5,5 ton su var.
-      Su tabanı kaç kilonewtonla iter? (g = 9,81 m/s²)
+      Tabanı 2 m² olan, yukarı doğru daralan bir depo 8 m yüksekliğe kadar suyla dolu; içinde
+      5,5 ton su var. Su tabanı kaç kN ile iter?
     answer: { quantity: force, given: { fluid: water, h: 8, a2: 0.5 } }
     tolerance: 0.02
     unit: kN
     explanation: >-
       F = ρghA₁ = 1000 × 9,81 × 8 × 2 = 156,96 kN. 5,5 ton suyun ağırlığı yaklaşık 54 kN'dur;
-      üst bölümün kesiti ve su miktarı soruda verildi ama hesaba girmez.
+      su miktarı soruda verildi ama hesaba girmez.
   - id: q3
     type: numeric
     prompt: >-
-      Bir gölde 10 m derinlikte mutlak basınç yaklaşık 2 atm'dir. 30 m derinlikte mutlak
-      basınç yaklaşık kaç atm olur?
+      Bir gölde 10 m derinlikte mutlak basınç yaklaşık 2 atm'dir. 30 m'de yaklaşık kaç atm olur?
     answer: { value: 3.9 }
     tolerance: 0.05
     unit: atm
@@ -71,13 +68,13 @@ quiz:
     type: choice
     prompt: >-
       Tabanları eşit üç kap aynı yüksekliğe kadar suyla dolu: biri dik çeperli, biri yukarı
-      doğru genişliyor, biri daralıyor. Her kabın tabanında bir basınç göstergesi, altında
-      darası alınmış bir terazi var. Hangisi doğrudur?
+      doğru genişliyor, biri daralıyor. Tabanlarında birer basınç göstergesi, altlarında darası
+      alınmış birer terazi var. Hangisi doğrudur?
     options:
-      - { id: a, label: "Göstergeler de teraziler de üç kapta aynı değeri gösterir" }
-      - { id: b, label: "Göstergeler aynı değeri gösterir; teraziler farklı değerler gösterir" }
-      - { id: c, label: "Göstergeler farklı değerler gösterir; teraziler aynı değeri gösterir" }
-      - { id: d, label: "En çok su olan kapta hem gösterge hem terazi en büyük değeri gösterir" }
+      - { id: a, label: "Göstergeler de teraziler de aynıdır" }
+      - { id: b, label: "Göstergeler aynı, teraziler farklıdır" }
+      - { id: c, label: "Göstergeler farklı, teraziler aynıdır" }
+      - { id: d, label: "En çok su olan kapta ikisi de en büyüktür" }
     correct: b
     misconception: bottom-force-equals-weight
     explanation: >-
