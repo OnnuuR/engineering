@@ -93,16 +93,16 @@ sim:
           19,62 kN eder. Borunun kesiti hesaba girmez. Eklenen 100 litre suyun ağırlığı ise
           yalnızca 0,98 kN'dur; aradaki farkı yine gövdenin tavanı karşılar.
       hint: >-
-        Kuvvet yalnızca sıvı yüksekliğiyle büyür; ağırlık ise üst bölümün kesitiyle de büyür.
-        Önce üst bölümü en ince hâline getir (0,1 m²), sonra sıvı yüksekliğini artır. Hacim
-        3 m³'ü geçerse yüksekliği biraz azalt.
+        Kuvvet yalnızca sıvı yüksekliğiyle büyür, ağırlık ise üst bölümün kesitiyle de büyür.
+        Üst bölümü en ince hâline (0,1 m²) getir, sonra sıvı yüksekliğini artır; hacim 3 m³'ü
+        geçerse biraz azalt.
       conditions:
         - { quantity: volume, op: lte, value: 3 }
         - { quantity: forceRatio, op: gte, value: 6 }
       success: >-
         3 m³'ü geçmeyen sıvı, tabanı ağırlığının en az 6 katı kuvvetle itiyor. Pascal'a atfedilen
         fıçı deneyinin özü budur: ince boruya eklenen her metre sıvı, borunun kesiti ne olursa
-        olsun, altındaki her yüzeye ρg × 1 m kadar basınç ekler; suda bu 9,81 kPa'dır.
+        olsun basınca ρg × 1 m ekler (suda 9,81 kPa).
       unlocks: ince-boru
     - id: yarim-kuvvet
       goal: Depoyu öyle ayarla ki sıvı, tabanı kendi ağırlığının yarısı kadar kuvvetle itsin (F/W = 0,50).
@@ -118,45 +118,14 @@ sim:
           Yoğunluk tabandaki kuvveti (ρghA₁) ve ağırlığı (ρgV) aynı oranda değiştirir; benzinle
           ikisi de dörtte bir azalır. Oranları F/W = A₁h/V yalnızca geometriye bağlıdır.
       hint: >-
-        F = W/2 demek, depodaki sıvının hacmi kesikli sütunun hacminin 2 katı demektir.
-        Üst bölümü genişlet: sütunun dışında kalan sıvı, içindeki kadar olsun. Sıvı yüksekliği
-        4,7 m'nin altındaysa önce onu artır: alçak depoda en geniş üst bölüm bile yetmez. Oran
-        0,50'ye tam oturmuyorsa sıvı yüksekliğini bir adım değiştir.
+        Üst bölümü genişlet: depodaki sıvı, kesikli sütunun 2 katı olmalı. Sıvı yüksekliği
+        4,7 m'nin altındaysa önce onu artır; oran 0,50'ye tam oturmazsa yüksekliği bir adım değiştir.
       conditions:
         - { quantity: forceRatio, op: approx, value: 0.5, tolerance: 0.01 }
       success: >-
-        Tabandaki kuvvet ağırlığın yarısı; öbür yarısını basamak taşıyor. Tahminini sına:
-        "Gelişmiş" altından benzini seç. Kuvvet de ağırlık da dörtte bir azalır, oran 0,50 kalır;
-        sonra suya geri dön.
+        Tabandaki kuvvet ağırlığın yarısı; öbür yarısını basamak taşıyor. Tahminini sınamak için
+        "Gelişmiş" altından benzini seç: kuvvet de ağırlık da dörtte bir azalır, oran 0,50 kalır.
       unlocks: su-kulesi
-    - id: iki-atmosfer
-      goal: Su ile, tabandaki mutlak basıncı atmosfer basıncının 2 katına çıkar. Deponun şekli sana kalmış.
-      short: "Su ile, mutlak basınç 2 atm"
-      ask:
-        prompt: "Önce tahmin et: suda 10,3 m derinlikte mutlak basınç 2 atm. 3 atm için kaç metreye inmek gerekir?"
-        options:
-          - { id: orantili, label: "Yaklaşık 15 m" }
-          - { id: iki-atm-su, label: "Yaklaşık 21 m" }
-          - { id: uc-atm-su, label: "Yaklaşık 31 m" }
-        correct: iki-atm-su
-        explanation: >-
-          Yüzeydeki 1 atm baştan vardır; 3 atm için suyun 2 atm eklemesi gerekir: 2 × 10,33 m ≈ 20,7 m.
-          15 m cevabı, mutlak basıncın derinlikle orantılı olduğunu varsayar; oysa yüzeydeki
-          1 atm derinlikle büyümez. 31 m cevabı ise 3 atm'nin hepsini suya yükler: gösterge
-          basıncını mutlak basınç sanmaktır.
-      hint: >-
-        Mutlak basınç = gösterge basıncı + 101,325 kPa. Mutlak basıncın 2 atm olması için
-        suyun 1 atm daha eklemesi gerekir: h = 101,325 kPa / (9,81 kPa/m) ≈ 10,3 m.
-        Çizimde mavi üçgenin ucu "1 atm" çizgisine değdiğinde oradasın.
-      conditions:
-        - { quantity: fluid, op: is, value: water }
-        # Bağıl 0,002: kabul edilen her durum oranı "2,00" yazar (yalnızca 10,3 m; 10,4 m "2,01" yazar).
-        - { quantity: absRatio, op: approx, value: 2, tolerance: 0.002 }
-      success: >-
-        Yaklaşık 10,3 m su: gösterge basıncı 1 atm, mutlak basınç 2 atm. Aynı basınç için
-        yaklaşık 760 mm cıva sütunu yeter; barometre bu sayıya dayanır. Üst bölümü daralt ya da genişlet:
-        sonuç değişmez.
-      unlocks: barometre
 
 formulas:
   - id: hydrostatic
@@ -300,14 +269,6 @@ applications:
       yoğun olduğu için test yükü işletme yükünden büyüktür. Simülasyonda 8 m benzinin taban
       basıncı 6 m suyunkiyle aynıdır: 58,86 kPa (gösterge). Tabandaki basınç göstergesi aynı
       bağıntıyla sıvı yüksekliğini verir: h = p/(ρg).
-  - id: barometre
-    title: Cıva barometresi
-    verdict: genuine
-    description: >-
-      Üstü havasız bir tüpteki cıva sütununu, çanaktaki cıvaya etkiyen atmosfer basıncı taşır:
-      101,325 kPa yaklaşık 760 mm cıva eder. Aynı ölçüm suyla yapılsaydı tüpün 10 m'den uzun
-      olması gerekirdi; cıva hem çok yoğun olduğu hem de buhar basıncı çok düşük olduğu için
-      seçilmiştir.
   - id: acik-musluk
     title: Açık musluktaki basınç
     verdict: misattributed

@@ -39,10 +39,6 @@ const CHALLENGES: Record<string, Condition[]> = {
     { quantity: 'forceRatio', op: 'gte', value: 6 },
   ],
   'yarim-kuvvet': [{ quantity: 'forceRatio', op: 'approx', value: 0.5, tolerance: 0.01 }],
-  'iki-atmosfer': [
-    { quantity: 'fluid', op: 'is', value: 'water' },
-    { quantity: 'absRatio', op: 'approx', value: 2, tolerance: 0.002 },
-  ],
 };
 
 describe('hydrostaticSim sözleşmesi', () => {
@@ -326,19 +322,14 @@ describe('solve: hesap yolu', () => {
   });
 
   it('yaklaşık hedefli görevi tamamlayan her durum hedefin kendisini yazar', () => {
-    // Yaklaşık hedefli görevlerde kabul edilen her durum hedefin kendisini yazar: "F/W = 0,50"
-    // diyen görev 0,51'de, "2 atm" diyen görev 2,01'de tamamlanmaz.
+    // Yaklaşık hedefli görevde kabul edilen her durum hedefin kendisini yazar: "F/W = 0,50"
+    // diyen görev 0,51'de tamamlanmaz.
     const accepted = (id: string) =>
       controlGrid().filter((state) => evaluateConditions(CHALLENGES[id] ?? [], { ...state, ...hydrostaticSim.solve({ ...state }) }));
     const half = accepted('yarim-kuvvet');
     expect(new Set(half.map((state) => printed(solve(state), 'forceRatio')))).toEqual(new Set(['0,50']));
-    // İpucu "4,7 m'nin altında en geniş üst bölüm bile yetmez" der.
+    // İpucu "Sıvı yüksekliği 4,7 m'nin altındaysa önce onu artır" der.
     expect(Math.min(...half.map((state) => state.h))).toBe(4.7);
-    const twoAtm = accepted('iki-atmosfer');
-    expect(new Set(twoAtm.map((state) => printed(solve(state), 'absRatio')))).toEqual(new Set(['2,00']));
-    // Tamamlanma iletisi "yaklaşık 10,3 m su" ve "yaklaşık 760 mm cıva" der; ekranda 757 mm yazar.
-    expect(new Set(twoAtm.map((state) => state.h))).toEqual(new Set([10.3]));
-    expect(new Set(twoAtm.map((state) => printed(solve(state), 'mercuryHead').replace('\u202f', ' ')))).toEqual(new Set(['757 mm']));
   });
 
   it('bayraklar anlatılan durumlarda beklenen yöndedir', () => {

@@ -192,17 +192,6 @@ test('metnin andığı kontroller ve çizim öğeleri söylenen yerdedir', async
   await halfTask.getByRole('button', { name: 'İpucu' }).click();
   await expect(halfTask.locator('.hint')).toContainText(/Sıvı yüksekliği 4,7\sm'nin altındaysa/);
 
-  // Üçüncü görevin ipucu çizimdeki "1 atm" çizgisini gösterir.
-  expect((await recordedFrame(page)).texts.map((item) => item.text)).toContain('1 atm');
-  // 10,3 m su: mutlak basınç 2 atm, cıva sütunu yaklaşık 760 mm (model 757 mm verir).
-  await levelSlider(page).fill('10.3');
-  await expect(live(page, 'mercuryHead')).toHaveText(/^757\smm$/);
-  await expect(live(page, 'absRatio')).toHaveText('2,00');
-  await expect(live(page, 'waterHead')).toHaveText(/^10,30\sm$/);
-  // "Üst bölümü daralt ya da genişlet: sonuç değişmez."
-  await areaSlider(page).fill('4.5');
-  await expect(live(page, 'absRatio')).toHaveText('2,00');
-
   // Açıklama, çizimdeki renkleri adlarıyla anar.
   await expect(page.locator('.legend').getByRole('listitem')).toHaveText([
     'mavi: basınç (koyu: yüksek, açık: düşük)',
@@ -269,7 +258,7 @@ test('quizin sabit maddeleri: ağırlık ve alansız basınç kabul edilmez; 4 a
   await expect(item(4).locator('.feedback')).toContainText('Doğru.');
 });
 
-test('tahmin sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', async ({ page }) => {
+test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', async ({ page }) => {
   await page.goto(PAGE);
   /** Kök metni, verilen bölümler çıkarılmış ve boşlukları tek tipe indirilmiş olarak. */
   const textWithout = (...selectors: string[]) =>
@@ -279,15 +268,10 @@ test('tahmin sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', a
       return (copy.textContent ?? '').replace(/\s+/g, ' ');
     }, selectors);
 
-  // Üçüncü görevin sorusu: 10,3 m'de 2 atm ise 3 atm kaç metrededir? Cevap (yaklaşık 21 m) ve
-  // seçeneklerin derinlikleri başka yerde geçmez; "3 atm" de geçmez.
+  // İlk görevin sorusu: boruya eklenen 1 m su tabandaki kuvveti ne kadar artırır? Cevabı
+  // (19,62 kN, yaklaşık 20 kN) yalnızca görevin açıklamasında geçer.
   const outsideTasks = await textWithout('.challenges');
-  expect(outsideTasks).not.toMatch(/\b(?:15|15,5|20|20,7|21|31) m\b/);
-  expect(outsideTasks).not.toMatch(/\b3 atm\b/);
-  // Gösterge basıncı yanılgısının kartı görevle aynı derinlikleri kullanmaz.
-  const gaugeCard = page.locator('#yanilgilar article', { hasText: 'Gösterge basıncı ile mutlak basınç aynıdır' });
-  await expect(gaugeCard).toContainText(/3\sm'dekinin 3\skatıdır/);
-  expect(await gaugeCard.textContent()).not.toMatch(/\b10(?:,3)?\sm\b/);
+  expect(outsideTasks).not.toMatch(/19,62 kN|\b20 kN\b/);
 
   // q2: 156,96 kN ("157" diye de yazılır). Uygulama kartı başka bir sayı verir.
   const outsideQuiz = await textWithout('.quiz');
@@ -330,10 +314,10 @@ test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz',
 });
 
 test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', async ({ page }) => {
-  // Kapı açık gelir: üç görevin tahmin sorusu da sayfadadır ("100 litre", "6 katı").
+  // Kapı açık gelir: iki görevin tahmin sorusu da sayfadadır ("100 litre", "6 katı").
   await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
   await page.goto(PAGE);
-  await expect(page.locator('.challenges .ask')).toHaveCount(3);
+  await expect(page.locator('.challenges .ask')).toHaveCount(2);
   const authored = await page.locator('[data-concept-root]').evaluate((root) => {
     const copy = root.cloneNode(true) as HTMLElement;
     for (const computed of copy.querySelectorAll('.live, .readout, .katex')) computed.remove();
@@ -351,13 +335,13 @@ test('sayfanın elle yazılmış metinlerinde uzun tire ve kısa tire yoktur', a
     JSON.stringify({
       [PAGE_ID]: {
         prediction: 'agirlik',
-        challenges: ['az-su-buyuk-kuvvet', 'yarim-kuvvet', 'iki-atmosfer'],
-        asks: { 'az-su-buyuk-kuvvet': 'agirlik', 'yarim-kuvvet': 'duser', 'iki-atmosfer': 'orantili' },
+        challenges: ['az-su-buyuk-kuvvet', 'yarim-kuvvet'],
+        asks: { 'az-su-buyuk-kuvvet': 'agirlik', 'yarim-kuvvet': 'duser' },
       },
     }),
   );
   await page.goto(PAGE);
-  await expect(page.locator('.challenges .success')).toHaveCount(3);
+  await expect(page.locator('.challenges .success')).toHaveCount(2);
   await finishQuiz(page);
 
   /**
