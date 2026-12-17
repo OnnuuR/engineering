@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './support/test';
 import { getSim } from '@/lib/sim/registry';
 import { BERNOULLI, CONCEPTS } from './support/concepts';
+import { openDoors } from './support/doors';
 
 /**
  * Kavram sayfası şablonunun, sayfa betiğiyle arasındaki sözleşme. Betik
@@ -20,6 +21,8 @@ const decorationOf = (page: Page, id: string) =>
 
 test('model geçersizken boğaz basıncına bağlı değerler çizilir ve çözümlü örnek uyarır', async ({ page }) => {
   await page.goto(BERNOULLI.url);
+  // Çözümlü örnek Derinleş'in kapısındadır; kapalı kapının içi erişilebilirlik ağacında yoktur.
+  await openDoors(page);
   const note = page.locator('#ornek .model-note');
 
   const worked = page.locator('#ornek .worked');
@@ -56,6 +59,8 @@ for (const concept of CONCEPTS) {
     // İşareti derleme anında `liveSpan` koyar; hangi büyüklüklerin etkilendiğini simülasyon bildirir.
     // Bildirimi olmayan simülasyonun sayfasında işaretli değer yoktur.
     await page.goto(concept.url);
+    // Canlı değerlerin bir kısmı çözümlü örnektedir (Derinleş).
+    await openDoors(page);
     const simKey = await page.locator('[data-concept-root]').getAttribute('data-sim');
     const affected = getSim(simKey ?? '').validity?.affected ?? [];
     const spans = await page

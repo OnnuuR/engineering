@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from './support/test';
 import { activate, CONCEPT, openGate, throatSlider } from './support/concept';
+import { openDoors } from './support/doors';
 
 /**
  * Kavram laboratuvarının erişilebilirliği: odak yönetimi, canlı bölgeler, kontrollere
@@ -56,6 +57,7 @@ test('görev sorusu: odak cevapta kalır, geri bildirim baştan beri var olan ca
 
 test('"Simülasyonda göster" odağı da simülasyona taşır', async ({ page }) => {
   await openGate(page);
+  await openDoors(page);
   await activate(page, cardButton(page, 'karburator'));
 
   // Kapı açıkken hedef, bölüm başlığı değil tezgâhtır: başlığın altında cevaplanmış kapı durur.
@@ -109,6 +111,8 @@ test('telefonda laboratuvarın kontrolleri en az 44 px yüksekliğindedir', asyn
   expect(targets.length).toBeGreaterThanOrEqual(15);
   expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
 
+  // "Sıra sende" Derinleş kapısındadır; kapalı kapının içi ölçülmez.
+  await openDoors(page);
   const faded = await heights(page.locator('.faded .link'));
   expect(faded.length).toBeGreaterThan(0);
   expect(Math.min(...faded)).toBeGreaterThanOrEqual(44);

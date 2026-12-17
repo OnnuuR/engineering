@@ -12,6 +12,7 @@ import {
   stickyBottom,
   type ConceptFixture,
 } from './support/concepts';
+import { openDoors } from './support/doors';
 import { applyWideText, enlargeText } from './support/wide-text';
 
 /**
@@ -33,11 +34,16 @@ async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> 
     .toBe(0);
 }
 
-/** Elle yazılmış, sayı ve birim taşıyan kısa metinler: özet kartları, varsayımlar, "Nerede bozulur?". */
-const authoredText = (page: Page): Promise<string> =>
-  page
-    .locator('#akilda-kalsin .card p, #formul .assumptions li, #turetim .breaks div')
+/**
+ * Elle yazılmış, sayı ve birim taşıyan kısa metinler: özet kartları, varsayımlar, "Nerede bozulur?".
+ * Son ikisi Derinleş'in türetim kapısındadır; kapılar önce açılır.
+ */
+async function authoredText(page: Page): Promise<string> {
+  await openDoors(page);
+  return page
+    .locator('#akilda-kalsin .card p, #turetim .assumptions li, #turetim .breaks div')
     .evaluateAll((nodes) => nodes.map((node) => node.textContent ?? '').join('\n'));
+}
 
 /**
  * Tekrar kuyruğuna vadesi gelmiş kartlar koyar ve ilk kartın arka yüzünü açar. Kartlar quiz
@@ -122,6 +128,7 @@ test.describe('yapışkan çubuklar', () => {
         await page.goto(concept.url);
         await islandsSettled(page);
         await predictOn(page, concept);
+        await openDoors(page);
         await enlargeText(page, percent);
 
         const { stops, covered } = await stopsUnderStickyBars(page);
@@ -160,6 +167,7 @@ test.describe('yapışkan çubuklar', () => {
       expect(padding).toBeGreaterThanOrEqual(bars + 5);
 
       await predictOn(page, concept);
+      await openDoors(page);
       const { stops, covered } = await stopsUnderStickyBars(page);
       expect(stops).toBeGreaterThan(30);
       expect(covered).toEqual([]);
@@ -381,7 +389,8 @@ test.describe('kavram sayfasının düzeni', () => {
       await page.goto(concept.url);
       const sections = await page.locator('article > section[id]').evaluateAll((nodes) => nodes.map((node) => node.id));
       // Özet kartları quizin üstünde dursaydı sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
-      expect(sections.slice(-3)).toEqual(['ornek', 'quiz', 'akilda-kalsin']);
+      // Çekirdek "Akılda kalsın" ile biter; ardından Derinleş gelir.
+      expect(sections.slice(-3)).toEqual(['quiz', 'akilda-kalsin', 'derinles']);
       const links = await page.locator('.toc a').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
       expect(links).toEqual(sections.map((id) => `#${id}`));
     });
@@ -419,7 +428,9 @@ test.describe('kavram sayfasının düzeni', () => {
 
   test('alt başlık, üstündeki kart yığınına ya da adım listesine yapışmaz', async ({ page }) => {
     await page.goto(BERNOULLI.url);
-    for (const selector of ['#formul .prose > h3', '#turetim .prose > h3']) {
+    // Türetim kapısında: diğer formüllerin kartlarından sonra "Türetim", adımlardan sonra "Varsayımlar".
+    await openDoors(page);
+    for (const selector of ['#turetim .prose > .stack + h3', '#turetim .prose > ol.steps + h3']) {
       const gap = await page.locator(selector).evaluate((heading) => {
         const previous = heading.previousElementSibling;
         if (!previous) throw new Error('alt başlıktan önce bir öğe olmalı');
@@ -431,6 +442,7 @@ test.describe('kavram sayfasının düzeni', () => {
 
   test('etiketler ve notlar olanı söyler', async ({ page }) => {
     await page.goto(BERNOULLI.url);
+    await openDoors(page);
     // Kart baştan beri açıktır; görev onu açmaz, yalnızca işaretler.
     await expect(page.locator('.unlocked-tag').first()).toHaveText('Görevde gördün');
     // "Ölçek" çizimin ölçeği, "büyüklük" de tablodaki nicelik için kullanılır; kart türleri onlarla karışmaz.
@@ -441,11 +453,13 @@ test.describe('kavram sayfasının düzeni', () => {
     expect(kinds).not.toContain('Ölçek');
     expect(kinds).not.toContain('Büyüklük');
     // Hakem uyarısı yazılım jargonu ("birim testli") kullanmaz ve etiketle aynı sözcüğü ("hakem") taşır.
-    const notice = page.locator('header .notice');
+    // Uyarı Kaynaklar kapısındadır; başlıktaki kısa etiket ona bağlanır.
+    await expect(page.locator('header .meta a[href="#hakem-notu"]')).toHaveText('Hakem bekliyor');
+    const notice = page.locator('#kaynaklar #hakem-notu');
     await expect(notice).toContainText('Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.');
     await expect(notice).toContainText('otomatik testlerle denetlenen fizik modelinden');
     // "Ma" ilk geçtiği yerde açılır: varsayım listesi kısaltmayı adıyla birlikte verir.
-    await expect(page.locator('#formul .assumptions')).toContainText('gazlarda Mach sayısı Ma');
+    await expect(page.locator('#turetim .assumptions')).toContainText('gazlarda Mach sayısı Ma');
     // Not üç ayrı durumda görünür; yalnızca ikisini sayan bir parantez yanlış nedeni gösterirdi.
     const note = page.locator('.model-note');
     await expect(note).toContainText('Nedeni simülasyondaki uyarıda yazıyor.');
@@ -500,6 +514,8 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
           await page.setViewportSize({ width, height });
           await page.goto(concept.url);
           await islandsSettled(page);
+          // Kapalı kapının içi belgenin genişliğine sayılmaz: bütün sayfa Derinleş açıkken ölçülür.
+          await openDoors(page);
           await enlargeText(page, percent);
           await expectNoSidewaysScroll(page, 'tahmin kapısı kapalı');
 
@@ -599,7 +615,11 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
           await expectNoSidewaysScroll(page, where);
           expect(await wordsBrokenInButtons(page), where).toEqual([]);
         };
-        await expectReadable('tahmin kapısı kapalı');
+        // İlk ziyaretteki sayfa: Derinleş kapıları kapalı, yalnızca özetleri çizilir.
+        await expectReadable('tahmin kapısı ve Derinleş kapıları kapalı');
+        // Kapalı kapının içi ölçülmez: kart düğmeleri ve "Sıra sende" de sınansın.
+        await openDoors(page);
+        await expectReadable('tahmin kapısı kapalı, Derinleş kapıları açık');
 
         // Kapı cevaplandı: görev soruları açık, "Gelişmiş" altındaki seçimler de görünür.
         await predictOn(page, concept);
@@ -659,6 +679,7 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
       await page.setViewportSize({ width, height });
       await page.goto(BERNOULLI.url);
       await islandsSettled(page);
+      await openDoors(page);
       // Cevaplanmamış kartlar da sütunlarından geniş değildir (sağ kenarda sayfa payı kalır).
       const column = await page.locator('.quiz').evaluate((quiz) => quiz.getBoundingClientRect().right);
       const cards = await page.locator('.quiz .items > li').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
@@ -685,17 +706,30 @@ test.describe('klavye', () => {
     test(`${concept.key}: Tab ile inen öğrenci "Sıra sende"nin ilk cevap alanına ulaşır`, async ({ page }) => {
       await page.goto(concept.url);
       await islandsSettled(page);
-      const first = page.locator('.faded').getByRole('textbox').first();
-      // Ada, ekrana girmeden canlanır: sayfa hiç kaydırılmadı.
+      // Kapalı kapının içi erişilebilirlik ağacında yoktur; alan rolüyle değil CSS ile bulunur.
+      const first = page.locator('.faded input').first();
+      // Ada, ekrana girmeden ve kapısı kapalıyken canlanır: sayfa hiç kaydırılmadı, kapı açılmadı.
       await expect(first).not.toBeInViewport();
       await expect(first).toBeEnabled();
 
-      let reached = false;
-      for (let presses = 0; presses < 150 && !reached; presses++) {
-        await page.keyboard.press('Tab');
-        reached = await page.evaluate(() => Boolean(document.activeElement?.closest('.faded')));
-      }
-      expect(reached).toBe(true);
+      /** Tab'a basar, odağın "Sıra sende"nin kapısının özetine ya da adanın içine varıp varmadığını söyler. */
+      const tabTo = async (where: 'summary' | 'faded'): Promise<boolean> => {
+        for (let presses = 0; presses < 150; presses++) {
+          await page.keyboard.press('Tab');
+          const at = await page.evaluate(() => {
+            const active = document.activeElement;
+            if (active?.closest('.faded')) return 'faded';
+            return active?.matches('#ornek > summary') ? 'summary' : null;
+          });
+          if (at === where) return true;
+        }
+        return false;
+      };
+      // Kapalı kapının içi sekme sırasında yoktur: öğrenci önce kapının özetine iner ve Enter ile açar.
+      expect(await tabTo('summary')).toBe(true);
+      await page.keyboard.press('Enter');
+      await expect(page.locator('#ornek')).toHaveAttribute('open', '');
+      expect(await tabTo('faded')).toBe(true);
       await expect(first).toBeFocused();
     });
   }
@@ -709,6 +743,7 @@ test.describe('klavye', () => {
         return `${style.outlineStyle} ${style.outlineWidth}`;
       }, selector);
 
+    await openDoors(page);
     const fadedField = page.locator('.faded').getByRole('textbox').first();
     await fadedField.scrollIntoViewIfNeeded();
     await expect(fadedField).toBeEnabled();

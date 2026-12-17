@@ -11,6 +11,7 @@ import {
   throatSlider,
 } from './support/concept';
 import { HIDROSTATIK } from './support/concepts';
+import { openDoors } from './support/doors';
 
 /**
  * Geri çağırma adaları (quiz ve "sıra sende"): cevap anının dondurulması, renkten bağımsız
@@ -148,6 +149,8 @@ test('sayısal madde: birim ve hata alana bağlıdır, hata canlı bölgeye yaz�
 
 test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap gösterilince de odak kaybolmaz', async ({ page }) => {
   await page.goto(CONCEPT);
+  // "Sıra sende" Derinleş'in çözümlü örnek kapısındadır.
+  await openDoors(page);
   const faded = page.locator('.faded');
   await faded.scrollIntoViewIfNeeded();
   const fields = faded.getByRole('textbox');
@@ -180,6 +183,7 @@ test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap göst
   // İki yanlıştan sonra "Cevabı göster" çıkar; düğme kalkınca odak yanındaki ipucu düğmesine geçer.
   // Alanların ikisi de çözüldü; "Sıra sende" kaydedilmez, sayfa yenilenince yeniden boştur.
   await page.reload();
+  await openDoors(page);
   await faded.scrollIntoViewIfNeeded();
   await expect(fields.first()).toBeEnabled();
   await submit(fields.nth(1), '5');

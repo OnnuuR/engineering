@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { BERNOULLI, CONCEPTS, islandsSettled, predictOn, stickyBottom } from './support/concepts';
+import { openDoors } from './support/doors';
 import { enlargeText } from './support/wide-text';
 
 /**
@@ -19,6 +20,8 @@ for (const concept of CONCEPTS) {
 
     test('klavyeyle geri gidilirken odak yapışkan çubukların altında kalmaz', async ({ page }) => {
       await predictOn(page, concept);
+      // Kapalı kapının içi sekme sırasında yoktur; dolaşma Derinleş'in içinden de geçsin.
+      await openDoors(page);
 
       // Sondan başa: tarayıcı her odaklanan öğeyi görünür alanın üst kenarına kaydırır.
       await page.locator('main a[href], main button').last().focus();
@@ -196,6 +199,8 @@ test.describe('adalar için ayrılan yer', () => {
 
     test('betiğin açacağı düğmeler görünmez (basılınca hiçbir şey yapmayan düğme kalmaz)', async ({ page }) => {
       await page.goto(BERNOULLI.url);
+      // Kartların düğmeleri Derinleş kapısındadır; kapalı kapıda her düğme zaten görünmez olurdu.
+      await openDoors(page);
       // `hidden` özniteliği, `display` veren `.button` sınıfına yenilmemeli.
       for (const selector of ['button[data-preset]', 'button[data-hl-toggle]']) {
         const buttons = page.locator(selector);

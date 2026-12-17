@@ -11,6 +11,7 @@ import {
   STORAGE_KEY,
   throatSlider,
 } from './support/concept';
+import { openDoors } from './support/doors';
 
 /**
  * Kavram laboratuvarının akışı: tahmin kapısı, gösteri, kartlardaki "Simülasyonda
@@ -49,6 +50,7 @@ test.describe('hareket azaltılmış', () => {
   test('kapı kapalıyken karttaki düğme ayarı uygulamaz; öğrenciyi tahmin kapısına indirir', async ({ page }) => {
     await page.goto(CONCEPT);
     await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
+    await openDoors(page);
     await cardButton(page, 'karburator').click();
     await expect(option(page, 'Azalır')).toBeInViewport();
     await expect(lockedBench(page)).toHaveCount(1);
@@ -64,6 +66,7 @@ test.describe('hareket azaltılmış', () => {
   test('tahminden hemen sonra karttan yüklenen ayar, bekleyen gösteriyle ezilmez', async ({ page }) => {
     await page.goto(CONCEPT);
     await predict(page);
+    await openDoors(page);
     await cardButton(page, 'karburator').click();
     await expect(live(page, 'v2')).toHaveText('40,00 m/s');
 
@@ -207,6 +210,7 @@ test.describe('animasyonlu', () => {
     await stage(page).scrollIntoViewIfNeeded();
     await demoBelow(page, 48);
 
+    await openDoors(page);
     await cardButton(page, 'karburator').click();
     await expect(live(page, 'v2')).toHaveText('40,00 m/s');
     await page.waitForTimeout(600);

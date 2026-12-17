@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './support/test';
 import { CONCEPTS, slider, submit, type ConceptFixture } from './support/concepts';
+import { DOOR, openDoors } from './support/doors';
 
 /**
  * Erişilebilirlik taraması (axe-core): adlar, roller, iç içe etkileşimli öğeler, etiketler,
@@ -64,12 +65,14 @@ async function violations(page: Page): Promise<string[]> {
 }
 
 /**
- * Kavram sayfasının bütün adaları canlanana dek bekler. "Sıra sende" tarayıcı boşta kalınca
- * canlanır; alanları açılana dek beklenmezse kapalı mı açık mı tarandıkları zamanlamaya kalırdı.
+ * Kavram sayfasının bütün adaları canlanana dek bekler ve Derinleş kapılarını açar: kapalı
+ * kapının içeriğini axe taramaz. "Sıra sende" tarayıcı boşta kalınca canlanır; alanları açılana
+ * dek beklenmezse kapalı mı açık mı tarandıkları zamanlamaya kalırdı.
  */
 async function conceptReady(page: Page): Promise<void> {
   await expect(page.locator('.lab canvas')).toBeAttached();
   await expect(page.locator('.quiz')).toBeVisible();
+  await openDoors(page);
   await page.locator('.faded').scrollIntoViewIfNeeded();
   await expect(page.locator('.faded input').first()).toBeEnabled();
 }
@@ -180,11 +183,17 @@ test.describe('statik sayfalar', () => {
 
 for (const concept of CONCEPTS) {
   test.describe(`kavram sayfası: ${concept.key}`, () => {
-    test('tahmin kapısı kapalıyken ihlalsizdir', async ({ page }) => {
+    test('tahmin kapısı kapalıyken ihlalsizdir; Derinleş kapıları kapalıyken de', async ({ page }) => {
       await page.goto(concept.url);
+      // Öğrencinin ilk gördüğü sayfa: kapılar kapalı, yalnızca özetleri (başlık ve tanıtım satırı) taranır.
+      await expect(page.locator('.lab canvas')).toBeAttached();
+      await expect(page.locator('.quiz')).toBeVisible();
+      await expect(page.locator(`${DOOR}[open]`)).toHaveCount(0);
+      expect(await violations(page), 'kapılar kapalı').toEqual([]);
+
       await conceptReady(page);
       await expect(page.locator('.gate')).not.toHaveClass(/answered/);
-      expect(await violations(page)).toEqual([]);
+      expect(await violations(page), 'kapılar açık').toEqual([]);
     });
 
     test('yanlış tahminden sonra ihlalsizdir', async ({ page }) => {

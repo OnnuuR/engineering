@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { CONCEPTS, predictOn } from './support/concepts';
+import { openDoors } from './support/doors';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -15,6 +16,8 @@ const PAGES = [
   '/cevrimdisi/',
   '/boyle-bir-sayfa-yok/',
 ];
+
+const CONCEPT_URLS = new Set(CONCEPTS.map((concept) => concept.url));
 
 /** Görünüm alanının sağına taşan ilk metin parçaları; boş dizi taşma olmadığını gösterir. */
 async function overflowingText(page: Page): Promise<string[]> {
@@ -44,6 +47,8 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
   for (const path of PAGES) {
     test(`${path} yana taşmaz`, async ({ page }) => {
       await page.goto(path);
+      // Kavram sayfasında Derinleş kapıları açılır: kapalı kapının içi belgenin genişliğine sayılmaz.
+      if (CONCEPT_URLS.has(path)) await openDoors(page);
       await applyWideText(page);
       expect(await overflowingText(page)).toEqual([]);
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -69,6 +74,7 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(concept.url);
       await predictOn(page, concept);
+      await openDoors(page);
       await applyWideText(page);
       expect(await overflowingText(page)).toEqual([]);
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({

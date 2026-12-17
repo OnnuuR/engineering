@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './support/test';
 import { CONCEPT, live, openGate, throatSlider } from './support/concept';
 import { BERNOULLI, CONCEPTS, HIDROSTATIK } from './support/concepts';
+import { openDoors } from './support/doors';
 
 /**
  * Kavram sayfasının uçtan uca duman testi: derlenmiş siteye karşı çalışır.
@@ -72,6 +73,8 @@ test('kaydırıcı, metindeki canlı değerleri ve çözümlü örneği birlikte
 
 test('hazır ayar, akışkanla birlikte verilen giriş basıncını korur (karbüratör)', async ({ page }) => {
   await openGate(page);
+  // Kart Derinleş'in "Gerçek dünyada" kapısındadır.
+  await openDoors(page);
   await page.locator('[data-application="karburator"] button').click();
   await expect(live(page, 'v2')).toHaveText('40,00 m/s');
   // Kart "Gelişmiş" altındaki giriş basıncını açılıştakinden ayırır: değer görünsün diye bölüm açılır.
@@ -88,6 +91,7 @@ test('görevler öğrenci simülasyonu kendisi oynatınca tamamlanır ve kalıc�
   await page.getByRole('button', { name: '2 katına' }).click(); // yanlış tahmin; görev yine de açılır
   await throatSlider(page).fill('12.5'); // d2/d1 = 0,50
   await expect(counter).toHaveText('1 / 1');
+  await openDoors(page);
   await expect(page.locator('[data-application="venturimetre"]')).toHaveClass(/is-unlocked/);
 
   await page.reload();
@@ -97,6 +101,7 @@ test('görevler öğrenci simülasyonu kendisi oynatınca tamamlanır ve kalıc�
 
 test('sıra sende: cevaplar fizik modelinden gelir, ondalık virgül kabul edilir', async ({ page }) => {
   await page.goto(CONCEPT);
+  await openDoors(page);
   const faded = page.locator('.faded');
   const inputs = faded.locator('input');
   await faded.scrollIntoViewIfNeeded();

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from './support/test';
 import { CONCEPT, openGate, throatSlider } from './support/concept';
 import { CONCEPTS } from './support/concepts';
+import { openDoors } from './support/doors';
 
 /**
  * Kavram metninin sayfanın geri kalanıyla tutarlılığı. Metin elle yazılır ve
@@ -43,6 +44,8 @@ for (const concept of CONCEPTS) {
 
 test('metnin andığı kontroller simülasyonda o adla ve söylenen yerde durur', async ({ page }) => {
   await openGate(page);
+  // "Nerede bozulur?" Derinleş'in türetim kapısındadır.
+  await openDoors(page);
 
   // Kayıp anahtarı kapalı duran "Gelişmiş" bölümündedir; yerini söylemeyen cümle,
   // ekranda olmayan bir kontrolü aratır.
@@ -89,9 +92,11 @@ test('toplam basıncın korunumu koşuluyla söylenir; tablo iki durumda da metn
 
 test('kavram metni TDK yazımını izler; alıntı ve uzun tamlama ilk okuyuşta doğru anlaşılır', async ({ page }) => {
   await page.goto(CONCEPT);
+  await openDoors(page);
 
-  // "hâl" düzeltme işaretiyle yazılır (sitenin geri kalanı: rüzgâr, kâğıt).
-  await expect(page.locator('#formul')).toContainText("Aynı denklemin ρg'ye bölünmüş hâli.");
+  // "hâl" düzeltme işaretiyle yazılır (sitenin geri kalanı: rüzgâr, kâğıt). Yük biçimi bir derinlik
+  // formülüdür; türetim kapısında durur.
+  await expect(page.locator('#turetim')).toContainText("Aynı denklemin ρg'ye bölünmüş hâli.");
   // "akışın yarattığı akım çizgisi" diye okunmasın: yaratılan şey basınç farkıdır.
   await expect(page.locator('.application', { hasText: 'Üflenen kâğıt şeridi' })).toContainText(
     'eğri yüzeyi izleyen akışın (Coanda etkisi) akım çizgilerine dik yönde yarattığı basınç farkıdır.',
@@ -107,14 +112,15 @@ test('kavram metni TDK yazımını izler; alıntı ve uzun tamlama ilk okuyuşta
 
 test('İngilizce kaynak başlıkları dil etiketi taşır; Türkçe açıklama başlığın içinde kalmaz', async ({ page }) => {
   await page.goto(CONCEPT);
+  await openDoors(page);
 
   // Etiketsiz İngilizce başlığı ekran okuyucu Türkçe ses kurallarıyla okur. Başlığa
   // karışan Türkçe açıklama ise etiketi imkânsız kılar: parça hangi dilde okunsa yanlış olur.
-  const white = page.locator('article footer li', { hasText: 'White, F. M.' });
+  const white = page.locator('#kaynaklar li', { hasText: 'White, F. M.' });
   await expect(white.locator('[lang="en"]')).toHaveText(/Chapter 3: Integral Relations for a Control Volume\.$/);
 
   // Türkçe açıklama kaybolmaz: dil etiketi taşımayan metinde durur.
-  await expect(page.locator('article footer li', { hasText: 'ISO 5167-4' })).toHaveText(
+  await expect(page.locator('#kaynaklar li', { hasText: 'ISO 5167-4' })).toHaveText(
     'ISO 5167-4: Venturi tüpleri (kalıcı basınç kaybı aralığı için)',
   );
   await expect(page.locator('[lang="en"]', { hasText: /rüzgâr tüneli|kalıcı basınç kaybı/ })).toHaveCount(0);

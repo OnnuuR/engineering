@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { BERNOULLI, cardKeysOf, CONCEPTS, finishQuizOf, HIDROSTATIK, islandsSettled, predictOn, quizOf } from './support/concepts';
+import { openDoors } from './support/doors';
 
 /**
  * İki kavram sayfası yan yana: birinin kaydı (tahmin, kartlar) ötekine sızmaz, kart dosyası
@@ -56,6 +57,8 @@ for (const concept of CONCEPTS) {
   test(`${concept.key}: kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır`, async ({ page }) => {
     await page.goto(concept.url);
     await predictOn(page, concept);
+    // Kartlar Derinleş'in "Gerçek dünyada" kapısındadır; kapalı kapının düğmesinin erişilebilir adı yoktur.
+    await openDoors(page);
     const cards = page.locator('[data-application]').filter({ has: page.locator('button') });
     expect(await cards.count()).toBeGreaterThan(1);
     for (const card of await cards.all()) {

@@ -3,6 +3,7 @@ import { draggedLevel } from '@/components/sims/hydrostatic/geometry';
 import { hydrostaticSim } from '@/lib/sim/hydrostatic.sim';
 import { canvas, recordCanvas, recordedFrame } from './support/canvas';
 import { BERNOULLI, expectTaskShown, HIDROSTATIK, islandsSettled, live, seedStorage } from './support/concepts';
+import { openDoors } from './support/doors';
 import {
   areaSlider,
   demoFinished,
@@ -365,6 +366,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(counter(page)).toHaveText('1 / 1');
     await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
     await expect(task(page, 1)).toHaveClass(/done/);
+    await openDoors(page);
     await expect(page.locator('[data-application="ince-boru"]')).toHaveClass(/is-unlocked/);
   });
 
@@ -470,6 +472,7 @@ test.describe('hareket azaltılmış', () => {
   test('"Simülasyonda göster" hazır ayarı yükler ve çizime götürür; görev saydırmaz', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
+    await openDoors(page);
     await page.locator('[data-application="ince-boru"] button').click();
     await expect(stage(page)).toBeInViewport({ ratio: 1 });
     await expect(bench(page)).toBeFocused();
@@ -582,6 +585,7 @@ test.describe('animasyonlu', () => {
     await predict(page);
 
     // Kapı açık ama gösteri bekliyor: metin derleme anındaki örnek durumda (gösterinin bittiği durum).
+    await openDoors(page);
     await page.locator('#ornek-baslik').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await letTimersRun(page);
     await expectAllLive(page, 'weight', 'DERLEME');

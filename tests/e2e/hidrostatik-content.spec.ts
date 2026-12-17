@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from './support/test';
 import { recordCanvas, recordedFrame } from './support/canvas';
 import { cardKeysOf, live, seedStorage } from './support/concepts';
+import { openDoors } from './support/doors';
 import {
   areaSlider,
   finishQuiz,
@@ -94,6 +95,7 @@ test('gösteri sonunda tavanın karşıladığı kuvvet 88,29 kN yazar; çözüm
   await expect(readoutCells(page, 'Kütle m')).toHaveText(/^3\ston$/);
 
   // Çözümlü örneğin son adımı aynı ağırlığı, oranı ve farkı yazar.
+  await openDoors(page);
   const last = page.locator('#ornek .worked > li').nth(2);
   await expect(last).toContainText('Ağırlık ve F/W');
   await expect(last.locator('[data-live="weight"]')).toHaveText(/^29,43\skN$/);
@@ -199,6 +201,7 @@ test('"Sıra sende": cevaplar modelden gelir; g = 10 ile bulunan sonuç kabul ed
   page,
 }) => {
   await page.goto(PAGE);
+  await openDoors(page);
   const faded = page.locator('.faded');
   const inputs = faded.locator('input');
   await faded.scrollIntoViewIfNeeded();
@@ -233,6 +236,7 @@ test('quizin sabit maddesi: 4 atm de 3,9 atm de kabul edilir', async ({ page }) 
 
 test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', async ({ page }) => {
   await page.goto(PAGE);
+  await openDoors(page);
   /** Kök metni, verilen bölümler çıkarılmış ve boşlukları tek tipe indirilmiş olarak. */
   const textWithout = (...selectors: string[]) =>
     page.locator('[data-concept-root]').evaluate((root, removed) => {
@@ -268,6 +272,7 @@ for (const width of [320, 360, 1280]) {
   test(`${width} px: türetimin ve çözümlü örneğin formülleri kutularına sığar`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(PAGE);
+    await openDoors(page);
     for (const step of await page.locator('#turetim details').all()) await step.evaluate((node) => ((node as HTMLDetailsElement).open = true));
     const formulas = await page.locator('#turetim .katex-display, #ornek .katex-display').evaluateAll((nodes) =>
       nodes
@@ -284,7 +289,8 @@ for (const width of [320, 360, 1280]) {
 
 test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', async ({ page }) => {
   await page.goto(PAGE);
-  const sources = page.locator('article > footer ul li');
+  await openDoors(page);
+  const sources = page.locator('#kaynaklar ul li');
   await expect(sources).toHaveCount(3);
   await expect(sources.locator('[lang="en"]')).toHaveText([/^White, F\. M\. Fluid Mechanics\./, /^Munson, B\. R\./]);
   await expect(sources.first()).toContainText('Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği');
@@ -298,6 +304,7 @@ test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', asy
   await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
   await page.goto(PAGE);
   await expect(page.locator('.challenges .ask')).toHaveCount(1);
+  await openDoors(page);
   const authored = await page.locator('[data-concept-root]').evaluate((root) => {
     const copy = root.cloneNode(true) as HTMLElement;
     for (const computed of copy.querySelectorAll('.live, .readout, .katex')) computed.remove();
@@ -323,6 +330,7 @@ test('sayfanın elle yazılmış metinlerinde uzun tire ve kısa tire yoktur', a
   await page.goto(PAGE);
   await expect(page.locator('.challenges .success')).toHaveCount(1);
   await finishQuiz(page);
+  await openDoors(page);
 
   /**
    * Tireli metin parçaları. Hesaplanan değerler taranmaz: canlı değerler ve okuma tablosu, var

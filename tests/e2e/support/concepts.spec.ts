@@ -1,5 +1,6 @@
 import { expect, test } from './test';
 import { cardKeysOf, CONCEPTS, islandsSettled, quizOf } from './concepts';
+import { openDoors } from './doors';
 
 /**
  * Fikstürlerin kendi güvencesi. Her kavram sayfasında geçerli olması gereken testler `CONCEPTS`
@@ -32,6 +33,7 @@ for (const concept of CONCEPTS) {
 
     await expect(page.locator(`[data-live="${concept.liveProbe}"]`).first()).toBeVisible();
     await expect(quizOf(page).locator('.items > li')).toHaveCount(concept.quiz.total);
+    await openDoors(page);
     await expect(page.locator('.faded ol > li')).toHaveCount(concept.fadedFields);
     expect(await cardKeysOf(page, concept.id)).toHaveLength(concept.flashcards);
   });

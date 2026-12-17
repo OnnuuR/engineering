@@ -17,6 +17,7 @@ import {
   throatSlider,
 } from './support/concept';
 import { BERNOULLI } from './support/concepts';
+import { openDoors } from './support/doors';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -109,7 +110,8 @@ test.describe('hareket azaltılmış', () => {
     await page.goto(CONCEPT);
     await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
     const item = quizItem(page, 2);
-    // Çözümlü örnek ile quiz aynı oranı gösterir.
+    // Çözümlü örnek (Derinleş kapısında) ile quiz aynı oranı gösterir.
+    await openDoors(page);
     await expect(page.locator('#ornek [data-live="areaRatio"]').first()).toHaveText('2,50');
     await expect(item.locator('.prompt')).toContainText('A₁/A₂ = 2,50');
 
@@ -162,12 +164,14 @@ test.describe('hareket azaltılmış', () => {
     await throatSlider(page).fill('12.5');
     await expect(counter(page)).toHaveText('1 / 1');
     await expect(task(page, 1)).toHaveClass(/done/);
+    await openDoors(page);
     await expect(page.locator('[data-application="venturimetre"]')).toHaveClass(/is-unlocked/);
   });
 
   test('karttaki "Simülasyonda göster" görev saydırmaz', async ({ page }) => {
     await openGate(page);
     await task(page, 1).getByRole('button', { name: '4 katına' }).click();
+    await openDoors(page);
     await cardButton(page, 'venturimetre').click();
     await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
     await page.waitForTimeout(PAST_DWELL_MS);
@@ -404,6 +408,7 @@ test.describe('hareket azaltılmış', () => {
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(CONCEPT);
       await predict(page, answer);
+      await openDoors(page);
       await cardButton(page, 'karburator').click();
 
       await expect(stage(page)).toBeInViewport({ ratio: 1 });
@@ -421,6 +426,7 @@ test.describe('hareket azaltılmış', () => {
   test('kapı kapalıyken "Simülasyonda göster" odağı bölüm başlığına taşır', async ({ page }) => {
     await page.goto(CONCEPT);
     await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
+    await openDoors(page);
     await cardButton(page, 'karburator').click();
     await expect(page.locator('#simulasyon-baslik')).toBeFocused();
     await expect(option(page, 'Azalır')).toBeInViewport();
@@ -652,6 +658,7 @@ test.describe('animasyonlu', () => {
     await predict(page);
 
     // Kapı açık ama gösteri bekliyor: metin derleme anındaki örnek durumda, quiz de onu soruyor.
+    await openDoors(page);
     await page.locator('#ornek-baslik').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await page.waitForTimeout(1200);
     await expectAllLive(page, 'v2', 'DERLEME');
