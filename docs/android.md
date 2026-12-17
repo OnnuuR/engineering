@@ -70,6 +70,16 @@ Servis çalışanının doğru çalışması barındırıcıdan dört şey ister
 
 Yerel bildirim ya da uygulama içi satın alma gerektiğinde aynı `dist/` klasörü Capacitor ile sarılır. Bilinen tuzak: Capacitor'ın Android yerel sunucusu uzantısız yollarda kök `index.html` dosyasını döndürür; Astro'nun varsayılan dizin çıktısı uygulamada her rotada ana sayfayı gösterir. Uygulama derlemesinde `build.format: 'file'` kullanılmalı ve bağlantılar buna göre üretilmelidir. Ayrıntı: [docs/PLAN.md](PLAN.md), "APK aynı kod tabanından nasıl çıkar".
 
+## Emülatörde deneme
+
+Donanım sanallaştırması olmayan bir bulut makinesinde yapılan bir denemenin bulguları; tekrarlanmasın diye kayıtlıdır.
+
+- **TWA denenemez.** Trusted Web Activity, sitenin herkese açık bir HTTPS alan adında yayında olmasını ister; yayın olmadan denenemez.
+- **Capacitor 9.0.0 tek başına yapılandırmayla bu çok sayfalı siteyi sunamaz.** Yerel sunucusu uzantısız her yolu kök `index.html` ile yanıtlar (`html5mode` varsayılan olarak açıktır; kapatılınca yol hiçbir şeyle eşleşmez). Site dosya biçimli adreslerle (`build.format: 'file'`) derlenmelidir.
+- **Küçük bir yerel kabuk değiştirilmemiş `dist/` klasörünü sunar.** Tek `Activity`, bir `WebView` ve bir dizini kendi `index.html` dosyasına eşleyen işleyicili `androidx.webkit` `WebViewAssetLoader` yeter; hata ayıklama APK'sı yaklaşık 2,5 MB tutar. Kabuk depoda yoktur; benimsemek açık bir karardır.
+- **KVM olmayan makinede Android emülatörü (37.3.10) yalnızca yazılımla çalışır.** Orada sistem `WebView` her sayfada çöker (emülatörün bir SIMD komutundaki hata bir sağlama toplamı denetimini bozar), hiçbir şey çizilmediği için ekran görüntüsü alınamaz ve geçici bir çözümle bile sitenin etkileşimli adaları başlamadı. Bunların hiçbiri gerçek bir telefon hakkında bir şey söylemez.
+- **Sonuç:** `WebView` testleri gerçek bir cihaz ya da donanım sanallaştırmalı bir koşucu ister. Gerçek telefonda açık kalan soru, simülasyonun ve quizin uygulama içinde başlayıp başlamadığıdır.
+
 ## Bu ortamda neden derlenmedi
 
 Bu depo hazırlanırken çalışılan bulut ortamında Android SDK yoktu ve indirme adresi ağ kurallarıyla kapalıydı. Ayrıca TWA yayında bir alan adı ister. Paketleme adımı bu yüzden senin makinene ya da CI'a bırakıldı.
