@@ -282,6 +282,10 @@
               </p>
             {/if}
             <p class="success small">{challenge.success}</p>
+            {#if challenge.unlocks}
+              <!-- Görevin açtığı gerçek dünya kartı derinleş katmanındaki kapalı kapıdadır; bağlantı kapıyı açar. -->
+              <a class="unlocked-link small" href="#uygulama-{challenge.unlocks}">Gerçek dünyada gör</a>
+            {/if}
           {:else if isReady(challenge)}
             <button
               type="button"
@@ -462,6 +466,13 @@
 
   .success {
     margin-top: 0.4rem;
+  }
+
+  .unlocked-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
   }
 
   .hint-toggle {

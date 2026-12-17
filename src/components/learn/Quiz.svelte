@@ -296,8 +296,13 @@
                 {/if}
                 {item.explanation}
               </p>
-              {#if answer.verdict === 'wrong' && item.misconceptionTitle}
-                <p class="small"><span class="tag tag--warn">Yaygın yanılgı: {item.misconceptionTitle}</span></p>
+              {#if answer.verdict === 'wrong' && item.misconceptionId && item.misconceptionTitle}
+                <!-- Yanılgının kartına gider; kart derinleş katmanındaki kapalı kapıdadır, bağlantı kapıyı açar. -->
+                <p class="small">
+                  <a class="tag tag--warn misconception-link" href="#yanilgi-{item.misconceptionId}">
+                    Yaygın yanılgı: {item.misconceptionTitle}
+                  </a>
+                </p>
               {/if}
             {/if}
           </div>
@@ -572,6 +577,13 @@
   .feedback .tag {
     border-radius: var(--radius-sm);
     white-space: normal;
+  }
+
+  /* Bağlantı olduğu belli olsun: altı çizilir; dokunma hedefi en az 24 px yüksektir. */
+  .misconception-link {
+    min-height: 1.5rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .ok-text {
