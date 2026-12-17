@@ -4,8 +4,8 @@
  * başlık (`<id>-baslik`, h2) özetin içindedir ve özetin bütün satırı dokunma hedefidir. Başlığın
  * altında içerikten hesaplanan kısa bir tanıtım satırı durur (`src/lib/content/doors.ts`).
  *
- * Kapının içindeki bir hedefe giden bağlantı kapıyı açar (Chromium bunu kendisi yapar; öteki
- * tarayıcılar için `src/scripts/doors.ts`). Açık kapılar geçmiş kaydına yazılır, ziyaretler arasında
+ * Kapının içindeki bir hedefe ya da kapının kendisine giden bağlantı kapıyı açar (içerideki hedef
+ * için Chromium bunu kendisi yapar; geri kalanı `src/scripts/doors.ts`). Açık kapılar geçmiş kaydına yazılır, ziyaretler arasında
  * saklanmaz. Açılan kapı yalnızca kendi özetinin altını büyütür: üstündeki içerik yerinden oynamaz.
  */
 interface Props {

@@ -5,9 +5,10 @@
  *   `replaceState`). Yenilemede ve geri/ileri gezinmede kapılar, tarayıcı eski kaydırma
  *   konumunu geri yüklemeden önce yeniden açılır: öğrenci kaldığı yere döner. Yeni bir ziyaret
  *   kaydı okumaz, bütün kapılar kapalı başlar; ziyaretler arasında hiçbir şey saklanmaz.
- * - Kapalı bir kapının içindeki hedefe giden bağlantı, hedefi saran kapıları açar. Chromium bunu
- *   kendisi yapar; burası onu yapmayan tarayıcılar için yedektir ve yalnızca açar, kaydırmaz:
- *   kaydırma tarayıcının kendi çapa kaydırmasıdır. Tıklamada yakalama aşamasında, yani tarayıcı
+ * - Kapalı bir kapının içindeki hedefe giden bağlantı, hedefi saran kapıları açar; kapının
+ *   kendisine giden bağlantı o kapıyı açar. İçerideki hedef için Chromium bunu kendisi yapar,
+ *   kapının kendisi için yapmaz; burası ikisini de yapar ve yalnızca açar, kaydırmaz: kaydırma
+ *   tarayıcının kendi çapa kaydırmasıdır. Tıklamada yakalama aşamasında, yani tarayıcı
  *   kaydırmadan önce çalışır (aynı bağlantıya ikinci tıklamada da). Yüklemede yalnızca yeni
  *   gezinmede açar; yenilemede ve geri/ileri gezinmede geçmiş kaydından başka bir şey yapmaz.
  *   Yüklemedeki tek betik kaydırması laboratuvarın `keepHashTarget` düzeltmesidir.
@@ -27,8 +28,13 @@ function doors(root: ParentNode): HTMLDetailsElement[] {
   return [...root.querySelectorAll<HTMLDetailsElement>(DOOR)];
 }
 
-/** Hedefi saran bütün `<details>` öğelerini açar; hedefin kendisi bir kapıysa onu açmaz (Chromium da açmaz). */
+/**
+ * Hedefi saran bütün `<details>` öğelerini açar. Hedef kapının kendisiyse (`#ornek`) o kapı da
+ * açılır: bağlantı bölümü göstermek ister. Chromium kapının kendisini açmaz; kapalı kapı sayfanın
+ * sonuna yakınsa altında hedefi ekranın üstüne getirecek kadar sayfa kalmaz.
+ */
 function openAround(target: Element): void {
+  if (target.matches(DOOR)) (target as HTMLDetailsElement).open = true;
   for (let details = target.parentElement?.closest('details'); details; details = details.parentElement?.closest('details')) {
     details.open = true;
   }
