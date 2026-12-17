@@ -10,6 +10,7 @@ import {
   submit,
   throatSlider,
 } from './support/concept';
+import { HIDROSTATIK } from './support/concepts';
 
 /**
  * Geri çağırma adaları (quiz ve "sıra sende"): cevap anının dondurulması, renkten bağımsız
@@ -60,7 +61,7 @@ test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async 
   await expect(question).toContainText('A₁/A₂ = 5,00');
 
   await submit(quizItem(page, 2).getByRole('textbox'), '7');
-  // Birimsiz oran maddenin birimini alır; sabit cevaplı maddeyle ("4 kat") aynı biçimde.
+  // Birimsiz oran maddenin birimini alır.
   await expect(feedback).toContainText('Yanlış. Doğru cevap: 25 kat.');
 
   // Simülasyon değişir, sayfadaki canlı değer onu izler; cevaplanmış soru ise cevap anında kalır.
@@ -68,9 +69,6 @@ test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async 
   await expect(live(page, 'areaRatio')).toHaveText('2,00');
   await expect(question).toContainText('A₁/A₂ = 5,00');
   await expect(feedback).toContainText('Doğru cevap: 25 kat.');
-
-  await submit(quizItem(page, 3).getByRole('textbox'), '3');
-  await expect(quizItem(page, 3).locator('.feedback')).toContainText('Yanlış. Doğru cevap: 4 kat.');
 });
 
 test('seçenekler doğruyu ve yanlışı renkten bağımsız söyler; odak cevapta kalır', async ({ page }) => {
@@ -113,9 +111,10 @@ test('tahmin kapısı ve görev sorusu da doğruyu ve yanlışı adıyla söyler
 });
 
 test('sayısal madde: birim ve hata alana bağlıdır, hata canlı bölgeye yazılır; odak korunur', async ({ page }) => {
+  // Kapı kapalıyken canlı madde metindeki örnek durumu sorar: A₁/A₂ = 2,50, cevap 6,25.
   await page.goto(CONCEPT);
-  const input = quizItem(page, 3).getByRole('textbox');
-  const region = quizItem(page, 3).locator('[aria-live="polite"]');
+  const input = quizItem(page, 2).getByRole('textbox');
+  const region = quizItem(page, 2).locator('[aria-live="polite"]');
   await expect(input).toHaveAccessibleDescription('kat');
 
   await submit(input, 'dört');
@@ -124,7 +123,7 @@ test('sayısal madde: birim ve hata alana bağlıdır, hata canlı bölgeye yaz�
   await expect(input).toHaveAccessibleDescription('kat Bir sayı yaz (ör. 12,5).');
 
   // Enter ile gönderilince odak alanda kalır; alan kapanmaz, salt okunur olur.
-  await submit(input, '4');
+  await submit(input, '6,25');
   await expect(region).toContainText('Doğru.');
   await expect(input).toBeFocused();
   await expect(input).toHaveJSProperty('readOnly', true);
@@ -133,13 +132,15 @@ test('sayısal madde: birim ve hata alana bağlıdır, hata canlı bölgeye yaz�
   await input.press('Enter');
   await expect(region).toContainText('Doğru.');
 
-  // Düğmeyle gönderilince odak düğmede kalır.
-  const live2 = quizItem(page, 2).getByRole('textbox');
+  // Düğmeyle gönderilince odak düğmede kalır. Bernoulli quizinin tek sayısal maddesi cevaplandı;
+  // düğme Hidrostatik quizinin sayısal maddesinde sınanır.
+  await page.goto(HIDROSTATIK.url);
+  const other = quizItem(page, 2).getByRole('textbox');
   const button = quizItem(page, 2).getByRole('button', { name: 'Kontrol et' });
   await expect(button).toHaveJSProperty('disabled', true);
-  await live2.fill('2');
+  await other.fill('2');
   await activate(page, button);
-  await expect(quizItem(page, 2).locator('.feedback')).toContainText(/Doğru\.|Yanlış\./);
+  await expect(quizItem(page, 2).locator('.feedback')).toContainText('Yanlış.');
   await expect(button).toBeFocused();
   await expect(button).toHaveAttribute('aria-disabled', 'true');
   await expect(button).toHaveJSProperty('disabled', false);
@@ -154,7 +155,6 @@ test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap göst
   await expect(fields.first()).toBeEnabled();
   await expect(fields.nth(0)).toHaveAccessibleDescription('m/s');
   await expect(fields.nth(1)).toHaveAccessibleDescription('Pa');
-  await expect(fields.nth(2)).toHaveAccessibleDescription('');
 
   // İpucu oranı Türkçenin kurduğu gibi kurar: alan "dörtte bire iner", hız "4 katına çıkar".
   // "Kaç kat küçüldüyse o kadar kat artar" iki ayrı büyüklüğü aynı sayıyla söyletirdi.
@@ -165,7 +165,7 @@ test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap göst
 
   // Enter ile: odak alanda kalır, sonuç alanın açıklamasına eklenir.
   await submit(fields.nth(0), '40');
-  await expect(faded.locator('header .tag')).toHaveText('1 / 3');
+  await expect(faded.locator('header .tag')).toHaveText('1 / 2');
   await expect(fields.nth(0)).toBeFocused();
   await expect(fields.nth(0)).toHaveJSProperty('readOnly', true);
   await expect(fields.nth(0)).toHaveAccessibleDescription(/^m\/s Doğru\. 40,00 m\/s\.$/);
@@ -173,17 +173,21 @@ test('sıra sende: birim alanın açıklamasıdır; çözülünce de cevap göst
   // Düğmeyle: odak düğmede kalır.
   await fields.nth(1).fill('900');
   await activate(page, buttons.nth(1));
-  await expect(faded.locator('header .tag')).toHaveText('2 / 3');
+  await expect(faded.locator('header .tag')).toHaveText('2 / 2');
   await expect(buttons.nth(1)).toBeFocused();
   await expect(buttons.nth(1)).toHaveAttribute('aria-disabled', 'true');
 
   // İki yanlıştan sonra "Cevabı göster" çıkar; düğme kalkınca odak yanındaki ipucu düğmesine geçer.
-  await submit(fields.nth(2), '5');
-  await submit(fields.nth(2), '6');
+  // Alanların ikisi de çözüldü; "Sıra sende" kaydedilmez, sayfa yenilenince yeniden boştur.
+  await page.reload();
+  await faded.scrollIntoViewIfNeeded();
+  await expect(fields.first()).toBeEnabled();
+  await submit(fields.nth(1), '5');
+  await submit(fields.nth(1), '6');
   await activate(page, faded.getByRole('button', { name: 'Cevabı göster' }));
-  await expect(faded.getByRole('button', { name: 'İpucu' })).toBeFocused();
-  await expect(fields.nth(2)).toHaveJSProperty('readOnly', true);
-  await expect(fields.nth(2)).toHaveAccessibleDescription(/^Cevap: 0,12\./);
+  await expect(faded.getByRole('button', { name: 'İpucu' }).nth(1)).toBeFocused();
+  await expect(fields.nth(1)).toHaveJSProperty('readOnly', true);
+  await expect(fields.nth(1)).toHaveAccessibleDescription(/^Pa Cevap: 900\b/);
 });
 
 test('Dexie ve IndexedDB quiz bitene kadar yüklenmez', async ({ page }) => {
@@ -207,7 +211,7 @@ test('kendi cümlen yazılırken kaydedilir; yenileyince son sonuç ve cümle ge
   await expect(explain).toBeFocused();
   await page.reload();
 
-  await expect(quizOf(page).locator('.result')).toHaveText('0 / 6 soru cevaplandı. Son denemen: 6 / 6 doğru.');
+  await expect(quizOf(page).locator('.result')).toHaveText('0 / 4 soru cevaplandı. Son denemen: 4 / 4 doğru.');
   await expect(explain).toHaveValue('Basınç farkı suyu hızlandırır.');
 });
 
@@ -217,7 +221,7 @@ test('quizi daha önce bitirene kart kaydı baştan sunulur; tekrar verisi quize
 
   // Yeni ziyaret: sayfa baştan açılır, quiz ekranın çok altındadır.
   await page.goto(CONCEPT);
-  await expect(quizOf(page).locator('.result')).toContainText('Son denemen: 6 / 6 doğru.');
+  await expect(quizOf(page).locator('.result')).toContainText('Son denemen: 4 / 4 doğru.');
   await page.waitForLoadState('networkidle');
   expect((await storageState(page)).chunks).toBe(0);
 

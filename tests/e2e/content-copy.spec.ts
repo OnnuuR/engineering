@@ -113,13 +113,7 @@ test('İngilizce kaynak başlıkları dil etiketi taşır; Türkçe açıklama b
   const white = page.locator('article footer li', { hasText: 'White, F. M.' });
   await expect(white.locator('[lang="en"]')).toHaveText(/Chapter 3: Integral Relations for a Control Volume\.$/);
 
-  const cambridge = page.locator('#yanilgilar a[href*="cam.ac.uk"]');
-  await expect(cambridge).toHaveAttribute('lang', 'en');
-  await expect(cambridge).toHaveText('University of Cambridge (2012). How wings really work.');
-
-  // Türkçe açıklama kaybolmaz: bağlantının dışında, dil etiketi taşımayan metinde durur.
-  const sources = cambridge.locator('xpath=..');
-  await expect(sources).toContainText('How wings really work. (kesikli dumanlı rüzgâr tüneli videosu)');
+  // Türkçe açıklama kaybolmaz: dil etiketi taşımayan metinde durur.
   await expect(page.locator('article footer li', { hasText: 'ISO 5167-4' })).toHaveText(
     'ISO 5167-4: Venturi tüpleri (kalıcı basınç kaybı aralığı için)',
   );

@@ -95,7 +95,7 @@ test.describe('hareket azaltılmış', () => {
 
     await predict(page);
     await expect(page.locator('.gate.answered')).toBeVisible();
-    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     // Tanınmayan cevap soruyu kilitlemez: seçenekler açık, geri bildirim yok.
     const ask = page.locator('.ask');
@@ -220,7 +220,7 @@ test.describe('animasyonlu', () => {
     await predict(page);
     await stage(page).scrollIntoViewIfNeeded();
     await expect(throatSlider(page)).toHaveValue('20', { timeout: 10_000 }); // gösteri bitti
-    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     // Tutamaca sürüklemeden basmak, soruyu cevaplamak ve başka bir kontrolü oynatmak görevleri
     // etkinleştirir; ama boğaz hâlâ gösterinin bıraktığı yerdedir ve hiçbir hedefi sağlamaz.
@@ -228,12 +228,12 @@ test.describe('animasyonlu', () => {
     await page.getByRole('button', { name: '4 katına' }).click();
     await speedSlider(page).fill('3');
     await page.waitForTimeout(1500); // görevin bekleme süresi 700 ms
-    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
     await expect(page.locator('.challenges li.done')).toHaveCount(0);
 
-    // Öğrenci boğazı hedefe kendisi getirince sayılır (3 m/s'de boğaz basıncı da sıfırın altına iner).
+    // Öğrenci boğazı hedefe kendisi getirince sayılır.
     await throatSlider(page).fill('12.5');
-    await expect(counter(page)).toHaveText('2 / 3');
+    await expect(counter(page)).toHaveText('1 / 1');
   });
 
   test('soğuk yüklemede #bölüm bağlantısı, laboratuvar büyüdükten sonra da hedefte durur', async ({ page }) => {

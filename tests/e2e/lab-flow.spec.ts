@@ -92,10 +92,10 @@ test.describe('hareket azaltılmış', () => {
     await expect(quizItem(page, 2).locator('.prompt')).toContainText('A₁/A₂ = 2,50');
 
     // Hazır gelen bu durum görev saydırmaz; küçük bir oynama da.
-    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
     await speedSlider(page).fill('2.1');
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     // "Sıfırla" açılış durumuna (düz boru) döner.
     await chip(page, 'Sıfırla').click();
@@ -135,10 +135,12 @@ test.describe('hareket azaltılmış', () => {
 
   test('hazır ayarın getirdiği hedef durum görev saydırmaz; öğrenci çıkıp kendisi dönünce sayılır', async ({ page }) => {
     await openGate(page);
-    await chip(page, 'Karbüratör').click();
-    await expect(live(page, 'p2')).toHaveText(/^−950\sPa$/);
+    // Sorusu cevaplanmış görev: sayılmamasının tek nedeni hedefin hazır gelmesidir.
+    await task(page, 1).getByRole('button', { name: '4 katına' }).click();
+    await chip(page, 'Venturimetre').click();
+    await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
     await expect(givenNote(page)).toHaveCount(1);
     await expect(task(page, 1).locator('.given')).toHaveText(
       'Bu durum hazır ayarla geldi. Sayılması için değeri değiştir, sonra hedefe kendin ulaş.',
@@ -148,44 +150,45 @@ test.describe('hareket azaltılmış', () => {
     await speedSlider(page).fill('4.1');
     await pressHandle(page);
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
     await expect(task(page, 1).locator('.given')).toBeVisible();
     // Çizimin yanındaki satır, sağlanmış görünen hedefi yinelemez; neden sayılmadığını söyler.
-    await expect(taskLine(page)).toHaveText('Görev 1/3: hedefe kendin ulaş');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: hedefe kendin ulaş');
 
     // Hedeften çıkınca uyarı kalkar; kendi kaydırıcısıyla dönünce görev tamamlanır.
     await throatSlider(page).fill('50');
     await expect(givenNote(page)).toHaveCount(0);
-    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
-    await throatSlider(page).fill('10');
-    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
+    await throatSlider(page).fill('12.5');
+    await expect(counter(page)).toHaveText('1 / 1');
     await expect(task(page, 1)).toHaveClass(/done/);
-    await expect(page.locator('[data-application="karburator"]')).toHaveClass(/is-unlocked/);
+    await expect(page.locator('[data-application="venturimetre"]')).toHaveClass(/is-unlocked/);
   });
 
   test('karttaki "Simülasyonda göster" görev saydırmaz', async ({ page }) => {
     await openGate(page);
-    await cardButton(page, 'karburator').click();
-    await expect(live(page, 'p2')).toHaveText(/^−950\sPa$/);
+    await task(page, 1).getByRole('button', { name: '4 katına' }).click();
+    await cardButton(page, 'venturimetre').click();
+    await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3');
-    await expect(page.locator('[data-application="karburator"]')).not.toHaveClass(/is-unlocked/);
+    await expect(counter(page)).toHaveText('0 / 1');
+    await expect(page.locator('[data-application="venturimetre"]')).not.toHaveClass(/is-unlocked/);
     await expect(task(page, 1).locator('.given')).toBeVisible();
   });
 
   test('hazır ayarla gelen hedefte soruyu cevaplamak görevi tamamlamaz; açıklama okunur kalır', async ({ page }) => {
     await openGate(page);
     await chip(page, 'Venturimetre').click();
-    await task(page, 2).getByRole('button', { name: '2 katına' }).click();
+    await task(page, 1).getByRole('button', { name: '2 katına' }).click();
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3');
-    await expect(task(page, 2)).not.toHaveClass(/done/);
-    await expect(task(page, 2).locator('.ask-feedback')).toContainText('Yanlış. Kesit alanı çapın karesiyle değişir');
-    await expect(task(page, 2).locator('.given')).toBeVisible();
+    await expect(counter(page)).toHaveText('0 / 1');
+    await expect(task(page, 1)).not.toHaveClass(/done/);
+    await expect(task(page, 1).locator('.ask-feedback')).toContainText('Yanlış. Kesit alanı çapın karesiyle değişir');
+    await expect(task(page, 1).locator('.given')).toBeVisible();
 
     await throatSlider(page).fill('20');
     await throatSlider(page).fill('12.5');
-    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(counter(page)).toHaveText('1 / 1');
   });
 
   test('hedefi elle kurup soruyu sonra cevaplayan öğrenci engellenmez; cevabın sonucu görevle birlikte kaybolmaz', async ({
@@ -194,66 +197,29 @@ test.describe('hareket azaltılmış', () => {
     await openGate(page);
     await throatSlider(page).fill('12.5');
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3'); // soru cevaplanmadan görev sayılmaz
+    await expect(counter(page)).toHaveText('0 / 1'); // soru cevaplanmadan görev sayılmaz
     await expect(givenNote(page)).toHaveCount(0);
 
-    await task(page, 2).getByRole('button', { name: '8 katına' }).click();
-    await expect(counter(page)).toHaveText('1 / 3');
-    await expect(task(page, 2)).toHaveClass(/done/);
+    await task(page, 1).getByRole('button', { name: '8 katına' }).click();
+    await expect(counter(page)).toHaveText('1 / 1');
+    await expect(task(page, 1)).toHaveClass(/done/);
     // Görev cevaptan 0,7 s sonra tamamlanır; sonuç ve açıklama o an silinseydi okunamazdı.
     await page.waitForTimeout(1500);
-    await expect(task(page, 2)).toContainText('Tahminin: 8 katına. Yanlış. Kesit alanı çapın karesiyle değişir');
-    await expect(task(page, 2).locator('.success')).toBeVisible();
-    await expect(task(page, 2).getByRole('button')).toHaveCount(0);
+    await expect(task(page, 1)).toContainText('Tahminin: 8 katına. Yanlış. Kesit alanı çapın karesiyle değişir');
+    await expect(task(page, 1).locator('.success')).toBeVisible();
+    await expect(task(page, 1).getByRole('button')).toHaveCount(0);
 
     // Sonraki ziyarette de durur.
     await page.reload();
-    await expect(task(page, 2)).toContainText('Tahminin: 8 katına. Yanlış.');
-  });
-
-  test('boğazı sonuna kadar kısmak "vakum" görevini modelin geçersiz olduğu durumda tamamlamaz', async ({ page }) => {
-    await openGate(page);
-    await throatSlider(page).focus();
-    await page.keyboard.press('Home');
-    await expect(page.locator('.alert--bad')).toContainText('Kavitasyon.');
-    await expect(counter(page)).toHaveText('1 / 3');
-    await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('1 / 3');
-    await expect(task(page, 1)).not.toHaveClass(/done/);
-    await expect(task(page, 3)).toHaveClass(/done/);
-
-    // Uyarı kalkana dek geri açınca vakum görevi de sayılır (9 cm²: −9,6 kPa, kavitasyon yok).
-    await throatSlider(page).fill('9');
-    await expect(page.locator('.alert--bad')).toHaveCount(0);
-    await expect(counter(page)).toHaveText('2 / 3');
-  });
-
-  test('Ma > 0,3 iken boğaz basıncı "vakum" görevini tamamlamaz; uyarı kalkınca tamamlar', async ({ page }) => {
-    await openGate(page);
-    await speedSlider(page).fill('6');
-    await page.locator('label.segment', { hasText: 'Hava' }).click();
-    await throatSlider(page).fill('2');
-    // Boğaz basıncı atmosferin altında, ama sayfa o sayıya "güvenilir değil" diyor.
-    await expect(live(page, 'p2')).toHaveText(/^−/);
-    await expect(page.getByText(/^Ma = 0,44 > 0,3\./)).toBeVisible();
-    await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3');
-    await expect(task(page, 1)).not.toHaveClass(/done/);
-    await expect(task(page, 1).locator('.goal')).toContainText('Mach uyarısı çıkmasın');
-
-    // 10 cm²: Ma = 0,09; basınç yine atmosferin altında.
-    await throatSlider(page).fill('10');
-    await expect(page.getByText(/^Ma = /)).toHaveCount(0);
-    await expect(live(page, 'p2')).toHaveText(/^−/);
-    await expect(counter(page)).toHaveText('1 / 3');
-    await expect(task(page, 1)).toHaveClass(/done/);
+    await expect(task(page, 1)).toContainText('Tahminin: 8 katına. Yanlış.');
   });
 
   test('kaydırıcı hedefin üzerinden geçerken görev tamamlanmaz; hedefte kalınca tamamlanır', async ({ page }) => {
     await openGate(page);
+    await task(page, 1).getByRole('button', { name: '4 katına' }).click();
     await speedSlider(page).fill('3'); // öğrenci dokundu: görevler değerlendirilir
-    await expect(counter(page)).toHaveText('0 / 3');
-    // 3 m/s'de 12,5 cm² vakum hedefidir; değer orada 150 ms kalır, sonra çıkar.
+    await expect(counter(page)).toHaveText('0 / 1');
+    // 12,5 cm² görevin hedefidir (d₂/d₁ = 0,50); değer orada 150 ms kalır, sonra çıkar.
     await throatSlider(page).evaluate(async (element) => {
       const input = element as HTMLInputElement;
       const set = (value: string) => {
@@ -265,16 +231,10 @@ test.describe('hareket azaltılmış', () => {
       set('50');
     });
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('0 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     await throatSlider(page).fill('12.5');
-    await expect(counter(page)).toHaveText('1 / 3');
-  });
-
-  test('"kavitasyon" görevinin ipucu, giriş basıncının "Gelişmiş" altında olduğunu söyler', async ({ page }) => {
-    await openGate(page);
-    await task(page, 3).getByRole('button', { name: 'İpucu' }).click();
-    await expect(task(page, 3).locator('.hint')).toContainText('"Gelişmiş" altındaki giriş basıncını düşür');
+    await expect(counter(page)).toHaveText('1 / 1');
   });
 
   test('iki sekme: bir sekmede tamamlanan görev, öbür sekmenin kaydıyla ezilmez', async ({ page, context }) => {
@@ -283,19 +243,20 @@ test.describe('hareket azaltılmış', () => {
     await other.emulateMedia({ reducedMotion: 'reduce' });
     await other.goto(CONCEPT);
     await expect(other.locator('.gate.answered')).toBeVisible();
-    await expect(counter(other)).toHaveText('0 / 3');
+    await expect(counter(other)).toHaveText('0 / 1');
 
-    await throatSlider(page).fill('9');
-    await expect(counter(page)).toHaveText('1 / 3');
     await page.getByRole('button', { name: '4 katına' }).click();
+    await throatSlider(page).fill('12.5');
+    await expect(counter(page)).toHaveText('1 / 1');
 
-    // Öbür sekme ilk sekmenin yazdıklarını bilmeden kendi görevini tamamlar.
-    await throatSlider(other).fill('2');
-    await expect(counter(other)).toHaveText('1 / 3');
+    // Öbür sekme ilk sekmenin yazdıklarını bilmeden görevin sorusunu cevaplar; kaydı tamamlanan
+    // görevi silmez.
+    await other.getByRole('button', { name: '2 katına' }).click();
+    await expect(counter(other)).toHaveText('0 / 1');
 
-    expect(await storedProgress(other)).toMatchObject({ challenges: ['vakum', 'kavitasyon'], asks: { 'cap-yari': 'dort' } });
+    expect(await storedProgress(other)).toMatchObject({ challenges: ['cap-yari'], asks: { 'cap-yari': 'iki' } });
     await page.reload();
-    await expect(counter(page)).toHaveText('2 / 3');
+    await expect(counter(page)).toHaveText('1 / 1');
   });
 
   // ------------------------------------------------------------ çizimin yanındaki görev satırı
@@ -309,84 +270,86 @@ test.describe('hareket azaltılmış', () => {
       await expect(taskLine(page)).toHaveCount(0);
       await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
 
+      await task(page, 1).getByRole('button', { name: '4 katına' }).click();
       await speedSlider(page).fill('2.1');
-      await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+      await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
       // Satır göreve götüren bir düğmedir; adı görünen metinle başlar ve eylemi söyler (ok yalnızca görünür).
       await expect(taskLine(page)).toHaveRole('button');
-      await expect(taskLine(page)).toHaveAccessibleName('Görev 1/3: p₂ atmosferin altına, göreve git');
+      await expect(taskLine(page)).toHaveAccessibleName('Görev 1/1: d₂/d₁ = 0,50, göreve git');
       if (wide) await applyWideText(page);
       await expectBenchOnOneScreen(page, taskLine(page));
       // Görev listesinin kendisi bu sırada ekranın dışındadır.
       await expect(task(page, 1)).not.toBeInViewport();
 
-      await throatSlider(page).fill('9');
+      await throatSlider(page).fill('12.5');
       await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
       await expectBenchOnOneScreen(page, taskLine(page));
-      await expect(page.locator('.challenges [role="status"]')).toContainText('Görev tamamlandı: Boğazdaki basıncı');
+      await expect(page.locator('.challenges [role="status"]')).toContainText('Görev tamamlandı: Boğaz çapını');
 
-      // İleti birkaç saniye sonra yerini sıradaki göreve bırakır; onun önce sorusu cevaplanır.
+      // İleti birkaç saniye sonra kalkar; bütün görevler bittiği için satır kullanım ipucuna döner.
       await letNoticeExpire(page);
-      await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
-      await expectBenchOnOneScreen(page, taskLine(page));
+      await expect(taskLine(page)).toHaveCount(0);
+      await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+      await expectBenchOnOneScreen(page);
     });
   }
 
   test('sorusu cevaplanmamış görevde satır hedefi değil soruyu söyler; cevaptan sonra hedefi', async ({ page }) => {
-    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'] });
+    await seedProgress(page, { prediction: 'azalir' });
     await page.goto(CONCEPT);
-    await expect(counter(page)).toHaveText('1 / 3');
+    await expect(counter(page)).toHaveText('0 / 1');
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: önce soruyu cevapla');
 
     // Hedefe varmak görevi saydırmaz; satır hedefi gösterseydi öğrenci nedenini göremezdi.
     await throatSlider(page).fill('12.5');
     await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
     await page.waitForTimeout(PAST_DWELL_MS);
-    await expect(counter(page)).toHaveText('1 / 3');
-    await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
+    await expect(counter(page)).toHaveText('0 / 1');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: önce soruyu cevapla');
 
-    await task(page, 2).getByRole('button', { name: '4 katına' }).click();
-    await expect(taskLine(page)).toHaveText('✓ Görev 2 tamamlandı');
-    await expect(counter(page)).toHaveText('2 / 3');
+    await task(page, 1).getByRole('button', { name: '4 katına' }).click();
+    await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
+    await expect(counter(page)).toHaveText('1 / 1');
   });
 
   test('görev satırı göreve götürür: soruyu bekleyen görevde odağı sorusuna taşır, hedefi de ekranda bırakır', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'] });
+    await seedProgress(page, { prediction: 'azalir' });
     await page.goto(CONCEPT);
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 2/3: önce soruyu cevapla');
-    const question = task(page, 2).locator('.ask');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: önce soruyu cevapla');
+    const question = task(page, 1).locator('.ask');
     await expect(question).not.toBeInViewport();
 
     // Klavyeyle de çalışır: odak doğrudan sorunun kutusuna geçer, seçenekleri hemen ardındadır.
-    await expect(taskLine(page)).toHaveAccessibleName('Görev 2/3: önce soruyu cevapla, soruya git');
+    await expect(taskLine(page)).toHaveAccessibleName('Görev 1/1: önce soruyu cevapla, soruya git');
     await taskLine(page).focus();
     await page.keyboard.press('Enter');
     await expect(question).toBeFocused();
     // Soru hedefi sorar: sayfa sorunun değil görevin başına kaydırılır, hedef de soruyla birlikte görünür.
-    await expectTaskShown(page, task(page, 2));
+    await expectTaskShown(page, task(page, 1));
     await expect(question).toBeInViewport();
     await expect(question).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Tab');
-    await expect(task(page, 2).getByRole('button', { name: '2 katına' })).toBeFocused();
+    await expect(task(page, 1).getByRole('button', { name: '2 katına' })).toBeFocused();
   });
 
   test('cevaplanmış görevin satırı görevin kendisine götürür', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'], asks: { 'cap-yari': 'dort' } });
+    await seedProgress(page, { prediction: 'azalir', asks: { 'cap-yari': 'dort' } });
     await page.goto(CONCEPT);
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 2/3: d₂/d₁ = 0,50');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
     // Dokunuş ya da tıklama: tarayıcı böyle gelen odağa çerçeve çizmez; görev yine de nereye
     // gelindiğini gösterir. Odak görevden ayrılınca çerçeve kalkar.
     await taskLine(page).click();
-    await expect(task(page, 2)).toBeFocused();
-    await expect(task(page, 2)).toBeInViewport();
-    await expect(task(page, 2)).toHaveCSS('outline-style', 'solid');
+    await expect(task(page, 1)).toBeFocused();
+    await expect(task(page, 1)).toBeInViewport();
+    await expect(task(page, 1)).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Tab');
-    await expect(task(page, 2)).not.toBeFocused();
-    await expect(task(page, 2)).toHaveCSS('outline-style', 'none');
+    await expect(task(page, 1)).not.toBeFocused();
+    await expect(task(page, 1)).toHaveCSS('outline-style', 'none');
   });
 
   test('gösteri kendiliğinden bitince satır bir kez görevlere işaret eder; sonra kullanım ipucu gelir', async ({ page }) => {
@@ -397,7 +360,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(taskLine(page)).toHaveCount(0);
     await stage(page).scrollIntoViewIfNeeded();
     await demoFinished(page);
-    await expect(taskLine(page)).toHaveText('3 görev seni bekliyor');
+    await expect(taskLine(page)).toHaveText('1 görev seni bekliyor');
     await expectBenchOnOneScreen(page, taskLine(page));
     await expect(task(page, 1)).not.toBeInViewport();
     // İşaret birkaç saniye sonra kalkar; kullanım ipucu geri gelir ve işaret bir daha çıkmaz.
@@ -411,14 +374,14 @@ test.describe('hareket azaltılmış', () => {
     await openGate(page);
     await stage(page).scrollIntoViewIfNeeded();
     await demoFinished(page);
-    await expect(taskLine(page)).toHaveAccessibleName('3 görev seni bekliyor, görevlere git');
+    await expect(taskLine(page)).toHaveAccessibleName('1 görev seni bekliyor, görevlere git');
     await taskLine(page).click();
     await expect(task(page, 1)).toBeFocused();
     await expect(task(page, 1)).toBeInViewport();
   });
 
   test('görevi tamamlanmış öğrenciye işaret çıkmaz', async ({ page }) => {
-    await seedProgress(page, { challenges: ['vakum'] });
+    await seedProgress(page, { challenges: ['cap-yari'] });
     await page.goto(CONCEPT);
     await predict(page);
     await stage(page).scrollIntoViewIfNeeded();
@@ -428,26 +391,10 @@ test.describe('hareket azaltılmış', () => {
   });
 
   test('sorusu cevaplanmış görevde satır kısa hedefi gösterir', async ({ page }) => {
-    await seedProgress(page, { prediction: 'azalir', challenges: ['vakum'], asks: { 'cap-yari': 'dort' } });
+    await seedProgress(page, { prediction: 'azalir', asks: { 'cap-yari': 'dort' } });
     await page.goto(CONCEPT);
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 2/3: d₂/d₁ = 0,50');
-  });
-
-  test('aynı anda tamamlanan iki görev tek iletide söylenir; hepsi bitince satır ipucuna döner', async ({ page }) => {
-    await page.clock.install();
-    await seedProgress(page, { prediction: 'azalir', challenges: ['kavitasyon'], asks: { 'cap-yari': 'dort' } });
-    await page.goto(CONCEPT);
-    await expect(counter(page)).toHaveText('1 / 3');
-    // 3 m/s'de çap oranı 0,50 iken boğaz basıncı da atmosferin altındadır.
-    await speedSlider(page).fill('3');
-    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
-    await throatSlider(page).fill('12.5');
-    await expect(counter(page)).toHaveText('3 / 3');
-    await expect(taskLine(page)).toHaveText('✓ Görev 1 ve 2 tamamlandı');
-    await letNoticeExpire(page);
-    await expect(taskLine(page)).toHaveCount(0);
-    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
   });
 
   // ------------------------------------------------------------ "Simülasyonda göster"
@@ -601,6 +548,7 @@ test.describe('hareket azaltılmış', () => {
     }) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await openGate(page);
+      await task(page, 1).getByRole('button', { name: '4 katına' }).click();
       await speedSlider(page).fill('2.1'); // görev satırı da devrede
       await pinToggle(page, 'dynamic').click();
       await showInSim(page).click();
@@ -608,11 +556,11 @@ test.describe('hareket azaltılmış', () => {
       if (wide) await applyWideText(page);
       await expectBenchOnOneScreen(page, unpinChip(page));
       // Vurgu düğmesi görev satırını örtmez: ikisi de çizimin yanındadır.
-      await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+      await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
       await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
 
       // Vurgu açıkken tamamlanan görev de çizimin yanında söylenir.
-      await throatSlider(page).fill('9');
+      await throatSlider(page).fill('12.5');
       await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
       await expect(unpinChip(page)).toBeVisible();
       await expectBenchOnOneScreen(page, taskLine(page));
@@ -762,12 +710,13 @@ test.describe('animasyonlu', () => {
   }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
+    await task(page, 1).getByRole('button', { name: '4 katına' }).click();
     await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar
     await demoFinished(page);
     await expect(page.getByRole('button', { name: 'Akışı duraklat' })).toBeVisible();
 
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
     await expectBenchOnOneScreen(page, taskLine(page));
 
     await page.locator('#formul [data-hl="static"]').first().click();
@@ -776,7 +725,7 @@ test.describe('animasyonlu', () => {
     await expect(stage(page)).toBeInViewport({ ratio: 1 });
     await expectBenchOnOneScreen(page, unpinChip(page));
     // En kalabalık durum: vurgu düğmesi, duraklatma düğmesi ve altlarında görev satırı.
-    await expect(taskLine(page)).toHaveText('Görev 1/3: p₂ atmosferin altına');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
     await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
 
     // Geniş yazı tipinde düğmenin ve görev satırının yazısı kendi içinde kırılır; kaydırıcılar yine ekrandadır.
@@ -785,7 +734,7 @@ test.describe('animasyonlu', () => {
     await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
 
     // Vurgu açıkken tamamlanan görev de çizimin yanında söylenir.
-    await throatSlider(page).fill('9');
+    await throatSlider(page).fill('12.5');
     await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
     await expectBenchOnOneScreen(page, taskLine(page));
     await expect(unpinChip(page)).toBeInViewport({ ratio: 1 });

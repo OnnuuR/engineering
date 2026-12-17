@@ -83,23 +83,16 @@ test('hazır ayar, akışkanla birlikte verilen giriş basıncını korur (karb�
 test('görevler öğrenci simülasyonu kendisi oynatınca tamamlanır ve kalıcıdır', async ({ page }) => {
   await openGate(page);
   const counter = page.locator('.challenges header .tag');
-  await expect(counter).toHaveText('0 / 3');
-
-  await throatSlider(page).fill('9'); // p2 < 0
-  await expect(counter).toHaveText('1 / 3');
-  await expect(page.locator('[data-application="karburator"]')).toHaveClass(/is-unlocked/);
+  await expect(counter).toHaveText('0 / 1');
 
   await page.getByRole('button', { name: '2 katına' }).click(); // yanlış tahmin; görev yine de açılır
   await throatSlider(page).fill('12.5'); // d2/d1 = 0,50
-  await expect(counter).toHaveText('2 / 3');
-
-  await throatSlider(page).fill('5'); // su, kavitasyon
-  await expect(counter).toHaveText('3 / 3');
-  await expect(page.getByText('Kavitasyon.', { exact: true })).toBeVisible();
+  await expect(counter).toHaveText('1 / 1');
+  await expect(page.locator('[data-application="venturimetre"]')).toHaveClass(/is-unlocked/);
 
   await page.reload();
   await expect(page.locator('.gate.answered')).toBeVisible();
-  await expect(page.locator('.challenges header .tag')).toHaveText('3 / 3');
+  await expect(page.locator('.challenges header .tag')).toHaveText('1 / 1');
 });
 
 test('sıra sende: cevaplar fizik modelinden gelir, ondalık virgül kabul edilir', async ({ page }) => {
@@ -120,10 +113,7 @@ test('sıra sende: cevaplar fizik modelinden gelir, ondalık virgül kabul edili
   await expect(faded.getByText('Bir sayı yaz')).toBeVisible();
   await inputs.nth(1).fill('900');
   await inputs.nth(1).press('Enter');
-
-  await inputs.nth(2).fill('0,117');
-  await inputs.nth(2).press('Enter');
-  await expect(faded.locator('header .tag')).toHaveText('3 / 3');
+  await expect(faded.locator('header .tag')).toHaveText('2 / 2');
 });
 
 test('quiz sonucu, tekrar kuyruğuna kayıt ve tekrar oturumu', async ({ page }) => {
@@ -135,13 +125,10 @@ test('quiz sonucu, tekrar kuyruğuna kayıt ve tekrar oturumu', async ({ page })
   const numeric = quiz.locator('input[type="text"]');
   await numeric.nth(0).fill('25');
   await numeric.nth(0).press('Enter');
-  await numeric.nth(1).fill('4');
-  await numeric.nth(1).press('Enter');
-  await quiz.getByRole('button', { name: /Doğrudur; Bernoulli/ }).click(); // yanılgı
-  await expect(quiz.getByText('Yaygın yanılgı: Eşit geçiş süresi')).toBeVisible();
-  await quiz.getByRole('button', { name: 'Sıkıştırılamaz akış', exact: true }).click();
+  await quiz.getByRole('button', { name: 'Daimi akış', exact: true }).click(); // yanılgı
+  await expect(quiz.getByText('Yaygın yanılgı: Bernoulli her yerde geçerlidir')).toBeVisible();
   await quiz.getByRole('button', { name: /Giriş ile boğaz arasındaki/ }).click();
-  await expect(quiz.locator('.result h3')).toHaveText('5 / 6 doğru');
+  await expect(quiz.locator('.result h3')).toHaveText('3 / 4 doğru');
 
   await quiz.getByRole('button', { name: 'Tekrar kuyruğuna ekle' }).click();
   await expect(quiz.getByText('Kartlar tekrar kuyruğunda.')).toBeVisible();

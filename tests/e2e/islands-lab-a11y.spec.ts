@@ -105,8 +105,8 @@ test('telefonda laboratuvarın kontrolleri en az 44 px yüksekliğindedir', asyn
       '.controls input[type="range"], .controls .segment, .controls .chip, .controls .toggle, .challenges .chip, .challenges .hint-toggle',
     ),
   );
-  // 3 kaydırıcı, 3 akışkan, 4 hazır ayar düğmesi, 1 anahtar, 3 soru seçeneği, 2 ipucu
-  expect(targets.length).toBeGreaterThanOrEqual(16);
+  // 3 kaydırıcı, 3 akışkan, 4 hazır ayar düğmesi, 1 anahtar, 3 soru seçeneği, 1 ipucu
+  expect(targets.length).toBeGreaterThanOrEqual(15);
   expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
 
   const faded = await heights(page.locator('.faded .link'));
