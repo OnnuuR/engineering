@@ -352,7 +352,8 @@ const cards = defineCollection({
       .max(5),
     /** Aralıklı tekrar kartları */
     flashcards: z.array(z.strictObject({ id: z.string(), front: prose(), back: prose() })).min(3).max(8),
-    quiz: z.array(quizItem).min(4).max(8),
+    /** Çekirdekteki quiz: en az 3 madde (süre bütçesi çekirdeği kısa tutar; her yanılgı yine bir maddeyle sınanır) */
+    quiz: z.array(quizItem).min(3).max(8),
     selfExplainPrompt: z.string(),
   }),
 });
