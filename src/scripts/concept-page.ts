@@ -12,6 +12,7 @@ import {
 } from '@/lib/sim/store';
 import type { SimParams } from '@/lib/sim/types';
 import { modelState } from '@/lib/sim/validity';
+import { initDoors } from './doors';
 
 /**
  * Kavram sayfasının ada dışı (statik HTML) kısımlarını simülasyona bağlar:
@@ -22,6 +23,7 @@ import { modelState } from '@/lib/sim/validity';
  *   öğrenciyi çizime götürür
  * - görevlerle açılan kartlar (`[data-application]`)
  * - içindekiler şeridinin taşan kenarları (`.toc ul`)
+ * - derinleş kapıları (`details[data-door]`, bkz. `doors.ts`)
  *
  * Sayfa JavaScript'siz de okunur: değerler derleme anında yazılmıştır.
  */
@@ -198,15 +200,17 @@ function start(root: HTMLElement): void {
   });
 
   // Formül ile çizim hiçbir ekranda birlikte görünmez; sabitlenen vurguyu görmenin yolu bu
-  // düğmedir. Yalnızca bir terim sabitken ve gösterecek açık bir simülasyon varken görünür.
-  // Kapı açıkken satırı baştan yer tutar (`is-idle`: görünmez ama yerinde): terime dokunulunca
-  // araya girseydi formül parmağın altından aşağı kayardı.
-  const showPinned = document.querySelector<HTMLElement>('[data-hl-show]');
-  showPinned?.querySelector('button')?.addEventListener('click', showStage);
+  // düğmedir. Biri formül bölümünde, biri (derinleş formülünde renkli terim varsa) türetim
+  // kapısındadır; hepsi aynı kuralla görünür. Yalnızca bir terim sabitken ve gösterecek açık bir
+  // simülasyon varken görünür. Tahmin kapısı açıkken satırı baştan yer tutar (`is-idle`: görünmez ama
+  // yerinde): terime dokunulunca araya girseydi formül parmağın altından aşağı kayardı.
+  const showPinned = [...document.querySelectorAll<HTMLElement>('[data-hl-show]')];
+  for (const row of showPinned) row.querySelector('button')?.addEventListener('click', showStage);
   const syncShowPinned = (): void => {
-    if (!showPinned) return;
-    showPinned.hidden = !simGateOpen.get();
-    showPinned.classList.toggle('is-idle', simPinned.get() === null);
+    for (const row of showPinned) {
+      row.hidden = !simGateOpen.get();
+      row.classList.toggle('is-idle', simPinned.get() === null);
+    }
   };
   simPinned.subscribe(syncShowPinned);
   simGateOpen.listen(syncShowPinned);
@@ -220,4 +224,8 @@ function start(root: HTMLElement): void {
 }
 
 const root = document.querySelector<HTMLElement>('[data-concept-root]');
-if (root) start(root);
+if (root) {
+  // Önce kapılar: geçmiş kaydındaki açık kapılar, tarayıcı kaydırma konumunu geri yüklemeden açılmalı.
+  initDoors(root);
+  start(root);
+}

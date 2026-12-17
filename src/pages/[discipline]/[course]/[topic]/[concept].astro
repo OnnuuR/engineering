@@ -8,11 +8,15 @@ import Quiz from '@/components/learn/Quiz.svelte';
 import type { FadedField, QuizItemView } from '@/components/learn/types';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Canli from '@/components/ui/Canli.astro';
+import Door from '@/components/ui/Door.astro';
 import Formula from '@/components/ui/Formula.astro';
+import FormulaCard from '@/components/ui/FormulaCard.astro';
 import SourceRef from '@/components/ui/SourceRef.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { derivationDoorTitle, doorTeasers } from '@/lib/content/doors';
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
 import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
+import { isDepthFormula } from '@/lib/content/reading-time';
 import { reserveFor, reserveStyle } from '@/lib/layout/reserve';
 import { formatById, renderLiveText } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
@@ -88,7 +92,10 @@ const quizItems: QuizItemView[] = cards.data.quiz.map((item) => {
     id: item.id,
     prompt: item.prompt,
     explanation: item.explanation,
-    misconceptionTitle: item.misconception ? misconceptionTitles.get(item.misconception.id) : undefined,
+    ...(item.misconception && {
+      misconceptionId: item.misconception.id,
+      misconceptionTitle: misconceptionTitles.get(item.misconception.id),
+    }),
   };
   if (item.type === 'choice') return { ...base, type: 'choice', options: item.options, correct: item.correct };
   const { answer } = item;
@@ -112,6 +119,29 @@ const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
 const usedTerms = termKindsIn(conceptLatex(concept).join('\n'));
 const highlightTerms = sim.highlights.filter((term) => usedTerms.includes(term.kind));
 
+// ---- formüller: ilki her zaman çekirdektir; `depth: true` olanlar türetim kapısında durur
+const formulas = data.formulas.map((formula, index) => ({ ...formula, main: index === 0, depth: isDepthFormula(formula, index) }));
+const coreFormulas = formulas.filter((formula) => !formula.depth);
+const depthFormulas = formulas.filter((formula) => formula.depth);
+// Renkli terimi olan derinleş formülü kendi "Simülasyonda gör" düğmesini alır (sayfa betiği hepsini bağlar).
+const depthHasTerms = termKindsIn(depthFormulas.map((formula) => formula.latex).join('\n')).some((kind) =>
+  highlightTerms.some((term) => term.kind === kind),
+);
+
+// ---- derinleş kapıları: tanıtım satırları içerikten hesaplanır
+const reviewPending = data.status !== 'published';
+const teasers = doorTeasers({
+  misconceptions: misconceptions.map((m) => m.data),
+  applications: data.applications,
+  worked: { steps: data.worked.steps.length, fadedFields: data.worked.faded.fields.length },
+  depthFormulas,
+  derivationSteps: data.derivation.length,
+  assumptions: data.assumptions.length,
+  breaks: data.breaks.length,
+  sources: data.sources.length,
+  reviewPending,
+});
+
 // ---- adalar canlanmadan önce ayrılan yer (stil bloğundaki açıklamaya bak)
 const reserve = reserveFor(data.canonical_id);
 
@@ -130,18 +160,17 @@ const STICKY_KINDS = {
   story: 'Hikâye',
 } as const;
 
+// Şerit çekirdeğin bölümlerini ve derinleş katmanına tek bir bağlantıyı listeler; kapıların kendileri
+// şeritte yoktur.
 const sections = [
   { id: 'simulasyon', label: 'Simülasyon' },
   { id: 'aciklama', label: 'Ne oluyor?' },
   { id: 'formul', label: 'Formül' },
-  { id: 'turetim', label: 'Türetim' },
-  { id: 'uygulamalar', label: 'Gerçek dünya' },
-  { id: 'yanilgilar', label: 'Yanılgılar' },
-  { id: 'ornek', label: 'Örnek' },
   // "Akılda kalsın" quizden sonra gelir: özet kartları quizin hemen üstünde dursaydı
   // sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
   { id: 'quiz', label: 'Quiz' },
   { id: 'akilda-kalsin', label: 'Akılda kalsın' },
+  { id: 'derinles', label: 'Derinleş' },
 ];
 
 const updated = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.updated);
@@ -186,13 +215,15 @@ const jsonLd = JSON.stringify({
         <p class="lede">{data.hook}</p>
         <p class="meta">
           <span class="tag">{time.core.minutes} dk</span>
-          <a class="tag tag--link" href="#derinles">derinleş +{time.depth.minutes} dk</a>
+          <a class="tag tag--link tag--depth" href="#derinles">derinleş +{time.depth.minutes} dk</a>
           <span class="tag">{LEVELS[data.level - 1]}</span>
           {
-            data.status === 'published' ? (
-              <span class="tag tag--ok">Hakemli</span>
+            reviewPending ? (
+              <a class="tag tag--warn tag--link" href="#hakem-notu">
+                Hakem bekliyor
+              </a>
             ) : (
-              <span class="tag tag--warn">Hakem bekliyor</span>
+              <span class="tag tag--ok">Hakemli</span>
             )
           }
         </p>
@@ -207,18 +238,6 @@ const jsonLd = JSON.stringify({
                 </>
               ))}
             </p>
-          )
-        }
-        {
-          data.status !== 'published' && (
-            <div class="notice">
-              <p>
-                <strong>Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.</strong> Simülasyon, çözümlü örnek ve
-                "Sıra sende" cevapları otomatik testlerle denetlenen fizik modelinden hesaplanır; açıklama metinleri ve
-                metindeki sabit sayılar henüz bağımsız bir uzman tarafından doğrulanmadı. Bir hata görürsen sayfa
-                sonundaki kaynaklarla karşılaştır.
-              </p>
-            </div>
           )
         }
       </div>
@@ -310,167 +329,8 @@ const jsonLd = JSON.stringify({
           )
         }
         <div class="stack">
-          {
-            data.formulas.map((formula, index) => (
-              <figure class:list={['formula', { 'formula--main': index === 0 }]}>
-                <figcaption>{formula.label}</figcaption>
-                <Formula latex={formula.latex} display />
-                {formula.note && <p class="small muted">{formula.note}</p>}
-              </figure>
-            ))
-          }
+          {coreFormulas.map((formula) => <FormulaCard label={formula.label} latex={formula.latex} note={formula.note} main={formula.main} />)}
         </div>
-
-        <h3>Varsayımlar: geçerli olduğu koşullar</h3>
-        <ul class="assumptions">
-          {data.assumptions.map((assumption) => <li>{assumption}</li>)}
-        </ul>
-      </div>
-    </section>
-
-    <section class="section" id="turetim" aria-labelledby="turetim-baslik">
-      <div class="prose">
-        <h2 id="turetim-baslik">Türetim</h2>
-        <p class="small muted">Bir sonraki adımı açmadan önce ne geleceğini tahmin etmeyi dene.</p>
-        <ol class="steps">
-          {
-            data.derivation.map((step, index) => (
-              <li>
-                <details open={index === 0}>
-                  <summary>
-                    <span class="step-no">{index + 1}</span>
-                    {step.title}
-                  </summary>
-                  {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
-                  <p>{step.text}</p>
-                </details>
-              </li>
-            ))
-          }
-        </ol>
-
-        <h3>Nerede bozulur?</h3>
-        <p class="small muted">Mühendisi yakan şey formülü bilmemek değil, onu geçerli olmadığı yerde kullanmaktır.</p>
-        <dl class="breaks">
-          {
-            data.breaks.map((item) => (
-              <div>
-                <dt>{item.condition}</dt>
-                <dd>{item.why}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </section>
-
-    <section class="section" id="uygulamalar" aria-labelledby="uygulamalar-baslik">
-      <div class="container">
-        <h2 id="uygulamalar-baslik">Gerçek dünyada</h2>
-        <p class="muted">
-          Her örnek etiketlidir: gerçekten bu ilkeyle mi açıklanıyor, kısmen mi, yoksa yaygın ama yanlış bir atıf mı?
-        </p>
-        <ul class="grid">
-          {
-            data.applications.map((app) => {
-              const verdict = VERDICTS[app.verdict];
-              const preset = app.preset ? presetValues.get(app.preset) : undefined;
-              return (
-                <li>
-                  <div class="card application" data-application={app.id}>
-                    <p class="tags">
-                      <span class:list={['tag', verdict.tone]}>{verdict.label}</span>
-                      <span class="tag tag--ok unlocked-tag">Görevde gördün</span>
-                    </p>
-                    <h3>{app.title}</h3>
-                    <p class="muted">{app.description}</p>
-                    {/* Kartların düğmeleri aynı görünür metni taşır; erişilebilir ad, düğme listesinde
-                        ayırt edilebilsin diye kartın başlığını da söyler (görünür metinle başlar). */}
-                    {preset && (
-                      <button
-                        type="button"
-                        class="button"
-                        data-preset={JSON.stringify(preset)}
-                        aria-label={`Simülasyonda göster: ${app.title}`}
-                        hidden
-                      >
-                        Simülasyonda göster
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </div>
-    </section>
-
-    {
-      misconceptions.length > 0 && (
-        <section class="section" id="yanilgilar" aria-labelledby="yanilgilar-baslik">
-          <div class="prose">
-            <h2 id="yanilgilar-baslik">Yaygın yanılgılar</h2>
-            <div class="stack">
-              {misconceptions.map((m) => (
-                <article class="misconception">
-                  <h3>{m.data.title}</h3>
-                  <p class="claim">
-                    <span class="tag tag--bad">Yanılgı</span> {m.data.claim}
-                  </p>
-                  <p>
-                    <strong>Neden yanlış?</strong> {m.data.whyWrong}
-                  </p>
-                  <p class="correct">
-                    <span class="tag tag--ok">Doğrusu</span> {m.data.correct}
-                  </p>
-                  {m.data.sources.length > 0 && (
-                    <p class="small muted">
-                      Kaynak:{' '}
-                      {m.data.sources.map((source, index) => (
-                        <>
-                          {index > 0 && '; '}
-                          <SourceRef source={source} />
-                        </>
-                      ))}
-                    </p>
-                  )}
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )
-    }
-
-    <section class="section" id="ornek" aria-labelledby="ornek-baslik">
-      <div class="prose">
-        <h2 id="ornek-baslik">{data.worked.title}</h2>
-        <p set:html={live(data.worked.intro)} />
-        {sim.validity && <p class="notice model-note">{sim.validity.note}</p>}
-        <ol class="worked">
-          {
-            data.worked.steps.map((step) => (
-              <li>
-                <h3>{step.title}</h3>
-                {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
-                <p set:html={live(step.text)} />
-              </li>
-            ))
-          }
-        </ol>
-
-        {/*
-          `client:idle`, `client:visible` değil: ada ekrana girmeden canlanmalı. Klavyeyle (Tab) inen
-          öğrenci adaya o daha ekranın altındayken ulaşır; canlanmamış adanın ilk alanı kapalı olduğu
-          için odak onu atlayıp henüz çalışmayan "İpucu" düğmesine düşerdi.
-        */}
-        <FadedExample
-          client:idle
-          title={data.worked.faded.title}
-          prompt={data.worked.faded.prompt}
-          fields={fadedFields}
-        />
       </div>
     </section>
 
@@ -517,6 +377,206 @@ const jsonLd = JSON.stringify({
       </div>
     </section>
 
+    <section class="section depth" id="derinles" aria-labelledby="derinles-baslik">
+      <div class="prose">
+        <h2 id="derinles-baslik">Derinleş <span class="tag depth-time">+{time.depth.minutes} dk</span></h2>
+        <p class="muted small">Her bölüm kapalı başlar; merak ettiğini aç.</p>
+      </div>
+
+      {
+        misconceptions.length > 0 && (
+          <Door id="yanilgilar" title="Yaygın yanılgılar" teaser={teasers.yanilgilar}>
+            <div class="prose">
+              <div class="stack">
+                {misconceptions.map((m) => (
+                  <article class="misconception" id={`yanilgi-${m.id}`}>
+                    <h3>{m.data.title}</h3>
+                    <p class="claim">
+                      <span class="tag tag--bad">Yanılgı</span> {m.data.claim}
+                    </p>
+                    <p>
+                      <strong>Neden yanlış?</strong> {m.data.whyWrong}
+                    </p>
+                    <p class="correct">
+                      <span class="tag tag--ok">Doğrusu</span> {m.data.correct}
+                    </p>
+                    {m.data.sources.length > 0 && (
+                      <p class="small muted">
+                        Kaynak:{' '}
+                        {m.data.sources.map((source, index) => (
+                          <>
+                            {index > 0 && '; '}
+                            <SourceRef source={source} />
+                          </>
+                        ))}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          </Door>
+        )
+      }
+
+      <Door id="uygulamalar" title="Gerçek dünyada" teaser={teasers.uygulamalar}>
+        <div class="container">
+          <p class="muted">
+            Her örnek etiketlidir: gerçekten bu ilkeyle mi açıklanıyor, kısmen mi, yoksa yaygın ama yanlış bir atıf mı?
+          </p>
+          <ul class="grid">
+            {
+              data.applications.map((app) => {
+                const verdict = VERDICTS[app.verdict];
+                const preset = app.preset ? presetValues.get(app.preset) : undefined;
+                return (
+                  <li>
+                    <div class="card application" id={`uygulama-${app.id}`} data-application={app.id}>
+                      <p class="tags">
+                        <span class:list={['tag', verdict.tone]}>{verdict.label}</span>
+                        <span class="tag tag--ok unlocked-tag">Görevde gördün</span>
+                      </p>
+                      <h3>{app.title}</h3>
+                      <p class="muted">{app.description}</p>
+                      {/* Kartların düğmeleri aynı görünür metni taşır; erişilebilir ad, düğme listesinde
+                          ayırt edilebilsin diye kartın başlığını da söyler (görünür metinle başlar). */}
+                      {preset && (
+                        <button
+                          type="button"
+                          class="button"
+                          data-preset={JSON.stringify(preset)}
+                          aria-label={`Simülasyonda göster: ${app.title}`}
+                          hidden
+                        >
+                          Simülasyonda göster
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </div>
+      </Door>
+
+      <Door id="ornek" title={data.worked.title} teaser={teasers.ornek}>
+        <div class="prose">
+          <p set:html={live(data.worked.intro)} />
+          {sim.validity && <p class="notice model-note">{sim.validity.note}</p>}
+          <ol class="worked">
+            {
+              data.worked.steps.map((step) => (
+                <li>
+                  <h3>{step.title}</h3>
+                  {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
+                  <p set:html={live(step.text)} />
+                </li>
+              ))
+            }
+          </ol>
+
+          {/*
+            `client:idle`, `client:visible` değil: ada ekrana girmeden canlanmalı. Klavyeyle (Tab) inen
+            öğrenci adaya o daha ekranın altındayken ulaşır; canlanmamış adanın ilk alanı kapalı olduğu
+            için odak onu atlayıp henüz çalışmayan "İpucu" düğmesine düşerdi.
+          */}
+          <FadedExample
+            client:idle
+            id="sira-sende"
+            title={data.worked.faded.title}
+            prompt={data.worked.faded.prompt}
+            fields={fadedFields}
+          />
+        </div>
+      </Door>
+
+      <Door id="turetim" title={derivationDoorTitle(depthFormulas.length > 0)} teaser={teasers.turetim}>
+        <div class="prose">
+          {
+            depthFormulas.length > 0 && (
+              <>
+                <h3>Diğer formüller</h3>
+                {depthHasTerms && (
+                  <>
+                    <p class="small muted">Renkli bir terime dokun, sonra "Simülasyonda gör" ile çizime dön.</p>
+                    <p class="hl-show" data-hl-show hidden>
+                      <button type="button" class="button button--primary">Simülasyonda gör</button>
+                    </p>
+                  </>
+                )}
+                <div class="stack">
+                  {depthFormulas.map((formula) => <FormulaCard label={formula.label} latex={formula.latex} note={formula.note} />)}
+                </div>
+                <h3>Türetim</h3>
+              </>
+            )
+          }
+          <p class="small muted">Bir sonraki adımı açmadan önce ne geleceğini tahmin etmeyi dene.</p>
+          <ol class="steps">
+            {
+              data.derivation.map((step, index) => (
+                <li>
+                  <details open={index === 0}>
+                    <summary>
+                      <span class="step-no">{index + 1}</span>
+                      {step.title}
+                    </summary>
+                    {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
+                    <p>{step.text}</p>
+                  </details>
+                </li>
+              ))
+            }
+          </ol>
+
+          <h3 id="varsayimlar">Varsayımlar: geçerli olduğu koşullar</h3>
+          <ul class="assumptions">
+            {data.assumptions.map((assumption) => <li>{assumption}</li>)}
+          </ul>
+
+          <h3 id="nerede-bozulur">Nerede bozulur?</h3>
+          <p class="small muted">Mühendisi yakan şey formülü bilmemek değil, onu geçerli olmadığı yerde kullanmaktır.</p>
+          <dl class="breaks">
+            {
+              data.breaks.map((item) => (
+                <div>
+                  <dt>{item.condition}</dt>
+                  <dd>{item.why}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </Door>
+
+      <Door id="kaynaklar" title="Kaynaklar" teaser={teasers.kaynaklar}>
+        <div class="prose">
+          {
+            reviewPending && (
+              <div class="notice review-notice" id="hakem-notu">
+                <p>
+                  <strong>Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.</strong> Simülasyon, çözümlü örnek ve
+                  "Sıra sende" cevapları otomatik testlerle denetlenen fizik modelinden hesaplanır; açıklama metinleri ve
+                  metindeki sabit sayılar henüz bağımsız bir uzman tarafından doğrulanmadı. Bir hata görürsen aşağıdaki
+                  kaynaklarla karşılaştır.
+                </p>
+              </div>
+            )
+          }
+          <ul class="small">
+            {
+              data.sources.map((source) => (
+                <li>
+                  <SourceRef source={source} />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </Door>
+    </section>
+
     <footer class="section">
       <div class="prose">
         {
@@ -527,16 +587,6 @@ const jsonLd = JSON.stringify({
             </p>
           )
         }
-        <h2>Kaynaklar</h2>
-        <ul class="small">
-          {
-            data.sources.map((source) => (
-              <li>
-                <SourceRef source={source} />
-              </li>
-            ))
-          }
-        </ul>
         <p class="small muted">
           Sürüm {data.version} · Son güncelleme {updated}
           {data.reviewedBy.length > 0 && <> · Hakem: {data.reviewedBy.join(', ')}</>}
@@ -561,15 +611,35 @@ const jsonLd = JSON.stringify({
     gap: 0.4rem;
   }
 
-  /* Derinleş süresi bir bağlantıdır: rengiyle ayrılır, dokunma hedefi en az 24 px yüksektir. */
+  /*
+   * Bağlantı olan etiketler (derinleş süresi, hakem notu) dokunma hedefi olarak en az 24 px yüksektir
+   * ve üzerine gelince altı çizilir. Derinleş süresi rengiyle de ayrılır; hakem etiketi kendi rengini korur.
+   */
   .meta .tag--link {
     min-height: 1.5rem;
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    color: var(--accent);
     text-decoration: none;
   }
 
+  .meta .tag--link:hover {
+    text-decoration: underline;
+  }
+
+  .meta .tag--depth {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+  }
+
   .requires {
+    margin-bottom: 1rem;
+  }
+
+  /* Derinleş başlığındaki süre, sayfa başındaki "derinleş +M dk" etiketiyle aynı sayıdır. */
+  .depth-time {
+    margin-inline-start: 0.35rem;
+    vertical-align: middle;
+  }
+
+  .review-notice {
     margin-bottom: 1rem;
   }
 
@@ -844,39 +914,8 @@ const jsonLd = JSON.stringify({
     }
   }
 
-  .formula {
-    margin: 0;
-    padding: 0.9rem 1.1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-
-  /* `.stack` aralığını yukarıdaki `margin: 0` ezer (kapsamlı seçici daha özgül); kartlar birbirine yapışmasın. */
-  .formula + .formula {
-    margin-top: var(--space);
-  }
-
-  .formula--main {
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-  }
-
-  .formula--main :global(.katex) {
-    font-size: 1.45em;
-  }
-
-  .formula figcaption {
-    color: var(--muted);
-    font-size: 0.85rem;
-    font-weight: 650;
-  }
-
-  .formula p {
-    margin: 0;
-  }
-
   /* Kart yığınından ya da adım listesinden sonra gelen alt başlık yeni bir bloktur; karta yapışırsa onun alt yazısı gibi okunur. */
-  .prose :is(.stack, .steps) + h3 {
+  .prose :is(.stack, .steps, .assumptions) + h3 {
     margin-top: 1.75rem;
   }
 

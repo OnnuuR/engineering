@@ -9,12 +9,14 @@
    * sonra çözüm gösterilebilir.
    */
   interface Props {
+    /** Bağlantı hedefi (`#sira-sende`): adanın kökü taşır. */
+    id?: string;
     title: string;
     prompt: string;
     fields: FadedField[];
   }
 
-  let { title, prompt, fields }: Props = $props();
+  let { id, title, prompt, fields }: Props = $props();
 
   type Status = 'idle' | 'correct' | 'wrong' | 'invalid' | 'revealed';
   interface FieldState {
@@ -81,7 +83,7 @@
   }
 </script>
 
-<div class="faded">
+<div class="faded" {id}>
   <header>
     <h3>{title}</h3>
     <span class="tag" class:tag--ok={solved === fields.length}>{solved} / {fields.length}</span>

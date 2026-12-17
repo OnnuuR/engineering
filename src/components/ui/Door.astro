@@ -1,0 +1,133 @@
+---
+/**
+ * Derinleş katmanının bir kapısı: yerel `<details>`, kapalı başlar. Bölümün eski kimliğini taşır;
+ * başlık (`<id>-baslik`, h2) özetin içindedir ve özetin bütün satırı dokunma hedefidir. Başlığın
+ * altında içerikten hesaplanan kısa bir tanıtım satırı durur (`src/lib/content/doors.ts`).
+ *
+ * Kapının içindeki bir hedefe giden bağlantı kapıyı açar (Chromium bunu kendisi yapar; öteki
+ * tarayıcılar için `src/scripts/doors.ts`). Açık kapılar geçmiş kaydına yazılır, ziyaretler arasında
+ * saklanmaz. Açılan kapı yalnızca kendi özetinin altını büyütür: üstündeki içerik yerinden oynamaz.
+ */
+interface Props {
+  id: string;
+  title: string;
+  teaser: string;
+}
+
+const { id, title, teaser } = Astro.props;
+---
+
+<details class="door" id={id} data-door>
+  <summary>
+    <h2 id={`${id}-baslik`}>{title}</h2>
+    {teaser && <span class="teaser">{teaser}</span>}
+    <span class="mark" aria-hidden="true"></span>
+  </summary>
+  <div class="body">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .door {
+    border-top: 1px solid var(--border);
+  }
+
+  /*
+   * Özet tek satırdır: solda başlık ve altında tanıtım satırı, sağda kapının kendi açık/kapalı
+   * işareti. Tarayıcının işareti gizlenir; başlık blok olduğu için onun işareti ayrı bir satıra
+   * düşer ve özeti yükseltirdi. Sütun, metin bölümlerinin sütunuyla aynı genişliktedir.
+   */
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    align-items: center;
+    width: min(100% - 2rem, var(--measure));
+    margin-inline: auto;
+    padding-block: 1rem;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Büyütülmüş yazıda (eşik: global.css, `body`) satırın genişliği başlığa kalır; işaret de küçülür (aşağıda). */
+  @container page (max-width: 16em) {
+    summary {
+      width: min(100% - 1rem, var(--measure));
+      column-gap: 0.5rem;
+    }
+  }
+
+  h2 {
+    grid-column: 1;
+    margin: 0;
+    font-size: clamp(1.15rem, 2.6vw, 1.35rem);
+  }
+
+  .teaser {
+    grid-column: 1;
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  /* İşaret iki satırı da kaplar ve dikeyde ortalanır; kapalıyken aşağı, açıkken yukarı bakar. */
+  .mark {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  .mark::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-top: -0.3rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .door[open] > summary .mark::before {
+    margin-top: 0.3rem;
+    transform: rotate(-135deg);
+  }
+
+  @container page (max-width: 16em) {
+    .mark {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  summary:hover .mark {
+    border-color: var(--accent);
+  }
+
+  /* Odak çerçevesi bütün satırı sarar: hangi kapının açılacağı klavyede de belli olsun. */
+  summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .body {
+    padding-bottom: clamp(1.25rem, 4vw, 2rem);
+  }
+
+  @media (forced-colors: active) {
+    .mark {
+      border-color: CanvasText;
+    }
+  }
+</style>

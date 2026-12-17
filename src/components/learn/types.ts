@@ -93,7 +93,8 @@ interface QuizBase {
   id: string;
   prompt: string;
   explanation: string;
-  /** Maddenin hedeflediği yanılgının kısa adı */
+  /** Maddenin hedeflediği yanılgı: kimliği (kartı `#yanilgi-<kimlik>`) ve kısa adı */
+  misconceptionId?: string;
   misconceptionTitle?: string;
 }
 

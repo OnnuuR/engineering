@@ -1,0 +1,56 @@
+---
+import Formula from './Formula.astro';
+
+/**
+ * Kavram sayfasındaki bir formül kartı: etiket, formül ve notu. Çekirdek formüller formül
+ * bölümünde, derinleş formülleri türetim kapısında aynı kartla görünür. `main`: sayfanın ilk
+ * formülü, büyük yazılır ve vurgulu çerçeve alır.
+ */
+interface Props {
+  label: string;
+  latex: string;
+  note?: string | undefined;
+  main?: boolean;
+}
+
+const { label, latex, note, main = false } = Astro.props;
+---
+
+<figure class:list={['formula', { 'formula--main': main }]}>
+  <figcaption>{label}</figcaption>
+  <Formula latex={latex} display />
+  {note && <p class="small muted">{note}</p>}
+</figure>
+
+<style>
+  .formula {
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  /* `.stack` aralığını yukarıdaki `margin: 0` ezer (kapsamlı seçici daha özgül); kartlar birbirine yapışmasın. */
+  .formula + .formula {
+    margin-top: var(--space);
+  }
+
+  .formula--main {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  }
+
+  .formula--main :global(.katex) {
+    font-size: 1.45em;
+  }
+
+  figcaption {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 0;
+  }
+</style>
