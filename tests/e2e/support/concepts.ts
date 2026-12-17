@@ -272,7 +272,7 @@ export const BERNOULLI: ConceptFixture = {
   demo: { value: '20', valueText: /^20,0\scm²$/ },
   liveProbe: 'v2',
   quiz: {
-    total: 6,
+    total: 4,
     /** Canlı maddenin cevabı sorudaki alan oranından hesaplanır. */
     async solve(page) {
       const quiz = quizOf(page);
@@ -280,15 +280,13 @@ export const BERNOULLI: ConceptFixture = {
       const prompt = await quizItem(page, 2).locator('.prompt').innerText();
       const ratio = Number(/=\s*([\d,]+)/.exec(prompt)?.[1]?.replace(',', '.'));
       await submit(quizItem(page, 2).getByRole('textbox'), String(ratio * ratio).replace('.', ','));
-      await submit(quizItem(page, 3).getByRole('textbox'), '4');
-      await quiz.getByRole('button', { name: /Yanlıştır; deneylerde/ }).click();
       await quiz.getByRole('button', { name: 'Sıkıştırılamaz akış', exact: true }).click();
       await quiz.getByRole('button', { name: /Giriş ile boğaz arasındaki/ }).click();
     },
-    wrong: [/^Artar; çünkü/, /^Doğrudur; Bernoulli/, 'Daimi akış', /^Hız arttığı için/],
+    wrong: [/^Artar; çünkü/, 'Daimi akış', /^Hız arttığı için/],
   },
   flashcards: 7,
-  fadedFields: 3,
+  fadedFields: 2,
   states: [
     {
       // En uzun uyarılar ve tablodaki üstü çizili hücreler ile gizli "(model geçersiz)" metinleri.
@@ -334,13 +332,11 @@ export const HIDROSTATIK: ConceptFixture = {
   // Gösteriden önce 117,72 kN, sonra 29,43 kN.
   liveProbe: 'weight',
   quiz: {
-    total: 4,
+    total: 3,
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: /^Haksız; basınç yaklaşık 59\skPa artar/ }).click();
-      // F = 156,96 kN; %2'lik pencere 153,82 ile 160,10 arasıdır.
-      await submit(quizItem(page, 2).getByRole('textbox'), '157');
-      await submit(quizItem(page, 3).getByRole('textbox'), '3,9');
+      await submit(quizItem(page, 2).getByRole('textbox'), '3,9');
       await quiz.getByRole('button', { name: /^Göstergeler aynı, teraziler farklı/ }).click();
     },
     wrong: [/^Haklı; artış/, /^Göstergeler de teraziler de/],

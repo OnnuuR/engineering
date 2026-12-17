@@ -149,7 +149,7 @@ test.describe('hareket azaltılmış', () => {
     await openGate(page);
     await stage(page).scrollIntoViewIfNeeded();
     await demoFinished(page);
-    await expect(taskLine(page)).toHaveText('2 görev seni bekliyor');
+    await expect(taskLine(page)).toHaveText('1 görev seni bekliyor');
     await expect(task(page, 1)).not.toBeInViewport();
     await taskLine(page).click();
     await expect(task(page, 1)).toBeFocused();
@@ -325,7 +325,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.getByRole('img', { name: /^Terazi üstünde, tabanı 2\sm² olan/ })).toBeAttached();
 
     // Hazır gelen bu durum görev saydırmaz.
-    await expect(counter(page)).toHaveText('0 / 2');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     await chip(page, 'Sıfırla').click();
     await expect(areaSlider(page)).toHaveValue('2');
@@ -342,27 +342,27 @@ test.describe('hareket azaltılmış', () => {
     await page.clock.install();
     await seedProgress(page, { prediction: 'ayni', asks: { 'az-su-buyuk-kuvvet': 'yirmi' } });
     await page.goto(PAGE);
-    await expect(counter(page)).toHaveText('0 / 2');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     // Hazır ayar (su, 12 m, 0,2 m²) hedefte değildir: 4,2 m³ su, F/W = 5,71.
     await chip(page, 'Depo ve ince boru').click();
     await expect(live(page, 'volume')).toHaveText(/^4,2\sm³$/);
     await letTimersRun(page);
-    await expect(counter(page)).toHaveText('0 / 2');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     // Boruyu en ince hâline getirmek oranı aşırır (7,74) ama hacim 3,1 m³'tür: tek adım yetmez.
     await areaSlider(page).fill('0.1');
     await expect(live(page, 'volume')).toHaveText(/^3,1\sm³$/);
-    await expect(taskLine(page)).toHaveText('Görev 1/2: F/W ≥ 6, V ≤ 3 m³');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: F/W ≥ 6, V ≤ 3 m³');
     await letTimersRun(page);
-    await expect(counter(page)).toHaveText('0 / 2');
+    await expect(counter(page)).toHaveText('0 / 1');
 
     // Tutamaç suyu 10,5 m'ye indirir (V = 2,95 m³, F/W = 7,12): sınırın (3 m³) üstünde durulmaz.
     const level = await dragHandle(page, -1.5);
     expect(level).toBe(10.5);
     await expect(levelSlider(page)).toHaveValue('10.5');
     await expect(live(page, 'volume')).toHaveText(/^2,95\sm³$/);
-    await expect(counter(page)).toHaveText('1 / 2');
+    await expect(counter(page)).toHaveText('1 / 1');
     await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
     await expect(task(page, 1)).toHaveClass(/done/);
     await expect(page.locator('[data-application="ince-boru"]')).toHaveClass(/is-unlocked/);
@@ -383,8 +383,8 @@ test.describe('hareket azaltılmış', () => {
     const level = await dragHandle(page, -1.5);
     expect(level).toBe(10.5);
     await expect(levelSlider(page)).toHaveValue('10.5');
-    await expect(taskLine(page)).toHaveText('Görev 1/2: F/W ≥ 6, V ≤ 3 m³');
-    await expect(counter(page)).toHaveText('0 / 2');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: F/W ≥ 6, V ≤ 3 m³');
+    await expect(counter(page)).toHaveText('0 / 1');
   });
 
   test('tutamacı yalnızca birincil düğme sürükler; adımı değiştirmeyen hareket depoya yazılmaz', async ({ page }) => {
@@ -462,7 +462,7 @@ test.describe('hareket azaltılmış', () => {
     await areaSlider(page).fill('0.1');
     await levelSlider(page).fill('9.5');
     await expect(live(page, 'volume')).toHaveText(/^2,85\sm³$/);
-    await expect(counter(page)).toHaveText('1 / 2');
+    await expect(counter(page)).toHaveText('1 / 1');
     await expect(task(page, 1)).toHaveClass(/done/);
     await expect(summary(page)).toHaveText(/^Benzin, sıvı yüksekliği 9,5\sm/);
   });
@@ -477,7 +477,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(areaSlider(page)).toHaveValue('0.2');
     // Kart sıvıyı değiştirmez: "Gelişmiş" kapalı kalır.
     await expect(page.locator('.controls details')).not.toHaveAttribute('open');
-    await expect(counter(page)).toHaveText('0 / 2');
+    await expect(counter(page)).toHaveText('0 / 1');
   });
 
   // ------------------------------------------------------------ vurgu, görev satırı, tek ekran
@@ -523,7 +523,7 @@ test.describe('hareket azaltılmış', () => {
 
       // Görevin iki büyüklüğü (F/W ve V) çizimde, kısa hedef çizimin hemen altındadır.
       await levelSlider(page).fill('6.1');
-      await expect(taskLine(page)).toHaveText('Görev 1/2: F/W ≥ 6, V ≤ 3 m³');
+      await expect(taskLine(page)).toHaveText('Görev 1/1: F/W ≥ 6, V ≤ 3 m³');
       await expect(taskLine(page)).toHaveRole('button');
       await pinToggle(page, 'elevation').click();
       await showInSim(page).click();
@@ -634,6 +634,6 @@ test.describe('animasyonlu', () => {
     // tek düğme, gösterinin sonunda görevlere işaret eden satırdır.
     await expect(canvas(page)).toBeVisible();
     await expect(page.locator('.toolbar .motion-toggle')).toHaveCount(0);
-    await expect(page.locator('.toolbar button')).toHaveAccessibleName('2 görev seni bekliyor, görevlere git');
+    await expect(page.locator('.toolbar button')).toHaveAccessibleName('1 görev seni bekliyor, görevlere git');
   });
 });

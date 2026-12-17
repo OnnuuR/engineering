@@ -184,14 +184,6 @@ test('metnin andığı kontroller ve çizim öğeleri söylenen yerdedir', async
   // boşlukları tek tipe indirir; bağlayan karakter ham metinden okunur.)
   expect(await fluidHint.textContent()).toContain('750\u202fkg/m³');
 
-  // İkinci görevin ipucu, en geniş üst bölümün yetmediği sıvı yüksekliğini doğru söyler: 4,6 m'de
-  // oran 0,51 yazar, 4,7 m'de 0,50 (bkz. birim testi).
-  const halfTask = page.locator('.challenges ol > li').nth(1);
-  await halfTask.getByRole('button', { name: '0,50 olarak kalırdı' }).click();
-  await halfTask.getByRole('button', { name: 'İpucu' }).click();
-  await expect(halfTask.locator('.hint')).toContainText(
-    /Alçak depoda en geniş üst bölüm bile yetmez: sıvı yüksekliği 4,7\sm'nin altındaysa/,
-  );
 
   // Açıklama, çizimdeki renkleri adlarıyla anar.
   await expect(page.locator('.legend').getByRole('listitem')).toHaveText([
@@ -227,22 +219,16 @@ test('"Sıra sende": cevaplar modelden gelir; g = 10 ile bulunan sonuç kabul ed
   await expect(faded.locator('header .tag')).toHaveText('2 / 2');
 });
 
-test('quizin sabit maddeleri: kuvvet yerine ağırlık kabul edilmez; 4 atm ve 3,9 atm edilir', async ({ page }) => {
+test('quizin sabit maddesi: 4 atm de 3,9 atm de kabul edilir', async ({ page }) => {
   await page.goto(PAGE);
   const quiz = page.locator('.quiz');
   await quiz.scrollIntoViewIfNeeded();
   const item = (no: number) => quiz.locator('.items > li').nth(no - 1);
 
-  // q2: F = 1000 × 9,81 × 8 × 2 = 156,96 kN. 5,5 ton suyun ağırlığı (53,96 kN) cevap değildir.
-  await expect(item(2).locator('.prompt')).toContainText(/içinde 5,5\ston su var/);
-  await item(2).getByRole('textbox').fill('53,96');
-  await item(2).getByRole('textbox').press('Enter');
-  await expect(item(2).locator('.feedback')).toContainText(/Yanlış\. Doğru cevap: 156,96\skN\./);
-
   // q3: (101,325 + 3 × 98,1) / 101,325 = 3,9 atm; "yaklaşık 4" de kabul edilir.
-  await item(3).getByRole('textbox').fill('4');
-  await item(3).getByRole('textbox').press('Enter');
-  await expect(item(3).locator('.feedback')).toContainText('Doğru.');
+  await item(2).getByRole('textbox').fill('4');
+  await item(2).getByRole('textbox').press('Enter');
+  await expect(item(2).locator('.feedback')).toContainText('Doğru.');
 });
 
 test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', async ({ page }) => {
@@ -260,10 +246,6 @@ test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', a
   const outsideTasks = await textWithout('.challenges');
   expect(outsideTasks).not.toMatch(/19,62 kN|\b20 kN\b/);
 
-  // q2: 156,96 kN ("157" diye de yazılır). Uygulama kartı başka bir sayı verir.
-  const outsideQuiz = await textWithout('.quiz');
-  expect(outsideQuiz).not.toMatch(/156,96|\b157 kN/);
-  await expect(page.locator('[data-application="ince-boru"]')).toContainText(/3\sm × 3\sm tavanda bu yaklaşık 353\skN/);
 
   // Kalan yanılgı kartı `gauge-reads-absolute` kendi derinlik çiftiyle (3 m ve 9 m) anlatılır:
   // 130,76 ve 189,62 kPa, oran 1,45. Hiçbir görev ya da quiz sorusu bu derinlikleri ya da
@@ -274,7 +256,7 @@ test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', a
   // Görev soruları tahmin kapısı açılınca görünür; kapıyı açıp sayfayı yeniden yükle.
   await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
   await page.reload();
-  await expect(page.locator('.challenges .ask')).toHaveCount(2);
+  await expect(page.locator('.challenges .ask')).toHaveCount(1);
   for (const area of ['.challenges', '.quiz']) {
     const text = (await page.locator(area).first().textContent())?.replace(/\s+/g, ' ') ?? '';
     expect(text, `${area}: kartın sayıları`).not.toMatch(/130,76|189,62|1,45/);
@@ -312,10 +294,10 @@ test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz',
 });
 
 test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', async ({ page }) => {
-  // Kapı açık gelir: iki görevin tahmin sorusu da sayfadadır ("100 litre", "6 katı").
+  // Kapı açık gelir: görevin tahmin sorusu da sayfadadır ("100 litre", "6 katı").
   await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
   await page.goto(PAGE);
-  await expect(page.locator('.challenges .ask')).toHaveCount(2);
+  await expect(page.locator('.challenges .ask')).toHaveCount(1);
   const authored = await page.locator('[data-concept-root]').evaluate((root) => {
     const copy = root.cloneNode(true) as HTMLElement;
     for (const computed of copy.querySelectorAll('.live, .readout, .katex')) computed.remove();
@@ -327,19 +309,19 @@ test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', asy
 });
 
 test('sayfanın elle yazılmış metinlerinde uzun tire ve kısa tire yoktur', async ({ page }) => {
-  // Bütün görevler tamamlanmış gelir: tamamlanma iletileri ve tahmin açıklamaları da sayfadadır.
+  // Görev tamamlanmış gelir: tamamlanma iletisi ve tahmin açıklaması da sayfadadır.
   await seedStorage(
     page,
     JSON.stringify({
       [PAGE_ID]: {
         prediction: 'agirlik',
-        challenges: ['az-su-buyuk-kuvvet', 'yarim-kuvvet'],
-        asks: { 'az-su-buyuk-kuvvet': 'agirlik', 'yarim-kuvvet': 'duser' },
+        challenges: ['az-su-buyuk-kuvvet'],
+        asks: { 'az-su-buyuk-kuvvet': 'agirlik' },
       },
     }),
   );
   await page.goto(PAGE);
-  await expect(page.locator('.challenges .success')).toHaveCount(2);
+  await expect(page.locator('.challenges .success')).toHaveCount(1);
   await finishQuiz(page);
 
   /**
