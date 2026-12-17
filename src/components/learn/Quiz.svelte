@@ -320,7 +320,7 @@
       <p class="muted small">
         {answered} / {items.length} soru cevaplandı.
         <!-- Ayrı düğüm: sayaç her cevapta canlı bölgede okunur, değişmeyen bu cümle yinelenmez. -->
-        {#if lastQuiz}<span class="last">Son denemen: {lastQuiz.correct} / {lastQuiz.total} doğru.</span>{/if}
+        {#if lastQuiz}<span class="last">Son denemen: <span class="score">{lastQuiz.correct} / {lastQuiz.total}</span> doğru.</span>{/if}
       </p>
     {/if}
   </div>
@@ -591,8 +591,14 @@
     margin: 0;
   }
 
-  /* Dar ekranda "6 / 6" ortasından bölünmesin; cümle bütün olarak alt satıra geçer. */
+  /* Cümle bütün olarak alt satıra geçer; satıra sığmayacak kadar genişse (büyük yazı) kendi içinde
+     sarılır. "6 / 6" ise ortasından bölünmez. */
   .last {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .last .score {
     white-space: nowrap;
   }
 

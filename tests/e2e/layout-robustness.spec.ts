@@ -7,6 +7,7 @@ import {
   islandsSettled,
   openAdvanced,
   predictOn,
+  seedStorage,
   slider,
   stickyBottom,
   type ConceptFixture,
@@ -586,8 +587,13 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
     for (const concept of CONCEPTS) {
       test(`${concept.key}: ${width} px, yazı %200: sayfa yana taşmaz, düğme yazısı sözcük içinden bölünmez`, async ({ page }) => {
         await page.setViewportSize({ width, height: 740 });
+        // Dönen öğrenci: önceki ziyaretin quiz sonucu kayıtlıdır ve "Son denemen: N / N doğru." satırı
+        // quizin başında görünür. Satır bölünebilir olmazsa sayfayı yana taşırırdı.
+        const { total } = concept.quiz;
+        await seedStorage(page, JSON.stringify({ [concept.id]: { quiz: { correct: total, total, at: '2026-12-01T10:00:00.000Z' } } }));
         await page.goto(concept.url);
         await islandsSettled(page);
+        await expect(page.locator('.quiz .last')).toHaveText(`Son denemen: ${total} / ${total} doğru.`);
         await enlargeText(page, 200);
         const expectReadable = async (where: string) => {
           await expectNoSidewaysScroll(page, where);
