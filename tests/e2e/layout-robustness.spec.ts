@@ -264,12 +264,13 @@ test.describe('yapışkan çubuklar', () => {
     }
   }
 
-  // 768 px'te içindekiler şeridi yana kayar; son görünen bağlantı kenarda temiz bitse devamı
+  // Telefonda (360 px) içindekiler şeridi yana kayar; son görünen bağlantı kenarda temiz bitse devamı
   // olduğu anlaşılmazdı. Kaydırılabilen yönün kenarı solar (yalnızca son iki harfi soldurmak
   // yetmiyordu), ama okunabilen bir bağlantıyı silmez. Kenarda kesilen bağlantı devamın işaretidir:
   // solma onun görünen kısmını örter (en az 40 px) ve ötesine geçmez. Kenar iki bağlantının
   // arasındaki boşluğa düşüyorsa solma en yakın bağlantıya uzanır, en çok yarısını örter.
-  // Sığan şeritte kenar solmaz.
+  // Sığan şeritte kenar solmaz. Şerit çekirdeğin bölümlerini ve tek bir "Derinleş" bağlantısını
+  // taşır; 768 px'te artık sığar, bu yüzden taşma telefon genişliğinde sınanır.
   for (const concept of CONCEPTS) {
     test(`${concept.key}: içindekiler şeridi sığmayınca kaydırılabilen yönün kenarı solar, okunabilen bağlantıyı silmez`, async ({
       page,
@@ -330,7 +331,7 @@ test.describe('yapışkan çubuklar', () => {
           element.scrollTo({ left, behavior: 'instant' });
         }, place);
 
-      await page.setViewportSize({ width: 768, height: 1024 });
+      await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(concept.url);
       expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(40);
 
