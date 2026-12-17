@@ -22,8 +22,8 @@ export interface ConceptFixture {
   title: string;
   /** Çizimi taşıyan, ayrı inen parça */
   viewChunk: RegExp;
-  /** Tahmin kapısının düğme adları */
-  gate: { correct: string; wrong: string };
+  /** Tahmin kapısının düğme adları; `correctId` doğru seçeneğin ilerleme kaydındaki kimliği */
+  gate: { correct: string; wrong: string; correctId: string };
   /** Birincil sayısal kaydırıcıların erişilebilir adları; ilki gösterinin oynattığı parametredir */
   sliders: readonly RegExp[];
   /** Gösteri bitince ilk kaydırıcının değeri ve ekran okuyucu metni */
@@ -39,6 +39,8 @@ export interface ConceptFixture {
   };
   flashcards: number;
   fadedFields: number;
+  /** Tamamlanınca bir gerçek dünya kartını işaretleyen görev ve o kartın kimliği (`uygulama-<card>`) */
+  unlock: { task: string; card: string };
   /** Simülasyona özgü, ayrıca ulaşılan durumlar (uyarıların açıldığı uçlar). `reach`, duruma varıldığını da doğrular. */
   states: ReadonlyArray<{ name: string; reach(page: Page): Promise<void> }>;
   /** Giriş cümlesinde geçmemesi gereken cevap sözcükleri ve cümlenin kurduğu soru */
@@ -266,7 +268,7 @@ export const BERNOULLI: ConceptFixture = {
   id: 'me.fluid-mechanics.bernoulli.bernoulli-equation',
   title: 'Bernoulli Denklemi',
   viewChunk: /\/_astro\/VenturiView\.[^/]+\.js$/,
-  gate: { correct: 'Azalır', wrong: 'Artar' },
+  gate: { correct: 'Azalır', wrong: 'Artar', correctId: 'azalir' },
   sliders: [/Boğaz kesit alanı/, /Giriş hızı/],
   // Gösteri boğazı 20 cm²'ye daraltır.
   demo: { value: '20', valueText: /^20,0\scm²$/ },
@@ -287,6 +289,7 @@ export const BERNOULLI: ConceptFixture = {
   },
   flashcards: 7,
   fadedFields: 2,
+  unlock: { task: 'cap-yari', card: 'venturimetre' },
   states: [
     {
       // En uzun uyarılar ve tablodaki üstü çizili hücreler ile gizli "(model geçersiz)" metinleri.
@@ -325,6 +328,7 @@ export const HIDROSTATIK: ConceptFixture = {
   gate: {
     correct: 'Yaklaşık 118 kN: su, tabanı ağırlığının 4 katıyla iter',
     wrong: 'Yaklaşık 29 kN: su, tabanı ağırlığı kadar iter',
+    correctId: 'ayni',
   },
   sliders: [/Üst bölüm kesiti/, /Sıvı yüksekliği/],
   // Gösteri üst bölümü 0,2 m²'lik boruya daraltır.
@@ -343,6 +347,7 @@ export const HIDROSTATIK: ConceptFixture = {
   },
   flashcards: 5,
   fadedFields: 2,
+  unlock: { task: 'az-su-buyuk-kuvvet', card: 'ince-boru' },
   states: [
     {
       // Üst bölüm en geniş hâlinde: tuvaldeki en geniş depo ve "Basamak taşıyor" uyarısı.
