@@ -58,26 +58,6 @@ quiz:
     tolerance: 0.05
     unit: kat
     explanation: "Süreklilikten hız oranı alan oranına eşittir. Dinamik basınç hızın karesiyle değiştiği için oran (A₁/A₂)² olur."
-  - id: q3
-    type: numeric
-    prompt: Bir Venturi borusundan hava akıyor. Geometri aynı kalırken giriş hızı 10 m/s'den 20 m/s'ye çıkarılırsa giriş ile boğaz arasındaki basınç farkı kaç katına çıkar?
-    answer: { value: 4 }
-    tolerance: 0.01
-    unit: kat
-    explanation: "Δp = ½ρ(v₂² − v₁²). Hızların ikisi de 2 katına çıkar, kareleri 4 katına; basınç farkı da 4 katına çıkar."
-  - id: q4
-    type: choice
-    prompt: "\"Kanadın üstünden giden hava, alttan gidenle aynı anda arka kenara varmak zorunda olduğu için hızlanır.\" Bu açıklama için hangisi doğrudur?"
-    options:
-      - id: a
-        label: "Doğrudur; Bernoulli denkleminin doğrudan sonucudur"
-      - id: b
-        label: "Yanlıştır; deneylerde üstten giden hava arka kenara daha erken varır"
-      - id: c
-        label: "Yanlıştır; çünkü Bernoulli denklemi havada geçerli değildir"
-    correct: b
-    misconception: equal-transit-time
-    explanation: Eşit geçiş süresi diye bir zorunluluk yoktur. Üstteki hava daha da hızlıdır ve arka kenara önce varır. Bernoulli denklemi düşük hızdaki havada geçerlidir; yanlış olan, hızlanmanın gerekçesidir.
   - id: q5
     type: choice
     prompt: Bir rüzgâr tünelinde hava 200 m/s hızla akıyor. Bernoulli denklemini kullanmak isteyen biri hangi varsayımı ihlal eder?

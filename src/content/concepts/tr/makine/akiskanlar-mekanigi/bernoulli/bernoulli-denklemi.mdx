@@ -66,26 +66,6 @@ sim:
       description: Hava; boğazda Mach sayısı ≈ 0,44. Sıkıştırılamazlık varsayımı artık geçerli değil.
       values: { fluid: air, v1: 6, a2: 2, p1: 200, loss: false }
   challenges:
-    - id: vakum
-      goal: >-
-        Boğazdaki basıncı atmosfer basıncının altına düşür, ama model geçerli
-        kalsın (kavitasyon, "model geçersiz" ya da Mach uyarısı çıkmasın).
-      short: p₂ atmosferin altına
-      hint: >-
-        Gösterge basıncı sıfırın altına inmeli. Boğazı daralt ya da giriş
-        hızını artır; uyarı çıkarsa boğazı biraz geri aç.
-      # Geçerlilik koşulları: boğazı sonuna kadar kısmak bu görevi de kavitasyon görevini de
-      # aynı anda, sayfanın "model geçersiz" dediği bir durumda tamamlamasın. Ma > 0,3 iken de
-      # sayfa boğaz basıncına "güvenilir değil" der; o sayı görev tamamlatmaz.
-      conditions:
-        - { quantity: p2, op: lt, value: 0 }
-        - { quantity: cavitating, op: is, value: false }
-        - { quantity: unphysical, op: is, value: false }
-        - { quantity: compressibilityWarning, op: is, value: false }
-      success: >-
-        Boğaz artık dışarıdan içeri emiyor. Karbüratör tam olarak bunu
-        kullanır: boğaza açılan ince bir kanaldan yakıt akışa çekilir.
-      unlocks: karburator
     - id: cap-yari
       goal: Boğaz çapını giriş çapının yarısına indir (d₂/d₁ = 0,50).
       short: d₂/d₁ = 0,50
@@ -107,32 +87,19 @@ sim:
         Çap 1/2, alan 1/4, hız 4 kat, dinamik basınç 16 kat. Çapı yarıya
         indirmek basınç düşüşünü çok hızlı büyütür.
       unlocks: venturimetre
-    - id: kavitasyon
-      goal: Akışkan su iken boğazda kavitasyon oluştur (mutlak basınç 2,3 kPa'dan düşük olsun).
-      short: suda kavitasyon
-      hint: >-
-        Mutlak basınç = gösterge basıncı + 101,3 kPa. Boğazı iyice daralt;
-        gerekirse giriş hızını artır ya da "Gelişmiş" altındaki giriş basıncını düşür.
-      conditions:
-        - { quantity: fluid, op: is, value: water }
-        - { quantity: cavitating, op: is, value: true }
-      success: >-
-        Bu basınçta su oda sıcaklığında kaynar: buhar kabarcıkları oluşur,
-        basınç yeniden yükselince şiddetle çökerler. Pompa çarklarını ve gemi
-        pervanelerini oyan kavitasyon budur. Bu noktadan sonra Bernoulli
-        denklemi tek başına geçerli değildir.
-      unlocks: kavitasyon
 
 formulas:
   - id: bernoulli
     label: Bernoulli denklemi (basınç biçimi)
     latex: '\st{p} + \dy{\tfrac{1}{2}\rho v^2} + \el{\rho g z} = \text{sabit}'
     note: >-
-      Aynı akım çizgisi boyunca. Her terim Pa birimindedir: birim hacim başına
-      enerji. Yatay boruda yükseklik terimi iki tarafta aynıdır ve sadeleşir.
+      Daimi, sıkıştırılamaz (gazda Ma < 0,3) ve sürtünmesiz akışta, aynı akım çizgisi boyunca.
+      Her terim Pa birimindedir: birim hacim başına enerji. Yatay boruda yükseklik terimi iki
+      tarafta aynıdır ve sadeleşir.
   - id: head
     label: Yük (head) biçimi
     latex: '\st{\frac{p}{\rho g}} + \dy{\frac{v^2}{2g}} + \el{z} = H'
+    depth: true
     note: Aynı denklemin ρg'ye bölünmüş hâli. Her terim metre birimindedir; boru hesaplarında bu biçim kullanılır.
   - id: continuity
     label: Süreklilik (sıkıştırılamaz akış)
@@ -141,6 +108,7 @@ formulas:
   - id: stagnation
     label: Durma basıncı
     latex: 'p_0 = \st{p} + \dy{\tfrac{1}{2}\rho v^2}'
+    depth: true
     note: Akışkan bir noktada durdurulursa dinamik basıncın tamamı statik basınca dönüşür. Pitot tüpü bunu ölçer. Yatay akışta toplam basınçla aynıdır.
 
 assumptions:
@@ -231,7 +199,6 @@ applications:
 misconceptions:
   - faster-means-higher-pressure
   - velocity-causes-low-pressure
-  - equal-transit-time
   - always-valid
 
 worked:
@@ -265,11 +232,6 @@ worked:
         unit: Pa
         quantity: deltaP
         hint: "Δp = ½ρ(v₂² − v₁²). Hava için ρ = 1,2 kg/m³."
-      - id: mach
-        label: Boğazdaki Mach sayısı (ses hızı 343 m/s)
-        quantity: mach2
-        tolerance: 0.06
-        hint: "Ma = v₂ / 343. Sonuç 0,3'ün altındaysa sıkıştırılamazlık varsayımı makuldür."
 
 sources:
   - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 5: Bernoulli ve enerji denklemleri."
@@ -284,14 +246,12 @@ sources:
     note: kalıcı basınç kaybı aralığı için
 status: review
 reviewedBy: []
-updated: 2026-11-29
-version: 1
+updated: 2026-12-17
+version: 2
 ---
 
 Yukarıdaki boruda akışkan soldan sağa akıyor. Girişte hız <Canli id="v1" />, boğazda <Canli id="v2" />. Borudan birim zamanda geçen akışkan hacmi (debi, <Canli id="q" />) her kesitte aynı olmak zorunda; çünkü akışkan sıkışmıyor ve boruda birikemiyor. Bu yüzden kesit daraldıkça hız artar: $A_1 v_1 = A_2 v_2$.
 
-Peki akışkanı boğaza doğru **hızlandıran** nedir? Bir akışkan parçacığı ancak üzerine net kuvvet etkirse hızlanır. Borunun içinde bu kuvveti basınç farkı sağlar: parçacığın arkasındaki basınç önündekinden büyüktür. Yani hızın arttığı yönde basınç düşmek zorundadır. Model şu an girişte <Canli id="p1" />, boğazda <Canli id="p2" /> veriyor.
+Peki akışkanı boğaza doğru **hızlandıran** nedir? Bir akışkan parçacığı ancak üzerine net kuvvet etkirse hızlanır. Borunun içinde bu kuvveti basınç farkı sağlar: parçacığın arkasındaki basınç önündekinden büyüktür. Yani hızın arttığı yönde basınç düşmek zorundadır. Model şu an girişte <Canli id="p1" />, boğazda <Canli id="p2" /> veriyor. Simülasyonda debiyi sen seçiyorsun; gerçek bir tesisatta akışı süren basınç farkını pompa ya da depo sağlar.
 
-Bernoulli denklemi bu alışverişin muhasebesidir. Yatay bir boruda statik basınç ($p$) ile dinamik basıncın ($\tfrac{1}{2}\rho v^2$) toplamı, sürtünme yoksa akım çizgisi boyunca sabit kalır: biri artarsa diğeri aynı miktarda azalır. Bu toplama toplam basınç denir; girişteki değeri şu an <Canli id="total" />. Simülasyondaki sütunlarda mavi dilim küçülürken turuncu dilimin aynı miktarda büyüdüğünü görürsün. Sürtünmesiz akışta toplam değişmez; değişen yalnızca toplamın statik ve dinamik basınç arasındaki paylaşımıdır. "Gelişmiş" altındaki "Gerçek akışkan" anahtarı açıkken ise toplam basınç, boğazdan sonra genişleyen bölümde kalıcı kayıp kadar düşer; simülasyondaki tablonun "Toplam" satırında girişle çıkışı karşılaştır.
-
-Dikkat: "hız arttığı için basınç düşer" demek nedenselliği ters kurar. İkisi birlikte değişir; parçacığı hızlandıran şey basınç farkıdır. Simülasyonda debiyi sen belirliyorsun. Gerçek bir tesisatta akışı başlatan ve sürtünme kayıplarını karşılayan basınç farkını pompa ya da depo sağlar; debi, bu farkın kayıpları tam karşıladığı değerde dengelenir. "Gerçek akışkan" anahtarı kapalıyken model sürtünmesizdir: giriş ve çıkış basıncı eşittir (tabloya bak); basınç yalnızca hızın değiştiği yerde değişir.
+Bernoulli denklemi bu alışverişin muhasebesidir. Yatay bir boruda statik basınç ($p$) ile dinamik basıncın ($\tfrac{1}{2}\rho v^2$) toplamına toplam basınç denir; girişte şu an <Canli id="total" />. Sürtünmesiz akışta toplam değişmez: biri artarsa diğeri aynı miktarda azalır, sütunlarda mavi dilim küçülürken turuncu dilim büyür; giriş ve çıkış basıncı eşittir. "Gelişmiş" altındaki "Gerçek akışkan" anahtarı açıkken ise toplam, boğazdan sonra genişleyen bölümde kalıcı kayıp kadar düşer.
