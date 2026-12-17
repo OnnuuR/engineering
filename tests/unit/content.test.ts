@@ -40,19 +40,24 @@ function concept(overrides: Partial<ConceptForValidation> = {}): ConceptForValid
       challenges: [
         {
           id: 'vakum',
+          hint: 'Boğazı daralt ya da giriş hızını artır.',
           conditions: [{ quantity: 'p2', op: 'lt', value: 0 }],
           ask: { options: [{ id: 'a' }, { id: 'b' }], correct: 'b' },
           unlocks: 'karburator',
         },
       ],
     },
+    formulas: [
+      { id: 'bernoulli', depth: false },
+      { id: 'durma', depth: true },
+    ],
     applications: [{ id: 'karburator', preset: 'venturimetre' }],
     misconceptions: [{ id: 'equal-transit-time' }],
     latex: ['\\st{p} + \\dy{\\tfrac{1}{2}\\rho v^2} = \\text{sabit}', 'v_2 = v_1 \\, \\frac{A_1}{A_2}'],
     worked: {
       intro: 'Şu an v₂ = {{v2}}.',
       steps: [{ text: '{{v1}} × {{areaRatio}} = {{v2}}' }],
-      faded: { given: { fluid: 'air', v1: 10, a2: 12.5 }, fields: [{ id: 'v2', quantity: 'v2' }] },
+      faded: { given: { fluid: 'air', v1: 10, a2: 12.5 }, fields: [{ id: 'v2', quantity: 'v2', hint: 'Alan kaçta bire indi?' }] },
     },
     ...overrides,
   };
@@ -119,6 +124,42 @@ describe('validateConcept', () => {
   it('hakemsiz içerik "published" olamaz', () => {
     expect(errorsOf(concept({ status: 'published' }))).toEqual([expect.stringContaining('hakem')]);
     expect(errorsOf(concept({ status: 'published', reviewedBy: ['Dr. A'] }))).toEqual([]);
+  });
+
+  it('ilk formül derinleş katmanına geçemez', () => {
+    const formulas = (depth: boolean) => [
+      { id: 'bernoulli', depth },
+      { id: 'durma', depth: true },
+    ];
+    expect(errorsOf(concept({ formulas: formulas(false) }))).toEqual([]);
+    expect(errorsOf(concept({ formulas: formulas(true) }))).toEqual([
+      'formulas.bernoulli: ilk formül her zaman çekirdektedir; depth: true yazılamaz',
+    ]);
+  });
+
+  it('süreye sayılmayan metin kısa kalır: ipucu en çok 35, hazır ayar açıklaması en çok 25 sözcük', () => {
+    const words = (n: number) => Array(n).fill('söz').join(' ');
+    const base = concept();
+    const sim = base.sim!;
+    const withHints = (task: number, field: number, preset: number) =>
+      errorsOf({
+        ...base,
+        sim: {
+          ...sim,
+          presets: [{ ...sim.presets[0]!, description: words(preset) }],
+          challenges: [{ ...sim.challenges[0]!, hint: words(task) }],
+        },
+        worked: { ...base.worked, faded: { ...base.worked.faded, fields: [{ id: 'v2', quantity: 'v2', hint: words(field) }] } },
+      });
+    expect(withHints(35, 35, 25)).toEqual([]);
+    expect(withHints(36, 40, 26)).toEqual([
+      'sim.challenges.vakum.hint: 36 sözcük, en çok 35 olabilir (bu metin süreye sayılmaz)',
+      'worked.faded.fields.v2.hint: 40 sözcük, en çok 35 olabilir (bu metin süreye sayılmaz)',
+      'sim.presets.venturimetre.description: 26 sözcük, en çok 25 olabilir (bu metin süreye sayılmaz)',
+    ]);
+    // Sözcük, süre hesabındakiyle aynıdır: yalnızca işleç olan parça sayılmaz.
+    const withOperators = { ...sim, challenges: [{ ...sim.challenges[0]!, hint: `${words(35)} = × ≈` }] };
+    expect(errorsOf({ ...base, sim: withOperators })).toEqual([]);
   });
 
   it('tahmin kapısında tam bir doğru seçenek ister', () => {

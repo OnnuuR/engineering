@@ -4,6 +4,7 @@ import { getSim, hasSim } from '@/lib/sim/registry';
 import { TERM_MACROS, termKindsIn, unbracedTermsIn } from '@/lib/sim/terms';
 import type { NumberRange, ParamValue, SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
 import { findCycle } from './graph';
+import { UNCOUNTED_CAPS, countWords } from './reading-time';
 
 /**
  * Dosyalar arası içerik kuralları. Zod şeması tek dosyanın biçimini denetler;
@@ -36,15 +37,17 @@ export interface ConceptForValidation {
     defaults: Record<string, ParamValue>;
     primary: string[];
     secondary: string[];
-    presets: { id: string; values: Record<string, ParamValue> }[];
+    presets: { id: string; description?: string; values: Record<string, ParamValue> }[];
     demo?: { param: string; to: number };
     challenges: {
       id: string;
+      hint?: string;
       conditions: Condition[];
       ask?: { options: { id: string }[]; correct: string };
       unlocks?: string;
     }[];
   };
+  formulas: { id: string; depth: boolean }[];
   applications: { id: string; preset?: string }[];
   misconceptions: Ref[];
   /** Sayfadaki bütün LaTeX kaynakları: formüller, türetim ve örnek adımları, MDX gövdesi */
@@ -52,7 +55,7 @@ export interface ConceptForValidation {
   worked: {
     intro: string;
     steps: { text: string }[];
-    faded: { given: Record<string, ParamValue>; fields: { id: string; quantity: string }[] };
+    faded: { given: Record<string, ParamValue>; fields: { id: string; quantity: string; hint?: string }[] };
   };
 }
 
@@ -386,6 +389,25 @@ export function validateConcept(
   }
   const correctCount = concept.predict.options.filter((o) => o.correct).length;
   if (correctCount !== 1) errors.push(`predict: tam olarak bir doğru seçenek olmalı (bulunan: ${correctCount})`);
+
+  // --- formüller: ilk formül sayfanın ana bağıntısıdır, her zaman çekirdekte durur
+  const [first] = concept.formulas;
+  if (first?.depth) errors.push(`formulas.${first.id}: ilk formül her zaman çekirdektedir; depth: true yazılamaz`);
+
+  // --- süreye sayılmayan metin (istenince açılan ipuçları, hazır ayar açıklamaları) kısa kalır
+  const capWords = (label: string, text: string | undefined, cap: number) => {
+    const count = text === undefined ? 0 : countWords(text);
+    if (count > cap) errors.push(`${label}: ${count} sözcük, en çok ${cap} olabilir (bu metin süreye sayılmaz)`);
+  };
+  for (const challenge of concept.sim?.challenges ?? []) {
+    capWords(`sim.challenges.${challenge.id}.hint`, challenge.hint, UNCOUNTED_CAPS.hint);
+  }
+  for (const field of concept.worked.faded.fields) {
+    capWords(`worked.faded.fields.${field.id}.hint`, field.hint, UNCOUNTED_CAPS.hint);
+  }
+  for (const preset of concept.sim?.presets ?? []) {
+    capWords(`sim.presets.${preset.id}.description`, preset.description, UNCOUNTED_CAPS.presetDescription);
+  }
 
   // --- simülasyon
   let sim: SimDefinition | null = null;

@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { GATE_FIGURES } from '@/components/learn/gate-figures';
 import { findCycle, topologicalOrder } from './graph';
 import { DEFAULT_LOCALE, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from './paths';
-import { readingTime, type ReadingTime } from './reading-time';
+import { checkBudget, readingTime, type ReadingTime } from './reading-time';
 import { validateConcept, validateTaxonomy } from './validate';
 
 export type Discipline = CollectionEntry<'disciplines'>;
@@ -34,6 +34,18 @@ function isVisible(concept: Concept): boolean {
 
 function byOrder<T extends { data: { order: number } }>(a: T, b: T): number {
   return a.data.order - b.data.order;
+}
+
+/**
+ * Taslak sayfanın bütçe uyarısı bir kez yazılır: `getConceptPages` hem kavram sayfalarının
+ * yollarını hem tekrar kartlarının verisini üretirken, geliştirme sunucusunda da her istekte
+ * çağrılır. İçerik değişince sunucu bu modülü yeniden yükler; uyarı o zaman bir kez daha çıkar.
+ */
+const warned = new Set<string>();
+function warnOnce(message: string): void {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(message);
 }
 
 function contentError(problems: ReadonlyArray<string>): Error {
@@ -258,7 +270,15 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
     if (!topic) problems.push(`${where}: topic "${concept.data.topic.id}" bulunamadı`);
     // Buradan sessizce çıkılmaz; her eksik yukarıda raporlandı: kartlar `validateConcept`,
     // konu bir üst satırda, ders ve disiplin `validateTaxonomy` içinde.
-    if (!cards || !topic || !course || !discipline) continue;
+    if (!cards) continue;
+
+    // Süre bütçesi: aşan sayfa derlenmez. Taslak yalnızca uyarır (taslaklar yalnızca `astro dev` ile görünür).
+    const time = conceptTime(concept, cards, misconceptionsById);
+    const budget = checkBudget(time, { file: where, status: concept.data.status });
+    problems.push(...budget.errors);
+    budget.warnings.forEach(warnOnce);
+
+    if (!topic || !course || !discipline) continue;
 
     const listings = await getConceptListings(topic);
     const position = listings.findIndex((l) => l.canonicalId === concept.data.canonical_id);
@@ -278,7 +298,7 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
         return listing ? [listing] : [];
       }),
       next: position >= 0 ? (listings[position + 1] ?? null) : null,
-      time: conceptTime(concept, cards, misconceptionsById),
+      time,
     });
   }
 
