@@ -264,6 +264,22 @@ test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', a
   const outsideQuiz = await textWithout('.quiz');
   expect(outsideQuiz).not.toMatch(/156,96|\b157 kN/);
   await expect(page.locator('[data-application="ince-boru"]')).toContainText(/3\sm × 3\sm tavanda bu yaklaşık 353\skN/);
+
+  // Kalan yanılgı kartı `gauge-reads-absolute` kendi derinlik çiftiyle (3 m ve 9 m) anlatılır:
+  // 130,76 ve 189,62 kPa, oran 1,45. Hiçbir görev ya da quiz sorusu bu derinlikleri ya da
+  // sayıları kullanmaz; yoksa kart o sorunun cevabını önceden verirdi.
+  const card = page.locator('#yanilgilar .misconception', { hasText: 'Gösterge basıncı ile mutlak basınç aynıdır' });
+  await expect(card).toContainText(/3\sm'de mutlak basınç 130,76\skPa, 9\sm'de 189,62\skPa/);
+  await expect(card).toContainText(/oran 3\sdeğil 1,45/);
+  // Görev soruları tahmin kapısı açılınca görünür; kapıyı açıp sayfayı yeniden yükle.
+  await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
+  await page.reload();
+  await expect(page.locator('.challenges .ask')).toHaveCount(2);
+  for (const area of ['.challenges', '.quiz']) {
+    const text = (await page.locator(area).first().textContent())?.replace(/\s+/g, ' ') ?? '';
+    expect(text, `${area}: kartın sayıları`).not.toMatch(/130,76|189,62|1,45/);
+    expect(text, `${area}: kartın derinlikleri`).not.toMatch(/(?<![\d,])[39]\sm(?![²³\p{L}\d])/u);
+  }
 });
 
 for (const width of [320, 360, 1280]) {
