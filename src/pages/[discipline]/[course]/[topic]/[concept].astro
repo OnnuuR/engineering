@@ -30,7 +30,7 @@ interface Props {
   page: ConceptPage;
 }
 
-const { concept, cards, topic, course, discipline, misconceptions, requires, next } = Astro.props.page;
+const { concept, cards, topic, course, discipline, misconceptions, requires, next, time } = Astro.props.page;
 const data = concept.data;
 
 if (!data.sim) {
@@ -155,7 +155,7 @@ const jsonLd = JSON.stringify({
   inLanguage: 'tr',
   learningResourceType: 'Etkileşimli simülasyon',
   educationalLevel: LEVELS[data.level - 1],
-  timeRequired: `PT${data.estimated_minutes}M`,
+  timeRequired: `PT${time.core.minutes}M`,
   dateModified: data.updated.toISOString().slice(0, 10),
   isAccessibleForFree: true,
   teaches: data.title,
@@ -185,7 +185,8 @@ const jsonLd = JSON.stringify({
         <h1>{data.title}</h1>
         <p class="lede">{data.hook}</p>
         <p class="meta">
-          <span class="tag">{data.estimated_minutes} dk</span>
+          <span class="tag">{time.core.minutes} dk</span>
+          <a class="tag tag--link" href="#derinles">derinleş +{time.depth.minutes} dk</a>
           <span class="tag">{LEVELS[data.level - 1]}</span>
           {
             data.status === 'published' ? (
@@ -558,6 +559,14 @@ const jsonLd = JSON.stringify({
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+  }
+
+  /* Derinleş süresi bir bağlantıdır: rengiyle ayrılır, dokunma hedefi en az 24 px yüksektir. */
+  .meta .tag--link {
+    min-height: 1.5rem;
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+    text-decoration: none;
   }
 
   .requires {

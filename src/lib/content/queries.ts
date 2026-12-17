@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { GATE_FIGURES } from '@/components/learn/gate-figures';
 import { findCycle, topologicalOrder } from './graph';
 import { DEFAULT_LOCALE, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from './paths';
+import { readingTime, type ReadingTime } from './reading-time';
 import { validateConcept, validateTaxonomy } from './validate';
 
 export type Discipline = CollectionEntry<'disciplines'>;
@@ -20,6 +21,7 @@ export interface ConceptListing {
   /** Yayımlanmış (taslak olmayan) sayfanın adresi; yoksa `null` */
   url: string | null;
   status: 'planned' | 'review' | 'published';
+  /** Çekirdeğin hesaplanan süresi [dk]; sayfası olmayan kavramda `null` */
   minutes: number | null;
 }
 
@@ -117,11 +119,39 @@ async function getVisibleConcepts(locale: string = DEFAULT_LOCALE): Promise<Conc
   return all.filter((c) => parseConceptId(c.id).locale === locale && isVisible(c));
 }
 
+/**
+ * Sayfanın süresi, iki katman için içerikten hesaplanır (`reading-time.ts`). Bulunamayan yanılgı
+ * atlanır; onu doğrulama raporlar.
+ */
+export function conceptTime(
+  concept: Concept,
+  cards: Cards,
+  misconceptionsById: ReadonlyMap<string, Misconception>,
+): ReadingTime {
+  return readingTime({
+    concept: concept.data,
+    body: concept.body ?? '',
+    cards: cards.data,
+    misconceptions: concept.data.misconceptions.flatMap((ref) => {
+      const m = misconceptionsById.get(ref.id);
+      return m ? [{ id: m.id, ...m.data }] : [];
+    }),
+  });
+}
+
 /** Bir konunun kavram listesi: taksonomideki sıra + yayımlanma durumu. */
 export async function getConceptListings(topic: Topic): Promise<ConceptListing[]> {
-  const published = new Map((await getVisibleConcepts()).map((c) => [c.data.canonical_id, c]));
+  const [concepts, allCards, misconceptions] = await Promise.all([
+    getVisibleConcepts(),
+    getCollection('cards'),
+    getCollection('misconceptions'),
+  ]);
+  const published = new Map(concepts.map((c) => [c.data.canonical_id, c]));
+  const cardsById = new Map(allCards.map((c) => [c.id, c]));
+  const misconceptionsById = new Map(misconceptions.map((m) => [m.id, m]));
   return topic.data.concepts.map((stub) => {
     const entry = published.get(stub.canonical_id);
+    const cards = entry ? cardsById.get(entry.id) : undefined;
     return {
       canonicalId: stub.canonical_id,
       title: entry?.data.title ?? stub.title,
@@ -129,7 +159,7 @@ export async function getConceptListings(topic: Topic): Promise<ConceptListing[]
       tier: stub.tier,
       url: entry ? conceptUrl(entry.id) : null,
       status: entry ? (entry.data.status === 'published' ? 'published' : 'review') : 'planned',
-      minutes: entry?.data.estimated_minutes ?? null,
+      minutes: entry && cards ? conceptTime(entry, cards, misconceptionsById).core.minutes : null,
     };
   });
 }
@@ -164,6 +194,8 @@ export interface ConceptPage {
   misconceptions: Misconception[];
   requires: Array<ConceptListing & { topicUrl: string }>;
   next: ConceptListing | null;
+  /** Sayfanın hesaplanan süresi (çekirdek ve derinleş) */
+  time: ReadingTime;
 }
 
 /**
@@ -246,6 +278,7 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
         return listing ? [listing] : [];
       }),
       next: position >= 0 ? (listings[position + 1] ?? null) : null,
+      time: conceptTime(concept, cards, misconceptionsById),
     });
   }
 

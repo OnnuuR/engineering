@@ -52,7 +52,6 @@ const concept = (overrides: Record<string, unknown> = {}) => ({
   topic: 'makine/akiskanlar-mekanigi/akiskan-statigi',
   tier: 'A',
   level: 1,
-  estimated_minutes: 20,
   predict: {
     prompt: 'Su tabanı hangi kuvvetle iter?',
     options: [
@@ -225,6 +224,19 @@ describe('içerik şeması', () => {
     expect(deck).toMatchObject({
       quiz: [{ options: [{ label: "19,62\u202fkPa'dan az; boru dar" }, { label: 'p\u00a0≥\u00a02\u202fatm' }] }, {}, {}, {}],
     });
+  });
+
+  it('formül çekirdektedir; derinleş katmanına yalnızca `depth: true` ile geçer', () => {
+    const formula = { id: 'gosterge', label: 'Gösterge basıncı', latex: 'p_g = \\rho g h' };
+    const page = schemaOf('concepts').parse(
+      concept({ formulas: [formula, { ...formula, id: 'kuvvet', depth: true }] }),
+    );
+    expect(page).toMatchObject({ formulas: [{ id: 'gosterge', depth: false }, { id: 'kuvvet', depth: true }] });
+  });
+
+  it('süre elle yazılmaz: içerikten hesaplanır', () => {
+    const typed = schemaOf('concepts').safeParse(concept({ estimated_minutes: 12 }));
+    expect(typed.error?.issues).toEqual([unrecognized('estimated_minutes')]);
   });
 
   describe('kaynaklar', () => {

@@ -213,7 +213,6 @@ const concepts = defineCollection({
     topic: reference('topics'),
     tier,
     level: z.number().int().min(1).max(4),
-    estimated_minutes: z.number().int().min(1).max(60),
     /** Ön koşul kavramların canonical_id'leri (planlanan kavramlar da olabilir) */
     requires: z.array(canonicalId(4)).default([]),
 
@@ -248,6 +247,11 @@ const concepts = defineCollection({
           label: z.string(),
           latex: z.string(),
           note: prose().optional(),
+          /**
+           * Formül derinleş katmanında, "Türetim ve sınırlar" kapısında durur. İlk formül her zaman
+           * çekirdektedir; öbürleri bu bayrak yoksa çekirdekte kalır.
+           */
+          depth: z.boolean().default(false),
         }),
       )
       .min(1),
