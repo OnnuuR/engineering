@@ -19,5 +19,13 @@ export const test = base.extend<{ failOnPageError: void }>({
   ],
 });
 
+/**
+ * Yalnızca masaüstü projesinde koşan testlerin etiketi (`playwright.config.ts`, `mobil` projesinin
+ * `grepInvert`i). Yalnızca durağan metni ya da işaretlemeyi sınayan ve görünüm alanından, dokunmadan
+ * ve cihazdan (kullanıcı aracısı, piksel oranı) bağımsız olduğu doğrulanan testlere konur: telefonda
+ * ikinci kez koşmaları başka bir şey sınamaz.
+ */
+export const DEVICE_INDEPENDENT = '@cihazdan-bagimsiz';
+
 export { expect };
 export type { Locator, Page } from '@playwright/test';

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './support/test';
+import { DEVICE_INDEPENDENT, expect, test, type Page } from './support/test';
 import { CONCEPTS, slider, submit, type ConceptFixture } from './support/concepts';
 import { DOOR, openDoors } from './support/doors';
 
@@ -172,7 +172,7 @@ test.describe('statik sayfalar', () => {
     });
   }
 
-  test('etkileşimli her sayfanın durumları ayrıca taranır', () => {
+  test('etkileşimli her sayfanın durumları ayrıca taranır', { tag: DEVICE_INDEPENDENT }, () => {
     // Burada kırılıyorsa yeni bir etkileşimli sayfa eklenmiştir: kavram sayfasıysa fikstürünü
     // `support/concepts.ts` içine yaz, değilse durumlarını bu dosyada tara ve adresini
     // SCANNED_BY_STATE listesine ekle.

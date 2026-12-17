@@ -34,7 +34,9 @@ export default defineConfig({
   },
   projects: [
     { name: 'masaustu', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobil', use: { ...devices['Pixel 7'] } },
+    // Cihazdan bağımsız olduğu doğrulanan testler (`DEVICE_INDEPENDENT`, tests/e2e/support/test.ts)
+    // telefonda ikinci kez koşmaz: aynı metni ve işaretlemeyi bir kez daha okumak başka bir şey sınamaz.
+    { name: 'mobil', use: { ...devices['Pixel 7'] }, grepInvert: /@cihazdan-bagimsiz/ },
   ],
   webServer: {
     // `--ignore-lock`: Astro 7 bazı kabuklarda önizlemeyi arka plana alıp ön

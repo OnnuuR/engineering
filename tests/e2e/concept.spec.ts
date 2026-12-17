@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { DEVICE_INDEPENDENT, expect, test, type Page } from './support/test';
 import { CONCEPT, live, openGate, throatSlider } from './support/concept';
 import { BERNOULLI, CONCEPTS, HIDROSTATIK } from './support/concepts';
 import { openDoors } from './support/doors';
@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('sayfa JavaScript beklemeden okunur: başlık, formül ve canlı değerler HTML içinde', async ({ request }) => {
+test('sayfa JavaScript beklemeden okunur: başlık, formül ve canlı değerler HTML içinde', { tag: DEVICE_INDEPENDENT }, async ({ request }) => {
   const html = await (await request.get(CONCEPT)).text();
   expect(html).toContain('<h1');
   expect(html).toContain('Bernoulli Denklemi');
@@ -29,7 +29,7 @@ test('sayfa JavaScript beklemeden okunur: başlık, formül ve canlı değerler 
   expect(html).toContain('application/ld+json');
 });
 
-test('ikinci kavram sayfası da JavaScript beklemeden okunur; canlı değerler gösterinin bittiği durumdadır', async ({ request }) => {
+test('ikinci kavram sayfası da JavaScript beklemeden okunur; canlı değerler gösterinin bittiği durumdadır', { tag: DEVICE_INDEPENDENT }, async ({ request }) => {
   const html = await (await request.get(HIDROSTATIK.url)).text();
   expect(html).toContain('<h1');
   expect(html).toContain(HIDROSTATIK.title);

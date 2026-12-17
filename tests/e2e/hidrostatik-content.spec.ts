@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from './support/test';
+import { DEVICE_INDEPENDENT, expect, test, type Locator, type Page } from './support/test';
 import { recordCanvas, recordedFrame } from './support/canvas';
 import { cardKeysOf, live, seedStorage } from './support/concepts';
 import { openDoors } from './support/doors';
@@ -234,7 +234,7 @@ test('quizin sabit maddesi: 4 atm de 3,9 atm de kabul edilir', async ({ page }) 
   await expect(item(2).locator('.feedback')).toContainText('Doğru.');
 });
 
-test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', async ({ page }) => {
+test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
   await page.goto(PAGE);
   await openDoors(page);
   /** Kök metni, verilen bölümler çıkarılmış ve boşlukları tek tipe indirilmiş olarak. */
@@ -287,7 +287,7 @@ for (const width of [320, 360, 1280]) {
   });
 }
 
-test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', async ({ page }) => {
+test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
   await page.goto(PAGE);
   await openDoors(page);
   const sources = page.locator('#kaynaklar ul li');
@@ -299,7 +299,7 @@ test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz',
   await expect(page.locator('#yanilgilar .misconception [lang="en"]')).toHaveText(/^White, F\. M\./);
 });
 
-test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', async ({ page }) => {
+test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
   // Kapı açık gelir: görevin tahmin sorusu da sayfadadır ("100 litre", "6 katı").
   await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
   await page.goto(PAGE);

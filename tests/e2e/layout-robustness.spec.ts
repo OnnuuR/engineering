@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { DEVICE_INDEPENDENT, expect, test, type Page } from './support/test';
 import { RESERVE_TOLERANCE, RESERVE_WIDTHS } from '@/lib/layout/reserve-ladder';
 import {
   answerQuizWrongOf,
@@ -386,7 +386,7 @@ test.describe('yapışkan çubuklar', () => {
 
 test.describe('kavram sayfasının düzeni', () => {
   for (const concept of CONCEPTS) {
-    test(`${concept.key}: "Akılda kalsın" quizden sonra gelir; içindekiler aynı sırayı izler`, async ({ page }) => {
+    test(`${concept.key}: "Akılda kalsın" quizden sonra gelir; içindekiler aynı sırayı izler`, { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
       await page.goto(concept.url);
       const sections = await page.locator('article > section[id]').evaluateAll((nodes) => nodes.map((node) => node.id));
       // Özet kartları quizin üstünde dursaydı sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
@@ -396,7 +396,7 @@ test.describe('kavram sayfasının düzeni', () => {
       expect(links).toEqual(sections.map((id) => `#${id}`));
     });
 
-    test(`${concept.key}: elle yazılmış değer ile birimi satır sonunda ayrılmaz`, async ({ page }) => {
+    test(`${concept.key}: elle yazılmış değer ile birimi satır sonunda ayrılmaz`, { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
       await page.goto(concept.url);
       // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar.
       const authored = await authoredText(page);
@@ -441,7 +441,7 @@ test.describe('kavram sayfasının düzeni', () => {
     }
   });
 
-  test('etiketler ve notlar olanı söyler', async ({ page }) => {
+  test('etiketler ve notlar olanı söyler', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
     await page.goto(BERNOULLI.url);
     await openDoors(page);
     // Kart baştan beri açıktır; görev onu açmaz, yalnızca işaretler.
@@ -467,29 +467,33 @@ test.describe('kavram sayfasının düzeni', () => {
     await expect(note).not.toContainText('kavitasyon');
   });
 
-  test('alt bilgi, sitede olmayan bir bildirim yolunu göstermez', async ({ page }) => {
+  test('alt bilgi, sitede olmayan bir bildirim yolunu göstermez', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
     await page.goto('/');
     const footer = page.locator('.site-footer');
     await expect(footer).toContainText('İçerikler hakem (alan uzmanı) incelemesinden geçmeden "Hakemli" etiketi almaz.');
     await expect(footer).not.toContainText('bildir');
   });
 
-  test('ders sayfası kavram sayısını Türkçe söz dizimiyle verir', async ({ page }) => {
+  test('ders sayfası kavram sayısını Türkçe söz dizimiyle verir', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
     await page.goto(COURSE);
     await expect(page.locator('main')).toContainText(/Planlanan \d+ kavramdan \d+ tanesi hazır\./);
   });
 
-  test('ana sayfa ve disiplin sayfasındaki özetler TDK yazımıyla ve eksiksiz tamlamayla yazılır', async ({ page }) => {
-    await page.goto('/');
-    // "kontrole makine mühendisliğinin" diye okunmasın: "…-den …-e kadar".
-    await expect(page.locator('main')).toContainText('termodinamikten kontrole kadar makine mühendisliğinin temel teorisi');
-    await page.goto('/makine/');
-    await expect(page.locator('main')).toContainText('Hareket hâlindeki cisimler');
-    // Alt simge sayfanın geri kalanındaki gibi Unicode ile yazılır (v₁, p₂).
-    await expect(page.locator('main')).toContainText('Rulman ömrü: L₁₀');
-  });
+  test(
+    'ana sayfa ve disiplin sayfasındaki özetler TDK yazımıyla ve eksiksiz tamlamayla yazılır',
+    { tag: DEVICE_INDEPENDENT },
+    async ({ page }) => {
+      await page.goto('/');
+      // "kontrole makine mühendisliğinin" diye okunmasın: "…-den …-e kadar".
+      await expect(page.locator('main')).toContainText('termodinamikten kontrole kadar makine mühendisliğinin temel teorisi');
+      await page.goto('/makine/');
+      await expect(page.locator('main')).toContainText('Hareket hâlindeki cisimler');
+      // Alt simge sayfanın geri kalanındaki gibi Unicode ile yazılır (v₁, p₂).
+      await expect(page.locator('main')).toContainText('Rulman ömrü: L₁₀');
+    },
+  );
 
-  test('karşılaştırma işleci iki yanındaki değerden satır sonunda ayrılmaz', async ({ page }) => {
+  test('karşılaştırma işleci iki yanındaki değerden satır sonunda ayrılmaz', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
     await page.goto(BERNOULLI.url);
     // "Ma > 0,3" sıradan boşlukla yazılır; şema bağlar.
     expect(await authoredText(page)).toMatch(/Ma [<>] 0,3/);
