@@ -4,10 +4,10 @@ sticky:
     text: "Basınç derinlikle doğrusal artar: suda her metre derinlik 9,81 kPa ekler."
   - id: s2
     kind: mechanism
-    text: "Tabandaki kuvvet ρghA'dır, kabın şekline bağlı değildir: borulu depoda ağırlığı 29,43 kN olan su, tabanı 117,72 kN ile iter."
+    text: "Tabandaki kuvvet ρghA'dır, kabın şekline bağlı değildir: borulu depoda 29,43 kN'luk su, tabanı 117,72 kN ile iter."
   - id: s3
     kind: magnitude
-    text: "Mutlak basınç, gösterge basıncına atmosfer basıncı (1 atm = 101,325 kPa) eklenerek bulunur; 1 atm yaklaşık 10,3 m su eder."
+    text: "Mutlak basınç = gösterge basıncı + 101,325 kPa; 1 atm yaklaşık 10,3 m su eder."
 
 flashcards:
   - id: f1
@@ -30,9 +30,8 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Ağzına kadar su dolu kapalı bir tankın tavanındaki 6 m'lik ince havalandırma borusu da
-      tepesine kadar doluyor. Tasarımcı "Boruda 3 litre su var, ihmal edilir" diyor. Tank
-      tabanındaki basınç için hangisi doğrudur?
+      Ağzına kadar su dolu kapalı bir tankın 6 m'lik ince havalandırma borusu da doluyor.
+      Tasarımcı "Boruda 3 litre su var, ihmal edilir" diyor. Tabandaki basınç için hangisi doğru?
     options:
       - { id: a, label: "Haklı; artış ihmal edilecek kadar küçüktür" }
       - { id: b, label: "Haksız; basınç yaklaşık 59 kPa artar" }
@@ -42,17 +41,6 @@ quiz:
     explanation: >-
       Serbest yüzey 6 m yükseldi: tankın her noktasında basınç ρg × 6 m = 1000 × 9,81 × 6 ≈
       59 kPa artar; borunun inceliği sonucu değiştirmez.
-  - id: q2
-    type: numeric
-    prompt: >-
-      Tabanı 2 m² olan, yukarı doğru daralan bir depo 8 m yüksekliğe kadar suyla dolu; içinde
-      5,5 ton su var. Su tabanı kaç kN ile iter?
-    answer: { quantity: force, given: { fluid: water, h: 8, a2: 0.5 } }
-    tolerance: 0.02
-    unit: kN
-    explanation: >-
-      F = ρghA₁ = 1000 × 9,81 × 8 × 2 = 156,96 kN. 5,5 ton suyun ağırlığı yaklaşık 54 kN'dur;
-      su miktarı soruda verildi ama hesaba girmez.
   - id: q3
     type: numeric
     prompt: >-
@@ -62,14 +50,14 @@ quiz:
     unit: atm
     misconception: gauge-reads-absolute
     explanation: >-
-      Her 10 m su yaklaşık 1 atm ekler (98,1 kPa); yüzeydeki 1 atm baştan vardır: 1 + 3 ≈ 4 atm
-      (daha hassas değer 3,9). 3 katına çıkan gösterge basıncıdır: 1 atm'den 3 atm'ye.
+      Her 10 m su yaklaşık 1 atm ekler; yüzeydeki 1 atm baştan vardır: 1 + 3 ≈ 4 atm (daha
+      hassas: 3,9). 3 katına çıkan gösterge basıncıdır: 1 atm'den 3 atm'ye.
   - id: q4
     type: choice
     prompt: >-
       Tabanları eşit üç kap aynı yüksekliğe kadar suyla dolu: biri dik çeperli, biri yukarı
-      doğru genişliyor, biri daralıyor. Tabanlarında birer basınç göstergesi, altlarında darası
-      alınmış birer terazi var. Hangisi doğrudur?
+      doğru genişliyor, biri daralıyor. Tabanlarda basınç göstergesi, kapların altında darası
+      alınmış terazi var. Hangisi doğru?
     options:
       - { id: a, label: "Göstergeler de teraziler de aynıdır" }
       - { id: b, label: "Göstergeler aynı, teraziler farklıdır" }
@@ -78,8 +66,8 @@ quiz:
     correct: b
     misconception: bottom-force-equals-weight
     explanation: >-
-      Taban basıncı yalnızca su yüksekliğine bağlıdır; üç göstergede aynıdır. Terazi ise
-      kaptaki suyun ağırlığını tartar: genişleyen kapta en büyük, daralan kapta en küçük
-      değeri gösterir. Aradaki farkı kabın eğik ya da yatay çeperleri karşılar.
+      Taban basıncı yalnızca su yüksekliğine bağlıdır, üç göstergede aynıdır. Terazi ise suyun
+      ağırlığını tartar: genişleyen kapta en çok, daralan kapta en az gösterir. Farkı
+      kabın eğik ya da yatay çeperleri karşılar.
 
-selfExplainPrompt: Dar borulu depoda su, tabanı kendi ağırlığından büyük bir kuvvetle nasıl itebiliyor? Bir cümleyle, kendi kelimelerinle yaz.
+selfExplainPrompt: Dar borulu depoda su, tabanı ağırlığından büyük bir kuvvetle nasıl itebiliyor? Bir cümleyle, kendi kelimelerinle yaz.

@@ -38,7 +38,6 @@ const CHALLENGES: Record<string, Condition[]> = {
     { quantity: 'volume', op: 'lte', value: 3 },
     { quantity: 'forceRatio', op: 'gte', value: 6 },
   ],
-  'yarim-kuvvet': [{ quantity: 'forceRatio', op: 'approx', value: 0.5, tolerance: 0.01 }],
 };
 
 describe('hydrostaticSim sözleşmesi', () => {
@@ -283,10 +282,6 @@ describe('solve: hesap yolu', () => {
         state: { fluid: 'water', h: 10.3, a2: 2 },
         prints: { pBottom: '101,04 kPa', pBottomAbs: '202,4 kPa', absRatio: '2,00' },
       },
-      {
-        state: { fluid: 'water', h: 8, a2: 0.5 },
-        prints: { force: '156,96 kN', weight: '53,96 kN', volume: '5,5 m³', mass: '5,5 ton' },
-      },
     ];
     for (const { state, prints } of story) {
       const q = hydrostaticSim.solve({ ...state });
@@ -295,7 +290,7 @@ describe('solve: hesap yolu', () => {
     }
   });
 
-  it('görevlerin cevabını sayfa hazır vermez: hazır ayarlar, "Sıra sende" ve quiz durumu hiçbir görevi sağlamaz', () => {
+  it('görevlerin cevabını sayfa hazır vermez: hazır ayarlar ve "Sıra sende" hiçbir görevi sağlamaz', () => {
     const given: Record<string, SimParams> = {
       'sayfa açılışı': { fluid: 'water', h: 6, a2: 2 },
       'gösterinin sonu': { fluid: 'water', h: 6, a2: 0.2 },
@@ -304,7 +299,6 @@ describe('solve: hesap yolu', () => {
       'Geniş hazne': { fluid: 'water', h: 6, a2: 4 },
       'Akaryakıt tankı': { fluid: 'gasoline', h: 8, a2: 2 },
       'Sıra sende': { fluid: 'gasoline', h: 10, a2: 0.2 },
-      'quiz q2': { fluid: 'water', h: 8, a2: 0.5 },
     };
     for (const [name, state] of Object.entries(given)) {
       const context = { ...state, ...hydrostaticSim.solve({ ...state }) };
@@ -320,17 +314,6 @@ describe('solve: hesap yolu', () => {
     expect(new Set(solutions.map((state) => state.a2))).toEqual(new Set([0.1]));
     expect(Math.min(...solutions.map((state) => state.h))).toBe(8.2);
     expect(Math.max(...solutions.map((state) => state.h))).toBe(11);
-  });
-
-  it('yaklaşık hedefli görevi tamamlayan her durum hedefin kendisini yazar', () => {
-    // Yaklaşık hedefli görevde kabul edilen her durum hedefin kendisini yazar: "F/W = 0,50"
-    // diyen görev 0,51'de tamamlanmaz.
-    const accepted = (id: string) =>
-      controlGrid().filter((state) => evaluateConditions(CHALLENGES[id] ?? [], { ...state, ...hydrostaticSim.solve({ ...state }) }));
-    const half = accepted('yarim-kuvvet');
-    expect(new Set(half.map((state) => printed(solve(state), 'forceRatio')))).toEqual(new Set(['0,50']));
-    // İpucu "en geniş üst bölüm bile yetmez: sıvı yüksekliği 4,7 m'nin altındaysa önce onu artır" der.
-    expect(Math.min(...half.map((state) => state.h))).toBe(4.7);
   });
 
   it('bayraklar anlatılan durumlarda beklenen yöndedir', () => {

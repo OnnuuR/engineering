@@ -7,8 +7,8 @@ description: >-
   Hidrostatik basınç neye bağlıdır, neye bağlı değildir? Etkileşimli depo simülasyonu, hidrostatik
   paradoks, gösterge ve mutlak basınç, çözümlü örnek ve quiz ile öğren.
 hook: >-
-  Baraj duvarı, su kulesi, akaryakıt tankı: üçünün hesabı aynı kısa bağıntıya dayanır. Çoğumuz
-  onu ezbere biliriz. Önce onu ne kadar iyi tanıdığını bir depoda sınayalım.
+  Baraj duvarı, su kulesi, akaryakıt tankı: üçünün hesabı aynı kısa bağıntıya dayanır. Onu önce
+  bir depoda sına.
 topic: makine/akiskanlar-mekanigi/akiskan-statigi
 tier: A
 level: 1
@@ -26,25 +26,22 @@ predict:
       feedback: >-
         Sezgi böyle der, ama taban suyun ağırlığını değil kendi yüzeyindeki basıncı hisseder.
         6 m suyun altında basınç, depoda ne kadar su olursa olsun 58,86 kPa'dır (gösterge);
-        2 m²'lik tabanda bu, soldakinde olduğu gibi 117,72 kN eder. Sağdaki su, tabanı kendi
-        ağırlığının 4 katıyla iter.
+        2 m²'lik tabanda bu 117,72 kN eder: sağdaki suyun ağırlığının 4 katı.
     - id: ayni
       label: "Yaklaşık 118 kN: su, tabanı ağırlığının 4 katıyla iter"
       correct: true
       feedback: >-
-        Taban basıncı yalnızca su yüksekliğine ve yoğunluğa bağlıdır: ρgh = 1000 kg/m³ ×
-        9,81 m/s² × 6 m = 58,86 kPa (gösterge); 2 m²'lik tabanda bu 117,72 kN eder. Su, tabanı
-        kendi ağırlığının 4 katıyla iter; hidrostatik paradoks budur. Aradaki 88,29 kN, deponun
-        alt bölümünün (gövdenin) boru çevresindeki yatay tavanından gelir: su tavanı yukarı iter,
-        tavan da suyu aynı kuvvetle aşağı bastırır.
+        Taban basıncı yalnızca su yüksekliğine ve yoğunluğa bağlıdır: ρgh = 1000 × 9,81 × 6 =
+        58,86 kPa (gösterge). 2 m²'lik tabanda bu 117,72 kN, suyun ağırlığının 4 katı eder. Aradaki
+        88,29 kN'u gövdenin yatay tavanı karşılar: su tavanı yukarı iter, tavan da suyu aşağı
+        bastırır.
     - id: fazla
       label: "118 kN'dan fazla: dar boru suyu sıkıştırır"
       misconception: vessel-shape-sets-pressure
       feedback: >-
         Dar boru basıncı artırmaz: durgun sıvıda çeper basınç üretmez, yalnızca sıvının basıncına
-        karşılık verir. Taban basıncı yalnızca su yüksekliğine ve yoğunluğa bağlıdır; sağdaki
-        tabanda da basınç 58,86 kPa (gösterge), kuvvet 117,72 kN'dur. Şaşırtıcı olan, bu kuvvetin sağdaki
-        suyun ağırlığının 4 katı olmasıdır.
+        karşılık verir. Sağdaki tabanda da basınç 58,86 kPa (gösterge), kuvvet 117,72 kN'dur.
+        Şaşırtıcı olan, bu kuvvetin sağdaki suyun ağırlığının 4 katı olmasıdır.
 
 sim:
   component: hydrostatic
@@ -77,16 +74,16 @@ sim:
         sıvı bulunmasın.
       short: "F/W ≥ 6, V ≤ 3 m³"
       ask:
-        prompt: "Önce tahmin et: kesiti 0,1 m² olan boruya 1 m daha su eklenirse (100 litre, ağırlığı yaklaşık 1 kN) tabandaki kuvvet ne kadar artar?"
+        prompt: "Önce tahmin et: kesiti 0,1 m² olan boruya 1 m daha su eklenirse (100 litre, yaklaşık 1 kN) tabandaki kuvvet ne kadar artar?"
         options:
           - { id: agirlik, label: "Yaklaşık 1 kN: eklenen suyun ağırlığı kadar" }
           - { id: yirmi, label: "Yaklaşık 20 kN: eklenen suyun ağırlığının 20 katı" }
           - { id: artmaz, label: "Artmaz: boru, depoya göre çok ince" }
         correct: yirmi
         explanation: >-
-          Serbest yüzey 1 m yükseldi: tabandaki basınç 9,81 kPa artar, 2 m²'lik tabanda bu
-          19,62 kN eder. Borunun kesiti hesaba girmez. Eklenen 100 litre suyun ağırlığı ise
-          yalnızca 0,98 kN'dur; aradaki farkı yine gövdenin tavanı karşılar.
+          Serbest yüzey 1 m yükseldi: tabandaki basınç 9,81 kPa, 2 m²'lik tabandaki kuvvet
+          19,62 kN artar; borunun kesiti hesaba girmez. Eklenen suyun ağırlığı ise yalnızca
+          0,98 kN'dur; farkı gövdenin tavanı karşılar.
       hint: >-
         Kuvvet yalnızca sıvı yüksekliğiyle büyür, ağırlık ise üst bölümün kesitiyle de büyür.
         Üst bölümü en ince hâline (0,1 m²) getir, sonra sıvı yüksekliğini artır; hacim 3 m³'ü
@@ -95,54 +92,25 @@ sim:
         - { quantity: volume, op: lte, value: 3 }
         - { quantity: forceRatio, op: gte, value: 6 }
       success: >-
-        3 m³'ü geçmeyen sıvı, tabanı ağırlığının en az 6 katı kuvvetle itiyor. Pascal'a atfedilen
-        fıçı deneyinin özü budur: ince boruya eklenen her metre sıvı, borunun kesiti ne olursa
-        olsun basınca ρg × 1 m ekler (suda 9,81 kPa).
+        Az sıvı, tabanı ağırlığının en az 6 katıyla itiyor. Pascal'a atfedilen fıçı deneyinin özü
+        budur: ince boruya eklenen her metre sıvı, kesiti ne olursa olsun basınca ρg × 1 m ekler.
       unlocks: ince-boru
-    - id: yarim-kuvvet
-      goal: Depoyu öyle ayarla ki sıvı, tabanı kendi ağırlığının yarısı kadar kuvvetle itsin (F/W = 0,50).
-      short: "F/W = 0,50"
-      ask:
-        prompt: "Önce tahmin et: F/W = 0,50 olan bir depoda su yerine benzin (ρ = 750 kg/m³) olsaydı oran ne olurdu?"
-        options:
-          - { id: duser, label: "0,375'e düşerdi" }
-          - { id: ayni, label: "0,50 olarak kalırdı" }
-          - { id: cikar, label: "0,67'ye çıkardı" }
-        correct: ayni
-        explanation: >-
-          Yoğunluk tabandaki kuvveti (ρghA₁) ve ağırlığı (ρgV) aynı oranda değiştirir; benzinle
-          ikisi de dörtte bir azalır. Oranları F/W = A₁h/V yalnızca geometriye bağlıdır.
-      hint: >-
-        Üst bölümü genişlet: depodaki sıvı, kesikli sütunun 2 katı olmalı. Alçak depoda en geniş üst
-        bölüm bile yetmez: sıvı yüksekliği 4,7 m'nin altındaysa önce onu artır, oran 0,50'ye tam
-        oturmazsa yüksekliği bir adım değiştir.
-      conditions:
-        - { quantity: forceRatio, op: approx, value: 0.5, tolerance: 0.01 }
-      success: >-
-        Tabandaki kuvvet ağırlığın yarısı; öbür yarısını basamak taşıyor. Tahminini sınamak için
-        "Gelişmiş" altından benzini seç: kuvvet de ağırlık da dörtte bir azalır, oran 0,50 kalır.
-      unlocks: su-kulesi
 
 formulas:
   - id: hydrostatic
     label: Hidrostatik basınç (mutlak)
     latex: '\st{p} = p_{\text{atm}} + \el{\rho g h}'
     note: >-
-      h, serbest yüzeyden aşağı doğru ölçülen düşey derinliktir. Kabın şekli, genişliği ve
-      içindeki sıvı miktarı denklemde yoktur.
+      Durgun sıvıda: h, serbest yüzeyden ölçülen düşey derinliktir.
   - id: gauge
     label: Gösterge basıncı
     latex: '\st{p_{\text{gösterge}}} = \st{p} - p_{\text{atm}} = \el{\rho g h}'
     note: >-
-      Atmosfer basıncının üstünde kalan kısım; basınç göstergelerinin çoğu bunu gösterir. Gaz
-      hacmi, buhar basıncı ve kavitasyon hesapları ise mutlak basınç ister.
+      Gaz hacmi, buhar basıncı ve kavitasyon hesaplarında gösterge değil, mutlak basınç kullanılır.
   - id: bottom-force
     label: Yatay tabana etkiyen kuvvet
     latex: 'F = \st{p_{\text{gösterge}}}\,A = \el{\rho g h}\,A'
-    note: >-
-      Atmosfer basıncı hem serbest yüzeye hem deponun dış yüzlerine etkir; net kuvvette bu iki etki
-      birbirini götürür, bu yüzden gösterge basıncı kullanılır. Sıvının ağırlığı W = ρgV'dir; F ile W ancak kaptaki hacim A·h'ye
-      eşitse (örneğin dik çeperli kapta) eşittir.
+    note: Sıvının ağırlığı W = ρgV'dir; F = W ancak V = A·h iken olur.
 
 assumptions:
   - Sıvı durgun (hiçbir parçası diğerine göre hareket etmiyor)
@@ -159,8 +127,9 @@ derivation:
   - title: Serbest yüzeyden aşağı integre et
     latex: '\st{p} = p_{\text{atm}} + \el{\rho g h}'
     text: >-
-      Yoğunluk sabitse basınç derinlikle doğrusal artar; yüzeyde p = p_atm'dir. h, serbest
-      yüzeyden noktaya kadar olan düşey derinliktir; kabın şekli hesaba hiç girmez.
+      Yoğunluk sabitse basınç derinlikle doğrusal artar; kabın şekli hesaba girmez. Atmosfer
+      basıncı serbest yüzeye de deponun dışına da etkir; tabandaki net kuvvette ikisi
+      birbirini götürür, bu yüzden kuvvet gösterge basıncıyla hesaplanır.
 
 breaks:
   - condition: Sıvı akıyorsa
@@ -257,12 +226,12 @@ sources:
     lang: en
 status: review
 reviewedBy: []
-updated: 2026-12-01
-version: 2
+updated: 2026-12-17
+version: 3
 ---
 
-Yukarıdaki depoda sıvı yüksekliği <Canli id="h" />, tabandaki gösterge basıncı <Canli id="pBottom" />. Bu sayı yalnızca iki şeye bağlıdır: sıvının yoğunluğuna (<Canli id="rho" />) ve serbest yüzeyden ölçülen derinliğe, yani p = ρgh. Basınç değdiği her yüzeyi dik iter ve aynı derinlikteki her noktada aynıdır. Her metre derinlik basınca ρg ekler, şu an <Canli id="gradient" />; mavi üçgen bu doğrusal artışı gösterir. Üst bölümün kesitini (şu an <Canli id="a2" />) değiştir: depodaki sıvı (<Canli id="volume" />) değişir, mavi üçgen ise yerinden kıpırdamaz.
+Depoda sıvı yüksekliği <Canli id="h" />, tabandaki gösterge basıncı <Canli id="pBottom" />. Bu sayı yalnızca sıvının yoğunluğuna (<Canli id="rho" />) ve serbest yüzeyden ölçülen derinliğe bağlıdır: p = ρgh. Aynı derinlikteki her noktada basınç aynıdır; her metre derinlik ona ρg ekler, şu an <Canli id="gradient" />. Üst bölümün kesitini (<Canli id="a2" />) değiştir: depodaki sıvı (<Canli id="volume" />) değişir, taban basıncı değişmez.
 
-Paradoks buradan doğar. Sıvı tabanı <Canli id="force" /> ile itiyor, sıvının ağırlığı ise <Canli id="weight" />. Tabandaki kuvvet ρghA'dır: kesikli yeşil sütunun (<Canli id="columnVolume" />) ağırlığı kadardır, depoda o kadar sıvı olsa da olmasa da. Aradaki farkı (<Canli id="stepForce" />) deponun yatay çeperi karşılar. Üst bölüm darsa tavan sıvıyı aşağı bastırır, genişse fazla sıvıyı basamak taşır. Terazi her durumda sıvının ağırlığını gösterir.
+Hidrostatik paradoks buradan doğar: sıvı tabanı <Canli id="force" /> ile itiyor, ağırlığı ise <Canli id="weight" />. Tabandaki kuvvet ρghA'dır: kesikli yeşil sütunun (<Canli id="columnVolume" />) ağırlığı kadar, depoda o kadar sıvı olmasa da. Farkı (<Canli id="stepForce" />) deponun yatay çeperi karşılar: dar üst bölümde tavan sıvıyı aşağı bastırır, genişte fazla sıvıyı basamak taşır. Terazi her zaman sıvının ağırlığını gösterir.
 
-Buraya kadarki basınçlar gösterge basıncıydı: atmosfer basıncının üstünde kalan kısım. Basınç göstergelerinin çoğu bunu ölçer; açık havada sıfır gösterirler. Mutlak basınç için yüzeydeki atmosfer basıncı (1 atm = 101,325 kPa) eklenir: tabanda şu an <Canli id="pBottomAbs" />. 1 atm, yaklaşık 10,3 m su sütununa eşittir. Derinliği iki katına çıkarmak gösterge basıncını da iki katına çıkarır, mutlak basıncı çıkarmaz.
+Buraya kadarki basınçlar gösterge basıncıydı, yani atmosferin üstünde kalan kısım; göstergeler açık havada sıfır gösterir. Mutlak basınç için atmosfer basıncı (1 atm = 101,325 kPa, yaklaşık 10,3 m su) eklenir: tabanda şu an <Canli id="pBottomAbs" />. Derinliği iki katına çıkarmak gösterge basıncını iki katına çıkarır, mutlak basıncı çıkarmaz.
