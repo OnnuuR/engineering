@@ -7,7 +7,6 @@ import {
   layoutOf,
   live,
   openGate,
-  speedSlider,
   throatSlider,
 } from './support/concept';
 import { BERNOULLI } from './support/concepts';
@@ -240,33 +239,8 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toBeVisible();
   });
 
-  test('Ma > 0,3 iken boğaz basıncı tabloda şüpheli diye işaretlenir', async ({ page }) => {
-    await openGate(page);
-    await page.locator('label.segment', { hasText: 'Hava' }).click();
-    await speedSlider(page).fill('6');
-    await throatSlider(page).fill('2');
-    await expect(page.getByText(/^Ma = 0,44 > 0,3\./)).toBeVisible();
-    await expect(page.locator('td.doubtful')).toHaveCount(1);
-    await expect(page.locator('td.doubtful')).toContainText('güvenilir değil');
-    await expect(page.locator('td.invalid')).toHaveCount(0);
-  });
-
-  test('kayıp çıkış basıncını da geçerlilik sınırının altına indirirse o değer de geçersiz işaretlenir', async ({ page }) => {
-    await openGate(page);
-    await speedSlider(page).fill('6');
-    await throatSlider(page).fill('2');
-    // Kayıpsız: yalnızca boğaz sınırın altındadır, çıkış giriş basıncına döner.
-    await expect(page.locator('td.invalid')).toHaveCount(1);
-
-    await page.getByText('Gelişmiş', { exact: true }).click();
-    await page.getByLabel('Gerçek akışkan (difüzör kaybı)').check();
-    // Kayıp, modelin boğazda verdiği (gerçek olmayan) düşüşün %10'udur; çıkışı da buhar basıncının altına iter.
-    const cells = page.locator('tr.row-static td');
-    await expect(cells.nth(0)).not.toHaveClass(/invalid/);
-    await expect(cells.nth(1)).toHaveClass(/invalid/);
-    await expect(cells.nth(2)).toHaveClass(/invalid/);
-    await expect(cells.nth(2)).toContainText('(model geçersiz)');
-  });
+  // Tablodaki "şüpheli" ve "geçersiz" işaretleri canvas-labels'in "kalıcı kayıp ve tablodaki işaretler"
+  // testlerindedir (Ma > 0,3 iken; model geçersizken).
 
   test('boşta çizim döngüsü uyur; piksel oranı değişince tuval yeniden çizilir', async ({ page }) => {
     await countFrames(page);

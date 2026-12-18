@@ -170,9 +170,18 @@ test('toplam basınç çizgisinin etiketi formüldeki terimlerin rengindedir', a
   expect(await term('dynamic')).toBe('rgb(255, 157, 77)');
 });
 
-test.describe('kalıcı kayıp', () => {
-  test('gösteri sonunda 1,05 kPa yazar ve neyin yüzdesi olduğunu söyler', async ({ page }) => {
+// Kalıcı kayıp ile tablonun "geçersiz" ve "şüpheli" işaretleri: durumu aynı yoldan kuran testler
+// üç akışta toplanır (gösteri sonu, Ma > 0,3, model geçersiz).
+test.describe('kalıcı kayıp ve tablodaki işaretler', () => {
+  test('gösteri sonunda: anahtarın açıklaması difüzörü ve kalıcı kaybı tanımlar; kayıp 1,05 kPa yazar ve neyin yüzdesi olduğunu söyler', async ({
+    page,
+  }) => {
     await openGateAfterDemo(page);
+    await openAdvanced(page);
+    await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toHaveAccessibleDescription(
+      /Boğazdan sonra genişleyen bölümde \(difüzör\).*geri kazanılamaz; buna kalıcı kayıp denir/,
+    );
+
     await enableLoss(page);
     // ½·1000·(5² − 2²) = 10,5 kPa; %10'u 1,05 kPa. Tabloda çıkış 49,0 kPa görünür.
     await expect(alerts(page)).toContainText(/Kalıcı kayıp 1,05\s?kPa \(giriş-boğaz basınç farkının %10'u\)\./);
@@ -181,11 +190,55 @@ test.describe('kalıcı kayıp', () => {
     await expect(page.locator('td.invalid, td.doubtful')).toHaveCount(0);
   });
 
-  test('model geçersizken kayıp sayı olarak verilmez; çıkış değerleri de geçersiz işaretlenir', async ({ page }) => {
+  test('Ma > 0,3 iken: uyarı kısaltmayı açar, boğaz basıncı şüphelidir; kayıp açılınca ondan türeyen çıkış değerleri de şüpheli işaretlenir', async ({
+    page,
+  }) => {
     await openGateAfterDemo(page);
-    // A₂ = 5,5 cm²: kavitasyon başlamıştır; kayıp açılınca çıkış 33,7 kPa ile sınırın üstünde kalır.
-    await throatSlider(page).fill('5.5');
+    // Elle kurulan durum (hava, 6 m/s, 2 cm²): yalnızca boğaz basıncı şüphelidir.
+    await page.locator('label.segment', { hasText: 'Hava' }).click();
+    await speedSlider(page).fill('6');
+    await throatSlider(page).fill('2');
+    await expect(page.getByText(/^Ma = 0,44 > 0,3\./)).toBeVisible();
+    await expect(page.locator('td.doubtful')).toHaveCount(1);
+    await expect(page.locator('td.doubtful')).toContainText('güvenilir değil');
+    await expect(page.locator('td.invalid')).toHaveCount(0);
+
+    // Hazır ayarla gelen aynı durum.
+    await preset(page, 'Hızlı hava');
+    const alert = alerts(page).locator('.alert--warn');
+    await expect(alert).toHaveText(/^Ma = 0,44 > 0,3\./);
+    await expect(alert).toContainText('Mach sayısı sınırın üstünde: bu hızda havanın yoğunluğu belirgin biçimde değişir');
+    await expect(page.locator('td.doubtful')).toHaveCount(1);
     await enableLoss(page);
+    await expect(page.locator('td.doubtful')).toHaveCount(3);
+    await expect(page.locator('tr.row-static td').nth(2)).toHaveClass(/doubtful/);
+    await expect(page.locator('tr.row-total td').nth(2)).toHaveClass(/doubtful/);
+    await expect(page.locator('tr.row-total td').nth(1)).not.toHaveClass(/doubtful/);
+    await expect(page.locator('td.invalid')).toHaveCount(0);
+  });
+
+  test('model geçersizken: kayıp çıkışı da sınırın altına iterse o değer geçersizdir; kayıp sayı olarak verilmez, çıkış değerleri de geçersiz işaretlenir', async ({
+    page,
+  }) => {
+    await openGateAfterDemo(page);
+    await speedSlider(page).fill('6');
+    await throatSlider(page).fill('2');
+    // Kayıpsız: yalnızca boğaz sınırın altındadır, çıkış giriş basıncına döner.
+    await expect(page.locator('td.invalid')).toHaveCount(1);
+
+    await page.getByText('Gelişmiş', { exact: true }).click();
+    await page.getByLabel('Gerçek akışkan (difüzör kaybı)').check();
+    // Kayıp, modelin boğazda verdiği (gerçek olmayan) düşüşün %10'udur; çıkışı da buhar basıncının altına iter.
+    const cells = page.locator('tr.row-static td');
+    await expect(cells.nth(0)).not.toHaveClass(/invalid/);
+    await expect(cells.nth(1)).toHaveClass(/invalid/);
+    await expect(cells.nth(2)).toHaveClass(/invalid/);
+    await expect(cells.nth(2)).toContainText('(model geçersiz)');
+
+    // Gösteri sonundaki hız (2 m/s) ve A₂ = 5,5 cm², kayıp açık: kavitasyon başlamıştır; çıkış 33,7 kPa
+    // ile sınırın üstünde kalır, yine de kayıptan türediği için geçersizdir.
+    await speedSlider(page).fill('2');
+    await throatSlider(page).fill('5.5');
     await expect(alerts(page)).toContainText('Kavitasyon.');
     await expect(alerts(page)).toContainText('Kalıcı kayıp hesaplanamıyor.');
     await expect(alerts(page)).not.toContainText(/Kalıcı kayıp \d/);
@@ -203,34 +256,6 @@ test.describe('kalıcı kayıp', () => {
     await expect(totals.nth(2)).toHaveClass(/invalid/);
     await expect(totals.nth(2)).toContainText('(model geçersiz)');
   });
-
-  test('Ma > 0,3 iken kayıptan türeyen çıkış değerleri de şüpheli işaretlenir', async ({ page }) => {
-    await openGateAfterDemo(page);
-    await preset(page, 'Hızlı hava');
-    await expect(page.locator('td.doubtful')).toHaveCount(1);
-    await enableLoss(page);
-    await expect(page.locator('td.doubtful')).toHaveCount(3);
-    await expect(page.locator('tr.row-static td').nth(2)).toHaveClass(/doubtful/);
-    await expect(page.locator('tr.row-total td').nth(2)).toHaveClass(/doubtful/);
-    await expect(page.locator('tr.row-total td').nth(1)).not.toHaveClass(/doubtful/);
-    await expect(page.locator('td.invalid')).toHaveCount(0);
-  });
-
-  test('anahtarın açıklaması difüzörü ve kalıcı kaybı tanımlar', async ({ page }) => {
-    await openGateAfterDemo(page);
-    await openAdvanced(page);
-    await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toHaveAccessibleDescription(
-      /Boğazdan sonra genişleyen bölümde \(difüzör\).*geri kazanılamaz; buna kalıcı kayıp denir/,
-    );
-  });
-});
-
-test('Mach uyarısı kısaltmayı açar', async ({ page }) => {
-  await openGateAfterDemo(page);
-  await preset(page, 'Hızlı hava');
-  const alert = alerts(page).locator('.alert--warn');
-  await expect(alert).toHaveText(/^Ma = 0,44 > 0,3\./);
-  await expect(alert).toContainText('Mach sayısı sınırın üstünde: bu hızda havanın yoğunluğu belirgin biçimde değişir');
 });
 
 test('açıklama dört girdili bir listedir; her girdi görsel anahtarıyla başlar', async ({ page }) => {
