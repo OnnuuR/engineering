@@ -16,7 +16,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | İki katmanlı sayfa düzeni (çekirdek + kapalı kapılar), içerikten hesaplanan süre ve süre bütçesi | Hazır: [ADR-0003](docs/adr/0003-iki-katman.md) |
 | Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
 | PWA: manifest, simgeler, çevrim dışı çalışan servis çalışanı | Hazır |
-| Birim testleri, uçtan uca testler (masaüstü + mobil) ve erişilebilirlik taraması (axe-core) | Hazır |
+| Birim testleri, derleme testleri, uçtan uca testler (masaüstü + mobil), erişilebilirlik taraması (axe-core) ve test bütçesi | Hazır: [ADR-0004](docs/adr/0004-test-butcesi.md) |
 | Android paketi (TWA) | Adımlar yazılı, alan adı ve Play hesabı bekliyor: [docs/android.md](docs/android.md) |
 | Arama, site haritası, paylaşım görselleri, İngilizce, kısa video dışa aktarımı | Planlandı, henüz yok |
 
@@ -42,9 +42,11 @@ Geliştirme sunucusu `http://localhost:4321` adresinde açılır. Servis çalı�
 | `pnpm build` | `dist/` altına statik site + `sw.js` |
 | `pnpm preview` | Derlenmiş siteyi `http://localhost:4322` adresinde sunar. Geliştirme sunucusundan ayrı köken: servis çalışanı `pnpm dev` ile karışmaz |
 | `pnpm check` | Tip denetimi (Astro + Svelte) |
-| `pnpm test` | Birim testleri (Vitest) |
-| `pnpm test:e2e` | Uçtan uca testler (Playwright; önce `pnpm build`) |
-| `pnpm verify` | check + test + build |
+| `pnpm test` | Birim testleri (Vitest, `tests/unit`) |
+| `pnpm test:dist` | Derleme testleri: derlenmiş `dist/` sayfalarını ve gerçek içerik koleksiyonunu okur (Vitest, `tests/build`; önce `pnpm build`) |
+| `pnpm test:e2e` | Uçtan uca testler (Playwright, `tests/e2e`; önce `pnpm build`) |
+| `pnpm test:budget` | Listelenen uçtan uca testleri proje ve dosya başına sayar; bütçeyi aşan ya da test atlayan spec dosyası hata verir (tarayıcı istemez) |
+| `pnpm verify` | check + test + build + test:dist + test:budget |
 | `pnpm icons` | `public/icons/` altındaki simgeleri yeniden üretir |
 | `pnpm reserve` | Adalar için ayrılan yükseklikleri derlenmiş kavram sayfalarında ölçer ve `src/data/island-reserve.json` dosyasına yazar (önce `pnpm build`; çıktı depoya eklenir) |
 
@@ -56,21 +58,46 @@ pnpm exec playwright install chromium
 
 Bu komut, `@playwright/test` sürümüne bağlı Chromium derlemesini indirir; CI da aynısını kullanır. Testleri başka bir Chromium sürümüyle koşarsan sonuç ayrışabilir: örneğin başarısız olan bir dinamik `import()` kimi sürümde sayfa kapanana dek hatırlanır, kimi sürümde yeniden indirilir. Bu yüzden indirilemeyen bir parça için arayüz "yeniden dene" demez, sayfayı yenilemeyi söyler; testler de bunu sınar.
 
-Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: aynı senaryolar genişletilmiş metin aralığıyla da koşar. Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır. Stili teste kendin ekleme, `tests/e2e/support/wide-text.ts` içindeki iki yardımcıyı kullan: `applyWideText(page)` metin aralığını genişletir, `enlargeText(page, yüzde)` yazıyı büyütür. İkisi de stil sayfaya uygulanana dek bekler. Bir kavram sayfasının testlerce bilinmesi gereken yanları (adres, kapının cevapları, kaydırıcı adları, quizin çözümü) `tests/e2e/support/concepts.ts` içindeki fikstüründedir; sayfayı süren ortak adımlar (tahmin kapısını geçmek, quizi bitirmek) da oradadır. `support/concept.ts` ile `support/hydrostatic.ts` bu adımları birer sayfaya bağlar; spec dosyasına kopyalama. Her kavram sayfasında geçerli olması gereken testler (axe taraması, büyütülmüş yazı, ayrılan yükseklik, metin aralığı, çevrim dışı açılış) fikstür listesi üzerinde döner: yeni sayfa listeye yazılınca hepsi ona da koşar. Hareket azaltılmışken site her stil değişikliğini bir karelik geçişe çevirir; stili ekleyip hemen ölçen test kimi koşuda eski yerleşimi ölçer.
-
-Derinleş kapıları kapalı başlar; kapının içindeki bir öğeye bakan ya da sayfa bütününü ölçen (axe, taşma, metin aralığı) test önce `tests/e2e/support/doors.ts` içindeki `openDoors(page)` ile kapıları açar. Yardımcı sayfada gezinmeden açar, bu yüzden JavaScript kapalıyken de çalışır. Bir test yalnızca masaüstü projesinde koşar. Sonucu telefona bağlı olan (piksel oranı, dokunma, telefonun varsayılan görünüm alanı, telefondaki site başlığı ya da mobil kullanıcı aracısı) test `@mobil` etiketiyle iki projede, yalnızca telefonda anlamlı olan (dar ekranda telefon düzeni, dokunma) test `@yalniz-mobil` etiketiyle yalnızca mobil projede koşar (`tests/e2e/support/test.ts`).
-
-Spec dosyaları `test` ile `expect`i `@playwright/test` yerine `tests/e2e/support/test.ts` içinden alır. Oradaki ortak denetim, sayfada yakalanmamış bir hata (bir adada fırlayan istisna, sahipsiz kalan reddedilmiş söz) varsa testi düşürür; yoksa böyle bir hata çoğu zaman arayüzde iz bırakmaz ve testler yeşil kalır.
-
-`tests/e2e/a11y-axe.spec.ts` her sayfayı ve kavram sayfasının öğrencinin ulaşabildiği durumlarını (kapı kapalı, uyarılar açık, yanlış cevaplar, biten quiz, tekrar kartının iki yüzü) axe-core ile tarar: WCAG 2.2 A ve AA kuralları, iki projede de. Kural kapatılmaz; gerçek ihlal kodda düzeltilir. Kavram sayfasının simülasyona özgü durumları (uyarıların açıldığı uçlar) fikstürdeki `states` listesinden taranır; yeni bir sayfa ya da ada durumu eklediğinde taramaya da ekle.
-
-CI'da başarısız test bir kez yeniden denenir, ama ikinci denemede geçen (kararsız) test de işi kırar: yarış yeşil görünüp birikmesin. Uçtan uca testler CI'da, her biri siteyi kendisi derleyen üç parçada (`--shard=1/3`, `2/3`, `3/3`) ve aynı anda koşar; her işin sınırı 10 dakikadır ve biri kırılınca öbürleri kesilmez. Yerelde tek parça koşmak için `pnpm test:e2e --shard=2/3` yazılır. Ekran görüntüsü ve yeniden denemenin izi, parçanın `playwright-sonuclari-<parça no>` çıktısında bir hafta saklanır.
-
 Yayın alan adı belli olunca kanonik bağlantılar için `SITE_URL` ortam değişkeni verilir:
 
 ```bash
 SITE_URL=https://ornek.com pnpm build
 ```
+
+## Testler
+
+Testler üç katmandadır ve bir denetim, onu yapabilen en ucuz katmana yazılır. Gerekçeler, bütçe ve bilerek bırakılan kapsam [ADR-0004](docs/adr/0004-test-butcesi.md) içindedir.
+
+| Katman | Ne sınar | Komut |
+| --- | --- | --- |
+| Birim (`tests/unit`) | Saf mantık: fizik modelleri, simülasyon tanımları, biçimlendirme, tekrar planlayıcısı, süre hesabı; tuval çizimi kaydeden sahte tuvalle (`tests/unit/support/recording-canvas.ts`) | `pnpm test` |
+| Derleme (`tests/build`) | Derlenmiş HTML'den ya da içerik koleksiyonundan okunabilen her şey, bütün sayfalarda: bölüm sırası, değer-birim bağı, canlı değer işaretleri, vurgu düğmeleri, okuma süreleri, metindeki sayıların modelle uyuşması, kart dosyası, robots | `pnpm build && pnpm test:dist` |
+| Uçtan uca (`tests/e2e`) | Tarayıcı gerektiren her şey: gerçek yazı tipiyle yerleşim, renk, odak, klavye, etkileşim, servis çalışanı, axe taraması, yalnızca istemcideki betiğin ürettiği metin | `pnpm build && pnpm test:e2e` |
+
+Derleme testleri `dist/` yoksa ya da kaynaktan eskiyse hiçbir test koşmadan, ne yapılacağını söyleyen bir iletiyle düşer; boş geçmezler.
+
+**Cihaz kuralı.** Bir uçtan uca test yalnızca masaüstü projesinde (`masaustu`) koşar. Sonucu telefona bağlı olan (piksel oranı, dokunma, telefonun varsayılan görünüm alanı, telefondaki site başlığı ya da mobil kullanıcı aracısı) test `@mobil` etiketiyle iki projede, yalnızca telefonda anlamlı olan (dar ekranda telefon düzeni, dokunma) test `@yalniz-mobil` etiketiyle yalnızca mobil projede koşar (`tests/e2e/support/test.ts`). Görünüm alanını kendisi ayarlayan ya da yalnızca klavyeyi, ARIA'yı, depoyu, saati, metni sınayan test etiket almaz. Telefonda anlamsız olan test atlanmaz; etiketi buna göre seçilir.
+
+**Hangi sayfada koşar.** Bir kavram sayfasının testlerce bilinmesi gereken yanları (adres, kapının cevapları, kaydırıcı adları, quizin çözümü) `tests/e2e/support/concepts.ts` içindeki fikstüründedir; sayfayı süren ortak adımlar (tahmin kapısını geçmek, quizi bitirmek) da oradadır. `support/concept.ts` ile `support/hydrostatic.ts` bu adımları birer sayfaya bağlar; spec dosyasına kopyalama. Aynı dosyada dört liste vardır:
+
+- `FIXTURES` (Hidrostatik ve Bernoulli, dondurulmuş): şablonu süren testler bunun üzerinde döner. Şablonun her dalı bu iki sayfadan birinde yürür; yeni bir sayfa buraya yazılmaz, ancak şablona yalnızca onun aldığı bir dal eklenirse yazılır.
+- `TEMPLATE_FIXTURE` (Bernoulli): dalı yalnızca bir sayfada olan şablon testleri (geçerlilik işaretleri, Derinleş formülleri, "Sıra sende").
+- `CONCEPTS`: yalnızca girdisi sayfanın kendi içeriği olan testler her sayfada döner: %200 yazıda 320 ve 360 px'te taşma, tezgâhta klavye odağı, ayrılan yüksekliğin süpürülmesi, simülasyon açıkken geniş metin aralığı, kavram başına axe yürüyüşü ve fikstürün kendi denetimi. Yeni sayfa listeye yazılınca bunlar ona da koşar.
+- `SIMS`: simülasyon başına bir sayfa; görünüm sözleşmesini sınayan testler sayfalar değil simülasyonlar üzerinde döner.
+
+Yeni bir uçtan uca test yazarken önce bunun derleme ya da birim testi olup olamayacağına, sonra var olan bir testin adımı olup olamayacağına bak; aynı kurulumu yineleyen ikinci bir test yazma.
+
+**Bütçe.** Listelenen uçtan uca test sayısının bir üst sınırı vardır; sayı yalnızca `scripts/test-budget.mjs` içinde (`BUDGET`) yazılır. `pnpm test:budget` listeyi proje ve dosya başına yazar ve sınır aşılırsa ya da bir spec dosyası `test.skip(`, `test.fixme(` veya `.only(` taşıyorsa hata verir; CI'ın denetim işinde koşar. Hiçbir test atlanmaz, kapatılmaz ya da karantinaya alınmaz. Sınırı aşan değişiklik ya denetimi var olan bir teste ya da daha ucuz bir katmana taşır ya da sınırı aynı değişiklikte, gerekçesiyle yükseltir. Bugün yeni bir kavram sayfası kendiliğinden 8, yeni bir simülasyonu taşıyan ilk sayfa 9 test ekler (ADR-0004, "Sonuçlar").
+
+**Yazı tipi ve metin aralığı.** Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: senaryolar genişletilmiş metin aralığıyla da koşar. Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır. Stili teste kendin ekleme, `tests/e2e/support/wide-text.ts` içindeki iki yardımcıyı kullan: `applyWideText(page)` metin aralığını genişletir, `enlargeText(page, yüzde)` yazıyı büyütür. İkisi de stil sayfaya uygulanana dek bekler. Hareket azaltılmışken site her stil değişikliğini bir karelik geçişe çevirir; stili ekleyip hemen ölçen test kimi koşuda eski yerleşimi ölçer.
+
+Derinleş kapıları kapalı başlar; kapının içindeki bir öğeye bakan ya da sayfa bütününü ölçen (axe, taşma, metin aralığı) test önce `tests/e2e/support/doors.ts` içindeki `openDoors(page)` ile kapıları açar. Yardımcı sayfada gezinmeden açar, bu yüzden JavaScript kapalıyken de çalışır.
+
+Spec dosyaları `test` ile `expect`i `@playwright/test` yerine `tests/e2e/support/test.ts` içinden alır. Oradaki ortak denetim, sayfada yakalanmamış bir hata (bir adada fırlayan istisna, sahipsiz kalan reddedilmiş söz) varsa testi düşürür; yoksa böyle bir hata çoğu zaman arayüzde iz bırakmaz ve testler yeşil kalır.
+
+`tests/e2e/a11y-axe.spec.ts` sitenin sayfalarını ve kavram sayfasının öğrencinin ulaşabildiği durumlarını axe-core ile tarar: WCAG 2.2 A ve AA kuralları. Sabit sayfalar iki projede de, her proje için tek testte taranır. Her kavram sayfası için bir yürüyüş kapıları kapalı ve açık, yanlış tahmini, simülasyonun uç durumlarını, görev ipucunu ve biten quizi tarar (masaüstünde her sayfa, telefonda `FIXTURES`); yalnızca şablonda bir kez olan durumlar ("Sıra sende", formül vurgusu, quizin ara durumu, kart ekleme) `TEMPLATE_FIXTURE` üzerinde, tekrar kartının iki yüzü kendi testinde taranır. Yürüyüş her durumun ihlallerini durumun adıyla toplar ve sonda denetler. Kural kapatılmaz; gerçek ihlal kodda düzeltilir. Simülasyona özgü durumlar (uyarıların açıldığı uçlar) fikstürdeki `states` listesinden taranır; yeni bir ada durumu eklediğinde listeye de ekle.
+
+CI'da başarısız test bir kez yeniden denenir, ama ikinci denemede geçen (kararsız) test de işi kırar: yarış yeşil görünüp birikmesin. Uçtan uca testler CI'da, her biri siteyi kendisi derleyen iki parçada (`--shard=1/2`, `2/2`) ve aynı anda koşar; her işin sınırı 10 dakikadır ve biri kırılınca öbürü kesilmez. Bir parçanın test adımı yaklaşık 240 saniyeyi geçince parça eklenir (kural `.github/workflows/ci.yml` içinde, matrisin yanında). Yerelde tek parça koşmak için `pnpm test:e2e --shard=2/2` yazılır. Ekran görüntüsü ve yeniden denemenin izi, parçanın `playwright-sonuclari-<parça no>` çıktısında bir hafta saklanır.
 
 ## Barındırma
 
@@ -159,7 +186,7 @@ Aşağıdaki davranışların her biri bilinçli bir karardır; değiştirmeden 
 3. Kartları yaz: aynı yolda `src/content/cards/tr/…/<kavram>.yaml`. Yeni yanılgılar `src/content/misconceptions/` altına birer dosyadır.
 4. `pnpm build` çalıştır. Eksik ya da tutarsız içerik, dosya adı ve nedeniyle birlikte derlemeyi durdurur; çekirdek ya da derinleş süre bütçesini aşan sayfa da böyle durdurulur (aşağıda). Şemayı ya da içeriği değiştirince `pnpm build --force` kullan.
 5. `pnpm build && pnpm reserve` çalıştır ve `src/data/island-reserve.json` dosyasındaki yeni kaydı depoya ekle. Adalar canlanmadan önce sayfanın zıplamaması için ayrılan yer, o sayfanın laboratuvarı ve quizi ölçülerek yazılır; ölçülmemiş sayfa birim testini ve yerleşim testini kırar. Ayrılan yer, 320 ile 800 px arasındaki her genişlikte ve iki yazı tipinde (Inter ve DejaVu Sans) adanın gerçek yüksekliğinin ±%15'i içinde kalmalıdır. Betik yazdıktan sonra bunu 8 px aralıkla süpürerek doğrular; ihlal ederse hangi kavramın, adanın ve genişliğin dışarıda kaldığını tablolar ve o genişlikte merdivene kademe eklemeni ister (`src/lib/layout/reserve-ladder.ts` ile şablondaki medya sorguları, ikisini `tests/unit/reserve.test.ts` eşler). Yazmadan yalnızca denetlemek için `pnpm reserve --check` çalıştır; bu bir geliştirici aracıdır, CI'da koşmaz. Ölçüm iki yazı tipi ister; biri kurulu değilse betik dosyayı yazmaz, `dist/` kaynaktan eskiyse de çalışmayı reddeder. Laboratuvarın ya da quizin boyunu değiştiren her içerik değişikliğinden sonra yeniden ölçülür.
-6. Sayfanın fikstürünü `tests/e2e/support/concepts.ts` içine yaz ve `CONCEPTS` listesine öğrenme sırasındaki yerine koy. Ortak testler sayfaya kendiliğinden koşar; sayfanın kendi iddiaları (metindeki sabit sayılar, andığı kontroller) için `hidrostatik-content.spec.ts` örneğindeki gibi ayrı bir spec yaz.
+6. Sayfanın fikstürünü `tests/e2e/support/concepts.ts` içine yaz ve `CONCEPTS` listesine öğrenme sırasındaki yerine koy; `FIXTURES`e yazma ("Testler"). Sayfa başına testler (8 uçtan uca test) ve bütün derleme testleri sayfaya kendiliğinden koşar. Sayfanın kendi metin iddiaları (metindeki sözcükler, giriş cümlesinin söylememesi gerekenler) `tests/build` içindeki sayfaya özgü tablolara yazılır; yalnızca tarayıcı gerektiren iddialar için `hidrostatik-content.spec.ts` örneğindeki gibi bir spec yaz. `pnpm test:budget` sayının bütçede kaldığını söyler.
 
 Derlemenin denetlediği kurallardan bazıları:
 
@@ -227,7 +254,7 @@ Derlemenin denetlediği kurallardan bazıları:
    - Tuvale yazılan her değer, okuma tablosundaki hücreyle aynı biçimlendirilmiş metindir (`formatById`).
 5. **İçerik.** Kavram sayfası `sim.component` alanıyla anahtara başvurur ("Yeni kavram eklemek"). Gösteri tek bir sayısal parametreyi hedefine kaydırır; hazır ayarlar ve görev koşulları tanımdaki kimliklerle yazılır.
 6. **Ayrılan yükseklik.** `pnpm build && pnpm reserve`; çıktı (`src/data/island-reserve.json`) depoya eklenir.
-7. **Testler.** Sayfanın fikstürü `tests/e2e/support/concepts.ts` içine yazılır; ortak testler ona kendiliğinden koşar. Sayfaya özgü yardımcılar (kaydırıcılar, tutamacın yeri, okuma tablosu) `tests/e2e/support/<ad>.ts` dosyasına, çizim çağrılarını kaydeden sahte tuval birim testlerinde `tests/unit/support/recording-canvas.ts` dosyasında hazırdır. Uçtan uca koşu her yeni sayfayla uzar ve CI'da uçtan uca testler üç parçaya bölünmüştür ve her parçanın sınırı 10 dakikadır (ADR-0002, "Sonuçlar"): sayfa eklenmeden önce ve sonra bir parçanın süresini ölç. Görünümün kendi testleri ayrı spec dosyalarıdır. Hidrostatik depo için: `hidrostatik-lab.spec.ts` (laboratuvar sözleşmesi), `hidrostatik-canvas.spec.ts` (çizim modelin söylediğini söyler), `hidrostatik-labels.spec.ts` (tuvaldeki yazılar çakışmaz), `hidrostatik-content.spec.ts` (sayfanın kendi iddiaları). `concepts-cross.spec.ts` iki sayfanın kayıtlarının birbirine sızmadığını sınar.
+7. **Testler.** Sayfanın fikstürü `tests/e2e/support/concepts.ts` içine yazılır; ortak testler ona kendiliğinden koşar. Sayfaya özgü yardımcılar (kaydırıcılar, tutamacın yeri, okuma tablosu) `tests/e2e/support/<ad>.ts` dosyasına, çizim çağrılarını kaydeden sahte tuval birim testlerinde `tests/unit/support/recording-canvas.ts` dosyasında hazırdır. Yeni simülasyonu taşıyan ilk sayfa, sayfa başına testlere ek olarak görünüm sözleşmesi testini (`SIMS`) kendiliğinden alır. Görünümün kendi testleri ayrı spec dosyalarıdır ve test bütçesine girer (ADR-0004, "Sonuçlar"): çizimin yalnızca saf modülden gelen gerçeklerini kaydeden tuvalle birim testine, gerçek yazı tipine bağlı olanları (yazıların çakışması, sığması) tarayıcıya yaz, aynı kurulumu yineleyen testleri tek testte topla. CI'da uçtan uca testler iki parçadadır; bir parçanın test adımı yaklaşık 240 saniyeyi geçince parça eklenir. Hidrostatik depo için: `hidrostatik-lab.spec.ts` (laboratuvar sözleşmesi), `hidrostatik-canvas.spec.ts` (çizim modelin söylediğini söyler), `hidrostatik-labels.spec.ts` (tuvaldeki yazılar çakışmaz), `hidrostatik-content.spec.ts` (sayfanın kendi iddiaları). `concepts-cross.spec.ts` iki sayfanın kayıtlarının birbirine sızmadığını sınar.
 
 İki görünümde bilinçli olarak yinelenen parçalar var; ortak biçim üçüncü görünümde belli olur, o zaman ortaklaştırılır: okuma tablosunun stili, değerler durulunca okunan ekran okuyucu özeti, çizim alanının boyutunu ve piksel oranını izleyen gözlemci ile boyuta göre çizen etki, `.stage` kutusu, gösterge ve renk örneği stilleri, uyarı kutusu, `td wbr` kuralı ve vurgu üzerine gelince çalışan işlev. Bunlardan biri değişirse öteki görünümde de aynısını yap.
 
