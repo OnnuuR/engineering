@@ -539,7 +539,9 @@ describe('sahnenin çizimi', () => {
         }
       }
       expect(failures).toEqual([]);
-    });
+      // Tarama yaklaşık 33 000 sahne çizer: tek başına 2 s sürer, dört çekirdekte tarayıcılarla birlikte
+      // koşarken vitest'in 5 s'lik varsayılan sınırını aşabiliyordu. İş sabittir; sınır yalnızca yük içindir.
+    }, 30_000);
 
     it('sütun notu sıvının adını değil "sıvı" der: benzinle de doğrudur', () => {
       expect(textsOf(draw(WIDE, { fluid: 'gasoline', h: 9.5, a2: 0.1 }))).toContain('eksik sıvı');
