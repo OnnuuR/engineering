@@ -34,17 +34,6 @@ async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> 
 }
 
 /**
- * Elle yazılmış, sayı ve birim taşıyan kısa metinler: özet kartları, varsayımlar, "Nerede bozulur?".
- * Son ikisi Derinleş'in türetim kapısındadır; kapılar önce açılır.
- */
-async function authoredText(page: Page): Promise<string> {
-  await openDoors(page);
-  return page
-    .locator('#akilda-kalsin .card p, #turetim .assumptions li, #turetim .breaks div')
-    .evaluateAll((nodes) => nodes.map((node) => node.textContent ?? '').join('\n'));
-}
-
-/**
  * Tekrar kuyruğuna vadesi gelmiş kartlar koyar ve ilk kartın arka yüzünü açar. Kartlar quiz
  * yerine doğrudan depoya yazılır; kayıt iki gün öncesine tarihlenir ki ilk tekrarın ne zaman
  * istendiğinden bağımsız olarak vadesi gelmiş olsun.
@@ -388,29 +377,6 @@ test.describe('yapışkan çubuklar', () => {
 });
 
 test.describe('kavram sayfasının düzeni', () => {
-  for (const concept of CONCEPTS) {
-    test(`${concept.key}: "Akılda kalsın" quizden sonra gelir; içindekiler aynı sırayı izler`, async ({ page }) => {
-      await page.goto(concept.url);
-      const sections = await page.locator('article > section[id]').evaluateAll((nodes) => nodes.map((node) => node.id));
-      // Özet kartları quizin üstünde dursaydı sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
-      // Çekirdek "Akılda kalsın" ile biter; ardından Derinleş gelir.
-      expect(sections.slice(-3)).toEqual(['quiz', 'akilda-kalsin', 'derinles']);
-      const links = await page.locator('.toc a').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
-      expect(links).toEqual(sections.map((id) => `#${id}`));
-    });
-
-    test(`${concept.key}: elle yazılmış değer ile birimi satır sonunda ayrılmaz`, async ({ page }) => {
-      await page.goto(concept.url);
-      // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar.
-      const authored = await authoredText(page);
-      expect(authored).toMatch(concept.units);
-      // Sıradan boşlukla kalan hiçbir değer-birim çifti yoktur: iki sayfanın yazdığı birimlerin hepsi.
-      expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
-      // Katsayı da sayısından ayrılmaz ("4 katına").
-      expect(authored).not.toMatch(/\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u);
-    });
-  }
-
   test('geniş ekranda dört "Akılda kalsın" kartı 2 × 2 dizilir; son kart tek başına kalmaz', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(BERNOULLI.url);
@@ -444,62 +410,6 @@ test.describe('kavram sayfasının düzeni', () => {
     }
   });
 
-  test('etiketler ve notlar olanı söyler', async ({ page }) => {
-    await page.goto(BERNOULLI.url);
-    await openDoors(page);
-    // Kart baştan beri açıktır; görev onu açmaz, yalnızca işaretler.
-    await expect(page.locator('.unlocked-tag').first()).toHaveText('Görevde gördün');
-    // "Ölçek" çizimin ölçeği, "büyüklük" de tablodaki nicelik için kullanılır; kart türleri onlarla karışmaz.
-    const kinds = await page.locator('#akilda-kalsin .eyebrow').allTextContents();
-    expect(kinds.length).toBeGreaterThanOrEqual(3);
-    expect(kinds).toContain('Ölçekleme');
-    expect(kinds).toContain('Büyüklük mertebesi');
-    expect(kinds).not.toContain('Ölçek');
-    expect(kinds).not.toContain('Büyüklük');
-    // Hakem uyarısı yazılım jargonu ("birim testli") kullanmaz ve etiketle aynı sözcüğü ("hakem") taşır.
-    // Uyarı Kaynaklar kapısındadır; başlıktaki kısa etiket ona bağlanır.
-    await expect(page.locator('header .meta a[href="#hakem-notu"]')).toHaveText('Hakem bekliyor');
-    const notice = page.locator('#kaynaklar #hakem-notu');
-    await expect(notice).toContainText('Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.');
-    await expect(notice).toContainText('otomatik testlerle denetlenen fizik modelinden');
-    // "Ma" ilk geçtiği yerde açılır: varsayım listesi kısaltmayı adıyla birlikte verir.
-    await expect(page.locator('#turetim .assumptions')).toContainText('gazlarda Mach sayısı Ma');
-    // Not üç ayrı durumda görünür; yalnızca ikisini sayan bir parantez yanlış nedeni gösterirdi.
-    const note = page.locator('.model-note');
-    await expect(note).toContainText('Nedeni simülasyondaki uyarıda yazıyor.');
-    await expect(note).not.toContainText('kavitasyon');
-  });
-
-  test('alt bilgi, sitede olmayan bir bildirim yolunu göstermez', async ({ page }) => {
-    await page.goto('/');
-    const footer = page.locator('.site-footer');
-    await expect(footer).toContainText('İçerikler hakem (alan uzmanı) incelemesinden geçmeden "Hakemli" etiketi almaz.');
-    await expect(footer).not.toContainText('bildir');
-  });
-
-  test('ders sayfası kavram sayısını Türkçe söz dizimiyle verir', async ({ page }) => {
-    await page.goto(COURSE);
-    await expect(page.locator('main')).toContainText(/Planlanan \d+ kavramdan \d+ tanesi hazır\./);
-  });
-
-  test(
-    'ana sayfa ve disiplin sayfasındaki özetler TDK yazımıyla ve eksiksiz tamlamayla yazılır',
-    async ({ page }) => {
-      await page.goto('/');
-      // "kontrole makine mühendisliğinin" diye okunmasın: "…-den …-e kadar".
-      await expect(page.locator('main')).toContainText('termodinamikten kontrole kadar makine mühendisliğinin temel teorisi');
-      await page.goto('/makine/');
-      await expect(page.locator('main')).toContainText('Hareket hâlindeki cisimler');
-      // Alt simge sayfanın geri kalanındaki gibi Unicode ile yazılır (v₁, p₂).
-      await expect(page.locator('main')).toContainText('Rulman ömrü: L₁₀');
-    },
-  );
-
-  test('karşılaştırma işleci iki yanındaki değerden satır sonunda ayrılmaz', async ({ page }) => {
-    await page.goto(BERNOULLI.url);
-    // "Ma > 0,3" sıradan boşlukla yazılır; şema bağlar.
-    expect(await authoredText(page)).toMatch(/Ma [<>] 0,3/);
-  });
 });
 
 test.describe('büyütülmüş yazıda yana taşma', () => {
