@@ -234,7 +234,9 @@ test('quizi daha önce bitirene kart kaydı baştan sunulur; tekrar verisi quize
   expect((await storageState(page)).chunks).toBe(1);
 });
 
-test('kart ekleme: onay duyurulur, odak Tekrar bağlantısına geçer, kalıcı depolama istenir', async ({ page }) => {
+test('kart ekleme: onay duyurulur, odak Tekrar bağlantısına geçer, kalıcı depolama istenir; kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler önerilir; ilk tekrar süresi yalnızca yeni eklenene söylenir', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     const original = StorageManager.prototype.persist;
     StorageManager.prototype.persist = function persist() {
@@ -256,14 +258,7 @@ test('kart ekleme: onay duyurulur, odak Tekrar bağlantısına geçer, kalıcı 
   await expect(status.getByRole('link', { name: 'Tekrar' })).toBeFocused();
   await expect(page.locator('html')).toHaveAttribute('data-persist-requested', 'true');
   expect(await enrolledKeys(page)).toHaveLength(7);
-});
 
-test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler önerilir; ilk tekrar süresi yalnızca yeni eklenene söylenir', async ({
-  page,
-}) => {
-  await page.goto(CONCEPT);
-  await finishQuiz(page);
-  await enrollButton(page).click();
   await expect(quizOf(page).getByText('Kartlar tekrar kuyruğunda.')).toBeVisible();
   await expect(quizOf(page).getByRole('status')).toContainText('İlk tekrar yaklaşık 20 saat sonra.');
   const all = await enrolledKeys(page);
@@ -293,7 +288,6 @@ test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler �
   }, all.slice(5));
 
   await page.reload();
-  const status = quizOf(page).getByRole('status');
   // Kart kaydı, quiz ekrana yaklaşınca denetlenir. Quiz sayfanın son bölümü değildir: yenilemeden
   // sonra tarayıcının geri getirdiği kaydırma konumu onun altında kalabilir.
   await status.scrollIntoViewIfNeeded();
