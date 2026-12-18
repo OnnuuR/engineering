@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatPressure, isWithinTolerance, joinValue, parseUserNumber, tieUnits } from '@/lib/format';
+import { formatNumber, formatPressure, isWithinTolerance, joinValue, listNumbers, parseUserNumber, tieUnits } from '@/lib/format';
 
 describe('formatNumber', () => {
   it('ondalık virgül ve gerçek eksi işareti kullanır', () => {
@@ -207,5 +207,15 @@ describe('tieUnits', () => {
   it('metnin uzunluğunu değiştirmez (şemadaki üst sınırlar aynı kalır)', () => {
     const text = "Ma ≈ 0,44; 2,3 kPa'dan düşük; ρ = 1,2 kg/m³; h ≥ 10 m; 3 ton; 2 litre; 4 katına";
     expect(tieUnits(text)).toHaveLength(text.length);
+  });
+});
+
+describe('listNumbers', () => {
+  it('aynı anda tamamlanan görevlerin numaralarını Türkçe listeler', () => {
+    expect(listNumbers([])).toBe('');
+    expect(listNumbers([1])).toBe('1');
+    expect(listNumbers([1, 2])).toBe('1 ve 2');
+    expect(listNumbers([1, 2, 3])).toBe('1, 2 ve 3');
+    expect(`✓ Görev ${listNumbers([1, 2])} tamamlandı`).toBe('✓ Görev 1 ve 2 tamamlandı');
   });
 });

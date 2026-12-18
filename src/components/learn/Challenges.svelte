@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
+  import { listNumbers } from '@/lib/format';
   import { addAskAnswer, addCompletedChallenge, getProgress } from '@/lib/progress';
   import { evaluateConditions } from '@/lib/sim/conditions';
   import { simContext, unlock } from '@/lib/sim/store';
@@ -68,9 +69,10 @@
   let section = $state<HTMLElement>();
   /**
    * Hedef durumuna öğrencinin kendisi varmadığı görevler: durumu bir hazır ayar, karttaki düğme
-   * ya da sıfırlama getirmiştir. Öğrenci hedeften çıkıp kendi kontrolleriyle dönene dek sayılmaz;
-   * yoksa "Karbüratör"e tek dokunuş "vakum" görevini tamamlardı. Küme yalnızca hazır gelen
-   * durumla dolar: hedefi elle kurup görevin sorusunu sonra cevaplayan öğrenci engellenmez.
+   * ya da sıfırlama getirmiştir. Öğrenci hedeften çıkıp kendi kontrolleriyle dönene dek sayılmaz:
+   * görev, hedefe öğrencinin kendi eliyle varmasını ister, bir düğmeye dokunmasını değil. Küme
+   * yalnızca hazır gelen durumla dolar: hedefi elle kurup görevin sorusunu sonra cevaplayan
+   * öğrenci engellenmez.
    */
   let given = $state.raw<ReadonlySet<string>>(new Set());
 
@@ -98,12 +100,6 @@
     justDone = [...justDone, challenges.indexOf(challenge) + 1].sort((a, b) => a - b);
     clearTimeout(justDoneTimer);
     justDoneTimer = setTimeout(() => (justDone = []), DONE_NOTICE_MS);
-  }
-
-  /** "1", "1 ve 2", "1, 2 ve 3" */
-  function listNumbers(numbers: number[]): string {
-    if (numbers.length < 2) return numbers.join('');
-    return `${numbers.slice(0, -1).join(', ')} ve ${numbers.at(-1)}`;
   }
 
   $effect(() => {

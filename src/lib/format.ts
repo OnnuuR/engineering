@@ -146,3 +146,12 @@ export function isWithinTolerance(given: number, expected: number, relTolerance:
   if (expected === 0) return Math.abs(given) <= relTolerance;
   return Math.abs(given - expected) <= Math.abs(expected) * relTolerance;
 }
+
+/**
+ * Sıra numaralarının Türkçe listesi: "1", "1 ve 2", "1, 2 ve 3". Aynı anda tamamlanan görevler
+ * tek iletide söylenir ("✓ Görev 1 ve 2 tamamlandı").
+ */
+export function listNumbers(numbers: ReadonlyArray<number>): string {
+  if (numbers.length < 2) return numbers.join('');
+  return `${numbers.slice(0, -1).join(', ')} ve ${numbers.at(-1)}`;
+}
