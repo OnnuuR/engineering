@@ -35,6 +35,14 @@ describe('adalar için ayrılan yer', () => {
     }
   });
 
+  it('iki sütunlu tezgâhın kırılma noktası (60rem) bir kademedir', async () => {
+    // Laboratuvarın boyu 960 px'te tek sütundan iki sütuna geçerken birden değişir; alttaki kademenin
+    // değeri 960-1279 px'te tek sütunlu boyu ayırır ve sözleşmeyi bozardı.
+    const lab = await readFile(new URL('src/components/learn/ConceptLab.svelte', ROOT), 'utf8');
+    expect(lab).toContain("WIDE_QUERY = '(min-width: 60rem)'");
+    expect(RESERVE_WIDTHS).toContain(60 * 16);
+  });
+
   it('her kaydın iki adası için kademe başına bir pozitif değer vardır', () => {
     const entries = Object.entries(data.concepts);
     expect(entries.length).toBeGreaterThan(0);
