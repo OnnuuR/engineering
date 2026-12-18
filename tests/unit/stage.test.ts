@@ -1,6 +1,9 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
+import { computeLayout as hydrostaticLayout } from '@/components/sims/hydrostatic/geometry';
 import { COMPACT_STAGE_BELOW, stageBoxHeight, stageVars, type StageBox } from '@/components/sims/stage';
 import { STAGES, VIEWS } from '@/components/sims/views';
+import { computeLayout as venturiLayout } from '@/components/sims/venturi/renderer';
 
 function box(key: string): StageBox {
   const found = STAGES[key];
@@ -40,6 +43,19 @@ describe('çizim alanı kutusu', () => {
     expect(COMPACT_STAGE_BELOW).toBe(520);
     expect(stageBoxHeight(box('venturi'), 519)).toBeCloseTo(415.2, 6);
     expect(stageBoxHeight(box('venturi'), 520)).toBe(300);
+  });
+
+  it('iki çizim de sıkışık düzene tam bu eşikte geçer', () => {
+    for (const layout of [venturiLayout, hydrostaticLayout]) {
+      expect(layout(COMPACT_STAGE_BELOW - 1, 300).compact).toBe(true);
+      expect(layout(COMPACT_STAGE_BELOW, 300).compact).toBe(false);
+    }
+  });
+
+  it('laboratuvarın kap sorgusu aynı eşiği kullanır (kap, çizim alanından iki kenarlık geniştir)', async () => {
+    const lab = await readFile(new URL('../../src/components/learn/ConceptLab.svelte', import.meta.url), 'utf8');
+    const queries = [...lab.matchAll(/@container \(width < (\d+)px\)/g)].map((m) => Number(m[1]));
+    expect(queries).toEqual([COMPACT_STAGE_BELOW + 2]);
   });
 
   it('CSS değişkenleri oranı yükseklik/genişlik olarak değil CSS `aspect-ratio` biçiminde yazar', () => {

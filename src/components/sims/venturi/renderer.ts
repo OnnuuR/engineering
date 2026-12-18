@@ -12,6 +12,7 @@ import {
 } from '@/lib/physics/venturi';
 import type { TermKind } from '@/lib/sim/terms';
 import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Rgb, type Theme } from '../shared/canvas';
+import { COMPACT_STAGE_BELOW } from '../stage';
 import { positionOf, type ChartScale } from './scale';
 
 /**
@@ -61,7 +62,7 @@ const ARROW_MIN_LENGTH = 4;
 const ARROW_MAX_HEAD = 8;
 
 export function computeLayout(width: number, height: number): Layout {
-  const compact = width < 520;
+  const compact = width < COMPACT_STAGE_BELOW;
   const padX = compact ? 8 : 18;
   return {
     width,

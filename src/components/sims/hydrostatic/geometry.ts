@@ -8,6 +8,7 @@ import {
 } from '@/lib/sim/hydrostatic.sim';
 import type { NumberRange } from '@/lib/sim/types';
 import type { Box } from '../shared/canvas';
+import { COMPACT_STAGE_BELOW } from '../stage';
 
 /**
  * Hidrostatik sahnenin yerleşimi: neyin nerede durduğu, hangi ölçekle çizildiği ve sürüklemenin
@@ -38,8 +39,6 @@ export const FORCE_FULL_SCALE = 520_000;
  */
 export const HORIZONTAL_EXAGGERATION = 1.5;
 
-/** Bu genişliğin altındaki sahne dardır: yalnızca görevlerin dayandığı etiketler çizilir. */
-const COMPACT_BELOW = 520;
 
 /** Kaydırıcının en yüksek sıvı yüksekliği [m]; düşey ölçek buna göre kurulur. */
 const LEVEL_MAX = hydrostaticSim.range('h', hydrostaticSim.defaults()).max;
@@ -161,7 +160,8 @@ export interface Layout {
 }
 
 export function computeLayout(width: number, height: number): Layout {
-  const compact = width < COMPACT_BELOW;
+  // Dar sahne (`COMPACT_STAGE_BELOW`): yalnızca görevlerin dayandığı etiketler çizilir.
+  const compact = width < COMPACT_STAGE_BELOW;
   const baseY = height * BASE_LINE;
   const plotHeight = height * PLOT_SPAN;
   const metre = plotHeight / LEVEL_MAX;
