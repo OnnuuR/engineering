@@ -114,7 +114,7 @@
   const stageLabel = $derived(
     (result.areaRatio > 1.01
       ? 'Venturi borusu: akışkan soldan sağa akar, ortadaki boğazda hızlanır ve basıncı düşer.'
-      : 'Düz boru: daralma yok, hız ve basınç her kesitte aynı.') + ' Güncel değerler aşağıdaki tabloda.',
+      : 'Düz boru: daralma yok, hız ve basınç her kesitte aynı.') + ' Güncel değerler tabloda.',
   );
 
   const hasAlerts = $derived(
@@ -370,11 +370,12 @@
     </div>
 
     <!-- İpucu: tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
-         aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
+         aratır. Kaydırıcı görenler için zaten hemen yanındadır (telefonda altında, geniş ekranda sağında); ek cümle
+         yönü söylemez, iki yerleşimde de doğrudur. Cümle yalnızca okunur, telefonda
          tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
     <SimToolbar sim={venturiSim} {locked} {status} {motion}>
       {#snippet hint()}
-        Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da aşağıdaki kaydırıcıyı kullan</span>.
+        Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da kaydırıcıyı kullan</span>.
       {/snippet}
     </SimToolbar>
 

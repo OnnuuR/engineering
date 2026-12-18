@@ -36,7 +36,7 @@
   const STAGE_LABEL =
     `Terazi üstünde, tabanı ${formatById(hydrostaticSim, hydrostaticSim.solve({}), 'a1')} olan ve üst bölümünün kesiti ` +
     'ayarlanabilen bir depo. Yanında derinlikle artan basıncın grafiği ve tabandaki kuvvet ile sıvının ağırlığını ' +
-    'karşılaştıran iki sütun. Güncel değerler aşağıdaki tabloda.';
+    'karşılaştıran iki sütun. Güncel değerler tabloda.';
   const LEVEL_RANGE = hydrostaticSim.range('h', hydrostaticSim.defaults());
   /** Serbest yüzeydeki mutlak basınç. Üç ondalıkla yazılır: tablonun satırları yazılan basamağa kadar toplanır. */
   const SURFACE_ABSOLUTE = joinValue({ value: formatNumber(P_ATM / 1000, 3), unit: 'kPa' });
@@ -250,11 +250,12 @@
     </div>
 
     <!-- İpucu: tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
-         aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur. -->
+         aratır. Kaydırıcı görenler için zaten hemen yanındadır (telefonda altında, geniş ekranda sağında); ek cümle
+         yönü söylemez, iki yerleşimde de doğrudur. Cümle yalnızca okunur. -->
     <SimToolbar sim={hydrostaticSim} {locked} {status}>
       {#snippet hint()}
         Sıvı yüksekliğini değiştirmek için tutamacı sürükle<span class="sr-only"
-          >{' '}ya da aşağıdaki kaydırıcıyı kullan</span
+          >{' '}ya da kaydırıcıyı kullan</span
         >.
       {/snippet}
     </SimToolbar>
