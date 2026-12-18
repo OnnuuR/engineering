@@ -29,9 +29,23 @@
      * görevlere işaret. Görev listesi tezgâhın altındadır; kaydırıcıyı oynatan öğrenci onu göremez.
      */
     onstatus?: (line: StatusLine | undefined) => void;
+    /**
+     * Açık ipuçları (görev kimliği -> açık mı). Laboratuvar tutar: geniş ekranda liste tezgâhın
+     * sağ sütunundadır, telefonda tezgâhın altında; pencere eşiği geçince liste yeniden kurulur ve
+     * açık ipuçları kapanmasın. Tamamlanan görevler ve cevaplar zaten kayıttan okunur.
+     */
+    hintsOpen?: Record<string, boolean>;
   }
 
-  let { conceptId, challenges, active, learnerDriven, invite, onstatus }: Props = $props();
+  let {
+    conceptId,
+    challenges,
+    active,
+    learnerDriven,
+    invite,
+    onstatus,
+    hintsOpen = $bindable({}),
+  }: Props = $props();
 
   const DWELL_MS = 700;
   /** "Tamamlandı" iletisinin çizimin yanında kaldığı süre; sonra sıradaki hedef görünür. */
@@ -58,7 +72,6 @@
 
   let completed = $state(storedCompleted);
   let asks = $state(storedAsks);
-  let hintsOpen = $state<Record<string, boolean>>({});
   let announcement = $state('');
   /** Az önce tamamlanan görevlerin sıra numaraları; süre dolunca boşalır. */
   let justDone = $state<number[]>([]);
