@@ -258,13 +258,23 @@ test('kart ekleme: onay duyurulur, odak Tekrar bağlantısına geçer, kalıcı 
   expect(await enrolledKeys(page)).toHaveLength(7);
 });
 
-test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler önerilir', async ({ page }) => {
+test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler önerilir; ilk tekrar süresi yalnızca yeni eklenene söylenir', async ({
+  page,
+}) => {
   await page.goto(CONCEPT);
   await finishQuiz(page);
   await enrollButton(page).click();
   await expect(quizOf(page).getByText('Kartlar tekrar kuyruğunda.')).toBeVisible();
+  await expect(quizOf(page).getByRole('status')).toContainText('İlk tekrar yaklaşık 20 saat sonra.');
   const all = await enrolledKeys(page);
   expect(all).toHaveLength(7);
+
+  // Sonraki ziyaret: kartlar günler önce eklenmiş olabilir; "20 saat sonra" artık doğru olmazdı.
+  await page.reload();
+  await quizOf(page).locator('.after').scrollIntoViewIfNeeded();
+  await expect(quizOf(page).getByRole('status')).toHaveText(
+    'Kartlar tekrar kuyruğunda. Zamanı gelince Tekrar sayfasında karşına çıkacaklar.',
+  );
 
   // Kavramın yedi kartından ikisi, öğrenci ilk beşini ekledikten sonra yazılmış olsun.
   await page.evaluate(async (late) => {
@@ -290,5 +300,9 @@ test('kavrama sonradan eklenen kartlar: eski kayıt sahibine yalnızca yeniler �
   await expect(status).toContainText('Bu kavrama 2 yeni kart eklendi');
   await status.getByRole('button', { name: 'Yeni kartları ekle' }).click();
   await expect(status).toContainText('Kartlar tekrar kuyruğunda.');
+  // Süre yalnızca yeni eklenen kartlar için söylenir.
+  await expect(status).toHaveText(
+    'Kartlar tekrar kuyruğunda. Yeni kartların ilk tekrarı yaklaşık 20 saat sonra. Zamanı gelince Tekrar sayfasında karşına çıkacaklar.',
+  );
   expect(await enrolledKeys(page)).toEqual(all);
 });

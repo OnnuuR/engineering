@@ -105,6 +105,10 @@ test.describe('ilk tekrar', () => {
   }) => {
     await page.goto(CONCEPT);
     await finishQuiz(page);
+    // Quiz sonucu tekrar için bir takvim söylemez: "birkaç gün sonra" diyen sonuç cümlesi onayla çelişirdi.
+    const result = quizOf(page).locator('.result');
+    await expect(result).toContainText('Asıl sınav bundan sonra: bugün bildiğini yarın da hatırlayacak mısın?');
+    await expect(result).not.toContainText(/birkaç gün|\d+ (saat|gün) sonra/);
     await expect(enrollButton(page)).toBeEnabled();
     await enrollButton(page).click();
     await expect(enrollStatus(page)).toHaveText(
@@ -124,45 +128,6 @@ test.describe('ilk tekrar', () => {
     await page.clock.fastForward(20 * HOUR);
     await expect(counter(page)).toContainText(`Sırada ${BERNOULLI.flashcards} kart var`);
     await expect(showAnswer(page)).toBeVisible();
-  });
-
-  test('ilk tekrar süresi yalnızca yeni eklenene söylenir; sonradan eklenen kartlarda onlar için söylenir', async ({
-    page,
-  }) => {
-    await page.goto(CONCEPT);
-    await finishQuiz(page);
-    await enrollButton(page).click();
-    await expect(enrollStatus(page)).toContainText('İlk tekrar yaklaşık 20 saat sonra.');
-
-    // Sonraki ziyaret: kartlar günler önce eklenmiş olabilir; "20 saat sonra" artık doğru olmazdı.
-    await page.reload();
-    await quizOf(page).locator('.after').scrollIntoViewIfNeeded();
-    await expect(enrollStatus(page)).toHaveText(
-      'Kartlar tekrar kuyruğunda. Zamanı gelince Tekrar sayfasında karşına çıkacaklar.',
-    );
-
-    // Kavrama iki kart sonradan yazılmış olsun.
-    const late = (await cardKeysOf(page, BERNOULLI.id)).slice(5);
-    await page.evaluate(async (keys) => {
-      const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('atlas');
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-      const transaction = database.transaction('enrollments', 'readwrite');
-      for (const key of keys) transaction.objectStore('enrollments').delete(key);
-      await new Promise<void>((resolve, reject) => {
-        transaction.oncomplete = () => resolve();
-        transaction.onerror = () => reject(transaction.error);
-      });
-      database.close();
-    }, late);
-    await page.reload();
-    await quizOf(page).locator('.after').scrollIntoViewIfNeeded();
-    await enrollStatus(page).getByRole('button', { name: 'Yeni kartları ekle' }).click();
-    await expect(enrollStatus(page)).toHaveText(
-      'Kartlar tekrar kuyruğunda. Yeni kartların ilk tekrarı yaklaşık 20 saat sonra. Zamanı gelince Tekrar sayfasında karşına çıkacaklar.',
-    );
   });
 });
 
@@ -195,30 +160,9 @@ test.describe('kart içeriği', () => {
     await finishQuiz(page);
     await expect(quizOf(page).getByRole('textbox', { name: /^Boğazda statik basınç neden düştü\?/ })).toBeVisible();
   });
-
-  test('quiz sonucu tekrar için bir takvim söylemez; süreyi kart ekleme onayı verir', async ({ page }) => {
-    await page.goto(CONCEPT);
-    await finishQuiz(page);
-    // İlk tekrar eklemeden yaklaşık 20 saat sonradır; "birkaç gün sonra" diyen sonuç cümlesi onayla çelişirdi.
-    const result = quizOf(page).locator('.result');
-    await expect(result).toContainText('Asıl sınav bundan sonra: bugün bildiğini yarın da hatırlayacak mısın?');
-    await expect(result).not.toContainText(/birkaç gün|\d+ (saat|gün) sonra/);
-  });
 });
 
 test.describe('tekrar oturumu', () => {
-  test('not düğmeleri sürenin ne olduğunu söyler: açıklama cümlesi ve "… sonra"', async ({ page }) => {
-    await openWithCards(page, 1);
-    await showAnswer(page).click();
-    await expect(
-      page.getByText('Her düğmedeki süre, kartın ne zaman yeniden sorulacağını gösterir.'),
-    ).toBeVisible();
-    await expect(gradeButton(page, 'Tekrar')).toHaveAccessibleName('Tekrar Hatırlayamadım 1 dk sonra');
-    await expect(gradeButton(page, 'Zor')).toHaveAccessibleName(/^Zor Zorlanarak hatırladım \d+ saat sonra$/);
-    await expect(gradeButton(page, 'İyi')).toHaveAccessibleName(/^İyi Hatırladım \d+ gün sonra$/);
-    await expect(gradeButton(page, 'Kolay')).toHaveAccessibleName(/^Kolay Anında hatırladım \d+ ay sonra$/);
-  });
-
   test('dar ekranda ve geniş yazıda süreler tek satırda kalır, sayfa yana taşmaz', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await openWithCards(page, 1);
@@ -296,6 +240,10 @@ test.describe('yükleme ve kayıt hataları', () => {
     await breakIndexedDb(page);
     await page.goto(CONCEPT);
     await finishQuiz(page);
+    // Quiz sonucu tekrar için bir takvim söylemez: "birkaç gün sonra" diyen sonuç cümlesi onayla çelişirdi.
+    const result = quizOf(page).locator('.result');
+    await expect(result).toContainText('Asıl sınav bundan sonra: bugün bildiğini yarın da hatırlayacak mısın?');
+    await expect(result).not.toContainText(/birkaç gün|\d+ (saat|gün) sonra/);
     await expect(enrollButton(page)).toBeEnabled();
     await enrollButton(page).click();
     await expect(enrollStatus(page)).toContainText(
@@ -312,6 +260,10 @@ test.describe('yükleme ve kayıt hataları', () => {
     await page.route(/\/_astro\/db\.[^/]+\.js$/, (route) => (online ? route.continue() : route.abort()));
     await page.goto(CONCEPT);
     await finishQuiz(page);
+    // Quiz sonucu tekrar için bir takvim söylemez: "birkaç gün sonra" diyen sonuç cümlesi onayla çelişirdi.
+    const result = quizOf(page).locator('.result');
+    await expect(result).toContainText('Asıl sınav bundan sonra: bugün bildiğini yarın da hatırlayacak mısın?');
+    await expect(result).not.toContainText(/birkaç gün|\d+ (saat|gün) sonra/);
     await expect(enrollButton(page)).toBeEnabled();
     await enrollButton(page).click();
     await expect(enrollStatus(page)).toContainText(

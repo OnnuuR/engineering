@@ -85,8 +85,9 @@ const marked = (page: Page) => page.locator('html[data-belge="eski"]');
 
 // Servis çalışanını kuran sekme ile onun denetiminde açılan sekme farklı yollardan
 // geçer (ilkinde devralma bir kez de kurulumda olur); onay her ikisinden de gelebilir.
+// Telefonda bildirimin yerleşimi için bir yol yeter: iki yolun farkı servis çalışanındadır, ekranda değil.
 for (const accepting of ['kuran', 'sonradan açılan'] as const) {
-  test(`yeni sürümü ${accepting} sekme onaylar: o yenilenir, öbürü çekilmez ve kendi düğmesiyle yenilenir`, { tag: MOBIL }, async ({
+  test(`yeni sürümü ${accepting} sekme onaylar: o yenilenir, öbürü çekilmez ve kendi düğmesiyle yenilenir`, accepting === 'kuran' ? { tag: MOBIL } : {}, async ({
     context,
     site,
   }) => {

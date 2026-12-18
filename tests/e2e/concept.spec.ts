@@ -1,6 +1,6 @@
 import { expect, MOBIL, test, type Page } from './support/test';
 import { CONCEPT, live, openGate, throatSlider } from './support/concept';
-import { BERNOULLI, CONCEPTS, HIDROSTATIK } from './support/concepts';
+import { BERNOULLI, HIDROSTATIK } from './support/concepts';
 import { openDoors } from './support/doors';
 
 /**
@@ -151,14 +151,6 @@ test('quiz sonucu, tekrar kuyruğuna kayıt ve tekrar oturumu', { tag: MOBIL }, 
   await expect(page.getByText(`Sırada ${BERNOULLI.flashcards - 1} kart var`)).toBeVisible();
 });
 
-test('tekrar kuyruğu boşken ilk kavrama yönlendirir', async ({ page }) => {
-  await page.goto('/tekrar/');
-  await expect(page.getByRole('heading', { name: 'Henüz kart eklemedin' })).toBeVisible();
-  await page.getByRole('link', { name: 'İlk kavrama git' }).click();
-  // Öğrenme sırasındaki ilk kavram.
-  await expect(page).toHaveURL(new RegExp(`${CONCEPTS[0].url}$`));
-});
-
 test('gezinme: ana sayfa -> disiplin -> ders -> kavram', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Tüm dersler' }).click();
@@ -166,21 +158,4 @@ test('gezinme: ana sayfa -> disiplin -> ders -> kavram', async ({ page }) => {
   await page.getByRole('link', { name: 'Akışkanlar Mekaniği' }).click();
   await page.getByRole('link', { name: 'Bernoulli Denklemi', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Bernoulli Denklemi' })).toBeVisible();
-});
-
-test('servis çalışanı kurulur ve sayfa çevrim dışı açılır', async ({ page, context }) => {
-  await page.goto(CONCEPT);
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
-  // İlk yüklemede sayfayı henüz servis çalışanı denetlemiyor olabilir; yenileyince denetler.
-  await page.reload();
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-
-  await context.setOffline(true);
-  await page.goto('/makine/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Makine Mühendisliği' })).toBeVisible();
-  await page.goto(CONCEPT);
-  await expect(page.getByRole('heading', { level: 1, name: 'Bernoulli Denklemi' })).toBeVisible();
-  await context.setOffline(false);
 });

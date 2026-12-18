@@ -76,13 +76,20 @@ const reviewLog = (page: Page) =>
     return rows;
   });
 
-test('not düğmelerindeki süre cevabın gösterildiği andan ölçülür, düşünme süresi eklenmez', async ({ page }) => {
+test('not düğmeleri sürenin ne olduğunu söyler; süre cevabın gösterildiği andan ölçülür, düşünme süresi eklenmez', async ({ page }) => {
   await openWithCards(page, 1);
   // Öğrenci soruya beş dakika bakar.
   await page.clock.fastForward(5 * MINUTE);
   await showAnswer(page).click();
   await expect(gradeButton(page, 'Tekrar').locator('.grade-interval')).toHaveText('1 dk sonra');
   await expect(gradeButton(page, 'İyi').locator('.grade-interval')).toHaveText(/^\d+ gün sonra$/);
+
+  // Düğmeler sürenin ne olduğunu söyler: açıklama cümlesi ve "… sonra".
+  await expect(page.getByText('Her düğmedeki süre, kartın ne zaman yeniden sorulacağını gösterir.')).toBeVisible();
+  await expect(gradeButton(page, 'Tekrar')).toHaveAccessibleName('Tekrar Hatırlayamadım 1 dk sonra');
+  await expect(gradeButton(page, 'Zor')).toHaveAccessibleName(/^Zor Zorlanarak hatırladım \d+ saat sonra$/);
+  await expect(gradeButton(page, 'İyi')).toHaveAccessibleName(/^İyi Hatırladım \d+ gün sonra$/);
+  await expect(gradeButton(page, 'Kolay')).toHaveAccessibleName(/^Kolay Anında hatırladım \d+ ay sonra$/);
 });
 
 test('"Tekrar" denen son karttan sonra cümle düzgündür; kart vadesi gelince kendiliğinden gelir', async ({ page }) => {
