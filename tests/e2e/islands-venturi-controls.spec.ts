@@ -109,9 +109,15 @@ test.describe('hareket azaltılmış', () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
     await expect(stage(page)).toHaveCount(0);
+    // Yer tutucu çizim alanının kutusunu ayırır: çizim gelince altındaki kontroller yerinden oynamaz.
+    const placeholder = await page.locator('.lab .placeholder').boundingBox();
     const measured = expectCanvasAndSlidersTogether(page);
     release();
     await measured;
+    const drawn = await page.locator('.lab [data-sim-stage]').boundingBox();
+    expect(placeholder, 'yer tutucu yok').not.toBeNull();
+    expect(Math.abs(drawn!.height - placeholder!.height), `yer tutucu ${placeholder!.height} px, çizim alanı ${drawn!.height} px`).toBeLessThanOrEqual(1);
+    expect(Math.abs(drawn!.width - placeholder!.width)).toBeLessThanOrEqual(1);
   });
 
   test('hazır ayar "Gelişmiş" altındaki bir değeri açılıştakinden ayırırsa bölüm açılır', async ({ page }) => {
