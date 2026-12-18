@@ -1,6 +1,6 @@
 import { expect, MOBIL, test, type Page } from './support/test';
 import { CONCEPT, live, openGate, throatSlider } from './support/concept';
-import { BERNOULLI, HIDROSTATIK } from './support/concepts';
+import { BERNOULLI } from './support/concepts';
 import { openDoors } from './support/doors';
 
 /**
@@ -18,29 +18,8 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('sayfa JavaScript beklemeden okunur: başlık, formül ve canlı değerler HTML içinde', async ({ request }) => {
-  const html = await (await request.get(CONCEPT)).text();
-  expect(html).toContain('<h1');
-  expect(html).toContain('Bernoulli Denklemi');
-  expect(html).toContain('class="katex"');
-  // Canlı değerler derleme anında gösterinin bittiği durumla yazılır (A₂ = 20 cm²: v₂ = 2,5 × 2 m/s).
-  // Varsayılan düz boruda giriş ve boğaz aynı sayıyı gösterirdi; anlatım ise daralan boruyu anlatır.
-  expect(html).toMatch(/data-live="v2">5,00 m\/s</);
-  expect(html).toContain('application/ld+json');
-});
-
-test('ikinci kavram sayfası da JavaScript beklemeden okunur; canlı değerler gösterinin bittiği durumdadır', async ({ request }) => {
-  const html = await (await request.get(HIDROSTATIK.url)).text();
-  expect(html).toContain('<h1');
-  expect(html).toContain(HIDROSTATIK.title);
-  expect(html).toContain('class="katex"');
-  // Üst bölüm 0,2 m²'lik boruyken: 3 ton su tabanı ağırlığının 4 katıyla iter. Varsayılan dik
-  // çeperli depoda kuvvet ile ağırlık aynı sayıyı gösterirdi; anlatım ise paradoksu anlatır.
-  expect(html).toMatch(/data-live="weight">29,43\skN</);
-  expect(html).toMatch(/data-live="force">117,72\skN</);
-  expect(html).toMatch(/data-live="forceRatio">4,00</);
-  expect(html).toContain('application/ld+json');
-});
+// Başlık, formül, yapılandırılmış veri ve canlı değerlerin derleme anındaki hâli (gösterinin bittiği
+// durum, modelin biçimlendirmesiyle) tests/build/dist.test.ts içinde, her kavram sayfasında sınanır.
 
 test('simülasyon tahmin yapılmadan açılmaz; tahmin sonrası gösteri boğazı daraltır', async ({ page }) => {
   await page.goto(CONCEPT);
