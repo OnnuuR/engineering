@@ -1,0 +1,362 @@
+import { describe, expect, it } from 'vitest';
+import { formatById } from '@/lib/sim/display';
+import { getSim } from '@/lib/sim/registry';
+import type { SimParams } from '@/lib/sim/types';
+import { loadConcepts, type ConceptEntry } from './support/content';
+import { distFile, distPage, distSource, distUrls } from './support/dist';
+import { attr, textOf, textWithout, type Element, type Html } from './support/html';
+
+/**
+ * Derlenmiş sitenin kendisi: betik çalışmadan sunulan HTML. Buradaki her denetim bütün kavram
+ * sayfalarında koşar ve milisaniyeler sürer; tarayıcı gerektirmeyen şablon ve içerik sözleşmeleri
+ * uçtan uca testlerden buraya taşındı. Tarayıcıda hesaplanan (yerleşim, renk, odak) ya da yalnızca
+ * istemcide üretilen metin burada değil, uçtan uca testlerdedir.
+ */
+
+const BERNOULLI = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
+const HIDROSTATIK = 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure';
+
+/** Şablonun derlediği kavram sayfaları: taslaklar üretim derlemesinde yoktur. */
+const PAGES = loadConcepts().filter((concept) => concept.data.status !== 'draft');
+const pageOf = (canonicalId: string): ConceptEntry => {
+  const concept = PAGES.find((entry) => entry.data.canonical_id === canonicalId);
+  if (!concept) throw new Error(`${canonicalId}: yayımlanmış kavram sayfası yok`);
+  return concept;
+};
+
+/** Boşlukları tek tipe indirir (`toContainText` gibi): bölünemez ve dar boşluklar da boşluktur. */
+const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * Kavram kökünün YAML'dan gelen metni: hesaplanan değerler, okuma tabloları, formüller, betikler ve
+ * kapının durağan figürü (SVG yazısı satır kırmaz) çıkarılmış. MDX gövdesi ("Ne oluyor?") da
+ * çıkarılır: şemadan geçmez, `tieUnits` onu bağlamaz (hidrostatik sayfasında "1 atm = 101,325 kPa",
+ * "10,3 m su" sıradan boşlukla durur). Gövdenin bağlanması ayrı bir iştir.
+ */
+function authoredText(html: Html, root: Element): string {
+  return textWithout(root, html.all('.live, .readout, .katex, script, style, template, svg, #aciklama', root));
+}
+
+/** Sayfanın gösterdiği durum: gösteri varsa onun bittiği yer, yoksa varsayılanlar (`[concept].astro`). */
+function shownState(concept: ConceptEntry): { defaults: SimParams; shown: SimParams } {
+  const config = concept.data.sim;
+  if (!config) throw new Error(`${concept.file}: simülasyonu yok`);
+  const sim = getSim(config.component);
+  const defaults = sim.normalize(config.defaults);
+  const shown = config.demo ? sim.normalize({ [config.demo.param]: config.demo.to }, defaults) : defaults;
+  return { defaults, shown };
+}
+
+it('her yayımlanmış kavramın derlenmiş bir sayfası vardır', () => {
+  expect(PAGES.length).toBeGreaterThan(0);
+  const urls = distUrls();
+  for (const concept of PAGES) expect(urls, concept.file).toContain(concept.url);
+});
+
+describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_url, concept) => {
+  const html = (): Html => distPage(concept.url);
+  const root = (): Element => html().one('[data-concept-root]');
+
+  it('"Akılda kalsın" quizden sonra gelir; içindekiler aynı sırayı izler', () => {
+    const sections = html()
+      .all('article > section[id]')
+      .map((node) => attr(node, 'id'));
+    // Özet kartları quizin üstünde dursaydı sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
+    // Çekirdek "Akılda kalsın" ile biter; ardından Derinleş gelir.
+    expect(sections.slice(-3)).toEqual(['quiz', 'akilda-kalsin', 'derinles']);
+    const links = html()
+      .all('.toc a')
+      .map((node) => attr(node, 'href'));
+    expect(links).toEqual(sections.map((id) => `#${id}`));
+  });
+
+  it('başlık, formül ve yapılandırılmış veri HTML içindedir; JavaScript beklenmez', () => {
+    expect(squash(textOf(html().one('h1')))).toBe(concept.data.title);
+    expect(distSource(concept.url)).toContain('class="katex"');
+    const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { name?: string };
+    expect(jsonLd.name).toBe(concept.data.title);
+  });
+
+  it('canlı değerler gösterinin bittiği durumla, modelin biçimlendirdiği gibi yazılır', () => {
+    // Varsayılan durumda anlatım gösterinin sonucunu anlatırken sayılar henüz hiçbir şeyin değişmediği
+    // durumu gösterirdi (Bernoulli'de giriş ve boğaz aynı hız, Hidrostatik'te kuvvet = ağırlık).
+    const sim = getSim(concept.data.sim?.component ?? '');
+    const { defaults, shown } = shownState(concept);
+    const atShown = sim.solve(shown);
+    const atDefaults = sim.solve(defaults);
+    const spans = html().all('[data-live]');
+    expect(spans.length).toBeGreaterThan(0);
+    let differs = 0;
+    for (const span of spans) {
+      const id = attr(span, 'data-live') ?? '';
+      const expected = formatById(sim, atShown, id);
+      expect(textOf(span), id).toBe(expected);
+      if (formatById(sim, atDefaults, id) !== expected) differs += 1;
+    }
+    // Gösterinin değiştirdiği en az bir değer metindedir; yoksa bu denetim varsayılanı da kabul ederdi.
+    expect(differs, 'gösterinin değiştirdiği canlı değer sayısı').toBeGreaterThan(0);
+  });
+
+  it('metindeki canlı değerlerden yalnızca modelin geçersizken veremedikleri işaretlidir', () => {
+    // İşareti derleme anında `liveSpan` koyar; hangi büyüklüklerin etkilendiğini simülasyon bildirir.
+    // Bildirimi olmayan simülasyonun sayfasında işaretli değer yoktur.
+    const simKey = attr(root(), 'data-sim');
+    expect(simKey).toBe(concept.data.sim?.component);
+    const affected = getSim(simKey ?? '').validity?.affected ?? [];
+    const spans = html().all('[data-live]');
+    expect(spans.length).toBeGreaterThan(0);
+    for (const span of spans) {
+      const id = attr(span, 'data-live') ?? '';
+      expect(attr(span, 'data-live-guarded') !== undefined, id).toBe(affected.includes(id));
+    }
+  });
+
+  it('formüldeki her renkli terimin bir vurgu düğmesi vardır; düğmeler bir grupta, basılı değildir', () => {
+    // Terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve odaklanamaz. Düğmeleri şablon yazar.
+    // Düğmenin terimle aynı renkte olması tarayıcıda sınanır (site-concept.spec.ts).
+    const kinds = (selector: string, name: string) =>
+      [...new Set(html().all(selector).map((node) => attr(node, name)))].sort();
+    const terms = kinds('#formul .katex [data-hl]', 'data-hl');
+    expect(terms.length).toBeGreaterThan(0);
+    expect(kinds('#formul button[data-hl-toggle]', 'data-hl-toggle')).toEqual(terms);
+
+    const group = html().one('#formul .hl-toggles');
+    expect(attr(group, 'role')).toBe('group');
+    const labelId = attr(group, 'aria-labelledby');
+    expect(squash(textOf(html().one(`[id="${labelId}"]`)))).toBe('Simülasyonda vurgula:');
+    for (const toggle of html().all('button', group)) {
+      expect(attr(toggle, 'aria-pressed')).toBe('false');
+      expect(attr(toggle, 'type')).toBe('button');
+      expect(squash(textOf(toggle))).toBeTruthy();
+    }
+  });
+
+  it('başlık, "Derinleş" ve yapılandırılmış veri içerikten hesaplanan süreleri yazar', () => {
+    const { time } = concept;
+    expect(squash(textOf(html().one('header .meta > .tag')))).toBe(`${time.core.minutes} dk`);
+    expect(squash(textOf(html().one('header .meta a[href="#derinles"]')))).toBe(`derinleş +${time.depth.minutes} dk`);
+    expect(squash(textOf(html().one('#derinles-baslik .depth-time')))).toBe(`+${time.depth.minutes} dk`);
+    const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { timeRequired?: string };
+    expect(jsonLd.timeRequired).toBe(`PT${time.core.minutes}M`);
+  });
+
+  it('kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır', () => {
+    // Görünür metin adın başındadır (görünen ad, söylenen ad); başlık listede düğmeleri ayırır.
+    const cards = html()
+      .all('[data-application]')
+      .filter((card) => html().all('button', card).length > 0);
+    expect(cards.length).toBe(concept.data.applications.filter((application) => application.preset).length);
+    for (const card of cards) {
+      const title = squash(textOf(html().one('h3', card)));
+      const [button, ...others] = html().all('button', card);
+      expect(others, title).toEqual([]);
+      expect(attr(button!, 'aria-label')).toBe(`Simülasyonda göster: ${title}`);
+      expect(squash(textOf(button!))).toBe('Simülasyonda göster');
+    }
+  });
+
+  it('elle yazılmış değer, katsayı ve karşılaştırma işleci yanındaki sayıdan satır sonunda ayrılmaz', () => {
+    // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar. Hesaplanan değerler,
+    // okuma tabloları ve formüller burada taranmaz: onları biçimlendirici yazar.
+    const authored = authoredText(html(), root());
+    expect(authored).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+    expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+    // Katsayı da sayısından ayrılmaz ("4 katına").
+    expect(authored).not.toMatch(/\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u);
+    // Kısa karşılaştırma ("Ma > 0,3") işleciyle birlikte bağlanır.
+    expect(authored).not.toMatch(/\S [=≈<>≤≥] \d/);
+  });
+
+  it('formül işaretlemesi tek KaTeX sürümündendir', () => {
+    // İkinci bir KaTeX kopyası (ör. rehype-katex'in kendi bağımlılığı) MDX gövdesini eski sınıf adlarıyla
+    // üretir; yayımlanan stil dosyası onları tanımaz. Bütün sayfalar aşağıda da taranır.
+    expect(distSource(concept.url)).not.toMatch(/class="(base|strut|sizing)[ "]/);
+  });
+});
+
+describe('sayfaya özgü metinler', () => {
+  it('Bernoulli: elle yazılmış metin bağlanmış birimleri ve karşılaştırmayı taşır', () => {
+    const html = distPage(pageOf(BERNOULLI).url);
+    const authored = html
+      .texts('#akilda-kalsin .card p, #turetim .assumptions li, #turetim .breaks div')
+      .join('\n');
+    expect(authored).toMatch(/\d\u202f(?:kPa|Pa|m\/s)/);
+    // "Ma > 0,3" sıradan boşlukla yazılır; şema bağlar.
+    expect(authored).toMatch(/Ma\u00a0[<>]\u00a00,3/);
+  });
+
+  it('Hidrostatik: elle yazılmış metin bağlanmış birimleri taşır', () => {
+    const html = distPage(pageOf(HIDROSTATIK).url);
+    const authored = html
+      .texts('#akilda-kalsin .card p, #turetim .assumptions li, #turetim .breaks div')
+      .join('\n');
+    expect(authored).toMatch(/\d\u202f(?:m²|m³|m|kN|kPa|atm|bar|mm|ton)(?!\p{L})/u);
+  });
+
+  it('Bernoulli: etiketler ve notlar olanı söyler', () => {
+    const html = distPage(pageOf(BERNOULLI).url);
+    // Kart baştan beri açıktır; görev onu açmaz, yalnızca işaretler. Etiketin görünmesi tarayıcıdadır.
+    expect(squash(textOf(html.one('.unlocked-tag')))).toBe('Görevde gördün');
+    // "Ölçek" çizimin ölçeği, "büyüklük" de tablodaki nicelik için kullanılır; kart türleri onlarla karışmaz.
+    const kinds = html.texts('#akilda-kalsin .eyebrow').map(squash);
+    expect(kinds.length).toBeGreaterThanOrEqual(3);
+    expect(kinds).toContain('Ölçekleme');
+    expect(kinds).toContain('Büyüklük mertebesi');
+    expect(kinds).not.toContain('Ölçek');
+    expect(kinds).not.toContain('Büyüklük');
+    // Hakem uyarısı yazılım jargonu ("birim testli") kullanmaz ve etiketle aynı sözcüğü ("hakem") taşır.
+    // Uyarı Kaynaklar kapısındadır; başlıktaki kısa etiket ona bağlanır.
+    expect(squash(textOf(html.one('header .meta a[href="#hakem-notu"]')))).toBe('Hakem bekliyor');
+    const notice = squash(textOf(html.one('#kaynaklar #hakem-notu')));
+    expect(notice).toContain('Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.');
+    expect(notice).toContain('otomatik testlerle denetlenen fizik modelinden');
+    // "Ma" ilk geçtiği yerde açılır: varsayım listesi kısaltmayı adıyla birlikte verir.
+    expect(squash(textOf(html.one('#turetim .assumptions')))).toContain('gazlarda Mach sayısı Ma');
+    // Not üç ayrı durumda görünür; yalnızca ikisini sayan bir parantez yanlış nedeni gösterirdi.
+    const note = squash(textOf(html.one('.model-note')));
+    expect(note).toContain('Nedeni simülasyondaki uyarıda yazıyor.');
+    expect(note).not.toContain('kavitasyon');
+  });
+
+  it('Bernoulli: kavram metni TDK yazımını izler; uzun tamlama ilk okuyuşta doğru anlaşılır', () => {
+    const html = distPage(pageOf(BERNOULLI).url);
+    // "hâl" düzeltme işaretiyle yazılır (sitenin geri kalanı: rüzgâr, kâğıt). Yük biçimi bir derinlik
+    // formülüdür; türetim kapısında durur.
+    expect(squash(textOf(html.one('#turetim')))).toContain("Aynı denklemin ρg'ye bölünmüş hâli.");
+    // "akışın yarattığı akım çizgisi" diye okunmasın: yaratılan şey basınç farkıdır.
+    const paper = html.all('.application').filter((card) => textOf(card).includes('Üflenen kâğıt şeridi'));
+    expect(paper).toHaveLength(1);
+    expect(squash(textOf(paper[0]!))).toContain(
+      'eğri yüzeyi izleyen akışın (Coanda etkisi) akım çizgilerine dik yönde yarattığı basınç farkıdır.',
+    );
+  });
+
+  it('Bernoulli: akılda kalacak veriler: ölçek cümlesi debi koşulunu, liste geçerlilik sınırını içerir', () => {
+    const items = distPage(pageOf(BERNOULLI).url).all('li').map(textOf);
+    expect(items.filter((item) => item.includes('Aynı debide boğaz çapını yarıya indir'))).toHaveLength(1);
+    expect(items.filter((item) => item.includes('iki nokta aynı akım çizgisinde mi?'))).toHaveLength(1);
+  });
+
+  it('Bernoulli: İngilizce kaynak başlıkları dil etiketi taşır; Türkçe açıklama başlığın içinde kalmaz', () => {
+    const html = distPage(pageOf(BERNOULLI).url);
+    // Etiketsiz İngilizce başlığı ekran okuyucu Türkçe ses kurallarıyla okur. Başlığa karışan Türkçe
+    // açıklama ise etiketi imkânsız kılar: parça hangi dilde okunsa yanlış olur.
+    const sources = html.all('#kaynaklar li');
+    const white = sources.filter((item) => textOf(item).includes('White, F. M.'));
+    expect(white).toHaveLength(1);
+    expect(html.texts('[lang="en"]', white[0]).map(squash)).toEqual([
+      expect.stringMatching(/Chapter 3: Integral Relations for a Control Volume\.$/),
+    ]);
+    // Türkçe açıklama kaybolmaz: dil etiketi taşımayan metinde durur.
+    const iso = sources.filter((item) => textOf(item).includes('ISO 5167-4'));
+    expect(iso.map((item) => squash(textOf(item)))).toEqual(['ISO 5167-4: Venturi tüpleri (kalıcı basınç kaybı aralığı için)']);
+    expect(html.texts('[lang="en"]').filter((text) => /rüzgâr tüneli|kalıcı basınç kaybı/.test(text))).toEqual([]);
+  });
+
+  it('Hidrostatik: İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', () => {
+    const html = distPage(pageOf(HIDROSTATIK).url);
+    const sources = html.all('#kaynaklar ul li');
+    expect(sources).toHaveLength(3);
+    expect(sources.flatMap((item) => html.texts('[lang="en"]', item)).map(squash)).toEqual([
+      expect.stringMatching(/^White, F\. M\. Fluid Mechanics\./),
+      expect.stringMatching(/^Munson, B\. R\./),
+    ]);
+    expect(squash(textOf(sources[0]!))).toContain('Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği');
+    expect(html.all('[lang]', sources[0])).toEqual([]);
+    // Yanılgı kartlarındaki İngilizce kaynak da etiketlidir.
+    expect(html.texts('#yanilgilar .misconception [lang="en"]').map(squash)).toEqual([expect.stringMatching(/^White, F\. M\./)]);
+  });
+});
+
+describe('site sayfaları', () => {
+  it('alt bilgi, sitede olmayan bir bildirim yolunu göstermez', () => {
+    for (const url of distUrls()) {
+      const footer = squash(textOf(distPage(url).one('.site-footer')));
+      expect(footer, url).toContain('İçerikler hakem (alan uzmanı) incelemesinden geçmeden "Hakemli" etiketi almaz.');
+      expect(footer, url).not.toContain('bildir');
+    }
+  });
+
+  it('ders sayfası kavram sayısını Türkçe söz dizimiyle verir', () => {
+    expect(squash(textOf(distPage('/makine/akiskanlar-mekanigi/').one('main')))).toMatch(
+      /Planlanan \d+ kavramdan \d+ tanesi hazır\./,
+    );
+  });
+
+  it('ana sayfa ve disiplin sayfasındaki özetler TDK yazımıyla ve eksiksiz tamlamayla yazılır', () => {
+    // "kontrole makine mühendisliğinin" diye okunmasın: "…-den …-e kadar".
+    expect(squash(textOf(distPage('/').one('main')))).toContain(
+      'termodinamikten kontrole kadar makine mühendisliğinin temel teorisi',
+    );
+    const discipline = squash(textOf(distPage('/makine/').one('main')));
+    expect(discipline).toContain('Hareket hâlindeki cisimler');
+    // Alt simge sayfanın geri kalanındaki gibi Unicode ile yazılır (v₁, p₂).
+    expect(discipline).toContain('Rulman ömrü: L₁₀');
+  });
+
+  it('tekrar sayfasının açıklaması unutanın kim olduğunu söyler', () => {
+    // Boş kuyruğun görünen cümlesi istemcide yazılır; uçtan uca testte sınanır (concepts-cross.spec.ts).
+    expect(attr(distPage('/tekrar/').one('meta[name="description"]'), 'content')).toBe(
+      'Aralıklı tekrar kuyruğun: kartlar, sen tam unutmak üzereyken yeniden sorulur.',
+    );
+  });
+
+  it('noindex taşıyan sayfalar robots.txt ile yasaklanmaz', () => {
+    // Yasaklanan sayfa okunmaz; okunmayan sayfanın `noindex` etiketi de görülmez ve adres, içeriği
+    // olmadan dizine girebilir.
+    const robots = distFile('robots.txt');
+    const disallowed = Array.from(robots.matchAll(/^Disallow:\s*(\S+)/gim), ([, rule = '']) => rule);
+    const noindex = distUrls().filter((url) =>
+      distPage(url)
+        .all('meta[name="robots"]')
+        .some((meta) => /noindex/.test(attr(meta, 'content') ?? '')),
+    );
+    for (const url of ['/tekrar/', '/cevrimdisi/']) {
+      expect(noindex, url).toContain(url);
+      expect(distSource(url), url).toMatch(/<meta name="robots" content="noindex"/);
+    }
+    for (const url of noindex) expect(disallowed.filter((rule) => url.startsWith(rule)), url).toEqual([]);
+  });
+
+  it('formüller tek KaTeX sürümüyle üretilir: hiçbir sayfada eski sınıf adı yoktur', () => {
+    const withMath = distUrls().filter((url) => distSource(url).includes('class="katex"'));
+    expect(withMath.length).toBeGreaterThan(0);
+    for (const url of withMath) expect(distSource(url), url).not.toMatch(/class="(base|strut|sizing)[ "]/);
+  });
+});
+
+describe('tekrar kartları (veri/kartlar.json)', () => {
+  const cards = (): Record<string, { front?: string; back?: string }> =>
+    JSON.parse(distFile('veri/kartlar.json')) as Record<string, { front?: string; back?: string }>;
+
+  it('kart dosyası her kavramın kartlarını kendi önekiyle taşır; sahipsiz kart yoktur', () => {
+    const keys = Object.keys(cards());
+    for (const concept of PAGES) {
+      const own = keys.filter((key) => key.startsWith(`${concept.data.canonical_id}#`));
+      expect(own.sort(), concept.file).toEqual([...concept.cardKeys].sort());
+      expect(own, concept.file).toHaveLength(concept.cards.flashcards.length);
+    }
+    // Dosyada sahipsiz kart yoktur; hiçbir kart iki kavrama birden sayılmaz.
+    expect(PAGES.flatMap((concept) => concept.cardKeys).sort()).toEqual(keys.sort());
+  });
+
+  it('kartlarda uzun tire ve kısa tire yoktur', () => {
+    for (const [key, card] of Object.entries(cards())) expect(JSON.stringify(card), key).not.toMatch(/[–—]/);
+  });
+
+  it('Bernoulli: her kart tek bilgi sorar; eski liste kartının kimliği başka soruya verilmez', () => {
+    const all = cards();
+    const keys = Object.keys(all).filter((key) => key.startsWith(`${BERNOULLI}#`));
+    const fronts = keys.map((key) => all[key]?.front);
+    expect(fronts).toHaveLength(pageOf(BERNOULLI).cards.flashcards.length);
+    // Beş maddelik "bütün varsayımlar" kartı yok; yerine tek bilgilik üç kart var.
+    expect(fronts.join('\n')).not.toContain('hangi varsayımlar');
+    expect(fronts).toContainEqual(expect.stringContaining('hangi Mach sayısına kadar'));
+    expect(fronts).toContainEqual(expect.stringContaining('pompanın girişi ile çıkışı arasında'));
+    expect(fronts).toContainEqual(expect.stringContaining('su jetinin içindeki basınç'));
+    // Ölçek kartı koşulunu taşır: debi sabit değilse "çap yarıya, hız 4 katına" doğru olmaz.
+    expect(fronts).toContainEqual(expect.stringMatching(/^Debi sabitken boru çapı yarıya inerse/));
+    // Kart anahtarı tekrar geçmişini taşır; eski kartın geçmişi yeni bir soruya geçmemeli.
+    expect(keys.filter((key) => key.endsWith('#f2'))).toEqual([]);
+  });
+});

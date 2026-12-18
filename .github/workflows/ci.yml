@@ -43,6 +43,11 @@ jobs:
       - name: Derle (içerik doğrulaması dahil)
         run: pnpm build
 
+      # Derlenmiş sayfaları ve gerçek içerik koleksiyonunu okuyan testler (tests/build). Derlemeden
+      # sonra koşar; dist/ yoksa ya da kaynaktan eskiyse boş geçmez, açık bir iletiyle düşer.
+      - name: Derleme testleri
+        run: pnpm test:dist
+
   # Uçtan uca testler tek işte 11 dakikayı bulmuştu ve her yeni sayfayla uzuyor. Üç parçaya
   # bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda koşar. Parçalar testleri
   # sayıca eşit dağıtır (`fullyParallel`); biri kırılınca öbürleri kesilmez, hepsinin sonucu görünür.

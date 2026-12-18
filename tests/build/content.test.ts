@@ -1,0 +1,335 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { isWithinTolerance, parseUserNumber } from '@/lib/format';
+import { formatById } from '@/lib/sim/display';
+import { HYDRO_BASE_AREA_M2 } from '@/lib/sim/hydrostatic.sim';
+import { getSim } from '@/lib/sim/registry';
+import type { SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
+import { loadConcepts, loadMisconceptions, stringsIn, type ConceptEntry } from './support/content';
+import { ROOT } from './support/dist';
+
+/**
+ * Gerçek içeriğin, şemanın tek tek alanlara bakarak göremediği kuralları: elle yazılmış metnin
+ * biçimi (değer-birim bağı, tire), giriş cümlesinin tahmin kapısını boşa çıkarmaması ve metindeki
+ * sabit sayıların fizik modelinin o durumda verdiği sayılar olması. Bütün sayfalarda koşar; sayfaya
+ * özgü iddialar en altta, sayfanın kimliğiyle durur.
+ */
+
+const BERNOULLI = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
+const HIDROSTATIK = 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure';
+
+const CONCEPTS = loadConcepts();
+const conceptOf = (canonicalId: string): ConceptEntry => {
+  const concept = CONCEPTS.find((entry) => entry.data.canonical_id === canonicalId);
+  if (!concept) throw new Error(`${canonicalId}: içerik dosyası yok`);
+  return concept;
+};
+const simOf = (concept: ConceptEntry): SimDefinition => getSim(concept.data.sim?.component ?? '');
+
+/** Boşlukları tek tipe indirir: bölünemez ve dar boşluklar da boşluktur. */
+const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+/** Satır sonunda sayısından ayrılmaması gereken birimler (`tieUnits` ile aynı liste). */
+const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|k?N(?:\/m³)?|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
+const PLAIN_MULTIPLE = /\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u;
+const PLAIN_COMPARISON = /\S [=≈<>≤≥] \d/;
+
+/**
+ * Şemadan bağlanmadan geçen alanlar. Başlık, SEO başlığı, açıklama ve giriş cümlesi `<title>` ve
+ * meta etiketlerine de gider (bkz. `src/content.config.ts`); formüller KaTeX'tir.
+ */
+const UNTIED_FIELDS = /^(?:title|seo_title|description|hook)$|latex(?:Narrow)?$/;
+/** Tire taramasının dışındaki alanlar: formüller KaTeX'tir, kimlikler ve adresler metin değildir. */
+const NOT_PROSE = /latex(?:Narrow)?$|(?:^|\.)(?:url|canonical_id|short_id)$/;
+
+/** Her içerik dosyasının şemadan geçmiş dizgeleri, dosyası ve yoluyla. */
+function contentStrings(): Array<{ file: string; at: string; text: string }> {
+  const concepts = CONCEPTS.flatMap((concept) => [
+    ...stringsIn(concept.data).map((entry) => ({ file: concept.file, ...entry })),
+    ...stringsIn(concept.cards).map((entry) => ({ file: concept.cardsFile, ...entry })),
+  ]);
+  const misconceptions = loadMisconceptions().flatMap((entry) =>
+    stringsIn(entry.data).map((item) => ({ file: entry.file, ...item })),
+  );
+  return [...concepts, ...misconceptions];
+}
+
+/** MDX gövdesinin düz metni: formüller (`$…$`), bileşen etiketleri ve yorumlar çıkarılmış. */
+function bodyProse(body: string): string {
+  return body
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
+    .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+    .replace(/\$[^$\n]*\$/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+}
+
+describe('elle yazılmış metnin biçimi', () => {
+  it('değer ile birimi, katsayı ve karşılaştırma işleci sayısından satır sonunda ayrılmaz', () => {
+    // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar. Bağlamadan geçen bir
+    // alana (ör. kartlardaki `selfExplainPrompt`) yazılan değer-birim çifti de burada yakalanır.
+    const loose = contentStrings()
+      .filter(({ at }) => !UNTIED_FIELDS.test(at))
+      .filter(({ text }) => PLAIN_UNIT.test(text) || PLAIN_MULTIPLE.test(text) || PLAIN_COMPARISON.test(text))
+      .map(({ file, at, text }) => `${file} ${at}: ${text}`);
+    expect(loose).toEqual([]);
+  });
+
+  it('şemanın bağladığı metin bağlı birimleri gerçekten taşır', () => {
+    // Bağ bozulursa (ör. `tieUnits` boşluğu değiştirmezse) yukarıdaki tarama sıradan boşluğu bulur;
+    // burada da bağın kendisi aranır: her sayfanın metninde en az bir bağlı değer-birim çifti vardır.
+    for (const concept of CONCEPTS) {
+      const text = stringsIn(concept.data).concat(stringsIn(concept.cards)).map((entry) => entry.text).join('\n');
+      expect(text, concept.file).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+    }
+  });
+
+  it('içerik dosyalarında uzun tire ve kısa tire yoktur', () => {
+    const dashed = [
+      ...contentStrings()
+        .filter(({ at }) => !NOT_PROSE.test(at))
+        .filter(({ text }) => /[–—]/.test(text))
+        .map(({ file, at, text }) => `${file} ${at}: ${text}`),
+      ...CONCEPTS.flatMap((concept) =>
+        (bodyProse(concept.body).match(/[^.!?\n]*[–—][^.!?\n]*/g) ?? []).map((sentence) => `${concept.file}: ${sentence}`),
+      ),
+    ];
+    expect(dashed).toEqual([]);
+  });
+
+  it('simülasyonların öğrenciye yazdığı iletilerde uzun tire ve kısa tire yoktur', () => {
+    // Uyarılar, ipuçları, etiketler ve tablo adları simülasyon tanımlarında ve görünümlerinde yazılır.
+    // Yorumlar taranmaz. Var olmayan değer için yazılan tek başına "—" işareti (`formatQuantity`)
+    // metin değil, boş hücrenin işaretidir; yalnızca o tek karakterlik dizge atlanır.
+    const directories = ['src/lib/sim', 'src/components/sims'];
+    const dashed: string[] = [];
+    for (const directory of directories) {
+      for (const name of readdirSync(path.join(ROOT, directory), { recursive: true, encoding: 'utf8' })) {
+        if (!/\.(ts|svelte)$/.test(name)) continue;
+        const file = path.join(directory, name);
+        const code = readFileSync(path.join(ROOT, file), 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, ' ')
+          .replace(/<!--[\s\S]*?-->/g, ' ')
+          .replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1')
+          .replace(/(['"`])—\1/g, "''");
+        for (const line of code.split('\n')) if (/[–—]/.test(line)) dashed.push(`${file}: ${line.trim()}`);
+      }
+    }
+    expect(dashed).toEqual([]);
+  });
+});
+
+/**
+ * Giriş cümlesinin taşımaması gereken sözcükler: kapının seçeneklerindeki cevap sözcükleri. Her
+ * sayfada seçeneklerin beş harften uzun sözcüklerinin kökü (ilk beş harf) aranır; elle seçilmiş
+ * sözcükler ve cümlenin kurduğu soru aşağıdaki tabloda, sayfanın kimliğiyle durur.
+ */
+const LEDE: Readonly<Record<string, { forbidden: readonly string[]; asks: string }>> = {
+  [BERNOULLI]: { forbidden: ['artar', 'azalır', 'değişmez', 'düşer'], asks: 'basıncına ne olur?' },
+  [HIDROSTATIK]: { forbidden: ['ağırlı', 'miktar', 'şekl', 'şekil', 'yüksek', 'derin', 'kalın'], asks: 'aynı kısa bağıntı' },
+};
+
+describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s', (_file, concept) => {
+  it('giriş cümlesi tahmin sorusunun cevabını önceden söylemez', () => {
+    // Cevabı okuyan öğrenci tahmin etmez, tekrar eder; gösteriyi akılda tutan şaşkınlık da oluşmaz.
+    const lede = squash(concept.data.hook).toLocaleLowerCase('tr');
+    const stems = concept.data.predict.options.flatMap((option) =>
+      (option.label.toLocaleLowerCase('tr').match(/\p{L}{5,}/gu) ?? []).map((word) => word.slice(0, 5)),
+    );
+    expect(stems.length).toBeGreaterThan(0);
+    for (const stem of stems) expect(lede, stem).not.toContain(stem);
+    const own = LEDE[concept.data.canonical_id];
+    if (own) {
+      expect(own.forbidden.length).toBeGreaterThan(0);
+      for (const verdict of own.forbidden) expect(lede, verdict).not.toContain(verdict);
+      // Cümle yine de soruyu kurar ve cevabı kapıya bırakır.
+      expect(lede).toContain(own.asks);
+    }
+  });
+
+  it('hazır ayarların açıklamalarındaki sayılar, simülasyonun o ayarda gösterdikleridir', () => {
+    const sim = simOf(concept);
+    const config = concept.data.sim!;
+    const defaults = sim.normalize(config.defaults);
+    for (const [index, preset] of config.presets.entries()) {
+      if (!preset.description) continue;
+      const solved = sim.solve(sim.normalize(preset.values, defaults));
+      const where = `sim.presets[${index}].description`;
+      expect(unmatchedNumbers(sim, [solved], preset.description, `${concept.data.canonical_id} ${where}`), where).toEqual([]);
+    }
+  });
+
+  it('tahmin kapısının sorusu, seçenekleri ve açıklamaları modelin sayılarını yazar', () => {
+    // Soru iki depoyu karşılaştırır: biri varsayılan durum, öteki gösterinin bittiği durum.
+    const sim = simOf(concept);
+    const config = concept.data.sim!;
+    const defaults = sim.normalize(config.defaults);
+    const shown = config.demo ? sim.normalize({ [config.demo.param]: config.demo.to }, defaults) : defaults;
+    const states = [sim.solve(defaults), sim.solve(shown)];
+    const { predict } = concept.data;
+    const texts = [
+      { at: 'predict.prompt', text: predict.prompt },
+      ...predict.options.flatMap((option, index) => [
+        { at: `predict.options[${index}].label`, text: option.label },
+        { at: `predict.options[${index}].feedback`, text: option.feedback },
+      ]),
+    ];
+    for (const { at, text } of texts) {
+      expect(unmatchedNumbers(sim, states, text, `${concept.data.canonical_id} ${at}`), at).toEqual([]);
+    }
+  });
+
+  it('"Sıra sende" ve quizin sayısal cevapları modelden gelir; modelin yazdığı cevap kabul edilir', () => {
+    const sim = simOf(concept);
+    const { faded } = concept.data.worked;
+    const solved = sim.solve(faded.given);
+    for (const field of faded.fields) {
+      const answer = solved[field.quantity];
+      expect(typeof answer === 'number' && Number.isFinite(answer), field.id).toBe(true);
+      const printed = parseUserNumber(formatById(sim, solved, field.quantity).replace(/[^\d,.−-]/g, ''));
+      expect(printed !== null && isWithinTolerance(printed, answer as number, field.tolerance), field.id).toBe(true);
+    }
+    for (const item of concept.cards.quiz) {
+      if (item.type !== 'numeric' || 'value' in item.answer || item.answer.given === 'live') continue;
+      const value = sim.solve(item.answer.given)[item.answer.quantity];
+      expect(typeof value === 'number' && Number.isFinite(value), item.id).toBe(true);
+    }
+  });
+});
+
+/**
+ * Metindeki sabit sayılardan modelin hiçbir durumda yazmadığı olanlar. Sayının ardından birim
+ * geliyorsa aynı birimli büyüklüklerle, "N katı", "oranı N" ya da "≈ N" ise birimsiz büyüklüklerle
+ * karşılaştırılır; metnin yazdığı basamağa yuvarlanmış değer eşit olmalıdır ("yaklaşık 29 kN" =
+ * 29,43 kN). Birimsiz çıplak sayılar (ör. "1000 × 9,81 × 6") ve sözle yazılan kesirler ("üçte bir")
+ * taranmaz; sayfaya özgü olanlar aşağıda elle sınanır. `EXCEPTIONS` taranmayan sayıları adıyla verir.
+ */
+function unmatchedNumbers(sim: SimDefinition, states: SimQuantities[], text: string, where: string): string[] {
+  const units = [
+    ...new Set(
+      [...Object.values(sim.quantities), ...sim.params]
+        .map((meta) => ('unit' in meta ? meta.unit : undefined))
+        .filter((unit): unit is string => Boolean(unit)),
+    ),
+    'Pa',
+    'kPa',
+    'MPa',
+  ].sort((a, b) => b.length - a.length);
+  const escaped = units.map((unit) => unit.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|');
+  const withUnit = new RegExp(`(\\d+(?:,\\d+)?)\\u202f(${escaped})(?!\\p{L})`, 'gu');
+  const ratio = /(\d+(?:,\d+)?)\u00a0katı|oranı (\d+(?:,\d+)?)|≈\u00a0(\d+(?:,\d+)?)(?![\d\u202f])/gu;
+
+  const decimals = (token: string) => token.split(',')[1]?.length ?? 0;
+  const round = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;
+  const toPascal: Record<string, number> = { Pa: 1, kPa: 1000, MPa: 1e6 };
+  const matches = (token: string, unit: string | undefined): boolean => {
+    const value = Number(token.replace(',', '.'));
+    const digits = decimals(token);
+    return states.some((state) =>
+      Object.entries(sim.quantities).some(([id, meta]) => {
+        const raw = state[id];
+        if (typeof raw !== 'number' || meta.kind === 'flag') return false;
+        if (unit === undefined) return meta.unit === undefined && round(raw, digits) === value;
+        if (meta.kind === 'pressure') return unit in toPascal && round(raw / toPascal[unit]!, digits) === value;
+        return meta.unit === unit && round(raw, digits) === value;
+      }),
+    );
+  };
+
+  const exceptions = EXCEPTIONS.filter((exception) => where.startsWith(exception.where)).map((exception) => exception.token);
+  const missing: string[] = [];
+  for (const match of text.matchAll(withUnit)) {
+    const token = `${match[1]} ${match[2]}`;
+    if (!exceptions.includes(token) && !matches(match[1]!, match[2])) missing.push(token);
+  }
+  for (const match of text.matchAll(ratio)) {
+    const number = match[1] ?? match[2] ?? match[3] ?? '';
+    const token = match[0].replace(/\s/g, ' ');
+    if (!exceptions.includes(token) && !matches(number, undefined)) missing.push(token);
+  }
+  return missing;
+}
+
+/** Modelin büyüklük olarak yazmadığı, elle sınanan sayılar. */
+const EXCEPTIONS: ReadonlyArray<{ where: string; token: string; why: string }> = [
+  {
+    where: `${HIDROSTATIK} sim.presets[2].description`,
+    token: '2 katı',
+    why: 'Üst bölümün kesitinin tabana oranı (A₂/A₁); simülasyon bunu büyüklük olarak yazmaz. Aşağıda elle sınanır.',
+  },
+];
+
+describe('sayfaya özgü iddialar', () => {
+  it('Hidrostatik: hazır ayarların andığı oran ve kesir modelin verdiğidir', () => {
+    const concept = conceptOf(HIDROSTATIK);
+    const sim = simOf(concept);
+    const presets = new Map(concept.data.sim!.presets.map((preset) => [preset.id, preset]));
+    // "Üst bölüm tabanın 2 katı genişlikte."
+    const reservoir = presets.get('genis-hazne')!;
+    expect(reservoir.description).toContain('2\u00a0katı genişlikte');
+    expect(Number(reservoir.values.a2) / HYDRO_BASE_AREA_M2).toBe(2);
+    // "Benzin, 8 m. Taban basıncı 6 m suyunkiyle aynı": 58,86 kPa (gösterge). "Aynı yükseklikteki su
+    // üçte bir daha fazla basınç yapar": 78,48 / 58,86 = 4/3.
+    const tank = presets.get('yakit-tanki')!;
+    expect(tank.description).toContain('üçte bir daha fazla');
+    expect(tank.values).toMatchObject({ fluid: 'gasoline', h: 8 });
+    const gasoline = sim.solve(tank.values);
+    const water = sim.solve({ ...tank.values, fluid: 'water' });
+    expect(squash(formatById(sim, gasoline, 'pBottom'))).toBe('58,86 kPa');
+    expect(squash(formatById(sim, water, 'pBottom'))).toBe('78,48 kPa');
+    expect(squash(formatById(sim, sim.solve({ fluid: 'water', h: 6, a2: 2 }), 'pBottom'))).toBe('58,86 kPa');
+    expect((water.pBottom as number) / (gasoline.pBottom as number)).toBeCloseTo(4 / 3, 12);
+  });
+
+  it('Hidrostatik: gösteri sonunda kapının açıklaması tablonun sayılarını verir; soru ağırlığı yuvarlak verir', () => {
+    const concept = conceptOf(HIDROSTATIK);
+    const sim = simOf(concept);
+    const config = concept.data.sim!;
+    const shown = sim.solve(sim.normalize({ [config.demo!.param]: config.demo!.to }, sim.normalize(config.defaults)));
+    expect(squash(formatById(sim, shown, 'stepForce'))).toBe('88,29 kN');
+    expect(squash(formatById(sim, shown, 'forceRatio'))).toBe('4,00');
+    expect(squash(formatById(sim, shown, 'mass'))).toBe('3 ton');
+    // Kapının doğru seçeneğinin açıklaması: taban basıncı, tabandaki kuvvet ve tavanın karşıladığı fark.
+    const correct = concept.data.predict.options.find((option) => option.correct)!;
+    const feedback = squash(correct.feedback);
+    for (const id of ['pBottom', 'force', 'stepForce']) expect(feedback, id).toContain(squash(formatById(sim, shown, id)));
+    // Kapının sorusu ağırlığı yuvarlak verir: "yaklaşık 29 kN" ve "yaklaşık 118 kN".
+    expect(Math.round(shown.weight as number)).toBe(29);
+    expect(Math.round(shown.force as number)).toBe(118);
+  });
+
+  it('Hidrostatik "Sıra sende": g = 10 ile bulunan sonuç kabul edilir, kuvvet yerine ağırlık edilmez', () => {
+    const concept = conceptOf(HIDROSTATIK);
+    const sim = simOf(concept);
+    const { faded } = concept.data.worked;
+    const solved = sim.solve(faded.given);
+    const [force, weight] = faded.fields;
+    const accepts = (field: typeof force, raw: string) =>
+      isWithinTolerance(parseUserNumber(raw)!, solved[field!.quantity] as number, field!.tolerance);
+    // 750 × 9,81 × 10 × 2 = 147,15 kN; g = 10 ile 150 kN (%1,9 fazla) kabul edilir.
+    expect(squash(formatById(sim, solved, force!.quantity))).toBe('147,15 kN');
+    expect(accepts(force, '150')).toBe(true);
+    // Kuvvet yerine benzinin ağırlığını (27,96 kN) yazan öğrenci geçmez.
+    expect(accepts(force, '27,96')).toBe(false);
+    expect(squash(formatById(sim, solved, weight!.quantity))).toBe('27,96 kN');
+    expect(accepts(weight, '27.9')).toBe(true);
+  });
+
+  it('Hidrostatik quizin sabit maddesi: 4 atm de 3,9 atm de kabul edilir', () => {
+    // q3: (101,325 + 3 × 98,1) / 101,325 = 3,9 atm; "yaklaşık 4" de kabul edilir.
+    const item = conceptOf(HIDROSTATIK).cards.quiz.find((entry) => entry.id === 'q3');
+    if (item?.type !== 'numeric' || !('value' in item.answer)) throw new Error('q3 sabit değerli sayısal madde olmalı');
+    for (const raw of ['4', '3,9']) expect(isWithinTolerance(parseUserNumber(raw)!, item.answer.value, item.tolerance), raw).toBe(true);
+  });
+
+  it('Bernoulli: alıntılanan tam cümle büyük harfle başlar, noktası tırnağın içindedir; hızlanan sudur', () => {
+    const artar = conceptOf(BERNOULLI).data.predict.options.find((option) => option.id === 'artar');
+    expect(squash(artar?.feedback ?? '')).toContain(
+      'Sezgi böyle der: "Sıkışan akışkanın basıncı artar." Oysa su pratikte sıkışmaz; dar yerden aynı debiyle geçebilmek için hızlanmak zorundadır.',
+    );
+  });
+
+  it('Bernoulli: kendi cümlenle açıklama sorusu çizimde görülen büyüklüğü adıyla sorar', () => {
+    expect(conceptOf(BERNOULLI).cards.selfExplainPrompt).toMatch(/^Boğazda statik basınç neden düştü\?/);
+  });
+});
