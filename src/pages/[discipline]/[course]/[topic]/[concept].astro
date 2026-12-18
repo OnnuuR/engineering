@@ -289,7 +289,7 @@ const jsonLd = JSON.stringify({
     </nav>
 
     <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
-      <div class="container">
+      <div class="container container--lab">
         <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
         <div class="lab-slot" style={reserve ? reserveStyle(reserve.lab) : undefined}>
           <ConceptLab
@@ -693,6 +693,15 @@ const jsonLd = JSON.stringify({
 
   .review-notice {
     margin-bottom: 1rem;
+  }
+
+  /* Geniş ekranda laboratuvar iki sütundur (çizim ve kontroller yan yana, ConceptLab.svelte); yalnızca
+     bu bölüm genişler. Metin bölümleri kendi genişliklerinde kalır. Eşik rem iledir: yazı büyütülünce
+     (iki kat yazıda 1280 px'lik pencere) laboratuvar tek sütuna döner. */
+  @media (min-width: 60rem) {
+    .container--lab {
+      width: min(100% - 2rem, 80rem);
+    }
   }
 
   .toc {
