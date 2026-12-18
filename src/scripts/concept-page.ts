@@ -225,7 +225,7 @@ function start(root: HTMLElement): void {
 
 const root = document.querySelector<HTMLElement>('[data-concept-root]');
 if (root) {
-  // Önce kapılar: geçmiş kaydındaki açık kapılar, tarayıcı kaydırma konumunu geri yüklemeden açılmalı.
+  // Önce kapılar (kayıt, bağlantılar, yazdırma); yenilemede kapıları sayfadaki satır içi betik zaten açtı.
   initDoors(root);
   start(root);
 }

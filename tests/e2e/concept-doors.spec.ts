@@ -160,3 +160,112 @@ for (const concept of CONCEPTS) {
     },
   );
 }
+
+/**
+ * Yenilemenin kareleri. Her karede (`requestAnimationFrame`) kaydırma konumu ve açık kapılar, ayrıca
+ * girdisiz yerleşim kaymaları kaydedilir. Tarayıcı bir kareyi ekrana getirmeden önce o karenin
+ * `requestAnimationFrame` geri çağrısını çalıştırır; boyama bekletilirken hiçbirini çalıştırmaz.
+ * Bu yüzden ilk kayıtlı kare, öğrencinin gördüğü ilk kareden önce ya da onunla aynıdır. Kapıları
+ * sayfa betiği (modül) açsaydı telefonda ilk kareler sayfanın başını gösterir, kapı açılınca
+ * görünüm bir ekran sıçrardı (yaklaşık 1,0 büyüklüğünde bir kayma).
+ */
+interface ReloadFrames {
+  frames: Array<{ y: number; open: string[] }>;
+  shifts: number[];
+}
+
+for (const concept of CONCEPTS) {
+  test(`${concept.key}: yenilemede ilk kare kapıyı açık ve öğrencinin kaldığı yeri gösterir`, async ({ page }) => {
+    await page.goto(concept.url);
+    await page.locator('#uygulamalar > summary').click();
+    const lastCard = page.locator('#uygulamalar .application').last();
+    await lastCard.evaluate((card) => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => (history.state as { doors?: string[] } | null)?.doors)).toEqual(['uygulamalar']);
+
+    await page.addInitScript(() => {
+      const record: ReloadFrames = { frames: [], shifts: [] };
+      (window as { reloadFrames?: ReloadFrames }).reloadFrames = record;
+      const frame = () => {
+        const open = [...document.querySelectorAll<HTMLDetailsElement>('details[data-door][open]')].map((door) => door.id);
+        record.frames.push({ y: scrollY, open });
+        if (record.frames.length < 30) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number; hadRecentInput: boolean }>) {
+          if (!entry.hadRecentInput) record.shifts.push(entry.value);
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => (window as { reloadFrames?: ReloadFrames }).reloadFrames?.frames.length ?? 0)).toBe(30);
+    const record = await page.evaluate(() => (window as { reloadFrames?: ReloadFrames }).reloadFrames);
+    // Hiçbir kare sayfanın başını ya da kapalı kapıyı göstermez; ilki de.
+    const wrong = record?.frames.filter((frame) => frame.y === 0 || frame.open.join() !== 'uygulamalar') ?? [];
+    expect(wrong, `kareler: ${JSON.stringify(record?.frames.slice(0, 5))}`).toEqual([]);
+    // Kapının geç açılması bütün görünümü kaydırırdı (0,57 ile 1,0 arası ölçüldü). Kapılar kapalıyken
+    // de görülen küçük kaymalar (formül yazı tipi ve adalar yerleşirken, 0,05 dolayı) kapıdan gelmez.
+    expect(Math.max(0, ...(record?.shifts ?? [])), `kaymalar: ${record?.shifts.join(', ')}`).toBeLessThan(0.1);
+    // Öğrenci kaldığı kartı görür. Kartın ekrandaki yeri birkaç on piksel oynayabilir: kapılar
+    // kapalıyken de görülen, kapıdan gelmeyen bir sapmadır (adalar ve formül yazı tipi yerleşirken).
+    await expect(lastCard).toBeInViewport();
+  });
+
+  test(
+    `${concept.key}: geri/ileri kapıları geri açar, kayıttaki başka anahtarlar korunur; parça gezinmesi ve yazdırma`,
+    { tag: DEVICE_INDEPENDENT },
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await freshVisit(page, concept);
+
+      // Kayıtta başka bir anahtar varsa kapı durumu onun yanına yazılır, onu silmez.
+      await page.evaluate(() => history.replaceState({ baska: 1 }, ''));
+      await page.locator('#ornek > summary').click();
+      await expect.poll(() => page.evaluate(() => history.state as unknown)).toEqual({ baska: 1, doors: ['ornek'] });
+
+      // Geri/ileri: başka sayfaya gidip dönünce kapı yeniden açılır (önbellekten değil, yeni yüklemeyle).
+      await page.goto(concept.topicUrl);
+      await page.goBack();
+      expect(await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type)).toBe(
+        'back_forward',
+      );
+      await expect.poll(() => openDoorIds(page)).toEqual(['ornek']);
+      expect(await page.evaluate(() => history.state as unknown)).toEqual({ baska: 1, doors: ['ornek'] });
+
+      // Yazdırma: bütün `<details>` açılır (kapılar ve türetimin adımları), sonra eski hâllerine döner.
+      const openStates = () => page.locator('[data-concept-root] details').evaluateAll((all) => all.map((d) => (d as HTMLDetailsElement).open));
+      const beforePrint = await openStates();
+      expect(beforePrint).toContain(false);
+      await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+      expect(await openStates()).not.toContain(false);
+      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+      expect(await openStates()).toEqual(beforePrint);
+
+      // Tıklama dışındaki parça gezinmesi (`location.hash`): kapı açılır ve özeti, bağlantıya
+      // tıklanınca indiği yere iner. Hedef son kapıdır: kapalıyken altında ekranı dolduracak kadar
+      // sayfa yoktur, kapı açılmadan başlayan kaydırma sayfa sonunda kırpılır.
+      const last = (await page.locator(DOOR).last().getAttribute('id')) ?? '';
+      const lastTop = () => page.evaluate((id) => Math.round(document.getElementById(id)?.getBoundingClientRect().top ?? Number.NaN), last);
+      await freshVisit(page, concept);
+      await page.evaluate((id) => {
+        const link = document.createElement('a');
+        link.href = `#${id}`;
+        link.id = 'deneme-baglanti';
+        link.textContent = 'Kaynaklara git';
+        document.querySelector('main')?.prepend(link);
+      }, last);
+      await page.locator('#deneme-baglanti').click();
+      await expect.poll(() => openDoorIds(page)).toEqual([last]);
+      await page.waitForTimeout(300);
+      const clicked = await lastTop();
+
+      await freshVisit(page, concept);
+      await page.evaluate((id) => {
+        location.hash = `#${id}`;
+      }, last);
+      await expect.poll(() => openDoorIds(page)).toEqual([last]);
+      // Kaydırma konumu kesirli olabilir; yuvarlama 1 px oynatır.
+      await expect.poll(async () => Math.abs((await lastTop()) - clicked)).toBeLessThanOrEqual(2);
+    },
+  );
+}
