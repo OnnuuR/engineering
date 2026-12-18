@@ -32,8 +32,16 @@ function fakeSlot(bottom: number, height: number) {
   const slot = {
     bottom,
     height,
+    /** Bırakılınca (`data-ready`) yuvanın boyu bu kadar değişir: ayrılan yükseklikten gerçek boyuna. */
+    releaseGrowth: 0,
     hasAttribute: (name: string) => attributes.has(name),
-    setAttribute: (name: string) => void attributes.add(name),
+    setAttribute: (name: string) => {
+      if (name === 'data-ready' && !attributes.has(name)) {
+        slot.height += slot.releaseGrowth;
+        slot.bottom += slot.releaseGrowth;
+      }
+      attributes.add(name);
+    },
     getBoundingClientRect: () => ({ bottom: slot.bottom, height: slot.height }),
     closest: () => slot,
   };
@@ -41,6 +49,17 @@ function fakeSlot(bottom: number, height: number) {
 }
 
 type Slot = ReturnType<typeof fakeSlot>;
+
+/** Sayfanın kökü: yuvaları verir, adadan kabarcıklanan olayları dinler. */
+function fakeRoot(...rootSlots: Slot[]) {
+  const listeners = new Map<string, (event: { target: unknown }) => void>();
+  return {
+    querySelectorAll: () => rootSlots,
+    addEventListener: (type: string, listener: (event: { target: unknown }) => void) => void listeners.set(type, listener),
+    /** Yuvanın içindeki adadan bir olay kabarcıklanır. */
+    dispatchFrom: (slot: Slot, type: string) => listeners.get(type)?.({ target: { closest: () => slot } }),
+  };
+}
 
 const style = new Map<string, string>();
 const scrollBy = vi.fn((options: { top: number }) => {
@@ -90,7 +109,7 @@ afterEach(() => {
 async function timedOut(slot: Slot) {
   const hold = await import('@/lib/layout/hold');
   slots.push(slot);
-  hold.releaseHoldsLater({ querySelectorAll: () => [slot] } as unknown as ParentNode);
+  hold.releaseHoldsLater(fakeRoot(slot) as unknown as Document);
   vi.advanceTimersByTime(hold.HOLD_TIMEOUT_MS);
   expect(slot.hasAttribute('data-ready')).toBe(true);
   return hold;
@@ -140,9 +159,70 @@ describe('süre dolduktan sonra gelen ada', () => {
     slots.push(slot);
     hold.releaseHoldAfterFrames(slot as unknown as Element);
     vi.advanceTimersByTime(40);
-    hold.releaseHoldsLater({ querySelectorAll: () => [slot] } as unknown as ParentNode);
+    hold.releaseHoldsLater(fakeRoot(slot) as unknown as Document);
     vi.advanceTimersByTime(hold.HOLD_TIMEOUT_MS);
     expect(FakeObserver.all).toEqual([]);
     expect(style.has('overflow-anchor')).toBe(false);
+  });
+});
+
+describe('adanın parçası inemedi', () => {
+  it('yuva hata anında bırakılır; süre dolunca geç gelen ada beklenmez, kaydırma sabitlemesi açık kalır', async () => {
+    const hold = await import('@/lib/layout/hold');
+    const slot = fakeSlot(-400, 1000);
+    slots.push(slot);
+    const root = fakeRoot(slot);
+    hold.releaseHoldsLater(root as unknown as Document);
+    vi.advanceTimersByTime(1000);
+    root.dispatchFrom(slot, 'astro:hydration-error');
+    expect(slot.hasAttribute('data-ready')).toBe(true);
+
+    vi.advanceTimersByTime(hold.HOLD_TIMEOUT_MS);
+    expect(FakeObserver.all).toEqual([]);
+    expect(style.has('overflow-anchor')).toBe(false);
+  });
+
+  it('hata süre dolduktan sonra gelirse gözlem o anda biter ve kaydırma sabitlemesi geri gelir', async () => {
+    const slot = fakeSlot(-400, 1000);
+    const root = fakeRoot(slot);
+    const hold = await import('@/lib/layout/hold');
+    slots.push(slot);
+    hold.releaseHoldsLater(root as unknown as Document);
+    vi.advanceTimersByTime(hold.HOLD_TIMEOUT_MS);
+    expect(style.get('overflow-anchor')).toBe('none');
+
+    root.dispatchFrom(slot, 'astro:hydration-error');
+    expect(style.has('overflow-anchor')).toBe(false);
+    expect(FakeObserver.all.every((observer) => observer.targets.length === 0)).toBe(true);
+    mount(slot, 300);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+});
+
+describe('ada hazır olunca yuvanın bırakılması', () => {
+  it('okurun üstündeki yuva kısalınca sayfa boy farkı kadar kaydırılır (kaydırma sabitlemesi olmayan tarayıcı)', async () => {
+    // Chrome'da sabitleme farkı zaten kapatır, ölçülen fark sıfırdır; bu kaydırma Safari içindir ve
+    // bir Chromium testinde görünmez.
+    const hold = await import('@/lib/layout/hold');
+    const slot = fakeSlot(-400, 1000);
+    slot.releaseGrowth = -140;
+    slots.push(slot);
+    hold.releaseHold(slot as unknown as Element);
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: -140, behavior: 'instant' });
+    expect(slot.bottom).toBe(-400);
+
+    // Bir kez: ikinci çağrı bir şey yapmaz.
+    hold.releaseHold(slot as unknown as Element);
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+  });
+
+  it('yuva okurun gördüğü alanda bitiyorsa bırakmada kaydırılmaz', async () => {
+    const hold = await import('@/lib/layout/hold');
+    const slot = fakeSlot(READER_TOP + 300, 1000);
+    slot.releaseGrowth = -140;
+    hold.releaseHold(slot as unknown as Element);
+    expect(slot.hasAttribute('data-ready')).toBe(true);
+    expect(scrollBy).not.toHaveBeenCalled();
   });
 });

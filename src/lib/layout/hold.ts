@@ -44,7 +44,8 @@ export function releaseHold(slot: Element | null | undefined): void {
  * Geç gelen ada: yuva süre dolunca bırakıldı, ada sonra yerleşir ve yuvanın boyu o zaman değişir.
  * Bırakmadaki kural burada da geçerlidir: yuva okurun gördüğü alanın üstündeyse sayfa ölçülen boy
  * farkı kadar kaydırılır (`releaseShift`). Gözlem yalnızca bu yuvanın kendi boyunadır ve ada
- * yerleşince biter (`releaseHoldAfterFrames`); ada hiç gelmezse `LATE_FOLLOW_MS` sonra.
+ * yerleşince biter (`releaseHoldAfterFrames`), adanın parçası inemezse o anda (`releaseHoldsLater`); ada
+ * hiç gelmezse `LATE_FOLLOW_MS` sonra.
  *
  * O süre boyunca tarayıcının kaydırma sabitlemesi kapalıdır (`overflow-anchor: none`): sabitleme
  * farkı bazen kapatır, bazen kapatmaz (Chrome'da yenilemede ada geç gelince kapatmadı, okunan satır
@@ -109,14 +110,28 @@ export function releaseHoldAfterFrames(node: Element | null | undefined): void {
   );
 }
 
+/** Adası hiç gelmeyecek yuvalar: adanın kendi parçası inemedi. */
+const failed = new WeakSet<Element>();
+
 /**
  * Sayfadaki bütün yuvalar, ada hazır olmasa da `HOLD_TIMEOUT_MS` sonra bırakılır. Adası henüz
  * yerleşmemiş yuvanın sonraki boy değişimi okunan satırı oynatmaz (`followLateGrowth`).
+ *
+ * Adanın kendi parçası inemezse Astro adadan `astro:hydration-error` yayar (kabarcıklanır): yuva o anda
+ * bırakılır ve geç gelen ada beklenmez. Beklenseydi kaydırma sabitlemesi bütün sayfada 60 s kapalı
+ * kalırdı. (Görünümün parçası inemezse ada hata iletisini kendisi gösterir ve yuvayı bırakır.)
  */
-export function releaseHoldsLater(root: ParentNode = document): void {
+export function releaseHoldsLater(root: ParentNode & EventTarget = document): void {
+  root.addEventListener('astro:hydration-error', (event) => {
+    const slot = (event.target as Element | null)?.closest?.('[data-hold]');
+    if (!slot) return;
+    failed.add(slot);
+    releaseHold(slot);
+    following.get(slot)?.stop();
+  });
   setTimeout(() => {
     for (const slot of root.querySelectorAll('[data-hold]')) {
-      const late = !slot.hasAttribute('data-settled');
+      const late = !slot.hasAttribute('data-settled') && !failed.has(slot);
       releaseHold(slot);
       if (late) followLateGrowth(slot);
     }
