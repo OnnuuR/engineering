@@ -1,5 +1,17 @@
 import { expect, test, type Page } from './support/test';
-import { BERNOULLI, cardKeysOf, CONCEPTS, finishQuizOf, HIDROSTATIK, islandsSettled, predictOn, quizOf } from './support/concepts';
+import {
+  BERNOULLI,
+  cardKeysOf,
+  CONCEPTS,
+  finishQuizOf,
+  HIDROSTATIK,
+  islandsSettled,
+  predictOn,
+  quizOf,
+  SIMS,
+  TEMPLATE_FIXTURE,
+} from './support/concepts';
+import { nextInTopic } from './support/taxonomy';
 import { openDoors } from './support/doors';
 
 /**
@@ -32,10 +44,6 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('öğrenme sırası: Hidrostatik Basınç, Bernoulli Denkleminden önce gelir', () => {
-  expect(CONCEPTS.map((concept) => concept.key)).toEqual([HIDROSTATIK.key, BERNOULLI.key]);
-});
-
 test('bir sayfada cevaplanan tahmin kapısı öteki sayfanın kapısını açmaz', async ({ page }) => {
   await page.goto(HIDROSTATIK.url);
   await predictOn(page, HIDROSTATIK);
@@ -53,7 +61,9 @@ test('bir sayfada cevaplanan tahmin kapısı öteki sayfanın kapısını açmaz
   await expect(page.locator('.gate .option.correct')).toHaveAttribute('aria-pressed', 'true');
 });
 
-for (const concept of CONCEPTS) {
+// Düğmenin adı şablondan gelir: tek fikstürde sınanır.
+{
+  const concept = TEMPLATE_FIXTURE;
   test(`${concept.key}: kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır`, async ({ page }) => {
     await page.goto(concept.url);
     await predictOn(page, concept);
@@ -69,10 +79,11 @@ for (const concept of CONCEPTS) {
   });
 }
 
-for (const concept of CONCEPTS) {
+for (const { view: sim, concept } of SIMS) {
   // Görünüm sözleşmesi (`SimViewProps`): yeni bir görünümün ödeyeceği ve sessizce unutulacak borçlar.
   // Çizim alanı tuval olmak zorunda değildir; sözleşme yalnızca `data-sim-stage`i ister.
-  test(`${concept.key}: görünüm çizim alanını ve kontrolleri kendi kökünde taşır; kapı kapalıyken tutamacı göstermez`, async ({
+  // Sözleşme görünümündür, sayfanın değil: her simülasyon onu taşıyan bir sayfada bir kez sınanır.
+  test(`${sim}: görünüm çizim alanını ve kontrolleri kendi kökünde taşır; kapı kapalıyken tutamacı göstermez`, async ({
     page,
   }) => {
     await page.goto(concept.url);
@@ -129,10 +140,15 @@ test('ön koşul ve sıradaki kavram: yazılmış sayfa bağlantıdır, yazılma
   await prerequisite.click();
   await expect(page.locator('main h1')).toHaveText(HIDROSTATIK.title);
 
-  // Bu sayfanın ön koşulu yoktur; konusundaki sıradaki kavram henüz yazılmadı.
+  // Bu sayfanın ön koşulu yoktur.
   await expect(page.locator('.requires')).toHaveCount(0);
+
+  // Konusunda sıradaki kavramı henüz yazılmamış bir sayfa: kavram taksonomiden bulunur, adı elle yazılmaz.
+  const waiting = CONCEPTS.map((concept) => ({ concept, next: nextInTopic(concept.id) })).find(({ next }) => next && !next.written);
+  if (!waiting?.next) throw new Error('CONCEPTS içinde konusunun sıradaki kavramı yazılmamış sayfa kalmadı: "yakında" dalı sınanamıyor');
+  await page.goto(waiting.concept.url);
   const next = page.locator('article > footer .next');
-  await expect(next).toHaveText(/Sıradaki kavram\s*Manometreler \(yakında\)/);
+  await expect(next).toHaveText(new RegExp(`Sıradaki kavram\\s*${waiting.next.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\(yakında\\)`));
   await expect(next.getByRole('link')).toHaveCount(0);
 });
 

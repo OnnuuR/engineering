@@ -393,3 +393,13 @@ export const FIXTURES: readonly [ConceptFixture, ...ConceptFixture[]] = Object.f
 
 /** Tek sayfada yürüyen şablon testlerinin fikstürü: geçerlilik ve Derinleş formülleri yalnızca bu sayfada vardır. */
 export const TEMPLATE_FIXTURE: ConceptFixture = BERNOULLI;
+
+/**
+ * Simülasyon başına bir sayfa: görünüm sözleşmesini (`SimViewProps`) sınayan testler sayfalar
+ * değil simülasyonlar üzerinde döner. Aynı simülasyonu kullanan yeni bir sayfa test eklemez;
+ * yeni bir simülasyonu taşıyan ilk sayfa `CONCEPTS`e yazılınca kendiliğinden buraya girer.
+ * `view` çizimi taşıyan parçanın adıdır (`VenturiView`), test adlarında geçer.
+ */
+export const SIMS: ReadonlyArray<{ view: string; concept: ConceptFixture }> = CONCEPTS.filter(
+  (concept, index) => CONCEPTS.findIndex((other) => other.viewChunk.source === concept.viewChunk.source) === index,
+).map((concept) => ({ view: /(\w+View)/.exec(concept.viewChunk.source)?.[1] ?? concept.key, concept }));
