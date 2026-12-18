@@ -100,6 +100,22 @@ describe('sözcük sayımı', () => {
   it('gövdede bağlantının yalnızca metni, bileşenin yalnızca içeriği sayılır', () => {
     expect(countMdxWords('Bkz. [Çengel kitabı](https://ornek.com/bolum-3) ve **kalın** yazı.')).toBe(6);
     expect(countMdxWords("import X from './x';\n\n{/* yazar notu, sayılmaz */}\n<Not tur=\"uyari\">iki sözcük</Not>")).toBe(2);
+    // Öznitelik değerindeki `>` etiketi bitirmez; öznitelikler sözcük değildir.
+    expect(countMdxWords('<Figure src="a>b" alt="çok uzun alt metin" />Sonra')).toBe(1);
+    expect(countMdxWords("<Not tur='a>b' veri={x > 1}>içerik</Not>")).toBe(1);
+    // JSX ifadesi sözcük değildir.
+    expect(countMdxWords('{props.title} ifade')).toBe(1);
+  });
+
+  it('içerik taşıyan <Canli>…</Canli> de tek sözcüktür; kaçışlı dolar matematik başlatmaz', () => {
+    expect(countMdxWords('<Canli id="p1"></Canli> kPa')).toBe(2);
+    expect(countMdxWords('<Canli id="p1">58,86 kPa</Canli> tabanda')).toBe(2);
+    expect(countMdxWords('Kaçış \\$5 ile $x$ değer.')).toBe(4);
+    expect(countMdxWords('Fiyat \\$5 ve \\$6.')).toBe(4);
+  });
+
+  it('canlı değere bitişik harfler ayrı sözcüktür', () => {
+    expect(countWords('{{h}}m derinlikte')).toBe(3);
   });
 });
 

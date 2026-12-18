@@ -76,7 +76,9 @@ export function latexTextParts(latex: string): string[] {
 /**
  * Düz metindeki sözcük sayısı. Sözcük, boşlukla ayrılmış ve en az bir harf ya da rakam taşıyan
  * parçadır: "58,86", "kPa'dır" ve "(gösterge)" birer sözcüktür; "×", "=", "≈" değildir. Canlı
- * değer (`{{h}}`) bitişik yazılsa da tek sözcüktür. Bölünmez boşluklar da (`tieUnits`) boşluktur.
+ * değer (`{{h}}`) tek sözcüktür ve noktalamaya bitişik yazılsa da öyle kalır ("{{F}}.",
+ * "({{h}})"); ona bitişik harfler ise ayrı bir sözcüktür ("{{h}}m" iki sözcük). Bölünmez
+ * boşluklar da (`tieUnits`) boşluktur.
  */
 export function countWords(text: string): number {
   return text
@@ -90,20 +92,31 @@ export function countLatexWords(latex: string | undefined): number {
   return latex === undefined ? 0 : latexTextParts(latex).reduce((sum, part) => sum + countWords(part), 0);
 }
 
+/** Kaçışlı dolar (`\$`) için yer tutucu: matematik sınırlayıcısı sayılmasın, sözcük karakteri de değil. */
+const ESCAPED_DOLLAR = '\uE000';
+/** Bir JSX etiketinin öznitelikleri: tırnak ya da süslü parantez içindeki `>` etiketi bitirmez. */
+const TAG_ATTRS = String.raw`(?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*\})*`;
+const LIVE_TAG = new RegExp(String.raw`<Canli\b${TAG_ATTRS}?(?:\/>|>[\s\S]*?<\/Canli\s*>)`, 'g');
+const ANY_TAG = new RegExp(String.raw`<\/?[A-Za-z]${TAG_ATTRS}>`, 'g');
+
 /**
- * MDX gövdesindeki sözcük sayısı. `<Canli … />` tek sözcüktür; satır içi ve blok matematik
- * (`$…$`, `$$…$$`) sözcük değildir, içindeki `\text{…}` sözcükleri hariç. Bağlantının yalnızca
- * metni, bileşen etiketlerinin yalnızca içeriği sayılır; MDX yorumları ve import/export
- * satırları sayılmaz.
+ * MDX gövdesindeki sözcük sayısı. `<Canli … />` tek sözcüktür, içerik taşıyan
+ * `<Canli …>…</Canli>` de (içerik yerine canlı değer görünür). Satır içi ve blok matematik
+ * (`$…$`, `$$…$$`) sözcük değildir, içindeki `\text{…}` sözcükleri hariç; kaçışlı dolar (`\$5`)
+ * matematik başlatmaz. Bağlantının yalnızca metni, bileşen etiketlerinin yalnızca içeriği sayılır
+ * (öznitelikler, değerlerinde `>` olsa da sayılmaz). JSX ifadeleri (`{props.x}`), MDX yorumları ve
+ * import/export satırları sayılmaz.
  */
 export function countMdxWords(body: string): number {
   const text = body
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
     .replace(/^(?:import|export)\s.*$/gm, ' ')
+    .replace(/\\\$/g, ESCAPED_DOLLAR)
     .replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_, block?: string, inline?: string) => ` ${latexTextParts(block ?? inline ?? '').join(' ')} `)
-    .replace(/<Canli\b[^>]*\/>/g, LIVE_WORD)
+    .replace(LIVE_TAG, LIVE_WORD)
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<\/?[A-Za-z][^>]*>/g, ' ');
+    .replace(ANY_TAG, ' ')
+    .replace(/\{[^{}]*\}/g, ' ');
   return countWords(text);
 }
 
