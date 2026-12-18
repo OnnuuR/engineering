@@ -78,14 +78,13 @@ test.describe('hareket azaltılmış', () => {
     await expect(live(page, 'p2')).toHaveText('−950 Pa');
   });
 
-  test('içerikle eşleşmeyen kayıt: kapı cevaplanmamış açılır, bilinmeyen görev ve cevap sayılmaz', async ({ page }) => {
+  test('içerikle eşleşmeyen kayıt: kapı cevaplanmamış açılır, yalnızca bilinen görev sayılır', async ({ page }) => {
     await seedStorage(
       page,
       JSON.stringify({
         [CONCEPT_ID]: {
           prediction: 'eski-secenek',
-          challenges: ['vakum', 'kaldirilan-gorev'],
-          asks: { 'cap-yari': 'eski-cevap' },
+          challenges: ['cap-yari', 'kaldirilan-gorev'],
         },
       }),
     );
@@ -96,11 +95,29 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.locator('.gate.answered')).toHaveCount(0);
     await expect(lockedBench(page)).toHaveCount(1);
 
+    // Kayıttaki bilinen görev tamamlanmış gelir; kaldırılan görev sayılmaz ("2 / 1" olmaz).
     await predict(page);
+    await expect(page.locator('.gate.answered')).toBeVisible();
+    await expect(counter(page)).toHaveText('1 / 1');
+    await expect(page.locator('.challenges li.done')).toHaveCount(1);
+  });
+
+  test('içerikle eşleşmeyen kayıt: tanınmayan cevap görevin sorusunu kilitlemez', async ({ page }) => {
+    await seedStorage(
+      page,
+      JSON.stringify({
+        [CONCEPT_ID]: {
+          prediction: 'azalir',
+          challenges: ['kaldirilan-gorev'],
+          asks: { 'cap-yari': 'eski-cevap' },
+        },
+      }),
+    );
+    await page.goto(CONCEPT);
     await expect(page.locator('.gate.answered')).toBeVisible();
     await expect(counter(page)).toHaveText('0 / 1');
 
-    // Tanınmayan cevap soruyu kilitlemez: seçenekler açık, geri bildirim yok.
+    // Seçenekler açık, geri bildirim yok; cevap verilebilir.
     const ask = page.locator('.ask');
     await expect(ask.locator('[aria-pressed="true"]')).toHaveCount(0);
     await expect(ask.locator('.ask-feedback')).toBeEmpty();
