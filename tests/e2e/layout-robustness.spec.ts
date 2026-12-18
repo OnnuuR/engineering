@@ -755,7 +755,9 @@ test.describe('adalar için ayrılan yer', () => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(concept.url);
         await expect(page.locator('.lab-fallback'), `${width} px`).toBeVisible();
-        const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-fallback') };
+        // Quizin yeri yedek paragrafta değil, adanın yuvasında (`.quiz-slot`) ayrılır: yuva ada hazır olana dek
+        // tam o yükseklikte tutulur.
+        const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-slot') };
 
         held.resolve();
         await islandsSettled(page);

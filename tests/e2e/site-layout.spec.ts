@@ -106,7 +106,8 @@ test.describe('adalar için ayrılan yer', () => {
 
       await page.goto(concept.url);
       await expect(page.locator('.lab-fallback')).toBeVisible();
-      const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-fallback') };
+      // Quizin yeri adanın yuvasında (`.quiz-slot`) ayrılır, yedek paragrafta değil.
+      const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-slot') };
 
       // Ada canlandı ama çizim henüz inmedi: ayrılan yer korunur, sayfa kısalıp yeniden uzamaz.
       held.islands.resolve();
@@ -134,7 +135,7 @@ test.describe('adalar için ayrılan yer', () => {
       await expect(page.locator('.lab-fallback')).toContainText('JavaScript kapalıysa simülasyon çalışmaz');
       const viewport = page.viewportSize()?.height ?? 0;
       expect(await heightOf(page, '.lab-slot')).toBeLessThan(viewport / 2);
-      expect(await heightOf(page, '.quiz-fallback')).toBeLessThan(viewport / 2);
+      expect(await heightOf(page, '.quiz-slot')).toBeLessThan(viewport / 2);
     });
 
     test('betiğin açacağı düğmeler görünmez (basılınca hiçbir şey yapmayan düğme kalmaz)', async ({ page }) => {
