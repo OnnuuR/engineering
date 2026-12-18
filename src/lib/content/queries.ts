@@ -132,10 +132,38 @@ async function getVisibleConcepts(locale: string = DEFAULT_LOCALE): Promise<Conc
 }
 
 /**
+ * Hesaplanan süreler, girdilerin özetine (`digest`) göre: süre derleme başına kavram başına bir kez
+ * hesaplanır. Liste sorguları (konu, ders sayfası, ön koşul dizini) ve kavram sayfaları aynı
+ * kavramın süresini defalarca ister. İçerik değişince özet değişir, eski değer kullanılmaz.
+ */
+const timeCache = new Map<string, ReadingTime>();
+
+/**
  * Sayfanın süresi, iki katman için içerikten hesaplanır (`reading-time.ts`). Bulunamayan yanılgı
  * atlanır; onu doğrulama raporlar.
  */
 export function conceptTime(
+  concept: Concept,
+  cards: Cards,
+  misconceptionsById: ReadonlyMap<string, Misconception>,
+): ReadingTime {
+  const key = [
+    concept.id,
+    concept.digest ?? `${JSON.stringify(concept.data)}${concept.body ?? ''}`,
+    cards.digest ?? JSON.stringify(cards.data),
+    ...concept.data.misconceptions.map((ref) => {
+      const m = misconceptionsById.get(ref.id);
+      return m ? `${m.id}:${m.digest ?? JSON.stringify(m.data)}` : `${ref.id}:-`;
+    }),
+  ].join('\u0000');
+  const cached = timeCache.get(key);
+  if (cached) return cached;
+  const time = computeConceptTime(concept, cards, misconceptionsById);
+  timeCache.set(key, time);
+  return time;
+}
+
+function computeConceptTime(
   concept: Concept,
   cards: Cards,
   misconceptionsById: ReadonlyMap<string, Misconception>,
