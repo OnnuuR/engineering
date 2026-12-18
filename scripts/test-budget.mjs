@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
  * Listelenen uçtan uca testlerin üst sınırı (iki projenin toplamı, `playwright test --list`).
  * Bütçe yalnızca burada yazılır. Aşan değişiklik ya test ekleyeceği yeri başka bir testle birleştirir
  * ya da sınırı burada, gerekçesi PR'da yazılarak yükseltir. Yeni bir kavram sayfası 8, yeni bir
- * simülasyonu taşıyan ilk sayfa kendiliğinden 9 test ekler (ADR-0004, "Sonuçlar").
+ * simülasyonu taşıyan ilk sayfa kendiliğinden 10 test ekler (ADR-0004, "Sonuçlar": 9; ardından geniş ekran düzeni).
  */
 export const BUDGET = 270;
 

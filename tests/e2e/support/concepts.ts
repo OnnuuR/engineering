@@ -41,6 +41,11 @@ export interface ConceptFixture {
   fadedFields: number;
   /** Tamamlanınca bir gerçek dünya kartını işaretleyen görev ve o kartın kimliği (`uygulama-<card>`) */
   unlock: { task: string; card: string };
+  /**
+   * İki hazır ayarın düğme adı: `calm` hiçbir uyarı açmaz, `alert` en az birini açar. Geniş ekranda
+   * yapışık çizimin uyarıyla yerinden oynamadığı ve küçülmediği bununla sınanır (`lab-wide.spec.ts`).
+   */
+  presets: { calm: string; alert: string };
   /** Simülasyona özgü, ayrıca ulaşılan durumlar (uyarıların açıldığı uçlar). `reach`, duruma varıldığını da doğrular. */
   states: ReadonlyArray<{ name: string; reach(page: Page): Promise<void> }>;
   /** Giriş cümlesinde geçmemesi gereken cevap sözcükleri ve cümlenin kurduğu soru */
@@ -290,6 +295,8 @@ export const BERNOULLI: ConceptFixture = {
   flashcards: 7,
   fadedFields: 2,
   unlock: { task: 'cap-yari', card: 'venturimetre' },
+  // Hızlı hava: vakum ve sıkıştırılabilirlik, iki uyarı; 1280x800'de bölme ekranın altına taşar.
+  presets: { calm: 'Düz boru', alert: 'Hızlı hava' },
   states: [
     {
       // En uzun uyarılar ve tablodaki üstü çizili hücreler ile gizli "(model geçersiz)" metinleri.
@@ -348,6 +355,8 @@ export const HIDROSTATIK: ConceptFixture = {
   flashcards: 5,
   fadedFields: 2,
   unlock: { task: 'az-su-buyuk-kuvvet', card: 'ince-boru' },
+  // Dik çeperde taban kuvveti ağırlığa eşittir, uyarı yoktur; geniş haznede "Basamak taşıyor".
+  presets: { calm: 'Dik çeperli depo', alert: 'Geniş hazne' },
   states: [
     {
       // Üst bölüm en geniş hâlinde: tuvaldeki en geniş depo ve "Basamak taşıyor" uyarısı.
