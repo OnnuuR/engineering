@@ -121,8 +121,8 @@ test('kavitasyonda grafik buhar basıncında durur: sınır çizgisi var, altın
 test('ρgz terimine dokununca çizim soluklaşmaz; boru ekseni yeşille gösterilir', async ({ page }) => {
   await openGateAfterDemo(page);
   // Yerleşim her okumada yeniden hesaplanır: geniş ekranda yapışık bölme ekrana sığsın diye çizimin
-  // yüksekliği bölmenin geri kalanına bağlıdır; gösteriden sonra görevlere işaret eden satır birkaç
-  // saniye görünür ve çizim o süre kısalır.
+  // yüksekliği bölmenin geri kalanına (`--pane-rest`, betik ölçer) bağlıdır; bir kez okunan yerleşim
+  // o ölçüm değişirse eskirdi.
   const bar = async () => {
     const layout = await layoutOf(page);
     const y = chartY(layout, toVenturiInput({ ...WATER, a2: 20 }));
