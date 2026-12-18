@@ -41,17 +41,28 @@ describe('test bütçesi', () => {
   });
 
   it('atlanan, kapatılan ve tek başına koşturulan testi satırıyla bulur', () => {
+    // Bekçi bu dosyayı da tarar; örnek satırlardaki açılan ayraç `\u0028` ile yazılır ki dosyanın
+    // kendi metni kalıba uymasın. Dizenin değeri gerçek ayracı taşır.
     const source = [
       "test('geçer', async () => {});",
-      "test.skip(isMobile, 'telefonda yok');",
-      "  test.fixme('sonra', async () => {});",
-      "test.describe.skip('grup', () => {});",
-      "test.only('yalnız bu', async () => {});",
-      "test.describe.only('yalnız bu grup', () => {});",
+      "test.skip\u0028isMobile, 'telefonda yok');",
+      "  test.fixme\u0028'sonra', async () => {});",
+      "test.describe.skip\u0028'grup', () => {});",
+      "test.only\u0028'yalnız bu', async () => {});",
+      "test.describe.only\u0028'yalnız bu grup', () => {});",
       'const latest = items.skip;',
       "test('adında skip geçer', async () => {});",
+      "it.skip\u0028'birim', () => {});",
+      "describe.skip\u0028'birim grubu', () => {});",
+      "it.todo\u0028'sonra yazılır');",
+      "it.skipIf\u0028process.env.CI)('yerelde', () => {});",
+      "describe.concurrent.skip\u0028'grup', () => {});",
+      "  test.info().skip\u0028isMobile, 'telefonda yok');",
+      "  testInfo.fixme\u0028true, 'sonra');",
+      "  testInfo.skip\u0028);",
+      "it('geçer', () => { expect(info.skipped).toBe(0); });",
     ].join('\n');
-    expect(findForbidden(source).map(({ line }) => line)).toEqual([2, 3, 4, 5, 6]);
+    expect(findForbidden(source).map(({ line }) => line)).toEqual([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16]);
   });
 
   it('bütçe toplamı tutar; aşan sayı ve yasak satır ileti olarak döner', () => {
@@ -59,7 +70,7 @@ describe('test bütçesi', () => {
     expect(violations(counts, [], 5)).toEqual([]);
     expect(violations(counts, [])).toEqual([]);
     expect(violations(counts, [], 4)).toEqual([expect.stringContaining('5 > 4')]);
-    const hit = { file: 'tests/e2e/x.spec.ts', line: 3, text: 'test.fixme(…)' };
+    const hit = { file: 'tests/e2e/x.spec.ts', line: 3, text: 'test.fixme\u0028…)' };
     expect(violations(counts, [hit], 5)).toEqual([expect.stringMatching(/^tests\/e2e\/x\.spec\.ts:3: /)]);
   });
 });

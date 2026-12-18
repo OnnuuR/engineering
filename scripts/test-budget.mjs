@@ -1,7 +1,10 @@
 // Uçtan uca test bütçesinin bekçisi (ADR-0004). Playwright'ın listesini okur, listelenen testleri
-// proje ve dosya başına sayar, toplam bütçeyi aşarsa ya da bir spec dosyası test atlıyorsa hata verir.
-// Çalıştırma: pnpm test:budget   (tarayıcı, derleme ya da sunucu istemez; CI'da denetim işinde koşar)
+// proje ve dosya başına sayar, toplam bütçeyi aşarsa ya da bir test dosyası (uçtan uca,
+// derleme ya da birim) test atlıyorsa hata verir.
+// Çalıştırma: pnpm test:budget   (tarayıcı ya da sunucu istemez, ama derlenmiş dist/ ister: a11y-axe.spec.ts
+// taranacak sayfaları liste sırasında dist/ altından okur. CI'da denetim işinde, derlemeden sonra koşar)
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -14,14 +17,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const BUDGET = 270;
 
 const ROOT = new URL('../', import.meta.url);
-const E2E_DIR = new URL('tests/e2e/', ROOT);
+/** Atlama yasağının tarandığı test klasörleri: uçtan uca, derleme ve birim testleri. */
+const TEST_DIRS = ['tests/e2e/', 'tests/build/', 'tests/unit/'];
 const PLAYWRIGHT_CLI = fileURLToPath(new URL('node_modules/@playwright/test/cli.js', ROOT));
 
 /**
- * Hiçbir test atlanmaz, kapatılmaz ya da tek başına koşturulmaz: `test.skip(`, `test.fixme(`,
- * `describe` biçimleri ve her `.only(`. Yorumdaki yazım da sayılır; kural metinde bile istisna tanımaz.
+ * Hiçbir test atlanmaz, kapatılmaz ya da tek başına koşturulmaz. Yakalanan biçimler:
+ * `test.skip(`, `test.fixme(`, `it.skip(`, `describe.skip(`, `test.describe.skip(` ve `serial`,
+ * `parallel`, `concurrent`, `sequential` ara adlı kardeşleri; `todo`, `skipIf`, `runIf`; koşarken
+ * atlayan `test.info().skip(`, `testInfo.skip(`, `testInfo.fixme(`; ve her `.only(`. Yorumdaki yazım
+ * da sayılır; kural metinde bile istisna tanımaz.
  */
-const FORBIDDEN = /\b(?:test|it)(?:\.describe)?(?:\.(?:serial|parallel))?\.(?:skip|fixme)\s*\(|\.only\s*\(/;
+const FORBIDDEN =
+  /\b(?:test|it|describe)(?:\.describe)?(?:\.(?:serial|parallel|concurrent|sequential))?\.(?:skip|fixme|todo|skipIf|runIf)\s*\(|\b(?:info\(\)|testInfo)\.(?:skip|fixme)\s*\(|\.only\s*\(/;
 
 /**
  * @typedef {{ projectName: string }} ListedTest
@@ -144,19 +152,26 @@ function listTests() {
 
 /** @returns {Promise<Array<{ file: string, line: number, text: string }>>} */
 async function scanSpecs() {
-  const files = (await readdir(E2E_DIR, { recursive: true }))
-    .map((name) => name.replaceAll('\\', '/'))
-    .filter((name) => /\.[cm]?[jt]sx?$/.test(name))
-    .sort();
   const found = [];
-  for (const file of files) {
-    const source = await readFile(new URL(file, E2E_DIR), 'utf8');
-    found.push(...findForbidden(source).map((hit) => ({ file: `tests/e2e/${file}`, ...hit })));
+  for (const dir of TEST_DIRS) {
+    const base = new URL(dir, ROOT);
+    const files = (await readdir(base, { recursive: true }))
+      .map((name) => name.replaceAll('\\', '/'))
+      .filter((name) => /\.[cm]?[jt]sx?$/.test(name))
+      .sort();
+    for (const file of files) {
+      const source = await readFile(new URL(file, base), 'utf8');
+      found.push(...findForbidden(source).map((hit) => ({ file: `${dir}${file}`, ...hit })));
+    }
   }
   return found;
 }
 
 async function main() {
+  if (!existsSync(new URL('dist/', ROOT))) {
+    console.error('dist/ yok: önce `pnpm build` çalıştır. a11y-axe.spec.ts taranacak sayfaları liste sırasında dist/ altından okur.');
+    process.exit(1);
+  }
   const report = listTests();
   const loadErrors = (report.errors ?? []).map((error) => error.message ?? String(error));
   if (loadErrors.length > 0) {
