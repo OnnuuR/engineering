@@ -96,7 +96,8 @@ test.describe('telefon genişliğinde site başlığı', () => {
   });
 
   // Ders ve konu sayfaları kavram listesini taşır: satırdaki numara, başlık ve etiketler dar kalınca alt alta dizilir.
-  for (const path of ['/', '/makine/', '/makine/akiskanlar-mekanigi/', ...CONCEPTS.map((concept) => concept.topicUrl), '/cevrimdisi/']) {
+  // Aynı konudaki iki kavram aynı konu sayfasını verir; adlar tekrarlanırsa Playwright dosyayı listelemez.
+  for (const path of new Set(['/', '/makine/', '/makine/akiskanlar-mekanigi/', ...CONCEPTS.map((concept) => concept.topicUrl), '/cevrimdisi/'])) {
     test(`yazı iki katına büyütülünce ${path} yana taşmaz`, async ({ page }) => {
       await page.goto(path);
       // Sistem yazı ölçeğinin (Android, metin yakınlaştırması) kaba karşılığı.

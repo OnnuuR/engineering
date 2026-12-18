@@ -381,3 +381,15 @@ export const HIDROSTATIK: ConceptFixture = {
 
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */
 export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, BERNOULLI];
+
+/**
+ * Şablon katmanını süren testlerin dondurulmuş fikstürleri. Yeni bir kavram sayfası bu listeye
+ * girmez: şablonun her dalı bu iki sayfadan birinde yürür. Yalnızca Hidrostatik'te kapı figürü ve
+ * cümle uzunluğunda kapı seçenekleri, yalnızca Bernoulli'de geçerlilik işaretleri ve Derinleş
+ * içindeki formüller vardır. Şablona yalnızca yeni bir sayfanın aldığı bir dal eklenirse o sayfa
+ * buraya fikstür olarak yazılır. Girdisi sayfanın kendi içeriği olan testler `CONCEPTS` üzerinde döner.
+ */
+export const FIXTURES: readonly [ConceptFixture, ...ConceptFixture[]] = Object.freeze([HIDROSTATIK, BERNOULLI] as const);
+
+/** Tek sayfada yürüyen şablon testlerinin fikstürü: geçerlilik ve Derinleş formülleri yalnızca bu sayfada vardır. */
+export const TEMPLATE_FIXTURE: ConceptFixture = BERNOULLI;

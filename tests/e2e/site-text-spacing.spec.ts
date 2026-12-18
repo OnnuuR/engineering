@@ -7,14 +7,17 @@ import { applyWideText } from './support/wide-text';
  * Yazı tipinden bağımsız yerleşim: metin genişleyince (geniş bir sistem yazı tipi
  * ya da kullanıcının metin aralığı ayarı) hiçbir sayfa yana kaymaz.
  */
+// Aynı konudaki iki kavram aynı konu sayfasını verir; adlar tekrarlanırsa Playwright dosyayı listelemez.
 const PAGES = [
-  '/',
-  '/makine/',
-  '/makine/akiskanlar-mekanigi/',
-  ...CONCEPTS.flatMap((concept) => [concept.topicUrl, concept.url]),
-  '/tekrar/',
-  '/cevrimdisi/',
-  '/boyle-bir-sayfa-yok/',
+  ...new Set([
+    '/',
+    '/makine/',
+    '/makine/akiskanlar-mekanigi/',
+    ...CONCEPTS.flatMap((concept) => [concept.topicUrl, concept.url]),
+    '/tekrar/',
+    '/cevrimdisi/',
+    '/boyle-bir-sayfa-yok/',
+  ]),
 ];
 
 const CONCEPT_URLS = new Set(CONCEPTS.map((concept) => concept.url));

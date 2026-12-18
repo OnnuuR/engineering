@@ -664,7 +664,8 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
     }
   }
 
-  for (const path of ['/makine/', COURSE, ...CONCEPTS.map((concept) => concept.topicUrl)]) {
+  // Aynı konudaki iki kavram aynı konu sayfasını verir; adlar tekrarlanırsa Playwright dosyayı listelemez.
+  for (const path of new Set(['/makine/', COURSE, ...CONCEPTS.map((concept) => concept.topicUrl)])) {
     test(`320 px, yazı %200: ${path} yana taşmaz`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 568 });
       await page.goto(path);
