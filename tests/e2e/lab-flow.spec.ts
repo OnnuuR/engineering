@@ -49,6 +49,8 @@ const option = (page: Page, name: string) => page.getByRole('button', { name, ex
 const pinToggle = (page: Page, kind: string) => page.locator(`#formul button[data-hl-toggle="${kind}"]`);
 const showInSim = (page: Page) => page.getByRole('button', { name: 'Simülasyonda gör', exact: true });
 const unpinChip = (page: Page) => page.getByRole('button', { name: /^Vurgu: / });
+/** Kilitliyken simülasyon erişilebilirlik ağacında yoktur; bu yüzden rol ile değil CSS ile bulunur. */
+const lockedBench = (page: Page) => page.locator('.bench-inner[inert]');
 
 /** Tutamaca sürüklemeden basıp bırakır; önce çizimi ekrana getirir. */
 async function pressHandle(page: Page): Promise<void> {
@@ -356,7 +358,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(task(page, 1)).toHaveCSS('outline-style', 'none');
   });
 
-  test('gösteri kendiliğinden bitince satır bir kez görevlere işaret eder; sonra kullanım ipucu gelir', async ({ page }) => {
+  test('gösteri kendiliğinden bitince satır bir kez görevlere işaret eder, işaret görev listesinin başına götürür; sonra kullanım ipucu gelir', async ({ page }) => {
     await page.clock.install();
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
@@ -367,23 +369,18 @@ test.describe('hareket azaltılmış', () => {
     await expect(taskLine(page)).toHaveText('1 görev seni bekliyor');
     await expectBenchOnOneScreen(page, taskLine(page));
     await expect(task(page, 1)).not.toBeInViewport();
-    // İşaret birkaç saniye sonra kalkar; kullanım ipucu geri gelir ve işaret bir daha çıkmaz.
-    await letNoticeExpire(page);
-    await expect(taskLine(page)).toHaveCount(0);
-    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
-  });
-
-  test('gösterinin sonundaki işaret görev listesinin başına götürür', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 740 });
-    await openGate(page);
-    await stage(page).scrollIntoViewIfNeeded();
-    await demoFinished(page);
+    // İşaret görev listesinin başına götürür. Tıklamak işaretin süresini değiştirmez: kalkış
+    // zamanlayıcısı aşağıda yine çalışır.
     await expect(taskLine(page)).toHaveAccessibleName('1 görev seni bekliyor, görevlere git');
     await taskLine(page).click();
     await expect(task(page, 1)).toBeFocused();
     await expect(task(page, 1)).toBeInViewport();
     // Görevin hedefi ve sorusu birlikte ekrandadır.
     await expectTaskShown(page, task(page, 1));
+    // İşaret birkaç saniye sonra kalkar; kullanım ipucu geri gelir ve işaret bir daha çıkmaz.
+    await letNoticeExpire(page);
+    await expect(taskLine(page)).toHaveCount(0);
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
   });
 
   test('görevi tamamlanmış öğrenciye işaret çıkmaz', async ({ page }) => {
@@ -423,13 +420,21 @@ test.describe('hareket azaltılmış', () => {
     });
   }
 
-  test('kapı kapalıyken "Simülasyonda göster" odağı bölüm başlığına taşır', async ({ page }) => {
+  test('kapı kapalıyken "Simülasyonda göster" ayarı uygulamaz; odağı bölüm başlığına, öğrenciyi tahmin kapısına taşır', async ({ page }) => {
     await page.goto(CONCEPT);
     await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
     await openDoors(page);
     await cardButton(page, 'karburator').click();
     await expect(page.locator('#simulasyon-baslik')).toBeFocused();
     await expect(option(page, 'Azalır')).toBeInViewport();
+    await expect(lockedBench(page)).toHaveCount(1);
+
+    // Kilitli simülasyon arkadan değişmedi: tahminden sonra varsayılan akışkanla (su) açılır
+    // ve gösteri oradan oynar. Ayar uygulanmış olsaydı hava ve 10 m/s görünürdü.
+    await predict(page);
+    await page.locator('.stage').scrollIntoViewIfNeeded();
+    await expect(live(page, 'v2')).toHaveText('5,00 m/s');
+    await expect(live(page, 'p2')).toHaveText('39,5 kPa');
   });
 
   // ------------------------------------------------------------ formül vurgusu

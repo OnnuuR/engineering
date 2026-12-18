@@ -21,7 +21,6 @@ import { openDoors } from './support/doors';
 const stage = (page: Page) => page.locator('.stage');
 const counter = (page: Page) => page.locator('.challenges header .tag');
 const cardButton = (page: Page, id: string) => page.locator(`[data-application="${id}"] button`);
-const option = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 /** Kilitliyken simülasyon erişilebilirlik ağacında yoktur; bu yüzden rol ile değil CSS ile bulunur. */
 const lockedBench = (page: Page) => page.locator('.bench-inner[inert]');
 const root = (page: Page) => page.locator('[data-concept-root]');
@@ -46,21 +45,8 @@ test.describe('hareket azaltılmış', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
   });
 
-  test('kapı kapalıyken karttaki düğme ayarı uygulamaz; öğrenciyi tahmin kapısına indirir', async ({ page }) => {
-    await page.goto(CONCEPT);
-    await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
-    await openDoors(page);
-    await cardButton(page, 'karburator').click();
-    await expect(option(page, 'Azalır')).toBeInViewport();
-    await expect(lockedBench(page)).toHaveCount(1);
-
-    // Kilitli simülasyon arkadan değişmedi: tahminden sonra varsayılan akışkanla (su) açılır
-    // ve gösteri oradan oynar. Ayar uygulanmış olsaydı hava ve 10 m/s görünürdü.
-    await predict(page);
-    await stage(page).scrollIntoViewIfNeeded();
-    await expect(live(page, 'v2')).toHaveText('5,00 m/s');
-    await expect(live(page, 'p2')).toHaveText('39,5 kPa');
-  });
+  // "kapı kapalıyken karttaki düğme ayarı uygulamaz" lab-flow'un "kapı kapalıyken \"Simülasyonda göster\"
+  // ayarı uygulamaz ..." testindedir.
 
   test('tahminden hemen sonra karttan yüklenen ayar, bekleyen gösteriyle ezilmez', async ({ page }) => {
     await page.goto(CONCEPT);
