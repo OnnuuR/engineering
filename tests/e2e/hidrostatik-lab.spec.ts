@@ -95,13 +95,7 @@ test.describe('hareket azaltılmış', () => {
 
   // ------------------------------------------------------------ kilitli tezgâh ve kapı
 
-  test('kilitli tezgâhta tutamaç yoktur', async ({ page }) => {
-    await page.goto(PAGE);
-    await islandsSettled(page);
-    await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
-    await expect(page.locator('.bench-inner[inert]')).toHaveAttribute('aria-hidden', 'true');
-    await expect(handle(page)).toHaveCount(0);
-  });
+  // "kilitli tezgâhta tutamaç yoktur" aşağıdaki doğru tahmin testinin başındadır.
 
   test('kapının figürü sorunun iki deposunu gösterir, cevabı göstermez; soru telefonda kısa kalır', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
@@ -146,32 +140,51 @@ test.describe('hareket azaltılmış', () => {
   });
 
   // Kapının üç seçeneği: her açıklama da okunur. Üçüncü yanlış seçenek fikstürde değil, yalnızca burada geçer.
-  for (const [answer, verdict] of [
-    [HIDROSTATIK.gate.correct, 'Doğru tahmin.'],
-    [HIDROSTATIK.gate.wrong, 'Yaygın bir tahmin, ama yanlış.'],
-    ["118 kN'dan fazla: dar boru suyu sıkıştırır", 'Yaygın bir tahmin, ama yanlış.'],
-  ] as const) {
-    test(`tahmin (${answer}) tezgâhı açar; gösteri üst bölümü tek adımda boruya daraltır`, async ({ page }) => {
-      await page.goto(PAGE);
-      await predict(page, answer);
-      const feedback = page.locator('.gate .feedback');
-      await expect(feedback).toContainText(verdict);
-      // Soru iki depoyu yan yana karşılaştırır; açıklama da karşılaştırır, zamanla bir değişimden söz etmez.
-      // Gösteri üst bölümü daraltır, ama açıklama gösteriden önce, sorunun kendisini anlatır.
-      await expect(feedback).not.toContainText(CHANGE_OVER_TIME);
-      await expect(page.locator('.bench-inner[inert]')).toHaveCount(0);
-      await expect(levelSlider(page)).toBeEnabled();
+  /** Tahmin tezgâhı açar; gösteri üst bölümü tek adımda boruya daraltır. Seçenek ne olursa olsun aynıdır. */
+  async function expectPredictionOpensBench(page: Page, answer: string, verdict: string): Promise<void> {
+    await predict(page, answer);
+    const feedback = page.locator('.gate .feedback');
+    await expect(feedback, answer).toContainText(verdict);
+    // Soru iki depoyu yan yana karşılaştırır; açıklama da karşılaştırır, zamanla bir değişimden söz etmez.
+    // Gösteri üst bölümü daraltır, ama açıklama gösteriden önce, sorunun kendisini anlatır.
+    await expect(feedback, answer).not.toContainText(CHANGE_OVER_TIME);
+    await expect(page.locator('.bench-inner[inert]'), answer).toHaveCount(0);
+    await expect(levelSlider(page), answer).toBeEnabled();
 
-      // Gösteri, çizim ekrana girince oynar; hareket azaltılmışken parametre doğrudan hedefine gelir.
-      await stage(page).scrollIntoViewIfNeeded();
-      await expect(areaSlider(page)).toHaveValue(HIDROSTATIK.demo.value);
-      await expect(handle(page)).toBeVisible();
-      await expect(page.locator('.alerts .alert')).toContainText('Paradoks.');
-      // Kuvvet yerinde durur, ağırlık dörtte birine iner.
-      await expect(live(page, 'force')).toHaveText(/^117,72\skN$/);
-      await expect(live(page, 'weight')).toHaveText(/^29,43\skN$/);
-    });
+    // Gösteri, çizim ekrana girince oynar; hareket azaltılmışken parametre doğrudan hedefine gelir.
+    await stage(page).scrollIntoViewIfNeeded();
+    await expect(areaSlider(page), answer).toHaveValue(HIDROSTATIK.demo.value);
+    await expect(handle(page), answer).toBeVisible();
+    await expect(page.locator('.alerts .alert'), answer).toContainText('Paradoks.');
+    // Kuvvet yerinde durur, ağırlık dörtte birine iner.
+    await expect(live(page, 'force'), answer).toHaveText(/^117,72\skN$/);
+    await expect(live(page, 'weight'), answer).toHaveText(/^29,43\skN$/);
   }
+
+  test(`kilitli tezgâhta tutamaç yoktur; tahmin (${HIDROSTATIK.gate.correct}) tezgâhı açar; gösteri üst bölümü tek adımda boruya daraltır`, async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    await islandsSettled(page);
+    await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
+    await expect(page.locator('.bench-inner[inert]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(handle(page)).toHaveCount(0);
+
+    await expectPredictionOpensBench(page, HIDROSTATIK.gate.correct, 'Doğru tahmin.');
+  });
+
+  test('iki yanlış tahmin de tezgâhı açar; gösteri üst bölümü tek adımda boruya daraltır', async ({ page }) => {
+    for (const answer of [HIDROSTATIK.gate.wrong, "118 kN'dan fazla: dar boru suyu sıkıştırır"]) {
+      // Her tahmin ilk ziyarette verilir: önceki cevabın kaydı silinir, sayfa yeniden yüklenir.
+      await page.goto(PAGE);
+      await page.evaluate(() => {
+        localStorage.clear();
+        sessionStorage.clear();
+      });
+      await page.goto(PAGE);
+      await expectPredictionOpensBench(page, answer, 'Yaygın bir tahmin, ama yanlış.');
+    }
+  });
 
   test('telefonda kapının cümle uzunluğundaki seçenekleri alt alta, tam genişlikte durur; kısa cevaplar yan yana kalır', { tag: YALNIZ_MOBIL }, async ({
     page,
@@ -325,7 +338,7 @@ test.describe('hareket azaltılmış', () => {
 
   // ------------------------------------------------------------ görevler ve tutamaç
 
-  test('hazır ayar ve tek kaydırıcı "az su, büyük kuvvet" görevini tamamlamaz; tutamaçla suyu indirmek tamamlar', async ({
+  test('hazır ayardan sonra tutamaçla sürüklemek öğrencinin kendi eylemi sayılır; hazır ayar ve tek kaydırıcı "az su, büyük kuvvet" görevini tamamlamaz, tutamaçla suyu indirmek tamamlar', async ({
     page,
   }) => {
     await page.clock.install();
@@ -333,7 +346,21 @@ test.describe('hareket azaltılmış', () => {
     await page.goto(PAGE);
     await expect(counter(page)).toHaveText('0 / 1');
 
-    // Hazır ayar (su, 12 m, 0,2 m²) hedefte değildir: 4,2 m³ su, F/W = 5,71.
+    await chip(page, 'Depo ve ince boru').click();
+    await expect(levelSlider(page)).toHaveValue('12');
+    // Hazır ayar öğrencinin eylemi değildir: görev satırı çıkmaz, kullanım ipucu durur.
+    await letTimersRun(page);
+    await expect(taskLine(page)).toHaveCount(0);
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+
+    // Kaydırıcıya hiç dokunulmadı: tutamaç suyu 12 m'den 10,5 m'ye indirir ve görev satırı ilk görevi anar.
+    const own = await dragHandle(page, -1.5);
+    expect(own).toBe(10.5);
+    await expect(levelSlider(page)).toHaveValue('10.5');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: F/W ≥ 6, V ≤ 3 m³');
+    await expect(counter(page)).toHaveText('0 / 1');
+
+    // Hazır ayar (su, 12 m, 0,2 m²) yeniden yüklenir; hedefte değildir: 4,2 m³ su, F/W = 5,71.
     await chip(page, 'Depo ve ince boru').click();
     await expect(live(page, 'volume')).toHaveText(/^4,2\sm³$/);
     await letTimersRun(page);
@@ -356,25 +383,6 @@ test.describe('hareket azaltılmış', () => {
     await expect(task(page, 1)).toHaveClass(/done/);
     await openDoors(page);
     await expect(page.locator('[data-application="ince-boru"]')).toHaveClass(/is-unlocked/);
-  });
-
-  test('hazır ayardan sonra tutamaçla sürüklemek öğrencinin kendi eylemi sayılır', async ({ page }) => {
-    await page.clock.install();
-    await seedProgress(page, { prediction: 'ayni', asks: { 'az-su-buyuk-kuvvet': 'yirmi' } });
-    await page.goto(PAGE);
-    await chip(page, 'Depo ve ince boru').click();
-    await expect(levelSlider(page)).toHaveValue('12');
-    // Hazır ayar öğrencinin eylemi değildir: görev satırı çıkmaz, kullanım ipucu durur.
-    await letTimersRun(page);
-    await expect(taskLine(page)).toHaveCount(0);
-    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
-
-    // Kaydırıcıya hiç dokunulmadı: tutamaç suyu 12 m'den 10,5 m'ye indirir ve görev satırı ilk görevi anar.
-    const level = await dragHandle(page, -1.5);
-    expect(level).toBe(10.5);
-    await expect(levelSlider(page)).toHaveValue('10.5');
-    await expect(taskLine(page)).toHaveText('Görev 1/1: F/W ≥ 6, V ≤ 3 m³');
-    await expect(counter(page)).toHaveText('0 / 1');
   });
 
   test('tutamacı yalnızca birincil düğme sürükler; adımı değiştirmeyen hareket depoya yazılmaz', async ({ page }) => {
