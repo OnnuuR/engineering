@@ -1,4 +1,4 @@
-import { expect, test, YALNIZ_MOBIL, type Page } from './support/test';
+import { expect, MOBIL, test, YALNIZ_MOBIL, type Page } from './support/test';
 import {
   CONCEPT,
   CONCEPT_ID,
@@ -434,7 +434,8 @@ test.describe('hareket azaltılmış', () => {
 
   // ------------------------------------------------------------ formül vurgusu
 
-  test('sabitlenen terim: "Simülasyonda gör" çizime götürür, çizimin yanındaki düğme vurguyu kaldırır', async ({ page }) => {
+  // Telefonda da koşar: dar ekranda vurgu düğmelerinin satırı alta kayabilir ve formülü parmağın altından itebilir.
+  test('sabitlenen terim: "Simülasyonda gör" çizime götürür, çizimin yanındaki düğme vurguyu kaldırır', { tag: MOBIL }, async ({ page }) => {
     await openGate(page);
     await expect(showInSim(page)).toBeHidden();
     await expect(unpinChip(page)).toHaveCount(0);
