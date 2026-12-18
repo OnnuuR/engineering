@@ -131,36 +131,8 @@ test.describe('ilk tekrar', () => {
   });
 });
 
-test.describe('kart içeriği', () => {
-  test('her kart tek bilgi sorar; eski liste kartının kimliği başka soruya verilmez', async ({ page }) => {
-    const cards = (await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, CardContent>;
-    const keys = await cardKeysOf(page, BERNOULLI.id);
-    const fronts = keys.map((key) => cards[key]?.front);
-    expect(fronts).toHaveLength(BERNOULLI.flashcards);
-    // Beş maddelik "bütün varsayımlar" kartı yok; yerine tek bilgilik üç kart var.
-    expect(fronts.join('\n')).not.toContain('hangi varsayımlar');
-    expect(fronts).toContainEqual(expect.stringContaining('hangi Mach sayısına kadar'));
-    expect(fronts).toContainEqual(expect.stringContaining('pompanın girişi ile çıkışı arasında'));
-    expect(fronts).toContainEqual(expect.stringContaining('su jetinin içindeki basınç'));
-    // Ölçek kartı koşulunu taşır: debi sabit değilse "çap yarıya, hız 4 katına" doğru olmaz.
-    expect(fronts).toContainEqual(expect.stringMatching(/^Debi sabitken boru çapı yarıya inerse/));
-    // Kart anahtarı tekrar geçmişini taşır; eski kartın geçmişi yeni bir soruya geçmemeli.
-    expect(keys.filter((key) => key.endsWith('#f2'))).toEqual([]);
-  });
-
-  test('akılda kalacak veriler: ölçek cümlesi debi koşulunu, liste geçerlilik sınırını içerir', async ({ page }) => {
-    await page.goto(CONCEPT);
-    const facts = page.getByRole('listitem');
-    await expect(facts.filter({ hasText: 'Aynı debide boğaz çapını yarıya indir' })).toHaveCount(1);
-    await expect(facts.filter({ hasText: 'iki nokta aynı akım çizgisinde mi?' })).toHaveCount(1);
-  });
-
-  test('kendi cümlenle açıklama sorusu çizimde görülen büyüklüğü adıyla sorar', async ({ page }) => {
-    await page.goto(CONCEPT);
-    await finishQuiz(page);
-    await expect(quizOf(page).getByRole('textbox', { name: /^Boğazda statik basınç neden düştü\?/ })).toBeVisible();
-  });
-});
+// Kartların içeriği (tek bilgi, eski kart kimliği, akılda kalacak veriler, açıklama sorusu) derlenmiş
+// kart dosyasında ve içerikte sınanır: tests/build/dist.test.ts ve tests/build/content.test.ts.
 
 test.describe('tekrar oturumu', () => {
   test('dar ekranda ve geniş yazıda süreler tek satırda kalır, sayfa yana taşmaz', { tag: YALNIZ_MOBIL }, async ({ page }) => {
