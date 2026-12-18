@@ -120,12 +120,20 @@ test('kavitasyonda grafik buhar basıncında durur: sınır çizgisi var, altın
 
 test('ρgz terimine dokununca çizim soluklaşmaz; boru ekseni yeşille gösterilir', async ({ page }) => {
   await openGateAfterDemo(page);
-  const layout = await layoutOf(page);
-  const y = chartY(layout, toVenturiInput({ ...WATER, a2: 20 }));
-  const bar = { x: stationX(layout, PROFILE.station1), y: (y(0) + y(50_000)) / 2 };
-  const axis = () => pixels(page, layout.pipeLeft + 4, layout.centerY - 0.5, (layout.pipeRight - layout.pipeLeft) * 0.2, 1);
+  // Yerleşim her okumada yeniden hesaplanır: geniş ekranda yapışık bölme ekrana sığsın diye çizimin
+  // yüksekliği bölmenin geri kalanına bağlıdır; gösteriden sonra görevlere işaret eden satır birkaç
+  // saniye görünür ve çizim o süre kısalır.
+  const bar = async () => {
+    const layout = await layoutOf(page);
+    const y = chartY(layout, toVenturiInput({ ...WATER, a2: 20 }));
+    return (await pixels(page, stationX(layout, PROFILE.station1), (y(0) + y(50_000)) / 2, 1, 1))[0] as Rgba;
+  };
+  const axis = async () => {
+    const layout = await layoutOf(page);
+    return pixels(page, layout.pipeLeft + 4, layout.centerY - 0.5, (layout.pipeRight - layout.pipeLeft) * 0.2, 1);
+  };
 
-  await expect.poll(async () => isStaticBlue((await pixels(page, bar.x, bar.y, 1, 1))[0] as Rgba)).toBe(true);
+  await expect.poll(async () => isStaticBlue(await bar())).toBe(true);
   expect(share(await axis(), isGreen)).toBe(0);
 
   const term = page.locator('[data-hl="elevation"]').first();
@@ -134,7 +142,7 @@ test('ρgz terimine dokununca çizim soluklaşmaz; boru ekseni yeşille gösteri
   await canvas(page).scrollIntoViewIfNeeded();
   await expect.poll(async () => share(await axis(), isGreen)).toBeGreaterThan(0.2);
   // Statik basınç sütunu tam görünür kalır (soluklaşsaydı alfa 51'e inerdi).
-  expect(isStaticBlue((await pixels(page, bar.x, bar.y, 1, 1))[0] as Rgba)).toBe(true);
+  expect(isStaticBlue(await bar())).toBe(true);
 });
 
 test('akış duraklatılınca parçacıkların yerini hız okları alır', async ({ page }) => {

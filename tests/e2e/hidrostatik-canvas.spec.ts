@@ -212,10 +212,18 @@ test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altın
 
 test('sabitlenen terimin katmanı parlak kalır, ötekiler solar; tutamaç sıvı sütunuyla birlikte davranır', async ({ page }) => {
   await openGateAfterDemo(page);
-  const layout = await layoutOf(page);
-  const forceBar = () => pixelAt(page, layout.forceBarX + layout.barWidth / 2, layout.baseY - 4);
-  const weightBar = () => pixelAt(page, layout.weightBarX + layout.barWidth / 2, layout.baseY - 4);
-  const dimension = () => dimensionRow(page, layout);
+  // Yerleşim her okumada yeniden hesaplanır: geniş ekranda yapışık bölme ekrana sığsın diye çizimin
+  // yüksekliği bölmenin geri kalanına bağlıdır; gösteriden sonra görevlere işaret eden satır birkaç
+  // saniye görünür ve çizim o süre kısalır.
+  const forceBar = async () => {
+    const layout = await layoutOf(page);
+    return pixelAt(page, layout.forceBarX + layout.barWidth / 2, layout.baseY - 4);
+  };
+  const weightBar = async () => {
+    const layout = await layoutOf(page);
+    return pixelAt(page, layout.weightBarX + layout.barWidth / 2, layout.baseY - 4);
+  };
+  const dimension = async () => dimensionRow(page, await layoutOf(page));
   const handle = page.locator('.handle');
   const pin = async (kind: string) => {
     const toggle = page.locator(`#formul button[data-hl-toggle="${kind}"]`);
