@@ -552,8 +552,8 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.getByText('Simülasyonu açmak için')).toBeVisible();
     await pinToggle(page, 'static').click();
     await expect(pinToggle(page, 'static')).toHaveAttribute('aria-pressed', 'true');
-    // Hareket azaltılmışken site her stil değişimini bir karelik geçişe çevirir; düğme belirecek
-    // olsaydı ancak sonraki karede belirirdi. "Görünmüyor" demeden önce o kareler beklenir.
+    // Düğme belirecek olsaydı sayfa betiği sabitlemeyi işledikten sonra, bir sonraki karelerde belirirdi.
+    // "Görünmüyor" demeden önce o kareler beklenir.
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(showInSim(page)).toBeHidden();
     // Kilitli tezgâh erişilebilirlik ağacında yoktur; düğmenin hiç çizilmediği CSS ile sınanır.

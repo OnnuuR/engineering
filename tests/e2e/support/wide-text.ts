@@ -16,11 +16,11 @@ import type { Page } from '@playwright/test';
 const WIDE_TEXT = '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }';
 
 /**
- * `prefers-reduced-motion` altında global.css her geçişe 0,01 ms verir ve geçiş
- * özelliği `all` kalır. Sonradan eklenen bir stil bu yüzden aynı karede değil,
- * bir geçişle bir sonraki karede yerine oturur; kalıtılan değerler (kök yazı
- * boyutu) her karede bir düzey aşağı iner. Stil eklenir eklenmez yapılan ölçüm
- * eski yerleşimi görür. Eklenen stil geçişleri kapatır ki değişiklik tek adımda otursun.
+ * Eklenen stil geçişleri kapatır ki değişiklik tek adımda otursun. Hareket
+ * azaltılmışken global.css geçişleri zaten kapatır; eskiden her geçişe 0,01 ms
+ * veriyordu (özellik `all`) ve sonradan eklenen stil bir sonraki karede, kalıtılan
+ * değerler (kök yazı boyutu) her karede bir düzey aşağı inerek oturuyordu. Kural
+ * yine de burada durur: testin ölçtüğü yerleşim sitenin geçiş kurallarına bağlı kalmasın.
  */
 const NO_TRANSITION = '*, *::before, *::after { transition: none !important; }';
 
