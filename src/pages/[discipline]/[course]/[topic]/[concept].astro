@@ -203,10 +203,12 @@ const jsonLd = JSON.stringify({
      * geri yükler; ilk kare ikisinden sonradır. Daha erken bir hedef yetmiyordu: kapılar açık ama
      * konum henüz geri yüklenmemiş bir kare (sayfanın başı) telefonda ölçüldü, bekleyen hedef
      * betiğin kendisiyken kapıların kapalı olduğu bir kare de. Bekleme en çok bir saniye sürer:
-     * HTML yavaş gelirse süre dolunca bağlantı kaldırılır, sayfa boyanır; kapı geç açılır ve görünüm
-     * bir kez sıçrar, ama sayfa boş kalmaz. Kapı kimlikleri şablonun kapıları çizdiği listedir
-     * (`DOOR_IDS`); kayıtta kapı olmayan kimlikler, yeni ziyaret ve kapılar kapalıyken boyama
-     * beklemez.
+     * HTML yavaş gelirse ya da yüklü bir cihazda ayrıştırma bir saniyeden uzun sürerse süre dolunca
+     * bağlantı kaldırılır ve sayfa boyanır. Sayfa boş kalmaz, ama öğrenci ayrıştırma bitene dek
+     * sayfanın başını kapı kapalıyken görür; sonra görünüm bir kez eski konuma, kapı açıkken
+     * sıçrar. Kapılar aşağıda kimlikleri elle yazılarak çizilir; `Door` yalnızca `DOOR_IDS`ten
+     * türetilen `DoorId` kimliğini kabul eder ve betiğe aynı `DOOR_IDS` listesi yazılır. Kayıtta
+     * kapı olmayan kimlikler, yeni ziyaret ve kapılar kapalıyken boyama beklemez.
      */
   }
   <script is:inline slot="head" define:vars={{ doorIds: DOOR_IDS }}>
