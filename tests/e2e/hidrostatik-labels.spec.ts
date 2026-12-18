@@ -102,14 +102,13 @@ const WIDENINGS = [
   { name: 'genişletilmiş metin aralığı', measure: 1, spacing: true },
 ];
 
-for (const { width, height, compact } of [
-  { width: 320, height: 568, compact: true },
-  { width: 360, height: 740, compact: true },
-  { width: 412, height: 915, compact: true },
-  { width: 600, height: 800, compact: false },
-  { width: 1280, height: 800, compact: false },
+// Yazının iki genişleme yolu en dar telefonda; metin aralığı geniş sahnede de. Etiketlerin yuvaları
+// sabittir: 360, 412 ve 600 px'teki çakışmalar bu üç durumun arasındadır.
+for (const { width, height, compact, widenings } of [
+  { width: 320, height: 568, compact: true, widenings: WIDENINGS },
+  { width: 1280, height: 800, compact: false, widenings: WIDENINGS.filter((widening) => widening.spacing) },
 ]) {
-  for (const { name, measure, spacing } of WIDENINGS) {
+  for (const { name, measure, spacing } of widenings) {
     test(`${width} px, ${name}: uç durumlarda tuvaldeki yazılar çakışmaz ve taşmaz`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await recordCanvas(page, measure);

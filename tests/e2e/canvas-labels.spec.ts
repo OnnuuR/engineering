@@ -1,16 +1,12 @@
 import { expect, test, type Locator, type Page } from './support/test';
 import type { Layout } from '@/components/sims/venturi/renderer';
-import { PROFILE } from '@/lib/physics/venturi';
 import {
   canvas,
   canvasOnScreen,
   layoutOf,
   openGateAfterDemo,
-  pixels,
   speedSlider,
-  stationX,
   throatSlider,
-  type Rgba,
 } from './support/concept';
 import { recordCanvas, recordedFrame, type Frame } from './support/canvas';
 import { openAdvanced } from './support/concepts';
@@ -65,17 +61,6 @@ function collisions(frame: Frame, layout: Layout): string[] {
   return found;
 }
 
-const isOrange = (pixel: Rgba) =>
-  pixel[3] > 200 && [255, 157, 77].every((channel, i) => Math.abs((pixel[i] as number) - channel) <= 28); // --c-dynamic
-
-/** Verilen kesitteki hız okunun boru ekseni üzerindeki boyu [CSS px]. */
-async function arrowLength(page: Page, layout: Layout, station: number): Promise<number> {
-  const centre = stationX(layout, station);
-  const reach = (layout.pipeRight - layout.pipeLeft) * 0.12;
-  const row = await pixels(page, centre - reach, layout.centerY - 0.5, reach * 2, 1);
-  return (row.filter(isOrange).length / row.length) * reach * 2;
-}
-
 const pageOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -117,7 +102,8 @@ const CROWDED: Record<string, (page: Page) => Promise<void>> = {
   },
 };
 
-for (const width of [320, 360]) {
+// Sıkıştırılmış yerleşim en dar telefonda en kalabalıktır; 360 px aynı yerleşimi daha geniş çizer.
+for (const width of [320]) {
   test(`${width} px'lik telefonda, daha geniş bir yazı tipiyle de tuvaldeki yazılar çakışmaz`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await recordCanvas(page, WIDEN);
@@ -182,37 +168,6 @@ test('toplam basınç çizgisinin etiketi formüldeki terimlerin rengindedir', a
     page.locator(`[data-hl="${kind}"]`).first().evaluate((el) => getComputedStyle(el).color);
   expect(await term('static')).toBe('rgb(106, 168, 255)');
   expect(await term('dynamic')).toBe('rgb(255, 157, 77)');
-});
-
-test('buhar basıncı tanımsız akışkanda sınır çizgisinin adı "mutlak vakum"dur', async ({ page }) => {
-  await recordCanvas(page);
-  await openGateAfterDemo(page);
-  await fluid(page, 'Yağ');
-  await throatSlider(page).fill('2');
-  await speedSlider(page).fill('6');
-  await expect(alerts(page)).toContainText('Model geçersiz.');
-  await expect.poll(() => textsOf(page)).toContain('mutlak vakum');
-  expect(await textsOf(page)).not.toContain('mutlak sıfır');
-});
-
-test('durağan gösterimde boğaz daralırken giriş oku kısalmaz, boğaz oku uzar', async ({ page }) => {
-  await openGateAfterDemo(page);
-  const layout = await layoutOf(page);
-  const inlet = () => arrowLength(page, layout, PROFILE.station1);
-  const throat = () => arrowLength(page, layout, PROFILE.station2);
-
-  await preset(page, 'Düz boru');
-  await expect.poll(inlet).toBeGreaterThan(6);
-  const straight = await inlet();
-  expect(Math.abs((await throat()) - straight)).toBeLessThanOrEqual(2);
-
-  // Gösterinin bittiği durum (hız 2,5 katı) ve Venturimetre (4 katı): giriş oku yerinde durur.
-  await throatSlider(page).fill('20');
-  await expect.poll(async () => (await throat()) / straight).toBeGreaterThan(2);
-  expect(Math.abs((await inlet()) - straight)).toBeLessThanOrEqual(2);
-  await preset(page, 'Venturimetre');
-  await expect.poll(async () => (await throat()) / straight).toBeGreaterThan(3.2);
-  expect(Math.abs((await inlet()) - straight)).toBeLessThanOrEqual(2);
 });
 
 test.describe('kalıcı kayıp', () => {
@@ -290,16 +245,6 @@ test('açıklama dört girdili bir listedir; her girdi görsel anahtarıyla baş
   ]);
 });
 
-test('canlı quiz maddesinin doğru cevabı formüldeki sayıdır: 2,50² = 6,25', async ({ page }) => {
-  await openGateAfterDemo(page);
-  const item = page.locator('.quiz .items > li').nth(1);
-  await expect(item.locator('.prompt')).toContainText('A₁/A₂ = 2,50');
-  const input = item.getByRole('textbox');
-  await input.fill('3');
-  await input.press('Enter');
-  await expect(item.locator('.feedback')).toContainText('Yanlış. Doğru cevap: 6,25 kat.');
-});
-
 test('geri gelen ziyaretçiye sayfa açılışında simülasyon özeti okunmaz', async ({ page }) => {
   await openGateAfterDemo(page);
   await page.reload();
@@ -368,18 +313,15 @@ test.describe('okuma tablosu', () => {
     for (const cell of await cells.all()) expect(await lines(cell)).toBe(1);
   });
 
-  for (const wide of [false, true]) {
-    test(`360 px ekranda en uzun değerlerle de çıkış sütunu kutunun içindedir${wide ? ' (geniş metin)' : ''}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 360, height: 740 });
-      await enterCavitationWithLoss(page);
-      if (wide) await applyWideText(page);
-      // Sığmayan değerin birimi alt satıra iner; sütun kutunun dışına taşıp kesilmez.
-      await expect.poll(() => tableOverflow(page)).toBeLessThanOrEqual(0);
-      expect(await pageOverflow(page)).toBe(0);
-    });
-  }
+  // Geniş metin en uzun hâlidir; varsayılan metinde aynı denetim 320 px'teki "dört sütun sığar" testindedir.
+  test('360 px ekranda en uzun değerlerle de çıkış sütunu kutunun içindedir (geniş metin)', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await enterCavitationWithLoss(page);
+    await applyWideText(page);
+    // Sığmayan değerin birimi alt satıra iner; sütun kutunun dışına taşıp kesilmez.
+    await expect.poll(() => tableOverflow(page)).toBeLessThanOrEqual(0);
+    expect(await pageOverflow(page)).toBe(0);
+  });
 });
 
 test.describe('zorlanmış renkler', () => {

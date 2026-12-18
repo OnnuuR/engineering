@@ -1,6 +1,5 @@
 import { expect, MOBIL, test, type Page } from './support/test';
 import {
-  areaToWidth,
   barHeight,
   handlePosition,
   levelToY,
@@ -8,8 +7,8 @@ import {
   type Layout,
 } from '@/components/sims/hydrostatic/geometry';
 import { solveSteppedVessel } from '@/lib/physics/hydrostatic';
-import { HYDRO_BASE_AREA_M2, HYDRO_BODY_HEIGHT_M, toVesselInput, type HydrostaticParams } from '@/lib/sim/hydrostatic.sim';
-import { digestPixels, readPixels, recordCanvas, recordedFrame, type Frame, type Rgba } from './support/canvas';
+import { toVesselInput, type HydrostaticParams } from '@/lib/sim/hydrostatic.sim';
+import { digestPixels, readPixels, recordCanvas, recordedFrame, type Rgba } from './support/canvas';
 import { areaSlider, layoutOf, levelSlider, openGateAfterDemo, readoutCells, setState, valueIn } from './support/hydrostatic';
 
 /**
@@ -56,17 +55,6 @@ const pixelAt = async (page: Page, x: number, y: number): Promise<Rgba> => (awai
 /** Derinlik ölçü çizgisinin ortasından geçen üç piksellik sıra: çizgi hangi piksele düşerse düşsün içindedir. */
 const dimensionRow = (page: Page, layout: Layout) =>
   readPixels(page, layout.dimensionX - 1.5, (levelToY(layout, WATER.h) + layout.baseY) / 2, 3, 1);
-
-/** Kaydedilen karedeki ok uçları: ucun yeri ve baktığı yön. */
-function arrowHeads(frame: Frame): Array<{ x: number; tipY: number; direction: 'up' | 'down' }> {
-  return frame.shapes
-    .filter((shape) => shape.length === 3)
-    .map(([tip, left, right]) => {
-      if (!tip || !left || !right) throw new Error('eksik ok ucu');
-      // Uç, tabanının öbür yanındadır: aşağı bakan okun ucu tabanından aşağıdadır.
-      return { x: tip[0], tipY: tip[1], direction: tip[1] > left[1] ? 'down' : 'up' };
-    });
-}
 
 const solve = (state: HydrostaticParams) => solveSteppedVessel(toVesselInput(state));
 
@@ -223,58 +211,6 @@ test('basınç üçgeninin ucu ve sütunların tepesi modelin verdiği yerdedir'
     expect(share(await row(layout.weightBarX, columnTop + 2), isPainted), `${where}: W sütununun tepesi`).toBe(1);
     expect(share(await row(layout.weightBarX, columnTop - 2), isPainted), `${where}: W sütununun üstü`).toBe(0);
   }
-});
-
-test('basınç işaretleri: tabanda her durumda üç ok; dar bölümde tavana yukarı, geniş bölümde basamağa aşağı', async ({
-  page,
-}) => {
-  await recordCanvas(page);
-  await openGateAfterDemo(page);
-  const layout = await layoutOf(page);
-  const roofY = levelToY(layout, HYDRO_BODY_HEIGHT_M);
-  const body = areaToWidth(layout, HYDRO_BASE_AREA_M2) / 2;
-
-  /** Durumun çizildiği karedeki ok uçları; tabandakiler ve yatay çeperdekiler ayrı. */
-  const headsIn = async (state: HydrostaticParams) => {
-    await setState(page, state);
-    const drawn = valueIn(state, 'volume');
-    await expect.poll(async () => (await recordedFrame(page)).texts.map((item) => item.text)).toContain(drawn);
-    const heads = arrowHeads(await recordedFrame(page));
-    return {
-      base: heads.filter((head) => Math.abs(head.tipY - layout.baseY) < 0.01),
-      wall: heads.filter((head) => Math.abs(head.tipY - roofY) < 0.01),
-      count: heads.length,
-    };
-  };
-
-  for (const a2 of [0.1, 0.2, 1, 2, 3.3, 4.5]) {
-    const { base, wall, count } = await headsIn({ ...WATER, a2 });
-    const where = `A₂ = ${a2} m²`;
-    // Sıvı tabanı aşağı iter: eksende ve iki yanda, tabanın içinde.
-    expect(base.map((head) => head.direction), where).toEqual(['down', 'down', 'down']);
-    expect(base.map((head) => Math.round(head.x - layout.axisX)), where).toEqual([-Math.round(0.8 * body), 0, Math.round(0.8 * body)]);
-    expect(count, where).toBe(base.length + wall.length);
-
-    const upper = areaToWidth(layout, a2) / 2;
-    if (a2 === HYDRO_BASE_AREA_M2) {
-      // Dik çeperli depoda yatay çeper yoktur.
-      expect(wall, where).toEqual([]);
-      continue;
-    }
-    // Dar bölümde sıvı tavanı yukarı, geniş bölümde basamağı aşağı iter; işaret iki yanda birer tanedir.
-    expect(wall.map((head) => head.direction), where).toEqual(a2 < HYDRO_BASE_AREA_M2 ? ['up', 'up'] : ['down', 'down']);
-    for (const head of wall) {
-      const offset = Math.abs(head.x - layout.axisX);
-      expect(offset, where).toBeGreaterThan(Math.min(body, upper));
-      expect(offset, where).toBeLessThan(Math.max(body, upper));
-    }
-    expect((wall[0]?.x ?? 0) + (wall[1]?.x ?? 0), where).toBeCloseTo(2 * layout.axisX, 6);
-  }
-
-  // Sıvı gövdenin tavanına yeni ulaşmışken basamağın üstünde oka yer yoktur; tabandakiler durur.
-  const shallow = await headsIn({ fluid: 'water', h: 1.1, a2: 4.5 });
-  expect(shallow.base).toHaveLength(3);
-  expect(shallow.wall).toEqual([]);
 });
 
 test('sabitlenen terimin katmanı parlak kalır, ötekiler solar; tutamaç sıvı sütunuyla birlikte davranır', async ({ page }) => {

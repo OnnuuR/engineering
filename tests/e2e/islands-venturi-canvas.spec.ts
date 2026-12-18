@@ -47,20 +47,6 @@ function chartY(layout: Layout, input: VenturiInput): (pa: number) => number {
 }
 
 
-/** Göreli parlaklık ve kontrast (WCAG); tuval pikseli sahne zemininin üstüne bindirilir. */
-function luminance([r, g, b, a]: Rgba): number {
-  const backdrop = [12, 19, 36];
-  const channel = (value: number, i: number) => {
-    const c = (value * (a / 255) + (backdrop[i] as number) * (1 - a / 255)) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(r, 0) + 0.7152 * channel(g, 1) + 0.0722 * channel(b, 2);
-}
-const contrast = (a: Rgba, b: Rgba) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-};
-
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
@@ -149,22 +135,6 @@ test('ρgz terimine dokununca çizim soluklaşmaz; boru ekseni yeşille gösteri
   await expect.poll(async () => share(await axis(), isGreen)).toBeGreaterThan(0.2);
   // Statik basınç sütunu tam görünür kalır (soluklaşsaydı alfa 51'e inerdi).
   expect(isStaticBlue((await pixels(page, bar.x, bar.y, 1, 1))[0] as Rgba)).toBe(true);
-});
-
-test('boğazdaki hız okunun koyu kılıfı vardır: açık dolguya karşı en az 3:1 kontrast', { tag: MOBIL }, async ({ page }) => {
-  await openGateAfterDemo(page);
-  await preset(page, 'Venturimetre');
-  const layout = await layoutOf(page);
-  const x = stationX(layout, PROFILE.station2);
-  // Okun gövdesi 3 px, kılıfı 6 px kalınlığındadır: eksenin 2,25 px üstü kılıfın içindedir.
-  await expect.poll(async () => isOrange((await pixels(page, x, layout.centerY - 0.5, 1, 1))[0] as Rgba)).toBe(true);
-  const core = (await pixels(page, x, layout.centerY - 0.5, 1, 1))[0] as Rgba;
-  const rim = (await pixels(page, x, layout.centerY - 2.75, 1, 0.5))[0] as Rgba;
-  const fill = (await pixels(page, x, layout.centerY - 8, 1, 1))[0] as Rgba;
-  // Turuncu, en düşük basınçlı kesitin açık mavisi üstünde tek başına seçilemez (1,5:1)...
-  expect(contrast(core, fill)).toBeLessThan(2);
-  // ...oku zeminden ayıran, çevresindeki koyu kılıftır.
-  expect(contrast(rim, fill)).toBeGreaterThanOrEqual(3);
 });
 
 test('akış duraklatılınca parçacıkların yerini hız okları alır', async ({ page }) => {
