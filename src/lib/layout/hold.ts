@@ -41,19 +41,79 @@ export function releaseHold(slot: Element | null | undefined): void {
 }
 
 /**
+ * Geç gelen ada: yuva süre dolunca bırakıldı, ada sonra yerleşir ve yuvanın boyu o zaman değişir.
+ * Bırakmadaki kural burada da geçerlidir: yuva okurun gördüğü alanın üstündeyse sayfa ölçülen boy
+ * farkı kadar kaydırılır (`releaseShift`). Gözlem yalnızca bu yuvanın kendi boyunadır ve ada
+ * yerleşince biter (`releaseHoldAfterFrames`); ada hiç gelmezse `LATE_FOLLOW_MS` sonra.
+ *
+ * O süre boyunca tarayıcının kaydırma sabitlemesi kapalıdır (`overflow-anchor: none`): sabitleme
+ * farkı bazen kapatır, bazen kapatmaz (Chrome'da yenilemede ada geç gelince kapatmadı, okunan satır
+ * yüzlerce piksel kaydı). Açık kalsaydı kapattığı farkı betik bir kez daha kaydırırdı.
+ */
+export const LATE_FOLLOW_MS = 60_000;
+
+interface Follower {
+  /** Boy farkını hemen ölçer ve gerekiyorsa kaydırır. */
+  check: () => void;
+  stop: () => void;
+}
+
+const following = new Map<Element, Follower>();
+
+function followLateGrowth(slot: Element): void {
+  if (following.has(slot) || typeof ResizeObserver === 'undefined') return;
+  let height = slot.getBoundingClientRect().height;
+  const check = (): void => {
+    const box = slot.getBoundingClientRect();
+    const shift = releaseShift(box.bottom - (box.height - height), box.bottom, readerTop());
+    height = box.height;
+    if (shift !== 0) window.scrollBy({ top: shift, behavior: 'instant' });
+  };
+  const resized = new ResizeObserver(check);
+  const timer = setTimeout(() => stop(), LATE_FOLLOW_MS);
+  const stop = (): void => {
+    check();
+    resized.disconnect();
+    clearTimeout(timer);
+    following.delete(slot);
+    if (following.size === 0) document.documentElement.style.removeProperty('overflow-anchor');
+  };
+  following.set(slot, { check, stop });
+  document.documentElement.style.setProperty('overflow-anchor', 'none');
+  resized.observe(slot);
+}
+
+/**
  * Ada hazır: görünüm yerleşti (Svelte DOM'u yazdı), iki kare sonra yuvası bırakılır. İlk karede
- * görünüm çizim alanını ölçer ve tuvalini kurar, ikincisinde yerleşim kesindir.
+ * görünüm çizim alanını ölçer ve tuvalini kurar, ikincisinde yerleşim kesindir. Yuva süre dolunca
+ * bırakılmışsa geç gelen adanın boy gözlemi o anda biter.
  */
 export function releaseHoldAfterFrames(node: Element | null | undefined): void {
   const slot = node?.closest('[data-hold]');
   if (!slot) return;
-  requestAnimationFrame(() => requestAnimationFrame(() => releaseHold(slot)));
+  // Yuva süre dolunca bırakıldıysa görünümün gelişi hemen, aynı görevde düzeltilir; gözlemci ancak
+  // sonraki karenin yerleşiminde görürdü.
+  following.get(slot)?.check();
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      releaseHold(slot);
+      following.get(slot)?.stop();
+      slot.setAttribute('data-settled', '');
+    }),
+  );
 }
 
-/** Sayfadaki bütün yuvalar, ada hazır olmasa da `HOLD_TIMEOUT_MS` sonra bırakılır. */
+/**
+ * Sayfadaki bütün yuvalar, ada hazır olmasa da `HOLD_TIMEOUT_MS` sonra bırakılır. Adası henüz
+ * yerleşmemiş yuvanın sonraki boy değişimi okunan satırı oynatmaz (`followLateGrowth`).
+ */
 export function releaseHoldsLater(root: ParentNode = document): void {
   setTimeout(() => {
-    for (const slot of root.querySelectorAll('[data-hold]')) releaseHold(slot);
+    for (const slot of root.querySelectorAll('[data-hold]')) {
+      const late = !slot.hasAttribute('data-settled');
+      releaseHold(slot);
+      if (late) followLateGrowth(slot);
+    }
   }, HOLD_TIMEOUT_MS);
 }
 
