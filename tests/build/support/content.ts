@@ -30,7 +30,7 @@ export type MisconceptionData = Data<'misconceptions'>;
 function schemaOf<K extends keyof typeof collections>(name: K) {
   const { schema } = collections[name];
   if (!schema || typeof schema === 'function') throw new Error(`${name}: şema bir Zod nesnesi olmalı`);
-  return schema as z.ZodType<Data<K>>;
+  return schema as unknown as z.ZodType<Data<K>>;
 }
 
 function filesUnder(directory: string, extension: string): string[] {

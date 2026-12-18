@@ -1,4 +1,4 @@
-import { selectAll, selectOne, type Adapter } from 'css-select';
+import { selectAll, selectOne, type Options } from 'css-select';
 import { parse, type DefaultTreeAdapterMap } from 'parse5';
 
 /**
@@ -22,7 +22,7 @@ export function textOf(node: Node): string {
   return childrenOf(node).map(textOf).join('');
 }
 
-const adapter: Adapter<Node, Element> = {
+const adapter: NonNullable<Options<Node, Element>['adapter']> = {
   isTag: isElement,
   getAttributeValue: (element, name) => element.attrs.find((attribute) => attribute.name === name)?.value,
   getChildren: childrenOf,

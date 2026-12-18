@@ -5,7 +5,7 @@ import { isWithinTolerance, parseUserNumber } from '@/lib/format';
 import { formatById } from '@/lib/sim/display';
 import { HYDRO_BASE_AREA_M2 } from '@/lib/sim/hydrostatic.sim';
 import { getSim } from '@/lib/sim/registry';
-import type { SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
+import type { SimDefinition, SimQuantities } from '@/lib/sim/types';
 import { loadConcepts, loadMisconceptions, stringsIn, type ConceptEntry } from './support/content';
 import { ROOT } from './support/dist';
 
