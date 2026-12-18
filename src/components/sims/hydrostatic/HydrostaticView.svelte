@@ -269,7 +269,7 @@
     </ul>
 
     {#if alert}
-      <div class="alerts" data-sim-key>
+      <div class="alerts" data-sim-key="alerts">
         <p class="alert"><strong>{alert.title}</strong> {alert.body}</p>
       </div>
     {/if}

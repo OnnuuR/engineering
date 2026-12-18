@@ -57,7 +57,9 @@ export interface StatusLine {
  *   sonrası gösteri bu alan ekrana girince başlar.
  * - `data-sim-toolbar`: çizimin altındaki satır (`SimToolbar` kendisi işaretler).
  * - `data-sim-key`: çizimin açıklaması ve uyarı kutuları. Telefonda kontrollerin altında
- *   görünürler (DOM'da önce gelseler de); odaklanabilen öğe içermezler.
+ *   görünürler (DOM'da önce gelseler de); odaklanabilen öğe içermezler. Çıkıp kaybolan uyarıların
+ *   kutusu `data-sim-key="alerts"` taşır: bölmenin yapışma kararı ve çizimin yükseklik bütçesi
+ *   onları saymaz, yapışık bölme uyarı çıkınca yalnızca taşan kadar yukarı kayar (`lib/layout/pin.ts`).
  * - `data-sim-controls`: `children` ile gelen kontroller (`ParamControls` kendisi işaretler).
  *   Görünüm `children`'ı bölmenin hemen arkasına, kökün çocuğu olarak çizer; geniş ekranda
  *   görev listesi de bu parçanın içinde gelir.

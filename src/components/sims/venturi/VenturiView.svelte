@@ -388,7 +388,7 @@
     </ul>
 
     {#if hasAlerts}
-      <div class="alerts" data-sim-key>
+      <div class="alerts" data-sim-key="alerts">
         {#if result.cavitating}
           <p class="alert alert--bad">
             <strong>Kavitasyon.</strong> Boğazdaki mutlak basınç suyun buhar basıncına ({pressure(

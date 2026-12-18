@@ -3,6 +3,7 @@
   import { stageVars, type StageBox } from '@/components/sims/stage';
   import { STAGES, VIEWS } from '@/components/sims/views';
   import { releaseHoldAfterFrames } from '@/lib/layout/hold';
+  import { paneFit } from '@/lib/layout/pin';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { startDemo, type DemoRun } from '@/lib/sim/demo';
   import { initSim, setParams, simDemoPending, simGateOpen, simUserAction } from '@/lib/sim/store';
@@ -323,36 +324,55 @@
   });
 
   /**
-   * Sol bölme ancak yapışkan çubukların altında ekrana bütünüyle sığıyorsa yapışır; sığmayan
-   * yapışık bölmenin alt kısmı (açıklama, uyarılar) bölüm bitene dek görünmezdi. Ölçü bölmenin
-   * kendi boyudur: çizimin boyu, açıklama ve o an görünen uyarılar. Kısa ekranda (1280x600)
-   * bölme yapışmaz, sayfa ile birlikte kayar.
+   * Sol bölme ancak kalıcı kısmı (çizim, araç satırı, açıklama) yapışkan çubukların altında ekrana
+   * sığıyorsa yapışır (`paneFit`); sığmayan yapışık bölmenin alt kısmı bölüm bitene dek görünmezdi.
+   * Kısa ekranda (çizimin alt sınırı bütçeye sığmıyor) bölme yapışmaz, sayfa ile birlikte kayar.
+   * Uyarılar (`data-sim-key="alerts"`) karara girmez: çıkınca yapışık bölme yalnızca taşan kadar
+   * yukarı kayar (`--pin-top`). Çizimin dışındaki kalıcı yükseklik tezgâha yazılır (`--pane-rest`):
+   * CSS çizimin en çok yüksekliğini ona göre verir.
    *
    * Aynı ölçümle araç satırının bölmenin üst kenarına uzaklığı tezgâha yazılır (`--toolbar-reach`):
    * satırdaki bir düğmeye klavyeyle aşağıdan (Shift+Tab) gelen tarayıcı onu çubukların altına
    * oturtur, çizim de satırın üstünde çubukların altında kalırdı. Kaydırma payı çizimi de gösterir.
    *
-   * Uyarılar sürüklerken çıkıp kaybolur ve bölmenin boyunu değiştirir. Sürükleme (basılı işaretçi)
-   * sürerken karar değişmez: bölme parmağın altından kayıp gitmesin; işaretçi bırakılınca yeniden
-   * ölçülür.
+   * Sürükleme (basılı işaretçi) sürerken bölmenin yeri değişmez: parmağın altından kayıp gitmesin;
+   * işaretçi bırakılınca yeniden ölçülür.
    */
   $effect(() => {
     const bench = benchEl;
+    const props = ['--toolbar-reach', '--pane-rest', '--pin-top'];
     if (!wide || !viewSettled || !bench) {
       pinned = false;
-      bench?.style.removeProperty('--toolbar-reach');
+      for (const prop of props) bench?.style.removeProperty(prop);
       return;
     }
     const pane = bench.querySelector<HTMLElement>('[data-sim-pane]');
     if (!pane) return;
     const toolbar = pane.querySelector('[data-sim-toolbar]');
+    const stage = pane.querySelector('[data-sim-stage]');
     let pressed = false;
     const update = () => {
       const box = pane.getBoundingClientRect();
       if (toolbar) bench.style.setProperty('--toolbar-reach', `${Math.round(toolbar.getBoundingClientRect().top - box.top)}px`);
       if (pressed) return;
-      const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      pinned = top + box.height + PANE_BOTTOM_GAP_PX <= window.innerHeight;
+      const gap = parseFloat(getComputedStyle(pane).rowGap) || 0;
+      let alerts = 0;
+      for (const alert of pane.querySelectorAll('[data-sim-key="alerts"]')) {
+        const height = alert.getBoundingClientRect().height;
+        if (height > 0) alerts += height + gap;
+      }
+      const fit = paneFit({
+        pane: box.height,
+        // İçerik kutusu: CSS'in en çok yüksekliği ona uygulanır (`box-sizing: content-box`), kenarlık `rest`e girer.
+        stage: stage ? parseFloat(getComputedStyle(stage).height) || 0 : 0,
+        alerts,
+        readerTop: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
+        viewport: window.innerHeight,
+        gap: PANE_BOTTOM_GAP_PX,
+      });
+      bench.style.setProperty('--pane-rest', `${fit.rest}px`);
+      bench.style.setProperty('--pin-top', `${Math.round(fit.top * 10) / 10}px`);
+      pinned = fit.pinned;
     };
     const release = () => {
       pressed = false;
@@ -370,6 +390,7 @@
     return () => {
       resized.disconnect();
       listeners.abort();
+      for (const prop of props) bench.style.removeProperty(prop);
     };
   });
 
@@ -616,12 +637,24 @@
         order: 0;
       }
 
-      /* Çizim ile araç satırı (tek satırda 2,75rem) yapışkan çubukların altında ekrana sığar. */
+      /* Bölmenin kalıcı kısmı (çizim, araç satırı, açıklama) ve iki satırlık bir uyarının yeri
+         (`--alert-room`) yapışkan çubukların altında ekrana sığar; çizimin alt sınırı buna izin
+         verdiği sürece. Çizimin dışındaki kalıcı kısmı betik ölçer (`--pane-rest`, `paneFit`);
+         ölçülene dek araç satırı kadar (tek satırda 2,75rem ve satır aralığı). Alt boşluk
+         `PANE_BOTTOM_GAP_PX`'tir. Uyarının yeri sabittir: uyarı çıkınca çizim küçülmez, ölçeği
+         (kapların karşılaştırılan boyu) değişmez; sığmayan fazlası bölmeyi yukarı kaydırır. */
+      .bench {
+        --alert-room: 5.5rem;
+      }
+
       .bench :global([data-sim-stage]),
       .placeholder {
         max-height: min(
           var(--stage-max),
-          calc(100svh - var(--sticky-height, var(--header-sticky)) - 0.5rem - 0.75rem - 2.75rem - 1rem)
+          calc(
+            100svh - var(--sticky-height, var(--header-sticky)) - 0.5rem - var(--pane-rest, 3.5rem) -
+              var(--alert-room) - 1rem
+          )
         );
       }
 
@@ -630,10 +663,11 @@
         scroll-margin-top: var(--toolbar-reach, 0px);
       }
 
-      /* Yalnızca sığarsa yapışır (`pinned`, betik ölçer). Üst kenar sayfanın kaydırma payıyla aynıdır. */
+      /* Yalnızca sığarsa yapışır (`pinned`, betik ölçer). Üst kenar sayfanın kaydırma payıyla aynıdır;
+         uyarıyla ekrandan uzayan bölme taşan kadar yukarıda durur (`--pin-top`). */
       .pin :global([data-sim-pane]) {
         position: sticky;
-        top: calc(var(--sticky-height, var(--header-sticky)) + 0.5rem);
+        top: var(--pin-top, calc(var(--sticky-height, var(--header-sticky)) + 0.5rem));
       }
     }
   }
