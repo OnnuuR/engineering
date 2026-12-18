@@ -132,7 +132,7 @@ test('tuvaldeki her değer okuma tablosundaki hücreyle aynı metindir', async (
   expect(colourOf('h = ')).toBe('#5fd38d'); // --c-elevation
 });
 
-test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altındaki satırlar pikseli pikseline yerinde durur; W sütunu değişir', async ({
+test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altındaki satırlar pikseli pikseline yerinde durur; W sütunu değişir; üçgenin ucu ve sütunların tepesi modelin verdiği yerdedir', async ({
   page,
 }) => {
   await openGateAfterDemo(page);
@@ -182,11 +182,8 @@ test('üst bölümün kesiti değişirken basınç üçgeni, F sütunu ve altın
   const raised = await read();
   expect(raised.chart).not.toBe(reference.chart);
   expect(raised.weightBar).not.toBe(reference.weightBar);
-});
 
-test('basınç üçgeninin ucu ve sütunların tepesi modelin verdiği yerdedir', async ({ page }) => {
-  await openGateAfterDemo(page);
-  const layout = await layoutOf(page);
+  // Basınç üçgeninin ucu ve sütunların tepesi modelin verdiği yerdedir.
   for (const state of [WATER, { fluid: 'gasoline', h: 10, a2: 0.1 }, { fluid: 'water', h: 12, a2: 4.5 }] satisfies HydrostaticParams[]) {
     await setState(page, state);
     await expect(readoutCells(page, 'Ağırlık W (terazi)')).toHaveText(valueIn(state, 'weight'));
