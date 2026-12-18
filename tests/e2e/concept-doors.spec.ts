@@ -97,23 +97,34 @@ for (const concept of CONCEPTS) {
       }
 
       // Klavye: özet sekme sırasındadır, odak çerçevesi görünür, başlığını ve açık/kapalı durumunu bildirir; Enter açar.
-      await page.locator('#turetim > summary').focus();
+      await page.locator('#yanilgilar > summary').focus();
       await page.keyboard.press('Tab');
-      const summary = page.locator('#kaynaklar > summary');
+      const summary = page.locator('#uygulamalar > summary');
       await expect(summary).toBeFocused();
       expect(await summary.evaluate((node) => getComputedStyle(node).outlineStyle)).not.toBe('none');
-      await expect(summary.getByRole('heading', { level: 2, name: 'Kaynaklar' })).toBeVisible();
-      expect(await expandedState(page, 'kaynaklar')).toBe(false);
+      await expect(summary.getByRole('heading', { level: 2, name: 'Gerçek dünyada' })).toBeVisible();
+      expect(await expandedState(page, 'uygulamalar')).toBe(false);
       await page.keyboard.press('Enter');
-      await expect(page.locator('#kaynaklar > .body')).toBeVisible();
-      expect(await expandedState(page, 'kaynaklar')).toBe(true);
-      await expect.poll(() => openDoorIds(page)).toEqual(['kaynaklar']);
+      await expect(page.locator('#uygulamalar > .body')).toBeVisible();
+      expect(await expandedState(page, 'uygulamalar')).toBe(true);
+      await expect.poll(() => openDoorIds(page)).toEqual(['uygulamalar']);
 
-      // Yenileme: açık kapı açık kalır ve tarayıcı kaydırma konumunu aynı içeriğe geri getirir.
-      await page.locator('#kaynaklar-baslik').evaluate((heading) => heading.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      // Yenileme: açık kapı açık kalır ve öğrenci kaldığı içeriğe döner. Chromium eski kaydırma
+      // konumunu belge ayrıştırılır ayrıştırılmaz geri yükler (`DOMContentLoaded` geldiğinde konum
+      // yerindedir); kapı ondan önce açılmış olmalıdır, yoksa konum kapalı kapıyla kısalmış sayfaya
+      // uygulanır. Hedef ortadaki kapının son kartıdır: geç açılan kapıda başka bir yere düşerdi.
+      const lastCard = page.locator('#uygulamalar .application').last();
+      await lastCard.evaluate((card) => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          const doors = [...document.querySelectorAll<HTMLDetailsElement>('details[data-door][open]')].map((door) => door.id);
+          (window as { doorsAtParse?: string[] }).doorsAtParse = doors;
+        });
+      });
       await page.reload();
-      await expect.poll(() => openDoorIds(page)).toEqual(['kaynaklar']);
-      await expect(page.locator('#kaynaklar-baslik')).toBeInViewport();
+      expect(await page.evaluate(() => (window as { doorsAtParse?: string[] }).doorsAtParse)).toEqual(['uygulamalar']);
+      await expect.poll(() => openDoorIds(page)).toEqual(['uygulamalar']);
+      await expect(lastCard).toBeInViewport();
 
       // Yeni ziyaret kapalı başlar (ziyaretler arasında hiçbir şey saklanmaz). Adresteki parça bir
       // kapının içini gösteriyorsa yalnızca o kapı açılır ve hedef ekrana gelir.
