@@ -6,19 +6,13 @@ const base: PaneMeasure = { pane: 556, stage: 436, alerts: 0, readerTop: 122.8, 
 
 describe('sol bölmenin yapışma kararı', () => {
   it('kalıcı kısım çubukların altında ekrana sığıyorsa yapışır, üst kenar kaydırma payıdır', () => {
-    expect(paneFit(base)).toEqual({ pinned: true, top: 122.8, rest: 120 });
+    expect(paneFit(base)).toEqual({ pinned: true, rest: 120 });
   });
 
-  it('uyarı karara girmez: bölme yapışık kalır, yalnızca taşan kadar yukarı kayar', () => {
+  it('uyarı karara girmez: ekrandan taşan uyarıyla da bölme yapışık kalır', () => {
     // 154 px'lik uyarı ve 12 px satır aralığı: bölme 722 px, ekranın altına 60,8 px taşar.
     const fit = paneFit({ ...base, pane: 722, alerts: 166 });
-    expect(fit.pinned).toBe(true);
-    expect(fit.top).toBeCloseTo(62, 6);
-    expect(fit.rest).toBe(120);
-  });
-
-  it('uyarı ekrana sığıyorsa bölme yerinden oynamaz', () => {
-    expect(paneFit({ ...base, pane: 600, alerts: 44 }).top).toBe(122.8);
+    expect(fit).toEqual({ pinned: true, rest: 120 });
   });
 
   it('kalıcı kısım sığmıyorsa (kısa ekran, çizimin alt sınırı) yapışmaz', () => {

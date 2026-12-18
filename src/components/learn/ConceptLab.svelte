@@ -345,9 +345,9 @@
    * Sol bölme ancak kalıcı kısmı (çizim, araç satırı, açıklama) yapışkan çubukların altında ekrana
    * sığıyorsa yapışır (`paneFit`); sığmayan yapışık bölmenin alt kısmı bölüm bitene dek görünmezdi.
    * Kısa ekranda (çizimin alt sınırı bütçeye sığmıyor) bölme yapışmaz, sayfa ile birlikte kayar.
-   * Uyarılar (`data-sim-key="alerts"`) karara girmez: çıkınca yapışık bölme yalnızca taşan kadar
-   * yukarı kayar (`--pin-top`). Çizimin dışındaki kalıcı yükseklik tezgâha yazılır (`--pane-rest`):
-   * CSS çizimin en çok yüksekliğini ona göre verir.
+   * Uyarılar (`data-sim-key="alerts"`) karara girmez ve yapışık bölmeyi oynatmaz: ekrana sığmayan
+   * uyarının alt kısmı ekranın altına taşar, çizim çubukların altında yerinde kalır. Çizimin dışındaki
+   * kalıcı yükseklik tezgâha yazılır (`--pane-rest`): CSS çizimin en çok yüksekliğini ona göre verir.
    *
    * Aynı ölçümle araç satırının bölmenin üst kenarına uzaklığı tezgâha yazılır (`--toolbar-reach`):
    * satırdaki bir düğmeye klavyeyle aşağıdan (Shift+Tab) gelen tarayıcı onu çubukların altına
@@ -358,7 +358,7 @@
    */
   $effect(() => {
     const bench = benchEl;
-    const props = ['--toolbar-reach', '--pane-rest', '--pin-top'];
+    const props = ['--toolbar-reach', '--pane-rest'];
     if (!wide || !viewSettled || !bench) {
       pinned = false;
       for (const prop of props) bench?.style.removeProperty(prop);
@@ -389,7 +389,6 @@
         gap: PANE_BOTTOM_GAP_PX,
       });
       bench.style.setProperty('--pane-rest', `${fit.rest}px`);
-      bench.style.setProperty('--pin-top', `${Math.round(fit.top * 10) / 10}px`);
       pinned = fit.pinned;
     };
     const release = () => {
@@ -664,7 +663,7 @@
          verdiği sürece. Çizimin dışındaki kalıcı kısmı betik ölçer (`--pane-rest`, `paneFit`);
          ölçülene dek araç satırı kadar (tek satırda 2,75rem ve satır aralığı). Alt boşluk
          `PANE_BOTTOM_GAP_PX`'tir. Uyarının yeri sabittir: uyarı çıkınca çizim küçülmez, ölçeği
-         (kapların karşılaştırılan boyu) değişmez; sığmayan fazlası bölmeyi yukarı kaydırır. */
+         (kapların karşılaştırılan boyu) değişmez; sığmayan fazlası ekranın altına taşar. */
       .bench {
         --alert-room: 5.5rem;
       }
@@ -686,10 +685,10 @@
       }
 
       /* Yalnızca sığarsa yapışır (`pinned`, betik ölçer). Üst kenar sayfanın kaydırma payıyla aynıdır;
-         uyarıyla ekrandan uzayan bölme taşan kadar yukarıda durur (`--pin-top`). */
+         uyarıyla ekrandan uzayan bölme de orada durur. */
       .pin :global([data-sim-pane]) {
         position: sticky;
-        top: var(--pin-top, calc(var(--sticky-height, var(--header-sticky)) + 0.5rem));
+        top: calc(var(--sticky-height, var(--header-sticky)) + 0.5rem);
       }
     }
   }

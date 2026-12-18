@@ -8,8 +8,9 @@
  * (`--alert-room`) bütçeye katar: ekran yetiyorsa bölme tek uyarıyla da sığar.
  *
  * Yapışık bölme uyarılarla yine ekrandan uzarsa (birden çok uyarı ya da çizimin alt sınırı bütçeyi
- * aştı) yalnızca taşan kadar yukarı kayar (`top`): uyarı görünür, çizimin üst kenarı çubukların
- * altına o kadar girer.
+ * aştı) yerinden oynamaz: çizimin üst kenarı çubukların altında kalır, uyarı kutusunun sığmayan alt
+ * kısmı ekranın altına taşar. Bölme yukarı kaysaydı çizim, öğrencinin değiştirdiğinin sonucunu
+ * gösterdiği anda çubukların altına girerdi (1280x800'de iki uyarıyla 64 px).
  */
 export interface PaneMeasure {
   /** Bölmenin o anki yüksekliği [px] (uyarılar dahil). */
@@ -29,8 +30,6 @@ export interface PaneMeasure {
 export interface PaneFit {
   /** Bölme yapışır: kalıcı kısmı çubukların altında ekrana sığıyor. */
   pinned: boolean;
-  /** Yapışık bölmenin üst kenarı [px]; bölme ekrandan uzunsa çubukların üstüne kayar. */
-  top: number;
   /** Bölmenin kalıcı kısmında çizimin dışında kalan yükseklik [px, yukarı yuvarlanmış]. */
   rest: number;
 }
@@ -40,6 +39,5 @@ export function paneFit(m: PaneMeasure): PaneFit {
   const rest = Math.max(0, Math.ceil(base - m.stage));
   // Yarım piksellik pay: CSS bütçesi ile ölçülen kutu yuvarlamada ayrışabilir.
   const pinned = m.readerTop + base + m.gap <= m.viewport + 0.5;
-  const top = Math.min(m.readerTop, m.viewport - m.gap - m.pane);
-  return { pinned, top, rest };
+  return { pinned, rest };
 }
