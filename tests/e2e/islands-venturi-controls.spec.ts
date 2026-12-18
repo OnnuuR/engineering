@@ -62,15 +62,15 @@ const snap = (fraction: number) => Math.round((fraction * A1_CM2) / A2_STEP) * A
 async function expectCanvasAndSlidersTogether(page: Page): Promise<void> {
   // Kaydırıcılar, görünümün parçası inmeden önce de sayfadadır; çizim alanı sonradan gelir.
   await expect(page.locator('[data-sim-stage]')).toBeVisible();
-  // Sıra: tuval, kontroller, sonra açıklama ve tablo.
+  // Ekrandaki sıra: tuval, kontroller, sonra açıklama ve tablo. Açıklama DOM'da çizimin bölmesindedir
+  // (geniş ekranda çizimin altında durur); telefonda stil onu kontrollerin altına indirir.
   const order = await page.evaluate(() => {
-    const follows = (a: string, b: string) => {
-      const first = document.querySelector(a);
-      const second = document.querySelector(b);
-      if (!first || !second) throw new Error(`${a} ya da ${b} yok`);
-      return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const top = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`${selector} yok`);
+      return element.getBoundingClientRect().top;
     };
-    return [follows('.stage', '.controls'), follows('.controls', '.legend'), follows('.controls', '.readout')];
+    return [top('.stage') < top('.controls'), top('.controls') < top('.legend'), top('.controls') < top('.readout')];
   });
   expect(order).toEqual([true, true, true]);
 
@@ -212,7 +212,9 @@ test.describe('hareket azaltılmış', () => {
 
     await throatSlider(page).fill('9');
     await expect(page.locator('.alerts')).toBeVisible();
-    expect(await page.locator('.view [aria-live]').count()).toBe(0);
+    // Görünümün kendi parçalarında canlı bölge yoktur. Geniş ekranda görev listesi de görünümün sağ
+    // sütunundadır; onun cevap geri bildirimi kendi canlı bölgesidir ve sayılmaz.
+    expect(await page.locator('.view [aria-live]').evaluateAll((nodes) => nodes.filter((node) => !node.closest('.challenges')).length)).toBe(0);
     await expect(status).toContainText('Boğazda vakum var.');
 
     await throatSlider(page).fill('5');

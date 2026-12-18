@@ -79,7 +79,9 @@ test('ipuçları ve hazır ayar açıklamaları kontrollerine bağlıdır', asyn
   await expect(page.getByLabel('Gerçek akışkan (difüzör kaybı)')).toHaveAccessibleDescription(/geri kazanılamaz/);
 
   // Tutamaç ekran okuyucuya kapalıdır; sürükleme ipucu herkesin kullanabildiği kaydırıcıyı da söyler.
-  await expect(page.locator('.toolbar')).toContainText('ya da aşağıdaki kaydırıcıyı kullan');
+  // Yön söylemez: kaydırıcı telefonda çizimin altında, geniş ekranda sağındadır.
+  await expect(page.locator('.toolbar')).toContainText('ya da kaydırıcıyı kullan');
+  await expect(page.locator('.toolbar')).not.toContainText('aşağıdaki');
 });
 
 test('telefonda laboratuvarın kontrolleri en az 44 px yüksekliğindedir', { tag: YALNIZ_MOBIL }, async ({ page }) => {
