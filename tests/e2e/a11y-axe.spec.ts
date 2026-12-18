@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, MOBIL, test, type Page } from './support/test';
-import { CONCEPTS, slider, submit, type ConceptFixture } from './support/concepts';
+import { CONCEPTS, FIXTURES, slider, submit, TEMPLATE_FIXTURE, type ConceptFixture } from './support/concepts';
 import { DOOR, openDoors } from './support/doors';
 
 /**
@@ -115,6 +115,14 @@ async function answerSomeWrong(page: Page): Promise<void> {
 /** Kalan bütün maddeleri cevaplar; sonuç ve "kendi cümlenle açıkla" bölümü görünür. */
 async function finishQuiz(page: Page): Promise<void> {
   await answerSomeWrong(page);
+  await answerTheRest(page);
+}
+
+/**
+ * `answerSomeWrong`tan sonra kalan maddeleri cevaplar. Ayrı tutulur ki yürüyüş, aradaki durumu
+ * (bir yanlış seçenek ve geçersiz bir sayı) aynı yüklemede tarayabilsin.
+ */
+async function answerTheRest(page: Page): Promise<void> {
   const items = quizItems(page);
   const count = await items.count();
   for (let index = 0; index < count; index++) {
@@ -165,10 +173,36 @@ async function enroll(page: Page, concept: ConceptFixture): Promise<void> {
  */
 async function openDueCard(page: Page): Promise<void> {
   // Tekrar sayfası için hangi kavramın kartlarının sorulduğu fark etmez.
-  await enroll(page, CONCEPTS[0]);
+  await enroll(page, FIXTURES[0]);
   await page.clock.setFixedTime(Date.now() + 2 * DAY);
   await page.goto(REVIEW);
   await expect(page.locator('.review .front')).toBeVisible();
+}
+
+/**
+ * Yürüyüşte her durum, ayrı bir test gibi ilk ziyaretten başlar: ilerleme (tahmin, açık kapılar,
+ * görevler) silinir; ardından `openGate` ya da `page.goto` sayfayı yeniden yükler. Önceki durumun
+ * kalıntısı (kavitasyon, seçili ön ayar) sonrakinin taramasını gizleyemez ya da bozamaz.
+ */
+async function forgetProgress(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+}
+
+/**
+ * Bir yürüyüşün taramalarını toplar: her ihlal, taranan durumun adıyla yazılır; yürüyüş sonunda
+ * `expect(found).toEqual([])` hepsini birden gösterir. İlk ihlal öteki durumların sonucunu gizlemez.
+ */
+function collector(page: Page) {
+  const found: string[] = [];
+  return {
+    found,
+    async scan(state: string): Promise<void> {
+      found.push(...(await violations(page)).map((violation) => `${state}: ${violation}`));
+    },
+  };
 }
 
 test.beforeEach(async ({ page }) => {
@@ -180,13 +214,16 @@ test.describe('statik sayfalar', () => {
   // Bilinmeyen adres 404 sayfasını getirir; o sayfa `dist/` içinde bir klasör değil, tek dosyadır.
   const STATIC = [...PAGES.filter((page) => !page.interactive).map((page) => page.path), '/boyle-bir-sayfa-yok/'];
 
-  for (const url of STATIC) {
-    test(`${url} ihlalsizdir`, { tag: MOBIL }, async ({ page }) => {
+  // Bir test her projede: sayfalar sırayla yüklenir, ihlaller adresiyle toplanır ve sonda denetlenir.
+  test('her statik sayfa ihlalsizdir', { tag: MOBIL }, async ({ page }) => {
+    const { found, scan } = collector(page);
+    for (const url of STATIC) {
       await page.goto(url);
-      await expect(page.locator('main h1')).toBeVisible();
-      expect(await violations(page)).toEqual([]);
-    });
-  }
+      await expect.soft(page.locator('main h1'), url).toBeVisible();
+      await scan(url);
+    }
+    expect(found).toEqual([]);
+  });
 
   test('etkileşimli her sayfanın durumları ayrıca taranır', () => {
     // Burada kırılıyorsa yeni bir etkileşimli sayfa eklenmiştir: kavram sayfasıysa fikstürünü
@@ -197,38 +234,44 @@ test.describe('statik sayfalar', () => {
   });
 });
 
+/**
+ * İçeriğe bağlı durumlar, kavram başına bir yürüyüş: masaüstünde her kavram, telefonda FIXTURES.
+ * Şablonun durumları (formül vurgusu, "Sıra sende", quiz ara durumu, kart ekleme) içerikten
+ * bağımsızdır; aşağıda TEMPLATE_FIXTURE'da yürünür.
+ */
 for (const concept of CONCEPTS) {
-  test.describe(`kavram sayfası: ${concept.key}`, { tag: MOBIL }, () => {
-    test('tahmin kapısı kapalıyken ihlalsizdir; Derinleş kapıları kapalıyken de', async ({ page }) => {
+  const tag = FIXTURES.includes(concept) ? [MOBIL] : [];
+  test.describe(`kavram sayfası: ${concept.key}`, { tag }, () => {
+    test('kapılar, yanlış tahmin, simülasyonun uç durumları, görev ipucu ve biten quiz ihlalsizdir', async ({ page }) => {
+      test.setTimeout(120_000);
+      const { found, scan } = collector(page);
+
       await page.goto(concept.url);
       // Öğrencinin ilk gördüğü sayfa: kapılar kapalı, yalnızca özetleri (başlık ve tanıtım satırı) taranır.
       await expect(page.locator('.lab canvas')).toBeAttached();
       await expect(page.locator('.quiz')).toBeVisible();
       await expect(page.locator(`${DOOR}[open]`)).toHaveCount(0);
-      expect(await violations(page), 'kapılar kapalı').toEqual([]);
+      await scan('kapılar kapalı');
 
       await conceptReady(page);
       await expect(page.locator('.gate')).not.toHaveClass(/answered/);
-      expect(await violations(page), 'kapılar açık').toEqual([]);
-    });
+      await scan('kapılar açık');
 
-    test('yanlış tahminden sonra ihlalsizdir', async ({ page }) => {
+      await forgetProgress(page);
       await openGate(page, concept, concept.gate.wrong);
       await expect(page.locator('.gate .option.wrong')).toHaveCount(1);
       await expect(page.locator('.gate .option.correct')).toHaveCount(1);
-      expect(await violations(page)).toEqual([]);
-    });
+      await scan('yanlış tahminden sonra');
 
-    // Simülasyona özgü durumlar: uyarıların açıldığı uçlar.
-    for (const state of concept.states) {
-      test(`${state.name} ihlalsizdir`, async ({ page }) => {
+      // Simülasyona özgü durumlar: uyarıların açıldığı uçlar. Her biri yeniden yüklenen sayfada.
+      for (const state of concept.states) {
+        await forgetProgress(page);
         await openGate(page, concept);
         await state.reach(page);
-        expect(await violations(page)).toEqual([]);
-      });
-    }
+        await scan(state.name);
+      }
 
-    test('görev sorusu cevaplanmış ve ipucu açıkken ihlalsizdir', async ({ page }) => {
+      await forgetProgress(page);
       await openGate(page, concept);
       const ask = page.locator('.challenges .ask').first();
       await ask.locator('.chip').first().click();
@@ -237,64 +280,75 @@ for (const concept of CONCEPTS) {
       const hint = page.locator('.challenges .hint-toggle').first();
       await hint.click();
       await expect(hint).toHaveAttribute('aria-expanded', 'true');
-      expect(await violations(page)).toEqual([]);
-    });
+      await scan('görev sorusu cevaplanmış ve ipucu açıkken');
 
-    test('formülde bir terim vurgulanmışken ihlalsizdir', async ({ page }) => {
-      await openGate(page, concept);
-      const toggle = page.locator('[data-hl-toggle]').first();
-      await toggle.click();
-      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-      expect(await violations(page)).toEqual([]);
-    });
-
-    test('"Sıra sende": yanlış, geçersiz ve gösterilmiş cevaplarla ihlalsizdir', async ({ page }) => {
-      await page.goto(concept.url);
-      await conceptReady(page);
-      const fields = fadedFields(page);
-      // Üç durum: gösterilmiş cevap, sayı olmayan cevap, ipucu açık yanlış cevap. Son ikisi aynı
-      // alanda sırayla sınanır; iki alanlı sayfa da üçünü taşır.
-      await expect(fields).toHaveCount(concept.fadedFields);
-      expect(concept.fadedFields).toBeGreaterThanOrEqual(2);
-
-      // Birinci alan: iki yanlış denemeden sonra cevap gösterilir.
-      const first = fields.first();
-      await submit(first.locator('input'), '0');
-      await expect(first.locator('input')).toHaveAttribute('aria-invalid', 'true');
-      await first.locator('input').press('Enter');
-      await first.locator('.helpers .link').last().click();
-      await expect(first.locator('input')).toHaveAttribute('readonly', '');
-
-      // Son alan: önce sayı olmayan cevap, sonra ipucu açıkken yanlış cevap.
-      const last = fields.last();
-      await submit(last.locator('input'), 'abc');
-      await expect(last.locator('input')).toHaveAttribute('aria-invalid', 'true');
-      expect(await violations(page)).toEqual([]);
-      await submit(last.locator('input'), '0');
-      await last.locator('.helpers .link').first().click();
-      await expect(last.locator('.hint')).toBeVisible();
-      await expect(page.locator('.faded input[aria-invalid="true"]')).toHaveCount(1);
-      expect(await violations(page)).toEqual([]);
-    });
-
-    test('quiz: bir yanlış seçenek ve geçersiz bir sayıyla ihlalsizdir', async ({ page }) => {
-      await openGate(page, concept);
-      await answerSomeWrong(page);
-      expect(await violations(page)).toEqual([]);
-    });
-
-    test('quiz bitince ihlalsizdir', async ({ page }) => {
+      await forgetProgress(page);
       await openGate(page, concept);
       await finishQuiz(page);
-      expect(await violations(page)).toEqual([]);
-    });
+      await scan('quiz bitince');
 
-    test('kartlar tekrar kuyruğuna eklenince ihlalsizdir', async ({ page }) => {
-      await enroll(page, concept);
-      expect(await violations(page)).toEqual([]);
+      expect(found).toEqual([]);
     });
   });
 }
+
+test.describe(`şablonun durumları: ${TEMPLATE_FIXTURE.key}`, { tag: MOBIL }, () => {
+  const concept = TEMPLATE_FIXTURE;
+
+  test('"Sıra sende" cevapları, formül vurgusu, quizin ara durumu ve kart ekleme ihlalsizdir', async ({ page }) => {
+    test.setTimeout(120_000);
+    const { found, scan } = collector(page);
+
+    await page.goto(concept.url);
+    await conceptReady(page);
+    const fields = fadedFields(page);
+    // Üç durum: gösterilmiş cevap, sayı olmayan cevap, ipucu açık yanlış cevap. Son ikisi aynı
+    // alanda sırayla sınanır; iki alanlı sayfa da üçünü taşır.
+    await expect(fields).toHaveCount(concept.fadedFields);
+    expect(concept.fadedFields).toBeGreaterThanOrEqual(2);
+
+    // Birinci alan: iki yanlış denemeden sonra cevap gösterilir.
+    const first = fields.first();
+    await submit(first.locator('input'), '0');
+    await expect(first.locator('input')).toHaveAttribute('aria-invalid', 'true');
+    await first.locator('input').press('Enter');
+    await first.locator('.helpers .link').last().click();
+    await expect(first.locator('input')).toHaveAttribute('readonly', '');
+
+    // Son alan: önce sayı olmayan cevap, sonra ipucu açıkken yanlış cevap.
+    const last = fields.last();
+    await submit(last.locator('input'), 'abc');
+    await expect(last.locator('input')).toHaveAttribute('aria-invalid', 'true');
+    await scan('"Sıra sende": gösterilmiş ve geçersiz cevap');
+    await submit(last.locator('input'), '0');
+    await last.locator('.helpers .link').first().click();
+    await expect(last.locator('.hint')).toBeVisible();
+    await expect(page.locator('.faded input[aria-invalid="true"]')).toHaveCount(1);
+    await scan('"Sıra sende": ipucu açıkken yanlış cevap');
+
+    await forgetProgress(page);
+    await openGate(page, concept);
+    const toggle = page.locator('[data-hl-toggle]').first();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await scan('formülde bir terim vurgulanmışken');
+
+    // Quizin ara durumu, ayrı bir testteki gibi tahminden hemen sonra kurulur; kart ekleme aynı
+    // akışın devamıdır (`enroll` de tahmin, quiz ve ekleme düğmesidir).
+    await forgetProgress(page);
+    await openGate(page, concept);
+    await answerSomeWrong(page);
+    await scan('quiz: bir yanlış seçenek ve geçersiz bir sayı');
+    await answerTheRest(page);
+    const button = page.locator('.quiz .enroll button');
+    await expect(button).toBeEnabled();
+    await button.click();
+    await expect(page.locator('.quiz .enroll .ok-text')).toBeVisible();
+    await scan('kartlar tekrar kuyruğuna eklenince');
+
+    expect(found).toEqual([]);
+  });
+});
 
 test.describe('tekrar sayfası', { tag: MOBIL }, () => {
   test('kuyruk boşken ihlalsizdir', async ({ page }) => {
@@ -303,16 +357,14 @@ test.describe('tekrar sayfası', { tag: MOBIL }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
-  test('kartın ön yüzünde ihlalsizdir', async ({ page }) => {
+  test('kartın ön ve arka yüzünde ihlalsizdir', async ({ page }) => {
+    const { found, scan } = collector(page);
     await openDueCard(page);
-    expect(await violations(page)).toEqual([]);
-  });
-
-  test('kartın arka yüzünde ihlalsizdir', async ({ page }) => {
-    await openDueCard(page);
+    await scan('ön yüz');
     await page.getByRole('button', { name: 'Cevabı göster' }).click();
     await expect(page.locator('.review .back')).toBeVisible();
     await expect(page.locator('.review .grades .grade')).not.toHaveCount(0);
-    expect(await violations(page)).toEqual([]);
+    await scan('arka yüz');
+    expect(found).toEqual([]);
   });
 });
