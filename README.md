@@ -45,7 +45,7 @@ Geliştirme sunucusu `http://localhost:4321` adresinde açılır. Servis çalı�
 | `pnpm test` | Birim testleri (Vitest, `tests/unit`) |
 | `pnpm test:dist` | Derleme testleri: derlenmiş `dist/` sayfalarını ve gerçek içerik koleksiyonunu okur (Vitest, `tests/build`; önce `pnpm build`) |
 | `pnpm test:e2e` | Uçtan uca testler (Playwright, `tests/e2e`; önce `pnpm build`) |
-| `pnpm test:budget` | Listelenen uçtan uca testleri proje ve dosya başına sayar; bütçeyi aşan ya da test atlayan spec dosyası hata verir (tarayıcı istemez) |
+| `pnpm test:budget` | Listelenen uçtan uca testleri proje ve dosya başına sayar; bütçeyi aşan ya da test atlayan spec dosyası hata verir (tarayıcı istemez, `pnpm build` sonrası koşar: liste `dist/` okur) |
 | `pnpm verify` | check + test + build + test:dist + test:budget |
 | `pnpm icons` | `public/icons/` altındaki simgeleri yeniden üretir |
 | `pnpm reserve` | Adalar için ayrılan yükseklikleri derlenmiş kavram sayfalarında ölçer ve `src/data/island-reserve.json` dosyasına yazar (önce `pnpm build`; çıktı depoya eklenir) |
@@ -87,7 +87,7 @@ Derleme testleri `dist/` yoksa ya da kaynaktan eskiyse hiçbir test koşmadan, n
 
 Yeni bir uçtan uca test yazarken önce bunun derleme ya da birim testi olup olamayacağına, sonra var olan bir testin adımı olup olamayacağına bak; aynı kurulumu yineleyen ikinci bir test yazma.
 
-**Bütçe.** Listelenen uçtan uca test sayısının bir üst sınırı vardır; sayı yalnızca `scripts/test-budget.mjs` içinde (`BUDGET`) yazılır. `pnpm test:budget` listeyi proje ve dosya başına yazar ve sınır aşılırsa ya da bir spec dosyası `test.skip(`, `test.fixme(` veya `.only(` taşıyorsa hata verir; CI'ın denetim işinde koşar. Hiçbir test atlanmaz, kapatılmaz ya da karantinaya alınmaz. Sınırı aşan değişiklik ya denetimi var olan bir teste ya da daha ucuz bir katmana taşır ya da sınırı aynı değişiklikte, gerekçesiyle yükseltir. Bugün yeni bir kavram sayfası kendiliğinden 8, yeni bir simülasyonu taşıyan ilk sayfa 9 test ekler (ADR-0004, "Sonuçlar").
+**Bütçe.** Listelenen uçtan uca test sayısının bir üst sınırı vardır; sayı yalnızca `scripts/test-budget.mjs` içinde (`BUDGET`) yazılır. `pnpm test:budget` listeyi proje ve dosya başına yazar ve sınır aşılırsa ya da bir spec dosyası `test.skip(`, `test.fixme(` veya `.only(` taşıyorsa hata verir; CI'ın denetim işinde derlemeden sonra koşar (erişilebilirlik taramasının listesi `dist/` okur). Hiçbir test atlanmaz, kapatılmaz ya da karantinaya alınmaz. Sınırı aşan değişiklik ya denetimi var olan bir teste ya da daha ucuz bir katmana taşır ya da sınırı aynı değişiklikte, gerekçesiyle yükseltir. Bugün yeni bir kavram sayfası kendiliğinden 8, yeni bir simülasyonu taşıyan ilk sayfa 9 test ekler (ADR-0004, "Sonuçlar").
 
 **Yazı tipi ve metin aralığı.** Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: senaryolar genişletilmiş metin aralığıyla da koşar. Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır. Stili teste kendin ekleme, `tests/e2e/support/wide-text.ts` içindeki iki yardımcıyı kullan: `applyWideText(page)` metin aralığını genişletir, `enlargeText(page, yüzde)` yazıyı büyütür. İkisi de stil sayfaya uygulanana dek bekler. Hareket azaltılmışken site her stil değişikliğini bir karelik geçişe çevirir; stili ekleyip hemen ölçen test kimi koşuda eski yerleşimi ölçer.
 

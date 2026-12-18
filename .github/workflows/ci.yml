@@ -40,12 +40,6 @@ jobs:
       - name: Birim testleri
         run: pnpm test
 
-      # Listelenen uçtan uca testleri proje ve dosya başına yazar; bütçeyi (scripts/test-budget.mjs,
-      # BUDGET) aşan ya da test atlayan (`test.skip(`, `test.fixme(`, `.only(`) değişiklik burada kırılır.
-      # Tarayıcı ve derleme istemez: yalnızca listeyi okur (ADR-0004).
-      - name: Uçtan uca test bütçesi
-        run: pnpm test:budget
-
       - name: Derle (içerik doğrulaması dahil)
         run: pnpm build
 
@@ -53,6 +47,13 @@ jobs:
       # sonra koşar; dist/ yoksa ya da kaynaktan eskiyse boş geçmez, açık bir iletiyle düşer.
       - name: Derleme testleri
         run: pnpm test:dist
+
+      # Listelenen uçtan uca testleri proje ve dosya başına yazar; bütçeyi (scripts/test-budget.mjs,
+      # BUDGET) aşan ya da test atlayan (`test.skip(`, `test.fixme(`, `.only(`) değişiklik burada kırılır.
+      # Tarayıcı istemez, ama derlemeden sonra koşar: erişilebilirlik taramasının spec dosyası taranacak
+      # sayfaları liste sırasında dist/ altından okur; dist/ yoksa liste kurulamaz (ADR-0004).
+      - name: Uçtan uca test bütçesi
+        run: pnpm test:budget
 
   # Uçtan uca testler iki parçaya bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda
   # koşar. Parçalar testleri sayıca eşit dağıtır (`fullyParallel`); biri kırılınca öbürleri kesilmez,
