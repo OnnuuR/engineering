@@ -1,12 +1,12 @@
 import { expect, MOBIL, test, type Page } from './support/test';
-import { CONCEPTS, islandsSettled, quizOf, seedStorage, stickyBottom, TEMPLATE_FIXTURE, type ConceptFixture } from './support/concepts';
+import { islandsSettled, quizOf, seedStorage, stickyBottom, TEMPLATE_FIXTURE, type ConceptFixture } from './support/concepts';
 import { DOOR } from './support/doors';
 import { conceptTime } from './support/reading-time';
 
 /**
  * Kavram sayfasının iki katmanı: her zaman açık çekirdek ve kapalı başlayan Derinleş kapıları.
  * Kapıların davranışı şablondan ve sayfa betiğinden (`src/scripts/doors.ts`) gelir; şablon
- * fikstüründe (TEMPLATE_FIXTURE) sınanır. Sayfaya özgü süreler her kavram sayfasında sınanır.
+ * fikstüründe (TEMPLATE_FIXTURE) sınanır. Sayfaya özgü süreler derlenmiş HTML'de sınanır (tests/build).
  * Kapı içeriğinin kendisi (kartlar, "Sıra sende"…) kendi testlerinde, kapılar açıkken sınanır.
  */
 
@@ -96,19 +96,8 @@ async function expectReadingTimes(page: Page, concept: ConceptFixture): Promise<
   expect(jsonLd.timeRequired, concept.key).toBe(`PT${time.core.minutes}M`);
 }
 
-// Süreler her sayfanın kendi içeriğinden hesaplanır: her kavram sayfasında, betik çalışmadan sınanır.
-// Kapıların davranışı şablondandır; aşağıda tek fikstürde sınanır.
-test.describe('JavaScript kapalıyken', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('her kavram sayfası içerikten hesaplanan süreleri yazar', async ({ page }) => {
-    for (const concept of CONCEPTS) {
-      await page.goto(concept.url);
-      await expectReadingTimes(page, concept);
-    }
-  });
-});
-
+// Süreler her sayfanın kendi içeriğinden hesaplanır; derlenmiş HTML'de, her kavram sayfasında sınanır
+// (tests/build/dist.test.ts). Kapıların davranışı şablondandır; aşağıda tek fikstürde, canlanan sayfada.
 {
   const concept = TEMPLATE_FIXTURE;
   test(
