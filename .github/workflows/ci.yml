@@ -40,6 +40,12 @@ jobs:
       - name: Birim testleri
         run: pnpm test
 
+      # Listelenen uçtan uca testleri proje ve dosya başına yazar; bütçeyi (scripts/test-budget.mjs,
+      # BUDGET) aşan ya da test atlayan (`test.skip(`, `test.fixme(`, `.only(`) değişiklik burada kırılır.
+      # Tarayıcı ve derleme istemez: yalnızca listeyi okur (ADR-0004).
+      - name: Uçtan uca test bütçesi
+        run: pnpm test:budget
+
       - name: Derle (içerik doğrulaması dahil)
         run: pnpm build
 
@@ -48,18 +54,21 @@ jobs:
       - name: Derleme testleri
         run: pnpm test:dist
 
-  # Uçtan uca testler tek işte 11 dakikayı bulmuştu ve her yeni sayfayla uzuyor. Üç parçaya
-  # bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda koşar. Parçalar testleri
-  # sayıca eşit dağıtır (`fullyParallel`); biri kırılınca öbürleri kesilmez, hepsinin sonucu görünür.
+  # Uçtan uca testler iki parçaya bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda
+  # koşar. Parçalar testleri sayıca eşit dağıtır (`fullyParallel`); biri kırılınca öbürleri kesilmez,
+  # hepsinin sonucu görünür. Her parça kurulum, derleme ve tarayıcı kurulumu için yaklaşık bir dakikalık
+  # sabit bedel öder; bu yüzden parça sayısı test süresine göre seçilir, alışkanlıkla artırılmaz.
+  # Kural: bir parçanın "Uçtan uca testler" adımı yaklaşık 240 saniyeyi geçince bir parça eklenir
+  # (aşağıdaki `shard` listesi ve iki yerdeki `/2`). Bütçe ve gerekçe: docs/adr/0004-test-butcesi.md.
   e2e:
-    name: Uçtan uca testler (${{ matrix.shard }}/3)
+    name: Uçtan uca testler (${{ matrix.shard }}/2)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7
 
@@ -81,7 +90,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Uçtan uca testler
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/3
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/2
 
       # Başarısız denemenin ekran görüntüsü ve yeniden denemenin izi (playwright.config.ts).
       # İptal edilmeyen her koşuda çalışır; testler çıktı bırakmadıysa (hepsi ilk denemede
