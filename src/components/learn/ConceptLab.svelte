@@ -302,9 +302,24 @@
     };
   });
 
-  /** CSS'in geniş yerleşimi seçip seçmediği (bkz. `wide`). */
+  /**
+   * CSS'in geniş yerleşimi seçip seçmediği (bkz. `wide`). Eşik geçilince görev listesi yer değiştirir
+   * (yeniden kurulur); odak listedeyse aynı sıradaki öğeye geri verilir ve öğe ekrana getirilir.
+   */
   function readWide(bench: HTMLElement): void {
-    wide = getComputedStyle(bench).getPropertyValue('--lab-wide').trim() === '1';
+    const next = getComputedStyle(bench).getPropertyValue('--lab-wide').trim() === '1';
+    if (next === wide) return;
+    const list = bench.closest('.lab')?.querySelector('.challenges');
+    const focused = document.activeElement;
+    const index = list && focused && list.contains(focused) ? [...list.querySelectorAll(FOCUSABLE)].indexOf(focused) : -1;
+    wide = next;
+    if (index < 0) return;
+    void tick().then(() => {
+      const target = bench.closest('.lab')?.querySelectorAll<HTMLElement>(`.challenges :is(${FOCUSABLE})`)[index];
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
   }
 
   $effect(() => {
@@ -422,6 +437,7 @@
       {learnerDriven}
       active={touched && !demoRunning}
       invite={demoEnded}
+      oninvited={() => (demoEnded = false)}
       onstatus={(line) => (taskLine = line)}
       bind:hintsOpen
     />

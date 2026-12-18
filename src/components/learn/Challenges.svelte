@@ -25,6 +25,11 @@
      */
     invite: boolean;
     /**
+     * İşaret başladı. Laboratuvar `invite`'ı indirir: liste geniş ekran eşiğinde yeniden kurulunca
+     * işaret baştan oynamaz.
+     */
+    oninvited?: () => void;
+    /**
      * Çizimin yanında gösterilecek kısa satır değişti: o anki hedef, "tamamlandı" iletisi ya da
      * görevlere işaret. Görev listesi tezgâhın altındadır; kaydırıcıyı oynatan öğrenci onu göremez.
      */
@@ -43,6 +48,7 @@
     active,
     learnerDriven,
     invite,
+    oninvited,
     onstatus,
     hintsOpen = $bindable({}),
   }: Props = $props();
@@ -118,6 +124,7 @@
   $effect(() => {
     if (!invite || untrack(() => completed.length) > 0) return;
     inviting = true;
+    untrack(() => oninvited?.());
     inviteTimer = setTimeout(() => (inviting = false), DONE_NOTICE_MS);
   });
 
