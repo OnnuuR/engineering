@@ -327,6 +327,10 @@
    * kendi boyudur: çizimin boyu, açıklama ve o an görünen uyarılar. Kısa ekranda (1280x600)
    * bölme yapışmaz, sayfa ile birlikte kayar.
    *
+   * Aynı ölçümle araç satırının bölmenin üst kenarına uzaklığı tezgâha yazılır (`--toolbar-reach`):
+   * satırdaki bir düğmeye klavyeyle aşağıdan (Shift+Tab) gelen tarayıcı onu çubukların altına
+   * oturtur, çizim de satırın üstünde çubukların altında kalırdı. Kaydırma payı çizimi de gösterir.
+   *
    * Uyarılar sürüklerken çıkıp kaybolur ve bölmenin boyunu değiştirir. Sürükleme (basılı işaretçi)
    * sürerken karar değişmez: bölme parmağın altından kayıp gitmesin; işaretçi bırakılınca yeniden
    * ölçülür.
@@ -335,15 +339,19 @@
     const bench = benchEl;
     if (!wide || !viewSettled || !bench) {
       pinned = false;
+      bench?.style.removeProperty('--toolbar-reach');
       return;
     }
     const pane = bench.querySelector<HTMLElement>('[data-sim-pane]');
     if (!pane) return;
+    const toolbar = pane.querySelector('[data-sim-toolbar]');
     let pressed = false;
     const update = () => {
+      const box = pane.getBoundingClientRect();
+      if (toolbar) bench.style.setProperty('--toolbar-reach', `${Math.round(toolbar.getBoundingClientRect().top - box.top)}px`);
       if (pressed) return;
       const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      pinned = top + pane.getBoundingClientRect().height + PANE_BOTTOM_GAP_PX <= window.innerHeight;
+      pinned = top + box.height + PANE_BOTTOM_GAP_PX <= window.innerHeight;
     };
     const release = () => {
       pressed = false;
@@ -607,6 +615,11 @@
           var(--stage-max),
           calc(100svh - var(--sticky-height, var(--header-sticky)) - 0.5rem - 0.75rem - 2.75rem - 1rem)
         );
+      }
+
+      /* Araç satırındaki düğmeye klavyeyle gelinince çizim de görünür (`--toolbar-reach`, betik ölçer). */
+      .bench :global([data-sim-pane] [data-sim-toolbar] :is(a[href], button)) {
+        scroll-margin-top: var(--toolbar-reach, 0px);
       }
 
       /* Yalnızca sığarsa yapışır (`pinned`, betik ölçer). Üst kenar sayfanın kaydırma payıyla aynıdır. */
