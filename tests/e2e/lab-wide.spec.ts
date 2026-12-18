@@ -71,6 +71,13 @@ for (const { view: sim, concept } of SIMS) {
       };
     }, stage);
     expect(columns).toEqual({ rightOfStage: true, stacked: true });
+    // Tablolar sütunlarına bakar (`@container`, kap `[data-sim-readout]`): 19-22rem'lik sütunda dar düzene
+    // geçer, yana taşmaz. Kap kuralını unutan görünümde tablo ekrana göre geniş kalır ve sütundan taşar.
+    const overflow = await page
+      .locator('.lab [data-sim-readout]')
+      .evaluateAll((readouts) => readouts.map((readout) => readout.scrollWidth - readout.clientWidth));
+    expect(overflow.length).toBeGreaterThan(0);
+    expect(overflow, 'tablonun sütundan taşan genişliği [px]').toEqual(overflow.map(() => 0));
 
     // Son görev ekranın altındayken çizim çubukların hemen altında ve bütünüyle ekrandadır.
     await page
@@ -111,7 +118,7 @@ for (const { view: sim, concept } of SIMS) {
 
 {
   const concept = TEMPLATE_FIXTURE;
-  test(`${concept.key}: quizdeyken yenilenen sayfada okunan satır ilk boyamadan yerleşime dek yerinden oynamaz`, { tag: MOBIL }, async ({
+  test(`${concept.key}: yenilenen sayfada okunan satır ilk boyamadan yerleşime dek yerinden oynamaz (quiz; açık kapı, hareket azaltılmış)`, { tag: MOBIL }, async ({
     page,
     isMobile,
   }) => {
@@ -139,30 +146,51 @@ for (const { view: sim, concept } of SIMS) {
       };
       requestAnimationFrame(frame);
     });
+    const ready = async (): Promise<void> => {
+      await expect(page.locator('.quiz-slot[data-ready]')).toBeAttached();
+      await expect(page.locator('.lab-slot[data-settled]')).toBeAttached();
+    };
+
+    /** Okunan öğe ekrandaki yerindeyken sayfayı yeniler; kaymayı ve yenilemeden önceki yerine uzaklığı sınar. */
+    const reloadKeeps = async (anchor: string, what: string): Promise<void> => {
+      await page.evaluate((selector) => sessionStorage.setItem('anchor', selector), anchor);
+      await scrollSettled(page);
+      const before = (await boxOf(page, anchor)).top;
+      await page.reload();
+      await ready();
+      // Bırakmanın ardından laboratuvar bir kare daha yerleşir; yükleme sonundaki geri yükleme de geçsin.
+      await page.waitForTimeout(500);
+      const samples = await page.evaluate(() => (window as unknown as { __samples: number[] }).__samples);
+      expect(samples.length, what).toBeGreaterThan(10);
+      const settled = samples.at(-1)!;
+      const drift = Math.max(...samples.map((top) => Math.abs(top - settled)));
+      // Ölçülen kayma 0,1-2 px; sınır 4 px. Bekletme olmasaydı yüzlerce piksel olurdu.
+      expect(drift, `${what}: ilk kare ${samples[0]} px, son ${settled} px, ${samples.length} kare`).toBeLessThanOrEqual(4);
+      expect(Math.abs(settled - before), `${what}: yenilemeden önce ${before} px, sonra ${settled} px`).toBeLessThanOrEqual(4);
+    };
 
     await page.goto(concept.url);
-    await expect(page.locator('.quiz-slot[data-ready]')).toBeAttached();
-    await expect(page.locator('.lab-slot[data-settled]')).toBeAttached();
+    await ready();
     // Quizin başlığı ekranın üst kısmında: laboratuvarın yuvası okurun üstündedir.
     await page.evaluate(() => {
       const heading = document.querySelector('#quiz-baslik')!;
       window.scrollBy({ top: heading.getBoundingClientRect().top - 270, behavior: 'instant' });
-      sessionStorage.setItem('anchor', '#quiz-baslik');
     });
-    await scrollSettled(page);
-    const before = (await boxOf(page, '#quiz-baslik')).top;
+    await reloadKeeps('#quiz-baslik', 'quiz');
 
-    await page.reload();
-    await expect(page.locator('.quiz-slot[data-ready]')).toBeAttached();
-    await expect(page.locator('.lab-slot[data-settled]')).toBeAttached();
-    // Bırakmanın ardından laboratuvar bir kare daha yerleşir; yükleme sonundaki geri yükleme de geçsin.
-    await page.waitForTimeout(500);
-    const samples = await page.evaluate(() => (window as unknown as { __samples: number[] }).__samples);
-    expect(samples.length).toBeGreaterThan(10);
-    const settled = samples.at(-1)!;
-    const drift = Math.max(...samples.map((top) => Math.abs(top - settled)));
-    // Ölçülen kayma 0,1-2 px; sınır 4 px. Bekletme olmasaydı yüzlerce piksel olurdu.
-    expect(drift, `ilk kare ${samples[0]} px, son ${settled} px, ${samples.length} kare`).toBeLessThanOrEqual(4);
-    expect(Math.abs(settled - before), `yenilemeden önce ${before} px, sonra ${settled} px`).toBeLessThanOrEqual(4);
+    // Hareket azaltılmış, "Gerçek dünya" kapısı açık, son kart ekranın altında: görevin açtığı kart
+    // ("Görevde gördün") ve kapı yenilemede yeniden açılır, iki yuva da okurun üstündedir. Hareket
+    // azaltılınca geçişler kapalıdır (global.css); kısaltılmış geçişler yükte bu satırı 20-170 px
+    // kaydırıyordu (geçişlerin kapalılığını derleme testi her koşuda sınar, tests/build/styles.test.ts).
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#uygulamalar > summary').click();
+    await expect(page.locator(`[data-application="${concept.unlock.card}"]`)).toHaveClass(/is-unlocked/);
+    const lastCard = await page.evaluate(() => {
+      const card = [...document.querySelectorAll('#uygulamalar [data-application]')].at(-1)!;
+      window.scrollBy({ top: card.getBoundingClientRect().bottom - (window.innerHeight - 40), behavior: 'instant' });
+      return `#${card.id}`;
+    });
+    await reloadKeeps(lastCard, 'açık kapı');
+    await expect(page.locator('#uygulamalar')).toHaveAttribute('open', '');
   });
 }
