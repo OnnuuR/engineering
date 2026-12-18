@@ -14,7 +14,7 @@ Tarih: 2026-11-30. Durum: kabul edildi.
 | --- | --- |
 | Vurgulanan terimler | Site genelinde tek tür sözlüğü (`src/lib/sim/terms.ts`); her simülasyon çiziminin gösterebildiği türleri ve o sayfadaki adlarını bildirir (`SimDefinition.highlights`) |
 | Modelin geçerliliği | `SimDefinition.validity`: bayrak kimlikleri, etkilenen büyüklükler ve not metni. İsteğe bağlı; yoksa model her durumda geçerlidir |
-| Adalar için ayrılan yükseklik | Sabit genişlik merdiveni (11 kademe), kavram başına ölçülmüş değerler (`src/data/island-reserve.json`), `pnpm reserve`; 320-800 px'te iki yazı tipinde ±%15 sözleşmesi, `pnpm reserve --check` |
+| Adalar için ayrılan yükseklik | Sabit genişlik merdiveni (11 kademe), kavram başına ölçülmüş değerler (`src/data/island-reserve.json`), `pnpm reserve`; 320-800 px'te iki yazı tipinde ±%15 sözleşmesi, `pnpm reserve --check`. Sonradan: 12 kademe (960 px eklendi), süpürme 1440 px'e dek (ADR-0005) |
 | Görünümlerin ortak kabuğu | `src/components/sims/shared/`: araç çubuğu, sürükleme tutamacı, tuval yardımcıları. Görünüm kaydı `views.ts` içinde, simülasyon kayıt defterinden ayrı |
 | Durağan sahnenin çizimi | Canvas 2D, çizim döngüsü yok: durum değişince tek kare |
 | Uçtan uca testler | Kavram başına bir fikstür (`tests/e2e/support/concepts.ts`); ortak testler fikstür listesinde döner |
