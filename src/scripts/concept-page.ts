@@ -1,3 +1,4 @@
+import { keepRestoredScroll, releaseHoldsLater } from '@/lib/layout/hold';
 import { formatById } from '@/lib/sim/display';
 import {
   initSim,
@@ -24,6 +25,7 @@ import { initDoors } from './doors';
  * - görevlerle açılan kartlar (`[data-application]`)
  * - içindekiler şeridinin taşan kenarları (`.toc ul`)
  * - derinleş kapıları (`details[data-door]`, bkz. `doors.ts`)
+ * - adaların yuvaları (`[data-hold]`): ada hazır olmasa da en geç 5 s sonra bırakılır (`hold.ts`)
  *
  * Sayfa JavaScript'siz de okunur: değerler derleme anında yazılmıştır.
  */
@@ -231,5 +233,8 @@ const root = document.querySelector<HTMLElement>('[data-concept-root]');
 if (root) {
   // Önce kapılar (kayıt, bağlantılar, yazdırma); yenilemede kapıları sayfadaki satır içi betik zaten açtı.
   initDoors(root);
+  // Önce: başlatma bir hatayla yarıda kalsa da yuvalar kırpılı kalmaz.
+  releaseHoldsLater(root);
+  keepRestoredScroll();
   start(root);
 }

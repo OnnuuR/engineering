@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import { releaseHoldAfterFrames } from '@/lib/layout/hold';
   import { isWithinTolerance, joinValue, parseUserNumber } from '@/lib/format';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { formatById, formatQuantity, liveTokens, tokenize } from '@/lib/sim/display';
@@ -161,6 +162,9 @@
     selfExplain = text;
     updateProgress(conceptId, { selfExplain: text.trim() || undefined });
   }
+
+  // Quiz yerleşti: sayfadaki yuvası bırakılır (`releaseHold`); o ana dek ayrılan yükseklikte durur.
+  onMount(() => releaseHoldAfterFrames(root));
 
   $effect(() => {
     if (!root || near) return;

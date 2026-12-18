@@ -10,7 +10,7 @@ export interface IslandReserve {
 // Dosyayı `pnpm reserve` yazar (scripts/measure-reserve.mjs); elle düzenlenmez.
 const measured = new Map<string, IslandReserve>(Object.entries(data.concepts));
 
-/** Kavramın ölçülmüş değerleri; ölçülmemişse `null` (ayrılan yer 0 olur, testler uyarır). */
+/** Kavramın ölçülmüş değerleri; ölçülmemişse `null` (yuva tutulmaz, yüksekliği `auto`dur; testler uyarır). */
 export function reserveFor(canonicalId: string): IslandReserve | null {
   return measured.get(canonicalId) ?? null;
 }

@@ -2,6 +2,7 @@
   import { onDestroy, onMount, tick } from 'svelte';
   import { stageVars, type StageBox } from '@/components/sims/stage';
   import { STAGES, VIEWS } from '@/components/sims/views';
+  import { releaseHoldAfterFrames } from '@/lib/layout/hold';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { startDemo, type DemoRun } from '@/lib/sim/demo';
   import { initSim, setParams, simDemoPending, simGateOpen, simUserAction } from '@/lib/sim/store';
@@ -374,7 +375,14 @@
 
   onMount(() => {
     const settled = viewPromise.then(tick, tick);
-    void settled.then(() => (viewSettled = true));
+    // Görünüm yerleşince (inemediyse hata iletisiyle) sayfadaki yuva bırakılır (`releaseHold`): o ana
+    // dek laboratuvar ayrılan yükseklikte kırpılı durur, canlanırken sayfanın geri kalanını oynatmaz.
+    void settled
+      .then(() => {
+        viewSettled = true;
+        return tick();
+      })
+      .then(() => releaseHoldAfterFrames(benchEl));
     return keepHashTarget(settled);
   });
 

@@ -58,11 +58,11 @@ describe('adalar için ayrılan yer', () => {
 
   it('şablonda ilkinden sonraki her kademe için bir medya sorgusu vardır; fazlası yoktur', async () => {
     const template = await readFile(TEMPLATE, 'utf8');
-    const selected = [...template.matchAll(/--reserve: var\(--reserve-(\d+), 0\)/g)].map((match) => Number(match[1]));
+    const selected = [...template.matchAll(/--reserve: var\(--reserve-(\d+), auto\)/g)].map((match) => Number(match[1]));
     expect(selected).toEqual(RESERVE_WIDTHS.map((_, rung) => rung));
     for (const [rung, width] of RESERVE_WIDTHS.entries()) {
       if (rung === 0) continue;
-      const query = `@media (min-width: ${width / 16}rem) {\n    .lab-slot,\n    .quiz-fallback {\n      --reserve: var(--reserve-${rung}, 0);`;
+      const query = `@media (min-width: ${width / 16}rem) {\n    .lab-slot,\n    .quiz-slot {\n      --reserve: var(--reserve-${rung}, auto);`;
       expect(template, `${width} px`).toContain(query);
     }
   });
