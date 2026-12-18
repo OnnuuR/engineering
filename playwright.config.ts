@@ -33,10 +33,11 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'masaustu', use: { ...devices['Desktop Chrome'] } },
-    // Cihazdan bağımsız olduğu doğrulanan testler (`DEVICE_INDEPENDENT`, tests/e2e/support/test.ts)
-    // telefonda ikinci kez koşmaz: aynı metni ve işaretlemeyi bir kez daha okumak başka bir şey sınamaz.
-    { name: 'mobil', use: { ...devices['Pixel 7'] }, grepInvert: /@cihazdan-bagimsiz/ },
+    // Bir test yalnızca masaüstünde koşar; telefonda koşması etiketle istenir (`MOBIL`, `YALNIZ_MOBIL`,
+    // tests/e2e/support/test.ts). Etiketi unutulan test bir projede koşar: biraz kapsam yitirilir,
+    // koşu süresi ikiye katlanmaz.
+    { name: 'masaustu', use: { ...devices['Desktop Chrome'] }, grepInvert: /@yalniz-mobil/ },
+    { name: 'mobil', use: { ...devices['Pixel 7'] }, grep: /@mobil|@yalniz-mobil/ },
   ],
   webServer: {
     // `--ignore-lock`: Astro 7 bazı kabuklarda önizlemeyi arka plana alıp ön

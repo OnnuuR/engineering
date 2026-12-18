@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { DEVICE_INDEPENDENT, expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import { CONCEPTS, slider, submit, type ConceptFixture } from './support/concepts';
 import { DOOR, openDoors } from './support/doors';
 
@@ -181,14 +181,14 @@ test.describe('statik sayfalar', () => {
   const STATIC = [...PAGES.filter((page) => !page.interactive).map((page) => page.path), '/boyle-bir-sayfa-yok/'];
 
   for (const url of STATIC) {
-    test(`${url} ihlalsizdir`, async ({ page }) => {
+    test(`${url} ihlalsizdir`, { tag: MOBIL }, async ({ page }) => {
       await page.goto(url);
       await expect(page.locator('main h1')).toBeVisible();
       expect(await violations(page)).toEqual([]);
     });
   }
 
-  test('etkileşimli her sayfanın durumları ayrıca taranır', { tag: DEVICE_INDEPENDENT }, () => {
+  test('etkileşimli her sayfanın durumları ayrıca taranır', () => {
     // Burada kırılıyorsa yeni bir etkileşimli sayfa eklenmiştir: kavram sayfasıysa fikstürünü
     // `support/concepts.ts` içine yaz, değilse durumlarını bu dosyada tara ve adresini
     // SCANNED_BY_STATE listesine ekle.
@@ -198,7 +198,7 @@ test.describe('statik sayfalar', () => {
 });
 
 for (const concept of CONCEPTS) {
-  test.describe(`kavram sayfası: ${concept.key}`, () => {
+  test.describe(`kavram sayfası: ${concept.key}`, { tag: MOBIL }, () => {
     test('tahmin kapısı kapalıyken ihlalsizdir; Derinleş kapıları kapalıyken de', async ({ page }) => {
       await page.goto(concept.url);
       // Öğrencinin ilk gördüğü sayfa: kapılar kapalı, yalnızca özetleri (başlık ve tanıtım satırı) taranır.
@@ -296,7 +296,7 @@ for (const concept of CONCEPTS) {
   });
 }
 
-test.describe('tekrar sayfası', () => {
+test.describe('tekrar sayfası', { tag: MOBIL }, () => {
   test('kuyruk boşken ihlalsizdir', async ({ page }) => {
     await page.goto(REVIEW);
     await expect(page.locator('.review .empty h2')).toBeVisible();

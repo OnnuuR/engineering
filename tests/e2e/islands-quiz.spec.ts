@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import {
   activate,
   CONCEPT,
@@ -219,7 +219,7 @@ test('kendi cümlen yazılırken kaydedilir; yenileyince son sonuç ve cümle ge
   await expect(explain).toHaveValue('Basınç farkı suyu hızlandırır.');
 });
 
-test('quizi daha önce bitirene kart kaydı baştan sunulur; tekrar verisi quize inince yüklenir', async ({ page }) => {
+test('quizi daha önce bitirene kart kaydı baştan sunulur; tekrar verisi quize inince yüklenir', { tag: MOBIL }, async ({ page }) => {
   await page.goto(CONCEPT);
   await finishQuiz(page);
 

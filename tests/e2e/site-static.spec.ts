@@ -1,4 +1,4 @@
-import { DEVICE_INDEPENDENT, expect, test } from './support/test';
+import { expect, test } from './support/test';
 import { CONCEPTS } from './support/concepts';
 
 /** Derleme çıktısının kendisine dair denetimler: formül işaretlemesi ve arama motoru yönergeleri. */
@@ -26,7 +26,7 @@ for (const concept of CONCEPTS) {
   });
 }
 
-test('noindex taşıyan sayfalar robots.txt ile yasaklanmaz', { tag: DEVICE_INDEPENDENT }, async ({ request }) => {
+test('noindex taşıyan sayfalar robots.txt ile yasaklanmaz', async ({ request }) => {
   // Yasaklanan sayfa okunmaz; okunmayan sayfanın `noindex` etiketi de görülmez
   // ve adres, içeriği olmadan dizine girebilir.
   const robots = await (await request.get('/robots.txt')).text();

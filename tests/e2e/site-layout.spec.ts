@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import { BERNOULLI, CONCEPTS, islandsSettled, predictOn, stickyBottom } from './support/concepts';
 import { openDoors } from './support/doors';
 import { enlargeText } from './support/wide-text';
@@ -114,7 +114,7 @@ test.describe('telefon genişliğinde site başlığı', () => {
   }
 });
 
-test('ders kartında etiket başlığın yanında kalır; uzun başlık kendi içinde satır kırar', async ({ page }) => {
+test('ders kartında etiket başlığın yanında kalır; uzun başlık kendi içinde satır kırar', { tag: MOBIL }, async ({ page }) => {
   await page.goto('/makine/');
   const heads = await page.locator('.courses .head').evaluateAll((nodes) =>
     nodes.map((head) => {
@@ -132,7 +132,7 @@ test('ders kartında etiket başlığın yanında kalır; uzun başlık kendi i�
 });
 
 for (const path of ['/cevrimdisi/', '/sayfa-yok/']) {
-  test(`${path}: yan yana düğmeler birbirine yapışmaz`, async ({ page }) => {
+  test(`${path}: yan yana düğmeler birbirine yapışmaz`, { tag: MOBIL }, async ({ page }) => {
     await page.goto(path);
     const boxes = await page.locator('main .actions .button').evaluateAll((buttons) =>
       buttons.map((button) => button.getBoundingClientRect().toJSON() as DOMRect),

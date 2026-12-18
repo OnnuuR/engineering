@@ -1,4 +1,4 @@
-import { DEVICE_INDEPENDENT, expect, test, type Page } from './support/test';
+import { expect, test, type Page } from './support/test';
 import { getSim } from '@/lib/sim/registry';
 import { BERNOULLI, CONCEPTS } from './support/concepts';
 import { openDoors } from './support/doors';
@@ -55,7 +55,7 @@ test('model geçersizken boğaz basıncına bağlı değerler çizilir ve çöz�
 });
 
 for (const concept of CONCEPTS) {
-  test(`${concept.key}: metindeki canlı değerlerden yalnızca modelin geçersizken veremedikleri işaretlidir`, { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
+  test(`${concept.key}: metindeki canlı değerlerden yalnızca modelin geçersizken veremedikleri işaretlidir`, async ({ page }) => {
     // İşareti derleme anında `liveSpan` koyar; hangi büyüklüklerin etkilendiğini simülasyon bildirir.
     // Bildirimi olmayan simülasyonun sayfasında işaretli değer yoktur.
     await page.goto(concept.url);
@@ -70,7 +70,7 @@ for (const concept of CONCEPTS) {
     for (const { id, guarded } of spans) expect(guarded, id).toBe(affected.includes(id));
   });
 
-  test(`${concept.key}: formüldeki her renkli terimin klavyeyle basılabilen bir vurgu düğmesi vardır`, { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
+  test(`${concept.key}: formüldeki her renkli terimin klavyeyle basılabilen bir vurgu düğmesi vardır`, async ({ page }) => {
     // Terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve odaklanamaz. Düğmeleri şablon
     // yazar, sayfa betiği açar ve bağlar; burada sınanan, şablonun terimlerle bire bir eşleşmesidir.
     await page.goto(concept.url);

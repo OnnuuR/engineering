@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, test, YALNIZ_MOBIL, type Page } from './support/test';
 import { CONCEPT, finishQuiz, quizOf } from './support/concept';
 import { BERNOULLI, cardKeysOf } from './support/concepts';
 import { applyWideText } from './support/wide-text';
@@ -219,7 +219,7 @@ test.describe('tekrar oturumu', () => {
     await expect(gradeButton(page, 'Kolay')).toHaveAccessibleName(/^Kolay Anında hatırladım \d+ ay sonra$/);
   });
 
-  test('dar ekranda ve geniş yazıda süreler tek satırda kalır, sayfa yana taşmaz', async ({ page }) => {
+  test('dar ekranda ve geniş yazıda süreler tek satırda kalır, sayfa yana taşmaz', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await openWithCards(page, 1);
     await showAnswer(page).click();
@@ -238,7 +238,7 @@ test.describe('tekrar oturumu', () => {
     await expect.poll(layout).toEqual({ lines: [1, 1, 1, 1], overflow: 0 });
   });
 
-  test('karttaki kavram bağlantısı parmakla tutulacak yüksekliktedir', async ({ page }) => {
+  test('karttaki kavram bağlantısı parmakla tutulacak yüksekliktedir', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await openWithCards(page, 1, BERNOULLI.id);
     const link = page.locator('.card-face a.eyebrow');
     await expect(link).toHaveText(BERNOULLI.title);

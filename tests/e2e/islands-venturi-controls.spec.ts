@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, test, YALNIZ_MOBIL, type Page } from './support/test';
 import { draggedAreaFraction } from '@/components/sims/venturi/renderer';
 import {
   CONCEPT,
@@ -83,7 +83,7 @@ test.describe('hareket azaltılmış', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
   });
 
-  test('telefonda tuval ve iki ana kaydırıcı aynı anda ekrandadır', async ({ page }) => {
+  test('telefonda tuval ve iki ana kaydırıcı aynı anda ekrandadır', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
     await expectCanvasAndSlidersTogether(page);
@@ -91,14 +91,14 @@ test.describe('hareket azaltılmış', () => {
 
   // Aynı güvence yazı tipinden bağımsız olmalı: geniş bir sistem yazı tipi düğmeleri ve
   // etiketleri alt satıra böler. Kaydırıcılar hazır ayarlardan önce geldiği için ekranda kalır.
-  test('telefonda metin genişleyince de tuval ve iki ana kaydırıcı aynı anda ekrandadır', async ({ page }) => {
+  test('telefonda metin genişleyince de tuval ve iki ana kaydırıcı aynı anda ekrandadır', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
     await applyWideText(page);
     await expectCanvasAndSlidersTogether(page);
   });
 
-  test('görünümün parçası geç inince de telefon ölçümü çizimi bekler', async ({ page }) => {
+  test('görünümün parçası geç inince de telefon ölçümü çizimi bekler', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     // Yavaş ağ: kapı açılır, kaydırıcılar kullanılır olur, çizim ise parçası inince gelir.
     // Parça test bırakana dek tutulur; süreye bağlı bir bekleme yoktur.
     let release = (): void => {};
@@ -154,8 +154,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(live(page, 'a2')).toHaveText(`${expected.toLocaleString('tr-TR', { minimumFractionDigits: 1 })} cm²`);
   });
 
-  test('dokunmatik sürükleme sıçramaz ve parmak yolunu uzatır', async ({ page, hasTouch }) => {
-    test.skip(!hasTouch, 'dokunma olayları yalnızca dokunmatik projede üretilir');
+  test('dokunmatik sürükleme sıçramaz ve parmak yolunu uzatır', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await openGate(page);
     await preset(page, 'Venturimetre');
     await stage(page).scrollIntoViewIfNeeded();
@@ -332,7 +331,7 @@ test.describe('animasyonlu', () => {
     expect(await framesDuring(page, 600)).toBeGreaterThan(10);
   });
 
-  test('telefonda duraklatma düğmesi görünürken de tuval ve iki ana kaydırıcı aynı ekrandadır', async ({ page }) => {
+  test('telefonda duraklatma düğmesi görünürken de tuval ve iki ana kaydırıcı aynı ekrandadır', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openGate(page);
     await stage(page).scrollIntoViewIfNeeded(); // gösteri, çizim ekrana girince oynar

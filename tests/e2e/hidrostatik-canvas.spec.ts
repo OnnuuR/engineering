@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import {
   areaToWidth,
   barHeight,
@@ -75,7 +75,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('tuval, piksel boyutuyla aynı CSS kutusuna çizilir; tutamaç serbest yüzeyin üstündedir', async ({ page }) => {
+test('tuval, piksel boyutuyla aynı CSS kutusuna çizilir; tutamaç serbest yüzeyin üstündedir', { tag: MOBIL }, async ({ page }) => {
   await openGateAfterDemo(page);
   expect(
     await page.locator('.stage canvas').evaluate((el) => {

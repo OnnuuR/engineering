@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import {
   CONCEPT,
   CONCEPT_ID,
@@ -257,7 +257,7 @@ test.describe('animasyonlu', () => {
     await expect(counter(page)).toHaveText('1 / 1');
   });
 
-  test('soğuk yüklemede #bölüm bağlantısı, laboratuvar büyüdükten sonra da hedefte durur', async ({ page }) => {
+  test('soğuk yüklemede #bölüm bağlantısı, laboratuvar büyüdükten sonra da hedefte durur', { tag: MOBIL }, async ({ page }) => {
     await page.goto(`${CONCEPT}#ornek`);
     await settleView(page);
 

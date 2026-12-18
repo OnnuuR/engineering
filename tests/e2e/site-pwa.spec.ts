@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import { CONCEPTS } from './support/concepts';
 
 /**
@@ -62,7 +62,7 @@ test('cihazda olmayan adres çevrim dışıyken açıklayıcı sayfaya düşer',
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('ön-önbellekteki her sayfa çevrim dışı açılır ve yazı tiplerini ağ olmadan yükler', async ({ page, context }) => {
+test('ön-önbellekteki her sayfa çevrim dışı açılır ve yazı tiplerini ağ olmadan yükler', { tag: MOBIL }, async ({ page, context }) => {
   // Ön-önbellek kullanılmayan yazı tiplerini dışarıda bırakır (integrations/font-usage.ts).
   // Bir sayfanın istediği yazı tipi yanlışlıkla dışarıda kalırsa bu test yakalar.
   await installServiceWorker(page);

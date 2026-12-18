@@ -20,12 +20,23 @@ export const test = base.extend<{ failOnPageError: void }>({
 });
 
 /**
- * Yalnızca masaüstü projesinde koşan testlerin etiketi (`playwright.config.ts`, `mobil` projesinin
- * `grepInvert`i). Yalnızca durağan metni ya da işaretlemeyi sınayan ve görünüm alanından, dokunmadan
- * ve cihazdan (kullanıcı aracısı, piksel oranı) bağımsız olduğu doğrulanan testlere konur: telefonda
- * ikinci kez koşmaları başka bir şey sınamaz.
+ * Cihaz kuralı (`playwright.config.ts`): etiketsiz test yalnızca `masaustu` projesinde koşar.
+ * Telefonda koşmak, sonucu telefona bağlı olan testlere ayrılmıştır: piksel oranına (tuvalin
+ * arka belleği), dokunmaya, telefonun varsayılan görünüm alanına (yükseklik, genişlik, kaydırma),
+ * telefondaki site başlığına ya da mobil kullanıcı aracısına. Görünüm alanını kendisi ayarlayan,
+ * yalnızca klavyeyi, ARIA'yı, depoyu, saati, metni ya da işaretlemeyi sınayan test etiket almaz:
+ * telefonda ikinci kez koşması başka bir şey sınamaz.
+ *
+ * `MOBIL`: iki projede de koşar (sonuç hem masaüstüne hem telefona bağlıdır).
  */
-export const DEVICE_INDEPENDENT = '@cihazdan-bagimsiz';
+export const MOBIL = '@mobil';
+
+/**
+ * `YALNIZ_MOBIL`: yalnızca `mobil` projesinde koşar. Telefon düzenini 360 px gibi dar bir genişlikte
+ * sınayan ya da dokunma olayı üreten testlere konur; masaüstünde aynı genişliği zorlamak gerçekçi
+ * olmayan bir ikinci koşudur, dokunma olayı ise masaüstünde hiç üretilmez.
+ */
+export const YALNIZ_MOBIL = '@yalniz-mobil';
 
 export { expect };
 export type { Locator, Page } from '@playwright/test';

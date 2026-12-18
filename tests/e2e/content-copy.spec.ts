@@ -1,4 +1,4 @@
-import { DEVICE_INDEPENDENT, expect, test, type Locator, type Page } from './support/test';
+import { expect, test, type Locator, type Page } from './support/test';
 import { CONCEPT, openGate, throatSlider } from './support/concept';
 import { CONCEPTS } from './support/concepts';
 import { openDoors } from './support/doors';
@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const concept of CONCEPTS) {
-  test(`${concept.key}: giriş cümlesi tahmin sorusunun cevabını önceden söylemez`, { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
+  test(`${concept.key}: giriş cümlesi tahmin sorusunun cevabını önceden söylemez`, async ({ page }) => {
     await page.goto(concept.url);
     const lede = (await page.locator('.lede').innerText()).toLocaleLowerCase('tr');
 
@@ -110,7 +110,7 @@ test('kavram metni TDK yazımını izler; alıntı ve uzun tamlama ilk okuyuşta
   );
 });
 
-test('İngilizce kaynak başlıkları dil etiketi taşır; Türkçe açıklama başlığın içinde kalmaz', { tag: DEVICE_INDEPENDENT }, async ({ page }) => {
+test('İngilizce kaynak başlıkları dil etiketi taşır; Türkçe açıklama başlığın içinde kalmaz', async ({ page }) => {
   await page.goto(CONCEPT);
   await openDoors(page);
 

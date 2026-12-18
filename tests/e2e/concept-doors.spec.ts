@@ -1,4 +1,4 @@
-import { DEVICE_INDEPENDENT, expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import { CONCEPTS, islandsSettled, quizOf, seedStorage, stickyBottom, type ConceptFixture } from './support/concepts';
 import { DOOR } from './support/doors';
 import { conceptTime } from './support/reading-time';
@@ -86,7 +86,6 @@ async function freshVisit(page: Page, concept: ConceptFixture, hash = ''): Promi
 for (const concept of CONCEPTS) {
   test(
     `${concept.key}: Derinleş kapıları kapalı başlar; bağlantı, klavye ve yenileme onları açık tutar`,
-    { tag: DEVICE_INDEPENDENT },
     async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       // Kapı cevaplanmış ve kart açan görev tamamlanmış gelir: görevin "Gerçek dünyada gör" bağlantısı sayfadadır.
@@ -206,7 +205,7 @@ interface ReloadFrame {
 }
 
 for (const concept of CONCEPTS) {
-  test(`${concept.key}: yenilemede ilk kare kapıyı açık ve öğrencinin kaldığı yerin yakınını gösterir`, async ({ page }) => {
+  test(`${concept.key}: yenilemede ilk kare kapıyı açık ve öğrencinin kaldığı yerin yakınını gösterir`, { tag: MOBIL }, async ({ page }) => {
     await page.goto(concept.url);
     await settled(page);
     await page.locator('#uygulamalar > summary').click();
@@ -242,7 +241,6 @@ for (const concept of CONCEPTS) {
 
   test(
     `${concept.key}: geri/ileri kapıları geri açar, kayıttaki başka anahtarlar korunur; parça gezinmesi ve yazdırma`,
-    { tag: DEVICE_INDEPENDENT },
     async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await freshVisit(page, concept);

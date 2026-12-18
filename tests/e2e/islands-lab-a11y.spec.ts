@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from './support/test';
+import { expect, MOBIL, test, YALNIZ_MOBIL, type Locator, type Page } from './support/test';
 import { activate, CONCEPT, openGate, throatSlider } from './support/concept';
 import { openDoors } from './support/doors';
 
@@ -97,7 +97,7 @@ test('ipuçları ve hazır ayar açıklamaları kontrollerine bağlıdır', asyn
   await expect(page.locator('.toolbar')).toContainText('ya da aşağıdaki kaydırıcıyı kullan');
 });
 
-test('telefonda laboratuvarın kontrolleri en az 44 px yüksekliğindedir', async ({ page }) => {
+test('telefonda laboratuvarın kontrolleri en az 44 px yüksekliğindedir', { tag: YALNIZ_MOBIL }, async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openGate(page);
   await page.getByText('Gelişmiş', { exact: true }).click();
@@ -131,7 +131,7 @@ test('akışkan seçeneklerinin yazısı düğmesinin ortasındadır', async ({ 
   for (const offset of offsets) expect(offset).toBeLessThanOrEqual(1);
 });
 
-test('kilit iletisi kilitli simülasyonun üstünde durur ve kaydırırken ekranda kalır', async ({ page }) => {
+test('kilit iletisi kilitli simülasyonun üstünde durur ve kaydırırken ekranda kalır', { tag: MOBIL }, async ({ page }) => {
   await page.goto(CONCEPT);
   const message = page.getByText('Simülasyonu açmak için');
   await expect(message).toBeVisible();

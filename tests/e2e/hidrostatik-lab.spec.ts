@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, test, YALNIZ_MOBIL, type Page } from './support/test';
 import { draggedLevel } from '@/components/sims/hydrostatic/geometry';
 import { hydrostaticSim } from '@/lib/sim/hydrostatic.sim';
 import { canvas, recordCanvas, recordedFrame } from './support/canvas';
@@ -103,7 +103,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(handle(page)).toHaveCount(0);
   });
 
-  test('kapının figürü sorunun iki deposunu gösterir, cevabı göstermez; soru telefonda kısa kalır', async ({ page }) => {
+  test('kapının figürü sorunun iki deposunu gösterir, cevabı göstermez; soru telefonda kısa kalır', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(PAGE);
     const gate = page.locator('.gate');
@@ -186,7 +186,7 @@ test.describe('hareket azaltılmış', () => {
     });
   }
 
-  test('telefonda kapının cümle uzunluğundaki seçenekleri alt alta, tam genişlikte durur; kısa cevaplar yan yana kalır', async ({
+  test('telefonda kapının cümle uzunluğundaki seçenekleri alt alta, tam genişlikte durur; kısa cevaplar yan yana kalır', { tag: YALNIZ_MOBIL }, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 740 });
@@ -223,7 +223,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   for (const width of [320, 360]) {
-    test(`${width} px: okuma tabloları kutularına sığar; değer ile birimi ayrı satıra düşmez`, async ({ page }) => {
+    test(`${width} px: okuma tabloları kutularına sığar; değer ile birimi ayrı satıra düşmez`, { tag: YALNIZ_MOBIL }, async ({ page }) => {
       await page.setViewportSize({ width, height: 740 });
       await seedProgress(page, { prediction: 'ayni' });
       await page.goto(PAGE);
@@ -290,7 +290,7 @@ test.describe('hareket azaltılmış', () => {
     });
   }
 
-  test('320 px: üst bölüm kesitinin değeri etiketiyle aynı satırdadır; erişilebilir ad tamdır', async ({ page }) => {
+  test('320 px: üst bölüm kesitinin değeri etiketiyle aynı satırdadır; erişilebilir ad tamdır', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await seedProgress(page, { prediction: 'ayni' });
     await page.goto(PAGE);
@@ -511,7 +511,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   for (const wide of [false, true]) {
-    test(`telefonda çizim, iki kaydırıcı, vurgu düğmesi ve görev satırı aynı ekrandadır${wide ? ' (geniş metin)' : ''}`, async ({
+    test(`telefonda çizim, iki kaydırıcı, vurgu düğmesi ve görev satırı aynı ekrandadır${wide ? ' (geniş metin)' : ''}`, { tag: YALNIZ_MOBIL }, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 360, height: 740 });

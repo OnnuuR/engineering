@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, test, YALNIZ_MOBIL, type Page } from './support/test';
 import {
   CONCEPT,
   CONCEPT_ID,
@@ -266,7 +266,7 @@ test.describe('hareket azaltılmış', () => {
   // ------------------------------------------------------------ çizimin yanındaki görev satırı
 
   for (const wide of [false, true]) {
-    test(`telefonda o anki görev ve tamamlanma iletisi çizimin yanında görünür${wide ? ' (geniş metin)' : ''}`, async ({ page }) => {
+    test(`telefonda o anki görev ve tamamlanma iletisi çizimin yanında görünür${wide ? ' (geniş metin)' : ''}`, { tag: YALNIZ_MOBIL }, async ({ page }) => {
       await page.clock.install();
       await page.setViewportSize({ width: 360, height: 740 });
       await openGate(page);
@@ -549,7 +549,7 @@ test.describe('hareket azaltılmış', () => {
   });
 
   for (const wide of [false, true]) {
-    test(`telefonda vurgu düğmesi görünürken de tuval ve iki ana kaydırıcı aynı ekrandadır${wide ? ' (geniş metin)' : ''}`, async ({
+    test(`telefonda vurgu düğmesi görünürken de tuval ve iki ana kaydırıcı aynı ekrandadır${wide ? ' (geniş metin)' : ''}`, { tag: YALNIZ_MOBIL }, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 360, height: 740 });
@@ -712,7 +712,7 @@ test.describe('animasyonlu', () => {
     expect(seen.shown).toBeGreaterThan(10);
   });
 
-  test('telefonda görev satırı ve vurgu düğmesi, duraklatma düğmesinin yanında da kaydırıcıları ekrandan itmez', async ({
+  test('telefonda görev satırı ve vurgu düğmesi, duraklatma düğmesinin yanında da kaydırıcıları ekrandan itmez', { tag: YALNIZ_MOBIL }, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 740 });
@@ -752,8 +752,7 @@ test.describe('animasyonlu', () => {
     await expectBenchOnOneScreen(page, taskLine(page));
   });
 
-  test('dokunmatik: kaydırıcının üzerinden başlayan sayfa kaydırması değeri değiştirmez', async ({ page, hasTouch }) => {
-    test.skip(!hasTouch, 'dokunma olayları yalnızca dokunmatik projede üretilir');
+  test('dokunmatik: kaydırıcının üzerinden başlayan sayfa kaydırması değeri değiştirmez', { tag: YALNIZ_MOBIL }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openGate(page);
     await throatSlider(page).fill('20');

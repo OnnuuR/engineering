@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './support/test';
+import { expect, MOBIL, test, type Page } from './support/test';
 import { chartDrop, handlePosition, type Layout } from '@/components/sims/venturi/renderer';
 import { chartScale, positionOf, requiredZoom } from '@/components/sims/venturi/scale';
 import { PROFILE, pressureFloor, solveVenturi, type VenturiInput } from '@/lib/physics/venturi';
@@ -65,7 +65,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('tuval, piksel boyutuyla aynı CSS kutusuna çizilir; tutamaç çizilen duvarın üstündedir', async ({ page }) => {
+test('tuval, piksel boyutuyla aynı CSS kutusuna çizilir; tutamaç çizilen duvarın üstündedir', { tag: MOBIL }, async ({ page }) => {
   await openGateAfterDemo(page);
   await expect
     .poll(() =>
@@ -151,7 +151,7 @@ test('ρgz terimine dokununca çizim soluklaşmaz; boru ekseni yeşille gösteri
   expect(isStaticBlue((await pixels(page, bar.x, bar.y, 1, 1))[0] as Rgba)).toBe(true);
 });
 
-test('boğazdaki hız okunun koyu kılıfı vardır: açık dolguya karşı en az 3:1 kontrast', async ({ page }) => {
+test('boğazdaki hız okunun koyu kılıfı vardır: açık dolguya karşı en az 3:1 kontrast', { tag: MOBIL }, async ({ page }) => {
   await openGateAfterDemo(page);
   await preset(page, 'Venturimetre');
   const layout = await layoutOf(page);

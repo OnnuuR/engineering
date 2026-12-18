@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test as base, type Page } from './support/test';
+import { expect, MOBIL, test as base, type Page } from './support/test';
 
 /**
  * Sürüm güncellemesi: yeni yayın çıkınca açık sekmelerin davranışı.
@@ -86,7 +86,7 @@ const marked = (page: Page) => page.locator('html[data-belge="eski"]');
 // Servis çalışanını kuran sekme ile onun denetiminde açılan sekme farklı yollardan
 // geçer (ilkinde devralma bir kez de kurulumda olur); onay her ikisinden de gelebilir.
 for (const accepting of ['kuran', 'sonradan açılan'] as const) {
-  test(`yeni sürümü ${accepting} sekme onaylar: o yenilenir, öbürü çekilmez ve kendi düğmesiyle yenilenir`, async ({
+  test(`yeni sürümü ${accepting} sekme onaylar: o yenilenir, öbürü çekilmez ve kendi düğmesiyle yenilenir`, { tag: MOBIL }, async ({
     context,
     site,
   }) => {

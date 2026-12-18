@@ -1,4 +1,4 @@
-import { DEVICE_INDEPENDENT, expect, test } from './test';
+import { expect, test } from './test';
 import { cardKeysOf, CONCEPTS, islandsSettled, quizOf } from './concepts';
 import { openDoors } from './doors';
 
@@ -7,7 +7,7 @@ import { openDoors } from './doors';
  * üzerinde döner: liste boşalırsa ya da bir fikstür sayfasından koparsa o testler neyi kaçırdığını
  * göstermeden geçer. Burada her fikstürün, derlenmiş sayfasını gerçekten tarif ettiği sınanır.
  */
-test('fikstür listesi boş değildir ve her kavramı bir kez içerir', { tag: DEVICE_INDEPENDENT }, () => {
+test('fikstür listesi boş değildir ve her kavramı bir kez içerir', () => {
   expect(CONCEPTS.length).toBeGreaterThan(0);
   for (const field of ['key', 'url', 'id'] as const) {
     const values = CONCEPTS.map((concept) => concept[field]);
