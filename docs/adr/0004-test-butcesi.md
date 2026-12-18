@@ -69,7 +69,7 @@ Bu kesintilerde eksen daraltmaları da yapıldı. Liste dışı bir kayıp deği
 
 Bu daraltmaların hepsi kesintinin planında baştan yazılıydı; sessiz bir kayıp yoktur.
 
-Derleme testinin bilerek bakmadığı yerler testin kendisinde yazılıdır: kapı figürünün SVG yazıları, sözcükle yazılmış kesirler ve birimsiz çarpımlar (`tests/build/content.test.ts`). MDX gövdesi `tieUnits`ten geçmez; gövdedeki sıradan boşluklu değer-birim çiftini derleme testi içerik dosyasından tarar. Hidrostatik'in "Ne oluyor?" bölümündeki atmosfer cümlesi ("1 atm = 101,325 kPa, yaklaşık 10,3 m su") bağsızdır; bu bir içerik bulgusudur ve testte açık istisna olarak durur, yeni bir satır eklenemez.
+Derleme testinin bilerek bakmadığı yerler testin kendisinde yazılıdır: kapı figürünün SVG yazıları, sözcükle yazılmış kesirler ve birimsiz çarpımlar (`tests/build/content.test.ts`). MDX gövdesi `tieUnits`ten geçmez; gövdedeki sıradan boşluklu değer-birim çiftini derleme testi içerik dosyasından tarar. Hidrostatik'in "Ne oluyor?" bölümündeki atmosfer cümlesi ("1 atm = 101,325 kPa, yaklaşık 10,3 m su") bağsızdır; bu bir içerik bulgusudur ve testte açık istisna olarak durur, yeni bir satır eklenemez. Sonradan: cümledeki değer-birim çiftleri ve eşittir işareti bağlandı, istisna testten kalktı; gövdede bağsız çift yoktur.
 
 ## Sonuçlar
 

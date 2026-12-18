@@ -43,20 +43,6 @@ const UNTIED_FIELDS = /^(?:title|seo_title|description|hook)$|latex(?:Narrow)?$/
 /** Tire taramasının dışındaki alanlar: formüller KaTeX'tir, kimlikler ve adresler metin değildir. */
 const NOT_PROSE = /latex(?:Narrow)?$|(?:^|\.)(?:url|canonical_id|short_id)$/;
 
-/**
- * MDX gövdesinde bugün sıradan boşlukla duran bağlar, açıkça: `dosya: cümle: eşleşme`. Bu cümle
- * bütçe çalışmasından öncedir; içeriği düzeltmek ayrı bir iştir. Listeye yeni satır eklenmez, satır
- * düzeltilince listeden çıkar (test eskiyen satırı da bildirir).
- */
-const HIDRO_ATM_SENTENCE =
-  'Mutlak basınç için atmosfer basıncı (1 atm = 101,325 kPa, yaklaşık 10,3 m su) eklenir: tabanda şu an';
-const BODY_UNTIED: readonly string[] = [
-  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: 1 atm`,
-  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: 5 kPa`,
-  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: 3 m`,
-  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: m = 1`,
-];
-
 /** Her içerik dosyasının şemadan geçmiş dizgeleri, dosyası ve yoluyla. */
 function contentStrings(): Array<{ file: string; at: string; text: string }> {
   const concepts = CONCEPTS.flatMap((concept) => [
@@ -102,9 +88,7 @@ describe('elle yazılmış metnin biçimi', () => {
         ),
       ),
     );
-    expect(loose.filter((entry) => !BODY_UNTIED.includes(entry))).toEqual([]);
-    // İstisna listesi eskimez: düzeltilen satır listeden de çıkar.
-    expect(BODY_UNTIED.filter((entry) => !loose.includes(entry))).toEqual([]);
+    expect(loose).toEqual([]);
   });
 
   it('şemanın bağladığı metin bağlı birimleri gerçekten taşır', () => {
