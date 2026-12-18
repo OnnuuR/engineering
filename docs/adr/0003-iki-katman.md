@@ -1,0 +1,70 @@
+# ADR-0003: İki katmanlı sayfa ve içerikten hesaplanan süre
+
+Tarih: 2026-12-18. Durum: kabul edildi.
+
+## Bağlam
+
+İki kavram sayfası da tek uzun akıştı. Başlıktaki süre elle yazılmış bir sayıydı (`estimated_minutes`) ve içerik değişince eskiyordu. Sayfaya yeni bir kart, bir görev ya da bir formül eklemek hiçbir şeyi kırmıyordu; sayfa yalnızca sessizce uzuyordu. Hidrostatik Basınç sayfasının çekirdeği hesaplandığında 695 s (12 dk), Bernoulli sayfasınınki 779 s (13 dk) çıktı; ikisi de hedef olan 8 dakikanın çok üstündeydi.
+
+Öğrencinin ilk işi kavramı öğrenmektir. Yanılgı kartları, gerçek dünya örnekleri, türetim ve çözümlü örnek değerlidir, ama kavramı öğrenmek için okunması gerekmez. Bu kayıt, sayfayı çekirdek ve kapalı kapılara bölen, süreyi içerikten hesaplayan ve süre bütçesini aşan sayfayı derlemeyen kararı toplar. README'de "Kavram sayfası nasıl davranır" ve "İki katman: ne nereye gider" başlıkları yazarın bilmesi gerekeni anlatır.
+
+## Karar
+
+| Konu | Karar |
+| --- | --- |
+| Katmanlar | Çekirdek her zaman açıktır: tahmin kapısı ve simülasyon, görevler, "Ne oluyor?", çekirdek formüller, quiz, "Akılda kalsın". Derinleş beş kapalı kapıdır: yanılgılar, gerçek dünya, çözümlü örnek ve "Sıra sende", türetim ve sınırlar, kaynaklar |
+| Kapı | Yerel `<details>`; bölümün eski kimliğini ve başlığını korur, özetinde içerikten hesaplanan tanıtım satırı vardır. Açık kapılar yalnızca o geçmiş kaydının `history.state` alanında tutulur |
+| Formül | İlk formül her zaman çekirdektedir. Öbürleri, yazar `depth: true` yazmadıkça çekirdektedir; derinleş formülleri "Türetim" kapısında türetimden önce görünür |
+| Süre | Tek saf modül (`src/lib/content/reading-time.ts`): çekirdek ve derinleş için ayrı hesap, her katkının dökümüyle. Dakikada 160 sözcük, etkileşimler için sabit süreler |
+| Bütçe | Çekirdek en çok 480 s, derinleş en çok 720 s; ham saniyelerle karşılaştırılır. Aşım, içerik hatası olarak derlemeyi durdurur; taslakta yalnızca uyarıdır |
+| Gizlenen metin | İpuçları ve hazır ayar açıklamaları süreye girmez; bu yüzden görev ve "Sıra sende" ipuçları en çok 35, hazır ayar açıklamaları en çok 25 sözcüktür |
+| Quiz | Yalnızca çekirdeğin öğrettiğini sorar. Bu bir yazar kuralıdır, derleme denetlemez |
+| Gösterim | Sayfa başında "N dk" ve "derinleş +M dk" (`#derinles` bağlantısı), "Derinleş" başlığında aynı "+M dk"; ders ve konu listeleri ile JSON-LD `timeRequired` çekirdek süreyi kullanır. `estimated_minutes` şemadan kalktı |
+
+## Kararların gerekçeleri
+
+**Süre yazılmaz, hesaplanır.** Elle yazılan sayı hiçbir şeye bağlı değildi. Hesap içeriğin kendisinden çıkar ve her katkı adıyla görünür: bütçe aşılınca ileti dosyayı, aşımı ve üç en büyük katkıyı söyler ("Görev az-su-buyuk-kuvvet 127,1 s"), yani yazar neyi kısaltacağını bilir. Bütçe ham saniyelerle karşılaştırılır: dakikaya yuvarlanmış sayı farkı saklar (421 s de 480 s de "8 dk" görünür). Ara hesap milisaniye tamsayısıyla yapılır; sınırda kayan nokta artığı kalmaz.
+
+**Sayılan ve sayılmayan.** Sözcük, boşlukla ayrılmış ve en az bir harf ya da rakam taşıyan parçadır. Formülün LaTeX'i sözcük değildir, yalnızca içindeki `\text{…}` sayılır; canlı değer tek sözcüktür. Çekirdekte sayılanlar: açılış cümlesi, tahmin kapısı (soru, seçenekler, en uzun geri bildirim), her görevin kısa adı, hedefi, tahmin sorusu, açıklaması ve onayı, gövde, çekirdek formüller, quiz maddeleri, kendi kelimelerinle yönergesi, "Akılda kalsın". Derinleşte: yanılgı ve gerçek dünya kartları, çözümlü örnek, "Sıra sende", derinleş formülleri, türetim, varsayımlar, "Nerede bozulur?". Kaynaklar ve hakem notu sayılmaz. İpuçları ve hazır ayar açıklamaları istenince açılır; sınırsız bırakılsalardı metin sayılmayan yere kayardı. Bu yüzden doğrulayıcı onları sözcükle sınırlar.
+
+**Sabit süreler.** Okumaya ek olarak her etkileşimin bir bedeli vardır: tahmin kapısı 15 s ve gösterinin süresi, görev 60 s (tahmin sorusuyla 75 s), çekirdek formül 10 s, seçmeli quiz maddesi 15 s, sayısal madde 40 s, kendi kelimelerinle alanı 30 s. Derinleşte her derinleş formülü, türetim adımı ve formüllü çözümlü örnek adımı 10 s, "Sıra sende" alanı 60 s. Etkileşim sözcükten pahalıdır: Hidrostatik'in `az-su-buyuk-kuvvet` görevi 122,3 s sürer ve bunun 75 s'si sabittir.
+
+**Kapı için yerel `<details>`.** Klavye, ekran okuyucu ve JavaScript'siz çalışma hazır gelir. Başlığın kimliği ve düzeyi değişmez, kapı bölümün eski kimliğini taşır; mevcut bağlantılar bozulmaz. Tanıtım satırı da hesaplanır: ilk öğenin adı ve kalanların sayısı ("Pascal fıçısı ve tank havalandırma borusu · +3"); türetim kapısında derinleş formüllerinin adı da başa gelir.
+
+**Kapının durumu geçmiş kaydındadır.** Yenilemede ve geri-ileri gezintisinde açık kapılar tarayıcı kaydırma konumunu geri yüklemeden önce açılır; öğrenci okuduğu yerde kalır. Yeni ziyaret kapalı başlar. Kapıya, kapının içindeki öğeye ya da kapının kendisine giden bağlantı kapıyı açar; betik yalnızca açar, kaydırmayı tarayıcıya bırakır. Kapının kendisine giden bağlantıyı Chromium açmaz (parça çapası `<details>` öğesinin içindeki bir öğeyse açar), kapalı kapılar sayfanın sonuna yakındır ve sayfa sonunda hedef üste gelemezdi; bu yüzden betik kapıyı her tarayıcıda açar. Yazdırırken bütün kapılar açılır, sonra eski durum geri gelir.
+
+**Quizdeki yanılgı etiketi ve görevin açtığı kart bağlantıdır.** Yanlış cevaptan sonraki "Yaygın yanılgı" etiketi yanılgı kartına, tamamlanan görevin "Gerçek dünyada gör" bağlantısı gerçek dünya kartına götürür. Kartın kimliği `yanilgi-<kimlik>` ve `uygulama-<kimlik>`dir. Görevi artık var olmayan kart sıradan bir karttır.
+
+## Reddedilen seçenekler
+
+- **Tek bir derinlik bloğu.** Beş kapı yerine tek "Derinleş" kapısı, öğrenciye yanılgıyı okumak için türetimi de açtırırdı; kapılar öğrencinin merak ettiğini ayrı ayrı açmasına izin verir.
+- **Kapıların ziyaretler arasında hatırlanması.** Hatırlanan kapı, geri dönen öğrenciye çekirdeğin değil geçmişte açtığı derinliğin gösterildiği bir sayfa verirdi ve sayfaya ziyaretler arası bir durum eklerdi; yalnızca aynı geçmiş kaydındaki durum tutulur.
+- **Elle yazılan dakika.** Elle yazılan sayı içerikle birlikte güncellenmez; bu işin çıkış noktasıydı. Hesaplanan sayı içerik her değiştiğinde değişir.
+- **İyimser zaman sabitleri.** Okuma hızını yüksek, etkileşim sürelerini kısa seçmek bütçeye daha çok içerik sığdırırdı, ama başlıktaki "8 dk" çoğu öğrenci için tutmazdı. Sabitler bu yüzden yavaş sayılmayacak bir hızda (160 sözcük/dakika) ve etkileşimler için gerçekçi sürelerle seçildi.
+- **"Ek görevler" çekmecesi.** Çekirdekten çıkan görevleri sayfada ayrı bir çekmecede tutmak, derinleş katmanına süre bütçesi dışında bir yer açardı ve ikinci bir görev düzeni gerektirirdi. Çekirdeğe sığmayan görev bu işte sayfadan kaldırıldı (aşağıda).
+
+## Kabul edilen sınırlar
+
+**JavaScript olmadan kapının içine giden bağlantı.** Sayfa JavaScript olmadan okunur ve her kapı dokunuşla ya da klavyeyle açılır. Kapının içindeki bir öğeye giden bağlantı, `<details>` öğesini parça çapası için kendiliğinden açan tarayıcılarda (Chromium) hedefe iner; açmayan tarayıcıda en iyi ihtimalle kapıya iner. Betik bu boşluğu JavaScript açıkken kapatır, kapalıyken kapatamaz. Bu sürümde değiştirilmedi.
+
+**Süre sabitleri ölçülmedi.** Sayı, dakikada 160 sözcük okuyan ve her etkileşimi bir kez, takılmadan yapan bir öğrencinin tahminidir. 160 sözcük/dakika ve 10, 15, 30, 40, 60 s'lik sabitler kullanım verisinden ya da gözlemden ayarlanmadı; derlemenin bütçeyi yargılaması bir ölçü değil, tutarlı bir cetvel sağlar. Başlıktaki dakika bu yüzden bir vaat değil, aynı yöntemle karşılaştırılabilir bir tahmindir. Çekirdek bütçesi sıkıdır: Hidrostatik'in çekirdeği 478 s (2 s payla), Bernoulli'nin 471,4 s (8,6 s payla). Çekirdeğe eklenen her cümle bütçeyi aşabilir. Gerçek kullanım verisiyle ayarlama bu işin dışındadır.
+
+**Gizlenen metin sınırı sözcük sayısıdır, içerik kalitesi değil.** İpucu ya da hazır ayar açıklaması sınır içinde kalıp yine de çekirdeğin söylemediği bir şeyi söyleyebilir; bunu derleme değil yazar ve hakem tutar.
+
+## Kaldırılan içerik
+
+Çekirdeği bütçeye sığdırmak için aşağıdakiler sayfalardan kaldırıldı. Kimlikler, ileride bir ek görev özelliği yapılırsa aday olsunlar diye yazılır; bugün hiçbir yerde kullanılmazlar.
+
+| Sayfa | Görev | Quiz maddesi | Yanılgı | Alan |
+| --- | --- | --- | --- | --- |
+| Hidrostatik Basınç (sürüm 3) | `yarim-kuvvet` (`su-kulesi` kartını açardı) | `q2` | | |
+| Bernoulli Denklemi (sürüm 2) | `vakum` (`karburator` kartını açardı), `kavitasyon` (`kavitasyon` kartını açardı) | `q3`, `q4` | `equal-transit-time` (yalnızca Bernoulli sayfasının listesinden; `src/content/misconceptions/equal-transit-time.yaml` dosyası kaldı ve kanat kartı konuyu kendi cümlesiyle anlatır) | "Sıra sende" `mach` alanı (`v2` ve `dp` kaldı) |
+
+Kartlar kaldı; kaldırılan görevleri açan kartlar (`su-kulesi`, `karburator`, `kavitasyon`) artık sıradan, baştan açık kartlardır. Bernoulli'nin `head` ve `stagnation` formülleri silinmedi, `depth: true` ile derinleşe alındı. Tekrar kartları (flashcard) kaldırılmadı. Quiz şeması en az dört madde istiyordu, bu iş onu üçe indirdi (Hidrostatik'te `q2` gidince üç madde kaldı); her yanılgı yine bir maddeyle sınanır.
+
+## Sonuçlar
+
+- Hidrostatik Basınç: çekirdek 478 s (8 dk), derinleş 419,8 s (+7 dk). Bernoulli: çekirdek 471,4 s (8 dk), derinleş 511,6 s (+9 dk). İkisi de bütçenin altındadır.
+- Yeni kavram sayfası aynı bütçeyle derlenir. Çekirdeği taşan sayfa derlenmez ve iletide nereyi kısaltacağını görür; ayrıntı README'de.
+- Uçtan uca testlerin listesi 828'den 798'e indi (`playwright test --list`; atlananlar dahil): dört test (iki projede sekiz) kaldırılan içerikle gitti, yirmi dört test mobil projeden çıktı (yalnızca içerik, dosya ya da öznitelik okuyan testler `@cihazdan-bagimsiz` etiketiyle yalnızca masaüstünde koşar), iki kapı testi eklendi. Üç parçalı CI bölünmesi sürüyor; ölçülen parça süreleri yaklaşık 5,9, 3,8 ve 4,0 dakikadır. Birinci parça 6 dakikalık çizgiye yakındır; üçüncü sayfa eklenmeden önce yeniden ölçülmelidir.
+- Kapı içindeki içeriğe bakan her test önce `openDoors(page)` ile kapıları açar. Sayfa bütününü ölçen taramalar (axe, taşma, metin aralığı) kapılar kapalı ve açıkken ayrı sınanır.
