@@ -374,7 +374,8 @@
    * oturtur, çizim de satırın üstünde çubukların altında kalırdı. Kaydırma payı çizimi de gösterir.
    *
    * Sürükleme (basılı işaretçi) sürerken bölmenin yeri değişmez: parmağın altından kayıp gitmesin;
-   * işaretçi bırakılınca yeniden ölçülür.
+   * işaretçi bırakılınca yeniden ölçülür, pencere odağını kaybedince ya da sekme gizlenince de (bırakılış
+   * sayfaya hiç gelmeyebilir).
    */
   $effect(() => {
     const bench = benchEl;
@@ -421,9 +422,13 @@
     const listeners = new AbortController();
     const { signal } = listeners;
     addEventListener('resize', update, { signal });
-    bench.addEventListener('pointerdown', () => (pressed = true), { signal });
+    // Yalnızca birincil düğme: sağ tıklama bağlam menüsünü açar, bırakılışı sayfaya gelmeyebilir.
+    bench.addEventListener('pointerdown', (event) => (pressed = event.button === 0), { signal });
     addEventListener('pointerup', release, { signal });
     addEventListener('pointercancel', release, { signal });
+    // Bırakılış başka pencerede ya da gizli sekmede kaybolursa karar donmuş kalmaz.
+    addEventListener('blur', release, { signal });
+    document.addEventListener('visibilitychange', release, { signal });
     return () => {
       resized.disconnect();
       listeners.abort();
