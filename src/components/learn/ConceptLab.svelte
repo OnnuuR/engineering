@@ -318,7 +318,10 @@
       const target = bench.closest('.lab')?.querySelectorAll<HTMLElement>(`.challenges :is(${FOCUSABLE})`)[index];
       if (!target) return;
       target.focus({ preventScroll: true });
-      target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      // Yeni yerleşim (bölmenin ölçüsü, çizimin boyu) iki karede oturur; öğe ondan sonra ekrana getirilir.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => target.scrollIntoView({ block: 'nearest', behavior: 'instant' })),
+      );
     });
   }
 
