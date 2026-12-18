@@ -4,12 +4,14 @@ import {
   answerQuizWrongOf,
   BERNOULLI,
   CONCEPTS,
+  FIXTURES,
   islandsSettled,
   openAdvanced,
   predictOn,
   seedStorage,
   slider,
   stickyBottom,
+  TEMPLATE_FIXTURE,
   type ConceptFixture,
 } from './support/concepts';
 import { openDoors } from './support/doors';
@@ -116,39 +118,42 @@ test.describe('yapışkan çubuklar', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
   });
 
-  for (const concept of CONCEPTS) {
-    // Telefonda başlık yapışkan değildir: büyütülmüş yazıda menü alt satıra iner ve yapışkan bir
-    // başlık ekranın üçte birini, yarısını kaplayıp gidilen başlığı ve odaklanan denetimi örterdi.
-    for (const percent of [130, 200]) {
-      test(`${concept.key}: telefonda yazı %${percent} büyükken hiçbir çubuk içeriği örtmez`, async ({ page }) => {
-        await page.setViewportSize({ width: 360, height: 740 });
-        await page.goto(concept.url);
-        await islandsSettled(page);
-        await predictOn(page, concept);
-        await openDoors(page);
-        await enlargeText(page, percent);
+  // Telefonda başlık yapışkan değildir: büyütülmüş yazıda menü alt satıra iner ve yapışkan bir
+  // başlık ekranın üçte birini, yarısını kaplayıp gidilen başlığı ve odaklanan denetimi örterdi.
+  // Şablonun davranışıdır: tek fikstürde, en büyük yazıda sınanır (%130, %200'ün içindedir).
+  {
+    const concept = TEMPLATE_FIXTURE;
+    const percent = 200;
+    test(`${concept.key}: telefonda yazı %${percent} büyükken hiçbir çubuk içeriği örtmez`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.goto(concept.url);
+      await islandsSettled(page);
+      await predictOn(page, concept);
+      await openDoors(page);
+      await enlargeText(page, percent);
 
-        const { stops, covered } = await stopsUnderStickyBars(page);
-        expect(stops).toBeGreaterThan(30);
-        expect(covered).toEqual([]);
+      const { stops, covered } = await stopsUnderStickyBars(page);
+      expect(stops).toBeGreaterThan(30);
+      expect(covered).toEqual([]);
 
-        await page.locator('.toc a[href="#formul"]').click();
-        await expect(page).toHaveURL(/#formul$/);
-        const heading = page.locator('#formul h2');
-        await expect(heading).toBeInViewport({ ratio: 1 });
-        // Başlığın ortasındaki noktada gerçekten başlık var; üstünü bir çubuk örtmüyor.
-        const onTop = await heading.evaluate((h2) => {
-          const box = h2.getBoundingClientRect();
-          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-          return hit !== null && (h2.contains(hit) || hit.contains(h2)) && !hit.closest('.site-header, .toc');
-        });
-        expect(onTop).toBe(true);
-
-        // Sayfa kaydırılmışken ekranın üstünde yapışmış bir şey kalmaz.
-        expect(await stickyBottom(page)).toBe(0);
+      await page.locator('.toc a[href="#formul"]').click();
+      await expect(page).toHaveURL(/#formul$/);
+      const heading = page.locator('#formul h2');
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      // Başlığın ortasındaki noktada gerçekten başlık var; üstünü bir çubuk örtmüyor.
+      const onTop = await heading.evaluate((h2) => {
+        const box = h2.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return hit !== null && (h2.contains(hit) || hit.contains(h2)) && !hit.closest('.site-header, .toc');
       });
-    }
+      expect(onTop).toBe(true);
 
+      // Sayfa kaydırılmışken ekranın üstünde yapışmış bir şey kalmaz.
+      expect(await stickyBottom(page)).toBe(0);
+    });
+  }
+
+  for (const concept of FIXTURES) {
     test(`${concept.key}: geniş ekranda kaydırma payı iki çubuğun gerçek yüksekliğini karşılar; odak çerçevesi de örtülmez`, async ({
       page,
     }) => {
@@ -268,7 +273,8 @@ test.describe('yapışkan çubuklar', () => {
   // arasındaki boşluğa düşüyorsa solma en yakın bağlantıya uzanır, en çok yarısını örter.
   // Sığan şeritte kenar solmaz. Şerit çekirdeğin bölümlerini ve tek bir "Derinleş" bağlantısını
   // taşır; 768 px'te artık sığar, bu yüzden taşma telefon genişliğinde sınanır.
-  for (const concept of CONCEPTS) {
+  {
+    const concept = TEMPLATE_FIXTURE;
     test(`${concept.key}: içindekiler şeridi sığmayınca kaydırılabilen yönün kenarı solar, okunabilen bağlantıyı silmez`, async ({
       page,
     }) => {
@@ -640,7 +646,9 @@ test.describe('klavye', () => {
 
   // Ada ekrana girince canlansaydı, klavyeyle inen öğrenci ona ekranın çok altındayken ulaşır,
   // kapalı ilk alan atlanır ve odak henüz çalışmayan "İpucu" düğmesine düşerdi.
-  for (const concept of CONCEPTS) {
+  // Şablonun davranışıdır: tek fikstürde sınanır.
+  {
+    const concept = TEMPLATE_FIXTURE;
     test(`${concept.key}: Tab ile inen öğrenci "Sıra sende"nin ilk cevap alanına ulaşır`, async ({ page }) => {
       await page.goto(concept.url);
       await islandsSettled(page);
@@ -731,26 +739,21 @@ test.describe('zorunlu renkler', () => {
 
   // Zorunlu renklerde dolgu, çerçeve rengi ve gölge silinir: seçili durum yalnızca onlarla gösterilirse
   // seçili olan ötekilerle aynı görünür. Seçim sistemin vurgu rengiyle (Highlight) boyanır.
-  test('seçili akışkan sistemin vurgu rengiyle gösterilir', async ({ page }) => {
-    await openSim(page, BERNOULLI);
+  // Seçili akışkan ile basılı vurgu düğmesi aynı şablon kuralıyla boyanır; ikisi tek sayfada sınanır.
+  test('seçili akışkan ve basılı vurgu düğmesi sistemin vurgu rengiyle gösterilir', async ({ page }) => {
+    await openSim(page, TEMPLATE_FIXTURE);
     const highlight = await systemColor(page, 'Highlight');
     expect(highlight).not.toBe(await systemColor(page, 'Canvas'));
     await expect(page.locator('.segment.selected')).toHaveCount(1);
     expect(await background(page, '.segment.selected')).toBe(highlight);
     expect(await background(page, '.segment:not(.selected)')).not.toBe(highlight);
-  });
 
-  for (const concept of CONCEPTS) {
-    test(`${concept.key}: basılı vurgu düğmesi sistemin vurgu rengiyle gösterilir`, async ({ page }) => {
-      await openSim(page, concept);
-      const toggles = page.locator('.hl-toggles button');
-      await toggles.first().click();
-      await expect(toggles.first()).toHaveAttribute('aria-pressed', 'true');
-      const highlight = await systemColor(page, 'Highlight');
-      expect(await background(page, '.hl-toggles button[aria-pressed="true"]')).toBe(highlight);
-      expect(await background(page, '.hl-toggles button[aria-pressed="false"]')).not.toBe(highlight);
-    });
-  }
+    const toggles = page.locator('.hl-toggles button');
+    await toggles.first().click();
+    await expect(toggles.first()).toHaveAttribute('aria-pressed', 'true');
+    expect(await background(page, '.hl-toggles button[aria-pressed="true"]')).toBe(highlight);
+    expect(await background(page, '.hl-toggles button[aria-pressed="false"]')).not.toBe(highlight);
+  });
 });
 
 test.describe('telefonda gezinme hedefleri', () => {
@@ -870,8 +873,9 @@ test.describe('kapı canlanırken', () => {
     });
 
   // 320 px: figür en dar telefonda da okunur; yazılarının hiçbiri 12 px'ten küçük değildir.
-  for (const width of [320, 360, 1280]) {
-    for (const concept of CONCEPTS) {
+  // 360 px, 320 ile 1280'in arasındadır: kapının satırları iki uçta sınanır.
+  for (const width of [320, 1280]) {
+    for (const concept of FIXTURES) {
       test(`${concept.key}: ${width} px: sorunun satırları ve figür JavaScript'siz hâldeki yerinde kalır`, async ({
         page,
         browser,

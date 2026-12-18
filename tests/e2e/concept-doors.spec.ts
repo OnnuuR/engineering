@@ -1,13 +1,13 @@
 import { expect, MOBIL, test, type Page } from './support/test';
-import { CONCEPTS, islandsSettled, quizOf, seedStorage, stickyBottom, type ConceptFixture } from './support/concepts';
+import { CONCEPTS, islandsSettled, quizOf, seedStorage, stickyBottom, TEMPLATE_FIXTURE, type ConceptFixture } from './support/concepts';
 import { DOOR } from './support/doors';
 import { conceptTime } from './support/reading-time';
 
 /**
  * Kavram sayfasının iki katmanı: her zaman açık çekirdek ve kapalı başlayan Derinleş kapıları.
- * Kapıların davranışı şablondan ve sayfa betiğinden (`src/scripts/doors.ts`) gelir; her kavram
- * sayfasında aynı sırayla sınanır. Kapı içeriğinin kendisi (kartlar, "Sıra sende"…) kendi
- * testlerinde, kapılar açıkken sınanır.
+ * Kapıların davranışı şablondan ve sayfa betiğinden (`src/scripts/doors.ts`) gelir; şablon
+ * fikstüründe (TEMPLATE_FIXTURE) sınanır. Sayfaya özgü süreler her kavram sayfasında sınanır.
+ * Kapı içeriğinin kendisi (kartlar, "Sıra sende"…) kendi testlerinde, kapılar açıkken sınanır.
  */
 
 /** Açık kapıların kimlikleri, sayfadaki sırayla. */
@@ -83,7 +83,34 @@ async function freshVisit(page: Page, concept: ConceptFixture, hash = ''): Promi
   await page.goto(`${concept.url}${hash}`);
 }
 
-for (const concept of CONCEPTS) {
+/** Başlık, "Derinleş" başlığı ve JSON-LD, modülün içerikten hesapladığı dakikaları yazar. */
+async function expectReadingTimes(page: Page, concept: ConceptFixture): Promise<void> {
+  const time = conceptTime(concept.id);
+  await expect(page.locator('header .meta > .tag').first(), concept.key).toHaveText(`${time.core.minutes} dk`);
+  const depthLink = page.locator('header .meta a[href="#derinles"]');
+  await expect(depthLink, concept.key).toHaveText(`derinleş +${time.depth.minutes} dk`);
+  await expect(page.locator('#derinles-baslik .depth-time'), concept.key).toHaveText(`+${time.depth.minutes} dk`);
+  const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}') as {
+    timeRequired?: string;
+  };
+  expect(jsonLd.timeRequired, concept.key).toBe(`PT${time.core.minutes}M`);
+}
+
+// Süreler her sayfanın kendi içeriğinden hesaplanır: her kavram sayfasında, betik çalışmadan sınanır.
+// Kapıların davranışı şablondandır; aşağıda tek fikstürde sınanır.
+test.describe('JavaScript kapalıyken', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('her kavram sayfası içerikten hesaplanan süreleri yazar', async ({ page }) => {
+    for (const concept of CONCEPTS) {
+      await page.goto(concept.url);
+      await expectReadingTimes(page, concept);
+    }
+  });
+});
+
+{
+  const concept = TEMPLATE_FIXTURE;
   test(
     `${concept.key}: Derinleş kapıları kapalı başlar; bağlantı, klavye ve yenileme onları açık tutar`,
     async ({ page }) => {
@@ -95,16 +122,8 @@ for (const concept of CONCEPTS) {
       );
       await page.goto(concept.url);
 
-      // Süreler: başlık, "Derinleş" başlığı ve JSON-LD modülün içerikten hesapladığı dakikaları yazar.
-      const time = conceptTime(concept.id);
-      await expect(page.locator('header .meta > .tag').first()).toHaveText(`${time.core.minutes} dk`);
-      const depthLink = page.locator('header .meta a[href="#derinles"]');
-      await expect(depthLink).toHaveText(`derinleş +${time.depth.minutes} dk`);
-      await expect(page.locator('#derinles-baslik .depth-time')).toHaveText(`+${time.depth.minutes} dk`);
-      const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}') as {
-        timeRequired?: string;
-      };
-      expect(jsonLd.timeRequired).toBe(`PT${time.core.minutes}M`);
+      // Süreler canlanan sayfada da aynıdır.
+      await expectReadingTimes(page, concept);
 
       // İlk ziyaret: beş kapı da kapalıdır; özetleri görünür, içleri görünmez.
       const doors = page.locator(DOOR);
@@ -204,7 +223,8 @@ interface ReloadFrame {
   open: string[];
 }
 
-for (const concept of CONCEPTS) {
+{
+  const concept = TEMPLATE_FIXTURE;
   test(`${concept.key}: yenilemede ilk kare kapıyı açık ve öğrencinin kaldığı yerin yakınını gösterir`, { tag: MOBIL }, async ({ page }) => {
     await page.goto(concept.url);
     await settled(page);

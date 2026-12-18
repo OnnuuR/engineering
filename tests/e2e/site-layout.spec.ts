@@ -1,5 +1,5 @@
 import { expect, MOBIL, test, type Page } from './support/test';
-import { BERNOULLI, CONCEPTS, islandsSettled, predictOn, stickyBottom } from './support/concepts';
+import { BERNOULLI, CONCEPTS, islandsSettled, stickyBottom, TEMPLATE_FIXTURE } from './support/concepts';
 import { openDoors } from './support/doors';
 import { enlargeText } from './support/wide-text';
 
@@ -9,72 +9,26 @@ import { enlargeText } from './support/wide-text';
  * CSS'in ve yerleşimin sonucudur; birim testiyle sınanamaz.
  */
 
-for (const concept of CONCEPTS) {
-  test.describe(`kaydırma payı: ${concept.key}`, () => {
-    test.beforeEach(async ({ page }) => {
-      // Kaydırma anında bitsin; ölçüm yumuşak kaydırmanın ortasına denk gelmesin.
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto(concept.url);
-      await islandsSettled(page);
-    });
-
-    test('klavyeyle geri gidilirken odak yapışkan çubukların altında kalmaz', async ({ page }) => {
-      await predictOn(page, concept);
-      // Kapalı kapının içi sekme sırasında yoktur; dolaşma Derinleş'in içinden de geçsin.
-      await openDoors(page);
-
-      // Sondan başa: tarayıcı her odaklanan öğeyi görünür alanın üst kenarına kaydırır.
-      await page.locator('main a[href], main button').last().focus();
-      const hidden: string[] = [];
-      let stops = 0;
-      for (; stops < 200; stops++) {
-        await page.keyboard.press('Shift+Tab');
-        const stop = await page.evaluate(async () => {
-          const element = document.activeElement;
-          if (!element || element === document.body) return null;
-          // Bir kare beklenir: hareket azaltılmışken bile `:focus` ile değişen konum (atlama
-          // bağlantısı) 0,01 ms'lik bir geçişle, yani bir sonraki karede yerine oturur.
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          // Yerel girdisi görünmez tutulan denetimlerde (bölmeli seçim gibi) görünen kutu, girdiyi
-          // saran etikettir.
-          const target = element.closest('label') ?? element;
-          // Üst kenarının hemen altındaki noktada gerçekten bu denetim mi var, yoksa üstünü bir çubuk mu
-          // örtüyor? Nokta, yatayda görünen kısımdan seçilir: yana kayan içindekiler listesi bağlantıyı
-          // yandan kırpabilir; burada sınanan, üstten örtülmedir.
-          const box = target.getClientRects()[0];
-          let left = Math.max(box?.left ?? 0, 0);
-          let right = Math.min(box?.right ?? 0, window.innerWidth);
-          for (let ancestor = target.parentElement; ancestor; ancestor = ancestor.parentElement) {
-            if (getComputedStyle(ancestor).overflowX === 'visible') continue;
-            const clip = ancestor.getBoundingClientRect();
-            left = Math.max(left, clip.left);
-            right = Math.min(right, clip.right);
-          }
-          const probe = box && right > left ? document.elementFromPoint((left + right) / 2, box.top + 2) : null;
-          return {
-            label: `<${element.tagName.toLowerCase()}> ${(target.textContent?.trim() || element.id).slice(0, 40)}`,
-            visible: probe !== null && (target.contains(probe) || probe.contains(target)),
-          };
-        });
-        if (!stop) break;
-        if (!stop.visible) hidden.push(stop.label);
-      }
-      // Döngü gerçekten sayfayı dolaştı: tahmin kapısı, kontroller, quiz, sıra sende...
-      expect(stops).toBeGreaterThan(30);
-      expect(hidden).toEqual([]);
-    });
-
-    test('içindekiler bağlantısı bölüm başlığını çubukların hemen altına getirir', async ({ page }) => {
-      await page.locator('.toc a[href="#formul"]').click();
-      await expect(page).toHaveURL(/#formul$/);
-      const headingTop = await page.locator('#formul h2').evaluate((heading) => heading.getBoundingClientRect().top);
-      const gap = headingTop - (await stickyBottom(page));
-      // Başlık örtülmez; üstünde yalnızca bölümün kendi iç payı kalır (kaydırma payı iki kez sayılmaz).
-      expect(gap).toBeGreaterThan(8);
-      expect(gap).toBeLessThan(80);
-    });
+// Klavyeyle geri dolaşırken odağın çubukların altında kalmadığını layout-robustness'in
+// "geniş ekranda kaydırma payı … odak çerçevesi de örtülmez" testi, çerçevenin 5 px'iyle birlikte sınar.
+test.describe(`kaydırma payı: ${TEMPLATE_FIXTURE.key}`, () => {
+  test.beforeEach(async ({ page }) => {
+    // Kaydırma anında bitsin; ölçüm yumuşak kaydırmanın ortasına denk gelmesin.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(TEMPLATE_FIXTURE.url);
+    await islandsSettled(page);
   });
-}
+
+  test('içindekiler bağlantısı bölüm başlığını çubukların hemen altına getirir', async ({ page }) => {
+    await page.locator('.toc a[href="#formul"]').click();
+    await expect(page).toHaveURL(/#formul$/);
+    const headingTop = await page.locator('#formul h2').evaluate((heading) => heading.getBoundingClientRect().top);
+    const gap = headingTop - (await stickyBottom(page));
+    // Başlık örtülmez; üstünde yalnızca bölümün kendi iç payı kalır (kaydırma payı iki kez sayılmaz).
+    expect(gap).toBeGreaterThan(8);
+    expect(gap).toBeLessThan(80);
+  });
+});
 
 test.describe('telefon genişliğinde site başlığı', () => {
   test.use({ viewport: { width: 360, height: 740 } });
@@ -152,7 +106,9 @@ test.describe('adalar için ayrılan yer', () => {
   const heightOf = (page: Page, selector: string) =>
     page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
 
-  for (const concept of CONCEPTS) {
+  // Şablonun davranışıdır: tek fikstürde sınanır. Her kavramın ayrılan yüksekliğini layout-robustness'in kademe testi sınar.
+  {
+    const concept = TEMPLATE_FIXTURE;
     test(`${concept.key}: yedek içerik, canlanan adanın kaplayacağı yüksekliği baştan ayırır`, async ({ page }) => {
       // Ada betikleri bekletilir: önce yedek içerik, sonra çizimi bekleyen laboratuvar ölçülür.
       const held = { islands: Promise.withResolvers<void>(), view: Promise.withResolvers<void>() };

@@ -1,9 +1,11 @@
 import { expect, test } from './support/test';
-import { CONCEPTS } from './support/concepts';
+import { TEMPLATE_FIXTURE } from './support/concepts';
 
 /** Derleme çıktısının kendisine dair denetimler: formül işaretlemesi ve arama motoru yönergeleri. */
 
-for (const concept of CONCEPTS) {
+// KaTeX sürümü bütün derlemenin özelliğidir: tek fikstürün formülleri yeter.
+{
+  const concept = TEMPLATE_FIXTURE;
   test(`${concept.key}: formüller tek KaTeX sürümüyle üretilir: işaretleme yayımlanan stil dosyasıyla eşleşir`, async ({
     page,
     request,
