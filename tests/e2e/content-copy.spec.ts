@@ -1,13 +1,13 @@
 import { expect, test, type Locator, type Page } from './support/test';
-import { CONCEPT, openGate, throatSlider } from './support/concept';
-import { CONCEPTS } from './support/concepts';
+import { openGate, throatSlider } from './support/concept';
 import { openDoors } from './support/doors';
 
 /**
  * Kavram metninin sayfanın geri kalanıyla tutarlılığı. Metin elle yazılır ve
  * şema yalnızca biçimini denetler; burada sınanan, metnin söylediğinin sayfada
- * gerçekten öyle olmasıdır: giriş cümlesi tahmin sorusunu boşa çıkarmaz, adı
- * anılan kontrol söylenen yerdedir, modelin tablosu metindeki iddiayı doğrular.
+ * gerçekten öyle olmasıdır: adı anılan kontrol söylenen yerdedir, modelin tablosu
+ * metindeki iddiayı doğrular. Tarayıcı gerektirmeyen metin kuralları (giriş cümlesi,
+ * TDK yazımı, kaynakların dil etiketi) tests/build/ içinde, her sayfada sınanır.
  */
 
 /** Etiketin parantez içindeki açıklaması değişebilir; metin kontrolü yalnızca adıyla anar. */
@@ -27,20 +27,6 @@ test.beforeEach(async ({ page }) => {
   // Gösteri animasyonu beklenmesin: değer doğrudan hedefe atlar.
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
-
-for (const concept of CONCEPTS) {
-  test(`${concept.key}: giriş cümlesi tahmin sorusunun cevabını önceden söylemez`, async ({ page }) => {
-    await page.goto(concept.url);
-    const lede = (await page.locator('.lede').innerText()).toLocaleLowerCase('tr');
-
-    // Kapının seçeneklerindeki cevap sözcükleri. Cevabı okuyan öğrenci tahmin etmez,
-    // tekrar eder; gösteriyi akılda tutan şaşkınlık da oluşmaz.
-    expect(concept.lede.forbidden.length).toBeGreaterThan(0);
-    for (const verdict of concept.lede.forbidden) expect(lede, verdict).not.toContain(verdict);
-    // Cümle yine de soruyu kurar ve cevabı kapıya bırakır.
-    expect(lede).toContain(concept.lede.asks);
-  });
-}
 
 test('metnin andığı kontroller simülasyonda o adla ve söylenen yerde durur', async ({ page }) => {
   await openGate(page);
@@ -88,40 +74,4 @@ test('toplam basıncın korunumu koşuluyla söylenir; tablo iki durumda da metn
   await expect.poll(() => numberIn(cells(page, 'total').nth(2))).toBeLessThan(total);
   expect(await numberIn(cells(page, 'total').nth(1))).toBe(total);
   expect(await numberIn(cells(page, 'static').nth(2))).toBeLessThan(await numberIn(cells(page, 'static').nth(0)));
-});
-
-test('kavram metni TDK yazımını izler; alıntı ve uzun tamlama ilk okuyuşta doğru anlaşılır', async ({ page }) => {
-  await page.goto(CONCEPT);
-  await openDoors(page);
-
-  // "hâl" düzeltme işaretiyle yazılır (sitenin geri kalanı: rüzgâr, kâğıt). Yük biçimi bir derinlik
-  // formülüdür; türetim kapısında durur.
-  await expect(page.locator('#turetim')).toContainText("Aynı denklemin ρg'ye bölünmüş hâli.");
-  // "akışın yarattığı akım çizgisi" diye okunmasın: yaratılan şey basınç farkıdır.
-  await expect(page.locator('.application', { hasText: 'Üflenen kâğıt şeridi' })).toContainText(
-    'eğri yüzeyi izleyen akışın (Coanda etkisi) akım çizgilerine dik yönde yarattığı basınç farkıdır.',
-  );
-
-  // Alıntılanan tam cümle büyük harfle başlar, noktası tırnağın içindedir; hızlanan sudur
-  // ("aynı debiyle geçebilmek için"), boru değil.
-  await page.getByRole('button', { name: 'Artar', exact: true }).click();
-  await expect(page.locator('.gate')).toContainText(
-    'Sezgi böyle der: "Sıkışan akışkanın basıncı artar." Oysa su pratikte sıkışmaz; dar yerden aynı debiyle geçebilmek için hızlanmak zorundadır.',
-  );
-});
-
-test('İngilizce kaynak başlıkları dil etiketi taşır; Türkçe açıklama başlığın içinde kalmaz', async ({ page }) => {
-  await page.goto(CONCEPT);
-  await openDoors(page);
-
-  // Etiketsiz İngilizce başlığı ekran okuyucu Türkçe ses kurallarıyla okur. Başlığa
-  // karışan Türkçe açıklama ise etiketi imkânsız kılar: parça hangi dilde okunsa yanlış olur.
-  const white = page.locator('#kaynaklar li', { hasText: 'White, F. M.' });
-  await expect(white.locator('[lang="en"]')).toHaveText(/Chapter 3: Integral Relations for a Control Volume\.$/);
-
-  // Türkçe açıklama kaybolmaz: dil etiketi taşımayan metinde durur.
-  await expect(page.locator('#kaynaklar li', { hasText: 'ISO 5167-4' })).toHaveText(
-    'ISO 5167-4: Venturi tüpleri (kalıcı basınç kaybı aralığı için)',
-  );
-  await expect(page.locator('[lang="en"]', { hasText: /rüzgâr tüneli|kalıcı basınç kaybı/ })).toHaveCount(0);
 });
