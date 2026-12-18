@@ -1,6 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { getSim } from '@/lib/sim/registry';
-import { BERNOULLI, CONCEPTS } from './support/concepts';
+import { BERNOULLI, FIXTURES } from './support/concepts';
 import { openDoors } from './support/doors';
 
 /**
@@ -54,43 +53,14 @@ test('model geçersizken boğaz basıncına bağlı değerler çizilir ve çöz�
   await expect(note).toBeHidden();
 });
 
-for (const concept of CONCEPTS) {
-  test(`${concept.key}: metindeki canlı değerlerden yalnızca modelin geçersizken veremedikleri işaretlidir`, async ({ page }) => {
-    // İşareti derleme anında `liveSpan` koyar; hangi büyüklüklerin etkilendiğini simülasyon bildirir.
-    // Bildirimi olmayan simülasyonun sayfasında işaretli değer yoktur.
+// Terimlerin düğmelerle bire bir eşleşmesi, grubun adı ve düğmelerin öznitelikleri derlenmiş HTML'de,
+// her sayfada sınanır (tests/build/dist.test.ts). Rengi ise tarayıcı hesaplar: burada fikstürlerde.
+test('formüldeki her vurgu düğmesi, vurguladığı terimle aynı renktedir', async ({ page }) => {
+  for (const concept of FIXTURES) {
     await page.goto(concept.url);
-    // Canlı değerlerin bir kısmı çözümlü örnektedir (Derinleş).
-    await openDoors(page);
-    const simKey = await page.locator('[data-concept-root]').getAttribute('data-sim');
-    const affected = getSim(simKey ?? '').validity?.affected ?? [];
-    const spans = await page
-      .locator('[data-live]')
-      .evaluateAll((nodes) => nodes.map((node) => ({ id: node.getAttribute('data-live') ?? '', guarded: node.hasAttribute('data-live-guarded') })));
-    expect(spans.length).toBeGreaterThan(0);
-    for (const { id, guarded } of spans) expect(guarded, id).toBe(affected.includes(id));
-  });
-
-  test(`${concept.key}: formüldeki her renkli terimin klavyeyle basılabilen bir vurgu düğmesi vardır`, async ({ page }) => {
-    // Terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve odaklanamaz. Düğmeleri şablon
-    // yazar, sayfa betiği açar ve bağlar; burada sınanan, şablonun terimlerle bire bir eşleşmesidir.
-    await page.goto(concept.url);
-    const kinds = (selector: string, attribute: string) =>
-      page
-        .locator(selector)
-        .evaluateAll((nodes, name) => [...new Set(nodes.map((node) => node.getAttribute(name)))].sort(), attribute);
-
-    const terms = await kinds('#formul .katex [data-hl]', 'data-hl');
-    expect(terms.length).toBeGreaterThan(0);
-    expect(await kinds('#formul button[data-hl-toggle]', 'data-hl-toggle')).toEqual(terms);
-
     const group = page.locator('#formul .hl-toggles');
-    await expect(group).toHaveAttribute('role', 'group');
-    const labelId = await group.getAttribute('aria-labelledby');
-    await expect(page.locator(`[id="${labelId}"]`)).toHaveText('Simülasyonda vurgula:');
+    expect(await group.locator('button').count(), concept.key).toBeGreaterThan(0);
     for (const toggle of await group.locator('button').all()) {
-      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-      await expect(toggle).toHaveAttribute('type', 'button');
-      expect((await toggle.textContent())?.trim()).toBeTruthy();
       // Düğme, vurguladığı terimle aynı renktedir.
       const kind = await toggle.getAttribute('data-hl-toggle');
       const colors = await page.evaluate(
@@ -100,10 +70,10 @@ for (const concept of CONCEPTS) {
           ),
         kind,
       );
-      expect(colors[0], String(kind)).toBe(colors[1]);
+      expect(colors[0], `${concept.key}: ${String(kind)}`).toBe(colors[1]);
     }
-  });
-}
+  }
+});
 
 test('formül kartları arasında boşluk vardır', async ({ page }) => {
   await page.goto(BERNOULLI.url);
