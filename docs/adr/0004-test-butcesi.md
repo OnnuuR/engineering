@@ -33,7 +33,7 @@ Testlerin çoğu tarayıcı gerektirmeyen bir şeyi tarayıcıda sınıyordu: de
 
 **Bütçe sayıyı görünür kılar.** Sınır bir hedef değil, büyümenin incelemede görünmesi içindir. Yeni bir sayfa kendiliğinden 8 test ekler; sınırı aşan PR ya bir denetimi var olan teste ya da daha ucuz bir katmana taşır ya da `BUDGET`ı gerekçesiyle yükseltir. Sayı tek yerde yazılır ki README, ADR ve betik ayrışmasın; belgelerdeki sayılar örnektir. Bekçi tarayıcı ve derleme istemez, yalnızca Playwright'ın listesini okur; bir saniyeden kısa sürer.
 
-**İki parça.** Her parça kurulum, bağımlılıklar, derleme ve tarayıcı kurulumu için yaklaşık bir dakikalık sabit bedel öder. Kesintilerden sonra üç parça her biri bu bedelden kısa bir test adımı koşardı; ikinci parça duvar saatinden birkaç on saniye alır, bir parçanın sabit bedelini geri verir. Parçalar testleri sayıca dağıtır; uzun birleşik testler (süpürme, axe yürüyüşü) dengeyi bozabilir, bu yüzden kural parça süresine bakar, test sayısına değil.
+**İki parça.** Her parça kurulum, bağımlılıklar, derleme ve tarayıcı kurulumu için yaklaşık bir dakikalık sabit bedel öder. Kesintilerden sonra üç parçada her parçanın test adımı bu sabit bedelden pek uzun olmazdı. Üçten ikiye inmek duvar saatine birkaç on saniye ekler ve bir parçanın sabit bedelini kazandırır. Parçalar testleri sayıca dağıtır; uzun birleşik testler (süpürme, axe yürüyüşü) dengeyi bozabilir, bu yüzden kural parça süresine bakar, test sayısına değil.
 
 ## Reddedilen ve ertelenen seçenekler
 
