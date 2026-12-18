@@ -470,12 +470,20 @@ a.card:hover {
   }
 }
 
+/*
+ * Hareket azaltılınca geçişler kapalıdır, kısaltılmaz. Her öğeye 0,01 ms'lik süre yazmak
+ * (`transition-property` varsayılanı `all`) her özelliği geçişe sokuyordu, yerleşimi belirleyenleri de.
+ * Yüklemede bir öğenin stili ilk hesaplandıktan sonra değişince (ölçülen: bölümün üst payı 0'dan 48 px'e,
+ * başlığın boyu) değişim bir geçişti ve ilk kare çizilene dek eski değerde kalıyordu. Tarayıcı eski
+ * konumu o yerleşimle geri yüklüyor, sonra içerik oturuyordu: yükteki makinede yenilenen sayfada okunan
+ * satır 20 ile 170 px kayıyordu (docs/adr/0005-genis-ekran-duzeni.md).
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
