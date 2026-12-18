@@ -142,8 +142,9 @@ function start(root: HTMLElement): void {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     (bench ?? stage)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
+  // Düğmeler sayfada yerlerinde ve kapalı durur (şablon); ancak bağlandıklarında açılırlar.
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-preset]')) {
-    button.hidden = false;
+    button.disabled = false;
     button.addEventListener('click', () => {
       // Kapı kapalıysa ayar uygulanmaz; öğrenci yine simülasyon bölümüne, yani tahmin kapısına iner.
       userSetParams(parseJson<SimParams>(button.dataset.preset, {}));
@@ -190,7 +191,7 @@ function start(root: HTMLElement): void {
   // sabitlemeyi klavye ve ekran okuyucu için gerçek düğmeler yapar.
   const toggles = [...document.querySelectorAll<HTMLButtonElement>('button[data-hl-toggle]')];
   for (const toggle of toggles) {
-    toggle.hidden = false;
+    toggle.disabled = false;
     toggle.addEventListener('click', () => pinFrom(toggle, toggle.dataset.hlToggle ?? null));
   }
   simPinned.subscribe((pinned) => {
@@ -202,15 +203,18 @@ function start(root: HTMLElement): void {
   // Formül ile çizim hiçbir ekranda birlikte görünmez; sabitlenen vurguyu görmenin yolu bu
   // düğmedir. Biri formül bölümünde, biri (derinleş formülünde renkli terim varsa) türetim
   // kapısındadır; hepsi aynı kuralla görünür. Yalnızca bir terim sabitken ve gösterecek açık bir
-  // simülasyon varken görünür. Tahmin kapısı açıkken satırı baştan yer tutar (`is-idle`: görünmez ama
-  // yerinde): terime dokunulunca araya girseydi formül parmağın altından aşağı kayardı.
+  // simülasyon (açık tahmin kapısı) varken görünür. Satır her zaman yer tutar (`is-idle`: görünmez ama
+  // yerinde; şablon da öyle çizer): terime dokunulunca ya da kapı açılınca araya girseydi formül
+  // parmağın altından aşağı kayardı.
   const showPinned = [...document.querySelectorAll<HTMLElement>('[data-hl-show]')];
-  for (const row of showPinned) row.querySelector('button')?.addEventListener('click', showStage);
+  for (const row of showPinned) {
+    const button = row.querySelector('button');
+    if (!button) continue;
+    button.disabled = false;
+    button.addEventListener('click', showStage);
+  }
   const syncShowPinned = (): void => {
-    for (const row of showPinned) {
-      row.hidden = !simGateOpen.get();
-      row.classList.toggle('is-idle', simPinned.get() === null);
-    }
+    for (const row of showPinned) row.classList.toggle('is-idle', !simGateOpen.get() || simPinned.get() === null);
   };
   simPinned.subscribe(syncShowPinned);
   simGateOpen.listen(syncShowPinned);

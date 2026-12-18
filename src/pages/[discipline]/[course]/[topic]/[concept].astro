@@ -343,18 +343,21 @@ const jsonLd = JSON.stringify({
               <p class="small muted">
                 Renkli bir terime dokun, sonra "Simülasyonda gör" ile çizime dön: aynı renkli öğe öne çıkar.
               </p>
-              {/* Düğmeleri sayfa betiği açar (`hidden` kalkar) ve basılı durumu `aria-pressed` ile bildirir. */}
+              {/* Düğmeler yerlerinde ve kapalı (`disabled`) çizilir; sayfa betiği bağlayınca açar ve basılı
+                  durumu `aria-pressed` ile bildirir. Betik geldiğinde satır belirmez: altındaki formüller ve
+                  sayfanın geri kalanı yerinden oynamaz. JavaScript yoksa grup gizlidir (stil). */}
               <div class="actions hl-toggles" role="group" aria-labelledby="vurgu-etiketi">
                 <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
                 {highlightTerms.map(({ kind, label }) => (
-                  <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" hidden>
+                  <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" disabled>
                     {label}
                   </button>
                 ))}
               </div>
-              {/* Sayfa betiği açar. Grubun dışındadır: bir vurgu düğmesi değildir, basılı durumu yoktur. */}
-              <p class="hl-show" data-hl-show hidden>
-                <button type="button" class="button button--primary">Simülasyonda gör</button>
+              {/* Grubun dışındadır: bir vurgu düğmesi değildir, basılı durumu yoktur. Satır baştan yer tutar
+                  ve görünmezdir (`is-idle`); sayfa betiği yalnızca bir terim sabitken gösterir. */}
+              <p class="hl-show is-idle" data-hl-show>
+                <button type="button" class="button button--primary" disabled>Simülasyonda gör</button>
               </p>
             </>
           )
@@ -470,14 +473,15 @@ const jsonLd = JSON.stringify({
                       <h3>{app.title}</h3>
                       <p class="muted">{app.description}</p>
                       {/* Kartların düğmeleri aynı görünür metni taşır; erişilebilir ad, düğme listesinde
-                          ayırt edilebilsin diye kartın başlığını da söyler (görünür metinle başlar). */}
+                          ayırt edilebilsin diye kartın başlığını da söyler (görünür metinle başlar). Düğme
+                          yerinde ve kapalı çizilir, sayfa betiği bağlayınca açılır; JavaScript yoksa gizlidir. */}
                       {preset && (
                         <button
                           type="button"
                           class="button"
                           data-preset={JSON.stringify(preset)}
                           aria-label={`Simülasyonda göster: ${app.title}`}
-                          hidden
+                          disabled
                         >
                           Simülasyonda göster
                         </button>
@@ -531,8 +535,8 @@ const jsonLd = JSON.stringify({
                 {depthHasTerms && (
                   <>
                     <p class="small muted">Renkli bir terime dokun, sonra "Simülasyonda gör" ile çizime dön.</p>
-                    <p class="hl-show" data-hl-show hidden>
-                      <button type="button" class="button button--primary">Simülasyonda gör</button>
+                    <p class="hl-show is-idle" data-hl-show>
+                      <button type="button" class="button button--primary" disabled>Simülasyonda gör</button>
                     </p>
                   </>
                 )}
@@ -941,9 +945,18 @@ const jsonLd = JSON.stringify({
     margin-bottom: 1rem;
   }
 
-  /* Betik düğmeleri açana dek (ya da JavaScript yoksa) grupta basılacak bir şey yoktur; etiketiyle birlikte gizlenir. */
-  .hl-toggles:not(:has(> button:not([hidden]))) {
-    display: none;
+  /*
+   * Yalnızca betiğin çalıştırdığı düğmeler (vurgu grubu ve etiketi, "Simülasyonda gör", kartlardaki
+   * "Simülasyonda göster") yerlerinde ve kapalı çizilir, betik bağlayınca açılır: belirdiklerinde
+   * sayfayı itmezler (yenilemede okunan satır yerinde kalır). `hidden` kullanılmaz; global.css'teki
+   * `[hidden]` kuralı her `display`ı ezer. JavaScript yoksa hiç gelmeyecekleri için gizlenirler.
+   */
+  @media (scripting: none) {
+    .hl-toggles,
+    .hl-show,
+    button[data-preset] {
+      display: none;
+    }
   }
 
   /* Basılı düğme renkle değil çerçeveyle ayrışır: dolgu koyulaşırsa renkli yazının kontrastı düşer. */
@@ -956,8 +969,8 @@ const jsonLd = JSON.stringify({
     margin: 0 0 1rem;
   }
 
-  /* Sabit terim yokken düğme görünmez ama satırı yer tutar: belirirken formülleri aşağı itmez. */
-  .hl-show:global(.is-idle) {
+  /* Sabit terim yokken (ve betik gelene dek) düğme görünmez ama satırı yer tutar: belirirken formülleri aşağı itmez. */
+  .hl-show.is-idle {
     visibility: hidden;
   }
 
