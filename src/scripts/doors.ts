@@ -5,8 +5,9 @@
  *   `replaceState`; kayıttaki başka anahtarlar korunur). Yenilemede ve geri/ileri gezinmede
  *   kapıları bu modül değil, kavram sayfasında son kapının ardındaki satır içi betik açar:
  *   ayrıştırma sırasında, yani ilk boyamadan ve tarayıcı eski kaydırma konumunu geri yüklemeden
- *   önce; kayıtta açık kapı varsa başlıktaki betik boyamayı ayrıştırma bitene dek bekletir.
- *   Öğrenci kaldığı yere döner ve sayfanın başı bir an bile görünmez. Anahtar (`doors`) ve
+ *   önce; kayıtta açık kapı varsa başlıktaki betik boyamayı ayrıştırma bitene dek (en çok
+ *   bir saniye) bekletir. İlk kare kapıyı açık ve öğrenciyi eski konumunun yakınında gösterir,
+ *   sayfanın başını göstermez. Anahtar (`doors`) ve
  *   seçici o betikte de yazılıdır; yenileme testi ikisini birlikte sınar. Yeni bir ziyaret
  *   kaydı okumaz, bütün kapılar kapalı başlar; ziyaretler arasında hiçbir şey saklanmaz.
  * - Kapalı bir kapının içindeki hedefe giden bağlantı, hedefi saran kapıları açar; kapının

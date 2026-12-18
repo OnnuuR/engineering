@@ -13,7 +13,7 @@ import Formula from '@/components/ui/Formula.astro';
 import FormulaCard from '@/components/ui/FormulaCard.astro';
 import SourceRef from '@/components/ui/SourceRef.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { derivationDoorTitle, doorTeasers } from '@/lib/content/doors';
+import { DOOR_IDS, derivationDoorTitle, doorTeasers } from '@/lib/content/doors';
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
 import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
 import { isDepthFormula } from '@/lib/content/reading-time';
@@ -196,26 +196,31 @@ const jsonLd = JSON.stringify({
   <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
   {
     /*
-     * Yenilemede ve geri/ileri gezinmede geçmiş kaydında açık kapı varsa tarayıcı, sayfanın
-     * ayrıştırılması bitene dek hiçbir kare boyamaz. `rel="expect"` bağlantısının hedefi bilerek
-     * sayfada yoktur: böyle bir bağlantı ayrıştırma bitince kalkar. Kapıları aşağıdaki satır içi
-     * betik açar, tarayıcı eski kaydırma konumunu ayrıştırma bitince geri yükler; ilk kare ikisinden
-     * sonradır. Daha erken bir hedef yetmiyordu: kapılar açık ama konum henüz geri yüklenmemiş bir
-     * kare (sayfanın başı) telefonda ölçüldü, bekleyen hedef betiğin kendisiyken kapıların kapalı
-     * olduğu bir kare de. Yeni ziyarette ve kayıtta açık kapı yokken boyama beklemez.
+     * Yenilemede ve geri/ileri gezinmede geçmiş kaydında bu sayfanın bir kapısı açık yazılıysa
+     * tarayıcı, sayfanın ayrıştırılması bitene dek hiçbir kare boyamaz. `rel="expect"`
+     * bağlantısının hedefi bilerek sayfada yoktur: böyle bir bağlantı ayrıştırma bitince kalkar.
+     * Kapıları aşağıdaki satır içi betik açar, tarayıcı eski kaydırma konumunu ayrıştırma bitince
+     * geri yükler; ilk kare ikisinden sonradır. Daha erken bir hedef yetmiyordu: kapılar açık ama
+     * konum henüz geri yüklenmemiş bir kare (sayfanın başı) telefonda ölçüldü, bekleyen hedef
+     * betiğin kendisiyken kapıların kapalı olduğu bir kare de. Bekleme en çok bir saniye sürer:
+     * HTML yavaş gelirse süre dolunca bağlantı kaldırılır, sayfa boyanır; kapı geç açılır ve görünüm
+     * bir kez sıçrar, ama sayfa boş kalmaz. Kapı kimlikleri şablonun kapıları çizdiği listedir
+     * (`DOOR_IDS`); kayıtta kapı olmayan kimlikler, yeni ziyaret ve kapılar kapalıyken boyama
+     * beklemez.
      */
   }
-  <script is:inline slot="head">
+  <script is:inline slot="head" define:vars={{ doorIds: DOOR_IDS }}>
     (() => {
       const navigation = performance.getEntriesByType('navigation')[0];
       if (!navigation || (navigation.type !== 'reload' && navigation.type !== 'back_forward')) return;
       const saved = history.state && history.state.doors;
-      if (!Array.isArray(saved) || saved.length === 0) return;
+      if (!Array.isArray(saved) || !saved.some((id) => doorIds.includes(id))) return;
       const link = document.createElement('link');
       link.rel = 'expect';
       link.href = '#ayristirma-sonu-beklenir';
       link.setAttribute('blocking', 'render');
       document.head.append(link);
+      setTimeout(() => link.remove(), 1000);
     })();
   </script>
 
@@ -606,7 +611,7 @@ const jsonLd = JSON.stringify({
          * sayfanın başını gösterir, kapı açılınca görünüm bir ekran sıçrardı. Son kapının hemen
          * ardında durur: bütün kapılar ayrıştırılmıştır, tarayıcı kaydırma konumunu henüz geri
          * yüklememiştir. Kayıtta açık kapı varsa başlıktaki betik boyamayı ayrıştırma bitene dek
-         * bekletir. Kaydı yazan ve geri kalan kapı davranışı: `src/scripts/doors.ts`; anahtar
+         * (en çok bir saniye) bekletir. Kaydı yazan ve geri kalan kapı davranışı: `src/scripts/doors.ts`; anahtar
          * (`doors`) ve seçici (`details[data-door]`) iki yerde aynıdır, yenileme testi ikisini
          * birlikte sınar.
          */

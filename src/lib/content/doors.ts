@@ -7,8 +7,14 @@
  * dardır; Astro'nun koleksiyon verisi olduğu gibi verilebilir.
  */
 
-/** Kapıların kimlikleri, sayfadaki sırasıyla; bölümlerin eski kimlikleridir. */
-export type DoorId = 'yanilgilar' | 'uygulamalar' | 'ornek' | 'turetim' | 'kaynaklar';
+/**
+ * Kapıların kimlikleri, sayfadaki sırasıyla; bölümlerin eski kimlikleridir. Şablon kapıları bu
+ * kimliklerle çizer (`Door` yalnızca bunları kabul eder) ve aynı listeyi başlıktaki satır içi
+ * betiğe yazar: boyamayı yalnızca kayıttaki bir kimlik gerçekten bir kapıysa bekletir.
+ */
+export const DOOR_IDS = ['yanilgilar', 'uygulamalar', 'ornek', 'turetim', 'kaynaklar'] as const;
+
+export type DoorId = (typeof DOOR_IDS)[number];
 
 /** Özet satırındaki parçaların ayracı. */
 const SEPARATOR = ' · ';

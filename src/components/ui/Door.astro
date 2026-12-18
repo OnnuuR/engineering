@@ -8,8 +8,10 @@
  * için Chromium bunu kendisi yapar; geri kalanı `src/scripts/doors.ts`). Açık kapılar geçmiş kaydına yazılır, ziyaretler arasında
  * saklanmaz. Açılan kapı yalnızca kendi özetinin altını büyütür: üstündeki içerik yerinden oynamaz.
  */
+import type { DoorId } from '@/lib/content/doors';
+
 interface Props {
-  id: string;
+  id: DoorId;
   title: string;
   teaser: string;
 }
