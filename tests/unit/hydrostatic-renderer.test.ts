@@ -7,12 +7,13 @@ import {
   computeLayout,
   labelAnchors,
   levelToY,
-  stageHeight,
   WALL_WIDTH,
   wallMarks,
   wedgeWidth,
   type Layout,
 } from '@/components/sims/hydrostatic/geometry';
+import { stageBoxHeight } from '@/components/sims/stage';
+import { STAGES } from '@/components/sims/views';
 import {
   SCENE_QUANTITIES,
   drawScene,
@@ -43,6 +44,11 @@ import {
   type DrawnText,
   type Recording,
 } from './support/recording-canvas';
+
+/** Çizim alanının CSS'in verdiği yüksekliği, görünümün ölçtüğü gibi tam piksele yuvarlanmış. */
+const HYDROSTATIC_STAGE = STAGES.hydrostatic;
+if (!HYDROSTATIC_STAGE) throw new Error('hidrostatik görünümün çizim alanı kutusu yok');
+const stageHeight = (width: number): number => Math.floor(stageBoxHeight(HYDROSTATIC_STAGE, width));
 
 const THEME: Theme = {
   text: '#e8edf7',

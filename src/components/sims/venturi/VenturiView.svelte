@@ -256,11 +256,12 @@
       frame = requestAnimationFrame(tick);
     };
 
+    // Kutunun boyunu CSS verir (`STAGES`, views.ts); tuval ölçülen kutuyu tam piksele aşağı
+    // yuvarlayarak doldurur: kesirli bir kutuda da piksel boyutu CSS boyutunun tam katıdır.
     const resize = new ResizeObserver(([entry]) => {
       if (!entry) return;
-      const width = Math.round(entry.contentRect.width);
-      // Dar ekranda sütunlar ve boru sıkışmasın diye daha uzun bir oran.
-      const height = Math.round(Math.min(460, Math.max(300, width * (width < 520 ? 0.8 : 0.52))));
+      const width = Math.floor(entry.contentRect.width);
+      const height = Math.floor(entry.contentRect.height);
       if (width !== size.width || height !== size.height) size = { width, height };
     });
     resize.observe(root);
@@ -341,82 +342,91 @@
   }
 </script>
 
-<div class="view">
-  <!-- `data-sim-stage`: laboratuvar, gösteriyi bu alan ekrana girince başlatır (ConceptLab). -->
-  <div class="stage" data-sim-stage bind:this={container} style:height="{size.height || 320}px">
-    <!-- Resim rolü kapsayıcıda değil tuvaldedir: resmin içinde düğme (tutamaç) olamaz.
-         Tuval etkileşimli değildir; Svelte'in uyarısı burada yanlış alarmdır. -->
-    <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-    <canvas bind:this={canvas} role="img" aria-label={stageLabel}></canvas>
-    {#if handle && !locked}
-      <DragHandle
-        x={handle.x}
-        y={handle.y}
-        dragging={grab !== null}
-        onpointerdown={onPointerDown}
-        onpointermove={onPointerMove}
-        onpointerup={onPointerUp}
-      />
+<!-- Yerleşim sözleşmesinin öznitelikleri (`data-sim-*`): `SimViewProps` belgesinde. -->
+<div class="view" data-sim-view>
+  <div data-sim-pane>
+    <!-- `data-sim-stage`: laboratuvar, gösteriyi bu alan ekrana girince başlatır (ConceptLab). -->
+    <div class="stage" data-sim-stage bind:this={container}>
+      <!-- Resim rolü kapsayıcıda değil tuvaldedir: resmin içinde düğme (tutamaç) olamaz.
+           Tuval etkileşimli değildir; Svelte'in uyarısı burada yanlış alarmdır. -->
+      <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+      <canvas
+        bind:this={canvas}
+        role="img"
+        aria-label={stageLabel}
+        style:width={size.width > 0 ? `${size.width}px` : undefined}
+        style:height={size.height > 0 ? `${size.height}px` : undefined}
+      ></canvas>
+      {#if handle && !locked}
+        <DragHandle
+          x={handle.x}
+          y={handle.y}
+          dragging={grab !== null}
+          onpointerdown={onPointerDown}
+          onpointermove={onPointerMove}
+          onpointerup={onPointerUp}
+        />
+      {/if}
+    </div>
+
+    <!-- İpucu: tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
+         aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
+         tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
+    <SimToolbar sim={venturiSim} {locked} {status} {motion}>
+      {#snippet hint()}
+        Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da aşağıdaki kaydırıcıyı kullan</span>.
+      {/snippet}
+    </SimToolbar>
+
+    <!-- Liste: ekran okuyucu dört girdiyi tek cümle gibi art arda okumasın. Her girdi görsel
+         anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
+    <ul class="legend small muted" data-sim-key>
+      <li><i class="swatch swatch--static"></i>mavi: statik basınç (koyu: yüksek, açık: düşük; girişe göre)</li>
+      <li><i class="swatch swatch--dynamic"></i>turuncu: hız ve dinamik basınç</li>
+      <li><i class="swatch swatch--vacuum"></i>taralı: atmosfer basıncının altı (vakum)</li>
+      <li><i class="swatch swatch--loss"></i>gri taralı: kalıcı kayıp</li>
+    </ul>
+
+    {#if hasAlerts}
+      <div class="alerts" data-sim-key>
+        {#if result.cavitating}
+          <p class="alert alert--bad">
+            <strong>Kavitasyon.</strong> Boğazdaki mutlak basınç suyun buhar basıncına ({pressure(
+              FLUIDS.water.vaporPressure ?? 0,
+            )}) indi. Gerçekte basınç daha fazla düşemez, su kaynar. Bu noktadan sonra model geçerli değil.
+          </p>
+        {:else if result.unphysical}
+          <p class="alert alert--bad">
+            <strong>Model geçersiz.</strong> Mutlak basınç sıfırın altına inemez; bu ayarlarla böyle bir akış gerçekte oluşamaz.
+          </p>
+        {:else if result.belowAtmosphere}
+          <p class="alert">
+            <strong>Vakum.</strong> Boğaz basıncı atmosfer basıncının {pressure(-result.p2Gauge)} altında: boğaza açılan bir
+            delikten dışarıdaki akışkan içeri emilir.
+          </p>
+        {/if}
+        {#if result.compressibilityWarning}
+          <p class="alert alert--warn">
+            <strong>Ma = {formatNumber(result.mach2, 2)} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Mach sayısı sınırın üstünde:
+            bu hızda havanın yoğunluğu belirgin biçimde değişir; Bernoulli denklemi buradaki basıncı yanlış verir.
+          </p>
+        {/if}
+        {#if lossInvalid}
+          <p class="alert">
+            <strong>Kalıcı kayıp hesaplanamıyor.</strong> Kayıp, giriş ile boğaz arasındaki basınç farkının %10'udur; model bu
+            ayarlarda o farkı doğru veremiyor. Çıkış değerleri de gerçek değildir.
+          </p>
+        {:else if result.loss > 0}
+          <p class="alert">
+            <strong>Kalıcı kayıp {formatLoss(result.loss)}</strong> (giriş-boğaz basınç farkının %10'u). Çıkış basıncı giriş
+            değerine geri dönemiyor; fark ısıya dönüştü.
+          </p>
+        {/if}
+      </div>
     {/if}
   </div>
 
-  <!-- İpucu: tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
-       aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur, telefonda
-       tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
-  <SimToolbar sim={venturiSim} {locked} {status} {motion}>
-    {#snippet hint()}
-      Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da aşağıdaki kaydırıcıyı kullan</span>.
-    {/snippet}
-  </SimToolbar>
-
   {@render children?.()}
-
-  <!-- Liste: ekran okuyucu dört girdiyi tek cümle gibi art arda okumasın. Her girdi görsel
-       anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
-  <ul class="legend small muted">
-    <li><i class="swatch swatch--static"></i>mavi: statik basınç (koyu: yüksek, açık: düşük; girişe göre)</li>
-    <li><i class="swatch swatch--dynamic"></i>turuncu: hız ve dinamik basınç</li>
-    <li><i class="swatch swatch--vacuum"></i>taralı: atmosfer basıncının altı (vakum)</li>
-    <li><i class="swatch swatch--loss"></i>gri taralı: kalıcı kayıp</li>
-  </ul>
-
-  {#if hasAlerts}
-    <div class="alerts">
-      {#if result.cavitating}
-        <p class="alert alert--bad">
-          <strong>Kavitasyon.</strong> Boğazdaki mutlak basınç suyun buhar basıncına ({pressure(
-            FLUIDS.water.vaporPressure ?? 0,
-          )}) indi. Gerçekte basınç daha fazla düşemez, su kaynar. Bu noktadan sonra model geçerli değil.
-        </p>
-      {:else if result.unphysical}
-        <p class="alert alert--bad">
-          <strong>Model geçersiz.</strong> Mutlak basınç sıfırın altına inemez; bu ayarlarla böyle bir akış gerçekte oluşamaz.
-        </p>
-      {:else if result.belowAtmosphere}
-        <p class="alert">
-          <strong>Vakum.</strong> Boğaz basıncı atmosfer basıncının {pressure(-result.p2Gauge)} altında: boğaza açılan bir
-          delikten dışarıdaki akışkan içeri emilir.
-        </p>
-      {/if}
-      {#if result.compressibilityWarning}
-        <p class="alert alert--warn">
-          <strong>Ma = {formatNumber(result.mach2, 2)} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Mach sayısı sınırın üstünde:
-          bu hızda havanın yoğunluğu belirgin biçimde değişir; Bernoulli denklemi buradaki basıncı yanlış verir.
-        </p>
-      {/if}
-      {#if lossInvalid}
-        <p class="alert">
-          <strong>Kalıcı kayıp hesaplanamıyor.</strong> Kayıp, giriş ile boğaz arasındaki basınç farkının %10'udur; model bu
-          ayarlarda o farkı doğru veremiyor. Çıkış değerleri de gerçek değildir.
-        </p>
-      {:else if result.loss > 0}
-        <p class="alert">
-          <strong>Kalıcı kayıp {formatLoss(result.loss)}</strong> (giriş-boğaz basınç farkının %10'u). Çıkış basıncı giriş
-          değerine geri dönemiyor; fark ısıya dönüştü.
-        </p>
-      {/if}
-    </div>
-  {/if}
 
   <!-- Değer ile birimi arasında yalnızca en dar telefonda açılan bir kırılma yeri (bkz. `td wbr`).
        Metin değişmez: aradaki dar bölünemez boşluk yerinde durur. -->
@@ -433,7 +443,7 @@
     {/if}
   {/snippet}
 
-  <div class="readout">
+  <div class="readout" data-sim-readout>
     <table>
       <caption class="sr-only">Kesitlere göre hız ve basınç</caption>
       <thead>
@@ -483,23 +493,16 @@
 </div>
 
 <style>
-  .view {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
+  /* Kökün ızgarası ve çizim alanının boyu laboratuvarın yerleşimindedir (ConceptLab.svelte). */
   .stage {
     position: relative;
-    /* Satır içi yükseklik içerik kutusunu belirlemeli: kenarlık yükseklikten düşülürse
-       tuval, piksel boyutundan 2 px kısa bir kutuya sıkıştırılıp bulanıklaşır. */
-    box-sizing: content-box;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: linear-gradient(180deg, #0d1426, #0a0f1d);
     overflow: hidden;
   }
 
+  /* Boyutu ölçülen kutudan gelir (satır içi); ölçülene dek kutuyu doldurur. */
   canvas {
     display: block;
     width: 100%;
@@ -580,6 +583,8 @@
   }
 
   .readout {
+    /* Dar düzen kuralları ekrana değil tablonun kutusuna bakar: geniş ekranda tablo dar sağ sütundadır. */
+    container-type: inline-size;
     /* Hücrelerdeki görsel olarak gizli metinler mutlak konumludur; kapsayıcıları bu kutu
        olmazsa kaydırma kutusunun kırpmasından kaçıp bütün sayfayı yana doğru genişletirler. */
     position: relative;
@@ -672,7 +677,10 @@
     margin: 0.5rem 0 0;
   }
 
-  @media (max-width: 34rem) {
+  /* Eşikler eski ekran eşiklerinin (34rem ve 24rem) telefonda tablo kutusuna düşen karşılığıdır:
+     kutu, ekrandan sayfa payı, tezgâhın kenarlığı ve iç payı kadar dardır (34rem ekranda 478 px,
+     24rem ekranda 326 px). Telefonda kurallar aynı genişliklerde devreye girer. */
+  @container (max-width: 29.875rem) {
     table {
       font-size: 0.82rem;
     }
@@ -697,7 +705,7 @@
      dışında kalırdı. Birim sayının altına inebilir. Satır başlığı sütunu en dar hâline çekilir
      (zaten iki satırdır): boşalan yer değer sütunlarına kalır ve değerler ancak gerçekten
      sığmadıklarında bölünür. Bu olmadan tablo, eksiği bütün sütunlara dağıtıp her hücreyi bölerdi. */
-  @media (max-width: 24rem) {
+  @container (max-width: 20.375rem) {
     tbody th {
       width: 1%;
     }

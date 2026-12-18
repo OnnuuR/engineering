@@ -44,6 +44,25 @@ export interface StatusLine {
 /**
  * Laboratuvarın bir simülasyon görünümüne verdiği prop'lar. Görünüm kaydı (`VIEWS`) bu tipe
  * göre yazılır: yeni bir görünüm tek bir simülasyonun bileşenine değil bu sözleşmeye uyar.
+ *
+ * Yerleşim sözleşmesi. Laboratuvar görünümü sınıf adlarından ya da sırasından değil şu
+ * özniteliklerden tanır; geniş ekranda (60rem ve üstü) iki sütunlu yerleşim yalnızca bunlara
+ * bakar (`ConceptLab.svelte`):
+ * - `data-sim-view`: görünümün kökü.
+ * - `data-sim-pane`: kökün ilk çocuğu; çizim alanını, araç satırını, açıklamayı ve uyarıları
+ *   sarar. Geniş ekranda sol sütundur ve sığdığında yapışkan çubukların altında yapışır.
+ *   Telefonda kutusu yoktur (`display: contents`): içindekiler kökün ızgarasında eskisi gibi dizilir.
+ * - `data-sim-stage`: çizim alanı. Yüksekliği CSS'ten gelir (`STAGES`, `stage.ts`); görünüm
+ *   kutuyu (genişlik ve yükseklik) gözlemler ve tuvalini ona göre boyutlandırır. Tahmin
+ *   sonrası gösteri bu alan ekrana girince başlar.
+ * - `data-sim-toolbar`: çizimin altındaki satır (`SimToolbar` kendisi işaretler).
+ * - `data-sim-key`: çizimin açıklaması ve uyarı kutuları. Telefonda kontrollerin altında
+ *   görünürler (DOM'da önce gelseler de); odaklanabilen öğe içermezler.
+ * - `data-sim-controls`: `children` ile gelen kontroller (`ParamControls` kendisi işaretler).
+ *   Görünüm `children`'ı bölmenin hemen arkasına, kökün çocuğu olarak çizer; geniş ekranda
+ *   görev listesi de bu parçanın içinde gelir.
+ * - `data-sim-readout`: okuma tabloları. Tablonun dar düzen kuralları ekrana değil kutusuna
+ *   bakar (`@container`): geniş ekranda sağdaki 19-22rem'lik sütundadır.
  */
 export interface SimViewProps {
   /** Tahmin kapısı kapalı: görünüm animasyon oynatmaz, sürükleme tutamacını göstermez. */
@@ -56,7 +75,10 @@ export interface SimViewProps {
    * gösteriden sonra görevlere bir işaret). Yoksa görünüm kendi kullanım ipucunu gösterir.
    */
   status?: StatusLine;
-  /** Parametre kontrolleri; görünüm onları çiziminin hemen altına yerleştirir. */
+  /**
+   * Parametre kontrolleri (geniş ekranda arkalarından görev listesi); görünüm onları `data-sim-pane`
+   * bölmesinin hemen arkasına yerleştirir. Telefonda çizimin ve araç satırının hemen altındadırlar.
+   */
   children?: Snippet;
 }
 

@@ -1,14 +1,27 @@
 import type { Component } from 'svelte';
 import type { SimViewProps } from '@/components/learn/types';
+import type { StageBox } from './stage';
 
 /**
  * Simülasyon anahtarı -> görünüm. Kayıt defterindeki (`lib/sim/registry.ts`) her anahtarın burada
  * karşılığı olmalı; bir birim testi iki listeyi karşılaştırır. Görünüm `SimViewProps` sözleşmesine
- * uyar ve çizim alanını `data-sim-stage` ile işaretler: gösteri o alan ekrana girince başlar.
+ * uyar ve parçalarını sözleşme öznitelikleriyle işaretler (bkz. `SimViewProps`); laboratuvarın
+ * yerleşimi (geniş ekranda iki sütun) yalnızca bu özniteliklere bakar.
  *
  * Görünümler dinamik içe aktarılır: kodu, o simülasyonu gösteren sayfa açılınca iner.
  */
 export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewProps> }>> = {
   hydrostatic: () => import('./hydrostatic/HydrostaticView.svelte'),
   venturi: () => import('./venturi/VenturiView.svelte'),
+};
+
+/**
+ * Görünümlerin çizim alanı kutusu (`stage.ts`). Görünüm kodundan ayrı durur: laboratuvar,
+ * görünüm inmeden yer tutucuyu aynı kutuyla çizer.
+ */
+export const STAGES: Record<string, StageBox> = {
+  // Telefonda kesit sütunları ve boru sıkışmasın diye daha uzun bir oran.
+  venturi: { ratio: 0.52, min: 300, max: 460, compact: { ratio: 0.8, min: 300, max: 460 } },
+  // Telefonda sabit yükseklik: sıkışık düzenin etiketleri bu yükseklik için yerleştirilmiştir.
+  hydrostatic: { ratio: 0.5, min: 320, max: 420, compact: { ratio: 0.5, min: 300, max: 300 } },
 };

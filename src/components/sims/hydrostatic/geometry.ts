@@ -160,11 +160,6 @@ export interface Layout {
   weightBarX: number;
 }
 
-/** Sahnenin yüksekliği [px]. Telefonda sabittir: çizim ile iki kaydırıcı aynı ekrana sığmalıdır. */
-export function stageHeight(width: number): number {
-  return width < COMPACT_BELOW ? 300 : Math.min(420, Math.max(320, Math.round(width * 0.5)));
-}
-
 export function computeLayout(width: number, height: number): Layout {
   const compact = width < COMPACT_BELOW;
   const baseY = height * BASE_LINE;

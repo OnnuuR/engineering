@@ -13,7 +13,6 @@ import {
   levelToY,
   liquidOutline,
   rulerTicks,
-  stageHeight,
   vesselOutline,
   wallMarks,
   type LabelAnchor,
@@ -21,6 +20,8 @@ import {
   type Point,
   type WallMark,
 } from '@/components/sims/hydrostatic/geometry';
+import { stageBoxHeight } from '@/components/sims/stage';
+import { STAGES } from '@/components/sims/views';
 import type { Box } from '@/components/sims/shared/canvas';
 import { solveSteppedVessel } from '@/lib/physics/hydrostatic';
 import {
@@ -32,6 +33,11 @@ import {
 } from '@/lib/sim/hydrostatic.sim';
 import { sliderValues } from './support/hydrostatic-grid';
 import { DEJAVU_ADVANCE } from './support/recording-canvas';
+
+/** Çizim alanının CSS'in verdiği yüksekliği, görünümün ölçtüğü gibi tam piksele yuvarlanmış. */
+const HYDROSTATIC_STAGE = STAGES.hydrostatic;
+if (!HYDROSTATIC_STAGE) throw new Error('hidrostatik görünümün çizim alanı kutusu yok');
+const stageHeight = (width: number): number => Math.floor(stageBoxHeight(HYDROSTATIC_STAGE, width));
 
 /**
  * Sahne genişlikleri [px]. Sayfadaki sahneler: 320 px'lik telefonda 260, 360'ta 300, 412'de 352,

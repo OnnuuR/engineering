@@ -11,7 +11,7 @@
   import { DIM_ALPHA, readTheme, type Theme } from '../shared/canvas';
   import DragHandle from '../shared/DragHandle.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
-  import { computeLayout, draggedLevel, handlePosition, stageHeight, type Layout } from './geometry';
+  import { computeLayout, draggedLevel, handlePosition, type Layout } from './geometry';
   import {
     SCENE_QUANTITIES,
     drawScene,
@@ -160,10 +160,12 @@
     if (!root) return;
     theme = readTheme(document.documentElement);
 
+    // Kutunun boyunu CSS verir (`STAGES`, views.ts); tuval ölçülen kutuyu tam piksele aşağı
+    // yuvarlayarak doldurur: kesirli bir kutuda da piksel boyutu CSS boyutunun tam katıdır.
     const resize = new ResizeObserver(([entry]) => {
       if (!entry) return;
-      const width = Math.round(entry.contentRect.width);
-      const height = stageHeight(width);
+      const width = Math.floor(entry.contentRect.width);
+      const height = Math.floor(entry.contentRect.height);
       if (width !== size.width || height !== size.height) size = { width, height };
     });
     resize.observe(root);
@@ -218,53 +220,62 @@
   }
 </script>
 
-<div class="view">
-  <!-- `data-sim-stage`: laboratuvar, gösteriyi bu alan ekrana girince başlatır (ConceptLab). -->
-  <div class="stage" data-sim-stage bind:this={container} style:height="{size.height || 320}px">
-    <!-- Resim rolü kapsayıcıda değil tuvaldedir: resmin içinde düğme (tutamaç) olamaz.
-         Tuval etkileşimli değildir; Svelte'in uyarısı burada yanlış alarmdır. -->
-    <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-    <canvas bind:this={canvas} role="img" aria-label={STAGE_LABEL}></canvas>
-    {#if handle && !locked}
-      <!-- Tutamaç sıvı sütununun parçasıdır: basınç vurgulanırken çizimin geri kalanıyla solar. -->
-      <DragHandle
-        x={handle.x}
-        y={handle.y}
-        dragging={grab !== null}
-        opacity={highlight === 'static' ? DIM_ALPHA : undefined}
-        onpointerdown={onPointerDown}
-        onpointermove={onPointerMove}
-        onpointerup={onPointerUp}
-      />
+<!-- Yerleşim sözleşmesinin öznitelikleri (`data-sim-*`): `SimViewProps` belgesinde. -->
+<div class="view" data-sim-view>
+  <div data-sim-pane>
+    <!-- `data-sim-stage`: laboratuvar, gösteriyi bu alan ekrana girince başlatır (ConceptLab). -->
+    <div class="stage" data-sim-stage bind:this={container}>
+      <!-- Resim rolü kapsayıcıda değil tuvaldedir: resmin içinde düğme (tutamaç) olamaz.
+           Tuval etkileşimli değildir; Svelte'in uyarısı burada yanlış alarmdır. -->
+      <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+      <canvas
+        bind:this={canvas}
+        role="img"
+        aria-label={STAGE_LABEL}
+        style:width={size.width > 0 ? `${size.width}px` : undefined}
+        style:height={size.height > 0 ? `${size.height}px` : undefined}
+      ></canvas>
+      {#if handle && !locked}
+        <!-- Tutamaç sıvı sütununun parçasıdır: basınç vurgulanırken çizimin geri kalanıyla solar. -->
+        <DragHandle
+          x={handle.x}
+          y={handle.y}
+          dragging={grab !== null}
+          opacity={highlight === 'static' ? DIM_ALPHA : undefined}
+          onpointerdown={onPointerDown}
+          onpointermove={onPointerMove}
+          onpointerup={onPointerUp}
+        />
+      {/if}
+    </div>
+
+    <!-- İpucu: tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
+         aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur. -->
+    <SimToolbar sim={hydrostaticSim} {locked} {status}>
+      {#snippet hint()}
+        Sıvı yüksekliğini değiştirmek için tutamacı sürükle<span class="sr-only"
+          >{' '}ya da aşağıdaki kaydırıcıyı kullan</span
+        >.
+      {/snippet}
+    </SimToolbar>
+
+    <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. Her girdi görsel anahtarıyla başlar. -->
+    <ul class="legend small muted" data-sim-key>
+      <li><i class="swatch swatch--static"></i>mavi: basınç (koyu: yüksek, açık: düşük)</li>
+      <li><i class="swatch swatch--column"></i>yeşil: derinlik h ve taban üstündeki kesikli sütun</li>
+      <li><i class="swatch swatch--force"></i>F: sıvının tabana uyguladığı kuvvet</li>
+      <li><i class="swatch swatch--weight"></i>W: sıvının ağırlığı (terazinin gösterdiği)</li>
+      <li><i class="swatch swatch--difference"></i>taralı: tavanın ya da basamağın karşıladığı fark</li>
+    </ul>
+
+    {#if alert}
+      <div class="alerts" data-sim-key>
+        <p class="alert"><strong>{alert.title}</strong> {alert.body}</p>
+      </div>
     {/if}
   </div>
 
-  <!-- İpucu: tutamaç ekran okuyucuya kapalıdır; ona yalnızca tutamacı anlatmak, olmayan bir kontrolü
-       aratır. Kaydırıcı görenler için zaten hemen alttadır: ek cümle yalnızca okunur. -->
-  <SimToolbar sim={hydrostaticSim} {locked} {status}>
-    {#snippet hint()}
-      Sıvı yüksekliğini değiştirmek için tutamacı sürükle<span class="sr-only"
-        >{' '}ya da aşağıdaki kaydırıcıyı kullan</span
-      >.
-    {/snippet}
-  </SimToolbar>
-
   {@render children?.()}
-
-  <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. Her girdi görsel anahtarıyla başlar. -->
-  <ul class="legend small muted">
-    <li><i class="swatch swatch--static"></i>mavi: basınç (koyu: yüksek, açık: düşük)</li>
-    <li><i class="swatch swatch--column"></i>yeşil: derinlik h ve taban üstündeki kesikli sütun</li>
-    <li><i class="swatch swatch--force"></i>F: sıvının tabana uyguladığı kuvvet</li>
-    <li><i class="swatch swatch--weight"></i>W: sıvının ağırlığı (terazinin gösterdiği)</li>
-    <li><i class="swatch swatch--difference"></i>taralı: tavanın ya da basamağın karşıladığı fark</li>
-  </ul>
-
-  {#if alert}
-    <div class="alerts">
-      <p class="alert"><strong>{alert.title}</strong> {alert.body}</p>
-    </div>
-  {/if}
 
   <!-- Değer ile birimi bölünmez. Birim ayrı bir öğededir: derinlik tablosu dar telefonda onu
        görünmez yapar (ekran okuyucu yine okur) ve sütun başlığında bir kez gösterir. Hücrenin
@@ -292,7 +303,7 @@
     >
   {/snippet}
 
-  <div class="readout">
+  <div class="readout" data-sim-readout>
     <table class="by-depth">
       <caption>Derinliğe göre basınç</caption>
       <thead>
@@ -326,7 +337,7 @@
     </table>
   </div>
 
-  <div class="readout">
+  <div class="readout" data-sim-readout>
     <table>
       <caption>Tabandaki kuvvet ve sıvının ağırlığı</caption>
       <tbody>
@@ -362,23 +373,16 @@
 </div>
 
 <style>
-  .view {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
+  /* Kökün ızgarası ve çizim alanının boyu laboratuvarın yerleşimindedir (ConceptLab.svelte). */
   .stage {
     position: relative;
-    /* Satır içi yükseklik içerik kutusunu belirlemeli: kenarlık yükseklikten düşülürse
-       tuval, piksel boyutundan 2 px kısa bir kutuya sıkıştırılıp bulanıklaşır. */
-    box-sizing: content-box;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: linear-gradient(180deg, #0d1426, #0a0f1d);
     overflow: hidden;
   }
 
+  /* Boyutu ölçülen kutudan gelir (satır içi); ölçülene dek kutuyu doldurur. */
   canvas {
     display: block;
     width: 100%;
@@ -450,6 +454,8 @@
   }
 
   .readout {
+    /* Dar düzen kuralları ekrana değil tablonun kutusuna bakar: geniş ekranda tablo dar sağ sütundadır. */
+    container-type: inline-size;
     /* Hücrelerdeki görsel olarak gizli metinler mutlak konumludur; kapsayıcıları bu kutu
        olmazsa kaydırma kutusunun kırpmasından kaçıp bütün sayfayı yana doğru genişletirler. */
     position: relative;
@@ -523,7 +529,10 @@
     display: none;
   }
 
-  @media (max-width: 34rem) {
+  /* Eşikler eski ekran eşiklerinin (34rem ve 24rem) telefonda tablo kutusuna düşen karşılığıdır:
+     kutu, ekrandan sayfa payı, tezgâhın kenarlığı ve iç payı kadar dardır (34rem ekranda 478 px,
+     24rem ekranda 326 px). Telefonda kurallar aynı genişliklerde devreye girer. */
+  @container (max-width: 29.875rem) {
     table {
       font-size: 0.82rem;
     }
@@ -545,7 +554,7 @@
      birimi de ayrı satıra düşmemeli. Derinlik tablosunda birim hücreden sütun başlığına çıkar,
      satır adları kısalır ve satır başlığı sütunu en dar hâline çekilir. Gizlenen metin ekran
      okuyucuda kalır (`.sr-only` ile aynı kırpma). Kenardaki hücrelerin dış boşluğu kalkar. */
-  @media (max-width: 24rem) {
+  @container (max-width: 20.375rem) {
     thead + tbody th {
       width: 1%;
     }

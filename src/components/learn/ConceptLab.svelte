@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
-  import { VIEWS } from '@/components/sims/views';
+  import { stageVars, type StageBox } from '@/components/sims/stage';
+  import { STAGES, VIEWS } from '@/components/sims/views';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { startDemo, type DemoRun } from '@/lib/sim/demo';
   import { initSim, setParams, simDemoPending, simGateOpen, simUserAction } from '@/lib/sim/store';
@@ -18,6 +19,11 @@
    * Kontroller görünüme `children` olarak verilir; görünüm onları çiziminin hemen
    * altına, açıklama ve tablodan önce yerleştirir. Böylece telefonda kaydırıcı ile
    * çizim aynı anda ekranda kalır.
+   *
+   * Geniş ekranda (60rem ve üstü) tezgâh iki sütundur: solda çizim, araç satırı, açıklama ve
+   * uyarılar (sığdığında yapışkan çubukların altında yapışık), sağda kontroller, görevler ve
+   * okuma tablosu. Görev listesi o zaman kontrollerle birlikte görünüme verilir; telefonda
+   * tezgâhın altındadır. Yerleşim görünümün sözleşme özniteliklerine bakar (`SimViewProps`).
    */
   interface Props {
     conceptId: string;
@@ -41,6 +47,12 @@
   const FOCUSABLE = 'a[href], button, input, select, summary, textarea, [tabindex]:not([tabindex="-1"])';
   /** Odaklanan kontrolün altında, ekranın alt kenarına kadar bırakılan pay [px]. */
   const FOCUS_BOTTOM_GAP_PX = 16;
+  /** Geniş ekran eşiği; CSS'teki `@media` koşuluyla aynı. */
+  const WIDE_QUERY = '(min-width: 60rem)';
+  /** Yapışkan sol bölmenin altında, ekranın alt kenarına kadar kalması gereken pay [px]. */
+  const PANE_BOTTOM_GAP_PX = 16;
+  /** Kaydı olmayan görünümün çizim alanı (görünüm de yoksa yalnızca yer tutucu çizilir). */
+  const FALLBACK_STAGE: StageBox = { ratio: 0.5, min: 300, max: 460 };
 
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
@@ -54,6 +66,21 @@
   let reducedMotion = $state(motionQuery.matches);
   const onMotionChange = (event: MediaQueryListEvent) => (reducedMotion = event.matches);
   motionQuery.addEventListener('change', onMotionChange);
+
+  // svelte-ignore state_referenced_locally
+  const stageStyle = stageVars(STAGES[simKey] ?? FALLBACK_STAGE);
+
+  /**
+   * Geniş yerleşim (iki sütun) geçerli mi? Karar CSS'indir: ekran 60rem'den geniş ve laboratuvar
+   * 56rem'den (kök yazı boyutuyla) geniş olmalı; yazı büyütülünce eşik büyür, sayfa tek sütuna
+   * döner. Bayrak CSS'in tezgâha yazdığı `--lab-wide` değişkeninden okunur: iki taraf hiçbir
+   * genişlikte ayrışmaz. İlk değer ekran sorgusudur (ada `client:only`, tezgâh henüz yok);
+   * tezgâh yerleşince düzeltilir, ilk boyamadan önce.
+   */
+  const wideQuery = window.matchMedia(WIDE_QUERY);
+  let wide = $state(wideQuery.matches);
+  /** Sol bölme yapışkan çubukların altında ekrana sığıyor: yalnızca o zaman yapışır. */
+  let pinned = $state(false);
 
   // svelte-ignore state_referenced_locally
   const storedPrediction = getProgress(conceptId).prediction;
@@ -86,6 +113,8 @@
   let demoRunning = $state(false);
   let demoRun: DemoRun | null = null;
   let benchEl = $state<HTMLDivElement>();
+  /** Açık görev ipuçları; görev listesi geniş ekran eşiğinde yer değiştirirken korunur. */
+  let hintsOpen = $state<Record<string, boolean>>({});
   /** Görünüm indi (ya da inemedi) ve DOM'a yerleşti: çizim alanı ancak bundan sonra aranabilir. */
   let viewSettled = $state(false);
 
@@ -249,9 +278,15 @@
     }
   }
 
+  // Geniş ekranda çizim sol sütundadır, kontrollerin üstünde değil: kontroller onun yanında
+  // kayar, pay gerekmez. Yapışkan değilken de pay verilmez: bölme ekrana sığmıyordur.
   $effect(() => {
     const bench = benchEl;
     if (!viewSettled || !bench) return;
+    if (wide) {
+      for (const control of bench.querySelectorAll<HTMLElement>(FOCUSABLE)) control.style.scrollMarginTop = '';
+      return;
+    }
     const update = () => reserveStageAbove(bench);
     const resized = new ResizeObserver(update);
     resized.observe(bench);
@@ -262,6 +297,70 @@
       resized.disconnect();
       changed.disconnect();
       removeEventListener('resize', update);
+    };
+  });
+
+  /** CSS'in geniş yerleşimi seçip seçmediği (bkz. `wide`). */
+  function readWide(bench: HTMLElement): void {
+    wide = getComputedStyle(bench).getPropertyValue('--lab-wide').trim() === '1';
+  }
+
+  $effect(() => {
+    const bench = benchEl;
+    if (!bench) return;
+    const update = () => readWide(bench);
+    update();
+    // Laboratuvarın genişliği ekranla ve yazı boyutuyla değişir; ekran sorgusu da tek başına
+    // değişebilir (kaydırma çubuğu, yakınlaştırma).
+    const resized = new ResizeObserver(update);
+    resized.observe(bench);
+    wideQuery.addEventListener('change', update);
+    return () => {
+      resized.disconnect();
+      wideQuery.removeEventListener('change', update);
+    };
+  });
+
+  /**
+   * Sol bölme ancak yapışkan çubukların altında ekrana bütünüyle sığıyorsa yapışır; sığmayan
+   * yapışık bölmenin alt kısmı (açıklama, uyarılar) bölüm bitene dek görünmezdi. Ölçü bölmenin
+   * kendi boyudur: çizimin boyu, açıklama ve o an görünen uyarılar. Kısa ekranda (1280x600)
+   * bölme yapışmaz, sayfa ile birlikte kayar.
+   *
+   * Uyarılar sürüklerken çıkıp kaybolur ve bölmenin boyunu değiştirir. Sürükleme (basılı işaretçi)
+   * sürerken karar değişmez: bölme parmağın altından kayıp gitmesin; işaretçi bırakılınca yeniden
+   * ölçülür.
+   */
+  $effect(() => {
+    const bench = benchEl;
+    if (!wide || !viewSettled || !bench) {
+      pinned = false;
+      return;
+    }
+    const pane = bench.querySelector<HTMLElement>('[data-sim-pane]');
+    if (!pane) return;
+    let pressed = false;
+    const update = () => {
+      if (pressed) return;
+      const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      pinned = top + pane.getBoundingClientRect().height + PANE_BOTTOM_GAP_PX <= window.innerHeight;
+    };
+    const release = () => {
+      pressed = false;
+      update();
+    };
+    update();
+    const resized = new ResizeObserver(update);
+    resized.observe(pane);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    addEventListener('resize', update, { signal });
+    bench.addEventListener('pointerdown', () => (pressed = true), { signal });
+    addEventListener('pointerup', release, { signal });
+    addEventListener('pointercancel', release, { signal });
+    return () => {
+      resized.disconnect();
+      listeners.abort();
     };
   });
 
@@ -278,8 +377,26 @@
   });
 </script>
 
+{#snippet tasks()}
+  {#if open && challenges.length > 0}
+    <Challenges
+      {conceptId}
+      {challenges}
+      {learnerDriven}
+      active={touched && !demoRunning}
+      invite={demoEnded}
+      onstatus={(line) => (taskLine = line)}
+      bind:hintsOpen
+    />
+  {/if}
+{/snippet}
+
+<!-- Geniş ekranda görevler kontrollerin arkasından, sağ sütunda gelir. -->
 {#snippet controls()}
   <ParamControls {sim} {primary} {secondary} {presets} {demoRunning} disabled={!open} oninteract={onInteract} />
+  {#if wide}
+    {@render tasks()}
+  {/if}
 {/snippet}
 
 <div class="lab">
@@ -290,6 +407,8 @@
   <div
     class="bench"
     class:locked={!open}
+    class:pin={pinned}
+    style={stageStyle}
     bind:this={benchEl}
     data-sim-bench
     tabindex="-1"
@@ -298,8 +417,13 @@
   >
     <div class="bench-inner" inert={!open} aria-hidden={!open}>
       {#await viewPromise}
-        <div class="placeholder" aria-hidden="true"></div>
-        {@render controls()}
+        <!-- Görünümün iskeletiyle aynı: yer tutucu çizim alanının kutusunu, çizimin yerinde ayırır. -->
+        <div data-sim-view>
+          <div data-sim-pane>
+            <div class="placeholder" aria-hidden="true"></div>
+          </div>
+          {@render controls()}
+        </div>
       {:then view}
         {@const View = view.default}
         <View locked={!open} {reducedMotion} status={taskLine} oninteract={onInteract} children={controls} />
@@ -314,15 +438,8 @@
     {/if}
   </div>
 
-  {#if open && challenges.length > 0}
-    <Challenges
-      {conceptId}
-      {challenges}
-      {learnerDriven}
-      active={touched && !demoRunning}
-      invite={demoEnded}
-      onstatus={(line) => (taskLine = line)}
-    />
+  {#if !wide}
+    {@render tasks()}
   {/if}
 </div>
 
@@ -332,6 +449,8 @@
     /* `minmax(0, …)`: tek sütun, içeriğinin en dar hâli kadar genişlemez; büyütülmüş yazıda sayfa yana taşmaz. */
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
+    /* Geniş yerleşimin ikinci koşulu laboratuvarın kendi genişliğidir (aşağıda). */
+    container: lab / inline-size;
   }
 
   .bench {
@@ -387,10 +506,115 @@
   }
 
   .placeholder {
-    height: 320px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface-2);
+  }
+
+  /* ------------------------------------------------------------ görünümün yerleşimi
+     Görünüm parçalarını sözleşme öznitelikleriyle işaretler (`SimViewProps`); kurallar yalnızca
+     onlara bakar, her görünüm için aynıdır. Telefonda tek sütun: çizim, araç satırı, kontroller,
+     açıklama, uyarılar, tablolar. Bölme (`data-sim-pane`) kutusuzdur; açıklama ve uyarılar DOM'da
+     kontrollerden önce gelir ama `order` ile onların altında görünür (odaklanabilen öğeleri yoktur,
+     sekme sırası değişmez). */
+  .bench :global([data-sim-view]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    /* Çizim alanının dar sahne koşulu bu kaba (geniş ekranda bölmeye) bakar. */
+    container-type: inline-size;
+  }
+
+  .bench :global([data-sim-pane]) {
+    display: contents;
+  }
+
+  .bench :global(:is([data-sim-key], [data-sim-readout])) {
+    order: 1;
+  }
+
+  /* Çizim alanının boyu CSS'tendir: genişlikten bir oranla, alt ve üst sınırla (değişkenler tezgâhta,
+     `STAGES`). Görünüm kutuyu ölçüp tuvalini ona göre çizer; yer tutucu aynı kutuyu ayırır. Oran içerik
+     kutusuna uygulanır: kenarlık yükseklikten düşülseydi tuval piksel boyutundan kısa kalırdı. */
+  .bench :global([data-sim-stage]),
+  .placeholder {
+    box-sizing: content-box;
+    /* Oranlı kutunun genişliği açıkça hücreden gelir; yoksa alt sınır (300 px) oranla genişliğe
+       aktarılır ve dar telefonda kutu sütundan taşar. */
+    justify-self: stretch;
+    min-width: 0;
+    aspect-ratio: var(--stage-ratio);
+    min-height: var(--stage-min);
+    max-height: var(--stage-max);
+  }
+
+  /* Dar sahne: iç genişlik `COMPACT_STAGE_BELOW` (520 px) altında; kap çizim alanından iki kenarlık
+     (2 px) geniştir. Sorgu koşulu değişken alamaz, eşik bu yüzden burada sayıdır (stage.ts). */
+  @container (width < 522px) {
+    .bench :global([data-sim-stage]),
+    .placeholder {
+      aspect-ratio: var(--stage-compact-ratio);
+      min-height: var(--stage-compact-min);
+      max-height: var(--stage-compact-max);
+    }
+  }
+
+  /* Geniş ekran: solda bölme, sağda (DOM sırasıyla) kontroller, görevler ve tablolar. Eşik rem iledir;
+     laboratuvarın 56rem'lik koşulu kök yazı boyutuyla büyür: yazı iki katına çıkınca 1280 px'lik
+     pencere de tek sütuna döner. `--lab-wide` bayrağı laboratuvarın betiğine kararı bildirir.
+     Bölme bütün satırları kaplar; son satır esnektir ve bölmenin fazla boyunu o alır: sağ sütunun
+     satırları bölmenin boyuna göre aralanmaz. Satır aralığı bu yüzden yoktur, sağdaki parçaların
+     arasını üst payları açar. */
+  @media (min-width: 60rem) {
+    @container lab (min-width: 56rem) {
+      .bench {
+        --lab-wide: 1;
+      }
+
+      .bench :global([data-sim-view]) {
+        grid-template-columns: minmax(0, 1fr) minmax(19rem, 22rem);
+        grid-template-rows: repeat(10, auto) 1fr;
+        gap: 0 1.25rem;
+        align-items: start;
+      }
+
+      .bench :global([data-sim-pane]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-column: 1;
+        grid-row: 1 / -1;
+        gap: 0.75rem;
+        container-type: inline-size;
+      }
+
+      .bench :global([data-sim-view] > :not([data-sim-pane])) {
+        grid-column: 2;
+        margin-block-start: 1.25rem;
+      }
+
+      .bench :global([data-sim-view] > [data-sim-pane] + *) {
+        margin-block-start: 0;
+      }
+
+      .bench :global(:is([data-sim-key], [data-sim-readout])) {
+        order: 0;
+      }
+
+      /* Çizim ile araç satırı (tek satırda 2,75rem) yapışkan çubukların altında ekrana sığar. */
+      .bench :global([data-sim-stage]),
+      .placeholder {
+        max-height: min(
+          var(--stage-max),
+          calc(100svh - var(--sticky-height, var(--header-sticky)) - 0.5rem - 0.75rem - 2.75rem - 1rem)
+        );
+      }
+
+      /* Yalnızca sığarsa yapışır (`pinned`, betik ölçer). Üst kenar sayfanın kaydırma payıyla aynıdır. */
+      .pin :global([data-sim-pane]) {
+        position: sticky;
+        top: calc(var(--sticky-height, var(--header-sticky)) + 0.5rem);
+      }
+    }
   }
 
   /* Geniş ekranda site başlığı ile sayfa içi gezinme çubuğu yapışkandır; ileti ikisinin altında durur. */
