@@ -58,13 +58,22 @@ Aşağıdakiler bilerek bırakılan kapsamdır; liste kapalıdır. Başka bir de
 8. **Birleşik yürüyüşlerde hatanın yalıtılması.** Bir yürüyüşün ilk kırılan adımı sonrakileri gölgeleyebilir; her durumun iletisi durumun adını taşır, süpürme ve axe yürüyüşü ihlalleri sonda toplar.
 9. **Telefon düzeni testlerinin masaüstünde piksel oranı 1 ile koşusu.** Dar ekranda telefon düzenini sınayan testler yalnızca telefon profilinde koşar.
 
-Bu kesintilerde eksen daraltmaları da yapıldı; yukarıdaki kayıplardan birinin örneğidir ya da aynı gerekçeye dayanır: kapı düzeni ve Hidrostatik'in formül sığması yalnızca 320 ve 1280 px'te, Hidrostatik'in okuma tabloları yalnızca 320 px'te, Venturi tuvalindeki etiket çakışmaları yalnızca 320 px'te (çıkış etiketi ayrıca 360 px'te, yalnızca geniş metinle) sınanır; tezgâhın telefonda tek ekrana sığdığını söyleyen testler iki yazı aralığı yerine birinde koşar (Hidrostatik laboratuvarında geniş metin aralığıyla).
+Bu kesintilerde eksen daraltmaları da yapıldı. Liste dışı bir kayıp değildirler; her biri yukarıdaki bir kaybın örneğidir ya da onun gerekçesine dayanır, adıyla:
 
-Derleme testinin bilerek bakmadığı yerler testin kendisinde yazılıdır: MDX gövdesindeki değer-birim bağı (gövde `tieUnits`ten geçmez; Hidrostatik'in "Ne oluyor?" bölümünde bağsız bir "101,325 kPa" vardır ve bu bir içerik bulgusudur), kapı figürünün SVG yazıları, sözcükle yazılmış kesirler ve birimsiz çarpımlar (`tests/build/content.test.ts`).
+- Hidrostatik etiketlerinin 1280 px'te daha geniş bir yazı tipiyle çakışmaması: kayıp 6 (etiket yerleri sabittir; çakışma 320 px'te ve birim testinde sınanır).
+- Venturi tuvalindeki etiket çakışmaları 360 px'te sıradan metinle: yalnızca 320 px'te sınanır (çıkış etiketi ayrıca 360 px'te, yalnızca geniş metinle). Kayıp 2'nin gerekçesi: tek kırılma noktasında 320 px aynı düzenin en dar hâlidir.
+- Hidrostatik okuma tabloları 360 px'te: yalnızca 320 px'te sınanır. Kayıp 2'nin gerekçesi.
+- Kapı düzeni ve Hidrostatik'in formül sığması 360 px'te: yalnızca 320 ve 1280 px'te sınanır. Kayıp 2'nin gerekçesi.
+- Tezgâhın telefonda tek ekrana sığdığını söyleyen testlerin sıradan metin koşuları: iki yazı aralığı yerine birinde koşar (Hidrostatik laboratuvarında geniş metin aralığıyla). Kayıp 7'nin gerekçesi: geniş aralıklı koşu sıradan koşuyu kapsar.
+- Şablon durumlarının yalnızca `TEMPLATE_FIXTURE` üzerinde yürümesi: kayıp 3 (bir dalı yalnızca bir sayfada olan özellikler).
+
+Bu daraltmaların hepsi kesintinin planında baştan yazılıydı; sessiz bir kayıp yoktur.
+
+Derleme testinin bilerek bakmadığı yerler testin kendisinde yazılıdır: kapı figürünün SVG yazıları, sözcükle yazılmış kesirler ve birimsiz çarpımlar (`tests/build/content.test.ts`). MDX gövdesi `tieUnits`ten geçmez; gövdedeki sıradan boşluklu değer-birim çiftini derleme testi içerik dosyasından tarar. Hidrostatik'in "Ne oluyor?" bölümündeki atmosfer cümlesi ("1 atm = 101,325 kPa, yaklaşık 10,3 m su") bağsızdır; bu bir içerik bulgusudur ve testte açık istisna olarak durur, yeni bir satır eklenemez.
 
 ## Sonuçlar
 
-- Listelenen uçtan uca test sayısı 806'dan 247'ye indi: masaüstünde 210, telefonda 37 (`pnpm test:budget`). Bütçeye 23 test pay kaldı. Derleme testleri 53, birim testleri 440 testtir.
+- Listelenen uçtan uca test sayısı 806'dan 247'ye indi: masaüstünde 210, telefonda 37 (`pnpm test:budget`). Bütçeye 23 test pay kaldı. Derleme testleri 54, birim testleri 440 testtir.
 - Yeni bir kavram sayfası, var olan bir simülasyonu kullanıyorsa, kendiliğinden 8 test ekler, hepsi masaüstünde: ayrılan yükseklik süpürmesi, %200 yazıda 320 ve 360 px taşması, tezgâhta klavye odağı iki ekran boyunda, simülasyon açıkken geniş metin aralığı, axe yürüyüşü ve fikstür denetimi. Bu, listeye üçüncü bir fikstür yazılarak sayıldı. Tek makinede iki işçiyle bu sekiz test bir sayfa için 54 ile 60 s arası test süresi tutar. Derleme testlerine yeni test eklenmez; bütün kuralları yeni sayfada da koşar. Sayfanın yalnızca kendine özgü metin iddiaları elle yazılır, tercihen `tests/build` içinde.
 - Yeni bir simülasyonu taşıyan ilk sayfa kendiliğinden 9 test ekler: yukarıdaki 8 ve görünüm sözleşmesi (`concepts-cross.spec.ts`, `SIMS` üzerinde). Görünümün kendi spec dosyaları (laboratuvar sözleşmesi, çizim, etiket çakışması) elle yazılır ve bütçeye girer. Bugünkü iki simülasyonda bu dosyalar Hidrostatik için 23 (`hidrostatik-lab` 15, `hidrostatik-canvas` 5, `hidrostatik-labels` 3), Venturi için 35 testtir (`islands-venturi-controls` 14, `canvas-labels` 14, `islands-venturi-canvas` 7); ikisi de bütçeden önce yazıldı. Hedef simülasyon başına yaklaşık 19 testtir, yani görünümün kendi dosyalarına 10 civarı kalır. Yeni simülasyon bugünkü paya sığmazsa `BUDGET` aynı PR'da gerekçesiyle yükseltilir.
 - Uçtan uca testler iki parçada koşar. Bu işin sonunda tek makinede, CI ayarlarıyla (`CI=1`, iki işçi, bir yeniden deneme) ve başka işlerle paylaşılan dört çekirdekte iki parça sırayla 197 s ve 172 s sürdü; testlerin toplam süresi 713 s'ydi. CI makinesi bu makineden hızlıdır (aynı koşu başta CI'da 657 s, burada 1606 s toplam test süresi tutmuştu); CI'daki parça süresi ilk koşularda yeniden ölçülmeli ve 240 s kuralı oradaki sayıyla uygulanmalıdır.
