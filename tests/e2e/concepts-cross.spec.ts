@@ -9,15 +9,13 @@ import {
   predictOn,
   quizOf,
   SIMS,
-  TEMPLATE_FIXTURE,
 } from './support/concepts';
 import { nextInTopic } from './support/taxonomy';
-import { openDoors } from './support/doors';
 
 /**
- * İki kavram sayfası yan yana: birinin kaydı (tahmin, kartlar) ötekine sızmaz, kart dosyası
- * ikisinin kartlarını ayrı öneklerle taşır, ön koşul ve "sıradaki kavram" bağlantıları öğrenme
- * sırasını izler, sitenin başlangıç noktası sıranın ilk kavramıdır.
+ * İki kavram sayfası yan yana: birinin kaydı (tahmin, kartlar) ötekine sızmaz, ön koşul ve
+ * "sıradaki kavram" bağlantıları öğrenme sırasını izler, sitenin başlangıç noktası sıranın ilk
+ * kavramıdır. Kart dosyasının önekleri tests/build/dist.test.ts içinde sınanır.
  */
 const DAY = 24 * 60 * 60_000;
 
@@ -61,23 +59,8 @@ test('bir sayfada cevaplanan tahmin kapısı öteki sayfanın kapısını açmaz
   await expect(page.locator('.gate .option.correct')).toHaveAttribute('aria-pressed', 'true');
 });
 
-// Düğmenin adı şablondan gelir: tek fikstürde sınanır.
-{
-  const concept = TEMPLATE_FIXTURE;
-  test(`${concept.key}: kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır`, async ({ page }) => {
-    await page.goto(concept.url);
-    await predictOn(page, concept);
-    // Kartlar Derinleş'in "Gerçek dünyada" kapısındadır; kapalı kapının düğmesinin erişilebilir adı yoktur.
-    await openDoors(page);
-    const cards = page.locator('[data-application]').filter({ has: page.locator('button') });
-    expect(await cards.count()).toBeGreaterThan(1);
-    for (const card of await cards.all()) {
-      const title = ((await card.locator('h3').textContent()) ?? '').trim();
-      // Görünür metin adın başındadır (görünen ad, söylenen ad); başlık listede düğmeleri ayırır.
-      await expect(card.getByRole('button')).toHaveAccessibleName(`Simülasyonda göster: ${title}`);
-    }
-  });
-}
+// Kartların "Simülasyonda göster" düğmelerinin adı ve kart dosyasının önekleri derlenmiş HTML'de, her
+// kavram sayfasında sınanır (tests/build/dist.test.ts).
 
 for (const { view: sim, concept } of SIMS) {
   // Görünüm sözleşmesi (`SimViewProps`): yeni bir görünümün ödeyeceği ve sessizce unutulacak borçlar.
@@ -97,14 +80,6 @@ for (const { view: sim, concept } of SIMS) {
     for (const name of concept.sliders) await expect(view.getByRole('slider', { name })).toHaveCount(1);
   });
 }
-
-test('kart dosyası iki kavramın kartlarını ayrı öneklerle taşır', async ({ page }) => {
-  const cards = (await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, unknown>;
-  const own = await Promise.all(CONCEPTS.map((concept) => cardKeysOf(page, concept.id)));
-  for (const [index, concept] of CONCEPTS.entries()) expect(own[index], concept.key).toHaveLength(concept.flashcards);
-  // Dosyada sahipsiz kart yoktur; hiçbir kart iki kavrama birden sayılmaz.
-  expect(own.flat().sort()).toEqual(Object.keys(cards).sort());
-});
 
 test('bir kavramın quizinden eklenen kartlar yalnızca o kavramın kartlarıdır; her kart kendi sayfasına bağlanır', async ({
   page,
@@ -165,6 +140,9 @@ test('ana sayfa ve boş tekrar kuyruğu öğrenme sırasının ilk kavramına g�
   await page.goto('/tekrar/');
   await expect(page.getByRole('heading', { name: 'Henüz kart eklemedin' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'İlk kavrama git' })).toHaveAttribute('href', first.url);
+  // Boş kuyruğun cümlesi unutanın kim olduğunu söyler. Cümleyi ada istemcide yazar; sayfanın açıklaması
+  // (meta) derlenmiş HTML'de sınanır (tests/build/dist.test.ts).
+  await expect(page.getByText('Kartlar, sen tam unutmak üzereyken yeniden sorulur')).toBeVisible();
 
   // Konu sayfası kavramları sırasıyla listeler; yazılmış olan bağlantıdır.
   await page.goto(first.topicUrl);

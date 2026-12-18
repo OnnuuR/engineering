@@ -171,12 +171,3 @@ test('kart ekrandayken saat geri alınsa da kayıt damgası kartın son kaydınd
   // Düğmenin söz verdiği süre tutulur: son cevap "İyi"dir, önceki "Tekrar"ın arkasına düşmez.
   await expect(page.locator('.empty p')).toContainText(`yaklaşık ${promised}`);
 });
-
-test('boş kuyruk ve sayfa açıklaması unutanın kim olduğunu söyler', async ({ page }) => {
-  await page.goto('/tekrar/');
-  await expect(page.getByText('Kartlar, sen tam unutmak üzereyken yeniden sorulur')).toBeVisible();
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-    'content',
-    'Aralıklı tekrar kuyruğun: kartlar, sen tam unutmak üzereyken yeniden sorulur.',
-  );
-});
