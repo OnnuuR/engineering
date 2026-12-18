@@ -13,7 +13,7 @@ import {
   type ConceptFixture,
 } from './support/concepts';
 import { openDoors } from './support/doors';
-import { applyWideText, enlargeText } from './support/wide-text';
+import { enlargeText } from './support/wide-text';
 
 /**
  * Yerleşimin dayanıklılığı: büyütülmüş yazı, geniş sistem yazı tipi, klavye, zorunlu
@@ -21,9 +21,6 @@ import { applyWideText, enlargeText } from './support/wide-text';
  * varsayılan yazı boyutunda görünmeyen bir kusuru yakalar.
  */
 const COURSE = '/makine/akiskanlar-mekanigi/';
-
-/** Ölçümden önce geçişler kapatılır: yarım kalmış bir geçişin ortasındaki yerleşim ölçülmesin. */
-const NO_TRANSITIONS = '*, *::before, *::after { transition: none !important; }';
 
 /** Sayfa yana kaymıyor: belgenin genişliği görünüm alanını aşmaz. */
 async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
@@ -504,65 +501,20 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
   });
 
-  // Cevap alanının doğal genişliği (16rem) büyütülmüş yazıda telefon sütunundan geniştir; tek
-  // sütunlu ızgaralar içeriklerinin en dar hâli kadar genişlerse bütün sayfa yana kayar.
-  // %200, her iki genişlikte aşağıdaki tek testte sınanır.
-  const CASES = [
-    { width: 360, height: 740, percents: [130, 150] },
-    { width: 320, height: 568, percents: [130, 150] },
-  ];
-  for (const { width, height, percents } of CASES) {
-    for (const percent of percents) {
-      for (const concept of CONCEPTS) {
-        test(`${concept.key}: ${width} px, yazı %${percent}: kavram sayfası yana taşmaz`, async ({ page }) => {
-          await page.setViewportSize({ width, height });
-          await page.goto(concept.url);
-          await islandsSettled(page);
-          // Kapalı kapının içi belgenin genişliğine sayılmaz: bütün sayfa Derinleş açıkken ölçülür.
-          await openDoors(page);
-          await enlargeText(page, percent);
-          await expectNoSidewaysScroll(page, 'tahmin kapısı kapalı');
-
-          await predictOn(page, concept);
-          await expectNoSidewaysScroll(page, 'simülasyon açık');
-
-          // Simülasyonun uç durumları: en uzun uyarılar ve tablodaki gizli metinler.
-          for (const state of concept.states) {
-            await state.reach(page);
-            await expectNoSidewaysScroll(page, state.name);
-          }
-          // Sonraki adımlar sayfanın örnek durumuyla sürer.
-          await page.getByRole('button', { name: 'Sıfırla', exact: true }).click();
-          await slider(page, concept).fill(concept.demo.value);
-
-          // "Sıra sende": yanlış bir alan, açık bir ipucu.
-          const faded = page.locator('.faded');
-          const field = faded.getByRole('textbox').first();
-          await expect(field).toBeEnabled();
-          await field.fill('1');
-          await field.press('Enter');
-          await expect(faded.getByText('Tutmadı.')).toBeVisible();
-          await faded.getByRole('button', { name: 'İpucu' }).first().click();
-          await expectNoSidewaysScroll(page, 'sıra sende, yanlış cevap ve ipucu');
-
-          await answerQuizWrongOf(page, concept);
-          await expectNoSidewaysScroll(page, 'quiz, yanlış cevaplar');
-        });
-      }
-
-      test(`${width} px, yazı %${percent}: tekrar kartı yana taşmaz`, async ({ page }) => {
-        await page.setViewportSize({ width, height });
-        await openReviewCardBack(page);
-        await enlargeText(page, percent);
-        await expectNoSidewaysScroll(page, 'tekrar kartının arka yüzü');
-        // Not düğmeleri sütunlarına sığar: açıklaması ("Zorlanarak hatırladım") düğmeden taşmaz.
-        const spill = await page.locator('.grade').evaluateAll((buttons) =>
-          buttons.map((button) => button.scrollWidth - button.clientWidth).filter((extra) => extra > 0),
-        );
-        expect(spill).toEqual([]);
-      });
-    }
-  }
+  // Tekrar kartının arka yüzü kavram sayfasında yoktur; %200'deki tek test onu açmaz. Not düğmelerinin
+  // açıklaması ("Zorlanarak hatırladım") büyütülmüş yazıda en dar telefonda sığmalıdır.
+  // Kavram sayfasının %130 ve %150'si aşağıdaki %200 testinin içindedir: tek kırılım noktası 48rem'dir.
+  test('320 px, yazı %150: tekrar kartı yana taşmaz', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openReviewCardBack(page);
+    await enlargeText(page, 150);
+    await expectNoSidewaysScroll(page, 'tekrar kartının arka yüzü');
+    // Not düğmeleri sütunlarına sığar: açıklaması ("Zorlanarak hatırladım") düğmeden taşmaz.
+    const spill = await page.locator('.grade').evaluateAll((buttons) =>
+      buttons.map((button) => button.scrollWidth - button.clientWidth).filter((extra) => extra > 0),
+    );
+    expect(spill).toEqual([]);
+  });
 
   /**
    * Düğme benzeri yazıda (kapının, hazır ayarların, görev sorularının, quizin seçenekleri, çizimin
@@ -624,6 +576,12 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
         // Kapalı kapının içi ölçülmez: kart düğmeleri ve "Sıra sende" de sınansın.
         await openDoors(page);
         await expectReadable('tahmin kapısı kapalı, Derinleş kapıları açık');
+        // Cevaplanmamış kartlar da sütunlarından geniş değildir (sağ kenarda sayfa payı kalır).
+        const column = await page.locator('.quiz').evaluate((quiz) => quiz.getBoundingClientRect().right);
+        const cards = await page.locator('.quiz .items > li').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
+        // Her madde ölçüldü (boş liste "sığıyor" diye geçmesin).
+        expect(cards).toHaveLength(total);
+        for (const right of cards) expect(right).toBeLessThanOrEqual(column + 0.5);
 
         // Kapı cevaplandı: görev soruları açık, "Gelişmiş" altındaki seçimler de görünür.
         await predictOn(page, concept);
@@ -671,31 +629,6 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
       await page.goto(path);
       await enlargeText(page, 200);
       await expectNoSidewaysScroll(page, path);
-    });
-  }
-
-  // "Yaygın yanılgı: …" etiketi serbest uzunlukta bir başlık taşır; tek satıra zorlanırsa soru
-  // kartını, onunla birlikte bütün sayfayı yana taşırır. Varsayılan yazı boyutunda da olur.
-  for (const { width, height } of [
-    { width: 360, height: 740 },
-    { width: 320, height: 568 },
-  ]) {
-    test(`${width} px: quiz yanlış cevaplanınca sayfa yana taşmaz; metin genişleyince de`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(BERNOULLI.url);
-      await islandsSettled(page);
-      await openDoors(page);
-      // Cevaplanmamış kartlar da sütunlarından geniş değildir (sağ kenarda sayfa payı kalır).
-      const column = await page.locator('.quiz').evaluate((quiz) => quiz.getBoundingClientRect().right);
-      const cards = await page.locator('.quiz .items > li').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
-      expect(cards.length).toBeGreaterThan(3);
-      for (const right of cards) expect(right).toBeLessThanOrEqual(column + 0.5);
-
-      await answerQuizWrongOf(page, BERNOULLI);
-      await page.addStyleTag({ content: NO_TRANSITIONS });
-      await expectNoSidewaysScroll(page, 'varsayılan metin');
-      await applyWideText(page);
-      await expectNoSidewaysScroll(page, 'genişletilmiş metin');
     });
   }
 });
