@@ -1,4 +1,4 @@
-import { keepRestoredScroll, releaseHoldsLater } from '@/lib/layout/hold';
+import { releaseHoldsLater, skipLateRestore } from '@/lib/layout/hold';
 import { formatById } from '@/lib/sim/display';
 import {
   initSim,
@@ -235,6 +235,6 @@ if (root) {
   initDoors(root);
   // Önce: başlatma bir hatayla yarıda kalsa da yuvalar kırpılı kalmaz.
   releaseHoldsLater(root);
-  keepRestoredScroll();
+  skipLateRestore();
   start(root);
 }
