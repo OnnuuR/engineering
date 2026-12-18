@@ -6,10 +6,12 @@
  *   kapıları bu modül değil, kavram sayfasında son kapının ardındaki satır içi betik açar:
  *   ayrıştırma sırasında, yani ilk boyamadan ve tarayıcı eski kaydırma konumunu geri yüklemeden
  *   önce; kayıtta açık kapı varsa başlıktaki betik boyamayı ayrıştırma bitene dek (en çok
- *   bir saniye) bekletir. İlk kare kapıyı açık ve öğrenciyi eski konumunun yakınında gösterir,
- *   sayfanın başını göstermez. Anahtar (`doors`) ve
- *   seçici o betikte de yazılıdır; yenileme testi ikisini birlikte sınar. Yeni bir ziyaret
- *   kaydı okumaz, bütün kapılar kapalı başlar; ziyaretler arasında hiçbir şey saklanmaz.
+ *   bir saniye) bekletir. Ayrıştırma bir saniye içinde biterse ilk kare kapıyı açık ve öğrenciyi
+ *   eski konumunun yakınında gösterir, sayfanın başını göstermez; bir saniye aşılırsa (yavaş HTML
+ *   ya da yavaş ayrıştırma) sayfanın başı kapı kapalıyken boyanır, ayrıştırma bitince görünüm bir
+ *   kez eski konuma atlar ve kapı açık olur. Anahtar (`doors`) ve seçici o betikte de yazılıdır;
+ *   yenileme testi ikisini birlikte sınar. Yeni bir ziyaret kaydı okumaz, bütün kapılar kapalı
+ *   başlar; ziyaretler arasında hiçbir şey saklanmaz.
  * - Kapalı bir kapının içindeki hedefe giden bağlantı, hedefi saran kapıları açar; kapının
  *   kendisine giden bağlantı o kapıyı açar. İçerideki hedef için Chromium bunu kendisi yapar,
  *   kapının kendisi için yapmaz; burası ikisini de yapar ve yalnızca açar, kaydırmaz: kaydırma

@@ -300,7 +300,8 @@ for (const concept of CONCEPTS) {
         return { y: Math.round(scrollY), doorOpen: door?.open };
       }, last);
       expect(browserScroll.y, 'tarayıcı çapaya kaydırdı').toBeGreaterThan(0);
-      expect(browserScroll.doorOpen, 'tarayıcı kapı kapalıyken kaydırdı').toBe(false);
+      // hashchange eşzamansız gelir; bu satır yalnızca ön koşulu doğrular, asıl güvence aşağıdaki iniş denetimi.
+      expect(browserScroll.doorOpen, 'ön koşul: kapı bu görevde henüz kapalı').toBe(false);
       await expect.poll(() => openDoorIds(page)).toEqual([last]);
       await settled(page);
       // Kaydırma konumu kesirli olabilir; yuvarlama 1 px oynatır.
