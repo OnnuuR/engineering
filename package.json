@@ -17,9 +17,10 @@
     "test:watch": "vitest",
     "test:dist": "vitest run --config vitest.build.config.ts",
     "test:e2e": "playwright test",
+    "test:budget": "node scripts/test-budget.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "reserve": "node scripts/measure-reserve.mjs",
-    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:dist"
+    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:dist && pnpm test:budget"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
