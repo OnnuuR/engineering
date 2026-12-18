@@ -18,7 +18,8 @@
  *   tarayıcının kendi çapa kaydırmasıdır. Tıklamada yakalama aşamasında, yani tarayıcı
  *   kaydırmadan önce çalışır (aynı bağlantıya ikinci tıklamada da). Yüklemede yalnızca yeni
  *   gezinmede açar; yenilemede ve geri/ileri gezinmede geçmiş kaydından başka bir şey yapmaz.
- *   Yüklemedeki tek betik kaydırması laboratuvarın `keepHashTarget` düzeltmesidir. Tıklama
+ *   Yüklemedeki betik kaydırmaları laboratuvarın `keepHashTarget` düzeltmesi ile ada yuvasının
+ *   bırakılmasıdır (`lib/layout/hold.ts`, yalnızca yuva okurun üstündeyse). Tıklama
  *   dışındaki parça gezinmesinde (`hashchange`) kapı geç açılır; o zaman kaydırma bir kez
  *   yeniden yapılır.
  * - Yazdırırken bütün kapılar açılır, sonra eski hâllerine döner.
