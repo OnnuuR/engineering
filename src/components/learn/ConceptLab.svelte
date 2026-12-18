@@ -616,7 +616,8 @@
      laboratuvarın 56rem'lik koşulu kök yazı boyutuyla büyür: yazı iki katına çıkınca 1280 px'lik
      pencere de tek sütuna döner. `--lab-wide` bayrağı laboratuvarın betiğine kararı bildirir.
      Bölme bütün satırları kaplar; son satır esnektir ve bölmenin fazla boyunu o alır: sağ sütunun
-     satırları bölmenin boyuna göre aralanmaz. Satır aralığı bu yüzden yoktur, sağdaki parçaların
+     satırları bölmenin boyuna göre aralanmaz. Sağ sütun bu yüzden en çok 10 parçadır (sözleşmede
+     yazılı, `SimViewProps`); bugünkü görünümlerde en çok 3 parça ve görev listesi vardır. Satır aralığı bu yüzden yoktur, sağdaki parçaların
      arasını üst payları açar. */
   @media (min-width: 60rem) {
     @container lab (min-width: 56rem) {
@@ -640,12 +641,14 @@
         container-type: inline-size;
       }
 
-      .bench :global([data-sim-view] > :not([data-sim-pane])) {
+      /* Sağ sütun yalnızca sözleşmenin parçalarıdır: kontroller, görev listesi (laboratuvarın kendisi
+         koyar) ve tablolar. Sözleşme dışı bir çocuk (ekran okuyucu iletisi gibi) pay almaz. */
+      .bench :global([data-sim-view] > :is([data-sim-controls], [data-sim-readout], .challenges)) {
         grid-column: 2;
         margin-block-start: 1.25rem;
       }
 
-      .bench :global([data-sim-view] > [data-sim-pane] + *) {
+      .bench :global([data-sim-view] > [data-sim-pane] + [data-sim-controls]) {
         margin-block-start: 0;
       }
 

@@ -65,6 +65,9 @@ export interface StatusLine {
  *   görev listesi de bu parçanın içinde gelir.
  * - `data-sim-readout`: okuma tabloları. Tablonun dar düzen kuralları ekrana değil kutusuna
  *   bakar (`@container`): geniş ekranda sağdaki 19-22rem'lik sütundadır.
+ *
+ * Geniş ekranda sağ sütun yalnızca `data-sim-controls`, görev listesi ve `data-sim-readout`
+ * parçalarını alır, kökün en çok 10 çocuğu olarak (ızgaranın açık satır sayısı, `ConceptLab`).
  */
 export interface SimViewProps {
   /** Tahmin kapısı kapalı: görünüm animasyon oynatmaz, sürükleme tutamacını göstermez. */
