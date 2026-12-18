@@ -291,9 +291,16 @@ for (const concept of CONCEPTS) {
 
       await freshVisit(page, concept);
       await settled(page);
-      await page.evaluate((id) => {
+      // Konum aynı görevde okunur: tarayıcı kendi çapa kaydırmasını o an, kapı kapalıyken yapar ve
+      // sayfa sonunda kırpar. Okunmazsa kaydırma çoğu zaman sonraki kareye kalır; `hashchange` kapıyı
+      // o arada açar ve tarayıcı betiğin yeniden kaydırması olmadan da doğru yere iner.
+      const browserScroll = await page.evaluate((id) => {
         location.hash = `#${id}`;
+        const door = document.getElementById(id) as HTMLDetailsElement | null;
+        return { y: Math.round(scrollY), doorOpen: door?.open };
       }, last);
+      expect(browserScroll.y, 'tarayıcı çapaya kaydırdı').toBeGreaterThan(0);
+      expect(browserScroll.doorOpen, 'tarayıcı kapı kapalıyken kaydırdı').toBe(false);
       await expect.poll(() => openDoorIds(page)).toEqual([last]);
       await settled(page);
       // Kaydırma konumu kesirli olabilir; yuvarlama 1 px oynatır.
