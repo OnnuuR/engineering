@@ -53,6 +53,8 @@
   const WIDE_QUERY = '(min-width: 60rem)';
   /** Yapışkan sol bölmenin altında, ekranın alt kenarına kadar kalması gereken pay [px]. */
   const PANE_BOTTOM_GAP_PX = 16;
+  /** Geniş ekranda sağ sütuna giden parçalar: sözleşmenin kontrolleri ve tabloları, laboratuvarın görev listesi. */
+  const RIGHT_COLUMN = '[data-sim-view] > :is([data-sim-controls], [data-sim-readout], .challenges)';
   /** Kaydı olmayan görünümün çizim alanı (görünüm de yoksa yalnızca yer tutucu çizilir). */
   const FALLBACK_STAGE: StageBox = { ratio: 0.5, min: 300, max: 460 };
 
@@ -342,6 +344,24 @@
   });
 
   /**
+   * Geniş ızgaranın açık satır sayısı sağ sütunun parça sayısıdır (`--right-rows`): bölme bütün
+   * satırları ve en alttaki esnek satırı kaplar. Sabit bir sayı sağ sütuna sınır koyardı; fazlası
+   * bölmenin altına, sol sütuna düşerdi. Parçalar görünüm inince ve görev listesi gelip gidince değişir.
+   */
+  $effect(() => {
+    const bench = benchEl;
+    if (!bench) return;
+    const count = () => {
+      const rows = bench.querySelectorAll(RIGHT_COLUMN).length;
+      if (bench.style.getPropertyValue('--right-rows') !== String(rows)) bench.style.setProperty('--right-rows', String(rows));
+    };
+    count();
+    const changed = new MutationObserver(count);
+    changed.observe(bench, { childList: true, subtree: true });
+    return () => changed.disconnect();
+  });
+
+  /**
    * Sol bölme ancak kalıcı kısmı (çizim, araç satırı, açıklama) yapışkan çubukların altında ekrana
    * sığıyorsa yapışır (`paneFit`); sığmayan yapışık bölmenin alt kısmı bölüm bitene dek görünmezdi.
    * Kısa ekranda (çizimin alt sınırı bütçeye sığmıyor) bölme yapışmaz, sayfa ile birlikte kayar.
@@ -618,9 +638,9 @@
      laboratuvarın 56rem'lik koşulu kök yazı boyutuyla büyür: yazı iki katına çıkınca 1280 px'lik
      pencere de tek sütuna döner. `--lab-wide` bayrağı laboratuvarın betiğine kararı bildirir.
      Bölme bütün satırları kaplar; son satır esnektir ve bölmenin fazla boyunu o alır: sağ sütunun
-     satırları bölmenin boyuna göre aralanmaz. Sağ sütun bu yüzden en çok 10 parçadır (sözleşmede
-     yazılı, `SimViewProps`); bugünkü görünümlerde en çok 3 parça ve görev listesi vardır. Satır aralığı bu yüzden yoktur, sağdaki parçaların
-     arasını üst payları açar. */
+     satırları bölmenin boyuna göre aralanmaz. Açık satır sayısı sağ sütunun parça sayısıdır
+     (`--right-rows`, betik sayar; sayılana dek 10): sağ sütunun parça sınırı yoktur. Satır aralığı
+     yoktur, sağdaki parçaların arasını üst payları açar. */
   @media (min-width: 60rem) {
     @container lab (min-width: 56rem) {
       .bench {
@@ -629,7 +649,7 @@
 
       .bench :global([data-sim-view]) {
         grid-template-columns: minmax(0, 1fr) minmax(19rem, 22rem);
-        grid-template-rows: repeat(10, auto) 1fr;
+        grid-template-rows: repeat(var(--right-rows, 10), auto) 1fr;
         gap: 0 1.25rem;
         align-items: start;
       }

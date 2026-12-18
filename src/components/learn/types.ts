@@ -67,7 +67,7 @@ export interface StatusLine {
  *   bakar (`@container`): geniş ekranda sağdaki 19-22rem'lik sütundadır.
  *
  * Geniş ekranda sağ sütun yalnızca `data-sim-controls`, görev listesi ve `data-sim-readout`
- * parçalarını alır, kökün en çok 10 çocuğu olarak (ızgaranın açık satır sayısı, `ConceptLab`).
+ * parçalarını alır; parça sayısının sınırı yoktur (laboratuvar sayar, `ConceptLab`).
  */
 export interface SimViewProps {
   /** Tahmin kapısı kapalı: görünüm animasyon oynatmaz, sürükleme tutamacını göstermez. */
