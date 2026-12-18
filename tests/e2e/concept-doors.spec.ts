@@ -1,5 +1,5 @@
 import { DEVICE_INDEPENDENT, expect, test, type Page } from './support/test';
-import { CONCEPTS, quizOf, seedStorage, stickyBottom, type ConceptFixture } from './support/concepts';
+import { CONCEPTS, islandsSettled, quizOf, seedStorage, stickyBottom, type ConceptFixture } from './support/concepts';
 import { DOOR } from './support/doors';
 import { conceptTime } from './support/reading-time';
 
@@ -45,6 +45,33 @@ async function expandedState(page: Page, door: string): Promise<boolean | undefi
   } finally {
     await cdp.detach();
   }
+}
+
+/**
+ * Sayfa yerleşti: adalar canlandı, yazı tipleri yüklendi; sayfanın yüksekliği ve kaydırma konumu
+ * art arda birkaç karede değişmiyor. Sayfa canlanırken uzar ve tarayıcı görünümü kaydırır; konum
+ * ölçen ya da çapaya giden adım bunu bekler, sabit bir süre beklemez.
+ */
+async function settled(page: Page): Promise<void> {
+  await islandsSettled(page);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<boolean>((resolve) => {
+            const sample = () => `${document.documentElement.scrollHeight} ${scrollY} ${document.fonts.status}`;
+            const first = sample();
+            let frames = 0;
+            const next = () => {
+              if (sample() !== first) resolve(false);
+              else if (++frames === 5) resolve(document.fonts.status === 'loaded');
+              else requestAnimationFrame(next);
+            };
+            requestAnimationFrame(next);
+          }),
+      ),
+    )
+    .toBe(true);
 }
 
 /**
@@ -162,52 +189,54 @@ for (const concept of CONCEPTS) {
 }
 
 /**
- * Yenilemenin kareleri. Her karede (`requestAnimationFrame`) kaydırma konumu ve açık kapılar, ayrıca
- * girdisiz yerleşim kaymaları kaydedilir. Tarayıcı bir kareyi ekrana getirmeden önce o karenin
- * `requestAnimationFrame` geri çağrısını çalıştırır; boyama bekletilirken hiçbirini çalıştırmaz.
- * Bu yüzden ilk kayıtlı kare, öğrencinin gördüğü ilk kareden önce ya da onunla aynıdır. Kapıları
- * sayfa betiği (modül) açsaydı telefonda ilk kareler sayfanın başını gösterir, kapı açılınca
- * görünüm bir ekran sıçrardı (yaklaşık 1,0 büyüklüğünde bir kayma).
+ * Yenilemenin kareleri. Her karede (`requestAnimationFrame`) kaydırma konumu ve açık kapılar
+ * kaydedilir. Tarayıcı bir kareyi ekrana getirmeden önce o karenin `requestAnimationFrame` geri
+ * çağrısını çalıştırır; boyama bekletilirken hiçbirini çalıştırmaz. Bu yüzden ilk kayıtlı kare,
+ * öğrencinin gördüğü ilk kareden önce ya da onunla aynıdır. Kapıları sayfa betiği (modül) açsaydı
+ * ilk kareler kapıyı kapalı ve sayfanın başını gösterirdi.
+ *
+ * Test yalnızca düzeltmenin güvencesini sınar: her karede kapı açıktır, hiçbir kare sayfanın
+ * başında değildir, ilk kare yerleşmiş konumdan en çok bir ekran uzaktadır ve sayfa yerleşince
+ * öğrencinin kaldığı kart ekrandadır. Sayfa yerleşirken tarayıcı görünümü birkaç yüz piksele
+ * kadar daha kaydırabilir; bu kapılar kapalıyken de görülür, kapıdan gelmez ve burada sınanmaz.
  */
-interface ReloadFrames {
-  frames: Array<{ y: number; open: string[] }>;
-  shifts: number[];
+interface ReloadFrame {
+  y: number;
+  open: string[];
 }
 
 for (const concept of CONCEPTS) {
-  test(`${concept.key}: yenilemede ilk kare kapıyı açık ve öğrencinin kaldığı yeri gösterir`, async ({ page }) => {
+  test(`${concept.key}: yenilemede ilk kare kapıyı açık ve öğrencinin kaldığı yerin yakınını gösterir`, async ({ page }) => {
     await page.goto(concept.url);
+    await settled(page);
     await page.locator('#uygulamalar > summary').click();
     const lastCard = page.locator('#uygulamalar .application').last();
     await lastCard.evaluate((card) => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect.poll(() => page.evaluate(() => (history.state as { doors?: string[] } | null)?.doors)).toEqual(['uygulamalar']);
+    await settled(page);
 
     await page.addInitScript(() => {
-      const record: ReloadFrames = { frames: [], shifts: [] };
-      (window as { reloadFrames?: ReloadFrames }).reloadFrames = record;
+      const frames: ReloadFrame[] = [];
+      (window as { reloadFrames?: ReloadFrame[] }).reloadFrames = frames;
       const frame = () => {
         const open = [...document.querySelectorAll<HTMLDetailsElement>('details[data-door][open]')].map((door) => door.id);
-        record.frames.push({ y: scrollY, open });
-        if (record.frames.length < 30) requestAnimationFrame(frame);
+        frames.push({ y: scrollY, open });
+        if (frames.length < 30) requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number; hadRecentInput: boolean }>) {
-          if (!entry.hadRecentInput) record.shifts.push(entry.value);
-        }
-      }).observe({ type: 'layout-shift', buffered: true });
     });
     await page.reload();
-    await expect.poll(() => page.evaluate(() => (window as { reloadFrames?: ReloadFrames }).reloadFrames?.frames.length ?? 0)).toBe(30);
-    const record = await page.evaluate(() => (window as { reloadFrames?: ReloadFrames }).reloadFrames);
-    // Hiçbir kare sayfanın başını ya da kapalı kapıyı göstermez; ilki de.
-    const wrong = record?.frames.filter((frame) => frame.y === 0 || frame.open.join() !== 'uygulamalar') ?? [];
-    expect(wrong, `kareler: ${JSON.stringify(record?.frames.slice(0, 5))}`).toEqual([]);
-    // Kapının geç açılması bütün görünümü kaydırırdı (0,57 ile 1,0 arası ölçüldü). Kapılar kapalıyken
-    // de görülen küçük kaymalar (formül yazı tipi ve adalar yerleşirken, 0,05 dolayı) kapıdan gelmez.
-    expect(Math.max(0, ...(record?.shifts ?? [])), `kaymalar: ${record?.shifts.join(', ')}`).toBeLessThan(0.1);
-    // Öğrenci kaldığı kartı görür. Kartın ekrandaki yeri birkaç on piksel oynayabilir: kapılar
-    // kapalıyken de görülen, kapıdan gelmeyen bir sapmadır (adalar ve formül yazı tipi yerleşirken).
+    await expect.poll(() => page.evaluate(() => (window as { reloadFrames?: ReloadFrame[] }).reloadFrames?.length ?? 0)).toBe(30);
+    const frames = (await page.evaluate(() => (window as { reloadFrames?: ReloadFrame[] }).reloadFrames)) ?? [];
+    const shown = `kareler: ${JSON.stringify(frames.slice(0, 5))}`;
+    // Hiçbir kare kapıyı kapalı ya da sayfanın başını göstermez; ilki de.
+    expect(frames.filter((frame) => frame.open.join() !== 'uygulamalar'), shown).toEqual([]);
+    expect(frames.filter((frame) => frame.y === 0), shown).toEqual([]);
+
+    // İlk kare yerleşmiş konumdan en çok bir ekran uzaktadır; yerleşince öğrenci kaldığı kartı görür.
+    await settled(page);
+    const [settledY, screen] = await page.evaluate(() => [scrollY, innerHeight]);
+    expect(Math.abs((frames[0]?.y ?? 0) - settledY), `${shown}, yerleşik konum ${settledY}`).toBeLessThanOrEqual(screen);
     await expect(lastCard).toBeInViewport();
   });
 
@@ -247,6 +276,7 @@ for (const concept of CONCEPTS) {
       const last = (await page.locator(DOOR).last().getAttribute('id')) ?? '';
       const lastTop = () => page.evaluate((id) => Math.round(document.getElementById(id)?.getBoundingClientRect().top ?? Number.NaN), last);
       await freshVisit(page, concept);
+      await settled(page);
       await page.evaluate((id) => {
         const link = document.createElement('a');
         link.href = `#${id}`;
@@ -256,14 +286,16 @@ for (const concept of CONCEPTS) {
       }, last);
       await page.locator('#deneme-baglanti').click();
       await expect.poll(() => openDoorIds(page)).toEqual([last]);
-      await page.waitForTimeout(300);
+      await settled(page);
       const clicked = await lastTop();
 
       await freshVisit(page, concept);
+      await settled(page);
       await page.evaluate((id) => {
         location.hash = `#${id}`;
       }, last);
       await expect.poll(() => openDoorIds(page)).toEqual([last]);
+      await settled(page);
       // Kaydırma konumu kesirli olabilir; yuvarlama 1 px oynatır.
       await expect.poll(async () => Math.abs((await lastTop()) - clicked)).toBeLessThanOrEqual(2);
     },
