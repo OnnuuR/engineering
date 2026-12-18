@@ -920,11 +920,14 @@ const jsonLd = JSON.stringify({
    * (`data-ready`, src/lib/layout/hold.ts): yuva okurun üstündeyse boy farkı kadar kaydırılır. Hata
    * yolunda da bırakılır, ada hiç gelmezse 5 s sonra. Ölçülmemiş kavramda değer yoktur: `auto`.
    * `overflow: clip` (`hidden` değil): yuva kaydırma kabı olmaz, yapışkan çizim bölmesi çalışır.
+   * JavaScript yoksa yuva bırakılmaz; tutulmaz da: yer tutan içerik hiçbir yönde kırpılmaz.
    */
-  .lab-slot:not([data-ready]),
-  .quiz-slot:not([data-ready]) {
-    height: var(--reserve);
-    overflow: clip;
+  @media (scripting: enabled) {
+    .lab-slot:not([data-ready]),
+    .quiz-slot:not([data-ready]) {
+      height: var(--reserve);
+      overflow: clip;
+    }
   }
 
   /*
