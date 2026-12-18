@@ -70,7 +70,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
   /*
    * Kaydırma payı: yapışkan çubukların yüksekliği ve yarım rem. Klavyeyle
    * odaklanan öğe (ve odak çerçevesi) çubukların altında kalmaz.
@@ -460,11 +459,18 @@ a.card:hover {
   background: color-mix(in srgb, currentColor 22%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/*
+ * Bağlantıyla sayfa içinde kaydırma yumuşaktır, ama yalnızca sayfa yüklendikten sonra
+ * (`data-loaded`, scripts/page-loaded.ts) ve hareket azaltılmamışsa. Yükleme sırasında da geçerli
+ * olsaydı tarayıcı yenilemede eski kaydırma konumuna atlamaz, sayfanın başından oraya kayardı.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-loaded] {
+    scroll-behavior: smooth;
   }
+}
 
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
