@@ -31,7 +31,8 @@ const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
  * Kavram kökünün YAML'dan gelen metni: hesaplanan değerler, okuma tabloları, formüller, betikler ve
  * kapının durağan figürü (SVG yazısı satır kırmaz) çıkarılmış. MDX gövdesi ("Ne oluyor?") da
  * çıkarılır: şemadan geçmez, `tieUnits` onu bağlamaz (hidrostatik sayfasında "1 atm = 101,325 kPa",
- * "10,3 m su" sıradan boşlukla durur). Gövdenin bağlanması ayrı bir iştir.
+ * "10,3 m su" sıradan boşlukla durur). Gövdenin bağlanması ayrı bir iştir; gövdeye yeni yazılan
+ * sıradan boşluklu değer-birim çiftini content.test.ts'in MDX gövdesi taraması yakalar.
  */
 function authoredText(html: Html, root: Element): string {
   return textWithout(root, html.all('.live, .readout, .katex, script, style, template, svg, #aciklama', root));

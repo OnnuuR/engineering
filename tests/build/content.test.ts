@@ -43,6 +43,20 @@ const UNTIED_FIELDS = /^(?:title|seo_title|description|hook)$|latex(?:Narrow)?$/
 /** Tire taramasının dışındaki alanlar: formüller KaTeX'tir, kimlikler ve adresler metin değildir. */
 const NOT_PROSE = /latex(?:Narrow)?$|(?:^|\.)(?:url|canonical_id|short_id)$/;
 
+/**
+ * MDX gövdesinde bugün sıradan boşlukla duran bağlar, açıkça: `dosya: cümle: eşleşme`. Bu cümle
+ * bütçe çalışmasından öncedir; içeriği düzeltmek ayrı bir iştir. Listeye yeni satır eklenmez, satır
+ * düzeltilince listeden çıkar (test eskiyen satırı da bildirir).
+ */
+const HIDRO_ATM_SENTENCE =
+  'Mutlak basınç için atmosfer basıncı (1 atm = 101,325 kPa, yaklaşık 10,3 m su) eklenir: tabanda şu an';
+const BODY_UNTIED: readonly string[] = [
+  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: 1 atm`,
+  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: 5 kPa`,
+  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: 3 m`,
+  `hidrostatik-basinc.mdx: ${HIDRO_ATM_SENTENCE}: m = 1`,
+];
+
 /** Her içerik dosyasının şemadan geçmiş dizgeleri, dosyası ve yoluyla. */
 function contentStrings(): Array<{ file: string; at: string; text: string }> {
   const concepts = CONCEPTS.flatMap((concept) => [
@@ -73,6 +87,24 @@ describe('elle yazılmış metnin biçimi', () => {
       .filter(({ text }) => PLAIN_UNIT.test(text) || PLAIN_MULTIPLE.test(text) || PLAIN_COMPARISON.test(text))
       .map(({ file, at, text }) => `${file} ${at}: ${text}`);
     expect(loose).toEqual([]);
+  });
+
+  it('MDX gövdesinde değer ile birim, katsayı ve karşılaştırma işleci sıradan boşlukla ayrılmaz', () => {
+    // Gövde ("Ne oluyor?") şemadan geçmez, `tieUnits` onu bağlamaz; derlenmiş sayfanın taraması da
+    // `#aciklama`yı dışarıda bırakır (dist.test.ts, `authoredText`). Gövdeye yeni yazılan "5 kPa" bu
+    // yüzden yalnızca burada yakalanır. Bağ elle yazılır (U+202F dar bölünemez boşluk; işleçte U+00A0).
+    const loose = CONCEPTS.flatMap((concept) =>
+      (bodyProse(concept.body).match(/[^.!?\n]+/g) ?? []).flatMap((sentence) =>
+        [PLAIN_UNIT, PLAIN_MULTIPLE, PLAIN_COMPARISON].flatMap((pattern) =>
+          [...sentence.matchAll(new RegExp(pattern.source, `${pattern.flags}g`))].map(
+            (match) => `${path.basename(concept.file)}: ${squash(sentence)}: ${match[0]}`,
+          ),
+        ),
+      ),
+    );
+    expect(loose.filter((entry) => !BODY_UNTIED.includes(entry))).toEqual([]);
+    // İstisna listesi eskimez: düzeltilen satır listeden de çıkar.
+    expect(BODY_UNTIED.filter((entry) => !loose.includes(entry))).toEqual([]);
   });
 
   it('şemanın bağladığı metin bağlı birimleri gerçekten taşır', () => {
@@ -156,7 +188,10 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
       if (!preset.description) continue;
       const solved = sim.solve(sim.normalize(preset.values, defaults));
       const where = `sim.presets[${index}].description`;
-      expect(unmatchedNumbers(sim, [solved], preset.description, `${concept.data.canonical_id} ${where}`), where).toEqual([]);
+      const { matched, missing } = scanNumbers(sim, [solved], preset.description, `${concept.data.canonical_id} ${where}`);
+      expect(missing, where).toEqual([]);
+      // Rakam taşıyan açıklamada tarama en az bir sayıyı tutar; hiçbirini tutmayan kalıp boş liste verir.
+      if (/\d/.test(preset.description)) expect(matched, where).not.toEqual([]);
     }
   });
 
@@ -176,7 +211,9 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
       ]),
     ];
     for (const { at, text } of texts) {
-      expect(unmatchedNumbers(sim, states, text, `${concept.data.canonical_id} ${at}`), at).toEqual([]);
+      const { matched, missing } = scanNumbers(sim, states, text, `${concept.data.canonical_id} ${at}`);
+      expect(missing, at).toEqual([]);
+      if (/\d/.test(text)) expect(matched, at).not.toEqual([]);
     }
   });
 
@@ -199,13 +236,20 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
 });
 
 /**
- * Metindeki sabit sayılardan modelin hiçbir durumda yazmadığı olanlar. Sayının ardından birim
- * geliyorsa aynı birimli büyüklüklerle, "N katı", "oranı N" ya da "≈ N" ise birimsiz büyüklüklerle
- * karşılaştırılır; metnin yazdığı basamağa yuvarlanmış değer eşit olmalıdır ("yaklaşık 29 kN" =
- * 29,43 kN). Birimsiz çıplak sayılar (ör. "1000 × 9,81 × 6") ve sözle yazılan kesirler ("üçte bir")
- * taranmaz; sayfaya özgü olanlar aşağıda elle sınanır. `EXCEPTIONS` taranmayan sayıları adıyla verir.
+ * Metindeki sabit sayılar: modelin bir durumda yazdıkları (`matched`) ve hiçbir durumda yazmadıkları
+ * (`missing`). Sayının ardından birim geliyorsa aynı birimli büyüklüklerle, "N katı", "oranı N" ya da
+ * "≈ N" ise birimsiz büyüklüklerle karşılaştırılır; metnin yazdığı basamağa yuvarlanmış değer eşit
+ * olmalıdır ("yaklaşık 29 kN" = 29,43 kN). Birimsiz çıplak sayılar (ör. "1000 × 9,81 × 6") ve sözle
+ * yazılan kesirler ("üçte bir") taranmaz; sayfaya özgü olanlar aşağıda elle sınanır. `EXCEPTIONS`
+ * taranmayan sayıları adıyla verir; onlar `matched`a yazılır. `matched` taramanın boş geçmediğini
+ * gösterir: bağ karakteri ya da birim listesi değişip kalıp hiçbir sayıyı tutmazsa `missing` de boş kalırdı.
  */
-function unmatchedNumbers(sim: SimDefinition, states: SimQuantities[], text: string, where: string): string[] {
+function scanNumbers(
+  sim: SimDefinition,
+  states: SimQuantities[],
+  text: string,
+  where: string,
+): { matched: string[]; missing: string[] } {
   const units = [
     ...new Set(
       [...Object.values(sim.quantities), ...sim.params]
@@ -238,17 +282,18 @@ function unmatchedNumbers(sim: SimDefinition, states: SimQuantities[], text: str
   };
 
   const exceptions = EXCEPTIONS.filter((exception) => where.startsWith(exception.where)).map((exception) => exception.token);
+  const matched: string[] = [];
   const missing: string[] = [];
   for (const match of text.matchAll(withUnit)) {
     const token = `${match[1]} ${match[2]}`;
-    if (!exceptions.includes(token) && !matches(match[1]!, match[2])) missing.push(token);
+    (exceptions.includes(token) || matches(match[1]!, match[2]) ? matched : missing).push(token);
   }
   for (const match of text.matchAll(ratio)) {
     const number = match[1] ?? match[2] ?? match[3] ?? '';
     const token = match[0].replace(/\s/g, ' ');
-    if (!exceptions.includes(token) && !matches(number, undefined)) missing.push(token);
+    (exceptions.includes(token) || matches(number, undefined) ? matched : missing).push(token);
   }
-  return missing;
+  return { matched, missing };
 }
 
 /** Modelin büyüklük olarak yazmadığı, elle sınanan sayılar. */
@@ -280,6 +325,17 @@ describe('sayfaya özgü iddialar', () => {
     expect(squash(formatById(sim, water, 'pBottom'))).toBe('78,48 kPa');
     expect(squash(formatById(sim, sim.solve({ fluid: 'water', h: 6, a2: 2 }), 'pBottom'))).toBe('58,86 kPa');
     expect((water.pBottom as number) / (gasoline.pBottom as number)).toBeCloseTo(4 / 3, 12);
+    // "Depo ve ince boru" ile "Geniş hazne"nin sayılarını yalnızca genel tarama sınar; taramanın onları
+    // gerçekten tuttuğu burada adıyla yazılır (eski uçtan uca test her birini ayrı ayrı arardı).
+    const defaults = sim.normalize(concept.data.sim!.defaults);
+    const scanned = (id: string) => {
+      const preset = presets.get(id)!;
+      const solved = sim.solve(sim.normalize(preset.values, defaults));
+      const index = concept.data.sim!.presets.indexOf(preset);
+      return scanNumbers(sim, [solved], preset.description!, `${HIDROSTATIK} sim.presets[${index}].description`);
+    };
+    expect(scanned('ince-boru')).toEqual({ matched: ['12 m', '4,2 ton', '235,44 kN'], missing: [] });
+    expect(scanned('genis-hazne')).toEqual({ matched: ['22 ton', '215,82 kN', '117,72 kN', '2 katı'], missing: [] });
   });
 
   it('Hidrostatik: gösteri sonunda kapının açıklaması tablonun sayılarını verir; soru ağırlığı yuvarlak verir', () => {
