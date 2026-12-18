@@ -428,11 +428,21 @@ test.describe('hareket azaltılmış', () => {
     await expect(page.locator('#simulasyon-baslik')).toBeFocused();
     await expect(option(page, 'Azalır')).toBeInViewport();
     await expect(lockedBench(page)).toHaveCount(1);
+    // Kilitli tezgâhın kontrolleri açılış durumunda kalır (boğaz 50 cm², giriş hızı 2 m/s, giriş
+    // basıncı 50 kPa). Ayar uygulanmış olsaydı karbüratörün değerlerine (5, 4, 0) geçerlerdi.
+    // Kilitliyken erişilebilirlik ağacında olmadıkları için rol ile değil CSS ile bulunurlar.
+    const ranges = lockedBench(page).locator('input[type="range"]');
+    await expect(ranges).toHaveCount(3);
+    await expect(ranges.nth(0)).toHaveValue('50');
+    await expect(ranges.nth(1)).toHaveValue('2');
+    await expect(ranges.nth(2)).toHaveValue('50000');
 
     // Kilitli simülasyon arkadan değişmedi: tahminden sonra varsayılan akışkanla (su) açılır
-    // ve gösteri oradan oynar. Ayar uygulanmış olsaydı hava ve 10 m/s görünürdü.
+    // ve gösteri oradan oynar. Ayar uygulanmış olsaydı hava ve 10 m/s görünürdü. Gösteri bitmeden
+    // metin derleme anındaki örnek durumu gösterir; değerler ancak gösteri bitince bir şey söyler.
     await predict(page);
     await page.locator('.stage').scrollIntoViewIfNeeded();
+    await demoFinished(page);
     await expect(live(page, 'v2')).toHaveText('5,00 m/s');
     await expect(live(page, 'p2')).toHaveText('39,5 kPa');
   });
