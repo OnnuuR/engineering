@@ -43,7 +43,7 @@
   }
 </script>
 
-<div class="toolbar" class:toolbar--pinned={pinned} bind:this={toolbar}>
+<div class="toolbar" class:toolbar--pinned={pinned} bind:this={toolbar} data-sim-toolbar>
   {#if pinned}
     <!-- Formülde sabitlenen vurgu çizimin geri kalanını soluklaştırır; formül ekranlarca aşağıdadır.
          Nedeni ve geri alma yolu çizimin yanında durur; kullanım ipucunun yerini alır. -->

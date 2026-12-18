@@ -174,7 +174,7 @@
   {/if}
 {/snippet}
 
-<div class="controls">
+<div class="controls" data-sim-controls>
   <!-- Önce ana kaydırıcılar, sonra hazır ayarlar: telefonda çizim ile kaydırıcılar aynı ekranda kalır.
        Hazır ayar sayısı ya da yazı tipinin genişliği (düğmeler kaç satıra bölünürse bölünsün) bunu bozamaz. -->
   <div class="fields">
