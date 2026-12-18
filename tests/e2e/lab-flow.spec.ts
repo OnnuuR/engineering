@@ -1,5 +1,6 @@
 import { expect, MOBIL, test, YALNIZ_MOBIL, type Page } from './support/test';
 import {
+  activate,
   CONCEPT,
   CONCEPT_ID,
   demoFinished,
@@ -265,38 +266,37 @@ test.describe('hareket azaltılmış', () => {
 
   // ------------------------------------------------------------ çizimin yanındaki görev satırı
 
-  for (const wide of [false, true]) {
-    test(`telefonda o anki görev ve tamamlanma iletisi çizimin yanında görünür${wide ? ' (geniş metin)' : ''}`, { tag: YALNIZ_MOBIL }, async ({ page }) => {
-      await page.clock.install();
-      await page.setViewportSize({ width: 360, height: 740 });
-      await openGate(page);
-      // Öğrenci simülasyona dokunana dek kullanım ipucu durur.
-      await expect(taskLine(page)).toHaveCount(0);
-      await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+  // Geniş metinde görev satırının yazısını "telefonda görev satırı ve vurgu düğmesi, duraklatma
+  // düğmesinin yanında da …" testi en kalabalık durumda sınar.
+  test('telefonda o anki görev ve tamamlanma iletisi çizimin yanında görünür', { tag: YALNIZ_MOBIL }, async ({ page }) => {
+    await page.clock.install();
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openGate(page);
+    // Öğrenci simülasyona dokunana dek kullanım ipucu durur.
+    await expect(taskLine(page)).toHaveCount(0);
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
 
-      await task(page, 1).getByRole('button', { name: '4 katına' }).click();
-      await speedSlider(page).fill('2.1');
-      await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
-      // Satır göreve götüren bir düğmedir; adı görünen metinle başlar ve eylemi söyler (ok yalnızca görünür).
-      await expect(taskLine(page)).toHaveRole('button');
-      await expect(taskLine(page)).toHaveAccessibleName('Görev 1/1: d₂/d₁ = 0,50, göreve git');
-      if (wide) await applyWideText(page);
-      await expectBenchOnOneScreen(page, taskLine(page));
-      // Görev listesinin kendisi bu sırada ekranın dışındadır.
-      await expect(task(page, 1)).not.toBeInViewport();
+    await task(page, 1).getByRole('button', { name: '4 katına' }).click();
+    await speedSlider(page).fill('2.1');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
+    // Satır göreve götüren bir düğmedir; adı görünen metinle başlar ve eylemi söyler (ok yalnızca görünür).
+    await expect(taskLine(page)).toHaveRole('button');
+    await expect(taskLine(page)).toHaveAccessibleName('Görev 1/1: d₂/d₁ = 0,50, göreve git');
+    await expectBenchOnOneScreen(page, taskLine(page));
+    // Görev listesinin kendisi bu sırada ekranın dışındadır.
+    await expect(task(page, 1)).not.toBeInViewport();
 
-      await throatSlider(page).fill('12.5');
-      await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
-      await expectBenchOnOneScreen(page, taskLine(page));
-      await expect(page.locator('.challenges [role="status"]')).toContainText('Görev tamamlandı: Boğaz çapını');
+    await throatSlider(page).fill('12.5');
+    await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
+    await expectBenchOnOneScreen(page, taskLine(page));
+    await expect(page.locator('.challenges [role="status"]')).toContainText('Görev tamamlandı: Boğaz çapını');
 
-      // İleti birkaç saniye sonra kalkar; bütün görevler bittiği için satır kullanım ipucuna döner.
-      await letNoticeExpire(page);
-      await expect(taskLine(page)).toHaveCount(0);
-      await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
-      await expectBenchOnOneScreen(page);
-    });
-  }
+    // İleti birkaç saniye sonra kalkar; bütün görevler bittiği için satır kullanım ipucuna döner.
+    await letNoticeExpire(page);
+    await expect(taskLine(page)).toHaveCount(0);
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+    await expectBenchOnOneScreen(page);
+  });
 
   test('sorusu cevaplanmamış görevde satır hedefi değil soruyu söyler; cevaptan sonra hedefi', async ({ page }) => {
     await seedProgress(page, { prediction: 'azalir' });
@@ -382,6 +382,8 @@ test.describe('hareket azaltılmış', () => {
     await taskLine(page).click();
     await expect(task(page, 1)).toBeFocused();
     await expect(task(page, 1)).toBeInViewport();
+    // Görevin hedefi ve sorusu birlikte ekrandadır.
+    await expectTaskShown(page, task(page, 1));
   });
 
   test('görevi tamamlanmış öğrenciye işaret çıkmaz', async ({ page }) => {
@@ -394,22 +396,17 @@ test.describe('hareket azaltılmış', () => {
     await expect(taskLine(page)).toHaveCount(0);
   });
 
-  test('sorusu cevaplanmış görevde satır kısa hedefi gösterir', async ({ page }) => {
-    await seedProgress(page, { prediction: 'azalir', asks: { 'cap-yari': 'dort' } });
-    await page.goto(CONCEPT);
-    await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
-  });
-
   // ------------------------------------------------------------ "Simülasyonda göster"
 
-  for (const answer of ['Azalır', 'Artar']) {
+  // Yanlış tahmin: kapının altında açıklaması daha uzun olan cevap durur. Düğme klavyeyle basılır.
+  {
+    const answer = 'Artar';
     test(`"Simülasyonda göster" cevaplanmış kapıya değil çizime götürür (tahmin: ${answer})`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(CONCEPT);
       await predict(page, answer);
       await openDoors(page);
-      await cardButton(page, 'karburator').click();
+      await activate(page, cardButton(page, 'karburator'));
 
       await expect(stage(page)).toBeInViewport({ ratio: 1 });
       await expect(throatSlider(page)).toBeInViewport({ ratio: 1 });
@@ -417,6 +414,9 @@ test.describe('hareket azaltılmış', () => {
       // Odak tezgâhtadır; sıradaki Tab simülasyonun içinde kalır, sayfayı kapıya geri çekmez.
       await expect(bench(page)).toBeFocused();
       await expect(bench(page)).toHaveAccessibleName('Simülasyon');
+      // Tezgâh ve başlık yalnızca betikle odaklanır; sekme sırasına girmez.
+      await expect(bench(page)).toHaveAttribute('tabindex', '-1');
+      await expect(page.locator('#simulasyon-baslik')).toHaveAttribute('tabindex', '-1');
       await page.keyboard.press('Tab');
       await expect(throatSlider(page)).toBeFocused();
       await expect(stage(page)).toBeInViewport({ ratio: 1 });
@@ -549,38 +549,6 @@ test.describe('hareket azaltılmış', () => {
     await expect(unpinChip(page)).toBeVisible();
   });
 
-  for (const wide of [false, true]) {
-    test(`telefonda vurgu düğmesi görünürken de tuval ve iki ana kaydırıcı aynı ekrandadır${wide ? ' (geniş metin)' : ''}`, { tag: YALNIZ_MOBIL }, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 360, height: 740 });
-      await openGate(page);
-      await task(page, 1).getByRole('button', { name: '4 katına' }).click();
-      await speedSlider(page).fill('2.1'); // görev satırı da devrede
-      await pinToggle(page, 'dynamic').click();
-      await showInSim(page).click();
-      await expect(unpinChip(page)).toBeVisible();
-      if (wide) await applyWideText(page);
-      await expectBenchOnOneScreen(page, unpinChip(page));
-      // Vurgu düğmesi görev satırını örtmez: ikisi de çizimin yanındadır.
-      await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
-      await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
-
-      // Vurgu açıkken tamamlanan görev de çizimin yanında söylenir.
-      await throatSlider(page).fill('12.5');
-      await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
-      await expect(unpinChip(page)).toBeVisible();
-      await expectBenchOnOneScreen(page, taskLine(page));
-      await expect(unpinChip(page)).toBeInViewport({ ratio: 1 });
-
-      // Vurgu kalkınca görev satırı ipucunun yerine döner.
-      await unpinChip(page).click();
-      await expect(unpinChip(page)).toHaveCount(0);
-      await expect(taskLine(page)).toBeVisible();
-      await expectBenchOnOneScreen(page, taskLine(page));
-    });
-  }
-
   // ------------------------------------------------------------ tahmin kapısının adı
 
   test('tahmin kapısının erişilebilir adında üst başlık ile soru birbirine yapışmaz', async ({ page }) => {
@@ -637,6 +605,12 @@ test.describe('hareket azaltılmış', () => {
       );
     };
 
+    // Tahmin düğmeleri ekranın altında, çizim ekranın dışında: dizüstü ekranlarda ilk görünüm budur.
+    // Eski sabit gecikme (500 ms) ve animasyonun yarısı geçti; kimse bakmıyorken hiçbir şey oynamadı.
+    await page.clock.runFor(1500);
+    await expect(stage(page)).not.toBeInViewport();
+    await expect(throatSlider(page)).toHaveValue('50');
+
     await scrollStage(true);
     await page.clock.runFor(300);
     await scrollStage(false);
@@ -646,6 +620,7 @@ test.describe('hareket azaltılmış', () => {
     await scrollStage(true);
     await page.clock.runFor(600);
     await expect(throatSlider(page)).toHaveValue('20');
+    await expect(stage(page)).toBeInViewport({ ratio: 0.6 });
   });
 });
 

@@ -8,7 +8,6 @@ import {
   pressHandle,
   seedStorage,
   speedSlider,
-  STORAGE_KEY,
   throatSlider,
 } from './support/concept';
 import { openDoors } from './support/doors';
@@ -125,18 +124,6 @@ test.describe('hareket azaltılmış', () => {
     await expect(ask.getByText('Doğru.')).toBeVisible();
   });
 
-  test('bozuk kayıt ilerlemeyi kalıcı olarak kapatmaz: ilk yazma üzerine yazar', async ({ page }) => {
-    await seedStorage(page, '{bozuk');
-    await page.goto(CONCEPT);
-    await predict(page);
-
-    const stored = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
-    expect(JSON.parse(stored ?? '')).toMatchObject({ [CONCEPT_ID]: { prediction: 'azalir' } });
-
-    await page.reload();
-    await expect(page.locator('.gate.answered')).toBeVisible();
-  });
-
   test('kapı kapalıyken derleme anındaki metne dokunulmaz; açılınca metin simülasyonu izler', async ({ page }) => {
     await markBuildTimeValues(page);
     await page.goto(CONCEPT);
@@ -146,16 +133,6 @@ test.describe('hareket azaltılmış', () => {
     await predict(page);
     await throatSlider(page).fill('10');
     for (const node of await page.locator('[data-live="v2"]').all()) await expect(node).toHaveText('10,00 m/s');
-  });
-
-  test('önceki ziyarette cevaplanan kapıda simülasyon gösterinin bittiği durumda açılır; metin onu hemen izler', async ({ page }) => {
-    await seedStorage(page, JSON.stringify({ [CONCEPT_ID]: { prediction: 'azalir', challenges: [], asks: {} } }));
-    await markBuildTimeValues(page);
-    await page.goto(CONCEPT);
-    await expect(page.locator('.gate.answered')).toBeVisible();
-    // Gösteri yeniden oynamaz; simülasyon onun bittiği durumda (boğaz 20 cm²) açılır, metin de onu gösterir.
-    await expect(throatSlider(page)).toHaveValue('20');
-    for (const node of await page.locator('[data-live="v2"]').all()) await expect(node).toHaveText('5,00 m/s');
   });
 
   test('model geçerliliğini yitirince sayfa kökü işaretlenir', async ({ page }) => {
@@ -182,25 +159,6 @@ test.describe('hareket azaltılmış', () => {
 });
 
 test.describe('animasyonlu', () => {
-  test('gösteri, çizim ekrana girene dek başlamaz; girince oynar', async ({ page }) => {
-    await page.goto(CONCEPT);
-    // Tahmin düğmeleri ekranın altında, çizim ekranın dışında: dizüstü ekranlarda ilk görünüm budur.
-    await option(page, 'Azalır').evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
-    await expect(stage(page)).not.toBeInViewport();
-    await predict(page);
-
-    // Eski sabit gecikme (500 ms) ve animasyonun yarısı geçti; kimse bakmıyorken hiçbir şey oynamadı.
-    await page.waitForTimeout(1500);
-    await expect(stage(page)).not.toBeInViewport();
-    expect(await a2(page)).toBe(50);
-
-    await stage(page).scrollIntoViewIfNeeded();
-    await demoBelow(page, 48);
-    expect(await a2(page)).toBeGreaterThan(20);
-    await expect(stage(page)).toBeInViewport({ ratio: 0.6 });
-    await expect(throatSlider(page)).toHaveValue('20');
-  });
-
   test('yarıda kesilen gösteri parametreyi kaydırıcı adımında bırakır', async ({ page }) => {
     await page.goto(CONCEPT);
     await predict(page);

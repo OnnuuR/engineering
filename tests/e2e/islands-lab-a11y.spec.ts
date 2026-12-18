@@ -8,7 +8,6 @@ import { openDoors } from './support/doors';
  */
 
 const option = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const cardButton = (page: Page, id: string) => page.locator(`[data-application="${id}"] button`);
 
 const heights = (targets: Locator) =>
   targets.evaluateAll((elements) => elements.map((el) => Math.round(el.getBoundingClientRect().height)));
@@ -53,20 +52,6 @@ test('görev sorusu: odak cevapta kalır, geri bildirim baştan beri var olan ca
   await activate(page, right);
   await expect(right).toHaveAttribute('aria-pressed', 'false');
   await expect(wrong).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('"Simülasyonda göster" odağı da simülasyona taşır', async ({ page }) => {
-  await openGate(page);
-  await openDoors(page);
-  await activate(page, cardButton(page, 'karburator'));
-
-  // Kapı açıkken hedef, bölüm başlığı değil tezgâhtır: başlığın altında cevaplanmış kapı durur.
-  const bench = page.locator('[data-sim-bench]');
-  await expect(bench).toBeFocused();
-  await expect(page.locator('.stage')).toBeInViewport();
-  // Tezgâh ve başlık yalnızca betikle odaklanır; sekme sırasına girmez.
-  await expect(bench).toHaveAttribute('tabindex', '-1');
-  await expect(page.locator('#simulasyon-baslik')).toHaveAttribute('tabindex', '-1');
 });
 
 test('kaydırıcı değeri canlı bölge değildir; değeri aria-valuetext taşır', async ({ page }) => {
