@@ -815,18 +815,28 @@ test.describe('adalar için ayrılan yer', () => {
 
   // Yükseklik metnin satır kırılımına, o da genişliğe bağlıdır: ayrılan yer genişliğe göre kademelidir.
   // Genişlikler şablonun okuduğu merdivenden gelir: sınanmayan bir kademe eklenemez.
+  // Bir kavram tek testtir: genişlikler aynı sayfada sırayla yüklenir. Denetimler yumuşaktır ve
+  // iletide genişliği taşır; eskimiş bir kademe öteki genişliklerin sonucunu gizlemez.
+  // Servis çalışanı engellenir: devraldığında ada betiklerini ön-önbellekten verir ve bekletme
+  // yolu hiç çalışmaz. Her yüklemeden önce ilerleme silinir: her genişlik ilk ziyareti ölçer.
+  test.use({ serviceWorkers: 'block' });
+
   for (const concept of CONCEPTS) {
-    for (const width of WIDTHS) {
-      test(`${concept.key}: ${width} px: yedek içerik, canlanan adanın kaplayacağı yüksekliği ayırır`, async ({ page }) => {
+    test(`${concept.key}: her kademe genişliğinde yedek içerik, canlanan adanın kaplayacağı yüksekliği ayırır`, async ({
+      page,
+    }) => {
+      test.setTimeout(90_000);
+      // Ada betikleri bekletilir: önce yedek içerik ölçülür.
+      let held = Promise.withResolvers<void>();
+      await page.route(/\/_astro\/(ConceptLab|Quiz)\.[^/]+\.js$/, async (route) => {
+        await held.promise;
+        await route.continue();
+      });
+      for (const width of WIDTHS) {
+        held = Promise.withResolvers<void>();
         await page.setViewportSize({ width, height: 800 });
-        // Ada betikleri bekletilir: önce yedek içerik ölçülür.
-        const held = Promise.withResolvers<void>();
-        await page.route(/\/_astro\/(ConceptLab|Quiz)\.[^/]+\.js$/, async (route) => {
-          await held.promise;
-          await route.continue();
-        });
         await page.goto(concept.url);
-        await expect(page.locator('.lab-fallback')).toBeVisible();
+        await expect(page.locator('.lab-fallback'), `${width} px`).toBeVisible();
         const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-fallback') };
 
         held.resolve();
@@ -835,12 +845,16 @@ test.describe('adalar için ayrılan yer', () => {
 
         for (const island of ['lab', 'quiz'] as const) {
           const ratio = reserved[island] / actual[island];
-          const message = `${island}: ayrılan ${reserved[island]} px, gerçek ${actual[island]} px`;
-          expect(ratio, message).toBeGreaterThan(1 - RESERVE_TOLERANCE);
-          expect(ratio, message).toBeLessThan(1 + RESERVE_TOLERANCE);
+          const message = `${width} px: ${island}: ayrılan ${reserved[island]} px, gerçek ${actual[island]} px`;
+          expect.soft(ratio, message).toBeGreaterThan(1 - RESERVE_TOLERANCE);
+          expect.soft(ratio, message).toBeLessThan(1 + RESERVE_TOLERANCE);
         }
-      });
-    }
+        await page.evaluate(() => {
+          localStorage.clear();
+          sessionStorage.clear();
+        });
+      }
+    });
   }
 });
 
