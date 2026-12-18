@@ -627,16 +627,8 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
       });
     }
   }
-
-  // Aynı konudaki iki kavram aynı konu sayfasını verir; adlar tekrarlanırsa Playwright dosyayı listelemez.
-  for (const path of new Set(['/makine/', COURSE, ...CONCEPTS.map((concept) => concept.topicUrl)])) {
-    test(`320 px, yazı %200: ${path} yana taşmaz`, async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 568 });
-      await page.goto(path);
-      await enlargeText(page, 200);
-      await expectNoSidewaysScroll(page, path);
-    });
-  }
+  // Kabuk sayfaları (ana sayfa, katalog, ders, konu, tekrar, çevrim dışı, 404) site-text-spacing'in
+  // "kabuk sayfası" testinde 320 px'te, yazı %200 ve geniş metin aralığıyla birlikte sınanır.
 });
 
 test.describe('klavye', () => {

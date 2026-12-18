@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { answerQuizWrongOf, CONCEPTS, predictOn } from './support/concepts';
+import { answerQuizWrongOf, CONCEPTS, predictOn, TEMPLATE_FIXTURE } from './support/concepts';
 import { openDoors } from './support/doors';
 import { applyWideText } from './support/wide-text';
 
@@ -7,18 +7,19 @@ import { applyWideText } from './support/wide-text';
  * Yazı tipinden bağımsız yerleşim: metin genişleyince (geniş bir sistem yazı tipi
  * ya da kullanıcının metin aralığı ayarı) hiçbir sayfa yana kaymaz.
  */
-// Aynı konudaki iki kavram aynı konu sayfasını verir; adlar tekrarlanırsa Playwright dosyayı listelemez.
-const PAGES = [
-  ...new Set([
-    '/',
-    '/makine/',
-    '/makine/akiskanlar-mekanigi/',
-    // Kavram sayfaları aşağıdaki "simülasyon açıkken" testinde ve %200 yazı testinde sınanır.
-    ...CONCEPTS.map((concept) => concept.topicUrl),
-    '/tekrar/',
-    '/cevrimdisi/',
-    '/boyle-bir-sayfa-yok/',
-  ]),
+/**
+ * Kabuk sayfaları, sayfa türü başına bir: ana sayfa, katalog, ders, konu (TEMPLATE_FIXTURE'ınki),
+ * tekrar, çevrim dışı, 404. Kavram sayfaları aşağıdaki "simülasyon açıkken" testinde ve
+ * layout-robustness'in %200 yazı testinde sınanır.
+ */
+const SHELL_PAGES = [
+  '/',
+  '/makine/',
+  '/makine/akiskanlar-mekanigi/',
+  TEMPLATE_FIXTURE.topicUrl,
+  '/tekrar/',
+  '/cevrimdisi/',
+  '/boyle-bir-sayfa-yok/',
 ];
 
 /** Görünüm alanının sağına taşan ilk metin parçaları; boş dizi taşma olmadığını gösterir. */
@@ -43,31 +44,39 @@ async function overflowingText(page: Page): Promise<string[]> {
   });
 }
 
-test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
-  test.use({ viewport: { width: 360, height: 740 } });
+// En dar telefon genişliğinde, yazı iki katına büyük (sistem yazı ölçeğinin kaba karşılığı) ve
+// metin aralığı genişken: ikisi birlikte 360 px'teki tek başına hâllerinden daha zorlayıcıdır
+// (tek kırılma noktası 48rem, ikisi de onun altındadır).
+// Ders ve konu sayfaları kavram listesini taşır: satırdaki numara, başlık ve etiketler dar kalınca alt alta dizilir.
+// Tek bir uzun sözcük ("boyutlandırılması") kart kutusundan genişleşir; sözcük içinden bölünmezse sayfa yana kayar.
+test.describe('kabuk sayfası: 320 px, yazı %200, metin aralığı geniş', () => {
+  test.use({ viewport: { width: 320, height: 568 } });
 
-  for (const path of PAGES) {
-    test(`${path} yana taşmaz`, async ({ page }) => {
-      await page.goto(path);
-      await applyWideText(page);
-      expect(await overflowingText(page)).toEqual([]);
-      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      }));
-      expect(scrollWidth).toBe(clientWidth);
-    });
-  }
-
-  // Yazı iki katına büyüyünce tek bir uzun sözcük ("boyutlandırılması") kart kutusundan genişleşir;
-  // sözcük içinden bölünmezse sayfa yana kayar. Liste sayfaları en uzun sözcükleri taşır.
-  for (const path of ['/', '/makine/', '/makine/akiskanlar-mekanigi/']) {
-    test(`${path} yazı iki katına büyütülünce de yana taşmaz`, async ({ page }) => {
+  for (const path of SHELL_PAGES) {
+    test(`${path} yana taşmaz; gezinme bağlantıları ekranın içindedir`, async ({ page }) => {
       await page.goto(path);
       await applyWideText(page, 'html { font-size: 200% !important; }');
       expect(await overflowingText(page)).toEqual([]);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), {
+          message: `${path}: sayfa yana taşıyor (px)`,
+        })
+        .toBe(0);
+      const { scrollWidth, clientWidth, navRight } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        navRight: Math.max(
+          ...Array.from(document.querySelectorAll('.site-header nav a')).map((link) => link.getBoundingClientRect().right),
+        ),
+      }));
+      expect(scrollWidth).toBe(clientWidth);
+      expect(navRight).toBeLessThanOrEqual(clientWidth);
     });
   }
+});
+
+test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
 
   for (const concept of CONCEPTS) {
     test(`${concept.key}: kavram sayfası, simülasyon açıkken de yana taşmaz`, async ({ page }) => {

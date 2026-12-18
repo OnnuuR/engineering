@@ -1,7 +1,6 @@
 import { expect, MOBIL, test, type Page } from './support/test';
-import { BERNOULLI, CONCEPTS, islandsSettled, stickyBottom, TEMPLATE_FIXTURE } from './support/concepts';
+import { BERNOULLI, islandsSettled, stickyBottom, TEMPLATE_FIXTURE } from './support/concepts';
 import { openDoors } from './support/doors';
-import { enlargeText } from './support/wide-text';
 
 /**
  * Sayfa iskeletinin tarayıcıda ölçülen davranışı: yapışkan çubuklar ve kaydırma
@@ -49,24 +48,8 @@ test.describe('telefon genişliğinde site başlığı', () => {
     expect((await brand.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 
-  // Ders ve konu sayfaları kavram listesini taşır: satırdaki numara, başlık ve etiketler dar kalınca alt alta dizilir.
-  // Aynı konudaki iki kavram aynı konu sayfasını verir; adlar tekrarlanırsa Playwright dosyayı listelemez.
-  for (const path of new Set(['/', '/makine/', '/makine/akiskanlar-mekanigi/', ...CONCEPTS.map((concept) => concept.topicUrl), '/cevrimdisi/'])) {
-    test(`yazı iki katına büyütülünce ${path} yana taşmaz`, async ({ page }) => {
-      await page.goto(path);
-      // Sistem yazı ölçeğinin (Android, metin yakınlaştırması) kaba karşılığı.
-      await enlargeText(page, 200);
-      const { scrollWidth, clientWidth, navRight } = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-        navRight: Math.max(
-          ...Array.from(document.querySelectorAll('.site-header nav a')).map((link) => link.getBoundingClientRect().right),
-        ),
-      }));
-      expect(scrollWidth).toBe(clientWidth);
-      expect(navRight).toBeLessThanOrEqual(clientWidth);
-    });
-  }
+  // Kabuk sayfalarının büyütülmüş yazıda yana taşmaması ve gezinme bağlantılarının sağ kenarı
+  // site-text-spacing'in "kabuk sayfası" testindedir (320 px, yazı %200, geniş metin aralığı).
 });
 
 test('ders kartında etiket başlığın yanında kalır; uzun başlık kendi içinde satır kırar', { tag: MOBIL }, async ({ page }) => {
