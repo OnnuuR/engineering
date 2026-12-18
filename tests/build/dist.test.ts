@@ -132,6 +132,32 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     }
   });
 
+  it('yalnızca betiğin çalıştırdığı düğmeler yerlerinde ve kapalı gelir; betik yoksa stil onları gizler', () => {
+    // Betik bağlayınca açılırlar (concept-page.ts). `hidden` ile gelselerdi belirdiklerinde altlarındaki
+    // her şeyi iterdi: yenilemede okunan satır kayardı. global.css'teki `[hidden]` kuralı her `display`ı ezer.
+    const buttons = html().all('button[data-hl-toggle], [data-hl-show] button, button[data-preset]');
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      const where = `${attr(button, 'data-hl-toggle') ?? attr(button, 'aria-label') ?? squash(textOf(button))}`;
+      expect(attr(button, 'disabled'), where).toBe('');
+      for (let node: Element | null = button; node && node.tagName !== 'body'; node = node.parentNode as Element | null) {
+        expect(attr(node, 'hidden'), `${where}: <${node.tagName}> hidden`).toBeUndefined();
+      }
+    }
+    // "Simülasyonda gör" satırı baştan yer tutar ama görünmezdir; terim sabitlenince görünür.
+    for (const row of html().all('[data-hl-show]')) expect(attr(row, 'class')?.split(' ')).toContain('is-idle');
+
+    // JavaScript yoksa düğmeler hiç çalışmaz: sayfanın stil dosyalarında `scripting: none` onları gizler.
+    const css = html()
+      .all('link[rel="stylesheet"]')
+      .map((link) => distFile(attr(link, 'href')!.replace(/^\//, '')))
+      .join('\n');
+    const hiding = [...css.matchAll(/@media\s*\(scripting:\s*none\)\s*\{(.*?\})\s*\}/gs)]
+      .flatMap((block) => [...block[1]!.matchAll(/([^{}]+)\{display:\s*none;?\}/g)])
+      .flatMap((rule) => rule[1]!.split(',').map((selector) => selector.replace(/\[data-astro-cid-[^\]]+\]/g, '').trim()));
+    expect(hiding).toEqual(expect.arrayContaining(['.hl-toggles', '.hl-show', 'button[data-preset]']));
+  });
+
   it('başlık, "Derinleş" ve yapılandırılmış veri içerikten hesaplanan süreleri yazar', () => {
     const { time } = concept;
     expect(squash(textOf(html().one('header .meta > .tag')))).toBe(`${time.core.minutes} dk`);
