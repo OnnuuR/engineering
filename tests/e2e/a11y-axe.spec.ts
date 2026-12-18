@@ -131,6 +131,22 @@ async function finishQuiz(page: Page): Promise<void> {
   }
   await expect(page.locator('.quiz .result h3')).toBeVisible();
   await expect(page.locator('.quiz .after textarea')).toBeVisible();
+  // Odaktaki öğe (son tıklanan seçenek) yapışkan çubukların altında kalmaz.
+  const focusHidden = await page.evaluate(() => {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body) return 'odak yok';
+    const box = focused.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return hit && focused.contains(hit) ? null : `${focused.outerHTML.slice(0, 80)} örtülü`;
+  });
+  expect(focusHidden).toBeNull();
+  // Tarama belirli bir konumdan yapılır. Son cevaptan sonraki konumu sayfa değil Playwright'ın son
+  // tıklamadan önceki kaydırması belirler ve zamanlamaya göre değişir (aynı akışta 4466, 4740, 4840
+  // px ölçüldü); kimi konumda cevaplanmış, odakta olmayan bir alan içindekiler şeridinin altından
+  // geçer ve axe onu "örtülü hedef" sayar. Kaydırırken içeriğin yapışkan şeridin altından geçmesi
+  // sayfa hatası değildir; odaktaki öğenin örtülmemesini yukarısı ve layout-robustness sınar. Quiz
+  // başlığı şeridin hemen altında durur (kaydırma payı), maddeler onun altından akar.
+  await page.locator('#quiz').evaluate((quiz) => quiz.scrollIntoView({ block: 'start', behavior: 'instant' }));
 }
 
 /** Kavramın kartlarını quiz üzerinden tekrar kuyruğuna ekler. */
