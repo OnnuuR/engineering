@@ -111,6 +111,8 @@ Dört seviye: disiplin / ders / konu / kavram. Kavram atomik birimdir (bir sayfa
 10. **Kafaya kazınacak veriler** (3, en fazla 5; en az 3 tür); sürpriz anında, quiz geri bildiriminde ve tekrar kartında aynen. Gerekçe: çalışma belleği ~4 öbek.
 11. **Geri çağırma ve tekrar kuyruğu**: 4-8 madde (tahmin sorusu yeniden, öğrencinin kendi simülasyon durumuna karşı notlanan sayısal madde, yanılgı, varsayım, sıralama, sıcak nokta) + tek cümle kendi kendine açıklama + "Tekrar kuyruğuna ekle" (ts-fsrs; tekrar kartı mini simülasyonu rastgele ön ayarda gösterir). Gerekçe: test etkisi ve aralıklı tekrar; hatırlama resme bağlanır.
 
+**Güncelleme (2026-12-18, [ADR-0003](adr/0003-iki-katman.md)):** sayfa iki katmandır. 1-5., 10. ve 11. bloklar çekirdektir ve her zaman açıktır; 4. blokta yalnızca çekirdek formüller durur (ilk formül her zaman, öbürleri `depth: true` yazılmadıkça). 6-9. bloklar (türetim ve sınırlar, gerçek dünya, yanılgılar, çözümlü örnek ve "Sıra sende") ile kaynaklar derinleştedir: kapalı başlayan beş kapı. Süre elle yazılmaz (`estimated_minutes` şemadan kalktı); içerikten hesaplanır, çekirdek en çok 480 s (8 dk), derinleş en çok 720 s olabilir ve aşan sayfa derlenmez. Quiz 3-8 maddedir (yukarıdaki 4-8 eskidir).
+
 Alt bilgi blok sayılmaz: ön koşullar, kaynaklar, hakem, sürüm, "hata bildir", paylaşım, LMS iframe'i. Mobilde sabit alt çubuk: "Sim" ve "Tekrar".
 
 ### Şema (özet; `src/content.config.ts`, Zod 4)
@@ -120,7 +122,7 @@ concept: {
   canonical_id, short_id (nanoid, 8), locale: 'tr'|'en', slug, title (<=70), hook (<=160),
   discipline: reference('disciplines'), course: reference('courses'), topic, order,
   tier: 'A'|'B'|'C', extends?: canonical_id,        // B: başka sahnenin ön ayarı
-  level: 1..4, difficulty: 1..5, estimated_minutes, requires: reference('concepts')[], leads_to, aliases, tags,
+  level: 1..4, difficulty: 1..5, requires: reference('concepts')[], leads_to, aliases, tags,
   course_refs: { itu?: {code, plan_year}, metu?, boun?, mit? },
   hero: { sim?, preset?, poster, durationSec <= 8, caption },
   sim?: { component,                                 // A/B'de zorunlu (veya extends); C'de isteğe bağlı
@@ -143,7 +145,7 @@ CI değişmezleri: `published` için `reviewedBy >= 1` ve `sources >= 1`; Katman
 
 ## Örnek: Bernoulli Sayfası
 
-URL: `/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi` (`me.fluid-mechanics.bernoulli.bernoulli-equation`, seviye 2, ~8 dk, Katman A). Ön koşullar: süreklilik, hidrostatik basınç, akım çizgisi, Newton 2. Devam: Pitot, Venturi, Torricelli, dik basınç gradyanı, enerji denklemi.
+URL: `/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi` (`me.fluid-mechanics.bernoulli.bernoulli-equation`, seviye 2, çekirdek 8 dk + derinleş +9 dk, Katman A). Ön koşullar: süreklilik, hidrostatik basınç, akım çizgisi, Newton 2. Devam: Pitot, Venturi, Torricelli, dik basınç gradyanı, enerji denklemi.
 
 **Kanca:** "Basınç farkı akışkanı hızlandırır; hızlandığı yerde basınç düşüktür. Karbüratör, Pitot tüpü ve geminin karaya oturması aynı denklemdir." Kanat kancaya alınmaz: "uçağı havada tutan tek denklem" fazla iddia, "uçakları açıklamaz" yanlış ikilik.
 
@@ -161,7 +163,7 @@ Kanca döngüsü V1-V2'dir (6 s; şemadaki <= 8 s sınırına uyar). Tam V0-V5 `
 
 **Tahmin kapısı:** "Boru daralırsa 2 noktasında basınç ne olur? Artar / Azalır / Değişmez." "Artar" -> `faster-means-higher-pressure` işaretlenir; açılışta manometre düşer, veri #3 belirir (V2 ile aynı).
 
-**Hedefli görevler:** (1) "2 noktasında basıncı atmosferin altına düşür" (karbüratör kartı açılır). (2) "A1/A2 = 4 yap: önce v2/v1'i tahmin et" (cevap 4; çoğu 2 der). (3) "Su için kavitasyona ulaş: p2 < 2,3 kPa mutlak" (NPSH kartı açılır).
+**Hedefli görevler:** (1) "2 noktasında basıncı atmosferin altına düşür" (karbüratör kartı açılır). (2) "A1/A2 = 4 yap: önce v2/v1'i tahmin et" (cevap 4; çoğu 2 der). (3) "Su için kavitasyona ulaş: p2 < 2,3 kPa mutlak" (NPSH kartı açılır). *(Güncelleme: sayfada yalnızca (2) kaldı; (1) ve (3) çekirdeğin süre bütçesi için kaldırıldı, ADR-0003.)*
 
 **Formüller:** p + ½ρv² + ρgz = sabit (akım çizgisi boyunca, her terim Pa); yük biçimi p/(ρg) + v²/(2g) + z = H. p₀ = p + ½ρv². Venturimetre: Q = C_d·A₂·√(2Δp / (ρ(1 - (A₂/A₁)²))). Pitot: V = √(2(p₀ - p)/ρ). Torricelli: V = √(2gh). Akım çizgisine dik: ∂p/∂n = ρV²/R (kanat ve Coanda'nın anahtarı). Türetim: Newton 2 akım çizgisi boyunca integre edilir (Euler denklemi); kararlı, sıkıştırılamaz, sürtünmesiz, iş/ısı girişsiz koşullarda bu mekanik enerji dengesidir (Çengel ve Cimbala böyle yorumlar). Öğrenciye "enerji korunumu değildir" denmez; "yalnızca bu kısıtlar altında enerji korunumudur, gerçek akışta h_L'li enerji denklemi" denir.
 

@@ -13,6 +13,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | İçerik şeması, taksonomi (12 ders), derleme anında içerik doğrulama | Hazır |
 | Hidrostatik Basınç sayfası (tahmin kapısı, depo simülasyonu, görevler, türetim, yanılgılar, çözümlü örnek, quiz) | Hazır, **hakem bekliyor** |
 | Bernoulli Denklemi sayfası (aynı şablon, Venturi simülasyonu) | Hazır, **hakem bekliyor** |
+| İki katmanlı sayfa düzeni (çekirdek + kapalı kapılar), içerikten hesaplanan süre ve süre bütçesi | Hazır: [ADR-0003](docs/adr/0003-iki-katman.md) |
 | Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
 | PWA: manifest, simgeler, çevrim dışı çalışan servis çalışanı | Hazır |
 | Birim testleri, uçtan uca testler (masaüstü + mobil) ve erişilebilirlik taraması (axe-core) | Hazır |
@@ -56,6 +57,8 @@ pnpm exec playwright install chromium
 Bu komut, `@playwright/test` sürümüne bağlı Chromium derlemesini indirir; CI da aynısını kullanır. Testleri başka bir Chromium sürümüyle koşarsan sonuç ayrışabilir: örneğin başarısız olan bir dinamik `import()` kimi sürümde sayfa kapanana dek hatırlanır, kimi sürümde yeniden indirilir. Bu yüzden indirilemeyen bir parça için arayüz "yeniden dene" demez, sayfayı yenilemeyi söyler; testler de bunu sınar.
 
 Site kendi yazı tipini taşımaz; metin cihazın sistem yazı tipiyle çizilir ve genişliği makineden makineye değişir. Yerleşim testleri bu yüzden tek bir yazı tipine güvenmez: aynı senaryolar genişletilmiş metin aralığıyla da koşar. Yeni bir yerleşim testi yazarken aynı yolu izle; yoksa test senin makinende geçip CI'da kırılır. Stili teste kendin ekleme, `tests/e2e/support/wide-text.ts` içindeki iki yardımcıyı kullan: `applyWideText(page)` metin aralığını genişletir, `enlargeText(page, yüzde)` yazıyı büyütür. İkisi de stil sayfaya uygulanana dek bekler. Bir kavram sayfasının testlerce bilinmesi gereken yanları (adres, kapının cevapları, kaydırıcı adları, quizin çözümü) `tests/e2e/support/concepts.ts` içindeki fikstüründedir; sayfayı süren ortak adımlar (tahmin kapısını geçmek, quizi bitirmek) da oradadır. `support/concept.ts` ile `support/hydrostatic.ts` bu adımları birer sayfaya bağlar; spec dosyasına kopyalama. Her kavram sayfasında geçerli olması gereken testler (axe taraması, büyütülmüş yazı, ayrılan yükseklik, metin aralığı, çevrim dışı açılış) fikstür listesi üzerinde döner: yeni sayfa listeye yazılınca hepsi ona da koşar. Hareket azaltılmışken site her stil değişikliğini bir karelik geçişe çevirir; stili ekleyip hemen ölçen test kimi koşuda eski yerleşimi ölçer.
+
+Derinleş kapıları kapalı başlar; kapının içindeki bir öğeye bakan ya da sayfa bütününü ölçen (axe, taşma, metin aralığı) test önce `tests/e2e/support/doors.ts` içindeki `openDoors(page)` ile kapıları açar. Yardımcı sayfada gezinmeden açar, bu yüzden JavaScript kapalıyken de çalışır. Yalnızca içerik, dosya ya da öznitelik okuyan, yerleşim ölçmeyen testler `@cihazdan-bagimsiz` etiketini (`tests/e2e/support/test.ts`) taşır ve yalnızca masaüstü projesinde koşar; iki projede koşturmak onlara bir şey katmaz.
 
 Spec dosyaları `test` ile `expect`i `@playwright/test` yerine `tests/e2e/support/test.ts` içinden alır. Oradaki ortak denetim, sayfada yakalanmamış bir hata (bir adada fırlayan istisna, sahipsiz kalan reddedilmiş söz) varsa testi düşürür; yoksa böyle bir hata çoğu zaman arayüzde iz bırakmaz ve testler yeşil kalır.
 
@@ -125,7 +128,12 @@ tests/unit  tests/e2e
 
 ## Kavram sayfası nasıl davranır
 
-Şablon (`src/pages/[discipline]/[course]/[topic]/[concept].astro`) her kavramda aynı sırayı kurar: tahmin ve simülasyon, açıklama, formül, türetim, gerçek dünya, yanılgılar, çözümlü örnek ve "Sıra sende", quiz, "Akılda kalsın", kaynaklar. Aşağıdaki davranışların her biri bilinçli bir karardır; değiştirmeden önce gerekçesini oku.
+Şablon (`src/pages/[discipline]/[course]/[topic]/[concept].astro`) her kavramda aynı sırayı kurar. Sayfa iki katmandır:
+
+- **Çekirdek** her zaman açıktır: tahmin ve simülasyon, açıklama ("Ne oluyor?"), formül, quiz, "Akılda kalsın". Konuyu tek başına öğretir.
+- **Derinleş** (`#derinles`) beş kapıdan oluşur ve kapalı başlar: yanılgılar (`#yanilgilar`), gerçek dünya (`#uygulamalar`), çözümlü örnek ve "Sıra sende" (`#ornek`), türetim, varsayımlar ve "Nerede bozulur?" (`#turetim`), kaynaklar (`#kaynaklar`). Kapıdan sonra yalnızca sonraki kavram kartı ve sürüm satırı gelir.
+
+Aşağıdaki davranışların her biri bilinçli bir karardır; değiştirmeden önce gerekçesini oku. Katmanların gerekçesi [docs/adr/0003-iki-katman.md](docs/adr/0003-iki-katman.md) içindedir.
 
 - **Önce tahmin.** Simülasyon, tahmin sorusu cevaplanana dek kilitlidir. Cevaptan sonra gösteri bir kez oynar; hareket azaltılmışsa tek adımda biter.
 - **Dönüş ziyareti gösterinin bittiği durumda açılır.** Tahmin kayıtlıysa gösteri yeniden oynamaz, simülasyon gösterinin vardığı değerle başlar. Böylece açıklama, çözümlü örnek ve canlı quiz maddesi açılış durumunu değil gösterinin vardığı durumu anlatır: Bernoulli sayfasında düz boruyu değil daralmış boruyu, Hidrostatik Basınç sayfasında dik çeperli depoyu değil ince borulu depoyu. "Sıfırla" yine açılış durumuna döner.
@@ -133,6 +141,12 @@ tests/unit  tests/e2e
 - **Hedef çizimin yanındadır.** Öğrenci kaydırıcıyı oynatırken o anki görevin kısa hali (içerikteki `short` alanı, en çok 28 karakter) ve tamamlanınca kısa bir onay, çizimin hemen yanındaki satırda görünür. Görev o an sayılamıyorsa satır hedefi değil engeli söyler: "önce soruyu cevapla" (görevin sorusu bekliyor) ya da "hedefe kendin ulaş" (hedef durum hazır geldi). Satır bir düğmedir: andığı görevi görev listesinde hedefiyle birlikte gösterir (görev ekrana sığmıyorsa başını) ve odağı göreve, sorusu bekliyorsa sorusuna taşır; adı eylemini de söyler ("…, göreve git") ve vardığı yer, dokunuşla gelindiğinde de çerçevelenir. Gösteri kendiliğinden bittiğinde ve hiçbir görev tamamlanmamışsa satır birkaç saniye görevlere işaret eder ("3 görev seni bekliyor"). Tam hedef, ipucu ve açıklama görev listesinde kalır; cevaplanan görev sorusunun sonucu ve açıklaması da görev tamamlandıktan sonra orada durur.
 - **Formül ile çizim bağlıdır.** Formülde renkli bir terim seçilince "Simülasyonda gör" düğmesi çizime götürür ve aynı renkli öğe öne çıkar; çizimin yanındaki "Vurgu: … ✕" düğmesi vurguyu kaldırır. Düğme kullanım ipucunun yerini alır, görev satırı ise altına iner: vurguyu açık bırakan öğrenci de hedefi ve onayı çizimin yanında görür. Üçü birlikteyken de 360x740 telefonda çizim ile iki kaydırıcı aynı ekrandadır.
 - **Özet quizden sonra gelir.** "Akılda kalsın" quizin altındadır; üstünde dursaydı cevaplar sorularla aynı ekranda olurdu.
+- **Kapı yerel bir `<details>` öğesidir.** Kapı, bölümün eski kimliğini taşır; özetinde bölümün başlığı, içerikten hesaplanan kısa bir tanıtım satırı ("Sıvı tabana ağırlığı kadar basar · +2") ve açık/kapalı göstergesi vardır. Tanıtım satırı elle yazılmaz (`src/lib/content/doors.ts`). Özetin tamamı dokunma hedefidir, klavyeyle ulaşılır ve açık/kapalı durumunu ekran okuyucuya bildirir. Her ziyaret kapalı kapılarla başlar; açık kapılar hiçbir yerde saklanmaz.
+- **Yenilemede ve geri-ileri gezintisinde açık kapılar açık kalır.** Kapıların durumu o geçmiş kaydının `history.state.doors` alanına yazılır (`src/scripts/doors.ts`) ve tarayıcı kaydırma konumunu geri yüklemeden önce yeniden açılır. Yeni bir ziyarette kapılar kapalıdır.
+- **Kapının içindeki öğeye ya da kapının kendisine giden bağlantı kapıyı açar.** Sayfa `#yanilgi-<kimlik>` ya da `#ornek` gibi bir çapayla açıldığında, aynı sayfadaki bir bağlantıya tıklandığında ve `hashchange` olduğunda betik çevreleyen kapıları (hedef kapıysa kapıyı da) açar; kaydırmayı tarayıcıya bırakır. Yükte kaydıran tek betik laboratuvarın `keepHashTarget` işlevidir. Quizde yanlış cevabın "Yaygın yanılgı" etiketi yanılgı kartına, tamamlanan görevin "Gerçek dünyada gör" bağlantısı gerçek dünya kartına götürür. Kart kimlikleri `yanilgi-<kimlik>` ve `uygulama-<kimlik>`dir.
+- **Yazdırırken bütün kapılar (ve türetimin adımları) açılır**, yazdırma bitince yalnızca bu yüzden açılanlar kapanır.
+- **JavaScript olmadan** sayfa okunur ve her kapı dokunuşla ya da klavyeyle açılır. Kapının içine giden bağlantı, tarayıcı `<details>` öğesini parça çapası için kendiliğinden açıyorsa hedefe iner; açmıyorsa en iyi ihtimalle kapıya iner. Bu kabul edilmiş bir sınırdır (ADR-0003).
+- **Süre içerikten hesaplanır, elle yazılmaz.** Sayfa başlığı çekirdek süreyi ("8 dk") ve derinleş süresini gösterir; "derinleş +9 dk" bağlantısı `#derinles` bölümüne götürür, "Derinleş" başlığında da aynı süre durur. Ders ve konu listeleri ile JSON-LD `timeRequired` çekirdek süreyi kullanır. Sayı, dakikada 160 sözcük okuyan ve her etkileşimi bir kez, takılmadan yapan bir öğrencinin tahminidir ve ölçümle ayarlanmamıştır (ADR-0003).
 - **İlk tekrar ertesi güne kalır.** Quizden sonra tekrar kuyruğuna eklenen kartın ilk vadesi yaklaşık 20 saat sonradır (`src/lib/srs/scheduler.ts`). Quiz aynı günün geri çağırması sayılır; hemen sorulan kart hafızayı değil az önce okunanı ölçerdi.
 - **Klavye odağı çizimi gereğinden fazla örtmez.** Tezgâhtaki her kontrol, çizimin üst kenarına uzanan bir kaydırma payı taşır (`ConceptLab`): Tab ile gelinince çizim de ekrandadır. Kontrol çizimden ekranın sığdırabileceğinden daha aşağıdaysa (1280x800'de hazır ayarlar ve "Gelişmiş" altı) kontrol ekranın altına oturur ve çizimin yalnızca sığmayan üst kısmı ekran dışında kalır.
 - **Büyütülmüş yazıda düğme yazısı sözcük içinden bölünmez.** Sayfa (`body`) bir sorgu kabıdır; 16em'den dar sayfada (telefonda yaklaşık %150 yazı ve üstü) sayfanın kenar payı ve çerçeveli kutuların yan payları küçülür. Sütuna sığan her sözcük, düğmenin bir satırına da sığar.
@@ -141,9 +155,9 @@ tests/unit  tests/e2e
 ## Yeni kavram eklemek
 
 1. Kavramı ilgili konunun listesine ekle: `src/content/topics/<disiplin>/<ders>/<konu>.yaml` içindeki `concepts`.
-2. Sayfayı yaz: `src/content/concepts/tr/<disiplin>/<ders>/<konu>/<kavram>.mdx`. Örnek olarak `hidrostatik-basinc.mdx` ya da `bernoulli-denklemi.mdx` dosyasını kullan. Sayfa `status: draft` iken yalnızca `pnpm dev` ile görünür; derlemeye `review` olunca girer.
+2. Sayfayı yaz: `src/content/concepts/tr/<disiplin>/<ders>/<konu>/<kavram>.mdx`. Örnek olarak `hidrostatik-basinc.mdx` ya da `bernoulli-denklemi.mdx` dosyasını kullan. Sayfa `status: draft` iken yalnızca `pnpm dev` ile görünür; derlemeye `review` olunca girer. Hangi öğenin çekirdeğe, hangisinin derinleşe gideceği aşağıda, "İki katman: ne nereye gider" başlığındadır; süre bütçesini baştan hesaba kat.
 3. Kartları yaz: aynı yolda `src/content/cards/tr/…/<kavram>.yaml`. Yeni yanılgılar `src/content/misconceptions/` altına birer dosyadır.
-4. `pnpm build` çalıştır. Eksik ya da tutarsız içerik, dosya adı ve nedeniyle birlikte derlemeyi durdurur.
+4. `pnpm build` çalıştır. Eksik ya da tutarsız içerik, dosya adı ve nedeniyle birlikte derlemeyi durdurur; çekirdek ya da derinleş süre bütçesini aşan sayfa da böyle durdurulur (aşağıda). Şemayı ya da içeriği değiştirince `pnpm build --force` kullan.
 5. `pnpm build && pnpm reserve` çalıştır ve `src/data/island-reserve.json` dosyasındaki yeni kaydı depoya ekle. Adalar canlanmadan önce sayfanın zıplamaması için ayrılan yer, o sayfanın laboratuvarı ve quizi ölçülerek yazılır; ölçülmemiş sayfa birim testini ve yerleşim testini kırar. Ayrılan yer, 320 ile 800 px arasındaki her genişlikte ve iki yazı tipinde (Inter ve DejaVu Sans) adanın gerçek yüksekliğinin ±%15'i içinde kalmalıdır. Betik yazdıktan sonra bunu 8 px aralıkla süpürerek doğrular; ihlal ederse hangi kavramın, adanın ve genişliğin dışarıda kaldığını tablolar ve o genişlikte merdivene kademe eklemeni ister (`src/lib/layout/reserve-ladder.ts` ile şablondaki medya sorguları, ikisini `tests/unit/reserve.test.ts` eşler). Yazmadan yalnızca denetlemek için `pnpm reserve --check` çalıştır; bu bir geliştirici aracıdır, CI'da koşmaz. Ölçüm iki yazı tipi ister; biri kurulu değilse betik dosyayı yazmaz, `dist/` kaynaktan eskiyse de çalışmayı reddeder. Laboratuvarın ya da quizin boyunu değiştiren her içerik değişikliğinden sonra yeniden ölçülür.
 6. Sayfanın fikstürünü `tests/e2e/support/concepts.ts` içine yaz ve `CONCEPTS` listesine öğrenme sırasındaki yerine koy. Ortak testler sayfaya kendiliğinden koşar; sayfanın kendi iddiaları (metindeki sabit sayılar, andığı kontroller) için `hidrostatik-content.spec.ts` örneğindeki gibi ayrı bir spec yaz.
 
@@ -160,8 +174,35 @@ Derlemenin denetlediği kurallardan bazıları:
 - Canlı metindeki `{{kimlik}}` belirteçleri simülasyonun gerçek bir büyüklüğüne karşılık gelir.
 - Hakemsiz içerik `published` olamaz.
 - Ön koşul ilişkilerinde döngü yoktur.
+- Çekirdek süresi 480 s'yi, derinleş süresi 720 s'yi aşmaz (aşağıda).
+- İlk formül `depth: true` taşımaz.
+- Görev ipucu ve "Sıra sende" alan ipucu en çok 35, hazır ayar açıklaması en çok 25 sözcüktür.
+- Quiz 3 ile 8 madde taşır.
 
 İçerik şeması metni derlenirken dönüştürür (değer ile birimi bağlayan `tieUnits` gibi). Astro, dosyası değişmeyen içeriğin dönüştürülmüş hâlini önbellekte tutar: şemayı ya da dönüşümü değiştirdikten sonra `pnpm build --force` ile derle, yoksa yerel çıktı eski dönüşümü gösterir. CI her seferinde sıfırdan derler.
+
+### İki katman: ne nereye gider
+
+Çekirdek, kapıları hiç açmayan öğrencinin kavramı öğrendiği kısımdır; derinleş merak edenin açtığı kısımdır.
+
+| Katman | Ne içerir |
+| --- | --- |
+| Çekirdek | Açılış cümlesi, tahmin kapısı ve simülasyon, görevler, MDX gövdesi, çekirdek formüller, quiz, kendi kelimelerinle alanı, "Akılda kalsın" |
+| Derinleş | Yanılgı kartları, gerçek dünya kartları, çözümlü örnek ve "Sıra sende", `depth: true` formüller, türetim, varsayımlar, "Nerede bozulur?", kaynaklar |
+
+- **`depth` bayrağı.** Formül listesinin ilk formülü sayfanın ana bağıntısıdır ve her zaman çekirdektedir; ona `depth: true` yazılamaz. Öbür formüller varsayılan olarak çekirdektedir. Birincil olmayan bir formülü (ör. Bernoulli'de yük biçimi ve durma basıncı) derinleşe almak için formülün altına `depth: true` yazılır. Böyle formüller "Türetim" kapısında, türetimden önce, aynı terim vurgusuyla görünür; kapının başlığı "Diğer formüller, türetim ve sınırlar" olur ve tanıtım satırı formül adlarıyla başlar. Varsayımlar derinleştedir; bu yüzden ilk formülün notu geçerlilik koşulunu tek cümleyle söyler.
+- **Quiz yalnızca çekirdeğin öğrettiğini sorar.** Her quiz maddesi, quizin üstündeki çekirdek içerikten cevaplanabilmelidir; yanılgı kartı, çözümlü örnek ya da türetim kapıda kaldığı için cevabı oradan öğrenilen madde yazılmaz. Bu kural yazarındır, derleme denetlemez. Her yanılgı yine en az bir quiz maddesiyle sınanır; kartı derinleştedir, ama maddenin kendisi çekirdekten cevaplanır.
+- **Sıra sende** tek ada olarak kapının içindedir; laboratuvar ve quiz çekirdekte kalır.
+- **Süre bütçesi.** Çekirdek en çok 480 s (8 dk), derinleş en çok 720 s (12 dk) sürebilir; karşılaştırma ham saniyelerle yapılır, başlıktaki dakika yukarı yuvarlanmıştır. Hesap tek modüldedir: `src/lib/content/reading-time.ts` (sabitlerin hepsi `READING` içinde, bütçe `BUDGET` içinde). Okuma hızı dakikada 160 sözcüktür; sözcük, boşlukla ayrılmış ve en az bir harf ya da rakam taşıyan parçadır, formülün LaTeX'i sözcük sayılmaz (yalnızca içindeki `\text{…}` sayılır), canlı değer (`{{kimlik}}`, `<Canli />`) tek sözcüktür. Sabit süreler: tahmin kapısı 15 s ve gösterinin süresi, her görev 60 s (tahmin sorusu varsa 15 s daha), her çekirdek formül 10 s, quiz maddesi seçmeliyse 15 s sayısalsa 40 s, kendi kelimelerinle alanı 30 s; derinleşte her derinleş formülü, türetim adımı ve formüllü çözümlü örnek adımı 10 s, "Sıra sende" alanı başına 60 s. Sayı bir tahmindir ve ölçümle ayarlanmamıştır.
+- **Bütçe aşılınca derleme şunu söyler** (sayılar örnektir):
+
+  ```
+  <dosya yolu>: çekirdek süresi bütçeyi 215 s aşıyor (695 s; sınır 480 s). En büyük katkılar: Görev az-su-buyuk-kuvvet 127,1 s, Görev yarim-kuvvet 108 s, Metin (Ne oluyor?) 66,8 s.
+  ```
+
+  İleti dosyayı, aşımı ve üç en büyük katkıyı söyler; kırpılacak yer çoğunlukla ilk iki katkıdadır. Aşım bir içerik hatasıdır ve derlemeyi durdurur. `status: draft` sayfada aynı bulgu yalnızca uyarıdır (bir kez yazılır) ve sayfa `pnpm dev` ile görünmeye devam eder; taslak zaten üretim derlemesine girmez, bu yüzden uyarıyı yok sayma. Bütün katkıların dökümü `readingTime()` işlevinin döndürdüğü `contributors` listesindedir.
+- **Sayılmayan metin sınırlıdır.** İstenince açılan ipuçları ve hazır ayar açıklamaları süreye girmez; metin oraya kaymasın diye görev ipucu ile "Sıra sende" alan ipucu en çok 35, hazır ayar açıklaması en çok 25 sözcüktür. Aşan metin derleme hatasıdır.
+- **Kaldırılan alan.** `estimated_minutes` şemadan kalktı; yazarsan tanınmayan anahtar hatası alırsın.
 
 Şu anki sayfa şablonu simülasyonlu kavramlar içindir (Katman A ve B). Yalnızca okuma içeren Katman C sayfaları için şablon henüz yazılmadı.
 
@@ -200,4 +241,6 @@ Derlemenin denetlediği kurallardan bazıları:
 - "Gerçek akışkan" anahtarındaki kalıcı kayıp temsilidir: giriş-boğaz basınç farkının sabit %10'u. Boru sürtünmesi modellenmez; düz boruda kayıp sıfırdır.
 - Tekrar verisi yalnızca tarayıcı deposundadır (IndexedDB). Tarayıcı verisi silinirse ya da Safari'de site 7 gün hiç açılmazsa kaybolabilir; dışa aktarma ve hesapla eşitleme henüz yok. Aynı tarayıcıdaki sekmeler birbirini ezmez: tekrar kuyruğu sekmeye her dönüşte depoyu yeniden okur, görev ve cevap kayıtları yazılmadan önce depodaki güncel haliyle birleştirilir.
 - Tekrar hatırlatması yok. PWA ve TWA yerel bildirim zamanlayamaz; bu, Capacitor aşamasının gerekçesidir.
+- Derinleş kapıları JavaScript olmadan açılır, ama kapının içindeki öğeye giden bağlantı `<details>` öğesini parça çapası için açmayan tarayıcıda yalnızca kapıya iner. Kapının kendisine giden bağlantıyı (`#ornek`) betik her tarayıcıda açar; betiğin kapalı olduğu durumda kapalı kapıya inilir. ADR-0003, "Kabul edilen sınırlar".
+- Sayfa süresi bir tahmindir: sabitleri ölçülmemiştir (ADR-0003).
 - Koyu tema tek temadır. Renkler `src/styles/global.css` içindeki belirteçlerdedir.
