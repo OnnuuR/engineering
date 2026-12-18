@@ -1,6 +1,5 @@
 import { expect, test, type Locator, type Page } from './support/test';
-import { recordCanvas, recordedFrame } from './support/canvas';
-import { cardKeysOf, live, seedStorage } from './support/concepts';
+import { cardKeysOf, seedStorage } from './support/concepts';
 import { openDoors } from './support/doors';
 import {
   areaSlider,
@@ -71,17 +70,18 @@ test('okuma tablosunda gösterge basıncı ile yüzeydeki 101,325 kPa, yazılan 
   expect(await numberIn(surface.nth(2))).toBe(SURFACE_KPA);
 
   // "101,3" yazılsaydı 6,7 m'de satırlar tutmazdı: 65,73 + 101,3 = 167,03, tabloda ise 167,1.
+  // Bütün (sıvı, yükseklik) durumlarının toplamını hydrostatic-sim.test.ts modelin yazdığı sayılarla
+  // sınar; burada tablonun aynı sayıları yazdığı her sıvıda bir yükseklikte görülür.
   for (const fluid of ['water', 'gasoline'] as const) {
     await selectFluid(page, fluid);
-    for (const h of ['1', '1.3', '1.5', '3.7', '6', '6.7', '8.2', '10.3', '11.9', '12']) {
-      await levelSlider(page).fill(h);
-      await expect(readoutCells(page, 'Taban').nth(0)).toHaveText(new RegExp(`^${Number(h).toFixed(1).replace('.', ',')}\\sm$`));
-      for (const row of ['Gövde tavanı hizası', 'Taban']) {
-        const cells = readoutCells(page, row);
-        const gauge = await numberIn(cells.nth(1));
-        const absolute = await numberIn(cells.nth(2));
-        expect(roundTo1(gauge + SURFACE_KPA), `${fluid}, h = ${h} m, ${row}: ${gauge} + ${SURFACE_KPA}`).toBe(absolute);
-      }
+    const h = '6.7';
+    await levelSlider(page).fill(h);
+    await expect(readoutCells(page, 'Taban').nth(0)).toHaveText(new RegExp(`^${Number(h).toFixed(1).replace('.', ',')}\\sm$`));
+    for (const row of ['Gövde tavanı hizası', 'Taban']) {
+      const cells = readoutCells(page, row);
+      const gauge = await numberIn(cells.nth(1));
+      const absolute = await numberIn(cells.nth(2));
+      expect(roundTo1(gauge + SURFACE_KPA), `${fluid}, h = ${h} m, ${row}: ${gauge} + ${SURFACE_KPA}`).toBe(absolute);
     }
   }
 });
@@ -172,7 +172,6 @@ test('hazır ayarların andığı sayılar simülasyonun gösterdikleridir', asy
 });
 
 test('metnin andığı kontroller ve çizim öğeleri söylenen yerdedir', async ({ page }) => {
-  await recordCanvas(page);
   await openGateAfterDemo(page);
 
   // Sıvı seçimi kapalı duran "Gelişmiş" bölümündedir; görevin iletisi yerini söyler.
@@ -266,9 +265,23 @@ test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', a
     expect(text, `${area}: kartın sayıları`).not.toMatch(/130,76|189,62|1,45/);
     expect(text, `${area}: kartın derinlikleri`).not.toMatch(/(?<![\d,])[39]\sm(?![²³\p{L}\d])/u);
   }
+
+  // Litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz. Kapı açıktır: görevin tahmin
+  // sorusu da sayfadadır ("100 litre", "6 katı"). Kartlar ve türetim layout-robustness'in
+  // "elle yazılmış değer ile birimi" testinde de taranır; görev sorusu yalnızca burada.
+  await openDoors(page);
+  const authored = await page.locator('[data-concept-root]').evaluate((root) => {
+    const copy = root.cloneNode(true) as HTMLElement;
+    for (const computed of copy.querySelectorAll('.live, .readout, .katex')) computed.remove();
+    return copy.textContent ?? '';
+  });
+  expect(authored).toMatch(/100\u202flitre/);
+  expect(authored).toMatch(/6\u00a0katı/);
+  expect(authored).not.toMatch(/\d (?:litre|katı(?:na|yla|ndan|dır)?)(?!\p{L})/u);
 });
 
-for (const width of [320, 360, 1280]) {
+// 360 px, 320 ile 1280'in arasındadır: formüller iki uçta sınanır.
+for (const width of [320, 1280]) {
   test(`${width} px: türetimin ve çözümlü örneğin formülleri kutularına sığar`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(PAGE);
@@ -297,22 +310,6 @@ test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz',
   await expect(sources.first().locator('[lang]')).toHaveCount(0);
   // Yanılgı kartlarındaki İngilizce kaynak da etiketlidir.
   await expect(page.locator('#yanilgilar .misconception [lang="en"]')).toHaveText(/^White, F\. M\./);
-});
-
-test('litre ve katsayı sözcükleri sayısından satır sonunda ayrılmaz', async ({ page }) => {
-  // Kapı açık gelir: görevin tahmin sorusu da sayfadadır ("100 litre", "6 katı").
-  await seedStorage(page, JSON.stringify({ [PAGE_ID]: { prediction: 'ayni', challenges: [], asks: {} } }));
-  await page.goto(PAGE);
-  await expect(page.locator('.challenges .ask')).toHaveCount(1);
-  await openDoors(page);
-  const authored = await page.locator('[data-concept-root]').evaluate((root) => {
-    const copy = root.cloneNode(true) as HTMLElement;
-    for (const computed of copy.querySelectorAll('.live, .readout, .katex')) computed.remove();
-    return copy.textContent ?? '';
-  });
-  expect(authored).toMatch(/100\u202flitre/);
-  expect(authored).toMatch(/6\u00a0katı/);
-  expect(authored).not.toMatch(/\d (?:litre|katı(?:na|yla|ndan|dır)?)(?!\p{L})/u);
 });
 
 test('sayfanın elle yazılmış metinlerinde uzun tire ve kısa tire yoktur', async ({ page }) => {
