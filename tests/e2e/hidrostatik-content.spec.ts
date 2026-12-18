@@ -1,9 +1,8 @@
 import { expect, test, type Locator, type Page } from './support/test';
-import { cardKeysOf, seedStorage } from './support/concepts';
+import { seedStorage } from './support/concepts';
 import { openDoors } from './support/doors';
 import {
   areaSlider,
-  finishQuiz,
   levelSlider,
   openGateAfterDemo,
   PAGE,
@@ -15,8 +14,9 @@ import {
 /**
  * Hidrostatik Basınç sayfasının kendi iddiaları. Metin elle yazılır ve şema yalnızca biçimini
  * denetler; burada sınanan, metnin söylediğinin sayfada gerçekten öyle olmasıdır: kap değişince
- * basınç değişmez, tablonun satırları yazılan basamağa kadar toplanır, metindeki sabit sayılar
- * simülasyonun o durumda gösterdiği sayılardır, uyarı anlattığı durumda çıkar.
+ * basınç değişmez, tablonun satırları yazılan basamağa kadar toplanır, uyarı anlattığı durumda çıkar.
+ * Tarayıcı gerektirmeyenler (hazır ayarların ve kapının sayıları modelin sayılarıdır, quiz ve "Sıra
+ * sende" toleransları, tire taraması, kaynakların dil etiketi) tests/build/ içinde sınanır.
  */
 
 /** Serbest yüzeydeki mutlak basınç, tablonun yazdığı basamaklarla [kPa]. */
@@ -86,7 +86,7 @@ test('okuma tablosunda gösterge basıncı ile yüzeydeki 101,325 kPa, yazılan 
   }
 });
 
-test('gösteri sonunda tavanın karşıladığı kuvvet 88,29 kN yazar; çözümlü örnek ve kapının açıklaması aynı sayıları verir', async ({
+test('gösteri sonunda tavanın karşıladığı kuvvet 88,29 kN yazar; çözümlü örnek aynı sayıları verir', async ({
   page,
 }) => {
   await openGateAfterDemo(page);
@@ -102,14 +102,8 @@ test('gösteri sonunda tavanın karşıladığı kuvvet 88,29 kN yazar; çözüm
   await expect(last.locator('[data-live="forceRatio"]')).toHaveText('4,00');
   await expect(last.locator('[data-live="stepForce"]')).toHaveText(/^88,29\skN$/);
 
-  // Kapının açıklamasındaki sabit sayılar, simülasyonun bu durumda gösterdikleridir.
-  const feedback = await text(page.locator('.gate .feedback'));
-  for (const cell of [readoutCells(page, 'Taban').nth(1), readoutCells(page, 'Tabandaki kuvvet F'), readoutCells(page, 'Tavanın karşıladığı')]) {
-    expect(feedback).toContain(await text(cell));
-  }
-  // Kapının sorusu ağırlığı yuvarlak verir: "yaklaşık 29 kN" ve "yaklaşık 118 kN".
-  expect(Math.round(await numberIn(readoutCells(page, 'Ağırlık W (terazi)')))).toBe(29);
-  expect(Math.round(await numberIn(readoutCells(page, 'Tabandaki kuvvet F')))).toBe(118);
+  // Kapının açıklamasındaki ve sorusundaki sabit sayıların modelin bu durumdaki sayıları olması
+  // tests/build/content.test.ts içinde sınanır.
 });
 
 test('iki uyarı da anlattığı durumda çıkar; fark yazılan oranda görünmüyorsa uyarı da çeper adı da yoktur', async ({ page }) => {
@@ -125,6 +119,14 @@ test('iki uyarı da anlattığı durumda çıkar; fark yazılan oranda görünm�
     /^Basamak taşıyor\. Sıvının ağırlığı 215,82\skN, tabandaki kuvvet 117,72\skN\. Aradaki 98,10\skN geniş bölümün tabanına, basamağa biner\. Terazi yine 215,82\skN gösterir: /,
   );
   await expect(readoutCells(page, 'Basamağın taşıdığı')).toHaveText(/^98,10\skN$/);
+  // Hazır ayarın açıklaması düğmeye bağlıdır ve tablonun o ayardaki sayılarını yazar: "22 ton suyun
+  // 215,82 kN'luk ağırlığının yalnızca 117,72 kN'u tabana biner." Bütün hazır ayarların sayıları
+  // tests/build/content.test.ts içinde modele karşı sınanır; bağın kendisi yalnızca tarayıcıda vardır.
+  const reservoir = await text(page.locator(`[id="${await chip(page, 'Geniş hazne').getAttribute('aria-describedby')}"]`));
+  await expect(readoutCells(page, 'Kütle m')).toHaveText(/^22\ston$/);
+  for (const row of ['Kütle m', 'Ağırlık W (terazi)', 'Tabandaki kuvvet F']) {
+    expect(reservoir, row).toContain(await text(readoutCells(page, row)));
+  }
   // 117,72 + 98,10 = 215,82: tabandaki kuvvet ile basamağın payı ağırlığı verir.
   expect(Math.round((await numberIn(readoutCells(page, 'Ağırlık W (terazi)'))) * 100)).toBe(11772 + 9810);
 
@@ -139,36 +141,6 @@ test('iki uyarı da anlattığı durumda çıkar; fark yazılan oranda görünm�
   await expect(readoutCells(page, 'F/W')).toHaveText('1,00');
   await expect(readoutCells(page, 'Fark')).toHaveText(/^0,10\skN$/);
   await expect(alerts(page)).toHaveCount(0);
-});
-
-test('hazır ayarların andığı sayılar simülasyonun gösterdikleridir', async ({ page }) => {
-  await openGateAfterDemo(page);
-  const describedBy = async (name: string) =>
-    text(page.locator(`[id="${await chip(page, name).getAttribute('aria-describedby')}"]`));
-
-  // "4,2 ton su tabanı 235,44 kN ile iter."
-  await chip(page, 'Depo ve ince boru').click();
-  const pipe = await describedBy('Depo ve ince boru');
-  await expect(readoutCells(page, 'Kütle m')).toHaveText(/^4,2\ston$/);
-  expect(pipe).toContain(await text(readoutCells(page, 'Kütle m')));
-  expect(pipe).toContain(await text(readoutCells(page, 'Tabandaki kuvvet F')));
-
-  // "22 ton suyun 215,82 kN'luk ağırlığının yalnızca 117,72 kN'u tabana biner."
-  await chip(page, 'Geniş hazne').click();
-  const reservoir = await describedBy('Geniş hazne');
-  await expect(readoutCells(page, 'Kütle m')).toHaveText(/^22\ston$/);
-  for (const row of ['Kütle m', 'Ağırlık W (terazi)', 'Tabandaki kuvvet F']) {
-    expect(reservoir, row).toContain(await text(readoutCells(page, row)));
-  }
-
-  // "Benzin, 8 m. Taban basıncı 6 m suyunkiyle aynı": 58,86 kPa (gösterge).
-  await chip(page, 'Akaryakıt tankı').click();
-  await expect(page.locator('.segment.selected')).toHaveText('Benzin');
-  await expect(readoutCells(page, 'Taban').nth(0)).toHaveText(/^8,0\sm$/);
-  await expect(readoutCells(page, 'Taban').nth(1)).toHaveText(/^58,86\skPa$/);
-  // "Aynı yükseklikteki su üçte bir daha fazla basınç yapar": 78,48 / 58,86 = 4/3.
-  await selectFluid(page, 'water');
-  await expect(readoutCells(page, 'Taban').nth(1)).toHaveText(/^78,48\skPa$/);
 });
 
 test('metnin andığı kontroller ve çizim öğeleri söylenen yerdedir', async ({ page }) => {
@@ -194,43 +166,6 @@ test('metnin andığı kontroller ve çizim öğeleri söylenen yerdedir', async
     'W: sıvının ağırlığı (terazinin gösterdiği)',
     'taralı: tavanın ya da basamağın karşıladığı fark',
   ]);
-});
-
-test('"Sıra sende": cevaplar modelden gelir; g = 10 ile bulunan sonuç kabul edilir, kuvvet yerine ağırlık edilmez', async ({
-  page,
-}) => {
-  await page.goto(PAGE);
-  await openDoors(page);
-  const faded = page.locator('.faded');
-  const inputs = faded.locator('input');
-  await faded.scrollIntoViewIfNeeded();
-  await expect(inputs.first()).toBeEnabled();
-
-  // Kuvvet yerine benzinin ağırlığını (27,96 kN) yazan öğrenci geçmez.
-  await inputs.nth(0).fill('27,96');
-  await inputs.nth(0).press('Enter');
-  await expect(faded.getByText('Tutmadı.')).toBeVisible();
-  // 750 × 9,81 × 10 × 2 = 147,15 kN; g = 10 ile 150 kN (%1,9 fazla) kabul edilir.
-  await inputs.nth(0).fill('150');
-  await inputs.nth(0).press('Enter');
-  await expect(faded.locator('ol > li').nth(0)).toContainText(/Doğru\. 147,15\skN\./);
-
-  await inputs.nth(1).fill('27.9');
-  await inputs.nth(1).press('Enter');
-  await expect(faded.locator('ol > li').nth(1)).toContainText(/Doğru\. 27,96\skN\./);
-  await expect(faded.locator('header .tag')).toHaveText('2 / 2');
-});
-
-test('quizin sabit maddesi: 4 atm de 3,9 atm de kabul edilir', async ({ page }) => {
-  await page.goto(PAGE);
-  const quiz = page.locator('.quiz');
-  await quiz.scrollIntoViewIfNeeded();
-  const item = (no: number) => quiz.locator('.items > li').nth(no - 1);
-
-  // q3: (101,325 + 3 × 98,1) / 101,325 = 3,9 atm; "yaklaşık 4" de kabul edilir.
-  await item(2).getByRole('textbox').fill('4');
-  await item(2).getByRole('textbox').press('Enter');
-  await expect(item(2).locator('.feedback')).toContainText('Doğru.');
 });
 
 test('görev sorusunun ve quizin cevabını sayfanın başka bir yeri vermez', async ({ page }) => {
@@ -299,56 +234,3 @@ for (const width of [320, 1280]) {
     expect(twoLine).toHaveLength(width < 1000 ? 1 : 0);
   });
 }
-
-test('İngilizce kaynak adları dil etiketi taşır; Türkçe kaynak taşımaz', async ({ page }) => {
-  await page.goto(PAGE);
-  await openDoors(page);
-  const sources = page.locator('#kaynaklar ul li');
-  await expect(sources).toHaveCount(3);
-  await expect(sources.locator('[lang="en"]')).toHaveText([/^White, F\. M\. Fluid Mechanics\./, /^Munson, B\. R\./]);
-  await expect(sources.first()).toContainText('Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği');
-  await expect(sources.first().locator('[lang]')).toHaveCount(0);
-  // Yanılgı kartlarındaki İngilizce kaynak da etiketlidir.
-  await expect(page.locator('#yanilgilar .misconception [lang="en"]')).toHaveText(/^White, F\. M\./);
-});
-
-test('sayfanın elle yazılmış metinlerinde uzun tire ve kısa tire yoktur', async ({ page }) => {
-  // Görev tamamlanmış gelir: tamamlanma iletisi ve tahmin açıklaması da sayfadadır.
-  await seedStorage(
-    page,
-    JSON.stringify({
-      [PAGE_ID]: {
-        prediction: 'agirlik',
-        challenges: ['az-su-buyuk-kuvvet'],
-        asks: { 'az-su-buyuk-kuvvet': 'agirlik' },
-      },
-    }),
-  );
-  await page.goto(PAGE);
-  await expect(page.locator('.challenges .success')).toHaveCount(1);
-  await finishQuiz(page);
-  await openDoors(page);
-
-  /**
-   * Tireli metin parçaları. Hesaplanan değerler taranmaz: canlı değerler ve okuma tablosu, var
-   * olmayan bir değer için biçimlendiricinin "—" işaretini yazar; formüller de KaTeX'in çıktısıdır.
-   */
-  const dashes = () =>
-    page.locator('[data-concept-root]').evaluate((root) => {
-      const copy = root.cloneNode(true) as HTMLElement;
-      for (const computed of copy.querySelectorAll('.live, .readout, .katex')) computed.remove();
-      return (copy.textContent ?? '').match(/[^.!?]*[–—][^.!?]*/g) ?? [];
-    });
-
-  await expect(page.locator('.alerts .alert')).toContainText('Paradoks.');
-  expect(await dashes()).toEqual([]);
-  await areaSlider(page).fill('4.5');
-  await expect(page.locator('.alerts .alert')).toContainText('Basamak taşıyor.');
-  expect(await dashes()).toEqual([]);
-
-  // Tekrar kartları sayfada değil, kart dosyasındadır.
-  const cards = (await (await page.request.get('/veri/kartlar.json')).json()) as Record<string, unknown>;
-  const own = await cardKeysOf(page, PAGE_ID);
-  expect(own.length).toBeGreaterThan(0);
-  for (const key of own) expect(JSON.stringify(cards[key]), key).not.toMatch(/[–—]/);
-});

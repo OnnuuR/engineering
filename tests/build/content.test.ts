@@ -97,15 +97,16 @@ describe('elle yazılmış metnin biçimi', () => {
     expect(dashed).toEqual([]);
   });
 
-  it('simülasyonların öğrenciye yazdığı iletilerde uzun tire ve kısa tire yoktur', () => {
-    // Uyarılar, ipuçları, etiketler ve tablo adları simülasyon tanımlarında ve görünümlerinde yazılır.
+  it('simülasyonların, adaların ve şablonların öğrenciye yazdığı metinde uzun tire ve kısa tire yoktur', () => {
+    // Uyarılar, ipuçları, etiketler ve tablo adları simülasyon tanımlarında, görünümlerinde, adalarda
+    // ve sayfa şablonlarında yazılır; bir kısmı yalnızca tarayıcıda, bir durumda görünür.
     // Yorumlar taranmaz. Var olmayan değer için yazılan tek başına "—" işareti (`formatQuantity`)
     // metin değil, boş hücrenin işaretidir; yalnızca o tek karakterlik dizge atlanır.
-    const directories = ['src/lib/sim', 'src/components/sims'];
+    const directories = ['src/lib', 'src/components', 'src/pages', 'src/layouts', 'src/scripts'];
     const dashed: string[] = [];
     for (const directory of directories) {
       for (const name of readdirSync(path.join(ROOT, directory), { recursive: true, encoding: 'utf8' })) {
-        if (!/\.(ts|svelte)$/.test(name)) continue;
+        if (!/\.(ts|svelte|astro)$/.test(name)) continue;
         const file = path.join(directory, name);
         const code = readFileSync(path.join(ROOT, file), 'utf8')
           .replace(/\/\*[\s\S]*?\*\//g, ' ')
