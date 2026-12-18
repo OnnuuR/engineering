@@ -636,25 +636,41 @@ test.describe('zorunlu renkler', () => {
       probe.remove();
       return color;
     }, name);
-  const background = (page: Page, selector: string) =>
-    page.locator(selector).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+  /**
+   * Öğenin dolgusu sistemin vurgu rengi mi? Vurgu rengi öğeyle aynı anda, aynı çağrıda ölçülür:
+   * Chromium'da Highlight'ın karşılığı test boyunca sabit değildir (ör. pencere odağını yitirince),
+   * başta bir kez ölçülen renkle karşılaştırmak yükte rastgele kırılıyordu. Eşleşirse 'Highlight',
+   * eşleşmezse iki renk birlikte döner; ileti neyin neyle karşılaştırıldığını söyler.
+   */
+  const paint = (page: Page, selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'forced-color-adjust: none; background-color: Highlight;';
+        document.body.append(probe);
+        const highlight = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        const own = getComputedStyle(element).backgroundColor;
+        return own === highlight ? 'Highlight' : `${own} (Highlight: ${highlight})`;
+      });
 
   // Zorunlu renklerde dolgu, çerçeve rengi ve gölge silinir: seçili durum yalnızca onlarla gösterilirse
   // seçili olan ötekilerle aynı görünür. Seçim sistemin vurgu rengiyle (Highlight) boyanır.
   // Seçili akışkan ile basılı vurgu düğmesi aynı şablon kuralıyla boyanır; ikisi tek sayfada sınanır.
   test('seçili akışkan ve basılı vurgu düğmesi sistemin vurgu rengiyle gösterilir', async ({ page }) => {
     await openSim(page, TEMPLATE_FIXTURE);
-    const highlight = await systemColor(page, 'Highlight');
-    expect(highlight).not.toBe(await systemColor(page, 'Canvas'));
+    expect(await systemColor(page, 'Highlight')).not.toBe(await systemColor(page, 'Canvas'));
     await expect(page.locator('.segment.selected')).toHaveCount(1);
-    expect(await background(page, '.segment.selected')).toBe(highlight);
-    expect(await background(page, '.segment:not(.selected)')).not.toBe(highlight);
+    await expect.poll(() => paint(page, '.segment.selected')).toBe('Highlight');
+    expect(await paint(page, '.segment:not(.selected)')).not.toBe('Highlight');
 
     const toggles = page.locator('.hl-toggles button');
     await toggles.first().click();
     await expect(toggles.first()).toHaveAttribute('aria-pressed', 'true');
-    expect(await background(page, '.hl-toggles button[aria-pressed="true"]')).toBe(highlight);
-    expect(await background(page, '.hl-toggles button[aria-pressed="false"]')).not.toBe(highlight);
+    await expect.poll(() => paint(page, '.hl-toggles button[aria-pressed="true"]')).toBe('Highlight');
+    expect(await paint(page, '.hl-toggles button[aria-pressed="false"]')).not.toBe('Highlight');
   });
 });
 
