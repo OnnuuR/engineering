@@ -1,5 +1,5 @@
 import { expect, MOBIL, test, type Page } from './support/test';
-import { CONCEPTS } from './support/concepts';
+import { BERNOULLI, CONCEPTS } from './support/concepts';
 
 /**
  * Kurulu uygulamanın (PWA, Android paketi) çevrim dışı davranışı: manifestin
@@ -39,7 +39,7 @@ test('manifestteki açılış adresi ve kısayollar çevrim dışı açılır', 
   }
 });
 
-test('sorgu dizgisi ön-önbellekteki sayfayı gizlemez', async ({ page, context }) => {
+test('sorgu dizgisi ve eğik çizgisiz adres ön-önbellekteki sayfayı gizlemez', async ({ page, context }) => {
   await installServiceWorker(page);
   await context.setOffline(true);
   await page.goto('/tekrar/?kaynak=kisayol');
@@ -48,11 +48,32 @@ test('sorgu dizgisi ön-önbellekteki sayfayı gizlemez', async ({ page, context
     await page.goto(`${concept.url}?ref=paylasim#formul`);
     await expect(heading(page)).toHaveText(concept.title);
   }
+
+  // Eğik çizgisiz adres cihazdaki sayfayı açar; adres, sorgu ve parça korunarak düzelir.
+  await page.goto('/tekrar');
+  await expect(heading(page)).toHaveText('Tekrar');
+  await expect(page).toHaveURL(/\/tekrar\/$/);
+
+  await page.goto('/tekrar?kaynak=kisayol#ust');
+  await expect(heading(page)).toHaveText('Tekrar');
+  await expect(page).toHaveURL(/\/tekrar\/\?kaynak=kisayol#ust$/);
+
+  await page.goto(BERNOULLI.url.slice(0, -1));
+  await expect(heading(page)).toHaveText(BERNOULLI.title);
 });
 
 test('cihazda olmayan adres çevrim dışıyken açıklayıcı sayfaya düşer', async ({ page, context }) => {
   await installServiceWorker(page);
   await context.setOffline(true);
+
+  // Eğik çizgisiz, cihazda olmayan adres açıklayıcı sayfada kalır.
+  await page.goto('/boyle-bir-sayfa-yok');
+  await expect(heading(page)).toHaveText(OFFLINE_HEADING);
+  // Önbellek araması bitince de aynı adreste: yönlendirme döngüsü yok.
+  await page.evaluate(() => caches.match('/boyle-bir-sayfa-yok/index.html', { ignoreSearch: true }));
+  await expect(page).toHaveURL(/\/boyle-bir-sayfa-yok$/);
+  await expect(heading(page)).toHaveText(OFFLINE_HEADING);
+
   await page.goto('/boyle-bir-sayfa-yok/?kaynak=pwa');
   await expect(heading(page)).toHaveText(OFFLINE_HEADING);
   await expect(page).toHaveTitle(new RegExp(`^${OFFLINE_HEADING}`));

@@ -371,34 +371,5 @@ test.describe('iki sekme', () => {
   });
 });
 
-test.describe('çevrim dışı', () => {
-  const heading = (page: Page) => page.getByRole('heading', { level: 1 });
-
-  test('eğik çizgisiz adres cihazdaki sayfayı açar; cihazda olmayan adres açıklayıcı sayfada kalır', async ({
-    page,
-    context,
-  }) => {
-    // İlk ziyarette servis çalışanı kurulur ve sayfayı yenilemeden devralır (clientsClaim).
-    await page.goto('/');
-    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-    await context.setOffline(true);
-
-    await page.goto('/tekrar');
-    await expect(heading(page)).toHaveText('Tekrar');
-    await expect(page).toHaveURL(/\/tekrar\/$/);
-
-    await page.goto('/tekrar?kaynak=kisayol#ust');
-    await expect(heading(page)).toHaveText('Tekrar');
-    await expect(page).toHaveURL(/\/tekrar\/\?kaynak=kisayol#ust$/);
-
-    await page.goto(CONCEPT.slice(0, -1));
-    await expect(heading(page)).toHaveText(BERNOULLI.title);
-
-    await page.goto('/boyle-bir-sayfa-yok');
-    await expect(heading(page)).toHaveText('Çevrim dışısın');
-    // Önbellek araması bitince de aynı adreste: yönlendirme döngüsü yok.
-    await page.evaluate(() => caches.match('/boyle-bir-sayfa-yok/index.html', { ignoreSearch: true }));
-    await expect(page).toHaveURL(/\/boyle-bir-sayfa-yok$/);
-    await expect(heading(page)).toHaveText('Çevrim dışısın');
-  });
-});
+// Eğik çizgisiz adreslerin ve cihazda olmayan adresin çevrim dışı davranışı site-pwa'dadır
+// ("sorgu dizgisi ve eğik çizgisiz adres ...", "cihazda olmayan adres ...").
