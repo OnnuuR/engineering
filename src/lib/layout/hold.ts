@@ -70,10 +70,15 @@ function followLateGrowth(slot: Element): void {
     if (shift !== 0) window.scrollBy({ top: shift, behavior: 'instant' });
   };
   const resized = new ResizeObserver(check);
+  // Ada yuvaya bağlanınca (yedek içerik gider, yer tutucu gelir; etkileri stil yazar) fark DOM'un
+  // değiştiği görevde, sonraki karenin `requestAnimationFrame` işlerinden önce kapatılır. Boy
+  // gözlemcisi bunu ancak bir kare sonra görüyordu: 1280x800'de okunan satır bir kare 69 px kaydı.
+  const changed = new MutationObserver(check);
   const timer = setTimeout(() => stop(), LATE_FOLLOW_MS);
   const stop = (): void => {
     check();
     resized.disconnect();
+    changed.disconnect();
     clearTimeout(timer);
     following.delete(slot);
     if (following.size === 0) document.documentElement.style.removeProperty('overflow-anchor');
@@ -81,6 +86,7 @@ function followLateGrowth(slot: Element): void {
   following.set(slot, { check, stop });
   document.documentElement.style.setProperty('overflow-anchor', 'none');
   resized.observe(slot);
+  changed.observe(slot, { childList: true, attributes: true, subtree: true });
 }
 
 /**
