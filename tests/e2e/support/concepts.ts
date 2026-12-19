@@ -557,7 +557,7 @@ export const VENTURI_ETKISI: ConceptFixture = {
   // Tek kontrol: boğaz sabittir, tutamaç yoktur.
   sliders: [/Giriş hızı/],
   // Gösteri giriş hızını 2 m/s'den 4 m/s'ye çıkarır.
-  demo: { value: '4', valueText: /^4,0\sm\/s$/ },
+  demo: { value: '4', valueText: /^4,00\sm\/s$/ },
   // Gösteriden önce 30,0 kPa, sonra 120,0 kPa.
   liveProbe: 'deltaP',
   quiz: {
