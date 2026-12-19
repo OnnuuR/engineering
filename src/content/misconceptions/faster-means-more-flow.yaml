@@ -2,7 +2,7 @@ title: Hızlı akan yerden daha çok su geçer
 claim: >-
   Su nerede daha hızlı akıyorsa oradan saniyede daha çok su geçer.
 whyWrong: >-
-  Hız, suyun ne kadar hızlı ilerlediğini; debi, bir kesitten saniyede ne kadar hacim geçtiğini
+  Hız, suyun saniyede ne kadar yol aldığını; debi, bir kesitten saniyede ne kadar hacim geçtiğini
   söyler. Debi, kesit alanı ile ortalama hızın çarpımıdır: dar kesitte hız arttığı ölçüde alan
   küçülür, çarpım aynı kalır.
 correct: >-

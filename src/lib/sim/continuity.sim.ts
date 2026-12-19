@@ -155,7 +155,8 @@ export const continuitySim: SimDefinition = {
     { id: 'a2', kind: 'number', label: 'Orta bölümün kesit alanı', symbol: 'A₂', unit: 'cm²', digits: 1 },
     FLUID_PARAM,
   ],
-  // Debiler iki ondalıklıdır: üç kesitte de "2,00 L/s" okunur, elle çarpılan A·v de aynı basamağa çıkar.
+  // Debiler iki ondalıklıdır: üç kesitte de "2,00 L/s" okunur. Tablodaki yuvarlanmış A ile v'yi elle
+  // çarpan öğrenci son basamakta farklı bir sayı bulabilir (40 cm² × 0,13 m/s = 0,52 L/s, tablo 0,50 L/s).
   quantities: {
     q: { kind: 'number', label: 'Debi (girişteki hacimsel debi)', symbol: 'Q', unit: 'L/s', digits: 2 },
     // SI karşılıkları çözümlü örnek içindir: oradaki her satır m³/s'yi m²'ye böler, birim karıştırmaz.
@@ -187,7 +188,7 @@ export const continuitySim: SimDefinition = {
     invalidWhen: [],
     doubtfulWhen: ['compressibilityWarning'],
     affected: ['v2', 'q2'],
-    note: 'Bu ayarlarda orta bölümde hava sıkıştırılamaz sayılamaz: v₂ ve oradaki hacimsel debi yaklaşık değerdir. Kütlesel debi her kesitte yine aynıdır.',
+    note: 'Bu ayarlarda orta bölümde havanın yoğunluğu sabit sayılamaz: v₂ ve oradaki hacimsel debi yaklaşık değerdir. Kütlesel debi her kesitte yine aynıdır.',
   },
   defaults: () => ({ ...DEFAULTS }),
   range(id, params) {

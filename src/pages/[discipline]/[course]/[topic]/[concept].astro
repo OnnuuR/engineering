@@ -8,6 +8,7 @@ import Quiz from '@/components/learn/Quiz.svelte';
 import type { FadedField, QuizItemView } from '@/components/learn/types';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Canli from '@/components/ui/Canli.astro';
+import Uyarida from '@/components/ui/Uyarida.astro';
 import Door from '@/components/ui/Door.astro';
 import Formula from '@/components/ui/Formula.astro';
 import FormulaCard from '@/components/ui/FormulaCard.astro';
@@ -334,7 +335,7 @@ const jsonLd = JSON.stringify({
     <section class="section" id="aciklama" aria-labelledby="aciklama-baslik">
       <div class="prose">
         <h2 id="aciklama-baslik">Ne oluyor?</h2>
-        <Content components={{ Canli }} />
+        <Content components={{ Canli, Uyarida }} />
       </div>
     </section>
 
@@ -1155,6 +1156,15 @@ const jsonLd = JSON.stringify({
 
   [data-model-doubtful] .model-note {
     display: block;
+  }
+
+  /* MDX gövdesindeki `<Uyarida>` notu: aynı öznitelikle, metnin akışında açılır. */
+  :global([data-when-doubtful]) {
+    display: none;
+  }
+
+  [data-model-doubtful] :global([data-when-doubtful]) {
+    display: inline;
   }
 
   .breaks {

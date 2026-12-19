@@ -4,8 +4,8 @@ claim: >-
   yığılır ve yavaşlar.
 whyWrong: >-
   Araçlar arasındaki boşluk kapanabilir ve kuyruk yolda birikebilir. Dolu borudaki suyun
-  kapanacak boşluğu ve birikecek yeri yoktur: giren her litre aynı anda dar kesitten de geçmek
-  zorundadır.
+  kapanacak boşluğu ve birikecek yeri yoktur: girişten bir litre girdiği anda dar kesitten de
+  bir litre geçmek zorundadır.
 correct: >-
   Dar kesitte su hızlanır. Yavaşlama ve yığılma ancak akışkan sıkışabiliyorsa ya da bir yerde
   birikebiliyorsa olur.

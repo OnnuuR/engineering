@@ -4,18 +4,18 @@ sticky:
     text: "Dolu ve kolu olmayan borudaki sıvı birikemez, sıkışmaz: bir kesitten saniyede geçen hacim her kesitten geçer. Q = A·v her yerde aynıdır."
   - id: s2
     kind: scaling
-    text: "Kesit dörtte bire inerse hız 4 katına çıkar: aynı hacim uzun ince bir dilime döner."
+    text: "Kesit dörtte bire inerse hız 4 katına çıkar: aynı hacim uzun ince bir dilime dönüşür."
   - id: s3
     kind: magnitude
     text: "Hız debi değildir: v = Q/A. Aynı 1 L/s, 10 cm²'lik kesitten 1 m/s, 1 cm²'lik kesitten 10 m/s ile geçer."
 
 flashcards:
   - id: f1
-    front: Süreklilik denklemini sabit yoğunluklu akış için yaz. Q ve v neyi temsil eder?
+    front: Süreklilik denklemini sabit yoğunluklu akış için yaz. Q ve v neyi gösterir?
     back: "Q = A₁v₁ = A₂v₂. Q hacimsel debidir: bir kesitten saniyede geçen hacim. v kesite dik ortalama hızdır."
   - id: f2
     front: Debi sabitken kesit alanı dörtte bire inerse ortalama hız ne olur?
-    back: "4 katına çıkar: v = Q/A. Aynı hacim 4 kat uzun bir dilime döner."
+    back: "4 katına çıkar: v = Q/A. Aynı hacim 4 kat daha uzun bir dilime dönüşür."
   - id: f3
     front: 1 L/s su, 5 cm²'lik bir kesitten hangi ortalama hızla geçer?
     back: "v = 0,001 m³/s ÷ 0,0005 m² = 2 m/s."
@@ -55,7 +55,7 @@ quiz:
         label: "5 m/s"
     correct: b
     misconception: narrow-passes-less
-    explanation: "Geniş bölümden de saniyede 3 litre geçer: v = Q/A = 0,003 m³/s ÷ 0,002 m² = 1,5 m/s. 5 m/s, geniş bölümden 10 L/s geçtiğini varsayar."
+    explanation: "Geniş bölümden de saniyede 3 litre geçer: v = Q/A = 0,003 m³/s ÷ 0,002 m² = 1,5 m/s. 5 m/s dar bölümdeki hızdır: aynı debi 6 cm²'ye bölünür."
   - id: q3
     type: choice
     prompt: Otoyolda şerit azalınca araçlar yavaşlar ve kuyruk olur. Su dolu bir boru daralınca, daralan yerde su ne yapar?
