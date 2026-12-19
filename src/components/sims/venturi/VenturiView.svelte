@@ -449,7 +449,8 @@
           {#each stations as station (station.no)}<td>{@render quantity(pressure(station.q))}</td>{/each}
         </tr>
         <tr class="row-total">
-          <th scope="row">Toplam</th>
+          <!-- Ölçme tüplü sayfa bu satırı akışa bakan tüpün okumasıyla, durma basıncı diye adlandırır. -->
+          <th scope="row">{#if probes}Durma basıncı <span class="symbol">p₀</span>{:else}Toplam{/if}</th>
           {#each stations as station (station.no)}{@render cell(pressure(station.p + station.q), station.totalTrust)}{/each}
         </tr>
       </tbody>
