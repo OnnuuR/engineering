@@ -240,7 +240,13 @@ export const venturiSim: SimDefinition = {
   },
   // Ölçme tüplerinin ölçeği sabittir ve p₁ + ½ρv₁,max² üstünden kurulur: giriş basıncı ya da
   // akışkan sayfada değişirse ölçek de değişir, tüplerdeki düzey basınçla birlikte kayardı.
-  viewOptions: { probes: { fixed: ['fluid', 'p1'] } },
+  // Fark göstergesinin ölçeği ½ρv₁,max²[(A₁/A₂)² − 1] üstünden kurulur: akışkan ve boğaz sabit kalır.
+  // Giriş basıncı farkta sadeleşir; ölçeği etkilemez, sabit kalması gerekmez. İki seçenek de
+  // sütunların yerini alır: birlikte açılamaz.
+  viewOptions: {
+    probes: { fixed: ['fluid', 'p1'] },
+    meter: { fixed: ['fluid', 'a2'], excludes: ['probes'] },
+  },
   defaults: () => ({ ...DEFAULTS }),
   range(id, params) {
     return rangeFor(id, isFluidId(params.fluid) ? params.fluid : DEFAULTS.fluid);

@@ -97,6 +97,8 @@ export interface SimViewProps {
 export interface SimViewOptions {
   /** Venturi: sütunlar yerine her kesitte statik ve durma basıncını gösteren iki ölçme tüpü */
   probes?: boolean;
+  /** Venturi: sütunlar yerine girişe ve boğaza bağlı fark basınç göstergesi (venturimetre) */
+  meter?: boolean;
 }
 
 export interface ChallengeConfig {

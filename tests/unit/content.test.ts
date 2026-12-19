@@ -183,6 +183,32 @@ describe('validateConcept', () => {
     ]);
   });
 
+  it('fark göstergesi: akışkan ve boğaz sabittir, giriş basıncı değildir; ölçme tüpleriyle birlikte açılamaz', () => {
+    const base = concept();
+    const sim = base.sim!;
+    const meter = (overrides: Partial<NonNullable<ConceptForValidation['sim']>>) =>
+      errorsOf({ ...base, sim: { ...sim, defaults: { fluid: 'water', v1: 2, a2: 12.5, p1: 200_000 }, demo: { param: 'v1', to: 4 }, view: { meter: true }, ...overrides } });
+    expect(venturiSim.viewOptions?.meter?.fixed).toEqual(['fluid', 'a2']);
+    // Tek kontrol giriş hızı; hazır ayar giriş basıncını değiştirebilir (hattın basıncı farkta sadeleşir).
+    const lineTwice = { id: 'venturimetre', values: { ...VENTURIMETRE, v1: 4, p1: 100_000 } };
+    const calm = { id: 'venturimetre', values: { ...VENTURIMETRE, p1: 200_000 } };
+    expect(meter({ primary: ['v1'], secondary: [], presets: [lineTwice] })).toEqual([]);
+    expect(meter({ primary: ['v1'], secondary: ['p1', 'loss'], presets: [lineTwice] })).toEqual([]);
+    expect(meter({})).toEqual([
+      'sim.view.meter: "fluid" bu seçenekle sabit kalmalı, kontrol olamaz',
+      'sim.view.meter: "a2" bu seçenekle sabit kalmalı, kontrol olamaz',
+    ]);
+    expect(meter({ primary: ['v1'], secondary: [], presets: [{ id: 'venturimetre', values: { ...VENTURIMETRE, a2: 25 } }] })).toEqual([
+      'sim.presets.venturimetre: "a2" = 25; sim.view.meter açıkken açılış değerinde (12.5) kalmalı',
+    ]);
+    // İkisi de sütunların yerini alır: birlikte verilirse derleme hatası.
+    expect(
+      meter({ primary: ['v1'], secondary: [], presets: [calm], view: { meter: true, probes: true } }),
+    ).toEqual(['sim.view.meter: "probes" seçeneğiyle birlikte açılamaz (ikisi de çizimin aynı yerini alır)']);
+    // Kapalı olan öbür seçenek engel değildir.
+    expect(meter({ primary: ['v1'], secondary: [], presets: [calm], view: { meter: true, probes: false } })).toEqual([]);
+  });
+
   it('tahmin kapısında tam bir doğru seçenek ister', () => {
     const none = concept({ predict: { options: [{ id: 'a', correct: false }, { id: 'b', correct: false }] } });
     expect(errorsOf(none)).toEqual([expect.stringContaining('tam olarak bir doğru seçenek')]);

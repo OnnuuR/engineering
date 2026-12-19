@@ -151,6 +151,11 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
       errors.push(`sim.view.${option}: ${sim.key} simülasyonunun görünümü bu seçeneği tanımıyor`);
       continue;
     }
+    for (const other of declared.excludes ?? []) {
+      if (config.view?.[other] === true) {
+        errors.push(`sim.view.${option}: "${other}" seçeneğiyle birlikte açılamaz (ikisi de çizimin aynı yerini alır)`);
+      }
+    }
     for (const id of declared.fixed) {
       if ([...config.primary, ...config.secondary].includes(id)) {
         errors.push(`sim.view.${option}: "${id}" bu seçenekle sabit kalmalı, kontrol olamaz`);
