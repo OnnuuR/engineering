@@ -23,7 +23,6 @@ import {
   LABEL_GAP,
   LEGEND,
   MARK_TEXT,
-  OUTLINE_INSET,
   OUTLINE_WIDTH,
   TAG_WALL_GAP,
   WALL_WIDTH,
@@ -380,9 +379,6 @@ describe('işaretli dilim', () => {
   beforeEach(() => vi.stubGlobal('Path2D', RecordedPath));
   afterEach(() => vi.unstubAllGlobals());
 
-  const p = CONTINUITY_PROFILE;
-  const inside = (s: { from: number; to: number }, from: number, to: number) => s.from >= from - 1e-9 && s.to <= to + 1e-9;
-
   function draw(layout: Layout, params: Partial<ContinuityParams>, still: boolean, flowed: number, charWidth = DEJAVU_ADVANCE): Recording {
     const { ctx, recording } = recordingCanvas(charWidth);
     const full = continuitySim.normalize(params) as unknown as ContinuityParams;
@@ -399,7 +395,6 @@ describe('işaretli dilim', () => {
   }
 
   const markFills = (recording: Recording) => recording.shapes.filter((s) => s.kind === 'fill' && s.color === THEME.mark);
-  const tagsIn = (recording: Recording) => recording.texts.filter((t) => t.color === THEME.mark);
 
   it('işaretin rengi sitenin belirtecidir (--c-mark) ve ne basıncın mavisi ne hızın turuncusudur', () => {
     const css = readFileSync(new URL('../../src/styles/global.css', import.meta.url), 'utf8');
@@ -617,17 +612,15 @@ describe('sabit iki dilim', () => {
           const labels = [0.5, 2, 4].flatMap((q) => placeLabels(layout, continuitySim.solve({ q, a2 }), measureWith(charWidth)).texts);
           tags.forEach((tag, i) => {
             placed += 1;
-            const where = `${width} px, ${charWidth.toFixed(1)}, A₂ = ${a2}, ${i}${tag.inside ? ' (içeride)' : ''}`;
+            const where = `${width} px, ${charWidth.toFixed(1)}, A₂ = ${a2}, ${i}`;
             const owner = references[tag.slice] as SliceLike;
             if (tag.x < xToPx(layout, owner.from) - 1e-9 || tag.x > xToPx(layout, owner.to) + 1e-9) problems.push(`${where}: kendi diliminin üstünde değil`);
-            // Duvar, etiketin bütün genişliği boyunca çeyrek piksel adımla: etiket ya duvarın orta çizgisinin en az
-            // 4,5 px üstündedir ya da (içerideyse) iki duvarın arasında, çerçevenin içinde.
+            // Duvar, etiketin bütün genişliği boyunca çeyrek piksel adımla: etiket duvarın orta çizgisinin en az
+            // 4,5 px üstündedir.
             for (let px = tag.left; px <= tag.right; px += 0.25) {
               const half = wallHalf(layout, Math.min(1, Math.max(0, (px - layout.pipeLeft) / span)), a2);
               const top = layout.centerY - half;
-              const bottom = layout.centerY + half;
-              if (!tag.inside && tag.bottom > top - TAG_WALL_GAP + 1e-9) problems.push(`${where}: duvara ${(tag.bottom - top).toFixed(2)} px biniyor (x = ${px})`);
-              if (tag.inside && (tag.top < top + OUTLINE_INSET + OUTLINE_WIDTH || tag.bottom > bottom - OUTLINE_INSET - OUTLINE_WIDTH)) problems.push(`${where}: içeride çerçeveye değiyor`);
+              if (tag.bottom > top - TAG_WALL_GAP + 1e-9) problems.push(`${where}: duvara ${(tag.bottom - top).toFixed(2)} px biniyor (x = ${px})`);
             }
             if (tag.top < layout.bandBottom) problems.push(`${where}: yazı bandında`);
             for (const label of labels) if (overlaps(tag, label)) problems.push(`${where}: "${label.text}" ile`);
@@ -652,7 +645,7 @@ describe('sabit iki dilim', () => {
   });
 
   it('etiket düştüğünde de iki çerçeve (durağan karede iki dolgu) çizilir', () => {
-    // 256 px ve 1,25 kat geniş yazı: girişteki etiket kesit çizgisi ile girişin bitişi arasına sığmaz.
+    // 256 px ve 1,6 kat geniş yazı: bazı A₂'lerde bir etiket yer bulamaz ve düşer.
     const layout = layoutFor(256);
     const charWidth = DEJAVU_ADVANCE * 1.6;
     const a2 = AREAS.find((area) => placeMarkTags(layout, area, referenceSlices(layout, area), MARK_TEXT, measureWith(charWidth)).length < 2);

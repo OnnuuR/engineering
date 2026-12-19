@@ -246,7 +246,7 @@ export function referenceSlices(layout: Layout, a2: number): SlicePolygon[] {
 export const WALL_WIDTH = 2.5;
 export const OUTLINE_WIDTH = 2;
 /** Çerçevenin üst ve alt kenarı duvarın iç yüzüne değer, altında kalmaz [px]. */
-export const OUTLINE_INSET = WALL_WIDTH / 2 + OUTLINE_WIDTH / 2;
+const OUTLINE_INSET = WALL_WIDTH / 2 + OUTLINE_WIDTH / 2;
 
 /**
  * Akarken çizilen çerçevenin köşeleri: dilimin kendisi, üst ve alt kenarı duvarın kalınlığı kadar
@@ -283,8 +283,6 @@ export interface MarkTag extends Box {
   x: number;
   y: number;
   size: number;
-  /** Etiket dilimin içinde (üstünde yer kalmadı): köşeli çizgisi yoktur. */
-  inside: boolean;
   /** Etiketin ait olduğu sabit dilim (`referenceSlices` sırası); biri düşerse diğerinin sırası kaymaz. */
   slice: number;
   /** Etiketi dilime bağlayan çizgi: dilimin üst duvarını biraz yukarıdan izler, iki ucunda duvara iner [px] */
@@ -298,10 +296,8 @@ const TAG_GAP = 1.5;
 /** Etiketin alt kenarı ile altındaki duvarın orta çizgisi arasında en az kalan [px]. */
 export const TAG_WALL_GAP = BRACKET_GAP + TAG_GAP;
 /** Tutamacın görünen çemberi [px] ve etiketle arasında kalan boşluk (bkz. `shared/DragHandle.svelte`). */
-export const GRIP_RADIUS = 13;
-export const TAG_CLEARANCE = 3;
-/** Dilimin içine yazılan etiketin çerçeveye uzaklığı [px]. */
-const INSIDE_PAD = 2;
+const GRIP_RADIUS = 13;
+const TAG_CLEARANCE = 3;
 
 /** Kesitlerin kesikli çizgisinin x'i [px]: çizgi yarım piksele oturur. */
 export function sectionLineX(layout: Layout, station: number): number {
@@ -320,23 +316,12 @@ function wallTopOver(layout: Layout, a2: number, left: number, right: number): n
   return top;
 }
 
-/** Bir kutunun x aralığında borunun iç yüksekliği: üst duvarın en alçak, alt duvarın en yüksek yeri [px]. */
-function boreOver(layout: Layout, a2: number, left: number, right: number): { top: number; bottom: number } {
-  const span = layout.pipeRight - layout.pipeLeft;
-  let half = Infinity;
-  for (let px = left; ; px = Math.min(right, px + 1)) {
-    half = Math.min(half, wallHalf(layout, Math.min(1, Math.max(0, (px - layout.pipeLeft) / span)), a2));
-    if (px >= right) break;
-  }
-  return { top: layout.centerY - half, bottom: layout.centerY + half };
-}
-
 /**
  * Etiketin kaçması gereken yerler: kesit yazılarının bandı (üstü), tuvalin kenarları, tutamacın
  * çemberi, kesitlerin kesikli çizgileri, durağan karedeki hız okları ve öteki etiket. Duvar ayrıca,
  * etiketin bütün genişliği boyunca sınanır (`wallTopOver`).
  */
-export function tagGuards(layout: Layout, a2: number): { boxes: Box[]; lines: number[] } {
+function tagGuards(layout: Layout, a2: number): { boxes: Box[]; lines: number[] } {
   const grip = handlePosition(layout, a2);
   const reach = GRIP_RADIUS + TAG_CLEARANCE;
   const arrows = arrowShapes(layout, CONTINUITY_A1_CM2 / a2).map(({ tip, length, head }) => ({
@@ -359,8 +344,9 @@ const hits = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top <
  * aranır: ortası dilimin üstünde kalmak şartıyla dilimin ortasından iki yana birer piksel kaydırılır;
  * yüksekliği altında kalan duvarın etiketin bütün genişliğindeki en yüksek noktasından çıkar.
  * Yazı bandına, tuvalin kenarına, tutamaca, bir kesitin kesikli çizgisine ya da öteki etikete
- * değmeyen ilk yer seçilir. Üstte yer yoksa etiket dilimin içine, çerçevenin içine sığıyorsa oraya
- * yazılır (hız oklarına değmeden); o da olmazsa etiket düşer, dilim yine çizilir.
+ * değmeyen ilk yer seçilir. Yer yoksa etiket düşer, dilim (ve çerçevesi) yine çizilir. Dilimin içine
+ * yazma seçeneği denendi, kaldırıldı: 200-1500 px ve DejaVu'nun iki katı geniş yazıda bile üstte yer
+ * bulamayan etiket içeride de yer bulmuyordu.
  */
 export function placeMarkTags(
   layout: Layout,
@@ -395,22 +381,8 @@ export function placeMarkTags(
       const box: Box = { left: l, right: r, top: bottom - size, bottom };
       if (!clear(box)) continue;
       const bracket: Array<[number, number]> = [[left, first[1] - 1], ...tops.map(([px, py]): [number, number] => [px, py - BRACKET_GAP]), [right, last[1] - 1]];
-      tag = { text, x, y: bottom - size / 2, size, ...box, inside: false, slice, bracket };
+      tag = { text, x, y: bottom - size / 2, size, ...box, slice, bracket };
       break;
-    }
-    if (!tag) {
-      // Çerçevenin içi: iki ucun ve üst ile alt kenarın içinde, `INSIDE_PAD` kadar boşlukla.
-      const [l, r] = [middle - width / 2, middle + width / 2];
-      const bore = boreOver(layout, a2, l, r);
-      const box: Box = { left: l, right: r, top: layout.centerY - size / 2, bottom: layout.centerY + size / 2 };
-      const room =
-        l >= left + OUTLINE_WIDTH / 2 + INSIDE_PAD &&
-        r <= right - OUTLINE_WIDTH / 2 - INSIDE_PAD &&
-        box.top >= bore.top + OUTLINE_INSET + OUTLINE_WIDTH / 2 + INSIDE_PAD &&
-        box.bottom <= bore.bottom - OUTLINE_INSET - OUTLINE_WIDTH / 2 - INSIDE_PAD;
-      if (room && clear({ ...box, top: Math.max(box.top, layout.bandBottom) })) {
-        tag = { text, x: middle, y: layout.centerY, size, ...box, inside: true, slice, bracket: [] };
-      }
     }
     if (tag) tags.push(tag);
   }
