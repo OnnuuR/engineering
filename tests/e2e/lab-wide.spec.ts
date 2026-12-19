@@ -116,16 +116,18 @@ for (const { view: sim, concept } of SIMS) {
 
     // Son görev ekranın altındayken çizim çubukların hemen altında ve bütünüyle ekrandadır. Sağ sütunu
     // kısa olan sayfada (Süreklilik: iki kontrol, "Gelişmiş" yok) son göreve varan kaydırma bölmenin
-    // yapışacağı yere ulaşmaz; o zaman sayfa bölme yapışana dek kaydırılır, son görev yine ekranda kalır.
+    // yapışacağı yere ulaşmaz; o zaman sayfa bölmenin yapışacağı yerin `PAST` px ötesine kaydırılır (tam
+    // o yerde yapışmayan bölme de kaydırma payında dururdu), son görev yine ekranda kalır.
+    const PAST = 48;
     await page
       .locator('.lab .challenges li')
       .last()
-      .evaluate((task) => {
+      .evaluate((task, past) => {
         const toTask = task.getBoundingClientRect().bottom - window.innerHeight + 8;
         const pane = document.querySelector('.lab [data-sim-pane]')!.getBoundingClientRect();
         const toPin = Math.ceil(pane.top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0));
-        window.scrollBy({ top: Math.max(toTask, toPin), behavior: 'instant' });
-      });
+        window.scrollBy({ top: Math.max(toTask, toPin + past), behavior: 'instant' });
+      }, PAST);
     await scrollSettled(page);
     const top = await readerTop(page);
     // Tezgâhın başı çubukların üstünde kalmıştır: çizim yerinde durmuyorsa onunla yukarı giderdi.
