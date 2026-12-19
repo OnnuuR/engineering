@@ -7,17 +7,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * tarayıcıda görmek ikinci bir yenileme ister, burada sayfanın gereken parçaları taklit edilir.
  */
 
-const listeners = new Map<string, Array<() => void>>();
+/** Pencerenin dinleyicileri; `once` ve `signal` seçenekleri tarayıcıdaki gibi işler. */
+type Entry = { listener: () => void; once: boolean };
+const listeners = new Map<string, Entry[]>();
 const history = { scrollRestoration: 'auto' as 'auto' | 'manual' };
 let navigationType = 'reload';
 let scrollY = 2500;
 let held = true;
 let readyState = 'interactive';
 
+function removeListener(type: string, entry: Entry): void {
+  const rest = (listeners.get(type) ?? []).filter((other) => other !== entry);
+  if (rest.length > 0) listeners.set(type, rest);
+  else listeners.delete(type);
+}
+
 function fire(type: string): void {
-  const queued = listeners.get(type) ?? [];
-  listeners.delete(type);
-  for (const listener of queued) listener();
+  for (const entry of listeners.get(type) ?? []) {
+    if (entry.once) removeListener(type, entry);
+    entry.listener();
+  }
 }
 
 beforeEach(() => {
@@ -39,9 +48,10 @@ beforeEach(() => {
     },
     querySelector: () => (held ? {} : null),
   });
-  // Testteki dinleyiciler `once` ile eklenir: ilk tetiklemede düşer.
-  vi.stubGlobal('addEventListener', (type: string, listener: () => void) => {
-    listeners.set(type, [...(listeners.get(type) ?? []), listener]);
+  vi.stubGlobal('addEventListener', (type: string, listener: () => void, options?: AddEventListenerOptions) => {
+    const entry = { listener, once: options?.once === true };
+    listeners.set(type, [...(listeners.get(type) ?? []), entry]);
+    options?.signal?.addEventListener('abort', () => removeListener(type, entry));
   });
 });
 
@@ -62,6 +72,8 @@ describe('yenilemede tarayıcının ikinci geri yüklemesi', () => {
     expect(history.scrollRestoration).toBe('manual');
     vi.advanceTimersByTime(0);
     expect(history.scrollRestoration).toBe('auto');
+    // Sayfa bırakılınca ayarı döndürecek dinleyici de kalkmıştır.
+    expect([...listeners.keys()]).toEqual([]);
   });
 
   it('sayfa yükleme bitmeden bırakılırsa ayar yine döner', async () => {
@@ -69,6 +81,8 @@ describe('yenilemede tarayıcının ikinci geri yüklemesi', () => {
     skipLateRestore();
     fire('pagehide');
     expect(history.scrollRestoration).toBe('auto');
+    // Yükleme sonunu bekleyen dinleyici de kalkmıştır.
+    expect([...listeners.keys()]).toEqual([]);
   });
 
   it('sayfa zaten yüklendiyse ayar bir görev sonra döner', async () => {
@@ -78,6 +92,7 @@ describe('yenilemede tarayıcının ikinci geri yüklemesi', () => {
     expect(history.scrollRestoration).toBe('manual');
     vi.advanceTimersByTime(0);
     expect(history.scrollRestoration).toBe('auto');
+    expect([...listeners.keys()]).toEqual([]);
   });
 
   it('yeni gezinmede, sayfanın başında ya da tutulan yuva yokken ayara dokunulmaz', async () => {

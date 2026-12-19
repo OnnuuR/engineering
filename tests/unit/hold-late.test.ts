@@ -50,14 +50,19 @@ function fakeSlot(bottom: number, height: number) {
 
 type Slot = ReturnType<typeof fakeSlot>;
 
-/** Sayfanın kökü: yuvaları verir, adadan kabarcıklanan olayları dinler. */
+/** Sayfanın kökü: yuvaları verir, adadan kabarcıklanan olayları dinler (`signal` tarayıcıdaki gibi işler). */
 function fakeRoot(...rootSlots: Slot[]) {
   const listeners = new Map<string, (event: { target: unknown }) => void>();
   return {
     querySelectorAll: () => rootSlots,
-    addEventListener: (type: string, listener: (event: { target: unknown }) => void) => void listeners.set(type, listener),
+    addEventListener: (type: string, listener: (event: { target: unknown }) => void, options?: AddEventListenerOptions) => {
+      listeners.set(type, listener);
+      options?.signal?.addEventListener('abort', () => listeners.delete(type));
+    },
     /** Yuvanın içindeki adadan bir olay kabarcıklanır. */
     dispatchFrom: (slot: Slot, type: string) => listeners.get(type)?.({ target: { closest: () => slot } }),
+    /** Kökte kalan dinleyiciler. */
+    listening: () => [...listeners.keys()],
   };
 }
 
@@ -109,10 +114,13 @@ afterEach(() => {
 async function timedOut(slot: Slot) {
   const hold = await import('@/lib/layout/hold');
   slots.push(slot);
-  hold.releaseHoldsLater(fakeRoot(slot) as unknown as Document);
+  const root = fakeRoot(slot);
+  hold.releaseHoldsLater(root as unknown as Document);
   vi.advanceTimersByTime(hold.HOLD_TIMEOUT_MS);
   expect(slot.hasAttribute('data-ready')).toBe(true);
-  return hold;
+  // Geç gelen adanın parçası hâlâ inemeyebilir: hata dinleyicisi gözlem bitene dek kalır.
+  expect(root.listening()).toEqual(['astro:hydration-error']);
+  return { hold, root };
 }
 
 describe('süre dolduktan sonra gelen ada', () => {
@@ -131,7 +139,7 @@ describe('süre dolduktan sonra gelen ada', () => {
 
   it('görünüm yerleşince ölçüm hemen yapılır, gözlem iki kare sonra biter ve sabitleme geri gelir', async () => {
     const slot = fakeSlot(-400, 1000);
-    const hold = await timedOut(slot);
+    const { hold, root } = await timedOut(slot);
 
     slot.height -= 140;
     slot.bottom -= 140;
@@ -142,8 +150,17 @@ describe('süre dolduktan sonra gelen ada', () => {
     vi.advanceTimersByTime(40);
     expect(slot.hasAttribute('data-settled')).toBe(true);
     expect(style.has('overflow-anchor')).toBe(false);
+    expect(root.listening()).toEqual([]);
     mount(slot, 50);
     expect(scrollBy).toHaveBeenCalledTimes(1);
+  });
+
+  it('ada hiç gelmezse gözlem süresi bitince hata dinleyicisi de kalkar', async () => {
+    const slot = fakeSlot(-400, 1000);
+    const { hold, root } = await timedOut(slot);
+    vi.advanceTimersByTime(hold.LATE_FOLLOW_MS);
+    expect(style.has('overflow-anchor')).toBe(false);
+    expect(root.listening()).toEqual([]);
   });
 
   it('yuva okurun gördüğü alanda bitiyorsa kaydırılmaz: okur yuvanın içine bakıyor', async () => {
@@ -159,10 +176,28 @@ describe('süre dolduktan sonra gelen ada', () => {
     slots.push(slot);
     hold.releaseHoldAfterFrames(slot as unknown as Element);
     vi.advanceTimersByTime(40);
-    hold.releaseHoldsLater(fakeRoot(slot) as unknown as Document);
+    const root = fakeRoot(slot);
+    hold.releaseHoldsLater(root as unknown as Document);
     vi.advanceTimersByTime(hold.HOLD_TIMEOUT_MS);
     expect(FakeObserver.all).toEqual([]);
     expect(style.has('overflow-anchor')).toBe(false);
+    expect(root.listening()).toEqual([]);
+  });
+
+  it('yuvaların hepsi süre dolmadan yerleşince hata dinleyicisi ve süre sayacı o anda kalkar', async () => {
+    const hold = await import('@/lib/layout/hold');
+    const [lab, quiz] = [fakeSlot(-400, 1000), fakeSlot(-100, 300)];
+    slots.push(lab, quiz);
+    const root = fakeRoot(lab, quiz);
+    hold.releaseHoldsLater(root as unknown as Document);
+    hold.releaseHoldAfterFrames(lab as unknown as Element);
+    vi.advanceTimersByTime(40);
+    // Quizin adası henüz gelmedi: dinleyici kalır.
+    expect(root.listening()).toEqual(['astro:hydration-error']);
+    hold.releaseHoldAfterFrames(quiz as unknown as Element);
+    vi.advanceTimersByTime(40);
+    expect(root.listening()).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 
@@ -176,6 +211,8 @@ describe('adanın parçası inemedi', () => {
     vi.advanceTimersByTime(1000);
     root.dispatchFrom(slot, 'astro:hydration-error');
     expect(slot.hasAttribute('data-ready')).toBe(true);
+    expect(root.listening()).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
 
     vi.advanceTimersByTime(hold.HOLD_TIMEOUT_MS);
     expect(FakeObserver.all).toEqual([]);
@@ -194,6 +231,7 @@ describe('adanın parçası inemedi', () => {
     root.dispatchFrom(slot, 'astro:hydration-error');
     expect(style.has('overflow-anchor')).toBe(false);
     expect(FakeObserver.all.every((observer) => observer.targets.length === 0)).toBe(true);
+    expect(root.listening()).toEqual([]);
     mount(slot, 300);
     expect(scrollBy).not.toHaveBeenCalled();
   });

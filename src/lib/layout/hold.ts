@@ -61,6 +61,15 @@ interface Follower {
 
 const following = new Map<Element, Follower>();
 
+/**
+ * Bir yuvanın beklenmesi bitti (ada yerleşti ya da geç gelen adanın gözlemi bitti): bekleyen
+ * `releaseHoldsLater` hata dinleyicisini kaldırıp kaldıramayacağına bakar.
+ */
+const waitEnded = new Set<() => void>();
+const notifyWaitEnded = (): void => {
+  for (const check of [...waitEnded]) check();
+};
+
 function followLateGrowth(slot: Element): void {
   if (following.has(slot) || typeof ResizeObserver === 'undefined') return;
   let height = slot.getBoundingClientRect().height;
@@ -83,6 +92,7 @@ function followLateGrowth(slot: Element): void {
     clearTimeout(timer);
     following.delete(slot);
     if (following.size === 0) document.documentElement.style.removeProperty('overflow-anchor');
+    notifyWaitEnded();
   };
   following.set(slot, { check, stop });
   document.documentElement.style.setProperty('overflow-anchor', 'none');
@@ -106,6 +116,7 @@ export function releaseHoldAfterFrames(node: Element | null | undefined): void {
       releaseHold(slot);
       following.get(slot)?.stop();
       slot.setAttribute('data-settled', '');
+      notifyWaitEnded();
     }),
   );
 }
@@ -120,21 +131,46 @@ const failed = new WeakSet<Element>();
  * Adanın kendi parçası inemezse Astro adadan `astro:hydration-error` yayar (kabarcıklanır): yuva o anda
  * bırakılır ve geç gelen ada beklenmez. Beklenseydi kaydırma sabitlemesi bütün sayfada 60 s kapalı
  * kalırdı. (Görünümün parçası inemezse ada hata iletisini kendisi gösterir ve yuvayı bırakır.)
+ *
+ * Hata dinleyicisi, adası gelebilecek yuva kalmayınca kalkar: her yuva yerleşmiş ya da inememişse,
+ * süre dolduktan sonra da geç gelen adaların gözlemi bitince. Süre sayacı da o anda durur.
  */
 export function releaseHoldsLater(root: ParentNode & EventTarget = document): void {
-  root.addEventListener('astro:hydration-error', (event) => {
-    const slot = (event.target as Element | null)?.closest?.('[data-hold]');
-    if (!slot) return;
-    failed.add(slot);
-    releaseHold(slot);
-    following.get(slot)?.stop();
+  const listening = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  const waiting = (slot: Element): boolean =>
+    timedOut ? following.has(slot) : !slot.hasAttribute('data-settled') && !failed.has(slot);
+  const stopIfDone = (): void => {
+    if ([...root.querySelectorAll('[data-hold]')].some(waiting)) return;
+    listening.abort();
+  };
+  waitEnded.add(stopIfDone);
+  listening.signal.addEventListener('abort', () => {
+    waitEnded.delete(stopIfDone);
+    clearTimeout(timer);
   });
-  setTimeout(() => {
+
+  root.addEventListener(
+    'astro:hydration-error',
+    (event) => {
+      const slot = (event.target as Element | null)?.closest?.('[data-hold]');
+      if (!slot) return;
+      failed.add(slot);
+      releaseHold(slot);
+      following.get(slot)?.stop();
+      stopIfDone();
+    },
+    { signal: listening.signal },
+  );
+  timer = setTimeout(() => {
+    timedOut = true;
     for (const slot of root.querySelectorAll('[data-hold]')) {
       const late = !slot.hasAttribute('data-settled') && !failed.has(slot);
       releaseHold(slot);
       if (late) followLateGrowth(slot);
     }
+    stopIfDone();
   }, HOLD_TIMEOUT_MS);
 }
 
@@ -157,12 +193,19 @@ export function skipLateRestore(): void {
   if (window.scrollY <= 0 || !isHeld() || !('scrollRestoration' in history)) return;
   if (history.scrollRestoration !== 'auto') return;
   history.scrollRestoration = 'manual';
+  // Ayar hangi yoldan dönerse dönsün (yükleme bitti ya da sayfa bırakıldı) iki dinleyici de kalkar.
+  const listening = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const restore = (): void => {
+    listening.abort();
+    clearTimeout(timer);
     history.scrollRestoration = 'auto';
   };
-  addEventListener('pagehide', restore, { once: true });
+  addEventListener('pagehide', restore, { once: true, signal: listening.signal });
   // Tarayıcının yükleme sonundaki geri yüklemesi `load` olayının görevinde gelir; ayar ondan sonra döner.
-  const afterLoad = (): void => void setTimeout(restore, 0);
+  const afterLoad = (): void => {
+    timer = setTimeout(restore, 0);
+  };
   if (document.readyState === 'complete') afterLoad();
-  else addEventListener('load', afterLoad, { once: true });
+  else addEventListener('load', afterLoad, { once: true, signal: listening.signal });
 }
