@@ -31,6 +31,11 @@ for (const concept of CONCEPTS) {
     const labels = await page.locator('.controls .field:has(input[type="range"]) label').allInnerTexts();
     for (const name of concept.sliders) expect(labels.some((label) => name.test(label)), String(name)).toBe(true);
 
+    // Lejant çizimin hangi yoldan geçtiğini gösterir (sayfa düzeyindeki seçenek görünüme ulaştı mı).
+    const legend = (await page.locator('.lab [data-sim-key] > li').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim());
+    expect(legend).toHaveLength(concept.legend.length);
+    concept.legend.forEach((item, i) => expect(legend[i], String(item)).toMatch(item));
+
     await expect(page.locator(`[data-live="${concept.liveProbe}"]`).first()).toBeVisible();
     await expect(quizOf(page).locator('.items > li')).toHaveCount(concept.quiz.total);
     await openDoors(page);

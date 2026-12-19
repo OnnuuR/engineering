@@ -63,6 +63,11 @@ export interface ConceptFixture {
   lede: { forbidden: readonly string[]; asks: string };
   /** Elle yazılmış metinde bağlanmış olması beklenen birimler */
   units: RegExp;
+  /**
+   * Çizimin lejantı, sırasıyla. Sayfa düzeyindeki çizim seçeneği (`sim.view`) lejantı değiştirir:
+   * seçenek şablondan görünüme ulaşmazsa sayfa sessizce öbür çizime döner, bunu lejant gösterir.
+   */
+  legend: readonly RegExp[];
 }
 
 /** Küçük arayüz durumunun (tahmin, görevler, quiz sonucu) localStorage anahtarı */
@@ -336,6 +341,7 @@ export const BERNOULLI: ConceptFixture = {
   // Kapının üç seçeneği ve doğru cevabın metinlerdeki eş anlamlısı.
   lede: { forbidden: ['artar', 'azalır', 'değişmez', 'düşer'], asks: 'basıncına ne olur?' },
   units: /\d (?:kPa|Pa|m\/s)/,
+  legend: [/^mavi: statik basınç/, /^turuncu: hız ve dinamik basınç$/, /^taralı: atmosfer basıncının altı/, /^gri taralı: kalıcı kayıp$/],
 };
 
 export const HIDROSTATIK: ConceptFixture = {
@@ -403,6 +409,7 @@ export const HIDROSTATIK: ConceptFixture = {
   // Kapının cevabını ele veren özellikler: ağırlık, miktar, şekil, yükseklik, derinlik, kalınlık.
   lede: { forbidden: ['ağırlı', 'miktar', 'şekl', 'şekil', 'yüksek', 'derin', 'kalın'], asks: 'aynı kısa bağıntı' },
   units: /\d\u202f(?:m²|m³|m|kN|kPa|atm|bar|mm|ton)(?!\p{L})/u,
+  legend: [/^mavi: basınç/, /^yeşil: derinlik h/, /^F: sıvının tabana/, /^W: sıvının ağırlığı/, /^taralı: tavanın ya da basamağın/],
 };
 
 export const SUREKLILIK: ConceptFixture = {
@@ -461,6 +468,7 @@ export const SUREKLILIK: ConceptFixture = {
   // Doğru cevabın sözcükleri: debi aynı kalır, su dört kat hızlanır.
   lede: { forbidden: ['aynı', 'eşit', 'değiş', 'korun', 'hızlan', 'dört'], asks: 'ne kadar su geçer' },
   units: /\d\u202f(?:cm²|m²|m³\/s|m\/s|L\/s|litre|mm|cm)(?!\p{L})/u,
+  legend: [/^dilim: her biri/, /^işaretli dilim:/, /^izler ve oklar: hız/, /^Çizimde borunun yüksekliği kesit alanıyla orantılıdır/],
 };
 
 export const UC_BASINC: ConceptFixture = {
@@ -520,6 +528,12 @@ export const UC_BASINC: ConceptFixture = {
   // Kapının doğru cevabı ve iki yanlış seçeneğin yeri: aynı, eşit, yüksek; boğaz.
   lede: { forbidden: ['aynı', 'eşit', 'yüksek', 'boğaz'], asks: 'neyi okur' },
   units: /\d\u202f(?:kPa|Pa|m\/s|cm²|cm|m)(?!\p{L})/u,
+  // Ölçme tüpleri (`sim.view.probes`): sütunlu çizimin lejantı yerine tüplerin üç maddesi.
+  legend: [
+    /^sol tüp, çeperdeki delik: statik basınç p$/,
+    /^sağ tüp, akışa bakan uç: durma basıncı p₀; turuncu kısım ½ρv²$/,
+    /^boş sol tüp: basınç atmosferin altında$/,
+  ],
 };
 
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */
