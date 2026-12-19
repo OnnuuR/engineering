@@ -68,6 +68,11 @@ export interface ConceptFixture {
    * seçenek şablondan görünüme ulaşmazsa sayfa sessizce öbür çizime döner, bunu lejant gösterir.
    */
   legend: readonly RegExp[];
+  /**
+   * Laboratuvardaki ilk tablonun son satırının başlığı. Ölçme tüplü sayfada son satır "Durma basıncı p₀",
+   * Bernoulli'de "Toplam"dır; seçenek tabloya ulaşmazsa ya da ad geri dönerse fikstür testi kırılır.
+   */
+  tableEnd: string;
 }
 
 /** Küçük arayüz durumunun (tahmin, görevler, quiz sonucu) localStorage anahtarı */
@@ -342,6 +347,7 @@ export const BERNOULLI: ConceptFixture = {
   lede: { forbidden: ['artar', 'azalır', 'değişmez', 'düşer'], asks: 'basıncına ne olur?' },
   units: /\d (?:kPa|Pa|m\/s)/,
   legend: [/^mavi: statik basınç/, /^turuncu: hız ve dinamik basınç$/, /^taralı: atmosfer basıncının altı/, /^gri taralı: kalıcı kayıp$/],
+  tableEnd: 'Toplam',
 };
 
 export const HIDROSTATIK: ConceptFixture = {
@@ -410,6 +416,7 @@ export const HIDROSTATIK: ConceptFixture = {
   lede: { forbidden: ['ağırlı', 'miktar', 'şekl', 'şekil', 'yüksek', 'derin', 'kalın'], asks: 'aynı kısa bağıntı' },
   units: /\d\u202f(?:m²|m³|m|kN|kPa|atm|bar|mm|ton)(?!\p{L})/u,
   legend: [/^mavi: basınç/, /^yeşil: derinlik h/, /^F: sıvının tabana/, /^W: sıvının ağırlığı/, /^taralı: tavanın ya da basamağın/],
+  tableEnd: 'Taban',
 };
 
 export const SUREKLILIK: ConceptFixture = {
@@ -469,6 +476,7 @@ export const SUREKLILIK: ConceptFixture = {
   lede: { forbidden: ['aynı', 'eşit', 'değiş', 'korun', 'hızlan', 'dört'], asks: 'ne kadar su geçer' },
   units: /\d\u202f(?:cm²|m²|m³\/s|m\/s|L\/s|litre|mm|cm)(?!\p{L})/u,
   legend: [/^dilim: her biri/, /^işaretli dilim:/, /^izler ve oklar: hız/, /^Çizimde borunun yüksekliği kesit alanıyla orantılıdır/],
+  tableEnd: 'Debi Q = A·v',
 };
 
 export const UC_BASINC: ConceptFixture = {
@@ -534,6 +542,7 @@ export const UC_BASINC: ConceptFixture = {
     /^sağ tüp, akışa bakan uç: durma basıncı p₀; turuncu kısım ½ρv²$/,
     /^boş sol tüp: basınç atmosferin altında$/,
   ],
+  tableEnd: 'Durma basıncı p₀',
 };
 
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */

@@ -35,6 +35,8 @@ for (const concept of CONCEPTS) {
     const legend = (await page.locator('.lab [data-sim-key] > li').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim());
     expect(legend).toHaveLength(concept.legend.length);
     concept.legend.forEach((item, i) => expect(legend[i], String(item)).toMatch(item));
+    // Tablonun son satırının adı da seçeneğe bağlıdır (üç basınç sayfasında durma basıncı).
+    await expect(page.locator('.lab table').first().locator('tr').last().locator('th').first()).toHaveText(concept.tableEnd);
 
     await expect(page.locator(`[data-live="${concept.liveProbe}"]`).first()).toBeVisible();
     await expect(quizOf(page).locator('.items > li')).toHaveCount(concept.quiz.total);
