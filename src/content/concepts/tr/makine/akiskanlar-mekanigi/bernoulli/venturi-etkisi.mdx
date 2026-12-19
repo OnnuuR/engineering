@@ -1,0 +1,234 @@
+---
+canonical_id: me.fluid-mechanics.bernoulli.venturi-effect
+short_id: Vn5mTr8q
+title: Venturi Etkisi ve Venturimetre
+seo_title: "Venturimetre: Basınç Farkından Debi Nasıl Okunur?"
+description: >-
+  Venturimetre nasıl çalışır, basınç farkı debiyle nasıl değişir? Etkileşimli fark basınç göstergesi,
+  çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
+hook: >-
+  Borudan ne kadar su geçtiğini, akışa hiçbir şey sokmadan ölçebilir misin? Venturimetre bunu
+  çepere açılmış iki delikle yapar.
+topic: makine/akiskanlar-mekanigi/bernoulli
+tier: B
+level: 2
+requires:
+  - me.fluid-mechanics.kinematics.continuity
+  - me.fluid-mechanics.bernoulli.bernoulli-equation
+  - me.fluid-mechanics.bernoulli.three-pressures
+
+predict:
+  prompt: >-
+    Bir venturimetrenin girişteki ve boğazdaki çeper delikleri bir fark basınç göstergesine bağlı;
+    suyun debisi Q iken gösterge 30 kPa okuyor. Debi 2Q olursa gösterge ne okur?
+  options:
+    - id: iki-kat
+      label: İki katını
+      misconception: flow-proportional-dp
+      feedback: >-
+        Fark doğrusal büyümez: iki kesitte de hız iki katına çıkar, fark hızların karesiyle büyür: 120 kPa.
+    - id: dort-kat
+      label: Dört katını
+      correct: true
+      feedback: >-
+        Debi iki katına çıkınca iki kesitte de hız iki katına çıkar; fark ½ρ(v₂² − v₁²) dört katına çıkar:
+        120 kPa.
+    - id: bilinmez
+      label: Hattın basıncı bilinmeden söylenemez
+      misconception: dp-needs-line-pressure
+      feedback: >-
+        Hattın basıncı iki deliğe de aynı biner ve farkta sadeleşir; fark yalnızca debiye bağlıdır: 120 kPa.
+
+sim:
+  component: venturi
+  defaults: { fluid: water, v1: 2, a2: 12.5, p1: 200000, loss: false }
+  # Ölçerin geometrisi sabittir (sim.view.meter: akışkan ve boğaz kontrol olamaz). Tek kontrol giriş
+  # hızı, yani debi. Hattın basıncı kontrol değildir; hazır ayar onu 400 kPa'ya çıkarabilir. Varsayılan
+  # 200 kPa ve 400 kPa ile, kayıp açık da kapalı da, boğaz hiçbir hızda kavitasyona girmez (derleme testi).
+  primary: [v1]
+  secondary: []
+  view: { meter: true }
+  # Gösteri hiçbir görevin hedef durumunda bitmemeli (doğrulayıcı denetler).
+  demo: { param: v1, to: 4, durationMs: 2600 }
+  presets:
+    - id: yarim-debi
+      label: Yarım debi
+      description: "Debi 5 L/s, fark 7,5 kPa: debi yarıya inince fark dörtte bire iner."
+      values: { fluid: water, v1: 1, a2: 12.5, p1: 200000, loss: false }
+    - id: hat-basinci
+      label: Hat basıncı iki katı
+      description: >-
+        Debi 20 L/s, hattın basıncı 400 kPa. Tabloda giriş 400 kPa, boğaz 280 kPa; ibre yine 120 kPa
+        okur, çünkü hattın basıncı farkta sadeleşir.
+      values: { fluid: water, v1: 4, a2: 12.5, p1: 400000, loss: false }
+    - id: kayipli-olcer
+      label: Kayıplı ölçer
+      description: >-
+        Debi 20 L/s, fark 120 kPa. Model kalıcı kaybı farkın %10'u sayar: çıkışta basınç girişten
+        yalnızca 12 kPa düşük.
+      values: { fluid: water, v1: 4, a2: 12.5, p1: 200000, loss: true }
+  challenges:
+    - id: fark-iki-kat
+      goal: "Gösterge farkını iki katına çıkar: yaklaşık 60 kPa."
+      short: Δp ≈ 60 kPa
+      hint: "Debi √2 ≈ 1,41 katına çıkmalı."
+      # 55-65 kPa: v₁ 2,8 (58,8 kPa) ve 2,9 (63,1 kPa) tamamlar; fark kayıptan ve hattın basıncından bağımsızdır.
+      conditions:
+        - { quantity: deltaP, op: gte, value: 55000 }
+        - { quantity: deltaP, op: lte, value: 65000 }
+      success: Fark yaklaşık iki katına çıktı; debi ise yalnızca yaklaşık 1,4 katına.
+      unlocks: venturimetre
+    - id: kucuk-debi
+      goal: "Debiyi en büyük değerin yaklaşık onda birine indir: Q ≈ 3 L/s."
+      short: Q ≈ 3 L/s
+      hint: "Q = A₁v₁ ve A₁ = 50 cm²."
+      # 2,5-3,5 L/s: v₁ 0,5, 0,6 ve 0,7 tamamlar.
+      conditions:
+        - { quantity: q, op: gte, value: 2.5 }
+        - { quantity: q, op: lte, value: 3.5 }
+      success: >-
+        Debi en büyüğün onda biri dolayında, fark ise tam ölçeğin yaklaşık yüzde biri: ibre neredeyse
+        kıpırdamıyor.
+
+formulas:
+  - id: venturimeter
+    label: Venturimetre bağıntısı (ideal)
+    latex: 'Q = A_2 \sqrt{\frac{2\,\st{\Delta p}}{\rho\,\left(1 - (A_2/A_1)^2\right)}}'
+    note: Δp = p₁ − p₂. Gerçek ölçerde sağ taraf bir boşaltma katsayısıyla çarpılır.
+  - id: square
+    label: Kare yasası
+    latex: '\Delta p \propto Q^2'
+    depth: true
+    note: Ölçer değişmiyorsa fark debinin karesiyle büyür.
+
+assumptions:
+  - Daimi, sıkıştırılamaz ve sürtünmesiz akış girişten boğaza kadar
+  - Akış kesit boyunca düzgün (tek boyutlu model)
+  - Yatay ölçer; iki delik aynı yükseklikte
+  - Çeper delikleri küçüktür ve statik basıncı okur
+  - Kalıcı kayıp yalnızca boğazdan sonraki genişleyen bölümde oluşur; model onu farkın sabit bir kesri sayar
+
+derivation:
+  - title: "Süreklilik: boğazdaki hız"
+    latex: 'v_2 = v_1 \,\frac{A_1}{A_2}'
+    text: Aynı debi iki kesitten geçer; boğazda hız alan oranı kadar büyür.
+  - title: "Bernoulli: fark iki hıza bağlı"
+    latex: '\Delta p = \tfrac{1}{2}\rho\,(v_2^2 - v_1^2) = \tfrac{1}{2}\rho\, v_1^2 \left[(A_1/A_2)^2 - 1\right]'
+    text: >-
+      Hattın basıncı iki tarafta da vardır ve sadeleşir. Farkı boğazdaki hız tek başına belirlemez:
+      iki dinamik basıncın farkıdır.
+  - title: Debi için çöz
+    latex: 'Q = A_1 v_1 = A_2 \sqrt{\frac{2\,\Delta p}{\rho\,\left(1 - (A_2/A_1)^2\right)}}'
+    text: Ölçerin iki kesiti ve akışkanın yoğunluğu biliniyorsa farktan debi bulunur.
+
+breaks:
+  - condition: Boğazda basınç buhar basıncına inerse (kavitasyon)
+    why: >-
+      Hattın basıncı düşükken boğazdaki basınç suyun buhar basıncına inebilir; su orada kaynar ve fark
+      artık debiyi vermez. Bu sayfada hattın basıncı yüksek seçildiği için olmaz; Bernoulli sayfasında suyla
+      boğazı daraltarak görebilirsin.
+  - condition: Gerçek akışkan
+    why: >-
+      Sürtünme ve hız profili yüzünden gerçek debi ideal bağıntının verdiğinden biraz küçüktür. Bağıntı bir
+      boşaltma katsayısıyla düzeltilir; değeri ölçerin standardından ya da kalibrasyondan alınır. Bu modelde yoktur.
+  - condition: Gaz hızlıysa (Ma > 0,3)
+    why: Gaz boğazda genleşir; yoğunluk sabit değildir ve sıkıştırılabilir akış düzeltmesi gerekir.
+  - condition: Girişte akış bozuksa
+    why: >-
+      Hemen önündeki dirsek ya da vana hız profilini bozar; ölçerin önünde yeterince uzun düz boru gerekir.
+  - condition: Boğaz atmosferin altına inerse
+    why: >-
+      Fark göstergesi kapalı bir ölçer olduğu için okumaya devam eder, ama bağlantılar sızdırırsa boğaz
+      deliğinden hava emilir ve okuma bozulur.
+
+applications:
+  - id: venturimetre
+    title: Su hatlarında debi ölçümü
+    verdict: genuine
+    description: >-
+      Büyük çaplı su hatlarında kullanılır. Hareketli parçası yoktur; boğazdan sonraki genişleyen bölüm
+      basıncın çoğunu geri kazandırır, ölçer pompaya az yük bindirir.
+  - id: gubre
+    title: Gübre enjektörü
+    verdict: genuine
+    description: >-
+      Sulama hattına takılan bir Venturi parçası, depodaki gübre çözeltisini boğaza açılan bir koldan hatta
+      katar. Giriş ile çıkış arasında bir basınç farkı olmadan emmez: genişleyen bölümde basıncın bir kısmı
+      kalıcı olarak kaybolur.
+  - id: karburator
+    title: Karbüratör
+    verdict: genuine
+    description: >-
+      Boğazdan hava geçer ve basıncı atmosferin altına iner. Şamandıra haznesindeki yakıtın yüzeyi boğaza
+      açılan memenin biraz altında tutulur; vakum bu küçük yüksekliği aşınca yakıt havaya karışır. Hava
+      debisi arttıkça fark da büyür.
+  - id: venturi-maskesi
+    title: '"Venturi" oksijen maskesi'
+    verdict: misattributed
+    description: >-
+      Adı Venturi'dir ama oda havasını çeken şey boğazdaki düşük basınç değil, dar bir memeden çıkan oksijen
+      jetinin çevresindeki havayı sürüklemesidir (jet karışımı).
+  - id: sprey
+    title: Tetikli sprey şişesi
+    verdict: misattributed
+    description: >-
+      Sık sık Venturi örneği diye gösterilir. Sıvıyı yukarı çeken bir piston pompadır; tetiğe her basışta
+      pompa sıvıyı memeden iter.
+
+misconceptions:
+  - flow-proportional-dp
+  - dp-needs-line-pressure
+  - meter-reading-is-loss
+
+worked:
+  title: "Çözümlü örnek: göstergeden debiye"
+  intro: Simülasyondaki ölçerin okumasından debiyi geri hesaplayalım.
+  steps:
+    - title: Verilenler
+      text: "ρ = {{rho}}, A₁ = {{a1}}, A₂ = {{a2}}, göstergenin okuduğu fark Δp = {{deltaP}}."
+    - title: Alan oranı
+      latex: 'A_1/A_2'
+      text: "A₁/A₂ = {{areaRatio}}"
+    - title: Girişteki hız
+      latex: 'v_1 = \sqrt{\frac{2\,\Delta p}{\rho\left[(A_1/A_2)^2 - 1\right]}}'
+      text: "v₁ = {{v1}}"
+    - title: Debi
+      latex: 'Q = A_1 v_1'
+      text: "Q = {{q}}"
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Aynı venturimetre: giriş kesiti 50 cm², boğaz 12,5 cm², akışkan su. Fark basınç göstergesi 67,5 kPa
+      okuyor. Sürtünme yok. Girişteki hızı ve debiyi bul.
+    given: { fluid: water, v1: 3, a2: 12.5, p1: 200000, loss: false }
+    fields:
+      - id: v1
+        label: Girişteki hız v₁
+        unit: m/s
+        quantity: v1
+        hint: "Δp = ½ρv₁²[(A₁/A₂)² − 1]; A₁/A₂ = 4."
+      - id: q
+        label: Debi Q
+        unit: L/s
+        quantity: q
+        hint: "Q = A₁v₁; 50 cm² = 0,005 m², 1 m³/s = 1000 L/s."
+
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Debi ölçerler (akış ölçümü) bölümü."
+  - title: "White, F. M. Fluid Mechanics. Flowmeters (Bernoulli obstruction meters) section."
+    lang: en
+  - title: "ISO 5167-4: Venturi tüpleri"
+    note: kalıcı basınç kaybı ve boşaltma katsayısı için
+status: review
+reviewedBy: []
+updated: 2026-12-19
+version: 1
+---
+
+Venturimetre, ortası daralan kısa bir boru parçasıdır. Girişteki ve boğazdaki çeper delikleri tek bir göstergeye bağlanır. Gösterge iki basıncı değil, farklarını okur: şu an <Canli id="deltaP" />. Bilinmeyen debi bu sayıdan bulunur.
+
+Süreklilik boğazdaki hızı girişteki hıza, Bernoulli de farkı iki hıza bağlar: $\Delta p = \tfrac{1}{2}\rho(v_2^2 - v_1^2)$. Hattın basıncı iki deliğe de aynı biner ve farkta sadeleşir. Okunan fark şu an <Canli id="q" /> debi verir.
+
+İki hız da debiyle orantılı olduğu için fark debinin karesiyle büyür: debi iki katına çıkınca fark dört katına çıkar. Dış halkadaki debi bölmeleri bu yüzden başta sıkışıktır; kesikli ibre debinin yarısındaki farkı gösterir. Küçük debide gösterge neredeyse kördür.
+
+Bu fark ölçerin akıştan aldığı basınç değildir: boğazdan sonra boru yavaşça genişler ve basıncın çoğu geri gelir. "Kayıplı ölçer" ayarında kırmızı işaret, geri gelmeyen kısmı aynı ölçekte gösterir.

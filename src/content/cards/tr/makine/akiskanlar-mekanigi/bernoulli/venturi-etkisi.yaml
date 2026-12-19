@@ -1,0 +1,69 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Venturimetre debiyi tek sayıdan okur: girişteki ve boğazdaki çeper deliklerinin basınç farkından. Hattın basıncı farkta sadeleşir."
+  - id: s2
+    kind: scaling
+    text: "Fark debinin karesiyle büyür: debi iki katına çıkınca fark dört katına çıkar. Küçük debide gösterge neredeyse kördür."
+  - id: s3
+    kind: limit
+    text: "Göstergedeki fark kayıp değildir: boğazdan sonra genişleyen bölümde basıncın çoğu geri gelir."
+flashcards:
+  - id: f1
+    front: Venturimetre debiyi neyi ölçerek bulur?
+    back: "Girişteki ve boğazdaki çeper deliklerinin basınç farkını: Q = A₂√(2Δp / (ρ(1 − (A₂/A₁)²)))."
+  - id: f2
+    front: Debi yarıya inerse venturimetrenin farkı ne olur?
+    back: "Dörtte bire iner: fark debinin karesiyle büyür."
+  - id: f3
+    front: Venturimetrenin farkı 4 katına çıktı. Debi kaç katına çıktı?
+    back: "2 katına: debi farkın karekökü gibi değişir."
+  - id: f4
+    front: Venturimetreyi delikli levhadan (orifis) üstün kılan nedir?
+    back: "Boğazdan sonra yavaşça genişleyen bölüm (difüzör): basıncın çoğu geri gelir, kalıcı kayıp farkın küçük bir kesridir."
+  - id: f5
+    front: Venturimetrenin farkı neden hattın basıncına bağlı değildir?
+    back: "Hattın basıncı iki deliğe de aynı biçimde biner ve farkta sadeleşir. Boğaz basıncı buhar basıncına inmedikçe bu böyledir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: Gösterge 30 kPa'dan 270 kPa'ya çıktı. Debi kaç katına çıktı?
+    options:
+      - { id: a, label: "3 katına" }
+      - { id: b, label: "9 katına" }
+      - { id: c, label: "81 katına" }
+    correct: a
+    misconception: flow-proportional-dp
+    explanation: "Fark 9 katına çıktı; debi farkın karekökü gibi değişir: √9 = 3."
+  - id: q2
+    type: choice
+    prompt: Aynı ölçer, aynı debi; hattın basıncı 2 bar'dan 4 bar'a çıkıyor. Fark ne olur?
+    options:
+      - { id: a, label: Değişmez }
+      - { id: b, label: İki katına çıkar }
+      - { id: c, label: Yarıya iner }
+    correct: a
+    misconception: dp-needs-line-pressure
+    explanation: Hattın basıncı iki deliğe de eklenir ve farkta sadeleşir.
+  - id: q3
+    type: choice
+    prompt: Bir venturimetre 120 kPa okuyor. Ölçerden sonra basınç girişe göre ne kadar düşüktür?
+    options:
+      - { id: a, label: "120 kPa'ya yakın" }
+      - { id: b, label: "Farkın küçük bir kesri kadar" }
+      - { id: c, label: Çıkışta basınç girişten yüksektir }
+    correct: b
+    misconception: meter-reading-is-loss
+    explanation: Düşüş geçicidir; genişleyen bölümde su yavaşlarken basıncın çoğu geri gelir.
+  - id: q4
+    type: choice
+    prompt: Aynı debide boğazı daha dar bir ölçer seçilirse ne olur?
+    options:
+      - { id: a, label: "Fark da kayıp da büyür" }
+      - { id: b, label: "Fark büyür, kayıp küçülür" }
+      - { id: c, label: "Fark değişmez, kayıp büyür" }
+    correct: a
+    explanation: >-
+      Farkı boğazdaki hız tek başına belirlemez; iki dinamik basıncın farkıdır, ½ρ(v₂² − v₁²). Aynı debide
+      v₁ aynı kalır, v₂ büyür: fark büyür, kayıp da farkla birlikte büyür.
+selfExplainPrompt: Fark neden debinin karesiyle büyüyor? Kendi kelimelerinle yaz.

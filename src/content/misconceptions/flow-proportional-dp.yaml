@@ -1,0 +1,8 @@
+title: Fark debiyle doğru orantılıdır
+claim: Venturimetrede debi iki katına çıkarsa göstergedeki basınç farkı da iki katına çıkar.
+whyWrong: >-
+  Debi iki katına çıkınca girişte de boğazda da hız iki katına çıkar. Fark iki hızın karelerinin
+  farkıyla, ½ρ(v₂² − v₁²), büyür; hızlar iki katına çıkınca bu fark dört katına çıkar.
+correct: Fark debinin karesiyle büyür; debi farkın karekökü gibi değişir.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Debi ölçerler (akış ölçümü) bölümü."

@@ -1,0 +1,8 @@
+title: Farkı bilmek yetmez, hattın basıncı da gerekir
+claim: Venturimetrenin okuduğu farktan debiyi bulmak için girişteki basıncı da bilmek gerekir.
+whyWrong: >-
+  Hattın basıncı iki deliğe de aynı biçimde biner ve farkta sadeleşir. Fark yalnızca hızlara, yani
+  debiye ve ölçerin kesitlerine bağlıdır. Boğaz basıncı buhar basıncına inmedikçe bu böyledir.
+correct: Debiyi fark, akışkanın yoğunluğu ve iki kesit alanı verir; hattın basıncı gerekmez.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Debi ölçerler (akış ölçümü) bölümü."

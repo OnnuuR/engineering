@@ -1,0 +1,9 @@
+title: Göstergedeki fark, ölçerin akışa maliyetidir
+claim: Venturimetre 120 kPa okuyorsa akış, ölçerden geçerken 120 kPa basınç kaybeder.
+whyWrong: >-
+  Boğazdaki düşüş geçicidir: su boğazda hızlanırken basınç düşer, sonraki genişleyen bölümde
+  (difüzör) yavaşlarken basıncın çoğu geri gelir. Kalıcı kayıp farkın yalnızca küçük bir kesridir.
+correct: Göstergedeki fark ölçümün sinyalidir; kalıcı kayıp ondan çok küçüktür. Difüzörsüz delikli levhada bu kesir çok daha büyüktür.
+sources:
+  - title: "ISO 5167-4: Venturi tüpleri"
+    note: kalıcı basınç kaybı aralığı için
