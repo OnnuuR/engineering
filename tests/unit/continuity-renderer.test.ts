@@ -109,7 +109,8 @@ describe('dilimler', () => {
     }
     expect(checked).toBeGreaterThan(100_000);
     expect(worst).toBeLessThan(0.01);
-  });
+    // Tek başına 1 s sürer; yüklü makinede (yanında uçtan uca koşu) 5 s'lik varsayılanı aşabiliyordu.
+  }, 30_000);
 
   it('dilimin boyu kesitle ters orantılıdır: orta bölümdeki boy / girişteki boy = A₁/A₂', () => {
     const p = CONTINUITY_PROFILE;
@@ -669,7 +670,8 @@ describe('sabit iki dilim', () => {
     // Sayfanın dört genişliğinde, DejaVu Sans ölçüsüyle iki etiket her A₂'de yerini bulur.
     const atPage = missing.filter((line) => Object.values(PAGE_WIDTHS).some((w) => line.startsWith(`${w} px, ${DEJAVU_ADVANCE.toFixed(1)},`)));
     expect(atPage).toEqual([]);
-  });
+    // Tek başına 1 s sürer; yüklü makinede 5 s'lik varsayılanı aşmasın.
+  }, 30_000);
 
   it('etiket düştüğünde de iki çerçeve (durağan karede iki dolgu) çizilir', () => {
     // 256 px ve 1,6 kat geniş yazı: bazı A₂'lerde bir etiket yer bulamaz ve düşer.
