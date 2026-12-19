@@ -9,6 +9,7 @@ import {
   STATIONS,
   STATION_FONT,
   STATION_RADIUS,
+  SLOW_MOTION,
   arrowMaxLength,
   arrowSize,
   drawnFlow,
@@ -29,6 +30,11 @@ import {
  * demektir ve bu sayfada basınç yoktur; hiçbir dolgu mavi değildir. Akış izleri ve hız okları,
  * öteki sayfalardaki gibi hızı gösteren turuncudadır. İşaretli dilim ve etiketi `--c-mark`
  * pembesindedir: ne basıncın mavisi ne hızın turuncusu; aynı suyun biçim değiştirdiğini gösterir.
+ *
+ * Sabit iki dilim (`referenceSlices`): durağan karedeki iki işaretli dilim, girişte kısa ve kalın,
+ * orta bölümde uzun ve ince. Akarken yerlerinde dolgusuz pembe çerçeve olarak kalırlar ve
+ * "0,2 L" etiketleri onlarındır; akan işaretli dilimlerin etiketi yoktur ve çerçeveden geçerken
+ * onu tam doldururlar. Böylece hareketli görünüme kısa bir bakış da aynı hacmin iki biçimini gösterir.
  */
 
 export { readTheme, type Theme } from '../shared/canvas';
@@ -161,7 +167,7 @@ function pipePath(layout: Layout, a2: number): Path2D {
 
 export interface SlicePolygon {
   parity: 0 | 1;
-  /** Vurgu rengiyle çizilen dilim (bkz. `MARK_EVERY`; durağan karede `stillMarks`) */
+  /** Vurgu rengiyle çizilen dilim (akan dilimlerde bkz. `MARK_EVERY`; `referenceSlices` hep işaretlidir) */
   marked: boolean;
   /** Dilimin borudaki başı ve sonu (0-1) */
   from: number;
@@ -173,17 +179,16 @@ export interface SlicePolygon {
 const coordinate = new VolumeCoordinate();
 
 /**
- * Durağan karede işaretli dilimlerin hedefi (boru boyunun kesri): biri girişte, biri orta bölümde.
- * Giriştekinin etiketi kesit çizgisinin sağında, giriş bölümünün bitişinden önce durur; ortadakinin
- * etiketi kesit çizgisinin solunda, tutamaçtan uzakta.
+ * Sabit iki dilimin hedefi (boru boyunun kesri): biri girişte, biri orta bölümde. Giriştekinin
+ * etiketi kesit çizgisinin sağında, giriş bölümünün bitişinden önce durur; ortadakinin etiketi kesit
+ * çizgisinin solunda, tutamaçtan uzakta.
  */
 export const STILL_MARK_TARGETS = [0.175, 0.41] as const;
 
 /**
- * Durağan karede işaretlenecek iki dilim (`polygons` sırası): girişin düz kısmına tam sığan
- * dilimlerden ortası ilk hedefe en yakın olan ve orta bölümün düz kısmına tam sığanlardan ikinci
- * hedefe en yakın olan. Kare böylece tek başına "aynı hacim, başka biçim" der; işaret dilimin
- * sırasına bağlı değildir (duraklatılan karede de iki işaretli dilim vardır).
+ * Akış başlamadan (`flowed` = 0) borudaki dilimlerden sabit iki dilimin sırası (`polygons` sırası):
+ * girişin düz kısmına tam sığan dilimlerden ortası ilk hedefe en yakın olan ve orta bölümün düz
+ * kısmına tam sığanlardan ikinci hedefe en yakın olan.
  */
 export function stillMarks(polygons: readonly Pick<SlicePolygon, 'from' | 'to'>[]): number[] {
   const p = CONTINUITY_PROFILE;
@@ -209,12 +214,12 @@ export function stillMarks(polygons: readonly Pick<SlicePolygon, 'from' | 'to'>[
  * Borudaki dilimlerin çokgenleri. Dilim sınırları hacim koordinatında eşit aralıklıdır; çokgenin
  * duvarları duvarın kendi örnek noktalarından geçer. Boru yüksekliği alanla orantılı olduğundan
  * her tam dilimin çizilen alanı aynıdır, boyu da kesitle ters orantılıdır. Akış durağan çizilirken
- * (`still`) işaretli dilimler `stillMarks` ile seçilir.
+ * (`still`) akan dilimlerin hiçbiri işaretli değildir: kareyi `referenceSlices` işaretler.
  */
 export function slicePolygons(layout: Layout, a2: number, flowed: number, still = false): SlicePolygon[] {
   coordinate.update(flowProfile(a2));
   const volume = coordinate.volume;
-  const polygons = sliceSpans(flowed, volume).map(({ from, to, parity, marked }): SlicePolygon => {
+  return sliceSpans(flowed, volume).map(({ from, to, parity, marked }): SlicePolygon => {
     const xa = from <= 0 ? 0 : coordinate.xOf(from / volume);
     const xb = to >= volume ? 1 : coordinate.xOf(to / volume);
     const inner: number[] = [];
@@ -222,19 +227,55 @@ export function slicePolygons(layout: Layout, a2: number, flowed: number, still 
     const xs = [xa, ...inner, xb];
     const top = xs.map((x): [number, number] => [xToPx(layout, x), layout.centerY - wallHalf(layout, x, a2)]);
     const bottom = xs.map((x): [number, number] => [xToPx(layout, x), layout.centerY + wallHalf(layout, x, a2)]).reverse();
-    return { parity, marked, from: xa, to: xb, points: [...top, ...bottom] };
+    return { parity, marked: marked && !still, from: xa, to: xb, points: [...top, ...bottom] };
   });
-  if (still) {
-    const chosen = new Set(stillMarks(polygons));
-    polygons.forEach((polygon, i) => (polygon.marked = chosen.has(i)));
-  }
-  return polygons;
 }
 
-// ------------------------------------------------------------------ işaretli dilimin etiketi
+/**
+ * Sabit iki dilim: akış başlamadan borudaki dilimlerden biri girişte, biri orta bölümde
+ * (`stillMarks`). Yerleri akışla değişmez, yalnızca orta bölümün kesitiyle. Durağan karede pembe
+ * dolgudur; akarken yalnızca çerçevedir ve akan işaretli dilim her geçişinde onu tam doldurur:
+ * akan dilimlerin sınırları `flowed` bir dilim hacmi kadar ilerledikçe aynı yerlere döner.
+ */
+export function referenceSlices(layout: Layout, a2: number): SlicePolygon[] {
+  const polygons = slicePolygons(layout, a2, 0);
+  return stillMarks(polygons).map((i) => ({ ...(polygons[i] as SlicePolygon), marked: true }));
+}
 
-/** İşaretli dilimin etiketi: bir dilimin hacmi ("0,2 L"). */
+/** Duvar çizgisinin kalınlığı [px] ve sabit dilimin akarken çizilen çerçevesinin kalınlığı. */
+export const WALL_WIDTH = 2.5;
+export const OUTLINE_WIDTH = 2;
+/** Çerçevenin üst ve alt kenarı duvarın iç yüzüne değer, altında kalmaz [px]. */
+export const OUTLINE_INSET = WALL_WIDTH / 2 + OUTLINE_WIDTH / 2;
+
+/**
+ * Akarken çizilen çerçevenin köşeleri: dilimin kendisi, üst ve alt kenarı duvarın kalınlığı kadar
+ * içeride (duvar dilimin kenarının üstüne çizilir; çerçeve orada olsaydı duvarın altında kalırdı).
+ * İki ucu dilimin ucundadır: çerçevenin boyu dilimin boyudur.
+ */
+export function outlinePoints(polygon: Pick<SlicePolygon, 'points'>): Array<[x: number, y: number]> {
+  const half = polygon.points.length / 2;
+  return polygon.points.map(([x, y], i): [number, number] => [x, i < half ? y + OUTLINE_INSET : y - OUTLINE_INSET]);
+}
+
+// ------------------------------------------------------------------ sabit dilimlerin etiketi
+
+/** Sabit dilimlerin etiketi: bir dilimin hacmi ("0,2 L"). */
 export const MARK_TEXT = joinValue({ value: formatNumber(CONTINUITY_SLICE_L, 1), unit: 'L' });
+
+/**
+ * Çizimin altındaki açıklama: renk örneği (görünümün `swatch--<ad>` sınıfı) ve metni. Sayılar modelden
+ * gelir: dilimin hacmi ve ağır çekim. Görünüm listeyi olduğu gibi yazar.
+ */
+export const LEGEND: ReadonlyArray<{ swatch: 'slice' | 'mark' | 'flow' | null; text: string }> = [
+  { swatch: 'slice', text: `dilim: her biri ${MARK_TEXT} su` },
+  { swatch: 'mark', text: `işaretli dilim: hep aynı ${MARK_TEXT}, dar yerde uzun ve ince` },
+  { swatch: 'flow', text: 'izler ve oklar: hız (krem: yavaş, turuncu: hızlı)' },
+  {
+    swatch: null,
+    text: `Çizimde borunun yüksekliği kesit alanıyla orantılıdır: eşit alanlı dilimler eşit hacimdir. Hareket ${SLOW_MOTION} kat yavaşlatılmıştır.`,
+  },
+];
 
 export interface MarkTag extends Box {
   text: string;
@@ -242,6 +283,10 @@ export interface MarkTag extends Box {
   x: number;
   y: number;
   size: number;
+  /** Etiket dilimin içinde (üstünde yer kalmadı): köşeli çizgisi yoktur. */
+  inside: boolean;
+  /** Etiketin ait olduğu sabit dilim (`referenceSlices` sırası); biri düşerse diğerinin sırası kaymaz. */
+  slice: number;
   /** Etiketi dilime bağlayan çizgi: dilimin üst duvarını biraz yukarıdan izler, iki ucunda duvara iner [px] */
   bracket: Array<[x: number, y: number]>;
 }
@@ -250,62 +295,155 @@ export interface MarkTag extends Box {
 const TAG_FONT = { compact: 11, wide: 12 } as const;
 const BRACKET_GAP = 3;
 const TAG_GAP = 1.5;
+/** Etiketin alt kenarı ile altındaki duvarın orta çizgisi arasında en az kalan [px]. */
+export const TAG_WALL_GAP = BRACKET_GAP + TAG_GAP;
 /** Tutamacın görünen çemberi [px] ve etiketle arasında kalan boşluk (bkz. `shared/DragHandle.svelte`). */
-const GRIP_RADIUS = 13;
-const TAG_CLEARANCE = 3;
+export const GRIP_RADIUS = 13;
+export const TAG_CLEARANCE = 3;
+/** Dilimin içine yazılan etiketin çerçeveye uzaklığı [px]. */
+const INSIDE_PAD = 2;
+
+/** Kesitlerin kesikli çizgisinin x'i [px]: çizgi yarım piksele oturur. */
+export function sectionLineX(layout: Layout, station: number): number {
+  return Math.round(xToPx(layout, station)) + 0.5;
+}
+
+/** Bir kutunun x aralığında üst duvarın en yüksek noktası [px, duvarın orta çizgisi]. */
+function wallTopOver(layout: Layout, a2: number, left: number, right: number): number {
+  const span = layout.pipeRight - layout.pipeLeft;
+  let top = Infinity;
+  for (let px = left; ; px = Math.min(right, px + 1)) {
+    const x = Math.min(1, Math.max(0, (px - layout.pipeLeft) / span));
+    top = Math.min(top, layout.centerY - wallHalf(layout, x, a2));
+    if (px >= right) break;
+  }
+  return top;
+}
+
+/** Bir kutunun x aralığında borunun iç yüksekliği: üst duvarın en alçak, alt duvarın en yüksek yeri [px]. */
+function boreOver(layout: Layout, a2: number, left: number, right: number): { top: number; bottom: number } {
+  const span = layout.pipeRight - layout.pipeLeft;
+  let half = Infinity;
+  for (let px = left; ; px = Math.min(right, px + 1)) {
+    half = Math.min(half, wallHalf(layout, Math.min(1, Math.max(0, (px - layout.pipeLeft) / span)), a2));
+    if (px >= right) break;
+  }
+  return { top: layout.centerY - half, bottom: layout.centerY + half };
+}
 
 /**
- * İşaretli dilimlerin etiketleri. Etiket dilimin üst duvarının hemen üstünde, borunun dışında ve
- * dilimin ortasındadır: içeride hız okları ve parçacıklar vardır. Yazı bandına, tuvalin kenarına,
- * tutamaca ya da öteki etikete değecekse veya dilim borunun ucunda kesiliyse etiket çizilmez:
- * vurgu rengi kalır, etiket düşer (akan dilimin etiketi tutamacın altından geçerken bir an
- * kaybolur). Kesitlerin kesikli çizgisi etiketin halesinin altında kalır; durağan karede
- * dilimler çizgilerden uzak seçilir (`STILL_MARK_TARGETS`).
+ * Etiketin kaçması gereken yerler: kesit yazılarının bandı (üstü), tuvalin kenarları, tutamacın
+ * çemberi, kesitlerin kesikli çizgileri, durağan karedeki hız okları ve öteki etiket. Duvar ayrıca,
+ * etiketin bütün genişliği boyunca sınanır (`wallTopOver`).
+ */
+export function tagGuards(layout: Layout, a2: number): { boxes: Box[]; lines: number[] } {
+  const grip = handlePosition(layout, a2);
+  const reach = GRIP_RADIUS + TAG_CLEARANCE;
+  const arrows = arrowShapes(layout, CONTINUITY_A1_CM2 / a2).map(({ tip, length, head }) => ({
+    left: tip - length - TAG_CLEARANCE,
+    right: tip + TAG_CLEARANCE,
+    top: layout.centerY - head - TAG_CLEARANCE,
+    bottom: layout.centerY + head + TAG_CLEARANCE,
+  }));
+  return {
+    boxes: [{ left: grip.x - reach, right: grip.x + reach, top: grip.y - reach, bottom: grip.y + reach }, ...arrows],
+    lines: STATIONS.map((station) => sectionLineX(layout, station)),
+  };
+}
+
+const hits = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/**
+ * Sabit iki dilimin etiketleri. Yerleri yalnızca yerleşime ve orta bölümün kesitine bağlıdır: akışla
+ * kımıldamaz, durağan karede de akarken de aynıdır. Etiket önce dilimin üstünde, borunun dışında
+ * aranır: ortası dilimin üstünde kalmak şartıyla dilimin ortasından iki yana birer piksel kaydırılır;
+ * yüksekliği altında kalan duvarın etiketin bütün genişliğindeki en yüksek noktasından çıkar.
+ * Yazı bandına, tuvalin kenarına, tutamaca, bir kesitin kesikli çizgisine ya da öteki etikete
+ * değmeyen ilk yer seçilir. Üstte yer yoksa etiket dilimin içine, çerçevenin içine sığıyorsa oraya
+ * yazılır (hız oklarına değmeden); o da olmazsa etiket düşer, dilim yine çizilir.
  */
 export function placeMarkTags(
   layout: Layout,
   a2: number,
-  polygons: readonly SlicePolygon[],
+  references: readonly SlicePolygon[],
   text: string,
   measure: Measure,
 ): MarkTag[] {
   const size = layout.compact ? TAG_FONT.compact : TAG_FONT.wide;
   const width = measure(text, true, size);
-  const grip = handlePosition(layout, a2);
-  const reach = GRIP_RADIUS + TAG_CLEARANCE;
-  const gripBox: Box = { left: grip.x - reach, right: grip.x + reach, top: grip.y - reach, bottom: grip.y + reach };
-  const hits = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const { boxes, lines } = tagGuards(layout, a2);
   const tags: MarkTag[] = [];
-  for (const polygon of polygons) {
-    if (!polygon.marked || polygon.from <= 0 || polygon.to >= 1) continue;
+  const clear = (box: Box) =>
+    box.top >= layout.bandBottom &&
+    box.left >= LABEL_EDGE &&
+    box.right <= layout.width - LABEL_EDGE &&
+    !boxes.some((guard) => hits(box, guard)) &&
+    !lines.some((x) => box.left - TAG_CLEARANCE < x && x < box.right + TAG_CLEARANCE) &&
+    !tags.some((tag) => hits(box, tag));
+  for (const [slice, polygon] of references.entries()) {
     const tops = polygon.points.slice(0, polygon.points.length / 2);
-    const left = (tops[0] as [number, number])[0];
-    const right = (tops.at(-1) as [number, number])[0];
-    const bracketY = Math.min(...tops.map(([, y]) => y)) - BRACKET_GAP;
-    const bottom = bracketY - TAG_GAP;
-    const top = bottom - size;
-    const x = (left + right) / 2;
-    const box: Box = { left: x - width / 2, right: x + width / 2, top, bottom };
-    if (top < layout.bandBottom || box.left < LABEL_EDGE || box.right > layout.width - LABEL_EDGE) continue;
-    if (hits(box, gripBox) || tags.some((t) => hits(box, t))) continue;
     const [first, last] = [tops[0] as [number, number], tops.at(-1) as [number, number]];
-    tags.push({
-      text,
-      x,
-      y: bottom - size / 2,
-      size,
-      ...box,
-      bracket: [[left, first[1] - 1], ...tops.map(([px, py]): [number, number] => [px, py - BRACKET_GAP]), [right, last[1] - 1]],
-    });
+    const [left, right] = [first[0], last[0]];
+    const middle = (left + right) / 2;
+    const offsets = [0];
+    for (let d = 1; d <= (right - left) / 2; d++) offsets.push(-d, d);
+    let tag: MarkTag | null = null;
+    for (const offset of offsets) {
+      const x = middle + offset;
+      const [l, r] = [x - width / 2, x + width / 2];
+      const bottom = wallTopOver(layout, a2, Math.min(l, left), Math.max(r, right)) - TAG_WALL_GAP;
+      const box: Box = { left: l, right: r, top: bottom - size, bottom };
+      if (!clear(box)) continue;
+      const bracket: Array<[number, number]> = [[left, first[1] - 1], ...tops.map(([px, py]): [number, number] => [px, py - BRACKET_GAP]), [right, last[1] - 1]];
+      tag = { text, x, y: bottom - size / 2, size, ...box, inside: false, slice, bracket };
+      break;
+    }
+    if (!tag) {
+      // Çerçevenin içi: iki ucun ve üst ile alt kenarın içinde, `INSIDE_PAD` kadar boşlukla.
+      const [l, r] = [middle - width / 2, middle + width / 2];
+      const bore = boreOver(layout, a2, l, r);
+      const box: Box = { left: l, right: r, top: layout.centerY - size / 2, bottom: layout.centerY + size / 2 };
+      const room =
+        l >= left + OUTLINE_WIDTH / 2 + INSIDE_PAD &&
+        r <= right - OUTLINE_WIDTH / 2 - INSIDE_PAD &&
+        box.top >= bore.top + OUTLINE_INSET + OUTLINE_WIDTH / 2 + INSIDE_PAD &&
+        box.bottom <= bore.bottom - OUTLINE_INSET - OUTLINE_WIDTH / 2 - INSIDE_PAD;
+      if (room && clear({ ...box, top: Math.max(box.top, layout.bandBottom) })) {
+        tag = { text, x: middle, y: layout.centerY, size, ...box, inside: true, slice, bracket: [] };
+      }
+    }
+    if (tag) tags.push(tag);
   }
   return tags;
 }
 
-function drawSlices(ctx: CanvasRenderingContext2D, layout: Layout, polygons: readonly SlicePolygon[], theme: Theme): void {
-  const trace = (path: Path2D, points: SlicePolygon['points']) => {
-    points.forEach(([x, y], i) => (i === 0 ? path.moveTo(x, y) : path.lineTo(x, y)));
-    path.closePath();
-  };
+const trace = (path: Path2D, points: SlicePolygon['points']) => {
+  points.forEach(([x, y], i) => (i === 0 ? path.moveTo(x, y) : path.lineTo(x, y)));
+  path.closePath();
+};
+
+/** Pembe dolgu ve çevresinde metin renginde bir çizgi (zorlanmış renklerde de yalnızca renkle ayrılmasın diye). */
+function fillMarked(ctx: CanvasRenderingContext2D, points: SlicePolygon['points'], theme: Theme): void {
+  const path = new Path2D();
+  trace(path, points);
+  ctx.fillStyle = theme.mark;
+  ctx.fill(path);
+  ctx.strokeStyle = theme.text;
+  ctx.lineWidth = 2;
+  ctx.stroke(path);
+}
+
+/**
+ * Dilimler ve akan işaretli dilimler; durağan karede sabit iki dilim de dolu (akarken onların yalnızca
+ * çerçevesi çizilir, bkz. `drawOutlines`).
+ */
+function drawSlices(
+  ctx: CanvasRenderingContext2D,
+  polygons: readonly SlicePolygon[],
+  references: readonly SlicePolygon[],
+  still: boolean,
+  theme: Theme,
+): void {
   for (const tone of [0, 1] as const) {
     const path = new Path2D();
     for (const { parity, marked, points } of polygons) if (parity === tone && !marked) trace(path, points);
@@ -324,18 +462,23 @@ function drawSlices(ctx: CanvasRenderingContext2D, layout: Layout, polygons: rea
   ctx.strokeStyle = withAlpha(theme.text, 0.45);
   ctx.lineWidth = 1;
   ctx.stroke();
-  // İşaretli dilimler: dolgu ve çevresinde metin renginde bir çizgi (zorlanmış renklerde de yalnızca
-  // renkle ayrılmasın diye; duvarın üstündeki yarısı duvarın altında kalır, kenarları görünür).
-  for (const { marked, points } of polygons) {
-    if (!marked) continue;
+  // Duvarın üstündeki yarısı duvarın altında kalır, kenarları görünür.
+  for (const { marked, points } of polygons) if (marked) fillMarked(ctx, points, theme);
+  if (still) for (const { points } of references) fillMarked(ctx, points, theme);
+}
+
+/** Akarken sabit iki dilimin yalnızca çerçevesi: akan işaretli dilimin ve parçacıkların üstünde. */
+function drawOutlines(ctx: CanvasRenderingContext2D, references: readonly SlicePolygon[], theme: Theme): void {
+  ctx.save();
+  ctx.strokeStyle = theme.mark;
+  ctx.lineWidth = OUTLINE_WIDTH;
+  ctx.lineJoin = 'round';
+  for (const reference of references) {
     const path = new Path2D();
-    trace(path, points);
-    ctx.fillStyle = theme.mark;
-    ctx.fill(path);
-    ctx.strokeStyle = theme.text;
-    ctx.lineWidth = 2;
+    trace(path, outlinePoints(reference));
     ctx.stroke(path);
   }
+  ctx.restore();
 }
 
 function drawMarkTags(ctx: CanvasRenderingContext2D, tags: readonly MarkTag[], theme: Theme): void {
@@ -358,7 +501,7 @@ function drawMarkTags(ctx: CanvasRenderingContext2D, tags: readonly MarkTag[], t
 }
 
 function drawWalls(ctx: CanvasRenderingContext2D, layout: Layout, a2: number, theme: Theme): void {
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = WALL_WIDTH;
   ctx.strokeStyle = theme.text;
   ctx.globalAlpha = 0.85;
   // Yalnızca üst ve alt duvar çizilir; giriş ve çıkış ağızları açıktır.
@@ -426,7 +569,7 @@ function drawSectionLines(ctx: CanvasRenderingContext2D, layout: Layout, theme: 
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (const station of STATIONS) {
-    const x = Math.round(xToPx(layout, station)) + 0.5;
+    const x = sectionLineX(layout, station);
     ctx.moveTo(x, layout.bandBottom + 4);
     ctx.lineTo(x, layout.stationY - STATION_RADIUS - 2);
   }
@@ -503,9 +646,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.fill(pipe);
 
   const polygons = slicePolygons(layout, a2, scene.flowed, scene.still);
+  const references = referenceSlices(layout, a2);
   ctx.save();
   ctx.clip(pipe);
-  drawSlices(ctx, layout, polygons, theme);
+  drawSlices(ctx, polygons, references, scene.still, theme);
   const velRatio = quantities.velRatio as number;
   if (scene.still) drawArrows(ctx, layout, velRatio, theme);
   else {
@@ -520,6 +664,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
       fast: parseHex(theme.dynamic),
       lineWidth: layout.compact ? 1.6 : 2,
     });
+    drawOutlines(ctx, references, theme);
   }
   ctx.restore();
 
@@ -529,7 +674,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
     ctx.font = labelFont(bold, size);
     return ctx.measureText(text).width;
   };
-  drawMarkTags(ctx, placeMarkTags(layout, a2, polygons, MARK_TEXT, measure), theme);
+  drawMarkTags(ctx, placeMarkTags(layout, a2, references, MARK_TEXT, measure), theme);
   drawStations(ctx, layout, theme);
   drawLabels(ctx, layout, quantities, theme);
 }

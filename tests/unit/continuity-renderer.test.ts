@@ -6,6 +6,8 @@ import {
   MARK_EVERY,
   SLICE_VOLUME,
   SLOW_MOTION,
+  STATIONS,
+  STATION_RADIUS,
   computeLayout,
   draggedArea,
   drawnFlow,
@@ -13,17 +15,26 @@ import {
   halfHeight,
   handlePosition,
   sliceSpans,
+  wallHalf,
   xToPx,
   type Layout,
 } from '@/components/sims/continuity/geometry';
 import {
   LABEL_GAP,
+  LEGEND,
+  MARK_TEXT,
+  OUTLINE_INSET,
+  OUTLINE_WIDTH,
+  TAG_WALL_GAP,
+  WALL_WIDTH,
   arrowShapes,
   drawScene,
-  MARK_TEXT,
+  outlinePoints,
   placeLabels,
   placeMarkTags,
   readTheme,
+  referenceSlices,
+  sectionLineX,
   slicePolygons,
   stillMarks,
   type Measure,
@@ -436,46 +447,82 @@ describe('işaretli dilim', () => {
     }
   });
 
-  it('işaretli dilimin çizilen alanı öteki dilimlerinkine eşittir (%1 içinde): akarken ve durağan karede', () => {
+  it('akan işaretli dilimin çizilen alanı öteki dilimlerinkine eşittir (%1 içinde); çizilen pembe dolgular bu dilimlerdir', () => {
     let checked = 0;
     for (const layout of [PHONE, WIDE]) {
       const expected = sliceAreaPx(layout);
       for (const a2 of [5, 7.5, 12.5, 20, 33, 40]) {
-        for (const still of [false, true]) {
-          for (let phase = 0; phase < 48; phase++) {
-            const flowed = (phase / 48) * MARK_EVERY * SLICE_VOLUME;
-            const all = slicePolygons(layout, a2, flowed, still);
-            const marked = all.filter((s) => s.marked && s.from > 0 && s.to < 1);
-            for (const slice of marked) {
-              expect(Math.abs(polygonArea(slice.points) / expected - 1), `${layout.width} ${a2} ${still}`).toBeLessThan(0.01);
-              checked += 1;
-            }
-            // Çizilen pembe dolgular bu çokgenlerdir (borunun ucunda kesilenler dahil).
-            if (phase % 12 === 0) {
-              const fills = markFills(draw(layout, { a2 }, still, flowed));
-              expect(fills.map((f) => f.points)).toEqual(all.filter((s) => s.marked).map((s) => s.points));
-            }
+        for (let phase = 0; phase < 48; phase++) {
+          const flowed = (phase / 48) * MARK_EVERY * SLICE_VOLUME;
+          const all = slicePolygons(layout, a2, flowed);
+          for (const slice of all.filter((s) => s.marked && s.from > 0 && s.to < 1)) {
+            expect(Math.abs(polygonArea(slice.points) / expected - 1), `${layout.width} ${a2}`).toBeLessThan(0.01);
+            checked += 1;
+          }
+          // Akarken pembe dolgular yalnızca akan işaretli dilimlerdir (borunun ucunda kesilenler dahil); sabit
+          // dilimler doldurulmaz, çerçevesi çizilir.
+          if (phase % 12 === 0) {
+            const fills = markFills(draw(layout, { a2 }, false, flowed));
+            expect(fills.map((f) => f.points)).toEqual(all.filter((s) => s.marked).map((s) => s.points));
           }
         }
       }
     }
-    expect(checked).toBeGreaterThan(1000);
+    expect(checked).toBeGreaterThan(400);
   });
 
-  it('durağan karede tam iki işaretli dilim: biri girişin düz kısmında, biri orta bölümün; boyları oranı A₁/A₂', () => {
-    for (const layout of [layoutFor(256), PHONE, WIDE, layoutFor(1400)]) {
-      for (const a2 of AREAS) {
+  it('durağan karede akan dilimlerin hiçbiri işaretli değildir; pembe dolgu yalnızca sabit iki dilimdir, duraklatılan karede de', () => {
+    for (const layout of [PHONE, WIDE]) {
+      for (const a2 of [5, 20, 40]) {
         for (const flowed of [0, 0.37, 1.234, 5 * SLICE_VOLUME + 0.01]) {
-          const marked = slicePolygons(layout, a2, flowed, true).filter((s) => s.marked);
-          const where = `${layout.width} px, A₂ = ${a2}, ${flowed}`;
-          expect(marked, where).toHaveLength(2);
-          const [inlet, middle] = marked as [SliceLike, SliceLike];
-          expect(inside(inlet, 0, p.convergeStart), where).toBe(true);
-          expect(inside(middle, p.middleStart, p.middleEnd), where).toBe(true);
-          const length = (s: SliceLike) => xToPx(layout, s.to) - xToPx(layout, s.from);
-          expect(length(middle) / length(inlet), where).toBeCloseTo(CONTINUITY_A1_CM2 / a2, 2);
-          expect(Math.abs(polygonArea(middle.points) / polygonArea(inlet.points) - 1), where).toBeLessThan(0.01);
+          expect(slicePolygons(layout, a2, flowed, true).filter((s) => s.marked), `${a2} ${flowed}`).toEqual([]);
+          const fills = markFills(draw(layout, { a2 }, true, flowed));
+          expect(fills.map((f) => f.points), `${layout.width} ${a2} ${flowed}`).toEqual(referenceSlices(layout, a2).map((s) => s.points));
         }
+      }
+    }
+  });
+});
+
+/**
+ * Sayfanın dört genişliğinde (320, 390, 768 ve 1280 px'lik pencere) görünümün ölçtüğü çizim alanı
+ * genişliği [px]: tarayıcıda ölçüldü (`.stage canvas` öğesinin `clientWidth`'i).
+ */
+const PAGE_WIDTHS: Readonly<Record<number, number>> = { 320: 260, 390: 330, 768: 700, 1280: 840 };
+
+describe('sabit iki dilim', () => {
+  beforeEach(() => vi.stubGlobal('Path2D', RecordedPath));
+  afterEach(() => vi.unstubAllGlobals());
+
+  const p = CONTINUITY_PROFILE;
+  const inside = (s: { from: number; to: number }, from: number, to: number) => s.from >= from - 1e-9 && s.to <= to + 1e-9;
+  const WIDTHS = [layoutFor(256), ...Object.values(PAGE_WIDTHS).map(layoutFor), layoutFor(1400)];
+
+  function draw(layout: Layout, params: Partial<ContinuityParams>, still: boolean, flowed: number, charWidth = DEJAVU_ADVANCE): Recording {
+    const { ctx, recording } = recordingCanvas(charWidth);
+    const full = continuitySim.normalize(params) as unknown as ContinuityParams;
+    drawScene(ctx, { layout, params: full, quantities: continuitySim.solve({ ...full }), theme: THEME, particles: new ParticleField(30), still, flowed });
+    return recording;
+  }
+  const markFills = (recording: Recording) => recording.shapes.filter((s) => s.kind === 'fill' && s.color === THEME.mark);
+  const markStrokes = (recording: Recording) => recording.shapes.filter((s) => s.kind === 'stroke' && s.color === THEME.mark && s.lineWidth === OUTLINE_WIDTH);
+  const tagsIn = (recording: Recording) => recording.texts.filter((t) => t.color === THEME.mark);
+  const samePoints = (a: ReadonlyArray<readonly [number, number]>, b: ReadonlyArray<readonly [number, number]>, eps = 1e-6) =>
+    a.length === b.length && a.every(([x, y], i) => Math.abs(x - (b[i]?.[0] ?? NaN)) <= eps && Math.abs(y - (b[i]?.[1] ?? NaN)) <= eps);
+
+  it('biri girişin düz kısmında, biri orta bölümün; alanları bir dilimin alanıdır (%1 içinde), boyları oranı A₁/A₂', () => {
+    for (const layout of WIDTHS) {
+      const expected = sliceAreaPx(layout);
+      for (const a2 of AREAS) {
+        const where = `${layout.width} px, A₂ = ${a2}`;
+        const references = referenceSlices(layout, a2);
+        expect(references, where).toHaveLength(2);
+        const [inlet, middle] = references as [SliceLike, SliceLike];
+        expect(inside(inlet, 0, p.convergeStart), where).toBe(true);
+        expect(inside(middle, p.middleStart, p.middleEnd), where).toBe(true);
+        for (const slice of references) expect(Math.abs(polygonArea(slice.points) / expected - 1), where).toBeLessThan(0.01);
+        const length = (s: SliceLike) => xToPx(layout, s.to) - xToPx(layout, s.from);
+        expect(length(middle) / length(inlet), where).toBeCloseTo(CONTINUITY_A1_CM2 / a2, 2);
       }
     }
     // Bölgeye tam sığmayan dilim seçilmez: girişin sonuna ya da orta bölümün başına taşan dilim yoktur.
@@ -483,94 +530,153 @@ describe('işaretli dilim', () => {
     expect(stillMarks([{ from: 0.15, to: 0.2 }, { from: 0.55, to: 0.7 }])).toEqual([0]);
   });
 
-  it('durağan karede iki pembe dolgu, ikisinin de çevresi metin renginde çizilir (zorlanmış renklerde yalnızca renk kalmaz) ve ikisi de etiketlidir', () => {
+  it('akan işaretli dilim her sabit dilimi bir anda tam doldurur', () => {
+    for (const layout of [PHONE, WIDE]) {
+      for (const a2 of [5, 7.5, 12.5, 20, 33, 40]) {
+        for (const [r, reference] of referenceSlices(layout, a2).entries()) {
+          // Akan dilimlerin sınırları her dilim hacminde başa döner: bir turda (12 dilim) bir kez işaretli dilim gelir.
+          const instants = Array.from({ length: MARK_EVERY }, (_, k) => k * SLICE_VOLUME).filter((flowed) =>
+            slicePolygons(layout, a2, flowed).some((s) => s.marked && samePoints(s.points, reference.points)),
+          );
+          expect(instants, `${layout.width} px, A₂ = ${a2}, ${r}`).toHaveLength(1);
+        }
+      }
+    }
+  });
+
+  it('durağan karede iki pembe dolgu, çevresi metin renginde (zorlanmış renklerde yalnızca renk kalmaz), ikisi de "0,2 L" etiketli', () => {
     for (const layout of [PHONE, WIDE]) {
       for (const a2 of [5, 20, 40]) {
         const recording = draw(layout, { a2 }, true, 0);
         const fills = markFills(recording);
-        expect(fills, `${layout.width} ${a2}`).toHaveLength(2);
+        expect(fills.map((f) => f.points), `${layout.width} ${a2}`).toEqual(referenceSlices(layout, a2).map((s) => s.points));
         for (const fill of fills) {
-          const outline = recording.shapes.find(
-            (s) => s.kind === 'stroke' && s.color === THEME.text && s.points.length === fill.points.length && s.points.every(([x, y], i) => x === fill.points[i]?.[0] && y === fill.points[i]?.[1]),
-          );
+          const outline = recording.shapes.find((s) => s.kind === 'stroke' && s.color === THEME.text && samePoints(s.points, fill.points, 0));
           expect(outline, `${layout.width} ${a2}`).toBeDefined();
           expect(outline?.lineWidth).toBeGreaterThanOrEqual(1.5);
         }
+        expect(markStrokes(recording), 'durağan karede boş çerçeve yok').toEqual([]);
         expect(tagsIn(recording).map((t) => t.text), `${layout.width} ${a2}`).toEqual(['0,2\u202fL', '0,2\u202fL']);
       }
     }
   });
 
-  it('etiketin metni: bir dilimin hacmi, "0,2 L"', () => {
-    expect(MARK_TEXT).toBe('0,2\u202fL');
-  });
-
-  it('suda durağan karede iki etiket 256 px\'ten 1400 px\'e her A₂\'de yerini bulur', () => {
-    const missing: string[] = [];
-    for (let width = 256; width <= 1400; width += 12) {
-      const layout = layoutFor(width);
-      for (const a2 of AREAS) {
-        const tags = placeMarkTags(layout, a2, slicePolygons(layout, a2, 0, true), MARK_TEXT, measureWith(DEJAVU_ADVANCE));
-        if (tags.length !== 2) missing.push(`${width} px, A₂ = ${a2}: ${tags.length}`);
-      }
-    }
-    expect(missing).toEqual([]);
-  });
-
-  it('etiketler kesit yazılarına, tutamaca, birbirine ve tuvalin kenarına binmez; sığmazsa düşer, pembe kalır', () => {
-    const problems: string[] = [];
-    let dropped = 0;
-    for (const charWidth of [DEJAVU_ADVANCE, DEJAVU_ADVANCE * 1.25]) {
-      for (let width = 256; width <= 1400; width += 24) {
-        const layout = layoutFor(width);
-        for (const state of STATES) {
-          const quantities = continuitySim.solve({ ...state });
-          const labels = placeLabels(layout, quantities, measureWith(charWidth)).texts;
-          const grip = handlePosition(layout, state.a2);
-          const gripBox = { left: grip.x - 13, right: grip.x + 13, top: grip.y - 13, bottom: grip.y + 13 };
-          for (const still of [true, false]) {
-            for (const flowed of still ? [0, 0.41] : [0, 0.05, 0.11, 0.17, 0.23, 0.29]) {
-              const polygons = slicePolygons(layout, state.a2, flowed, still);
-              const tags = placeMarkTags(layout, state.a2, polygons, MARK_TEXT, measureWith(charWidth));
-              const full = polygons.filter((s) => s.marked && s.from > 0 && s.to < 1);
-              dropped += full.length - tags.length;
-              const where = `${width} px, ${charWidth.toFixed(1)}, ${JSON.stringify(state)}, ${still ? 'durağan' : 'akan'} ${flowed}`;
-              tags.forEach((tag, i) => {
-                if (tag.top < layout.bandBottom) problems.push(`${where}: yazı bandında`);
-                for (const label of labels) if (overlaps(tag, label)) problems.push(`${where}: "${label.text}" ile`);
-                if (overlaps(tag, gripBox)) problems.push(`${where}: tutamacın altında`);
-                for (const other of tags.slice(i + 1)) if (overlaps(tag, other)) problems.push(`${where}: iki etiket`);
-                if (tag.left < 0 || tag.right > layout.width) problems.push(`${where}: taşıyor`);
-                // Etiketin ortası kendi diliminin üstündedir.
-                const owner = full.find((s) => tag.x >= xToPx(layout, s.from) - 1e-9 && tag.x <= xToPx(layout, s.to) + 1e-9);
-                if (!owner) problems.push(`${where}: etiket dilimin üstünde değil`);
-              });
-            }
+  it('akarken sabit iki dilim yalnızca pembe çerçevedir; çerçeve duvarın içindedir, ucu dilimin ucudur; etiketler yerinden oynamaz', () => {
+    for (const layout of [PHONE, WIDE]) {
+      for (const a2 of [5, 12.5, 20, 40]) {
+        const references = referenceSlices(layout, a2);
+        const still = tagsIn(draw(layout, { a2 }, true, 0)).map(({ text, left, top }) => ({ text, left, top }));
+        for (const flowed of [0, 0.05, 0.11, 0.17, 0.23, 0.29, 1.234]) {
+          const recording = draw(layout, { a2 }, false, flowed);
+          const where = `${layout.width} px, A₂ = ${a2}, ${flowed}`;
+          const strokes = markStrokes(recording);
+          expect(strokes.map((s) => s.points), where).toEqual(references.map(outlinePoints));
+          // Sabit dilimin yerinde akan işaretli dilim yoksa orada pembe dolgu da yoktur.
+          const fills = markFills(recording);
+          for (const reference of references) {
+            const filled = fills.some((f) => samePoints(f.points, reference.points));
+            const travelling = slicePolygons(layout, a2, flowed).some((s) => s.marked && samePoints(s.points, reference.points));
+            expect(filled, where).toBe(travelling);
           }
+          expect(tagsIn(recording).map(({ text, left, top }) => ({ text, left, top })), where).toEqual(still);
+        }
+        for (const [i, reference] of references.entries()) {
+          const outline = outlinePoints(reference);
+          const half = outline.length / 2;
+          const xs = (points: ReadonlyArray<readonly [number, number]>) => points.map(([x]) => x);
+          expect(Math.min(...xs(outline))).toBe(Math.min(...xs(reference.points)));
+          expect(Math.max(...xs(outline))).toBe(Math.max(...xs(reference.points)));
+          // Çerçeve çizgisinin dış kenarı duvar çizgisinin iç kenarına değer, altına girmez; çerçeve borunun içindedir.
+          outline.forEach(([px, py], k) => {
+            const wall = layout.centerY + (k < half ? -1 : 1) * wallHalf(layout, (px - layout.pipeLeft) / (layout.pipeRight - layout.pipeLeft), a2);
+            const away = Math.abs(py - wall);
+            expect(away, `${layout.width} ${a2} ${i} ${k}`).toBeGreaterThanOrEqual(WALL_WIDTH / 2 + OUTLINE_WIDTH / 2 - 1e-6);
+            expect(Math.abs(py - layout.centerY), `${layout.width} ${a2} ${i} ${k}`).toBeLessThan(Math.abs(wall - layout.centerY));
+          });
         }
       }
     }
-    expect(problems).toEqual([]);
-    // Akan dilimin etiketi kimi karede düşer (vurgu yerinde kalır).
-    expect(dropped).toBeGreaterThan(0);
   });
 
-  it('etiket düştüğünde de işaretli dilim pembe çizilir', () => {
-    // 256 px, geniş yazı, iki işaretli dilim orta bölümde: etiketler birbirine sığmaz.
-    let seen = false;
-    for (let flowed = 0; flowed < MARK_EVERY * SLICE_VOLUME && !seen; flowed += SLICE_VOLUME / 8) {
-      const layout = layoutFor(256);
-      const polygons = slicePolygons(layout, 40, flowed);
-      const full = polygons.filter((s) => s.marked && s.from > 0 && s.to < 1);
-      const tags = placeMarkTags(layout, 40, polygons, MARK_TEXT, measureWith(DEJAVU_ADVANCE * 1.25));
-      if (tags.length < full.length) {
-        seen = true;
-        const recording = draw(layout, { q: 2, a2: 40 }, false, flowed, DEJAVU_ADVANCE * 1.25);
-        expect(markFills(recording).length).toBe(polygons.filter((s) => s.marked).length);
-        expect(tagsIn(recording).length).toBe(tags.length);
+  it('etiketler duvarın üstünde, bütün genişlikleri boyunca; yazı bandına, kesit yazılarına, tutamaca, kesit çizgilerine, oklara, birbirine ve kenara binmez', () => {
+    const problems: string[] = [];
+    const missing: string[] = [];
+    let placed = 0;
+    const widths = [...new Set([...Object.values(PAGE_WIDTHS), ...Array.from({ length: 49 }, (_, i) => 256 + i * 24)])];
+    for (const charWidth of [DEJAVU_ADVANCE, DEJAVU_ADVANCE * 1.25]) {
+      for (const width of widths) {
+        const layout = layoutFor(width);
+        const span = layout.pipeRight - layout.pipeLeft;
+        for (const a2 of AREAS) {
+          const references = referenceSlices(layout, a2);
+          const tags = placeMarkTags(layout, a2, references, MARK_TEXT, measureWith(charWidth));
+          if (tags.length < 2) missing.push(`${width} px, ${charWidth.toFixed(1)}, A₂ = ${a2}: ${tags.length}`);
+          const grip = handlePosition(layout, a2);
+          const gripBox = { left: grip.x - 16, right: grip.x + 16, top: grip.y - 16, bottom: grip.y + 16 };
+          const arrows = arrowShapes(layout, CONTINUITY_A1_CM2 / a2).map(({ tip, length, head }) => ({ left: tip - length, right: tip, top: layout.centerY - head, bottom: layout.centerY + head }));
+          const labels = [0.5, 2, 4].flatMap((q) => placeLabels(layout, continuitySim.solve({ q, a2 }), measureWith(charWidth)).texts);
+          tags.forEach((tag, i) => {
+            placed += 1;
+            const where = `${width} px, ${charWidth.toFixed(1)}, A₂ = ${a2}, ${i}${tag.inside ? ' (içeride)' : ''}`;
+            const owner = references[tag.slice] as SliceLike;
+            if (tag.x < xToPx(layout, owner.from) - 1e-9 || tag.x > xToPx(layout, owner.to) + 1e-9) problems.push(`${where}: kendi diliminin üstünde değil`);
+            // Duvar, etiketin bütün genişliği boyunca çeyrek piksel adımla: etiket ya duvarın orta çizgisinin en az
+            // 4,5 px üstündedir ya da (içerideyse) iki duvarın arasında, çerçevenin içinde.
+            for (let px = tag.left; px <= tag.right; px += 0.25) {
+              const half = wallHalf(layout, Math.min(1, Math.max(0, (px - layout.pipeLeft) / span)), a2);
+              const top = layout.centerY - half;
+              const bottom = layout.centerY + half;
+              if (!tag.inside && tag.bottom > top - TAG_WALL_GAP + 1e-9) problems.push(`${where}: duvara ${(tag.bottom - top).toFixed(2)} px biniyor (x = ${px})`);
+              if (tag.inside && (tag.top < top + OUTLINE_INSET + OUTLINE_WIDTH || tag.bottom > bottom - OUTLINE_INSET - OUTLINE_WIDTH)) problems.push(`${where}: içeride çerçeveye değiyor`);
+            }
+            if (tag.top < layout.bandBottom) problems.push(`${where}: yazı bandında`);
+            for (const label of labels) if (overlaps(tag, label)) problems.push(`${where}: "${label.text}" ile`);
+            if (overlaps(tag, gripBox)) problems.push(`${where}: tutamacın altında`);
+            for (const arrow of arrows) if (overlaps(tag, arrow)) problems.push(`${where}: hız okunun üstünde`);
+            for (const station of STATIONS) {
+              const x = sectionLineX(layout, station);
+              if (tag.left - 3 < x && x < tag.right + 3) problems.push(`${where}: kesit çizgisinin üstünde (${station})`);
+            }
+            for (const other of tags.slice(i + 1)) if (overlaps(tag, other)) problems.push(`${where}: iki etiket`);
+            if (tag.left < 2 || tag.right > layout.width - 2) problems.push(`${where}: kenara taşıyor`);
+            if (tag.top < layout.bandBottom || tag.bottom > layout.stationY - STATION_RADIUS) problems.push(`${where}: kesit numaralarına iniyor`);
+          });
+        }
       }
     }
-    expect(seen).toBe(true);
+    expect(problems.slice(0, 20)).toEqual([]);
+    expect(placed).toBeGreaterThan(10_000);
+    // Sayfanın dört genişliğinde, DejaVu Sans ölçüsüyle iki etiket her A₂'de yerini bulur.
+    const atPage = missing.filter((line) => Object.values(PAGE_WIDTHS).some((w) => line.startsWith(`${w} px, ${DEJAVU_ADVANCE.toFixed(1)},`)));
+    expect(atPage).toEqual([]);
+  });
+
+  it('etiket düştüğünde de iki çerçeve (durağan karede iki dolgu) çizilir', () => {
+    // 256 px ve 1,25 kat geniş yazı: girişteki etiket kesit çizgisi ile girişin bitişi arasına sığmaz.
+    const layout = layoutFor(256);
+    const charWidth = DEJAVU_ADVANCE * 1.6;
+    const a2 = AREAS.find((area) => placeMarkTags(layout, area, referenceSlices(layout, area), MARK_TEXT, measureWith(charWidth)).length < 2);
+    expect(a2).toBeDefined();
+    const moving = draw(layout, { a2 }, false, 0.11, charWidth);
+    expect(markStrokes(moving)).toHaveLength(2);
+    expect(tagsIn(moving).length).toBeLessThan(2);
+    const still = draw(layout, { a2 }, true, 0, charWidth);
+    expect(markFills(still)).toHaveLength(2);
+  });
+});
+
+describe('açıklama', () => {
+  it('dört satır: dilim, işaretli dilim, izler ve oklar, ölçek ve ağır çekim; sayılar modelden', () => {
+    expect(LEGEND.map((item) => item.text)).toEqual([
+      'dilim: her biri 0,2\u202fL su',
+      'işaretli dilim: hep aynı 0,2\u202fL, dar yerde uzun ve ince',
+      'izler ve oklar: hız (krem: yavaş, turuncu: hızlı)',
+      'Çizimde borunun yüksekliği kesit alanıyla orantılıdır: eşit alanlı dilimler eşit hacimdir. Hareket 10 kat yavaşlatılmıştır.',
+    ]);
+    expect(LEGEND.map((item) => item.swatch)).toEqual(['slice', 'mark', 'flow', null]);
+    expect(LEGEND[0]?.text).toContain(MARK_TEXT);
+    expect(LEGEND[1]?.text).toContain(MARK_TEXT);
+    expect(LEGEND[3]?.text).toContain(`${SLOW_MOTION} kat`);
   });
 });
 

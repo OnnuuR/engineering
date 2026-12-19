@@ -10,7 +10,7 @@
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, draggedArea, drawnFlow, flowProfile, handlePosition, type Layout } from './geometry';
-  import { drawScene, readTheme, type Theme } from './renderer';
+  import { LEGEND, drawScene, readTheme, type Theme } from './renderer';
   import '../shared/sim-view.css';
 
   /**
@@ -230,13 +230,11 @@
     </SimToolbar>
 
     <ul class="legend small muted" data-sim-key>
-      <li><i class="swatch swatch--slice"></i>dilim: her biri 0,2&#x202F;L su</li>
-      <li><i class="swatch swatch--mark"></i>işaretli dilim: hep aynı 0,2&#x202F;L, dar yerde uzun ve ince</li>
-      <li><i class="swatch swatch--flow"></i>izler ve oklar: hız (krem: yavaş, turuncu: hızlı)</li>
-      <li>
-        Çizimde borunun yüksekliği kesit alanıyla orantılıdır: eşit alanlı dilimler eşit hacimdir. Hareket 10 kat
-        yavaşlatılmıştır.
-      </li>
+      {#each LEGEND as item (item.text)}
+        <li>
+          {#if item.swatch}<i class="swatch swatch--{item.swatch}"></i>{/if}{item.text}
+        </li>
+      {/each}
     </ul>
   </div>
 
