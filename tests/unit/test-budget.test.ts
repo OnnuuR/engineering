@@ -105,9 +105,17 @@ describe('test bütçesi', () => {
     expect(budgetOf(content(3, 3)).limit).toBe(TABAN + 3 * SIM_BASINA + 3 * SAYFA_BASINA);
     expect(budgetOf(content(3, 3)).limit).toBe(270);
     const one = { base: 100, perSim: 5, perPage: 8 };
-    expect(budgetOf(content(4, 3), one).limit - budgetOf(content(3, 3), one).limit).toBe(8);
-    expect(budgetOf(content(4, 4), one).limit - budgetOf(content(3, 3), one).limit).toBe(13);
     expect(budgetOf(content(4, 3), one)).toEqual({ pages: 4, sims: 3, base: 100, perSim: 5, perPage: 8, limit: 147 });
+  });
+
+  it('sabitler ölçülen sayılardır: var olan simülasyonda sayfa 8, yeni simülasyonun ilk sayfası 13 test ekler', () => {
+    // Birbirini dengeleyen değişiklik (ör. SAYFA_BASINA 7 ve TABAN 234) toplamı 270'te tutar; sabitler
+    // bu yüzden tek tek sabitlenir. Değiştirmek ADR-0006'daki ölçümü yinelemeyi ister.
+    expect(SAYFA_BASINA).toBe(8);
+    expect(SIM_BASINA).toBe(5);
+    expect(TABAN).toBe(231);
+    expect(budgetOf(content(4, 3)).limit - budgetOf(content(3, 3)).limit).toBe(8);
+    expect(budgetOf(content(4, 4)).limit - budgetOf(content(3, 3)).limit).toBe(13);
   });
 
   it('sıfır sayfada bütçe TABAN kadardır', () => {
