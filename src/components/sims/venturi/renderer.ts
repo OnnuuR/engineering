@@ -46,7 +46,9 @@ const ARROW_MAX_HEAD = 8;
 
 /**
  * Kesit numaralarının borunun alt duvarından uzaklığı [px]. Tutamaç alt duvardaysa (düz boruda
- * borunun en alt noktası) numaranın dairesi tutamacın görünen dairesinin altında kalır.
+ * borunun en alt noktası) numaranın dairesi tutamacın dururken görünen 13 px'lik dairesinin altında
+ * kalır. Sürüklerken görünen 16 px'lik daire dar yerleşimde geniş boğazda numaraya 2 px'e kadar
+ * biner; kabul edilir: aralığı büyütmek numarayı dar telefonlarda tuvalin alt kenarına dayardı.
  */
 export function stationGap(layout: Layout, wall: HandleWall): number {
   if (wall === 'top') return layout.compact ? 14 : 16;

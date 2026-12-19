@@ -489,9 +489,14 @@ describe('ölçme tüplü çizimde tutamaç', () => {
         expect(handle.y - HANDLE_RADIUS, where).toBeGreaterThan(legBottom);
         // Daire boğazın alt duvarına değer (dururken görünen 13 px'lik daire de).
         expect(handle.y - 13, where).toBeLessThanOrEqual(layout.centerY + (layout.centerY - throat.tapY) + 1e-9);
-        // Kesit numarasının dairesi tutamacın altında kalır.
+        // Kesit numarasının dairesi tutamacın dururken görünen 13 px'lik dairesinin altında kalır. Sürüklerken
+        // görünen 16 px'lik daire geniş yerleşimde de numaradan uzaktır; dar yerleşimde ona en çok 2 px biner
+        // (kabul edilen durum, `stationGap`).
         const circle = layout.centerY + layout.maxRadius + stationGap(layout, 'bottom');
         expect(circle - 9, where).toBeGreaterThan(handle.y + 13);
+        const dragOverlap = handle.y + HANDLE_RADIUS - (circle - 9);
+        if (layout.compact) expect(dragOverlap, where).toBeLessThanOrEqual(2);
+        else expect(dragOverlap, where).toBeLessThan(0);
       }
     }
   });
