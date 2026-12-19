@@ -11,7 +11,8 @@ import {
   type VenturiResult,
 } from '@/lib/physics/venturi';
 import type { TermKind } from '@/lib/sim/terms';
-import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Rgb, type Theme } from '../shared/canvas';
+import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
+import { ParticleField as SharedParticleField, mulberry32, type FlowProfile } from '../shared/particles';
 import { COMPACT_STAGE_BELOW } from '../stage';
 import { positionOf, type ChartScale } from './scale';
 
@@ -50,13 +51,6 @@ const STATIONS = [PROFILE.station1, PROFILE.station2, PROFILE.station3] as const
 const STATION_NAMES = ['giriş', 'boğaz', 'çıkış'] as const;
 /** Görsel hız ölçeği: 1 m/s, saniyede boru boyunun bu kadarını kat eder. */
 const SPEED_SCALE = 1 / 9;
-/** Parçacık izinin "pozlama süresi" [s]: iz, parçacığın bu sürede aldığı yoldur. */
-const TRAIL_SECONDS = 1 / 30;
-/**
- * En kısa iz [px]: daha yavaş parçacık görünür bir nokta olarak kalır. Küçük tutulur
- * ki telefonda varsayılan giriş hızının izi (2 px) tabana yuvarlanıp oranı bozmasın.
- */
-const TRAIL_MIN_LENGTH = 2;
 /** Hız okunun en kısa boyu [px]; bunun altında ok seçilemez. */
 const ARROW_MIN_LENGTH = 4;
 const ARROW_MAX_HEAD = 8;
@@ -210,154 +204,46 @@ export function arrowSize(speed: number, fastest: number, maxLength: number): { 
   return { length, head: Math.min(ARROW_MAX_HEAD, length * 0.8) };
 }
 
-/** Belirlenimci sözde rastgele sayı üreteci (görsel testlerin kararlı olması için). */
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /**
- * Akışla taşınan parçacıklar. Konum "hacim koordinatı" ξ ile tutulur: borunun
- * girişten o noktaya kadarki hacminin toplam hacme oranı. Sıkıştırılamaz akışta
- * ξ sabit hızla ilerler; böylece süreklilik denklemi yapı gereği tam sağlanır:
- * parçacık yoğunluğu her yerde aynıdır, dar kesitte parçacıklar SIKIŞMAZ,
- * yalnızca hızlanır. (Kavramın çürüttüğü yanılgıyı çizimin kendisi üretmemeli.)
+ * Akışla taşınan parçacıklar (`shared/particles.ts`), bu borunun biçimi ve çizimiyle. Parçacıklar
+ * hacim koordinatında taşınır: dar kesitte sıkışmaz, yalnızca hızlanır. Boru dairesel kesitlidir,
+ * çizilen yarıçap alanın kareköküyle değişir.
  */
 export class ParticleField {
-  private static readonly SAMPLES = 128;
-  private xi: Float32Array;
-  private lane: Float32Array;
-  private readonly random: () => number;
-  private readonly cumulative = new Float32Array(ParticleField.SAMPLES + 1);
-  private tableKey = Number.NaN;
+  private readonly field: SharedParticleField;
 
-  constructor(count: number, seed = 20261128) {
-    this.random = mulberry32(seed);
-    this.xi = new Float32Array(0);
-    this.lane = new Float32Array(0);
-    this.resize(count);
+  constructor(count: number, seed?: number) {
+    this.field = new SharedParticleField(count, seed);
   }
 
   get count(): number {
-    return this.xi.length;
+    return this.field.count;
   }
 
   resize(count: number): void {
-    if (count === this.xi.length) return;
-    this.xi = Float32Array.from({ length: count }, () => this.random());
-    this.lane = Float32Array.from({ length: count }, () => this.random() * 2 - 1);
-  }
-
-  private rebuild(input: VenturiInput): void {
-    const key = input.a2 / input.a1;
-    if (key === this.tableKey) return;
-    this.tableKey = key;
-    const n = ParticleField.SAMPLES;
-    this.cumulative[0] = 0;
-    let previousArea = areaAt(0, 1, key);
-    for (let i = 1; i <= n; i++) {
-      const area = areaAt(i / n, 1, key);
-      this.cumulative[i] = (this.cumulative[i - 1] as number) + (0.5 * (previousArea + area)) / n;
-      previousArea = area;
-    }
-  }
-
-  /** Toplam hacim, düz boruya göre (0-1]. */
-  private get volume(): number {
-    return this.cumulative[ParticleField.SAMPLES] as number;
-  }
-
-  /** Hacim koordinatından boru konumuna (0-1). */
-  private xOf(xi: number): number {
-    const n = ParticleField.SAMPLES;
-    const target = xi * this.volume;
-    let lo = 0;
-    let hi = n;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if ((this.cumulative[mid] as number) <= target) lo = mid;
-      else hi = mid;
-    }
-    const a = this.cumulative[lo] as number;
-    const b = this.cumulative[hi] as number;
-    const frac = b > a ? (target - a) / (b - a) : 0;
-    return (lo + frac) / n;
+    this.field.resize(count);
   }
 
   advance(dtSeconds: number, input: VenturiInput): void {
-    this.rebuild(input);
-    const step = (input.v1 * SPEED_SCALE * dtSeconds) / this.volume;
-    for (let i = 0; i < this.xi.length; i++) {
-      const to = (this.xi[i] as number) + step;
-      if (to >= 1) {
-        // Çıkıştan çıkan parçacık girişten, yeni bir akım çizgisinde geri gelir.
-        this.xi[i] = to - Math.floor(to);
-        this.lane[i] = this.random() * 2 - 1;
-      } else {
-        this.xi[i] = to;
-      }
-    }
+    this.field.advance(dtSeconds, input.v1 * SPEED_SCALE, flowProfile(input));
   }
 
-  /**
-   * Parçacıkları kısa izler olarak çizer. İz, parçacığın sabit bir sürede
-   * (TRAIL_SECONDS) aldığı yoldur: uzunluğu yerel hızla orantılıdır ve ekranın
-   * yenileme hızına bağlı değildir (bir karelik yol olsaydı 120 Hz'de yarıya inerdi).
-   */
   draw(ctx: CanvasRenderingContext2D, layout: Layout, input: VenturiInput, result: VenturiResult, theme: Theme): void {
-    this.rebuild(input);
-    const BINS = 4;
-    const slow: Rgb = [255, 240, 214];
-    const fast = parseHex(theme.dynamic);
-    const trail = (input.v1 * SPEED_SCALE * TRAIL_SECONDS) / this.volume;
-    const paths = Array.from({ length: BINS }, () => new Path2D());
-
-    for (let i = 0; i < this.xi.length; i++) {
-      const xiNow = this.xi[i] as number;
-      // Girişten yeni giren parçacığın izi giriş ağzında başlar.
-      const xiPrev = Math.max(0, xiNow - trail);
-      const lane = (this.lane[i] as number) * 0.88;
-      const xNow = this.xOf(xiNow);
-      const headX = xToPx(layout, xNow);
-      const tailX = xToPx(layout, this.xOf(xiPrev));
-
-      const t = speedShade(velocityAt(xNow, input), result);
-      const path = paths[Math.min(BINS - 1, Math.floor(t * BINS))] as Path2D;
-
-      const length = headX - tailX;
-      const segments = Math.min(8, Math.max(1, Math.ceil(length / 14)));
-      if (length < TRAIL_MIN_LENGTH) {
-        const y = layout.centerY + lane * radiusAt(layout, xNow, input);
-        path.moveTo(headX - TRAIL_MIN_LENGTH, y);
-        path.lineTo(headX, y);
-        continue;
-      }
-      for (let s = 0; s <= segments; s++) {
-        const x = this.xOf(xiPrev + ((xiNow - xiPrev) * s) / segments);
-        const px = xToPx(layout, x);
-        const py = layout.centerY + lane * radiusAt(layout, x, input);
-        if (s === 0) path.moveTo(px, py);
-        else path.lineTo(px, py);
-      }
-    }
-
-    const width = layout.compact ? 1.6 : 2;
-    ctx.lineCap = 'round';
-    ctx.lineWidth = width + 2;
-    ctx.strokeStyle = CASING;
-    for (const path of paths) ctx.stroke(path);
-    ctx.lineWidth = width;
-    paths.forEach((path, bin) => {
-      ctx.strokeStyle = mix(slow, fast, bin / (BINS - 1));
-      ctx.stroke(path);
+    this.field.draw(ctx, input.v1 * SPEED_SCALE, flowProfile(input), {
+      toPx: (x) => xToPx(layout, x),
+      centerY: layout.centerY,
+      halfHeight: (x) => radiusAt(layout, x, input),
+      shade: (x) => speedShade(velocityAt(x, input), result),
+      fast: parseHex(theme.dynamic),
+      lineWidth: layout.compact ? 1.6 : 2,
     });
   }
+}
+
+/** Parçacıkların hacim tablosu için borunun biçimi: kesit girişe oranla, boğaz oranı değişince yeniden kurulur. */
+function flowProfile(input: VenturiInput): FlowProfile {
+  const key = input.a2 / input.a1;
+  return { key, area: (x) => areaAt(x, 1, key) };
 }
 
 function pipePath(layout: Layout, input: VenturiInput): Path2D {
