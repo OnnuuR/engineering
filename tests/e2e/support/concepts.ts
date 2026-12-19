@@ -388,8 +388,59 @@ export const HIDROSTATIK: ConceptFixture = {
   units: /\d\u202f(?:m²|m³|m|kN|kPa|atm|bar|mm|ton)(?!\p{L})/u,
 };
 
+export const SUREKLILIK: ConceptFixture = {
+  key: 'sureklilik',
+  url: '/makine/akiskanlar-mekanigi/akis-kinematigi/sureklilik-denklemi/',
+  topicUrl: '/makine/akiskanlar-mekanigi/akis-kinematigi/',
+  id: 'me.fluid-mechanics.kinematics.continuity',
+  title: 'Süreklilik Denklemi',
+  viewChunk: /\/_astro\/ContinuityView\.[^/]+\.js$/,
+  gate: { correct: '2 litre', wrong: '0,5 litre', correctId: 'ayni' },
+  sliders: [/Orta bölümün kesit alanı/, /^Debi/],
+  // Gösteri orta bölümü 20 cm²'den 5 cm²'ye daraltır.
+  demo: { value: '5', valueText: /^5,0\scm²$/ },
+  // Gösteriden önce 1,00 m/s, sonra 4,00 m/s.
+  liveProbe: 'v2',
+  quiz: {
+    total: 3,
+    async solve(page) {
+      const quiz = quizOf(page);
+      await quiz.getByRole('button', { name: 'Kesitleri bilinmeden söylenemez', exact: true }).click();
+      await quiz.getByRole('button', { name: /^1,5\sm\/s$/ }).click();
+      await quiz.getByRole('button', { name: /^Hızlanır, önünde/ }).click();
+    },
+    wrong: [/^A, çünkü/, /^5\sm\/s$/, /^Yavaşlar, önünde/],
+  },
+  flashcards: 6,
+  fadedFields: 2,
+  unlock: { task: 'boru-sec', card: 'boru-secimi' },
+  // Eşit kesitlerde uyarı yoktur; havada orta bölüm Ma > 0,3 olur.
+  presets: { calm: 'Eşit kesitler', alert: 'Sıkıştırılabilir hava' },
+  states: [
+    {
+      // En büyük sayılar (120,00 m/s, 60,00 L/s), uyarı ve tablodaki yaklaşık hücreler.
+      name: 'sıkıştırılabilirlik uyarısı açıkken',
+      async reach(page) {
+        await page.locator('.controls').getByRole('button', { name: 'Sıkıştırılabilir hava', exact: true }).click();
+        await expect(page.locator('.alerts .alert--warn')).toBeVisible();
+      },
+    },
+    {
+      // Orta bölüm en geniş hâlinde: borunun en yüksek çizimi ve en kısa dilimler.
+      name: 'orta bölüm en genişken',
+      async reach(page) {
+        await slider(page, SUREKLILIK, 0).fill('40');
+        await expect(page.locator('.readout').first()).toContainText(/0,50\sm\/s/);
+      },
+    },
+  ],
+  // Doğru cevabın sözcükleri: debi aynı kalır, su dört kat hızlanır.
+  lede: { forbidden: ['aynı', 'eşit', 'değiş', 'korun', 'hızlan', 'dört'], asks: 'ne kadar su geçer' },
+  units: /\d\u202f(?:cm²|m²|m³\/s|m\/s|L\/s|litre|mm|cm)(?!\p{L})/u,
+};
+
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */
-export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, BERNOULLI];
+export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, SUREKLILIK, BERNOULLI];
 
 /**
  * Şablon katmanını süren testlerin dondurulmuş fikstürleri. Yeni bir kavram sayfası bu listeye
