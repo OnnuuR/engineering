@@ -137,7 +137,7 @@ export interface MeterGeometry {
  * Dış halkanın bir yazısı ile bir okuma arasında kalan en az boşluk [px]. Aynı satırda 3 px aralık
  * gözle tek bir yazı gibi okunuyordu ("30 30,0 kPa"); 8 px'te iki ayrı yazıdır.
  */
-export const OUTER_READOUT_GAP = 8;
+const OUTER_READOUT_GAP = 8;
 
 /** Dar sahnede okumalara bırakılan en az genişlik [px]: "120,0 kPa" büyük yazıyla sığar. */
 const COMPACT_TEXT_ROOM = 92;

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Box } from '@/components/sims/shared/canvas';
+import { overlaps, type Box } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { computeLayout } from '@/components/sims/venturi/geometry';
 import {
@@ -17,6 +17,7 @@ import {
   meterNote,
   meterScale,
   meterSummary,
+  meterTexts,
   meterVacuumNotice,
   niceCeil,
   pointAt,
@@ -79,6 +80,9 @@ const layoutOf = (width: number) => computeLayout(width, stageBoxHeight(STAGES.v
 /** 11 px yarı kalın yazıda karakter başına genişlik: Inter ve DejaVu Sans'ın ölçülen üst uçları. */
 const INTER = 6.0;
 const DEJAVU = 7.2;
+
+/** Dış halkanın bir yazısı ile bir okuma arasında kalan en az boşluk [px]; `meter.ts`teki `OUTER_READOUT_GAP` (dışa açık değil). */
+const OUTER_READOUT_GAP = 8;
 
 function draw(width: number, params: VenturiParams, options: { charWidth?: number; highlight?: Highlight; meter?: boolean } = {}): Recording {
   const { charWidth = DEJAVU, highlight = null, meter = true } = options;
@@ -310,7 +314,8 @@ describe('fark basınç göstergesinin yazıları', () => {
               if (r.right > layout.pipeRight + 0.01) problems.push(`${where}: "${r.text}" borunun sağından taşıyor`);
               // Kadranın hiçbir yazısı okumaya değmez: 8 px aralık; 3 px'te "30 30,0 kPa" tek yazı gibi okunuyordu.
               for (const t of texts.filter((t) => !isReadout(t))) {
-                if (intersects(r, { left: t.left - 8, right: t.right + 8, top: t.top - 8, bottom: t.bottom + 8 }, 0)) {
+                const gap = OUTER_READOUT_GAP;
+                if (intersects(r, { left: t.left - gap, right: t.right + gap, top: t.top - gap, bottom: t.bottom + gap }, 0)) {
                   problems.push(`${where}: "${t.text}" okumaya "${r.text}" değiyor`);
                 }
               }
@@ -330,6 +335,35 @@ describe('fark basınç göstergesinin yazıları', () => {
     }
     expect(problems).toEqual([]);
     expect(drawn).toBe(4 * 8 * 3 * 3);
+  });
+
+  it('dış halkanın yazısı okumaya 8 px\'ten yakın düşecekse yazılmaz: boruya ve öbür yazılara 3 px uzak olsa da', () => {
+    // 320 px'lik sayfanın tuvali (262 px) ve DejaVu Sans'ın 4/3'ü genişlikte yazı: son debi bölmesinin "30"u
+    // okumaların soluna, 3 px'ten uzak ama 8 px'ten yakın düşer. Bu genişlikte onu `textGap` değil okuma aralığı düşürür.
+    const width = CANVAS_WIDTHS[0]!;
+    const charWidth = (DEJAVU * 4) / 3;
+    const layout = layoutOf(width);
+    const { input, result } = solve(page(2));
+    const measure = (text: string, size: number) => [...text].length * charWidth * (size / 11);
+    const texts = meterTexts(layout, input, result, measure);
+    const outer = texts.filter((t) => t.role === 'outer').map((t) => t.text);
+    expect(outer[0]).toBe('0');
+    expect(outer).not.toContain('30');
+    // "30"un düşmeden önceki kutusu: tuvalin içinde; borulara, işaretlere ve "0"a 3 px'ten uzak; bir okumaya 8 px'ten yakın.
+    const g = meterGeometry(layout, input);
+    const last = flowTicks(meterScale(input), input).at(-1)!;
+    const [x, y] = pointAt(g, angleOf(last.fraction), g.outerLabel);
+    const size = layout.compact ? 10.5 : 12;
+    const w = measure('30', size);
+    const box: Box = { left: x - w / 2, right: x + w / 2, top: y - size / 2, bottom: y + size / 2 };
+    expect(box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= layout.height).toBe(true);
+    const readouts = texts.filter((t) => t.role === 'readout').map((t) => t.box);
+    const before = [...tubeBoxes(g), ...texts.filter((t) => t.role === 'sign' || t.text === '0').map((t) => t.box), ...readouts];
+    expect(before.filter((other) => overlaps(box, other, 3))).toEqual([]);
+    expect(readouts.some((other) => overlaps(box, other, OUTER_READOUT_GAP))).toBe(true);
+    // Aynı genişlikte daha dar yazıda "30" yazılır: düşüren yazının genişliğidir.
+    const narrow = meterTexts(layout, input, result, (text, s) => [...text].length * DEJAVU * 1.1 * (s / 11));
+    expect(narrow.filter((t) => t.role === 'outer').map((t) => t.text)).toContain('30');
   });
 
   it('kırmızı okuma satırı yalnızca kayıp açıkken vardır ve modelin p₁ − p₃\'ünü yazar', () => {
