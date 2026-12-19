@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
-  import type { StatusLine } from '@/components/learn/types';
+  import type { SimViewOptions, StatusLine } from '@/components/learn/types';
   import { formatNumber, formatPressure, joinValue } from '@/lib/format';
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
@@ -22,10 +22,12 @@
     pressureTrust,
     readTheme,
     speedLabel as speed,
+    type HandleWall,
     type Highlight,
     type Layout,
     type Theme,
   } from './renderer';
+  import { probesLabel } from './probes';
   import { formatLoss } from './readout';
   import { chartScale, requiredZoom, scaleFromRange } from './scale';
   import '../shared/sim-view.css';
@@ -50,9 +52,11 @@
      * tuval aynı anda ekranda olmazsa öğrenci parametreyi değiştirip sonucu göremez.
      */
     children?: Snippet;
+    /** Sayfa düzeyindeki çizim seçenekleri; `probes`: sütunlar yerine ölçme tüpleri (`probes.ts`). */
+    options?: SimViewOptions;
   }
 
-  let { locked = false, reducedMotion = false, oninteract, status, children }: Props = $props();
+  let { locked = false, reducedMotion = false, oninteract, status, children, options }: Props = $props();
 
   const MAX_FRAME_SECONDS = 0.05;
   /** Ölçek kademesi değişince grafiğin yeni ölçeğe yaklaşma hızı (zaman sabiti, saniye) */
@@ -75,7 +79,10 @@
   const input = $derived(toVenturiInput(params));
   const result = $derived(solveVenturi(input));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
-  const handle = $derived(layout ? handlePosition(layout, input) : null);
+  const probes = $derived(options?.probes === true);
+  /** Ölçme tüplü çizimde tutamaç alt duvardadır: üst duvardaki delik görünür kalmalı. */
+  const wall = $derived<HandleWall>(probes ? 'bottom' : 'top');
+  const handle = $derived(layout ? handlePosition(layout, input, wall) : null);
   const highlight = $derived<Highlight>(drawnHighlight(venturiSim, $simHighlight));
   const animate = $derived(!locked && !reducedMotion && !paused);
   /** Akış durağan çizilir (parçacık yerine hız okları): hareket azaltılmış ya da kullanıcı duraklatmış. */
@@ -110,9 +117,11 @@
   ]);
 
   const stageLabel = $derived(
-    (result.areaRatio > 1.01
-      ? 'Venturi borusu: akışkan soldan sağa akar, ortadaki boğazda hızlanır ve basıncı düşer.'
-      : 'Düz boru: daralma yok, hız ve basınç her kesitte aynı.') + ' Güncel değerler tabloda.',
+    probes
+      ? probesLabel(result)
+      : (result.areaRatio > 1.01
+          ? 'Venturi borusu: akışkan soldan sağa akar, ortadaki boğazda hızlanır ve basıncı düşer.'
+          : 'Düz boru: daralma yok, hız ve basınç her kesitte aynı.') + ' Güncel değerler tabloda.',
   );
 
   const hasAlerts = $derived(
@@ -132,7 +141,8 @@
   );
 
   const summary = $derived(
-    `Boğazda hız ${speed(result.v2)}, statik basınç ${pressure(result.p2Gauge)}. ` +
+    `Boğazda hız ${speed(result.v2)}, statik basınç ${pressure(result.p2Gauge)}` +
+      (probes ? `, durma basıncı ${pressure(result.total2)}. ` : '. ') +
       `Girişte hız ${speed(result.v1)}, statik basınç ${pressure(result.p1Gauge)}.` +
       warnings,
   );
@@ -151,7 +161,7 @@
 
   // Çizimi etkileyen her şey değişince bir kare daha çizilmeli.
   $effect(() => {
-    void [input, result, layout, highlight, animate, still];
+    void [input, result, layout, highlight, animate, still, probes];
     dirty = true;
     wake();
   });
@@ -186,9 +196,10 @@
       // Görünmüyorken döngü uyur; görünür olunca gözlemciler yeniden uyandırır.
       if (!layout || !theme || !visible || document.hidden) return;
 
-      zoom = requiredZoom(result.total1, chartDrop(input, result), zoom);
+      // Ölçme tüplü çizimin ölçeği sabittir: kademe ve kademe geçişi yalnızca sütunlu çizimdedir.
+      zoom = probes ? 1 : requiredZoom(result.total1, chartDrop(input, result), zoom);
       const goalRange = chartScale(result.total1, zoom).range;
-      const settling = shownRange > 0 && Math.abs(shownRange - goalRange) > goalRange * 0.002;
+      const settling = !probes && shownRange > 0 && Math.abs(shownRange - goalRange) > goalRange * 0.002;
       if (!animate && !dirty && !settling) return;
       // Kademe geçişi kısa bir animasyonla olur; hareket azaltılmışsa doğrudan atlar.
       shownRange =
@@ -222,6 +233,7 @@
         timeSeconds: now / 1000,
         scale,
         zoom,
+        probes,
       });
       dirty = false;
       if (animate || settling) frame = requestAnimationFrame(tick);
@@ -283,7 +295,7 @@
 
   function onPointerMove(event: PointerEvent): void {
     if (!grab || !layout) return;
-    const fraction = draggedAreaFraction(layout, grab.fraction, event.clientY - grab.y, grab.gain);
+    const fraction = draggedAreaFraction(layout, grab.fraction, event.clientY - grab.y, grab.gain, wall);
     setParam('a2', Math.round((fraction * VENTURI_A1_CM2) / A2_RANGE.step) * A2_RANGE.step);
   }
 
@@ -334,10 +346,16 @@
     <!-- Liste: ekran okuyucu dört girdiyi tek cümle gibi art arda okumasın. Her girdi görsel
          anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
     <ul class="legend small muted" data-sim-key>
-      <li><i class="swatch swatch--static"></i>mavi: statik basınç (koyu: yüksek, açık: düşük; girişe göre)</li>
-      <li><i class="swatch swatch--dynamic"></i>turuncu: hız ve dinamik basınç</li>
-      <li><i class="swatch swatch--vacuum"></i>taralı: atmosfer basıncının altı (vakum)</li>
-      <li><i class="swatch swatch--loss"></i>gri taralı: kalıcı kayıp</li>
+      {#if probes}
+        <li><i class="swatch swatch--tube"></i>sol tüp, çeperdeki delik: statik basınç p</li>
+        <li><i class="swatch swatch--pitot"></i>sağ tüp, akışa bakan uç: durma basıncı p₀; turuncu kısım ½ρv²</li>
+        <li><i class="swatch swatch--empty"></i>boş sol tüp: basınç atmosferin altında</li>
+      {:else}
+        <li><i class="swatch swatch--static"></i>mavi: statik basınç (koyu: yüksek, açık: düşük; girişe göre)</li>
+        <li><i class="swatch swatch--dynamic"></i>turuncu: hız ve dinamik basınç</li>
+        <li><i class="swatch swatch--vacuum"></i>taralı: atmosfer basıncının altı (vakum)</li>
+        <li><i class="swatch swatch--loss"></i>gri taralı: kalıcı kayıp</li>
+      {/if}
     </ul>
 
     {#if hasAlerts}
@@ -463,6 +481,21 @@
       var(--c-dynamic) 0 3px,
       color-mix(in srgb, var(--surface) 50%, var(--c-dynamic)) 3px 4.5px
     );
+  }
+
+  /* Ölçme tüpleri: statik tüp düz mavi; durma tüpünde mavinin üstü turuncu; boş tüpün dibi taralı. */
+  .swatch--tube {
+    background: var(--c-static);
+  }
+
+  .swatch--pitot {
+    background: linear-gradient(to top, var(--c-static) 0 55%, var(--c-dynamic) 55%);
+  }
+
+  .swatch--empty {
+    border: 1px solid var(--muted);
+    background: repeating-linear-gradient(135deg, var(--c-static) 0 1.5px, transparent 1.5px 3.5px) bottom / 100% 35%
+      no-repeat;
   }
 
   .swatch--loss {

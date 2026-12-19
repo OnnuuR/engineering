@@ -85,6 +85,18 @@ export interface SimViewProps {
    * bölmesinin hemen arkasına yerleştirir. Telefonda çizimin ve araç satırının hemen altındadırlar.
    */
   children?: Snippet;
+  /**
+   * Sayfa düzeyindeki çizim seçenekleri (içerikte `sim.view`). Sayfanın ömrü boyunca değişmez;
+   * seçeneği tanımayan görünüm onu yok sayar, içerik doğrulayıcısı da yalnızca simülasyonun
+   * bildirdiği seçeneğe izin verir (`SimDefinition.viewOptions`).
+   */
+  options?: SimViewOptions;
+}
+
+/** Sayfa düzeyindeki çizim seçenekleri. */
+export interface SimViewOptions {
+  /** Venturi: sütunlar yerine her kesitte statik ve durma basıncını gösteren iki ölçme tüpü */
+  probes?: boolean;
 }
 
 export interface ChallengeConfig {

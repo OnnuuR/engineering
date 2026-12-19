@@ -11,7 +11,7 @@
   import Challenges from './Challenges.svelte';
   import ParamControls from './ParamControls.svelte';
   import PredictGate from './PredictGate.svelte';
-  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig, StatusLine } from './types';
+  import type { ChallengeConfig, DemoConfig, PredictConfig, PresetConfig, SimViewOptions, StatusLine } from './types';
 
   /**
    * Kavram laboratuvarı: tahmin kapısı -> simülasyon -> kontroller -> görevler.
@@ -37,9 +37,12 @@
     demo?: DemoConfig;
     predict: PredictConfig;
     challenges: ChallengeConfig[];
+    /** Sayfa düzeyindeki çizim seçenekleri; görünüme olduğu gibi geçer (`SimViewProps.options`). */
+    viewOptions?: SimViewOptions;
   }
 
-  let { conceptId, simKey, defaults, primary, secondary, presets, demo, predict, challenges }: Props = $props();
+  let { conceptId, simKey, defaults, primary, secondary, presets, demo, predict, challenges, viewOptions }: Props =
+    $props();
 
   /** Gösteri, çizim bu süre boyunca ekranda kaldıktan sonra başlar; kilidin bulanıklığı da o arada kalkar. */
   const DEMO_DELAY_MS = 500;
@@ -506,7 +509,14 @@
         </div>
       {:then view}
         {@const View = view.default}
-        <View locked={!open} {reducedMotion} status={taskLine} oninteract={onInteract} children={controls} />
+        <View
+          locked={!open}
+          {reducedMotion}
+          status={taskLine}
+          oninteract={onInteract}
+          options={viewOptions}
+          children={controls}
+        />
       {:catch}
         <!-- Çizim yoksa da kontroller kalır: sayfadaki canlı değerler ve çözümlü örnek onlara bağlıdır. -->
         <p class="notice">Simülasyon yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>

@@ -301,6 +301,7 @@ const jsonLd = JSON.stringify({
             secondary={simConfig.secondary}
             presets={simConfig.presets}
             demo={simConfig.demo}
+            {...(simConfig.view && { viewOptions: simConfig.view })}
             predict={{
               prompt: data.predict.prompt,
               // Figürsüz kapının adaya giden verisi eskisi gibidir: boş bir `figure` anahtarı da taşımaz.
