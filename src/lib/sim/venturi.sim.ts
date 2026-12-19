@@ -11,8 +11,13 @@ const CM2_TO_M2 = 1e-4;
 export const VENTURI_LOSS_FRACTION = 0.1;
 
 const P1_DEFAULT: Record<FluidId, number> = { water: 50_000, oil: 50_000, air: 200 };
+/**
+ * Suda üst sınır 400 kPa: Venturi Etkisi sayfası hattın basıncını bir hazır ayarla 200 kPa'dan
+ * 400 kPa'ya çıkarır ve farkın değişmediğini gösterir. O sayfada p₁ kontrol değildir; Bernoulli
+ * sayfasının "Gelişmiş" kaydırıcısı bu aralığı kullanır.
+ */
 const P1_RANGE: Record<FluidId, NumberRange> = {
-  water: { min: 0, max: 200_000, step: 1000 },
+  water: { min: 0, max: 400_000, step: 1000 },
   oil: { min: 0, max: 200_000, step: 1000 },
   air: { min: 0, max: 2000, step: 10 },
 };

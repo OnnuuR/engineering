@@ -111,7 +111,8 @@ describe('venturiSim sözleşmesi', () => {
   });
 
   it('giriş basıncı aralığı akışkana bağlıdır', () => {
-    expect(venturiSim.range('p1', { fluid: 'water' }).max).toBe(200_000);
+    expect(venturiSim.range('p1', { fluid: 'water' }).max).toBe(400_000);
+    expect(venturiSim.range('p1', { fluid: 'oil' }).max).toBe(200_000);
     expect(venturiSim.range('p1', { fluid: 'air' }).max).toBe(2000);
     expect(() => venturiSim.range('fluid', defaults)).toThrow();
   });
