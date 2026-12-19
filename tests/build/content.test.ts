@@ -1126,7 +1126,8 @@ describe('sayfaya özgü iddialar', () => {
       '50,0 cm²',
       '12,5 cm²',
     ]);
-    expect(used[0]).toContain(`göstergesi ${show(example, 'deltaP')} okuyor`);
+    // Giriş varsayımdır, o anki okuma değil: simülasyondaki gösterge çoğu durumda başka bir sayı okur.
+    expect(used[0]).toBe(`Simülasyondakiyle aynı ölçerde gösterge ${show(example, 'deltaP')} okuyor. Debiyi bu farktan geri hesaplayalım.`);
     expect(used[1]).toBe(`ρ = ${show(example, 'rho')}, A₁ = ${ex.a1} cm², A₂ = ${show(example, 'a2')}, göstergenin okuduğu fark Δp = ${show(example, 'deltaP')}.`);
     expect(used[2]).toBe(`A₁/A₂ = ${ex.areaRatio}, (A₁/A₂)² − 1 = ${ex.areaRatio! ** 2 - 1}`);
     const inside = (2 * ex.deltaP!) / (ex.rho! * (ex.areaRatio! ** 2 - 1));
