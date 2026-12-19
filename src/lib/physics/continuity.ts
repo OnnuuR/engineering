@@ -1,5 +1,4 @@
-import type { Fluid } from './fluids';
-import { MACH_LIMIT } from './venturi';
+import { MACH_LIMIT, type Fluid } from './fluids';
 
 /**
  * Kesiti değişen, kolu olmayan dolu bir borudaki kararlı akışın süreklilik modeli. DOM'dan

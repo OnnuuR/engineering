@@ -23,6 +23,12 @@ export const FLUIDS: Readonly<Record<FluidId, Fluid>> = {
   oil: { id: 'oil', density: 900, vaporPressure: null, soundSpeed: 1400, isGas: false },
 };
 
+/**
+ * Sıkıştırılamazlık varsayımının makul sayıldığı Mach sınırı. Gaz kullanan her model (Venturi,
+ * süreklilik) aynı sınırı kullanır.
+ */
+export const MACH_LIMIT = 0.3;
+
 export function isFluidId(value: unknown): value is FluidId {
   return typeof value === 'string' && Object.hasOwn(FLUIDS, value);
 }

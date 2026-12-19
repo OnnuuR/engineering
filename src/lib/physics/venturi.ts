@@ -1,5 +1,7 @@
 import { G, P_ATM } from './constants';
-import type { Fluid } from './fluids';
+import { MACH_LIMIT, type Fluid } from './fluids';
+
+export { MACH_LIMIT };
 
 /**
  * Yatay (veya hafif eğimli) bir Venturi borusunun tek boyutlu, kararlı,
@@ -71,9 +73,6 @@ export interface VenturiResult {
   /** Gaz için Ma > 0,3: sıkıştırılamazlık varsayımı bozuldu. */
   compressibilityWarning: boolean;
 }
-
-/** Sıkıştırılamazlık varsayımının makul sayıldığı Mach sınırı. */
-export const MACH_LIMIT = 0.3;
 
 /**
  * Modelin anlamlı kaldığı en düşük statik basınç [Pa, gösterge]: sıvıda buhar

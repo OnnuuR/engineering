@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTINUITY_PROFILE, areaAt, middleBlend, solveContinuity } from '@/lib/physics/continuity';
-import { FLUIDS } from '@/lib/physics/fluids';
-import { MACH_LIMIT } from '@/lib/physics/venturi';
+import { FLUIDS, MACH_LIMIT } from '@/lib/physics/fluids';
 import { formatById } from '@/lib/sim/display';
 import {
   CONTINUITY_A1_CM2,
