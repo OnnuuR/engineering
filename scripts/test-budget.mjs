@@ -1,20 +1,46 @@
-// Uçtan uca test bütçesinin bekçisi (ADR-0004). Playwright'ın listesini okur, listelenen testleri
-// proje ve dosya başına sayar, toplam bütçeyi aşarsa ya da bir test dosyası (uçtan uca,
-// derleme ya da birim) test atlıyorsa hata verir.
-// Çalıştırma: pnpm test:budget   (tarayıcı ya da sunucu istemez, ama derlenmiş dist/ ister: a11y-axe.spec.ts
-// taranacak sayfaları liste sırasında dist/ altından okur. CI'da denetim işinde, derlemeden sonra koşar)
+// Uçtan uca test bütçesinin bekçisi (ADR-0004, ADR-0006). Playwright'ın listesini okur, listelenen
+// testleri proje ve dosya başına sayar; toplam, derlenen kavram sayfalarından hesaplanan bütçeyi aşarsa
+// ya da bir test dosyası (uçtan uca, derleme ya da birim) test atlıyorsa hata verir.
+// Çalıştırma: pnpm test:budget   (tarayıcı ya da sunucu istemez, ama derlenmiş dist/ ister: bütçe, dist/
+// altındaki kavram sayfalarından ve kullandıkları simülasyonlardan hesaplanır; a11y-axe.spec.ts de taranacak
+// sayfaları liste sırasında dist/ altından okur. CI'da denetim işinde, derlemeden sonra koşar)
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/**
- * Listelenen uçtan uca testlerin üst sınırı (iki projenin toplamı, `playwright test --list`).
- * Bütçe yalnızca burada yazılır. Aşan değişiklik ya test ekleyeceği yeri başka bir testle birleştirir
- * ya da sınırı burada, gerekçesi PR'da yazılarak yükseltir. Yeni bir kavram sayfası 8, yeni bir
- * simülasyonu taşıyan ilk sayfa kendiliğinden 10 test ekler (ADR-0004, "Sonuçlar": 9; ardından geniş ekran düzeni).
+/*
+ * Bütçe düz bir sayı değil, içerikten hesaplanan bir formüldür (ADR-0006):
+ *
+ *   bütçe = TABAN + SIM_BASINA × (simülasyon sayısı) + SAYFA_BASINA × (kavram sayfası sayısı)
+ *
+ * Sayfa ve simülasyon sayısı elle yazılmaz: derlenen kavram sayfalarından (`dist/`) okunur. Üç sabit
+ * yalnızca burada yazılır; README, ADR ve betik ayrışmasın diye belgelerdeki sayılar örnektir.
  */
-export const BUDGET = 270;
+
+/**
+ * Var olan bir simülasyonu kullanan yeni kavram sayfasının eklediği uçtan uca test sayısı. Ölçüldü:
+ * `CONCEPTS` üzerinde dönen testler sayfa başına 8 testtir, hepsi masaüstünde (axe yürüyüşü, 1024x768 ve
+ * 1280x800'de klavye odağı, %200 yazıda 320 ve 360 px taşması, ayrılan yükseklik süpürmesi, simülasyon
+ * açıkken geniş metin aralığı, fikstür denetimi). Sayfaya özgü elle yazılan uçtan uca teste ayrı pay yoktur:
+ * sayfanın kendi metin iddiaları `tests/build` içine yazılır.
+ */
+export const SAYFA_BASINA = 8;
+
+/**
+ * Yeni bir simülasyonun, ilk sayfasının `SAYFA_BASINA`sına ek olarak getirdiği uçtan uca test sayısı.
+ * Ölçüldü: `SIMS` üzerinde dönen 2 test (görünüm sözleşmesi, geniş ekran düzeni) ve görünümün kendi spec
+ * dosyasına 3 test. Süreklilik böyle 13 test ekledi (252'den 265'e: 8 + 2 + 3).
+ */
+export const SIM_BASINA = 5;
+
+/**
+ * Sayfadan bağımsız pay: şablon ve site testleri (164) ve bugünkü üç sayfayla üç simülasyonun formülü
+ * aşan kısmı (62), artı 5 test boşluk. Hidrostatik ile Venturi'nin görünüm spec dosyaları (23 ve 35 test)
+ * ve Hidrostatik ile Bernoulli'nin kendi spec dosyaları (8 ve 2 test) bütçeden önce yazıldı; yeni sayfalar
+ * için ölçü onlar değil, `SAYFA_BASINA` ve `SIM_BASINA`dır. Sınıflandırma ADR-0006'da.
+ */
+export const TABAN = 231;
 
 const ROOT = new URL('../', import.meta.url);
 /** Atlama yasağının tarandığı test klasörleri: uçtan uca, derleme ve birim testleri. */
@@ -37,6 +63,8 @@ const FORBIDDEN =
  * @typedef {{ specs?: ListedSpec[], suites?: ListedSuite[] }} ListedSuite
  * @typedef {{ suites?: ListedSuite[], errors?: Array<{ message?: string }> }} ListReport
  * @typedef {{ total: number, projects: Map<string, number>, files: Map<string, Map<string, number>> }} Counts
+ * @typedef {{ pages: string[], sims: string[] }} Content
+ * @typedef {{ pages: number, sims: number, base: number, perSim: number, perPage: number, limit: number }} Budget
  */
 
 /**
@@ -67,6 +95,53 @@ export function countListed(report) {
   for (const suite of report.suites ?? []) walk(suite);
   const byName = (/** @type {[string, unknown]} */ [a], /** @type {[string, unknown]} */ [b]) => a.localeCompare(b, 'en');
   return { total, projects: new Map([...projects].sort(byName)), files: new Map([...files].sort(byName)) };
+}
+
+/** Kavram sayfasının kök öğesi; şablon (`[concept].astro`) bunu `data-concept-root` ile işaretler. */
+const CONCEPT_ROOT = /<[a-z][\w-]*\s[^>]*\bdata-concept-root\b[^>]*>/;
+const SIM_ATTRIBUTE = /\sdata-sim="([^"]*)"/;
+
+/**
+ * Derlenen sayfalardan kavram sayfalarını ve kullandıkları farklı simülasyon kimliklerini çıkarır.
+ * Kavram sayfası, kök öğesinde `data-concept-root` taşıyan sayfadır; simülasyonu aynı öğenin `data-sim`
+ * özniteliğidir. Simülasyonu olmayan (boş ya da öznitelik yok) sayfa sayfa sayılır, simülasyon eklemez.
+ * Sayfalar ve simülasyonlar sıralıdır.
+ * @param {Array<{ path: string, html: string }>} built
+ * @returns {Content}
+ */
+export function conceptsOf(built) {
+  const pages = [];
+  const sims = new Set();
+  for (const { path, html } of built) {
+    const root = CONCEPT_ROOT.exec(html)?.[0];
+    if (root === undefined) continue;
+    pages.push(path);
+    const sim = SIM_ATTRIBUTE.exec(root)?.[1];
+    if (sim) sims.add(sim);
+  }
+  return { pages: pages.sort(), sims: [...sims].sort() };
+}
+
+/**
+ * Bütçe formülü: `TABAN + SIM_BASINA × simülasyon + SAYFA_BASINA × sayfa`, terimleriyle.
+ * @param {Content} content
+ * @param {{ base?: number, perSim?: number, perPage?: number }} [constants]
+ * @returns {Budget}
+ */
+export function budgetOf(content, { base = TABAN, perSim = SIM_BASINA, perPage = SAYFA_BASINA } = {}) {
+  const pages = content.pages.length;
+  const sims = content.sims.length;
+  return { pages, sims, base, perSim, perPage, limit: base + perSim * sims + perPage * pages };
+}
+
+/**
+ * Formülün üç terimi, sayılarıyla; örnek: `TABAN 231 + SIM_BASINA 5 × 3 simülasyon + SAYFA_BASINA 8 × 3 sayfa = 270`.
+ * @param {Budget} budget
+ * @returns {string}
+ */
+export function formatFormula(budget) {
+  const { base, perSim, sims, perPage, pages, limit } = budget;
+  return `TABAN ${base} + SIM_BASINA ${perSim} × ${sims} simülasyon + SAYFA_BASINA ${perPage} × ${pages} sayfa = ${limit}`;
 }
 
 /**
@@ -103,21 +178,22 @@ export function formatCounts(counts) {
 }
 
 /**
- * Bütçe ve yasak kalıp ihlalleri; boş liste geçer demektir.
+ * Bütçe ve yasak kalıp ihlalleri; boş liste geçer demektir. Toplam bütçeye eşitse geçer.
  * @param {Counts} counts
  * @param {Array<{ file: string, line: number, text: string }>} forbidden
- * @param {number} [budget]
+ * @param {Budget} budget
  * @returns {string[]}
  */
-export function violations(counts, forbidden, budget = BUDGET) {
+export function violations(counts, forbidden, budget) {
   const found = forbidden.map(
     ({ file, line, text }) => `${file}:${line}: test atlanmaz, kapatılmaz ya da tek başına koşturulmaz: ${text}`,
   );
-  if (counts.total > budget) {
+  if (counts.total > budget.limit) {
     found.push(
-      `Listelenen uçtan uca test sayısı bütçeyi aşıyor: ${counts.total} > ${budget}. Yeni denetimi var olan bir ` +
-        `teste ekle, derleme testine (tests/build) ya da birim testine taşı; gerçekten gerekiyorsa sınırı ` +
-        `scripts/test-budget.mjs içindeki BUDGET'ta, gerekçesiyle yükselt (ADR-0004).`,
+      `Listelenen uçtan uca test sayısı bütçeyi ${counts.total - budget.limit} test aşıyor: ${counts.total} > ` +
+        `${budget.limit} (${formatFormula(budget)}). Yeni denetimi var olan bir teste ekle, derleme testine ` +
+        `(tests/build) ya da birim testine taşı; gerçekten gerekiyorsa scripts/test-budget.mjs içindeki sabiti ` +
+        `(TABAN, SIM_BASINA ya da SAYFA_BASINA) gerekçesiyle yükselt (ADR-0006).`,
     );
   }
   return found;
@@ -150,6 +226,24 @@ function listTests() {
   return report;
 }
 
+/**
+ * `dist/` altındaki bütün `index.html` dosyaları, adresleriyle (`/makine/…/`).
+ * @returns {Promise<Array<{ path: string, html: string }>>}
+ */
+async function builtPages() {
+  const dist = new URL('dist/', ROOT);
+  const files = (await readdir(dist, { recursive: true }))
+    .map((name) => name.replaceAll('\\', '/'))
+    .filter((name) => name === 'index.html' || name.endsWith('/index.html'))
+    .sort();
+  return Promise.all(
+    files.map(async (file) => ({
+      path: `/${file.slice(0, -'index.html'.length)}`,
+      html: await readFile(new URL(file, dist), 'utf8'),
+    })),
+  );
+}
+
 /** @returns {Promise<Array<{ file: string, line: number, text: string }>>} */
 async function scanSpecs() {
   const found = [];
@@ -179,9 +273,14 @@ async function main() {
     process.exit(1);
   }
   const counts = countListed(report);
+  const content = conceptsOf(await builtPages());
+  const budget = budgetOf(content);
   console.log(formatCounts(counts));
-  console.log(`\nBütçe: ${counts.total} / ${BUDGET} listelenen test.`);
-  const found = violations(counts, await scanSpecs());
+  console.log(`\nBütçe: ${formatFormula(budget)}`);
+  console.log(`  sayfalar: ${content.pages.join(', ') || '(yok)'}`);
+  console.log(`  simülasyonlar: ${content.sims.join(', ') || '(yok)'}`);
+  console.log(`Listelenen: ${counts.total} / ${budget.limit} test (${budget.limit - counts.total} pay).`);
+  const found = violations(counts, await scanSpecs(), budget);
   if (found.length > 0) {
     console.error(`\n${found.join('\n')}`);
     process.exit(1);
