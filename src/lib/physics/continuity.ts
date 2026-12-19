@@ -1,16 +1,14 @@
-import { MACH_LIMIT, type Fluid } from './fluids';
-
 /**
  * Kesiti değişen, kolu olmayan dolu bir borudaki kararlı akışın süreklilik modeli. DOM'dan
  * bağımsızdır; simülasyon, çözümlü örnek ve quiz aynı fonksiyonu kullanır. Basınç yoktur:
  * debi verilir, her kesitteki ortalama hız debiden ve kesitten çıkar (v = Q/A).
  *
- * İstasyonlar: 1 = giriş, 2 = orta bölüm, 3 = çıkış (A3 = A1). Yoğunluk sabit sayılır; gazda bu
- * ancak Mach sayısı küçükken doğrudur, o yüzden orta bölümün Mach sayısı da hesaplanır. Gazda
- * verilen debi girişteki hacimsel debidir.
+ * İstasyonlar: 1 = giriş, 2 = orta bölüm, 3 = çıkış (A3 = A1). Akışkan sıvıdır, yoğunluğu sabittir:
+ * bir kesitten saniyede geçen hacim her kesitten geçer.
  */
 export interface ContinuityInput {
-  fluid: Fluid;
+  /** Yoğunluk [kg/m³], > 0 (yalnızca kütlesel debi için) */
+  density: number;
   /** Girişteki hacimsel debi [m³/s], >= 0 */
   flowRate: number;
   /** Giriş (ve çıkış) kesit alanı [m²], > 0 */
@@ -34,20 +32,16 @@ export interface ContinuityResult {
   velRatio: number;
   /** Kütlesel debi ρQ [kg/s] */
   massFlow: number;
-  /** Orta bölümde Mach sayısı v2/c */
-  mach2: number;
-  /** Gaz ve Ma₂ > 0,3: hacimsel debi artık her kesitte aynı sayılamaz */
-  compressibilityWarning: boolean;
 }
 
-export function solveContinuity({ fluid, flowRate, a1, a2 }: ContinuityInput): ContinuityResult {
+export function solveContinuity({ density, flowRate, a1, a2 }: ContinuityInput): ContinuityResult {
   if (!(a1 > 0) || !(a2 > 0)) throw new RangeError('süreklilik: kesit alanları pozitif olmalı');
   if (!(flowRate >= 0)) throw new RangeError('süreklilik: debi negatif olamaz');
+  if (!(density > 0)) throw new RangeError('süreklilik: yoğunluk pozitif olmalı');
 
   const v1 = flowRate / a1;
   const v2 = flowRate / a2;
   const v3 = flowRate / a1;
-  const mach2 = v2 / fluid.soundSpeed;
   return {
     v1,
     v2,
@@ -57,9 +51,7 @@ export function solveContinuity({ fluid, flowRate, a1, a2 }: ContinuityInput): C
     q3: a1 * v3,
     areaRatio: a1 / a2,
     velRatio: a1 / a2,
-    massFlow: fluid.density * flowRate,
-    mach2,
-    compressibilityWarning: fluid.isGas && mach2 > MACH_LIMIT,
+    massFlow: density * flowRate,
   };
 }
 

@@ -5,6 +5,7 @@ import {
   ARROW_SPAN,
   MARK_EVERY,
   SLICE_VOLUME,
+  SLOW_MOTION,
   computeLayout,
   draggedArea,
   drawnFlow,
@@ -19,7 +20,7 @@ import {
   LABEL_GAP,
   arrowShapes,
   drawScene,
-  markText,
+  MARK_TEXT,
   placeLabels,
   placeMarkTags,
   readTheme,
@@ -150,7 +151,7 @@ describe('dilimler', () => {
     for (const a2 of [5, 40]) {
       const profile = flowProfile(a2);
       const field = new ParticleField(300);
-      const flow = drawnFlow(continuitySim.solve({ q: 2, a2 }).v1 as number, 'water');
+      const flow = drawnFlow(continuitySim.solve({ q: 2, a2 }).v1 as number);
       const dt = 1 / 60;
       const flowed = 0.37;
       const volume = field.volumes(profile).total;
@@ -169,12 +170,10 @@ describe('dilimler', () => {
     }
   });
 
-  it('çizimdeki hareket: suda 2 L/s, saniyede bir dilim (0,2 L, 10 kat ağır çekim)', () => {
+  it('çizimdeki hareket: 2 L/s, saniyede bir dilim (0,2 L, 10 kat ağır çekim)', () => {
     const q = continuitySim.solve({ q: 2 });
-    expect(drawnFlow(q.v1 as number, 'water') / SLICE_VOLUME).toBeCloseTo(1, 12);
-    // Havada 100 kat ağır çekim: 20 L/s da saniyede bir dilimdir.
-    const air = continuitySim.solve({ fluid: 'air', q: 20 });
-    expect(drawnFlow(air.v1 as number, 'air') / SLICE_VOLUME).toBeCloseTo(1, 12);
+    expect(SLOW_MOTION).toBe(10);
+    expect(drawnFlow(q.v1 as number) / SLICE_VOLUME).toBeCloseTo(1, 12);
   });
 });
 
@@ -254,12 +253,11 @@ describe('yerleşim', () => {
   });
 });
 
-/** Kaydırıcıların uçları ve sayfanın durumları; iki akışkan. */
+/** Kaydırıcıların uçları ve sayfanın durumları. */
 const STATES: ContinuityParams[] = [
-  ...[0.5, 2, 4].flatMap((q) => [5, 20, 40].map((a2): ContinuityParams => ({ fluid: 'water', q, a2 }))),
-  ...[5, 20, 60].flatMap((q) => [5, 5.5, 20, 40].map((a2): ContinuityParams => ({ fluid: 'air', q, a2 }))),
-  { fluid: 'water', q: 3.9, a2: 5.5 },
-  { fluid: 'water', q: 2.5, a2: 12.5 },
+  ...[0.5, 2, 4].flatMap((q) => [5, 5.5, 20, 40].map((a2): ContinuityParams => ({ q, a2 }))),
+  { q: 3.9, a2: 5.5 },
+  { q: 2.5, a2: 12.5 },
 ];
 
 const measureWith =
@@ -273,7 +271,7 @@ function overlaps(a: Box, b: Box, slack = 0): boolean {
 
 describe('kesitlerin yazıları', () => {
   it('üç kesitin debisi aynı metindir ve tablodaki hücreyle aynı biçimlendirilmiştir', () => {
-    for (const state of STATES.filter((s) => s.fluid === 'water')) {
+    for (const state of STATES) {
       const quantities = continuitySim.solve({ ...state });
       const { texts } = placeLabels(WIDE, quantities, measureWith(DEJAVU_ADVANCE));
       const flows = texts.filter((t) => t.bold).map((t) => t.text);
@@ -317,14 +315,6 @@ describe('kesitlerin yazıları', () => {
     expect(problems).toEqual([]);
     expect(narrowest).toBeGreaterThanOrEqual(LABEL_GAP);
   });
-
-  it('havada Ma > 0,3 iken orta bölümün v ve Q satırı şüpheli işaretlenir, ötekiler işaretlenmez', () => {
-    const quantities = continuitySim.solve({ fluid: 'air', q: 60, a2: 5 });
-    const { texts } = placeLabels(WIDE, quantities, measureWith(DEJAVU_ADVANCE));
-    expect(texts.filter((t) => t.doubtful).map((t) => t.text)).toEqual(['v₂ = 120,00\u202fm/s', 'Q₂ = A₂·v₂ = 60,00\u202fL/s']);
-    const calm = placeLabels(WIDE, continuitySim.solve({ fluid: 'air', q: 50, a2: 5 }), measureWith(DEJAVU_ADVANCE));
-    expect(calm.texts.some((t) => t.doubtful)).toBe(false);
-  });
 });
 
 describe('sahne', () => {
@@ -344,7 +334,7 @@ describe('sahne', () => {
       [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(' '),
     );
     for (const still of [true, false]) {
-      for (const params of [{}, { a2: 5 }, { fluid: 'air' as const, q: 60, a2: 5 }]) {
+      for (const params of [{}, { a2: 5 }, { q: 4, a2: 5 }]) {
         const { shapes, texts } = draw(WIDE, params, still);
         expect(shapes.length).toBeGreaterThan(5);
         for (const { color } of [...shapes, ...texts]) {
@@ -511,11 +501,8 @@ describe('işaretli dilim', () => {
     }
   });
 
-  it('etiketin metni: suda "0,2 L", havada açıklamadaki gibi "girişte 0,2 L"', () => {
-    expect(markText('water')).toBe('0,2\u202fL');
-    expect(markText('air')).toBe('girişte 0,2\u202fL');
-    const air = tagsIn(draw(WIDE, { fluid: 'air', q: 60, a2: 5 }, true, 0));
-    expect(air.map((t) => t.text)).toEqual(['girişte 0,2\u202fL', 'girişte 0,2\u202fL']);
+  it('etiketin metni: bir dilimin hacmi, "0,2 L"', () => {
+    expect(MARK_TEXT).toBe('0,2\u202fL');
   });
 
   it('suda durağan karede iki etiket 256 px\'ten 1400 px\'e her A₂\'de yerini bulur', () => {
@@ -523,7 +510,7 @@ describe('işaretli dilim', () => {
     for (let width = 256; width <= 1400; width += 12) {
       const layout = layoutFor(width);
       for (const a2 of AREAS) {
-        const tags = placeMarkTags(layout, a2, slicePolygons(layout, a2, 0, true), markText('water'), measureWith(DEJAVU_ADVANCE));
+        const tags = placeMarkTags(layout, a2, slicePolygons(layout, a2, 0, true), MARK_TEXT, measureWith(DEJAVU_ADVANCE));
         if (tags.length !== 2) missing.push(`${width} px, A₂ = ${a2}: ${tags.length}`);
       }
     }
@@ -544,7 +531,7 @@ describe('işaretli dilim', () => {
           for (const still of [true, false]) {
             for (const flowed of still ? [0, 0.41] : [0, 0.05, 0.11, 0.17, 0.23, 0.29]) {
               const polygons = slicePolygons(layout, state.a2, flowed, still);
-              const tags = placeMarkTags(layout, state.a2, polygons, markText(state.fluid), measureWith(charWidth));
+              const tags = placeMarkTags(layout, state.a2, polygons, MARK_TEXT, measureWith(charWidth));
               const full = polygons.filter((s) => s.marked && s.from > 0 && s.to < 1);
               dropped += full.length - tags.length;
               const where = `${width} px, ${charWidth.toFixed(1)}, ${JSON.stringify(state)}, ${still ? 'durağan' : 'akan'} ${flowed}`;
@@ -564,21 +551,21 @@ describe('işaretli dilim', () => {
       }
     }
     expect(problems).toEqual([]);
-    // Dar boruda havanın uzun etiketi kimi karede düşer (vurgu yerinde kalır).
+    // Akan dilimin etiketi kimi karede düşer (vurgu yerinde kalır).
     expect(dropped).toBeGreaterThan(0);
   });
 
   it('etiket düştüğünde de işaretli dilim pembe çizilir', () => {
-    // 256 px, havada en uzun etiket, iki işaretli dilim orta bölümde: etiketler birbirine sığmaz.
+    // 256 px, geniş yazı, iki işaretli dilim orta bölümde: etiketler birbirine sığmaz.
     let seen = false;
     for (let flowed = 0; flowed < MARK_EVERY * SLICE_VOLUME && !seen; flowed += SLICE_VOLUME / 8) {
       const layout = layoutFor(256);
       const polygons = slicePolygons(layout, 40, flowed);
       const full = polygons.filter((s) => s.marked && s.from > 0 && s.to < 1);
-      const tags = placeMarkTags(layout, 40, polygons, markText('air'), measureWith(DEJAVU_ADVANCE * 1.25));
+      const tags = placeMarkTags(layout, 40, polygons, MARK_TEXT, measureWith(DEJAVU_ADVANCE * 1.25));
       if (tags.length < full.length) {
         seen = true;
-        const recording = draw(layout, { fluid: 'air', q: 20, a2: 40 }, false, flowed, DEJAVU_ADVANCE * 1.25);
+        const recording = draw(layout, { q: 2, a2: 40 }, false, flowed, DEJAVU_ADVANCE * 1.25);
         expect(markFills(recording).length).toBe(polygons.filter((s) => s.marked).length);
         expect(tagsIn(recording).length).toBe(tags.length);
       }

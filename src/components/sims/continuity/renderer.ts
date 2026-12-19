@@ -81,8 +81,6 @@ export interface PlacedText extends Box {
   bold: boolean;
   /** Yazı boyu [px] */
   size: number;
-  /** Şüpheli değer: altı dalgalı çizilir */
-  doubtful: boolean;
 }
 
 export interface PlacedLabels {
@@ -102,7 +100,6 @@ export type Measure = (text: string, bold: boolean, size: number) => number;
  */
 export function placeLabels(layout: Layout, quantities: SimQuantities, measure: Measure): PlacedLabels {
   const variants = labelVariants(quantities);
-  const doubtful = quantities.compressibilityWarning === true;
   const place = (variant: StationLines[], size: number): PlacedText[] =>
     variant.flatMap((lines, station) => {
       const widths = lines.map((text, row) => measure(text, row === 2, size));
@@ -122,7 +119,6 @@ export function placeLabels(layout: Layout, quantities: SimQuantities, measure: 
           bottom: y + size / 2,
           bold: row === 2,
           size,
-          doubtful: doubtful && station === 1 && row > 0,
         };
       });
     });
@@ -237,11 +233,8 @@ export function slicePolygons(layout: Layout, a2: number, flowed: number, still 
 
 // ------------------------------------------------------------------ işaretli dilimin etiketi
 
-/** İşaretli dilimin etiketi: suda "0,2 L", havada açıklamadaki gibi "girişte 0,2 L". */
-export function markText(fluid: ContinuityParams['fluid']): string {
-  const volume = joinValue({ value: formatNumber(CONTINUITY_SLICE_L, 1), unit: 'L' });
-  return fluid === 'air' ? `girişte ${volume}` : volume;
-}
+/** İşaretli dilimin etiketi: bir dilimin hacmi ("0,2 L"). */
+export const MARK_TEXT = joinValue({ value: formatNumber(CONTINUITY_SLICE_L, 1), unit: 'L' });
 
 export interface MarkTag extends Box {
   text: string;
@@ -467,20 +460,6 @@ function drawStations(ctx: CanvasRenderingContext2D, layout: Layout, theme: Them
   });
 }
 
-/** Metnin altına dalgalı çizgi: tablodaki "şüpheli değer" işaretinin tuvaldeki karşılığı. */
-function wavyLine(ctx: CanvasRenderingContext2D, from: number, to: number, y: number): void {
-  const HALF_PERIOD = 2.5;
-  const BEND = 2;
-  ctx.beginPath();
-  ctx.moveTo(from, y);
-  for (let x = from, up = true; x < to; up = !up) {
-    const next = Math.min(to, x + HALF_PERIOD);
-    ctx.quadraticCurveTo((x + next) / 2, y + (up ? -BEND : BEND), next, y);
-    x = next;
-  }
-  ctx.stroke();
-}
-
 function labelFont(bold: boolean, size: number): string {
   return `${bold ? 700 : 500} ${size}px ${FONT}`;
 }
@@ -497,13 +476,6 @@ function drawLabels(ctx: CanvasRenderingContext2D, layout: Layout, quantities: S
     ctx.font = labelFont(label.bold, label.size);
     ctx.fillStyle = label.bold ? theme.text : theme.muted;
     haloText(ctx, label.text, label.x, label.y);
-    if (label.doubtful) {
-      ctx.save();
-      ctx.strokeStyle = theme.warn;
-      ctx.lineWidth = 1.2;
-      wavyLine(ctx, label.left, label.right, label.bottom + 2);
-      ctx.restore();
-    }
   }
 }
 
@@ -540,7 +512,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
     // Yerel hız girişinkinin A₁/A katıdır.
     const profile = flowProfile(a2);
     const middle = CONTINUITY_A1_CM2 / a2;
-    particles.draw(ctx, drawnFlow(quantities.v1 as number, params.fluid), profile, {
+    particles.draw(ctx, drawnFlow(quantities.v1 as number), profile, {
       toPx: (x) => xToPx(layout, x),
       centerY: layout.centerY,
       halfHeight: (x) => wallHalf(layout, x, a2),
@@ -557,7 +529,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
     ctx.font = labelFont(bold, size);
     return ctx.measureText(text).width;
   };
-  drawMarkTags(ctx, placeMarkTags(layout, a2, polygons, markText(params.fluid), measure), theme);
+  drawMarkTags(ctx, placeMarkTags(layout, a2, polygons, MARK_TEXT, measure), theme);
   drawStations(ctx, layout, theme);
   drawLabels(ctx, layout, quantities, theme);
 }

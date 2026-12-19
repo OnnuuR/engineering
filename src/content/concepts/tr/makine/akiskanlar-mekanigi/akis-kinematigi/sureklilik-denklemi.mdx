@@ -41,28 +41,23 @@ predict:
 
 sim:
   component: continuity
-  defaults: { fluid: water, q: 2, a2: 20 }
+  defaults: { q: 2, a2: 20 }
   primary: [q, a2]
-  secondary: [fluid]
   # Gösteri hiçbir görevin hedef durumunda bitmemeli (doğrulayıcı denetler).
   demo: { param: a2, to: 5, durationMs: 2500 }
   presets:
     - id: esit-kesitler
       label: Eşit kesitler
       description: Daralma yok; her kesitte hız 1 m/s, dilimler aynı boyda.
-      values: { fluid: water, q: 2, a2: 20 }
+      values: { q: 2, a2: 20 }
     - id: dortte-bir
       label: Dörtte bir kesit
       description: Orta bölümün kesiti girişin dörtte biri; dilimler orada dört kat daha uzun, su 4 m/s ile akar. Debi her kesitte aynı.
-      values: { fluid: water, q: 2, a2: 5 }
+      values: { q: 2, a2: 5 }
     - id: genis-orta
       label: Geniş orta bölüm
       description: Orta bölümün kesiti girişin iki katı; su orada 0,5 m/s ile akar, dilimler yarı boyda.
-      values: { fluid: water, q: 2, a2: 40 }
-    - id: sikistirilabilir-hava
-      label: Sıkıştırılabilir hava
-      description: Hava, girişte 60 L/s; orta bölümde sabit yoğunlukla hesaplanan hız 120 m/s, Ma ≈ 0,35. Hacimsel debi artık her kesitte aynı sayılamaz.
-      values: { fluid: air, q: 60, a2: 5 }
+      values: { q: 2, a2: 40 }
   challenges:
     - id: hiz-iki-kat
       goal: Orta bölümdeki hızı girişteki hızın tam 2 katı yap.
@@ -202,7 +197,7 @@ worked:
       Kesiti 20 cm² olan bir su borusundan 1,5 L/s su akıyor. Boru, kesiti 7,5 cm² olan bir bölüme
       daralıyor. İki bölümdeki ortalama hızı bul. İpucu kullanmadan çözmeyi dene.
     # Soru metni modelin çözdüğü boruyu anlatmalı: giriş kesiti modelde 20 cm² sabittir.
-    given: { fluid: water, q: 1.5, a2: 7.5 }
+    given: { q: 1.5, a2: 7.5 }
     fields:
       - id: v1
         label: Geniş bölümde ortalama hız v₁

@@ -136,15 +136,14 @@ export function draggedArea(layout: Layout, startArea: number, deltaY: number, g
 }
 
 /**
- * Çizimdeki hareketin ağır çekimi: suda 10, havada 100 kat. Gerçek hızla dar kesitte 4 m/s'lik su
- * orta bölümü saniyenin beşte birinde geçer, dilimin uzaması görülmez. Havanın hızları on kat
- * büyük olduğu için çizimde suyunkilerle aynı mertebeye iner.
+ * Çizimdeki hareketin ağır çekimi. Gerçek hızla dar kesitte 4 m/s'lik su orta bölümü saniyenin
+ * beşte birinde geçer, dilimin uzaması görülmez.
  */
-export const SLOW_MOTION = { water: 10, air: 100 } as const;
+export const SLOW_MOTION = 10;
 
 /** Girişten saniyede geçen hacim, boyutsuz (boru boyu/s, giriş kesitinde): parçacıkları ve dilimleri taşır. */
-export function drawnFlow(v1: number, fluid: keyof typeof SLOW_MOTION): number {
-  return v1 / SLOW_MOTION[fluid] / (PIPE_LENGTH_CM / 100);
+export function drawnFlow(v1: number): number {
+  return v1 / SLOW_MOTION / (PIPE_LENGTH_CM / 100);
 }
 
 /**

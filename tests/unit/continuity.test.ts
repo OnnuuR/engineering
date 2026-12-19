@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTINUITY_PROFILE, areaAt, middleBlend, solveContinuity } from '@/lib/physics/continuity';
-import { FLUIDS, MACH_LIMIT } from '@/lib/physics/fluids';
+import { FLUIDS } from '@/lib/physics/fluids';
 import { formatById } from '@/lib/sim/display';
 import {
   CONTINUITY_A1_CM2,
@@ -15,18 +15,17 @@ import { modelState } from '@/lib/sim/validity';
 const solve = (params: Partial<ContinuityParams> = {}): SimQuantities => continuitySim.solve({ ...params });
 const num = (quantities: SimQuantities, id: string): number => quantities[id] as number;
 
-/** Bir akışkanın kaydırıcı aralığındaki her değer: debi ve orta bölüm kesiti adım adım. */
-function grid(fluid: ContinuityParams['fluid']): ContinuityParams[] {
+/** Kaydırıcıların aralığındaki her değer: debi ve orta bölüm kesiti adım adım. */
+function grid(): ContinuityParams[] {
   const sweep = (id: 'q' | 'a2') => {
-    const { min, max, step } = continuitySim.range(id, { fluid });
+    const { min, max, step } = continuitySim.range(id, {});
     const count = Math.round((max - min) / step);
     return Array.from({ length: count + 1 }, (_, i) => Math.round((min + i * step) * 1e6) / 1e6);
   };
-  return sweep('q').flatMap((q) => sweep('a2').map((a2) => ({ fluid, q, a2 })));
+  return sweep('q').flatMap((q) => sweep('a2').map((a2) => ({ q, a2 })));
 }
 
-const WATER = grid('water');
-const AIR = grid('air');
+const WATER = grid();
 
 describe('süreklilik modeli', () => {
   it('suda her kesitten aynı debi geçer: Q₁ = Q₂ = Q₃ = Q (aralığın her adımında)', () => {
@@ -40,7 +39,7 @@ describe('süreklilik modeli', () => {
   });
 
   it('her kesitte v = Q/A; hız oranı alan oranına eşittir, çıkış girişle aynıdır', () => {
-    for (const state of [...WATER, ...AIR]) {
+    for (const state of WATER) {
       const r = solve(state);
       const qSI = state.q * 1e-3;
       expect(num(r, 'v1')).toBeCloseTo(qSI / (CONTINUITY_A1_CM2 * 1e-4), 12);
@@ -52,50 +51,29 @@ describe('süreklilik modeli', () => {
   });
 
   it('orta bölümün kesiti girişteki hızı hiç değiştirmez', () => {
-    for (const states of [WATER, AIR]) {
-      const byQ = Map.groupBy(states, (s) => s.q);
-      expect(byQ.size).toBeGreaterThan(30);
-      for (const [q, same] of byQ) {
-        expect(same.length).toBe(71);
-        const inlet = new Set(same.map((s) => num(solve(s), 'v1')));
-        expect(inlet.size, `${q}`).toBe(1);
-      }
+    const byQ = Map.groupBy(WATER, (s) => s.q);
+    expect(byQ.size).toBeGreaterThan(30);
+    for (const [q, same] of byQ) {
+      expect(same.length).toBe(71);
+      const inlet = new Set(same.map((s) => num(solve(s), 'v1')));
+      expect(inlet.size, `${q}`).toBe(1);
     }
   });
 
   it('kütlesel debi ρQ\'dur', () => {
-    for (const state of [...WATER, ...AIR]) {
-      const r = solve(state);
-      expect(num(r, 'mdot')).toBeCloseTo(FLUIDS[state.fluid].density * state.q * 1e-3, 12);
-      expect(num(r, 'rho')).toBe(FLUIDS[state.fluid].density);
-    }
-  });
-
-  it('su hiçbir ayarda uyarı açmaz; hava ancak orta bölümde Ma > 0,3 iken açar', () => {
     for (const state of WATER) {
-      expect(solve(state).compressibilityWarning, JSON.stringify(state)).toBe(false);
-      expect(modelState(continuitySim, solve(state))).toBe('ok');
-    }
-    let raised = 0;
-    for (const state of AIR) {
       const r = solve(state);
-      const expected = num(r, 'v2') / FLUIDS.air.soundSpeed > MACH_LIMIT;
-      expect(r.compressibilityWarning, JSON.stringify(state)).toBe(expected);
-      expect(modelState(continuitySim, r)).toBe(expected ? 'doubtful' : 'ok');
-      if (expected) raised += 1;
+      expect(num(r, 'mdot')).toBeCloseTo(FLUIDS.water.density * state.q * 1e-3, 12);
+      expect(num(r, 'rho')).toBe(FLUIDS.water.density);
     }
-    // Uyarı aralığın içinde görülebilir; hızlı ama sınırın altındaki hava açmaz.
-    expect(raised).toBeGreaterThan(0);
-    expect(solve({ fluid: 'air', q: 51, a2: 5 }).compressibilityWarning).toBe(false);
-    expect(solve({ fluid: 'air', q: 52, a2: 5 }).compressibilityWarning).toBe(true);
   });
 
-  it('havanın en hızlı durumu: 60 L/s, 5 cm²\'de v₂ = 120 m/s, Ma₂ = 0,35', () => {
-    const r = solve({ fluid: 'air', q: 60, a2: 5 });
-    expect(formatById(continuitySim, r, 'v2')).toBe('120,00\u202fm/s');
-    expect(formatById(continuitySim, r, 'mach2')).toBe('0,35');
-    expect(formatById(continuitySim, r, 'q2')).toBe('60,00\u202fL/s');
-    expect(formatById(continuitySim, r, 'mdot')).toBe('0,072\u202fkg/s');
+  it('akışkan yalnızca sudur: akışkan seçimi, Mach sayısı ve geçerlilik uyarısı yoktur', () => {
+    expect(continuitySim.params.map((param) => param.id)).toEqual(['q', 'a2']);
+    expect(continuitySim.validity).toBeUndefined();
+    for (const state of WATER) expect(modelState(continuitySim, solve(state)), JSON.stringify(state)).toBe('ok');
+    expect('mach2' in solve()).toBe(false);
+    expect(Object.keys(continuitySim.quantities).filter((id) => /mach|warning|fluid/i.test(id))).toEqual([]);
   });
 
   it('dilim: 0,2 L, girişte 10 cm; boyların oranı alan oranıdır', () => {
@@ -126,7 +104,7 @@ describe('süreklilik modeli', () => {
 
   it('SI karşılıkları çözümlü örneğin satırlarını birim karıştırmadan verir: v = Q/A, ṁ = ρQ', () => {
     // Çözümlü örnek "v₁ = {{qSI}} ÷ {{a1SI}} = {{v1}}" yazar; bölüm m³/s ÷ m² = m/s olmalıdır.
-    for (const params of [...WATER, ...AIR]) {
+    for (const params of WATER) {
       const q = solve(params);
       expect(num(q, 'qSI'), JSON.stringify(params)).toBeCloseTo(params.q / 1000, 12);
       expect(num(q, 'a1SI')).toBeCloseTo(CONTINUITY_A1_CM2 / 1e4, 12);
@@ -154,11 +132,12 @@ describe('süreklilik modeli', () => {
   });
 
   it('fizik fonksiyonu geçersiz girdiyi reddeder', () => {
-    const fluid = FLUIDS.water;
-    expect(() => solveContinuity({ fluid, flowRate: 0.002, a1: 0.002, a2: 0 })).toThrow(RangeError);
-    expect(() => solveContinuity({ fluid, flowRate: -1, a1: 0.002, a2: 0.002 })).toThrow(RangeError);
+    const density = FLUIDS.water.density;
+    expect(() => solveContinuity({ density, flowRate: 0.002, a1: 0.002, a2: 0 })).toThrow(RangeError);
+    expect(() => solveContinuity({ density, flowRate: -1, a1: 0.002, a2: 0.002 })).toThrow(RangeError);
+    expect(() => solveContinuity({ density: 0, flowRate: 0.002, a1: 0.002, a2: 0.002 })).toThrow(RangeError);
     // Debi sıfırken hız oranı yine alan oranıdır.
-    expect(solveContinuity({ fluid, flowRate: 0, a1: 0.002, a2: 0.0005 }).velRatio).toBe(4);
+    expect(solveContinuity({ density, flowRate: 0, a1: 0.002, a2: 0.0005 }).velRatio).toBe(4);
   });
 });
 
@@ -168,21 +147,19 @@ describe('iki yol: hesap ve etkileşim', () => {
     expect(num(solve({ a2: 2 }), 'v2')).toBeCloseTo(10, 12);
   });
 
-  it('normalize sıkıştırır; akışkan değişince debi yeni akışkanın varsayılanına döner', () => {
-    expect(continuitySim.normalize({ q: 10, a2: 1 })).toEqual({ fluid: 'water', q: 4, a2: 5 });
-    const air = continuitySim.normalize({ fluid: 'air' }, { fluid: 'water', q: 3, a2: 10 });
-    expect(air).toEqual({ fluid: 'air', q: 20, a2: 10 });
-    expect(continuitySim.normalize({ fluid: 'air', q: 55 }, { fluid: 'water', q: 3, a2: 10 }).q).toBe(55);
-    expect(continuitySim.normalize({ fluid: 'water' }, air).q).toBe(2);
-    // Aynı akışkanda debi korunur; bozuk değer önceki değerle onarılır.
-    expect(continuitySim.normalize({ a2: 12 }, air).q).toBe(20);
-    expect(continuitySim.normalize({ q: Number.NaN }, air).q).toBe(20);
+  it('normalize sıkıştırır; bozuk değer önceki değerle onarılır', () => {
+    expect(continuitySim.normalize({ q: 10, a2: 1 })).toEqual({ q: 4, a2: 5 });
+    const previous = { q: 3, a2: 10 };
+    expect(continuitySim.normalize({ a2: 12 }, previous)).toEqual({ q: 3, a2: 12 });
+    expect(continuitySim.normalize({ q: Number.NaN }, previous)).toEqual(previous);
+    // Tanınmayan alan durumda kalmaz.
+    expect(continuitySim.normalize({ fluid: 'air' }, previous)).toEqual(previous);
   });
 
   it('yanlış tip hata verir', () => {
-    expect(() => parseContinuityParams({ fluid: 'oil' })).toThrow(TypeError);
     expect(() => parseContinuityParams({ q: '2' })).toThrow(TypeError);
-    expect(parseContinuityParams({ fluid: 'air' }).q).toBe(20);
+    expect(() => parseContinuityParams({ a2: Number.NaN })).toThrow(TypeError);
+    expect(parseContinuityParams({})).toEqual({ q: 2, a2: 20 });
   });
 });
 

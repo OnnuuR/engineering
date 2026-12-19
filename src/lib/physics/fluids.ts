@@ -24,8 +24,8 @@ export const FLUIDS: Readonly<Record<FluidId, Fluid>> = {
 };
 
 /**
- * Sıkıştırılamazlık varsayımının makul sayıldığı Mach sınırı. Gaz kullanan her model (Venturi,
- * süreklilik) aynı sınırı kullanır.
+ * Sıkıştırılamazlık varsayımının makul sayıldığı Mach sınırı. Gaz kullanan her model (bugün
+ * yalnızca Venturi) aynı sınırı kullanır.
  */
 export const MACH_LIMIT = 0.3;
 

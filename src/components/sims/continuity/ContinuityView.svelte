@@ -1,8 +1,6 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
   import type { StatusLine } from '@/components/learn/types';
-  import { formatNumber } from '@/lib/format';
-  import { MACH_LIMIT } from '@/lib/physics/fluids';
   import { CONTINUITY_A1_CM2, continuitySim, parseContinuityParams } from '@/lib/sim/continuity.sim';
   import { formatById } from '@/lib/sim/display';
   import { setParam, simParams } from '@/lib/sim/store';
@@ -58,15 +56,12 @@
   );
 
   const text = (id: string) => formatById(continuitySim, quantities, id);
-  const doubtful = $derived(quantities.compressibilityWarning === true);
-  const air = $derived(params.fluid === 'air');
-  const machText = $derived(formatNumber(quantities.mach2 as number, 3));
 
-  const stations = $derived([
-    { no: 1, name: 'Giriş', a: 'a1', v: 'v1', q: 'q1', doubtful: false },
-    { no: 2, name: 'Orta bölüm', a: 'a2', v: 'v2', q: 'q2', doubtful },
-    { no: 3, name: 'Çıkış', a: 'a3', v: 'v3', q: 'q3', doubtful: false },
-  ]);
+  const stations = [
+    { no: 1, name: 'Giriş', a: 'a1', v: 'v1', q: 'q1' },
+    { no: 2, name: 'Orta bölüm', a: 'a2', v: 'v2', q: 'q2' },
+    { no: 3, name: 'Çıkış', a: 'a3', v: 'v3', q: 'q3' },
+  ] as const;
 
   const stageLabel = $derived(
     (params.a2 < CONTINUITY_A1_CM2
@@ -76,11 +71,7 @@
         : 'Düz boru: kesit her yerde aynı; dilimler aynı boyda, hız her kesitte aynı.') + ' Güncel değerler tabloda.',
   );
 
-  const summary = $derived(
-    (air ? `Girişteki debi ${text('q')}.` : `Debi her kesitte ${text('q')}.`) +
-      ` Girişte hız ${text('v1')}, orta bölümde ${text('v2')}.` +
-      (doubtful ? " Uyarı: Mach sayısı 0,3'ün üstünde; hacimsel debi artık her kesitte aynı değil." : ''),
-  );
+  const summary = $derived(`Debi her kesitte ${text('q')}. Girişte hız ${text('v1')}, orta bölümde ${text('v2')}.`);
 
   // ------------------------------------------------------------ çizim döngüsü
   let theme: Theme | null = null;
@@ -138,7 +129,7 @@
       particles ??= new ParticleField(count);
       particles.resize(count);
       if (animate) {
-        const flow = drawnFlow(quantities.v1 as number, params.fluid);
+        const flow = drawnFlow(quantities.v1 as number);
         particles.advance(dt, flow, flowProfile(params.a2));
         flowed += flow * dt;
       }
@@ -239,25 +230,14 @@
     </SimToolbar>
 
     <ul class="legend small muted" data-sim-key>
-      <li><i class="swatch swatch--slice"></i>dilim: her biri {air ? 'girişte ' : ''}0,2&#x202F;L {air ? 'hava' : 'su'}</li>
-      <li><i class="swatch swatch--mark"></i>işaretli dilim: {air ? 'girişteki' : 'hep'} aynı 0,2&#x202F;L, dar yerde uzun ve ince</li>
+      <li><i class="swatch swatch--slice"></i>dilim: her biri 0,2&#x202F;L su</li>
+      <li><i class="swatch swatch--mark"></i>işaretli dilim: hep aynı 0,2&#x202F;L, dar yerde uzun ve ince</li>
       <li><i class="swatch swatch--flow"></i>izler ve oklar: hız (krem: yavaş, turuncu: hızlı)</li>
       <li>
-        Çizimde borunun yüksekliği kesit alanıyla orantılıdır: eşit alanlı dilimler eşit hacimdir. Hareket suda 10, havada
-        100 kat yavaşlatılmıştır.
+        Çizimde borunun yüksekliği kesit alanıyla orantılıdır: eşit alanlı dilimler eşit hacimdir. Hareket 10 kat
+        yavaşlatılmıştır.
       </li>
     </ul>
-
-    {#if doubtful}
-      <div class="alerts" data-sim-key="alerts">
-        <p class="alert alert--warn">
-          <!-- Üç basamak: sınırın hemen üstünde iki basamak "Ma = 0,30 > 0,3" yazardı (q = 52 L/s, A₂ = 5 cm²). -->
-          <strong>Ma ≈ {machText} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Bu hızda orta bölümde havanın yoğunluğu belirgin
-          biçimde azalır: hacimsel debi artık her kesitte aynı değildir, kütlesel debi aynıdır. Orta bölümdeki v, Q ve Ma sabit
-          yoğunlukla hesaplanmış tahminlerdir.
-        </p>
-      </div>
-    {/if}
   </div>
 
   {@render children?.()}
@@ -265,13 +245,6 @@
   <!-- Değer ile birimi arasında yalnızca en dar telefonda açılan bir kırılma yeri (bkz. `td wbr`). -->
   {#snippet quantity(value: string)}
     {@const cut = value.lastIndexOf('\u202f') + 1}{value.slice(0, cut)}<wbr />{value.slice(cut)}
-  {/snippet}
-  {#snippet cell(value: string, shaky: boolean)}
-    {#if shaky}
-      <td class="doubtful">{@render quantity(value)}<span class="sr-only">{' '}(Ma &gt; 0,3: yaklaşık)</span></td>
-    {:else}
-      <td>{@render quantity(value)}</td>
-    {/if}
   {/snippet}
 
   <div class="readout" data-sim-readout>
@@ -292,16 +265,16 @@
         </tr>
         <tr>
           <th scope="row">Ortalama hız <span class="symbol">v</span></th>
-          {#each stations as station (station.no)}{@render cell(text(station.v), station.doubtful)}{/each}
+          {#each stations as station (station.no)}<td>{@render quantity(text(station.v))}</td>{/each}
         </tr>
         <tr class="row-flow">
           <th scope="row">Debi <span class="symbol">Q = A·v</span></th>
-          {#each stations as station (station.no)}{@render cell(text(station.q), station.doubtful)}{/each}
+          {#each stations as station (station.no)}<td>{@render quantity(text(station.q))}</td>{/each}
         </tr>
       </tbody>
     </table>
     <p class="small muted">
-      Kütlesel debi ṁ = ρQ = {text('mdot')}{air ? '; havada Q girişteki hacimsel debidir' : ''}.
+      Kütlesel debi ṁ = ρQ = {text('mdot')}.
     </p>
   </div>
 
@@ -349,11 +322,6 @@
     display: none;
   }
 
-  td.doubtful {
-    text-decoration: underline wavy var(--warn);
-    text-underline-offset: 0.2em;
-  }
-
   .readout p {
     margin: 0.5rem 0 0;
   }
@@ -371,8 +339,8 @@
       width: 1%;
     }
 
-    /* "Orta bölüm" iki satıra iner: DejaVu Sans'ta tek satır, havanın en uzun değerleriyle "Çıkış"
-       sütununu kutunun dışına iterdi (320 px ekranda 19 px). */
+    /* "Orta bölüm" iki satıra iner: DejaVu Sans'ta tek satır, "Çıkış" sütununu 320 px ekranda
+       kutunun dışına iterdi. */
     thead th {
       white-space: normal;
     }
