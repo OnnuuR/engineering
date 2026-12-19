@@ -80,6 +80,12 @@ export interface SimDefinition {
   /** Görünümün öne çıkarabildiği terimler. Vurgusu olmayan simülasyon boş dizi verir. */
   highlights: ReadonlyArray<SimHighlight>;
   validity?: SimValidity;
+  /**
+   * Görünümün tanıdığı sayfa düzeyindeki çizim seçenekleri (içerikte `sim.view`) ve her birinin
+   * sayfada sabit kalmasını istediği parametreler: seçenek açık sayfada bunlar kontrol olamaz,
+   * hazır ayarlar da onları değiştiremez. Bildirilmeyen seçenek içerikte derleme hatasıdır.
+   */
+  viewOptions?: Readonly<Record<string, { fixed: ReadonlyArray<string> }>>;
   /** Kodun bildiği güvenli varsayılanlar; içerik bunları `sim.defaults` ile ezebilir. */
   defaults(): SimParams;
   /** Sayısal parametrenin o anki geçerli aralığı (başka parametrelere bağlı olabilir). */

@@ -162,6 +162,27 @@ describe('validateConcept', () => {
     expect(errorsOf({ ...base, sim: withOperators })).toEqual([]);
   });
 
+  it('sayfa düzeyindeki çizim seçeneği: görünüm tanımalı; sabit parametre kontrol olamaz, hazır ayarla değişemez', () => {
+    const base = concept();
+    const sim = base.sim!;
+    const probes = (overrides: Partial<NonNullable<ConceptForValidation['sim']>>) =>
+      errorsOf({ ...base, sim: { ...sim, view: { probes: true }, ...overrides } });
+    // Kontroller yalnızca A₂ ve v₁; hazır ayar p₁'i ve akışkanı açılış değerinde bırakır.
+    expect(probes({ primary: ['a2', 'v1'], secondary: [] })).toEqual([]);
+    expect(probes({})).toEqual([
+      'sim.view.probes: "fluid" bu seçenekle sabit kalmalı, kontrol olamaz',
+      'sim.view.probes: "p1" bu seçenekle sabit kalmalı, kontrol olamaz',
+    ]);
+    expect(
+      probes({ primary: ['a2', 'v1'], secondary: [], presets: [{ id: 'venturimetre', values: { ...VENTURIMETRE, p1: 80_000 } }] }),
+    ).toEqual(['sim.presets.venturimetre: "p1" = 80000; sim.view.probes açıkken açılış değerinde (50000) kalmalı']);
+    // Kapalı seçenek hiçbir şey istemez; tanınmayan seçenek hatadır.
+    expect(errorsOf({ ...base, sim: { ...sim, view: { probes: false } } })).toEqual([]);
+    expect(errorsOf({ ...base, sim: { ...sim, view: { mirror: true } } })).toEqual([
+      'sim.view.mirror: venturi simülasyonunun görünümü bu seçeneği tanımıyor',
+    ]);
+  });
+
   it('tahmin kapısında tam bir doğru seçenek ister', () => {
     const none = concept({ predict: { options: [{ id: 'a', correct: false }, { id: 'b', correct: false }] } });
     expect(errorsOf(none)).toEqual([expect.stringContaining('tam olarak bir doğru seçenek')]);

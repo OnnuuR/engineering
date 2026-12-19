@@ -238,6 +238,9 @@ export const venturiSim: SimDefinition = {
     affected: ['p2', 'deltaP', 'headDrop'],
     note: 'Bu ayarlarda model geçerli değil: aşağıdaki boğaz basıncı gerçek bir değer değil, denklemin geçerlilik sınırının dışında verdiği sayıdır. Nedeni simülasyondaki uyarıda yazıyor.',
   },
+  // Ölçme tüplerinin ölçeği sabittir ve p₁ + ½ρv₁,max² üstünden kurulur: giriş basıncı ya da
+  // akışkan sayfada değişirse ölçek de değişir, tüplerdeki düzey basınçla birlikte kayardı.
+  viewOptions: { probes: { fixed: ['fluid', 'p1'] } },
   defaults: () => ({ ...DEFAULTS }),
   range(id, params) {
     return rangeFor(id, isFluidId(params.fluid) ? params.fluid : DEFAULTS.fluid);

@@ -39,6 +39,7 @@ export interface ConceptForValidation {
     secondary: string[];
     presets: { id: string; description?: string; values: Record<string, ParamValue> }[];
     demo?: { param: string; to: number };
+    view?: Record<string, boolean | undefined>;
     challenges: {
       id: string;
       hint?: string;
@@ -140,6 +141,30 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
   requireParams('sim.primary', config.primary);
   requireParams('sim.secondary', config.secondary);
   checkUnique('sim.primary + sim.secondary', [...config.primary, ...config.secondary], errors);
+
+  // Sayfa düzeyindeki çizim seçenekleri: görünüm tanımalı; sabit kalması gereken parametre
+  // kontrol olamaz, hazır ayar da onu açılış değerinden başka bir değere götüremez.
+  for (const [option, on] of Object.entries(config.view ?? {})) {
+    if (on !== true) continue;
+    const declared = sim.viewOptions?.[option];
+    if (!declared) {
+      errors.push(`sim.view.${option}: ${sim.key} simülasyonunun görünümü bu seçeneği tanımıyor`);
+      continue;
+    }
+    for (const id of declared.fixed) {
+      if ([...config.primary, ...config.secondary].includes(id)) {
+        errors.push(`sim.view.${option}: "${id}" bu seçenekle sabit kalmalı, kontrol olamaz`);
+      }
+      for (const preset of config.presets) {
+        const value = preset.values[id];
+        if (value !== undefined && value !== start[id]) {
+          errors.push(
+            `sim.presets.${preset.id}: "${id}" = ${String(value)}; sim.view.${option} açıkken açılış değerinde (${String(start[id])}) kalmalı`,
+          );
+        }
+      }
+    }
+  }
 
   checkUnique('sim.presets', config.presets.map((p) => p.id), errors);
   for (const preset of config.presets) {

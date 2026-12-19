@@ -181,6 +181,11 @@ const sim = z.strictObject({
     .strictObject({ param: z.string(), to: z.number(), durationMs: z.number().int().min(500).max(8000) })
     .optional(),
   challenges: z.array(challenge).max(3).default([]),
+  /**
+   * Sayfa düzeyindeki çizim seçenekleri. Simülasyonun bildirdiği seçenekler kabul edilir
+   * (`SimDefinition.viewOptions`); verilmeyen seçenek kapalıdır, çizim bugünkü yoldan geçer.
+   */
+  view: z.strictObject({ probes: z.boolean().optional() }).optional(),
 });
 
 // ---------------------------------------------------------------- kavram
