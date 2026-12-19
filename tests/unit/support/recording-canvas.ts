@@ -127,6 +127,14 @@ class RecordingContext {
 
   closePath(): void {}
 
+  quadraticCurveTo(_cx: number, _cy: number, x: number, y: number): void {
+    this.path.push([x, y]);
+  }
+
+  arc(x: number, y: number, radius: number): void {
+    this.path.push([x - radius, y - radius], [x + radius, y + radius]);
+  }
+
   roundRect(x: number, y: number, width: number, height: number): void {
     this.path.push([x, y], [x + width, y + height]);
   }

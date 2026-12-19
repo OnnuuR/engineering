@@ -1,0 +1,338 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  AREA_FULL_SCALE,
+  ARROW_SPAN,
+  SLICE_VOLUME,
+  STATIONS,
+  computeLayout,
+  draggedArea,
+  drawnFlow,
+  halfHeight,
+  handlePosition,
+  sliceSpans,
+  xToPx,
+  type Layout,
+} from '@/components/sims/continuity/geometry';
+import { LABEL_GAP, arrowShapes, drawScene, placeLabels, slicePolygons, type Measure } from '@/components/sims/continuity/renderer';
+import type { Box, Theme } from '@/components/sims/shared/canvas';
+import { ParticleField } from '@/components/sims/shared/particles';
+import { COMPACT_STAGE_BELOW, stageBoxHeight } from '@/components/sims/stage';
+import { STAGES } from '@/components/sims/views';
+import { CONTINUITY_PROFILE } from '@/lib/physics/continuity';
+import { CONTINUITY_A1_CM2, continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
+import { formatById } from '@/lib/sim/display';
+import { DEJAVU_ADVANCE, RecordedPath, recordingCanvas, type Recording } from './support/recording-canvas';
+
+const STAGE = STAGES.continuity;
+if (!STAGE) throw new Error('süreklilik görünümünün çizim alanı kutusu yok');
+/** Görünümün ölçtüğü tuval: genişlik ve CSS'in verdiği yükseklik, tam piksele yuvarlanmış. */
+const layoutFor = (width: number): Layout => computeLayout(width, Math.floor(stageBoxHeight(STAGE, width)));
+const PHONE = layoutFor(288);
+const WIDE = layoutFor(760);
+
+const THEME: Theme = {
+  text: '#e8edf7',
+  muted: '#a3b0cb',
+  border: '#2a3757',
+  surface: '#121a2e',
+  staticColor: '#6aa8ff',
+  staticDeep: '#1d4ed8',
+  staticPale: '#cfe1ff',
+  dynamic: '#ff9d4d',
+  elevation: '#5fd38d',
+  loss: '#8e9bb5',
+  warn: '#fbbf24',
+  bad: '#ff7b7b',
+};
+
+const A2 = continuitySim.range('a2', {});
+const AREAS = Array.from({ length: Math.round((A2.max - A2.min) / A2.step) + 1 }, (_, i) => A2.min + i * A2.step);
+
+/** Çokgenin alanı (ayakkabı bağı formülü) [px²]. */
+function polygonArea(points: ReadonlyArray<readonly [number, number]>): number {
+  let sum = 0;
+  points.forEach(([x1, y1], i) => {
+    const [x2, y2] = points[(i + 1) % points.length] as [number, number];
+    sum += x1 * y2 - x2 * y1;
+  });
+  return Math.abs(sum) / 2;
+}
+
+/** Bir dilimin girişte kaplaması gereken alan [px²]: dilim hacmi × boru boyu × giriş yüksekliği. */
+const sliceAreaPx = (layout: Layout) =>
+  SLICE_VOLUME * (layout.pipeRight - layout.pipeLeft) * 2 * halfHeight(layout, CONTINUITY_A1_CM2);
+
+describe('dilimler', () => {
+  it('borunun içinde tam kalan her dilimin çizilen alanı aynıdır (%1 içinde), her A₂ ve her evrede', () => {
+    let checked = 0;
+    let worst = 0;
+    for (const layout of [PHONE, WIDE]) {
+      const expected = sliceAreaPx(layout);
+      for (const a2 of AREAS) {
+        for (let phase = 0; phase < 200; phase++) {
+          const flowed = (phase / 200) * 2 * SLICE_VOLUME;
+          for (const polygon of slicePolygons(layout, a2, flowed)) {
+            if (polygon.from === 0 || polygon.to === 1) continue;
+            const error = Math.abs(polygonArea(polygon.points) / expected - 1);
+            worst = Math.max(worst, error);
+            checked += 1;
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(100_000);
+    expect(worst).toBeLessThan(0.01);
+  });
+
+  it('dilimin boyu kesitle ters orantılıdır: orta bölümdeki boy / girişteki boy = A₁/A₂', () => {
+    const p = CONTINUITY_PROFILE;
+    for (const layout of [PHONE, WIDE]) {
+      for (const a2 of [5, 10, 12.5, 20, 30, 40]) {
+        const lengths = (from: number, to: number) =>
+          [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8]
+            .flatMap((k) => slicePolygons(layout, a2, k * SLICE_VOLUME))
+            .filter((s) => s.from > from && s.to < to)
+            .map((s) => xToPx(layout, s.to) - xToPx(layout, s.from));
+        const inlet = lengths(0, p.convergeStart);
+        const middle = lengths(p.middleStart, p.middleEnd);
+        expect(inlet.length, `${a2}`).toBeGreaterThan(0);
+        expect(middle.length, `${a2}`).toBeGreaterThan(0);
+        for (const length of middle) {
+          expect(length / (inlet[0] as number), `${a2}`).toBeCloseTo(CONTINUITY_A1_CM2 / a2, 2);
+        }
+      }
+    }
+  });
+
+  it('girişte bir dilim boru boyunun 1/24\'üdür (0,2 L / 20 cm² = 10 cm, boru 2,4 m)', () => {
+    const [first] = slicePolygons(WIDE, 20, 0.5 * SLICE_VOLUME).filter((s) => s.from > 0);
+    expect((first?.to ?? 0) - (first?.from ?? 0)).toBeCloseTo(1 / 24, 3);
+  });
+
+  it('dilimin tonu dilimle birlikte taşınır; borudan çıkana dek değişmez', () => {
+    const before = slicePolygons(WIDE, 5, 0.7 * SLICE_VOLUME);
+    const after = slicePolygons(WIDE, 5, 1.3 * SLICE_VOLUME);
+    for (const slice of before.filter((s) => s.from > 0 && s.to < 0.9)) {
+      const moved = after.find((s) => s.from > slice.from && s.from < slice.to);
+      expect(moved?.parity).toBe(slice.parity);
+    }
+    // Ardışık iki dilim farklı tondadır.
+    before.slice(1).forEach((slice, i) => expect(slice.parity).not.toBe(before[i]?.parity));
+  });
+
+  it('dilim aralıkları borunun tamamını boşluksuz örter', () => {
+    for (const volume of [0.6, 1, 1.4]) {
+      for (const flowed of [0, 0.01, 0.05, 1.234]) {
+        const spans = sliceSpans(flowed, volume);
+        expect(spans[0]?.from).toBe(0);
+        expect(spans.at(-1)?.to).toBe(volume);
+        spans.slice(1).forEach((span, i) => expect(span.from).toBeCloseTo(spans[i]?.to ?? NaN, 12));
+      }
+    }
+  });
+
+  it('çizimdeki hareket: suda 2 L/s, saniyede bir dilim (0,2 L, 10 kat ağır çekim)', () => {
+    const q = continuitySim.solve({ q: 2 });
+    expect(drawnFlow(q.v1 as number, 'water') / SLICE_VOLUME).toBeCloseTo(1, 12);
+    // Havada 100 kat ağır çekim: 20 L/s da saniyede bir dilimdir.
+    const air = continuitySim.solve({ fluid: 'air', q: 20 });
+    expect(drawnFlow(air.v1 as number, 'air') / SLICE_VOLUME).toBeCloseTo(1, 12);
+  });
+});
+
+describe('hız okları', () => {
+  it('okların boyu hızla orantılıdır: L₂/L₁ = v₂/v₁; giriş oku A₂ ile değişmez', () => {
+    for (const layout of [PHONE, WIDE]) {
+      const inlet = new Set<number>();
+      for (const a2 of AREAS) {
+        const velRatio = continuitySim.solve({ a2 }).velRatio as number;
+        const [first, middle, last] = arrowShapes(layout, velRatio);
+        inlet.add(first?.length ?? NaN);
+        expect(last?.length).toBe(first?.length);
+        // En kısa ok 4 px'te durur (A₂ = 40'ta telefonda 3,6 px olurdu).
+        if ((middle?.length ?? 0) > 4) expect((middle?.length ?? 0) / (first?.length ?? 1)).toBeCloseTo(velRatio, 9);
+      }
+      expect(inlet.size).toBe(1);
+    }
+    expect(ARROW_SPAN).toBe(4);
+  });
+
+  it('en uzun ok orta bölümün düz kısmında kalır ve tutamacın altına girmez', () => {
+    for (const layout of [layoutFor(256), PHONE, WIDE]) {
+      for (const a2 of AREAS) {
+        const velRatio = continuitySim.solve({ a2 }).velRatio as number;
+        const middle = arrowShapes(layout, velRatio)[1];
+        if (!middle) throw new Error('ok yok');
+        expect(middle.tip).toBeLessThanOrEqual(xToPx(layout, CONTINUITY_PROFILE.middleEnd));
+        expect(middle.tip - middle.length).toBeGreaterThanOrEqual(xToPx(layout, CONTINUITY_PROFILE.middleStart));
+        const grip = handlePosition(layout, a2);
+        expect(grip.x - 13, `${layout.width} ${a2}`).toBeGreaterThan(middle.tip);
+      }
+    }
+  });
+});
+
+describe('sürükleme', () => {
+  it('tutamacı bir kesitin duvarından ötekine sürüklemek o kesiti verir', () => {
+    for (const layout of [PHONE, WIDE]) {
+      for (const from of [5, 12.5, 20, 33, 40]) {
+        for (const to of [5, 7.5, 20, 25.5, 40]) {
+          const delta = handlePosition(layout, to).y - handlePosition(layout, from).y;
+          expect(draggedArea(layout, from, delta)).toBeCloseTo(to, 9);
+          // Parmakla üç kat uzun yol aynı yere varır.
+          expect(draggedArea(layout, from, delta * 3, 3)).toBeCloseTo(to, 9);
+        }
+      }
+    }
+  });
+
+  it('kaydırıcının adımına oturur ve aralığından çıkmaz', () => {
+    expect(draggedArea(PHONE, 20, -1000)).toBe(A2.max);
+    expect(draggedArea(PHONE, 20, 1000)).toBe(A2.min);
+    for (let dy = -40; dy <= 40; dy += 0.7) {
+      const area = draggedArea(PHONE, 20, dy);
+      expect(Math.abs(area / A2.step - Math.round(area / A2.step))).toBeLessThan(1e-9);
+    }
+    expect(AREA_FULL_SCALE).toBe(A2.max);
+  });
+});
+
+describe('yerleşim', () => {
+  it('sıkışık düzene çizim alanı 520 px\'ten darken geçer', () => {
+    expect(computeLayout(COMPACT_STAGE_BELOW - 1, 300).compact).toBe(true);
+    expect(computeLayout(COMPACT_STAGE_BELOW, 300).compact).toBe(false);
+  });
+
+  it('en geniş orta bölüm yazı bandının ve kesit numaralarının arasına sığar; tutamacın çemberi de', () => {
+    for (let width = 240; width <= 1400; width += 8) {
+      const layout = layoutFor(width);
+      const top = layout.centerY - halfHeight(layout, A2.max);
+      const bottom = layout.centerY + halfHeight(layout, A2.max);
+      expect(top - 13, `${width}`).toBeGreaterThanOrEqual(layout.bandBottom);
+      expect(bottom, `${width}`).toBeLessThan(layout.stationY - 9);
+      // Giriş en az 40 px yüksektir: dilimler okunur.
+      expect(2 * halfHeight(layout, CONTINUITY_A1_CM2), `${width}`).toBeGreaterThanOrEqual(40);
+    }
+  });
+});
+
+/** Kaydırıcıların uçları ve sayfanın durumları; iki akışkan. */
+const STATES: ContinuityParams[] = [
+  ...[0.5, 2, 4].flatMap((q) => [5, 20, 40].map((a2): ContinuityParams => ({ fluid: 'water', q, a2 }))),
+  ...[5, 20, 60].flatMap((q) => [5, 5.5, 20, 40].map((a2): ContinuityParams => ({ fluid: 'air', q, a2 }))),
+  { fluid: 'water', q: 3.9, a2: 5.5 },
+  { fluid: 'water', q: 2.5, a2: 12.5 },
+];
+
+const measureWith =
+  (charWidth: number): Measure =>
+  (text, _bold, size) =>
+    [...text].length * charWidth * (size / 11);
+
+function overlaps(a: Box, b: Box, slack = 0): boolean {
+  return Math.min(a.right, b.right) - Math.max(a.left, b.left) > slack && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > slack;
+}
+
+describe('kesitlerin yazıları', () => {
+  it('üç kesitin debisi aynı metindir ve tablodaki hücreyle aynı biçimlendirilmiştir', () => {
+    for (const state of STATES.filter((s) => s.fluid === 'water')) {
+      const quantities = continuitySim.solve({ ...state });
+      const { texts } = placeLabels(WIDE, quantities, measureWith(DEJAVU_ADVANCE));
+      const flows = texts.filter((t) => t.bold).map((t) => t.text);
+      expect(flows).toHaveLength(3);
+      flows.forEach((text, i) => expect(text.endsWith(formatById(continuitySim, quantities, `q${i + 1}`))).toBe(true));
+      expect(new Set(flows.map((text) => text.split(' = ').at(-1))).size).toBe(1);
+    }
+  });
+
+  it('geniş sahnede Q = A·v biçimi tam yazılır', () => {
+    const { variant, texts } = placeLabels(WIDE, continuitySim.solve({}), measureWith(DEJAVU_ADVANCE));
+    expect(variant).toBe(0);
+    expect(texts.map((t) => t.text).slice(0, 3)).toEqual(['A₁ = 20,0\u202fcm²', 'v₁ = 1,00\u202fm/s', 'Q₁ = A₁·v₁ = 2,00\u202fL/s']);
+  });
+
+  it('320 px\'ten geniş ekrana, 1,25 kat geniş yazıda bile: yazılar çakışmaz, tuvalden taşmaz, boruya ve tutamaca binmez', () => {
+    const problems: string[] = [];
+    let narrowest = Infinity;
+    for (const charWidth of [DEJAVU_ADVANCE, DEJAVU_ADVANCE * 1.25]) {
+      for (let width = 256; width <= 1400; width += 6) {
+        const layout = layoutFor(width);
+        for (const state of STATES) {
+          const quantities = continuitySim.solve({ ...state });
+          const { texts } = placeLabels(layout, quantities, measureWith(charWidth));
+          const grip = handlePosition(layout, A2.max);
+          const gripBox = { left: grip.x - 13, right: grip.x + 13, top: grip.y - 13, bottom: grip.y + 13 };
+          const pipeTop = layout.centerY - halfHeight(layout, A2.max);
+          texts.forEach((a, i) => {
+            const where = `${width} px, ${charWidth.toFixed(1)}, ${JSON.stringify(state)}: "${a.text}"`;
+            for (const b of texts.slice(i + 1)) {
+              if (a.y === b.y) narrowest = Math.min(narrowest, Math.max(b.left - a.right, a.left - b.right));
+              if (overlaps(a, b, 0)) problems.push(`${where} ile "${b.text}"`);
+            }
+            if (a.left < 0 || a.right > layout.width) problems.push(`${where} taşıyor`);
+            if (a.bottom > pipeTop) problems.push(`${where} boruya biniyor`);
+            if (overlaps(a, gripBox)) problems.push(`${where} tutamacın altında`);
+          });
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+    expect(narrowest).toBeGreaterThanOrEqual(LABEL_GAP);
+  });
+
+  it('havada Ma > 0,3 iken orta bölümün v ve Q satırı şüpheli işaretlenir, ötekiler işaretlenmez', () => {
+    const quantities = continuitySim.solve({ fluid: 'air', q: 60, a2: 5 });
+    const { texts } = placeLabels(WIDE, quantities, measureWith(DEJAVU_ADVANCE));
+    expect(texts.filter((t) => t.doubtful).map((t) => t.text)).toEqual(['v₂ = 120,00\u202fm/s', 'Q₂ = A₂·v₂ = 60,00\u202fL/s']);
+    const calm = placeLabels(WIDE, continuitySim.solve({ fluid: 'air', q: 50, a2: 5 }), measureWith(DEJAVU_ADVANCE));
+    expect(calm.texts.some((t) => t.doubtful)).toBe(false);
+  });
+});
+
+describe('sahne', () => {
+  beforeEach(() => vi.stubGlobal('Path2D', RecordedPath));
+  afterEach(() => vi.unstubAllGlobals());
+
+  function draw(layout: Layout, params: Partial<ContinuityParams>, still: boolean): Recording {
+    const { ctx, recording } = recordingCanvas();
+    const full = continuitySim.normalize(params) as unknown as ContinuityParams;
+    const particles = new ParticleField(60);
+    drawScene(ctx, { layout, params: full, quantities: continuitySim.solve({ ...full }), theme: THEME, particles, still, flowed: 0.3 });
+    return recording;
+  }
+
+  it('hiçbir şey basıncın mavisiyle çizilmez', () => {
+    const blue = [THEME.staticColor, THEME.staticDeep, THEME.staticPale].map((hex) =>
+      [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(' '),
+    );
+    for (const still of [true, false]) {
+      for (const params of [{}, { a2: 5 }, { fluid: 'air' as const, q: 60, a2: 5 }]) {
+        const { shapes, texts } = draw(WIDE, params, still);
+        expect(shapes.length).toBeGreaterThan(5);
+        for (const { color } of [...shapes, ...texts]) {
+          for (const rgb of blue) expect(color).not.toContain(rgb);
+          for (const hex of [THEME.staticColor, THEME.staticDeep, THEME.staticPale]) expect(color).not.toBe(hex);
+        }
+      }
+    }
+  });
+
+  it('durağan karede parçacık yerine üç hız oku, hareketli karede parçacık izleri çizilir', () => {
+    const arrowsIn = (recording: Recording) =>
+      recording.shapes.filter((s) => s.kind === 'fill' && s.color === THEME.dynamic).length;
+    const streaksIn = (recording: Recording) => recording.shapes.filter((s) => s.kind === 'stroke' && s.color.startsWith('rgb(255 ')).length;
+    const still = draw(PHONE, { a2: 5 }, true);
+    const moving = draw(PHONE, { a2: 5 }, false);
+    expect(arrowsIn(still)).toBe(1);
+    expect(streaksIn(still)).toBe(0);
+    expect(arrowsIn(moving)).toBe(0);
+    expect(streaksIn(moving)).toBeGreaterThan(0);
+  });
+
+  it('tuvaldeki yazılar: üç kesitin A, v, Q satırı ve kesit adları', () => {
+    const { texts } = draw(WIDE, { a2: 5 }, true);
+    const names = texts.map((t) => t.text);
+    expect(names).toEqual(expect.arrayContaining(['giriş', 'orta bölüm', 'çıkış', 'A₂ = 5,0\u202fcm²', 'v₂ = 4,00\u202fm/s']));
+    expect(names.filter((name) => name.endsWith('= 2,00\u202fL/s'))).toHaveLength(3);
+  });
+});
