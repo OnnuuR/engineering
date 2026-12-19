@@ -206,12 +206,14 @@
         max-width: 38rem;
       }
 
+      /* Üçüncü sütun kalan genişliktir: başlık (soru ve üst satırı) yine kapının içi kadar geniştir,
+         JavaScript'siz kapıdakiyle aynı kutudadır. Sütun arası sağdaki parçaların sol payıdır; boş
+         üçüncü sütunun önünde ikinci bir ara açılmaz. */
       .gate.figured {
         display: grid;
-        grid-template-columns: 22rem minmax(0, 38rem);
+        grid-template-columns: 22rem minmax(0, 40rem) minmax(0, 1fr);
         /* Figür seçeneklerle geri bildirimden uzunsa fazlası son satıra gider: ikisinin arası açılmaz. */
         grid-template-rows: auto auto 1fr;
-        column-gap: 2rem;
       }
 
       .figured legend {
@@ -226,11 +228,13 @@
       .figured .options {
         grid-column: 2;
         grid-row: 2;
+        margin-inline-start: 2rem;
       }
 
       .figured .feedback {
         grid-column: 2;
         grid-row: 3;
+        margin-inline-start: 2rem;
       }
     }
   }
