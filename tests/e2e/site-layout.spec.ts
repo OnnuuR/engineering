@@ -90,8 +90,12 @@ test.describe('adalar için ayrılan yer', () => {
     page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
 
   // Şablonun davranışıdır: tek fikstürde sınanır. Her kavramın ayrılan yüksekliğini layout-robustness'in kademe testi sınar.
-  {
+  test.describe(`${TEMPLATE_FIXTURE.key}: servis çalışanı engelli`, () => {
+    // Servis çalışanı sayfayı devralınca (ilk ziyarette yüklemeden yaklaşık 1-2 s sonra) parçaları
+    // ön-önbellekten verir: bekletilen ya da düşürülen istek ağa hiç çıkmaz, yol sınanmadan test geçebilir.
+    test.use({ serviceWorkers: 'block' });
     const concept = TEMPLATE_FIXTURE;
+
     test(`${concept.key}: yedek içerik, canlanan adanın kaplayacağı yüksekliği baştan ayırır`, async ({ page }) => {
       // Ada betikleri bekletilir: önce yedek içerik, sonra çizimi bekleyen laboratuvar ölçülür.
       const held = { islands: Promise.withResolvers<void>(), view: Promise.withResolvers<void>() };
@@ -113,6 +117,7 @@ test.describe('adalar için ayrılan yer', () => {
       held.islands.resolve();
       await expect(page.locator('.lab .placeholder')).toBeAttached();
       await expect(page.locator('.quiz')).toBeVisible();
+      await expect(page.locator('.lab [data-sim-stage]')).toHaveCount(0);
       expect(await heightOf(page, '.lab-slot')).toBeGreaterThanOrEqual(reserved.lab);
 
       held.view.resolve();
@@ -125,7 +130,45 @@ test.describe('adalar için ayrılan yer', () => {
         expect(ratio, `${island}: ayrılan ${reserved[island]} px, gerçek ${actual[island]} px`).toBeLessThan(1 + TOLERANCE);
       }
     });
-  }
+
+    test(`${concept.key}: adanın parçası inemezse yuva bırakılır, yedek ileti inemediğini bir kez söyler`, async ({ page }) => {
+      // Astro düşen parçayı bir saniye sonra `?astro-retry=` ile bir kez daha ister: desen ikisini de
+      // yakalar, yoksa ikinci istek geçer ve ada canlanır (hata yolu hiç çalışmaz).
+      const attempts: string[] = [];
+      await page.route(/\/_astro\/(ConceptLab|Quiz)\.[^/?]+\.js(\?astro-retry=\d+)?$/, (route) => {
+        attempts.push(new URL(route.request().url()).search);
+        return route.abort();
+      });
+      // İletinin metni kaç kez değişti: canlı bölgedir, her değişiklik yeniden okunur.
+      await page.addInitScript(() => {
+        const writes: string[] = [];
+        (window as unknown as { __writes: string[] }).__writes = writes;
+        document.addEventListener('DOMContentLoaded', () => {
+          for (const message of document.querySelectorAll('[data-load-failed]')) {
+            new MutationObserver(() => writes.push(message.textContent!.trim())).observe(message, {
+              childList: true,
+              characterData: true,
+              subtree: true,
+            });
+          }
+        });
+      });
+      await page.goto(concept.url);
+
+      const lab = page.locator('.lab-slot .lab-fallback [role="status"]');
+      const quiz = page.locator('.quiz-slot [role="status"]');
+      await expect(lab).toHaveText('Etkileşimli simülasyon yüklenemedi; sayfayı yenilemek işe yarayabilir.');
+      await expect(quiz).toHaveText('Quiz yüklenemedi; sayfayı yenilemek işe yarayabilir.');
+      // İki ada da iki kez istendi (ilk deneme ve Astro'nun yeniden denemesi); ikisi de düştü.
+      expect(attempts.filter((search) => search === '')).toHaveLength(2);
+      expect(attempts.filter((search) => search.startsWith('?astro-retry='))).toHaveLength(2);
+      // Yuva iletiyle aynı anda bırakıldı, 5 s'lik süre beklenmedi: öğrenci kırpılmış bir ileti görmez.
+      const released = await page.evaluate(() => [...document.querySelectorAll('[data-hold]')].map((slot) => slot.hasAttribute('data-ready')));
+      expect(released).toEqual([true, true]);
+      await expect(page.locator('.lab-slot .lab')).toHaveCount(0);
+      expect(await page.evaluate(() => (window as unknown as { __writes: string[] }).__writes)).toHaveLength(2);
+    });
+  });
 
   test.describe('JavaScript kapalıyken', () => {
     test.use({ javaScriptEnabled: false });

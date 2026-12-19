@@ -125,11 +125,25 @@ export function releaseHoldAfterFrames(node: Element | null | undefined): void {
 const failed = new WeakSet<Element>();
 
 /**
+ * Adası gelmeyecek yuvanın yedek iletisi artık "yükleniyor" demez: şablonun yazdığı cümleyi
+ * (`data-load-failed`) söyler. İleti baştan bir canlı bölgedir (`role="status"`); metni bir kez
+ * değişir, yardımcı teknoloji onu bir kez okur. JavaScript kapalıyken bu kod çalışmaz, ileti olduğu
+ * gibi kalır.
+ */
+function showLoadFailure(slot: Element): void {
+  const message = slot.querySelector<HTMLElement>('[data-load-failed]');
+  if (!message) return;
+  message.textContent = message.dataset.loadFailed ?? '';
+  message.removeAttribute('data-load-failed');
+}
+
+/**
  * Sayfadaki bütün yuvalar, ada hazır olmasa da `HOLD_TIMEOUT_MS` sonra bırakılır. Adası henüz
  * yerleşmemiş yuvanın sonraki boy değişimi okunan satırı oynatmaz (`followLateGrowth`).
  *
- * Adanın kendi parçası inemezse Astro adadan `astro:hydration-error` yayar (kabarcıklanır): yuva o anda
- * bırakılır ve geç gelen ada beklenmez. Beklenseydi kaydırma sabitlemesi bütün sayfada 60 s kapalı
+ * Adanın kendi parçası inemezse (Astro bir saniye sonra bir kez daha dener) Astro adadan
+ * `astro:hydration-error` yayar (kabarcıklanır): yuva o anda bırakılır, yedek iletisi inemediğini
+ * söyler (`showLoadFailure`) ve geç gelen ada beklenmez. Beklenseydi kaydırma sabitlemesi bütün sayfada 60 s kapalı
  * kalırdı. (Görünümün parçası inemezse ada hata iletisini kendisi gösterir ve yuvayı bırakır.)
  *
  * Hata dinleyicisi, adası gelebilecek yuva kalmayınca kalkar: her yuva yerleşmiş ya da inememişse,
@@ -157,6 +171,7 @@ export function releaseHoldsLater(root: ParentNode & EventTarget = document): vo
       const slot = (event.target as Element | null)?.closest?.('[data-hold]');
       if (!slot) return;
       failed.add(slot);
+      showLoadFailure(slot);
       releaseHold(slot);
       following.get(slot)?.stop();
       stopIfDone();

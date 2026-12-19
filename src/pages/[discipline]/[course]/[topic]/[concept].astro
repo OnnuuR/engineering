@@ -317,7 +317,12 @@ const jsonLd = JSON.stringify({
                 <span class="prompt">{data.predict.prompt}</span>
               </p>
               {data.predict.figure && <GateFigure name={data.predict.figure} />}
-              <p class="muted small">
+              {/* Adanın parçası inemezse sayfa betiği iletiyi `data-load-failed` ile değiştirir (hold.ts). */}
+              <p
+                class="muted small"
+                role="status"
+                data-load-failed="Etkileşimli simülasyon yüklenemedi; sayfayı yenilemek işe yarayabilir."
+              >
                 Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
               </p>
             </div>
@@ -385,7 +390,14 @@ const jsonLd = JSON.stringify({
             simDefaults={simDefaults}
             simShown={shownParams}
           >
-            <p slot="fallback" class="quiz-fallback muted small">Quiz yükleniyor…</p>
+            <p
+              slot="fallback"
+              class="quiz-fallback muted small"
+              role="status"
+              data-load-failed="Quiz yüklenemedi; sayfayı yenilemek işe yarayabilir."
+            >
+              Quiz yükleniyor…
+            </p>
           </Quiz>
         </div>
       </div>

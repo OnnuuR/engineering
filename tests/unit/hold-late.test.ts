@@ -44,9 +44,31 @@ function fakeSlot(bottom: number, height: number) {
     },
     getBoundingClientRect: () => ({ bottom: slot.bottom, height: slot.height }),
     closest: () => slot,
+    /** Yuvadaki yedek ileti (`[data-load-failed]`); yoksa `null`. */
+    message: null as FakeMessage | null,
+    querySelector: () => (slot.message?.failedText === undefined ? null : slot.message),
   };
   return slot;
 }
+
+/** Yedek iletinin taklidi: metni kaç kez yazıldı, inemeyince söyleyeceği cümle hâlâ duruyor mu. */
+function fakeMessage(failedText: string) {
+  const message = {
+    failedText: failedText as string | undefined,
+    writes: [] as string[],
+    get dataset() {
+      return { loadFailed: message.failedText };
+    },
+    set textContent(text: string) {
+      message.writes.push(text);
+    },
+    removeAttribute: (name: string) => {
+      if (name === 'data-load-failed') message.failedText = undefined;
+    },
+  };
+  return message;
+}
+type FakeMessage = ReturnType<typeof fakeMessage>;
 
 type Slot = ReturnType<typeof fakeSlot>;
 
@@ -234,6 +256,24 @@ describe('adanın parçası inemedi', () => {
     expect(root.listening()).toEqual([]);
     mount(slot, 300);
     expect(scrollBy).not.toHaveBeenCalled();
+  });
+});
+
+describe('adası inemeyen yuvanın iletisi', () => {
+  it('"yükleniyor" yerine inemediğini bir kez söyler; ikinci hata iletiyi yeniden yazmaz', async () => {
+    const hold = await import('@/lib/layout/hold');
+    const [lab, quiz] = [fakeSlot(-400, 1000), fakeSlot(300, 200)];
+    lab.message = fakeMessage('Simülasyon yüklenemedi.');
+    quiz.message = fakeMessage('Quiz yüklenemedi.');
+    slots.push(lab, quiz);
+    const root = fakeRoot(lab, quiz);
+    hold.releaseHoldsLater(root as unknown as Document);
+
+    root.dispatchFrom(lab, 'astro:hydration-error');
+    root.dispatchFrom(lab, 'astro:hydration-error');
+    expect(lab.message.writes).toEqual(['Simülasyon yüklenemedi.']);
+    // Öteki yuvanın adası henüz gelebilir: iletisine dokunulmaz.
+    expect(quiz.message.writes).toEqual([]);
   });
 });
 
