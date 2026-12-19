@@ -558,8 +558,9 @@ export const VENTURI_ETKISI: ConceptFixture = {
   sliders: [/Giriş hızı/],
   // Gösteri giriş hızını 2 m/s'den 4 m/s'ye çıkarır.
   demo: { value: '4', valueText: /^4,00\sm\/s$/ },
-  // Gösteriden önce 30,0 kPa, sonra 120,0 kPa.
-  liveProbe: 'deltaP',
+  // Gösteriden önce 10,00 L/s, sonra 20,00 L/s. Fark (Δp) gövdede canlı yazılmaz: derlemede gösterinin
+  // sonuyla yazılan 120 kPa, kilitli kapının altında doğru seçeneğin sayısını ele verirdi.
+  liveProbe: 'q',
   quiz: {
     total: 4,
     numeric: false,
