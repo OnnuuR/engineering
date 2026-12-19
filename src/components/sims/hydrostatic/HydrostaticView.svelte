@@ -6,10 +6,10 @@
   import { solveSteppedVessel } from '@/lib/physics/hydrostatic';
   import { formatById } from '@/lib/sim/display';
   import { hydrostaticSim, liquidLabel, parseHydrostaticParams, toVesselInput } from '@/lib/sim/hydrostatic.sim';
-  import { setParam, simHighlight, simParams, simPinned } from '@/lib/sim/store';
-  import { isTermKind } from '@/lib/sim/terms';
+  import { setParam, simHighlight, simParams } from '@/lib/sim/store';
   import { DIM_ALPHA, readTheme, type Theme } from '../shared/canvas';
   import DragHandle from '../shared/DragHandle.svelte';
+  import { drawnHighlight, hoverHighlight as hover } from '../shared/highlight';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
@@ -62,10 +62,7 @@
   const quantities = $derived(hydrostaticSim.solve($simParams));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
   const handle = $derived(layout ? handlePosition(layout, params.h) : null);
-  /** Depodaki vurgu, bu çizimin gösterebildiği bir terimse; değilse vurgu yok sayılır. */
-  const highlight = $derived<Highlight>(
-    isTermKind($simHighlight) && hydrostaticSim.highlights.some((term) => term.kind === $simHighlight) ? $simHighlight : null,
-  );
+  const highlight = $derived<Highlight>(drawnHighlight(hydrostaticSim, $simHighlight));
 
   /** Büyüklüğün birimiyle yazımı; tuval, tablo, uyarı ve özet aynı metni kullanır. */
   const text = (id: string): string => formatById(hydrostaticSim, quantities, id);
@@ -176,14 +173,6 @@
     grab = null;
     const target = event.currentTarget as HTMLElement;
     if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
-  }
-
-  /**
-   * Hücrenin üzerine gelince çizimde ilgili katman vurgulanır; ayrılınca vurgu, formülde
-   * sabitlenmiş terime (varsa) döner. Yalnızca fare: dokunmatikte "ayrılma" olayı gelmez.
-   */
-  function hover(event: PointerEvent, kind: Highlight): void {
-    if (event.pointerType === 'mouse') simHighlight.set(kind ?? simPinned.get());
   }
 </script>
 

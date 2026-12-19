@@ -4,10 +4,10 @@
   import { formatNumber, formatPressure, joinValue } from '@/lib/format';
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
-  import { setParam, simHighlight, simParams, simPinned } from '@/lib/sim/store';
-  import { isTermKind } from '@/lib/sim/terms';
+  import { setParam, simHighlight, simParams } from '@/lib/sim/store';
   import { VENTURI_A1_CM2, parseVenturiParams, toVenturiInput, venturiSim } from '@/lib/sim/venturi.sim';
   import DragHandle from '../shared/DragHandle.svelte';
+  import { drawnHighlight, hoverHighlight as hover } from '../shared/highlight';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
@@ -76,10 +76,7 @@
   const result = $derived(solveVenturi(input));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
   const handle = $derived(layout ? handlePosition(layout, input) : null);
-  /** Depodaki vurgu, bu çizimin gösterebildiği bir terimse; değilse vurgu yok sayılır. */
-  const highlight = $derived<Highlight>(
-    isTermKind($simHighlight) && venturiSim.highlights.some((term) => term.kind === $simHighlight) ? $simHighlight : null,
-  );
+  const highlight = $derived<Highlight>(drawnHighlight(venturiSim, $simHighlight));
   const animate = $derived(!locked && !reducedMotion && !paused);
   /** Akış durağan çizilir (parçacık yerine hız okları): hareket azaltılmış ya da kullanıcı duraklatmış. */
   const still = $derived(reducedMotion || paused);
@@ -294,14 +291,6 @@
     grab = null;
     const target = event.currentTarget as HTMLElement;
     if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
-  }
-
-  /**
-   * Satır üzerine gelince çizimde ilgili öğe vurgulanır; ayrılınca vurgu, formülde
-   * sabitlenmiş terime (varsa) döner. Yalnızca fare: dokunmatikte "ayrılma" olayı gelmez.
-   */
-  function hover(event: PointerEvent, kind: Highlight): void {
-    if (event.pointerType === 'mouse') simHighlight.set(kind ?? simPinned.get());
   }
 </script>
 
