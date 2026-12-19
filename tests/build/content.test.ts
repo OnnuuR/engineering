@@ -794,15 +794,15 @@ describe('sayfaya özgü iddialar', () => {
     expect(river).toContain(`(${decimal(current, 0)}² / (2 × ${gText}) ≈ ${decimal(rise, 3)} m)`);
   });
 
+  /** Ondalık virgülle sabit basamak. */
+  const comma = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');
+
   /**
    * Venturi Etkisi sayfasında ulaşılabilen bütün durumlar: giriş hızının her adımı, sayfanın getirebildiği
    * her (p₁, kayıp) çiftiyle. Giriş hızı tek kontroldür; hattın basıncını ve kaybı yalnızca hazır ayarlar
    * (ve varsayılan durum) değiştirir: bu çiftler varsayılandan ve hazır ayarlardan okunur. Hazır ayar
    * giriş hızını atlayabilir (o anki debide kalır); çiftleri bu yüzden onun her değerinde okunur.
    */
-  /** Ondalık virgülle sabit basamak. */
-  const comma = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');
-
   const venturiStates = () => {
     const concept = conceptOf(VENTURI);
     const sim = simOf(concept);
