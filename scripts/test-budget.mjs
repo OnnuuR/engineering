@@ -3,10 +3,11 @@
 // ya da bir test dosyası (uçtan uca, derleme ya da birim) test atlıyorsa hata verir.
 // Çalıştırma: pnpm test:budget   (tarayıcı ya da sunucu istemez, ama derlenmiş dist/ ister: bütçe, dist/
 // altındaki kavram sayfalarından ve kullandıkları simülasyonlardan hesaplanır; a11y-axe.spec.ts de taranacak
-// sayfaları liste sırasında dist/ altından okur. CI'da denetim işinde, derlemeden sonra koşar)
+// sayfaları liste sırasında dist/ altından okur. dist/ kaynaktan eskiyse saymadan düşer. CI'da denetim işinde,
+// derlemeden sonra koşar)
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /*
@@ -227,11 +228,11 @@ function listTests() {
 }
 
 /**
- * `dist/` altındaki bütün `index.html` dosyaları, adresleriyle (`/makine/…/`).
+ * `dist/` altındaki bütün `index.html` dosyaları, iç içe klasörler dahil, adresleriyle (`/makine/…/`).
+ * @param {URL} [dist]
  * @returns {Promise<Array<{ path: string, html: string }>>}
  */
-async function builtPages() {
-  const dist = new URL('dist/', ROOT);
+export async function builtPages(dist = new URL('dist/', ROOT)) {
   const files = (await readdir(dist, { recursive: true }))
     .map((name) => name.replaceAll('\\', '/'))
     .filter((name) => name === 'index.html' || name.endsWith('/index.html'))
@@ -242,6 +243,35 @@ async function builtPages() {
       html: await readFile(new URL(file, dist), 'utf8'),
     })),
   );
+}
+
+/**
+ * Değişince derlemenin de yinelenmesi gereken kaynaklar. `tests/build/support/dist.ts` içindeki listeyle aynıdır;
+ * bekçi TypeScript yüklemediği için orada yazılı kural burada yinelenir.
+ */
+const SOURCES = ['src', 'integrations', 'public', 'astro.config.ts'];
+
+/**
+ * `dist/index.html`den sonra değişen ilk kaynak dosyası ya da klasörü (köke göre); yoksa `null`. Eski
+ * `dist/`ten sayılan sayfalar bütçeyi yanlış verir: silinen sayfa bütçede kalır, eklenen sayfa eksik kalır.
+ * Silinen bir dosya klasörünün değişme zamanını ilerletir, o yüzden klasörler de sayılır.
+ * @param {URL} [root]
+ * @returns {Promise<string | null>}
+ */
+export async function staleSource(root = ROOT) {
+  const built = (await stat(new URL('dist/index.html', root))).mtimeMs;
+  for (const source of SOURCES) {
+    const target = new URL(source, root);
+    if (!existsSync(target)) continue;
+    const info = await stat(target);
+    const entries = info.isDirectory()
+      ? (await readdir(target, { recursive: true })).map((name) => `${source}/${name.replaceAll('\\', '/')}`)
+      : [source];
+    for (const entry of entries) {
+      if ((await stat(new URL(entry, root))).mtimeMs > built) return entry;
+    }
+  }
+  return null;
 }
 
 /** @returns {Promise<Array<{ file: string, line: number, text: string }>>} */
@@ -262,8 +292,13 @@ async function scanSpecs() {
 }
 
 async function main() {
-  if (!existsSync(new URL('dist/', ROOT))) {
+  if (!existsSync(new URL('dist/index.html', ROOT))) {
     console.error('dist/ yok: önce `pnpm build` çalıştır. a11y-axe.spec.ts taranacak sayfaları liste sırasında dist/ altından okur.');
+    process.exit(1);
+  }
+  const stale = await staleSource();
+  if (stale !== null) {
+    console.error(`dist/ eski: ${stale} son derlemeden sonra değişti. Önce \`pnpm build\`, sonra \`pnpm test:budget\` çalıştır.`);
     process.exit(1);
   }
   const report = listTests();

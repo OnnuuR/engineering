@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   budgetOf,
+  builtPages,
   conceptsOf,
   countListed,
   findForbidden,
@@ -8,6 +13,7 @@ import {
   formatFormula,
   SAYFA_BASINA,
   SIM_BASINA,
+  staleSource,
   TABAN,
   violations,
 } from '../../scripts/test-budget.mjs';
@@ -147,5 +153,55 @@ describe('test bütçesi', () => {
     const hit = { file: 'tests/e2e/x.spec.ts', line: 3, text: 'test.fixme\u0028…)' };
     const found = violations(counts, [hit], budgetOf(content(3, 3)));
     expect(found).toEqual([expect.stringMatching(/^tests\/e2e\/x\.spec\.ts:3: /)]);
+  });
+});
+
+describe('test bütçesi: dist/ okuma', () => {
+  let root = '';
+  afterEach(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+    root = '';
+  });
+  const write = (relative: string, text = '') => {
+    const file = path.join(root, relative);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+    return file;
+  };
+  const url = () => pathToFileURL(`${root}${path.sep}`);
+
+  it('iç içe klasörlerdeki her index.html sayfadır, adresi klasöründen gelir', async () => {
+    root = mkdtempSync(path.join(tmpdir(), 'butce-'));
+    write('dist/index.html', 'kök');
+    write('dist/a/b/c/index.html', concept('venturi'));
+    write('dist/tekrar/index.html', 'tekrar');
+    write('dist/404.html', 'yok');
+    write('dist/a/b/c/x.html', 'başka');
+    const pages = await builtPages(new URL('dist/', url()));
+    expect(pages.map(({ path: page }) => page).sort()).toEqual(['/', '/a/b/c/', '/tekrar/']);
+    expect(conceptsOf(pages)).toEqual({ pages: ['/a/b/c/'], sims: ['venturi'] });
+  });
+
+  it('derlemeden sonra değişen ya da silinen kaynak dist/i eski yapar', async () => {
+    root = mkdtempSync(path.join(tmpdir(), 'butce-'));
+    const old = new Date('2026-01-01T00:00:00Z');
+    const built = new Date('2026-01-02T00:00:00Z');
+    const later = new Date('2026-01-03T00:00:00Z');
+    const page = write('src/content/a/sayfa.mdx');
+    write('src/content/a/kalan.mdx');
+    const config = write('astro.config.ts');
+    for (const file of [page, path.join(root, 'src/content/a/kalan.mdx'), config]) utimesSync(file, old, old);
+    for (const dir of ['src/content/a', 'src/content', 'src']) utimesSync(path.join(root, dir), old, old);
+    utimesSync(write('dist/index.html'), built, built);
+    expect(await staleSource(url())).toBeNull();
+
+    utimesSync(config, later, later);
+    expect(await staleSource(url())).toBe('astro.config.ts');
+    utimesSync(config, old, old);
+
+    // Silinen sayfa klasörünün değişme zamanını ilerletir.
+    rmSync(page);
+    utimesSync(path.join(root, 'src/content/a'), later, later);
+    expect(await staleSource(url())).toBe('src/content/a');
   });
 });
