@@ -14,7 +14,7 @@ import type { SimDefinition } from '@/lib/sim/types';
 import { venturiSim } from '@/lib/sim/venturi.sim';
 
 const ID = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
-/** Hazır ayarlar her parametreyi verir (o anki duruma yama olarak uygulanırlar). */
+/** Her parametreyi veren hazır ayar (o anki duruma yama olarak uygulanır; yalnızca kontroller atlanabilir). */
 const VENTURIMETRE = { fluid: 'water', v1: 2, a2: 12.5, p1: 50_000, loss: false };
 
 function concept(overrides: Partial<ConceptForValidation> = {}): ConceptForValidation {
@@ -293,13 +293,36 @@ describe('validateConcept', () => {
     ]);
   });
 
-  it('hazır ayar her parametreyi vermeli: eksik kalan, öğrencinin o anki durumunda kırpılabilir', () => {
+  it('hazır ayar yalnızca sayfadaki bir kontrolü atlayabilir; verdiği değer atlanan kontrolün her değerinde yüklenmeli', () => {
     const base = concept();
-    // Tek başına geçerli görünür (su için 100 kPa aralıkta); ama öğrenci havadayken
-    // uygulanırsa giriş basıncı 2 kPa'ya kırpılır.
-    const partial = { ...base, sim: { ...base.sim!, presets: [{ id: 'venturimetre', values: { p1: 100_000 } }] } };
-    expect(errorsOf(partial)).toEqual([
-      expect.stringContaining('sim.presets.venturimetre: eksik parametre(ler): fluid, a2, v1, loss'),
+    const sim = base.sim!;
+    const { v1: _v1, ...withoutSpeed } = VENTURIMETRE;
+    const { p1: _p1, ...withoutPressure } = VENTURIMETRE;
+    const { fluid: _fluid, ...withoutFluid } = VENTURIMETRE;
+    const withPreset = (values: Record<string, number | string | boolean>, overrides: Partial<typeof sim> = {}) =>
+      errorsOf({ ...base, sim: { ...sim, presets: [{ id: 'venturimetre', values }], ...overrides } });
+    // v₁ birincil kontroldür: atlanırsa öğrencinin değerinde kalır, öğrenci onu kaydırıcıda görür.
+    expect(withPreset(withoutSpeed)).toEqual([]);
+    // p₁ kontrol değilse atlanamaz: öğrenci onun değerini görmez.
+    expect(withPreset(withoutPressure, { secondary: ['loss'] })).toEqual([
+      'sim.presets.venturimetre: eksik parametre(ler): p1 (sayfada kontrol değil; öğrenci değerini göremez, hazır ayar o anki ' +
+        'duruma yama olarak uygulanır: yalnızca sim.primary ya da sim.secondary içindeki bir parametre atlanabilir)',
+    ]);
+    expect(withPreset(withoutPressure)).toEqual([]);
+    // Akışkan atlanırsa verilen giriş basıncı her akışkanda denenir: su için aralıkta olan 100 kPa, öğrenci
+    // havadayken 2 kPa'ya kırpılırdı. 1 kPa her akışkanın aralığında ve adımındadır.
+    expect(withPreset({ ...withoutFluid, p1: 100_000 })).toEqual([
+      'sim.presets.venturimetre: "p1" = 100000, atlanan kontrol fluid = air iken arayüz aralığının dışında (2000 olarak kırpılır)',
+    ]);
+    expect(withPreset({ ...withoutFluid, p1: 1000 })).toEqual([]);
+    // Yalnızca suyun adımına (1 kPa) oturmayan değer: hava (10 Pa) onu kabul eder, su etmez.
+    expect(withPreset({ ...withoutFluid, p1: 1500 })).toEqual([
+      'sim.presets.venturimetre: "p1" = 1500, atlanan kontrol fluid = water iken kaydırıcı adımına (1000) oturmuyor; kaydırıcı başka bir değer gösterir',
+    ]);
+    // Bütün sayısal kontroller atlanınca birleşim çoktur; uçlar ve açılış değeri yine denenir.
+    expect(withPreset({ fluid: 'water', loss: true })).toEqual([]);
+    expect(withPreset({ p1: 100_000 })).toEqual([
+      expect.stringMatching(/^sim\.presets\.venturimetre: "p1" = 100000, atlanan kontrol fluid = air, a2 = \S+, v1 = \S+, loss = \S+ iken arayüz aralığının dışında/u),
     ]);
   });
 

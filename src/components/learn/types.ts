@@ -21,6 +21,7 @@ export interface PresetConfig {
   id: string;
   label: string;
   description?: string;
+  /** O anki duruma yama olarak uygulanır: atlanan parametre (yalnızca sayfadaki bir kontrol) öğrencinin değerinde kalır. */
   values: SimParams;
 }
 

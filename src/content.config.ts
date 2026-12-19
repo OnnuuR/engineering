@@ -172,6 +172,7 @@ const sim = z.strictObject({
         id: z.string(),
         label: z.string().max(32),
         description: prose().optional(),
+        /** O anki duruma yama olarak uygulanır; yalnızca sayfadaki bir kontrol atlanabilir (içerik doğrulayıcı). */
         values: paramRecord,
       }),
     )

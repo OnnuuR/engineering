@@ -37,6 +37,7 @@ export interface ConceptForValidation {
     defaults: Record<string, ParamValue>;
     primary: string[];
     secondary: string[];
+    /** `values` bir yamadır: sayfadaki bir kontrolü atlayabilir (bkz. hazır ayar kuralı). */
     presets: { id: string; description?: string; values: Record<string, ParamValue> }[];
     demo?: { param: string; to: number };
     view?: Record<string, boolean | undefined>;
@@ -89,6 +90,9 @@ export interface TaxonomyForValidation {
 }
 
 const MIN_STICKY_KINDS = 3;
+
+/** Atlanan kontrollerin denenen değer birleşimi bundan çoksa her sayısal kontrolün yalnızca uçları ve açılış değeri denenir. */
+const LEARNER_GRID_LIMIT = 20_000;
 
 function duplicates(ids: ReadonlyArray<string>): string[] {
   const seen = new Set<string>();
@@ -171,18 +175,82 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
     }
   }
 
+  /**
+   * Öğrencinin, verilen kontrolleri oynatarak bulunabileceği durumlar (sayfa açılışından). Seçenek ve
+   * anahtar parametrelerinin her değeri, sayısal parametrelerin kaydırıcı ızgarasındaki her değer;
+   * birleşim sayısı `LEARNER_GRID_LIMIT`i aşarsa sayısal parametrelerin yalnızca alt ucu, üst ucu ve
+   * açılış değeri. Seçenekler önce kurulur: sayısal aralık onlara bağlı olabilir (giriş basıncı akışkana).
+   */
+  const learnerStates = (ids: ReadonlyArray<string>): SimParams[] => {
+    const metas = sim.params.filter((p) => ids.includes(p.id));
+    let bases: SimParams[] = [start];
+    for (const meta of metas) {
+      if (meta.kind === 'number') continue;
+      const values: ParamValue[] = meta.kind === 'choice' ? meta.options.map((o) => o.value) : [false, true];
+      bases = bases.flatMap((base) => values.map((value) => sim.normalize({ [meta.id]: value }, base)));
+    }
+    const numbers = metas.filter((meta) => meta.kind === 'number').map((meta) => meta.id);
+    const size = (r: NumberRange) => Math.round((r.max - r.min) / r.step) + 1;
+    const count = bases.reduce((n, base) => n + numbers.reduce((m, id) => m * size(sim.range(id, base)), 1), 0);
+    const values = (id: string, state: SimParams): number[] => {
+      const r = sim.range(id, state);
+      if (count > LEARNER_GRID_LIMIT) return [...new Set([r.min, r.max, Number(state[id])])];
+      return Array.from({ length: size(r) }, (_, i) => Math.round((r.min + i * r.step) * 1e9) / 1e9);
+    };
+    return numbers.reduce(
+      (states, id) => states.flatMap((state) => values(id, state).map((value) => sim.normalize({ [id]: value }, state))),
+      bases,
+    );
+  };
+
+  /**
+   * Hazır ayar o anki duruma yama olarak uygulanır (`setParams`): vermediği parametre öğrencinin son
+   * değerinde kalır. Bunu yalnızca sayfadaki bir kontrol için yapabilir: öğrenci onun değerini görür ve
+   * kendisi ayarlar ("Hat basıncı iki katı" debiye dokunmaz, ibre yerinde kalır). Kontrol olmayan
+   * parametrenin değerini öğrenci göremez; atlanırsa hazır ayarın sonucu, hangi hazır ayardan ya da
+   * gösteriden gelindiğine göre görünmeden değişirdi, bu yüzden verilmeli. Atlanan kontrol, verilen
+   * değeri kırpabilir (akışkan hava iken 100 kPa giriş basıncı 2 kPa olur): verilen her değer, atlanan
+   * kontrollerin her değerinde (bkz. `learnerStates`) kırpılmadan ve kaydırıcı adımında yüklenmeli.
+   */
+  const controls = new Set([...config.primary, ...config.secondary]);
   checkUnique('sim.presets', config.presets.map((p) => p.id), errors);
   for (const preset of config.presets) {
     const label = `sim.presets.${preset.id}`;
     requireParams(label, Object.keys(preset.values));
-    // Hazır ayar o anki duruma yama olarak uygulanır. Vermediği parametre öğrencinin
-    // son değerinde kalır ve verdiği değer başka bir aralıkta kırpılabilir (akışkan
-    // hava iken 100 kPa giriş basıncı 2 kPa olur); bu yüzden her parametreyi vermeli.
-    const missing = [...paramIds].filter((id) => !Object.hasOwn(preset.values, id));
-    if (missing.length > 0) {
-      errors.push(`${label}: eksik parametre(ler): ${missing.join(', ')} (hazır ayar o anki duruma yama olarak uygulanır)`);
+    const omitted = [...paramIds].filter((id) => !Object.hasOwn(preset.values, id));
+    const hidden = omitted.filter((id) => !controls.has(id));
+    if (hidden.length > 0) {
+      errors.push(
+        `${label}: eksik parametre(ler): ${hidden.join(', ')} (sayfada kontrol değil; öğrenci değerini göremez, ` +
+          'hazır ayar o anki duruma yama olarak uygulanır: yalnızca sim.primary ya da sim.secondary içindeki bir parametre atlanabilir)',
+      );
     }
-    requireLoadable(label, preset.values);
+    const owned = omitted.filter((id) => controls.has(id));
+    if (owned.length === 0) {
+      requireLoadable(label, preset.values);
+      continue;
+    }
+    // Her verilen parametre için ilk kırpan durum raporlanır; aynı hata yüzlerce kez yazılmaz.
+    const reported = new Set<string>();
+    for (const previous of learnerStates(owned)) {
+      const applied = sim.normalize(preset.values, previous);
+      const where = owned.map((id) => `${id} = ${String(previous[id])}`).join(', ');
+      for (const [id, value] of Object.entries(preset.values)) {
+        if (!paramIds.has(id) || reported.has(id)) continue; // bilinmeyen parametre ayrıca raporlanıyor
+        if (applied[id] !== value) {
+          reported.add(id);
+          errors.push(
+            `${label}: "${id}" = ${String(value)}, atlanan kontrol ${where} iken arayüz aralığının dışında (${String(applied[id])} olarak kırpılır)`,
+          );
+        } else if (typeof value === 'number' && numberParamIds.has(id)) {
+          const range = sim.range(id, applied);
+          if (!isOnStep(value, range)) {
+            reported.add(id);
+            errors.push(`${label}: "${id}" = ${value}, atlanan kontrol ${where} iken ${offStep(range)}`);
+          }
+        }
+      }
+    }
   }
 
   /** Öğrenci bir şey yapmadan simülasyonun durduğu durumlar: sayfa açılışı ve gösterinin sonu. */
