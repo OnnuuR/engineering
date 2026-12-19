@@ -61,6 +61,7 @@ const THEME: Theme = {
   dynamic: '#ff9d4d',
   elevation: '#5fd38d',
   loss: '#8e9bb5',
+  mark: '#f472b6',
   warn: '#fbbf24',
   bad: '#ff7b7b',
 };

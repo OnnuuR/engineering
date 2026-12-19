@@ -14,6 +14,8 @@ export interface Theme {
   dynamic: string;
   elevation: string;
   loss: string;
+  /** İşaretli dilim (süreklilik): aynı hacmin izlendiği vurgu; hiçbir terimin rengi değildir */
+  mark: string;
   warn: string;
   bad: string;
 }
@@ -54,6 +56,7 @@ export function readTheme(element: Element): Theme {
     dynamic: v('--c-dynamic', '#ff9d4d'),
     elevation: v('--c-elevation', '#5fd38d'),
     loss: v('--c-loss', '#8e9bb5'),
+    mark: v('--c-mark', '#f472b6'),
     warn: v('--warn', '#fbbf24'),
     bad: v('--bad', '#ff7b7b'),
   };

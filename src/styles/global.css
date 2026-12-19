@@ -27,6 +27,9 @@
   --c-dynamic: #ff9d4d;
   --c-elevation: #5fd38d;
   --c-loss: #8e9bb5;
+  /* İşaretli dilim (Süreklilik): bir terimin rengi değildir; mavi (basınç) ve turuncu (hız) olamazdı.
+     Dilimlerin açık tonuna karşı en az 3,1:1, zemine karşı 6,9:1. */
+  --c-mark: #f472b6;
 
   --ok: #4ade80;
   --warn: #fbbf24;
