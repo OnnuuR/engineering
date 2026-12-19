@@ -148,28 +148,39 @@ export function drawnFlow(v1: number, fluid: keyof typeof SLOW_MOTION): number {
 }
 
 /**
+ * İşaretli dilimlerin sıklığı: her `MARK_EVERY` dilimden biri vurgu rengiyle çizilir. Eşit kesitli
+ * boru 24 dilim alır (açılış durumu): borunun içinde hep iki işaretli dilim vardır, biri çıkarken
+ * öteki girer. Dörtte bir kesitte boru 16 dilim kadar tutar, işaretli dilimlerden biri ya da ikisi
+ * görünür. Çift olmalıdır: işaretli dilim iki tonun hep aynısının yerini alır.
+ */
+export const MARK_EVERY = 12;
+
+/**
  * Dilimlerin sınırları, hacim koordinatında (girişten o noktaya kadarki hacim, boyutsuz).
  * `flowed`, girişten o ana dek geçen hacimdir: sınırlar onunla birlikte ilerler. Her dilim
- * `SLICE_VOLUME` kadardır; `parity` iki tonu sırayla verir ve dilim borudan çıkana dek değişmez.
- * Borunun iki ucunda kesilen dilimler de listededir (kısa olurlar).
+ * `SLICE_VOLUME` kadardır; `parity` iki tonu sırayla verir, `marked` her `MARK_EVERY` dilimden
+ * birini işaretler; ikisi de dilim borudan çıkana dek değişmez. Borunun iki ucunda kesilen dilimler
+ * de listededir (kısa olurlar).
  */
 export interface SliceSpan {
   from: number;
   to: number;
   parity: 0 | 1;
+  marked: boolean;
 }
 
 export function sliceSpans(flowed: number, volume: number): SliceSpan[] {
-  const period = 2 * SLICE_VOLUME;
+  const period = MARK_EVERY * SLICE_VOLUME;
   const phase = ((flowed % period) + period) % period;
   const spans: SliceSpan[] = [];
-  // Sınırlar phase − 2·ΔV + j·ΔV'dedir; j'nin çiftliği dilimin tonudur ve dilimle birlikte taşınır.
+  // Sınırlar phase − N·ΔV + j·ΔV'dedir; j dilimle birlikte taşınır: çiftliği tonu, N'ye kalanı işareti verir.
   for (let j = 0; ; j++) {
     const from = phase - period + j * SLICE_VOLUME;
     if (from >= volume) break;
-    const to = from + SLICE_VOLUME;
+    // Bir sonraki sınırla aynı ifade: kayan nokta artığı iki dilim arasında boşluk bırakmasın.
+    const to = phase - period + (j + 1) * SLICE_VOLUME;
     if (to <= 0) continue;
-    spans.push({ from: Math.max(0, from), to: Math.min(volume, to), parity: (j % 2) as 0 | 1 });
+    spans.push({ from: Math.max(0, from), to: Math.min(volume, to), parity: (j % 2) as 0 | 1, marked: j % MARK_EVERY === 0 });
   }
   return spans;
 }

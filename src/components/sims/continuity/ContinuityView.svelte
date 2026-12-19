@@ -240,6 +240,7 @@
 
     <ul class="legend small muted" data-sim-key>
       <li><i class="swatch swatch--slice"></i>dilim: her biri {air ? 'girişte ' : ''}0,2&#x202F;L {air ? 'hava' : 'su'}</li>
+      <li><i class="swatch swatch--mark"></i>işaretli dilim: {air ? 'girişteki' : 'hep'} aynı 0,2&#x202F;L, dar yerde uzun ve ince</li>
       <li><i class="swatch swatch--flow"></i>izler ve oklar: hız (krem: yavaş, turuncu: hızlı)</li>
       <li>
         Çizimde borunun yüksekliği kesit alanıyla orantılıdır: eşit alanlı dilimler eşit hacimdir. Hareket suda 10, havada
@@ -316,6 +317,11 @@
       color-mix(in srgb, var(--text) 30%, transparent) 0 0.4em,
       color-mix(in srgb, var(--text) 12%, transparent) 0.4em 0.8em
     );
+  }
+
+  .swatch--mark {
+    border: 1px solid var(--text);
+    background: var(--c-mark);
   }
 
   .swatch--flow {

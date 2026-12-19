@@ -1,4 +1,6 @@
-import { CONTINUITY_A1_CM2, continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
+import { formatNumber, joinValue } from '@/lib/format';
+import { CONTINUITY_PROFILE } from '@/lib/physics/continuity';
+import { CONTINUITY_A1_CM2, CONTINUITY_SLICE_L, continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
 import { formatById } from '@/lib/sim/display';
 import type { SimQuantities } from '@/lib/sim/types';
 import { CASING, FONT, haloText, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
@@ -11,6 +13,7 @@ import {
   arrowSize,
   drawnFlow,
   flowProfile,
+  handlePosition,
   sliceSpans,
   wallHalf,
   xToPx,
@@ -24,15 +27,19 @@ import {
  *
  * Renkler: boru ve dilimler nötrdür (metin renginin saydam tonları). Mavi bu sitede statik basınç
  * demektir ve bu sayfada basınç yoktur; hiçbir dolgu mavi değildir. Akış izleri ve hız okları,
- * öteki sayfalardaki gibi hızı gösteren turuncudadır.
+ * öteki sayfalardaki gibi hızı gösteren turuncudadır. İşaretli dilim ve etiketi `--c-mark`
+ * pembesindedir: ne basıncın mavisi ne hızın turuncusu; aynı suyun biçim değiştirdiğini gösterir.
  */
 
 export { readTheme, type Theme } from '../shared/canvas';
 
 const STATION_NAMES = ['giriş', 'orta bölüm', 'çıkış'] as const;
 const SUBSCRIPTS = ['₁', '₂', '₃'] as const;
-/** Dilimlerin iki tonu (metin renginin saydamlığı) ve borunun zemini. */
-const SLICE_ALPHA: readonly [number, number] = [0.22, 0.09];
+/**
+ * Dilimlerin iki tonu (metin renginin saydamlığı) ve borunun zemini. Tonlar arası 1,66:1; işaretli
+ * dilimin pembesi açık tona karşı en az 3,1:1 kalır (sahnenin zemini üstte en açık hâlinde).
+ */
+const SLICE_ALPHA: readonly [number, number] = [0.24, 0.08];
 const PIPE_ALPHA = 0.04;
 /** İki kesitin aynı satırdaki yazıları arasında kalması gereken en az boşluk [px]. */
 export const LABEL_GAP = 8;
@@ -158,6 +165,8 @@ function pipePath(layout: Layout, a2: number): Path2D {
 
 export interface SlicePolygon {
   parity: 0 | 1;
+  /** Vurgu rengiyle çizilen dilim (bkz. `MARK_EVERY`; durağan karede `stillMarks`) */
+  marked: boolean;
   /** Dilimin borudaki başı ve sonu (0-1) */
   from: number;
   to: number;
@@ -168,14 +177,48 @@ export interface SlicePolygon {
 const coordinate = new VolumeCoordinate();
 
 /**
+ * Durağan karede işaretli dilimlerin hedefi (boru boyunun kesri): biri girişte, biri orta bölümde.
+ * Giriştekinin etiketi kesit çizgisinin sağında, giriş bölümünün bitişinden önce durur; ortadakinin
+ * etiketi kesit çizgisinin solunda, tutamaçtan uzakta.
+ */
+export const STILL_MARK_TARGETS = [0.175, 0.41] as const;
+
+/**
+ * Durağan karede işaretlenecek iki dilim (`polygons` sırası): girişin düz kısmına tam sığan
+ * dilimlerden ortası ilk hedefe en yakın olan ve orta bölümün düz kısmına tam sığanlardan ikinci
+ * hedefe en yakın olan. Kare böylece tek başına "aynı hacim, başka biçim" der; işaret dilimin
+ * sırasına bağlı değildir (duraklatılan karede de iki işaretli dilim vardır).
+ */
+export function stillMarks(polygons: readonly Pick<SlicePolygon, 'from' | 'to'>[]): number[] {
+  const p = CONTINUITY_PROFILE;
+  const regions: Array<[from: number, to: number]> = [
+    [0, p.convergeStart],
+    [p.middleStart, p.middleEnd],
+  ];
+  const EPS = 1e-9;
+  return regions.flatMap(([from, to], r) => {
+    const target = STILL_MARK_TARGETS[r] as number;
+    let best = -1;
+    polygons.forEach((s, i) => {
+      if (s.from < from + (from === 0 ? EPS : -EPS) || s.to > to + EPS) return;
+      const distance = Math.abs((s.from + s.to) / 2 - target);
+      const current = polygons[best];
+      if (!current || distance < Math.abs((current.from + current.to) / 2 - target)) best = i;
+    });
+    return best < 0 ? [] : [best];
+  });
+}
+
+/**
  * Borudaki dilimlerin çokgenleri. Dilim sınırları hacim koordinatında eşit aralıklıdır; çokgenin
  * duvarları duvarın kendi örnek noktalarından geçer. Boru yüksekliği alanla orantılı olduğundan
- * her tam dilimin çizilen alanı aynıdır, boyu da kesitle ters orantılıdır.
+ * her tam dilimin çizilen alanı aynıdır, boyu da kesitle ters orantılıdır. Akış durağan çizilirken
+ * (`still`) işaretli dilimler `stillMarks` ile seçilir.
  */
-export function slicePolygons(layout: Layout, a2: number, flowed: number): SlicePolygon[] {
+export function slicePolygons(layout: Layout, a2: number, flowed: number, still = false): SlicePolygon[] {
   coordinate.update(flowProfile(a2));
   const volume = coordinate.volume;
-  return sliceSpans(flowed, volume).map(({ from, to, parity }) => {
+  const polygons = sliceSpans(flowed, volume).map(({ from, to, parity, marked }): SlicePolygon => {
     const xa = from <= 0 ? 0 : coordinate.xOf(from / volume);
     const xb = to >= volume ? 1 : coordinate.xOf(to / volume);
     const inner: number[] = [];
@@ -183,19 +226,96 @@ export function slicePolygons(layout: Layout, a2: number, flowed: number): Slice
     const xs = [xa, ...inner, xb];
     const top = xs.map((x): [number, number] => [xToPx(layout, x), layout.centerY - wallHalf(layout, x, a2)]);
     const bottom = xs.map((x): [number, number] => [xToPx(layout, x), layout.centerY + wallHalf(layout, x, a2)]).reverse();
-    return { parity, from: xa, to: xb, points: [...top, ...bottom] };
+    return { parity, marked, from: xa, to: xb, points: [...top, ...bottom] };
   });
+  if (still) {
+    const chosen = new Set(stillMarks(polygons));
+    polygons.forEach((polygon, i) => (polygon.marked = chosen.has(i)));
+  }
+  return polygons;
 }
 
-function drawSlices(ctx: CanvasRenderingContext2D, layout: Layout, a2: number, flowed: number, theme: Theme): void {
-  const polygons = slicePolygons(layout, a2, flowed);
+// ------------------------------------------------------------------ işaretli dilimin etiketi
+
+/** İşaretli dilimin etiketi: suda "0,2 L", havada açıklamadaki gibi "girişte 0,2 L". */
+export function markText(fluid: ContinuityParams['fluid']): string {
+  const volume = joinValue({ value: formatNumber(CONTINUITY_SLICE_L, 1), unit: 'L' });
+  return fluid === 'air' ? `girişte ${volume}` : volume;
+}
+
+export interface MarkTag extends Box {
+  text: string;
+  /** Yazının ortası [px] */
+  x: number;
+  y: number;
+  size: number;
+  /** Etiketi dilime bağlayan çizgi: dilimin üst duvarını biraz yukarıdan izler, iki ucunda duvara iner [px] */
+  bracket: Array<[x: number, y: number]>;
+}
+
+/** Etiketin yazısı [px], dilimin üst duvarı ile köşeli çizgi ve çizgi ile yazı arasındaki boşluklar. */
+const TAG_FONT = { compact: 11, wide: 12 } as const;
+const BRACKET_GAP = 3;
+const TAG_GAP = 1.5;
+/** Tutamacın görünen çemberi [px] ve etiketle arasında kalan boşluk (bkz. `shared/DragHandle.svelte`). */
+const GRIP_RADIUS = 13;
+const TAG_CLEARANCE = 3;
+
+/**
+ * İşaretli dilimlerin etiketleri. Etiket dilimin üst duvarının hemen üstünde, borunun dışında ve
+ * dilimin ortasındadır: içeride hız okları ve parçacıklar vardır. Yazı bandına, tuvalin kenarına,
+ * tutamaca ya da öteki etikete değecekse veya dilim borunun ucunda kesiliyse etiket çizilmez:
+ * vurgu rengi kalır, etiket düşer (akan dilimin etiketi tutamacın altından geçerken bir an
+ * kaybolur). Kesitlerin kesikli çizgisi etiketin halesinin altında kalır; durağan karede
+ * dilimler çizgilerden uzak seçilir (`STILL_MARK_TARGETS`).
+ */
+export function placeMarkTags(
+  layout: Layout,
+  a2: number,
+  polygons: readonly SlicePolygon[],
+  text: string,
+  measure: Measure,
+): MarkTag[] {
+  const size = layout.compact ? TAG_FONT.compact : TAG_FONT.wide;
+  const width = measure(text, true, size);
+  const grip = handlePosition(layout, a2);
+  const reach = GRIP_RADIUS + TAG_CLEARANCE;
+  const gripBox: Box = { left: grip.x - reach, right: grip.x + reach, top: grip.y - reach, bottom: grip.y + reach };
+  const hits = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const tags: MarkTag[] = [];
+  for (const polygon of polygons) {
+    if (!polygon.marked || polygon.from <= 0 || polygon.to >= 1) continue;
+    const tops = polygon.points.slice(0, polygon.points.length / 2);
+    const left = (tops[0] as [number, number])[0];
+    const right = (tops.at(-1) as [number, number])[0];
+    const bracketY = Math.min(...tops.map(([, y]) => y)) - BRACKET_GAP;
+    const bottom = bracketY - TAG_GAP;
+    const top = bottom - size;
+    const x = (left + right) / 2;
+    const box: Box = { left: x - width / 2, right: x + width / 2, top, bottom };
+    if (top < layout.bandBottom || box.left < LABEL_EDGE || box.right > layout.width - LABEL_EDGE) continue;
+    if (hits(box, gripBox) || tags.some((t) => hits(box, t))) continue;
+    const [first, last] = [tops[0] as [number, number], tops.at(-1) as [number, number]];
+    tags.push({
+      text,
+      x,
+      y: bottom - size / 2,
+      size,
+      ...box,
+      bracket: [[left, first[1] - 1], ...tops.map(([px, py]): [number, number] => [px, py - BRACKET_GAP]), [right, last[1] - 1]],
+    });
+  }
+  return tags;
+}
+
+function drawSlices(ctx: CanvasRenderingContext2D, layout: Layout, polygons: readonly SlicePolygon[], theme: Theme): void {
+  const trace = (path: Path2D, points: SlicePolygon['points']) => {
+    points.forEach(([x, y], i) => (i === 0 ? path.moveTo(x, y) : path.lineTo(x, y)));
+    path.closePath();
+  };
   for (const tone of [0, 1] as const) {
     const path = new Path2D();
-    for (const { parity, points } of polygons) {
-      if (parity !== tone) continue;
-      points.forEach(([x, y], i) => (i === 0 ? path.moveTo(x, y) : path.lineTo(x, y)));
-      path.closePath();
-    }
+    for (const { parity, marked, points } of polygons) if (parity === tone && !marked) trace(path, points);
     ctx.fillStyle = withAlpha(theme.text, SLICE_ALPHA[tone]);
     ctx.fill(path);
   }
@@ -211,6 +331,37 @@ function drawSlices(ctx: CanvasRenderingContext2D, layout: Layout, a2: number, f
   ctx.strokeStyle = withAlpha(theme.text, 0.45);
   ctx.lineWidth = 1;
   ctx.stroke();
+  // İşaretli dilimler: dolgu ve çevresinde metin renginde bir çizgi (zorlanmış renklerde de yalnızca
+  // renkle ayrılmasın diye; duvarın üstündeki yarısı duvarın altında kalır, kenarları görünür).
+  for (const { marked, points } of polygons) {
+    if (!marked) continue;
+    const path = new Path2D();
+    trace(path, points);
+    ctx.fillStyle = theme.mark;
+    ctx.fill(path);
+    ctx.strokeStyle = theme.text;
+    ctx.lineWidth = 2;
+    ctx.stroke(path);
+  }
+}
+
+function drawMarkTags(ctx: CanvasRenderingContext2D, tags: readonly MarkTag[], theme: Theme): void {
+  if (tags.length === 0) return;
+  ctx.save();
+  ctx.strokeStyle = theme.mark;
+  ctx.lineWidth = 1.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (const { bracket } of tags) bracket.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = theme.mark;
+  for (const tag of tags) {
+    ctx.font = labelFont(true, tag.size);
+    haloText(ctx, tag.text, tag.x, tag.y);
+  }
+  ctx.restore();
 }
 
 function drawWalls(ctx: CanvasRenderingContext2D, layout: Layout, a2: number, theme: Theme): void {
@@ -379,9 +530,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.fillStyle = withAlpha(theme.text, PIPE_ALPHA);
   ctx.fill(pipe);
 
+  const polygons = slicePolygons(layout, a2, scene.flowed, scene.still);
   ctx.save();
   ctx.clip(pipe);
-  drawSlices(ctx, layout, a2, scene.flowed, theme);
+  drawSlices(ctx, layout, polygons, theme);
   const velRatio = quantities.velRatio as number;
   if (scene.still) drawArrows(ctx, layout, velRatio, theme);
   else {
@@ -401,6 +553,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
 
   drawWalls(ctx, layout, a2, theme);
   drawSectionLines(ctx, layout, theme);
+  const measure: Measure = (text, bold, size) => {
+    ctx.font = labelFont(bold, size);
+    return ctx.measureText(text).width;
+  };
+  drawMarkTags(ctx, placeMarkTags(layout, a2, polygons, markText(params.fluid), measure), theme);
   drawStations(ctx, layout, theme);
   drawLabels(ctx, layout, quantities, theme);
 }
