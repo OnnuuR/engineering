@@ -767,6 +767,9 @@ describe('sayfaya özgü iddialar', () => {
    * her (p₁, kayıp) çiftiyle. Giriş hızı tek kontroldür; hattın basıncını ve kaybı yalnızca hazır ayarlar
    * (ve varsayılan durum) değiştirir: bu çiftler varsayılandan ve hazır ayarlardan okunur.
    */
+  /** Ondalık virgülle sabit basamak. */
+  const comma = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');
+
   const venturiStates = () => {
     const concept = conceptOf(VENTURI);
     const sim = simOf(concept);
@@ -889,16 +892,22 @@ describe('sayfaya özgü iddialar', () => {
     for (const found of stepsOf(small!)) expect(found).toEqual([0.5, 0.6, 0.7]);
     for (const challenge of [twice!, small!]) for (const found of stepsOf(challenge)) expect(adjacent(found)).toBe(true);
 
-    // T1: hedef "farkı iki katına çıkar: yaklaşık 60 kPa"; 60 kPa varsayılan farkın iki katıdır ve koşulun ortasındadır.
-    expect(squash(twice!.goal)).toBe('Gösterge farkını iki katına çıkar: yaklaşık 60 kPa.');
+    // T1: hedef "yaklaşık 60 kPa: açılıştaki 30 kPa'nın iki katı"; 60 kPa açılış farkının iki katıdır ve koşulun
+    // ortasındadır. Hedef, ipucu ve onay açılış durumuna göre yazılır, o anki duruma göre değil: gösteri kaydırıcıyı
+    // 120 kPa'da bırakır ve oradan görev farkı yarıya indirtir ("iki katına çıkar" o yolda yanlıştı).
+    const kpa0 = squash(formatById(sim, start as never, 'deltaP')).replace(/,0 kPa$/u, ' kPa');
+    const q0 = `${comma(start.q!, 0)} L/s`;
+    expect([kpa0, q0]).toEqual(['30 kPa', '10 L/s']);
+    expect(squash(twice!.goal)).toBe(`Göstergeyi yaklaşık 60 kPa'ya getir: açılıştaki ${kpa0}'nın iki katı.`);
     const target = 2 * start.deltaP!;
     expect(target).toBe(60000);
     const bounds = twice!.conditions.map((condition) => Number('value' in condition ? condition.value : NaN));
     expect(bounds).toEqual([55000, 65000]);
     expect((bounds[0]! + bounds[1]!) / 2).toBe(target);
-    expect(squash(twice!.hint ?? '')).toBe(`Debi √2 ≈ ${Math.SQRT2.toFixed(2).replace('.', ',')} katına çıkmalı.`);
-    // Onay: fark yaklaşık iki katı (1,8-2,2), debi yaklaşık 1,4 katı (1,35-1,45), tamamlayan her durumda.
-    expect(squash(twice!.success)).toBe('Fark yaklaşık iki katına çıktı; debi ise yalnızca yaklaşık 1,4 katına.');
+    expect(squash(twice!.hint ?? '')).toBe(`Debi açılıştaki ${q0}'nin √2 ≈ ${Math.SQRT2.toFixed(2).replace('.', ',')} katı olmalı.`);
+    for (const text of [twice!.goal, twice!.hint ?? '', twice!.success]) expect(text).not.toMatch(/çıkar|çıktı|artır|indir/u);
+    // Onay: fark açılışın yaklaşık iki katı (1,8-2,2), debi yaklaşık 1,4 katı (1,35-1,45), tamamlayan her durumda.
+    expect(squash(twice!.success)).toBe(`Fark açılıştaki ${kpa0}'nın yaklaşık iki katı; debi ise açılıştaki ${q0}'nin yalnızca yaklaşık 1,4 katı.`);
     for (const params of completing(twice!)) {
       const solved = solve(params);
       const where = JSON.stringify(params);
@@ -934,9 +943,8 @@ describe('sayfaya özgü iddialar', () => {
     expect(body).not.toMatch(/\d/);
     for (const phrase of [
       'Gösterge iki basıncı değil, farklarını okur',
-      'Hattın basıncı iki deliğe de aynı biner ve farkta sadeleşir',
-      'fark debinin karesiyle büyür: debi iki katına çıkınca fark dört katına çıkar',
-      'kesikli ibre debinin yarısındaki farkı gösterir',
+      'Hattın basıncı iki deliğe de aynı biçimde biner ve farkta sadeleşir',
+      'fark debinin karesiyle büyür: debi yarıya inince fark dörtte bire iner. Kesikli ibre tam bunu gösterir',
       'Küçük debide gösterge neredeyse kördür',
       'basıncın çoğu geri gelir',
       '"Kayıplı ölçer" ayarında kırmızı işaret, geri gelmeyen kısmı aynı ölçekte gösterir',
@@ -945,6 +953,10 @@ describe('sayfaya özgü iddialar', () => {
     }
     const sticky = concept.cards.sticky.map((entry) => squash(entry.text));
     expect(sticky).toContain('Göstergedeki fark kayıp değildir: boğazdan sonra genişleyen bölümde basıncın çoğu geri gelir.');
+    // Kilitli kapının altında görünen metin kapının cevabını yazmaz: ne "iki katı → dört katı" çifti ne de
+    // derlemede gösterinin sonuyla yazılan fark (120 kPa, doğru seçeneğin açıklamasındaki sayı).
+    for (const text of [body, ...sticky]) expect(text).not.toMatch(/dört kat/u);
+    expect(concept.body).not.toMatch(/<Canli id="deltaP"/u);
     const byLine = new Map<string, number>();
     for (const params of states) {
       const n = solve(params);
@@ -961,12 +973,15 @@ describe('sayfaya özgü iddialar', () => {
       const result = solveVenturi(toVenturiInput(parseVenturiParams(params)));
       expect(lossFraction(result, { full } as never) !== null, where).toBe(params.loss === true);
     }
-    // Debi iki katına çıkınca fark dört katına: ızgarada iki katı bulunan her hız.
+    // Debi yarıya inince fark dörtte bire: ızgarada yarısı bulunan her hız; kesikli ibre de Δp/4'tedir.
+    let halves = 0;
     for (const v1 of speeds) {
-      const doubled = speeds.find((other) => Math.abs(other - 2 * v1) < 1e-9);
-      if (doubled === undefined) continue;
-      expect(solve({ ...defaults, v1: doubled }).deltaP! / solve({ ...defaults, v1 }).deltaP!).toBeCloseTo(4, 9);
+      const half = speeds.find((other) => Math.abs(other - v1 / 2) < 1e-9);
+      if (half === undefined) continue;
+      halves++;
+      expect(solve({ ...defaults, v1: half }).deltaP! / solve({ ...defaults, v1 }).deltaP!).toBeCloseTo(0.25, 9);
     }
+    expect(halves).toBeGreaterThan(20);
     // Küçük debide gösterge neredeyse kör: en küçük debide fark tam ölçeğin binde birinden azdır.
     expect(solve({ ...defaults, v1: speeds[0]! }).deltaP! / full).toBeLessThan(0.002);
   });
@@ -995,11 +1010,19 @@ describe('sayfaya özgü iddialar', () => {
     expect(q1.labels).toEqual([`${qRatio} katına`, `${dpRatio} katına`, `${dpRatio ** 2} katına`]);
     expect(q1.correct).toBe('a');
     expect(q1.explanation).toBe(`Fark ${dpRatio} katına çıktı; debi farkın karekökü gibi değişir: √${dpRatio} = ${qRatio}.`);
-    // q2: 2 bar varsayılan hattın, 4 bar "Hat basıncı iki katı" ayarının basıncı; aynı debide fark aynı.
+    // q2: 200 kPa varsayılan hattın, 400 kPa "Hat basıncı iki katı" ayarının basıncı; aynı debide fark aynı.
     const line = config.presets.find((preset) => preset.id === 'hat-basinci')!;
     const doubled = sim.normalize(line.values, defaults);
     expect([defaults.p1, doubled.p1]).toEqual([200000, 400000]);
-    expect(choice('q2').prompt).toContain(`hattın basıncı ${Number(defaults.p1) / 1e5} bar'dan ${Number(doubled.p1) / 1e5} bar'a çıkıyor`);
+    expect(choice('q2').prompt).toContain(`hattın basıncı ${Number(defaults.p1) / 1000} kPa'dan ${Number(doubled.p1) / 1000} kPa'ya çıkıyor`);
+    // Hazır ayarın açıklaması: o ayarın tablosu ve ibresi, karşılaştırılan 200 kPa'lık hat aynı debide aynı farkı okur.
+    const lineSolved = solve(doubled);
+    expect(squash(line.description ?? '')).toBe(
+      `Debi ${comma(lineSolved.q!, 0)} L/s; tabloda giriş ${squash(formatById(sim, sim.solve(doubled), 'p1')).replace(/,0 kPa$/u, ' kPa')}, ` +
+        `boğaz ${squash(formatById(sim, sim.solve(doubled), 'p2')).replace(/,0 kPa$/u, ' kPa')}. İbre yine de ${kpa(doubled)} okur: ` +
+        'aynı debide fark, hattın basıncından bağımsızdır.',
+    );
+    expect(solve({ ...doubled, p1: Number(defaults.p1) }).deltaP).toBe(lineSolved.deltaP);
     expect(solve({ ...doubled, v1: Number(defaults.v1) }).deltaP).toBe(solve(defaults).deltaP);
     expect(choice('q2').correct).toBe('a');
     expect(choice('q2').labels[0]).toBe('Değişmez');
@@ -1037,6 +1060,31 @@ describe('sayfaya özgü iddialar', () => {
     expect(faded.fields.map((field) => show(given, field.quantity))).toEqual(['3,00 m/s', '15,00 L/s']);
     // Çözümlü örnek ve "Sıra sende" Bernoulli'nin venturimetre durumunu (30 kPa) tekrar etmez.
     expect(solved.deltaP).not.toBe(solve(defaults).deltaP);
+    // Çözümlü örneğin sayıları sabittir (canlı değil; açılışta canlı örnek 30 kPa yazardı) ve modelin v₁ = 5 m/s
+    // durumundan gelir: 187,5 kPa → 5,00 m/s → 25,00 L/s.
+    const worked = concept.data.worked;
+    const used = [worked.intro, ...worked.steps.map((step) => step.text)].map(squash);
+    expect(used.join(' ')).not.toMatch(/\{\{/u);
+    const example = { ...defaults, v1: 5 };
+    const ex = solve(example);
+    const area1 = ex.a1! / 1e4;
+    expect([show(example, 'deltaP'), show(example, 'v1'), show(example, 'q'), show(example, 'rho'), show(example, 'a1'), show(example, 'a2')]).toEqual([
+      '187,5 kPa',
+      '5,00 m/s',
+      '25,00 L/s',
+      '1000 kg/m³',
+      '50,0 cm²',
+      '12,5 cm²',
+    ]);
+    expect(used[0]).toContain(`göstergesi ${show(example, 'deltaP')} okuyor`);
+    expect(used[1]).toBe(`ρ = ${show(example, 'rho')}, A₁ = ${ex.a1} cm², A₂ = ${show(example, 'a2')}, göstergenin okuduğu fark Δp = ${show(example, 'deltaP')}.`);
+    expect(used[2]).toBe(`A₁/A₂ = ${ex.areaRatio}, (A₁/A₂)² − 1 = ${ex.areaRatio! ** 2 - 1}`);
+    const inside = (2 * ex.deltaP!) / (ex.rho! * (ex.areaRatio! ** 2 - 1));
+    expect(used[3]).toBe(`v₁ = √(2 × 187 500 Pa / (${ex.rho} kg/m³ × ${ex.areaRatio! ** 2 - 1})) = √${inside} m/s = ${show(example, 'v1')}`);
+    expect(ex.deltaP).toBe(187500);
+    expect(used[4]).toBe(
+      `Q = ${comma(area1, 3)} m² × ${show(example, 'v1')} = ${comma(ex.q! / 1000, 3)} m³/s = ${show(example, 'q')}`,
+    );
     expect(squash(faded.fields[0]!.hint ?? '')).toContain(`A₁/A₂ = ${solved.areaRatio}`);
   });
 });

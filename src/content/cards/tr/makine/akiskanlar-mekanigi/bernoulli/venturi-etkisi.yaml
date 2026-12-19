@@ -4,7 +4,7 @@ sticky:
     text: "Venturimetre debiyi tek sayıdan okur: girişteki ve boğazdaki çeper deliklerinin basınç farkından. Hattın basıncı farkta sadeleşir."
   - id: s2
     kind: scaling
-    text: "Fark debinin karesiyle büyür: debi iki katına çıkınca fark dört katına çıkar. Küçük debide gösterge neredeyse kördür."
+    text: "Fark debinin karesiyle büyür: debi yarıya inince fark dörtte bire iner. Küçük debide gösterge neredeyse kördür."
   - id: s3
     kind: limit
     text: "Göstergedeki fark kayıp değildir: boğazdan sonra genişleyen bölümde basıncın çoğu geri gelir."
@@ -37,7 +37,7 @@ quiz:
     explanation: "Fark 9 katına çıktı; debi farkın karekökü gibi değişir: √9 = 3."
   - id: q2
     type: choice
-    prompt: Aynı ölçer, aynı debi; hattın basıncı 2 bar'dan 4 bar'a çıkıyor. Fark ne olur?
+    prompt: Aynı ölçer, aynı debi; hattın basıncı 200 kPa'dan 400 kPa'ya çıkıyor. Fark ne olur?
     options:
       - { id: a, label: Değişmez }
       - { id: b, label: İki katına çıkar }
@@ -64,6 +64,6 @@ quiz:
       - { id: c, label: "Fark değişmez, kayıp büyür" }
     correct: a
     explanation: >-
-      Farkı boğazdaki hız tek başına belirlemez; iki dinamik basıncın farkıdır, ½ρ(v₂² − v₁²). Aynı debide
-      v₁ aynı kalır, v₂ büyür: fark büyür, kayıp da farkla birlikte büyür.
+      Aynı debide v₁ aynı kalır, daha dar boğazda v₂ büyür. Farkı boğaz hızı tek başına değil, iki dinamik
+      basıncın farkı belirler, ½ρ(v₂² − v₁²): fark büyür, kayıp da farkla birlikte büyür.
 selfExplainPrompt: Fark neden debinin karesiyle büyüyor? Kendi kelimelerinle yaz.
