@@ -1,0 +1,199 @@
+---
+canonical_id: me.fluid-mechanics.bernoulli.three-pressures
+short_id: Pt3sDy7q
+title: Statik, Dinamik ve Durma Basıncı
+seo_title: "Statik, Dinamik ve Durma Basıncı: Hangi Tüp Neyi Okur?"
+description: >-
+  Statik, dinamik ve durma basıncı nedir, hangi tüp hangisini okur? Etkileşimli Venturi simülasyonu,
+  çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
+hook: >-
+  Akan suyun basıncını iki tüple ölçebilirsin: biri çepere açılan küçük bir delikten bağlı, öbürünün
+  ağzı akışa dönük. Hangisi neyi okur, aradaki fark sana ne söyler?
+topic: makine/akiskanlar-mekanigi/bernoulli
+tier: B
+level: 2
+requires:
+  - me.fluid-mechanics.bernoulli.bernoulli-equation
+  - me.fluid-mechanics.fluid-statics.hydrostatic-pressure
+
+predict:
+  prompt: >-
+    Su, ortası daralan yatay bir borudan sabit debiyle akıyor; sürtünme yok. Girişte ve boğazda,
+    ağzı akışa dönük, üstü açık birer ince tüp var; tüpün ağzında su durur. Hangi tüpte su daha yükseğe çıkar?
+  options:
+    - id: dar
+      label: Boğazdaki tüpte
+      misconception: faster-pushes-higher
+      feedback: >-
+        Hızlı su tüpe daha sert çarpar, doğru; ama boğazda statik basınç da tam o kadar düşüktür.
+        Akışa bakan tüp ikisinin toplamını okur: iki tüpte su aynı yüksekliktedir.
+    - id: ayni
+      label: Aynı yükseklikte
+      correct: true
+      feedback: >-
+        Akışa bakan tüpün ağzında su durur; hareketinin basınç karşılığı (½ρv²) statik basınca
+        eklenir. Sürtünmesiz akışta bu toplam her kesitte aynıdır.
+    - id: giris
+      label: Girişteki tüpte
+      misconception: stagnation-follows-static
+      feedback: >-
+        Bernoulli sayfasında boğazda basıncın düştüğünü gördün; o düşen, çepere açılan delikten okunan
+        statik basınçtı. Akışa bakan tüp ona hızın payını da ekler: iki tüpte su aynı yüksekliktedir.
+
+sim:
+  component: venturi
+  defaults: { fluid: water, v1: 2, a2: 50, p1: 50000, loss: false }
+  # Yalnızca su ve iki kontrol: akışkan ve p₁ ölçme tüplerinin sabit ölçeği için sabittir
+  # (sim.view.probes), kayıp kapalıdır. Hazır ayarların hiçbiri vakumda ya da kavitasyonda durmaz.
+  primary: [a2, v1]
+  secondary: []
+  view: { probes: true }
+  # Gösteri hiçbir görevin hedef durumunda bitmemeli (doğrulayıcı denetler).
+  demo: { param: a2, to: 12.5, durationMs: 2600 }
+  presets:
+    - id: daralmasiz
+      label: Daralmasız boru
+      description: Her kesitte statik basınç 50 kPa, dinamik basınç 2 kPa, durma basıncı 52 kPa.
+      values: { fluid: water, v1: 2, a2: 50, p1: 50000, loss: false }
+    - id: hizli-giris
+      label: Hızlı giriş
+      description: Giriş 4 m/s; durma basıncı her kesitte 58 kPa. Boğazda statik basınç 26 kPa, dinamik basınç 32 kPa.
+      values: { fluid: water, v1: 4, a2: 25, p1: 50000, loss: false }
+    - id: yavas-akis
+      label: Yavaş akış
+      description: Giriş 1 m/s; dinamik basınç girişte 500 Pa, boğazda 2 kPa. İki tüp neredeyse aynı düzeyde.
+      values: { fluid: water, v1: 1, a2: 25, p1: 50000, loss: false }
+  challenges:
+    - id: hiz-olc
+      goal: Boğazdaki iki tüp arasındaki fark 18 kPa olsun.
+      short: ½ρv₂² = 18 kPa
+      hint: "18 kPa = ½ρv₂². Örneğin girişte 3 m/s, boğaz 25 cm²."
+      conditions:
+        # Dar tolerans: görevi yalnızca v₂ = 6 m/s olan durumlar tamamlar; tablo da 18,0 kPa ve 6,00 m/s gösterir.
+        - { quantity: dyn2, op: approx, value: 18000, tolerance: 0.005 }
+      success: Fark 18 kPa, hız 6 m/s. Akarsuda akıntının hızı da böyle ölçülür.
+      unlocks: akarsu
+    - id: sol-tup-bos
+      goal: "Boğazdaki sol tüpü boşalt: p₂ ≈ 0."
+      short: p₂ ≈ 0
+      hint: "Girişte 2 m/s ile boğazı 10 cm²'ye daralt."
+      # `approx` sıfır çevresinde en çok 0,5 Pa tolerans verir; aralık iki eşitsizlikle yazılır.
+      conditions:
+        - { quantity: p2, op: gte, value: 0 }
+        - { quantity: p2, op: lte, value: 2500 }
+      success: >-
+        Boğazda p₂ ≈ 0: sağ tüpteki suyun neredeyse tamamı turuncu. Durma basıncının en az %95'i artık dinamik basınçtır.
+
+formulas:
+  - id: stagnation
+    label: Durma basıncı
+    latex: 'p_0 = \st{p} + \dy{\tfrac{1}{2}\rho v^2}'
+    note: Yatay, sürtünmesiz ve sıkıştırılamaz akışta; basınçlar gösterge basıncıdır.
+  - id: speed
+    label: İki okumadan hız
+    latex: 'v = \sqrt{\frac{2\,(p_0 - \st{p})}{\rho}}'
+    depth: true
+    note: Akışa bakan tüp p₀'ı, çepere açılan delik p'yi okur.
+
+assumptions:
+  - Daimi, sıkıştırılamaz ve sürtünmesiz akış (Bernoulli denkleminin varsayımları)
+  - Akış kesit boyunca düzgün (tek boyutlu model)
+  - Çepere açılan delik küçüktür; tüpün ağzı akışa dönüktür ve suyu kayıpsız durdurur
+
+derivation:
+  - title: Akım çizgisi boyunca, tüpün ağzına kadar
+    latex: 'p + \tfrac{1}{2}\rho v^2 = p_0 + \tfrac{1}{2}\rho \cdot 0^2'
+    text: >-
+      Tüpün ağzına giden akım çizgisini ele al. Uzakta basınç p, hız v; ağızda su durur (durma
+      noktası). Yükseklik farkı yoktur; Bernoulli denklemi bu noktada p₀ verir.
+  - title: Hız için çöz
+    latex: 'v = \sqrt{\frac{2\,(p_0 - p)}{\rho}}'
+    text: Akışa bakan tüp p₀'ı, çepere açılan delik p'yi okursa aradaki farktan hız bulunur.
+
+breaks:
+  - condition: Gaz hızlıysa (Ma > 0,3)
+    why: >-
+      Durdurulan gaz sıkışır; p₀ − p, ½ρv²'den büyük çıkar ve formül hızı fazla verir.
+      Sıkıştırılabilir akış bağıntısı gerekir. Simülasyon yalnızca suyu gösterir.
+  - condition: Kayıp varsa
+    why: >-
+      Sürtünme durma basıncını akış yönünde düşürür; çıkıştaki akışa bakan tüp girişteki kadar
+      yükselmez. Bu sayfada kayıp kapalıdır.
+  - condition: Statik basınç atmosferin altına inerse (vakum)
+    why: >-
+      Çepere açılan deliğe bağlı üstü açık tüp (piyezometre) atmosferin altındaki basıncı okuyamaz:
+      tüp boşalır, delikten dışarıdaki hava akışa emilir. Simülasyonda sol tüp boş çizilir; böyle bir
+      basıncı ölçmek için kapalı bir manometre gerekir.
+  - condition: Basınç buhar basıncına inerse (kavitasyon)
+    why: >-
+      Su boğazda kaynar; akış tek fazlı olmaz ve model geçersizleşir. Simülasyon uyarı verir ve
+      boğazdaki statik basıncın üstünü çizer.
+
+applications:
+  - id: akarsu
+    title: Akarsuda L tüpü
+    verdict: genuine
+    description: >-
+      Ağzı akıntıya dönük bükük bir cam tüpte su, akarsu yüzeyinin v²/2g kadar üstüne çıkar.
+      Akıntı 1 m/s ise fark yaklaşık 5,1 cm'dir (1² / (2 × 9,81) ≈ 0,051 m).
+  - id: prandtl
+    title: Pitot-statik (Prandtl) tüpü
+    verdict: genuine
+    description: >-
+      Tek bir çubukta iki ölçer: uçtaki delik durma basıncını, yan yüzdeki delikler statik basıncı
+      alır. Rüzgâr tünelinde ve kanalda hız ölçümü için kullanılır.
+
+misconceptions:
+  - faster-pushes-higher
+  - stagnation-follows-static
+
+worked:
+  title: "Çözümlü örnek: senin ayarlarınla"
+  intro: Simülasyonun girişindeki değerlerle iki tüpün ne okuduğunu hesaplayalım.
+  steps:
+    - title: Verilenler
+      text: "ρ = {{rho}}, v₁ = {{v1}}, çepere açılan deliğin okuduğu statik basınç p₁ = {{p1}} (gösterge)."
+    - title: Dinamik basınç
+      latex: 'q_1 = \tfrac{1}{2}\rho v_1^2'
+      text: "½ × {{rho}} × ({{v1}})² = {{dyn1}}"
+    - title: Akışa bakan tüpün okuduğu
+      latex: 'p_0 = p_1 + \tfrac{1}{2}\rho v_1^2'
+      text: "p₀ = {{p1}} + {{dyn1}} = {{total}}"
+    - title: Geri dönüş
+      latex: 'v_1 = \sqrt{2\,(p_0 - p_1)/\rho}'
+      text: "İki okumanın farkı {{dyn1}}; buradan hız yeniden {{v1}} çıkar."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Yatay bir su borusunun giriş kesiti 50 cm², boğazı 25 cm². Girişte su 2 m/s ile akıyor,
+      statik basınç 50 kPa (gösterge). Sürtünme yok. Boğazdaki hızı ve giriş ile boğazdaki
+      çeper tüpleri arasındaki su düzeyi farkını bul.
+    # Soru metni modelin çözdüğü boruyu anlatmalı: giriş kesiti modelde 50 cm² sabittir.
+    given: { fluid: water, v1: 2, a2: 25, p1: 50000, loss: false }
+    fields:
+      - id: v2
+        label: Boğazdaki hız v₂
+        unit: m/s
+        quantity: v2
+        hint: "Alan yarıya iniyor; hız kaç katına çıkar?"
+      - id: dh
+        label: Giriş ve boğaz çeper tüpleri arasındaki su düzeyi farkı Δh
+        unit: m
+        quantity: headDrop
+        hint: "Δp = ½ρ(v₂² − v₁²), sonra Δh = Δp / (ρg), g = 9,81 m/s²."
+
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 5: Bernoulli ve enerji denklemleri."
+  - title: "White, F. M. Fluid Mechanics. Chapter 3: Integral Relations for a Control Volume."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-19
+version: 1
+---
+
+Her kesitte iki tüp var. Soldaki, çepere açılan küçük bir delikten bağlı: su deliğin önünden akıp geçer. Bu tüp **statik basıncı** okur; girişte şu an <Canli id="p1" />. Boğaz daraldıkça su orada hızlanır (şu an <Canli id="v2" />) ve statik basınç düşer. Atmosferin altına inerse üstü açık tüp onu okuyamaz; sol tüp boş kalır.
+
+Sağdaki tüpün ağzı akışa dönük; ağzın önünde su durur. Hareketinin basınç karşılığı, **dinamik basınç** $\tfrac{1}{2}\rho v^2$, statik basınca eklenir. Bu tüp **durma basıncını** okur: $p_0 = p + \tfrac{1}{2}\rho v^2$, girişte şu an <Canli id="total" />. Kavitasyon uyarısı yokken sağdaki üç tüpte su aynı yüksekliktedir: sürtünme yoksa durma basıncı değişmez. Bu düzeyi gösteren kesikli çizginin adı Bernoulli sayfasında toplam basınçtı; yatay boruda ikisi aynı şeydir.
+
+Sol tüpte su varken iki tüpün düzey farkı $\tfrac{1}{2}\rho v^2$'dir, sağ tüpteki turuncu kısım: girişte <Canli id="dyn1" />. Hız bu farktan bulunur: suda 2 kPa fark 2 m/s, 32 kPa fark 8 m/s eder.

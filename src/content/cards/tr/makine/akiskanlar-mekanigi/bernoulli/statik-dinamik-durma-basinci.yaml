@@ -1,0 +1,66 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Çepere açılan küçük delik statik basıncı okur: su deliğin önünden akıp geçer. Akışa bakan tüpün ağzındaysa su durur; tüp durma basıncını okur."
+  - id: s2
+    kind: limit
+    text: "Durma basıncı statik ve dinamik basıncın toplamıdır: p₀ = p + ½ρv². Sürtünmesiz yatay akışta, kavitasyon yokken her kesitte aynıdır."
+  - id: s3
+    kind: magnitude
+    text: "İki tüpün farkı dinamik basınçtır ve hızı verir: v = √(2(p₀ − p)/ρ). Suda 2 kPa fark 2 m/s, 32 kPa fark 8 m/s eder."
+flashcards:
+  - id: f1
+    front: Statik, dinamik ve durma basıncını birer cümleyle tanımla.
+    back: "Statik: akışla giden parçacığın hissettiği basınç (p). Dinamik: ½ρv². Durma: akış bir noktada sürtünmesiz durdurulunca ulaşılan basınç, p₀ = p + ½ρv²."
+  - id: f2
+    front: Çepere açılan küçük deliğe bağlı tüp hangi basıncı okur?
+    back: Statik basıncı. Su deliğin önünden akıp geçer, durmaz; hızın payı okumaya girmez.
+  - id: f3
+    front: Akışa bakan tüp hangi basıncı okur?
+    back: "Durma basıncını: ağzında su durur, p₀ = p + ½ρv²."
+  - id: f4
+    front: Suda iki tüp arasındaki fark 8 kPa. Hız kaç m/s?
+    back: "v = √(2 × 8000 / 1000) = 4 m/s."
+  - id: f5
+    front: Durma basıncı ile toplam basınç aynı şey mi?
+    back: "Yatay akışta evet: p + ½ρv². Yükseklik değişiyorsa toplam basınca ρgz de girer; durma basıncı yerel p + ½ρv²'dir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: Çepere açılan delik 20 kPa, akışa bakan tüp 24,5 kPa okuyor. Dinamik basınç kaçtır?
+    options:
+      - { id: a, label: "4,5 kPa" }
+      - { id: b, label: "20 kPa" }
+      - { id: c, label: "44,5 kPa" }
+    correct: a
+    explanation: "Tüp durma basıncını, delik statik basıncı okur; fark dinamik basınçtır: 24,5 − 20 = 4,5 kPa."
+  - id: q2
+    type: choice
+    prompt: Suda iki okumanın farkı 2 kPa. Su kaç m/s ile akıyor?
+    options:
+      - { id: a, label: "1,4 m/s" }
+      - { id: b, label: "2 m/s" }
+      - { id: c, label: "4 m/s" }
+    correct: b
+    explanation: "v = √(2 × 2000 / 1000) = 2 m/s. 1,4 m/s, ½'deki 2 unutulunca; 4 m/s, karekök unutulunca çıkar."
+  - id: q3
+    type: choice
+    prompt: Boğazda çepere açılan delik 44 kPa okuyor, su orada 4 m/s ile akıyor. Aynı kesitte akışa bakan tüp kaç kPa okur?
+    options:
+      - { id: a, label: "44 kPa" }
+      - { id: b, label: "52 kPa" }
+      - { id: c, label: "8 kPa" }
+    correct: b
+    misconception: stagnation-follows-static
+    explanation: "Akışa bakan tüp statik basınca dinamik basıncı ekler: ½ × 1000 × 4² = 8 kPa, 44 + 8 = 52 kPa."
+  - id: q4
+    type: choice
+    prompt: Boğazda su girişin 4 katı hızla akıyor, sürtünme yok. Akışa bakan tüp boğazda girişe göre ne okur?
+    options:
+      - { id: a, label: Aynı basıncı }
+      - { id: b, label: 4 katını }
+      - { id: c, label: 16 katını }
+    correct: a
+    misconception: faster-pushes-higher
+    explanation: Dinamik basınç 16 katına çıkar, statik basınç tam o kadar düşer; toplamları değişmez.
+selfExplainPrompt: Boğazda iki tüpteki su neden farklı düzeyde? Kendi kelimelerinle yaz.

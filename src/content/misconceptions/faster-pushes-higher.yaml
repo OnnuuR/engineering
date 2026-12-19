@@ -1,0 +1,6 @@
+title: Hızlı yerde akışa bakan tüp daha yüksek okur
+claim: Su boğazda daha hızlı aktığı için akışa bakan tüpe daha sert çarpar, tüpteki su daha yükseğe çıkar.
+whyWrong: >-
+  Hızın payı (½ρv²) boğazda gerçekten büyüktür, ama statik basınç da tam o kadar düşmüştür.
+  Akışa bakan tüp ikisinin toplamını okur; sürtünmesiz akışta bu toplam her kesitte aynıdır.
+correct: Akışa bakan tüp durma basıncını okur; sürtünmesiz akışta her kesitte aynıdır.

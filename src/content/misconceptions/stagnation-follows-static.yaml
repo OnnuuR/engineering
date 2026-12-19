@@ -1,0 +1,6 @@
+title: Her tüp aynı basıncı okur
+claim: Boğazda basınç düştüğüne göre oraya hangi tüpü bağlarsan bağla düşük okursun.
+whyWrong: >-
+  Boğazda düşen, çepere açılan delikten okunan statik basınçtır. Ağzı akışa dönük tüpte su durur ve
+  hızın basınç karşılığı statik basınca eklenir. İki tüp farklı büyüklükleri ölçer.
+correct: Çepere açılan delik statik basıncı, akışa bakan tüp durma basıncını okur; aradaki fark dinamik basınçtır.
