@@ -47,7 +47,9 @@ sim:
   # hızı, yani debi. Hattın basıncı kontrol değildir; hazır ayar onu 400 kPa'ya çıkarabilir. Varsayılan
   # 200 kPa ve 400 kPa ile, kayıp açık da kapalı da, boğaz hiçbir hızda kavitasyona girmez (derleme testi).
   # "Hat basıncı iki katı" v₁'i vermez: tek kontrol olan debi öğrencinin değerinde kalır, ibre yerinden
-  # oynamaz; yalnızca tablodaki p₁ ve p₂ aynı kadar (200 kPa) yükselir. Öbür hazır ayarlar her parametreyi verir.
+  # oynamaz; tablodaki giriş, boğaz ve çıkış statik basınçları birlikte yükselir. Kayıp kontrol olmadığından
+  # hazır ayar onu da verir ve kapatır: "Kayıplı ölçer"den gelindiğinde kırmızı kayıp işareti ve uyarısı kalkar,
+  # çıkış 200 kPa'dan fazla yükselir. Öbür hazır ayarlar her parametreyi verir.
   primary: [v1]
   secondary: []
   view: { meter: true }
