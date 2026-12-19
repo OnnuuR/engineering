@@ -1,0 +1,73 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Dolu ve kolu olmayan borudaki sıvı birikemez, sıkışmaz: bir kesitten saniyede geçen hacim her kesitten geçer. Q = A·v her yerde aynıdır."
+  - id: s2
+    kind: scaling
+    text: "Kesit dörtte bire inerse hız 4 katına çıkar: aynı hacim uzun ince bir dilime döner."
+  - id: s3
+    kind: magnitude
+    text: "Hız debi değildir: v = Q/A. Aynı 1 L/s, 10 cm²'lik kesitten 1 m/s, 1 cm²'lik kesitten 10 m/s ile geçer."
+
+flashcards:
+  - id: f1
+    front: Süreklilik denklemini sabit yoğunluklu akış için yaz. Q ve v neyi temsil eder?
+    back: "Q = A₁v₁ = A₂v₂. Q hacimsel debidir: bir kesitten saniyede geçen hacim. v kesite dik ortalama hızdır."
+  - id: f2
+    front: Debi sabitken kesit alanı dörtte bire inerse ortalama hız ne olur?
+    back: "4 katına çıkar: v = Q/A. Aynı hacim 4 kat uzun bir dilime döner."
+  - id: f3
+    front: 1 L/s su, 5 cm²'lik bir kesitten hangi ortalama hızla geçer?
+    back: "v = 0,001 m³/s ÷ 0,0005 m² = 2 m/s."
+  - id: f4
+    front: Hızlı akan bir gazda kesitten kesite hangi debi aynı kalır?
+    back: "Kütlesel debi ṁ = ρ·A·v. Gazın yoğunluğu değiştiği için A·v aynı kalmaz."
+  - id: f5
+    front: Bir boru ikiye ayrılıyor. Ana borudan 3 L/s geliyor, kollardan biri 1 L/s taşıyor. Öbürü kaç L/s taşır?
+    back: "2 L/s. Kollarda debiler toplanır: giren debi, çıkan debilerin toplamıdır."
+  - id: f6
+    front: Ucu başparmakla kısılan hortumda debi neden aynı kalmaz?
+    back: "Kısma hatta direnç ekler; debiyi şebeke ve hattın tamamı belirler. v = Q/A yalnızca verilen bir debinin hangi hızla aktığını söyler."
+
+quiz:
+  - id: q1
+    type: choice
+    prompt: Su A borusunda 4 m/s, B borusunda 1 m/s hızla akıyor. Hangisi saniyede daha çok su taşır?
+    options:
+      - id: a
+        label: "A, çünkü orada su daha hızlı akıyor"
+      - id: b
+        label: "B, çünkü yavaş akan su daha çok taşır"
+      - id: c
+        label: "Kesitleri bilinmeden söylenemez"
+    correct: c
+    misconception: faster-means-more-flow
+    explanation: "Debi Q = A·v'dir. A'nın kesiti B'ninkinin dörtte birinden küçükse yavaş akan B daha çok su taşır."
+  - id: q2
+    type: choice
+    prompt: Bir borunun 6 cm²'lik dar bölümünden saniyede 3 litre su geçiyor. Boru sonra 20 cm²'ye genişliyor; arada kol yok. Geniş bölümde ortalama hız kaçtır?
+    options:
+      - id: a
+        label: "0,15 m/s"
+      - id: b
+        label: "1,5 m/s"
+      - id: c
+        label: "5 m/s"
+    correct: b
+    misconception: narrow-passes-less
+    explanation: "Geniş bölümden de saniyede 3 litre geçer: v = Q/A = 0,003 m³/s ÷ 0,002 m² = 1,5 m/s. 5 m/s, geniş bölümden 10 L/s geçtiğini varsayar."
+  - id: q3
+    type: choice
+    prompt: Otoyolda şerit azalınca araçlar yavaşlar ve kuyruk olur. Su dolu bir boru daralınca, daralan yerde su ne yapar?
+    options:
+      - id: a
+        label: "Yavaşlar, önünde su birikir"
+      - id: b
+        label: "Hızlanır, önünde su birikmez"
+      - id: c
+        label: "Hızı değişmez, debisi azalır"
+    correct: b
+    misconception: flow-like-traffic
+    explanation: "Araçlar arasındaki boşluk kapanabilir, kuyruk yolda birikebilir. Dolu borudaki su sıkışmaz ve birikecek yeri yoktur: dar kesitten aynı debiyle, hızlanarak geçer."
+
+selfExplainPrompt: Orta bölüm daralınca oradan neden daha az su geçmiyor? Bir cümleyle, kendi kelimelerinle yaz.

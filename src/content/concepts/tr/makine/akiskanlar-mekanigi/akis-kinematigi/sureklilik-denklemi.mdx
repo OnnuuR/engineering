@@ -1,0 +1,234 @@
+---
+canonical_id: me.fluid-mechanics.kinematics.continuity
+short_id: Sk4vQ9nT
+title: Süreklilik Denklemi
+seo_title: "Süreklilik Denklemi: Debi, Hız ve Örnek Sorular"
+description: >-
+  Süreklilik denklemi nedir, debi ile hız nasıl ilişkilidir? Etkileşimli boru simülasyonu,
+  türetim, çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
+hook: >-
+  Bir boru daralıyor. Dar yerden saniyede ne kadar su geçer ve su orada ne yapar?
+topic: makine/akiskanlar-mekanigi/akis-kinematigi
+tier: A
+level: 1
+requires: []
+
+predict:
+  prompt: >-
+    Bir borunun kesiti 20 cm²; boru bir yerde 5 cm²'ye daralıp yine genişliyor. Boru dolu ve akış
+    uzun süredir değişmiyor. Geniş kısımdan her saniye 2 litre su geçiyor. Dar kısımdan her saniye
+    kaç litre geçer?
+  options:
+    - id: az
+      label: 0,5 litre
+      misconception: narrow-passes-less
+      feedback: >-
+        Sezgi böyle der, ama dar kısımdan daha az geçseydi aradaki fark her saniye boruda birikirdi.
+        Dolu borudaki su birikemez ve sıkışmaz: dar kısımdan da her saniye 2 litre geçer, dörtte bir
+        kesitten dört kat hızla.
+    - id: ayni
+      label: 2 litre
+      correct: true
+      feedback: >-
+        Su dolu boruda birikemez ve sıkışmaz: giren her litre aynı anda dar kısımdan da geçer. Kesit
+        dörtte bir olduğu için su orada dört kat hızlı akar.
+    - id: cok
+      label: 8 litre
+      misconception: faster-means-more-flow
+      feedback: >-
+        Su dar kısımda gerçekten dört kat hızlı akar, ama kesit de dörtte bire iner; ikisinin çarpımı
+        değişmez. Hız debi değildir: dar kısımdan da her saniye 2 litre geçer.
+
+sim:
+  component: continuity
+  defaults: { fluid: water, q: 2, a2: 20 }
+  primary: [q, a2]
+  secondary: [fluid]
+  # Gösteri hiçbir görevin hedef durumunda bitmemeli (doğrulayıcı denetler).
+  demo: { param: a2, to: 5, durationMs: 2500 }
+  presets:
+    - id: esit-kesitler
+      label: Eşit kesitler
+      description: Daralma yok; her kesitte hız 1 m/s, dilimler aynı boyda.
+      values: { fluid: water, q: 2, a2: 20 }
+    - id: dortte-bir
+      label: Dörtte bir kesit
+      description: Orta bölüm girişin dörtte biri; dilimler orada dört kat uzun, su 4 m/s ile akar. Debi her kesitte aynı.
+      values: { fluid: water, q: 2, a2: 5 }
+    - id: genis-orta
+      label: Geniş orta bölüm
+      description: Orta bölüm girişin iki katı genişlikte; su orada 0,5 m/s ile akar, dilimler yarı boyda.
+      values: { fluid: water, q: 2, a2: 40 }
+    - id: sikistirilabilir-hava
+      label: Sıkıştırılabilir hava
+      description: Hava, girişte 60 L/s; orta bölümde 120 m/s ve Ma ≈ 0,35. Hacimsel debi artık her kesitte aynı sayılamaz.
+      values: { fluid: air, q: 60, a2: 5 }
+  challenges:
+    - id: hiz-iki-kat
+      goal: Orta bölümdeki hızı girişteki hızın tam 2 katı yap.
+      short: v₂/v₁ = 2
+      hint: "Hız oranı alan oranına eşittir: v₂/v₁ = A₁/A₂. Giriş 20 cm²; oran 2 için orta bölüm kaç cm² olmalı?"
+      conditions:
+        - { quantity: velRatio, op: approx, value: 2, tolerance: 0.005 }
+      success: Alan yarıya indi, hız 2 katına çıktı; debi her kesitte aynı kaldı.
+      unlocks: nehir
+    - id: boru-sec
+      goal: 10 litrelik kova 4 saniyede dolsun; orta bölümde su 2 m/s ile aksın.
+      short: Q = 2,5 L/s, v₂ = 2 m/s
+      hint: "Debi kovadan gelir: 10 litre ÷ 4 saniye. Sonra A₂ = Q/v₂; litreyi m³'e çevir, sonucu cm²'ye geri çevir."
+      conditions:
+        - { quantity: q, op: approx, value: 2.5, tolerance: 0.01 }
+        - { quantity: v2, op: approx, value: 2, tolerance: 0.01 }
+      success: Q = 2,5 L/s ve A₂ = Q/v₂ = 12,5 cm². Debiyi iş belirler, hızı kesit; boru böyle seçilir.
+      unlocks: boru-secimi
+
+formulas:
+  - id: continuity
+    label: Süreklilik denklemi
+    latex: 'Q = A_1 v_1 = A_2 v_2'
+    note: >-
+      Akış daimi, boru dolu ve şekli değişmiyor, iki kesit arasında kol yok, yoğunluk sabit (sıvılar).
+      v kesitteki ortalama hızdır; 1 L/s = 0,001 m³/s, 1 cm² = 0,0001 m².
+  - id: mass
+    label: Kütlesel debi
+    latex: '\dot m = \rho_1 A_1 v_1 = \rho_2 A_2 v_2'
+    depth: true
+    note: Daimi akışta her akışkan için geçerlidir. Yoğunluk değişmiyorsa ρ sadeleşir ve süreklilik denklemi kalır.
+  - id: storage
+    label: Biriken hacim
+    latex: '\frac{dV}{dt} = \sum Q_{\text{giren}} - \sum Q_{\text{çıkan}}'
+    depth: true
+    note: >-
+      Dolan ya da boşalan bir depo ve kollara ayrılan boru için (sabit yoğunluk). Daimi akışta sol
+      taraf sıfırdır: giren debilerin toplamı çıkanların toplamına eşittir.
+
+assumptions:
+  - Akış daimi (bir noktadaki hız zamanla değişmez); ya da boru dolu, şekli değişmiyor ve sıvı sıkışmıyor
+  - Yoğunluk sabit (sıvılar; gazlarda yalnızca Mach sayısı Ma < 0,3 iken)
+  - Boru dolu; iki kesit arasında kol ve sızıntı yok
+  - v, kesite dik ortalama hızdır (v = Q/A); bir noktadaki hız kesit boyunca değişir
+
+derivation:
+  - title: İki kesit arasındaki kontrol hacmi
+    latex: '\frac{dm_{\text{KH}}}{dt} = \rho_1 A_1 v_1 - \rho_2 A_2 v_2'
+    text: >-
+      Kesit 1 ile kesit 2 arasındaki boru parçasını kontrol hacmi (KH) say. İçindeki kütle, giren
+      ile çıkan kütlesel debinin farkı kadar değişir. ρAv, o kesitten saniyede geçen kütledir; v
+      kesite dik ortalama hızdır.
+  - title: Kütle birikmiyorsa ve yoğunluk sabitse
+    latex: '\rho_1 A_1 v_1 = \rho_2 A_2 v_2 \;\Rightarrow\; A_1 v_1 = A_2 v_2'
+    text: >-
+      Daimi akışta KH'deki kütle değişmez, sol taraf sıfırdır. Yoğunluk sabitse ρ iki taraftan
+      sadeleşir. Boru dolu ve şekli değişmiyorsa sıkışmayan sıvıda sol taraf zaten her an sıfırdır.
+
+breaks:
+  - condition: Gaz hızlıysa (Ma > 0,3)
+    why: >-
+      Yoğunluk kesitten kesite belirgin biçimde değişir; aynı kalan A·v değil ρ·A·v'dir.
+      Simülasyonda "Sıkıştırılabilir hava" hazır ayarını seç: orta bölümde Ma ≈ 0,35 uyarısı çıkar.
+      Kayıpsız ve adyabatik sıkıştırılabilir akış hesabı orada 120 m/s yerine yaklaşık 128 m/s
+      verir; yoğunluk girişe göre yaklaşık %6,5 düşüktür.
+  - condition: Depo doluyor ya da boşalıyorsa
+    why: >-
+      Giren ve çıkan debi eşit olmak zorunda değildir; fark birikir. Depoya 2 L/s girip 0,5 L/s
+      çıkıyorsa 1,5 L/s birikir: taban alanı 1 m² olan depoda su seviyesi saniyede 1,5 mm yükselir.
+  - condition: Boru kollara ayrılıyorsa
+    why: >-
+      Debiler toplanır: ana borudan 3 L/s geliyor ve kollardan biri 1 L/s taşıyorsa öbürü 2 L/s
+      taşır. Simülasyondaki boruda kol yoktur.
+  - condition: Bir noktadaki hız soruluyorsa
+    why: >-
+      Çeperde hız sıfırdır, eksende en büyüktür. Düz ve dairesel bir boruda tam gelişmiş laminer
+      akışta eksendeki hız ortalamanın 2 katıdır; eksendeki hızı A ile çarpmak debiyi fazla verir.
+      Simülasyondaki dilimler kesit boyunca ortalama hızla akar.
+  - condition: Akış aniden değişiyorsa
+    why: >-
+      Vana hızla kapanınca suyun az da olsa sıkışması ve borunun esnemesi önem kazanır; kısa bir
+      süre debi kesitten kesite farklıdır. Süreklilik denkleminin bu biçimi o anı anlatmaz.
+
+applications:
+  - id: musluk
+    title: Musluktan akan su incelir
+    verdict: genuine
+    description: >-
+      Düşen suyu yerçekimi hızlandırır; debi aynı kaldığı için kesit küçülür. 0,5 m/s ile çıkan su
+      10 cm aşağıda yaklaşık 1,49 m/s hızdadır, kesiti üçte bire yakın küçülür. Sonunda ince
+      akış damlalara ayrılır.
+  - id: boru-secimi
+    title: Boru kesiti nasıl seçilir?
+    verdict: genuine
+    description: >-
+      Önce gereken debi bulunur, sonra suyun borudaki hızı seçilir; kesit A = Q/v'den çıkar. Aynı
+      debide hızı yarıya indirmek kesiti iki katına çıkarır. Dairesel boruda alan çapın karesiyle
+      büyüdüğü için çap yalnızca yaklaşık 1,41 katına çıkar.
+  - id: hortum
+    title: Hortumun ucunu başparmakla kısmak
+    verdict: partial
+    description: >-
+      Su daha hızlı fışkırır, ama debi de azalır: kısma, şebeke, musluk ve hortumdan oluşan hatta
+      direnç ekler. v = Q/A hızı debiden hesaplar; debinin kaç olacağını söylemez. Kovanın dolma
+      süresi farkı gösterir.
+  - id: nehir
+    title: Nehrin dar boğazı
+    verdict: genuine
+    preset: dortte-bir
+    description: >-
+      Kolu olmayan bir nehir parçasında su seviyesi değişmiyorsa her kesitten saniyede aynı hacim
+      geçer. Yatak daraldığı ya da sığlaştığı yerde akıntı bu yüzden hızlanır.
+
+misconceptions:
+  - narrow-passes-less
+  - faster-means-more-flow
+  - flow-like-traffic
+
+worked:
+  title: "Çözümlü örnek: senin ayarlarınla"
+  intro: Simülasyondaki şu anki değerlerle, SI birimleriyle çözelim. Ayarları değiştirdikçe buradaki sayılar da güncellenir.
+  steps:
+    - title: Verilenler
+      text: "Q = {{q}} = {{qSI}}, A₁ = {{a1}} = {{a1SI}}, A₂ = {{a2}} = {{a2SI}}. 1 L = 0,001 m³, 1 cm² = 0,0001 m²."
+    - title: Girişteki hız
+      latex: 'v_1 = \frac{Q}{A_1}'
+      text: "v₁ = {{qSI}} ÷ {{a1SI}} = {{v1}}"
+    - title: Orta bölümdeki hız
+      latex: 'v_2 = \frac{Q}{A_2} = v_1\,\frac{A_1}{A_2}'
+      text: "v₂ = {{qSI}} ÷ {{a2SI}} = {{v2}}. Alan oranı A₁/A₂ = {{areaRatio}}, hız oranı v₂/v₁ = {{velRatio}}: ikisi aynıdır."
+    - title: "Kontrol: debi ve kütlesel debi"
+      latex: '\dot m = \rho\,Q'
+      text: "Orta bölümde A₂·v₂ = {{q2}}, girişteki debiyle aynı. Kütlesel debi ṁ = {{rho}} × {{qSI}} = {{mdot}}."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Kesiti 20 cm² olan bir su borusundan 1,5 L/s su akıyor. Boru, kesiti 7,5 cm² olan bir bölüme
+      daralıyor. İki bölümdeki ortalama hızı bul. İpucu kullanmadan çözmeyi dene.
+    # Soru metni modelin çözdüğü boruyu anlatmalı: giriş kesiti modelde 20 cm² sabittir.
+    given: { fluid: water, q: 1.5, a2: 7.5 }
+    fields:
+      - id: v1
+        label: Geniş bölümde ortalama hız v₁
+        unit: m/s
+        quantity: v1
+        hint: "Debiyi ve kesiti SI'ya çevir: 1,5 L/s = 0,0015 m³/s, 20 cm² = 0,002 m². Sonra v = Q/A."
+      - id: v2
+        label: Dar bölümde ortalama hız v₂
+        unit: m/s
+        quantity: v2
+        hint: Aynı debi dar bölümden de geçer. Debiyi dar bölümün kesitine böl.
+
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Kütlenin korunumu bölümü."
+  - title: "White, F. M. Fluid Mechanics. Chapter 3: Integral Relations for a Control Volume."
+    lang: en
+  - title: "Munson, B. R., Young, D. F., Okiishi, T. H. Fundamentals of Fluid Mechanics. Chapter 5: Finite Control Volume Analysis."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-19
+version: 1
+---
+
+Çizimdeki her gri dilim 0,2 litre sudur: kesit küçüldükçe dilim uzar ve incelir, büyüdükçe kısalır.
+
+Boru dolu, arada kol yok ve su sıkışmıyor: giren her litre aynı anda öbür uçtan çıkar, hiçbir yerde birikemez. Bu yüzden bir kesitten saniyede geçen hacim, yani **hacimsel debi**, her kesitte aynıdır: şu an <Canli id="q" />. Debi, kesit alanı ile ortalama hızın çarpımıdır: $Q = A\,v$. Girişte kesit <Canli id="a1" />, hız <Canli id="v1" />; orta bölümde kesit <Canli id="a2" />, hız <Canli id="v2" />. Kesit kaçta bire inerse hız o kadar katına çıkar; çarpım değişmez.
+
+Hız debi değildir: $v = Q/A$. Aynı 1 L/s, 10 cm²'lik kesitten 1 m/s, 1 cm²'lik kesitten 10 m/s ile geçer. Debiyi değiştirirsen her kesitteki hız aynı oranda değişir.
