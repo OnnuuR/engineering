@@ -49,8 +49,8 @@ jobs:
         run: pnpm test:dist
 
       # Listelenen uçtan uca testleri proje ve dosya başına yazar; bütçeyi (scripts/test-budget.mjs: TABAN,
-      # SIM_BASINA, SAYFA_BASINA) aşan ya da test atlayan (`test.skip(`, `test.fixme(`, `.only(`) değişiklik
-      # burada kırılır. Tarayıcı istemez, ama derlemeden sonra koşar: bütçe dist/ altındaki kavram sayfalarından
+      # SIM_BASINA, SAYFA_BASINA) ya da sayfa başına sınırı aşan, fikstürü olmayan kavram sayfası derleyen ya da
+      # test atlayan (`test.skip(`, `test.fixme(`, `.only(`) değişiklik burada kırılır. Tarayıcı istemez, ama derlemeden sonra koşar: bütçe dist/ altındaki kavram sayfalarından
       # hesaplanır, erişilebilirlik taramasının spec dosyası da taranacak sayfaları liste sırasında dist/ altından
       # okur; dist/ yoksa bekçi koşmaz (ADR-0004, ADR-0006).
       - name: Uçtan uca test bütçesi
