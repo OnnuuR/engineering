@@ -139,8 +139,16 @@ for (const { view: sim, concept } of SIMS) {
 
     // Uyarı açan hazır ayar bölmeyi uzatır, ama çizim yerinde ve aynı boyda kalır: bölme yukarı kaymaz,
     // yapışıklık düşmez, çizim uyarıya yer açmak için küçülmez (ölçeği değişmezdi). Uyarısı olmayan
-    // simülasyonda (fikstürde `alert` yok) bu adım yoktur.
-    if (concept.presets.alert) {
+    // simülasyonda (fikstürde `alert: null`) hiçbir hazır ayar uyarı açmaz: fikstürden `alert` düşerse
+    // adım sessizce atlanmaz, uyarısı olan simülasyonda burası kırılır.
+    if (concept.presets.alert === null) {
+      const names = await page.locator('.lab [data-sim-controls] .presets button').allTextContents();
+      expect(names.length, 'hazır ayar sayısı').toBeGreaterThan(1);
+      for (const name of names) {
+        await preset(name.trim());
+        await expect(page.locator('.lab .alerts'), `"${name.trim()}" uyarı açmaz`).toHaveCount(0);
+      }
+    } else {
       await preset(concept.presets.alert);
       await expect(page.locator('.lab .alerts')).toBeVisible();
       await scrollSettled(page);

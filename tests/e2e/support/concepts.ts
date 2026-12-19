@@ -46,9 +46,10 @@ export interface ConceptFixture {
   /**
    * İki hazır ayarın düğme adı: `calm` hiçbir uyarı açmaz, `alert` en az birini açar. Geniş ekranda
    * yapışık çizimin uyarıyla yerinden oynamadığı ve küçülmediği bununla sınanır (`lab-wide.spec.ts`).
-   * Hiçbir ayarda uyarı vermeyen simülasyonun (Süreklilik) `alert`i yoktur: o adımlar onda koşmaz.
+   * Hiçbir ayarda uyarı vermeyen simülasyonun (Süreklilik) `alert`i açıkça `null`dır: uyarı adımı onda
+   * koşmaz, yerine bütün hazır ayarlarında uyarı çıkmadığı sınanır.
    */
-  presets: { calm: string; alert?: string };
+  presets: { calm: string; alert: string | null };
   /** Kontrollerde kapalı duran "Gelişmiş" bölümü var mı. Süreklilik'in iki kontrolü de birincildir. */
   advanced: boolean;
   /**
@@ -433,7 +434,7 @@ export const SUREKLILIK: ConceptFixture = {
   unlock: { task: 'boru-sec', card: 'boru-secimi' },
   // Su sıkışmaz: hiçbir ayarda uyarı yoktur, uyarı açan hazır ayar da yoktur (F1).
   taskAsk: false,
-  presets: { calm: 'Eşit kesitler' },
+  presets: { calm: 'Eşit kesitler', alert: null },
   advanced: false,
   states: [
     {
