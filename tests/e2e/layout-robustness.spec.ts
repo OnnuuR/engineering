@@ -185,7 +185,8 @@ test.describe('yapışkan çubuklar', () => {
         await page.goto(concept.url);
         await islandsSettled(page);
         await predictOn(page, concept);
-        await openAdvanced(page);
+        if (concept.advanced) await openAdvanced(page);
+        else await expect(page.locator('.controls details')).toHaveCount(0);
         await page.locator('[data-sim-stage]').scrollIntoViewIfNeeded();
         await page.clock.runFor(2000);
         await expect(page.locator('.toolbar .status')).toHaveText(/görev seni bekliyor/);
@@ -501,7 +502,8 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
 
         // Kapı cevaplandı: görev soruları açık, "Gelişmiş" altındaki seçimler de görünür.
         await predictOn(page, concept);
-        await openAdvanced(page);
+        if (concept.advanced) await openAdvanced(page);
+        else await expect(page.locator('.controls details')).toHaveCount(0);
         await expectReadable('kapı cevaplandı, görev soruları');
 
         // Hareket azaltılmamışken sürekli hareketi olan görünüm duraklatma düğmesini de çizer; öğrenci

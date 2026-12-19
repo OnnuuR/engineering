@@ -114,11 +114,18 @@ for (const { view: sim, concept } of SIMS) {
     // 492 px; önce 612 px'ti. Sınır CI'da bir satırlık büyümeyi (26-28 px) yakalar (ADR-0005).
     expect(wideGate.heightRem, 'cevaplanmış kapının boyu [rem]').toBeLessThanOrEqual(31.5);
 
-    // Son görev ekranın altındayken çizim çubukların hemen altında ve bütünüyle ekrandadır.
+    // Son görev ekranın altındayken çizim çubukların hemen altında ve bütünüyle ekrandadır. Sağ sütunu
+    // kısa olan sayfada (Süreklilik: iki kontrol, "Gelişmiş" yok) son göreve varan kaydırma bölmenin
+    // yapışacağı yere ulaşmaz; o zaman sayfa bölme yapışana dek kaydırılır, son görev yine ekranda kalır.
     await page
       .locator('.lab .challenges li')
       .last()
-      .evaluate((task) => window.scrollBy({ top: task.getBoundingClientRect().bottom - window.innerHeight + 8, behavior: 'instant' }));
+      .evaluate((task) => {
+        const toTask = task.getBoundingClientRect().bottom - window.innerHeight + 8;
+        const pane = document.querySelector('.lab [data-sim-pane]')!.getBoundingClientRect();
+        const toPin = Math.ceil(pane.top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0));
+        window.scrollBy({ top: Math.max(toTask, toPin), behavior: 'instant' });
+      });
     await scrollSettled(page);
     const top = await readerTop(page);
     // Tezgâhın başı çubukların üstünde kalmıştır: çizim yerinde durmuyorsa onunla yukarı giderdi.
@@ -129,13 +136,16 @@ for (const { view: sim, concept } of SIMS) {
     await expect(page.locator('.lab .challenges li').last()).toBeInViewport();
 
     // Uyarı açan hazır ayar bölmeyi uzatır, ama çizim yerinde ve aynı boyda kalır: bölme yukarı kaymaz,
-    // yapışıklık düşmez, çizim uyarıya yer açmak için küçülmez (ölçeği değişmezdi).
-    await preset(concept.presets.alert);
-    await expect(page.locator('.lab .alerts')).toBeVisible();
-    await scrollSettled(page);
-    const after = await boxOf(page, stage);
-    expect(Math.abs(after.top - top), `uyarıdan sonra çizimin üstü ${after.top} px`).toBeLessThanOrEqual(1);
-    expect(Math.abs(after.bottom - pinned.bottom), `çizimin altı ${pinned.bottom} px, uyarıdan sonra ${after.bottom} px`).toBeLessThanOrEqual(1);
+    // yapışıklık düşmez, çizim uyarıya yer açmak için küçülmez (ölçeği değişmezdi). Uyarısı olmayan
+    // simülasyonda (fikstürde `alert` yok) bu adım yoktur.
+    if (concept.presets.alert) {
+      await preset(concept.presets.alert);
+      await expect(page.locator('.lab .alerts')).toBeVisible();
+      await scrollSettled(page);
+      const after = await boxOf(page, stage);
+      expect(Math.abs(after.top - top), `uyarıdan sonra çizimin üstü ${after.top} px`).toBeLessThanOrEqual(1);
+      expect(Math.abs(after.bottom - pinned.bottom), `çizimin altı ${pinned.bottom} px, uyarıdan sonra ${after.bottom} px`).toBeLessThanOrEqual(1);
+    }
 
     // Yazı iki katına çıkınca 1280 px'lik pencere tek sütuna döner: kontroller çizimin altına iner,
     // bölme yapışmaz (iki katı yazıyla sığmazdı).

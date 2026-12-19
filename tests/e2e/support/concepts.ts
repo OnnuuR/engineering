@@ -46,8 +46,11 @@ export interface ConceptFixture {
   /**
    * İki hazır ayarın düğme adı: `calm` hiçbir uyarı açmaz, `alert` en az birini açar. Geniş ekranda
    * yapışık çizimin uyarıyla yerinden oynamadığı ve küçülmediği bununla sınanır (`lab-wide.spec.ts`).
+   * Hiçbir ayarda uyarı vermeyen simülasyonun (Süreklilik) `alert`i yoktur: o adımlar onda koşmaz.
    */
-  presets: { calm: string; alert: string };
+  presets: { calm: string; alert?: string };
+  /** Kontrollerde kapalı duran "Gelişmiş" bölümü var mı. Süreklilik'in iki kontrolü de birincildir. */
+  advanced: boolean;
   /**
    * Sayfanın ilk görevi bir görev sorusu (`ask`) taşır mı. Taşımayan sayfada (Süreklilik: D5, tahmin
    * kapısı zaten tahmin ettirir) erişilebilirlik yürüyüşü yalnızca ipucunu açar ve sorunun olmadığını doğrular.
@@ -306,6 +309,7 @@ export const BERNOULLI: ConceptFixture = {
   // Hızlı hava: vakum ve sıkıştırılabilirlik, iki uyarı; 1280x800'de bölme ekranın altına taşar.
   taskAsk: true,
   presets: { calm: 'Düz boru', alert: 'Hızlı hava' },
+  advanced: true,
   states: [
     {
       // En uzun uyarılar ve tablodaki üstü çizili hücreler ile gizli "(model geçersiz)" metinleri.
@@ -368,6 +372,7 @@ export const HIDROSTATIK: ConceptFixture = {
   // Dik çeperde taban kuvveti ağırlığa eşittir, uyarı yoktur; geniş haznede "Basamak taşıyor".
   taskAsk: true,
   presets: { calm: 'Dik çeperli depo', alert: 'Geniş hazne' },
+  advanced: true,
   states: [
     {
       // Üst bölüm en geniş hâlinde: tuvaldeki en geniş depo ve "Basamak taşıyor" uyarısı.
@@ -426,33 +431,24 @@ export const SUREKLILIK: ConceptFixture = {
   flashcards: 6,
   fadedFields: 2,
   unlock: { task: 'boru-sec', card: 'boru-secimi' },
-  // Eşit kesitlerde uyarı yoktur; havada orta bölüm Ma > 0,3 olur.
+  // Su sıkışmaz: hiçbir ayarda uyarı yoktur, uyarı açan hazır ayar da yoktur (F1).
   taskAsk: false,
-  presets: { calm: 'Eşit kesitler', alert: 'Sıkıştırılabilir hava' },
+  presets: { calm: 'Eşit kesitler' },
+  advanced: false,
   states: [
     {
-      // En büyük sayılar (120,00 m/s, 60,00 L/s), uyarı ve tablodaki yaklaşık hücreler.
-      name: 'sıkıştırılabilirlik uyarısı açıkken',
+      // En büyük sayılar: en çok debi, en dar orta bölüm (8,00 m/s, 40,0 cm'lik dilim).
+      name: 'debi en çok ve orta bölüm en darken',
       async reach(page) {
-        await page.locator('.controls').getByRole('button', { name: 'Sıkıştırılabilir hava', exact: true }).click();
-        // Ma üç basamakla yazılır: sınırın hemen üstünde iki basamak "0,30 > 0,3" derdi.
-        await expect(page.locator('.alerts .alert--warn')).toHaveText(/^Ma ≈ 0,350 > 0,3\./);
-        // Uyarı canlı bölge değildir; ekran okuyucuya özetle ulaşır. Orta bölümün v ve Q'su yaklaşıktır.
-        await expect(page.locator('[data-sim-view] > [role="status"]')).toContainText('Mach sayısı');
-        const middle = page.locator('.readout').first().locator('tbody tr').locator('td:nth-of-type(2)');
-        await expect(middle.and(page.locator('.doubtful'))).toHaveCount(2);
-        await expect(middle.locator('.sr-only')).toHaveText([/Ma > 0,3: yaklaşık/, /Ma > 0,3: yaklaşık/]);
-        // Metin de uyarıyla çelişmez: çekirdekteki sabit yoğunluk cümlesi koşulunu söyler, çözümlü
-        // örnek debinin aynılığını yoğunluk sabitken iddia eder.
-        await expect(page.locator('#aciklama [data-when-doubtful]')).toBeVisible();
-        const worked = page.locator('#ornek ol.worked');
-        await expect(worked).toContainText('Yoğunluk sabitken orta bölümde');
-        await expect(worked).not.toContainText(/ikisi aynıdır|A₂·v₂ = [^,]+,\d+\s?L\/s, girişteki/);
+        await page.locator('.controls').getByRole('button', { name: 'Dörtte bir kesit', exact: true }).click();
+        await slider(page, SUREKLILIK, 1).fill('4');
+        await expect(page.locator('.readout').first()).toContainText(/8,00\sm\/s/);
+        await expect(page.locator('.alerts')).toHaveCount(0);
       },
     },
     {
       // Orta bölüm en geniş hâlinde: borunun en yüksek çizimi ve en kısa dilimler. Durumlar art arda
-      // da ulaşılır (`layout-robustness.spec.ts`); su ve 2 L/s önce hazır ayarla gelir.
+      // da ulaşılır (`layout-robustness.spec.ts`); 2 L/s önce hazır ayarla gelir.
       name: 'orta bölüm en genişken',
       async reach(page) {
         await page.locator('.controls').getByRole('button', { name: 'Eşit kesitler', exact: true }).click();

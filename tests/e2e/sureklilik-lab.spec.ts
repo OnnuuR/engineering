@@ -3,7 +3,7 @@ import { computeLayout } from '@/components/sims/continuity/geometry';
 import { formatById } from '@/lib/sim/display';
 import { continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
 import { canvas, digestPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
-import { openAdvanced, openGateAfterDemoOf, openGateOf, slider, SUREKLILIK } from './support/concepts';
+import { openGateAfterDemoOf, openGateOf, slider, SUREKLILIK } from './support/concepts';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -22,10 +22,8 @@ const flowSlider = (page: Page) => slider(page, SUREKLILIK, 1);
 const valueIn = (state: ContinuityParams, id: string): string => formatById(continuitySim, continuitySim.solve({ ...state }), id);
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
-/** Simülasyonu öğrencinin kontrolleriyle duruma getirir: akışkan önce (debiyi kendi varsayılanına çeker). */
+/** Simülasyonu öğrencinin kontrolleriyle duruma getirir. */
 async function setState(page: Page, state: ContinuityParams): Promise<void> {
-  await openAdvanced(page);
-  await page.locator('label.segment', { hasText: state.fluid === 'water' ? 'Su' : 'Hava' }).click();
   await flowSlider(page).fill(String(state.q));
   await areaSlider(page).fill(String(state.a2));
 }
@@ -46,15 +44,13 @@ const overlap = (a: Rect, b: Rect, slack: number) =>
   Math.min(a.right, b.right) - Math.max(a.left, b.left) > slack && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > slack;
 
 /**
- * Uç durumlar: en büyük ve en küçük debi, en dar ve en geniş orta bölüm, iki akışkanla. Yazıların en
- * uzun olduğu durum havadadır (120,00 m/s, 60,00 L/s ve dalgalı çizgi); gösterinin vardığı durum da.
+ * Uç durumlar: en büyük ve en küçük debi, en dar ve en geniş orta bölüm; gösterinin vardığı durum da.
+ * Yazıların en uzun olduğu durum en büyük debi ile en dar orta bölümdür (8,00 m/s, 4,00 L/s).
  */
 const STATES: ReadonlyArray<ContinuityParams> = [
-  { fluid: 'water', q: 4, a2: 5 },
-  { fluid: 'water', q: 0.5, a2: 40 },
-  { fluid: 'water', q: 2, a2: 5 },
-  { fluid: 'air', q: 60, a2: 5 },
-  { fluid: 'air', q: 5, a2: 40 },
+  { q: 4, a2: 5 },
+  { q: 0.5, a2: 40 },
+  { q: 2, a2: 5 },
 ];
 
 test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: kesit yazıları çakışmaz, taşmaz, tutamaca binmez; debiler tablodakidir', async ({
