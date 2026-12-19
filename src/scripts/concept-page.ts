@@ -94,7 +94,8 @@ function start(root: HTMLElement): void {
 
   const simKey = root.dataset.sim;
   if (!simKey) return;
-  const sim = initSim(simKey, parseJson<SimParams>(root.dataset.simDefaults, {}));
+  const view = root.dataset.simView ? parseJson<Record<string, boolean>>(root.dataset.simView, {}) : undefined;
+  const sim = initSim(simKey, parseJson<SimParams>(root.dataset.simDefaults, {}), view);
 
   // --- canlı değerler
   const liveNodes = [...document.querySelectorAll<HTMLElement>('[data-live]')];

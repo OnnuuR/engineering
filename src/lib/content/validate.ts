@@ -445,7 +445,7 @@ export function validateConcept(
     if (!hasSim(concept.sim.component)) {
       errors.push(`sim.component: "${concept.sim.component}" kayıtlı bir simülasyon değil`);
     } else {
-      sim = getSim(concept.sim.component);
+      sim = getSim(concept.sim.component, concept.sim.view);
       validateSim(concept, sim, errors);
     }
   } else {

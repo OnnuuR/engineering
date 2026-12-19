@@ -111,10 +111,29 @@ describe('venturiSim sözleşmesi', () => {
   });
 
   it('giriş basıncı aralığı akışkana bağlıdır', () => {
-    expect(venturiSim.range('p1', { fluid: 'water' }).max).toBe(400_000);
+    expect(venturiSim.range('p1', { fluid: 'water' }).max).toBe(200_000);
     expect(venturiSim.range('p1', { fluid: 'oil' }).max).toBe(200_000);
     expect(venturiSim.range('p1', { fluid: 'air' }).max).toBe(2000);
     expect(() => venturiSim.range('fluid', defaults)).toThrow();
+  });
+
+  it('fark göstergeli sayfada suyun giriş basıncı 400 kPa\'ya çıkabilir; öbür sayfaların aralığı değişmez', () => {
+    // Bernoulli sayfasının "Gelişmiş" p₁ kaydırıcısı 0-200 kPa kalır; "Hat basıncı iki katı" yalnızca
+    // göstergeli sayfanın tanımında yüklenir.
+    const meter = getSim('venturi', { meter: true });
+    expect(meter).toBe(venturiSim.forView!({ meter: true }));
+    expect(meter).not.toBe(venturiSim);
+    expect(meter.key).toBe('venturi');
+    expect(meter.range('p1', { fluid: 'water' })).toEqual({ min: 0, max: 400_000, step: 1000 });
+    expect(meter.range('p1', { fluid: 'oil' }).max).toBe(200_000);
+    expect(meter.normalize({ fluid: 'water', p1: 400_000 }).p1).toBe(400_000);
+    expect(venturiSim.normalize({ fluid: 'water', p1: 400_000 }).p1).toBe(200_000);
+    for (const view of [undefined, {}, { probes: true }, { meter: false }]) {
+      expect(getSim('venturi', view)).toBe(venturiSim);
+    }
+    // Aralık dışında iki tanım aynıdır.
+    expect(meter.solve({ v1: 4, a2: 12.5, p1: 400_000 })).toEqual(venturiSim.solve({ v1: 4, a2: 12.5, p1: 400_000 }));
+    expect(meter.range('v1', {})).toEqual(venturiSim.range('v1', {}));
   });
 
   it('görev eşikleri arayüz aralığında erişilebilir', () => {

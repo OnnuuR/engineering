@@ -7,7 +7,7 @@
   import { initSim, simDemoPending, simGateOpen, simQuantities } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import AnswerMark from './AnswerMark.svelte';
-  import type { QuizItemView } from './types';
+  import type { QuizItemView, SimViewOptions } from './types';
 
   /**
    * Geri çağırma (retrieval) ve tekrar kuyruğuna kayıt. Kalıcı öğrenmeyi izlemek
@@ -25,9 +25,11 @@
     simDefaults?: SimParams;
     /** Öğrenci simülasyonu görene dek sayfa metninin gösterdiği örnek durum */
     simShown?: SimParams;
+    /** Sayfanın çizim seçenekleri: simülasyonu hangi ada önce başlatırsa başlatsın aralıklar aynı olsun */
+    simView?: SimViewOptions;
   }
 
-  let { conceptId, items, cardKeys, selfExplainPrompt, simKey, simDefaults, simShown }: Props = $props();
+  let { conceptId, items, cardKeys, selfExplainPrompt, simKey, simDefaults, simShown, simView }: Props = $props();
 
   type Verdict = 'correct' | 'wrong';
   interface Answer {
@@ -43,7 +45,7 @@
   const uid = $props.id();
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
-  const sim = simKey ? initSim(simKey, simDefaults) : null;
+  const sim = simKey ? initSim(simKey, simDefaults, simView) : null;
 
   // svelte-ignore state_referenced_locally
   let answers = $state<Record<string, Answer>>(

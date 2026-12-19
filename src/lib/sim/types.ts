@@ -105,4 +105,10 @@ export interface SimDefinition {
    * Geçersiz tip ya da fiziksel olarak anlamsız değer hata fırlatır.
    */
   solve(params: SimParams): SimQuantities;
+  /**
+   * Sayfa düzeyindeki çizim seçenekleri (`sim.view`) açıkken kullanılacak tanım. Bir seçenek bir
+   * aralığı yalnızca kendi sayfasında değiştirebilir (fark göstergesinde suyun giriş basıncı);
+   * öbür sayfalar aynı tanımı görür. Verilmezse tanım her sayfada aynıdır.
+   */
+  forView?(view: Readonly<Record<string, boolean | undefined>>): SimDefinition;
 }

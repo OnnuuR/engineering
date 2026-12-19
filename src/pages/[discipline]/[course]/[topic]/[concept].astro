@@ -43,7 +43,7 @@ if (!data.sim) {
 
 // ---- simülasyon: iki durum derleme anında hesaplanır
 const simConfig = data.sim;
-const sim = getSim(simConfig.component);
+const sim = getSim(simConfig.component, simConfig.view);
 // Adaların ilk ziyarette açıldığı durum. Tahmin kapısı cevabı ele vermesin diye yalındır
 // (Bernoulli sayfasında düz boru).
 const simDefaults = sim.normalize(simConfig.defaults);
@@ -239,6 +239,7 @@ const jsonLd = JSON.stringify({
     data-concept-id={data.canonical_id}
     data-sim={sim.key}
     data-sim-defaults={JSON.stringify(simDefaults)}
+    data-sim-view={simConfig.view ? JSON.stringify(simConfig.view) : undefined}
   >
     <header class="section head">
       <div class="container">
@@ -398,6 +399,7 @@ const jsonLd = JSON.stringify({
             simKey={sim.key}
             simDefaults={simDefaults}
             simShown={shownParams}
+            {...(simConfig.view && { simView: simConfig.view })}
           >
             <p
               slot="fallback"

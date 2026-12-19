@@ -43,7 +43,7 @@ function authoredText(html: Html, root: Element): string {
 function shownState(concept: ConceptEntry): { defaults: SimParams; shown: SimParams } {
   const config = concept.data.sim;
   if (!config) throw new Error(`${concept.file}: simülasyonu yok`);
-  const sim = getSim(config.component);
+  const sim = getSim(config.component, config.view);
   const defaults = sim.normalize(config.defaults);
   const shown = config.demo ? sim.normalize({ [config.demo.param]: config.demo.to }, defaults) : defaults;
   return { defaults, shown };
@@ -114,15 +114,22 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
   });
 
   it('sayfa düzeyindeki çizim seçeneği laboratuvar adasına olduğu gibi geçer; verilmeyen seçenek geçmez', () => {
-    const island = html()
-      .all('astro-island')
-      .find((element) => /\/ConceptLab\.[^/]+\.js$/.test(attr(element, 'component-url') ?? ''));
-    expect(island).toBeDefined();
+    const propsOf = (name: string) => {
+      const island = html()
+        .all('astro-island')
+        .find((element) => new RegExp(`/${name}\\.[^/]+\\.js$`).test(attr(element, 'component-url') ?? ''));
+      expect(island, name).toBeDefined();
+      return JSON.parse(attr(island!, 'props') ?? '{}') as Record<string, unknown>;
+    };
     // Astro özellikleri [tür, değer] çiftleriyle yazar; düz nesne 0 türündedir.
-    const props = JSON.parse(attr(island!, 'props') ?? '{}') as Record<string, unknown>;
     const view = concept.data.sim?.view;
     const expected = view ? [0, Object.fromEntries(Object.entries(view).map(([key, value]) => [key, [0, value]]))] : undefined;
-    expect(props.viewOptions).toEqual(expected);
+    expect(propsOf('ConceptLab').viewOptions).toEqual(expected);
+    // Simülasyonu quiz adası ya da sayfa betiği de başlatabilir: ilk başlatan sayfanın tanımını
+    // (`getSim(key, view)`, ör. göstergeli sayfada 400 kPa'lık hat) seçer, ikisi de seçeneği almalı.
+    expect(propsOf('Quiz').simView).toEqual(expected);
+    const attribute = attr(root(), 'data-sim-view');
+    expect(attribute === undefined ? undefined : JSON.parse(attribute)).toEqual(view);
   });
 
   it('çözümlü örneğin geçerlilik notu yalnızca örnek, model geçersizken etkilenen bir büyüklüğü kullanıyorsa yazılır', () => {

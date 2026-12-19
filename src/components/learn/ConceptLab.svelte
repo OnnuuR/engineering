@@ -63,7 +63,7 @@
 
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
-  const sim = initSim(simKey, defaults);
+  const sim = initSim(simKey, defaults, viewOptions);
   // svelte-ignore state_referenced_locally
   const loadView = VIEWS[simKey];
   // svelte-ignore state_referenced_locally

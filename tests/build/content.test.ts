@@ -34,7 +34,8 @@ const conceptOf = (canonicalId: string): ConceptEntry => {
   if (!concept) throw new Error(`${canonicalId}: içerik dosyası yok`);
   return concept;
 };
-const simOf = (concept: ConceptEntry): SimDefinition => getSim(concept.data.sim?.component ?? '');
+// Sayfanın kendi tanımı: çizim seçeneği bir aralığı yalnızca o sayfada değiştirebilir (fark göstergesinde p₁).
+const simOf = (concept: ConceptEntry): SimDefinition => getSim(concept.data.sim?.component ?? '', concept.data.sim?.view);
 
 /** Boşlukları tek tipe indirir: bölünemez ve dar boşluklar da boşluktur. */
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();

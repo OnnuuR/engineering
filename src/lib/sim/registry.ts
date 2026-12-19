@@ -20,8 +20,13 @@ export function hasSim(key: string): boolean {
   return Object.hasOwn(SIMS, key);
 }
 
-export function getSim(key: string): SimDefinition {
+/**
+ * Kayıtlı simülasyon. `view` sayfanın çizim seçenekleridir (`sim.view`): verilirse sayfanın kendi
+ * tanımı döner (`SimDefinition.forView`). Sayfa şablonu, adalar, sayfa betiği ve içerik doğrulayıcı
+ * aynı seçeneklerle çağırır; böylece hepsi aynı aralıkları görür.
+ */
+export function getSim(key: string, view?: Readonly<Record<string, boolean | undefined>>): SimDefinition {
   const sim = SIMS[key];
   if (!sim) throw new Error(`Bilinmeyen simülasyon: "${key}". Kayıtlı olanlar: ${SIM_KEYS.join(', ')}`);
-  return sim;
+  return view && sim.forView ? sim.forView(view) : sim;
 }

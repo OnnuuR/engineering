@@ -75,11 +75,11 @@ let initialDefaults: SimParams = {};
  * Simülasyonu başlatır. Aynı anahtarla tekrar çağrılırsa hiçbir şey yapmaz;
  * böylece hangi ada ya da betik önce yüklenirse yüklensin sonuç aynıdır.
  */
-export function initSim(key: string, overrides: SimParams = {}): SimDefinition {
+export function initSim(key: string, overrides: SimParams = {}, view?: Readonly<Record<string, boolean | undefined>>): SimDefinition {
   const current = currentSim.get();
   if (current?.key === key) return current;
 
-  const sim = getSim(key);
+  const sim = getSim(key, view);
   initialDefaults = sim.normalize(overrides);
   paramsInternal.set(initialDefaults);
   currentSim.set(sim);

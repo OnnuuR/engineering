@@ -194,6 +194,12 @@ describe('validateConcept', () => {
     const calm = { id: 'venturimetre', values: { ...VENTURIMETRE, p1: 200_000 } };
     expect(meter({ primary: ['v1'], secondary: [], presets: [lineTwice] })).toEqual([]);
     expect(meter({ primary: ['v1'], secondary: ['p1', 'loss'], presets: [lineTwice] })).toEqual([]);
+    // 400 kPa yalnızca göstergeli sayfanın aralığındadır; aynı hazır ayar seçeneksiz sayfada kırpılırdı.
+    const line400 = { id: 'venturimetre', values: { ...VENTURIMETRE, v1: 4, p1: 400_000 } };
+    expect(meter({ primary: ['v1'], secondary: [], presets: [line400] })).toEqual([]);
+    expect(meter({ primary: ['v1'], secondary: [], presets: [line400], view: undefined })).toEqual([
+      'sim.presets.venturimetre: "p1" = 400000 arayüz aralığının dışında (200000 olarak kırpılır)',
+    ]);
     expect(meter({})).toEqual([
       'sim.view.meter: "fluid" bu seçenekle sabit kalmalı, kontrol olamaz',
       'sim.view.meter: "a2" bu seçenekle sabit kalmalı, kontrol olamaz',

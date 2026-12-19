@@ -93,13 +93,16 @@ export interface SimViewProps {
   options?: SimViewOptions;
 }
 
-/** Sayfa düzeyindeki çizim seçenekleri. */
-export interface SimViewOptions {
+/**
+ * Sayfa düzeyindeki çizim seçenekleri. Tür takma adıdır (arayüz değil): `getSim(key, view)` ve
+ * `initSim` seçenekleri genel bir kayıt olarak alır.
+ */
+export type SimViewOptions = {
   /** Venturi: sütunlar yerine her kesitte statik ve durma basıncını gösteren iki ölçme tüpü */
   probes?: boolean;
   /** Venturi: sütunlar yerine girişe ve boğaza bağlı fark basınç göstergesi (venturimetre) */
   meter?: boolean;
-}
+};
 
 export interface ChallengeConfig {
   id: string;
