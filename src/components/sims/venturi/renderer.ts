@@ -14,7 +14,7 @@ import type { TermKind } from '@/lib/sim/terms';
 import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
 import { ParticleField as SharedParticleField, mulberry32, type FlowProfile } from '../shared/particles';
 import { radiusAt, xToPx, type Layout } from './geometry';
-import { cutEdge, probePair, probeScale, probeY, type Span } from './probes';
+import { arrowLaneY, cutEdge, legReach, probePair, probeScale, probeY, type Span } from './probes';
 import { positionOf, type ChartScale } from './scale';
 
 /**
@@ -59,13 +59,23 @@ export function stationGap(layout: Layout, wall: HandleWall): number {
  */
 export type HandleWall = 'top' | 'bottom';
 
-/** Boğaz tutamacının (boğaz ortası, verilen duvar) tuval koordinatı. */
+/**
+ * Tutamacın sürüklenirken görünen dairesinin yarıçapı [px] (`DragHandle.svelte`: 44 px'lik
+ * düğmede 6 px içeride; dururken 9 px içeride, 13 px).
+ */
+export const HANDLE_RADIUS = 16;
+
+/**
+ * Boğaz tutamacının (boğaz ortası, verilen duvar) tuval koordinatı. Alt duvarda tutamaç, boğazdaki
+ * durma tüpünün eksendeki kolunu ve akışa bakan ağzını örtmemelidir: dar boğazda dairesi kolun
+ * altına sığmaz, o zaman duvarın dışına doğru kayar (dairesi duvarla kesişmeye devam eder).
+ */
 export function handlePosition(layout: Layout, input: VenturiInput, wall: HandleWall = 'top'): { x: number; y: number } {
   const radius = radiusAt(layout, PROFILE.station2, input);
-  return {
-    x: xToPx(layout, PROFILE.station2),
-    y: wall === 'top' ? layout.centerY - radius : layout.centerY + radius,
-  };
+  const x = xToPx(layout, PROFILE.station2);
+  if (wall === 'top') return { x, y: layout.centerY - radius };
+  const clear = legReach(layout, input, PROFILE.station2) + HANDLE_RADIUS + 0.5;
+  return { x, y: layout.centerY + Math.max(radius, clear) };
 }
 
 function clamp01(value: number): number {
@@ -1084,21 +1094,26 @@ function drawStations(ctx: CanvasRenderingContext2D, layout: Layout, theme: Them
   });
 }
 
-/** Akış durağan çizilirken parçacık yerine: boyu hızla orantılı oklar (bkz. arrowSize, arrowSpan). */
+/**
+ * Akış durağan çizilirken parçacık yerine: boyu hızla orantılı oklar (bkz. arrowSize, arrowSpan).
+ * `laneY` okun kesitteki yüksekliğidir; verilmezse boru ekseni. Ölçme tüplü çizimde eksende
+ * durma tüpünün kolu durur, ok onun üstünden geçer (`arrowLaneY`).
+ */
 function drawVelocityArrows(
   ctx: CanvasRenderingContext2D,
   layout: Layout,
   input: VenturiInput,
   result: VenturiResult,
   theme: Theme,
+  laneY: (station: number) => number = () => layout.centerY,
 ): void {
   const maxLength = (layout.pipeRight - layout.pipeLeft) * 0.16;
   const slowest = Math.max(Math.min(result.v1, result.v2), 1e-9);
   const fastest = slowest * arrowSpan(Math.max(result.v1, result.v2) / slowest);
-  const y = layout.centerY;
   const shafts = new Path2D();
   const heads = new Path2D();
   for (const station of STATIONS) {
+    const y = laneY(station);
     const { length, head } = arrowSize(velocityAt(station, input), fastest, maxLength);
     const tip = xToPx(layout, station) + length / 2;
     shafts.moveTo(tip - length, y);
@@ -1152,7 +1167,7 @@ function drawAxisLabel(ctx: CanvasRenderingContext2D, layout: Layout, theme: The
   ctx.fillStyle = theme.elevation;
   haloText(
     ctx,
-    layout.compact ? 'yatay boru: z sabit' : 'yatay boru: z sabit, ρgz her kesitte aynı',
+    layout.compact ? AXIS_LABELS[1] : AXIS_LABELS[0],
     layout.pipeLeft,
     layout.centerY - layout.maxRadius - 6,
   );
@@ -1194,13 +1209,17 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.clip(pipe);
   if (showElevation) drawAxis(ctx, layout, theme);
   ctx.globalAlpha = highlight === null || highlight === 'dynamic' ? 1 : DIM_ALPHA;
-  if (scene.still) drawVelocityArrows(ctx, layout, input, result, theme);
-  else particles.draw(ctx, layout, input, result, theme);
+  const probes = scene.probes === true;
+  if (scene.still) {
+    const lane = probes ? (station: number) => arrowLaneY(layout, input, station) : undefined;
+    drawVelocityArrows(ctx, layout, input, result, theme, lane);
+  } else {
+    particles.draw(ctx, layout, input, result, theme);
+  }
   ctx.globalAlpha = 1;
   if (result.cavitating) drawBubbles(ctx, layout, input, scene.still ? 0 : scene.timeSeconds);
   ctx.restore();
 
-  const probes = scene.probes === true;
   if (probes) drawProbesChart(ctx, layout, input, result, theme, highlight, showElevation);
   else drawChart(ctx, layout, input, result, theme, highlight, scene.scale, scene.zoom);
   drawStations(ctx, layout, theme, stationGap(layout, probes ? 'bottom' : 'top'));

@@ -95,6 +95,38 @@ export interface ProbePair {
   cut: boolean;
 }
 
+/** Tüplerin iç genişliği [px]: sütunların yerindeki `barWidth` genişliğindeki kutudan. */
+function boreOf(barWidth: number): { gap: number; tube: number; bore: number } {
+  const gap = Math.max(4, barWidth * 0.18);
+  const tube = (barWidth - gap) / 2;
+  return { gap, tube, bore: Math.max(4, Math.min(10, tube - 4)) };
+}
+
+/**
+ * Durma tüpünün eksendeki kolunun kalınlığı [px]. Kol borunun içine sığmalı: kalınlığı yerel
+ * yarıçapın yarısını geçmez. Tutamaç ve hız okları bu koldan uzak durur (`handlePosition`, `arrowLaneY`).
+ */
+export function probeLeg(layout: Layout, input: VenturiInput, station: number): number {
+  return Math.max(3, Math.min(boreOf(layout.barWidth).bore, radiusAt(layout, station, input) * 0.5));
+}
+
+/**
+ * Kolun cam duvarının eksenden uzaklığı [px]: kolun yarı kalınlığı, duvarla dolgu arasındaki
+ * 1 px ve 1,5 px'lik çizginin yarısı.
+ */
+export function legReach(layout: Layout, input: VenturiInput, station: number): number {
+  return probeLeg(layout, input, station) / 2 + 1 + 0.75;
+}
+
+/**
+ * Durağan çizimde hız okunun yüksekliği [px]. Okun yeri borunun ekseniydi; orada durma tüpünün
+ * kolu onu örterdi. Ok, kolun üst duvarı ile borunun üst çeperinin ortasından geçer.
+ */
+export function arrowLaneY(layout: Layout, input: VenturiInput, station: number): number {
+  const radius = radiusAt(layout, station, input);
+  return layout.centerY - (radius + legReach(layout, input, station)) / 2;
+}
+
 /**
  * Bir kesitteki tüp çifti. `p` statik, `total` durma basıncıdır [Pa, gösterge]; çift,
  * sütunların yerindeki `barWidth` genişliğindeki kutuya yerleşir.
@@ -109,12 +141,9 @@ export function probePair(
 ): ProbePair {
   const { barWidth, topY, centerY } = layout;
   const left = xToPx(layout, station) - barWidth / 2;
-  const gap = Math.max(4, barWidth * 0.18);
-  const tube = (barWidth - gap) / 2;
-  const bore = Math.max(4, Math.min(10, tube - 4));
+  const { tube, bore } = boreOf(barWidth);
   const radius = radiusAt(layout, station, input);
-  // Eksendeki kol borunun içine sığmalı: kalınlığı yerel yarıçapın yarısını geçmez.
-  const leg = Math.max(3, Math.min(bore, radius * 0.5));
+  const leg = probeLeg(layout, input, station);
   const staticX = left + tube / 2;
   const pitotX = left + barWidth - tube / 2;
   const mouthX = pitotX - Math.min(barWidth * 0.9, (layout.pipeRight - layout.pipeLeft) * 0.05);

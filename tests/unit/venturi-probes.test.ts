@@ -6,7 +6,9 @@ import { computeLayout } from '@/components/sims/venturi/geometry';
 import {
   PROBE_HEADROOM,
   VACUUM_MARK,
+  arrowLaneY,
   cutEdge,
+  legReach,
   probePair,
   probeScale,
   probeY,
@@ -14,6 +16,7 @@ import {
   stagnationCeiling,
 } from '@/components/sims/venturi/probes';
 import {
+  HANDLE_RADIUS,
   ParticleField,
   draggedAreaFraction,
   drawScene,
@@ -122,6 +125,9 @@ function draw(
   vi.unstubAllGlobals();
   return recording;
 }
+
+/** Hız okunun eksenden en uzak noktası: ucun yarı yüksekliği (8 × 0,6) ve 3 px'lik zemin çizgisinin yarısı. */
+const ARROW_HALF = 8 * 0.6 + 1.5;
 
 const intersects = (a: Box, b: Box, slack = 0.5) =>
   Math.min(a.right, b.right) - Math.max(a.left, b.left) > slack && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > slack;
@@ -261,6 +267,70 @@ describe('ölçme tüpleri: sütun gibi okunur', () => {
     }
   });
 
+  it('çizim geometriyi izler: her kesitte turuncu ve menisküs durma düzeyindedir (kesik olmayan durumlarda)', () => {
+    let checked = 0;
+    for (const width of CANVAS_WIDTHS) {
+      for (const params of [page(50), page(25), page(12.5), page(10), page(50, 6), page(25, 4), page(2, 0.2)]) {
+        const { pairs } = pairsOf(width, params);
+        const shapes = draw(width, params).shapes;
+        pairs.forEach((pair, i) => {
+          if (pair.cut) return;
+          checked++;
+          const where = `${width} px, ${JSON.stringify(params)}, kesit ${i + 1}`;
+          const inPitot = (shape: { left: number; right: number }) =>
+            shape.left >= pair.pitotX - pair.bore / 2 - 0.01 && shape.right <= pair.pitotX + pair.bore / 2 + 0.01;
+          const orange = shapes.filter((s) => s.kind === 'fillRect' && s.color === THEME.dynamic && inPitot(s));
+          expect(orange, where).toHaveLength(1);
+          expect(orange[0]!.top, where).toBeCloseTo(pair.pitotDynamic.top, 9);
+          expect(orange[0]!.bottom, where).toBeCloseTo(pair.pitotDynamic.bottom, 9);
+          // Menisküs: durma tüpünün iki duvarı arasında, turuncunun üstünde 2 px'lik çizgi.
+          const meniscus = shapes.filter(
+            (s) =>
+              s.kind === 'stroke' &&
+              s.lineWidth === 2 &&
+              s.points.some(
+                ([x, y], k) =>
+                  Math.abs(x - (pair.pitotX - pair.bore / 2 - 1)) < 0.01 &&
+                  Math.abs(y - pair.pitotDynamic.top) < 1e-9 &&
+                  Math.abs((s.points[k + 1]?.[0] ?? NaN) - (pair.pitotX + pair.bore / 2 + 1)) < 0.01,
+              ),
+          );
+          expect(meniscus.length, where).toBe(1);
+        });
+      }
+    }
+    expect(checked).toBeGreaterThan(60);
+  });
+
+  it('durağan çizimde hız okları durma tüpünün kolunun üstünden geçer, borunun içinde kalır', () => {
+    for (const width of CANVAS_WIDTHS) {
+      for (const params of [page(50), page(12.5), page(25, 4), page(6), page(50, 0.2)]) {
+        const { layout, input, pairs } = pairsOf(width, params);
+        const shapes = draw(width, params).shapes;
+        // Okların gövdeleri tek bir yoldur: her kesitte bir moveTo-lineTo çifti.
+        const shafts = shapes.find((s) => s.kind === 'stroke' && s.color === THEME.dynamic && s.lineWidth === 3 && s.points.length === 6);
+        expect(shafts, `${width} px`).toBeDefined();
+        STATIONS.forEach((station, i) => {
+          const pair = pairs[i]!;
+          const y = arrowLaneY(layout, input, station);
+          const [from, to] = [shafts!.points[2 * i]!, shafts!.points[2 * i + 1]!];
+          expect([from[1], to[1]]).toEqual([y, y]);
+          // Okun yarı kalınlığı (gövdenin 6 px'lik zemini ve ucun yarı yüksekliği) koldan da çeperden de uzakta.
+          const radius = layout.centerY - pair.tapY;
+          const reach = legReach(layout, input, station);
+          const lane = (radius - reach) / 2;
+          expect(layout.centerY - y).toBeCloseTo(reach + lane, 9);
+          if (i !== 1) expect(lane, `${width} px, kesit ${i + 1}`).toBeGreaterThan(ARROW_HALF + 1);
+        });
+      }
+    }
+    // Seçenek kapalıyken oklar eksendedir (döküm de bunu sabitler).
+    const closed = draw(842, page(12.5), { probes: false }).shapes.find(
+      (s) => s.kind === 'stroke' && s.color === THEME.dynamic && s.lineWidth === 3 && s.points.length === 6,
+    );
+    expect(new Set(closed!.points.map(([, y]) => y))).toEqual(new Set([layoutOf(842).centerY]));
+  });
+
   it('kesik uç dişlidir ve tüpün iç genişliğini tam kaplar', () => {
     const edge = cutEdge(10, 20, 100);
     expect(edge[0]).toEqual([10, 100]);
@@ -374,12 +444,34 @@ describe('ölçme tüplü çizimin yazıları', () => {
 describe('ölçme tüplü çizimde tutamaç', () => {
   it('boğazın alt duvarındadır; üst duvardaki delik açık kalır', () => {
     for (const width of CANVAS_WIDTHS) {
-      const { layout, input, pairs } = pairsOf(width, page(12.5));
+      const { layout, input, pairs } = pairsOf(width, page(25));
       const top = handlePosition(layout, input, 'top');
       const bottom = handlePosition(layout, input, 'bottom');
       expect(top.y).toBeCloseTo(pairs[1]!.tapY, 10);
       expect(bottom.x).toBe(top.x);
+      // Boğaz genişken tutamaç tam alt duvarın üstündedir.
       expect(bottom.y - layout.centerY).toBeCloseTo(layout.centerY - top.y, 10);
+    }
+  });
+
+  it('her boğazda durma tüpünün kolunu ve akışa bakan ağzını örtmez; duvarla kesişmeye devam eder', () => {
+    const a2 = venturiSim.range('a2', {});
+    for (const width of [...CANVAS_WIDTHS, 300, 988]) {
+      for (let i = 0; a2.min + i * a2.step <= a2.max + 1e-9; i++) {
+        const params = page(a2.min + i * a2.step);
+        const { layout, input, pairs } = pairsOf(width, params);
+        const throat = pairs[1]!;
+        const handle = handlePosition(layout, input, 'bottom');
+        const where = `${width} px, A₂ = ${params.a2}`;
+        // Kolun alt cam duvarı (1,5 px'lik çizginin alt kenarı) dairenin üstünde kalır; ağız kolun sol ucundadır.
+        const legBottom = throat.axisY + throat.leg / 2 + 1 + 0.75;
+        expect(handle.y - HANDLE_RADIUS, where).toBeGreaterThan(legBottom);
+        // Daire boğazın alt duvarına değer (dururken görünen 13 px'lik daire de).
+        expect(handle.y - 13, where).toBeLessThanOrEqual(layout.centerY + (layout.centerY - throat.tapY) + 1e-9);
+        // Kesit numarasının dairesi tutamacın altında kalır.
+        const circle = layout.centerY + layout.maxRadius + stationGap(layout, 'bottom');
+        expect(circle - 9, where).toBeGreaterThan(handle.y + 13);
+      }
     }
   });
 
