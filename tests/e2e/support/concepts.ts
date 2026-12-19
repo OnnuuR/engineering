@@ -608,10 +608,31 @@ export const VENTURI_ETKISI: ConceptFixture = {
     },
     {
       // Tablodaki en büyük sayılar: hattın basıncı 400 kPa, en büyük debi (toplam 418 kPa); uyarı yok. Hazır ayar
-      // giriş hızına dokunmaz; kaydırıcı ondan sonra en büyük hıza getirilir.
+      // giriş hızını vermez, o anki duruma yama olarak uygulanır: tıklamadan önce kaydırıcı ne açılıştaki 2 ne
+      // gösterinin sonundaki 4 olan 3,3 m/s'ye getirilir. Tıklamadan sonra kaydırıcı 3,3'te, fark (7500·3,3² Pa =
+      // 81,7 kPa), not ve tuvalin ibre okuması aynı kalır; tablodaki giriş statik basıncı 400 kPa'ya çıkar.
+      // Hazır ayar kaybı da kapatır: önceki durumdan (kayıplı) gelindiğinde tuvalin kayıp cümlesi kalkar, bu
+      // yüzden tuval metninin yalnızca ibre okuması karşılaştırılır. Hazır ayar açılış durumunun üstüne
+      // uygulansaydı kaydırıcı 2'ye, ibre 30 kPa'ya atlardı. Kaydırıcı ondan sonra en büyük hıza getirilir.
       name: 'hattın basıncı iki katıyken',
       async reach(page) {
+        const readout = page.locator('.readout').first();
+        const note = readout.locator('p.small');
+        const inlet = readout.locator('tbody tr.row-static td').first();
+        await slider(page, VENTURI_ETKISI, 0).fill('3.3');
+        await expect(note).toContainText(/Δp = p₁ − p₂ = 81,7\skPa/);
+        await expect(inlet).toHaveText(/^\s*200,0\skPa\s*$/);
+        const noteBefore = await note.textContent();
+        // Tuvalin ibre okuması: fark ve debi.
+        const reading = /İbre Δp = [^;]+;[^.]+\./;
+        const canvasReading = async () => (await canvas(page).getAttribute('aria-label'))?.match(reading)?.[0];
+        const before = await canvasReading();
+        expect(before).toMatch(/^İbre Δp = 81,7\skPa/);
         await page.locator('.controls').getByRole('button', { name: 'Hat basıncı iki katı', exact: true }).click();
+        await expect(inlet).toHaveText(/^\s*400,0\skPa\s*$/);
+        await expect(slider(page, VENTURI_ETKISI, 0)).toHaveValue('3.3');
+        await expect(note).toHaveText(noteBefore ?? '');
+        await expect.poll(canvasReading).toBe(before);
         await slider(page, VENTURI_ETKISI, 0).fill('6');
         await expect(page.locator('.readout').first().locator('tbody tr').last()).toContainText(/418,0\skPa/);
         await expect(page.locator('.alerts')).toHaveCount(0);
