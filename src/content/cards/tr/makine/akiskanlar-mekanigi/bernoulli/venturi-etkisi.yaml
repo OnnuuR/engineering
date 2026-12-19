@@ -37,14 +37,16 @@ quiz:
     explanation: "Fark 9 katına çıktı; debi farkın karekökü gibi değişir: √9 = 3."
   - id: q2
     type: choice
-    prompt: Aynı ölçer, aynı debi; hattın basıncı 200 kPa'dan 400 kPa'ya çıkıyor. Fark ne olur?
+    prompt: >-
+      Aynı ölçer iki ayrı su hattına takılı ve ikisinde de aynı farkı okuyor. Hatlardan birinin basıncı
+      200 kPa, öbürününki 400 kPa. Hangi hatta debi daha büyük?
     options:
-      - { id: a, label: Değişmez }
-      - { id: b, label: İki katına çıkar }
-      - { id: c, label: Yarıya iner }
+      - { id: a, label: İkisinde aynı }
+      - { id: b, label: "400 kPa'lık hatta" }
+      - { id: c, label: "200 kPa'lık hatta" }
     correct: a
     misconception: dp-needs-line-pressure
-    explanation: Hattın basıncı iki deliğe de eklenir ve farkta sadeleşir.
+    explanation: "Debiyi fark belirler: aynı ölçerde aynı fark aynı debidir. Hattın basıncı farkta sadeleşir."
   - id: q3
     type: choice
     prompt: Bir venturimetre 120 kPa okuyor. Ölçerden sonra basınç girişe göre ne kadar düşüktür?

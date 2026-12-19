@@ -1049,16 +1049,20 @@ describe('sayfaya özgü iddialar', () => {
     expect(q1.labels).toEqual([`${qRatio} katına`, `${dpRatio} katına`, `${dpRatio ** 2} katına`]);
     expect(q1.correct).toBe('a');
     expect(q1.explanation).toBe(`Fark ${dpRatio} katına çıktı; debi farkın karekökü gibi değişir: √${dpRatio} = ${qRatio}.`);
-    // q2: 200 kPa varsayılan hattın, 400 kPa "Hat basıncı iki katı" ayarının basıncı; aynı debide fark aynı.
-    // Hazır ayar giriş hızına dokunmaz: o anki debide kalır.
+    // q2: iki hat, biri varsayılan hattın (200 kPa), öbürü "Hat basıncı iki katı" ayarının (400 kPa) basıncında;
+    // aynı ölçerde aynı fark aynı debidir. Hazır ayar giriş hızına dokunmaz: o anki debide kalır.
     const line = config.presets.find((preset) => preset.id === 'hat-basinci')!;
     expect(Object.keys(line.values)).not.toContain('v1');
     const doubled = sim.normalize(line.values, defaults);
     const [low, high] = [Number(defaults.p1) / 1000, Number(doubled.p1) / 1000];
     expect([low, high]).toEqual([200, 400]);
-    expect(choice('q2').prompt).toContain(`hattın basıncı ${low} kPa'dan ${high} kPa'ya çıkıyor`);
-    expect(choice('q2').correct).toBe('a');
-    expect(choice('q2').labels[0]).toBe('Değişmez');
+    const q2 = choice('q2');
+    expect(q2.prompt).toBe(
+      `Aynı ölçer iki ayrı su hattına takılı ve ikisinde de aynı farkı okuyor. Hatlardan birinin basıncı ${low} kPa, ` +
+        `öbürününki ${high} kPa. Hangi hatta debi daha büyük?`,
+    );
+    expect(q2.labels).toEqual(['İkisinde aynı', `${high} kPa'lık hatta`, `${low} kPa'lık hatta`]);
+    expect(q2.correct).toBe('a');
     // Hazır ayarın açıklaması: hattın basıncı 400 kPa; her giriş hızında giriş ve boğaz 200 kPa'lık hattakinden
     // aynı kadar yüksek, fark (ibre) ve debi aynı.
     expect(squash(line.description ?? '')).toBe(

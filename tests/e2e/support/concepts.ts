@@ -567,11 +567,11 @@ export const VENTURI_ETKISI: ConceptFixture = {
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: /^3\skatına$/ }).click();
-      await quiz.getByRole('button', { name: 'Değişmez', exact: true }).click();
+      await quiz.getByRole('button', { name: 'İkisinde aynı', exact: true }).click();
       await quiz.getByRole('button', { name: 'Farkın küçük bir kesri kadar', exact: true }).click();
       await quiz.getByRole('button', { name: 'Fark da kayıp da büyür', exact: true }).click();
     },
-    wrong: [/^9\skatına$/, 'İki katına çıkar', /^120\skPa'ya yakın$/],
+    wrong: [/^9\skatına$/, /^400\skPa'lık hatta$/, /^120\skPa'ya yakın$/],
   },
   flashcards: 5,
   fadedFields: 2,
