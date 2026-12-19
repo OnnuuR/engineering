@@ -23,8 +23,8 @@ const boxOf = (page: Page, selector: string): Promise<Box> =>
   });
 
 /**
- * Tahmin kapısının yerleşimi (PredictGate.svelte): en geniş seçenek ve geri bildirim kökün rem'iyle,
- * geri bildirim kapının içini dolduruyor mu, seçenekler ve geri bildirim figürün sağında mı (figürsüz
+ * Tahmin kapısının yerleşimi (PredictGate.svelte): kapının boyu, en geniş seçenek ve geri bildirim
+ * kökün rem'iyle, geri bildirim kapının içini dolduruyor mu, seçenekler ve geri bildirim figürün sağında mı (figürsüz
  * kapıda `null`).
  */
 const gateLayout = (page: Page) =>
@@ -36,6 +36,7 @@ const gateLayout = (page: Page) =>
     const feedback = gate.querySelector('.feedback')!.getBoundingClientRect();
     const figure = gate.querySelector('.gate-figure')?.getBoundingClientRect();
     return {
+      heightRem: gate.getBoundingClientRect().height / rem,
       widestOptionRem: Math.max(...options.map((option) => option.width)) / rem,
       feedbackRem: feedback.width / rem,
       feedbackFillsGate: Math.abs(feedback.right - inner) <= 1,
@@ -108,6 +109,10 @@ for (const { view: sim, concept } of SIMS) {
     expect(wideGate.feedbackRem).toBeLessThanOrEqual(38);
     expect(wideGate.feedbackFillsGate).toBe(false);
     if (wideGate.besideFigure !== null) expect(wideGate.besideFigure, 'figürün sağında').toBe(true);
+    // Cevaplanmış kapı tezgâhı yarım ekran aşağı itmez. Boy yazı tipine bağlıdır: 1280x800'de
+    // Hidrostatik'in kapısı sistemin yazı tipiyle (Inter) 417 px, CI'ın yazı tipiyle (DejaVu, daha geniş)
+    // 492 px; önce 612 px'ti. Sınır CI'da bir satırlık büyümeyi (26-28 px) yakalar (ADR-0005).
+    expect(wideGate.heightRem, 'cevaplanmış kapının boyu [rem]').toBeLessThanOrEqual(31.5);
 
     // Son görev ekranın altındayken çizim çubukların hemen altında ve bütünüyle ekrandadır.
     await page
