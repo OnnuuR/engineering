@@ -113,6 +113,26 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     }
   });
 
+  it('sayfa düzeyindeki çizim seçeneği laboratuvar adasına olduğu gibi geçer; verilmeyen seçenek geçmez', () => {
+    const island = html()
+      .all('astro-island')
+      .find((element) => /\/ConceptLab\.[^/]+\.js$/.test(attr(element, 'component-url') ?? ''));
+    expect(island).toBeDefined();
+    // Astro özellikleri [tür, değer] çiftleriyle yazar; düz nesne 0 türündedir.
+    const props = JSON.parse(attr(island!, 'props') ?? '{}') as Record<string, unknown>;
+    const view = concept.data.sim?.view;
+    const expected = view ? [0, Object.fromEntries(Object.entries(view).map(([key, value]) => [key, [0, value]]))] : undefined;
+    expect(props.viewOptions).toEqual(expected);
+  });
+
+  it('çözümlü örneğin geçerlilik notu yalnızca örnek, model geçersizken etkilenen bir büyüklüğü kullanıyorsa yazılır', () => {
+    const affected = getSim(concept.data.sim?.component ?? '').validity?.affected ?? [];
+    const { worked } = concept.data;
+    const used = [worked.intro, ...worked.steps.map((step) => step.text)].join('\n');
+    const guarded = affected.some((id) => used.includes(`{{${id}}}`));
+    expect(html().all('#ornek .model-note')).toHaveLength(guarded ? 1 : 0);
+  });
+
   it('formüldeki her renkli terimin bir vurgu düğmesi vardır; düğmeler bir grupta, basılı değildir', () => {
     // Terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve odaklanamaz. Düğmeleri şablon yazar.
     // Düğmenin terimle aynı renkte olması tarayıcıda sınanır (site-concept.spec.ts).

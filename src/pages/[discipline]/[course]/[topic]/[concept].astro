@@ -18,7 +18,7 @@ import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
 import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
 import { isDepthFormula } from '@/lib/content/reading-time';
 import { reserveFor, reserveStyle } from '@/lib/layout/reserve';
-import { formatById, renderLiveText } from '@/lib/sim/display';
+import { formatById, renderLiveText, tokenize } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import { termKindsIn } from '@/lib/sim/terms';
 import type { SimParams } from '@/lib/sim/types';
@@ -61,6 +61,14 @@ const shownQuantities = sim.solve(shownParams);
 // İçerikte verilen değerler arayüz aralığına sıkıştırılmadan, olduğu gibi çözülür.
 const solveWith = (given: SimParams) => sim.solve(given);
 const live = (text: string) => renderLiveText(text, sim, shownQuantities);
+
+// Çözümlü örneğin geçerlilik notu yalnızca örnek, model geçersizken gerçek bir okuma olmayan bir
+// büyüklüğü (`validity.affected`) kullanıyorsa yazılır. Girişe bağlı bir örneğin üstündeki not,
+// doğru olan hesabı da şüpheli gösterirdi.
+const workedLive = [data.worked.intro, ...data.worked.steps.map((step) => step.text)].flatMap((text) =>
+  tokenize(text).flatMap((part) => ('live' in part ? [part.live] : [])),
+);
+const workedNote = sim.validity?.affected.some((id) => workedLive.includes(id)) ? sim.validity.note : null;
 
 // MDX gövdesindeki <Canli id="..." /> bileşenleri bu bağlamdan okur.
 Astro.locals.liveContext = { sim, quantities: shownQuantities };
@@ -507,7 +515,7 @@ const jsonLd = JSON.stringify({
       <Door id="ornek" title={data.worked.title} teaser={teasers.ornek}>
         <div class="prose">
           <p set:html={live(data.worked.intro)} />
-          {sim.validity && <p class="notice model-note">{sim.validity.note}</p>}
+          {workedNote && <p class="notice model-note">{workedNote}</p>}
           <ol class="worked">
             {
               data.worked.steps.map((step) => (
