@@ -74,6 +74,9 @@ export function handlePosition(layout: Layout, input: VenturiInput, wall: Handle
   const radius = radiusAt(layout, PROFILE.station2, input);
   const x = xToPx(layout, PROFILE.station2);
   if (wall === 'top') return { x, y: layout.centerY - radius };
+  // Dar uca yakın bir aralıkta (262 px'lik tuvalde A₂ 5-15,5, 842 px'te 7-9 cm²) tutamaç kolun altına itilmiştir
+  // ama kolun kalınlığı üst sınırındadır (`probeLeg`): `clear` sabittir, duvar hareket ederken tutamaç
+  // yerinde durur. Sürükleme yönü ve sürekliliği bozulmaz.
   const clear = legReach(layout, input, PROFILE.station2) + HANDLE_RADIUS + 0.5;
   return { x, y: layout.centerY + Math.max(radius, clear) };
 }
