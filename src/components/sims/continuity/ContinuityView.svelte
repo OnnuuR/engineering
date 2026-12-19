@@ -45,7 +45,7 @@
   let paused = $state(false);
 
   const params = $derived(parseContinuityParams($simParams));
-  const quantities = $derived(continuitySim.solve(params));
+  const quantities = $derived(continuitySim.solve({ ...params }));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
   const handle = $derived(layout ? handlePosition(layout, params.a2) : null);
   const animate = $derived(!locked && !reducedMotion && !paused);
@@ -78,7 +78,7 @@
   const summary = $derived(
     (air ? `Girişteki debi ${text('q')}.` : `Debi her kesitte ${text('q')}.`) +
       ` Girişte hız ${text('v1')}, orta bölümde ${text('v2')}.` +
-      (doubtful ? ' Uyarı: Mach sayısı 0,3’ün üstünde; hacimsel debi artık her kesitte aynı değil.' : ''),
+      (doubtful ? " Uyarı: Mach sayısı 0,3'ün üstünde; hacimsel debi artık her kesitte aynı değil." : ''),
   );
 
   // ------------------------------------------------------------ çizim döngüsü

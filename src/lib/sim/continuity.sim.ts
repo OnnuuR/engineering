@@ -133,7 +133,7 @@ const FLUID_PARAM: ChoiceParam = {
     { value: 'air', label: 'Hava' },
   ],
   hint: tieUnits(
-    'Havada debi girişteki hacimsel debidir. Orta bölümde Mach sayısı 0,3’ü aşınca havanın yoğunluğu belirgin biçimde değişir.',
+    "Havada debi girişteki hacimsel debidir. Orta bölümde Mach sayısı 0,3'ü aşınca havanın yoğunluğu belirgin biçimde değişir.",
   ),
 };
 
@@ -147,7 +147,7 @@ export const continuitySim: SimDefinition = {
       symbol: 'Q',
       unit: 'L/s',
       digits: 1,
-      hint: tieUnits('Girişten her saniye geçen hacim. Hava seçilince aralık 5–60 L/s olur.'),
+      hint: tieUnits('Girişten her saniye geçen hacim. Hava seçilince aralık 5 ile 60 L/s arasındadır.'),
     },
     { id: 'a2', kind: 'number', label: 'Orta bölümün kesit alanı', symbol: 'A₂', unit: 'cm²', digits: 1 },
     FLUID_PARAM,
