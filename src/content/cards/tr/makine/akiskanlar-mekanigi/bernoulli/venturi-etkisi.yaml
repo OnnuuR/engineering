@@ -38,7 +38,7 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      Aynı ölçer iki ayrı su hattına takılı ve ikisinde de aynı farkı okuyor. Hatlardan birinin basıncı
+      Özdeş iki ölçer iki ayrı su hattına takılı ve ikisi de aynı farkı okuyor. Hatlardan birinin basıncı
       200 kPa, öbürününki 400 kPa. Hangi hatta debi daha büyük?
     options:
       - { id: a, label: İkisinde aynı }

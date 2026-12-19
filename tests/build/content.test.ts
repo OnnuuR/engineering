@@ -1050,7 +1050,7 @@ describe('sayfaya özgü iddialar', () => {
     expect(q1.correct).toBe('a');
     expect(q1.explanation).toBe(`Fark ${dpRatio} katına çıktı; debi farkın karekökü gibi değişir: √${dpRatio} = ${qRatio}.`);
     // q2: iki hat, biri varsayılan hattın (200 kPa), öbürü "Hat basıncı iki katı" ayarının (400 kPa) basıncında;
-    // aynı ölçerde aynı fark aynı debidir. Hazır ayar giriş hızına dokunmaz: o anki debide kalır.
+    // özdeş ölçerlerde aynı fark aynı debidir. Hazır ayar giriş hızına dokunmaz: o anki debide kalır.
     const line = config.presets.find((preset) => preset.id === 'hat-basinci')!;
     expect(Object.keys(line.values)).not.toContain('v1');
     const doubled = sim.normalize(line.values, defaults);
@@ -1058,7 +1058,7 @@ describe('sayfaya özgü iddialar', () => {
     expect([low, high]).toEqual([200, 400]);
     const q2 = choice('q2');
     expect(q2.prompt).toBe(
-      `Aynı ölçer iki ayrı su hattına takılı ve ikisinde de aynı farkı okuyor. Hatlardan birinin basıncı ${low} kPa, ` +
+      `Özdeş iki ölçer iki ayrı su hattına takılı ve ikisi de aynı farkı okuyor. Hatlardan birinin basıncı ${low} kPa, ` +
         `öbürününki ${high} kPa. Hangi hatta debi daha büyük?`,
     );
     expect(q2.labels).toEqual(['İkisinde aynı', `${high} kPa'lık hatta`, `${low} kPa'lık hatta`]);
