@@ -125,6 +125,27 @@ describe('süreklilik modeli', () => {
     expect(formatById(continuitySim, solve({ a2: 40 }), 'v2')).toBe('0,50\u202fm/s');
   });
 
+  it('SI karşılıkları çözümlü örneğin satırlarını birim karıştırmadan verir: v = Q/A, ṁ = ρQ', () => {
+    // Çözümlü örnek "v₁ = {{qSI}} ÷ {{a1SI}} = {{v1}}" yazar; bölüm m³/s ÷ m² = m/s olmalıdır.
+    for (const params of [...WATER, ...AIR]) {
+      const q = solve(params);
+      expect(num(q, 'qSI'), JSON.stringify(params)).toBeCloseTo(params.q / 1000, 12);
+      expect(num(q, 'a1SI')).toBeCloseTo(CONTINUITY_A1_CM2 / 1e4, 12);
+      expect(num(q, 'a2SI')).toBeCloseTo(params.a2 / 1e4, 12);
+      expect(num(q, 'qSI') / num(q, 'a1SI')).toBeCloseTo(num(q, 'v1'), 9);
+      expect(num(q, 'qSI') / num(q, 'a2SI')).toBeCloseTo(num(q, 'v2'), 9);
+      expect(num(q, 'rho') * num(q, 'qSI')).toBeCloseTo(num(q, 'mdot'), 9);
+    }
+    // Gösterinin vardığı durumda örneğin ilk satırı: 2,00 L/s = 0,002 m³/s, 5 cm² = 0,0005 m².
+    const narrow = solve({ a2: 5 });
+    expect(['qSI', 'a1SI', 'a2SI'].map((id) => formatById(continuitySim, narrow, id))).toEqual([
+      '0,002\u202fm³/s',
+      '0,002\u202fm²',
+      '0,0005\u202fm²',
+    ]);
+    expect(formatById(continuitySim, solve({ a2: 12.5 }), 'a2SI')).toBe('0,00125\u202fm²');
+  });
+
   it('modelde basınç büyüklüğü yoktur', () => {
     for (const [id, meta] of Object.entries(continuitySim.quantities)) {
       expect(meta.kind, id).not.toBe('pressure');

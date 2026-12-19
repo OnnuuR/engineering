@@ -102,7 +102,10 @@ function toQuantities(p: ContinuityParams, r: ContinuityResult): SimQuantities {
   const sliceCm = (areaCm2: number) => (CONTINUITY_SLICE_L * L_TO_CM3) / areaCm2;
   return {
     q: p.q,
+    qSI: p.q * L_TO_M3,
     a1: CONTINUITY_A1_CM2,
+    a1SI: CONTINUITY_A1_CM2 * CM2_TO_M2,
+    a2SI: p.a2 * CM2_TO_M2,
     a2: p.a2,
     a3: CONTINUITY_A1_CM2,
     v1: r.v1,
@@ -155,7 +158,11 @@ export const continuitySim: SimDefinition = {
   // Debiler iki ondalıklıdır: üç kesitte de "2,00 L/s" okunur, elle çarpılan A·v de aynı basamağa çıkar.
   quantities: {
     q: { kind: 'number', label: 'Debi (girişteki hacimsel debi)', symbol: 'Q', unit: 'L/s', digits: 2 },
+    // SI karşılıkları çözümlü örnek içindir: oradaki her satır m³/s'yi m²'ye böler, birim karıştırmaz.
+    qSI: { kind: 'number', label: 'Debi (SI)', symbol: 'Q', unit: 'm³/s', digits: 5, trimZeros: true },
     a1: { kind: 'number', label: 'Giriş kesit alanı', symbol: 'A₁', unit: 'cm²', digits: 1 },
+    a1SI: { kind: 'number', label: 'Giriş kesit alanı (SI)', symbol: 'A₁', unit: 'm²', digits: 5, trimZeros: true },
+    a2SI: { kind: 'number', label: 'Orta bölümün kesit alanı (SI)', symbol: 'A₂', unit: 'm²', digits: 5, trimZeros: true },
     a2: { kind: 'number', label: 'Orta bölümün kesit alanı', symbol: 'A₂', unit: 'cm²', digits: 1 },
     a3: { kind: 'number', label: 'Çıkış kesit alanı', symbol: 'A₃', unit: 'cm²', digits: 1 },
     v1: { kind: 'number', label: 'Girişte ortalama hız', symbol: 'v₁', unit: 'm/s', digits: 2 },
