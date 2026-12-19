@@ -6,9 +6,7 @@ import { computeLayout } from '@/components/sims/venturi/geometry';
 import {
   PROBE_HEADROOM,
   VACUUM_MARK,
-  arrowLaneY,
   cutEdge,
-  legReach,
   probePair,
   probeScale,
   probeY,
@@ -303,27 +301,50 @@ describe('ölçme tüpleri: sütun gibi okunur', () => {
   });
 
   it('durağan çizimde hız okları durma tüpünün kolunun üstünden geçer, borunun içinde kalır', () => {
+    const a2 = venturiSim.range('a2', {});
+    const throats = Array.from({ length: Math.round((a2.max - a2.min) / a2.step) + 1 }, (_, i) => page(a2.min + i * a2.step));
+    /**
+     * Kabul edilen durum: dar boğazda ok kol ile çeper arasına sığmaz, ikisine biner (hız tüpün yanında
+     * sayıyla da yazar). Ölçülen sınır: 842 px'te A₂ ≤ 7,5, 518 px'te ≤ 8, 332 px'te ≤ 14, 262 px'te ≤ 13 cm²;
+     * A₂ = 2'de aralık yaklaşık 3 px, okun yarı kalınlığı 6,3 px'tir.
+     */
+    const crowded: { at: string; station: number; a2: number }[] = [];
     for (const width of CANVAS_WIDTHS) {
-      for (const params of [page(50), page(12.5), page(25, 4), page(6), page(50, 0.2)]) {
-        const { layout, input, pairs } = pairsOf(width, params);
+      for (const params of [...throats, page(25, 4), page(50, 0.2), page(2, 6)]) {
+        const { layout, pairs } = pairsOf(width, params);
         const shapes = draw(width, params).shapes;
         // Okların gövdeleri tek bir yoldur: her kesitte bir moveTo-lineTo çifti.
         const shafts = shapes.find((s) => s.kind === 'stroke' && s.color === THEME.dynamic && s.lineWidth === 3 && s.points.length === 6);
-        expect(shafts, `${width} px`).toBeDefined();
-        STATIONS.forEach((station, i) => {
+        const where = `${width} px, A₂ = ${params.a2}, v₁ = ${params.v1}`;
+        expect(shafts, where).toBeDefined();
+        STATIONS.forEach((_, i) => {
           const pair = pairs[i]!;
-          const y = arrowLaneY(layout, input, station);
           const [from, to] = [shafts!.points[2 * i]!, shafts!.points[2 * i + 1]!];
-          expect([from[1], to[1]]).toEqual([y, y]);
-          // Okun yarı kalınlığı (gövdenin 6 px'lik zemini ve ucun yarı yüksekliği) koldan da çeperden de uzakta.
-          const radius = layout.centerY - pair.tapY;
-          const reach = legReach(layout, input, station);
-          const lane = (radius - reach) / 2;
-          expect(layout.centerY - y).toBeCloseTo(reach + lane, 9);
-          if (i !== 1) expect(lane, `${width} px, kesit ${i + 1}`).toBeGreaterThan(ARROW_HALF + 1);
+          const y = from[1];
+          expect(to[1], where).toBe(y);
+          // Ölçü çizilenden alınır: borunun üst çeperi (deliğin yeri) ve kolun üst cam duvarının dış kenarı
+          // (1,5 px'lik çizginin üst kenarı), tutamaç testindeki gibi.
+          const wall = pair.tapY;
+          const legTop = pair.axisY - pair.leg / 2 - 1 - 0.75;
+          const lane = legTop - wall;
+          const at = `${where}, kesit ${i + 1}`;
+          if (lane > 2 * (ARROW_HALF + 1)) {
+            // Okun yarı kalınlığı (gövdenin 3 px'lik zemini ve ucun yarı yüksekliği) koldan da çeperden de 1 px'ten uzakta.
+            expect(y - ARROW_HALF - wall, at).toBeGreaterThan(1);
+            expect(legTop - (y + ARROW_HALF), at).toBeGreaterThan(1);
+          } else {
+            // Sığmıyorsa ok yine borunun içinde, çeper ile kolun arasında çizilir.
+            crowded.push({ at, station: i + 1, a2: params.a2 });
+            expect(y, at).toBeGreaterThan(wall);
+            expect(y, at).toBeLessThan(legTop);
+          }
         });
       }
     }
+    // Sığmayan yalnızca boğazdaki oktur, yalnızca A₂ ≤ 14 cm²'de; A₂ = 2 bunlardandır. Giriş ve çıkışta ok hep sığar.
+    const list = crowded.map(({ at }) => at).join('; ');
+    expect(crowded.every(({ station, a2 }) => station === 2 && a2 <= 14), list).toBe(true);
+    expect(crowded.some(({ a2 }) => a2 === 2), list).toBe(true);
     // Seçenek kapalıyken oklar eksendedir (döküm de bunu sabitler).
     const closed = draw(842, page(12.5), { probes: false }).shapes.find(
       (s) => s.kind === 'stroke' && s.color === THEME.dynamic && s.lineWidth === 3 && s.points.length === 6,
