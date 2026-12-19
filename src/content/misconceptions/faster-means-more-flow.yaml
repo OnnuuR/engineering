@@ -1,0 +1,11 @@
+title: Hızlı akan yerden daha çok su geçer
+claim: >-
+  Su nerede daha hızlı akıyorsa oradan saniyede daha çok su geçer.
+whyWrong: >-
+  Hız, suyun ne kadar hızlı ilerlediğini; debi, bir kesitten saniyede ne kadar hacim geçtiğini
+  söyler. Debi, kesit alanı ile ortalama hızın çarpımıdır: dar kesitte hız arttığı ölçüde alan
+  küçülür, çarpım aynı kalır.
+correct: >-
+  Q = A·v. İki akışın debisini karşılaştırmak için hızlarını da kesitlerini de bilmek gerekir.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Kütlenin korunumu bölümü."

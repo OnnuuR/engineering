@@ -1,0 +1,11 @@
+title: Boru daralınca su trafikteki gibi yığılır
+claim: >-
+  Otoyolda şerit azalınca araçlar yavaşlayıp birikir; boru daralınca su da daralmanın önünde
+  yığılır ve yavaşlar.
+whyWrong: >-
+  Araçlar arasındaki boşluk kapanabilir ve kuyruk yolda birikebilir. Dolu borudaki suyun
+  kapanacak boşluğu ve birikecek yeri yoktur: giren her litre aynı anda dar kesitten de geçmek
+  zorundadır.
+correct: >-
+  Dar kesitte su hızlanır. Yavaşlama ve yığılma ancak akışkan sıkışabiliyorsa ya da bir yerde
+  birikebiliyorsa olur.

@@ -1,0 +1,11 @@
+title: Dar kesit daha az su geçirir
+claim: >-
+  Boru daralınca oradan saniyede daha az su geçer; dar yer akışı kısar, geniş yer daha çok geçirir.
+whyWrong: >-
+  Dolu borudaki sıvı birikemez ve sıkışmaz. Dar kesitten saniyede daha az su geçseydi, aradaki fark
+  her saniye borunun içinde bir yerde birikmek zorunda kalırdı. Bir daralma bütün hattın debisini
+  azaltabilir (hortumun ucunu kısmak gibi); ama o zaman her kesitin debisi birlikte azalır.
+correct: >-
+  Kolu olmayan dolu bir boruda her kesitten saniyede aynı hacim geçer; dar kesitte su hızlanır.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Kütlenin korunumu bölümü."
