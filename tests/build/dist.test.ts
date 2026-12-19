@@ -82,7 +82,7 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
   it('canlı değerler gösterinin bittiği durumla, modelin biçimlendirdiği gibi yazılır', () => {
     // Varsayılan durumda anlatım gösterinin sonucunu anlatırken sayılar henüz hiçbir şeyin değişmediği
     // durumu gösterirdi (Bernoulli'de giriş ve boğaz aynı hız, Hidrostatik'te kuvvet = ağırlık).
-    const sim = getSim(concept.data.sim?.component ?? '');
+    const sim = getSim(concept.data.sim?.component ?? '', concept.data.sim?.view);
     const { defaults, shown } = shownState(concept);
     const atShown = sim.solve(shown);
     const atDefaults = sim.solve(defaults);
