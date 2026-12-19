@@ -9,6 +9,7 @@
   import { VENTURI_A1_CM2, parseVenturiParams, toVenturiInput, venturiSim } from '@/lib/sim/venturi.sim';
   import DragHandle from '../shared/DragHandle.svelte';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
+  import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import {
     ParticleField,
@@ -69,7 +70,6 @@
   /** Süren sürükleme: tutamacın yakalandığı an (işaretçi konumu, o andaki alan kesri, kazanç). */
   let grab = $state.raw<{ y: number; fraction: number; gain: number } | null>(null);
   let paused = $state(false);
-  let announcement = $state('');
 
   const params = $derived(parseVenturiParams($simParams));
   const input = $derived(toVenturiInput(params));
@@ -139,27 +139,6 @@
       `Girişte hız ${speed(result.v1)}, statik basınç ${pressure(result.p1Gauge)}.` +
       warnings,
   );
-
-  // Ekran okuyucuya her kare değil, değerler durulunca tek bir özet okunur. Uyarılar da
-  // bu özete eklenir: uyarı kutuları canlı bölge olsaydı içlerindeki sayı her adımda
-  // değiştiği için bütün cümle her adımda yeniden okunurdu.
-  //
-  // Sayfa açılışındaki durum duyurulmaz: canlı bölgenin ilk içeriği de okunur ve geri gelen
-  // ziyaretçi (kapı açık) hiçbir şeye dokunmadan bir simülasyon özeti dinlerdi. İlk çalışma
-  // yalnızca başlangıç metnini kaydeder; duyuru, o metnin değişmesini bekler.
-  let settled: string | null = null;
-  $effect(() => {
-    const text = summary;
-    if (settled === null) {
-      settled = text;
-      return;
-    }
-    const timer = setTimeout(() => {
-      if (text !== settled) announcement = text;
-      settled = text;
-    }, 900);
-    return () => clearTimeout(timer);
-  });
 
   // ------------------------------------------------------------ çizim döngüsü
   let theme: Theme | null = null;
@@ -474,7 +453,7 @@
     </p>
   </div>
 
-  <p class="sr-only" role="status">{announcement}</p>
+  <SettledStatus text={summary} />
 </div>
 
 <style>

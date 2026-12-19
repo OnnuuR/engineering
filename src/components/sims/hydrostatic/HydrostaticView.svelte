@@ -11,6 +11,7 @@
   import { DIM_ALPHA, readTheme, type Theme } from '../shared/canvas';
   import DragHandle from '../shared/DragHandle.svelte';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
+  import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, draggedLevel, handlePosition, type Layout } from './geometry';
   import '../shared/sim-view.css';
@@ -54,7 +55,6 @@
   let theme = $state.raw<Theme | null>(null);
   /** Süren sürükleme: tutamacın yakalandığı an (işaretçi konumu ve o andaki sıvı yüksekliği). */
   let grab = $state.raw<{ y: number; level: number } | null>(null);
-  let announcement = $state('');
 
   const params = $derived(parseHydrostaticParams($simParams));
   const input = $derived(toVesselInput(params));
@@ -119,27 +119,6 @@
     `${liquid}, sıvı yüksekliği ${text('h')}, üst bölüm kesiti ${text('a2')}: tabandaki kuvvet ${text('force')}, ` +
       `ağırlık ${text('weight')}, F/W ${text('forceRatio')}.`,
   );
-
-  // Ekran okuyucuya her kare değil, değerler durulunca tek bir özet okunur. Uyarı kutusu bu
-  // yüzden canlı bölge değildir: içindeki sayı her adımda değiştiği için bütün cümle her adımda
-  // yeniden okunurdu.
-  //
-  // Sayfa açılışındaki durum duyurulmaz: canlı bölgenin ilk içeriği de okunur ve geri gelen
-  // ziyaretçi (kapı açık) hiçbir şeye dokunmadan bir simülasyon özeti dinlerdi. İlk çalışma
-  // yalnızca başlangıç metnini kaydeder; duyuru, o metnin değişmesini bekler.
-  let settled: string | null = null;
-  $effect(() => {
-    const current = summary;
-    if (settled === null) {
-      settled = current;
-      return;
-    }
-    const timer = setTimeout(() => {
-      if (current !== settled) announcement = current;
-      settled = current;
-    }, 900);
-    return () => clearTimeout(timer);
-  });
 
   // Tek çizim yolu: bağımlılıklardan biri değişince kare eşzamanlı olarak yeniden çizilir.
   // Tuval hiçbir zaman eski bir durumu göstermez; bekleyen kare ya da uyuyan döngü yoktur.
@@ -358,7 +337,7 @@
     </table>
   </div>
 
-  <p class="sr-only" role="status">{announcement}</p>
+  <SettledStatus text={summary} />
 </div>
 
 <style>
