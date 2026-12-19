@@ -13,8 +13,8 @@ flashcards:
     front: Venturimetre debiyi neyi ölçerek bulur?
     back: "Girişteki ve boğazdaki çeper deliklerinin basınç farkını: Q = A₂√(2Δp / (ρ(1 − (A₂/A₁)²)))."
   - id: f2
-    front: Debi yarıya inerse venturimetrenin farkı ne olur?
-    back: "Dörtte bire iner: fark debinin karesiyle büyür."
+    front: Debi üçte birine inerse venturimetrenin farkı ne olur?
+    back: "Dokuzda birine iner: fark debinin karesiyle büyür."
   - id: f3
     front: Venturimetrenin farkı 4 katına çıktı. Debi kaç katına çıktı?
     back: "2 katına: debi farkın karekökü gibi değişir."

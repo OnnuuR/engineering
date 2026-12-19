@@ -1094,10 +1094,14 @@ describe('sayfaya özgü iddialar', () => {
     expect(narrow.lossPressure!).toBeGreaterThan(lossy.lossPressure!);
     expect(narrow.q).toBe(lossy.q);
     expect(choice('q4').correct).toBe('a');
-    // Kartlar: debi yarıya inince fark dörtte bire; fark 4 katına çıkınca debi 2 katına.
-    expect(solve({ ...defaults, v1: 1 }).deltaP! / solve(defaults).deltaP!).toBe(0.25);
+    // Kartlar: debi üçte birine inince fark dokuzda birine (s2'nin "yarıya → dörtte bire"sinden başka bir oran);
+    // fark 4 katına çıkınca debi 2 katına.
+    expect(solve({ ...defaults, v1: 1 }).deltaP! / solve({ ...defaults, v1: 3 }).deltaP!).toBeCloseTo(1 / 9, 12);
+    expect(solve({ ...defaults, v1: 1 }).q! / solve({ ...defaults, v1: 3 }).q!).toBeCloseTo(1 / 3, 12);
     const card = (id: string) => squash(cards.flashcards.find((entry) => entry.id === id)!.back);
-    expect(card('f2')).toMatch(/^Dörtte bire iner/u);
+    const front = (id: string) => squash(cards.flashcards.find((entry) => entry.id === id)!.front);
+    expect(front('f2')).toBe('Debi üçte birine inerse venturimetrenin farkı ne olur?');
+    expect(card('f2')).toBe('Dokuzda birine iner: fark debinin karesiyle büyür.');
     expect(solve(shown).deltaP! / solve(defaults).deltaP!).toBe(4);
     expect(card('f3')).toMatch(/^2 katına/u);
     // Yanılgı: "120 kPa okuyorsa" gösterinin farkıdır.
