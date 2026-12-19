@@ -75,8 +75,13 @@ type Slot = ReturnType<typeof fakeSlot>;
 /** Sayfanın kökü: yuvaları verir, adadan kabarcıklanan olayları dinler (`signal` tarayıcıdaki gibi işler). */
 function fakeRoot(...rootSlots: Slot[]) {
   const listeners = new Map<string, (event: { target: unknown }) => void>();
-  return {
-    querySelectorAll: () => rootSlots,
+  const root = {
+    /** Yuvaların kaç kez sorulduğu: beklemesi biten kök artık sorulmaz. */
+    queries: 0,
+    querySelectorAll: () => {
+      root.queries += 1;
+      return rootSlots;
+    },
     addEventListener: (type: string, listener: (event: { target: unknown }) => void, options?: AddEventListenerOptions) => {
       listeners.set(type, listener);
       options?.signal?.addEventListener('abort', () => listeners.delete(type));
@@ -86,6 +91,7 @@ function fakeRoot(...rootSlots: Slot[]) {
     /** Kökte kalan dinleyiciler. */
     listening: () => [...listeners.keys()],
   };
+  return root;
 }
 
 const style = new Map<string, string>();
@@ -220,6 +226,15 @@ describe('süre dolduktan sonra gelen ada', () => {
     vi.advanceTimersByTime(40);
     expect(root.listening()).toEqual([]);
     expect(vi.getTimerCount()).toBe(0);
+    // Bekleme bitince kökün denetimi de bildirim listesinden çıkar: başka bir yuvanın yerleşmesi onu
+    // yeniden çalıştırmaz (kalsaydı sayfa boyunca her bildirimde yuvaları sorardı).
+    const queries = root.queries;
+    const other = fakeSlot(-50, 100);
+    slots.push(other);
+    hold.releaseHoldAfterFrames(other as unknown as Element);
+    vi.advanceTimersByTime(40);
+    expect(other.hasAttribute('data-settled')).toBe(true);
+    expect(root.queries).toBe(queries);
   });
 });
 

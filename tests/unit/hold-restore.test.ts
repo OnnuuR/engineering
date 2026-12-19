@@ -85,6 +85,18 @@ describe('yenilemede tarayıcının ikinci geri yüklemesi', () => {
     expect([...listeners.keys()]).toEqual([]);
   });
 
+  it('yükleme bittikten sonra, ayar dönmeden sayfa bırakılırsa bekleyen sayaç da durur', async () => {
+    const { skipLateRestore } = await import('@/lib/layout/hold');
+    skipLateRestore();
+    readyState = 'complete';
+    fire('load');
+    fire('pagehide');
+    expect(history.scrollRestoration).toBe('auto');
+    expect([...listeners.keys()]).toEqual([]);
+    // Ayarı ikinci kez döndürecek bir sayaç kalmaz.
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('sayfa zaten yüklendiyse ayar bir görev sonra döner', async () => {
     readyState = 'complete';
     const { skipLateRestore } = await import('@/lib/layout/hold');
