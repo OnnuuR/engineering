@@ -198,7 +198,10 @@ for (const { view: sim, concept } of SIMS) {
       expect(samples.length, what).toBeGreaterThan(10);
       const settled = samples.at(-1)!;
       const drift = Math.max(...samples.map((top) => Math.abs(top - settled)));
-      // Ölçülen kayma 0,1-2 px; sınır 4 px. Bekletme olmasaydı yüzlerce piksel olurdu.
+      // Sınır 4 px bu fikstüre (Bernoulli) göre ayarlıdır: burada ölçülen kayma 0,1-2 px. Hidrostatik bu
+      // testte koşmaz; yüklü makinede (iki boş döngü, üç paralel tarayıcı) ilk boyamadan sonra 3,7 px'e,
+      // boyamadan önceki karelerle bir koşuda 4,2 px'e çıktı (ADR-0005, "Sonuçlar"). Bekletme olmasaydı
+      // kayma yüzlerce piksel olurdu.
       expect(drift, `${what}: ilk kare ${samples[0]} px, son ${settled} px, ${samples.length} kare`).toBeLessThanOrEqual(4);
       expect(Math.abs(settled - before), `${what}: yenilemeden önce ${before} px, sonra ${settled} px`).toBeLessThanOrEqual(4);
     };
