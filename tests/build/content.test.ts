@@ -479,6 +479,8 @@ describe('sayfaya özgü iddialar', () => {
     const [twice, bucket] = config.challenges;
     expect(new Set(reached(twice!).map((state) => state.a2))).toEqual(new Set([10]));
     expect(reached(bucket!).map((state) => [state.q, state.a2])).toEqual([[2.5, 12.5]]);
+    // İkiz görevin onayı hızları karşılaştırır (F3): "girişin 2 katı" kesit mi hız mı belli değildi.
+    expect(squash(twice!.success)).toContain('hızı girişteki hızın 2 katı');
     // Kova görevinin onayı debiyi işe, hızı kesite bağlar.
     expect(squash(bucket!.success)).toContain('Debiyi iş belirler, hızı kesit');
     expect(squash(bucket!.goal)).toContain('10 litrelik kova 4 saniyede dolsun');

@@ -15,6 +15,7 @@ import { attr, textOf, textWithout, type Element, type Html } from './support/ht
 
 const BERNOULLI = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
 const HIDROSTATIK = 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure';
+const SUREKLILIK = 'me.fluid-mechanics.kinematics.continuity';
 
 /** Şablonun derlediği kavram sayfaları: taslaklar üretim derlemesinde yoktur. */
 const PAGES = loadConcepts().filter((concept) => concept.data.status !== 'draft');
@@ -299,6 +300,26 @@ describe('sayfaya özgü metinler', () => {
     expect(html.all('[lang]', sources[0])).toEqual([]);
     // Yanılgı kartlarındaki İngilizce kaynak da etiketlidir.
     expect(html.texts('#yanilgilar .misconception [lang="en"]').map(squash)).toEqual([expect.stringMatching(/^White, F\. M\./)]);
+  });
+
+  it('Süreklilik: gaz yalnızca iki yerde, metin olarak: ilk formülün notunda ve "Nerede bozulur?" maddesinde; maddenin sayıları sabittir', () => {
+    const html = distPage(pageOf(SUREKLILIK).url);
+    const gas = (text: string) => /(?<!\p{L})(?:hava|gaz|mach|sıkıştırılabilir)/iu.test(text) || /(?<!\p{L})Ma(?!\p{L})/u.test(text);
+    const note = html.one('#formul .formula--main .small');
+    const item = html.all('.breaks > div').filter((entry) => gas(textOf(entry)));
+    expect(item).toHaveLength(1);
+    expect(squash(textOf(note))).toContain("yoğunluk sabit (sıvılar; Mach sayısı 0,3'ü aşan gazda değil)");
+    expect(squash(textOf(item[0]!))).toBe(
+      squash(
+        "Gaz hızlı akıyorsa (Ma > 0,3)Yoğunluk kesitten kesite belirgin biçimde değişir; aynı kalan A·v değil ρ·A·v'dir. " +
+          "Simülasyondaki borudan girişte 60 L/s hava geçseydi sabit yoğunluk hesabı 5 cm²'lik orta bölümde 120 m/s (Ma ≈ 0,35) verirdi. " +
+          'Kayıpsız ve adyabatik sıkıştırılabilir akış hesabı orada yaklaşık 128 m/s verir; yoğunluk girişe göre yaklaşık %6,5 düşüktür. ' +
+          'Simülasyon yalnızca suyu gösterir.',
+      ),
+    );
+    // Sayfanın geri kalanında (çekirdek, görevler, quiz, kartlar, yanılgılar, tablo) gaz geçmez.
+    const rest = textWithout(html.one('body'), [note, item[0]!, ...html.all('script, style')]);
+    expect(gas(rest), rest.match(/.{0,60}(?:hava|gaz|mach|Ma(?!\p{L})).{0,60}/iu)?.[0]).toBe(false);
   });
 });
 
