@@ -46,6 +46,8 @@ sim:
   # Ölçerin geometrisi sabittir (sim.view.meter: akışkan ve boğaz kontrol olamaz). Tek kontrol giriş
   # hızı, yani debi. Hattın basıncı kontrol değildir; hazır ayar onu 400 kPa'ya çıkarabilir. Varsayılan
   # 200 kPa ve 400 kPa ile, kayıp açık da kapalı da, boğaz hiçbir hızda kavitasyona girmez (derleme testi).
+  # "Hat basıncı iki katı" v₁'i vermez: tek kontrol olan debi öğrencinin değerinde kalır, ibre yerinden
+  # oynamaz; yalnızca tablodaki p₁ ve p₂ aynı kadar (200 kPa) yükselir. Öbür hazır ayarlar her parametreyi verir.
   primary: [v1]
   secondary: []
   view: { meter: true }
@@ -59,9 +61,9 @@ sim:
     - id: hat-basinci
       label: Hat basıncı iki katı
       description: >-
-        Debi 20 L/s; tabloda giriş 400 kPa, boğaz 280 kPa. İbre yine de 120 kPa okur: aynı debide
-        fark, hattın basıncından bağımsızdır.
-      values: { fluid: water, v1: 4, a2: 12.5, p1: 400000, loss: false }
+        Hattın basıncı 400 kPa: tabloda giriş ve boğaz basıncı aynı kadar yüksek okunur. İbre yerinden
+        oynamaz; aynı debide fark hattın basıncından bağımsızdır.
+      values: { fluid: water, a2: 12.5, p1: 400000, loss: false }
     - id: kayipli-olcer
       label: Kayıplı ölçer
       description: >-

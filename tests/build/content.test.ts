@@ -37,6 +37,35 @@ const conceptOf = (canonicalId: string): ConceptEntry => {
 // Sayfanın kendi tanımı: çizim seçeneği bir aralığı yalnızca o sayfada değiştirebilir (fark göstergesinde p₁).
 const simOf = (concept: ConceptEntry): SimDefinition => getSim(concept.data.sim?.component ?? '', concept.data.sim?.view);
 
+type PresetEntry = NonNullable<ConceptEntry['data']['sim']>['presets'][number];
+
+/**
+ * Hazır ayarın tıklandığında varabildiği durumlar. Hazır ayar o anki duruma yama olarak uygulanır ve
+ * yalnızca sayfadaki bir kontrolü atlayabilir (içerik doğrulayıcı): atladığı her parametrenin her değeri
+ * (sayısalın kaydırıcı ızgarası, seçeneğin her seçeneği) açılış durumuna yazılır, hazır ayar onun üstüne
+ * uygulanır. Her parametreyi veren hazır ayarın tek durumu vardır.
+ */
+const presetStates = (sim: SimDefinition, defaults: SimParams, preset: PresetEntry): SimParams[] => {
+  let previous: SimParams[] = [defaults];
+  for (const meta of sim.params) {
+    if (Object.hasOwn(preset.values, meta.id)) continue;
+    previous = previous.flatMap((state) => {
+      const values =
+        meta.kind === 'choice'
+          ? meta.options.map((option) => option.value)
+          : meta.kind === 'toggle'
+            ? [false, true]
+            : gridOf(sim.range(meta.id, state));
+      return values.map((value) => sim.normalize({ [meta.id]: value }, state));
+    });
+  }
+  return previous.map((state) => sim.normalize(preset.values, state));
+};
+
+/** Kaydırıcının bütün adımları, kayan nokta artığı temizlenmiş. */
+const gridOf = ({ min, max, step }: { min: number; max: number; step: number }): number[] =>
+  Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round((min + i * step) * 1e6) / 1e6);
+
 /** Boşlukları tek tipe indirir: bölünemez ve dar boşluklar da boşluktur. */
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
@@ -210,12 +239,15 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
     const defaults = sim.normalize(config.defaults);
     for (const [index, preset] of config.presets.entries()) {
       if (!preset.description) continue;
-      const solved = sim.solve(sim.normalize(preset.values, defaults));
-      const where = `sim.presets[${index}].description`;
-      const { matched, missing } = scanNumbers(sim, [solved], preset.description, `${concept.data.canonical_id} ${where}`);
-      expect(missing, where).toEqual([]);
-      // Rakam taşıyan açıklamada tarama en az bir sayıyı tutar; hiçbirini tutmayan kalıp boş liste verir.
-      if (/\d/.test(preset.description)) expect(matched, where).not.toEqual([]);
+      // Hazır ayarın atladığı kontrol öğrencinin değerinde kalır: açıklamanın sayıları onun her değerinde tutmalı.
+      for (const params of presetStates(sim, defaults, preset)) {
+        const solved = sim.solve(params);
+        const where = `sim.presets[${index}].description ${JSON.stringify(params)}`;
+        const { matched, missing } = scanNumbers(sim, [solved], preset.description, `${concept.data.canonical_id} ${where}`);
+        expect(missing, where).toEqual([]);
+        // Rakam taşıyan açıklamada tarama en az bir sayıyı tutar; hiçbirini tutmayan kalıp boş liste verir.
+        if (/\d/.test(preset.description)) expect(matched, where).not.toEqual([]);
+      }
     }
   });
 
@@ -765,7 +797,8 @@ describe('sayfaya özgü iddialar', () => {
   /**
    * Venturi Etkisi sayfasında ulaşılabilen bütün durumlar: giriş hızının her adımı, sayfanın getirebildiği
    * her (p₁, kayıp) çiftiyle. Giriş hızı tek kontroldür; hattın basıncını ve kaybı yalnızca hazır ayarlar
-   * (ve varsayılan durum) değiştirir: bu çiftler varsayılandan ve hazır ayarlardan okunur.
+   * (ve varsayılan durum) değiştirir: bu çiftler varsayılandan ve hazır ayarlardan okunur. Hazır ayar
+   * giriş hızını atlayabilir (o anki debide kalır); çiftleri bu yüzden onun her değerinde okunur.
    */
   /** Ondalık virgülle sabit basamak. */
   const comma = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');
@@ -775,9 +808,8 @@ describe('sayfaya özgü iddialar', () => {
     const sim = simOf(concept);
     const config = concept.data.sim!;
     const defaults = sim.normalize(config.defaults);
-    const { min, max, step } = sim.range('v1', defaults);
-    const speeds = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round((min + i * step) * 1e6) / 1e6);
-    const starts = [defaults, ...config.presets.map((preset) => sim.normalize(preset.values, defaults))];
+    const speeds = gridOf(sim.range('v1', defaults));
+    const starts = [defaults, ...config.presets.flatMap((preset) => presetStates(sim, defaults, preset))];
     const lines = [...new Map(starts.map((params) => [`${params.p1}/${params.loss}`, { p1: Number(params.p1), loss: params.loss === true }])).values()];
     const states = lines.flatMap((line) => speeds.map((v1) => ({ ...defaults, ...line, v1 })));
     const solve = (params: SimParams) => sim.solve(params) as Record<string, number>;
@@ -852,7 +884,7 @@ describe('sayfaya özgü iddialar', () => {
   });
 
   it('Venturi: her hazır ayarın hattı ve kaybı, her giriş hızında kavitasyonsuz ve model geçerli', () => {
-    const { sim, lines, states, speeds } = venturiStates();
+    const { sim, defaults, lines, states, speeds } = venturiStates();
     // Varsayılan 200 kPa, "Hat basıncı iki katı" 400 kPa, "Kayıplı ölçer" 200 kPa ve kayıp açık.
     expect(lines).toEqual([
       { p1: 200000, loss: false },
@@ -860,8 +892,14 @@ describe('sayfaya özgü iddialar', () => {
       { p1: 200000, loss: true },
     ]);
     expect(states).toHaveLength(lines.length * speeds.length);
+    // Sayfada bulunan her hat basıncı kayıp açık da kapalı da sınanır (400 kPa ve kayıp açık bugün
+    // ulaşılmaz; bir hazır ayar onu getirirse de güvenli olmalı).
+    const pressures = [...new Set(lines.map((line) => line.p1))];
+    const covered = pressures.flatMap((p1) => [false, true].flatMap((loss) => speeds.map((v1) => ({ ...defaults, p1, loss, v1 }))));
+    expect(pressures).toEqual([200000, 400000]);
+    expect(covered).toHaveLength(4 * speeds.length);
     let vacuum = 0;
-    for (const params of states) {
+    for (const params of covered) {
       const solved = sim.solve(params);
       expect([solved.cavitating, solved.unphysical, modelState(sim, solved)], JSON.stringify(params)).toEqual([false, false, 'ok']);
       if (solved.belowAtmosphere) vacuum++;
@@ -875,7 +913,8 @@ describe('sayfaya özgü iddialar', () => {
     const holds = (params: SimParams, challenge: (typeof config.challenges)[number]) =>
       evaluateConditions(challenge.conditions, { ...params, ...sim.solve(params) });
     const shown = sim.normalize({ [config.demo!.param]: config.demo!.to }, defaults);
-    const presets = config.presets.map((preset) => sim.normalize(preset.values, defaults));
+    // Hazır ayar o anki duruma uygulanır: öğrenci bir şey yapmadan durduğu iki durumdan, açılıştan ve gösterinin sonundan.
+    const presets = config.presets.flatMap((preset) => [defaults, shown].map((idle) => sim.normalize(preset.values, idle)));
     for (const challenge of config.challenges) {
       for (const params of [defaults, shown, ...presets]) {
         expect(holds(params, challenge), `${challenge.id} ${JSON.stringify(params)}`).toBe(false);
@@ -1011,21 +1050,32 @@ describe('sayfaya özgü iddialar', () => {
     expect(q1.correct).toBe('a');
     expect(q1.explanation).toBe(`Fark ${dpRatio} katına çıktı; debi farkın karekökü gibi değişir: √${dpRatio} = ${qRatio}.`);
     // q2: 200 kPa varsayılan hattın, 400 kPa "Hat basıncı iki katı" ayarının basıncı; aynı debide fark aynı.
+    // Hazır ayar giriş hızına dokunmaz: o anki debide kalır.
     const line = config.presets.find((preset) => preset.id === 'hat-basinci')!;
+    expect(Object.keys(line.values)).not.toContain('v1');
     const doubled = sim.normalize(line.values, defaults);
-    expect([defaults.p1, doubled.p1]).toEqual([200000, 400000]);
-    expect(choice('q2').prompt).toContain(`hattın basıncı ${Number(defaults.p1) / 1000} kPa'dan ${Number(doubled.p1) / 1000} kPa'ya çıkıyor`);
-    // Hazır ayarın açıklaması: o ayarın tablosu ve ibresi, karşılaştırılan 200 kPa'lık hat aynı debide aynı farkı okur.
-    const lineSolved = solve(doubled);
-    expect(squash(line.description ?? '')).toBe(
-      `Debi ${comma(lineSolved.q!, 0)} L/s; tabloda giriş ${squash(formatById(sim, sim.solve(doubled), 'p1')).replace(/,0 kPa$/u, ' kPa')}, ` +
-        `boğaz ${squash(formatById(sim, sim.solve(doubled), 'p2')).replace(/,0 kPa$/u, ' kPa')}. İbre yine de ${kpa(doubled)} okur: ` +
-        'aynı debide fark, hattın basıncından bağımsızdır.',
-    );
-    expect(solve({ ...doubled, p1: Number(defaults.p1) }).deltaP).toBe(lineSolved.deltaP);
-    expect(solve({ ...doubled, v1: Number(defaults.v1) }).deltaP).toBe(solve(defaults).deltaP);
+    const [low, high] = [Number(defaults.p1) / 1000, Number(doubled.p1) / 1000];
+    expect([low, high]).toEqual([200, 400]);
+    expect(choice('q2').prompt).toContain(`hattın basıncı ${low} kPa'dan ${high} kPa'ya çıkıyor`);
     expect(choice('q2').correct).toBe('a');
     expect(choice('q2').labels[0]).toBe('Değişmez');
+    // Hazır ayarın açıklaması: hattın basıncı 400 kPa; her giriş hızında giriş ve boğaz 200 kPa'lık hattakinden
+    // aynı kadar yüksek, fark (ibre) ve debi aynı.
+    expect(squash(line.description ?? '')).toBe(
+      `Hattın basıncı ${high} kPa: tabloda giriş ve boğaz basıncı aynı kadar yüksek okunur. İbre yerinden oynamaz; ` +
+        'aynı debide fark hattın basıncından bağımsızdır.',
+    );
+    for (const v1 of speeds) {
+      const before = solve({ ...defaults, v1 });
+      const after = solve(sim.normalize(line.values, { ...defaults, v1 }));
+      const where = `v₁ = ${v1}`;
+      expect(after.v1, where).toBe(v1);
+      expect(after.p1! - after.p2!, where).toBeCloseTo(before.p1! - before.p2!, 6);
+      expect(after.deltaP, where).toBe(before.deltaP);
+      expect(after.q, where).toBe(before.q);
+      expect(after.p1! - before.p1!, where).toBeCloseTo((high - low) * 1000, 6);
+      expect(after.p2! - before.p2!, where).toBeCloseTo((high - low) * 1000, 6);
+    }
     // q3: 120 kPa gösterinin farkı; kayıplı ölçerde çıkış girişten farkın küçük bir kesri (%10) kadar düşük.
     const q3 = choice('q3');
     expect(q3.prompt).toContain(`venturimetre ${kpa(shown)} okuyor`);

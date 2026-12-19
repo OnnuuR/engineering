@@ -115,12 +115,14 @@ describe('snapParam: sayısal parametreyi kaydırıcı adımına oturtur', () =>
 
 describe('initSim: sayfanın çizim seçenekleri', () => {
   it('göstergeli sayfada depo 400 kPa\'lık hattı kırpmaz; seçeneksiz sayfada aralık 200 kPa\'da biter', async () => {
-    // "Hat basıncı iki katı" hazır ayarı setParams ile uygulanır; depo sayfanın tanımını kullanmalı.
+    // "Hat basıncı iki katı" hazır ayarı setParams ile, o anki duruma yama olarak uygulanır; depo sayfanın
+    // tanımını kullanmalı. Ayar giriş hızını vermez: öğrencinin v₁'i (burada 4 m/s) ve farkı yerinde kalır.
     vi.resetModules();
     const meter = await import('@/lib/sim/store');
     meter.initSim('venturi', { fluid: 'water', v1: 2, a2: 12.5, p1: 200_000, loss: false }, { meter: true });
-    meter.setParams({ fluid: 'water', v1: 4, a2: 12.5, p1: 400_000, loss: false });
-    expect(meter.simParams.get().p1).toBe(400_000);
+    meter.setParams({ v1: 4 });
+    meter.setParams({ fluid: 'water', a2: 12.5, p1: 400_000, loss: false });
+    expect(meter.simParams.get()).toMatchObject({ v1: 4, p1: 400_000 });
     expect(meter.simQuantities.get().deltaP).toBeCloseTo(120_000, 6);
 
     store.setParams({ p1: 400_000 });

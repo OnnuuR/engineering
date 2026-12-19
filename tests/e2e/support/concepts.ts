@@ -607,7 +607,8 @@ export const VENTURI_ETKISI: ConceptFixture = {
       },
     },
     {
-      // Tablodaki en büyük sayılar: hattın basıncı 400 kPa, en büyük debi (toplam 418 kPa); uyarı yok.
+      // Tablodaki en büyük sayılar: hattın basıncı 400 kPa, en büyük debi (toplam 418 kPa); uyarı yok. Hazır ayar
+      // giriş hızına dokunmaz; kaydırıcı ondan sonra en büyük hıza getirilir.
       name: 'hattın basıncı iki katıyken',
       async reach(page) {
         await page.locator('.controls').getByRole('button', { name: 'Hat basıncı iki katı', exact: true }).click();
