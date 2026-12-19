@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { computeLayout } from '@/components/sims/continuity/geometry';
+import { LEGEND } from '@/components/sims/continuity/renderer';
 import { formatById } from '@/lib/sim/display';
 import { continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
 import { canvas, digestPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
@@ -45,22 +46,49 @@ const overlap = (a: Rect, b: Rect, slack: number) =>
 
 /**
  * Uç durumlar: en büyük ve en küçük debi, en dar ve en geniş orta bölüm; gösterinin vardığı durum da.
- * Yazıların en uzun olduğu durum en büyük debi ile en dar orta bölümdür (8,00 m/s, 4,00 L/s).
+ * Yazıların en uzun olduğu durum en büyük debi ile en dar orta bölümdür (8,00 m/s, 4,00 L/s). Sonuncusu
+ * tam sayı olmayan bir A₂'dir: tuval yazıları başka (ör. yuvarlanmış) bir A₂'den hesaplansa A₂ ve v₂
+ * tablodakinden ayrılır.
  */
 const STATES: ReadonlyArray<ContinuityParams> = [
   { q: 4, a2: 5 },
   { q: 0.5, a2: 40 },
   { q: 2, a2: 5 },
+  { q: 1.5, a2: 7.5 },
 ];
 
-test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: kesit yazıları çakışmaz, taşmaz, tutamaca binmez; debiler tablodakidir', async ({
+/** Tablonun satırları (A, v, Q) ve sütunları (giriş, orta bölüm, çıkış) sırasıyla büyüklük kimlikleri. */
+const GRID = [
+  ['a1', 'a2', 'a3'],
+  ['v1', 'v2', 'v3'],
+  ['q1', 'q2', 'q3'],
+] as const;
+const UNIT_TEXT = /cm²|m\/s|L\/s/;
+
+/**
+ * Tuvaldeki kesit yazıları, tablonun düzeninde: satır yukarıdan aşağı (A, v, Q), sütun tuvalin
+ * üçte birlik dilimine göre (her kesitin yazısı kendi kesit çizgisinin üstünde ortalanır).
+ */
+function canvasGrid(frame: Frame): string[][] {
+  const grid: string[][] = [[], [], []];
+  const labels = frame.texts.filter((item) => UNIT_TEXT.test(item.text));
+  for (const column of [0, 1, 2]) {
+    const inColumn = labels
+      .filter((item) => Math.min(2, Math.floor(((item.left + item.right) / 2 / frame.width) * 3)) === column)
+      .sort((a, b) => a.top - b.top);
+    inColumn.forEach((item, row) => grid[row] && (grid[row][column] = item.text));
+  }
+  return grid;
+}
+
+test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: kesit yazıları çakışmaz, taşmaz, tutamaca binmez; dokuz değer tablodakidir', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
   await openGateAfterDemoOf(page, SUREKLILIK);
-  const flowCells = page.locator('.readout tr.row-flow td');
+  const rows = page.locator('.readout tbody tr');
 
   // Chromium tuval öğesinin harf ve sözcük aralığını tuvale çizilen yazıya da uygular (WCAG 1.4.12).
   for (const spacing of [false, true]) {
@@ -68,13 +96,13 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: kesit yazıla
     for (const state of STATES) {
       const where = `${JSON.stringify(state)}${spacing ? ', geniş aralık' : ''}`;
       await setState(page, state);
-      const flows = ['q1', 'q2', 'q3'].map((id) => valueIn(state, id));
-      // Kare güncel: üç kesitin debisi, modelin bu durumda yazdığı metinle biter.
+      const values = GRID.map((row) => row.map((id) => valueIn(state, id)));
+      // Kare güncel: üç kesitin dokuz yazısı, modelin bu durumda yazdığı metinle biter.
       await expect
         .poll(
           async () => {
-            const { texts } = await recordedFrame(page);
-            return flows.every((flow) => texts.some((item) => item.text.endsWith(flow)));
+            const grid = canvasGrid(await recordedFrame(page));
+            return values.every((row, r) => row.every((value, c) => squash(grid[r]?.[c] ?? '').endsWith(squash(value))));
           },
           { message: where },
         )
@@ -90,16 +118,24 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: kesit yazıla
         if (a.squeezed) found.push(`"${a.text}" sıkıştırılmış`);
       });
       expect(found, where).toEqual([]);
-      // Tuvaldeki üç debi, tablonun debi satırında görünen metindir (ekran okuyucu eki hariç).
-      const shown = await flowCells.evaluateAll((cells) =>
-        cells.map((cell) =>
-          Array.from(cell.childNodes)
-            .filter((node) => !(node instanceof Element && node.classList.contains('sr-only')))
-            .map((node) => node.textContent ?? '')
-            .join(''),
+      // Tuvaldeki dokuz yazı (A, v ve Q, her kesitte), tablonun aynı hücresinde görünen metinle biter
+      // (ekran okuyucu eki hariç); tablo da modelin bu durumdaki değerlerini yazar.
+      const shown = await rows.evaluateAll((trs) =>
+        trs.map((tr) =>
+          Array.from(tr.querySelectorAll('td')).map((cell) =>
+            Array.from(cell.childNodes)
+              .filter((node) => !(node instanceof Element && node.classList.contains('sr-only')))
+              .map((node) => node.textContent ?? '')
+              .join(''),
+          ),
         ),
       );
-      expect(shown.map(squash), where).toEqual(flows.map(squash));
+      expect(shown.map((row) => row.map(squash)), where).toEqual(values.map((row) => row.map(squash)));
+      const drawn = canvasGrid(frame);
+      expect(
+        shown.map((row, r) => row.map((cell, c) => squash(drawn[r]?.[c] ?? '').endsWith(squash(cell)))),
+        `${where}: ${JSON.stringify(drawn)}`,
+      ).toEqual(GRID.map((row) => row.map(() => true)));
       // Tablo kutusuna sığar: "Çıkış" sütunu kesilmez (bkz. Bernoulli'nin "dört sütun sığar" testi). Geniş
       // metinde kutu kendi içinde kayabilir; sayfa kaymaz.
       if (!spacing) {
@@ -148,7 +184,7 @@ test('tutamaç: hazır ayardan sonra sürükleme öğrencinin değişikliğidir;
   await expect(task.locator('.given')).toHaveCount(0);
 });
 
-test('durağan kare: hareket azaltılmışken ve akış duraklatılınca çizim durur, parçacıkların yerini üç hız oku alır', async ({
+test('durağan kare: açıklama çizimin sabitlerindendir; hareket azaltılmışken ve akış duraklatılınca çizim durur, parçacıkların yerini üç hız oku alır', async ({
   page,
 }) => {
   await recordCanvas(page);
@@ -162,6 +198,9 @@ test('durağan kare: hareket azaltılmışken ve akış duraklatılınca çizim 
   await openGateOf(page, SUREKLILIK);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(areaSlider(page)).toHaveAttribute('aria-valuetext', SUREKLILIK.demo.valueText, { timeout: 10_000 });
+  // Çizimin altındaki açıklama, çizimin kullandığı sabitlerden gelen metindir (dilimin hacmi, ağır çekim).
+  const legend = await page.locator('.legend[data-sim-key] li').allTextContents();
+  expect(legend.map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
   const moving = await whole();
   await expect.poll(whole).not.toBe(moving);
   expect(await arrowHeads()).toBe(0);
