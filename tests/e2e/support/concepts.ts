@@ -32,6 +32,8 @@ export interface ConceptFixture {
   liveProbe: string;
   quiz: {
     total: number;
+    /** Quizde sayısal madde var mı. Süreklilik'in maddeleri bilerek yalnızca seçmelidir (D6). */
+    numeric: boolean;
     /** Bütün maddeleri doğru cevaplar. */
     solve(page: Page): Promise<void>;
     /** Yanılgıya bağlı seçmeli maddelerin birer yanlış seçeneği (düğme adları) */
@@ -46,6 +48,11 @@ export interface ConceptFixture {
    * yapışık çizimin uyarıyla yerinden oynamadığı ve küçülmediği bununla sınanır (`lab-wide.spec.ts`).
    */
   presets: { calm: string; alert: string };
+  /**
+   * Sayfanın ilk görevi bir görev sorusu (`ask`) taşır mı. Taşımayan sayfada (Süreklilik: D5, tahmin
+   * kapısı zaten tahmin ettirir) erişilebilirlik yürüyüşü yalnızca ipucunu açar ve sorunun olmadığını doğrular.
+   */
+  taskAsk: boolean;
   /** Simülasyona özgü, ayrıca ulaşılan durumlar (uyarıların açıldığı uçlar). `reach`, duruma varıldığını da doğrular. */
   states: ReadonlyArray<{ name: string; reach(page: Page): Promise<void> }>;
   /** Giriş cümlesinde geçmemesi gereken cevap sözcükleri ve cümlenin kurduğu soru */
@@ -280,6 +287,7 @@ export const BERNOULLI: ConceptFixture = {
   liveProbe: 'v2',
   quiz: {
     total: 4,
+    numeric: true,
     /** Canlı maddenin cevabı sorudaki alan oranından hesaplanır. */
     async solve(page) {
       const quiz = quizOf(page);
@@ -296,6 +304,7 @@ export const BERNOULLI: ConceptFixture = {
   fadedFields: 2,
   unlock: { task: 'cap-yari', card: 'venturimetre' },
   // Hızlı hava: vakum ve sıkıştırılabilirlik, iki uyarı; 1280x800'de bölme ekranın altına taşar.
+  taskAsk: true,
   presets: { calm: 'Düz boru', alert: 'Hızlı hava' },
   states: [
     {
@@ -344,6 +353,7 @@ export const HIDROSTATIK: ConceptFixture = {
   liveProbe: 'weight',
   quiz: {
     total: 3,
+    numeric: true,
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: /^Haksız; basınç yaklaşık 59\skPa artar/ }).click();
@@ -356,6 +366,7 @@ export const HIDROSTATIK: ConceptFixture = {
   fadedFields: 2,
   unlock: { task: 'az-su-buyuk-kuvvet', card: 'ince-boru' },
   // Dik çeperde taban kuvveti ağırlığa eşittir, uyarı yoktur; geniş haznede "Basamak taşıyor".
+  taskAsk: true,
   presets: { calm: 'Dik çeperli depo', alert: 'Geniş hazne' },
   states: [
     {
@@ -403,6 +414,7 @@ export const SUREKLILIK: ConceptFixture = {
   liveProbe: 'v2',
   quiz: {
     total: 3,
+    numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: 'Kesitleri bilinmeden söylenemez', exact: true }).click();
@@ -415,6 +427,7 @@ export const SUREKLILIK: ConceptFixture = {
   fadedFields: 2,
   unlock: { task: 'boru-sec', card: 'boru-secimi' },
   // Eşit kesitlerde uyarı yoktur; havada orta bölüm Ma > 0,3 olur.
+  taskAsk: false,
   presets: { calm: 'Eşit kesitler', alert: 'Sıkıştırılabilir hava' },
   states: [
     {
@@ -426,9 +439,11 @@ export const SUREKLILIK: ConceptFixture = {
       },
     },
     {
-      // Orta bölüm en geniş hâlinde: borunun en yüksek çizimi ve en kısa dilimler.
+      // Orta bölüm en geniş hâlinde: borunun en yüksek çizimi ve en kısa dilimler. Durumlar art arda
+      // da ulaşılır (`layout-robustness.spec.ts`); su ve 2 L/s önce hazır ayarla gelir.
       name: 'orta bölüm en genişken',
       async reach(page) {
+        await page.locator('.controls').getByRole('button', { name: 'Eşit kesitler', exact: true }).click();
         await slider(page, SUREKLILIK, 0).fill('40');
         await expect(page.locator('.readout').first()).toContainText(/0,50\sm\/s/);
       },

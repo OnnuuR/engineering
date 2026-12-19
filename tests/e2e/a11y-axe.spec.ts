@@ -96,7 +96,7 @@ async function openGate(page: Page, concept: ConceptFixture, prediction = concep
  * sayısal maddeye sayı olmayan bir cevap yazar. Hangi seçeneğin yanlış olduğu içerikten
  * okunmaz; işaretlenen sonuçtan anlaşılır.
  */
-async function answerSomeWrong(page: Page): Promise<void> {
+async function answerSomeWrong(page: Page, numeric = true): Promise<void> {
   const items = quizItems(page);
   const wrong = page.locator('.quiz .option.is-wrong');
   const count = await items.count();
@@ -108,13 +108,18 @@ async function answerSomeWrong(page: Page): Promise<void> {
   }
   await expect(wrong).toHaveCount(1);
 
+  // Sayısal maddesi olmayan quizde (fikstürde `quiz.numeric`) geçersiz sayı durumu yoktur.
+  if (!numeric) {
+    await expect(page.locator('.quiz .numeric input')).toHaveCount(0);
+    return;
+  }
   await submit(page.locator('.quiz .numeric input').first(), 'abc');
   await expect(page.locator('.quiz input[aria-invalid="true"]')).toHaveCount(1);
 }
 
 /** Kalan bütün maddeleri cevaplar; sonuç ve "kendi cümlenle açıkla" bölümü görünür. */
-async function finishQuiz(page: Page): Promise<void> {
-  await answerSomeWrong(page);
+async function finishQuiz(page: Page, numeric = true): Promise<void> {
+  await answerSomeWrong(page, numeric);
   await answerTheRest(page);
 }
 
@@ -160,7 +165,7 @@ async function answerTheRest(page: Page): Promise<void> {
 /** Kavramın kartlarını quiz üzerinden tekrar kuyruğuna ekler. */
 async function enroll(page: Page, concept: ConceptFixture): Promise<void> {
   await openGate(page, concept);
-  await finishQuiz(page);
+  await finishQuiz(page, concept.quiz.numeric);
   const button = page.locator('.quiz .enroll button');
   await expect(button).toBeEnabled();
   await button.click();
@@ -274,17 +279,20 @@ for (const concept of CONCEPTS) {
       await forgetProgress(page);
       await openGate(page, concept);
       const ask = page.locator('.challenges .ask').first();
-      await ask.locator('.chip').first().click();
-      await expect(ask.locator('.chip').first()).toHaveAttribute('aria-pressed', 'true');
-      await expect(ask.locator('.ask-feedback')).not.toBeEmpty();
+      if (concept.taskAsk) {
+        await ask.locator('.chip').first().click();
+        await expect(ask.locator('.chip').first()).toHaveAttribute('aria-pressed', 'true');
+        await expect(ask.locator('.ask-feedback')).not.toBeEmpty();
+      }
       const hint = page.locator('.challenges .hint-toggle').first();
       await hint.click();
       await expect(hint).toHaveAttribute('aria-expanded', 'true');
-      await scan('görev sorusu cevaplanmış ve ipucu açıkken');
+      if (!concept.taskAsk) await expect(page.locator('.challenges .ask')).toHaveCount(0);
+      await scan(concept.taskAsk ? 'görev sorusu cevaplanmış ve ipucu açıkken' : 'ipucu açıkken');
 
       await forgetProgress(page);
       await openGate(page, concept);
-      await finishQuiz(page);
+      await finishQuiz(page, concept.quiz.numeric);
       await scan('quiz bitince');
 
       expect(found).toEqual([]);
