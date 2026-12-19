@@ -76,15 +76,17 @@ sim:
     - id: sol-tup-bos
       goal: "Boğazdaki sol tüpte suyu atmosfer çizgisine indir: p₂ ≈ 0."
       short: p₂ ≈ 0
-      hint: "Girişte 1 m/s ile boğazı 5 cm²'ye daralt."
-      # `approx` sıfır çevresinde en çok 0,5 Pa tolerans verir; aralık iki eşitsizlikle yazılır. Üst uç
-      # dardır: 1 kPa'da sol tüpteki su atmosfer çizgisinin en çok birkaç piksel üstündedir, tüp boş görünür.
+      hint: "Giriş hızı 2 m/s iken boğazı 10 cm²'ye daralt."
+      # `approx` sıfır çevresinde en çok 0,5 Pa tolerans verir; aralık iki eşitsizlikle yazılır. Genişlik bir
+      # A₂ adımıdır: sıfır yakınında 0,5 cm² p₂'yi 2,6-20 kPa kaydırır. ±2,5 kPa ile 0,4 m/s'den başlayan her
+      # giriş hızında görevi tamamlayan bir boğaz kesiti vardır (0,2 ve 0,3 m/s'de p₂ sıfıra inemez). Üst uçta
+      # sol tüpteki su atmosfer çizgisinin birkaç piksel üstündedir; alt uçta tüp yeni boşalmıştır.
       conditions:
-        - { quantity: p2, op: gte, value: 0 }
-        - { quantity: p2, op: lte, value: 1000 }
+        - { quantity: p2, op: gte, value: -2500 }
+        - { quantity: p2, op: lte, value: 2500 }
       success: >-
-        Boğazda p₂ ≈ 0: sol tüpte su atmosfer çizgisine indi, sağ tüpteki suyun neredeyse tamamı turuncu.
-        Durma basıncının en az %98'i artık dinamik basınçtır.
+        Boğazda p₂ ≈ 0: sol tüpte su atmosfer çizgisine kadar indi. Sağ tüpteki suyun neredeyse tamamı
+        turuncu: durma basıncının neredeyse hepsi artık dinamik basınç.
 
 formulas:
   - id: stagnation

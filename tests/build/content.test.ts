@@ -7,6 +7,7 @@ import { G } from '@/lib/physics/constants';
 import { HYDRO_BASE_AREA_M2 } from '@/lib/sim/hydrostatic.sim';
 import { getSim } from '@/lib/sim/registry';
 import { evaluateConditions } from '@/lib/sim/conditions';
+import { modelState } from '@/lib/sim/validity';
 import type { SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
 import { loadConcepts, loadMisconceptions, stringsIn, type ConceptEntry } from './support/content';
 import { ROOT } from './support/dist';
@@ -608,27 +609,42 @@ describe('sayfaya özgü iddialar', () => {
     expect(squash(speed!.success)).toContain('Fark 18 kPa, hız 6 m/s.');
     // İpucundaki örnek görevi tamamlar: sayılar ipucu metninden okunur.
     const hinted = (challenge: (typeof config.challenges)[number]) => {
-      const match = /girişte (\d+(?:,\d+)?) m\/s.*boğaz(?:ı)? (\d+(?:,\d+)?) cm²/iu.exec(squash(challenge.hint ?? ''));
+      const match = /giriş(?:te| hızı) (\d+(?:,\d+)?) m\/s.*boğaz(?:ı)? (\d+(?:,\d+)?) cm²/iu.exec(squash(challenge.hint ?? ''));
       if (!match) throw new Error(`${challenge.id}: ipucunda giriş hızı ve boğaz kesiti yok`);
       const number = (text: string) => Number(text.replace(',', '.'));
       return { ...defaults, v1: number(match[1]!), a2: number(match[2]!) };
     };
     expect(hinted(speed!)).toMatchObject({ v1: 3, a2: 25 });
     expect(holds(hinted(speed!), speed!)).toBe(true);
-    // "Durma basıncının en az %98'i artık dinamik basınçtır": sol tüpte su atmosfer çizgisinde, 0 ≤ p₂ ≤ 1 kPa.
+    // "p₂ ≈ 0 … durma basıncının neredeyse hepsi artık dinamik basınç": görevi tamamlayan her durumda boğazda
+    // dinamik basınç durma basıncının %95-105'idir (p₂ < 0 iken %100'ü aşar); model kavitasyon ya da geçersiz
+    // durum bildirmez, çünkü sol tüpün boş göründüğü vakum dışında çizimde bir uyarı yoktur.
     const emptied = states.filter((params) => holds(params, empty!));
     expect(emptied.length).toBeGreaterThan(0);
     for (const params of emptied) {
-      const solved = solve(params);
-      expect(solved.p2, JSON.stringify(params)).toBeGreaterThanOrEqual(0);
-      expect(solved.p2, JSON.stringify(params)).toBeLessThanOrEqual(1000);
-      expect(solved.dyn2! / solved.total!, JSON.stringify(params)).toBeGreaterThanOrEqual(0.98);
+      const solved = sim.solve(params);
+      const n = solved as Record<string, number>;
+      const ratio = n.dyn2! / (n.p2! + n.dyn2!);
+      expect(ratio, JSON.stringify(params)).toBeGreaterThanOrEqual(0.95);
+      expect(ratio, JSON.stringify(params)).toBeLessThanOrEqual(1.05);
+      expect([solved.cavitating, modelState(sim, solved)], JSON.stringify(params)).toEqual([false, 'ok']);
     }
-    expect(squash(empty!.success)).toContain("en az %98'i artık dinamik basınçtır");
-    // İpucundaki örnek: girişte 1 m/s, boğaz 5 cm² (p₂ = 0,5 kPa).
-    expect(hinted(empty!)).toMatchObject({ v1: 1, a2: 5 });
+    expect(squash(empty!.success)).toContain('durma basıncının neredeyse hepsi artık dinamik basınç');
+    // İpucundaki örnek: giriş hızı 2 m/s, boğaz 10 cm² (p₂ = 2,0 kPa); gösteri 12,5 cm²'de biter.
+    expect(hinted(empty!)).toMatchObject({ v1: 2, a2: 10 });
     expect(holds(hinted(empty!), empty!)).toBe(true);
-    expect(squash(formatById(sim, sim.solve(hinted(empty!)), 'p2'))).toBe('500 Pa');
+    expect(squash(formatById(sim, sim.solve(hinted(empty!)), 'p2'))).toBe('2,0 kPa');
+    // Hedef yalnızca boğazı anar: p₂'nin A₂ ızgarasında işaret değiştirdiği her giriş hızında görevi
+    // tamamlayan bir A₂ vardır (yalnızca A₂'yi oynatan öğrenci de bitirir, varsayılan 2 m/s dahil).
+    const speeds = [...new Set(states.map((params) => params.v1))];
+    const crossing = speeds.filter((v1) => {
+      const throat = states.filter((params) => params.v1 === v1).map((params) => solve(params).p2!);
+      return Math.min(...throat) < 0 && Math.max(...throat) > 0;
+    });
+    expect(crossing).toContain(defaults.v1);
+    for (const v1 of crossing) {
+      expect(emptied.some((params) => params.v1 === v1), `v₁ = ${v1}`).toBe(true);
+    }
   });
 
   it('Üç basınç: çekirdek cümleleri ulaşılabilen her durumda doğrudur (düz boru, vakum ve kavitasyon dahil)', () => {
