@@ -2,7 +2,7 @@
   import { onMount, type Snippet } from 'svelte';
   import type { StatusLine } from '@/components/learn/types';
   import { formatNumber } from '@/lib/format';
-  import { MACH_LIMIT } from '@/lib/physics/venturi';
+  import { MACH_LIMIT } from '@/lib/physics/fluids';
   import { CONTINUITY_A1_CM2, continuitySim, parseContinuityParams } from '@/lib/sim/continuity.sim';
   import { formatById } from '@/lib/sim/display';
   import { setParam, simParams } from '@/lib/sim/store';
@@ -60,6 +60,7 @@
   const text = (id: string) => formatById(continuitySim, quantities, id);
   const doubtful = $derived(quantities.compressibilityWarning === true);
   const air = $derived(params.fluid === 'air');
+  const machText = $derived(formatNumber(quantities.mach2 as number, 3));
 
   const stations = $derived([
     { no: 1, name: 'Giriş', a: 'a1', v: 'v1', q: 'q1', doubtful: false },
@@ -238,7 +239,7 @@
     </SimToolbar>
 
     <ul class="legend small muted" data-sim-key>
-      <li><i class="swatch swatch--slice"></i>dilim: her biri 0,2&#x202F;L {air ? 'hava' : 'su'}</li>
+      <li><i class="swatch swatch--slice"></i>dilim: her biri {air ? 'girişte ' : ''}0,2&#x202F;L {air ? 'hava' : 'su'}</li>
       <li><i class="swatch swatch--flow"></i>izler ve oklar: hız (krem: yavaş, turuncu: hızlı)</li>
       <li>
         Çizimde borunun yüksekliği kesit alanıyla orantılıdır: eşit alanlı dilimler eşit hacimdir. Hareket suda 10, havada
@@ -249,9 +250,10 @@
     {#if doubtful}
       <div class="alerts" data-sim-key="alerts">
         <p class="alert alert--warn">
-          <strong>Ma = {text('mach2')} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Bu hızda orta bölümde havanın yoğunluğu belirgin
-          biçimde azalır: hacimsel debi artık her kesitte aynı değildir, kütlesel debi aynıdır. Orta bölümdeki v ve Q yaklaşık
-          değerdir.
+          <!-- Üç basamak: sınırın hemen üstünde iki basamak "Ma = 0,30 > 0,3" yazardı (q = 52 L/s, A₂ = 5 cm²). -->
+          <strong>Ma ≈ {machText} &gt; {formatNumber(MACH_LIMIT, 1)}.</strong> Bu hızda orta bölümde havanın yoğunluğu belirgin
+          biçimde azalır: hacimsel debi artık her kesitte aynı değildir, kütlesel debi aynıdır. Orta bölümdeki v, Q ve Ma sabit
+          yoğunlukla hesaplanmış tahminlerdir.
         </p>
       </div>
     {/if}
@@ -361,6 +363,12 @@
   @container (max-width: 20.375rem) {
     tbody th {
       width: 1%;
+    }
+
+    /* "Orta bölüm" iki satıra iner: DejaVu Sans'ta tek satır, havanın en uzun değerleriyle "Çıkış"
+       sütununu kutunun dışına iterdi (320 px ekranda 19 px). */
+    thead th {
+      white-space: normal;
     }
 
     td wbr {
