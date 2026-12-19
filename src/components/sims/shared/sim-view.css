@@ -1,0 +1,153 @@
+/*
+ * Görünümlerin ortak stili: çizim alanının kutusu, açıklama listesi ve renk anahtarının kalıbı,
+ * uyarı kutuları ve okuma tablosu. Görünüm bu dosyayı içe aktarır (`import '../shared/sim-view.css'`)
+ * ve sınıf adlarını kullanır (README, "Yeni simülasyon eklemek"); renk anahtarlarının renkleri,
+ * tablonun satır renkleri ve dar düzendeki ek kuralları görünümün kendi stilindedir.
+ *
+ * Dosya küreseldir. Her seçici, görünümün kapsamlı stilindeki karşılığıyla aynı özgüllüktedir:
+ * Svelte'in kapsam sınıfının yerini bir üst öğenin sınıfı ya da sözleşme özniteliği alır
+ * (`th.svelte-…` → `.readout th`). Böylece görünümün kendi kuralları eskisi gibi bu kuralları ezer
+ * ya da onlara yenilir; sonuç iki stil dosyasının sayfadaki sırasına bağlı değildir. Önek, kuralın
+ * görünümün içine gelen kontrollere (`children`) sızmasını da önler.
+ */
+
+/* Kökün ızgarası ve çizim alanının boyu laboratuvarın yerleşimindedir (ConceptLab.svelte). */
+[data-sim-pane] .stage {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #0d1426, #0a0f1d);
+  overflow: hidden;
+}
+
+/* Boyutu ölçülen kutudan gelir (satır içi); ölçülene dek kutuyu doldurur. */
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-sim-pane] .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-sim-pane] .legend li {
+  margin: 0;
+}
+
+.legend .swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  border-radius: 3px;
+  vertical-align: -0.05em;
+}
+
+[data-sim-pane] .alerts {
+  display: grid;
+  /* `minmax(0, …)`: uyarı kutusu en uzun sözcüğü ("hesaplanamıyor.") kadar genişlemez; büyütülmüş yazıda sözcük içinden bölünür. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.alerts .alert {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.95rem;
+}
+
+.alerts .alert--warn {
+  border-left-color: var(--warn);
+}
+
+.alerts .alert--bad {
+  border-left-color: var(--bad);
+}
+
+[data-sim-view] .readout {
+  /* Dar düzen kuralları ekrana değil tablonun kutusuna bakar: geniş ekranda tablo dar sağ sütundadır. */
+  container-type: inline-size;
+  /* Hücrelerdeki görsel olarak gizli metinler mutlak konumludur; kapsayıcıları bu kutu
+     olmazsa kaydırma kutusunun kırpmasından kaçıp bütün sayfayı yana doğru genişletirler. */
+  position: relative;
+  overflow-x: auto;
+}
+
+.readout table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout th,
+.readout td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.readout thead th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.readout tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.readout .symbol {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Eşikler eski ekran eşiklerinin (34rem ve 24rem) telefonda tablo kutusuna düşen karşılığıdır:
+   kutu, ekrandan sayfa payı, tezgâhın kenarlığı ve iç payı kadar dardır (34rem ekranda 478 px,
+   24rem ekranda 326 px). Telefonda kurallar aynı genişliklerde devreye girer. İkinci eşiğin
+   (20.375rem) kuralları tabloya özgüdür, görünümdedir. */
+@container (max-width: 29.875rem) {
+  .readout table {
+    font-size: 0.82rem;
+  }
+
+  .readout th,
+  .readout td {
+    padding: 0.4rem 0.3rem;
+  }
+
+  /* Satır başlıkları iki satıra kırılabilsin ki bütün sütunlar ekrana sığsın. */
+  .readout tbody th {
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
+/* Zorlanmış renkler (Windows kontrast temaları): tuvalin renkleri koyu zemine göre seçilmiştir
+   ve tema onlara dokunamaz. Zemin temanın açık rengine dönerse tuvaldeki çizgiler ve etiketler
+   beyaz üstünde beyaz kalır; sahne kendi renklerini korur. Açıklamadaki renk anahtarları yalnızca
+   arka plandır ve tema onları siler: renklerini korurlar, çerçeve de boyanmayan bir anahtarın
+   yerini belli eder. Çerçeve kuralı, kendi kenarlığı olan anahtarı (`.swatch--vacuum`) özgüllükle
+   ezer; görünümde aynı kural kaynak sırasıyla eziyordu. */
+@media (forced-colors: active) {
+  [data-sim-pane] .stage {
+    forced-color-adjust: none;
+  }
+
+  [data-sim-pane] .legend .swatch {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}

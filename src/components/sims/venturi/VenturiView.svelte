@@ -26,6 +26,7 @@
   } from './renderer';
   import { formatLoss } from './readout';
   import { chartScale, requiredZoom, scaleFromRange } from './scale';
+  import '../shared/sim-view.css';
 
   /**
    * Venturi borusu görünümü: tuval + sürükleme tutamacı + sayısal okumalar.
@@ -494,44 +495,7 @@
 </div>
 
 <style>
-  /* Kökün ızgarası ve çizim alanının boyu laboratuvarın yerleşimindedir (ConceptLab.svelte). */
-  .stage {
-    position: relative;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: linear-gradient(180deg, #0d1426, #0a0f1d);
-    overflow: hidden;
-  }
-
-  /* Boyutu ölçülen kutudan gelir (satır içi); ölçülene dek kutuyu doldurur. */
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .legend li {
-    margin: 0;
-  }
-
-  .swatch {
-    display: inline-block;
-    width: 0.8em;
-    height: 0.8em;
-    margin-right: 0.4em;
-    border-radius: 3px;
-    vertical-align: -0.05em;
-  }
-
+  /* Ortak kurallar `shared/sim-view.css` içindedir; burada yalnızca bu görünüme özgü olanlar. */
   .swatch--static {
     background: linear-gradient(90deg, var(--c-static-deep), var(--c-static-pale));
   }
@@ -556,71 +520,6 @@
       color-mix(in srgb, var(--c-loss) 35%, transparent) 0 3px,
       var(--c-loss) 3px 4.5px
     );
-  }
-
-  .alerts {
-    display: grid;
-    /* `minmax(0, …)`: uyarı kutusu en uzun sözcüğü ("hesaplanamıyor.") kadar genişlemez; büyütülmüş yazıda sözcük içinden bölünür. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-  }
-
-  .alert {
-    margin: 0;
-    padding: 0.65rem 0.9rem;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    font-size: 0.95rem;
-  }
-
-  .alert--warn {
-    border-left-color: var(--warn);
-  }
-
-  .alert--bad {
-    border-left-color: var(--bad);
-  }
-
-  .readout {
-    /* Dar düzen kuralları ekrana değil tablonun kutusuna bakar: geniş ekranda tablo dar sağ sütundadır. */
-    container-type: inline-size;
-    /* Hücrelerdeki görsel olarak gizli metinler mutlak konumludur; kapsayıcıları bu kutu
-       olmazsa kaydırma kutusunun kırpmasından kaçıp bütün sayfayı yana doğru genişletirler. */
-    position: relative;
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.95rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  th,
-  td {
-    padding: 0.45rem 0.6rem;
-    border-bottom: 1px solid var(--border);
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  thead th {
-    color: var(--muted);
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  tbody th {
-    text-align: left;
-    font-weight: 600;
-  }
-
-  .symbol {
-    color: var(--muted);
-    font-weight: 500;
   }
 
   .no {
@@ -678,25 +577,8 @@
     margin: 0.5rem 0 0;
   }
 
-  /* Eşikler eski ekran eşiklerinin (34rem ve 24rem) telefonda tablo kutusuna düşen karşılığıdır:
-     kutu, ekrandan sayfa payı, tezgâhın kenarlığı ve iç payı kadar dardır (34rem ekranda 478 px,
-     24rem ekranda 326 px). Telefonda kurallar aynı genişliklerde devreye girer. */
+  /* Tablo kutusunun eşikleri ortak stildekilerdir (`shared/sim-view.css`). */
   @container (max-width: 29.875rem) {
-    table {
-      font-size: 0.82rem;
-    }
-
-    th,
-    td {
-      padding: 0.4rem 0.3rem;
-    }
-
-    /* Satır başlıkları iki satıra kırılabilsin ki üç kesit de ekrana sığsın. */
-    tbody th {
-      white-space: normal;
-      line-height: 1.25;
-    }
-
     thead .no {
       display: none;
     }
@@ -713,22 +595,6 @@
 
     td wbr {
       display: revert;
-    }
-  }
-
-  /* Zorlanmış renkler (Windows kontrast temaları): tuvalin renkleri koyu zemine göre seçilmiştir
-     ve tema onlara dokunamaz. Zemin temanın açık rengine dönerse toplam basınç çizgisi ve
-     etiketler beyaz üstünde beyaz kalır; sahne kendi renklerini korur. Açıklamadaki renk
-     anahtarları yalnızca arka plandır ve tema onları siler: renklerini korurlar, çerçeve de
-     boyanmayan bir anahtarın yerini belli eder. */
-  @media (forced-colors: active) {
-    .stage {
-      forced-color-adjust: none;
-    }
-
-    .swatch {
-      forced-color-adjust: none;
-      border: 1px solid CanvasText;
     }
   }
 </style>

@@ -12,6 +12,7 @@
   import DragHandle from '../shared/DragHandle.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, draggedLevel, handlePosition, type Layout } from './geometry';
+  import '../shared/sim-view.css';
   import {
     SCENE_QUANTITIES,
     drawScene,
@@ -374,44 +375,7 @@
 </div>
 
 <style>
-  /* Kökün ızgarası ve çizim alanının boyu laboratuvarın yerleşimindedir (ConceptLab.svelte). */
-  .stage {
-    position: relative;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: linear-gradient(180deg, #0d1426, #0a0f1d);
-    overflow: hidden;
-  }
-
-  /* Boyutu ölçülen kutudan gelir (satır içi); ölçülene dek kutuyu doldurur. */
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .legend li {
-    margin: 0;
-  }
-
-  .swatch {
-    display: inline-block;
-    width: 0.8em;
-    height: 0.8em;
-    margin-right: 0.4em;
-    border-radius: 3px;
-    vertical-align: -0.05em;
-  }
-
+  /* Ortak kurallar `shared/sim-view.css` içindedir; burada yalnızca bu görünüme özgü olanlar. */
   .swatch--static {
     background: linear-gradient(180deg, var(--c-static-pale), var(--c-static-deep));
   }
@@ -437,39 +401,6 @@
     );
   }
 
-  .alerts {
-    display: grid;
-    /* `minmax(0, …)`: uyarı kutusu en uzun sözcüğü kadar genişlemez; büyütülmüş yazıda sözcük içinden bölünür. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-  }
-
-  .alert {
-    margin: 0;
-    padding: 0.65rem 0.9rem;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    font-size: 0.95rem;
-  }
-
-  .readout {
-    /* Dar düzen kuralları ekrana değil tablonun kutusuna bakar: geniş ekranda tablo dar sağ sütundadır. */
-    container-type: inline-size;
-    /* Hücrelerdeki görsel olarak gizli metinler mutlak konumludur; kapsayıcıları bu kutu
-       olmazsa kaydırma kutusunun kırpmasından kaçıp bütün sayfayı yana doğru genişletirler. */
-    position: relative;
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.95rem;
-    font-variant-numeric: tabular-nums;
-  }
-
   caption {
     padding-bottom: 0.3rem;
     color: var(--muted);
@@ -478,33 +409,9 @@
     text-align: left;
   }
 
-  th,
-  td {
-    padding: 0.45rem 0.6rem;
-    border-bottom: 1px solid var(--border);
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  thead th {
-    color: var(--muted);
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  tbody th {
-    text-align: left;
-    font-weight: 600;
-  }
-
   tbody tr:last-child th,
   tbody tr:last-child td {
     border-bottom: 0;
-  }
-
-  .symbol {
-    color: var(--muted);
-    font-weight: 500;
   }
 
   .cell-static,
@@ -530,22 +437,10 @@
     display: none;
   }
 
-  /* Eşikler eski ekran eşiklerinin (34rem ve 24rem) telefonda tablo kutusuna düşen karşılığıdır:
-     kutu, ekrandan sayfa payı, tezgâhın kenarlığı ve iç payı kadar dardır (34rem ekranda 478 px,
-     24rem ekranda 326 px). Telefonda kurallar aynı genişliklerde devreye girer. */
+  /* Tablo kutusunun eşikleri ortak stildekilerdir (`shared/sim-view.css`). */
   @container (max-width: 29.875rem) {
-    table {
-      font-size: 0.82rem;
-    }
-
-    th,
-    td {
-      padding: 0.4rem 0.3rem;
-    }
-
-    /* Başlıklar iki satıra kırılabilsin ki üç sütun da ekrana sığsın. */
-    thead th,
-    tbody th {
+    /* Sütun başlıkları da iki satıra kırılabilsin ki üç sütun da ekrana sığsın. */
+    thead th {
       white-space: normal;
       line-height: 1.25;
     }
@@ -589,21 +484,6 @@
     th:last-child,
     td:last-child {
       padding-right: 0;
-    }
-  }
-
-  /* Zorlanmış renkler (Windows kontrast temaları): tuvalin renkleri koyu zemine göre seçilmiştir
-     ve tema onlara dokunamaz. Zemin temanın açık rengine dönerse etiketler beyaz üstünde beyaz
-     kalır; sahne kendi renklerini korur. Açıklamadaki renk anahtarları yalnızca arka plandır ve
-     tema onları siler: renklerini korurlar, çerçeve de boyanmayan bir anahtarın yerini belli eder. */
-  @media (forced-colors: active) {
-    .stage {
-      forced-color-adjust: none;
-    }
-
-    .swatch {
-      forced-color-adjust: none;
-      border: 1px solid CanvasText;
     }
   }
 </style>
