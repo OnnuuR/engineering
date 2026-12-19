@@ -3,10 +3,10 @@ import {
   AREA_FULL_SCALE,
   ARROW_SPAN,
   SLICE_VOLUME,
-  STATIONS,
   computeLayout,
   draggedArea,
   drawnFlow,
+  flowProfile,
   halfHeight,
   handlePosition,
   sliceSpans,
@@ -128,6 +128,30 @@ describe('dilimler', () => {
         expect(spans.at(-1)?.to).toBe(volume);
         spans.slice(1).forEach((span, i) => expect(span.from).toBeCloseTo(spans[i]?.to ?? NaN, 12));
       }
+    }
+  });
+
+  it('parçacıklar dilimlerle birlikte akar: aynı akışta ikisi de girişten aynı hacim kadar ilerler (A₂ = 5 ve 40 cm²)', () => {
+    // Görünüm her karede parçacıkları `advance(dt, flow)` ile, dilimleri `flowed += flow·dt` ile yürütür.
+    for (const a2 of [5, 40]) {
+      const profile = flowProfile(a2);
+      const field = new ParticleField(300);
+      const flow = drawnFlow(continuitySim.solve({ q: 2, a2 }).v1 as number, 'water');
+      const dt = 1 / 60;
+      const flowed = 0.37;
+      const volume = field.volumes(profile).total;
+      const boundaries = (at: number) => sliceSpans(at, volume).map((span) => span.from);
+      const sliceShift = (boundaries(flowed + flow * dt)[2] as number) - (boundaries(flowed)[2] as number);
+      expect(sliceShift).toBeCloseTo(flow * dt, 12);
+
+      const before = field.volumes(profile).at;
+      field.advance(dt, flow, profile);
+      const after = field.volumes(profile).at;
+      // Çıkıştan girişe dönenler dışında her parçacık, dilim sınırlarıyla aynı hacim kadar ilerler: dilim
+      // sınırındaki parçacık sınırda kalır. Bölme unutulursa dar ve geniş boruda parçacıklar dilimlerden kayar.
+      const moved = before.map((v, i) => (after[i] as number) - v).filter((d) => d > 0);
+      expect(moved.length, `A₂ = ${a2}`).toBeGreaterThan(250);
+      for (const d of moved) expect(d, `A₂ = ${a2}`).toBeCloseTo(sliceShift, 5);
     }
   });
 

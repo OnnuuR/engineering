@@ -118,6 +118,17 @@ export class ParticleField {
     this.lane = Float32Array.from({ length: count }, () => this.random() * 2 - 1);
   }
 
+  /**
+   * Parçacıkların girişten uzaklığı, o noktaya kadarki boru hacmiyle (`at`), ve borunun toplam hacmi
+   * (`total`); birimi `flow`un hacmidir (giriş kesiti × boru boyu). Görünümün dilimleri de bu birimle
+   * ilerler: testler ikisinin aynı akışla aynı yolu aldığını bununla sınar.
+   */
+  volumes(profile: FlowProfile): { at: number[]; total: number } {
+    this.coordinate.update(profile);
+    const total = this.coordinate.volume;
+    return { at: Array.from(this.xi, (xi) => xi * total), total };
+  }
+
   advance(dtSeconds: number, flow: number, profile: FlowProfile): void {
     this.coordinate.update(profile);
     const step = (flow * dtSeconds) / this.coordinate.volume;
