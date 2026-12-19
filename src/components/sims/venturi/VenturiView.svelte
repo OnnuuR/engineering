@@ -5,7 +5,14 @@
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
   import { setParam, simHighlight, simParams } from '@/lib/sim/store';
-  import { VENTURI_A1_CM2, parseVenturiParams, toVenturiInput, venturiSim } from '@/lib/sim/venturi.sim';
+  import {
+    VENTURI_A1_CM2,
+    parsePitotParams,
+    parseVenturiParams,
+    toPitotInput,
+    toVenturiInput,
+    venturiSim,
+  } from '@/lib/sim/venturi.sim';
   import DragHandle from '../shared/DragHandle.svelte';
   import { drawnHighlight, hoverHighlight as hover } from '../shared/highlight';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
@@ -28,6 +35,7 @@
     type Theme,
   } from './renderer';
   import { meterLabel, meterLossNotice, meterNote, meterSummary, meterVacuumNotice } from './meter';
+  import { PITOT_SPEED_SCALE, pitotLabel, pitotNote, pitotRows, pitotSummary, type PitotScene } from './pitot';
   import { probesLabel } from './probes';
   import { formatLoss } from './readout';
   import { chartScale, requiredZoom, scaleFromRange } from './scale';
@@ -55,7 +63,8 @@
     children?: Snippet;
     /**
      * Sayfa düzeyindeki çizim seçenekleri; `probes`: sütunlar yerine ölçme tüpleri (`probes.ts`),
-     * `meter`: sütunlar yerine fark basınç göstergesi (`meter.ts`).
+     * `meter`: sütunlar yerine fark basınç göstergesi (`meter.ts`), `pitot`: boru yerine hava akımında
+     * Pitot-statik sonda ve şerit gösterge (`pitot.ts`).
      */
     options?: SimViewOptions;
   }
@@ -79,16 +88,26 @@
   let grab = $state.raw<{ y: number; fraction: number; gain: number } | null>(null);
   let paused = $state(false);
 
-  const params = $derived(parseVenturiParams($simParams));
-  const input = $derived(toVenturiInput(params));
+  /**
+   * Pitot sondası: akışkan bir irtifanın havasıdır (sayfanın kendi akışkan tablosu, `parsePitotParams`),
+   * boğaz yoktur, tutamaç gösterilmez. Kapı kilitliyken gerçek hızın işareti ve okumalar çizilmez:
+   * kapının sorusu açılış durumunun kendisidir. İçerik onu öbür iki seçenekle birlikte açamaz.
+   */
+  const pitot = $derived(options?.pitot === true);
+  const pitotScene = $derived<PitotScene | undefined>(
+    pitot ? { altitude: parsePitotParams($simParams).fluid, locked } : undefined,
+  );
+  const input = $derived(
+    pitot ? toPitotInput(parsePitotParams($simParams)) : toVenturiInput(parseVenturiParams($simParams)),
+  );
   const result = $derived(solveVenturi(input));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
   /** Fark basınç göstergesi: boğaz sayfada sabittir, tutamaç gösterilmez. İçerik onu ölçme tüpleriyle birlikte açamaz. */
-  const meter = $derived(options?.meter === true);
-  const probes = $derived(!meter && options?.probes === true);
+  const meter = $derived(!pitot && options?.meter === true);
+  const probes = $derived(!pitot && !meter && options?.probes === true);
   /** Ölçme tüplü çizimde tutamaç alt duvardadır: üst duvardaki delik görünür kalmalı. */
   const wall = $derived<HandleWall>(probes ? 'bottom' : 'top');
-  const handle = $derived(layout ? handlePosition(layout, input, wall) : null);
+  const handle = $derived(layout && !pitot ? handlePosition(layout, input, wall) : null);
   const highlight = $derived<Highlight>(drawnHighlight(venturiSim, $simHighlight));
   const animate = $derived(!locked && !reducedMotion && !paused);
   /** Akış durağan çizilir (parçacık yerine hız okları): hareket azaltılmış ya da kullanıcı duraklatmış. */
@@ -123,7 +142,9 @@
   ]);
 
   const stageLabel = $derived(
-    meter
+    pitotScene
+      ? pitotLabel(pitotScene, input, result)
+      : meter
       ? meterLabel(result)
       : probes
       ? probesLabel(result)
@@ -149,7 +170,9 @@
   );
 
   const summary = $derived(
-    meter
+    pitotScene
+      ? pitotSummary(pitotScene, result) + warnings
+      : meter
       ? meterSummary(result) + warnings
       : `Boğazda hız ${speed(result.v2)}, statik basınç ${pressure(result.p2Gauge)}` +
         (probes ? `, durma basıncı ${pressure(result.total2)}. ` : '. ') +
@@ -171,7 +194,7 @@
 
   // Çizimi etkileyen her şey değişince bir kare daha çizilmeli.
   $effect(() => {
-    void [input, result, layout, highlight, animate, still, probes, meter];
+    void [input, result, layout, highlight, animate, still, probes, meter, pitotScene];
     dirty = true;
     wake();
   });
@@ -207,7 +230,7 @@
       if (!layout || !theme || !visible || document.hidden) return;
 
       // Ölçme tüplü çizimin ve göstergenin ölçeği sabittir: kademe ve kademe geçişi yalnızca sütunlu çizimdedir.
-      const fixed = probes || meter;
+      const fixed = probes || meter || pitot;
       zoom = fixed ? 1 : requiredZoom(result.total1, chartDrop(input, result), zoom);
       const goalRange = chartScale(result.total1, zoom).range;
       const settling = !fixed && shownRange > 0 && Math.abs(shownRange - goalRange) > goalRange * 0.002;
@@ -232,7 +255,7 @@
       const count = particleCount(layout.width);
       particles ??= new ParticleField(count);
       particles.resize(count);
-      if (animate) particles.advance(dt, input);
+      if (animate) particles.advance(dt, input, pitot ? PITOT_SPEED_SCALE : undefined);
       drawScene(ctx, {
         layout,
         input,
@@ -246,6 +269,7 @@
         zoom,
         probes,
         meter,
+        ...(pitotScene && { pitot: pitotScene }),
       });
       dirty = false;
       if (animate || settling) frame = requestAnimationFrame(tick);
@@ -299,7 +323,7 @@
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     grab = {
       y: event.clientY,
-      fraction: params.a2 / VENTURI_A1_CM2,
+      fraction: parseVenturiParams($simParams).a2 / VENTURI_A1_CM2,
       gain: event.pointerType === 'mouse' ? 1 : TOUCH_DRAG_GAIN,
     };
     oninteract?.();
@@ -351,7 +375,9 @@
          tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
     <SimToolbar sim={venturiSim} {locked} {status} {motion}>
       {#snippet hint()}
-        {#if meter}
+        {#if pitot}
+          Gerçek hava hızını kaydırıcıyla, irtifayı seçimle değiştir.
+        {:else if meter}
           Debiyi giriş hızı kaydırıcısıyla değiştir.
         {:else}
           Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da kaydırıcıyı kullan</span>.
@@ -362,7 +388,11 @@
     <!-- Liste: ekran okuyucu dört girdiyi tek cümle gibi art arda okumasın. Her girdi görsel
          anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
     <ul class="legend small muted" data-sim-key>
-      {#if meter}
+      {#if pitot}
+        <li><i class="swatch swatch--dynamic"></i>turuncu bant ve beyaz ibre: okunan fark Δp = p₀ − p; üst yazılar onu deniz seviyesi havasıyla hıza çevirir</li>
+        <li><i class="swatch swatch--mark"></i>pembe işaret: gerçek hava hızı, aynı yazılara göre</li>
+        <li><i class="swatch swatch--pitot"></i>sonda: uçtaki delik p₀ (turuncu), yandaki delikler p (mavi)</li>
+      {:else if meter}
         <li><i class="swatch swatch--tube"></i>ince borular: girişteki (+) ve boğazdaki (−) çeper delikleri</li>
         <li><i class="swatch swatch--tick"></i>iç bölmeler: okunan fark Δp = p₁ − p₂</li>
         <li><i class="swatch swatch--dynamic"></i>dış bölmeler: debi Q; kesikli ibre: Q/2'deki fark</li>
@@ -442,6 +472,20 @@
   {/snippet}
 
   <div class="readout" data-sim-readout>
+    {#if pitotScene}
+      <table>
+        <caption class="sr-only">Pitot göstergesinin okuması</caption>
+        <tbody>
+          {#each pitotRows(pitotScene, input, result) as row (row.label)}
+            <tr class:row-dynamic={row.tone === 'dynamic'} class:row-mark={row.tone === 'mark'}>
+              <th scope="row">{row.label} <span class="symbol">{row.symbol}</span></th>
+              <td>{@render quantity(row.value)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      <p class="small muted">{pitotNote(pitotScene, input)}</p>
+    {:else}
     <table>
       <caption class="sr-only">Kesitlere göre hız ve basınç</caption>
       <thead>
@@ -490,6 +534,7 @@
         oranı d₂/d₁ = {formatNumber(result.diameterRatio, 2)}.
       {/if}
     </p>
+    {/if}
   </div>
 
   <SettledStatus text={summary} />
@@ -497,6 +542,10 @@
 
 <style>
   /* Ortak kurallar `shared/sim-view.css` içindedir; burada yalnızca bu görünüme özgü olanlar. */
+  .swatch--mark {
+    background: var(--c-mark);
+  }
+
   .swatch--static {
     background: linear-gradient(90deg, var(--c-static-deep), var(--c-static-pale));
   }
@@ -565,8 +614,14 @@
     color: var(--c-dynamic);
   }
 
+  .row-mark th,
+  .row-mark td {
+    color: var(--c-mark);
+  }
+
   .row-static .symbol,
-  .row-dynamic .symbol {
+  .row-dynamic .symbol,
+  .row-mark .symbol {
     color: inherit;
     opacity: 0.8;
   }

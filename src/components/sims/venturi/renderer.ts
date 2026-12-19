@@ -25,6 +25,7 @@ import {
   pointAt,
   pressureTicks,
 } from './meter';
+import { PITOT_SPEED_SCALE, arrowLane, drawAirStream, drawPitotGauge, streamLayout, type PitotScene } from './pitot';
 import { arrowLaneY, cutEdge, legReach, probePair, probeScale, probeY, type Span } from './probes';
 import { positionOf, type ChartScale } from './scale';
 
@@ -239,12 +240,20 @@ export class ParticleField {
     this.field.resize(count);
   }
 
-  advance(dtSeconds: number, input: VenturiInput): void {
-    this.field.advance(dtSeconds, input.v1 * SPEED_SCALE, flowProfile(input));
+  /** `speedScale`: m/s başına boru boyu/s; Pitot sayfasının hava hızları için daha küçüktür (`PITOT_SPEED_SCALE`). */
+  advance(dtSeconds: number, input: VenturiInput, speedScale = SPEED_SCALE): void {
+    this.field.advance(dtSeconds, input.v1 * speedScale, flowProfile(input));
   }
 
-  draw(ctx: CanvasRenderingContext2D, layout: Layout, input: VenturiInput, result: VenturiResult, theme: Theme): void {
-    this.field.draw(ctx, input.v1 * SPEED_SCALE, flowProfile(input), {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    layout: Layout,
+    input: VenturiInput,
+    result: VenturiResult,
+    theme: Theme,
+    speedScale = SPEED_SCALE,
+  ): void {
+    this.field.draw(ctx, input.v1 * speedScale, flowProfile(input), {
       toPx: (x) => xToPx(layout, x),
       centerY: layout.centerY,
       halfHeight: (x) => radiusAt(layout, x, input),
@@ -1340,6 +1349,11 @@ export interface Scene {
    * `probes`un önüne geçer (içerik doğrulayıcısı ikisini birlikte kabul etmez).
    */
   meter?: boolean;
+  /**
+   * Sayfa düzeyindeki seçenek: boru yerine duvarsız hava akımı, Pitot-statik sonda ve şerit gösterge
+   * (`pitot.ts`). Verilirse öbür seçeneklerin önüne geçer; sütunlar ve kesit numaraları çizilmez.
+   */
+  pitot?: PitotScene;
 }
 
 export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
@@ -1349,6 +1363,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const showElevation = scene.highlight === 'elevation';
   const highlight = showElevation ? null : scene.highlight;
   ctx.clearRect(0, 0, layout.width, layout.height);
+
+  if (scene.pitot) {
+    drawPitotScene(ctx, scene, scene.pitot);
+    return;
+  }
 
   const staticAlpha = highlight === null || highlight === 'static' ? 0.9 : DIM_ALPHA;
   const pipe = drawPipe(ctx, layout, input, result, theme, staticAlpha);
@@ -1375,4 +1394,20 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   drawStations(ctx, layout, theme, stationGap(layout, probes ? 'bottom' : 'top'));
   // Ölçme tüplü çizimde ve göstergede eksenin adı öbür yazılarla birlikte yerleşir.
   if (showElevation && !probes && !meter) drawAxisLabel(ctx, layout, theme);
+}
+
+/**
+ * Pitot sahnesi: boru yerine duvarsız hava akımı (parçacıklar ya da hız okları), üstünde sonda ve
+ * şerit gösterge. Vurgu bu çizimde hiçbir katmanı soluklaştırmaz: terimlerin sütunu yoktur.
+ */
+function drawPitotScene(ctx: CanvasRenderingContext2D, scene: Scene, pitot: PitotScene): void {
+  const { layout, input, result, theme } = scene;
+  const stream = streamLayout(layout);
+  const band = drawAirStream(ctx, stream, theme);
+  ctx.save();
+  ctx.clip(band);
+  if (scene.still) drawVelocityArrows(ctx, stream, input, result, theme, () => arrowLane(stream));
+  else scene.particles.draw(ctx, stream, input, result, theme, PITOT_SPEED_SCALE);
+  ctx.restore();
+  drawPitotGauge(ctx, layout, result, theme, pitot);
 }

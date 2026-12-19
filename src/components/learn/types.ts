@@ -103,6 +103,8 @@ export type SimViewOptions = {
   probes?: boolean;
   /** Venturi: sütunlar yerine girişe ve boğaza bağlı fark basınç göstergesi (venturimetre) */
   meter?: boolean;
+  /** Venturi: duvarsız hava akımında L biçimli Pitot-statik sonda ve deniz seviyesi için bölmelenmiş şerit gösterge */
+  pitot?: boolean;
 };
 
 export interface ChallengeConfig {

@@ -186,7 +186,9 @@ const sim = z.strictObject({
    * Sayfa düzeyindeki çizim seçenekleri. Simülasyonun bildirdiği seçenekler kabul edilir
    * (`SimDefinition.viewOptions`); verilmeyen seçenek kapalıdır, çizim bugünkü yoldan geçer.
    */
-  view: z.strictObject({ probes: z.boolean().optional(), meter: z.boolean().optional() }).optional(),
+  view: z
+    .strictObject({ probes: z.boolean().optional(), meter: z.boolean().optional(), pitot: z.boolean().optional() })
+    .optional(),
 });
 
 // ---------------------------------------------------------------- kavram
