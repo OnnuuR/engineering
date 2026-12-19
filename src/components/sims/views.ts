@@ -11,6 +11,7 @@ import type { StageBox } from './stage';
  * Görünümler dinamik içe aktarılır: kodu, o simülasyonu gösteren sayfa açılınca iner.
  */
 export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewProps> }>> = {
+  continuity: () => import('./continuity/ContinuityView.svelte'),
   hydrostatic: () => import('./hydrostatic/HydrostaticView.svelte'),
   venturi: () => import('./venturi/VenturiView.svelte'),
 };
@@ -20,6 +21,8 @@ export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewPro
  * görünüm inmeden yer tutucuyu aynı kutuyla çizer.
  */
 export const STAGES: Record<string, StageBox> = {
+  // Yazı bandı, en geniş orta bölüme göre boru ve kesit numaraları; telefonda sabit yükseklik.
+  continuity: { ratio: 0.45, min: 300, max: 400, compact: { ratio: 0.5, min: 300, max: 300 } },
   // Telefonda kesit sütunları ve boru sıkışmasın diye daha uzun bir oran.
   venturi: { ratio: 0.52, min: 300, max: 460, compact: { ratio: 0.8, min: 300, max: 460 } },
   // Telefonda sabit yükseklik: sıkışık düzenin etiketleri bu yükseklik için yerleştirilmiştir.
