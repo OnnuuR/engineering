@@ -5,7 +5,8 @@ import { isWithinTolerance, parseUserNumber } from '@/lib/format';
 import { formatById } from '@/lib/sim/display';
 import { HYDRO_BASE_AREA_M2 } from '@/lib/sim/hydrostatic.sim';
 import { getSim } from '@/lib/sim/registry';
-import type { SimDefinition, SimQuantities } from '@/lib/sim/types';
+import { evaluateConditions } from '@/lib/sim/conditions';
+import type { SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
 import { loadConcepts, loadMisconceptions, stringsIn, type ConceptEntry } from './support/content';
 import { ROOT } from './support/dist';
 
@@ -18,6 +19,7 @@ import { ROOT } from './support/dist';
 
 const BERNOULLI = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
 const HIDROSTATIK = 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure';
+const SUREKLILIK = 'me.fluid-mechanics.kinematics.continuity';
 
 const CONCEPTS = loadConcepts();
 const conceptOf = (canonicalId: string): ConceptEntry => {
@@ -113,6 +115,30 @@ describe('elle yazılmış metnin biçimi', () => {
     expect(dashed).toEqual([]);
   });
 
+  it('oran "saniyede" ile iki kez söylenmez ("saniyede 2 L/s", "saniyede {{q}}")', () => {
+    // L/s ve m/s zaten "saniyede"dir; ikisi yan yana bir profesörün kırmızı kalemle düzelteceği tekrardır.
+    // Canlı değerin birimi simülasyonun tanımından okunur. "saniyede 2 litre" doğrudur.
+    const rate = (unit: string | undefined) => unit !== undefined && /\/s$/.test(unit);
+    const twice = (text: string, sim: SimDefinition | null): string[] =>
+      [...text.matchAll(/(?:saniyede|her saniye)\s+(?:(\d+(?:,\d+)?\s*\S+)|\{\{\s*(\w+)\s*\}\}|<Canli id="(\w+)")/gu)]
+        .filter(([, value, token, tag]) =>
+          value !== undefined ? /\/s(?!\p{L})/u.test(value) : rate(sim?.quantities[(token ?? tag)!]?.unit),
+        )
+        .map(([match]) => match);
+    const found = [
+      ...CONCEPTS.flatMap((concept) => {
+        const sim = concept.data.sim ? simOf(concept) : null;
+        return [...stringsIn(concept.data), ...stringsIn(concept.cards), { at: 'body', text: concept.body }].flatMap(({ at, text }) =>
+          twice(text, sim).map((match) => `${concept.file} ${at}: ${match}`),
+        );
+      }),
+      ...loadMisconceptions().flatMap((entry) =>
+        stringsIn(entry.data).flatMap(({ at, text }) => twice(text, null).map((match) => `${entry.file} ${at}: ${match}`)),
+      ),
+    ];
+    expect(found).toEqual([]);
+  });
+
   it('simülasyonların, adaların ve şablonların öğrenciye yazdığı metinde uzun tire ve kısa tire yoktur', () => {
     // Uyarılar, ipuçları, etiketler ve tablo adları simülasyon tanımlarında, görünümlerinde, adalarda
     // ve sayfa şablonlarında yazılır; bir kısmı yalnızca tarayıcıda, bir durumda görünür.
@@ -144,6 +170,8 @@ describe('elle yazılmış metnin biçimi', () => {
 const LEDE: Readonly<Record<string, { forbidden: readonly string[]; asks: string }>> = {
   [BERNOULLI]: { forbidden: ['artar', 'azalır', 'değişmez', 'düşer'], asks: 'basıncına ne olur?' },
   [HIDROSTATIK]: { forbidden: ['ağırlı', 'miktar', 'şekl', 'şekil', 'yüksek', 'derin', 'kalın'], asks: 'aynı kısa bağıntı' },
+  // Doğru cevabın sözcükleri: debi aynı kalır, su hızlanır.
+  [SUREKLILIK]: { forbidden: ['aynı', 'eşit', 'değiş', 'korun', 'hızlan', 'dört'], asks: 'ne kadar su geçer' },
 };
 
 describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s', (_file, concept) => {
@@ -223,7 +251,8 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
  * Metindeki sabit sayılar: modelin bir durumda yazdıkları (`matched`) ve hiçbir durumda yazmadıkları
  * (`missing`). Sayının ardından birim geliyorsa aynı birimli büyüklüklerle, "N katı", "oranı N" ya da
  * "≈ N" ise birimsiz büyüklüklerle karşılaştırılır; metnin yazdığı basamağa yuvarlanmış değer eşit
- * olmalıdır ("yaklaşık 29 kN" = 29,43 kN). Birimsiz çıplak sayılar (ör. "1000 × 9,81 × 6") ve sözle
+ * olmalıdır ("yaklaşık 29 kN" = 29,43 kN). "N litre", bir saniyede geçen hacimdir ("her saniye 2 litre"):
+ * L/s birimli büyüklüklerle karşılaştırılır; sayfalar litreyi yalnızca böyle yazar. Birimsiz çıplak sayılar (ör. "1000 × 9,81 × 6") ve sözle
  * yazılan kesirler ("üçte bir") taranmaz; sayfaya özgü olanlar aşağıda elle sınanır. `EXCEPTIONS`
  * taranmayan sayıları adıyla verir; onlar `matched`a yazılır. `matched` taramanın boş geçmediğini
  * gösterir: bağ karakteri ya da birim listesi değişip kalıp hiçbir sayıyı tutmazsa `missing` de boş kalırdı.
@@ -243,6 +272,7 @@ function scanNumbers(
     'Pa',
     'kPa',
     'MPa',
+    'litre',
   ].sort((a, b) => b.length - a.length);
   const escaped = units.map((unit) => unit.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|');
   const withUnit = new RegExp(`(\\d+(?:,\\d+)?)\\u202f(${escaped})(?!\\p{L})`, 'gu');
@@ -260,6 +290,7 @@ function scanNumbers(
         if (typeof raw !== 'number' || meta.kind === 'flag') return false;
         if (unit === undefined) return meta.unit === undefined && round(raw, digits) === value;
         if (meta.kind === 'pressure') return unit in toPascal && round(raw / toPascal[unit]!, digits) === value;
+        if (unit === 'litre') return meta.unit === 'L/s' && round(raw, digits) === value;
         return meta.unit === unit && round(raw, digits) === value;
       }),
     );
@@ -287,6 +318,9 @@ const EXCEPTIONS: ReadonlyArray<{ where: string; token: string; why: string }> =
     token: '2 katı',
     why: 'Üst bölümün kesitinin tabana oranı (A₂/A₁); simülasyon bunu büyüklük olarak yazmaz. Aşağıda elle sınanır.',
   },
+  // Kapının iki yanlış seçeneği iki yanlış kuralın sayısıdır; model onları yazmaz. Aşağıda elle sınanır.
+  { where: `${SUREKLILIK} predict.options[0].label`, token: '0,5 litre', why: 'Debi alanla küçülseydi: 2 × 5/20.' },
+  { where: `${SUREKLILIK} predict.options[2].label`, token: '8 litre', why: 'Debi hızla büyüseydi: 2 × 4.' },
 ];
 
 describe('sayfaya özgü iddialar', () => {
@@ -361,6 +395,103 @@ describe('sayfaya özgü iddialar', () => {
     const item = conceptOf(HIDROSTATIK).cards.quiz.find((entry) => entry.id === 'q3');
     if (item?.type !== 'numeric' || !('value' in item.answer)) throw new Error('q3 sabit değerli sayısal madde olmalı');
     for (const raw of ['4', '3,9']) expect(isWithinTolerance(parseUserNumber(raw)!, item.answer.value, item.tolerance), raw).toBe(true);
+  });
+
+  it('Süreklilik: kapının üç seçeneği üç kuralın sayısıdır; açıklamalar nedeni söyler', () => {
+    const concept = conceptOf(SUREKLILIK);
+    const sim = simOf(concept);
+    const config = concept.data.sim!;
+    const shown = sim.solve(sim.normalize({ [config.demo!.param]: config.demo!.to }, sim.normalize(config.defaults)));
+    // Soru gösterinin vardığı boruyu anlatır: 20 cm²'den 5 cm²'ye, girişte 2 L/s.
+    expect([shown.a1, shown.a2, shown.q]).toEqual([20, 5, 2]);
+    const { predict } = concept.data;
+    const label = (id: string) => squash(predict.options.find((option) => option.id === id)!.label);
+    // Debi alanla küçülseydi 2 × 5/20; korunursa A₂·v₂; hızla büyüseydi 2 × v₂/v₁.
+    const litres = (value: number) => `${String(value).replace('.', ',')} litre`;
+    expect(label('az')).toBe(litres(((shown.q as number) * (shown.a2 as number)) / (shown.a1 as number)));
+    expect(label('ayni')).toBe(litres(Math.round((shown.q2 as number) * 1e9) / 1e9));
+    expect(label('cok')).toBe(litres((shown.q as number) * (shown.velRatio as number)));
+    expect(predict.options.find((option) => option.correct)?.id).toBe('ayni');
+    // "litre" bir saniyede geçen hacim olarak taranır: doğru seçenek modelle tutar, ötekiler istisnadır.
+    const scan = (index: number) =>
+      scanNumbers(sim, [shown], predict.options[index]!.label, `${SUREKLILIK} predict.options[${index}].label`);
+    expect([0, 1, 2].map(scan)).toEqual([
+      { matched: ['0,5 litre'], missing: [] },
+      { matched: ['2 litre'], missing: [] },
+      { matched: ['8 litre'], missing: [] },
+    ]);
+    // Açıklama sonucu yinelemez, nedenini verir: su birikemez ve sıkışmaz (az, aynı); hız dört kat, kesit
+    // dörtte bir, çarpım değişmez (çok).
+    const feedback = (id: string) => squash(predict.options.find((option) => option.id === id)!.feedback);
+    for (const id of ['az', 'ayni']) expect(feedback(id), id).toMatch(/birikemez ve sıkışmaz.*dört kat/);
+    expect(feedback('cok')).toMatch(/dört kat hızlı.*dörtte bire.*çarpımı\s+değişmez/);
+  });
+
+  it('Süreklilik: çekirdekte basınç ve çap yoktur; hazır ayar adları Bernoulli ile ortak değildir', () => {
+    const concept = conceptOf(SUREKLILIK);
+    const { data, cards } = concept;
+    const core = [
+      data.hook,
+      ...stringsIn(data.predict).map((entry) => entry.text),
+      ...stringsIn(data.sim!.challenges).map((entry) => entry.text),
+      ...stringsIn(data.sim!.presets).map((entry) => entry.text),
+      data.formulas[0]!.label,
+      data.formulas[0]!.note ?? '',
+      bodyProse(concept.body),
+      ...stringsIn(cards.quiz).map((entry) => entry.text),
+      ...stringsIn(cards.sticky).map((entry) => entry.text),
+      cards.selfExplainPrompt,
+    ].join('\n');
+    expect(core).not.toMatch(/basın|Pa\b|Bernoulli|(?<!\p{L})çap/u);
+    // Çap derinleşte tek yerde geçer: alan çapın karesiyle büyür.
+    const diameter = stringsIn(data).filter((entry) => /(?<!\p{L})çap/u.test(entry.text));
+    expect(diameter.map((entry) => entry.at)).toEqual([expect.stringMatching(/^applications\[\d\]\.description$/)]);
+    expect(data.formulas.filter((formula) => !formula.depth).map((formula) => formula.id)).toEqual(['continuity']);
+    const bernoulli = conceptOf(BERNOULLI).data.sim!.presets;
+    for (const preset of data.sim!.presets) {
+      expect(bernoulli.map((other) => other.label), preset.label).not.toContain(preset.label);
+      expect(bernoulli.map((other) => other.id), preset.id).not.toContain(preset.id);
+    }
+  });
+
+  it('Süreklilik: hazır ayarlar ve gösteri hiçbir görevin hedefinde durmaz; hedefler kaydırıcı adımlarındadır', () => {
+    const concept = conceptOf(SUREKLILIK);
+    const sim = simOf(concept);
+    const config = concept.data.sim!;
+    const defaults = sim.normalize(config.defaults);
+    const holds = (params: SimParams, challenge: (typeof config.challenges)[number]) =>
+      evaluateConditions(challenge.conditions, { ...params, ...sim.solve(params) });
+    const states = [
+      defaults,
+      sim.normalize({ [config.demo!.param]: config.demo!.to }, defaults),
+      ...config.presets.map((preset) => sim.normalize(preset.values, defaults)),
+    ];
+    for (const challenge of config.challenges) {
+      for (const state of states) expect(holds(state, challenge), `${challenge.id} ${JSON.stringify(state)}`).toBe(false);
+    }
+    // Her görev suda kaydırıcıların adımlarıyla tam bir noktada tamamlanır.
+    const sweep = (id: string) => {
+      const { min, max, step } = sim.range(id, defaults);
+      return Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round((min + i * step) * 1e6) / 1e6);
+    };
+    const reached = (challenge: (typeof config.challenges)[number]) =>
+      sweep('q').flatMap((q) => sweep('a2').map((a2) => ({ ...defaults, q, a2 }))).filter((state) => holds(state, challenge));
+    const [twice, bucket] = config.challenges;
+    expect(new Set(reached(twice!).map((state) => state.a2))).toEqual(new Set([10]));
+    expect(reached(bucket!).map((state) => [state.q, state.a2])).toEqual([[2.5, 12.5]]);
+    // Kova görevinin onayı debiyi işe, hızı kesite bağlar.
+    expect(squash(bucket!.success)).toContain('Debiyi iş belirler, hızı kesit');
+    expect(squash(bucket!.goal)).toContain('10 litrelik kova 4 saniyede dolsun');
+  });
+
+  it('Süreklilik: yazım düzeltmeleri: çeperde hız sıfırdır, kolu olmayan boru', () => {
+    const concept = conceptOf(SUREKLILIK);
+    const text = [...stringsIn(concept.data), ...stringsIn(concept.cards)].map((entry) => squash(entry.text)).join('\n');
+    const misconceptions = concept.misconceptions.flatMap((entry) => stringsIn(entry.data)).map((entry) => entry.text);
+    const all = [text, bodyProse(concept.body), ...misconceptions].join('\n');
+    expect(all).toContain('Çeperde hız sıfırdır');
+    expect(all).not.toMatch(/neredeyse durur|kolsuz/u);
+    expect(all).toMatch(/kolu olmayan/u);
   });
 
   it('Bernoulli: alıntılanan tam cümle büyük harfle başlar, noktası tırnağın içindedir; hızlanan sudur', () => {

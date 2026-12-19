@@ -118,6 +118,13 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     const kinds = (selector: string, name: string) =>
       [...new Set(html().all(selector).map((node) => attr(node, name)))].sort();
     const terms = kinds('#formul .katex [data-hl]', 'data-hl');
+    // Simülasyonu hiçbir terimi çizemeyen sayfada (Süreklilik: basınç yok, `highlights: []`) formülde renkli
+    // terim de düğme de yoktur. Terim bildiren simülasyonun sayfasında tarama boş geçemez.
+    if (getSim(concept.data.sim?.component ?? '').highlights.length === 0) {
+      expect(terms).toEqual([]);
+      expect(html().all('#formul button[data-hl-toggle], #formul .hl-toggles')).toEqual([]);
+      return;
+    }
     expect(terms.length).toBeGreaterThan(0);
     expect(kinds('#formul button[data-hl-toggle]', 'data-hl-toggle')).toEqual(terms);
 
