@@ -82,8 +82,8 @@ formulas:
     label: Süreklilik denklemi
     latex: 'Q = A_1 v_1 = A_2 v_2'
     note: >-
-      Akış daimi, boru dolu ve şekli değişmiyor, iki kesit arasında kol yok, yoğunluk sabit (sıvılar).
-      v kesitteki ortalama hızdır; 1 L/s = 0,001 m³/s, 1 cm² = 0,0001 m².
+      Akış daimi, boru dolu ve şekli değişmiyor, iki kesit arasında kol yok, yoğunluk sabit (sıvılar;
+      Mach sayısı 0,3'ü aşan gazda değil). v kesitteki ortalama hızdır; 1 L/s = 0,001 m³/s, 1 cm² = 0,0001 m².
   - id: mass
     label: Kütlesel debi
     latex: '\dot m = \rho_1 A_1 v_1 = \rho_2 A_2 v_2'
@@ -99,7 +99,7 @@ formulas:
 
 assumptions:
   - Akış daimi (bir noktadaki hız zamanla değişmez); ya da boru dolu, şekli değişmiyor ve sıvı sıkışmıyor
-  - Yoğunluk sabit (sıvılar; gazlarda yalnızca Mach sayısı Ma < 0,3 iken)
+  - Yoğunluk sabit (sıvılar)
   - Boru dolu; iki kesit arasında kol ve sızıntı yok
   - v, kesite dik ortalama hızdır (v = Q/A); bir noktadaki hız kesit boyunca değişir
 
@@ -119,10 +119,10 @@ derivation:
 breaks:
   - condition: Gaz hızlı akıyorsa (Ma > 0,3)
     why: >-
-      Yoğunluk kesitten kesite belirgin biçimde değişir; aynı kalan A·v değil ρ·A·v'dir.
-      Simülasyonda "Sıkıştırılabilir hava" hazır ayarını seç: orta bölümde Ma ≈ 0,35 uyarısı çıkar.
-      Kayıpsız ve adyabatik sıkıştırılabilir akış hesabı orada 120 m/s yerine yaklaşık 128 m/s
-      verir; yoğunluk girişe göre yaklaşık %6,5 düşüktür.
+      Yoğunluk kesitten kesite belirgin biçimde değişir; aynı kalan A·v değil ρ·A·v'dir. Simülasyondaki
+      borudan girişte 60 L/s hava geçseydi sabit yoğunluk hesabı 5 cm²'lik orta bölümde 120 m/s
+      (Ma ≈ 0,35) verirdi. Kayıpsız ve adyabatik sıkıştırılabilir akış hesabı orada yaklaşık 128 m/s
+      verir; yoğunluk girişe göre yaklaşık %6,5 düşüktür. Simülasyon yalnızca suyu gösterir.
   - condition: Depo doluyor ya da boşalıyorsa
     why: >-
       Giren ve çıkan debi eşit olmak zorunda değildir; fark birikir. Depoya 2 L/s girip 0,5 L/s
@@ -187,10 +187,10 @@ worked:
       text: "v₁ = {{qSI}} ÷ {{a1SI}} = {{v1}}"
     - title: Orta bölümdeki hız
       latex: 'v_2 = \frac{Q}{A_2} = v_1\,\frac{A_1}{A_2}'
-      text: "v₂ = {{qSI}} ÷ {{a2SI}} = {{v2}}. Alan oranı A₁/A₂ = {{areaRatio}}; yoğunluk sabitken hız oranı v₂/v₁ da budur: {{velRatio}}."
+      text: "v₂ = {{qSI}} ÷ {{a2SI}} = {{v2}}. Alan oranı A₁/A₂ = {{areaRatio}}, hız oranı v₂/v₁ = {{velRatio}}: ikisi aynıdır."
     - title: "Kontrol: debi ve kütlesel debi"
       latex: '\dot m = \rho\,Q'
-      text: "Yoğunluk sabitken orta bölümde A₂·v₂ = {{q2}} olur, girişteki debiyle aynı. Her akışkanda her kesitte aynı kalan kütlesel debidir: ṁ = {{rho}} × {{qSI}} = {{mdot}}."
+      text: "Orta bölümde A₂·v₂ = {{q2}}; yoğunluk sabit olduğu için girişteki debiyle aynı. Kütlesel debi ṁ = {{rho}} × {{qSI}} = {{mdot}}."
   faded:
     title: Sıra sende
     prompt: >-
@@ -224,6 +224,6 @@ version: 1
 
 Çizimdeki her gri dilim 0,2 litre sudur: kesit küçüldükçe dilim uzar ve incelir, büyüdükçe kısalır.
 
-Boru dolu, arada kol yok ve su sıkışmıyor: girişten bir litre girdiği anda öbür uçtan da bir litre çıkar, hiçbir yerde birikemez. Bu yüzden bir kesitten saniyede geçen hacim, yani **hacimsel debi**, her kesitte aynıdır: şu an <Canli id="q" />.<Uyarida> Havada bu ancak Mach sayısı 0,3'ün altındayken geçerlidir; şu an değil.</Uyarida> Debi, kesit alanı ile ortalama hızın çarpımıdır: $Q = A\,v$. Girişte kesit <Canli id="a1" />, hız <Canli id="v1" />; orta bölümde kesit <Canli id="a2" />, hız <Canli id="v2" />. Kesit kaçta bire inerse hız o kadar katına çıkar; çarpım değişmez.
+Boru dolu, arada kol yok ve su sıkışmıyor: girişten bir litre girdiği anda öbür uçtan da bir litre çıkar, hiçbir yerde birikemez. Bu yüzden bir kesitten saniyede geçen hacim, yani **hacimsel debi**, her kesitte aynıdır: şu an <Canli id="q" />. Debi, kesit alanı ile ortalama hızın çarpımıdır: $Q = A\,v$. Girişte kesit <Canli id="a1" />, hız <Canli id="v1" />; orta bölümde kesit <Canli id="a2" />, hız <Canli id="v2" />. Kesit kaçta bire inerse hız o kadar katına çıkar; çarpım değişmez.
 
 Hız debi değildir: $v = Q/A$. Aynı 1 L/s, 10 cm²'lik kesitten 1 m/s, 1 cm²'lik kesitten 10 m/s ile geçer. Debiyi değiştirirsen her kesitteki hız aynı oranda değişir.
