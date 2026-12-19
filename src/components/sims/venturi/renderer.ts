@@ -14,6 +14,17 @@ import type { TermKind } from '@/lib/sim/terms';
 import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
 import { ParticleField as SharedParticleField, mulberry32, type FlowProfile } from '../shared/particles';
 import { radiusAt, xToPx, type Layout } from './geometry';
+import {
+  angleOf,
+  flowTicks,
+  fractionOf,
+  lossFraction,
+  meterGeometry,
+  meterScale,
+  meterTexts,
+  pointAt,
+  pressureTicks,
+} from './meter';
 import { arrowLaneY, cutEdge, legReach, probePair, probeScale, probeY, type Span } from './probes';
 import { positionOf, type ChartScale } from './scale';
 
@@ -1069,6 +1080,137 @@ function drawProbesChart(
 }
 
 /**
+ * Sütunların yerine fark basınç göstergesi (`meter.ts`): borunun üstünde tek bir kadran, iki çeper
+ * deliğine (giriş +, boğaz −) iki ince boruyla bağlı. Geometri ve yazıların yeri `meter.ts`'te
+ * hesaplanır; burada yalnızca çizilir. Mavi öğeler (borular, iç bölmeler, Δp) statik basıncın farkıdır,
+ * turuncu öğeler (debi, kesikli ibre) hızındır; vurgu öbürünü soluklaştırır. Kırmızı işaret kalıcı kayıptır.
+ */
+function drawMeterChart(
+  ctx: CanvasRenderingContext2D,
+  layout: Layout,
+  input: VenturiInput,
+  result: VenturiResult,
+  theme: Theme,
+  highlight: Highlight,
+  showElevation: boolean,
+): void {
+  const g = meterGeometry(layout, input);
+  const scale = meterScale(input);
+  const alphaOf = (kind: Exclude<Highlight, null>) => (highlight === null || highlight === kind ? 1 : DIM_ALPHA);
+  const { cx, cy, r } = g;
+  const at = (fraction: number, radius: number) => pointAt(g, angleOf(fraction), radius);
+  const radial = (fraction: number, from: number, to: number) => {
+    const [x0, y0] = at(fraction, from);
+    const [x1, y1] = at(fraction, to);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  };
+
+  // İnce borular: delikten yukarı, dirsekten göstergenin altına.
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  g.taps.forEach((tap, i) => {
+    const port = g.ports[i] as number;
+    ctx.beginPath();
+    ctx.moveTo(tap.x, tap.y);
+    ctx.lineTo(tap.x, g.elbowY);
+    ctx.lineTo(port, g.elbowY);
+    ctx.lineTo(port, g.bodyBottom);
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = theme.text;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.globalAlpha = alphaOf('static');
+    ctx.strokeStyle = theme.staticColor;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // Gövde
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = theme.surface;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = theme.muted;
+  ctx.stroke();
+
+  // İç halka: Δp bölmeleri, doğrusal
+  ctx.globalAlpha = alphaOf('static');
+  ctx.strokeStyle = theme.staticColor;
+  for (const tick of pressureTicks(scale)) {
+    ctx.lineWidth = tick.major ? 2 : 1;
+    radial(tick.fraction, r - 4, r - (tick.major ? 13 : 8));
+  }
+
+  // Dış halka: debi bölmeleri, kare yasasıyla
+  ctx.globalAlpha = alphaOf('dynamic');
+  ctx.strokeStyle = theme.dynamic;
+  ctx.lineWidth = 2;
+  for (const tick of flowTicks(scale, input)) radial(tick.fraction, r + 1, r + 7);
+  ctx.globalAlpha = 1;
+
+  // Yazılar (okumalar dahil); yerleri ve çakışma denetimi `meterTexts`te.
+  const measure = (text: string, size: number, weight: number) => {
+    ctx.font = `${weight} ${size}px ${FONT}`;
+    return ctx.measureText(text).width;
+  };
+  const ink = { staticColor: 'static', dynamic: 'dynamic' } as const;
+  for (const text of meterTexts(layout, input, result, measure, showElevation ? AXIS_LABELS : [])) {
+    ctx.font = `${text.weight} ${text.size}px ${FONT}`;
+    ctx.fillStyle = theme[text.ink];
+    ctx.globalAlpha = text.ink === 'staticColor' || text.ink === 'dynamic' ? alphaOf(ink[text.ink]) : 1;
+    ctx.textAlign = text.align;
+    ctx.textBaseline = text.baseline;
+    haloText(ctx, text.text, text.x, text.y, text.maxWidth);
+  }
+  ctx.globalAlpha = 1;
+
+  // Kalıcı kayıp: aynı Δp ölçeğinde, halkanın üstünde kısa kırmızı bir işaret
+  const loss = lossFraction(result, scale);
+  if (loss !== null) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = CASING;
+    ctx.lineWidth = 6;
+    radial(loss, r - 2, r - 17);
+    ctx.strokeStyle = theme.bad;
+    ctx.lineWidth = 3.5;
+    radial(loss, r - 2, r - 17);
+    ctx.restore();
+  }
+
+  // Yarım debinin ibresi (kesikli): Δp/4
+  ctx.save();
+  ctx.globalAlpha = alphaOf('dynamic');
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = theme.dynamic;
+  ctx.lineWidth = 2;
+  radial(fractionOf(result.deltaP / 4, scale), 0, g.half);
+  ctx.restore();
+
+  // İbre
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = CASING;
+  ctx.lineWidth = 6;
+  const needle = fractionOf(result.deltaP, scale);
+  radial(needle, 0, g.needle);
+  ctx.strokeStyle = theme.text;
+  ctx.lineWidth = 3;
+  radial(needle, 0, g.needle);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fillStyle = theme.text;
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
  * Kesitlerin numarası ve adı, borunun altında. `gap` borunun alt duvarından uzaklıktır; ölçme
  * tüplü çizimde tutamaç alt duvarda durduğu için daha büyüktür (`stationGap`).
  */
@@ -1197,6 +1339,11 @@ export interface Scene {
    * Verilmezse ya da `false` ise çizim sütunludur; ölçek ve kademe yalnızca o zaman kullanılır.
    */
   probes?: boolean;
+  /**
+   * Sayfa düzeyindeki seçenek: sütunların yerine fark basınç göstergesi (`meter.ts`). Verilirse
+   * `probes`un önüne geçer (içerik doğrulayıcısı ikisini birlikte kabul etmez).
+   */
+  meter?: boolean;
 }
 
 export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
@@ -1214,7 +1361,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.clip(pipe);
   if (showElevation) drawAxis(ctx, layout, theme);
   ctx.globalAlpha = highlight === null || highlight === 'dynamic' ? 1 : DIM_ALPHA;
-  const probes = scene.probes === true;
+  const meter = scene.meter === true;
+  const probes = !meter && scene.probes === true;
   if (scene.still) {
     const lane = probes ? (station: number) => arrowLaneY(layout, input, station) : undefined;
     drawVelocityArrows(ctx, layout, input, result, theme, lane);
@@ -1225,9 +1373,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   if (result.cavitating) drawBubbles(ctx, layout, input, scene.still ? 0 : scene.timeSeconds);
   ctx.restore();
 
-  if (probes) drawProbesChart(ctx, layout, input, result, theme, highlight, showElevation);
+  if (meter) drawMeterChart(ctx, layout, input, result, theme, highlight, showElevation);
+  else if (probes) drawProbesChart(ctx, layout, input, result, theme, highlight, showElevation);
   else drawChart(ctx, layout, input, result, theme, highlight, scene.scale, scene.zoom);
   drawStations(ctx, layout, theme, stationGap(layout, probes ? 'bottom' : 'top'));
-  // Ölçme tüplü çizimde eksenin adı öbür yazılarla birlikte yerleşir (`drawProbesChart`).
-  if (showElevation && !probes) drawAxisLabel(ctx, layout, theme);
+  // Ölçme tüplü çizimde ve göstergede eksenin adı öbür yazılarla birlikte yerleşir.
+  if (showElevation && !probes && !meter) drawAxisLabel(ctx, layout, theme);
 }
