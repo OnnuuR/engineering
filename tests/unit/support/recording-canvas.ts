@@ -135,6 +135,10 @@ class RecordingContext {
     this.path.push([x - radius, y - radius], [x + radius, y + radius]);
   }
 
+  rect(x: number, y: number, width: number, height: number): void {
+    this.path.push([x, y], [x + width, y + height]);
+  }
+
   roundRect(x: number, y: number, width: number, height: number): void {
     this.path.push([x, y], [x + width, y + height]);
   }
@@ -194,9 +198,10 @@ class RecordingContext {
 
   strokeText(): void {}
 
-  fillText(text: string, x: number, y: number): void {
+  /** `maxWidth` verilirse tuval gibi metni o genişliğe sıkıştırır. */
+  fillText(text: string, x: number, y: number, maxWidth?: number): void {
     const size = this.fontPx;
-    const { width } = this.measureText(text);
+    const width = Math.min(this.measureText(text).width, maxWidth ?? Infinity);
     const left = this.textAlign === 'right' ? x - width : this.textAlign === 'center' ? x - width / 2 : x;
     const top = this.textBaseline === 'bottom' ? y - size : this.textBaseline === 'top' ? y : y - size / 2;
     this.recording.texts.push({
