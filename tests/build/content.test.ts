@@ -774,7 +774,7 @@ describe('sayfaya özgü iddialar', () => {
     const { min, max, step } = sim.range('v1', defaults);
     const speeds = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round((min + i * step) * 1e6) / 1e6);
     const starts = [defaults, ...config.presets.map((preset) => sim.normalize(preset.values, defaults))];
-    const lines = [...new Map(starts.map((params) => [`${params.p1}/${params.loss}`, { p1: params.p1, loss: params.loss }])).values()];
+    const lines = [...new Map(starts.map((params) => [`${params.p1}/${params.loss}`, { p1: Number(params.p1), loss: params.loss === true }])).values()];
     const states = lines.flatMap((line) => speeds.map((v1) => ({ ...defaults, ...line, v1 })));
     const solve = (params: SimParams) => sim.solve(params) as Record<string, number>;
     const full = meterScale(toVenturiInput(parseVenturiParams(defaults))).full;
@@ -892,7 +892,7 @@ describe('sayfaya özgü iddialar', () => {
     expect(squash(twice!.goal)).toBe('Gösterge farkını iki katına çıkar: yaklaşık 60 kPa.');
     const target = 2 * start.deltaP!;
     expect(target).toBe(60000);
-    const bounds = twice!.conditions.map((condition) => ('value' in condition ? condition.value : NaN));
+    const bounds = twice!.conditions.map((condition) => Number('value' in condition ? condition.value : NaN));
     expect(bounds).toEqual([55000, 65000]);
     expect((bounds[0]! + bounds[1]!) / 2).toBe(target);
     expect(squash(twice!.hint ?? '')).toBe(`Debi √2 ≈ ${Math.SQRT2.toFixed(2).replace('.', ',')} katına çıkmalı.`);
@@ -911,7 +911,7 @@ describe('sayfaya özgü iddialar', () => {
     const largest = solve({ ...defaults, v1: speeds.at(-1)! }).q!;
     expect(largest).toBeCloseTo(30, 9);
     expect(squash(small!.goal)).toBe(`Debiyi en büyük değerin yaklaşık onda birine indir: Q ≈ ${largest / 10} L/s.`);
-    expect(small!.conditions.map((condition) => ('value' in condition ? condition.value : NaN))).toEqual([2.5, 3.5]);
+    expect(small!.conditions.map((condition) => Number('value' in condition ? condition.value : NaN))).toEqual([2.5, 3.5]);
     expect(squash(small!.hint ?? '')).toBe(`Q = A₁v₁ ve A₁ = ${start.a1} cm².`);
     // Onay: debi en büyüğün onda biri dolayında (%8-12), fark tam ölçeğin yaklaşık yüzde biri (%0,5-1,5).
     expect(squash(small!.success)).toContain('Debi en büyüğün onda biri dolayında, fark ise tam ölçeğin yaklaşık yüzde biri');
@@ -999,7 +999,7 @@ describe('sayfaya özgü iddialar', () => {
     const doubled = sim.normalize(line.values, defaults);
     expect([defaults.p1, doubled.p1]).toEqual([200000, 400000]);
     expect(choice('q2').prompt).toContain(`hattın basıncı ${Number(defaults.p1) / 1e5} bar'dan ${Number(doubled.p1) / 1e5} bar'a çıkıyor`);
-    expect(solve({ ...doubled, v1: defaults.v1 }).deltaP).toBe(solve(defaults).deltaP);
+    expect(solve({ ...doubled, v1: Number(defaults.v1) }).deltaP).toBe(solve(defaults).deltaP);
     expect(choice('q2').correct).toBe('a');
     expect(choice('q2').labels[0]).toBe('Değişmez');
     // q3: 120 kPa gösterinin farkı; kayıplı ölçerde çıkış girişten farkın küçük bir kesri (%10) kadar düşük.
