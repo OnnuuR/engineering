@@ -41,7 +41,7 @@ Testlerin çoğu tarayıcı gerektirmeyen bir şeyi tarayıcıda sınıyordu: de
 - **`CONCEPTS`i içerik koleksiyonundan üretmek.** Fikstürün testlerin bilmesi gereken yanları (kapının cevabı, kaydırıcı adları, quizin çözümü) içerikten çıkarılabilir, ama iki sayfayla ortak biçim belli değildir. Üçüncü sayfa yazılana dek ertelendi.
 - **Kalan tuval testlerini birim testine çevirmek.** Hayır: tuvaldeki yazıların çakışmadığını ve sığdığını gerçek yazı tipinin ölçüleriyle sınarlar; sahte tuval bunu ölçemez.
 - **CI'da Playwright tarayıcısını önbelleğe almak.** Hayır: kazanç parça başına 5 ile 10 s'dir ve `--with-deps` yine apt ister.
-- **PR'da yalnızca değişen sayfanın testlerini seçmek.** Şimdilik hayır; bir sonraki kaldıraçtır. Sayfa başına testler doğrusal büyür (sayfa başına 8 test, yaklaşık bir dakikalık test süresi); 60 sayfa civarında iki parça ve 10 dakikalık sınır bu büyümeyi taşımaz. O noktaya varmadan önce sayfa başına testler, PR'da yalnızca farkın dokunduğu sayfalar için, ana dalda hepsi için koşacak biçimde seçilmelidir.
+- **PR'da yalnızca değişen sayfanın testlerini seçmek.** Şimdilik hayır; bir sonraki kaldıraçtır. Sayfa başına testler doğrusal büyür (sayfa başına 8 test, yaklaşık bir dakikalık test süresi); 60 sayfa civarında iki parça ve 10 dakikalık sınır bu büyümeyi taşımaz. O noktaya varmadan önce sayfa başına testler, PR'da yalnızca farkın dokunduğu sayfalar için, ana dalda hepsi için koşacak biçimde seçilmelidir. Sonradan: son CI ölçümüyle ve parça başına 240 s kuralıyla eşik 19. sayfadır; 60 sayfa iş sınırının ölçütüydü (ADR-0006, "Analiz").
 - **Derlemeyi parçalar arasında paylaşmak.** Derleme saniyeler sürer; çıktıyı yükleyip indirmek aynı süreyi alır ve parçaları denetim işinin ardına bağlardı.
 
 ## Kabul edilen kayıplar

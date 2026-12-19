@@ -85,6 +85,27 @@ Toplamlar: şablon/site 164, sayfa (üretilen) 24 (sayfa başına 8), simülasyo
 - **Sayıları fikstürden okumak.** Fikstürü unutulan sayfa görünmez olurdu (yukarıda).
 - **Eski sayfaların spec dosyalarını sabitlere ölçü almak.** Bütçeden önce yazılmış dosyaların şişmanlığını her yeni sayfaya bütçe olarak tanırdı.
 
+## Analiz: büyüme ve sonraki kaldıraçlar
+
+Bu bölüm yalnızca analizdir; kod değişikliği yoktur.
+
+**Sayfa başına testlerden hangileri `tests/build`e inebilir?** Sekiz testin yedisi tarayıcıya bağlıdır ve kalır: axe yürüyüşü (canlanan adaların DOM'u, hesaplanan kontrast, kapı ve quiz durumları), iki ekran boyunda klavye odağı (yapışkan çubukların gerçek yüksekliği, odaklanınca kaydırma), %200 yazıda 320 ve 360 px taşması ile simülasyon açıkken geniş metin aralığı (gerçek yazı tipiyle yerleşim), ayrılan yükseklik süpürmesi (canlanan adanın ölçülen boyu). İnebilecek tek aday fikstür denetimidir (`support/concepts.spec.ts`), o da yarısıyla: başlık, konu bağlantısı, kapının iki cevabı, quiz maddesi sayısı, "Sıra sende" alanı sayısı ve kart sayısı içerik koleksiyonundan ya da `dist/veri/kartlar.json`dan okunur; kaydırıcı adları, canlı değer ve quizin maddeleri ise istemcideki adaların ürettiği DOM'dadır (laboratuvar ve quiz `dist/` HTML'inde yoktur). Yol: fikstür verisini Playwright'sız bir modüle ayırmak (bugün `concepts.ts` `@playwright/test`i içe aktarır ve quiz çözümü gibi tarayıcı adımları taşır), içerik yarısını derleme testine yazmak, DOM yarısını sayfayı zaten açıp kapıyı geçen axe yürüyüşüne adım olarak eklemek. Kazanç sayfa başına 1 test (`SAYFA_BASINA` 8'den 7'ye, %12) ve tahminen sayfa başına 1 ile 2 s parça süresi (bir sayfa yüklemesi ve adaların yerleşmesi). `SIMS` üzerindeki iki test de tarayıcıda kalır: görünüm sözleşmesi canlanmış görünümün içindeki kaydırıcılara ve kilitliyken tutamacın yokluğuna, geniş ekran düzeni yerleşime bakar. Katman değiştirmeden sayıyı düşüren ayrı bir kaldıraç birleştirmedir (iki ekran boyundaki klavye odağı ve iki genişlikteki taşma birer teste, `expect.soft` ile; ADR-0004'teki gibi): sayfa başına 2 test daha az, ama süre aynı kalır. Sayfa başına maliyetin büyüğü tarayıcıdadır; bu katmandan beklenen kazanç küçüktür.
+
+**Büyüme tablosu.** Varsayım: yeni sayfalar var olan simülasyonları kullanır (her yeni simülasyon 5 test daha ekler) ve test süresi listelenen test sayısıyla doğrusal büyür. Ölçüm son CI koşusudur: 265 test, iki parçanın test adımları 157 s + 164 s = 321 s, yani test başına 1,21 s parça süresi; büyük parça toplamın %51'i. Parça sayısı, parça başına 240 s kuralıyla `⌈süre / 240⌉`dır.
+
+| Sayfa | Listelenen test | Bütçe (formül) | Test adımlarının toplamı | Gereken parça | Parça başına |
+| --- | --- | --- | --- | --- | --- |
+| 3 (bugün) | 265 | 270 | 321 s | 2 | 157-164 s |
+| 4 | 273 | 278 | 331 s | 2 | yaklaşık 166 s |
+| 10 | 321 | 326 | 389 s | 2 | yaklaşık 195 s |
+| 30 | 481 | 486 | 583 s | 3 | yaklaşık 194 s |
+| 60 | 721 | 726 | 873 s | 4 | yaklaşık 218 s |
+| 170 | 1601 | 1606 | 1939 s | 9 | yaklaşık 215 s |
+
+Parça eklemek duvar saatini 240 s civarında tutar, ama her parça kurulum, derleme ve tarayıcı için yaklaşık bir dakikalık sabit bedel öder (ADR-0004): 170 sayfada her PR dokuz parçayla yaklaşık 9 dakika sabit bedel ve 32 dakika test süresi harcar, değişmeyen sayfaların testlerinin neredeyse hepsi için. Sayfa başına testler ortalama testten ağırsa tablo iyimserdir: ADR-0004'teki ölçüm (sayfa başına 54-60 s test süresi, CI'dan yaklaşık 2,4 kat yavaş makinede, iki işçi) CI'a çevrilince sayfa başına yaklaşık 12 s parça süresi verir; tablodaki 8 × 1,21 = 9,7 s'den %25 fazla. O hesapla 170 sayfa 10 parça ister.
+
+**Değişen dosyaya göre test seçimi.** 19. sayfada zorunlu olur: o sayfada liste 393 teste, test adımlarının toplamı 476 s'ye çıkar ve parçalar testleri sayıca bölüp bugünkü dengesizliği (%51) korursa büyük parça 243 s ile 240 s kuralını aşar; o noktadan sonra eklenen her parça yalnızca PR'ın dokunmadığı sayfaların testlerini taşır, oysa PR'da yalnızca farkın dokunduğu sayfanın 8 testini (ana dalda hepsini) seçmek listeyi kalıcı olarak iki parçada tutar. Dengeli bölünmede eşik 20. sayfadır, sayfa başına testler yukarıdaki ağır hesapla ölçülürse 16. ile 17. sayfa; her yeni simülasyon (5 test) eşiği yaklaşık 0,6 sayfa öne çeker. ADR-0004'ün "60 sayfa civarı" tahmini, parça eklemeyi değil 10 dakikalık iş sınırını ölçüt alıyordu; 240 s kuralı daha erken bağlar.
+
 ## Sonuçlar
 
 - `pnpm test:budget` bugün `TABAN 231 + SIM_BASINA 5 × 3 simülasyon + SAYFA_BASINA 8 × 3 sayfa = 270` yazar; liste 265, pay 5. Var olan simülasyonu kullanan dördüncü sayfa bütçeyi 278'e, listeyi 273'e taşır; pay aynı kalır.
