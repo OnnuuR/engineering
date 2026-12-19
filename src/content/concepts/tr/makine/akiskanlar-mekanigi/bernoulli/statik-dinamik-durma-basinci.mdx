@@ -85,8 +85,9 @@ sim:
         - { quantity: p2, op: gte, value: -2500 }
         - { quantity: p2, op: lte, value: 2500 }
       success: >-
-        Boğazda p₂ ≈ 0: sol tüpte su atmosfer çizgisine kadar indi. Sağ tüpteki suyun neredeyse tamamı
-        turuncu: durma basıncının neredeyse hepsi artık dinamik basınç.
+        Boğazda p₂ ≈ 0: sol tüpteki su atmosfer çizgisine indi; basınç çizginin altına inerse tüp boş
+        görünür. Sağ tüpte çizginin üstündeki suyun neredeyse tamamı turuncu: durma basıncının neredeyse
+        hepsi artık dinamik basınç.
 
 formulas:
   - id: stagnation
