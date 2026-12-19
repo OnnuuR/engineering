@@ -7,7 +7,7 @@ description: >-
   Statik, dinamik ve durma basıncı nedir, hangi tüp hangisini okur? Etkileşimli Venturi simülasyonu,
   çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
 hook: >-
-  Akan suyun basıncını iki tüple ölçebilirsin: biri çepere açılan küçük bir delikten bağlı, öbürünün
+  Akan suyun basıncını iki tüple ölçebilirsin: biri çepere açılan küçük bir deliğe bağlı, öbürünün
   ağzı akışa dönük. Hangisi neyi okur, aradaki fark sana ne söyler?
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: B
@@ -76,13 +76,15 @@ sim:
     - id: sol-tup-bos
       goal: "Boğazdaki sol tüpü boşalt: p₂ ≈ 0."
       short: p₂ ≈ 0
-      hint: "Girişte 2 m/s ile boğazı 10 cm²'ye daralt."
-      # `approx` sıfır çevresinde en çok 0,5 Pa tolerans verir; aralık iki eşitsizlikle yazılır.
+      hint: "Girişte 1 m/s ile boğazı 5 cm²'ye daralt."
+      # `approx` sıfır çevresinde en çok 0,5 Pa tolerans verir; aralık iki eşitsizlikle yazılır. Üst uç
+      # dardır: 1 kPa'da sol tüpteki su atmosfer çizgisinin en çok birkaç piksel üstündedir, tüp boş görünür.
       conditions:
         - { quantity: p2, op: gte, value: 0 }
-        - { quantity: p2, op: lte, value: 2500 }
+        - { quantity: p2, op: lte, value: 1000 }
       success: >-
-        Boğazda p₂ ≈ 0: sağ tüpteki suyun neredeyse tamamı turuncu. Durma basıncının en az %95'i artık dinamik basınçtır.
+        Boğazda p₂ ≈ 0: sol tüpte su atmosfer çizgisine indi, sağ tüpteki suyun neredeyse tamamı turuncu.
+        Durma basıncının en az %98'i artık dinamik basınçtır.
 
 formulas:
   - id: stagnation
@@ -158,7 +160,7 @@ worked:
       text: "½ × {{rho}} × ({{v1}})² = {{dyn1}}"
     - title: Akışa bakan tüpün okuduğu
       latex: 'p_0 = p_1 + \tfrac{1}{2}\rho v_1^2'
-      text: "p₀ = {{p1}} + {{dyn1}} = {{total}}"
+      text: "Akışa bakan tüp p₀ = {{total}} okur: çepere açılan deliğin okumasından {{dyn1}} fazla."
     - title: Geri dönüş
       latex: 'v_1 = \sqrt{2\,(p_0 - p_1)/\rho}'
       text: "İki okumanın farkı {{dyn1}}; buradan hız yeniden {{v1}} çıkar."
@@ -166,8 +168,8 @@ worked:
     title: Sıra sende
     prompt: >-
       Yatay bir su borusunun giriş kesiti 50 cm², boğazı 25 cm². Girişte su 2 m/s ile akıyor,
-      statik basınç 50 kPa (gösterge). Sürtünme yok. Boğazdaki hızı ve giriş ile boğazdaki
-      çeper tüpleri arasındaki su düzeyi farkını bul.
+      statik basınç 50 kPa (gösterge). Sürtünme yok. Boğazdaki hızı ve girişteki ile boğazdaki
+      sol tüpler (çepere açılan deliklere bağlı tüpler) arasındaki su düzeyi farkını bul.
     # Soru metni modelin çözdüğü boruyu anlatmalı: giriş kesiti modelde 50 cm² sabittir.
     given: { fluid: water, v1: 2, a2: 25, p1: 50000, loss: false }
     fields:
@@ -177,7 +179,7 @@ worked:
         quantity: v2
         hint: "Alan yarıya iniyor; hız kaç katına çıkar?"
       - id: dh
-        label: Giriş ve boğaz çeper tüpleri arasındaki su düzeyi farkı Δh
+        label: Girişteki ve boğazdaki sol tüpler arasındaki su düzeyi farkı Δh
         unit: m
         quantity: headDrop
         hint: "Δp = ½ρ(v₂² − v₁²), sonra Δh = Δp / (ρg), g = 9,81 m/s²."
@@ -192,7 +194,7 @@ updated: 2026-12-19
 version: 1
 ---
 
-Her kesitte iki tüp var. Soldaki, çepere açılan küçük bir delikten bağlı: su deliğin önünden akıp geçer. Bu tüp **statik basıncı** okur; girişte şu an <Canli id="p1" />. Boğaz daraldıkça su orada hızlanır (şu an <Canli id="v2" />) ve statik basınç düşer. Atmosferin altına inerse üstü açık tüp onu okuyamaz; sol tüp boş kalır.
+Her kesitte iki tüp var. Soldaki, çepere açılan küçük bir deliğe bağlı: su deliğin önünden akıp geçer. Bu tüp **statik basıncı** okur; girişte şu an <Canli id="p1" />. Boğaz daraldıkça su orada hızlanır (şu an <Canli id="v2" />) ve statik basınç düşer. Atmosferin altına inerse üstü açık tüp onu okuyamaz; sol tüp boş kalır.
 
 Sağdaki tüpün ağzı akışa dönük; ağzın önünde su durur. Hareketinin basınç karşılığı, **dinamik basınç** $\tfrac{1}{2}\rho v^2$, statik basınca eklenir. Bu tüp **durma basıncını** okur: $p_0 = p + \tfrac{1}{2}\rho v^2$, girişte şu an <Canli id="total" />. Kavitasyon uyarısı yokken sağdaki üç tüpte su aynı yüksekliktedir: sürtünme yoksa durma basıncı değişmez. Bu düzeyi gösteren kesikli çizginin adı Bernoulli sayfasında toplam basınçtı; yatay boruda ikisi aynı şeydir.
 

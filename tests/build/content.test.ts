@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isWithinTolerance, parseUserNumber } from '@/lib/format';
 import { formatById } from '@/lib/sim/display';
+import { G } from '@/lib/physics/constants';
 import { HYDRO_BASE_AREA_M2 } from '@/lib/sim/hydrostatic.sim';
 import { getSim } from '@/lib/sim/registry';
 import { evaluateConditions } from '@/lib/sim/conditions';
@@ -541,7 +542,11 @@ describe('sayfaya özgü iddialar', () => {
     ];
     // Çeper deliği "paralel" ya da "dik" diye anlatılmaz; "su önünden akıp geçer" biçimi çekirdekte durur.
     expect(all.filter((text) => /(?<!\p{L})(?:paralel|dik)(?!\p{L})/iu.test(text))).toEqual([]);
-    expect(squash(bodyProse(concept.body))).toContain('çepere açılan küçük bir delikten bağlı: su deliğin önünden akıp geçer');
+    expect(squash(bodyProse(concept.body))).toContain('çepere açılan küçük bir deliğe bağlı: su deliğin önünden akıp geçer');
+    // "Bağlı" yönelme durumu ister: "delikten bağlı" yazılmaz.
+    expect(all.filter((text) => /delikten bağlı/u.test(text))).toEqual([]);
+    // "Sıra sende" çizimin adlarını kullanır (sol tüp); sayfada geçmeyen "çeper tüpü" terimi yoktur.
+    expect(all.filter((text) => /çeper tüp/iu.test(text))).toEqual([]);
     // "Piyezometre" yalnızca "üstü açık tüp" ile birlikte geçer; dinamik basıncı okuyan ölçer yok denmez.
     const piezometer = all.filter((text) => /piyezometre/iu.test(text));
     expect(piezometer.length).toBeGreaterThan(0);
@@ -601,20 +606,29 @@ describe('sayfaya özgü iddialar', () => {
       expect(['dyn2', 'v2'].map((id) => squash(formatById(sim, solved, id))), JSON.stringify(params)).toEqual(['18,0 kPa', '6,00 m/s']);
     }
     expect(squash(speed!.success)).toContain('Fark 18 kPa, hız 6 m/s.');
-    // İpucundaki örnek (girişte 3 m/s, boğaz 25 cm²) görevi tamamlar.
-    expect(holds({ ...defaults, v1: 3, a2: 25 }, speed!)).toBe(true);
-    // "Durma basıncının en az %95'i artık dinamik basınçtır": sol tüp neredeyse boş, p₂ ≥ 0.
+    // İpucundaki örnek görevi tamamlar: sayılar ipucu metninden okunur.
+    const hinted = (challenge: (typeof config.challenges)[number]) => {
+      const match = /girişte (\d+(?:,\d+)?) m\/s.*boğaz(?:ı)? (\d+(?:,\d+)?) cm²/iu.exec(squash(challenge.hint ?? ''));
+      if (!match) throw new Error(`${challenge.id}: ipucunda giriş hızı ve boğaz kesiti yok`);
+      const number = (text: string) => Number(text.replace(',', '.'));
+      return { ...defaults, v1: number(match[1]!), a2: number(match[2]!) };
+    };
+    expect(hinted(speed!)).toMatchObject({ v1: 3, a2: 25 });
+    expect(holds(hinted(speed!), speed!)).toBe(true);
+    // "Durma basıncının en az %98'i artık dinamik basınçtır": sol tüpte su atmosfer çizgisinde, 0 ≤ p₂ ≤ 1 kPa.
     const emptied = states.filter((params) => holds(params, empty!));
     expect(emptied.length).toBeGreaterThan(0);
     for (const params of emptied) {
       const solved = solve(params);
       expect(solved.p2, JSON.stringify(params)).toBeGreaterThanOrEqual(0);
-      expect(solved.dyn2! / solved.total!, JSON.stringify(params)).toBeGreaterThanOrEqual(0.95);
+      expect(solved.p2, JSON.stringify(params)).toBeLessThanOrEqual(1000);
+      expect(solved.dyn2! / solved.total!, JSON.stringify(params)).toBeGreaterThanOrEqual(0.98);
     }
-    expect(squash(empty!.success)).toContain("en az %95'i artık dinamik basınçtır");
-    // İpucundaki örnek: girişte 2 m/s, boğaz 10 cm² (p₂ = 2,0 kPa).
-    expect(holds({ ...defaults, v1: 2, a2: 10 }, empty!)).toBe(true);
-    expect(squash(formatById(sim, sim.solve({ ...defaults, a2: 10 }), 'p2'))).toBe('2,0 kPa');
+    expect(squash(empty!.success)).toContain("en az %98'i artık dinamik basınçtır");
+    // İpucundaki örnek: girişte 1 m/s, boğaz 5 cm² (p₂ = 0,5 kPa).
+    expect(hinted(empty!)).toMatchObject({ v1: 1, a2: 5 });
+    expect(holds(hinted(empty!), empty!)).toBe(true);
+    expect(squash(formatById(sim, sim.solve(hinted(empty!)), 'p2'))).toBe('500 Pa');
   });
 
   it('Üç basınç: çekirdek cümleleri ulaşılabilen her durumda doğrudur (düz boru, vakum ve kavitasyon dahil)', () => {
@@ -705,9 +719,23 @@ describe('sayfaya özgü iddialar', () => {
     const prompt = squash(faded.prompt);
     for (const text of ['giriş kesiti 50 cm²', 'boğazı 25 cm²', '2 m/s', 'statik basınç 50 kPa']) expect(prompt).toContain(text);
     expect(faded.fields.map((field) => squash(formatById(sim, solved, field.quantity)))).toEqual(['4,00 m/s', '0,61 m']);
-    // Akarsu kartı: 1 m/s akıntıda v²/2g ≈ 5,1 cm.
-    const river = concept.data.applications.find((entry) => entry.id === 'akarsu')!;
-    expect((1 / (2 * 9.81)).toFixed(3)).toBe('0.051');
-    expect(squash(river.description)).toContain('yaklaşık 5,1 cm');
+    // Quiz açıklamalarının aritmetiği: açıklamadaki her sayı yukarıda modelle sınanan değerdir.
+    const explanation = (item: string) => squash(cards.quiz.find((quiz) => quiz.id === item)!.explanation ?? '');
+    const kpa = (params: SimParams, id: string) => show(params, id).replace(/\s?kPa$/u, '');
+    expect(explanation('q1')).toContain(`${kpa(q1, 'total')} − ${kpa(q1, 'p1').replace(/,0$/u, '')} = ${show(q1, 'dyn1')}.`);
+    expect(explanation('q2')).toContain('v = √(2 × 2000 / 1000) = 2 m/s.');
+    expect(explanation('q3')).toContain(
+      `½ × 1000 × 4² = ${show(q3, 'dyn2').replace(',0', '')}, ${kpa(q3, 'p2').replace(/,0$/u, '')} + ${kpa(q3, 'dyn2').replace(/,0$/u, '')} = ${show(q3, 'total').replace(',0', '')}.`,
+    );
+    // "Sıra sende"nin ipucundaki g sitenin tek değeridir (`G`).
+    const gText = String(G).replace('.', ',');
+    expect(squash(faded.fields.find((field) => field.id === 'dh')!.hint ?? '')).toContain(`g = ${gText} m/s²`);
+    // Akarsu kartı: akıntı hızı cümleden okunur; v²/2g hem santimetre hem metre olarak tutar.
+    const river = squash(concept.data.applications.find((entry) => entry.id === 'akarsu')!.description);
+    const current = Number(/Akıntı (\d+(?:,\d+)?) m\/s ise/u.exec(river)?.[1]?.replace(',', '.'));
+    const rise = current ** 2 / (2 * G);
+    const decimal = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');
+    expect(river).toContain(`fark yaklaşık ${decimal(rise * 100, 1)} cm'dir`);
+    expect(river).toContain(`(${decimal(current, 0)}² / (2 × ${gText}) ≈ ${decimal(rise, 3)} m)`);
   });
 });
