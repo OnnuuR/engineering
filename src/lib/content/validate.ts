@@ -211,6 +211,9 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
    * gösteriden gelindiğine göre görünmeden değişirdi, bu yüzden verilmeli. Atlanan kontrol, verilen
    * değeri kırpabilir (akışkan hava iken 100 kPa giriş basıncı 2 kPa olur): verilen her değer, atlanan
    * kontrollerin her değerinde (bkz. `learnerStates`) kırpılmadan ve kaydırıcı adımında yüklenmeli.
+   * Izgara sınırının üstündeki yedek yol her aralığın yalnızca iki ucunu ve açılış değerini dener, yani
+   * kırpmanın atlanan kontrole tekdüze bağlı olduğunu varsayar; atlanan kontrolün kendi değeri ise
+   * hazır ayardan sonra yeniden denetlenmez.
    */
   const controls = new Set([...config.primary, ...config.secondary]);
   checkUnique('sim.presets', config.presets.map((p) => p.id), errors);
