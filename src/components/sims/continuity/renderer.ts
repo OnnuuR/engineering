@@ -16,6 +16,7 @@ import {
   flowProfile,
   handlePosition,
   sliceSpans,
+  stillFlowed,
   wallHalf,
   xToPx,
   type Layout,
@@ -617,7 +618,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.fillStyle = withAlpha(theme.text, PIPE_ALPHA);
   ctx.fill(pipe);
 
-  const polygons = slicePolygons(layout, a2, scene.flowed, scene.still);
+  // Durağan karede dilim sınırları sabit iki dilimin sınırlarına oturur (bkz. `stillFlowed`).
+  const polygons = slicePolygons(layout, a2, scene.still ? stillFlowed(scene.flowed) : scene.flowed, scene.still);
   const references = referenceSlices(layout, a2);
   ctx.save();
   ctx.clip(pipe);

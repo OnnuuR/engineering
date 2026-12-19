@@ -155,6 +155,17 @@ export function drawnFlow(v1: number): number {
 export const MARK_EVERY = 12;
 
 /**
+ * Durağan karede dilimlerin yeri: `flowed` en yakın tam dilim hacmine yuvarlanır. Sabit iki dilim
+ * (`referenceSlices`) akış başlamadan (`flowed` = 0) borudaki dilimlerdir; dilim sınırları her dilim
+ * hacminde aynı yere döndüğü için yuvarlanan sınırlar onların sınırlarıyla çakışır ve duraklatılan karede
+ * pembe dolgunun yanında yarım gri dilim kalmaz. Görünüm duraklatınca akan hacmi de buna oturtur, akış
+ * sürünce dilimler durduğu yerden devam eder.
+ */
+export function stillFlowed(flowed: number): number {
+  return Math.round(flowed / SLICE_VOLUME) * SLICE_VOLUME;
+}
+
+/**
  * Dilimlerin sınırları, hacim koordinatında (girişten o noktaya kadarki hacim, boyutsuz).
  * `flowed`, girişten o ana dek geçen hacimdir: sınırlar onunla birlikte ilerler. Her dilim
  * `SLICE_VOLUME` kadardır; `parity` iki tonu sırayla verir, `marked` her `MARK_EVERY` dilimden

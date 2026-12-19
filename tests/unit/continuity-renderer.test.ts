@@ -38,7 +38,7 @@ import {
   stillMarks,
   type Measure,
 } from '@/components/sims/continuity/renderer';
-import type { Box, Theme } from '@/components/sims/shared/canvas';
+import { withAlpha, type Box, type Theme } from '@/components/sims/shared/canvas';
 import { ParticleField } from '@/components/sims/shared/particles';
 import { COMPACT_STAGE_BELOW, stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
@@ -476,6 +476,31 @@ describe('işaretli dilim', () => {
         }
       }
     }
+  });
+
+  it('duraklatılan karede gri dilimlerin sınırları sabit dilimlerin sınırlarıdır: pembe dilimin içinde ya da hemen yanında gri sınır kalmaz', () => {
+    const separator = withAlpha(THEME.text, 0.45);
+    let checked = 0;
+    for (const layout of [PHONE, WIDE]) {
+      for (const a2 of [5, 12.5, 20, 33, 40]) {
+        for (const flowed of [0, 0.37, 1.234, 5 * SLICE_VOLUME + 0.01, 7.5 * SLICE_VOLUME, 11.6 * SLICE_VOLUME]) {
+          const where = `${layout.width} px, A₂ = ${a2}, akan hacim ${flowed}`;
+          const recording = draw(layout, { a2 }, true, flowed);
+          const lines = recording.shapes.find((s) => s.kind === 'stroke' && s.color === separator);
+          const xs = (lines?.points ?? []).filter((_, i) => i % 2 === 0).map(([x]) => x);
+          expect(xs.length, where).toBeGreaterThan(10);
+          for (const reference of referenceSlices(layout, a2)) {
+            const left = reference.points[0]?.[0] as number;
+            const right = reference.points[reference.points.length / 2 - 1]?.[0] as number;
+            // Sabit dilimin iki ucunda birer gri sınır vardır; arada ve ucun bir dilim boyundan yakınında yoktur.
+            for (const edge of [left, right]) expect(Math.min(...xs.map((x) => Math.abs(x - edge))), where).toBeLessThan(1e-6);
+            expect(xs.filter((x) => x > left + 1e-6 && x < right - 1e-6), where).toEqual([]);
+            checked += 1;
+          }
+        }
+      }
+    }
+    expect(checked).toBe(2 * 5 * 6 * 2);
   });
 });
 

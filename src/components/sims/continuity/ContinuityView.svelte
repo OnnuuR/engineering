@@ -9,7 +9,7 @@
   import { ParticleField } from '../shared/particles';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
-  import { computeLayout, draggedArea, drawnFlow, flowProfile, handlePosition, type Layout } from './geometry';
+  import { computeLayout, draggedArea, drawnFlow, flowProfile, handlePosition, stillFlowed, type Layout } from './geometry';
   import { LEGEND, drawScene, readTheme, type Theme } from './renderer';
   import '../shared/sim-view.css';
 
@@ -76,7 +76,7 @@
   // ------------------------------------------------------------ çizim döngüsü
   let theme: Theme | null = null;
   let particles: ParticleField | null = null;
-  /** Girişten geçen hacim (boyutsuz): dilimler bununla ilerler. Hareket azaltılmışsa sabit kalır. */
+  /** Girişten geçen hacim (boyutsuz): dilimler bununla ilerler. Hareket azaltılmışsa sıfırdır, duraklatılınca tam dilime oturur. */
   let flowed = 0;
   let dirty = true;
   let visible = true;
@@ -133,7 +133,9 @@
         particles.advance(dt, flow, flowProfile(params.a2));
         flowed += flow * dt;
       }
+      // Duraklatılınca dilimler sabit dilimlerin sınırlarına oturur; akış sürünce oradan devam eder.
       if (reducedMotion) flowed = 0;
+      else if (still) flowed = stillFlowed(flowed);
       drawScene(ctx, { layout, params, quantities, theme, particles, still, flowed });
       dirty = false;
       if (animate) frame = requestAnimationFrame(tick);
