@@ -36,7 +36,9 @@ import {
   sectionLineX,
   slicePolygons,
   stillMarks,
+  type MarkTag,
   type Measure,
+  type SlicePolygon,
 } from '@/components/sims/continuity/renderer';
 import { withAlpha, type Box, type Theme } from '@/components/sims/shared/canvas';
 import { ParticleField } from '@/components/sims/shared/particles';
@@ -680,6 +682,28 @@ describe('sabit iki dilim', () => {
     expect(tagsIn(moving).length).toBeLessThan(2);
     const still = draw(layout, { a2 }, true, 0, charWidth);
     expect(markFills(still)).toHaveLength(2);
+  });
+
+  it('etiket öteki etikete binmez: aynı dilimin iki etiketi ya yan yana kayar ya da ikincisi düşer', () => {
+    // Gerçek iki dilimin etiketleri en az 18 px aralıklıdır, bu koruma orada hiç devreye girmez: aynı dilimi
+    // iki kez vererek denenir.
+    let shifted = 0;
+    for (const layout of [PHONE, WIDE]) {
+      for (const a2 of [5, 20, 40]) {
+        const [inlet, middle] = referenceSlices(layout, a2) as [SlicePolygon, SlicePolygon];
+        for (const slice of [inlet, middle]) {
+          const tags = placeMarkTags(layout, a2, [slice, slice], MARK_TEXT, measureWith(DEJAVU_ADVANCE));
+          const where = `${layout.width} px, A₂ = ${a2}`;
+          expect(tags.length, where).toBeGreaterThanOrEqual(1);
+          if (tags.length === 2) {
+            const [a, b] = tags as [MarkTag, MarkTag];
+            expect(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, where).toBe(false);
+            shifted += 1;
+          }
+        }
+      }
+    }
+    expect(shifted, 'en az bir durumda ikinci etiket kayarak yer bulur').toBeGreaterThan(0);
   });
 });
 
