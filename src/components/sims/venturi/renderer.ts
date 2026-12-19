@@ -13,7 +13,7 @@ import {
 import type { TermKind } from '@/lib/sim/terms';
 import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
 import { ParticleField as SharedParticleField, mulberry32, type FlowProfile } from '../shared/particles';
-import { COMPACT_STAGE_BELOW } from '../stage';
+import { radiusAt, xToPx, type Layout } from './geometry';
 import { positionOf, type ChartScale } from './scale';
 
 /**
@@ -30,22 +30,10 @@ import { positionOf, type ChartScale } from './scale';
 
 // Tema ve kutu görünümlerin ortak parçasıdır (`shared/canvas.ts`); bu çizimi kullananlar onları buradan da alır.
 export { readTheme, type Box, type Theme } from '../shared/canvas';
+// Yerleşim de öyle (`geometry.ts`).
+export { computeLayout, type Layout } from './geometry';
 
 export type Highlight = TermKind | null;
-
-export interface Layout {
-  width: number;
-  height: number;
-  pipeLeft: number;
-  pipeRight: number;
-  centerY: number;
-  maxRadius: number;
-  /** Basınç grafiğinin üst ve alt kenarı */
-  topY: number;
-  clipY: number;
-  barWidth: number;
-  compact: boolean;
-}
 
 const STATIONS = [PROFILE.station1, PROFILE.station2, PROFILE.station3] as const;
 const STATION_NAMES = ['giriş', 'boğaz', 'çıkış'] as const;
@@ -54,31 +42,6 @@ const SPEED_SCALE = 1 / 9;
 /** Hız okunun en kısa boyu [px]; bunun altında ok seçilemez. */
 const ARROW_MIN_LENGTH = 4;
 const ARROW_MAX_HEAD = 8;
-
-export function computeLayout(width: number, height: number): Layout {
-  const compact = width < COMPACT_STAGE_BELOW;
-  const padX = compact ? 8 : 18;
-  return {
-    width,
-    height,
-    pipeLeft: padX,
-    pipeRight: width - padX,
-    centerY: height * 0.76,
-    maxRadius: height * 0.125,
-    topY: height * 0.05,
-    clipY: height * 0.53,
-    barWidth: Math.max(24, Math.min(54, width * 0.085)),
-    compact,
-  };
-}
-
-function xToPx(layout: Layout, x: number): number {
-  return layout.pipeLeft + x * (layout.pipeRight - layout.pipeLeft);
-}
-
-function radiusAt(layout: Layout, x: number, input: VenturiInput): number {
-  return layout.maxRadius * Math.sqrt(areaAt(x, input.a1, input.a2) / input.a1);
-}
 
 /** Boğaz tutamacının (üst duvar, boğaz ortası) tuval koordinatı. */
 export function handlePosition(layout: Layout, input: VenturiInput): { x: number; y: number } {
