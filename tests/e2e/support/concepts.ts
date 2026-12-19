@@ -435,7 +435,19 @@ export const SUREKLILIK: ConceptFixture = {
       name: 'sıkıştırılabilirlik uyarısı açıkken',
       async reach(page) {
         await page.locator('.controls').getByRole('button', { name: 'Sıkıştırılabilir hava', exact: true }).click();
-        await expect(page.locator('.alerts .alert--warn')).toBeVisible();
+        // Ma üç basamakla yazılır: sınırın hemen üstünde iki basamak "0,30 > 0,3" derdi.
+        await expect(page.locator('.alerts .alert--warn')).toHaveText(/^Ma ≈ 0,350 > 0,3\./);
+        // Uyarı canlı bölge değildir; ekran okuyucuya özetle ulaşır. Orta bölümün v ve Q'su yaklaşıktır.
+        await expect(page.locator('[data-sim-view] > [role="status"]')).toContainText('Mach sayısı');
+        const middle = page.locator('.readout').first().locator('tbody tr').locator('td:nth-of-type(2)');
+        await expect(middle.and(page.locator('.doubtful'))).toHaveCount(2);
+        await expect(middle.locator('.sr-only')).toHaveText([/Ma > 0,3: yaklaşık/, /Ma > 0,3: yaklaşık/]);
+        // Metin de uyarıyla çelişmez: çekirdekteki sabit yoğunluk cümlesi koşulunu söyler, çözümlü
+        // örnek debinin aynılığını yoğunluk sabitken iddia eder.
+        await expect(page.locator('#aciklama [data-when-doubtful]')).toBeVisible();
+        const worked = page.locator('#ornek ol.worked');
+        await expect(worked).toContainText('Yoğunluk sabitken orta bölümde');
+        await expect(worked).not.toContainText(/ikisi aynıdır|A₂·v₂ = [^,]+,\d+\s?L\/s, girişteki/);
       },
     },
     {

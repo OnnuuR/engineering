@@ -104,6 +104,17 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: kesit yazıla
         ),
       );
       expect(shown.map(squash), where).toEqual(flows.map(squash));
+      // Tablo kutusuna sığar: "Çıkış" sütunu kesilmez (bkz. Bernoulli'nin "dört sütun sığar" testi). Geniş
+      // metinde kutu kendi içinde kayabilir; sayfa kaymaz.
+      if (!spacing) {
+        const tableOverflow = await page
+          .locator('.readout')
+          .first()
+          .evaluate((el) => (el.querySelector('table') as HTMLElement).scrollWidth - el.clientWidth);
+        expect(tableOverflow, where).toBeLessThanOrEqual(0);
+      }
+      const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(pageOverflow, where).toBe(0);
     }
   }
 });
