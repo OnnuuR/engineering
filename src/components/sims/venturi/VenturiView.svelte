@@ -8,6 +8,7 @@
   import { isTermKind } from '@/lib/sim/terms';
   import { VENTURI_A1_CM2, parseVenturiParams, toVenturiInput, venturiSim } from '@/lib/sim/venturi.sim';
   import DragHandle from '../shared/DragHandle.svelte';
+  import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import {
     ParticleField,
@@ -52,7 +53,6 @@
 
   let { locked = false, reducedMotion = false, oninteract, status, children }: Props = $props();
 
-  const MAX_DPR = 2;
   const MAX_FRAME_SECONDS = 0.05;
   /** Ölçek kademesi değişince grafiğin yeni ölçeğe yaklaşma hızı (zaman sabiti, saniye) */
   const ZOOM_TIME_CONSTANT = 0.12;
@@ -221,7 +221,7 @@
           : goalRange;
       const scale = scaleFromRange(result.total1, shownRange);
 
-      const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
+      const dpr = canvasPixelRatio();
       const w = Math.round(layout.width * dpr);
       const h = Math.round(layout.height * dpr);
       if (w !== backingWidth || h !== backingHeight) {
@@ -257,15 +257,7 @@
       frame = requestAnimationFrame(tick);
     };
 
-    // Kutunun boyunu CSS verir (`STAGES`, views.ts); tuval ölçülen kutuyu tam piksele aşağı
-    // yuvarlayarak doldurur: kesirli bir kutuda da piksel boyutu CSS boyutunun tam katıdır.
-    const resize = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const width = Math.floor(entry.contentRect.width);
-      const height = Math.floor(entry.contentRect.height);
-      if (width !== size.width || height !== size.height) size = { width, height };
-    });
-    resize.observe(root);
+    const stopResize = observeStageSize(root, (measured) => (size = measured));
 
     // Tek geri çağrıda birden çok kayıt gelebilir; geçerli durum en sonuncusudur.
     const intersection = new IntersectionObserver((entries) => {
@@ -283,27 +275,18 @@
       { signal: listeners.signal },
     );
 
-    // Piksel oranı değişince (pencere başka ekrana taşındı, tarayıcı yakınlaştırması) tuvalin
-    // piksel boyutu da değişmeli. Sorgu o anki orana bağlıdır; her değişimde yeniden kurulur.
-    const watchPixelRatio = () => {
-      window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
-        'change',
-        () => {
-          watchPixelRatio();
-          dirty = true;
-          wake();
-        },
-        { once: true, signal: listeners.signal },
-      );
-    };
-    watchPixelRatio();
+    // Piksel oranı değişince tuvalin piksel boyutu da değişir: bir kare daha çizilir.
+    watchPixelRatio(() => {
+      dirty = true;
+      wake();
+    }, listeners.signal);
 
     wake();
 
     return () => {
       wake = () => {};
       cancelAnimationFrame(frame);
-      resize.disconnect();
+      stopResize();
       intersection.disconnect();
       listeners.abort();
     };

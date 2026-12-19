@@ -10,6 +10,7 @@
   import { isTermKind } from '@/lib/sim/terms';
   import { DIM_ALPHA, readTheme, type Theme } from '../shared/canvas';
   import DragHandle from '../shared/DragHandle.svelte';
+  import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, draggedLevel, handlePosition, type Layout } from './geometry';
   import '../shared/sim-view.css';
@@ -32,7 +33,6 @@
    */
   let { locked = false, oninteract, status, children }: SimViewProps = $props();
 
-  const MAX_DPR = 2;
   /** Tuvalin erişilebilir adı. Sahnenin düzeni durumla değişmez; sayılar tablodadır. */
   const STAGE_LABEL =
     `Terazi üstünde, tabanı ${formatById(hydrostaticSim, hydrostaticSim.solve({}), 'a1')} olan ve üst bölümünün kesiti ` +
@@ -161,29 +161,16 @@
     if (!root) return;
     theme = readTheme(document.documentElement);
 
-    // Kutunun boyunu CSS verir (`STAGES`, views.ts); tuval ölçülen kutuyu tam piksele aşağı
-    // yuvarlayarak doldurur: kesirli bir kutuda da piksel boyutu CSS boyutunun tam katıdır.
-    const resize = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const width = Math.floor(entry.contentRect.width);
-      const height = Math.floor(entry.contentRect.height);
-      if (width !== size.width || height !== size.height) size = { width, height };
-    });
-    resize.observe(root);
+    const stopResize = observeStageSize(root, (measured) => (size = measured));
 
-    // Piksel oranı değişince (pencere başka ekrana taşındı, tarayıcı yakınlaştırması) tuvalin
-    // piksel boyutu da değişmeli. Sorgu o anki orana bağlıdır; her değişimde yeniden kurulur.
+    // Piksel oranı değişince tuvalin piksel boyutu da değişir; etki kareyi yeniden çizer.
     const listeners = new AbortController();
-    const watchPixelRatio = () => {
-      pixelRatio = Math.min(MAX_DPR, window.devicePixelRatio || 1);
-      window
-        .matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
-        .addEventListener('change', watchPixelRatio, { once: true, signal: listeners.signal });
-    };
-    watchPixelRatio();
+    const readPixelRatio = () => (pixelRatio = canvasPixelRatio());
+    readPixelRatio();
+    watchPixelRatio(readPixelRatio, listeners.signal);
 
     return () => {
-      resize.disconnect();
+      stopResize();
       listeners.abort();
     };
   });
