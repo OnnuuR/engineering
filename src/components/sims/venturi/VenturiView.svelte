@@ -27,6 +27,7 @@
     type Layout,
     type Theme,
   } from './renderer';
+  import { meterLabel, meterLossNotice, meterNote, meterSummary, meterVacuumNotice } from './meter';
   import { probesLabel } from './probes';
   import { formatLoss } from './readout';
   import { chartScale, requiredZoom, scaleFromRange } from './scale';
@@ -52,7 +53,10 @@
      * tuval aynı anda ekranda olmazsa öğrenci parametreyi değiştirip sonucu göremez.
      */
     children?: Snippet;
-    /** Sayfa düzeyindeki çizim seçenekleri; `probes`: sütunlar yerine ölçme tüpleri (`probes.ts`). */
+    /**
+     * Sayfa düzeyindeki çizim seçenekleri; `probes`: sütunlar yerine ölçme tüpleri (`probes.ts`),
+     * `meter`: sütunlar yerine fark basınç göstergesi (`meter.ts`).
+     */
     options?: SimViewOptions;
   }
 
@@ -79,7 +83,9 @@
   const input = $derived(toVenturiInput(params));
   const result = $derived(solveVenturi(input));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
-  const probes = $derived(options?.probes === true);
+  /** Fark basınç göstergesi: boğaz sayfada sabittir, tutamaç gösterilmez. İçerik onu ölçme tüpleriyle birlikte açamaz. */
+  const meter = $derived(options?.meter === true);
+  const probes = $derived(!meter && options?.probes === true);
   /** Ölçme tüplü çizimde tutamaç alt duvardadır: üst duvardaki delik görünür kalmalı. */
   const wall = $derived<HandleWall>(probes ? 'bottom' : 'top');
   const handle = $derived(layout ? handlePosition(layout, input, wall) : null);
@@ -117,7 +123,9 @@
   ]);
 
   const stageLabel = $derived(
-    probes
+    meter
+      ? meterLabel(result)
+      : probes
       ? probesLabel(result)
       : (result.areaRatio > 1.01
           ? 'Venturi borusu: akışkan soldan sağa akar, ortadaki boğazda hızlanır ve basıncı düşer.'
@@ -141,10 +149,12 @@
   );
 
   const summary = $derived(
-    `Boğazda hız ${speed(result.v2)}, statik basınç ${pressure(result.p2Gauge)}` +
-      (probes ? `, durma basıncı ${pressure(result.total2)}. ` : '. ') +
-      `Girişte hız ${speed(result.v1)}, statik basınç ${pressure(result.p1Gauge)}.` +
-      warnings,
+    meter
+      ? meterSummary(result) + warnings
+      : `Boğazda hız ${speed(result.v2)}, statik basınç ${pressure(result.p2Gauge)}` +
+        (probes ? `, durma basıncı ${pressure(result.total2)}. ` : '. ') +
+        `Girişte hız ${speed(result.v1)}, statik basınç ${pressure(result.p1Gauge)}.` +
+        warnings,
   );
 
   // ------------------------------------------------------------ çizim döngüsü
@@ -161,7 +171,7 @@
 
   // Çizimi etkileyen her şey değişince bir kare daha çizilmeli.
   $effect(() => {
-    void [input, result, layout, highlight, animate, still, probes];
+    void [input, result, layout, highlight, animate, still, probes, meter];
     dirty = true;
     wake();
   });
@@ -196,10 +206,11 @@
       // Görünmüyorken döngü uyur; görünür olunca gözlemciler yeniden uyandırır.
       if (!layout || !theme || !visible || document.hidden) return;
 
-      // Ölçme tüplü çizimin ölçeği sabittir: kademe ve kademe geçişi yalnızca sütunlu çizimdedir.
-      zoom = probes ? 1 : requiredZoom(result.total1, chartDrop(input, result), zoom);
+      // Ölçme tüplü çizimin ve göstergenin ölçeği sabittir: kademe ve kademe geçişi yalnızca sütunlu çizimdedir.
+      const fixed = probes || meter;
+      zoom = fixed ? 1 : requiredZoom(result.total1, chartDrop(input, result), zoom);
       const goalRange = chartScale(result.total1, zoom).range;
-      const settling = !probes && shownRange > 0 && Math.abs(shownRange - goalRange) > goalRange * 0.002;
+      const settling = !fixed && shownRange > 0 && Math.abs(shownRange - goalRange) > goalRange * 0.002;
       if (!animate && !dirty && !settling) return;
       // Kademe geçişi kısa bir animasyonla olur; hareket azaltılmışsa doğrudan atlar.
       shownRange =
@@ -234,6 +245,7 @@
         scale,
         zoom,
         probes,
+        meter,
       });
       dirty = false;
       if (animate || settling) frame = requestAnimationFrame(tick);
@@ -321,7 +333,7 @@
         style:width={size.width > 0 ? `${size.width}px` : undefined}
         style:height={size.height > 0 ? `${size.height}px` : undefined}
       ></canvas>
-      {#if handle && !locked}
+      {#if handle && !locked && !meter}
         <DragHandle
           x={handle.x}
           y={handle.y}
@@ -339,14 +351,22 @@
          tuval ile kaydırıcıların arasına iki satır daha sokmaz. -->
     <SimToolbar sim={venturiSim} {locked} {status} {motion}>
       {#snippet hint()}
-        Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da kaydırıcıyı kullan</span>.
+        {#if meter}
+          Debiyi giriş hızı kaydırıcısıyla değiştir.
+        {:else}
+          Boğazı daraltmak için tutamacı sürükle<span class="sr-only">{' '}ya da kaydırıcıyı kullan</span>.
+        {/if}
       {/snippet}
     </SimToolbar>
 
     <!-- Liste: ekran okuyucu dört girdiyi tek cümle gibi art arda okumasın. Her girdi görsel
          anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
     <ul class="legend small muted" data-sim-key>
-      {#if probes}
+      {#if meter}
+        <li><i class="swatch swatch--tube"></i>ince borular: girişteki (+) ve boğazdaki (−) çeper deliği</li>
+        <li><i class="swatch swatch--tick"></i>iç bölmeler: okunan fark Δp = p₁ − p₂</li>
+        <li><i class="swatch swatch--dynamic"></i>dış bölmeler: debi Q; kesikli ibre: Q/2'deki fark</li>
+      {:else if probes}
         <li><i class="swatch swatch--tube"></i>sol tüp, çeperdeki delik: statik basınç p</li>
         <li><i class="swatch swatch--pitot"></i>sağ tüp, akışa bakan uç: durma basıncı p₀; turuncu kısım ½ρv²</li>
         <li><i class="swatch swatch--empty"></i>boş sol tüp: basınç atmosferin altında</li>
@@ -372,8 +392,12 @@
           </p>
         {:else if result.belowAtmosphere}
           <p class="alert">
-            <strong>Vakum.</strong> Boğaz basıncı atmosfer basıncının {pressure(-result.p2Gauge)} altında: boğaza açılan bir
-            delikten dışarıdaki akışkan içeri emilir.
+            {#if meter}
+              <strong>Vakum.</strong> {meterVacuumNotice(result)}
+            {:else}
+              <strong>Vakum.</strong> Boğaz basıncı atmosfer basıncının {pressure(-result.p2Gauge)} altında: boğaza açılan bir
+              delikten dışarıdaki akışkan içeri emilir.
+            {/if}
           </p>
         {/if}
         {#if result.compressibilityWarning}
@@ -387,6 +411,9 @@
             <strong>Kalıcı kayıp hesaplanamıyor.</strong> Kayıp, giriş ile boğaz arasındaki basınç farkının %10'udur; model bu
             ayarlarda o farkı doğru veremiyor. Çıkış değerleri de gerçek değildir.
           </p>
+        {:else if result.loss > 0 && meter}
+          {@const notice = meterLossNotice(result)}
+          <p class="alert"><strong>{notice.lead}</strong> {notice.body}</p>
         {:else if result.loss > 0}
           <p class="alert">
             <strong>Kalıcı kayıp {formatLoss(result.loss)}</strong> (giriş-boğaz basınç farkının %10'u). Çıkış basıncı giriş
@@ -456,8 +483,12 @@
       </tbody>
     </table>
     <p class="small muted">
-      Basınçlar gösterge basıncıdır (atmosfer basıncına göre). Alan oranı A₁/A₂ = {formatNumber(result.areaRatio, 2)}, çap
-      oranı d₂/d₁ = {formatNumber(result.diameterRatio, 2)}.
+      {#if meter}
+        {meterNote(result)}
+      {:else}
+        Basınçlar gösterge basıncıdır (atmosfer basıncına göre). Alan oranı A₁/A₂ = {formatNumber(result.areaRatio, 2)}, çap
+        oranı d₂/d₁ = {formatNumber(result.diameterRatio, 2)}.
+      {/if}
     </p>
   </div>
 
@@ -487,6 +518,12 @@
   /* Ölçme tüpleri: statik tüp düz mavi; durma tüpünde mavinin üstü turuncu; boş tüpün dibi taralı. */
   .swatch--tube {
     background: var(--c-static);
+  }
+
+  /* Göstergenin iç bölmeleri: koyu zeminde mavi çizgiler. */
+  .swatch--tick {
+    border: 1px solid var(--muted);
+    background: repeating-linear-gradient(90deg, var(--c-static) 0 1.5px, transparent 1.5px 4px);
   }
 
   .swatch--pitot {
