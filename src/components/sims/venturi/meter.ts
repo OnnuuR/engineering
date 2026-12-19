@@ -1,7 +1,7 @@
 import { formatNumber, formatPressure, joinValue } from '@/lib/format';
 import { PROFILE, type VenturiInput, type VenturiResult } from '@/lib/physics/venturi';
 import { venturiSim } from '@/lib/sim/venturi.sim';
-import type { Box } from '../shared/canvas';
+import { overlaps, type Box } from '../shared/canvas';
 import { radiusAt, xToPx, type Layout } from './geometry';
 import { formatLoss } from './readout';
 
@@ -133,6 +133,12 @@ export interface MeterGeometry {
   innerLabel: number;
 }
 
+/**
+ * Dış halkanın bir yazısı ile bir okuma arasında kalan en az boşluk [px]. Aynı satırda 3 px aralık
+ * gözle tek bir yazı gibi okunuyordu ("30 30,0 kPa"); 8 px'te iki ayrı yazıdır.
+ */
+export const OUTER_READOUT_GAP = 8;
+
 /** Dar sahnede okumalara bırakılan en az genişlik [px]: "120,0 kPa" büyük yazıyla sığar. */
 const COMPACT_TEXT_ROOM = 92;
 
@@ -142,7 +148,7 @@ export function meterGeometry(layout: Layout, input: VenturiInput): MeterGeometr
   const x2 = xToPx(layout, PROFILE.station2);
   const pipeTop = layout.centerY - layout.maxRadius;
   const pad = compact ? 12 : 16;
-  const textGap = compact ? 24 : 30;
+  const textGap = compact ? 28 : 30;
   const cx = (x1 + x2) / 2;
   // Dış bölmelerin yazıları için üstte `pad`, alttaki dirsekler için en az 30 px; iki boru göstergenin
   // altına ayrı ayrı girebilmeli; dar sahnede sağda okumalara yer kalmalı.
@@ -224,8 +230,11 @@ interface Line {
   gap: number;
 }
 
-/** Sağdaki okumalar, yukarıdan aşağı. Dar sahnede adlar ve değerler ayrı satırlardadır. */
-export function readoutLines(result: VenturiResult, compact: boolean): Line[] {
+/**
+ * Sağdaki okumalar, yukarıdan aşağı. Dar sahnede adlar ve değerler ayrı satırlardadır; kesikli
+ * ibrenin değeri orada da adıyla yazılır (Δp/4), tek başına bir basınç gibi okunmasın.
+ */
+function readoutLines(result: VenturiResult, compact: boolean): Line[] {
   const small = compact ? 10.5 : 12;
   const big = compact ? 15 : 20;
   const loss = result.loss > 0 ? result.p1Gauge - result.p3Gauge : null;
@@ -236,7 +245,7 @@ export function readoutLines(result: VenturiResult, compact: boolean): Line[] {
       { text: 'Q', size: small, weight: 600, ink: 'dynamic', gap: big + 3 },
       { text: flow(result.flowRate * 1000), size: big, weight: 700, ink: 'dynamic', gap: small + 10 },
       { text: 'kesikli: Q/2', size: small, weight: 600, ink: 'dynamic', gap: small + 4 },
-      { text: pressure(result.deltaP / 4), size: small, weight: 600, ink: 'staticColor', gap: small + 10 },
+      { text: `Δp/4 = ${pressure(result.deltaP / 4)}`, size: small, weight: 600, ink: 'staticColor', gap: small + 10 },
     ];
     if (loss !== null) {
       lines.push(
@@ -264,10 +273,6 @@ function boxOf(x: number, y: number, width: number, size: number, align: MeterTe
   const left = align === 'right' ? x - width : align === 'center' ? x - width / 2 : x;
   const top = baseline === 'bottom' ? y - size : y - size / 2;
   return { left, right: left + width, top, bottom: top + size };
-}
-
-function overlaps(a: Box, b: Box, pad: number): boolean {
-  return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
 }
 
 /** Bir doğru parçasının kalınlığıyla kutusu. */
@@ -306,10 +311,12 @@ export function meterTexts(
   const scale = meterScale(input);
   const texts: MeterText[] = [];
   const taken: Box[] = [...tubeBoxes(g)];
+  const readouts: Box[] = [];
   const add = (text: Omit<MeterText, 'box'>, width: number) => {
     const box = boxOf(text.x, text.y, width, text.size, text.align, text.baseline);
     texts.push({ ...text, box });
     taken.push(box);
+    if (text.role === 'readout') readouts.push(box);
   };
   const inside = (box: Box) => box.left >= 0 && box.right <= layout.width && box.top >= 0 && box.bottom <= layout.height;
 
@@ -336,7 +343,7 @@ export function meterTexts(
     const text = formatNumber(tick.q, scale.qStep < 1 ? 1 : 0);
     const width = measure(text, font, 600);
     const box = boxOf(x, ly, width, font, 'center', 'middle');
-    if (inside(box) && !taken.some((other) => overlaps(box, other, 3))) {
+    if (inside(box) && !taken.some((other) => overlaps(box, other, 3)) && !readouts.some((other) => overlaps(box, other, OUTER_READOUT_GAP))) {
       add({ role: 'outer', text, x, y: ly, align: 'center', baseline: 'middle', size: font, weight: 600, ink: 'dynamic' }, width);
     }
   }
@@ -382,7 +389,7 @@ export function meterTexts(
 /** Tuvalin ekran okuyucu metni: göstergenin ne olduğu ve o anki okumaları. */
 export function meterLabel(result: VenturiResult): string {
   const head =
-    'Venturimetre: girişteki (+) ve boğazdaki (−) çeper deliği, ince borularla borunun üstündeki bir fark basınç göstergesine bağlı. ';
+    'Venturimetre: girişteki (+) ve boğazdaki (−) çeper delikleri, ince borularla borunun üstündeki bir fark basınç göstergesine bağlı. ';
   if (invalid(result)) {
     return `${head}Model bu ayarlarda geçerli değil; ibrenin gösterdiği fark gerçek bir okuma değil. Güncel değerler tabloda.`;
   }
@@ -416,7 +423,7 @@ export function meterSummary(result: VenturiResult): string {
 export function meterLossNotice(result: VenturiResult): { lead: string; body: string } {
   return {
     lead: `Kalıcı kayıp ${formatLoss(result.p1Gauge - result.p3Gauge)}:`,
-    body: `okunan farkın geri gelmeyen kısmı. Geri kalan ${formatLoss(result.p3Gauge - result.p2Gauge)} genişleyen bölümde geri geldi.`,
+    body: `okunan farkın geri gelmeyen kısmı. Kalan ${formatLoss(result.p3Gauge - result.p2Gauge)} genişleyen bölümde geri kazanıldı.`,
   };
 }
 

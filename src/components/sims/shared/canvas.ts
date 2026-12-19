@@ -30,6 +30,11 @@ export interface Box {
   bottom: number;
 }
 
+/** İki kutu, aralarında yatayda `padX`, dikeyde `padY` boşluk kalmayacak kadar yakın mı? */
+export function overlaps(a: Box, b: Box, padX: number, padY = padX): boolean {
+  return a.left < b.right + padX && a.right > b.left - padX && a.top < b.bottom + padY && a.bottom > b.top - padY;
+}
+
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 /** Vurgulanmayan katmanların saydamlığı: bir terim öne çıkarılınca ötekiler bu kadar solar. */
 export const DIM_ALPHA = 0.2;

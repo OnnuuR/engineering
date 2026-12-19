@@ -308,9 +308,9 @@ describe('fark basınç göstergesinin yazıları', () => {
               if (distance(r, g.cx, g.cy) <= g.r + 7) problems.push(`${where}: "${r.text}" kadrana biniyor`);
               if (tubes.some((tube) => intersects(r, tube, 0))) problems.push(`${where}: "${r.text}" boruya biniyor`);
               if (r.right > layout.pipeRight + 0.01) problems.push(`${where}: "${r.text}" borunun sağından taşıyor`);
-              // Dış halkanın hiçbir yazısı okumaya değmez (3 px aralık).
+              // Kadranın hiçbir yazısı okumaya değmez: 8 px aralık; 3 px'te "30 30,0 kPa" tek yazı gibi okunuyordu.
               for (const t of texts.filter((t) => !isReadout(t))) {
-                if (intersects(r, { left: t.left - 3, right: t.right + 3, top: t.top - 3, bottom: t.bottom + 3 }, 0)) {
+                if (intersects(r, { left: t.left - 8, right: t.right + 8, top: t.top - 8, bottom: t.bottom + 8 }, 0)) {
                   problems.push(`${where}: "${t.text}" okumaya "${r.text}" değiyor`);
                 }
               }
@@ -319,6 +319,8 @@ describe('fark basınç göstergesinin yazıları', () => {
             const words = texts.map((t) => t.text);
             for (const needed of ['0', '30', '300']) if (!words.includes(needed)) problems.push(`${where}: "${needed}" yazılmamış`);
             if (!words.some((w) => /\d,\d+ L\/s$/.test(w))) problems.push(`${where}: debi okuması yok`);
+            // Kesikli ibrenin değeri her genişlikte adıyla yazılır: dar sahnede de "Δp/4 = …", çıplak bir basınç değil.
+            if (!words.some((w) => /^(?:→ )?Δp\/4 = \d/.test(w))) problems.push(`${where}: kesikli ibrenin değeri adsız`);
             const loss = words.some((w) => w.startsWith('kalıcı kayıp'));
             if (loss !== params.loss) problems.push(`${where}: kayıp satırı ${loss ? 'var' : 'yok'}`);
             if (highlight === 'elevation' && !words.some((w) => w.includes('z sabit'))) problems.push(`${where}: eksenin adı yok`);
@@ -346,7 +348,7 @@ describe('fark basınç göstergesinin yazıları', () => {
   it('ekran okuyucu metni göstergeyi, iki ibreyi ve yalnızca kayıp açıkken kırmızı işareti anlatır', () => {
     const label = (params: VenturiParams) => plain(meterLabel(solve(params).result));
     expect(label(page(2))).toBe(
-      'Venturimetre: girişteki (+) ve boğazdaki (−) çeper deliği, ince borularla borunun üstündeki bir fark basınç göstergesine bağlı. ' +
+      'Venturimetre: girişteki (+) ve boğazdaki (−) çeper delikleri, ince borularla borunun üstündeki bir fark basınç göstergesine bağlı. ' +
         'İbre Δp = 30,0 kPa gösteriyor; dış halkada bu, 10,00 L/s debidir. ' +
         'Kesikli ibre debinin yarısındaki farkı gösteriyor: 7,5 kPa, okunan farkın dörtte biri. Güncel değerler tabloda.',
     );
@@ -375,10 +377,10 @@ describe('fark basınç göstergesinin yazıları', () => {
       return plain(`${lead} ${body}`);
     };
     expect(notice(page(4, { loss: true }))).toBe(
-      'Kalıcı kayıp 12,0 kPa: okunan farkın geri gelmeyen kısmı. Geri kalan 108,0 kPa genişleyen bölümde geri geldi.',
+      'Kalıcı kayıp 12,0 kPa: okunan farkın geri gelmeyen kısmı. Kalan 108,0 kPa genişleyen bölümde geri kazanıldı.',
     );
     expect(notice(page(1, { loss: true }))).toBe(
-      'Kalıcı kayıp 750 Pa: okunan farkın geri gelmeyen kısmı. Geri kalan 6,75 kPa genişleyen bölümde geri geldi.',
+      'Kalıcı kayıp 750 Pa: okunan farkın geri gelmeyen kısmı. Kalan 6,75 kPa genişleyen bölümde geri kazanıldı.',
     );
     const seen = new Set<string>();
     for (const params of GRID.filter((p) => p.loss)) {

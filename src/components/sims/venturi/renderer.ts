@@ -11,7 +11,7 @@ import {
   type VenturiResult,
 } from '@/lib/physics/venturi';
 import type { TermKind } from '@/lib/sim/terms';
-import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
+import { CASING, DIM_ALPHA, FONT, haloText, mix, overlaps, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
 import { ParticleField as SharedParticleField, mulberry32, type FlowProfile } from '../shared/particles';
 import { radiusAt, xToPx, type Layout } from './geometry';
 import {
@@ -356,10 +356,6 @@ function hatch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   }
   ctx.stroke();
   ctx.restore();
-}
-
-function overlaps(a: Box, b: Box, padX: number, padY: number): boolean {
-  return a.left < b.right + padX && a.right > b.left - padX && a.top < b.bottom + padY && a.bottom > b.top - padY;
 }
 
 /** Sütun ile yanındaki değer etiketleri arasındaki boşluk [px]. */

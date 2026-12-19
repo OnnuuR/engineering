@@ -363,7 +363,7 @@
          anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
     <ul class="legend small muted" data-sim-key>
       {#if meter}
-        <li><i class="swatch swatch--tube"></i>ince borular: girişteki (+) ve boğazdaki (−) çeper deliği</li>
+        <li><i class="swatch swatch--tube"></i>ince borular: girişteki (+) ve boğazdaki (−) çeper delikleri</li>
         <li><i class="swatch swatch--tick"></i>iç bölmeler: okunan fark Δp = p₁ − p₂</li>
         <li><i class="swatch swatch--dynamic"></i>dış bölmeler: debi Q; kesikli ibre: Q/2'deki fark</li>
       {:else if probes}

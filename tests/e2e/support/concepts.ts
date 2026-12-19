@@ -599,6 +599,10 @@ export const VENTURI_ETKISI: ConceptFixture = {
         await slider(page, VENTURI_ETKISI, 0).fill('6');
         await expect(page.locator('.alerts .alert')).toHaveCount(2);
         await expect(page.locator('.alerts')).toContainText('Kalıcı kayıp 27,0');
+        // Göstergeli kipin kendi uyarısı: okunan farkın küçük bir kısmı kaybolur, çoğu geri kazanılır.
+        // Sütunlu çizimin "fark ısıya dönüştü" cümlesi burada yanlıştır (K6).
+        await expect(page.locator('.alerts')).toContainText('okunan farkın geri gelmeyen kısmı. Kalan 243,0');
+        await expect(page.locator('.alerts')).not.toContainText('ısıya');
       },
     },
     {
@@ -617,7 +621,7 @@ export const VENTURI_ETKISI: ConceptFixture = {
   units: /\d\u202f(?:kPa|Pa|m\/s|L\/s|cm²|m²|m³\/s)(?!\p{L})/u,
   // Fark basınç göstergesi (`sim.view.meter`): sütunlu çizimin lejantı yerine göstergenin üç maddesi.
   legend: [
-    /^ince borular: girişteki \(\+\) ve boğazdaki \(−\) çeper deliği$/,
+    /^ince borular: girişteki \(\+\) ve boğazdaki \(−\) çeper delikleri$/,
     /^iç bölmeler: okunan fark Δp = p₁ − p₂$/,
     /^dış bölmeler: debi Q; kesikli ibre: Q\/2'deki fark$/,
   ],
