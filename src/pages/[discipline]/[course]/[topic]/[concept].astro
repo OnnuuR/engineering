@@ -972,6 +972,17 @@ const jsonLd = JSON.stringify({
     line-height: 1.4;
   }
 
+  /* Canlanan kapının geniş ekrandaki soru ölçüsü (PredictGate.svelte): soru aynı satırlara bölünür.
+     Kapının ikinci koşulu laboratuvarın genişliğidir (56rem), yedek içerik ise laboratuvarın içinde
+     değildir; sayfa kabı onun yerine geçer: bu genişlikte laboratuvar sayfadan 2rem dardır. */
+  @media (min-width: 60rem) {
+    @container page (min-width: 58rem) {
+      .gate-question .prompt {
+        max-width: 46rem;
+      }
+    }
+  }
+
   .hl-toggles {
     align-items: center;
     margin-bottom: 1rem;

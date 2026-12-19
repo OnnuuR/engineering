@@ -22,6 +22,27 @@ const boxOf = (page: Page, selector: string): Promise<Box> =>
     return { left, top, right, bottom };
   });
 
+/**
+ * Tahmin kapısının yerleşimi (PredictGate.svelte): en geniş seçenek ve geri bildirim kökün rem'iyle,
+ * geri bildirim kapının içini dolduruyor mu, seçenekler ve geri bildirim figürün sağında mı (figürsüz
+ * kapıda `null`).
+ */
+const gateLayout = (page: Page) =>
+  page.locator('.lab .gate').evaluate((gate) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const style = getComputedStyle(gate);
+    const inner = gate.getBoundingClientRect().right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+    const options = [...gate.querySelectorAll('.option')].map((option) => option.getBoundingClientRect());
+    const feedback = gate.querySelector('.feedback')!.getBoundingClientRect();
+    const figure = gate.querySelector('.gate-figure')?.getBoundingClientRect();
+    return {
+      widestOptionRem: Math.max(...options.map((option) => option.width)) / rem,
+      feedbackRem: feedback.width / rem,
+      feedbackFillsGate: Math.abs(feedback.right - inner) <= 1,
+      besideFigure: figure ? [...options, feedback].every((part) => part.left >= figure.right) && options[0]!.top < figure.bottom : null,
+    };
+  });
+
 const readerTop = (page: Page): Promise<number> =>
   page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
 
@@ -79,6 +100,15 @@ for (const { view: sim, concept } of SIMS) {
     expect(overflow.length).toBeGreaterThan(0);
     expect(overflow, 'tablonun sütundan taşan genişliği [px]').toEqual(overflow.map(() => 0));
 
+    // Kapı tezgâh kadar geniştir, içeriği değil: seçenek en çok 34rem, geri bildirim en çok 38rem
+    // (satırda 75 harf kadar); figürlü kapıda seçenekler ve geri bildirim figürün sağındadır. Önce
+    // seçenekler kapının içini dolduruyordu (1280 px'te 1208 px).
+    const wideGate = await gateLayout(page);
+    expect(wideGate.widestOptionRem).toBeLessThanOrEqual(34);
+    expect(wideGate.feedbackRem).toBeLessThanOrEqual(38);
+    expect(wideGate.feedbackFillsGate).toBe(false);
+    if (wideGate.besideFigure !== null) expect(wideGate.besideFigure, 'figürün sağında').toBe(true);
+
     // Son görev ekranın altındayken çizim çubukların hemen altında ve bütünüyle ekrandadır.
     await page
       .locator('.lab .challenges li')
@@ -112,6 +142,10 @@ for (const { view: sim, concept } of SIMS) {
       })
       .toBe(true);
     expect(await page.locator('.lab [data-sim-pane]').evaluate((pane) => getComputedStyle(pane).position)).not.toBe('sticky');
+    // Kapı da tek sütuna döner: geri bildirim kapının içini doldurur, seçenekler figürün altındadır.
+    const narrowGate = await gateLayout(page);
+    expect(narrowGate.feedbackFillsGate).toBe(true);
+    if (narrowGate.besideFigure !== null) expect(narrowGate.besideFigure, 'figürün sağında').toBe(false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 }

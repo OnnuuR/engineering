@@ -28,7 +28,7 @@
   const stacked = $derived(predict.options.some((o) => o.label.length > SIDE_BY_SIDE_MAX_CHARS));
 </script>
 
-<fieldset class="gate" class:answered>
+<fieldset class="gate" class:answered class:figured={predict.figure !== undefined}>
   <legend>
     <!-- İki blok görsel olarak alt alta durur; grubun erişilebilir adında ise art arda okunur
          ("Tahminin Su, ortası daralan…"). Gizli iki nokta ikisini ayırır. -->
@@ -167,5 +167,71 @@
 
   .feedback p {
     margin: 0;
+  }
+
+  /*
+   * Geniş ekran: kapının kutusu tezgâhla aynı genişliktedir (sol kenarları hizalı), içeriği ise okunur
+   * ölçüdedir. Soru en çok 46rem (iki satır), seçenek düğmesi en çok 34rem, geri bildirim en çok 38rem
+   * (satırda 75 harf kadar). Figürlü kapıda figür solda, seçenekler ve geri bildirim sağdaki sütunda,
+   * soru ikisinin üstündedir: figürün yanı boş kalmaz, cevaplanmış kapı tezgâhı aşağı itmez.
+   * Seçeneklerin satır aralığı ve araları biraz daralır (düğme yine 3rem): cevaplanmış Hidrostatik
+   * kapısı 1280x800'de 420 px'ten kısa kalır. Yerleşim yalnızca CSS'tir; DOM ve sekme sırası her
+   * genişlikte soru, figür, seçenekler, geri bildirimdir.
+   *
+   * Koşullar tezgâhın iki sütununun koşullarıdır (ConceptLab.svelte): ekran 60rem'den, laboratuvar kök
+   * yazı boyutuyla 56rem'den geniş; yazı iki katına çıkınca kapı da tek sütuna döner. Figür sütunu
+   * figürün en geniş hâlidir (22rem, GateFigure.svelte). JavaScript'siz kapı (şablon, `.lab-fallback`)
+   * soruyu aynı ölçüde böler ve figürü aynı yerde, sorunun altında solda çizer: kapı canlanırken figür
+   * kımıldamaz.
+   */
+  @media (min-width: 60rem) {
+    @container lab (min-width: 56rem) {
+      .prompt {
+        max-width: 46rem;
+      }
+
+      .options {
+        max-width: 34rem;
+      }
+
+      .option {
+        line-height: 1.35;
+      }
+
+      .options.stacked {
+        gap: 0.5rem;
+      }
+
+      .feedback {
+        max-width: 38rem;
+      }
+
+      .gate.figured {
+        display: grid;
+        grid-template-columns: 22rem minmax(0, 38rem);
+        /* Figür seçeneklerle geri bildirimden uzunsa fazlası son satıra gider: ikisinin arası açılmaz. */
+        grid-template-rows: auto auto 1fr;
+        column-gap: 2rem;
+      }
+
+      .figured legend {
+        grid-column: 1 / -1;
+      }
+
+      .figured :global(.gate-figure) {
+        grid-column: 1;
+        grid-row: 2 / span 2;
+      }
+
+      .figured .options {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .figured .feedback {
+        grid-column: 2;
+        grid-row: 3;
+      }
+    }
   }
 </style>
