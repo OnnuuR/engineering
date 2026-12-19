@@ -8,6 +8,9 @@ import { HYDRO_BASE_AREA_M2 } from '@/lib/sim/hydrostatic.sim';
 import { getSim } from '@/lib/sim/registry';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { modelState } from '@/lib/sim/validity';
+import { VENTURI_LOSS_FRACTION, parseVenturiParams, toVenturiInput } from '@/lib/sim/venturi.sim';
+import { lossFraction, meterScale } from '@/components/sims/venturi/meter';
+import { solveVenturi } from '@/lib/physics/venturi';
 import type { SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
 import { loadConcepts, loadMisconceptions, stringsIn, type ConceptEntry } from './support/content';
 import { ROOT } from './support/dist';
@@ -23,6 +26,7 @@ const BERNOULLI = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
 const HIDROSTATIK = 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure';
 const SUREKLILIK = 'me.fluid-mechanics.kinematics.continuity';
 const UC_BASINC = 'me.fluid-mechanics.bernoulli.three-pressures';
+const VENTURI = 'me.fluid-mechanics.bernoulli.venturi-effect';
 
 const CONCEPTS = loadConcepts();
 const conceptOf = (canonicalId: string): ConceptEntry => {
@@ -177,6 +181,8 @@ const LEDE: Readonly<Record<string, { forbidden: readonly string[]; asks: string
   [SUREKLILIK]: { forbidden: ['aynı', 'eşit', 'değiş', 'korun', 'hızlan', 'dört'], asks: 'ne kadar su geçer' },
   // Doğru cevap (aynı yükseklikte) ve yanlış seçeneklerin yeri (boğaz); giriş cümlesi iki tüpü anar, kesitleri değil.
   [UC_BASINC]: { forbidden: ['aynı', 'eşit', 'yüksek', 'boğaz'], asks: 'neyi okur' },
+  // Doğru cevabın sözcükleri: fark dört katına çıkar, debinin karesiyle büyür.
+  [VENTURI]: { forbidden: ['dört', 'kare', 'kat'], asks: 'ölçebilir misin' },
 };
 
 describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s', (_file, concept) => {
@@ -753,5 +759,283 @@ describe('sayfaya özgü iddialar', () => {
     const decimal = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');
     expect(river).toContain(`fark yaklaşık ${decimal(rise * 100, 1)} cm'dir`);
     expect(river).toContain(`(${decimal(current, 0)}² / (2 × ${gText}) ≈ ${decimal(rise, 3)} m)`);
+  });
+
+  /**
+   * Venturi Etkisi sayfasında ulaşılabilen bütün durumlar: giriş hızının her adımı, sayfanın getirebildiği
+   * her (p₁, kayıp) çiftiyle. Giriş hızı tek kontroldür; hattın basıncını ve kaybı yalnızca hazır ayarlar
+   * (ve varsayılan durum) değiştirir: bu çiftler varsayılandan ve hazır ayarlardan okunur.
+   */
+  const venturiStates = () => {
+    const concept = conceptOf(VENTURI);
+    const sim = simOf(concept);
+    const config = concept.data.sim!;
+    const defaults = sim.normalize(config.defaults);
+    const { min, max, step } = sim.range('v1', defaults);
+    const speeds = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round((min + i * step) * 1e6) / 1e6);
+    const starts = [defaults, ...config.presets.map((preset) => sim.normalize(preset.values, defaults))];
+    const lines = [...new Map(starts.map((params) => [`${params.p1}/${params.loss}`, { p1: params.p1, loss: params.loss }])).values()];
+    const states = lines.flatMap((line) => speeds.map((v1) => ({ ...defaults, ...line, v1 })));
+    const solve = (params: SimParams) => sim.solve(params) as Record<string, number>;
+    const full = meterScale(toVenturiInput(parseVenturiParams(defaults))).full;
+    return { concept, sim, config, defaults, speeds, lines, states, solve, full };
+  };
+
+  it('Venturi: çekirdekte gaz ve hava yoktur; boşaltma katsayısına sayı verilmez; tek kontrol v₁, göstergeli çizim', () => {
+    const { concept, config } = venturiStates();
+    const { data, cards } = concept;
+    const core = [
+      data.hook,
+      ...stringsIn(data.predict).map((entry) => entry.text),
+      ...stringsIn(config.challenges).map((entry) => entry.text),
+      ...stringsIn(config.presets).map((entry) => entry.text),
+      data.formulas[0]!.label,
+      data.formulas[0]!.note ?? '',
+      bodyProse(concept.body),
+      ...stringsIn(cards.quiz).map((entry) => entry.text),
+      ...stringsIn(cards.sticky).map((entry) => entry.text),
+      cards.selfExplainPrompt,
+    ].join('\n');
+    // Sayfa yalnızca suyu gösterir; hava yalnızca derinleşte (karbüratör, maske, "Nerede bozulur?") geçer.
+    expect(core).not.toMatch(/(?<!\p{L})(?:gaz|hava)/iu);
+    expect(data.formulas.filter((formula) => !formula.depth).map((formula) => formula.id)).toEqual(['venturimeter']);
+    // Modelde olmayan boşaltma katsayısı adıyla anılır, sayıyla verilmez: onu anan hiçbir cümlede rakam yoktur.
+    const all = [
+      ...stringsIn(data).map((entry) => entry.text),
+      bodyProse(concept.body),
+      ...stringsIn(cards).map((entry) => entry.text),
+      ...concept.misconceptions.flatMap((entry) => stringsIn(entry.data)).map((entry) => entry.text),
+    ];
+    const sentences = all.flatMap((text) => squash(text).split(/(?<=[.!?])\s+/u));
+    const coefficient = sentences.filter((sentence) => /boşaltma katsayı|debi katsayı|C_d|C_\{?d|\bC\s*=/u.test(sentence));
+    expect(coefficient.length).toBeGreaterThan(0);
+    expect(coefficient.filter((sentence) => /\d/.test(sentence))).toEqual([]);
+    expect(data.formulas.map((formula) => formula.latex).join(' ')).not.toMatch(/C_/);
+    // Tek kontrol giriş hızıdır; boğaz ve akışkan göstergenin ölçeği için sabittir, hazır ayarlar da onları değiştirmez.
+    expect([...config.primary, ...config.secondary]).toEqual(['v1']);
+    expect(config.view?.meter).toBe(true);
+    for (const values of [config.defaults, ...config.presets.map((preset) => preset.values)]) {
+      expect(values).toMatchObject({ fluid: 'water', a2: 12.5 });
+    }
+    expect(config.defaults).toMatchObject({ v1: 2, p1: 200000, loss: false });
+    const others = [BERNOULLI, SUREKLILIK, HIDROSTATIK, UC_BASINC].flatMap((id) => conceptOf(id).data.sim!.presets);
+    for (const preset of config.presets) {
+      expect(others.map((other) => other.label), preset.label).not.toContain(preset.label);
+      expect(others.map((other) => other.id), preset.id).not.toContain(preset.id);
+    }
+  });
+
+  it('Venturi: "%10" yalnızca kayıplı ölçerin açıklamasında geçer ve modelin kayıp sabitidir', () => {
+    const { concept, config, solve, defaults, sim } = venturiStates();
+    const texts = [
+      ...stringsIn(concept.data).map((entry) => ({ at: entry.at, text: entry.text })),
+      { at: 'body', text: bodyProse(concept.body) },
+      ...stringsIn(concept.cards).map((entry) => ({ at: `cards.${entry.at}`, text: entry.text })),
+      ...concept.misconceptions.flatMap((entry) => stringsIn(entry.data).map((item) => ({ at: entry.id, text: item.text }))),
+    ];
+    const percent = texts.filter(({ text }) => /%\s*\d/u.test(text));
+    const index = config.presets.findIndex((preset) => preset.id === 'kayipli-olcer');
+    expect(percent.map(({ at }) => at)).toEqual([`sim.presets[${index}].description`]);
+    const lossy = config.presets[index]!;
+    expect(lossy.values.loss).toBe(true);
+    expect(squash(lossy.description ?? '')).toContain(`Model kalıcı kaybı farkın %${VENTURI_LOSS_FRACTION * 100}'u sayar`);
+    // Açıklamadaki kayıp, modelin o ayarda verdiği farkın aynı kesridir: 120 kPa'nın %10'u, 12 kPa.
+    const solved = solve(sim.normalize(lossy.values, defaults));
+    expect(solved.lossPressure! / solved.deltaP!).toBeCloseTo(VENTURI_LOSS_FRACTION, 12);
+    expect(solved.p1! - solved.p3!).toBeCloseTo(solved.lossPressure!, 9);
+    expect(squash(lossy.description ?? '')).toContain('çıkışta basınç girişten yalnızca 12 kPa düşük');
+    expect(squash(formatById(sim, solved, 'lossPressure'))).toBe('12,0 kPa');
+  });
+
+  it('Venturi: her hazır ayarın hattı ve kaybı, her giriş hızında kavitasyonsuz ve model geçerli', () => {
+    const { sim, lines, states, speeds } = venturiStates();
+    // Varsayılan 200 kPa, "Hat basıncı iki katı" 400 kPa, "Kayıplı ölçer" 200 kPa ve kayıp açık.
+    expect(lines).toEqual([
+      { p1: 200000, loss: false },
+      { p1: 400000, loss: false },
+      { p1: 200000, loss: true },
+    ]);
+    expect(states).toHaveLength(lines.length * speeds.length);
+    let vacuum = 0;
+    for (const params of states) {
+      const solved = sim.solve(params);
+      expect([solved.cavitating, solved.unphysical, modelState(sim, solved)], JSON.stringify(params)).toEqual([false, false, 'ok']);
+      if (solved.belowAtmosphere) vacuum++;
+    }
+    // Vakum ulaşılır (200 kPa'lık hatta 5,2 m/s'den başlar); uyarısı kapalı göstergenin okumaya devam ettiğini söyler.
+    expect(vacuum).toBeGreaterThan(0);
+  });
+
+  it('Venturi: görevler kaydırıcı ızgarasında en az iki komşu adımda tamamlanır; hedef koşulu, onay her çözümü anlatır', () => {
+    const { sim, config, defaults, speeds, lines, states, solve, full } = venturiStates();
+    const holds = (params: SimParams, challenge: (typeof config.challenges)[number]) =>
+      evaluateConditions(challenge.conditions, { ...params, ...sim.solve(params) });
+    const shown = sim.normalize({ [config.demo!.param]: config.demo!.to }, defaults);
+    const presets = config.presets.map((preset) => sim.normalize(preset.values, defaults));
+    for (const challenge of config.challenges) {
+      for (const params of [defaults, shown, ...presets]) {
+        expect(holds(params, challenge), `${challenge.id} ${JSON.stringify(params)}`).toBe(false);
+      }
+    }
+    const [twice, small] = config.challenges;
+    const start = solve(defaults);
+    const completing = (challenge: (typeof config.challenges)[number]) => states.filter((params) => holds(params, challenge));
+    // Her (p₁, kayıp) çiftinde aynı, komşu adımlar: fark ve debi hattın basıncına ve kayba bağlı değildir.
+    const stepsOf = (challenge: (typeof config.challenges)[number]) =>
+      lines.map((line) => completing(challenge).filter((params) => params.p1 === line.p1 && params.loss === line.loss).map((params) => params.v1));
+    const adjacent = (values: unknown[]) => values.every((value, i) => i === 0 || speeds.indexOf(value as number) === speeds.indexOf(values[i - 1] as number) + 1);
+    for (const found of stepsOf(twice!)) expect(found).toEqual([2.8, 2.9]);
+    for (const found of stepsOf(small!)) expect(found).toEqual([0.5, 0.6, 0.7]);
+    for (const challenge of [twice!, small!]) for (const found of stepsOf(challenge)) expect(adjacent(found)).toBe(true);
+
+    // T1: hedef "farkı iki katına çıkar: yaklaşık 60 kPa"; 60 kPa varsayılan farkın iki katıdır ve koşulun ortasındadır.
+    expect(squash(twice!.goal)).toBe('Gösterge farkını iki katına çıkar: yaklaşık 60 kPa.');
+    const target = 2 * start.deltaP!;
+    expect(target).toBe(60000);
+    const bounds = twice!.conditions.map((condition) => ('value' in condition ? condition.value : NaN));
+    expect(bounds).toEqual([55000, 65000]);
+    expect((bounds[0]! + bounds[1]!) / 2).toBe(target);
+    expect(squash(twice!.hint ?? '')).toBe(`Debi √2 ≈ ${Math.SQRT2.toFixed(2).replace('.', ',')} katına çıkmalı.`);
+    // Onay: fark yaklaşık iki katı (1,8-2,2), debi yaklaşık 1,4 katı (1,35-1,45), tamamlayan her durumda.
+    expect(squash(twice!.success)).toBe('Fark yaklaşık iki katına çıktı; debi ise yalnızca yaklaşık 1,4 katına.');
+    for (const params of completing(twice!)) {
+      const solved = solve(params);
+      const where = JSON.stringify(params);
+      expect(solved.deltaP! / start.deltaP!, where).toBeGreaterThanOrEqual(1.8);
+      expect(solved.deltaP! / start.deltaP!, where).toBeLessThanOrEqual(2.2);
+      expect(solved.q! / start.q!, where).toBeGreaterThanOrEqual(1.35);
+      expect(solved.q! / start.q!, where).toBeLessThanOrEqual(1.45 + 1e-9);
+    }
+
+    // T2: en büyük debi giriş hızı aralığının ucundadır; onda biri 3 L/s.
+    const largest = solve({ ...defaults, v1: speeds.at(-1)! }).q!;
+    expect(largest).toBeCloseTo(30, 9);
+    expect(squash(small!.goal)).toBe(`Debiyi en büyük değerin yaklaşık onda birine indir: Q ≈ ${largest / 10} L/s.`);
+    expect(small!.conditions.map((condition) => ('value' in condition ? condition.value : NaN))).toEqual([2.5, 3.5]);
+    expect(squash(small!.hint ?? '')).toBe(`Q = A₁v₁ ve A₁ = ${start.a1} cm².`);
+    // Onay: debi en büyüğün onda biri dolayında (%8-12), fark tam ölçeğin yaklaşık yüzde biri (%0,5-1,5).
+    expect(squash(small!.success)).toContain('Debi en büyüğün onda biri dolayında, fark ise tam ölçeğin yaklaşık yüzde biri');
+    expect(full).toBe(300000);
+    for (const params of completing(small!)) {
+      const solved = solve(params);
+      const where = JSON.stringify(params);
+      expect(solved.q! / largest, where).toBeGreaterThanOrEqual(0.08);
+      expect(solved.q! / largest, where).toBeLessThanOrEqual(0.12);
+      expect(solved.deltaP! / full, where).toBeGreaterThanOrEqual(0.005);
+      expect(solved.deltaP! / full, where).toBeLessThanOrEqual(0.015);
+    }
+  });
+
+  it('Venturi: çekirdek cümleleri ulaşılabilen her durumda doğrudur (vakum, iki hat basıncı ve kayıp dahil)', () => {
+    const { concept, defaults, states, solve, full, speeds } = venturiStates();
+    const body = squash(bodyProse(concept.body));
+    // Gövdede elle yazılmış sayı yoktur: farkı ve debiyi canlı değerler yazar.
+    expect(body).not.toMatch(/\d/);
+    for (const phrase of [
+      'Gösterge iki basıncı değil, farklarını okur',
+      'Hattın basıncı iki deliğe de aynı biner ve farkta sadeleşir',
+      'fark debinin karesiyle büyür: debi iki katına çıkınca fark dört katına çıkar',
+      'kesikli ibre debinin yarısındaki farkı gösterir',
+      'Küçük debide gösterge neredeyse kördür',
+      'basıncın çoğu geri gelir',
+      '"Kayıplı ölçer" ayarında kırmızı işaret, geri gelmeyen kısmı aynı ölçekte gösterir',
+    ]) {
+      expect(body).toContain(phrase);
+    }
+    const sticky = concept.cards.sticky.map((entry) => squash(entry.text));
+    expect(sticky).toContain('Göstergedeki fark kayıp değildir: boğazdan sonra genişleyen bölümde basıncın çoğu geri gelir.');
+    const byLine = new Map<string, number>();
+    for (const params of states) {
+      const n = solve(params);
+      const where = JSON.stringify(params);
+      // Δp = p₁ − p₂ = ½ρ(v₂² − v₁²): kayıp ve hattın basıncı farkı değiştirmez.
+      expect(n.deltaP, where).toBeCloseTo(n.p1! - n.p2!, 6);
+      expect(n.deltaP, where).toBeCloseTo(n.dyn2! - n.dyn1!, 6);
+      const same = byLine.get(String(params.v1));
+      if (same === undefined) byLine.set(String(params.v1), n.deltaP!);
+      else expect(n.deltaP, where).toBeCloseTo(same, 6);
+      // Basıncın çoğu geri gelir: boğazdan çıkışa yükseliş farkın en az yarısı (kayıpla %90, kayıpsız %100).
+      expect((n.p3! - n.p2!) / n.deltaP!, where).toBeGreaterThanOrEqual(0.9 - 1e-12);
+      // Kırmızı işaret yalnızca kayıp açıkken: kayıplı ölçer ayarı.
+      const result = solveVenturi(toVenturiInput(parseVenturiParams(params)));
+      expect(lossFraction(result, { full } as never) !== null, where).toBe(params.loss === true);
+    }
+    // Debi iki katına çıkınca fark dört katına: ızgarada iki katı bulunan her hız.
+    for (const v1 of speeds) {
+      const doubled = speeds.find((other) => Math.abs(other - 2 * v1) < 1e-9);
+      if (doubled === undefined) continue;
+      expect(solve({ ...defaults, v1: doubled }).deltaP! / solve({ ...defaults, v1 }).deltaP!).toBeCloseTo(4, 9);
+    }
+    // Küçük debide gösterge neredeyse kör: en küçük debide fark tam ölçeğin binde birinden azdır.
+    expect(solve({ ...defaults, v1: speeds[0]! }).deltaP! / full).toBeLessThan(0.002);
+  });
+
+  it('Venturi: kapının, quizin, kartların, yanılgının ve "Sıra sende"nin sayıları modelden gelir', () => {
+    const { concept, sim, config, defaults, solve, speeds } = venturiStates();
+    const { cards } = concept;
+    const show = (params: SimParams, id: string) => squash(formatById(sim, sim.solve(params), id));
+    const kpa = (params: SimParams) => show(params, 'deltaP').replace(/,0 kPa$/u, ' kPa');
+    const choice = (item: string) => {
+      const entry = cards.quiz.find((quiz) => quiz.id === item);
+      if (entry?.type !== 'choice') throw new Error(`${item} seçmeli madde olmalı`);
+      return { ...entry, labels: entry.options.map((option) => squash(option.label)), prompt: squash(entry.prompt), explanation: squash(entry.explanation ?? '') };
+    };
+    // Kapı: "debi Q iken 30 kPa, debi 2Q olursa": gösteri giriş hızını, dolayısıyla debiyi iki katına çıkarır.
+    const shown = sim.normalize({ [config.demo!.param]: config.demo!.to }, defaults);
+    expect(solve(shown).q! / solve(defaults).q!).toBe(2);
+    expect(squash(concept.data.predict.prompt)).toContain(`gösterge ${kpa(defaults)} okuyor. Debi 2Q olursa`);
+    // q1: 30 kPa'dan 270 kPa'ya (varsayılan ve en büyük hız): fark 9, debi 3 katı; 81, farkın karesi.
+    const fastest = { ...defaults, v1: speeds.at(-1)! };
+    const q1 = choice('q1');
+    expect(q1.prompt).toBe(`Gösterge ${kpa(defaults)}'dan ${kpa(fastest)}'ya çıktı. Debi kaç katına çıktı?`);
+    const dpRatio = solve(fastest).deltaP! / solve(defaults).deltaP!;
+    const qRatio = solve(fastest).q! / solve(defaults).q!;
+    expect([dpRatio, qRatio]).toEqual([9, 3]);
+    expect(q1.labels).toEqual([`${qRatio} katına`, `${dpRatio} katına`, `${dpRatio ** 2} katına`]);
+    expect(q1.correct).toBe('a');
+    expect(q1.explanation).toBe(`Fark ${dpRatio} katına çıktı; debi farkın karekökü gibi değişir: √${dpRatio} = ${qRatio}.`);
+    // q2: 2 bar varsayılan hattın, 4 bar "Hat basıncı iki katı" ayarının basıncı; aynı debide fark aynı.
+    const line = config.presets.find((preset) => preset.id === 'hat-basinci')!;
+    const doubled = sim.normalize(line.values, defaults);
+    expect([defaults.p1, doubled.p1]).toEqual([200000, 400000]);
+    expect(choice('q2').prompt).toContain(`hattın basıncı ${Number(defaults.p1) / 1e5} bar'dan ${Number(doubled.p1) / 1e5} bar'a çıkıyor`);
+    expect(solve({ ...doubled, v1: defaults.v1 }).deltaP).toBe(solve(defaults).deltaP);
+    expect(choice('q2').correct).toBe('a');
+    expect(choice('q2').labels[0]).toBe('Değişmez');
+    // q3: 120 kPa gösterinin farkı; kayıplı ölçerde çıkış girişten farkın küçük bir kesri (%10) kadar düşük.
+    const q3 = choice('q3');
+    expect(q3.prompt).toContain(`venturimetre ${kpa(shown)} okuyor`);
+    expect(q3.labels[0]).toBe(`${kpa(shown)}'ya yakın`);
+    const lossy = solve({ ...shown, loss: true });
+    expect((lossy.p1! - lossy.p3!) / lossy.deltaP!).toBeLessThan(0.2);
+    expect(lossy.p3!).toBeLessThan(lossy.p1!);
+    expect(q3.correct).toBe('b');
+    // q4: aynı debide daha dar boğaz: fark da kayıp da büyür.
+    const narrow = solve({ ...shown, loss: true, a2: 10 });
+    expect(narrow.deltaP!).toBeGreaterThan(lossy.deltaP!);
+    expect(narrow.lossPressure!).toBeGreaterThan(lossy.lossPressure!);
+    expect(narrow.q).toBe(lossy.q);
+    expect(choice('q4').correct).toBe('a');
+    // Kartlar: debi yarıya inince fark dörtte bire; fark 4 katına çıkınca debi 2 katına.
+    expect(solve({ ...defaults, v1: 1 }).deltaP! / solve(defaults).deltaP!).toBe(0.25);
+    const card = (id: string) => squash(cards.flashcards.find((entry) => entry.id === id)!.back);
+    expect(card('f2')).toMatch(/^Dörtte bire iner/u);
+    expect(solve(shown).deltaP! / solve(defaults).deltaP!).toBe(4);
+    expect(card('f3')).toMatch(/^2 katına/u);
+    // Yanılgı: "120 kPa okuyorsa" gösterinin farkıdır.
+    const loss = concept.misconceptions.find((entry) => entry.id === 'meter-reading-is-loss')!;
+    expect(squash(loss.data.claim)).toContain(`${kpa(shown)} okuyorsa akış, ölçerden geçerken ${kpa(shown)} basınç kaybeder`);
+    // "Sıra sende": soru modelin çözdüğü ölçeri ve farkı yazar; cevaplar 3,00 m/s ve 15,00 L/s.
+    const { faded } = concept.data.worked;
+    const given = sim.normalize(faded.given, defaults);
+    const solved = solve(given);
+    const prompt = squash(faded.prompt);
+    for (const text of [`giriş kesiti ${solved.a1} cm²`, `boğaz ${show(given, 'a2')}`, `göstergesi ${show(given, 'deltaP')} okuyor`]) {
+      expect(prompt).toContain(text);
+    }
+    expect(faded.fields.map((field) => show(given, field.quantity))).toEqual(['3,00 m/s', '15,00 L/s']);
+    // Çözümlü örnek ve "Sıra sende" Bernoulli'nin venturimetre durumunu (30 kPa) tekrar etmez.
+    expect(solved.deltaP).not.toBe(solve(defaults).deltaP);
+    expect(squash(faded.fields[0]!.hint ?? '')).toContain(`A₁/A₂ = ${solved.areaRatio}`);
   });
 });

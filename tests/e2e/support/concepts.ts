@@ -545,8 +545,87 @@ export const UC_BASINC: ConceptFixture = {
   tableEnd: 'Durma basıncı p₀',
 };
 
+export const VENTURI_ETKISI: ConceptFixture = {
+  key: 'venturi-etkisi',
+  url: '/makine/akiskanlar-mekanigi/bernoulli/venturi-etkisi/',
+  topicUrl: '/makine/akiskanlar-mekanigi/bernoulli/',
+  id: 'me.fluid-mechanics.bernoulli.venturi-effect',
+  title: 'Venturi Etkisi ve Venturimetre',
+  // Bernoulli ile aynı simülasyon; çizim sayfa düzeyindeki `sim.view.meter` seçeneğiyle fark basınç göstergesini çizer.
+  viewChunk: /\/_astro\/VenturiView\.[^/]+\.js$/,
+  gate: { correct: 'Dört katını', wrong: 'İki katını', correctId: 'dort-kat' },
+  // Tek kontrol: boğaz sabittir, tutamaç yoktur.
+  sliders: [/Giriş hızı/],
+  // Gösteri giriş hızını 2 m/s'den 4 m/s'ye çıkarır.
+  demo: { value: '4', valueText: /^4,0\sm\/s$/ },
+  // Gösteriden önce 30,0 kPa, sonra 120,0 kPa.
+  liveProbe: 'deltaP',
+  quiz: {
+    total: 4,
+    numeric: false,
+    async solve(page) {
+      const quiz = quizOf(page);
+      await quiz.getByRole('button', { name: /^3\skatına$/ }).click();
+      await quiz.getByRole('button', { name: 'Değişmez', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Farkın küçük bir kesri kadar', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Fark da kayıp da büyür', exact: true }).click();
+    },
+    wrong: [/^9\skatına$/, 'İki katına çıkar', /^120\skPa'ya yakın$/],
+  },
+  flashcards: 5,
+  fadedFields: 2,
+  unlock: { task: 'fark-iki-kat', card: 'venturimetre' },
+  // Kayıplı ölçerde kalıcı kayıp uyarısı açılır; yarım debide uyarı yoktur.
+  taskAsk: false,
+  presets: { calm: 'Yarım debi', alert: 'Kayıplı ölçer' },
+  advanced: false,
+  states: [
+    {
+      // En büyük debi: ibre kadranın %90'ında, "Vakum" uyarısı. Durumlar art arda da ulaşılır; hattın
+      // basıncı önce hazır ayarla 200 kPa'ya döner (400 kPa'da boğaz atmosferin altına inmez).
+      name: 'boğazda vakum varken',
+      async reach(page) {
+        await page.locator('.controls').getByRole('button', { name: 'Yarım debi', exact: true }).click();
+        await slider(page, VENTURI_ETKISI, 0).fill('6');
+        await expect(page.locator('.alerts .alert')).toHaveCount(1);
+        await expect(page.locator('.alerts')).toContainText('Vakum.');
+      },
+    },
+    {
+      // En uzun uyarılar: kalıcı kayıp ve vakum birlikte; kadranda kırmızı kayıp işareti.
+      name: 'kalıcı kayıp ve vakum uyarıları açıkken',
+      async reach(page) {
+        await page.locator('.controls').getByRole('button', { name: 'Kayıplı ölçer', exact: true }).click();
+        await slider(page, VENTURI_ETKISI, 0).fill('6');
+        await expect(page.locator('.alerts .alert')).toHaveCount(2);
+        await expect(page.locator('.alerts')).toContainText('Kalıcı kayıp 27,0');
+      },
+    },
+    {
+      // Tablodaki en büyük sayılar: hattın basıncı 400 kPa, en büyük debi (toplam 418 kPa); uyarı yok.
+      name: 'hattın basıncı iki katıyken',
+      async reach(page) {
+        await page.locator('.controls').getByRole('button', { name: 'Hat basıncı iki katı', exact: true }).click();
+        await slider(page, VENTURI_ETKISI, 0).fill('6');
+        await expect(page.locator('.readout').first().locator('tbody tr').last()).toContainText(/418,0\skPa/);
+        await expect(page.locator('.alerts')).toHaveCount(0);
+      },
+    },
+  ],
+  // Kapının doğru cevabının sözcükleri: dört kat, kare yasası.
+  lede: { forbidden: ['dört', 'kare', 'kat'], asks: 'ölçebilir misin' },
+  units: /\d\u202f(?:kPa|Pa|m\/s|L\/s|cm²|m²|m³\/s)(?!\p{L})/u,
+  // Fark basınç göstergesi (`sim.view.meter`): sütunlu çizimin lejantı yerine göstergenin üç maddesi.
+  legend: [
+    /^ince borular: girişteki \(\+\) ve boğazdaki \(−\) çeper deliği$/,
+    /^iç bölmeler: okunan fark Δp = p₁ − p₂$/,
+    /^dış bölmeler: debi Q; kesikli ibre: Q\/2'deki fark$/,
+  ],
+  tableEnd: 'Toplam',
+};
+
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */
-export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, SUREKLILIK, BERNOULLI, UC_BASINC];
+export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, SUREKLILIK, BERNOULLI, UC_BASINC, VENTURI_ETKISI];
 
 /**
  * Şablon katmanını süren testlerin dondurulmuş fikstürleri. Yeni bir kavram sayfası bu listeye
