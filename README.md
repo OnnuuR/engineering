@@ -1,12 +1,12 @@
 # Mühendislik Atlası (çalışma adı)
 
-Mühendislik teorisini etkileşimli simülasyon, yanılgı çürütme ve aralıklı tekrarla öğreten, Türkçe öncelikli bir öğrenme sitesi. Tek kod tabanından web sitesi, kurulabilir PWA ve Android uygulaması çıkar. İlk disiplin Makine Mühendisliği; ilk üç kavram Hidrostatik Basınç, Süreklilik Denklemi ve Bernoulli Denklemi.
+Mühendislik teorisini etkileşimli simülasyon, yanılgı çürütme ve aralıklı tekrarla öğreten, Türkçe öncelikli bir öğrenme sitesi. Tek kod tabanından web sitesi, kurulabilir PWA ve Android uygulaması çıkar. İlk disiplin Makine Mühendisliği; ilk dört kavram Hidrostatik Basınç, Süreklilik Denklemi, Bernoulli Denklemi ve Statik, Dinamik ve Durma Basıncı.
 
 > "Mühendislik Atlası" bir yer tutucudur. Ad kararı verilince yalnızca `src/config/site.ts` ve `public/` altındaki simgeler değişir.
 
 ## Durum
 
-Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile **ilk üç kavram sayfasını** içerir.
+Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile **ilk dört kavram sayfasını** içerir.
 
 | Parça | Durum |
 | --- | --- |
@@ -14,6 +14,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | Hidrostatik Basınç sayfası (tahmin kapısı, depo simülasyonu, görevler, türetim, yanılgılar, çözümlü örnek, quiz) | Hazır, **hakem bekliyor** |
 | Süreklilik Denklemi sayfası (aynı şablon, kesiti değişen boru ve eşit hacimli dilimler; basınç yok) | Hazır, **hakem bekliyor** |
 | Bernoulli Denklemi sayfası (aynı şablon, Venturi simülasyonu) | Hazır, **hakem bekliyor** |
+| Statik, Dinamik ve Durma Basıncı sayfası (aynı Venturi simülasyonu; sayfa düzeyindeki `sim.view.probes` seçeneğiyle sütunlar yerine ölçme tüpleri) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
 | İki katmanlı sayfa düzeni (çekirdek + kapalı kapılar), içerikten hesaplanan süre ve süre bütçesi | Hazır: [ADR-0003](docs/adr/0003-iki-katman.md) |
 | Geniş ekranda iki sütunlu laboratuvar (yapışık çizim), yenilemede kaymayan sayfa | Hazır: [ADR-0005](docs/adr/0005-genis-ekran-duzeni.md) |
 | Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
@@ -22,7 +23,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | Android paketi (TWA) | Adımlar yazılı, alan adı ve Play hesabı bekliyor: [docs/android.md](docs/android.md) |
 | Arama, site haritası, paylaşım görselleri, İngilizce, kısa video dışa aktarımı | Planlandı, henüz yok |
 
-Üç sayfanın durumu da bilinçli olarak `review`: simülasyon, çözümlü örnek ve hesaplanan cevaplar birim testli fizik modelinden gelir, ama anlatım ve metindeki sabit sayılar henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez. Sitenin başlangıç noktası öğrenme sırasındaki ilk kavramdır: ana sayfadaki düğme ve boş tekrar kuyruğu Hidrostatik Basınç sayfasına götürür.
+Dört sayfanın durumu da bilinçli olarak `review`: simülasyon, çözümlü örnek ve hesaplanan cevaplar birim testli fizik modelinden gelir, ama anlatım ve metindeki sabit sayılar henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez. Sitenin başlangıç noktası öğrenme sırasındaki ilk kavramdır: ana sayfadaki düğme ve boş tekrar kuyruğu Hidrostatik Basınç sayfasına götürür.
 
 ## Çalıştırma
 
@@ -197,6 +198,7 @@ Derlemenin denetlediği kurallardan bazıları:
 - Simülasyona yüklenen varsayılan ve hazır ayar değerleri kaydırıcı aralığındadır (sessiz kırpma olmaz).
 - Hazır ayarlar her parametreyi sayar ve değerleri kaydırıcı adımına oturur.
 - Bir görevin koşulu sayfa açılışında ya da gösterinin bittiği durumda zaten sağlanmış olamaz.
+- Sayfa düzeyindeki çizim seçeneği (`sim.view`) simülasyonun tanıdığı bir seçenektir; seçeneğin sabit tuttuğu parametreler (Venturi'nin ölçme tüplerinde akışkan ve p₁) kontrol olamaz ve hazır ayarla değişemez.
 - Formül yalnızca simülasyonun çiziminde gösterebildiği terimleri renklendirir (`SimDefinition.highlights`).
 - İçerik dosyasındaki tanınmayan anahtar (yazım hatası dahil) derleme hatasıdır.
 - Taksonomi bağlantıları (konu → ders → disiplin) var olan dosyaları gösterir.
@@ -263,7 +265,7 @@ Derlemenin denetlediği kurallardan bazıları:
 
 ## Bilinen sınırlar
 
-- Üç kavram hazır (üçü de hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
+- Dört kavram hazır (dördü de hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
 - Hidrostatik depo modeli atmosfere açık, durgun, sabit yoğunluklu sıvıyı çözer; çeperleri ya düşey ya yataydır. Kapalı ve basınçlandırılmış tank, ivmelenen kap ve eğik çeper modelde yoktur. Benzinin yoğunluğu (750 kg/m³) öğretim amaçlı yuvarlak bir değerdir. Çizimde depo yatayda 1,5 kat geniş çizilir (en ince boru telefonda da görünsün diye); alanlar yine hacimle orantılıdır.
 - Tahmin kapısı cevaplanmamışken kapının altındaki metin (çözümlü örnek, yanılgı kartları, canlı değerler) gösterinin vardığı durumu söyler ve bu yüzden kapının cevabını içerir. Şablon düzeyinde kabul edilmiş bir sınırdır; ayrıntı ADR-0002'de ("Kabul edilen sınırlar").
 - Daha önce gelmiş öğrencinin laboratuvarı ayrılan yerden uzundur (kapı cevaplanmış, kayıtlı durum); sayfa bir çapayla açılırsa hedef yer değiştirebilir. Bu da kabul edilmiş şablon davranışıdır.
