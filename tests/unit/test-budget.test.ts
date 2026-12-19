@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,8 +9,11 @@ import {
   conceptsOf,
   countListed,
   findForbidden,
+  fixturesOf,
   formatCounts,
   formatFormula,
+  pagesWithoutFixture,
+  perPageCounts,
   SAYFA_BASINA,
   SIM_BASINA,
   staleSource,
@@ -153,6 +156,108 @@ describe('test bütçesi', () => {
     const hit = { file: 'tests/e2e/x.spec.ts', line: 3, text: 'test.fixme\u0028…)' };
     const found = violations(counts, [hit], budgetOf(content(3, 3)));
     expect(found).toEqual([expect.stringMatching(/^tests\/e2e\/x\.spec\.ts:3: /)]);
+  });
+
+  it('fikstür dosyasından CONCEPTS ile dondurulmuş fikstürleri, kısa ad ve adresle okur', () => {
+    const source = [
+      "export const B: ConceptFixture = {",
+      "  key: 'b',",
+      "  url: '/b/',",
+      "  quiz: {",
+      "    key: 'iç içe',",
+      "  },",
+      "};",
+      "export const A: ConceptFixture = {",
+      "  url: '/a/',",
+      "  key: 'a',",
+      "};",
+      "export const C: ConceptFixture = {",
+      "  key: 'c',",
+      "  url: '/c/',",
+      "};",
+      "export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [A, C, B];",
+      "export const FIXTURES: readonly [ConceptFixture, ...ConceptFixture[]] = Object.freeze([A, B] as const);",
+      "export const TEMPLATE_FIXTURE: ConceptFixture = B;",
+    ].join('\n');
+    expect(fixturesOf(source)).toEqual({
+      concepts: [
+        { key: 'a', url: '/a/' },
+        { key: 'c', url: '/c/' },
+        { key: 'b', url: '/b/' },
+      ],
+      frozen: ['a', 'b'],
+    });
+    // Okunamayan parça sessizce boş dönmez: denetimler hiçbir şey denetlemeden geçerdi.
+    expect(() => fixturesOf(source.replace('export const CONCEPTS', 'const LISTE'))).toThrow(/CONCEPTS listesi okunamadı/);
+    expect(() => fixturesOf(source.replace("  url: '/c/',\n", ''))).toThrow(/C\.url okunamadı/);
+    expect(() => fixturesOf(source.replace('[A, C, B]', '[A, C, B, D]'))).toThrow(/D fikstürü okunamadı/);
+  });
+
+  it('gerçek fikstür dosyası okunur: üç kavram, Hidrostatik ve Bernoulli dondurulmuş', () => {
+    const source = readFileSync(new URL('../e2e/support/concepts.ts', import.meta.url), 'utf8');
+    const fixtures = fixturesOf(source);
+    expect(fixtures.concepts.map(({ key }) => key)).toEqual(['hidrostatik', 'sureklilik', 'bernoulli']);
+    expect(fixtures.concepts.every(({ url }) => /^\/makine\/[\w/-]+\/$/.test(url))).toBe(true);
+    expect(fixtures.frozen).toEqual(['bernoulli', 'hidrostatik']);
+  });
+
+  it('sayfa başına: dondurulmamış sayfanın başlığında kısa adı geçen testler, describe başlığı dahil', () => {
+    const spec = (title: string, projects = ['masaustu']) => ({
+      file: 'x.spec.ts',
+      title,
+      tests: projects.map((projectName) => ({ projectName })),
+    });
+    const report = {
+      suites: [
+        {
+          title: 'x.spec.ts',
+          specs: [
+            spec('yeni: fikstür derlenmiş sayfayı tarif eder', ['masaustu', 'mobil']),
+            spec('eski: şablon testi'),
+            spec('yenilik: başka bir kısa ad'),
+            spec('YeniView: görünüm sözleşmesi'),
+            spec('yeni sayfa adı burada önek değil'),
+          ],
+          suites: [
+            { title: 'kavram sayfası: yeni', specs: [spec('kapılar ihlalsizdir')] },
+            { title: 'taşma', specs: [spec('yeni: 320 px'), spec('eski: 320 px')] },
+          ],
+        },
+      ],
+    };
+    const fixtures = {
+      concepts: [
+        { key: 'eski', url: '/eski/' },
+        { key: 'yeni', url: '/yeni/' },
+        { key: 'bos', url: '/bos/' },
+      ],
+      frozen: ['eski'],
+    };
+    expect(perPageCounts(report, fixtures)).toEqual([
+      { key: 'yeni', tests: 4 },
+      { key: 'bos', tests: 0 },
+    ]);
+  });
+
+  it('sayfa başına sınırda geçer, bir fazlasında kalır; hiç testi olmayan sayfa eşlemenin koptuğunu söyler', () => {
+    const counts = countListed({ suites: [] });
+    const budget = budgetOf(content(1, 1), { base: 0, perSim: 0, perPage: 2 });
+    expect(violations(counts, [], budget, { perPage: [{ key: 'yeni', tests: 2 }] })).toEqual([]);
+    const [over, ...rest] = violations(counts, [], budget, { perPage: [{ key: 'yeni', tests: 3 }] });
+    expect(rest).toEqual([]);
+    expect(over).toContain('yeni: sayfa başına 3 test, SAYFA_BASINA 2 sınırını 1 test aşıyor');
+    expect(violations(counts, [], budget, { perPage: [{ key: 'yeni', tests: 0 }] })).toEqual([
+      expect.stringContaining('yeni: başlığında kısa adı geçen hiç test yok'),
+    ]);
+  });
+
+  it('fikstürü olmayan derlenmiş kavram sayfası hatadır, bütçe tutsa da', () => {
+    const fixtures = { concepts: [{ key: 'a', url: '/a/' }], frozen: [] };
+    const built = { pages: ['/a/', '/b/'], sims: ['s'] };
+    expect(pagesWithoutFixture(built, fixtures)).toEqual(['/b/']);
+    expect(pagesWithoutFixture({ pages: ['/a/'], sims: [] }, fixtures)).toEqual([]);
+    const found = violations(countListed({ suites: [] }), [], budgetOf(built), { unfixtured: ['/b/'] });
+    expect(found).toEqual([expect.stringMatching(/^\/b\/: derlenmiş kavram sayfasının fikstürü yok/)]);
   });
 });
 

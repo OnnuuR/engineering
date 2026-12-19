@@ -1,6 +1,7 @@
 // Uçtan uca test bütçesinin bekçisi (ADR-0004, ADR-0006). Playwright'ın listesini okur, listelenen
-// testleri proje ve dosya başına sayar; toplam, derlenen kavram sayfalarından hesaplanan bütçeyi aşarsa
-// ya da bir test dosyası (uçtan uca, derleme ya da birim) test atlıyorsa hata verir.
+// testleri proje ve dosya başına sayar; toplam, derlenen kavram sayfalarından hesaplanan bütçeyi aşarsa,
+// dondurulmamış bir kavram sayfası `SAYFA_BASINA`dan çok test taşırsa, derlenmiş bir kavram sayfasının
+// fikstürü yoksa ya da bir test dosyası (uçtan uca, derleme ya da birim) test atlıyorsa hata verir.
 // Çalıştırma: pnpm test:budget   (tarayıcı ya da sunucu istemez, ama derlenmiş dist/ ister: bütçe, dist/
 // altındaki kavram sayfalarından ve kullandıkları simülasyonlardan hesaplanır; a11y-axe.spec.ts de taranacak
 // sayfaları liste sırasında dist/ altından okur. dist/ kaynaktan eskiyse saymadan düşer. CI'da denetim işinde,
@@ -60,8 +61,8 @@ const FORBIDDEN =
 
 /**
  * @typedef {{ projectName: string }} ListedTest
- * @typedef {{ file: string, tests: ListedTest[] }} ListedSpec
- * @typedef {{ specs?: ListedSpec[], suites?: ListedSuite[] }} ListedSuite
+ * @typedef {{ file: string, title?: string, tests: ListedTest[] }} ListedSpec
+ * @typedef {{ title?: string, specs?: ListedSpec[], suites?: ListedSuite[] }} ListedSuite
  * @typedef {{ suites?: ListedSuite[], errors?: Array<{ message?: string }> }} ListReport
  * @typedef {{ total: number, projects: Map<string, number>, files: Map<string, Map<string, number>> }} Counts
  * @typedef {{ pages: string[], sims: string[] }} Content
@@ -123,6 +124,103 @@ export function conceptsOf(built) {
   return { pages: pages.sort(), sims: [...sims].sort() };
 }
 
+/** Kavram fikstürlerinin yazıldığı dosya. Bütçenin kaynağı değildir; yalnızca denetimlerin karşılığıdır. */
+const CONCEPTS_FILE = 'tests/e2e/support/concepts.ts';
+
+/**
+ * Fikstür dosyasının metninden `CONCEPTS`, dondurulmuş fikstürler (`FIXTURES` ve `TEMPLATE_FIXTURE`) ve her
+ * fikstürün kısa adı (`key`) ile adresi (`url`). Dosya TypeScript'tir ve `@playwright/test`i içe aktarır;
+ * bekçi onu yüklemez, metninden okur. Okunamayan her parça hata fırlatır: ayrıştırma sessizce boş dönerse
+ * aşağıdaki denetimler hiçbir şey denetlemeden geçerdi.
+ * @param {string} source
+ * @returns {{ concepts: Array<{ key: string, url: string }>, frozen: string[] }}
+ */
+export function fixturesOf(source) {
+  /** @param {string} text @param {RegExp} pattern @param {string} what */
+  const need = (text, pattern, what) => {
+    const match = pattern.exec(text);
+    if (!match?.[1]) throw new Error(`${CONCEPTS_FILE}: ${what} okunamadı; scripts/test-budget.mjs içindeki fixturesOf'u güncelle.`);
+    return match[1];
+  };
+  const names = (/** @type {string} */ list) => list.split(',').map((name) => name.trim()).filter(Boolean);
+  /** @param {string} name */
+  const fixture = (name) => {
+    const body = need(source, new RegExp(`export const ${name}: ConceptFixture = \\{\\n([\\s\\S]*?)\\n\\};`), `${name} fikstürü`);
+    // Yalnızca fikstürün birinci düzeydeki alanları (iki boşluk girinti); iç içe nesnelerdeki adlar karışmaz.
+    const field = (/** @type {string} */ key) => need(body, new RegExp(`^  ${key}: '([^']+)',$`, 'm'), `${name}.${key}`);
+    return { key: field('key'), url: field('url') };
+  };
+  const concepts = names(need(source, /export const CONCEPTS\b[^=]*=\s*\[([^\]]*)\]/, 'CONCEPTS listesi')).map(fixture);
+  const frozen = [
+    ...names(need(source, /export const FIXTURES\b[^=]*=[^[]*\[([^\]]*)\]/, 'FIXTURES listesi')),
+    need(source, /export const TEMPLATE_FIXTURE\b[^=]*=\s*(\w+);/, 'TEMPLATE_FIXTURE'),
+  ].map((name) => fixture(name).key);
+  return { concepts, frozen: [...new Set(frozen)].sort() };
+}
+
+/**
+ * Listelenen her testin proje adı ve başlık yolu (dosya kökünden teste, describe başlıklarıyla).
+ * @param {ListReport} report
+ * @returns {Array<{ projectName: string, titles: string[] }>}
+ */
+export function listedTitles(report) {
+  /** @type {Array<{ projectName: string, titles: string[] }>} */
+  const found = [];
+  /** @param {ListedSuite & { title?: string }} suite @param {string[]} path */
+  const walk = (suite, path) => {
+    for (const spec of suite.specs ?? []) {
+      for (const test of spec.tests) found.push({ projectName: test.projectName, titles: [...path, spec.title ?? ''] });
+    }
+    for (const child of suite.suites ?? []) walk(child, [...path, child.title ?? '']);
+  };
+  // En dıştaki suite dosyanın kendisidir; başlığı dosya adıdır, sayfa adı taşımaz.
+  for (const suite of report.suites ?? []) walk({ ...suite, title: undefined }, []);
+  return found;
+}
+
+/**
+ * `CONCEPTS` üzerinde dönen testler başlığa fikstürün kısa adını yazar: `sureklilik: …` ya da describe
+ * başlığında `kavram sayfası: sureklilik`. Bir test, başlık yolunun bir parçası bu adla başlıyor ya da
+ * bitiyorsa o sayfanındır. Kısa ad dosya ya da test adı değiştirilmeden, fikstürün kendisinden gelir.
+ * @param {string} key
+ * @returns {RegExp}
+ */
+function keyPattern(key) {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|: )${escaped}(?::|$)`);
+}
+
+/**
+ * Dondurulmamış her kavram sayfasının (`CONCEPTS`te olup `FIXTURES` ve `TEMPLATE_FIXTURE`te olmayan) başlığında
+ * kısa adı geçen test sayısı, her projedeki kopyasıyla. Bu sayı `CONCEPTS` döngülerinin sayfa başına çarpanıdır:
+ * şablona sayfa başına dönen bir test eklenince bütün yeni sayfalarda birden büyür. Dondurulmuş sayfalar
+ * şablon testlerini de taşır (ADR-0006), onlar ölçülmez.
+ * @param {ListReport} report
+ * @param {{ concepts: Array<{ key: string }>, frozen: string[] }} fixtures
+ * @returns {Array<{ key: string, tests: number }>}
+ */
+export function perPageCounts(report, fixtures) {
+  const titles = listedTitles(report);
+  return fixtures.concepts
+    .filter(({ key }) => !fixtures.frozen.includes(key))
+    .map(({ key }) => {
+      const pattern = keyPattern(key);
+      return { key, tests: titles.filter((test) => test.titles.some((title) => pattern.test(title))).length };
+    });
+}
+
+/**
+ * Derlenmiş kavram sayfalarından fikstürü (`CONCEPTS`te adresi) olmayanlar. Böyle bir sayfa bütçeyi
+ * `SAYFA_BASINA` kadar büyütür ama sayfa başına testlerin hiçbiri ona koşmaz.
+ * @param {Content} content
+ * @param {{ concepts: Array<{ url: string }> }} fixtures
+ * @returns {string[]}
+ */
+export function pagesWithoutFixture(content, fixtures) {
+  const urls = new Set(fixtures.concepts.map(({ url }) => url));
+  return content.pages.filter((page) => !urls.has(page));
+}
+
 /**
  * Bütçe formülü: `TABAN + SIM_BASINA × simülasyon + SAYFA_BASINA × sayfa`, terimleriyle.
  * @param {Content} content
@@ -179,16 +277,39 @@ export function formatCounts(counts) {
 }
 
 /**
- * Bütçe ve yasak kalıp ihlalleri; boş liste geçer demektir. Toplam bütçeye eşitse geçer.
+ * Bütçe, sayfa başına sınır, fikstür ve yasak kalıp ihlalleri; boş liste geçer demektir. Toplam bütçeye,
+ * bir sayfanın testleri `SAYFA_BASINA`ya eşitse geçer.
  * @param {Counts} counts
  * @param {Array<{ file: string, line: number, text: string }>} forbidden
  * @param {Budget} budget
+ * @param {{ perPage?: Array<{ key: string, tests: number }>, unfixtured?: string[] }} [checks]
  * @returns {string[]}
  */
-export function violations(counts, forbidden, budget) {
+export function violations(counts, forbidden, budget, { perPage = [], unfixtured = [] } = {}) {
   const found = forbidden.map(
     ({ file, line, text }) => `${file}:${line}: test atlanmaz, kapatılmaz ya da tek başına koşturulmaz: ${text}`,
   );
+  for (const page of unfixtured) {
+    found.push(
+      `${page}: derlenmiş kavram sayfasının fikstürü yok. Sayfayı ${CONCEPTS_FILE} içinde CONCEPTS'e yaz; ` +
+        `yazılmazsa bütçe SAYFA_BASINA (${budget.perPage}) kadar büyür ama sayfa başına testlerin hiçbiri ona koşmaz.`,
+    );
+  }
+  for (const { key, tests } of perPage) {
+    if (tests === 0) {
+      found.push(
+        `${key}: başlığında kısa adı geçen hiç test yok. Sayfa başına testler başlığa \`${key}: \` yazmıyorsa ` +
+          `sayfa başına denetim hiçbir şey ölçmez; scripts/test-budget.mjs içindeki eşlemeyi (keyPattern) güncelle.`,
+      );
+    } else if (tests > budget.perPage) {
+      found.push(
+        `${key}: sayfa başına ${tests} test, SAYFA_BASINA ${budget.perPage} sınırını ${tests - budget.perPage} test ` +
+          `aşıyor. CONCEPTS üzerinde dönen yeni test her sayfada çoğalır: denetimi var olan bir sayfa başına teste ` +
+          `ekle, şablon testiyse FIXTURES ya da TEMPLATE_FIXTURE üzerinde döndür; gerçekten gerekiyorsa SAYFA_BASINA'yı ` +
+          `gerekçesiyle yükselt (ADR-0006).`,
+      );
+    }
+  }
   if (counts.total > budget.limit) {
     found.push(
       `Listelenen uçtan uca test sayısı bütçeyi ${counts.total - budget.limit} test aşıyor: ${counts.total} > ` +
@@ -310,12 +431,21 @@ async function main() {
   const counts = countListed(report);
   const content = conceptsOf(await builtPages());
   const budget = budgetOf(content);
+  const fixtures = fixturesOf(await readFile(new URL(CONCEPTS_FILE, ROOT), 'utf8'));
+  const perPage = perPageCounts(report, fixtures);
   console.log(formatCounts(counts));
   console.log(`\nBütçe: ${formatFormula(budget)}`);
   console.log(`  sayfalar: ${content.pages.join(', ') || '(yok)'}`);
   console.log(`  simülasyonlar: ${content.sims.join(', ') || '(yok)'}`);
   console.log(`Listelenen: ${counts.total} / ${budget.limit} test (${budget.limit - counts.total} pay).`);
-  const found = violations(counts, await scanSpecs(), budget);
+  console.log(
+    `Sayfa başına (dondurulmamış sayfalar, sınır SAYFA_BASINA ${budget.perPage}): ` +
+      (perPage.map(({ key, tests }) => `${key} ${tests}`).join(', ') || '(yok)'),
+  );
+  const found = violations(counts, await scanSpecs(), budget, {
+    perPage,
+    unfixtured: pagesWithoutFixture(content, fixtures),
+  });
   if (found.length > 0) {
     console.error(`\n${found.join('\n')}`);
     process.exit(1);
