@@ -450,8 +450,14 @@ export function pairArrivalGap(f: Field, delta: number, dt = 0.002): number {
   return time(yd - delta) - time(yd + delta);
 }
 
-/** Duman darbesi: zerre sayısı (bölen çizgide zerre yok), yarı boy (veter), zaman adımı (c/V), en çok adım. */
-export const SMOKE = { count: 50, half: 0.9, dt: 0.0125, maxSteps: 600 } as const;
+/** Duman darbesinin biçimi: zerre sayısı (bölen çizgide zerre yok), yarı boy (veter), zaman adımı (c/V), en çok adım. */
+export interface SmokeOptions {
+  count: number;
+  half: number;
+  dt: number;
+  maxSteps: number;
+}
+export const SMOKE: Readonly<SmokeOptions> = { count: 50, half: 0.9, dt: 0.0125, maxSteps: 600 };
 /** Bölen akım çizgisine en yakın zerrenin uzaklığı (veter) */
 export const SMOKE_NEAREST = 0.004;
 /** Kahraman karesi: iki yüzey zerresinden geride kalanı firar kenarını bu kadar (veter) geçtiği an. */
@@ -494,7 +500,7 @@ export interface SmokeJob {
   result(): Smoke;
 }
 
-export function smokeJob(f: Field, opts: Partial<typeof SMOKE> = {}): SmokeJob {
+export function smokeJob(f: Field, opts: Partial<SmokeOptions> = {}): SmokeJob {
   const { count, half, dt, maxSteps } = { ...SMOKE, ...opts };
   const yDivide = divideY(f);
   const y0 = smokeStart(yDivide, count, half);
@@ -523,7 +529,7 @@ export function smokeJob(f: Field, opts: Partial<typeof SMOKE> = {}): SmokeJob {
 }
 
 /** Duman darbesini bir kerede hesaplar. */
-export const smoke = (f: Field, opts: Partial<typeof SMOKE> = {}): Smoke => smokeJob(f, opts).result();
+export const smoke = (f: Field, opts: Partial<SmokeOptions> = {}): Smoke => smokeJob(f, opts).result();
 
 /**
  * Soluk akım çizgileri (aşağı sapmayı gösterir): RELEASE_X'ten bırakılan zerrelerin yolu, iri adımla.
