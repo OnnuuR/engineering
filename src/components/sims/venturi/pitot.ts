@@ -318,7 +318,7 @@ export function pitotTexts(layout: Layout, scene: PitotScene, result: VenturiRes
   const note = !compact && measure(noteLong, small, 500) <= noteRoom ? noteLong : NOTE_SHORT;
   add({ role: 'note', text: note, x: g.readLeft, y: g.noteY, align: 'left', size: small, weight: 500, ink: 'muted', maxWidth: noteRoom }, Math.min(noteRoom, measure(note, small, 500)));
 
-  // Sondanın delikleri: uç (p₀) yatay kolun solunda, üstte; yan delikler altta, deliklerin ortasında
+  // Sondanın delikleri: durma deliği (p₀) yatay kolun solunda, üstte; statik delikler altta, deliklerin ortasında
   const nose = compact ? 'durma: p₀' : 'durma deliği: p₀';
   add(
     { role: 'probe', text: nose, x: g.noseX - 4, y: g.noseLabelY, align: 'right', size: small, weight: 600, ink: 'dynamic' },
@@ -429,7 +429,7 @@ function drawProbe(ctx: CanvasRenderingContext2D, g: PitotGeometry, theme: Theme
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  // İçteki iki kanal: uçtan (p₀, turuncu) ve yan deliklerden (p, mavi) göstergeye
+  // İçteki iki kanal: durma deliğinden (p₀, turuncu) ve statik deliklerden (p, mavi) göstergeye
   ctx.lineWidth = Math.max(1.5, t * 0.18);
   ctx.strokeStyle = theme.dynamic;
   ctx.beginPath();
