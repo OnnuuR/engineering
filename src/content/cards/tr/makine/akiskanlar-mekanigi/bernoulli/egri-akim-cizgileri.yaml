@@ -50,12 +50,14 @@ quiz:
     explanation: "Suyu kaşığın tarafına kıvırmak o yöne net kuvvet ister; tepkisi kaşığı suya doğru çeker."
   - id: q3
     type: choice
-    prompt: Jet aynı hızla, daha az kıvrık bir levhayı izliyor. Yüzeydeki fark ne olur?
+    prompt: >-
+      İki düzenekte aynı kalınlıkta hava jeti eğri bir levhayı izliyor. A: 30 m/s, yarıçap 150 mm.
+      B: 20 m/s, yarıçap 50 mm. Yüzeydeki fark hangisinde daha büyük?
     options:
-      - { id: a, label: "Aynı kalır: jetin hızı değişmedi, basınç da değişmez" }
-      - { id: b, label: "Küçülür: jeti döndürmek daha az kuvvet ister" }
-      - { id: c, label: "Küçülür: jet levhaya daha az sürtünür" }
+      - { id: a, label: "A'da: jet daha hızlı akıyor" }
+      - { id: b, label: "B'de: V²/R oranı daha büyük" }
+      - { id: c, label: "Eşit: hız farkı kıvrımı dengeler" }
     correct: b
     misconception: velocity-causes-low-pressure
-    explanation: "Eğri yolda kalmak içeri net kuvvet ister (Newton); R büyüdükçe gereken kuvvet ve fark küçülür."
+    explanation: "Fark ρV²t/R ile büyür: A'da 36 Pa, B'de 48 Pa. Hızlı jet, kıvrım zayıfsa küçük fark verir."
 selfExplainPrompt: Levha düzleşince yüzeydeki fark neden sıfıra gidiyor? Kendi kelimelerinle yaz.

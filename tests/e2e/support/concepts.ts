@@ -885,10 +885,10 @@ export const EGRI: ConceptFixture = {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: 'Yüksek', exact: true }).click();
       await quiz.getByRole('button', { name: 'Suya doğru çekilir', exact: true }).click();
-      await quiz.getByRole('button', { name: 'Küçülür: jeti döndürmek daha az kuvvet ister', exact: true }).click();
+      await quiz.getByRole('button', { name: "B'de: V²/R oranı daha büyük", exact: true }).click();
     },
-    // Her biri bağlı olduğu yanılgının cevabı: hızlı jetin basıncı düşük; jet yüzeye bastırır; hız basıncı düşürür.
-    wrong: ['Düşük: jet hızlı akıyor', 'Sudan uzağa itilir', 'Aynı kalır: jetin hızı değişmedi, basınç da değişmez'],
+    // Her biri bağlı olduğu yanılgının cevabı: hızlı jetin basıncı düşük; jet yüzeye bastırır; hızlı jetin farkı büyük.
+    wrong: ['Düşük: jet hızlı akıyor', 'Sudan uzağa itilir', "A'da: jet daha hızlı akıyor"],
   },
   flashcards: 4,
   fadedFields: 2,

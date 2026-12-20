@@ -2339,28 +2339,37 @@ describe('sayfaya özgü iddialar', () => {
       const low = squash(concept.data.predict.options[0]!.feedback);
       expect(low).toContain('masadaki delik çevre basıncını okur');
       expect(low).not.toContain('jetin içi');
-      // Quiz: q1 içbükey oluk (doğru "Yüksek"), q2 kaşık, q3 nedensellik (S20: seçenekler dengeli).
+      // Quiz: q1 içbükey oluk (doğru "Yüksek"), q2 kaşık, q3 iki düzenekte fark (S29a: seçenekler dengeli).
       expect(choice('q1').options.find((option) => option.id === choice('q1').correct)!.label).toBe('Yüksek');
       expect(squash(choice('q1').prompt)).toContain("25 m/s'lik jet içbükey bir oluğun iç yüzünü");
       // q1'in açıklaması: içbükey yüzey ince jet farkı kadar (katsayısız ρV²t/R) yüksek okur.
       expect(squash(choice('q1').explanation)).toContain('yüzey yaklaşık ρV²t/R yüksek okur');
-      // q3 yeni bir durumda sorar (çekirdeğin cümlesini tekrarlamaz, kapının düz masasını anmaz): aynı hızla daha
-      // az kıvrık levha. İki seçenek aynı sonucu ("Küçülür") farklı nedenle verir; doğrusu Newton'unki.
-      expect(squash(choice('q3').prompt)).toBe('Jet aynı hızla, daha az kıvrık bir levhayı izliyor. Yüzeydeki fark ne olur?');
-      expect(choice('q3').options.map((option) => [option.id, squash(option.label)])).toEqual([
-        ['a', 'Aynı kalır: jetin hızı değişmedi, basınç da değişmez'],
-        ['b', 'Küçülür: jeti döndürmek daha az kuvvet ister'],
-        ['c', 'Küçülür: jet levhaya daha az sürtünür'],
+      // q3 (S29a) yeni bir durumda sorar: iki düzenek, ikisi de ızgarada ama hiçbiri açılış, gösteri sonu, hazır ayar ya
+      // da görev hedefi değil. Test maddenin METNİNİ okur: sorudaki dört sayıdan iki fark modelden hesaplanır, doğru
+      // seçenek büyük farkı veren düzeneği söyler, açıklamadaki iki sayı tablonun yazdığıdır.
+      const q3 = choice('q3');
+      const setup = squash(q3.prompt).match(/A: (\d+) m\/s, yarıçap (\d+) mm\. B: (\d+) m\/s, yarıçap (\d+) mm\./u);
+      expect(setup, 'q3 sorusunda iki düzenek').not.toBeNull();
+      const [vA, rA, vB, rB] = setup!.slice(1).map(Number) as [number, number, number, number];
+      const [caseA, caseB] = [sim.normalize({ v: vA, r: rA }, defaults), sim.normalize({ v: vB, r: rB }, defaults)];
+      expect([caseA, caseB]).toEqual([
+        { v: vA, r: rA },
+        { v: vB, r: rB },
       ]);
-      expect(choice('q3').correct).toBe('b');
-      expect(squash(choice('q3').prompt)).not.toMatch(/düz|masa/u);
-      // Doğru seçenek her durumda modelde doğru: aynı hızda yarıçap büyüyünce hem fark hem levhaya kuvvet küçülür.
-      for (const params of states) {
-        const wider = grid('r').find((r) => r > Number(params.r));
-        if (wider === undefined) continue;
-        const [now, next] = [n(params), n({ v: Number(params.v), r: wider })];
-        expect(next.deltaP < now.deltaP && next.force < now.force, JSON.stringify(params)).toBe(true);
+      for (const params of [caseA, caseB]) {
+        expect(grid('v').includes(Number(params.v)) && grid('r').includes(Number(params.r)), JSON.stringify(params)).toBe(true);
+        expect([defaults, shown, ...config.presets.map((preset) => sim.normalize(preset.values, defaults))]).not.toContainEqual(params);
+        for (const challenge of config.challenges) expect(holds(params, challenge), `${JSON.stringify(params)} ${challenge.id}`).toBe(false);
       }
+      // Yanılgı (velocity-causes-low-pressure): hızlı jetin farkı daha küçük; hız ve kıvrım ters yönde.
+      expect(vA > vB && rA > rB).toBe(true);
+      const [dpA, dpB] = [n(caseA).deltaP, n(caseB).deltaP];
+      const winner = close(dpA, dpB, 6) ? 'Eşit' : dpA > dpB ? "A'da" : "B'de";
+      expect(q3.options.map((option) => squash(option.label).split(':')[0])).toEqual(["A'da", "B'de", 'Eşit']);
+      expect(q3.correct).toBe(q3.options.find((option) => squash(option.label).startsWith(`${winner}:`))?.id);
+      expect(squash(q3.explanation ?? '')).toContain(`Fark ρV²t/R ile büyür: A'da ${show(caseA, 'deltaP')}, B'de ${show(caseB, 'deltaP')}.`);
+      // Kapının düz masasını anmaz ("düzenek" sözcüğü düz yüzey değildir).
+      expect(squash(q3.prompt)).not.toMatch(/düz(?!enek)|masa/u);
       expect(new Set(concept.cards.quiz.map((item) => item.misconception?.id))).toEqual(
         new Set(concept.data.misconceptions.map((entry) => entry.id)),
       );
@@ -2485,6 +2494,9 @@ describe('sayfaya özgü iddialar', () => {
         [show({ v: 30, r: 200 }, 'deltaP').replace(/ Pa$/u, ''), '"Hızlı jet, düz levha": fark'],
         [show({ v: 10, r: 60 }, 'force').replace(/ mN$/u, ''), '"Üflenen kâğıt": kuvvet'],
         ['136', 'görev 2: tamamlayan durumlarda en küçük kuvvet (136,5 mN), tablonun yazdığı tam sayı'],
+        // q3: A (30 m/s, 150 mm) ve B (20 m/s, 50 mm) düzeneklerinin farkı
+        [show({ v: 30, r: 150 }, 'deltaP').replace(/ Pa$/u, ''), 'q3: A düzeneğinde fark'],
+        [show({ v: 20, r: 50 }, 'deltaP').replace(/ Pa$/u, ''), 'q3: B düzeneğinde fark'],
         // Çözümlü örnek ve "Nerede bozulur?"
         [comma(JET_THICKNESS / 0.04, 3), 'çözümlü örnek: t/R'],
         [comma(0.04, 3), 'çözümlü örnek: R [m]'],
@@ -2512,7 +2524,7 @@ describe('sayfaya özgü iddialar', () => {
         }
       }
       expect(unknown).toEqual([]);
-      for (const token of ['1,2', '1000', '9,81', '68', '27', '20', '136', '0,125', '0,0061', '6,1', '6,3', '0,14', '6,5', '7,1', '0,8']) {
+      for (const token of ['1,2', '1000', '9,81', '68', '27', '20', '136', '36', '48', '0,125', '0,0061', '6,1', '6,3', '0,14', '6,5', '7,1', '0,8']) {
         expect(used.has(token), token).toBe(true);
       }
       // Sayı ile birim arasında dar bölünemez boşluk (U+202F): kapıda, hazır ayarda, görevde ve gövdenin metninde.
