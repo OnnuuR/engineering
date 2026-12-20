@@ -1518,11 +1518,16 @@ describe('sayfaya özgü iddialar', () => {
     );
     expect(q2.misconception).toMatchObject({ id: 'pitot-reads-speed' });
     expect(q2.options.map((option) => squash(option.label))).toEqual([
-      'İkisinde de sıfır: gösterge gerçek hızı okur',
-      `İkisinde de aynı, yaklaşık ${lag40}`,
-      `40 m/s'de yaklaşık ${lag40}, 80 m/s'de yaklaşık ${lag80}`,
+      'İkisinde de sıfır',
+      `İkisinde de yaklaşık ${lag40}`,
+      `Yaklaşık ${lag40.replace(/ m\/s$/u, '')} ve ${lag80}`,
     ]);
     expect(q2.correct).toBe('c');
+    // Seçeneklerin uzunluğu dengeli: doğru seçenek en uzun değil (uzunluk ipucu vermez).
+    const lengths = q2.options.map((option) => [...squash(option.label)].length);
+    const correctLength = lengths[q2.options.findIndex((option) => option.id === q2.correct)]!;
+    expect(correctLength).toBeLessThan(Math.max(...lengths));
+    expect(Math.max(...lengths) / Math.min(...lengths)).toBeLessThan(2);
     expect(squash(q2.explanation ?? '')).toContain(`3 km'de bu oran yaklaşık ${show(at('isa3', 40), 'indicatedRatio')}`);
     expect(squash(q2.prompt)).not.toMatch(/6 km|(?<!\p{L})az(?!\p{L})|düşük|küçük/u);
     // q3 (ias-is-wrong): aynı taşıma aynı gösterge hızı; cevap gerçek hızdır, çekirdekte yazmaz. Çeldiriciler

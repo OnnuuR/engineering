@@ -36,9 +36,9 @@ quiz:
     type: choice
     prompt: "Uçak 3 km'de önce 40 m/s, sonra 80 m/s gerçek hava hızıyla uçuyor. Gerçek hız ile gösterge hızı arasındaki açıklık?"
     options:
-      - { id: a, label: "İkisinde de sıfır: gösterge gerçek hızı okur" }
-      - { id: b, label: "İkisinde de aynı, yaklaşık 5,5 m/s" }
-      - { id: c, label: "40 m/s'de yaklaşık 5,5 m/s, 80 m/s'de yaklaşık 11,1 m/s" }
+      - { id: a, label: "İkisinde de sıfır" }
+      - { id: b, label: "İkisinde de yaklaşık 5,5 m/s" }
+      - { id: c, label: "Yaklaşık 5,5 ve 11,1 m/s" }
     correct: c
     misconception: pitot-reads-speed
     explanation: "Gösterge farkı okur ve yazısı V·√(ρ/ρ₀)'dır; 3 km'de bu oran yaklaşık 0,86. Oran sabittir, açıklık hızla orantılı büyür. Sıfır diyen gösterge gerçek hızı okur sanır; aynı açıklık diyen sabit bir eksik varsayar."
