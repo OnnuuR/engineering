@@ -2370,6 +2370,20 @@ describe('sayfaya özgü iddialar', () => {
       expect(squash(q3.explanation ?? '')).toContain(`Fark ρV²t/R ile büyür: A'da ${show(caseA, 'deltaP')}, B'de ${show(caseB, 'deltaP')}.`);
       // Kapının düz masasını anmaz ("düzenek" sözcüğü düz yüzey değildir).
       expect(squash(q3.prompt)).not.toMatch(/düz(?!enek)|masa/u);
+      // S29b: q1, s1 ve f1'deki yön modelden: yüzeydeki (iç yandaki) basınç çevreden (dış kenardan) düşükse basınç
+      // kıvrımın dışına doğru artar; dış yandaki oluk o zaman yüksek okur.
+      const outward = states.every((params) => n(params).deltaP > 0);
+      const [rises, falls, level] = outward ? ['dışına', 'içine', 'yüksek'] : ['içine', 'dışına', 'düşük'];
+      const q1Text = squash(choice('q1').explanation ?? '');
+      expect(q1Text).toContain(`Basınç kıvrımın ${rises} doğru artar ve oluk dış yandadır`);
+      expect(q1Text).toContain(`yüzey yaklaşık ρV²t/R ${level} okur`);
+      expect(q1Text).not.toContain(`kıvrımın ${falls} doğru artar`);
+      expect(choice('q1').options.find((option) => option.id === choice('q1').correct)!.label.toLocaleLowerCase('tr')).toBe(level);
+      const s1 = squash(concept.cards.sticky.find((entry) => entry.id === 's1')!.text);
+      expect(s1).toContain(`basınç kıvrımın ${rises} doğru artar: ∂p/∂n = ρV²/R.`);
+      const f1 = concept.cards.flashcards.find((card) => card.id === 'f1')!;
+      expect(squash(f1.front)).toContain('basınç hangi yöne doğru artar?');
+      expect(squash(f1.back)).toMatch(new RegExp(`^Kıvrımın ${rises} doğru: .*Kıvrımın ${falls} doğru basınç düşer\\.$`, 'u'));
       expect(new Set(concept.cards.quiz.map((item) => item.misconception?.id))).toEqual(
         new Set(concept.data.misconceptions.map((entry) => entry.id)),
       );
