@@ -1,7 +1,7 @@
 import { formatNumber, formatPressure, joinValue } from '@/lib/format';
 import { PROFILE, type VenturiInput, type VenturiResult } from '@/lib/physics/venturi';
 import { venturiSim } from '@/lib/sim/venturi.sim';
-import { overlaps, type Box } from '../shared/canvas';
+import { overlaps, textBox, type Box, type Measure } from '../shared/canvas';
 import { radiusAt, xToPx, type Layout } from './geometry';
 import { formatLoss } from './readout';
 
@@ -211,8 +211,6 @@ export interface MeterText {
   box: Box;
 }
 
-/** Yazının genişliği [px]: tuvalin ölçümü. */
-export type Measure = (text: string, size: number, weight: number) => number;
 
 const pressure = (pa: number) => joinValue(formatPressure(pa));
 /** Debi [L/s], simülasyonun `q` büyüklüğü gibi iki ondalıkla. */
@@ -269,12 +267,6 @@ function readoutLines(result: VenturiResult, compact: boolean): Line[] {
   return lines;
 }
 
-function boxOf(x: number, y: number, width: number, size: number, align: MeterText['align'], baseline: MeterText['baseline']): Box {
-  const left = align === 'right' ? x - width : align === 'center' ? x - width / 2 : x;
-  const top = baseline === 'bottom' ? y - size : y - size / 2;
-  return { left, right: left + width, top, bottom: top + size };
-}
-
 /** Bir doğru parçasının kalınlığıyla kutusu. */
 function segmentBox(x0: number, y0: number, x1: number, y1: number, half: number): Box {
   return { left: Math.min(x0, x1) - half, right: Math.max(x0, x1) + half, top: Math.min(y0, y1) - half, bottom: Math.max(y0, y1) + half };
@@ -313,7 +305,7 @@ export function meterTexts(
   const taken: Box[] = [...tubeBoxes(g)];
   const readouts: Box[] = [];
   const add = (text: Omit<MeterText, 'box'>, width: number) => {
-    const box = boxOf(text.x, text.y, width, text.size, text.align, text.baseline);
+    const box = textBox(text.x, text.y, width, text.size, text.align, text.baseline);
     texts.push({ ...text, box });
     taken.push(box);
     if (text.role === 'readout') readouts.push(box);
@@ -342,7 +334,7 @@ export function meterTexts(
     const [x, ly] = pointAt(g, angleOf(tick.fraction), g.outerLabel);
     const text = formatNumber(tick.q, scale.qStep < 1 ? 1 : 0);
     const width = measure(text, font, 600);
-    const box = boxOf(x, ly, width, font, 'center', 'middle');
+    const box = textBox(x, ly, width, font, 'center', 'middle');
     if (inside(box) && !taken.some((other) => overlaps(box, other, 3)) && !readouts.some((other) => overlaps(box, other, OUTER_READOUT_GAP))) {
       add({ role: 'outer', text, x, y: ly, align: 'center', baseline: 'middle', size: font, weight: 600, ink: 'dynamic' }, width);
     }
@@ -359,7 +351,7 @@ export function meterTexts(
     const [x, ly] = pointAt(g, angleOf(tick.fraction), g.innerLabel);
     const text = formatNumber(tick.dp / 1000, scale.dpStep < 1000 ? 1 : 0);
     const width = measure(text, inner, 600);
-    const box = boxOf(x, ly, width, inner, 'center', 'middle');
+    const box = textBox(x, ly, width, inner, 'center', 'middle');
     if (!placedInner.some((other) => overlaps(box, other, 2))) {
       placedInner.push(box);
       add({ role: 'inner', text, x, y: ly, align: 'center', baseline: 'middle', size: inner, weight: 600, ink: 'staticColor' }, width);
@@ -372,7 +364,7 @@ export function meterTexts(
   const axisY = layout.centerY - layout.maxRadius - 6;
   for (const text of axisLabels) {
     const width = measure(text, axisSize, 600);
-    const box = boxOf(axisLeft, axisY, width, axisSize, 'left', 'bottom');
+    const box = textBox(axisLeft, axisY, width, axisSize, 'left', 'bottom');
     if (box.right <= layout.pipeRight && !taken.some((other) => overlaps(box, other, 3))) {
       add({ role: 'axis', text, x: axisLeft, y: axisY, align: 'left', baseline: 'bottom', size: axisSize, weight: 600, ink: 'elevation' }, width);
       break;

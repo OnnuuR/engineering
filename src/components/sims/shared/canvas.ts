@@ -30,6 +30,26 @@ export interface Box {
   bottom: number;
 }
 
+/** Yazının genişliği [px]: tuvalin ölçümü (`ctx.measureText`), yazı boyu ve kalınlığıyla. */
+export type Measure = (text: string, size: number, weight: number) => number;
+
+/**
+ * Tuvale yazılan bir metnin kutusu: `x` hizalamaya (`textAlign`), `y` taban çizgisine (`textBaseline`,
+ * alt kenar ya da orta) göredir.
+ */
+export function textBox(
+  x: number,
+  y: number,
+  width: number,
+  size: number,
+  align: 'left' | 'center' | 'right',
+  baseline: 'bottom' | 'middle' = 'bottom',
+): Box {
+  const left = align === 'right' ? x - width : align === 'center' ? x - width / 2 : x;
+  const top = baseline === 'bottom' ? y - size : y - size / 2;
+  return { left, right: left + width, top, bottom: top + size };
+}
+
 /** İki kutu, aralarında yatayda `padX`, dikeyde `padY` boşluk kalmayacak kadar yakın mı? */
 export function overlaps(a: Box, b: Box, padX: number, padY = padX): boolean {
   return a.left < b.right + padX && a.right > b.left - padX && a.top < b.bottom + padY && a.bottom > b.top - padY;
