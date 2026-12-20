@@ -280,12 +280,13 @@ describe('sifon sahnesinin yazıları', () => {
     expect(line.box.bottom - line.box.top).toBe(2 * CEILING_CLEARANCE);
     expect(CEILING_CLEARANCE).toBe(4);
     expect(obstacles(l, stateOf(2, -0.3)).map((o) => o.name)).not.toContain('tavan çizgisi');
-    // Hortum kolu ve zikzak her yazı için engeldir; kol tepeden depodaki ucuna uzanır.
+    // Hortum kolu, zikzak ve kesikli çizgiler her yazı için engeldir; kol tepeden depodaki ucuna uzanır.
     for (const width of WIDTHS) {
       const wl = layoutAt(width);
       for (const crest of [1, 5, 10]) {
         const list = obstacles(wl, stateOf(crest, 1));
-        for (const name of ['depodaki hortum kolu', 'zikzak kesik']) {
+        // Kesikli yüzey ve düzey çizgileri de her yazı için engel: küçük h'de "h = …" ve "akış yok" çizgilere binmez.
+        for (const name of ['depodaki hortum kolu', 'zikzak kesik', 'yüzey çizgisi', 'düzey çizgisi']) {
           const o = list.find((x) => x.name === name)!;
           expect([o.only, o.except], name).toEqual([undefined, undefined]);
         }
