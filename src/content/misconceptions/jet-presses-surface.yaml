@@ -1,9 +1,10 @@
 title: Jet yüzeye bastırır
 claim: Bir yüzey boyunca akan jet yüzeye bastırır; yüzey jetten uzağa itilir.
 whyWrong: >-
+  Yüzey boyunca ona paralel akan jet yüzeye çarpmaz; yüzeye bastıran, ona çarpıp yön değiştiren jettir.
   Dışbükey bir yüzeyi izleyen jetin eğri yolda kalması için yüzeye doğru basınç düşmelidir; yüzeyin
-  öbür yanındaki hava onu jete doğru iter. Jet içbükey bir yüzeyin iç yanında dönerken ya da yüzeye
-  çarpıp geri dönerken ise yüzey gerçekten itilir: belirleyen, kıvrılmanın yönüdür.
+  öbür yanındaki hava onu jete doğru iter. Jet içbükey bir yüzeyin iç yanında dönerken ise yüzey
+  gerçekten itilir: belirleyen, kıvrılmanın yönüdür.
 correct: Dışbükey bir yüzeyi izleyen jet, yüzeyi kendine doğru çeker.
 sources:
   - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bernoulli denklemi bölümü."

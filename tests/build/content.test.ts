@@ -2406,7 +2406,11 @@ describe('sayfaya özgü iddialar', () => {
       // "Yaygın yanılgılar" kapı kilitliyken de açılabilir: "Jet yüzeye bastırır" kartı kapının düz masasını
       // (düz yüzeyde basıncın çevre basıncı olduğunu) yazmaz; kart dışbükey ve içbükey yüzeyi anlatır.
       const presses = concept.misconceptions.find((entry) => entry.id === 'jet-presses-surface')!;
-      for (const item of stringsIn(presses.data)) expect(squash(item.text), item.at).not.toMatch(/düz|çevre basıncı/iu);
+      for (const item of stringsIn(presses.data)) expect(squash(item.text), item.at).not.toMatch(/düz|çevre basıncı|aynı/iu);
+      // S29e: kart kapının "Yüksek" seçeneğine bağlıdır ve o seçeneği yanıtlar (cevabı, "aynı"yı yazmadan): yüzeye
+      // paralel akan jet yüzeye çarpmaz; bastıran, yüzeye çarpıp yön değiştiren jettir.
+      expect(concept.data.predict.options.filter((option) => option.misconception?.id === presses.id).map((option) => option.label)).toEqual(['Yüksek']);
+      expect(sentencesOf(presses.data.whyWrong)[0]).toBe('Yüzey boyunca ona paralel akan jet yüzeye çarpmaz; yüzeye bastıran, ona çarpıp yön değiştiren jettir.');
       // Çözümlü örnek: V 20 m/s, R 40 mm: 60 Pa ve 6,1 mm su; t/R = 0,125'te iki uç hız profili en çok %6,3 ayrılır (S21).
       const worked = [concept.data.worked.intro, ...concept.data.worked.steps.map((step) => step.text ?? '')].map(squash).join(' ');
       const example = { v: 20, r: 40 };
