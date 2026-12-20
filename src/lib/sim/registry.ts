@@ -3,6 +3,7 @@ import { hydrostaticSim } from './hydrostatic.sim';
 import { siphonSim } from './siphon.sim';
 import type { SimDefinition } from './types';
 import { venturiSim } from './venturi.sim';
+import { walljetSim } from './walljet.sim';
 
 /**
  * Simülasyon kayıt defteri. İçerik dosyaları `sim.component` alanıyla buradaki
@@ -14,6 +15,7 @@ const SIMS: Readonly<Record<string, SimDefinition>> = {
   [hydrostaticSim.key]: hydrostaticSim,
   [venturiSim.key]: venturiSim,
   [siphonSim.key]: siphonSim,
+  [walljetSim.key]: walljetSim,
 };
 
 export const SIM_KEYS = Object.keys(SIMS);

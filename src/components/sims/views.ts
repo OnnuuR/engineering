@@ -15,6 +15,7 @@ export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewPro
   hydrostatic: () => import('./hydrostatic/HydrostaticView.svelte'),
   venturi: () => import('./venturi/VenturiView.svelte'),
   siphon: () => import('./siphon/SiphonView.svelte'),
+  walljet: () => import('./walljet/WalljetView.svelte'),
 };
 
 /**
@@ -30,4 +31,6 @@ export const STAGES: Record<string, StageBox> = {
   hydrostatic: { ratio: 0.5, min: 320, max: 420, compact: { ratio: 0.5, min: 300, max: 300 } },
   // Dikey sahne: 10 m'lik tepe ile 2,8 m derin depo aynı metre ölçeğinde; telefonda uzun kutu.
   siphon: { ratio: 0.62, min: 380, max: 480, compact: { ratio: 1.25, min: 420, max: 480 } },
+  // Basınç oklarının tam ölçeği yüksekliğin 0,52'sidir (walljet/geometry.ts); telefonda sahne kutuyu doldurur.
+  walljet: { ratio: 0.55, min: 340, max: 460, compact: { ratio: 0.85, min: 200, max: 400 } },
 };
