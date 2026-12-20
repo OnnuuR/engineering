@@ -23,7 +23,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  * yönünde, kanat burnu yukarı α kadar dönük. Ölçek yalnızca tuvalin boyutuna bağlıdır; kaydırıcı ya da
  * kanat değişince değişmez.
  */
-export interface Window {
+export interface SceneWindow {
   x0: number;
   x1: number;
   y0: number;
@@ -31,9 +31,9 @@ export interface Window {
 }
 
 /** Geniş sahne: yukarı akımda henüz bölünmemiş bir "önce" darbesine yer var; veter genişliğin %37'si. */
-export const WIN_WIDE: Window = { x0: -0.7, x1: 2.0, y0: -0.72, y1: 0.72 };
+const WIN_WIDE: SceneWindow = { x0: -0.7, x1: 2.0, y0: -0.72, y1: 0.72 };
 /** Telefon: tek kahraman darbe; veter genişliğin %55'inden büyük (1 / 1,81). */
-export const WIN_COMPACT: Window = { x0: -0.02, x1: 1.79, y0: -0.62, y1: 0.72 };
+const WIN_COMPACT: SceneWindow = { x0: -0.02, x1: 1.79, y0: -0.62, y1: 0.72 };
 
 export interface Layout {
   width: number;
@@ -44,7 +44,7 @@ export interface Layout {
   ox: number;
   oy: number;
   compact: boolean;
-  win: Window;
+  win: SceneWindow;
 }
 
 export function computeLayout(width: number, height: number): Layout {
@@ -62,12 +62,12 @@ export const px = (l: Layout, x: number, y: number): [number, number] => [l.ox +
 export const LIFT_FULL = 900;
 export const LIFT_LEN = 0.6;
 /** Geniş sahnede kahraman karesindeki yukarı akım ("önce") darbesinin yaşı (c/V): burnun önünde, bölünmemiş. */
-export const UPSTREAM_AGE = 0.8;
+const UPSTREAM_AGE = 0.8;
 /** Kilitli karede darbenin yaşı (c/V): burna dayanmış, henüz ikiye ayrılmamış. */
 export const LOCKED_AGE = 1.3;
 
 /** Taşıma okunun boyu [px], artı: yukarı. Taşımayla orantılı, sıfırı fiziksel, ölçek yalnızca tuvale bağlı. */
-export const liftArrowLength = (l: Layout, lift: number): number => (lift / LIFT_FULL) * LIFT_LEN * l.scale;
+const liftArrowLength = (l: Layout, lift: number): number => (lift / LIFT_FULL) * LIFT_LEN * l.scale;
 
 // ------------------------------------------------------------------ akış önbelleği
 
@@ -302,7 +302,7 @@ export function sceneGeometry(l: Layout, input: SceneInput): SceneGeometry {
 export type Named = [string, Box];
 
 /** Görünür sayılan duman parçasının en küçük saydamlık çarpanı */
-export const VISIBLE_SMOKE = 0.35;
+const VISIBLE_SMOKE = 0.35;
 
 const segBox = (a: readonly [number, number], b: readonly [number, number], pad: number): Box => ({
   left: Math.min(a[0], b[0]) - pad,

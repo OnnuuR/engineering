@@ -324,6 +324,8 @@ describe('simülasyon tanımı (airfoil)', () => {
 
   it('etkileşim yolu aralığa sıkıştırır ve bozuk değeri onarır; hesap yolu katıdır', () => {
     expect(airfoilSim.normalize({ alpha: 14 })).toEqual({ alpha: 10, profile: 'cambered' });
+    // Adıma oturtulur: 63 durumun dışında bir açı (önbelleklere yeni anahtar) oluşmaz.
+    expect([3.4, -2.6, 9.7, -0.2].map((alpha) => airfoilSim.normalize({ alpha }).alpha)).toEqual([3, -3, 10, 0]);
     expect(airfoilSim.normalize({ alpha: Number.NaN, profile: 'x' }, { alpha: -3, profile: 'inverted' })).toEqual({ alpha: -3, profile: 'inverted' });
     expect(() => parseAirfoilParams({ alpha: 'a' })).toThrow(TypeError);
     expect(() => parseAirfoilParams({ profile: 'flat' })).toThrow(TypeError);

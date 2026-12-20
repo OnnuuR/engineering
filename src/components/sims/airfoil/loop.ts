@@ -17,7 +17,7 @@ export const HOLD = 2.5;
 /** Solma [s] */
 export const FADE = 0.5;
 /** Yürüyüş hızı: saniyede kaç c/V */
-export const TRAVEL_RATE = 1;
+const TRAVEL_RATE = 1;
 
 /** Kahraman karesi, sayaç sıfırda (parametre değişince ve açılışta). */
 export const heroLoop = (): LoopState => ({ phase: 'hold', t: 0 });

@@ -23,7 +23,7 @@ export interface SceneFrame {
 }
 
 /** Sahnenin dört kenarında dumanın soluklaştığı şerit [px]: darbe kenarda kesik değil, solarak biter. */
-export const EDGE_FADE = 10;
+const EDGE_FADE = 10;
 /** Kilitli karede dumanın bulanıklığı [px] */
 const LOCKED_BLUR = 2;
 

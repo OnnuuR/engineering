@@ -36,6 +36,8 @@ const DEFAULTS: AirfoilParams = { alpha: 4, profile: 'cambered' };
 const isProfile = (v: unknown): v is ProfileId => typeof v === 'string' && (PROFILE_IDS as readonly string[]).includes(v);
 const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const clamp = (value: number, { min, max }: NumberRange): number => Math.min(max, Math.max(min, value));
+/** Kaydırıcının adımına oturtur: dışarıdan gelen tam sayı olmayan açı önbelleklere yeni durum eklemez. */
+const toStep = (value: number, { min, step }: NumberRange): number => min + Math.round((value - min) / step) * step;
 
 /**
  * HESAP yolu için katı çözümleme: eksik parametre varsayılanla tamamlanır, verilen değer olduğu gibi
@@ -49,11 +51,11 @@ export function parseAirfoilParams(params: SimParams): AirfoilParams {
   return { alpha, profile };
 }
 
-/** ETKİLEŞİM yolu: `patch`i önceki duruma uygular, bozuk değeri önceki değerle onarır, aralığa sıkıştırır. */
+/** ETKİLEŞİM yolu: `patch`i önceki duruma uygular, bozuk değeri önceki değerle onarır, aralığa ve adıma oturtur. */
 function applyPatch(patch: SimParams, previous?: SimParams): AirfoilParams {
   const base = previous ? applyPatch(previous) : DEFAULTS;
   return {
-    alpha: clamp(isFiniteNumber(patch.alpha) ? patch.alpha : base.alpha, ALPHA_RANGE),
+    alpha: clamp(toStep(isFiniteNumber(patch.alpha) ? patch.alpha : base.alpha, ALPHA_RANGE), ALPHA_RANGE),
     profile: isProfile(patch.profile) ? patch.profile : base.profile,
   };
 }

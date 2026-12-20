@@ -61,7 +61,7 @@ function boxOf(c: Candidate, size: number, lineHeight: number, measure: Measure)
  * ("eşit geçiş kuramı:" / "17 N/m"); dar telefonda geniş metin aralığında üç satır ("eşit geçiş" /
  * "kuramı:" / "17 N/m"). Metin kısalmaz, yalnızca bölünür.
  */
-export function etLineSets(text: string): string[][] {
+function etLineSets(text: string): string[][] {
   const colon = text.indexOf(':');
   if (colon < 0) return [[text]];
   const head = text.slice(0, colon + 1);

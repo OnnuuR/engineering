@@ -15,7 +15,7 @@ const text = (q: SimQuantities, id: string): string => formatById(airfoilSim, q,
 /** Kilitliyken tabloda gizlenen değerin yerine */
 export const HIDDEN = '—';
 
-export const PROFILE_NAMES: Readonly<Record<ProfileId, string>> = {
+const PROFILE_NAMES: Readonly<Record<ProfileId, string>> = {
   cambered: 'Kamburlu',
   symmetric: 'Simetrik',
   inverted: 'Sırtüstü',
@@ -41,7 +41,7 @@ export function gapLines(q: SimQuantities): string[] {
   return [gap > 0 ? 'üstteki' : 'alttaki', `${text(q, 'gapAbsMs')} önce`];
 }
 
-export const gapWords = (q: SimQuantities): string => gapLines(q).join(' ');
+const gapWords = (q: SimQuantities): string => gapLines(q).join(' ');
 
 export interface ReadoutRow {
   id: 'gap' | 'lift' | 'equalTransit' | 'cl' | 'tunnel';

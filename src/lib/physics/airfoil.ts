@@ -187,7 +187,7 @@ export function pressureForce(id: ProfileId, alphaDeg: number, samples = 4000): 
 const peakMemo = new Map<string, number>();
 
 /** Yüzeydeki en büyük hız / V (Mach denetimi). */
-export function peakSpeedRatio(id: ProfileId, alphaDeg: number, samples = 7200): number {
+function peakSpeedRatio(id: ProfileId, alphaDeg: number, samples = 7200): number {
   const key = `${id}|${alphaDeg}|${samples}`;
   let v = peakMemo.get(key);
   if (v === undefined) {
@@ -222,7 +222,7 @@ export function upperSurfaceSpeeds(id: ProfileId, alphaDeg: number, samples = 40
  * yay uzunluğu öğesi |dz/dζ|·a·dθ'nın Simpson integraliyle. Yüzey düzgün olduğundan küçük `n` de
  * aynı sonuca yakınsar.
  */
-export function surfaceLengths(id: ProfileId, n = 2000): { upper: number; lower: number } {
+function surfaceLengths(id: ProfileId, n = 2000): { upper: number; lower: number } {
   const g = geometry(id);
   const ds = (th: number) => {
     const zeta = circlePoint(g.center, g.a, th);
@@ -435,7 +435,7 @@ export function advect(f: Field, p: C, dt: number, depth = 0): C {
 export const RELEASE_X = -1.2;
 
 /** Bölen akım çizgisinin RELEASE_X'teki y'si: ψ(X, y) = ψ_bölen (ψ dikey çizgide y ile artar). */
-export function divideY(f: Field): number {
+function divideY(f: Field): number {
   let lo = -1;
   let hi = 1;
   for (let i = 0; i < 60; i++) {
@@ -472,11 +472,11 @@ export interface SmokeOptions {
   dt: number;
   maxSteps: number;
 }
-export const SMOKE: Readonly<SmokeOptions> = { count: 50, half: 0.9, dt: 0.0125, maxSteps: 600 };
+const SMOKE: Readonly<SmokeOptions> = { count: 50, half: 0.9, dt: 0.0125, maxSteps: 600 };
 /** Bölen akım çizgisine en yakın zerrenin uzaklığı (veter) */
-export const SMOKE_NEAREST = 0.004;
+const SMOKE_NEAREST = 0.004;
 /** Kahraman karesi: iki yüzey zerresinden geride kalanı firar kenarını bu kadar (veter) geçtiği an. */
-export const HERO_DX = 0.02;
+const HERO_DX = 0.02;
 
 export interface Smoke {
   /** Zerrelerin başlangıç y'leri (RELEASE_X'te), aşağıdan yukarı */
