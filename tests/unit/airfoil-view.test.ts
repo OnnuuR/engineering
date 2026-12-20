@@ -168,6 +168,16 @@ describe('kanat sahnesinin ölçeği', () => {
     }
   });
 
+  it('boyayıcı kilitli karede ayraç, ok ve yazı çizmez (geometride olsalar bile)', () => {
+    const open = scene(332, 'cambered', 8);
+    expect(open.geometry.bracket).not.toBeNull();
+    const { ctx, recording } = recordingCanvas();
+    drawScene(ctx, open.l, { geometry: open.geometry, labels: open.labels, locked: true, opacity: 1 }, THEME);
+    expect(recording.texts).toEqual([]);
+    expect(recording.shapes.filter((s) => s.color === THEME.mark)).toEqual([]);
+    expect(recording.shapes.filter((s) => s.color === THEME.text && s.points.length < 20)).toEqual([]);
+  });
+
   it('kilitliyken ayraç, ok ve yazı çizilmez; darbe burna dayanmış ve bölünmemiş', () => {
     for (const w of WIDTHS) {
       for (const { profile, alpha } of STATES.filter((_, i) => i % 4 === 0)) {
