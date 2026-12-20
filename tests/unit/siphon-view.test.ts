@@ -83,6 +83,8 @@ function draw(width: number, crest: number, drop: number, locked = false) {
 
 const isJet = (s: DrawnShape) =>
   s.kind === 'stroke' && s.color.startsWith('rgb(207 225 255 /') && s.dash.length === 0 && s.lineWidth >= 2.5;
+/** Zikzak kesiğin iki çizgisi (tek yol): soluk renkte, 1,5 px, kesiksiz (çeperler en az 2 px). */
+const isZigzag = (s: DrawnShape) => s.kind === 'stroke' && s.color === THEME.muted && s.lineWidth === 1.5 && s.dash.length === 0;
 const redLines = (shapes: DrawnShape[]) => shapes.filter((s) => s.kind === 'stroke' && s.color === THEME.bad);
 /** Hortumun kılıfı: ilk kenarlık renkli kalın çizgi; en üst noktası tepe kıvrımının orta çizgisidir. */
 const hose = (shapes: DrawnShape[]) => shapes.find((s) => s.kind === 'stroke' && s.color === THEME.border && s.lineWidth >= 7)!;
@@ -210,18 +212,21 @@ describe('sifon sahnesinin geometrisi', () => {
     const found: string[] = [];
     for (const width of WIDTHS) {
       const l = layoutAt(width);
-      const bx = breakX(l);
       for (const { crest, drop } of STATES) {
         const h = crestHandle(l, crest);
         const ring = { left: h.x - HANDLE_R, right: h.x + HANDLE_R, top: h.y - HANDLE_R, bottom: h.y + HANDLE_R };
         const hits = (b: { left: number; right: number; top: number; bottom: number }) =>
           b.left < ring.right && b.right > ring.left && b.top < ring.bottom && b.bottom > ring.top;
+        const { shapes } = draw(width, crest, drop).recording;
         // Çizilen kırmızı parçalar (çizgi kalınlığı 2 px) tutamacın dairesine değmez.
-        for (const line of redLines(draw(width, crest, drop).recording.shapes)) {
+        for (const line of redLines(shapes)) {
           if (hits({ left: line.left, right: line.right, top: line.top - 1, bottom: line.bottom + 1 })) found.push(`${width} H ${crest} h ${drop}: kırmızı çizgi`);
         }
-        if (hits({ left: bx - BREAK_HALF, right: bx + BREAK_HALF, top: breakTop(l), bottom: py(l, WORLD.tankBottom) + 6 })) {
-          found.push(`${width} H ${crest} h ${drop}: zikzak`);
+        // Çizilen zikzak (iki çizgi tek yolda, kalınlık 1,5 px): üst ucu tuvalden okunur, geometri işlevinden değil.
+        const zigzags = shapes.filter(isZigzag);
+        if (zigzags.length !== 1) found.push(`${width} H ${crest} h ${drop}: ${zigzags.length} zikzak yolu`);
+        for (const z of zigzags) {
+          if (hits({ left: z.left - 1, right: z.right + 1, top: z.top - 1, bottom: z.bottom + 1 })) found.push(`${width} H ${crest} h ${drop}: zikzak`);
         }
       }
     }
