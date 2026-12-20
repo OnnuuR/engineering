@@ -2151,10 +2151,8 @@ describe('sayfaya özgü iddialar', () => {
           'Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, yani levha jete çekilir: şu an {force}, jeti kıvıran kuvvetin tepkisi.',
           (p, q) => pulled(p, q) && live('force', 'mN')(p, q),
         ],
-        [
-          'Kâğıt şeridi de böyledir: şerit aşağı kıvrıktır, jet onu izlerken kıvrılır ve üst yüzde basınç düşer; düz bir masanın üstünde aynı jet hiçbir şey kaldırmaz.',
-          (p, q) => lower(p, q) && straight(p, q),
-        ],
+        // S29c: düz masa karşılaştırması kapı kilitliyken görünen gövdede yok (kapı açıklamasında, görev 1'in onayında ve kâğıt kartında).
+        ['Kâğıt şeridi de böyledir: şerit aşağı kıvrıktır, jet onu izlerken kıvrılır ve üst yüzde basınç düşer.', lower],
         ['Sıradaki kavram, kanat, aynı bağıntıya yaslanır.', sabit],
         [
           'Model jetin yüzeyi izlediğini varsayar, nedenini ve nerede ayrılacağını hesaplamaz; jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir.',
@@ -2223,6 +2221,8 @@ describe('sayfaya özgü iddialar', () => {
       // gövdede canlı yazılan iki değer eğri bölümün farkı ve kuvvettir. S19: "ve fark sıfıra gider" gövdede yok.
       const lockedText = [squash(bodyProse(concept.body)), ...concept.cards.sticky.map((entry) => squash(entry.text))];
       for (const text of lockedText) expect(text).not.toMatch(/çevre basıncında|çevre basıncını|fark yok|aynı basınç|sıfıra gider/u);
+      // S29c: kilitli kapının altındaki gövde kapının düz masasını anmaz (cevabı sonucuyla vermez).
+      expect(squash(bodyProse(concept.body))).not.toMatch(/masa/iu);
       expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['deltaP', 'force']);
       // S14: nedensellik dili; "hız basıncı düşürür" ve tek başına "düşük basınç kıvırır" yazılmaz.
       for (const sentence of core) expect(sentence).not.toMatch(/hız basıncı düşürür|düşük basınç (?:jeti )?kıvırır/iu);
