@@ -96,11 +96,11 @@ export function joinValue({ value, unit }: FormattedValue): string {
 
 /**
  * Sayıdan sonra birim sayılan yazımlar: basınç (Pa, kPa, MPa, GPa, bar, atm, mmHg), kuvvet ve özgül
- * ağırlık (N, kN, N/m³), yoğunluk, hız ve ivme (m/s, m/s²), uzunluk, alan ve hacim (mm, cm, m, km
- * ile kare ve küpleri), kütle (ton), hacim ve debi (L, L/s, litre). Ardından harf gelen yazım birim
- * değil sözcüktür ("5 metre", "2 Newton", "3 tonu") ve bağlanmaz.
+ * ağırlık (mN, N, kN, N/m³), yoğunluk ve yüzey kütlesi (kg/m³, g/m²), hız ve ivme (m/s, m/s²), uzunluk,
+ * alan ve hacim (mm, cm, m, km ile kare ve küpleri), kütle (ton), hacim ve debi (L, L/s, litre).
+ * Ardından harf gelen yazım birim değil sözcüktür ("5 metre", "2 Newton", "3 tonu") ve bağlanmaz.
  */
-const UNIT = /(\d) (?=(?:[kMG]?Pa|bar|atm|mmHg|k?N(?:\/m³)?|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L}))/gu;
+const UNIT = /(\d) (?=(?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L}))/gu;
 
 /**
  * Sayıdan ayrılınca anlamı kopan katsayı sözcükleri ("4 katına", "2 katıdır"). Satır sonunda
