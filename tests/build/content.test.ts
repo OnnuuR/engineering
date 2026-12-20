@@ -2635,7 +2635,7 @@ describe('sayfaya özgü iddialar', () => {
     };
     /** Aynı kanatta bir adım komşu açı (ızgaradaysa) */
     const neighbour = (params: SimParams, step: number) =>
-      alphas.includes(Number(params.alpha) + step) ? { alpha: Number(params.alpha) + step, profile: params.profile } : null;
+      alphas.includes(Number(params.alpha) + step) ? { alpha: Number(params.alpha) + step, profile: profileOf(params) } : null;
     /**
      * Veter boyunca ortalama basınç farkı (alt − üst), yüzey basıncının integralinden: vetere dik kuvvet
      * c_n = c_l·cos α + c_d·sin α. Artıysa üst yüzeyde basınç ortalamada alttakinden düşüktür.
@@ -2705,7 +2705,7 @@ describe('sayfaya özgü iddialar', () => {
       const closes: Check = (_p, q) => q.lift !== 0 || (q.gapAbsMs <= 0.45 && q.gapAbsMs < 0.03 * maxGap);
       const sameDirection: Check = (_p, q) => q.lift === 0 || Math.sign(q.gapMs) === Math.sign(q.lift);
       // Eşit geçiş kuramı açıyı bilmez: aynı kanatta her açıda aynı sayı.
-      const angleBlind: Check = (p, q) => alphas.every((alpha) => n({ alpha, profile: p.profile }).liftEqualTransit === q.liftEqualTransit);
+      const angleBlind: Check = (p, q) => alphas.every((alpha) => n({ alpha, profile: profileOf(p) }).liftEqualTransit === q.liftEqualTransit);
       // Uzaktaki kopukluk Γ/(V·c): dolaşım kopukluğun ölçüsüdür.
       const measure: Check = (p) =>
         Math.abs(airfoilFarGap(profileOf(p), Number(p.alpha)) - airfoilCirculation(profileOf(p), Number(p.alpha)) / (AIRFOIL_SPEED * AIRFOIL_CHORD)) < 1e-12;
