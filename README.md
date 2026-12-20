@@ -1,6 +1,6 @@
 # Mühendislik Atlası (çalışma adı)
 
-Mühendislik teorisini etkileşimli simülasyon, yanılgı çürütme ve aralıklı tekrarla öğreten, Türkçe öncelikli bir öğrenme sitesi. Tek kod tabanından web sitesi, kurulabilir PWA ve Android uygulaması çıkar. İlk disiplin Makine Mühendisliği; ilk sekiz kavram Hidrostatik Basınç, Süreklilik Denklemi, Bernoulli Denklemi, Statik, Dinamik ve Durma Basıncı, Venturi Etkisi ve Venturimetre, Pitot Tüpü ve Hız Göstergesi, Torricelli Yasası ve Sifon ve Eğri Akım Çizgileri ve Coanda Etkisi.
+Mühendislik teorisini etkileşimli simülasyon, yanılgı çürütme ve aralıklı tekrarla öğreten, Türkçe öncelikli bir öğrenme sitesi. Tek kod tabanından web sitesi, kurulabilir PWA ve Android uygulaması çıkar. İlk disiplin Makine Mühendisliği; ilk sekiz kavram (her biri bir sayfa): Hidrostatik Basınç; Süreklilik Denklemi; Bernoulli Denklemi; Statik, Dinamik ve Durma Basıncı; Venturi Etkisi ve Venturimetre; Pitot Tüpü ve Hız Göstergesi; Torricelli Yasası ve Sifon; Eğri Akım Çizgileri ve Coanda Etkisi.
 
 > "Mühendislik Atlası" bir yer tutucudur. Ad kararı verilince yalnızca `src/config/site.ts` ve `public/` altındaki simgeler değişir.
 
