@@ -2127,12 +2127,12 @@ describe('sayfaya özgü iddialar', () => {
         // Kapı
         ['Yassı ağızlı bir üfleyici masaya dayalı; hava jeti masanın düz yüzeyi boyunca 25 m/s ile akıyor.', sabit],
         ['Jetin altında masaya açılmış küçük bir delik, çevredeki durgun havaya göre nasıl bir basınç okur?', sabit],
-        ['Jet hızlı, ama akım çizgileri düz: masadaki delik çevre basıncını okur.', straight],
+        ['Jet hızlı, akım çizgileri ise düz: masadaki delik çevre basıncını okur.', straight],
         ['Masa 55 mm yarıçapla kıvrılıp jet onu izlerse delik 68 Pa düşük okur.', demoEnd],
         ['Akım çizgileri düz: akışa dik yönde basınç değişmez.', straight],
         ['Jet masaya paralel akar, ona bastırmaz.', straight],
         [
-          'Masa 55 mm yarıçapla kıvrılıp jet onu izlerse delik 68 Pa düşük okur: levha jete doğru çekilir.',
+          'Masa 55 mm yarıçapla kıvrılıp jet onu izlerse delik 68 Pa düşük okur: masa jete doğru çekilir.',
           (p) => demoEnd(p, n({ v: 25, r: 55 })) && pulled(p, n({ v: 25, r: 55 })),
         ],
         // Gövde
@@ -2148,7 +2148,7 @@ describe('sayfaya özgü iddialar', () => {
         ],
         ['Kıvrım keskinleştikçe fark büyür; yarıçap büyüdükçe levha düzleşir.', monotone],
         [
-          'Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, şu an {force}: jeti kıvıran kuvvetin tepkisi.',
+          'Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, yani levha jete çekilir: şu an {force}, jeti kıvıran kuvvetin tepkisi.',
           (p, q) => pulled(p, q) && live('force', 'mN')(p, q),
         ],
         [
@@ -2193,8 +2193,8 @@ describe('sayfaya özgü iddialar', () => {
         ['Δp ≥ 70 Pa', sabit],
         ['Δp ≈ ρV²t/R: yarıçapı küçült ya da jeti hızlandır.', (p, q) => formula(p, q) && monotone(p, q) && faster(p, q)],
         [
-          'Fark en az 70 Pa; levhayı jete doğru çeken net kuvvet en az 135 mN.',
-          (p, q) => !holds(p, sharp) || (q.deltaP >= 70 && read(p, 'deltaP') >= 70 && q.force >= 135 && read(p, 'force') >= 135 && pulled(p, q)),
+          'Fark en az 70 Pa; levhayı jete doğru çeken net kuvvet en az 136 mN.',
+          (p, q) => !holds(p, sharp) || (q.deltaP >= 70 && read(p, 'deltaP') >= 70 && q.force >= 136 && read(p, 'force') >= 136 && pulled(p, q)),
         ],
       ];
       const { predict } = concept.data;
@@ -2275,6 +2275,8 @@ describe('sayfaya özgü iddialar', () => {
       // Onay 2: tamamlayan durumlarda en küçük kuvvet V 23, R 45'te 136,5 mN; tablo "136 mN" yazar.
       const weakest = states.filter((params) => holds(params, sharp)).sort((a, b) => n(a).force - n(b).force)[0]!;
       expect([weakest, show(weakest, 'force')]).toEqual([{ v: 23, r: 45 }, '136 mN']);
+      // Onay cümlesinin sınırı tam bu tablo değeridir: gevşek bir alt sınır (ör. "en az 135 mN") düşer.
+      expect(squash(sharp.success)).toContain(`net kuvvet en az ${show(weakest, 'force')}.`);
       // T31a: öğrenci koşulu tabloda okur: her görev ve her durumda, tablonun yazdığı yuvarlanmış değer hedefi
       // ham değerle aynı biçimde karşılar ya da karşılamaz. Hedef cümlesi "25 Pa'nın altına" der: yuvarlanmış
       // değer 25'ten küçük olmalı; görev 2'de "en az 70 Pa".
@@ -2340,12 +2342,25 @@ describe('sayfaya özgü iddialar', () => {
       // Quiz: q1 içbükey oluk (doğru "Yüksek"), q2 kaşık, q3 nedensellik (S20: seçenekler dengeli).
       expect(choice('q1').options.find((option) => option.id === choice('q1').correct)!.label).toBe('Yüksek');
       expect(squash(choice('q1').prompt)).toContain("25 m/s'lik jet içbükey bir oluğun iç yüzünü");
+      // q1'in açıklaması: içbükey yüzey ince jet farkı kadar (katsayısız ρV²t/R) yüksek okur.
+      expect(squash(choice('q1').explanation)).toContain('yüzey yaklaşık ρV²t/R yüksek okur');
+      // q3 yeni bir durumda sorar (çekirdeğin cümlesini tekrarlamaz, kapının düz masasını anmaz): aynı hızla daha
+      // az kıvrık levha. İki seçenek aynı sonucu ("Küçülür") farklı nedenle verir; doğrusu Newton'unki.
+      expect(squash(choice('q3').prompt)).toBe('Jet aynı hızla, daha az kıvrık bir levhayı izliyor. Yüzeydeki fark ne olur?');
       expect(choice('q3').options.map((option) => [option.id, squash(option.label)])).toEqual([
-        ['a', 'Jet hızlı aktığı için basıncı kendiliğinden düşer'],
-        ['b', 'Eğri yolda kalmak içeri doğru net kuvvet ister'],
-        ['c', 'Jet levhaya sürtünüp yavaşladığı için basınç düşer'],
+        ['a', 'Aynı kalır: jetin hızı değişmedi, basınç da değişmez'],
+        ['b', 'Küçülür: jeti döndürmek daha az kuvvet ister'],
+        ['c', 'Küçülür: jet levhaya daha az sürtünür'],
       ]);
       expect(choice('q3').correct).toBe('b');
+      expect(squash(choice('q3').prompt)).not.toMatch(/düz|masa/u);
+      // Doğru seçenek her durumda modelde doğru: aynı hızda yarıçap büyüyünce hem fark hem levhaya kuvvet küçülür.
+      for (const params of states) {
+        const wider = grid('r').find((r) => r > Number(params.r));
+        if (wider === undefined) continue;
+        const [now, next] = [n(params), n({ v: params.v, r: wider })];
+        expect(next.deltaP < now.deltaP && next.force < now.force, JSON.stringify(params)).toBe(true);
+      }
       expect(new Set(concept.cards.quiz.map((item) => item.misconception?.id))).toEqual(
         new Set(concept.data.misconceptions.map((entry) => entry.id)),
       );
@@ -2365,6 +2380,10 @@ describe('sayfaya özgü iddialar', () => {
       const gateMisconceptions = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
       expect(gateMisconceptions).toEqual(['free-jet-low-pressure', 'jet-presses-surface']);
       expect(gateMisconceptions).not.toContain(concept.data.misconceptions[0]!.id);
+      // "Yaygın yanılgılar" kapı kilitliyken de açılabilir: "Jet yüzeye bastırır" kartı kapının düz masasını
+      // (düz yüzeyde basıncın çevre basıncı olduğunu) yazmaz; kart dışbükey ve içbükey yüzeyi anlatır.
+      const presses = concept.misconceptions.find((entry) => entry.id === 'jet-presses-surface')!;
+      for (const item of stringsIn(presses.data)) expect(squash(item.text), item.at).not.toMatch(/düz|çevre basıncı/iu);
       // Çözümlü örnek: V 20 m/s, R 40 mm: 60 Pa ve 6,1 mm su; t/R = 0,125'te iki uç hız profili en çok %6,3 ayrılır (S21).
       const worked = [concept.data.worked.intro, ...concept.data.worked.steps.map((step) => step.text ?? '')].map(squash).join(' ');
       const example = { v: 20, r: 40 };
@@ -2400,8 +2419,18 @@ describe('sayfaya özgü iddialar', () => {
       const paper = squash(concept.data.applications.find((app) => app.id === 'uflenen-kagit')!.description);
       expect(paper).toContain("80 g/m²'lik kâğıdın ağırlığı metrekarede yaklaşık 0,8 N: 1 Pa'lık bir fark bile yeter.");
       expect(paper).not.toContain('birkaç pascal');
-      // Kart f3: V ve R iki katına: fark iki katına (V² dört, 1/R yarı).
-      expect(close(n({ v: 30, r: 70 }).deltaP, 2 * n({ v: 15, r: 35 }).deltaP)).toBe(true);
+      // Kart f3: V ve R iki katına: fark iki katına (V² dört, 1/R yarı). Kartın cevabı modelden hesaplanan
+      // oranların sözcüğüyle yazılır: oranı yanlış söyleyen bir kart burada düşer.
+      const times: Record<number, string> = { 0.5: 'yarıya', 2: 'iki katına', 4: 'dört katına' };
+      const base = { v: 15, r: 35 };
+      const ratio = n({ v: 2 * base.v, r: 2 * base.r }).deltaP / n(base).deltaP;
+      const vSquared = n({ v: 2 * base.v, r: base.r }).deltaP / n(base).deltaP;
+      const inverseR = n({ v: base.v, r: 2 * base.r }).deltaP / n(base).deltaP;
+      const word = (x: number) => times[Math.round(x * 1e9) / 1e9] ?? `oran ${x}`;
+      const f3 = concept.cards.flashcards.find((card) => card.id === 'f3')!;
+      expect(squash(f3.front)).toBe('Jetin hızı da yüzeyin yarıçapı da iki katına çıkarsa yüzeydeki fark ne olur?');
+      const f3Sentence = `${word(ratio)} çıkar: V² ${word(vSquared)}, 1/R ${word(inverseR)}.`;
+      expect(squash(f3.back)).toBe(f3Sentence.charAt(0).toLocaleUpperCase('tr') + f3Sentence.slice(1));
       // S22: kaynak listesi planın adlarıyla; Babinsky (2003) cilt ve sayfasız.
       expect(concept.data.sources.map((source) => source.title)).toContain('Babinsky, H. (2003). How do wings work?');
     });
@@ -2455,7 +2484,7 @@ describe('sayfaya özgü iddialar', () => {
         [show(shown, 'deltaP').replace(/ Pa$/u, ''), 'kapı: gösteri sonunda fark'],
         [show({ v: 30, r: 200 }, 'deltaP').replace(/ Pa$/u, ''), '"Hızlı jet, düz levha": fark'],
         [show({ v: 10, r: 60 }, 'force').replace(/ mN$/u, ''), '"Üflenen kâğıt": kuvvet'],
-        ['135', 'görev 2: tamamlayan durumlarda en küçük kuvvetin (136,5 mN) altında yuvarlak sınır'],
+        ['136', 'görev 2: tamamlayan durumlarda en küçük kuvvet (136,5 mN), tablonun yazdığı tam sayı'],
         // Çözümlü örnek ve "Nerede bozulur?"
         [comma(JET_THICKNESS / 0.04, 3), 'çözümlü örnek: t/R'],
         [comma(0.04, 3), 'çözümlü örnek: R [m]'],
@@ -2483,7 +2512,7 @@ describe('sayfaya özgü iddialar', () => {
         }
       }
       expect(unknown).toEqual([]);
-      for (const token of ['1,2', '1000', '9,81', '68', '27', '20', '135', '0,125', '0,0061', '6,1', '6,3', '0,14', '6,5', '7,1', '0,8']) {
+      for (const token of ['1,2', '1000', '9,81', '68', '27', '20', '136', '0,125', '0,0061', '6,1', '6,3', '0,14', '6,5', '7,1', '0,8']) {
         expect(used.has(token), token).toBe(true);
       }
       // Sayı ile birim arasında dar bölünemez boşluk (U+202F): kapıda, hazır ayarda, görevde ve gövdenin metninde.

@@ -50,12 +50,14 @@ quiz:
     explanation: "Suyu kaşığın tarafına kıvırmak o yöne net kuvvet ister; tepkisi kaşığı suya doğru çeker."
   - id: q3
     type: choice
-    prompt: Eğri levhayı izleyen jette yüzeydeki basınç çevreden düşük. Hangi açıklama doğrudur?
+    prompt: Jet aynı hızla, daha az kıvrık bir levhayı izliyor. Yüzeydeki fark ne olur?
     options:
-      - { id: a, label: Jet hızlı aktığı için basıncı kendiliğinden düşer }
-      - { id: b, label: Eğri yolda kalmak içeri doğru net kuvvet ister }
-      - { id: c, label: Jet levhaya sürtünüp yavaşladığı için basınç düşer }
+      - { id: a, label: "Aynı kalır: jetin hızı değişmedi, basınç da değişmez" }
+      - { id: b, label: "Küçülür: jeti döndürmek daha az kuvvet ister" }
+      - { id: c, label: "Küçülür: jet levhaya daha az sürtünür" }
     correct: b
     misconception: velocity-causes-low-pressure
-    explanation: "Newton'un ikinci yasası: eğri yolda kalmak ρV²/R'lik bir basınç gradyanı ister. Hız tek başına basıncı düşürmez."
+    explanation: >-
+      Newton'un ikinci yasası: eğri yolda kalmak ρV²/R'lik bir basınç gradyanı ister; R büyüyünce kuvvet
+      ve fark küçülür. Basıncı hız tek başına belirlemez; model sürtünmesizdir.
 selfExplainPrompt: Levha düzleşince yüzeydeki fark neden sıfıra gidiyor? Kendi kelimelerinle yaz.

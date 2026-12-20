@@ -24,7 +24,7 @@ predict:
       label: Düşük
       misconception: free-jet-low-pressure
       feedback: >-
-        Jet hızlı, ama akım çizgileri düz: masadaki delik çevre basıncını okur. Masa 55 mm yarıçapla kıvrılıp
+        Jet hızlı, akım çizgileri ise düz: masadaki delik çevre basıncını okur. Masa 55 mm yarıçapla kıvrılıp
         jet onu izlerse delik 68 Pa düşük okur.
     - id: ayni
       label: Aynı
@@ -37,7 +37,7 @@ predict:
       misconception: jet-presses-surface
       feedback: >-
         Jet masaya paralel akar, ona bastırmaz. Masa 55 mm yarıçapla kıvrılıp jet onu izlerse delik
-        68 Pa düşük okur: levha jete doğru çekilir.
+        68 Pa düşük okur: masa jete doğru çekilir.
 
 sim:
   component: walljet
@@ -75,7 +75,7 @@ sim:
       conditions:
         - { quantity: deltaP, op: gte, value: 70 }
       success: >-
-        Fark en az 70 Pa; levhayı jete doğru çeken net kuvvet en az 135 mN.
+        Fark en az 70 Pa; levhayı jete doğru çeken net kuvvet en az 136 mN.
 
 formulas:
   - id: normal
@@ -112,13 +112,13 @@ derivation:
     latex: '\Delta p = \int_R^{R+t} \frac{\rho V^2}{r}\,dr = \rho V^2 \ln\!\left(1 + \frac{t}{R}\right) \approx \frac{\rho V^2 t}{R}'
     text: >-
       Dış kenarda basınç çevre basıncıdır; yüzeye doğru indikçe düşer, en düşük değer yüzeydedir.
-      t ≪ R iken logaritma t/R'ye eşittir.
+      t ≪ R iken logaritma yaklaşık t/R'dir.
   - title: "Kuvvet: momentum"
     latex: 'F = 2\,\dot m V \sin\frac{\theta}{2}, \qquad \dot m = \rho V t b'
     text: >-
       Jet aynı hızla, θ kadar dönmüş çıkar; iki uçta basınç çevre basıncıdır. Levhaya etkiyen kuvvet
       jete etkiyenin tersidir: levha jete doğru çekilir. İnce jette bu, yüzeydeki farkın levha boyunca
-      toplamına eşittir.
+      vektörel toplamına eşittir.
 
 breaks:
   - condition: Jet yarıçapa göre ince değilse
@@ -135,7 +135,7 @@ breaks:
       Model jetin levhayı izlediğini varsayar. Jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir;
       jetin çevre havasını sürüklemesi ve sürtünmeyle ilgilidir ve bu model onu hesaplamaz. Yüzey çok keskin
       kıvrılırsa ya da yeterince uzunsa jet bir yerde ayrılır; ayrılma yeri de hesaplanmaz. Simülasyonda jet
-      levhanın ucunda teğet bırakır.
+      levhayı ucunda teğet olarak terk eder.
   - condition: Gerçek jet
     why: >-
       Jetin kenarındaki karışma çevre havasını sürükler; jet yol boyunca kalınlaşır, hızı düşer, akış
@@ -153,7 +153,7 @@ applications:
     verdict: misattributed
     preset: ufleme
     description: >-
-      Sık sık "hızlı hava, düşük basınç" diye anlatılır; oysa aynı jet düz bir masayı kaldırmaz. Modelin
+      Sık sık "hızlı hava, düşük basınç" diye anlatılır; oysa aynı jet masada düz duran bir kâğıdı kaldırmaz. Modelin
       açıkladığı: şerit aşağı kıvrık, jet onu izlerken kıvrılır ve üst yüzde basınç düşer; 80 g/m²'lik
       kâğıdın ağırlığı metrekarede yaklaşık 0,8 N: 1 Pa'lık bir fark bile yeter. Açıklamadığı: jetin
       şeridi neden izlediği ve nerede bıraktığı.
@@ -236,6 +236,6 @@ Eğri yolda giden her akışkan parçacığı merkeze doğru $V^2/R$ ile ivmelen
 
 Jet eğri bölümü izlerken basınç dış kenarından yüzeye doğru düşer: yüzey çevreden <Canli id="deltaP" /> düşük ($\Delta p \approx \rho V^2 t/R$). Kıvrım keskinleştikçe fark büyür; yarıçap büyüdükçe levha düzleşir.
 
-Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, şu an <Canli id="force" />: jeti kıvıran kuvvetin tepkisi.
+Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, yani levha jete çekilir: şu an <Canli id="force" />, jeti kıvıran kuvvetin tepkisi.
 
 Kâğıt şeridi de böyledir: şerit aşağı kıvrıktır, jet onu izlerken kıvrılır ve üst yüzde basınç düşer; düz bir masanın üstünde aynı jet hiçbir şey kaldırmaz. Sıradaki kavram, kanat, aynı bağıntıya yaslanır. Model jetin yüzeyi izlediğini varsayar, nedenini ve nerede ayrılacağını hesaplamaz; jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir.

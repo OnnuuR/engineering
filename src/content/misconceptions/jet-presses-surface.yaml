@@ -1,7 +1,6 @@
 title: Jet yüzeye bastırır
-claim: Düz ya da dışbükey bir yüzey boyunca akan jet yüzeye bastırır; yüzey jetten uzağa itilir.
+claim: Bir yüzey boyunca akan jet yüzeye bastırır; yüzey jetten uzağa itilir.
 whyWrong: >-
-  Düz bir yüzey boyunca akan jetin yüzeye doğru hızı yoktur; yüzeydeki basınç çevre basıncıdır.
   Dışbükey bir yüzeyi izleyen jetin eğri yolda kalması için yüzeye doğru basınç düşmelidir; yüzeyin
   öbür yanındaki hava onu jete doğru iter. Jet içbükey bir yüzeyin iç yanında dönerken ya da yüzeye
   çarpıp geri dönerken ise yüzey gerçekten itilir: belirleyen, kıvrılmanın yönüdür.
