@@ -1,0 +1,270 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import type { SimViewProps } from '@/components/learn/types';
+  import type { ProfileId } from '@/lib/physics/airfoil';
+  import { AIRFOIL_ALPHA_RANGE, AIRFOIL_PROFILES, airfoilSim, parseAirfoilParams } from '@/lib/sim/airfoil.sim';
+  import { simParams } from '@/lib/sim/store';
+  import { FONT, readTheme, type Theme } from '../shared/canvas';
+  import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
+  import SettledStatus from '../shared/SettledStatus.svelte';
+  import SimToolbar from '../shared/SimToolbar.svelte';
+  import { computeLayout, heroAge, sceneGeometry, travelStartAge, warmStep, type Layout, type SceneGeometry } from './geometry';
+  import { placeLabels, type Placed } from './labels';
+  import { heroLoop, loopFrame, tickLoop, type LoopState } from './loop';
+  import { LEGEND, drawScene } from './renderer';
+  import { readoutRows, sceneTexts, stageLabel, summaryText } from './text';
+  import '../shared/sim-view.css';
+
+  /**
+   * Kanat ve duman çizgisi: rüzgâr tünelinde kanat kesiti, burnun önünde akışa dik bırakılan duman
+   * darbesi, firar kenarında iki parçanın arasındaki ayraç ve sabit ölçekli taşıma oku. Durumu
+   * paylaşılan depodan okur; parametreyi yalnızca kontroller değiştirir.
+   *
+   * Döngü (`loop.ts`): darbe yukarı akımdan kahraman karesine yürür, orada en az 2,5 s durur, solar ve
+   * baştan başlar. Açı ya da kanat değişince sayaç sıfırlanır ve kahraman karesi yeniden en az 2,5 s
+   * kalır. Hareket azaltılmışsa, duraklatılınca ve kapı kilitliyken tek kare çizilir. Ekranda olmayan
+   * tuval çizilmez. Kapı kilitliyken ayraç, ok ve yazılar çizilmez, tabloda varış yazılmaz.
+   */
+  let { locked = false, reducedMotion = false, status, children }: SimViewProps = $props();
+
+  let container = $state<HTMLDivElement>();
+  let canvas = $state<HTMLCanvasElement>();
+  let size = $state({ width: 0, height: 0 });
+  let theme = $state.raw<Theme | null>(null);
+  let paused = $state(false);
+  /** Yazı tipi yüklenince artar: ölçülmüş genişlikler atılır, yazılar yeniden yerleşir. */
+  let fontEpoch = $state(0);
+  let measureCtx = $state.raw<CanvasRenderingContext2D | null>(null);
+
+  const params = $derived(parseAirfoilParams($simParams));
+  const q = $derived(airfoilSim.solve({ ...params }));
+  const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
+  const rows = $derived(readoutRows(q, locked));
+  const label = $derived(stageLabel(q, locked));
+  const summary = $derived(summaryText(q, locked));
+  const animate = $derived(!locked && !reducedMotion && !paused);
+  const motion = $derived(
+    locked || reducedMotion ? undefined : { paused, pauseLabel: 'Dumanı durdur', resumeLabel: 'Dumanı oynat', ontoggle: () => (paused = !paused) },
+  );
+
+  // Yazı genişlikleri önbellekte: tuvalin `font` ataması pahalıdır.
+  const widths = new Map<string, number>();
+  function measure(text: string, px: number, weight: number): number {
+    const ctx = measureCtx;
+    if (!ctx) return text.length * px * 0.6;
+    const key = `${weight}|${px}|${text}`;
+    let w = widths.get(key);
+    if (w === undefined) {
+      ctx.font = `${weight} ${px}px ${FONT}`;
+      w = ctx.measureText(text).width;
+      widths.set(key, w);
+    }
+    return w;
+  }
+
+  /** Kahraman karesinin geometrisi ve yazıları: durum ya da boyut değişince bir kez. */
+  const hero = $derived.by((): { geometry: SceneGeometry; labels: Placed[] } | null => {
+    if (!layout || !measureCtx) return null;
+    void fontEpoch;
+    const lift = q.lift as number;
+    const geometry = sceneGeometry(layout, { profile: params.profile, alpha: params.alpha, lift, locked, age: null });
+    const labels = placeLabels(layout, geometry, { ...sceneTexts(q), locked, lift }, measure);
+    return { geometry, labels };
+  });
+
+  // ------------------------------------------------------------ çizim döngüsü
+  /** Döngünün sayacı bileşen düzeyinde: açı ya da kanat değişince sıfırlanır (kahraman karesi). */
+  let loop: LoopState = heroLoop();
+  let dirty = true;
+  let visible = true;
+  let wake: () => void = () => {};
+
+  $effect(() => {
+    void [params.alpha, params.profile, locked];
+    loop = heroLoop();
+  });
+  $effect(() => {
+    void [hero, animate, theme];
+    dirty = true;
+    wake();
+  });
+
+  onMount(() => {
+    const root = container;
+    const surface = canvas;
+    if (!root || !surface) return;
+    const ctx = surface.getContext('2d');
+    if (!ctx) return;
+    theme = readTheme(document.documentElement);
+    measureCtx = ctx;
+
+    let frame = 0;
+    let last = 0;
+    let backingWidth = 0;
+    let backingHeight = 0;
+    let drawnAge: number | null | undefined;
+    let drawnOpacity = -1;
+
+    const tick = (now: number) => {
+      frame = 0;
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      const scene = hero;
+      if (!layout || !theme || !scene || !visible || document.hidden) return;
+      if (!animate && !dirty) return;
+
+      if (animate) loop = tickLoop(loop, dt, heroAge(params.profile, params.alpha), travelStartAge(layout));
+      const { age, opacity } = animate ? loopFrame(loop) : { age: null, opacity: 1 };
+      if (dirty || age !== drawnAge || opacity !== drawnOpacity) {
+        const dpr = canvasPixelRatio();
+        const w = Math.round(layout.width * dpr);
+        const h = Math.round(layout.height * dpr);
+        if (w !== backingWidth || h !== backingHeight) {
+          surface.width = backingWidth = w;
+          surface.height = backingHeight = h;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const geometry =
+          age === null
+            ? scene.geometry
+            : sceneGeometry(layout, { profile: params.profile, alpha: params.alpha, lift: q.lift as number, locked, age });
+        drawScene(ctx, layout, { geometry, labels: scene.labels, locked, opacity }, theme);
+        drawnAge = age;
+        drawnOpacity = opacity;
+        dirty = false;
+        // Tarayıcı denetimi için: kahraman karesi (ayraç ve yazılarıyla) mı çizili?
+        const heroShown = String(age === null && !locked);
+        if (root.dataset.hero !== heroShown) root.dataset.hero = heroShown;
+      }
+      if (animate) frame = requestAnimationFrame(tick);
+    };
+
+    wake = () => {
+      if (frame !== 0) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const stopResize = observeStageSize(root, (measured) => (size = measured));
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? true;
+      if (visible) wake();
+    });
+    intersection.observe(root);
+
+    const listeners = new AbortController();
+    document.addEventListener('visibilitychange', () => !document.hidden && wake(), { signal: listeners.signal });
+    watchPixelRatio(() => {
+      dirty = true;
+      wake();
+    }, listeners.signal);
+    // Yazı tipi geç yüklenirse eski genişlikler atılır, yazılar yeniden yerleşir.
+    document.fonts?.addEventListener(
+      'loadingdone',
+      () => {
+        widths.clear();
+        fontEpoch += 1;
+      },
+      { signal: listeners.signal },
+    );
+
+    // Önceden hesaplama: 63 durumun dumanı boşta kalınan anlarda küçük parçalarla. Önce o anki kanat,
+    // açılış açısından uzaklaşarak; sonra öbür kanatlar.
+    const alphas: number[] = [];
+    for (let a = AIRFOIL_ALPHA_RANGE.min; a <= AIRFOIL_ALPHA_RANGE.max; a += AIRFOIL_ALPHA_RANGE.step) alphas.push(a);
+    const start = params.profile;
+    const order: Array<readonly [ProfileId, number]> = [];
+    for (const p of [start, ...AIRFOIL_PROFILES.filter((x) => x !== start)]) {
+      const sorted = [...alphas].sort((a, b) => Math.abs(a - params.alpha) - Math.abs(b - params.alpha) || a - b);
+      for (const a of sorted) order.push([p, a] as const);
+    }
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    let idle = 0;
+    const work = (deadline?: IdleDeadline) => {
+      let more = true;
+      do more = warmStep(order, 8);
+      while (more && deadline !== undefined && deadline.timeRemaining() > 3);
+      if (more) idle = hasIdle ? window.requestIdleCallback(work, { timeout: 500 }) : window.setTimeout(work, 16);
+      // Isınma bitti: bütün durumların dumanı önbellekte (tarayıcı denetimi bu işarete bakar).
+      else root.dataset.warm = 'done';
+    };
+    idle = hasIdle ? window.requestIdleCallback(work, { timeout: 500 }) : window.setTimeout(work, 16);
+
+    wake();
+
+    return () => {
+      wake = () => {};
+      cancelAnimationFrame(frame);
+      stopResize();
+      intersection.disconnect();
+      listeners.abort();
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  });
+</script>
+
+<!-- Yerleşim sözleşmesinin öznitelikleri (`data-sim-*`): `SimViewProps` belgesinde. -->
+<div class="view" data-sim-view>
+  <div data-sim-pane>
+    <div class="stage" data-sim-stage bind:this={container}>
+      <!-- Tuval etkileşimli değildir; Svelte'in uyarısı burada yanlış alarmdır. -->
+      <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+      <canvas
+        bind:this={canvas}
+        role="img"
+        aria-label={label}
+        style:width={size.width > 0 ? `${size.width}px` : undefined}
+        style:height={size.height > 0 ? `${size.height}px` : undefined}
+      ></canvas>
+    </div>
+
+    <SimToolbar sim={airfoilSim} {locked} {status} {motion}>
+      {#snippet hint()}
+        Hücum açısını kaydırıcıyla, kanadı düğmelerle değiştir.
+      {/snippet}
+    </SimToolbar>
+
+    <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
+    <ul class="legend small muted" data-sim-key>
+      {#each LEGEND as item (item.text)}
+        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+      {/each}
+    </ul>
+  </div>
+
+  {@render children?.()}
+
+  <div class="readout" data-sim-readout>
+    <table>
+      <caption class="sr-only">Firar kenarına varış ve taşıma</caption>
+      <tbody>
+        {#each rows as row (row.id)}
+          <tr>
+            <th scope="row"
+              >{row.label}
+              {#if row.id === 'cl'}<span class="symbol">c<sub>l</sub></span>{:else if row.symbol}<span class="symbol">{row.symbol}</span>{/if}</th
+            ><td>{row.value}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+
+  <SettledStatus text={summary} />
+</div>
+
+<style>
+  /* Ortak kurallar `shared/sim-view.css` içindedir; burada yalnızca bu görünüme özgü olanlar. */
+  .swatch--upper {
+    background: var(--c-static-pale);
+  }
+
+  .swatch--lower {
+    background: var(--c-dynamic);
+  }
+
+  .swatch--lift {
+    background: var(--c-mark);
+  }
+</style>
