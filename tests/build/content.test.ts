@@ -1558,7 +1558,10 @@ describe('sayfaya özgü iddialar', () => {
     const config = concept.data.sim!;
     const defaults = sim.normalize(config.defaults);
     const shown = sim.normalize({ [config.demo!.param]: config.demo!.to }, defaults);
-    const grid = (id: string) => gridOf(sim.range(id, defaults));
+    // Izgara yalnızca sayfada kontrolü olan parametrelerde döner; kontrolü olmayan parametre açılış
+    // değerinde kalır. Bir kaydırıcı sayfadan kalkarsa görev pencereleri ve sayımlar buna göre düşer.
+    const controls = new Set<string>([...config.primary, ...config.secondary]);
+    const grid = (id: string) => (controls.has(id) ? gridOf(sim.range(id, defaults)) : [Number(defaults[id])]);
     const states = grid('drop').flatMap((drop) => grid('crest').map((crest) => sim.normalize({ drop, crest }, defaults)));
     type Solved = Record<'crest' | 'drop' | 'vHole' | 'vSiphon' | 'pCrest' | 'pCrestGauge' | 'crestAboveOutlet', number> & {
       flowing: boolean;
@@ -1645,15 +1648,14 @@ describe('sayfaya özgü iddialar', () => {
         ],
         ['Bu, $h$ kadar serbest düşen bir taşın hızıdır.', (_p, q, h) => !q.flowing || close((q.vHole * q.vHole) / (2 * G), h)],
         [
-          'Buradaki $h$, serbest yüzeyden çıkışa kadar olan düşüdür; yoğunluk sadeleşir, deliğin kesiti girmez.',
+          '$h$, serbest yüzeyden çıkışa düşüdür; yoğunluk sadeleşir, deliğin kesiti girmez.',
           (_p, q, h, H) => q.drop === h && solveSiphon({ drop: h, crest: H, density: 800 }).vHole === q.vHole,
         ],
         ['Sifonun ucu da bir çıkıştır.', sabit],
         [
-          'Hortum dolu akarken aynı denklem, aynı $h$: hortumun nereden geçtiği hıza girmez; ucundan, aynı derinlikteki delikle aynı hızla su çıkar.',
+          'Hortum dolu akarken aynı denklem yüzeyden uca, aynı $h$ ile yazılır: uçtan, aynı derinlikteki delikle aynı hızla su çıkar.',
           (...args) => siphonSpeed(...args) && crestFree(...args),
         ],
-        ['Tepe başka bir şeyi belirler.', sabit],
         // Tepedeki hız çıkıştakidir: tepe basıncı p_atm − ρgH − ½ρV², V çıkış hızı.
         [
           'Akarken kesit her yerde aynı olduğundan su tepede de çıkış hızıyla akar.',
@@ -1665,7 +1667,7 @@ describe('sayfaya özgü iddialar', () => {
         ],
         ['Bu uzaklık şu an {crestAboveOutlet}.', (_p, q, h, H) => close(q.crestAboveOutlet, H + h)],
         [
-          'Basınç buhar basıncına (yaklaşık 2,3 kPa) inince su kaynar; burada basıncı yükseklik düşürür.',
+          'Basınç buhar basıncına (yaklaşık 2,3 kPa) inince su kaynar.',
           (_p, q, h, H) => comma(pv / 1000, 1) === '2,3' && q.vaporAtCrest === (q.flowing && P_ATM - rho * G * (H + h) < pv),
         ],
         [
@@ -1706,23 +1708,34 @@ describe('sayfaya özgü iddialar', () => {
         // "Uyarı çıkarsa tepeyi indir": uyarılı her durumda tepe en alta inince uyarı kalkar.
         ['Uyarı çıkarsa tepeyi indir.', (_p, q, h) => !q.flowing || (q.running && !q.nearLimit) || region(n({ drop: h, crest: 1 })) === 'akıyor'],
         [
-          'Delikteki jet de aynı hızda: ikisinde de hızı yalnızca yüzeyle çıkış arasındaki düşü belirliyor.',
+          'Delikteki jet de aynı hızda: ikisinin hızını da aynı düşü belirliyor.',
           (p, q, h, H) => !holds(p, fast) || (q.vHole === q.vSiphon && crestFree(p, q, h, H)),
+        ],
+        // Görevi tamamlayan durumların bir kısmı sınıra yakın bölgededir; onay, aynı ekrandaki sarı uyarıyla
+        // çelişmez: uyarı varsa onay da gerçek sifonun yavaşlayabileceğini söyler (bulgu: başarı ve uyarı).
+        [
+          'Uyarı varsa gerçek sifon yavaşlayabilir.',
+          (p, q) => !holds(p, fast) || (q.running && (!q.nearLimit || SIPHON_NOTICES.nearLimit.includes('yavaşlayabilir'))),
         ],
         ["Tepeyi en az 8,5 m'ye çıkar; sifon akmayı sürdürsün.", sabit],
         ['H ≥ 8,5 m, akış var', sabit],
         // "Uyarı çıkarsa çıkışı biraz yükselt": aynı tepede yüzeyin altındaki daha küçük bir h uyarıyı kaldırır
         // (tepe en küçük h ile bile sınıra 1 m'den yakın değilse). Sınır tepe ile çıkış arasındadır: H + h.
         [
-          'Uyarı çıkarsa çıkışı biraz yükselt: sınır, tepe ile çıkış arasındadır.',
+          'Uyarı çıkarsa çıkışı biraz yükselt: sınır, tepe ile çıkış arasındaki uzaklıktır (yaklaşık 10 m).',
           (_p, q, h, H) =>
-            !(q.vaporAtCrest || q.nearLimit) ||
+            Math.round(limit) === 10 &&
+            (!(q.vaporAtCrest || q.nearLimit) ||
             region(n({ drop: 0.1, crest: H })) !== 'akıyor' ||
-            grid('drop').some((lower) => lower > 0 && lower < h && region(n({ drop: lower, crest: H })) === 'akıyor'),
+            grid('drop').some((lower) => lower > 0 && lower < h && region(n({ drop: lower, crest: H })) === 'akıyor')),
         ],
         [
           "Tepe en az 8,5 m; tepede basınç atmosferin 84 kPa'dan fazla altında.",
           (p, q) => !holds(p, high) || (q.crest >= 8.5 && q.pCrestGauge < -84_000),
+        ],
+        [
+          'Uyarı varsa gerçek sifon kopabilir.',
+          (p, q) => !holds(p, high) || (q.running && (!q.nearLimit || SIPHON_NOTICES.nearLimit.includes('kopabilir'))),
         ],
       ];
       const core = [
@@ -1764,6 +1777,14 @@ describe('sayfaya özgü iddialar', () => {
       expect(squash(concept.misconceptions.find((entry) => entry.id === 'siphon-crest-slows')!.data.correct)).toBe(
         'Hortum dolu akarken tepe hızın hesabına girmez; yükseldikçe yalnızca tepedeki basıncı düşürür.',
       );
+      // Kilitli kapının altında açık duran metin kapının cevabını söylemez: "Derinleş"teki yanılgı özetinin
+      // ilk satırı kapının bir çeldiricisinin yanılgısı değildir, sayfa açıklaması cevabı yazmaz, gövde "hortumun
+      // nereden geçtiği" (q3'ün cevabı) demez.
+      const gateMisconceptions = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
+      expect(gateMisconceptions.length).toBeGreaterThan(0);
+      expect(gateMisconceptions).not.toContain(concept.data.misconceptions[0]!.id);
+      expect(squash(concept.data.description)).not.toMatch(/hızı değil/u);
+      expect(squash(concept.body)).not.toMatch(/nereden geçtiği/u);
       // Gövdede hız canlı yazılmaz (kilitli kapının altında cevap olurdu); tek canlı değer tepe ile çıkış arası.
       expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['crestAboveOutlet']);
     });
@@ -1887,6 +1908,8 @@ describe('sayfaya özgü iddialar', () => {
         ['c', 'Daha ince hortum kullanırım'],
       ]);
       expect(q3.correct).toBe('b');
+      // Sürtünmeli gerçek hortumda "a" (daha kısa hortum) hızı biraz artırır: açıklama bunu saklamaz.
+      expect(squash(q3.explanation ?? '')).toContain('kısa hortumda sürtünme biraz azalır, ama asıl kazanç ucu indirmekten gelir');
       expect(new Set(concept.cards.quiz.map((item) => item.misconception?.id))).toEqual(
         new Set(concept.data.misconceptions.map((entry) => entry.id)),
       );
@@ -1914,7 +1937,7 @@ describe('sayfaya özgü iddialar', () => {
         'yüzeyden 2,5 m yükseklikteki',
         'yüzeyin 1,5 m altında',
         `= ${show(example, 'vSiphon')}`,
-        `× 4,0 Pa = ${show(example, 'pCrest')} (mutlak)`,
+        `101,3 kPa − 1000 kg/m³ × 9,81 m/s² × 4,0 m = 101,3 kPa − ${comma((rho * G * 4) / 1000, 1)} kPa = ${show(example, 'pCrest')} (mutlak)`,
         `½ρV² = ρgh = ${comma((0.5 * rho * n(example).vSiphon ** 2) / 1000, 1)} kPa`,
         `= ${comma(limit, 2)} m ⇒ H ≤ ${comma(limit, 2)} − 1,5 = ${comma(limit - 1.5, 2)} m`,
       ]) {
@@ -1976,6 +1999,7 @@ describe('sayfaya özgü iddialar', () => {
         [comma(example.vSiphon, 2), 'çözümlü örnek: hız'],
         [comma(2.5 + 1.5, 1), 'çözümlü örnek: H + h'],
         [comma(example.pCrest / 1000, 1), 'çözümlü örnek: tepe basıncı'],
+        [comma((rho * G * 4) / 1000, 1), 'çözümlü örnek: ρg(H + h)'],
         [comma((0.5 * rho * example.vSiphon ** 2) / 1000, 1), 'çözümlü örnek: hız yükü'],
         [comma(limit - 1.5, 2), 'çözümlü örnek: en yüksek tepe'],
         ['3,0', '"Sıra sende": tepe'],
@@ -1995,7 +2019,7 @@ describe('sayfaya özgü iddialar', () => {
       for (const token of ['9,81', '101,3', '2,3', '0,24', '10,3', '10,09', '10,1', '4,43', '71,9', '13,0', '9,1', '84', '5,1', '1,3']) {
         expect(used.has(token), token).toBe(true);
       }
-      for (const token of ['4,95', '7,67', '9,13', '5,42', '62,1', '14,7', '8,59']) expect(used.has(token), token).toBe(true);
+      for (const token of ['4,95', '7,67', '9,13', '5,42', '39,2', '62,1', '14,7', '8,59']) expect(used.has(token), token).toBe(true);
     });
   });
 });

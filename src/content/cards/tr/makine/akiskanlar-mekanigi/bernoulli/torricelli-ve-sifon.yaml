@@ -19,8 +19,8 @@ flashcards:
     front: Su sifonunda tepe çıkıştan en çok ne kadar yukarıda olabilir?
     back: "(p_atm − p_v)/(ρg) ≈ 10,1 m; daha yukarıda formül tepeyi buhar basıncının altına indirir, √(2gh) geçerliliğini yitirir."
   - id: f4
-    front: Çıkış derinliği dört katına çıkarsa çıkış hızı kaç katına çıkar?
-    back: "İki katına: V, h'nin karekökü gibi büyür."
+    front: Delikten çıkan jetin hız yükü ½ρV² neye eşittir?
+    back: "Deliğin derinliğindeki gösterge basıncına, ρgh'ye: durgun suyun o derinlikteki basınç fazlası jette tümüyle hıza döner."
   - id: f5
     front: 1 atm yaklaşık 10,3 m su iken sifonun sınırı neden yaklaşık 10,1 m?
     back: "Su sıfır mutlak basınca inmeden, buhar basıncında (yaklaşık 2,3 kPa, 0,24 m su) kaynar."
@@ -60,5 +60,7 @@ quiz:
       - { id: c, label: Daha ince hortum kullanırım }
     correct: b
     misconception: siphon-crest-slows
-    explanation: "Hızı yalnızca yüzeyden uca düşü artırır; tepe yalnızca tepedeki basıncı belirler. İnce hortumda sürtünme hızı düşürür."
+    explanation: >-
+      Hızı yüzeyden uca düşü belirler. Alçaktan geçen kısa hortumda sürtünme biraz azalır, ama asıl kazanç ucu
+      indirmekten gelir; ince hortum sürtünmeyi artırır.
 selfExplainPrompt: Hortum doluyken tepe neden hızı değil, basıncı değiştiriyor? Kendi kelimelerinle yaz.

@@ -4,8 +4,8 @@ short_id: Ts9fNq4c
 title: Torricelli Yasası ve Sifon
 seo_title: "Torricelli Yasası ve Sifon: Çıkış Hızını Hangi Yükseklik Belirler?"
 description: >-
-  Delikten ve sifondan çıkan suyun hızı nasıl bulunur, sifonun tepesi neden hızı değil basıncı
-  değiştirir? Etkileşimli depo, çözümlü örnek ve quiz.
+  Delikten ve sifondan çıkan suyun hızını hangi yükseklik belirler, sifonun tepesi neyi değiştirir?
+  Etkileşimli depo, çözümlü örnek ve quiz.
 hook: >-
   Suyla dolu bir hortumun bir ucu depoda, öbür ucu su yüzeyinden aşağıdaysa ve duvar çok yüksek
   değilse su, deponun duvarını aşıp akar. Hızını hangi yükseklik belirler?
@@ -61,17 +61,19 @@ sim:
         - { quantity: vSiphon, op: gte, value: 5.5 }
         - { quantity: running, op: is, value: true }
       success: >-
-        Delikteki jet de aynı hızda: ikisinde de hızı yalnızca yüzeyle çıkış arasındaki düşü belirliyor.
+        Delikteki jet de aynı hızda: ikisinin hızını da aynı düşü belirliyor. Uyarı varsa gerçek sifon
+        yavaşlayabilir.
       unlocks: akvaryum
     - id: yuksek-tepe
       goal: "Tepeyi en az 8,5 m'ye çıkar; sifon akmayı sürdürsün."
       short: H ≥ 8,5 m, akış var
-      hint: "Uyarı çıkarsa çıkışı biraz yükselt: sınır, tepe ile çıkış arasındadır."
+      hint: "Uyarı çıkarsa çıkışı biraz yükselt: sınır, tepe ile çıkış arasındaki uzaklıktır (yaklaşık 10 m)."
       conditions:
         - { quantity: crest, op: gte, value: 8.5 }
         - { quantity: running, op: is, value: true }
       success: >-
-        Tepe en az 8,5 m; tepede basınç atmosferin 84 kPa'dan fazla altında.
+        Tepe en az 8,5 m; tepede basınç atmosferin 84 kPa'dan fazla altında. Uyarı varsa gerçek sifon
+        kopabilir.
 
 formulas:
   - id: torricelli
@@ -86,7 +88,7 @@ formulas:
     label: Buhar basıncı sınırı
     latex: 'H + h \le \frac{p_\text{atm} - p_v}{\rho g} \approx 10{,}1\ \text{m}'
     depth: true
-    note: Su için, 20 °C'de.
+    note: "Su için, 20 °C'de."
 
 assumptions:
   - Depo delikten ve hortumdan çok geniş; serbest yüzey neredeyse durur, düzeyi sabit sayılır
@@ -163,9 +165,9 @@ applications:
       Dipten boşaltan ağızların hızı √(2gh) ile tahmin edilir; debi gerçekte bir boşaltma katsayısıyla düzeltilir.
 
 misconceptions:
+  - speed-proportional-to-depth
   - siphon-crest-slows
   - siphon-fall-from-crest
-  - speed-proportional-to-depth
 
 worked:
   title: "Çözümlü örnek: havuzdan sifonla boşaltma"
@@ -178,7 +180,7 @@ worked:
       text: "V = √(2 × 9,81 m/s² × 1,5 m) = 5,42 m/s"
     - title: Tepedeki basınç
       latex: 'p_\text{tepe} = p_\text{atm} - \rho g (H + h)'
-      text: "p_tepe = 101,3 kPa − 1000 × 9,81 × 4,0 Pa = 62,1 kPa (mutlak). Hız yükü ½ρV² = ρgh = 14,7 kPa bu düşüşün bir parçasıdır."
+      text: "p_tepe = 101,3 kPa − 1000 kg/m³ × 9,81 m/s² × 4,0 m = 101,3 kPa − 39,2 kPa = 62,1 kPa (mutlak). Hız yükü ½ρV² = ρgh = 14,7 kPa bu düşüşün bir parçasıdır."
     - title: Tepe en çok ne kadar yükselebilir?
       text: "H + h ≤ (101,3 − 2,3) kPa / (1000 × 9,81) = 10,09 m ⇒ H ≤ 10,09 − 1,5 = 8,59 m"
   faded:
@@ -209,10 +211,10 @@ updated: 2026-12-20
 version: 1
 ---
 
-Depo delikten çok genişse serbest yüzey neredeyse durur. Yüzeyde de jette de basınç atmosfer basıncıdır; Bernoulli yüzeyden çıkışa yazılınca yükseklik ile hızın takası kalır: $\tfrac{1}{2}\rho V^2 = \rho g h$, yani $V = \sqrt{2gh}$. Bu, $h$ kadar serbest düşen bir taşın hızıdır. Buradaki $h$, serbest yüzeyden çıkışa kadar olan düşüdür; yoğunluk sadeleşir, deliğin kesiti girmez.
+Depo delikten çok genişse serbest yüzey neredeyse durur. Yüzeyde de jette de basınç atmosfer basıncıdır; Bernoulli yüzeyden çıkışa yazılınca yükseklik ile hızın takası kalır: $\tfrac{1}{2}\rho V^2 = \rho g h$, yani $V = \sqrt{2gh}$. Bu, $h$ kadar serbest düşen bir taşın hızıdır. $h$, serbest yüzeyden çıkışa düşüdür; yoğunluk sadeleşir, deliğin kesiti girmez.
 
-Sifonun ucu da bir çıkıştır. Hortum dolu akarken aynı denklem, aynı $h$: hortumun nereden geçtiği hıza girmez; ucundan, aynı derinlikteki delikle aynı hızla su çıkar.
+Sifonun ucu da bir çıkıştır. Hortum dolu akarken aynı denklem yüzeyden uca, aynı $h$ ile yazılır: uçtan, aynı derinlikteki delikle aynı hızla su çıkar.
 
-Tepe başka bir şeyi belirler. Akarken kesit her yerde aynı olduğundan su tepede de çıkış hızıyla akar. Bernoulli tepe ile çıkış arasında yazılınca $p_\text{tepe} = p_\text{atm} - \rho g (H + h)$ çıkar: tepedeki basınç, tepe ile çıkış arasındaki su sütunu kadar atmosferin altındadır. Bu uzaklık şu an <Canli id="crestAboveOutlet" />.
+Akarken kesit her yerde aynı olduğundan su tepede de çıkış hızıyla akar. Bernoulli tepe ile çıkış arasında yazılınca $p_\text{tepe} = p_\text{atm} - \rho g (H + h)$ çıkar: tepedeki basınç, tepe ile çıkış arasındaki su sütunu kadar atmosferin altındadır. Bu uzaklık şu an <Canli id="crestAboveOutlet" />.
 
-Basınç buhar basıncına (yaklaşık 2,3 kPa) inince su kaynar; burada basıncı yükseklik düşürür. Tepe çıkıştan yaklaşık 10,1 m yukarıda bu sınıra varır; ötesinde sifonun hesabı geçerli değildir: gerçek sifon yavaşlar ya da kopar.
+Basınç buhar basıncına (yaklaşık 2,3 kPa) inince su kaynar. Tepe çıkıştan yaklaşık 10,1 m yukarıda bu sınıra varır; ötesinde sifonun hesabı geçerli değildir: gerçek sifon yavaşlar ya da kopar.

@@ -1,8 +1,8 @@
 title: Çıkış hızı derinlikle doğru orantılıdır
-claim: Delik serbest yüzeyin dört kat daha altındaysa oradaki basınç dört katıdır; su da dört kat hızlı çıkar.
+claim: Delik serbest yüzeyin dört kat daha altındaysa oradaki gösterge basıncı dört katıdır; su da dört kat hızlı çıkar.
 whyWrong: >-
-  Dört katına çıkan şey basınçtır (ρgh). Basınç suyun hızını değil hareket enerjisini (½ρV²) besler;
-  hız bu yüzden derinliğin karekökü gibi büyür: dört kat derinde iki kat hızlı.
+  Dört katına çıkan şey gösterge basıncıdır (ρgh). Dört kat basınç ½ρV²'yi dört katına çıkarır; V ise
+  yalnızca iki katına: hız derinliğin karekökü gibi büyür.
 correct: "V = √(2gh): derinlik dört katına çıkınca çıkış hızı iki katına çıkar."
 sources:
   - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bernoulli denkleminin uygulamaları."
