@@ -819,6 +819,7 @@ export const SIFON: ConceptFixture = {
         await expect(page.locator('.alerts .alert--bad')).toContainText('model bu bölgeyi hesaplamaz. Delik akmayı sürdürür.');
         await expect(sifonRow(page, 'Sifondan çıkış hızı')).toHaveText(/^\s*—\s*$/);
         await expect(sifonRow(page, 'Tepede mutlak basınç')).toHaveText(/^\s*—\s*$/);
+        await expect(sifonRow(page, 'Tepede gösterge basıncı')).toHaveText(/^\s*—\s*$/);
         await expect(sifonRow(page, 'Delikten çıkış hızı')).toHaveText(/^\s*4,43\sm\/s\s*$/);
       },
     },
@@ -831,6 +832,7 @@ export const SIFON: ConceptFixture = {
         await expect(page.locator('.alerts')).toContainText('Çıkış yüzeyden aşağıda değil');
         await expect(sifonRow(page, 'Sifondan çıkış hızı')).toHaveText(/^\s*0,00\sm\/s\s*$/);
         await expect(sifonRow(page, 'Tepede mutlak basınç')).toHaveText(/^\s*—\s*$/);
+        await expect(sifonRow(page, 'Tepede gösterge basıncı')).toHaveText(/^\s*—\s*$/);
       },
     },
     {

@@ -186,6 +186,7 @@
         <tr><th scope="row">Delikten çıkış hızı <span class="symbol">V</span></th><td>{text('vHole')}</td></tr>
         <tr><th scope="row">Sifondan çıkış hızı <span class="symbol">V</span></th><td>{text('vSiphon')}</td></tr>
         <tr><th scope="row">Tepede mutlak basınç</th><td>{text('pCrest')}</td></tr>
+        <tr><th scope="row">Tepede gösterge basıncı</th><td>{text('pCrestGauge')}</td></tr>
         <tr>
           <th scope="row">Tepe ile çıkış arası <span class="symbol">H + h</span></th><td>{text('crestAboveOutlet')}</td>
         </tr>

@@ -101,7 +101,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       await setState(page, state);
       const q = solved(state);
       const region = siphonRegion(q);
-      const values = ['vHole', 'vSiphon', 'pCrest', 'crestAboveOutlet'].map((id) => siphonText(q, id));
+      const values = ['vHole', 'vSiphon', 'pCrest', 'pCrestGauge', 'crestAboveOutlet'].map((id) => siphonText(q, id));
       // Tablo modelin bu durumdaki yazısını taşır; geçersizde ve akış yokken sayı yerine "—".
       await expect.poll(async () => (await tableOf(page)).map(squash), { message: where }).toEqual(values.map(squash));
       // Görünmeyen tuval çizilmez: kayıt okunmadan önce tuval ekrana getirilir.
@@ -201,6 +201,8 @@ test('tutamaçlar: gösteri sonundan fareyle çıkış indirilir (görev 1), kla
   await expect(dropSlider(page)).toHaveValue('1');
   await expect(page.locator('.alerts .alert--warn')).toBeVisible();
   await expect(row('Tepede mutlak basınç')).toHaveText(/^8,1\skPa$/);
+  // Gösterge basıncı atmosfere göre farktır: görev 2'nin "84 kPa'dan fazla altında" cümlesi bu satırda okunur.
+  expect(squash(await row('Tepede gösterge basıncı').innerText())).toBe(squash(siphonText(solved({ crest: 8.5, drop: 1 }), 'pCrestGauge')));
   await expect(tasks.nth(1).locator('.state')).toHaveText('✓');
 });
 
