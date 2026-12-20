@@ -1,0 +1,59 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Taşıyan kanat havayı saptırır; taşıma saptırmanın ters yönündedir. Aynı kuvvet, yüzeydeki basınçların toplamıdır."
+  - id: s2
+    kind: scaling
+    text: "Taşıma varken duman çizgisi kanatta kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner."
+  - id: s3
+    kind: magnitude
+    text: "Eşit geçiş süresi diye bir yasa yoktur: yol farkından hesaplanan taşıma kamburlu kanatta 4°'de modelinkinin yüzde 3'ü kadardır; simetrik kanatta sıfırdır, oysa simetrik kanat hücum açısıyla taşır."
+flashcards:
+  - id: f1
+    front: Duman çizgisindeki kopukluk neyin ölçüsüdür?
+    back: "Dolaşımın (Γ): kanattan uzakta kopukluk Γ/V∞ uzunluğundadır ve taşıma L′ = ρV∞Γ'dır. Taşıma sıfırken uzaktaki kopukluk tamamen kapanır; kamburlu kanatta yüzeye yakın zerrelerde 0,4 ms kalır."
+  - id: f2
+    front: Eşit geçiş kuramı simetrik bir kanada ne kadar taşıma verir? Gerçekte ne olur?
+    back: "Sıfır: iki yüzün yolu eşittir. Oysa simetrik kanat hücum açısıyla taşır; taşımayı yol farkı değil, havanın saptırılması belirler."
+  - id: f3
+    front: Kutta koşulu neyi sabitler?
+    back: "Dolaşımı: akışın keskin firar kenarından düzgünce ayrılmasını, orada hızın sonlu kalmasını isteyen tek Γ değeri. Koşulun kendisi viskozitenin sonucudur."
+quiz:
+  - id: q1
+    type: choice
+    # İki durum karşılaştırılır (W34b): düz uçuş ve sırtüstü uçuş. Kuramın yönü ile gerçek taşımanın yönü ayrılır.
+    prompt: >-
+      Kamburlu kanatlı bir uçak önce düz, sonra sırtüstü uçuyor. Sırtüstüyken kanadın uzun yolu altta;
+      pilot burnu kaldırdığı için kanat yine yukarı taşıyor. Eşit geçiş kuramı sırtüstü uçuşta taşıma
+      için ne der?
+    options:
+      - { id: a, label: Aşağı yönde taşıma }
+      - { id: b, label: Düz uçuştakinden büyük yukarı taşıma }
+      - { id: c, label: Sıfır taşıma }
+    correct: a
+    misconception: equal-transit-time
+    explanation: "Kurama göre uzun yoldaki hava hızlıdır; uzun yol altta olunca basınç altta düşer ve kuram 17 N/m aşağı der. Oysa kanat yukarı taşır: taşımanın yönünü yol farkı değil, havanın saptırıldığı yön belirler."
+  - id: q2
+    type: choice
+    prompt: >-
+      Biri "Kanadı Bernoulli değil Newton açıklar: kanat havayı aşağı iter" diyor. Hangisi doğru?
+    options:
+      - { id: a, label: "Newton haklı; Bernoulli geçersiz" }
+      - { id: b, label: "İkisi aynı akışı anlatır" }
+      - { id: c, label: "Bernoulli haklı; Newton geçersiz" }
+    correct: b
+    misconception: bernoulli-vs-newton
+    explanation: "Taşıma yukarıyken havayı aşağı saptıran basınç alanı, üst yüzeyde alttakinden düşük basınç demektir. Yüzey basınçlarının toplamı da saptırılan havanın tepkisi de aynı taşımadır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Kanadın üzerine yaklaşan hava hızlanırken basıncı düşüyor. Bir hava parçasını hızlandıran kuvveti ne
+      sağlar?
+    options:
+      - { id: a, label: "Önündeki basıncın düşük olması" }
+      - { id: b, label: "Yolu aynı sürede bitirme zorunluluğu" }
+      - { id: c, label: "Hızın kendisi: hız basıncı düşürür" }
+    correct: a
+    misconception: velocity-causes-low-pressure
+    explanation: "Newton'un ikinci yasası: hava parçası ancak net bir kuvvetle hızlanır; akışkanda bu kuvveti arkadaki yüksek, öndeki düşük basınç verir."
+selfExplainPrompt: Kopukluğun yönü neden taşımanın yönüyle birlikte değişiyor? Kendi kelimelerinle yaz.

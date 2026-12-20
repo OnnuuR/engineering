@@ -1,0 +1,221 @@
+---
+canonical_id: me.fluid-mechanics.bernoulli.airfoil-lift
+short_id: Kn4tLf9q
+title: "Kanat Nasıl Taşıma Üretir? Eşit Geçiş Süresi Yanılgısı"
+seo_title: "Kanadın Taşıma (Kaldırma) Kuvveti ve Eşit Geçiş Süresi Yanılgısı"
+description: >-
+  Kanadın üzerinden ve altından geçen hava firar kenarında buluşur mu? Duman çizgileriyle etkileşimli
+  kanat, eşit geçiş süresi yanılgısı, çözümlü örnek ve quiz.
+hook: >-
+  Rüzgâr tünelinde kanadın önüne, akışa dik bir duman çizgisi bırakılıyor. Çizgi kanadın burnunda
+  ikiye ayrılıyor: bir parçası kanadın üzerinden, öbürü altından geçiyor. Firar kenarında ne olur?
+topic: makine/akiskanlar-mekanigi/bernoulli
+tier: A
+level: 2
+requires:
+  - me.fluid-mechanics.bernoulli.bernoulli-equation
+  - me.fluid-mechanics.bernoulli.normal-pressure-gradient
+
+predict:
+  prompt: >-
+    Kamburlu bir kanat 30 m/s'lik hava akımında, 4° hücum açısıyla taşıma kuvveti (günlük dilde
+    kaldırma) üretiyor. Burunda ayrılan iki duman zerresinden biri üstünden, öbürü altından geçiyor.
+    Firar kenarına nasıl varırlar?
+  options:
+    - id: ayni
+      label: Aynı anda varırlar
+      misconception: equal-transit-time
+      feedback: >-
+        Böyle bir zorunluluk yok: üstteki zerre 11,5 ms önce varır ve alttakiyle bir daha buluşmaz.
+    - id: ust
+      label: Üstteki önce varır
+      correct: true
+      feedback: >-
+        Üstteki 11,5 ms önce varır ve alttakiyle bir daha buluşmaz. Yolu daha uzun olsa da daha hızlıdır.
+    - id: alt
+      label: Alttaki önce varır
+      feedback: >-
+        Üst yol daha uzun ama üstteki hava daha hızlıdır: 11,5 ms önce varır. Taşıma aşağı dönünce sıra
+        tersine döner.
+
+sim:
+  component: airfoil
+  # Hava 30 m/s, ρ = 1,2 kg/m³, veter 1 m: sabit. Aralık modelin savunulabildiği yerde kesilir (−10..10°, W25):
+  # uyarı bölgesi ve "—" yolu yoktur. 21 açı × 3 kanat = 63 durum.
+  defaults: { alpha: 4, profile: cambered }
+  primary: [alpha, profile]
+  secondary: []
+  # Gösteri hücum açısını büyütür: 4° → 8° (ayraç 11,5 → 17,2 ms). Hiçbir görevin hedefinde bitmez.
+  demo: { param: alpha, to: 8, durationMs: 2600 }
+  presets:
+    # Hiçbir hazır ayar {simetrik, 0°} olamaz: görev 2'yi tamamlardı (W26).
+    - id: simetrik
+      label: Simetrik kanat
+      description: "Simetrik kanat, 4°: iki yol eşit, eşit geçiş kuramı 0 N/m der; model 258 N/m verir."
+      values: { alpha: 4, profile: symmetric }
+    - id: sifir
+      label: Sıfır taşıma
+      description: "Kamburlu kanat, −4°: taşıma 0 N/m, kopukluk neredeyse kapanır (0,4 ms)."
+      values: { alpha: -4, profile: cambered }
+    - id: sirtustu
+      label: Sırtüstü kanat
+      description: "Sırtüstü kanat, 8°: uzun yol altta, taşıma yine yukarı, 259 N/m."
+      values: { alpha: 8, profile: inverted }
+  challenges:
+    - id: asagi
+      goal: "Taşımayı aşağı çevir."
+      short: L′ aşağı
+      hint: "Hücum açısını azalt; kanadı da değiştirebilirsin."
+      # Tablo "… N/m aşağı" yazar; sıfır olmayan en küçük |L′| 64,6 N/m: koşul tablonun yazdığıyla aynı (T31a).
+      conditions:
+        - { quantity: lift, op: lt, value: -1 }
+      success: >-
+        Taşıma aşağı döndü; duman çizgisinde artık alttaki parça önde. Kopukluk taşımayla birlikte yön
+        değiştirir.
+    - id: sifirla
+      goal: "Simetrik kanatta taşımayı sıfırla."
+      short: Simetrik, L′ = 0 N/m
+      hint: "Simetrik kanadı seç; taşıma hangi açıda kaybolur?"
+      # Tek tamamlayan durum bilerek: simetrik, 0° (W26). Tablo yalnızca orada "0 N/m" yazar.
+      conditions:
+        - { quantity: symmetric, op: is, value: true }
+        - { quantity: lift, op: gt, value: -1 }
+        - { quantity: lift, op: lt, value: 1 }
+      success: >-
+        İki yüzün yolu her açıda eşitti; taşıma yalnızca açı sıfırken kayboldu ve duman parçaları
+        hizalandı. Taşımayı yol farkı değil, saptırılan hava belirler.
+
+formulas:
+  - id: kj
+    label: Kutta-Joukowski
+    latex: "L' = \\rho V_\\infty \\Gamma"
+    note: "Γ (dolaşım) duman çizgisindeki kopukluğun ölçüsüdür; L′ açıklığın metresi başına taşımadır."
+  - id: thin
+    label: İnce kanat
+    latex: "c_l \\approx 2\\pi \\sin(\\alpha - \\alpha_0)"
+    depth: true
+    note: "α₀: sıfır taşıma açısı; bu kanatta −4°. Kalınlık bu kanatta katsayıyı yaklaşık %10 artırır."
+
+assumptions:
+  - İki boyutlu akış; kanat sonsuz uzun
+  - Sürtünmesiz, sıkıştırılamaz, dönümsüz (potansiyel) akış
+  - Dolaşım Kutta koşuluyla sabit; akış firar kenarından düzgünce ayrılır
+  - Kanat bir Joukowski profili; kalınlığı veterin %11,8'i
+  - Hava 30 m/s, ρ = 1,2 kg/m³; veter 1 m
+
+derivation:
+  - title: "Dolaşım ve Kutta koşulu"
+    latex: "\\Gamma = 4\\pi a V_\\infty \\sin(\\alpha + \\beta)"
+    text: >-
+      Kanat, bir dairenin Joukowski dönüşümüyle elde edilir. Dolaşım hangi değeri alırsa alsın akış
+      geçerli bir çözümdür; keskin firar kenarında hızı sonlu bırakan tek değer budur.
+  - title: "Taşıma"
+    latex: "L' = \\rho V_\\infty \\Gamma, \\qquad c_l = \\frac{2\\Gamma}{V_\\infty c}"
+    text: Yüzey basıncının integrali aynı sonucu verir; simülasyonun birim testi ikisini karşılaştırır.
+  - title: "Kopukluk ve dolaşım (kanattan uzakta)"
+    latex: "t = \\int \\frac{ds}{|u|} \\approx \\frac{L}{V_\\infty} - \\frac{1}{V_\\infty^2}\\int u'\\,dx, \\qquad \\int_\\text{üst} u'\\,dx = \\frac{\\Gamma}{2}, \\quad \\int_\\text{alt} u'\\,dx = -\\frac{\\Gamma}{2}"
+    latexNarrow: "\\begin{aligned} t &= \\int \\frac{ds}{|u|} \\approx \\frac{L}{V_\\infty} - \\frac{1}{V_\\infty^2}\\int u'\\,dx \\\\ \\int_\\text{üst} u'\\,dx &= \\frac{\\Gamma}{2}, \\quad \\int_\\text{alt} u'\\,dx = -\\frac{\\Gamma}{2} \\end{aligned}"
+    text: >-
+      Kanattan uzak bir yolda hız V∞ + u′'dür ve u′ küçüktür. Üstten ve alttan geçen iki yolun ek
+      hızlarının integrali dolaşımın yarısı kadardır, işaretleri zıttır; ikisinin farkı tam Γ'dır. Üstteki
+      zerre alttakinden Γ/V∞² kadar önce varır (Γ eksiyse sonra); kopukluğun uzunluğu Δx∞ = Γ/V∞, yani
+      L′ = ρV∞²Δx∞. Sahnedeki ayraç ise yüzeye yakın zerre çiftinin farkıdır: kamburlu kanatta 4°'de
+      uzaktakinin yaklaşık dörtte üçüdür (oranı 0,72); oran açıya ve kanada göre değişir. Kamburlu kanat
+      taşımazken uzaktaki kopukluk kapanır, yüzeye yakın fark 0,4 ms kalır.
+  - title: "Eşit geçiş kuramı"
+    latex: "c_{l,\\text{EGS}} = \\pm\\left[\\left(\\frac{s_\\text{uzun}}{s_\\text{kısa}}\\right)^2 - 1\\right]"
+    text: >-
+      Kısa yolda hız V∞, uzun yolda yol oranı kadar fazla sayılır; fark Bernoulli ile basınca çevrilir,
+      işaret uzun yolun bulunduğu yandan gelir. Bu kanatta iki yolun oranı 1,0155'tir; sonuç hücum
+      açısından bağımsız 0,031, yani 17 N/m. Sırtüstü kanatta uzun yol altta kalır: 17 N/m aşağı.
+
+breaks:
+  - condition: Kutta koşulunun nedeni
+    why: >-
+      Model dolaşımı varsayar. Gerçekte kanat harekete başlarken firar kenarından bir başlangıç girdabı
+      kopar; bu, viskozitenin sonucudur ve modelin dışındadır.
+  - condition: Büyük hücum açısı
+    why: >-
+      Sınır tabaka üst yüzeyden ayrılır, taşıma düşer. Model bunu hesaplamaz; aralık bu yüzden iki yönde
+      10°'de kesilir.
+  - condition: Sürükleme
+    why: Potansiyel akışta kanada etkiyen sürükleme sıfırdır (d'Alembert). Gerçek kanadın sürüklemesi sınır tabakadan gelir.
+  - condition: Sonlu kanat
+    why: Kanat uçlarında girdaplar oluşur, taşıma düşer ve ek bir sürükleme doğar. Model iki boyutludur.
+  - condition: Yüksek hız
+    why: Yüzeydeki en büyük hız Mach 0,3'ü geçerse sıkıştırılamazlık bozulur. Bu sayfada en çok Mach 0,23.
+
+applications:
+  - id: sirtustu-ucus
+    title: Sırtüstü uçuş
+    verdict: partial
+    preset: sirtustu
+    description: >-
+      Ters dönmüş kamburlu kanadın uzun yolu altta kalır; burnu yeterince kaldırılınca kanat yine yukarı
+      taşır. Model taşımanın yönünü ve büyüklüğünü verir; gerçek kanadın bu durumda ne zaman tutunmasını
+      yitirdiğini vermez.
+  - id: yaris-kanadi
+    title: Yarış arabasının ters kanadı
+    verdict: partial
+    description: >-
+      Ters takılmış kanat havayı yukarı saptırır ve arabayı yola bastırır (bastırma kuvveti). İşaret,
+      taşıması aşağı dönmüş kanattaki gibidir; yere yakınlığın etkisini ve üç boyutu model vermez.
+  - id: yelken
+    title: Yelken
+    verdict: partial
+    description: >-
+      Rüzgârla şişen yelken, kamburlu ince bir kanat gibi havayı saptırır; kuvvet saptırmanın ters
+      yönündedir. Model yelkenin kesitini hesaplamaz; kumaşın esnemesi ve akışın ayrılması dışarıda kalır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - bernoulli-vs-newton
+  - equal-transit-time
+  - velocity-causes-low-pressure
+
+worked:
+  title: "Çözümlü örnek: planör kanadı"
+  intro: Veteri 0,8 m bir planör kanadı 25 m/s ile uçuyor; taşıma katsayısı 0,9.
+  steps:
+    - title: Verilenler
+      text: "c = 0,8 m, V∞ = 25 m/s, c_l = 0,9, ρ = 1,2 kg/m³."
+    - title: Taşıma
+      latex: "L' = c_l \\cdot \\tfrac{1}{2}\\rho V_\\infty^2 \\cdot c"
+      text: "L′ = 0,9 × (0,5 × 1,2 kg/m³ × (25 m/s)²) × 0,8 m = 0,9 × 375 Pa × 0,8 m = 270 N/m"
+    - title: Dolaşım
+      text: "Γ = L′/(ρV∞) = 270 N/m / (1,2 kg/m³ × 25 m/s) = 9,0 m²/s"
+    - title: Kopukluk (kanattan uzakta)
+      text: "Δx∞ = Γ/V∞ = 9,0 m²/s / 25 m/s = 0,36 m: veterin yüzde 45'i, yani c_l/2."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki kamburlu kanat 2° hücum açısında, hava 30 m/s, veter 1 m. Taşıma katsayısı 0,718.
+      Açıklığın metresi başına taşımayı bul.
+    given: { alpha: 2, profile: cambered }
+    fields:
+      - id: l
+        label: Taşıma L′
+        unit: N/m
+        quantity: lift
+        hint: "L′ = c_l · ½ρV∞² · c"
+
+sources:
+  - title: "NASA Glenn Research Center: Incorrect Lift Theory #1 (Equal Transit Theory)"
+    lang: en
+  - title: "Babinsky, H. (2003). How do wings work?"
+    lang: en
+  - title: "University of Cambridge (2012). How wings really work."
+    lang: en
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları."
+status: review
+reviewedBy: []
+updated: 2026-12-20
+version: 1
+---
+Kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve basınç kıvrımın dışına doğru artar. Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür. Taşıma aşağıyken bu sıra tersine döner. Şu an taşımanın büyüklüğü <Canli id="liftAbs" />.
+
+Hız alanı bilinince Bernoulli denklemi yüzeydeki basınçları doğru verir, ama hızın nedenini söylemez. Basınç alanı ile hız alanı birlikte kurulur: Newton'un ikinci yasasına göre hava parçasını hızlandıran da yolunu kıvıran da basınç farkıdır.
+
+Duman çizgisindeki kopukluk, iki yolun hız farkının zamanla birikmiş hâlidir. Eşit geçiş süresi bu hız farkına uydurma bir neden gösterir: iki zerrenin firar kenarında buluşması gerektiğini varsayar ve hücum açısını hiç bilmez.
+
+Akışın yüzeyi neden izlediğini model söylemez: bunu sınır tabaka belirler; model akışın firar kenarından düzgünce ayrıldığını varsayar.

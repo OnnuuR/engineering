@@ -92,6 +92,8 @@ export const airfoilSim: SimDefinition = {
     cl: { kind: 'number', label: 'Taşıma katsayısı', symbol: 'c_l', unit: '', digits: 2 },
     /** Açıklığın metresi başına taşıma [N/m]; artı: yukarı */
     lift: { kind: 'number', label: 'Taşıma', symbol: 'L′', unit: 'N/m', digits: 0 },
+    /** Taşımanın büyüklüğü |L′| [N/m]: metinde işaretsiz yazılır, yönü çizimdeki ok ve tablo söyler */
+    liftAbs: { kind: 'number', label: 'Taşımanın büyüklüğü', symbol: '|L′|', unit: 'N/m', digits: 0 },
     /** Eşit geçiş kuramının bu kanat için verdiği taşıma [N/m] (açıya bağlı değil) */
     liftEqualTransit: { kind: 'number', label: 'Eşit geçiş kuramının taşıması', symbol: 'L′', unit: 'N/m', digits: 0 },
     /** Yüzeye yakın zerre çiftinin firar kenarına varış farkı (alt − üst) [ms]; artı: üstteki önce varır */
@@ -114,11 +116,13 @@ export const airfoilSim: SimDefinition = {
     const { alpha, profile } = parseAirfoilParams(params);
     const cl = snap(liftCoefficient(profile, alpha));
     const gapMs = snap(arrivalGapMs(profile, alpha));
+    const lift = cl * DYNAMIC_PRESSURE * CHORD;
     return {
       alpha,
       speed: SPEED,
       cl,
-      lift: cl * DYNAMIC_PRESSURE * CHORD,
+      lift,
+      liftAbs: Math.abs(lift),
       liftEqualTransit: snap(equalTransitLiftCoefficient(profile)) * DYNAMIC_PRESSURE * CHORD,
       gapMs,
       gapAbsMs: Math.abs(gapMs),

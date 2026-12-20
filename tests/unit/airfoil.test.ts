@@ -342,6 +342,7 @@ describe('simülasyon tanımı (airfoil)', () => {
     const q = airfoilSim.solve({ profile: 'inverted', alpha: -8 });
     expect([q.symmetric, q.inverted]).toEqual([false, true]);
     expect(q.gapAbsMs).toBe(Math.abs(q.gapMs as number));
+    expect(q.liftAbs).toBe(Math.abs(q.lift as number));
     expect(q.cl as number).toBeCloseTo(-1.4285, 4);
     expect(q.speed).toBe(30);
     expect(geometry('symmetric').beta).toBe(0);

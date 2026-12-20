@@ -3,16 +3,16 @@ claim: >-
   Kanadın üstünden giden hava, alttan gidenle aynı anda arka kenara varmak
   zorundadır; üst yol daha uzun olduğu için hızlanır ve basıncı düşer.
 whyWrong: >-
-  Böyle bir zorunluluk yoktur. Kesikli duman kullanılan rüzgâr tüneli
-  deneylerinde üstten giden hava arka kenara alttan gidenden daha erken varır.
-  Yol farkına dayanan hesap gerçek kaldırmanın çok küçük bir kısmını verir;
-  simetrik kanatların ve sırtüstü uçan bir uçağın nasıl kaldırma ürettiğini de
-  açıklayamaz.
+  Böyle bir zorunluluk yoktur: kesikli duman kullanılan rüzgâr tüneli
+  deneylerinde taşıyan bir kanadın iki yanından geçen hava arka kenarda
+  buluşmaz. Yol farkına dayanan hesap gerçek taşımanın çok küçük bir kısmını
+  verir; simetrik kanatların ve sırtüstü uçan bir uçağın nasıl taşıma
+  ürettiğini de açıklayamaz.
 correct: >-
-  Kanat, akışı aşağı doğru saptırır. Eğrilen akım çizgileri, akım çizgisine dik
-  bir basınç gradyanı gerektirir; üst yüzeyde basınç düşer. Üst yüzeydeki
-  hızlanma Bernoulli denklemiyle tutarlıdır, ama hızlanmanın nedeni eşit geçiş
-  süresi değildir.
+  Taşıyan kanat, akışı taşımanın ters yönüne saptırır. Eğrilen akım çizgileri,
+  akım çizgisine dik bir basınç gradyanı gerektirir: taşıma yukarıyken üst
+  yüzeyde basınç ortalamada alttakinden düşüktür. Oradaki hızlanma Bernoulli
+  denklemiyle tutarlıdır, ama hızlanmanın nedeni eşit geçiş süresi değildir.
 sources:
   - title: "NASA Glenn Research Center: Incorrect Lift Theory #1 (Equal Transit Theory)"
     url: https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/wrong1.html

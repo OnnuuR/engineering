@@ -1,0 +1,17 @@
+title: Bernoulli mi, Newton mu?
+claim: >-
+  Kanadın taşımasını ya Bernoulli denklemi ya da Newton'un yasaları açıklar;
+  biri doğruysa öbürü yanlıştır.
+whyWrong: >-
+  Yanlış bir ikilik. Kanat havayı saptırır; akışı saptıran basınç alanı,
+  taşıma yukarıyken üst yüzeyde ortalamada alttakinden düşük basınç demektir.
+  Hız alanı bilinince Bernoulli yüzeydeki basınçları doğru verir. İkisi aynı
+  akışın iki görünümüdür.
+correct: >-
+  Basınç alanı ile hız alanı birlikte kurulur; kuvvet yüzeydeki basınçların
+  toplamıdır. Yanlış olan Bernoulli değil, hız farkına uydurulan nedendir
+  (eşit geçiş süresi).
+sources:
+  - title: "Babinsky, H. (2003). How do wings work? Physics Education, 38(6), 497-503."
+    url: https://doi.org/10.1088/0031-9120/38/6/001
+    lang: en
