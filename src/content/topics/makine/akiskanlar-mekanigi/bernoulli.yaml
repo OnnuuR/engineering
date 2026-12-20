@@ -18,8 +18,8 @@ concepts:
     title_en: The Venturi Effect and Venturi Meter
     tier: B
   - canonical_id: me.fluid-mechanics.bernoulli.pitot-tube
-    title: Pitot Tüpü
-    title_en: The Pitot Tube
+    title: Pitot Tüpü ve Hız Göstergesi
+    title_en: The Pitot Tube and the Airspeed Indicator
     tier: B
   - canonical_id: me.fluid-mechanics.bernoulli.torricelli-and-siphon
     title: Torricelli Yasası ve Sifon

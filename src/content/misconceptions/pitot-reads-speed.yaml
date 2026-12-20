@@ -1,0 +1,9 @@
+title: Hız göstergesi gerçek hızı okur
+claim: Pitot göstergesinin yazdığı hız gerçek hava hızıdır; aynı gerçek hız her irtifada aynı okumayı verir.
+whyWrong: >-
+  Sonda iki basınç alır, gösterge onların farkını, ½ρV²'yi okur. Hız yazısı bu farkın tek bir yoğunlukta,
+  deniz seviyesindeki standart havada karşılık geldiği hızdır. Hava seyrekse aynı gerçek hız daha küçük bir
+  fark, dolayısıyla başka bir yazı verir.
+correct: Gösterge hızı V·√(ρ/ρ₀)'dır; gerçek hız için farkı havanın o anki yoğunluğuyla hıza çevirmek gerekir.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 5."

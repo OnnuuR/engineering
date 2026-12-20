@@ -1,0 +1,12 @@
+title: Dış basınç düşünce sondanın farkı büyür
+claim: >-
+  Delikleri açık bir Pitot-statik sondada, yükseklerde dış hava basıncı düşüktür; uçtaki delik basıncı tutar,
+  statik basınç düşer, fark büyür.
+whyWrong: >-
+  Delikler açıkken dış basınç iki deliğe de biner: uçtaki delik p + ½ρV², yandaki delikler p alır, fark ½ρV²'dir.
+  Dış basınç farkta sadeleşir; yalnızca havanın yoğunluğunu değiştirerek (ρ = p/RT) etki eder, o da farkı
+  küçültür. Uçtaki delik (ve tahliye deliği) tıkalıysa durum başkadır: içeride kalan basınç değişmez, tırmanışta
+  dış basınç düştükçe okuma gerçekten artar.
+correct: Açık sondada fark yalnızca ρ ve V'ye bağlıdır; yükseklerde aynı gerçek hızda fark küçülür.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bölüm 5."

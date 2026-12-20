@@ -1,0 +1,55 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Pitot-statik sonda hızı değil, iki deliğinin farkını okur: p₀ − p = ½ρV². Hız yazısı bu farkın deniz seviyesi havasıyla hesaplanmış hâlidir: gösterge hızı."
+  - id: s2
+    kind: magnitude
+    text: "Yüksekte hava seyrektir; gösterge hızı V·√(ρ/ρ₀) olur. 6 km'de gerçek hızın yaklaşık 0,73'ü: sabit bir oran, sabit bir eksik değil."
+  - id: s3
+    kind: limit
+    text: "Kanadın taşıması da, aynı hücum açısında, ½ρV² ile orantılıdır; tutunma ve kalkış hızları bu yüzden gösterge hızıyla izlenir. Gösterge yanlış değildir, kanadın hissettiği farkı okur."
+flashcards:
+  - id: f1
+    front: Pitot göstergesinin hız yazıları hangi havaya göre basılır?
+    back: "Deniz seviyesindeki standart havaya, ρ₀ = 1,225 kg/m³. İbrenin gösterdiği yazı gösterge hızıdır."
+  - id: f2
+    front: Gösterge hızı ile gerçek hava hızı arasındaki bağıntı (sıkıştırılamaz akış)?
+    back: "V_g = V·√(ρ/ρ₀). Oran irtifaya bağlıdır, hıza bağlı değildir; aradaki açıklık hızla büyür."
+  - id: f3
+    front: Tutunma hızı neden gerçek hızla değil gösterge hızıyla izlenir?
+    back: "Kanadın taşıması ½ρV² ile orantılıdır ve gösterge tam bu farkı okur: aynı gösterge hızı her irtifada aynı fark demektir."
+  - id: f4
+    front: Bu sayfanın √(ρ/ρ₀) bağıntısı nerede geçmez?
+    back: "Ma > 0,3'te: durdurulan hava sıkışır ve fark ½ρV²'den belirgin biçimde büyür. Yolcu uçaklarının seyri bu bölgededir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: "6 km'de dış basınç deniz seviyesindekinin yaklaşık yarısı. Sondanın farkı p₀ − p neye bağlıdır?"
+    options:
+      - { id: a, label: "Yalnızca havanın yoğunluğuna ve hıza" }
+      - { id: b, label: "Yalnızca hıza: aynı hızda her irtifada aynı fark" }
+      - { id: c, label: "Dış basınç düşünce fark büyür" }
+    correct: a
+    misconception: pitot-dp-follows-ambient
+    explanation: "Dış basınç iki deliğe de biner ve sadeleşir: fark ½ρV²'dir. Dış basınç ancak yoğunluğu değiştirerek etki eder; yoğunluk da sadeleşmez."
+  - id: q2
+    type: choice
+    prompt: "6 km'de gerçek hava hızı 40 m/s iken gösterge 29,4 m/s okuyor. Aynı irtifada gerçek hız 80 m/s olursa gösterge?"
+    options:
+      - { id: a, label: "69,4 m/s" }
+      - { id: b, label: "58,7 m/s" }
+      - { id: c, label: "43,1 m/s" }
+    correct: b
+    misconception: pitot-reads-speed
+    explanation: "Gösterge farkı okur ve yazısı V·√(ρ/ρ₀)'dır: oran sabit, açıklık hızla büyür. 69,4 sabit bir eksik varsayar; 43,1 karekökü unutur."
+  - id: q3
+    type: choice
+    prompt: "Kanat deniz seviyesinde gösterge 50 m/s'de yeterli taşıma veriyor. 6 km'de aynı hücum açısında aynı taşıma için ne gerekir?"
+    options:
+      - { id: a, label: "Gösterge yine 50 m/s" }
+      - { id: b, label: "Gerçek hava hızı 50 m/s" }
+      - { id: c, label: "Gösterge 50 m/s'den fazla" }
+    correct: a
+    misconception: ias-is-wrong
+    explanation: "Taşıma ½ρV² ile orantılı; gösterge de bu farkı okur. Aynı gösterge hızı, aynı fark."
+selfExplainPrompt: Yüksekte gösterge hızı neden gerçek hızdan ayrılır? Bu neden kanat için bir hata değildir?

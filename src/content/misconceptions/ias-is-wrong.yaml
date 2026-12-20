@@ -1,0 +1,9 @@
+title: Yüksekte gösterge hızı yanlıştır
+claim: Gösterge hızı yükseklerde yanlış okur; kalkış ve tutunma hızları gerçek hava hızıyla izlenmelidir.
+whyWrong: >-
+  Kanadın taşıması da, aynı hücum açısında, ½ρV² ile orantılıdır. Gösterge tam bu farkı okur: aynı gösterge
+  hızı, her irtifada kanadın aynı dinamik basıncı hissetmesi demektir. Gerçek hız navigasyon için gerekir.
+correct: Gösterge hızı kanadın hissettiği dinamik basıncın ölçüsüdür; tutunma ve kalkış hızları gösterge hızıyla verilir.
+sources:
+  - title: "Anderson, J. D. Introduction to Flight. Hava hızı ölçümü bölümü."
+    lang: en
