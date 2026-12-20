@@ -277,7 +277,7 @@ describe('sifon sahnesinin yazıları', () => {
     expect(found.slice(0, 20)).toEqual([]);
   });
 
-  it('engeller T25 listesini içerir: depodaki hortum kolu, zikzak şeridi, tavan çizgisi ±4 px', () => {
+  it('engeller T25 listesini içerir: depodaki hortum kolu, zikzak şeridi, tavan çizgisi ±4 px; yazılar kesikli yüzey ve düzey çizgisine binmez', () => {
     const l = layoutAt(332);
     const names = obstacles(l, stateOf(8.4, 1)).map((o) => o.name);
     expect(names).toEqual(expect.arrayContaining(['depodaki hortum kolu', 'zikzak kesik', 'tavan çizgisi', 'tepe tutamacı', 'çıkış tutamacı']));
@@ -301,6 +301,27 @@ describe('sifon sahnesinin yazıları', () => {
         expect([arm.top, arm.bottom]).toEqual([py(wl, crest), py(wl, WORLD.intakeZ)]);
       }
     }
+    // Engellerin yeri: yerleşen yazılar, çizimin bağımsız hesaplanan kesikli çizgilerine (±1 px) binmez.
+    // Yüzey çizgisi z = 0'da deponun sol çeperinden sağ paya; düzey çizgisi z = −h'de sol çeperden iniş
+    // kolunun 6 px soluna uzanır. Bantlar engel listesinden okunmaz.
+    const found: string[] = [];
+    for (const width of WIDTHS) {
+      const wl = layoutAt(width);
+      const left = wl.ox - wl.tankWidth * wl.scale;
+      const surface = { left, right: wl.ox + WORLD.rightRoom * wl.scale - 4, top: py(wl, 0) - 1, bottom: py(wl, 0) + 1 };
+      for (const { crest, drop } of STATES) {
+        const level = { left, right: wl.ox + WORLD.downX * wl.scale - 6, top: py(wl, -drop) - 1, bottom: py(wl, -drop) + 1 };
+        for (const locked of [false, true]) {
+          for (const { id, box } of placeLabels(wl, stateOf(crest, drop, locked), dejavuMeasure)) {
+            for (const [name, band] of [['yüzey', surface], ['düzey', level]] as const) {
+              const over = box.left < band.right && box.right > band.left && box.top < band.bottom && box.bottom > band.top;
+              if (over) found.push(`${width}px H ${crest} h ${drop}${locked ? ' kilitli' : ''}: ${id} × ${name} çizgisi`);
+            }
+          }
+        }
+      }
+    }
+    expect(found.slice(0, 20)).toEqual([]);
   });
 
   it('telefonda (390 px) ve geniş ekranda h yazısı depo içinde, ölçü çubuğunun yanında kalır', () => {
