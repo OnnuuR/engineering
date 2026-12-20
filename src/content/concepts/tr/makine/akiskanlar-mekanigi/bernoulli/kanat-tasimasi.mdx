@@ -72,6 +72,8 @@ sim:
       success: >-
         Taşıma aşağı döndü; duman çizgisinde artık alttaki parça önde. Kopukluk taşımayla birlikte yön
         değiştirir.
+      # Taşıması aşağı dönmüş kanat: yarış arabasının ters kanadı gibi.
+      unlocks: yaris-kanadi
     - id: sifirla
       goal: "Simetrik kanatta taşımayı sıfırla."
       short: Simetrik, L′ = 0 N/m
@@ -178,14 +180,14 @@ worked:
   intro: Veteri 0,8 m bir planör kanadı 25 m/s ile uçuyor; taşıma katsayısı 0,9.
   steps:
     - title: Verilenler
-      text: "c = 0,8 m, V∞ = 25 m/s, c_l = 0,9, ρ = 1,2 kg/m³."
+      text: "c = 0,8 m, V∞ = 25 m/s, cₗ = 0,9, ρ = 1,2 kg/m³."
     - title: Taşıma
       latex: "L' = c_l \\cdot \\tfrac{1}{2}\\rho V_\\infty^2 \\cdot c"
       text: "L′ = 0,9 × (0,5 × 1,2 kg/m³ × (25 m/s)²) × 0,8 m = 0,9 × 375 Pa × 0,8 m = 270 N/m"
     - title: Dolaşım
       text: "Γ = L′/(ρV∞) = 270 N/m / (1,2 kg/m³ × 25 m/s) = 9,0 m²/s"
     - title: Kopukluk (kanattan uzakta)
-      text: "Δx∞ = Γ/V∞ = 9,0 m²/s / 25 m/s = 0,36 m: veterin yüzde 45'i, yani c_l/2."
+      text: "Δx∞ = Γ/V∞ = 9,0 m²/s / 25 m/s = 0,36 m: veterin yüzde 45'i, yani cₗ/2."
   faded:
     title: Sıra sende
     prompt: >-
@@ -197,7 +199,7 @@ worked:
         label: Taşıma L′
         unit: N/m
         quantity: lift
-        hint: "L′ = c_l · ½ρV∞² · c"
+        hint: "L′ = cₗ · ½ρV∞² · c"
 
 sources:
   - title: "NASA Glenn Research Center: Incorrect Lift Theory #1 (Equal Transit Theory)"
