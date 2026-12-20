@@ -62,14 +62,37 @@
     return w;
   }
 
+  type Hero = { geometry: SceneGeometry; labels: Placed[] };
+  /**
+   * Kahraman kareleri önbellekte: anahtar boyut, durum ve kilit. Isınma bittikten sonra o anki boyutun
+   * 63 karesi de önceden yerleşir; sürüklemede yalnızca çizim kalır. Boyut ya da yazı tipi değişince
+   * önbellek boşalır.
+   */
+  const heroes = new Map<string, Hero>();
+  let heroesFor = '';
+  function heroFor(l: Layout, profile: ProfileId, alpha: number, isLocked: boolean): Hero {
+    const scope = `${l.width}x${l.height}|${fontEpoch}`;
+    if (scope !== heroesFor) {
+      heroes.clear();
+      heroesFor = scope;
+    }
+    const key = `${profile}|${alpha}|${isLocked}`;
+    let h = heroes.get(key);
+    if (!h) {
+      const sq = airfoilSim.solve({ profile, alpha });
+      const lift = sq.lift as number;
+      const geometry = sceneGeometry(l, { profile, alpha, lift, locked: isLocked, age: null });
+      h = { geometry, labels: placeLabels(l, geometry, { ...sceneTexts(sq), locked: isLocked, lift }, measure) };
+      heroes.set(key, h);
+    }
+    return h;
+  }
+
   /** Kahraman karesinin geometrisi ve yazıları: durum ya da boyut değişince bir kez. */
-  const hero = $derived.by((): { geometry: SceneGeometry; labels: Placed[] } | null => {
+  const hero = $derived.by((): Hero | null => {
     if (!layout || !measureCtx) return null;
     void fontEpoch;
-    const lift = q.lift as number;
-    const geometry = sceneGeometry(layout, { profile: params.profile, alpha: params.alpha, lift, locked, age: null });
-    const labels = placeLabels(layout, geometry, { ...sceneTexts(q), locked, lift }, measure);
-    return { geometry, labels };
+    return heroFor(layout, params.profile, params.alpha, locked);
   });
 
   // ------------------------------------------------------------ çizim döngüsü
@@ -178,14 +201,24 @@
       const sorted = [...alphas].sort((a, b) => Math.abs(a - params.alpha) - Math.abs(b - params.alpha) || a - b);
       for (const a of sorted) order.push([p, a] as const);
     }
+    // Fizik bitince o anki boyutun kahraman kareleri (geometri ve yazı yerleşimi): önce kilitsiz
+    // (sürükleme kapı açıldıktan sonra olur), sonra kilitli.
+    let heroIndex = 0;
+    const warmHero = (): boolean => {
+      if (!layout || !measureCtx || heroIndex >= 2 * order.length) return false;
+      const [p, a] = order[heroIndex % order.length]!;
+      heroFor(layout, p, a, heroIndex >= order.length);
+      heroIndex += 1;
+      return true;
+    };
     const hasIdle = typeof window.requestIdleCallback === 'function';
     let idle = 0;
     const work = (deadline?: IdleDeadline) => {
       let more = true;
-      do more = warmStep(order, 8);
+      do more = warmStep(order, 8) || warmHero();
       while (more && deadline !== undefined && deadline.timeRemaining() > 3);
       if (more) idle = hasIdle ? window.requestIdleCallback(work, { timeout: 500 }) : window.setTimeout(work, 16);
-      // Isınma bitti: bütün durumların dumanı önbellekte (tarayıcı denetimi bu işarete bakar).
+      // Isınma bitti: bütün durumların dumanı ve kahraman kareleri önbellekte (tarayıcı denetimi bu işarete bakar).
       else root.dataset.warm = 'done';
     };
     idle = hasIdle ? window.requestIdleCallback(work, { timeout: 500 }) : window.setTimeout(work, 16);

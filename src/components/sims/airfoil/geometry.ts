@@ -4,6 +4,7 @@ import {
   streamlines,
   smokeJob,
   surfaceArrivalGap,
+  peakMach,
   type C,
   type Field,
   type ProfileId,
@@ -111,7 +112,7 @@ const gapsReady = new Set<string>();
 
 /**
  * Önceden hesaplama (boşta kalınan anlarda, parça parça): sıradaki hazır olmayan durumun dumanını
- * `steps` adım ilerletir; dumanı bitmiş durumun tablo değeri (varış farkı) ayrı bir adımda
+ * `steps` adım ilerletir; dumanı bitmiş durumun tablo değerleri (varış farkı, yüzeydeki en büyük hız)
  * hesaplanır. Bütün durumlar hazırsa `false` döner.
  */
 export function warmStep(order: ReadonlyArray<readonly [ProfileId, number]>, steps: number): boolean {
@@ -120,7 +121,9 @@ export function warmStep(order: ReadonlyArray<readonly [ProfileId, number]>, ste
   const [profile, alpha] = next;
   const key = keyOf(profile, alpha);
   if (flows.has(key)) {
+    // Tablonun pahalı iki büyüklüğü: yüzeye yakın varış farkı ve yüzeydeki en büyük hız.
     surfaceArrivalGap(profile, alpha);
+    peakMach(profile, alpha);
     gapsReady.add(key);
   } else if (jobFor(profile, alpha).job.advance(steps)) {
     flowFor(profile, alpha);
