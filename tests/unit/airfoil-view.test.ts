@@ -206,6 +206,19 @@ describe('kanat sahnesinin ölçeği', () => {
     drawScene(spy, s.l, { geometry: s.geometry, labels: s.labels, locked: false, opacity: 1 }, THEME);
     expect(calls[0]).toBe('clearRect');
   });
+
+  it('darbe yoldayken (ayraç yok) ayraç yazısı da çizilmez; taşıma yazıları kalır', () => {
+    for (const width of [332, 842]) {
+      const s = scene(width, 'cambered', 8);
+      const travel = sceneGeometry(s.l, { profile: 'cambered', alpha: 8, lift: s.q.lift as number, locked: false, age: 0.3 });
+      expect(travel.bracket).toBeNull();
+      const { ctx, recording } = recordingCanvas();
+      drawScene(ctx, s.l, { geometry: travel, labels: s.labels, locked: false, opacity: 1 }, THEME);
+      const texts = recording.texts.map((t) => t.text).join(' ');
+      expect(texts).not.toMatch(/ms önce/);
+      expect(texts).toMatch(/L′ 771/);
+    }
+  });
 });
 
 describe('kanat sahnesinin yazıları', () => {

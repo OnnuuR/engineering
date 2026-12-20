@@ -135,6 +135,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
       ctx.fill();
     }
     for (const label of frame.labels) {
+      // Ayraç yazısı yalnızca ayraçla birlikte: darbe yoldayken (ayraç yok) yazı da yok.
+      if (label.id === 'gap' && !g.bracket) continue;
       ctx.font = `600 ${label.size}px ${FONT}`;
       ctx.textAlign = label.align;
       ctx.textBaseline = 'middle';
