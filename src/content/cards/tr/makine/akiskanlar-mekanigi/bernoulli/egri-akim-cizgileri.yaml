@@ -57,7 +57,5 @@ quiz:
       - { id: c, label: "Küçülür: jet levhaya daha az sürtünür" }
     correct: b
     misconception: velocity-causes-low-pressure
-    explanation: >-
-      Newton'un ikinci yasası: eğri yolda kalmak ρV²/R'lik bir basınç gradyanı ister; R büyüyünce kuvvet
-      ve fark küçülür. Basıncı hız tek başına belirlemez; model sürtünmesizdir.
+    explanation: "Eğri yolda kalmak içeri net kuvvet ister (Newton); R büyüdükçe gereken kuvvet ve fark küçülür."
 selfExplainPrompt: Levha düzleşince yüzeydeki fark neden sıfıra gidiyor? Kendi kelimelerinle yaz.
