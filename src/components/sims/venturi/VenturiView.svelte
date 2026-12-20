@@ -90,8 +90,9 @@
 
   /**
    * Pitot sondası: akışkan bir irtifanın havasıdır (sayfanın kendi akışkan tablosu, `parsePitotParams`),
-   * boğaz yoktur, tutamaç gösterilmez. Kapı kilitliyken gerçek hızın işareti ve okumalar çizilmez:
-   * kapının sorusu açılış durumunun kendisidir. İçerik onu öbür iki seçenekle birlikte açamaz.
+   * boğaz yoktur, tutamaç gösterilmez. Kapı kilitliyken gerçek hızın işareti, okumalar, dolgu ve ibre
+   * çizilmez: kapının sorusu açılış durumunun kendisidir (kilit `pitotScene` ile çizime geçer; uçtan uca
+   * fikstür kilitli tuvalin kaydını sınar). İçerik onu öbür iki seçenekle birlikte açamaz.
    */
   const pitot = $derived(options?.pitot === true);
   const pitotScene = $derived<PitotScene | undefined>(
@@ -391,7 +392,7 @@
       {#if pitot}
         <li><i class="swatch swatch--dynamic"></i>turuncu bant ve beyaz ibre: okunan fark Δp = p₀ − p; üst yazılar onu deniz seviyesi havasıyla hıza çevirir</li>
         <li><i class="swatch swatch--mark"></i>pembe işaret: gerçek hava hızı, aynı yazılara göre</li>
-        <li><i class="swatch swatch--pitot"></i>sonda: uçtaki delik p₀ (turuncu), yandaki delikler p (mavi)</li>
+        <li><i class="swatch swatch--pitot"></i>sonda: durma deliği p₀ (turuncu), statik delikler p (mavi)</li>
       {:else if meter}
         <li><i class="swatch swatch--tube"></i>ince borular: girişteki (+) ve boğazdaki (−) çeper delikleri</li>
         <li><i class="swatch swatch--tick"></i>iç bölmeler: okunan fark Δp = p₁ − p₂</li>

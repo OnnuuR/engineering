@@ -1,7 +1,7 @@
 import { formatNumber, joinValue } from '@/lib/format';
 import type { VenturiInput, VenturiResult } from '@/lib/physics/venturi';
 import { PITOT_ALTITUDE_KM, PITOT_CAL_DENSITY, PITOT_V1_RANGE, indicatedAirspeed, type AltitudeId } from '@/lib/sim/venturi.sim';
-import { CASING, FONT, haloText, mix, overlaps, parseHex, type Box, type Theme } from '../shared/canvas';
+import { CASING, FONT, haloText, mix, overlaps, parseHex, textBox, type Box, type Measure, type Theme } from '../shared/canvas';
 import { xToPx, type Layout } from './geometry';
 import { niceCeil } from './meter';
 
@@ -20,20 +20,19 @@ import { niceCeil } from './meter';
  * - Pembe işaret gerçek hava hızıdır, aynı yazılara göre: x(½ρ₀V²). Pa ekseninde fiziksel bir basınç
  *   değildir; yalnızca üst yazılara göre okunur. Deniz seviyesinde ibreyle çakışır, yüksekte sağında
  *   kalır: Δp = (ρ/ρ₀)·½ρ₀V².
- * - Kapı kilitliyken pembe işaret ve sayısal okumalar çizilmez: kapının sorusu açılış durumunun
- *   kendisidir; bulanık tuvalde bile cevabın yönü seçilebiliyordu.
+ * - Kapı kilitliyken pembe işaret, sayısal okumalar, turuncu dolgu ve ibre çizilmez: kapının sorusu
+ *   açılış durumunun kendisidir; bulanık tuvalde bile bandın bittiği yer cevabı veriyordu. Bant,
+ *   bölmeler ve yazılar kalır.
  *
  * Bu dosyadaki geometri ve metinler saftır; tuvalsiz birim testlerinde sınanır (`venturi-pitot.test.ts`).
  * Çizim de buradadır; `renderer.ts` yalnızca seçeneğe göre dallanır.
  */
 
-/** Göstergenin bölmelendiği yoğunluk [kg/m³]: deniz seviyesinde standart hava. */
-export const CAL_DENSITY = PITOT_CAL_DENSITY;
 const V1_MAX = PITOT_V1_RANGE.max;
 
 /** Ölçeğin sonu [Pa]: ½ρ₀v_max²'nin yuvarlak üstü (½ × 1,225 × 80² = 3920 → 4000 Pa). */
 export function pitotFull(): number {
-  return niceCeil(0.5 * CAL_DENSITY * V1_MAX * V1_MAX);
+  return niceCeil(0.5 * PITOT_CAL_DENSITY * V1_MAX * V1_MAX);
 }
 
 /**
@@ -84,6 +83,8 @@ export interface PitotGeometry {
   streamBottom: number;
   /** Sonda: eksen, kalınlık, dikey kolun, ucun ve statik deliklerin x'i */
   axisY: number;
+  /** Durma deliğinin yazısının alt kenarı (yatay kolun üstünde) */
+  noseLabelY: number;
   thick: number;
   stemX: number;
   noseX: number;
@@ -109,6 +110,8 @@ export function pitotGeometry(layout: Layout): PitotGeometry {
   // Akım göstergenin hemen altından başlar: arada boş bir bant kalmaz, sondanın kolu kısa olur.
   const streamTop = boxBottom + (compact ? 8 : 12);
   const streamBottom = layout.height - (compact ? 4 : 8);
+  const axisY = (streamTop + streamBottom) / 2;
+  const thick = Math.max(7, layout.maxRadius * 0.26);
   return {
     compact,
     small,
@@ -131,8 +134,9 @@ export function pitotGeometry(layout: Layout): PitotGeometry {
     noteY,
     streamTop,
     streamBottom,
-    axisY: (streamTop + streamBottom) / 2,
-    thick: Math.max(7, layout.maxRadius * 0.26),
+    axisY,
+    noseLabelY: axisY - thick / 2 - 3,
+    thick,
     stemX: xToPx(layout, 0.66),
     noseX: xToPx(layout, 0.3),
     holesX: xToPx(layout, 0.44),
@@ -147,9 +151,16 @@ export function streamLayout(layout: Layout, g: PitotGeometry = pitotGeometry(la
   return { ...layout, centerY: g.axisY, maxRadius: (g.streamBottom - g.streamTop) / 2 / STREAM_FADE };
 }
 
-/** Hareket azaltılmışken hız oklarının yüksekliği: sondanın kolunun üstünde, akımın içinde. */
-export function arrowLane(stream: Layout): number {
-  return stream.centerY - stream.maxRadius * 0.55;
+/** Okun ekseninden kılıfının dış kenarına en çok [px] (uç 8 px'te: 0,6 × 8 + 1,5) ve yazıyla arasında kalan boşluk. */
+const ARROW_HALF = 6.3;
+const ARROW_GAP = 3;
+
+/**
+ * Hareket azaltılmışken hız oklarının yüksekliği: sondanın kolunun üstünde, akımın içinde. Alçak
+ * tuvalde (geniş sayfanın kısa sahnesi) oklar durma deliğinin yazısının üstüne çıkar, ona değmez.
+ */
+export function arrowLane(stream: Layout, g: PitotGeometry): number {
+  return Math.min(stream.centerY - stream.maxRadius * 0.55, g.noseLabelY - g.small - ARROW_GAP - ARROW_HALF);
 }
 
 /** Farkın bantta x'i [px]; ölçek sabittir, uçta kırpılır. */
@@ -165,13 +176,13 @@ export function needleX(g: PitotGeometry, result: VenturiResult): number {
 
 /** Pembe işaretin x'i: gerçek hava hızının deniz seviyesi yazılarındaki yeri, ½ρ₀V². */
 export function markX(g: PitotGeometry, result: VenturiResult): number {
-  return dpToX(g, 0.5 * CAL_DENSITY * result.v1 * result.v1);
+  return dpToX(g, 0.5 * PITOT_CAL_DENSITY * result.v1 * result.v1);
 }
 
 /** Hız bölmeleri (deniz seviyesi için): her 10 m/s; x = x(½ρ₀v²). */
 export function speedTicks(g: PitotGeometry): Array<{ v: number; x: number }> {
   const ticks = [];
-  for (let v = 0; v <= V1_MAX; v += 10) ticks.push({ v, x: dpToX(g, 0.5 * CAL_DENSITY * v * v) });
+  for (let v = 0; v <= V1_MAX; v += 10) ticks.push({ v, x: dpToX(g, 0.5 * PITOT_CAL_DENSITY * v * v) });
   return ticks;
 }
 
@@ -222,9 +233,6 @@ export interface PitotText {
   box: Box;
 }
 
-/** Yazının genişliği [px]: tuvalin ölçümü. */
-export type Measure = (text: string, size: number, weight: number) => number;
-
 const speed = (v: number) => joinValue({ value: formatNumber(v, 1), unit: 'm/s' });
 /** Fark hep paskal: ölçek 0-4000 Pa, kPa'ya geçen bir yazım okurun gözünde birim değiştirirdi. */
 const pascal = (pa: number) => joinValue({ value: formatNumber(pa, 0), unit: 'Pa' });
@@ -245,13 +253,10 @@ export function altitudeShort(altitude: AltitudeId): string {
 const SPEED_LABEL_ORDER = [80, 60, 40, 20, 50, 70, 30, 10];
 /** Pa yazılarının öncelik sırası. */
 const PA_LABEL_ORDER = [0, 4000, 2000, 1000, 3000];
+/** Ölçeğin kısa açıklaması (dar tuval). */
+const NOTE_SHORT = 'üst: m/s, deniz seviyesi için; alt: Pa';
 /** Aynı satırdaki iki yazı arasında kalan en az boşluk [px]. */
 const LABEL_GAP = 5;
-
-function boxOf(x: number, bottom: number, width: number, size: number, align: PitotText['align']): Box {
-  const left = align === 'right' ? x - width : align === 'center' ? x - width / 2 : x;
-  return { left, right: left + width, top: bottom - size, bottom };
-}
 
 /**
  * Göstergenin ve sondanın bütün yazıları. Okumalar her zaman yazılır (kilitliyken yalnızca
@@ -263,25 +268,25 @@ export function pitotTexts(layout: Layout, scene: PitotScene, result: VenturiRes
   const g = pitotGeometry(layout);
   const { compact, small, big } = g;
   const texts: PitotText[] = [];
-  const add = (text: Omit<PitotText, 'box'>, width: number) => texts.push({ ...text, box: boxOf(text.x, text.y, width, text.size, text.align) });
+  const add = (text: Omit<PitotText, 'box'>, width: number) => texts.push({ ...text, box: textBox(text.x, text.y, width, text.size, text.align) });
   const fits = (box: Box, row: PitotText['role']) =>
     box.left >= g.boxLeft + 4 && box.right <= g.boxRight - 4 && !texts.some((t) => t.role === row && overlaps(box, t.box, LABEL_GAP, 0));
 
-  // Üç okuma: fark, gösterge hızı, gerçek hava hızı
+  // Üç okuma: fark, gösterge hızı, gerçek hava hızı. Başlığın uzunu sütuna sığmıyorsa kısası yazılır.
   const column = (g.readRight - g.readLeft) / 3;
   const room = column - 8;
+  const where = altitudeShort(scene.altitude);
   const readouts = [
-    { caption: compact ? 'fark Δp' : 'okunan fark Δp = p₀ − p', value: pascal(result.dyn1), ink: 'dynamic' as const },
-    { caption: compact ? 'gösterge' : 'gösterge hızı (ibre)', value: speed(indicatedAirspeed(result.dyn1)), ink: 'text' as const },
-    {
-      caption: compact ? 'gerçek hız' : `gerçek hava hızı (${altitudeShort(scene.altitude)})`,
-      value: speed(result.v1),
-      ink: 'mark' as const,
-    },
+    { long: 'okunan fark Δp = p₀ − p', short: 'fark Δp', value: pascal(result.dyn1), ink: 'dynamic' as const },
+    { long: 'gösterge hızı (ibre)', short: 'gösterge', value: speed(indicatedAirspeed(result.dyn1)), ink: 'text' as const },
+    { long: `gerçek hava hızı (${where})`, short: `gerçek ${where}`, value: speed(result.v1), ink: 'mark' as const },
   ];
+  // Başlıklar birlikte uzun ya da birlikte kısa: biri sığmıyorsa üçü de kısa.
+  const long = !compact && readouts.every((r) => measure(r.long, small, 500) <= room);
   readouts.forEach((r, i) => {
     const x = g.readLeft + i * column;
-    add({ role: 'caption', text: r.caption, x, y: g.captionY, align: 'left', size: small, weight: 500, ink: 'muted', maxWidth: room }, Math.min(room, measure(r.caption, small, 500)));
+    const caption = long ? r.long : r.short;
+    add({ role: 'caption', text: caption, x, y: g.captionY, align: 'left', size: small, weight: 500, ink: 'muted', maxWidth: room }, Math.min(room, measure(caption, small, 500)));
     if (scene.locked) return;
     add({ role: 'value', text: r.value, x, y: g.valueY, align: 'left', size: big, weight: 700, ink: r.ink, maxWidth: room }, Math.min(room, measure(r.value, big, 700)));
   });
@@ -293,7 +298,7 @@ export function pitotTexts(layout: Layout, scene: PitotScene, result: VenturiRes
     if (!tick) continue;
     const text = formatNumber(v, 0);
     const width = measure(text, small, 600);
-    const box = boxOf(tick.x, g.speedLabelY, width, small, 'center');
+    const box = textBox(tick.x, g.speedLabelY, width, small, 'center');
     if (fits(box, 'speed')) add({ role: 'speed', text, x: tick.x, y: g.speedLabelY, align: 'center', size: small, weight: 600, ink: 'text' }, width);
   }
 
@@ -303,24 +308,23 @@ export function pitotTexts(layout: Layout, scene: PitotScene, result: VenturiRes
     if (!tick) continue;
     const text = formatNumber(pa, 0);
     const width = measure(text, small, 500);
-    const box = boxOf(tick.x, g.paLabelY, width, small, 'center');
+    const box = textBox(tick.x, g.paLabelY, width, small, 'center');
     if (fits(box, 'pa')) add({ role: 'pa', text, x: tick.x, y: g.paLabelY, align: 'center', size: small, weight: 500, ink: 'muted' }, width);
   }
 
-  // Ölçeğin açıklaması
-  const note = compact
-    ? 'üst: m/s, deniz seviyesi için; alt: Pa'
-    : 'üst yazılar: hız, m/s, deniz seviyesi havası için basılmış; alt yazılar: okunan fark, Pa';
+  // Ölçeğin açıklaması: uzunu sığmıyorsa (geniş sayfanın dar tuvali) kısası
   const noteRoom = g.readRight - g.readLeft;
+  const noteLong = 'üst yazılar: hız, m/s, deniz seviyesi havası için basılmış; alt yazılar: okunan fark, Pa';
+  const note = !compact && measure(noteLong, small, 500) <= noteRoom ? noteLong : NOTE_SHORT;
   add({ role: 'note', text: note, x: g.readLeft, y: g.noteY, align: 'left', size: small, weight: 500, ink: 'muted', maxWidth: noteRoom }, Math.min(noteRoom, measure(note, small, 500)));
 
   // Sondanın delikleri: uç (p₀) yatay kolun solunda, üstte; yan delikler altta, deliklerin ortasında
-  const nose = compact ? 'uç: p₀' : 'durma deliği: p₀';
+  const nose = compact ? 'durma: p₀' : 'durma deliği: p₀';
   add(
-    { role: 'probe', text: nose, x: g.noseX - 4, y: g.axisY - g.thick / 2 - 3, align: 'right', size: small, weight: 600, ink: 'dynamic' },
+    { role: 'probe', text: nose, x: g.noseX - 4, y: g.noseLabelY, align: 'right', size: small, weight: 600, ink: 'dynamic' },
     measure(nose, small, 600),
   );
-  const holes = compact ? 'yan delik: p' : 'statik delikler: p';
+  const holes = compact ? 'statik: p' : 'statik delikler: p';
   add(
     { role: 'probe', text: holes, x: g.holesX, y: g.axisY + g.thick / 2 + 4 + small, align: 'center', size: small, weight: 600, ink: 'staticColor' },
     measure(holes, small, 600),
@@ -343,7 +347,7 @@ export function pitotLabel(scene: PitotScene, input: VenturiInput, result: Ventu
   const relation =
     scene.altitude === 'isa0'
       ? 'Deniz seviyesinde ibre ile pembe işaret aynı yerde.'
-      : 'Pembe işaret ibrenin sağında: gösterge gerçek hızdan azını yazıyor.';
+      : 'Pembe işaret ibrenin sağında: gösterge gerçek hızdan az yazıyor.';
   return (
     scenery +
     `Okunan fark ${pascal(result.dyn1)}, ibre ${speed(indicatedAirspeed(result.dyn1))} gösteriyor. ` +
@@ -355,7 +359,7 @@ export function pitotLabel(scene: PitotScene, input: VenturiInput, result: Ventu
 /** Değer tablosunun altındaki not: göstergenin farkı nasıl hıza çevirdiği. */
 export function pitotNote(scene: PitotScene, input: VenturiInput): string {
   return (
-    `Gösterge yalnızca farkı okur ve onu deniz seviyesindeki standart havanın yoğunluğuyla (ρ₀ = ${density(CAL_DENSITY)}) ` +
+    `Gösterge yalnızca farkı okur ve onu deniz seviyesindeki standart havanın yoğunluğuyla (ρ₀ = ${density(PITOT_CAL_DENSITY)}) ` +
     `hıza çevirir: V_g = √(2Δp/ρ₀). Seçilen irtifada (${altitudeName(scene.altitude)}) ρ = ${density(input.fluid.density)}.`
   );
 }
@@ -378,7 +382,7 @@ export function pitotRows(scene: PitotScene, input: VenturiInput, result: Ventur
     { label: 'Okunan fark', symbol: 'Δp', value: scene.locked ? hidden : pascal(result.dyn1), tone: 'dynamic' },
     { label: 'Gösterge hızı', symbol: 'V_g', value: scene.locked ? hidden : speed(vIndicated) },
     { label: 'Gerçek hava hızı', symbol: 'V', value: speed(result.v1), tone: 'mark' },
-    { label: 'Gerçek − gösterge', symbol: 'V − V_g', value: scene.locked ? hidden : speed(result.v1 - vIndicated) },
+    { label: 'Açıklık', symbol: 'V − V_g', value: scene.locked ? hidden : speed(result.v1 - vIndicated) },
   ];
 }
 
@@ -460,7 +464,7 @@ function line(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number,
   ctx.stroke();
 }
 
-/** Sonda, şerit gösterge, okumalar, ibre ve (kilit açıkken) gerçek hızın işareti. */
+/** Sonda, şerit gösterge ve yazılar; kilit açıkken okumalar, dolgu, ibre ve gerçek hızın işareti. */
 export function drawPitotGauge(
   ctx: CanvasRenderingContext2D,
   layout: Layout,
@@ -482,12 +486,14 @@ export function drawPitotGauge(
   ctx.stroke();
   ctx.restore();
 
-  // Bant ve okunan farkın dolgusu (turuncu)
+  // Bant ve okunan farkın dolgusu (turuncu); kilitliyken bant boştur
   const xNeedle = needleX(g, result);
   ctx.fillStyle = mix(parseHex(theme.border), parseHex(theme.surface), 0.2);
   ctx.fillRect(g.x0, g.barTop, g.x1 - g.x0, g.barBottom - g.barTop);
-  ctx.fillStyle = theme.dynamic;
-  ctx.fillRect(g.x0, g.barTop, xNeedle - g.x0, g.barBottom - g.barTop);
+  if (!scene.locked) {
+    ctx.fillStyle = theme.dynamic;
+    ctx.fillRect(g.x0, g.barTop, xNeedle - g.x0, g.barBottom - g.barTop);
+  }
 
   // Hız bölmeleri (üstte) ve Pa bölmeleri (altta)
   ctx.save();
@@ -532,7 +538,8 @@ export function drawPitotGauge(
     ctx.restore();
   }
 
-  // İbre (beyaz), okunan farkta
+  // İbre (beyaz), okunan farkta. Kilitliyken çizilmez.
+  if (scene.locked) return;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.strokeStyle = CASING;

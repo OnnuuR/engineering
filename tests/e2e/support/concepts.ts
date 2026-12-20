@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { canvas } from './canvas';
+import { canvas, recordCanvas, recordedFrame } from './canvas';
 
 /**
  * Kavram sayfalarını süren testlerin ortak katmanı. Bir sayfanın testlerce bilinmesi gereken
@@ -701,10 +701,17 @@ export const PITOT: ConceptFixture = {
         const visitor = await browser.newContext();
         try {
           const fresh = await visitor.newPage();
+          // Tuvalin çizdiği son kare kaydedilir: kilit görünümden çizime de geçmeli (tablo ve metin yetmez).
+          await recordCanvas(fresh);
           await fresh.goto(new URL(PITOT.url, page.url()).href);
           await islandsSettled(fresh);
           await expect(fresh.locator('.gate')).not.toHaveClass(/answered/);
-          for (const label of ['Okunan fark', 'Gösterge hızı', 'Gerçek − gösterge']) {
+          await expect
+            .poll(async () => (await recordedFrame(fresh)).texts.map((text) => text.text).join(' | '), { message: 'kilitli tuvalin yazıları' })
+            .toMatch(/gösterge/u);
+          const drawn = (await recordedFrame(fresh)).texts.map((text) => text.text);
+          expect(drawn.filter((text) => /\d[\s\u202f](?:Pa|m\/s)$/u.test(text)), 'kilitli tuvalde sayısal okuma').toEqual([]);
+          for (const label of ['Okunan fark', 'Gösterge hızı', 'Açıklık']) {
             await expect(pitotRow(fresh, label), label).toHaveText(/^\s*—\s*$/);
           }
           await expect(pitotRow(fresh, 'Gerçek hava hızı')).toHaveText(/^\s*50,0\sm\/s\s*$/);
@@ -713,7 +720,7 @@ export const PITOT: ConceptFixture = {
         } finally {
           await visitor.close();
         }
-        for (const label of ['Okunan fark', 'Gösterge hızı', 'Gerçek − gösterge']) {
+        for (const label of ['Okunan fark', 'Gösterge hızı', 'Açıklık']) {
           await expect(pitotRow(page, label), label).toHaveText(/\d/);
         }
       },
@@ -727,7 +734,7 @@ export const PITOT: ConceptFixture = {
         await expect(pitotRow(page, 'İrtifa')).toHaveText(/^\s*0\skm\s*$/);
         await expect(pitotRow(page, 'Okunan fark')).toHaveText(/^\s*1531\sPa\s*$/);
         await expect(pitotRow(page, 'Gösterge hızı')).toHaveText(/^\s*50,0\sm\/s\s*$/);
-        await expect(pitotRow(page, 'Gerçek − gösterge')).toHaveText(/^\s*0,0\sm\/s\s*$/);
+        await expect(pitotRow(page, 'Açıklık')).toHaveText(/^\s*0,0\sm\/s\s*$/);
         await expect(canvas(page)).toHaveAttribute('aria-label', /Deniz seviyesinde ibre ile pembe işaret aynı yerde\./);
         await expect(page.locator('.alerts')).toHaveCount(0);
       },
@@ -739,7 +746,7 @@ export const PITOT: ConceptFixture = {
         await page.locator('label.segment', { hasText: /\b6\skm\b/ }).click();
         await slider(page, PITOT).fill('80');
         await expect(pitotRow(page, 'Okunan fark')).toHaveText(/^\s*2111\sPa\s*$/);
-        await expect(pitotRow(page, 'Gerçek − gösterge')).toHaveText(/^\s*21,3\sm\/s\s*$/);
+        await expect(pitotRow(page, 'Açıklık')).toHaveText(/^\s*21,3\sm\/s\s*$/);
         await expect(page.locator('.alerts')).toHaveCount(0);
       },
     },
@@ -751,10 +758,10 @@ export const PITOT: ConceptFixture = {
   legend: [
     /^turuncu bant ve beyaz ibre: okunan fark Δp = p₀ − p; üst yazılar onu deniz seviyesi havasıyla hıza çevirir$/,
     /^pembe işaret: gerçek hava hızı, aynı yazılara göre$/,
-    /^sonda: uçtaki delik p₀ \(turuncu\), yandaki delikler p \(mavi\)$/,
+    /^sonda: durma deliği p₀ \(turuncu\), statik delikler p \(mavi\)$/,
   ],
-  // Pitot tablosu tek sütunludur; son satır gerçek hız ile gösterge hızının farkı.
-  tableEnd: 'Gerçek − gösterge V − V_g',
+  // Pitot tablosu tek sütunludur; son satır gerçek hız ile gösterge hızı arasındaki açıklık.
+  tableEnd: 'Açıklık V − V_g',
 };
 
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */

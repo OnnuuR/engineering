@@ -3,7 +3,6 @@ import { overlaps, type Box } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { computeLayout } from '@/components/sims/venturi/geometry';
 import {
-  CAL_DENSITY,
   PITOT_SPEED_SCALE,
   altitudeName,
   arrowLane,
@@ -24,13 +23,13 @@ import {
   streamLayout,
   type PitotScene,
 } from '@/components/sims/venturi/pitot';
-import { ParticleField, drawScene, type Theme } from '@/components/sims/venturi/renderer';
+import { ParticleField, arrowBox, drawScene, velocityArrows, type Theme } from '@/components/sims/venturi/renderer';
 import { chartScale } from '@/components/sims/venturi/scale';
 import { STAGES } from '@/components/sims/views';
 import { isa } from '@/lib/physics/atmosphere';
 import { solveVenturi } from '@/lib/physics/venturi';
 import { getSim } from '@/lib/sim/registry';
-import { parsePitotParams, toPitotInput, type AltitudeId } from '@/lib/sim/venturi.sim';
+import { PITOT_CAL_DENSITY as CAL_DENSITY, parsePitotParams, toPitotInput, type AltitudeId } from '@/lib/sim/venturi.sim';
 import { RecordedPath, recordingCanvas, type Recording } from './support/recording-canvas';
 
 /**
@@ -58,13 +57,19 @@ const ALTITUDES: AltitudeId[] = ['isa0', 'isa3', 'isa6'];
 const SPEEDS = Array.from({ length: 71 }, (_, i) => 10 + i);
 const GRID = ALTITUDES.flatMap((altitude) => SPEEDS.map((v1) => ({ altitude, v1 })));
 
-const solve = (altitude: AltitudeId, v1: number) => {
-  const input = toPitotInput(parsePitotParams(pitot.normalize({ fluid: altitude, v1 })));
-  return { input, result: solveVenturi(input) };
-};
+const SOLVED = new Map(
+  GRID.map(({ altitude, v1 }) => {
+    const input = toPitotInput(parsePitotParams(pitot.normalize({ fluid: altitude, v1 })));
+    return [`${altitude}/${v1}`, { input, result: solveVenturi(input) }] as const;
+  }),
+);
+const solve = (altitude: AltitudeId, v1: number) => SOLVED.get(`${altitude}/${v1}`)!;
 
-/** Sayfa genişlik sınıfları (320, 390, 584, 1280 px) için ölçülen tuval genişlikleri ve CSS'in verdiği yükseklik. */
-const CANVAS_WIDTHS = [262, 332, 518, 842];
+/**
+ * Sayfa genişlik sınıfları (320, 390, 584, 1024, 768 ve 1280 px) için ölçülen tuval genişlikleri ve CSS'in
+ * verdiği yükseklik. 1024 px'te sahne geniş düzenin dar sütunundadır: tuval 584 px geniş, 303 px alçaktır.
+ */
+const CANVAS_WIDTHS = [262, 332, 518, 584, 700, 842];
 const layoutOf = (width: number) => computeLayout(width, stageBoxHeight(STAGES.venturi as never, width));
 
 /** 11 px yarı kalın yazıda karakter başına genişlik: Inter ve DejaVu Sans'ın ölçülen üst uçları. */
@@ -175,8 +180,11 @@ describe('Pitot göstergesi: ölçek, bölmeler, ibre ve işaret', () => {
       const stream = streamLayout(layout);
       expect(stream.centerY).toBe(g.axisY);
       expect(stream.centerY + stream.maxRadius * 1.35).toBeCloseTo(g.streamBottom, 9);
-      expect(arrowLane(stream)).toBeLessThan(g.axisY - g.thick);
-      expect(arrowLane(stream)).toBeGreaterThan(g.streamTop);
+      // Oklar sondanın kolunun ve durma deliğinin yazısının üstünde, akımın içinde (kılıflarıyla)
+      const lane = arrowLane(stream, g);
+      expect(lane).toBeLessThan(g.axisY - g.thick);
+      expect(lane + 6.3, `${width} px`).toBeLessThan(g.noseLabelY - g.small);
+      expect(lane - 6.3, `${width} px`).toBeGreaterThan(g.streamTop);
       // Sonda: uç akışa bakar (solda), statik delikler uçla dirsek arasında
       expect(g.noseX).toBeLessThan(g.holesX);
       expect(g.holesX).toBeLessThan(g.stemX);
@@ -191,28 +199,36 @@ describe('Pitot göstergesi: yazılar', () => {
     ['DejaVu', DEJAVU],
   ] as const;
 
-  it.each(runs)('%s: hiçbir yazı başka bir yazıya, ibreye, işarete ya da sondaya değmez; hepsi tuvalin içinde', (_name, charWidth) => {
+  // Hatalar tek tek `expect` yerine toplanır: 6 genişlik × 213 durum × 2 kilit hâlinde yüz binlerce karşılaştırma
+  // vardır, her biri için `expect` çağırmak testi zaman sınırına dayıyordu.
+  it.each(runs)('%s: hiçbir yazı başka bir yazıya, ibreye, işarete, sondaya ya da hız okuna değmez; hepsi tuvalin içinde', (_name, charWidth) => {
     const measure = measureWith(charWidth);
+    const failures: string[] = [];
     for (const width of CANVAS_WIDTHS) {
       const layout = layoutOf(width);
       const g = pitotGeometry(layout);
+      const stream = streamLayout(layout, g);
+      const lane = arrowLane(stream, g);
       for (const { altitude, v1 } of GRID) {
-        const { result } = solve(altitude, v1);
+        const { input, result } = solve(altitude, v1);
+        // Hareket azaltılmış karenin okları (kilitli kapıda da çizilir)
+        const arrows = velocityArrows(stream, input, result, () => lane).map(arrowBox);
         for (const locked of [false, true]) {
           const texts = pitotTexts(layout, { altitude, locked }, result, measure);
           const label = `${width} px, ${altitude}, ${v1} m/s${locked ? ', kilitli' : ''}`;
           const { needle, mark } = pointerBoxes(g, result);
-          const shapes: Box[] = [needle, ...(locked ? [] : [mark]), ...probeBoxes(g)];
+          const shapes: Box[] = [...(locked ? [] : [needle, mark]), ...probeBoxes(g), ...arrows];
           for (const [i, a] of texts.entries()) {
-            expect(a.box.left >= 0 && a.box.right <= layout.width && a.box.top >= 0 && a.box.bottom <= layout.height, `${label}: "${a.text}" tuvalin dışında`).toBe(true);
-            for (const b of texts.slice(i + 1)) {
-              expect(overlaps(a.box, b.box, 1), `${label}: "${a.text}" ile "${b.text}"`).toBe(false);
+            if (!(a.box.left >= 0 && a.box.right <= layout.width && a.box.top >= 0 && a.box.bottom <= layout.height)) {
+              failures.push(`${label}: "${a.text}" tuvalin dışında`);
             }
-            for (const shape of shapes) expect(overlaps(a.box, shape, 0.5), `${label}: "${a.text}" bir şekle değiyor`).toBe(false);
+            for (const b of texts.slice(i + 1)) if (overlaps(a.box, b.box, 1)) failures.push(`${label}: "${a.text}" ile "${b.text}"`);
+            for (const shape of shapes) if (overlaps(a.box, shape, 0.5)) failures.push(`${label}: "${a.text}" bir şekle değiyor`);
           }
         }
       }
     }
+    expect(failures).toEqual([]);
   });
 
   it('yazılar durumdan bağımsız yerdedir; uçların yazıları (80 m/s, 0 ve 4000 Pa) her genişlikte vardır', () => {
@@ -264,6 +280,24 @@ describe('Pitot göstergesi: yazılar', () => {
       '50,0 m/s',
     ]);
     expect(values('isa0', 50)).toEqual(expect.arrayContaining(['1531 Pa', '50,0 m/s', 'gerçek hava hızı (0 km)']));
+    // Dar tuvalde de üçüncü okumanın adı irtifayı söyler; sondanın yazıları metindeki terimlerle
+    const narrow = pitotTexts(layoutOf(262), { altitude: 'isa3', locked: false }, solve('isa3', 50).result, measure).map((t) => t.text);
+    expect(narrow).toEqual(expect.arrayContaining(['gerçek 3 km', 'durma: p₀', 'statik: p']));
+    expect(values('isa6', 50).join(' ')).not.toMatch(/yan delik|uç:/u);
+  });
+
+  it('ölçeğin uzun açıklaması sığmazsa kısası yazılır, hiçbir genişlikte sıkıştırılmaz (Inter)', () => {
+    const measure = measureWith(INTER);
+    const notes = CANVAS_WIDTHS.map((width) => {
+      const layout = layoutOf(width);
+      const note = pitotTexts(layout, { altitude: 'isa6', locked: false }, solve('isa6', 50).result, measure).find((t) => t.role === 'note')!;
+      expect(measure(note.text, note.size), `${width} px: "${note.text}"`).toBeLessThanOrEqual(note.maxWidth!);
+      return note.text;
+    });
+    // 1024 px'lik sayfanın 584 px'lik tuvalinde uzun açıklama sığmaz; 1280 px'te sığar.
+    // (Daha geniş DejaVu'da kısa açıklama 320 px'lik sayfada sıkıştırılabilir; tuval onu ayrılan yere sığdırır.)
+    expect(notes[CANVAS_WIDTHS.indexOf(584)]).toBe('üst: m/s, deniz seviyesi için; alt: Pa');
+    expect(notes[CANVAS_WIDTHS.indexOf(842)]).toBe('üst yazılar: hız, m/s, deniz seviyesi havası için basılmış; alt yazılar: okunan fark, Pa');
   });
 
   it('kilitliyken sayısal okumalar yazılmaz, başlıkları ve ölçeğin yazıları kalır', () => {
@@ -286,13 +320,13 @@ describe('Pitot göstergesi: yazılar', () => {
     const label = plain(pitotLabel(open, input, result));
     expect(label).toContain('Okunan fark 825 Pa, ibre 36,7 m/s gösteriyor.');
     expect(label).toContain('Gerçek hava hızı 50,0 m/s (6 km, ρ = 0,660 kg/m³)');
-    expect(label).toContain('Pembe işaret ibrenin sağında');
+    expect(label).toContain('Pembe işaret ibrenin sağında: gösterge gerçek hızdan az yazıyor.');
     const sea = solve('isa0', 50);
     expect(plain(pitotLabel({ altitude: 'isa0', locked: false }, sea.input, sea.result))).toContain('Deniz seviyesinde ibre ile pembe işaret aynı yerde.');
     // Kilitliyken metin okumayı ve ibre ile işaretin yerini (kapının cevabı) yazmaz.
     const locked = plain(pitotLabel({ altitude: 'isa6', locked: true }, input, result));
     expect(locked).toMatch(/Okumalar tahminden sonra görünür\.$/u);
-    expect(locked).not.toMatch(/\d|ibrenin|azını|36,7/u);
+    expect(locked).not.toMatch(/\d|ibrenin|az yazıyor|36,7/u);
     expect(label.startsWith(locked.replace('Okumalar tahminden sonra görünür.', ''))).toBe(true);
     expect(plain(pitotNote(open, input))).toBe(
       'Gösterge yalnızca farkı okur ve onu deniz seviyesindeki standart havanın yoğunluğuyla (ρ₀ = 1,225 kg/m³) hıza çevirir: V_g = √(2Δp/ρ₀). Seçilen irtifada (6 km) ρ = 0,660 kg/m³.',
@@ -305,7 +339,7 @@ describe('Pitot göstergesi: yazılar', () => {
       'Okunan fark: 825 Pa',
       'Gösterge hızı: 36,7 m/s',
       'Gerçek hava hızı: 50,0 m/s',
-      'Gerçek − gösterge: 13,3 m/s',
+      'Açıklık: 13,3 m/s',
     ]);
     // Kilitliyken göstergeden türeyen okumalar yazılmaz; kapının verdiği koşullar (irtifa, gerçek hız) kalır.
     expect(rows({ altitude: 'isa6', locked: true })).toEqual([
@@ -314,7 +348,7 @@ describe('Pitot göstergesi: yazılar', () => {
       'Okunan fark: —',
       'Gösterge hızı: —',
       'Gerçek hava hızı: 50,0 m/s',
-      'Gerçek − gösterge: —',
+      'Açıklık: —',
     ]);
     // Her durumda tablo modelin büyüklükleriyle aynı yuvarlamayı yazar.
     for (const { altitude, v1 } of GRID) {
@@ -330,11 +364,34 @@ describe('Pitot sahnesinin çizimi', () => {
   const pinkShapes = (recording: Recording) => recording.shapes.filter((s) => s.color === THEME.mark);
   const pinkTexts = (recording: Recording) => recording.texts.filter((t) => t.color === THEME.mark);
 
-  it('kapı kilitliyken pembe işaret ve sayısal okumalar çizilmez; açılınca çizilir', () => {
+  /** Kırpılmamış köşelerin kutusu (akım bandına kırpılan şekillerin kutusu kaydedicide boştur). */
+  const extent = (points: Array<[number, number]>) => ({
+    left: Math.min(...points.map(([x]) => x)),
+    right: Math.max(...points.map(([x]) => x)),
+    top: Math.min(...points.map(([, y]) => y)),
+    bottom: Math.max(...points.map(([, y]) => y)),
+  });
+
+  /** Göstergenin şeridindeki (bant, ibre, işaret) kalın ya da renkli şekiller: ince bölme çizgileri dışında. */
+  const pointerShapes = (recording: Recording, width: number) => {
+    const g = pitotGeometry(layoutOf(width));
+    return recording.shapes.filter(
+      (s) =>
+        extent(s.points).top >= g.boxTop &&
+        extent(s.points).bottom <= g.boxBottom &&
+        (s.color === THEME.dynamic || s.color === THEME.mark || (s.color === THEME.text && (s.kind === 'fill' || s.lineWidth >= 3)) || s.lineWidth >= 6),
+    );
+  };
+
+  it('kapı kilitliyken pembe işaret, sayısal okumalar, turuncu dolgu ve ibre çizilmez; açılınca çizilir', () => {
     for (const width of CANVAS_WIDTHS) {
       for (const still of [true, false]) {
         const open = draw(width, 'isa6', 50, false, still);
         const locked = draw(width, 'isa6', 50, true, still);
+        // Bandın bittiği yer ve ibre kapının cevabıdır: kilitliyken şeritte yalnızca boş bant ve bölmeler
+        expect(pointerShapes(locked, width), `${width} px kilitli`).toEqual([]);
+        expect(pointerShapes(open, width).filter((s) => s.kind === 'fillRect' && s.color === THEME.dynamic)).toHaveLength(1);
+        expect(pointerShapes(open, width).filter((s) => s.lineWidth >= 6)).toHaveLength(1);
         expect(pinkShapes(open).length, `${width} px`).toBeGreaterThan(0);
         expect(pinkTexts(open).map((t) => t.text.replace(/\u202f/g, ' '))).toEqual(['50,0 m/s']);
         expect(pinkShapes(locked), `${width} px kilitli`).toEqual([]);
@@ -362,5 +419,23 @@ describe('Pitot sahnesinin çizimi', () => {
     // Pembe işaret 74 m/s yazısının yerinde (deniz seviyesi bölmelerine göre)
     const mark = pinkShapes(recording).find((s) => s.kind === 'stroke');
     expect(mark?.left).toBeCloseTo(dpToX(g, 0.5 * CAL_DENSITY * 74 * 74), 9);
+  });
+
+  it('hareket azaltılmış karede hız okları çakışma denetimindeki geometrideyle aynı yerde çizilir', () => {
+    for (const width of CANVAS_WIDTHS) {
+      const layout = layoutOf(width);
+      const g = pitotGeometry(layout);
+      const stream = streamLayout(layout, g);
+      const lane = arrowLane(stream, g);
+      const { input, result } = solve('isa6', 80);
+      const arrows = velocityArrows(stream, input, result, () => lane);
+      const shafts = draw(width, 'isa6', 80, false, true)
+        .shapes.filter((s) => s.kind === 'stroke' && s.color === THEME.dynamic)
+        .map((s) => extent(s.points))
+        .filter((box) => box.top === lane && box.bottom === lane);
+      expect(shafts, `${width} px`).toHaveLength(1);
+      expect(shafts[0]!.left).toBeCloseTo(Math.min(...arrows.map((a) => a.tail)), 9);
+      expect(shafts[0]!.right).toBeCloseTo(Math.max(...arrows.map((a) => a.tip - a.head * 0.6)), 9);
+    }
   });
 });

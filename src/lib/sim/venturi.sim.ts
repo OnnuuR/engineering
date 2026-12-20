@@ -425,7 +425,7 @@ const PITOT_DEFINITION: Definition<AltitudeId> = {
       rho: { kind: 'number', label: 'Yoğunluk', symbol: 'ρ', unit: 'kg/m³', digits: 3 },
       mach2: { kind: 'number', label: 'Mach sayısı', symbol: 'Ma', digits: 2 },
       vIndicated: { kind: 'number', label: 'Gösterge hızı', symbol: 'V_g', unit: 'm/s', digits: 1 },
-      vLag: { kind: 'number', label: 'Gerçek hızın gösterge hızını aşan kısmı', symbol: 'V − V_g', unit: 'm/s', digits: 1 },
+      vLag: { kind: 'number', label: 'Açıklık', symbol: 'V − V_g', unit: 'm/s', digits: 1 },
       indicatedRatio: { kind: 'number', label: 'Gösterge oranı', symbol: 'V_g/V', digits: 2 },
       soundSpeed: { kind: 'number', label: 'Ses hızı', symbol: 'a', unit: 'm/s', digits: 1 },
     },
@@ -435,8 +435,8 @@ const PITOT_DEFINITION: Definition<AltitudeId> = {
       return {
         vIndicated,
         vLag: p.v1 - vIndicated,
-        // V_g/V = √(ρ/ρ₀); hız sıfırken de tanımlıdır.
-        indicatedRatio: p.v1 > 0 ? vIndicated / p.v1 : Math.sqrt(fluid.density / PITOT_CAL_DENSITY),
+        // V_g/V = √(ρ/ρ₀): yalnızca irtifaya bağlıdır (V_g = √(2·½ρV²/ρ₀)).
+        indicatedRatio: Math.sqrt(fluid.density / PITOT_CAL_DENSITY),
         soundSpeed: fluid.soundSpeed,
       };
     },

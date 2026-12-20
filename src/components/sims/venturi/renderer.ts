@@ -25,7 +25,7 @@ import {
   pointAt,
   pressureTicks,
 } from './meter';
-import { PITOT_SPEED_SCALE, arrowLane, drawAirStream, drawPitotGauge, streamLayout, type PitotScene } from './pitot';
+import { PITOT_SPEED_SCALE, arrowLane, drawAirStream, drawPitotGauge, pitotGeometry, streamLayout, type PitotScene } from './pitot';
 import { arrowLaneY, cutEdge, legReach, probePair, probeScale, probeY, type Span } from './probes';
 import { positionOf, type ChartScale } from './scale';
 
@@ -1251,6 +1251,37 @@ function drawStations(ctx: CanvasRenderingContext2D, layout: Layout, theme: Them
  * `laneY` okun kesitteki yüksekliğidir; verilmezse boru ekseni. Ölçme tüplü çizimde eksende
  * durma tüpünün kolu durur, ok onun üstünden geçer (`arrowLaneY`).
  */
+/** Durağan çizimdeki bir hız oku: kuyruk ve uç [px], yükseklik, ucun boyu. */
+export interface VelocityArrow {
+  tail: number;
+  tip: number;
+  y: number;
+  head: number;
+}
+
+/** Her kesitin hız oku; çizim ve yazıların çakışma denetimi aynı geometriyi kullanır. */
+export function velocityArrows(
+  layout: Layout,
+  input: VenturiInput,
+  result: VenturiResult,
+  laneY: (station: number) => number = () => layout.centerY,
+): VelocityArrow[] {
+  const maxLength = (layout.pipeRight - layout.pipeLeft) * 0.16;
+  const slowest = Math.max(Math.min(result.v1, result.v2), 1e-9);
+  const fastest = slowest * arrowSpan(Math.max(result.v1, result.v2) / slowest);
+  return STATIONS.map((station) => {
+    const { length, head } = arrowSize(velocityAt(station, input), fastest, maxLength);
+    const tip = xToPx(layout, station) + length / 2;
+    return { tail: tip - length, tip, y: laneY(station), head };
+  });
+}
+
+/** Okun kılıfıyla birlikte kapladığı kutu. */
+export function arrowBox(arrow: VelocityArrow): Box {
+  const half = Math.max(3, arrow.head * 0.6);
+  return { left: arrow.tail - 3, right: arrow.tip + 1.5, top: arrow.y - half - 1.5, bottom: arrow.y + half + 1.5 };
+}
+
 function drawVelocityArrows(
   ctx: CanvasRenderingContext2D,
   layout: Layout,
@@ -1259,16 +1290,10 @@ function drawVelocityArrows(
   theme: Theme,
   laneY: (station: number) => number = () => layout.centerY,
 ): void {
-  const maxLength = (layout.pipeRight - layout.pipeLeft) * 0.16;
-  const slowest = Math.max(Math.min(result.v1, result.v2), 1e-9);
-  const fastest = slowest * arrowSpan(Math.max(result.v1, result.v2) / slowest);
   const shafts = new Path2D();
   const heads = new Path2D();
-  for (const station of STATIONS) {
-    const y = laneY(station);
-    const { length, head } = arrowSize(velocityAt(station, input), fastest, maxLength);
-    const tip = xToPx(layout, station) + length / 2;
-    shafts.moveTo(tip - length, y);
+  for (const { tail, tip, y, head } of velocityArrows(layout, input, result, laneY)) {
+    shafts.moveTo(tail, y);
     shafts.lineTo(tip - head * 0.6, y);
     heads.moveTo(tip, y);
     heads.lineTo(tip - head, y - head * 0.6);
@@ -1406,7 +1431,10 @@ function drawPitotScene(ctx: CanvasRenderingContext2D, scene: Scene, pitot: Pito
   const band = drawAirStream(ctx, stream, theme);
   ctx.save();
   ctx.clip(band);
-  if (scene.still) drawVelocityArrows(ctx, stream, input, result, theme, () => arrowLane(stream));
+  if (scene.still) {
+    const lane = arrowLane(stream, pitotGeometry(layout));
+    drawVelocityArrows(ctx, stream, input, result, theme, () => lane);
+  }
   else scene.particles.draw(ctx, stream, input, result, theme, PITOT_SPEED_SCALE);
   ctx.restore();
   drawPitotGauge(ctx, layout, result, theme, pitot);
