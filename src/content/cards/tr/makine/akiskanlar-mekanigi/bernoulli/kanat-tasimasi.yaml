@@ -4,7 +4,7 @@ sticky:
     text: "Taşıyan kanat havayı saptırır; taşıma saptırmanın ters yönündedir. Aynı kuvvet, yüzeydeki basınçların toplamıdır."
   - id: s2
     kind: scaling
-    text: "Duman çizgisi kanatta kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner."
+    text: "Taşıyan kanatta duman çizgisi kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner."
   - id: s3
     kind: magnitude
     text: "Eşit geçiş süresi diye bir yasa yoktur: yol farkından hesaplanan taşıma kamburlu kanatta 4°'de modelinkinin yüzde 3'ü kadardır; simetrik kanatta sıfırdır, oysa simetrik kanat hücum açısıyla taşır."
@@ -31,7 +31,7 @@ quiz:
       - { id: c, label: Tamamı }
     correct: a
     misconception: equal-transit-time
-    explanation: "Kurama göre üstteki hava %2 hızlıdır; Bernoulli ile cₗ = 1,02² − 1 ≈ 0,04 eder, 0,5'in onda birinden azı (yaklaşık %8). Taşımanın geri kalanını yol farkı değil, havanın saptırılması verir."
+    explanation: "Kurama göre üstteki hava %2 daha hızlıdır; Bernoulli ile cₗ = 1,02² − 1 ≈ 0,04 çıkar: 0,5'in onda birinden azı (yaklaşık %8). Yol farkı taşımayı açıklamaz; taşımanın tamamı havanın saptırılmasından gelir."
   - id: q2
     type: choice
     prompt: >-
@@ -45,15 +45,15 @@ quiz:
     explanation: "Taşıma yukarıyken havayı aşağı saptıran basınç alanı, üst yüzeyde alttakinden düşük basınç demektir. Yüzey basınçlarının toplamı da saptırılan havanın tepkisi de aynı taşımadır."
   - id: q3
     type: choice
-    # Yeni bir durum (W34b): kanadın üst yüzeyinde basıncın yeniden arttığı bölge; hızlanmanın yönünü basınç farkı verir.
+    # W35b: nedensellik yeni bir bölgede. Üst yüzeyde hızın azaldığı bölge; yavaşlamanın nedeni basınç farkıdır.
     prompt: >-
-      Kamburlu bir kanat yukarı taşırken üst yüzeyindeki basınç, en düşük değerinden sonra firar
-      kenarına doğru yeniden artıyor. Bu bölgede yüzey boyunca giden bir hava parçasının hızı ne olur?
+      Sürtünmesiz modelde, yukarı taşıyan kamburlu kanadın üst yüzeyinde hava en hızlı noktadan sonra
+      firar kenarına doğru yavaşlar. Onu ne yavaşlatır?
     options:
-      - { id: a, label: "Azalır" }
-      - { id: b, label: "Artar: uzun yolu yetiştirmeli" }
-      - { id: c, label: "Değişmez: basıncı hız belirler" }
+      - { id: a, label: "Basınç: akış yönünde artıyor" }
+      - { id: b, label: "Hiçbir kuvvet: yavaşladığı için basınç artar" }
+      - { id: c, label: "Eğrilik: kıvrılan hava yavaşlar" }
     correct: a
     misconception: velocity-causes-low-pressure
-    explanation: "Basıncın arttığı bölgede parçanın önündeki basınç arkasındakinden yüksektir: net kuvvet onu frenler ve hızı azalır. Hızı değiştiren, basınç farkıdır."
+    explanation: "Bu bölgede basınç akış yönünde artar: parçanın önündeki basınç arkasındakinden yüksektir, net kuvvet onu frenler. Neden basınç farkıdır; hız değişimi sonuçtur."
 selfExplainPrompt: Kopukluğun yönü neden taşımanın yönüyle birlikte değişiyor? Kendi kelimelerinle yaz.

@@ -985,10 +985,10 @@ export const KANAT: ConceptFixture = {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: 'Onda birinden azı', exact: true }).click();
       await quiz.getByRole('button', { name: 'İkisi de geçerli', exact: true }).click();
-      await quiz.getByRole('button', { name: 'Azalır', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Basınç: akış yönünde artıyor', exact: true }).click();
     },
     // Her biri bağlı olduğu yanılgının cevabı: eşit geçiş süresi, Bernoulli ya da Newton, hız basıncı düşürür.
-    wrong: ['Tamamı', 'Newton haklı; Bernoulli geçersiz', 'Değişmez: basıncı hız belirler'],
+    wrong: ['Tamamı', 'Newton haklı; Bernoulli geçersiz', 'Hiçbir kuvvet: yavaşladığı için basınç artar'],
   },
   flashcards: 3,
   fadedFields: 1,

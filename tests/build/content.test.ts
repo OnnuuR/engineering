@@ -2696,10 +2696,13 @@ describe('sayfaya özgü iddialar', () => {
         const next = neighbour(p, 1);
         return next === null || (n(next).lift > q.lift && n(next).gapMs > q.gapMs);
       };
-      // Taşıma varken kopukluk tablonun yazdığı bir farktır; sıfırken neredeyse kapanır (en çok 0,4 ms, en büyüğün
-      // yüzde 3'ünden az); sıfırdan farklı taşımada en az 0,8 ms.
+      // Taşıyan kanatta kopukluk taşımanın yönünde, sıfırdan büyük (en az 0,8 ms) ve tablonun yazdığı bir farktır; sıfır
+      // taşımada kendiliğinden doğru sayılmaz: üç durumda da tablonun yazdığı en çok 0,4 ms (W35c). Kapanma ayrıca en büyüğün yüzde 3'ünden az.
       const maxGap = Math.max(...states.map((params) => n(params).gapAbsMs));
-      const opens: Check = (p, q) => q.lift === 0 || (q.gapAbsMs >= 0.8 && !row(p, 'gap').startsWith('ikisi'));
+      const opens: Check = (p, q) =>
+        q.lift === 0
+          ? Number(show(p, 'gapAbsMs').replace(/ ms$/u, '').replace(',', '.')) <= 0.4
+          : Math.sign(q.gapMs) === Math.sign(q.lift) && q.gapAbsMs >= 0.8 && !row(p, 'gap').startsWith('ikisi');
       const closes: Check = (_p, q) => q.lift !== 0 || (q.gapAbsMs <= 0.45 && q.gapAbsMs < 0.03 * maxGap);
       const sameDirection: Check = (_p, q) => q.lift === 0 || Math.sign(q.gapMs) === Math.sign(q.lift);
       // Eşit geçiş kuramı açıyı bilmez: aynı kanatta her açıda aynı sayı.
@@ -2769,7 +2772,7 @@ describe('sayfaya özgü iddialar', () => {
         ['Taşıyan kanat havayı saptırır; taşıma saptırmanın ters yönündedir.', deflects],
         ['Aynı kuvvet, yüzeydeki basınçların toplamıdır.', pressureSum],
         [
-          'Duman çizgisi kanatta kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner.',
+          'Taşıyan kanatta duman çizgisi kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner.',
           (p, q) => opens(p, q) && grows(p, q) && closes(p, q) && reversed(p, q),
         ],
         [
@@ -2945,10 +2948,12 @@ describe('sayfaya özgü iddialar', () => {
       // Sorudaki kanadın yol farkı bu sayfanın kanadınınkinden büyük: payın küçüklüğü yalnızca bu kanadın özelliği değil.
       expect(ratio).toBeGreaterThan(airfoilPathRatio('cambered'));
       expect(squash(q1.explanation ?? '')).toBe(
-        `Kurama göre üstteki hava %${longer} ${ratio > 1 ? 'hızlıdır' : 'yavaştır'}; Bernoulli ile cₗ = ${comma(ratio, 2)}² − 1 ≈ ${comma(theoryCl, 2)} eder, ` +
+        `Kurama göre üstteki hava %${longer} daha ${ratio > 1 ? 'hızlıdır' : 'yavaştır'}; Bernoulli ile cₗ = ${comma(ratio, 2)}² − 1 ≈ ${comma(theoryCl, 2)} çıkar: ` +
           `${comma(realCl, 1)}'in ${shareWord.toLocaleLowerCase('tr')} (yaklaşık %${Math.round(share * 100)}). ` +
-          'Taşımanın geri kalanını yol farkı değil, havanın saptırılması verir.',
+          'Yol farkı taşımayı açıklamaz; taşımanın tamamı havanın saptırılmasından gelir.',
       );
+      // W35a: q1 taşımanın bir kısmını yol farkına bırakmaz ("geri kalanını" yazılmaz).
+      for (const text of [q1.prompt, ...q1.options.map((option) => option.label), q1.explanation ?? '']) expect(squash(text)).not.toMatch(/geri kalan/iu);
       // q2 (bernoulli-vs-newton): taşıma yukarıyken (kamburlu 4°) üst yüzeyde basınç alttakinden düşük, akış aşağı saptırılır.
       const q2 = choice('q2');
       const up = n(defaults).lift > 0;
@@ -2962,29 +2967,41 @@ describe('sayfaya özgü iddialar', () => {
       // q2'nin doğru seçeneği Derinleş'teki bernoulli-vs-newton kartının cümlesini tekrar etmez.
       const dichotomy = concept.misconceptions.find((entry) => entry.id === 'bernoulli-vs-newton')!;
       expect(stringsIn(dichotomy.data).some((item) => squash(item.text).includes('İkisi de geçerli'))).toBe(false);
-      // q3 (velocity-causes-low-pressure): kamburlu kanat yukarı taşırken üst yüzeyde basınç en düşük değerinden
-      // sonra firar kenarına doğru artar (modelden, 14 durum); orada hız azalır. Yön sözcükleri modelden.
+      // q3 (velocity-causes-low-pressure, W35b): yukarı taşıyan kamburlu kanadın (14 durum) üst yüzeyinde hız, en büyük
+      // değerinden firar kenarına dek azalır (öncül) ve orada basınç akış yönünde artar (cevap). Sözcükler modelden.
       const q3 = choice('q3');
-      expect(squash(q3.prompt)).toContain('Kamburlu bir kanat yukarı taşırken üst yüzeyindeki basınç, en düşük değerinden sonra firar kenarına doğru yeniden artıyor.');
       const lifting = alphas.filter((alpha) => n({ alpha, profile: 'cambered' }).lift > 0);
       expect(lifting).toHaveLength(14);
-      const trends = new Set<string>();
+      const speedTrends = new Set<string>();
+      const pressureTrends = new Set<string>();
       for (const alpha of lifting) {
         const surface = airfoilUpperSurface('cambered', alpha, 2000);
-        const pressure = surface.map(({ speed }) => 0.5 * FLUIDS.air.density * AIRFOIL_SPEED ** 2 * (1 - speed ** 2));
-        const lowest = pressure.indexOf(Math.min(...pressure));
-        // Basınç en düşük noktadan firar kenarına dek artar (premis) ve orada hız azalır (cevap).
-        for (let k = lowest + 1; k < surface.length; k++) {
-          expect(pressure[k]!, `${alpha}° x=${surface[k]!.x}`).toBeGreaterThanOrEqual(pressure[k - 1]!);
-          trends.add(surface[k]!.speed < surface[k - 1]!.speed ? 'Azalır' : surface[k]!.speed > surface[k - 1]!.speed ? 'Artar' : 'Değişmez');
+        const speeds = surface.map(({ speed }) => speed);
+        const pressure = speeds.map((speed) => 0.5 * FLUIDS.air.density * AIRFOIL_SPEED ** 2 * (1 - speed ** 2));
+        const fastest = speeds.indexOf(Math.max(...speeds));
+        for (let k = fastest + 1; k < surface.length; k++) {
+          speedTrends.add(speeds[k]! < speeds[k - 1]! ? 'yavaşlar' : speeds[k]! > speeds[k - 1]! ? 'hızlanır' : 'hızı değişmez');
+          pressureTrends.add(pressure[k]! > pressure[k - 1]! ? 'artıyor' : pressure[k]! < pressure[k - 1]! ? 'azalıyor' : 'değişmiyor');
         }
       }
-      expect([...trends]).toEqual(['Azalır']);
-      expect(q3.options.find((option) => option.id === q3.correct)!.label).toBe([...trends][0]);
-      expect(q3.options.map((option) => squash(option.label).split(':')[0])).toEqual(['Azalır', 'Artar', 'Değişmez']);
+      expect([[...speedTrends], [...pressureTrends]]).toEqual([['yavaşlar'], ['artıyor']]);
+      const [slows] = [...speedTrends] as [string];
+      const [rises] = [...pressureTrends] as [string];
+      // Akış yönünde artan basınç parçayı frenler; azalan basınç hızlandırırdı.
+      const pushes = rises === 'artıyor' ? 'frenler' : 'hızlandırır';
+      expect(squash(q3.prompt)).toBe(
+        `Sürtünmesiz modelde, yukarı taşıyan kamburlu kanadın üst yüzeyinde hava en hızlı noktadan sonra firar kenarına doğru ${slows}. ` +
+          'Onu ne yavaşlatır?',
+      );
+      expect(q3.options.map((option) => [option.id, squash(option.label)])).toEqual([
+        ['a', `Basınç: akış yönünde ${rises}`],
+        ['b', 'Hiçbir kuvvet: yavaşladığı için basınç artar'],
+        ['c', 'Eğrilik: kıvrılan hava yavaşlar'],
+      ]);
+      expect(q3.correct).toBe('a');
       expect(squash(q3.explanation ?? '')).toBe(
-        `Basıncın arttığı bölgede parçanın önündeki basınç arkasındakinden yüksektir: net kuvvet onu frenler ve hızı ${[...trends][0]!.toLocaleLowerCase('tr')}. ` +
-          'Hızı değiştiren, basınç farkıdır.',
+        `Bu bölgede basınç akış yönünde ${rises.replace(/ıyor$/u, 'ar')}: parçanın önündeki basınç arkasındakinden yüksektir, net kuvvet onu ${pushes}. ` +
+          'Neden basınç farkıdır; hız değişimi sonuçtur.',
       );
       // Her yanılgıyı bir madde sınar; kapının "Aynı anda" seçeneği equal-transit-time'a bağlıdır.
       expect(new Set(concept.cards.quiz.map((item) => item.misconception?.id))).toEqual(new Set(concept.data.misconceptions.map((entry) => entry.id)));
