@@ -9,7 +9,7 @@
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, heroAge, sceneGeometry, travelStartAge, warmStep, type Layout, type SceneGeometry } from './geometry';
-  import { placeLabels, type Placed } from './labels';
+  import { LABEL_WEIGHT, placeLabels, type Placed } from './labels';
   import { heroLoop, loopFrame, tickLoop, type LoopState } from './loop';
   import { LEGEND, drawScene } from './renderer';
   import { readoutRows, sceneTexts, stageLabel, summaryText } from './text';
@@ -65,15 +65,27 @@
   type Hero = { geometry: SceneGeometry; labels: Placed[] };
   /**
    * Kahraman kareleri önbellekte: anahtar boyut, durum ve kilit. Isınma bittikten sonra o anki boyutun
-   * 63 karesi de önceden yerleşir; sürüklemede yalnızca çizim kalır. Boyut ya da yazı tipi değişince
-   * önbellek boşalır.
+   * 63 karesi de önceden yerleşir; sürüklemede yalnızca çizim kalır. Boyut, yazı tipi ya da yazı ölçüsü
+   * (harf aralığı) değişince önbellek boşalır.
    */
   const heroes = new Map<string, Hero>();
   let heroesFor = '';
+  /**
+   * Yazı ölçüsünün imzası: örnek bir yazının o anki genişliği. Tarayıcı tuvalin yazısına öğenin CSS harf
+   * aralığını da uygular (metin aralığı ayarı, WCAG 1.4.12); ayar değişince ölçülmüş genişlikler ve
+   * yerleşmiş yazılar geçersizdir. Olay yoktur; imza her kahraman karesi istenirken bir kez ölçülür.
+   */
+  function measureSignature(): string {
+    const ctx = measureCtx;
+    if (!ctx) return '';
+    ctx.font = `${LABEL_WEIGHT} 12px ${FONT}`;
+    return ctx.measureText('üstteki 0,0 ms önce').width.toFixed(2);
+  }
   function heroFor(l: Layout, profile: ProfileId, alpha: number, isLocked: boolean): Hero {
-    const scope = `${l.width}x${l.height}|${fontEpoch}`;
+    const scope = `${l.width}x${l.height}|${fontEpoch}|${measureSignature()}`;
     if (scope !== heroesFor) {
       heroes.clear();
+      widths.clear();
       heroesFor = scope;
     }
     const key = `${profile}|${alpha}|${isLocked}`;
