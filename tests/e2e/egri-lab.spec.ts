@@ -168,6 +168,15 @@ test('kaydırıcılar: iki görev gösteri sonundan da açılıştan da tamamlan
   for (const label of ['Yüzeyde basınç düşüşü', 'Levhaya net kuvvet']) {
     expect(await status.textContent()).toContain(await row(label).textContent());
   }
+  // Hız da özete geçer: V bir adım düşünce özet yeni farkı ve kuvveti söyler (V'yi yok sayan özet burada düşer).
+  await speedSlider(page).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(speedSlider(page)).toHaveValue('24');
+  await expect(row('Yüzeyde basınç düşüşü')).toHaveText(/^99\sPa$/);
+  await expect(status).toHaveText(summaryText(solved({ v: 24, r: 35 })));
+  for (const label of ['Yüzeyde basınç düşüşü', 'Levhaya net kuvvet']) {
+    expect(await status.textContent()).toContain(await row(label).textContent());
+  }
 
   // Açılış (V 25, R 100), ilerlemesi boş yeni bir ziyaretçi: görev 1 klavyeyle, görev 2 fareyle.
   await page.evaluate(() => localStorage.clear());
