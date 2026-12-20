@@ -2358,7 +2358,7 @@ describe('sayfaya özgü iddialar', () => {
       for (const params of states) {
         const wider = grid('r').find((r) => r > Number(params.r));
         if (wider === undefined) continue;
-        const [now, next] = [n(params), n({ v: params.v, r: wider })];
+        const [now, next] = [n(params), n({ v: Number(params.v), r: wider })];
         expect(next.deltaP < now.deltaP && next.force < now.force, JSON.stringify(params)).toBe(true);
       }
       expect(new Set(concept.cards.quiz.map((item) => item.misconception?.id))).toEqual(
