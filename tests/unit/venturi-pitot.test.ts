@@ -281,9 +281,27 @@ describe('Pitot göstergesi: yazılar', () => {
       '50,0 m/s',
     ]);
     expect(values('isa0', 50)).toEqual(expect.arrayContaining(['1531 Pa', '50,0 m/s', 'gerçek hava hızı (0 km)']));
-    // Dar tuvalde de üçüncü okumanın adı irtifayı söyler; sondanın yazıları metindeki terimlerle
-    const narrow = pitotTexts(layoutOf(262), { altitude: 'isa3', locked: false }, solve('isa3', 50).result, measure).map((t) => t.text);
-    expect(narrow).toEqual(expect.arrayContaining(['gerçek 3 km', 'durma: p₀', 'statik: p']));
+    // Dar tuvalde üçüncü okumanın kısa adı irtifayı ayraçta verir ("gerçek 3 km" irtifa gerçekmiş gibi okunur);
+    // en dar tuvalde o da sığmazsa "gerçek hız". Sondanın yazıları metindeki terimlerle.
+    const captions = (width: number, altitude: AltitudeId, locked = false) =>
+      pitotTexts(layoutOf(width), { altitude, locked }, solve(altitude, 50).result, measure).map((t) => t.text);
+    expect(captions(332, 'isa3')).toEqual(expect.arrayContaining(['fark Δp', 'gösterge', 'gerçek (3 km)', 'durma: p₀', 'statik: p']));
+    expect(captions(518, 'isa0', true)).toEqual(expect.arrayContaining(['gerçek (0 km)']));
+    expect(captions(262, 'isa6')).toEqual(expect.arrayContaining(['fark Δp', 'gösterge', 'gerçek hız', 'durma: p₀', 'statik: p']));
+    for (const charWidth of [INTER, DEJAVU]) {
+      for (const width of CANVAS_WIDTHS) {
+        for (const altitude of ALTITUDES) {
+          for (const locked of [false, true]) {
+            const third = pitotTexts(layoutOf(width), { altitude, locked }, solve(altitude, 50).result, measureWith(charWidth))
+              .filter((t) => t.role === 'caption')
+              .at(-1)!;
+            expect(third.text, `${width} px`).toMatch(/^gerçek (hava hızı \(\d km\)|\(\d km\)|hız)$/u);
+            // Inter'de sığar; daha geniş DejaVu'da en dar tuvalde tuval onu ayrılan yere sıkıştırır.
+            if (charWidth === INTER) expect(measure(third.text, third.size), `${width} px: "${third.text}"`).toBeLessThanOrEqual(third.maxWidth!);
+          }
+        }
+      }
+    }
     expect(values('isa6', 50).join(' ')).not.toMatch(/yan delik|uç:/u);
   });
 

@@ -276,19 +276,21 @@ export function pitotTexts(layout: Layout, scene: PitotScene, result: VenturiRes
     box.left >= g.boxLeft + 4 && box.right <= g.boxRight - 4 && !texts.some((t) => t.role === row && overlaps(box, t.box, LABEL_GAP, 0));
 
   // Üç okuma: fark, gösterge hızı, gerçek hava hızı. Başlığın uzunu sütuna sığmıyorsa kısası yazılır.
+  // Üçüncünün kısası irtifayı ayraçta verir ("gerçek 6 km" irtifa gerçekmiş gibi okunur); o da sığmazsa "gerçek hız".
   const column = (g.readRight - g.readLeft) / 3;
   const room = column - 8;
   const where = altitudeShort(scene.altitude);
   const readouts = [
     { long: 'okunan fark Δp = p₀ − p', short: 'fark Δp', value: pascal(result.dyn1), ink: 'dynamic' as const },
     { long: 'gösterge hızı (ibre)', short: 'gösterge', value: speed(indicatedAirspeed(result.dyn1)), ink: 'text' as const },
-    { long: `gerçek hava hızı (${where})`, short: `gerçek ${where}`, value: speed(result.v1), ink: 'mark' as const },
+    { long: `gerçek hava hızı (${where})`, short: `gerçek (${where})`, tight: 'gerçek hız', value: speed(result.v1), ink: 'mark' as const },
   ];
   // Başlıklar birlikte uzun ya da birlikte kısa: biri sığmıyorsa üçü de kısa.
   const long = !compact && readouts.every((r) => measure(r.long, small, 500) <= room);
   readouts.forEach((r, i) => {
     const x = g.readLeft + i * column;
-    const caption = long ? r.long : r.short;
+    const short = r.tight !== undefined && measure(r.short, small, 500) > room ? r.tight : r.short;
+    const caption = long ? r.long : short;
     add({ role: 'caption', text: caption, x, y: g.captionY, align: 'left', size: small, weight: 500, ink: 'muted', maxWidth: room }, Math.min(room, measure(caption, small, 500)));
     if (scene.locked) return;
     add({ role: 'value', text: r.value, x, y: g.valueY, align: 'left', size: big, weight: 700, ink: r.ink, maxWidth: room }, Math.min(room, measure(r.value, big, 700)));
