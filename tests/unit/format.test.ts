@@ -66,6 +66,14 @@ describe('formatNumber', () => {
   });
 });
 
+describe('joinValue', () => {
+  it('derece işaretini sayıya bitişik yazar; öbür birimler dar bölünemez boşlukla', () => {
+    expect(joinValue({ value: '42', unit: '°' })).toBe('42°');
+    expect(joinValue({ value: '25', unit: 'm/s' })).toBe('25 m/s');
+    expect(joinValue({ value: '0,09', unit: '' })).toBe('0,09');
+  });
+});
+
 describe('formatPressure', () => {
   it('büyüklüğe göre birim seçer', () => {
     expect(joinValue(formatPressure(60))).toBe('60 Pa');

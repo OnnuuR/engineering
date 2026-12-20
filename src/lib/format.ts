@@ -88,6 +88,8 @@ export function formatPressure(pa: number): FormattedValue {
 }
 
 export function joinValue({ value, unit }: FormattedValue): string {
+  // Düzlem açının derece işareti sayıya bitişik yazılır (42°); öbür birimler boşlukla.
+  if (unit === '°') return `${value}°`;
   // Dar bölünemez boşluk: değer ile birim satır sonunda ayrılmasın.
   return unit ? `${value} ${unit}` : value;
 }
