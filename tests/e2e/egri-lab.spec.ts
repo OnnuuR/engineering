@@ -2,7 +2,7 @@ import { expect, test, type Page } from './support/test';
 import { computeLayout, dpArrowLength, dpArrows, keyShapes, type Layout } from '@/components/sims/walljet/geometry';
 import { FLAT_SHORT, FLAT_TEXT } from '@/components/sims/walljet/labels';
 import { LEGEND } from '@/components/sims/walljet/renderer';
-import { readoutRows, sceneTexts } from '@/components/sims/walljet/text';
+import { readoutRows, sceneTexts, summaryText } from '@/components/sims/walljet/text';
 import { walljetSim, type WallJetParams } from '@/lib/sim/walljet.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame, type Frame, type Rgba } from './support/canvas';
 import { EGRI, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
@@ -162,6 +162,12 @@ test('kaydırıcılar: iki görev gösteri sonundan da açılıştan da tamamlan
   await expect(radiusSlider(page)).toHaveValue('35');
   await expect(row('Yüzeyde basınç düşüşü')).toHaveText(/^107\sPa$/);
   await expect(taskState(page, 1)).toHaveText('✓');
+  // Değerler durulunca ekran okuyucu özeti yeni durumu söyler: fark ve kuvvet tablonun yazdığıdır.
+  const status = page.locator('.view > [role="status"]');
+  await expect(status).toHaveText(summaryText(solved({ v: 25, r: 35 })));
+  for (const label of ['Yüzeyde basınç düşüşü', 'Levhaya net kuvvet']) {
+    expect(await status.textContent()).toContain(await row(label).textContent());
+  }
 
   // Açılış (V 25, R 100), ilerlemesi boş yeni bir ziyaretçi: görev 1 klavyeyle, görev 2 fareyle.
   await page.evaluate(() => localStorage.clear());
