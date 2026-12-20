@@ -211,7 +211,6 @@ export interface MeterText {
   box: Box;
 }
 
-
 const pressure = (pa: number) => joinValue(formatPressure(pa));
 /** Debi [L/s], simülasyonun `q` büyüklüğü gibi iki ondalıkla. */
 const flow = (litres: number) => `${formatNumber(litres, 2)} L/s`;

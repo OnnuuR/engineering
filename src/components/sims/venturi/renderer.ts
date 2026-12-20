@@ -1246,11 +1246,6 @@ function drawStations(ctx: CanvasRenderingContext2D, layout: Layout, theme: Them
   });
 }
 
-/**
- * Akış durağan çizilirken parçacık yerine: boyu hızla orantılı oklar (bkz. arrowSize, arrowSpan).
- * `laneY` okun kesitteki yüksekliğidir; verilmezse boru ekseni. Ölçme tüplü çizimde eksende
- * durma tüpünün kolu durur, ok onun üstünden geçer (`arrowLaneY`).
- */
 /** Durağan çizimdeki bir hız oku: kuyruk ve uç [px], yükseklik, ucun boyu. */
 export interface VelocityArrow {
   tail: number;
@@ -1282,6 +1277,11 @@ export function arrowBox(arrow: VelocityArrow): Box {
   return { left: arrow.tail - 3, right: arrow.tip + 1.5, top: arrow.y - half - 1.5, bottom: arrow.y + half + 1.5 };
 }
 
+/**
+ * Akış durağan çizilirken parçacık yerine: boyu hızla orantılı oklar (bkz. arrowSize, arrowSpan).
+ * `laneY` okun kesitteki yüksekliğidir; verilmezse boru ekseni. Ölçme tüplü çizimde eksende
+ * durma tüpünün kolu durur, ok onun üstünden geçer (`arrowLaneY`).
+ */
 function drawVelocityArrows(
   ctx: CanvasRenderingContext2D,
   layout: Layout,
