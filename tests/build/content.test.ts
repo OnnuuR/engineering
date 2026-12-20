@@ -1947,7 +1947,9 @@ describe('sayfaya özgü iddialar', () => {
         `= ${show(example, 'vSiphon')}`,
         `101,3 kPa − 1000 kg/m³ × 9,81 m/s² × 4,0 m = 101,3 kPa − ${comma((rho * G * 4) / 1000, 1)} kPa = ${show(example, 'pCrest')} (mutlak)`,
         `½ρV² = ρgh = ${comma((0.5 * rho * n(example).vSiphon ** 2) / 1000, 1)} kPa`,
-        `= ${comma(limit, 2)} m ⇒ H ≤ ${comma(limit, 2)} − 1,5 = ${comma(limit - 1.5, 2)} m`,
+        // S28: her çarpan birimiyle; bölüm 99,0 kPa ve ρg = 9,81 kPa/m, sonuç metre.
+        `(101,3 − 2,3) kPa / (1000 kg/m³ × 9,81 m/s²) = ${comma((P_ATM - pv) / 1000, 1)} kPa / (${comma((rho * G) / 1000, 2)} kPa/m) = ${comma(limit, 2)} m`,
+        `⇒ H ≤ ${comma(limit, 2)} m − 1,5 m = ${comma(limit - 1.5, 2)} m`,
       ]) {
         expect(worked).toContain(text);
       }
@@ -2010,6 +2012,7 @@ describe('sayfaya özgü iddialar', () => {
         [comma((rho * G * 4) / 1000, 1), 'çözümlü örnek: ρg(H + h)'],
         [comma((0.5 * rho * example.vSiphon ** 2) / 1000, 1), 'çözümlü örnek: hız yükü'],
         [comma(limit - 1.5, 2), 'çözümlü örnek: en yüksek tepe'],
+        [comma((P_ATM - pv) / 1000, 1), 'çözümlü örnek: p_atm − p_v [kPa]'],
         ['3,0', '"Sıra sende": tepe'],
       ]);
       // Kaydırıcıların değerleri ve görev sınırları (hepsi ızgarada)
