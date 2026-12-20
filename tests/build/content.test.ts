@@ -1720,9 +1720,9 @@ describe('sayfaya özgü iddialar', () => {
         ["Tepeyi en az 8,5 m'ye çıkar; sifon akmayı sürdürsün.", sabit],
         ['H ≥ 8,5 m, akış var', sabit],
         // "Uyarı çıkarsa çıkışı biraz yükselt": aynı tepede yüzeyin altındaki daha küçük bir h uyarıyı kaldırır
-        // (tepe en küçük h ile bile sınıra 1 m'den yakın değilse). Sınır tepe ile çıkış arasındadır: H + h.
+        // (tepe en küçük h ile bile sınıra 1 m'den yakın değilse). Sınır tepe ile çıkış arasının (H + h) en büyük değeridir.
         [
-          'Uyarı çıkarsa çıkışı biraz yükselt: sınır, tepe ile çıkış arasındaki uzaklıktır (yaklaşık 10 m).',
+          'Uyarı çıkarsa çıkışı biraz yükselt: tepe ile çıkış arası en çok yaklaşık 10 m olabilir.',
           (_p, q, h, H) =>
             Math.round(limit) === 10 &&
             (!(q.vaporAtCrest || q.nearLimit) ||

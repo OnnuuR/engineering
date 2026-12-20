@@ -67,7 +67,7 @@ sim:
     - id: yuksek-tepe
       goal: "Tepeyi en az 8,5 m'ye çıkar; sifon akmayı sürdürsün."
       short: H ≥ 8,5 m, akış var
-      hint: "Uyarı çıkarsa çıkışı biraz yükselt: sınır, tepe ile çıkış arasındaki uzaklıktır (yaklaşık 10 m)."
+      hint: "Uyarı çıkarsa çıkışı biraz yükselt: tepe ile çıkış arası en çok yaklaşık 10 m olabilir."
       conditions:
         - { quantity: crest, op: gte, value: 8.5 }
         - { quantity: running, op: is, value: true }
