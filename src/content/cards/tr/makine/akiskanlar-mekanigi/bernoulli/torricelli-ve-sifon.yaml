@@ -1,0 +1,64 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Delikten de dolu akan sifondan da çıkış hızı V = √(2gh): h kadar serbest düşen bir taşın hızı. h, yüzeyden çıkışa düşüdür."
+  - id: s2
+    kind: scaling
+    text: "Hortum dolu akarken tepe hızın değil basıncın hesabına girer: tepedeki basınç, tepe ile çıkış arasındaki su sütunu kadar atmosferin altındadır."
+  - id: s3
+    kind: limit
+    text: "Su için tepe çıkıştan yaklaşık 10 m yukarıda buhar basıncına iner; orada hesap geçerliliğini yitirir, sifon yavaşlar ya da kopar. Çıkış yüzeyden aşağıda değilse akış olmaz."
+flashcards:
+  - id: f1
+    front: Torricelli bağıntısındaki h nedir?
+    back: "Serbest yüzeyden çıkışa kadar olan düşey düşü: V = √(2gh), h kadar serbest düşen bir taşın hızı. Deliğin kesiti ve sıvının yoğunluğu girmez."
+  - id: f2
+    front: Sifonun tepesini yükseltmek neyi değiştirir?
+    back: "Hızı değil, tepedeki basıncı: p_tepe = p_atm − ρg(H + h)."
+  - id: f3
+    front: Su sifonunda tepe çıkıştan en çok ne kadar yukarıda olabilir?
+    back: "(p_atm − p_v)/(ρg) ≈ 10,1 m; daha yukarıda formül tepeyi buhar basıncının altına indirir, √(2gh) geçerliliğini yitirir."
+  - id: f4
+    front: Çıkış derinliği dört katına çıkarsa çıkış hızı kaç katına çıkar?
+    back: "İki katına: V, h'nin karekökü gibi büyür."
+  - id: f5
+    front: 1 atm yaklaşık 10,3 m su iken sifonun sınırı neden yaklaşık 10,1 m?
+    back: "Su sıfır mutlak basınca inmeden, buhar basıncında (yaklaşık 2,3 kPa, 0,24 m su) kaynar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir deponun dibindeki musluktan su 10 m/s ile çıkıyordu, şimdi 5 m/s ile çıkıyor. Musluğun üstündeki
+      su yüksekliği ne olmuş?
+    options:
+      - { id: a, label: Yarısına inmiş }
+      - { id: b, label: Dörtte birine inmiş }
+      - { id: c, label: "Bilinmez: musluğun çapına bağlı" }
+    correct: b
+    misconception: speed-proportional-to-depth
+    explanation: "h = V²/(2g): hız yarıya inince yükseklik dörtte birine iner, yaklaşık 5,1 m'den 1,3 m'ye. Musluğun çapı hıza girmez."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir sifonun tepesi su yüzeyinin 3 m üstünde, ucu yüzeyin 1,25 m altında. Sürtünme yoksa uçtan su hangi
+      hızla çıkar?
+    options:
+      - { id: a, label: "4,95 m/s" }
+      - { id: b, label: "7,67 m/s" }
+      - { id: c, label: "9,13 m/s" }
+    correct: a
+    misconception: siphon-fall-from-crest
+    explanation: "h yüzeyden uca ölçülür: √(2 × 9,81 × 1,25) = 4,95 m/s. 9,13 m/s h'yi tepeden ölçer, 7,67 m/s tepenin yüksekliğini alır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir duvarın üstünden aşan sifon yavaş akıyor; tepe yüzeyin yalnızca 1 m üstünde. Hızlandırmak için ne
+      yaparsın?
+    options:
+      - { id: a, label: Hortumu daha alçaktan geçiririm }
+      - { id: b, label: Ucunu daha aşağı indiririm }
+      - { id: c, label: Daha ince hortum kullanırım }
+    correct: b
+    misconception: siphon-crest-slows
+    explanation: "Hızı yalnızca yüzeyden uca düşü artırır; tepe yalnızca tepedeki basıncı belirler. İnce hortumda sürtünme hızı düşürür."
+selfExplainPrompt: Hortum doluyken tepe neden hızı değil, basıncı değiştiriyor? Kendi kelimelerinle yaz.

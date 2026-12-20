@@ -1,0 +1,8 @@
+title: Sifonda su tepeden düşer
+claim: Sifonun hızını tepe ile çıkış arasındaki yükseklik belirler; tepe yükselirse su daha yüksekten düşer ve daha hızlı çıkar.
+whyWrong: >-
+  Su tepeye kendiliğinden çıkmaz; tepeye varmak için kazandığı yüksekliği basınçtan öder. Bernoulli
+  serbest yüzeyden çıkışa yazılınca tepe denklemden düşer: hız yalnızca yüzey ile çıkış arasındaki düşüye bağlıdır.
+correct: Hızı yüzeyden çıkışa düşü belirler, V = √(2gh); tepe ile çıkış arasındaki uzaklık tepedeki basıncı belirler.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bernoulli denklemi uygulamaları bölümü."

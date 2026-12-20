@@ -1,0 +1,9 @@
+title: Yüksek tepe sifonu yavaşlatır
+claim: Sifonun tepesi ne kadar yüksekse su oraya tırmanırken o kadar yavaşlar ve uçtan o kadar yavaş çıkar.
+whyWrong: >-
+  Su tepeye çıkarken yavaşlamaz: hortumun kesiti her yerde aynıdır, hız da her yerde aynıdır. Tırmanışın
+  bedelini hız değil basınç öder; tepede basınç atmosferin altına iner. Çıkış hızını yalnızca yüzeyle
+  çıkış arasındaki düşü belirler.
+correct: Hortum dolu akarken tepe hızın hesabına girmez; yükseldikçe yalnızca tepedeki basıncı düşürür.
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bernoulli denklemi uygulamaları bölümü."
