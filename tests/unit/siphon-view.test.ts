@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Theme } from '@/components/sims/shared/canvas';
+import { BACKDROP, type Theme } from '@/components/sims/shared/canvas';
 import {
   BREAK_HALF,
+  HANDLE_R,
   WORLD,
+  breakTop,
   breakX,
   ceilingGap,
   computeLayout,
@@ -16,11 +18,12 @@ import {
   py,
 } from '@/components/sims/siphon/geometry';
 import { CEILING_CLEARANCE, collisions, obstacles, placeLabels, type LabelState } from '@/components/sims/siphon/labels';
-import { drawScene, type SceneState } from '@/components/sims/siphon/renderer';
-import { holePlace, stageLabel, summaryText } from '@/components/sims/siphon/text';
+import { ceilingSegments, drawScene, type SceneState } from '@/components/sims/siphon/renderer';
+import { stageLabel, summaryText } from '@/components/sims/siphon/text';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
-import { siphonRegion, siphonSim, siphonText } from '@/lib/sim/siphon.sim';
+import { holePlace, siphonRegion, siphonSim, siphonText } from '@/lib/sim/siphon.sim';
+import type { NumberParam } from '@/lib/sim/types';
 import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
@@ -203,6 +206,43 @@ describe('sifon sahnesinin geometrisi', () => {
     }
   });
 
+  it('tepe tutamacı kırmızı tavan çizgisini ve zikzak kesiği örtmez (her durum, dört genişlik)', () => {
+    const found: string[] = [];
+    for (const width of WIDTHS) {
+      const l = layoutAt(width);
+      const bx = breakX(l);
+      for (const { crest, drop } of STATES) {
+        const h = crestHandle(l, crest);
+        const ring = { left: h.x - HANDLE_R, right: h.x + HANDLE_R, top: h.y - HANDLE_R, bottom: h.y + HANDLE_R };
+        const hits = (b: { left: number; right: number; top: number; bottom: number }) =>
+          b.left < ring.right && b.right > ring.left && b.top < ring.bottom && b.bottom > ring.top;
+        // Çizilen kırmızı parçalar (çizgi kalınlığı 2 px) tutamacın dairesine değmez.
+        for (const line of redLines(draw(width, crest, drop).recording.shapes)) {
+          if (hits({ left: line.left, right: line.right, top: line.top - 1, bottom: line.bottom + 1 })) found.push(`${width} H ${crest} h ${drop}: kırmızı çizgi`);
+        }
+        if (hits({ left: bx - BREAK_HALF, right: bx + BREAK_HALF, top: breakTop(l), bottom: py(l, WORLD.tankBottom) + 6 })) {
+          found.push(`${width} H ${crest} h ${drop}: zikzak`);
+        }
+      }
+    }
+    expect(found.slice(0, 10)).toEqual([]);
+    // Kilitliyken tutamaç yok: çizgi kesilmez. Kesildiğinde iki parça kalır ve çizgi tutamacın iki yanında sürer.
+    const l = layoutAt(332);
+    const near = sceneOf(9, 1);
+    expect(ceilingSegments(l, { ...near, locked: true })).toHaveLength(1);
+    expect(Math.abs(crestHandle(l, 9).y - py(l, near.ceiling))).toBeLessThan(HANDLE_R);
+    expect(ceilingSegments(l, near)).toHaveLength(2);
+  });
+
+  it('delik çeperde akış yokken de açıktır (ekran okuyucu metni deliği söyler)', () => {
+    for (const drop of [-0.5, 0, 1]) {
+      const { l, recording } = draw(332, 2, drop);
+      const hole = recording.shapes.find((s) => s.kind === 'fillRect' && s.color === BACKDROP && s.left < holeX(l) && s.right > holeX(l));
+      expect(hole, `${drop}`).toBeDefined();
+      expect((hole!.top + hole!.bottom) / 2).toBeCloseTo(py(l, -drop), 6);
+    }
+  });
+
   it('zikzak kesik, h ölçü çubuğuna ve depodaki hortum koluna değmez (T6)', () => {
     for (const width of WIDTHS) {
       const l = layoutAt(width);
@@ -285,7 +325,7 @@ describe('sifon sahnesinin yazıları', () => {
         const label = placeLabels(l, s, dejavuMeasure).find((p) => p.id === 'drop')!;
         const x = breakX(l);
         const arm = px(l, WORLD.intakeX);
-        const crossesBreak = label.box.left < x + BREAK_HALF && label.box.right > x - BREAK_HALF && label.box.bottom > py(l, WORLD.rim) - 6;
+        const crossesBreak = label.box.left < x + BREAK_HALF && label.box.right > x - BREAK_HALF && label.box.bottom > breakTop(l);
         const crossesArm = label.box.left < arm + hoseWidth(l) / 2 && label.box.right > arm - hoseWidth(l) / 2 && label.box.top < py(l, WORLD.intakeZ);
         expect(crossesBreak || crossesArm, `${width} h ${drop}`).toBe(false);
       }
@@ -371,6 +411,17 @@ describe('sifon görünümünün ekran okuyucu metinleri (T26)', () => {
       expect(label, `${drop}`).not.toMatch(/[−-]\d/);
       expect(label).toContain(holePlace(drop));
     }
+  });
+
+  it('h kaydırıcısının değer metni de sözle: "yüzeyin 0,5 m üstünde", eksi işaret yok', () => {
+    const param = siphonSim.params.find((p) => p.id === 'drop') as NumberParam;
+    expect(param.valueText).toBeDefined();
+    for (const drop of DROPS) {
+      expect(param.valueText!(drop), `${drop}`).toBe(holePlace(drop));
+      expect(param.valueText!(drop)).not.toMatch(/[−-]\d/);
+    }
+    // Tepe kaydırıcısı işaretsizdir: sayı ve birim okunur.
+    expect((siphonSim.params.find((p) => p.id === 'crest') as NumberParam).valueText).toBeUndefined();
   });
 
   it('özet bölgeyi söyler; sınıra yakınken "tepe buhar basıncı sınırına yakın"', () => {

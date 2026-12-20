@@ -830,6 +830,8 @@ export const SIFON: ConceptFixture = {
         await slider(page, SIFON, 0).fill('2');
         await slider(page, SIFON, 1).fill('-0.5');
         await expect(page.locator('.alerts')).toContainText('Çıkış yüzeyden aşağıda değil');
+        // Ekran okuyucu eksi işaretli derinlik okumaz (T26): kaydırıcının değer metni sözle.
+        await expect(slider(page, SIFON, 1)).toHaveAttribute('aria-valuetext', 'yüzeyin 0,5\u202fm üstünde');
         await expect(sifonRow(page, 'Sifondan çıkış hızı')).toHaveText(/^\s*0,00\sm\/s\s*$/);
         await expect(sifonRow(page, 'Tepede mutlak basınç')).toHaveText(/^\s*—\s*$/);
         await expect(sifonRow(page, 'Tepede gösterge basıncı')).toHaveText(/^\s*—\s*$/);

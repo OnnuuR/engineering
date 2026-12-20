@@ -4,6 +4,7 @@ import {
   BREAK_HALF,
   HANDLE_R,
   WORLD,
+  breakTop,
   breakX,
   crestHandle,
   crestMid,
@@ -72,7 +73,7 @@ function boxOf(c: Candidate, width: number, size: number): Box {
   return { left, right: left + width, top: c.y - size * 0.62, bottom: c.y + size * 0.62 };
 }
 
-export const insideCanvas = (b: Box, l: Layout): boolean =>
+const insideCanvas = (b: Box, l: Layout): boolean =>
   b.left >= 1 && b.right <= l.width - 1 && b.top >= 1 && b.bottom <= l.height - 1;
 
 export interface Obstacle {
@@ -88,8 +89,9 @@ const appliesTo = (o: Obstacle, id: string) => (!o.only || o.only.includes(id)) 
 
 /**
  * Yazıların üstüne binmeyeceği her şey: tutamaçlar (kilit açıkken), tepe kıvrımı, dirsek ve ağız,
- * hortumun iki düşey kolu (depodaki kol dahil), zikzak kesik şeridi ve tavan çizgisi (±4 px; çizginin
- * kendi yazısı çizgiye yalnızca değmez). "akış yok" yazıları için deponun suyu da engeldir.
+ * hortumun iki düşey kolu (depodaki kol dahil), zikzak kesik şeridi, kesikli yüzey ve düzey çizgileri ve
+ * tavan çizgisi (±4 px; çizginin kendi yazısı çizgiye yalnızca değmez). "akış yok" yazıları için deponun
+ * suyu da engeldir.
  */
 export function obstacles(l: Layout, s: Pick<LabelState, 'crest' | 'drop' | 'locked' | 'ceiling' | 'region'>): Obstacle[] {
   const list: Obstacle[] = [];
@@ -115,8 +117,14 @@ export function obstacles(l: Layout, s: Pick<LabelState, 'crest' | 'drop' | 'loc
   const bx = breakX(l);
   list.push({
     name: 'zikzak kesik',
-    box: { left: bx - BREAK_HALF, right: bx + BREAK_HALF, top: py(l, WORLD.rim) - 6, bottom: py(l, WORLD.tankBottom) + 6 },
+    box: { left: bx - BREAK_HALF, right: bx + BREAK_HALF, top: breakTop(l), bottom: py(l, WORLD.tankBottom) + 6 },
   });
+  // Kesikli yüzey çizgisi (h ve H buradan ölçülür) ve delikle ağzı bağlayan kesikli düzey çizgisi.
+  const surface = py(l, 0);
+  list.push(
+    { name: 'yüzey çizgisi', box: { left: tankLeft(l), right: px(l, WORLD.rightRoom) - 4, top: surface - 1, bottom: surface + 1 } },
+    { name: 'düzey çizgisi', box: { left: tankLeft(l), right: px(l, WORLD.downX) - 6, top: outY - 1, bottom: outY + 1 } },
+  );
   if (hasCeiling(s.region)) {
     const y = py(l, s.ceiling);
     list.push(
@@ -259,17 +267,11 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
       { x: 3, y: py(l, WORLD.rim) - 30, align: 'left' },
     ], { bold: true, fallback: small });
   } else {
-    // Akış yok: yazı suyun üstüne binmez; deliğin solunda ve ağzın sağında.
-    put('noFlowHole', 'akış yok', 'warn', [
-      { x: hx - 8, y: holeY, align: 'right' },
-      { x: hx - 8, y: holeY - 14, align: 'right' },
-      { x: hx - 8, y: holeY + 14, align: 'right' },
-    ]);
-    put('noFlowSiphon', 'akış yok', 'warn', [
-      { x: nx + 6, y: holeY, align: 'left' },
-      { x: nx + 6, y: holeY - 14, align: 'left' },
-      { x: nx + 6, y: holeY + 14, align: 'left' },
-    ]);
+    // Akış yok: yazı suyun ve kesikli yüzey çizgisinin üstüne binmez; deliğin solunda ve ağzın sağında.
+    const beside = (x: number, align: Placed['align']): Candidate[] =>
+      [0, -14, 14, 22, -28].map((dy) => ({ x, y: holeY + dy, align }));
+    put('noFlowHole', 'akış yok', 'warn', beside(hx - 8, 'right'));
+    put('noFlowSiphon', 'akış yok', 'warn', beside(nx + 6, 'left'));
   }
   return placed;
 }

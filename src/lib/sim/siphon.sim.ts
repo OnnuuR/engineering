@@ -1,3 +1,4 @@
+import { formatNumber, joinValue } from '@/lib/format';
 import { P_ATM } from '@/lib/physics/constants';
 import { limitHeight, solveSiphon, type SiphonRegion } from '@/lib/physics/siphon';
 import { formatById } from './display';
@@ -63,6 +64,18 @@ function applyPatch(patch: SimParams, previous?: SimParams): SiphonParams {
   };
 }
 
+/**
+ * Çıkışın (ve deliğin) yüzeye göre yeri, sözle: "yüzeyin 1,0 m altında", "yüzey düzeyinde",
+ * "yüzeyin 0,5 m üstünde". Ekran okuyucu eksi işaretli derinlik okumaz (T26): tuvalin adı ve h
+ * kaydırıcısının değer metni bunu kullanır.
+ */
+export function holePlace(drop: number): string {
+  // Kaydırıcının adımında (0,1 m) sıfır, kayan noktanın kalıntısıyla da sıfırdır.
+  if (Math.abs(drop) < 1e-9) return 'yüzey düzeyinde';
+  const depth = joinValue({ value: formatNumber(Math.abs(drop), 1), unit: 'm' });
+  return `yüzeyin ${depth} ${drop > 0 ? 'altında' : 'üstünde'}`;
+}
+
 /** Su için tepe ile çıkış arasındaki en büyük uzaklık [m] (≈ 10,09 m). */
 export const SIPHON_LIMIT_HEIGHT = limitHeight();
 
@@ -85,6 +98,7 @@ export const siphonSim: SimDefinition = {
       unit: 'm',
       digits: 1,
       hint: 'Delik ve sifonun ucu aynı derinlikte. Eksi değer: yüzeyin üstünde.',
+      valueText: holePlace,
     },
   ],
   quantities: {

@@ -65,7 +65,7 @@ export const DIM_ALPHA = 0.2;
  */
 export const CASING = 'rgb(6 18 31 / 0.55)';
 /** Sahnenin zemin rengi (görünümün `.stage` kutusu); etiketlerin arkasındaki hale bu renktedir. */
-const BACKDROP = '#0c1324';
+export const BACKDROP = '#0c1324';
 
 export function readTheme(element: Element): Theme {
   const style = getComputedStyle(element);

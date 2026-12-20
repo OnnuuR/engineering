@@ -1,9 +1,12 @@
-import { FONT, haloText, withAlpha, type Measure, type Theme } from '../shared/canvas';
+import { BACKDROP, FONT, haloText, withAlpha, type Measure, type Theme } from '../shared/canvas';
 import {
   BREAK_HALF,
+  HANDLE_R,
   WORLD,
+  breakTop,
   breakX,
   ceilingGap,
+  crestHandle,
   crestMid,
   dropBarX,
   holeJetStart,
@@ -30,9 +33,6 @@ export interface SceneState extends LabelState {
   vHole: number;
   vSiphon: number;
 }
-
-/** Sahnenin zemin rengi (görünümün `.stage` kutusu); delik ve zikzak şeridi bu renkle açılır. */
-const BACKDROP = '#0c1324';
 
 function hosePath(ctx: CanvasRenderingContext2D, l: Layout, crest: number, drop: number): void {
   const xa = px(l, WORLD.intakeX);
@@ -69,10 +69,14 @@ function jet(ctx: CanvasRenderingContext2D, l: Layout, x0: number, z0: number, v
   ctx.restore();
 }
 
-/** Deponun "daha da geniş" olduğunu söyleyen kesik: suyun içinden geçen iki zikzak çizgi. */
+/**
+ * Deponun "daha da geniş" olduğunu söyleyen kesik: suyun içinden geçen iki zikzak çizgi. Şerit
+ * zemin rengiyle (`BACKDROP`) açılır; yüzeyin hemen üstünden başlar ki alçak tepede tepe tutamacı
+ * zikzağın ucunu örtmesin.
+ */
 function tankBreak(ctx: CanvasRenderingContext2D, l: Layout, theme: Theme): void {
   const xc = breakX(l);
-  const top = py(l, WORLD.rim) - 6;
+  const top = breakTop(l);
   const bottom = py(l, WORLD.tankBottom) + 6;
   const amp = 4;
   const step = 8;
@@ -97,19 +101,21 @@ function tankBreak(ctx: CanvasRenderingContext2D, l: Layout, theme: Theme): void
  * (yüzeyin (p_atm − p_v)/ρg − h üstünde) yatay kırmızı çizgi. Tepe ile çizgi arasındaki düşey
  * açıklık, tepedeki basıncın buhar basıncından payıdır (pay = ρg × açıklık); tepe kıvrımından
  * çizgiye kesikli bir okla gösterilir. Akış yokken hortum dolu değildir: çizgi de yoktur.
+ * Tepe tutamacı çizginin üstüne gelince çizgi tutamacın iki yanında kesilir: tutamaç çizgiyi örtmez,
+ * çizgi tutamacın arkasından geçer gibi okunur.
  */
 function drawCeiling(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme: Theme): void {
   if (!hasCeiling(s.region)) return;
   const y = py(l, s.ceiling);
-  const left = px(l, -l.tankWidth - WORLD.leftRoom);
-  const right = px(l, WORLD.rightRoom);
   ctx.save();
   ctx.strokeStyle = theme.bad;
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(left + 2, y);
-  ctx.lineTo(right - 2, y);
-  ctx.stroke();
+  for (const [from, to] of ceilingSegments(l, s)) {
+    ctx.beginPath();
+    ctx.moveTo(from, y);
+    ctx.lineTo(to, y);
+    ctx.stroke();
+  }
   const mid = crestMid(l, s.crest);
   const top = py(l, s.crest) - hoseWidth(l) / 2;
   if (ceilingGap(l, s.crest, s.ceiling) > hoseWidth(l) / 2 + 8) {
@@ -130,7 +136,22 @@ function drawCeiling(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, th
   ctx.restore();
 }
 
-export function toneColor(theme: Theme, tone: Tone): string {
+/**
+ * Tavan çizgisinin parçaları [x başı, x sonu] (px). Kilit açıkken tepe tutamacının dairesi çizgiye
+ * değiyorsa çizgi tutamacın çevresinde (yarıçap + 3 px) kesilir.
+ */
+export function ceilingSegments(l: Layout, s: Pick<SceneState, 'crest' | 'ceiling' | 'locked'>): Array<[number, number]> {
+  const left = px(l, -l.tankWidth - WORLD.leftRoom) + 2;
+  const right = px(l, WORLD.rightRoom) - 2;
+  const handle = crestHandle(l, s.crest);
+  if (s.locked || Math.abs(handle.y - py(l, s.ceiling)) > HANDLE_R + 2) return [[left, right]];
+  return [
+    [left, handle.x - HANDLE_R - 3],
+    [handle.x + HANDLE_R + 3, right],
+  ];
+}
+
+function toneColor(theme: Theme, tone: Tone): string {
   return { pale: theme.staticPale, dynamic: theme.dynamic, text: theme.text, muted: theme.muted, warn: theme.warn, bad: theme.bad }[
     tone
   ];
@@ -138,7 +159,7 @@ export function toneColor(theme: Theme, tone: Tone): string {
 
 const fontOf = (size: number, bold: boolean) => `${bold ? 'bold ' : ''}${size}px ${FONT}`;
 
-export function canvasMeasure(ctx: CanvasRenderingContext2D): Measure {
+function canvasMeasure(ctx: CanvasRenderingContext2D): Measure {
   return (text, size, weight) => {
     ctx.font = fontOf(size, weight >= 600);
     return ctx.measureText(text).width;
@@ -179,10 +200,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.lineTo(wr, py(l, WORLD.rim));
   ctx.stroke();
   tankBreak(ctx, l, theme);
-  if (s.drop > 0) {
-    ctx.fillStyle = BACKDROP;
-    ctx.fillRect(wl - 4, holeY - 3, 8, 6);
-  }
+  // Delik çeperde her zaman açıktır; akış yokken de (yüzeyin üstünde ya da düzeyinde) boş görünür.
+  ctx.fillStyle = BACKDROP;
+  ctx.fillRect(wl - 4, holeY - 3, 8, 6);
 
   drawCeiling(ctx, l, s, theme);
 

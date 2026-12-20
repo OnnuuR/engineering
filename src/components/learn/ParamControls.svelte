@@ -50,7 +50,8 @@
    */
   const settledText = new Map<string, string>();
   function valueText(param: ParamMeta): string {
-    const text = display(param);
+    const value = $simParams[param.id];
+    const text = param.kind === 'number' && param.valueText && typeof value === 'number' ? param.valueText(value) : display(param);
     if (demoRunning) return settledText.get(param.id) ?? text;
     settledText.set(param.id, text);
     return text;

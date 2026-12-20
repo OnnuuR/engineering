@@ -56,7 +56,7 @@ export interface SiphonResult {
   ceiling: number;
 }
 
-export const SIPHON_WATER = FLUIDS.water;
+const SIPHON_WATER = FLUIDS.water;
 /** Sınıra yakınlık payı: buhar basıncının üstünde ρg × bu yükseklikten az kaldıysa [m]. */
 export const NEAR_LIMIT_M = 1;
 
@@ -78,7 +78,8 @@ export function torricelliSpeed(drop: number, gravity = G): number {
 
 /**
  * Yatay çıkan jetin, deliğin y altındaki zemine düştüğü yatay uzaklık: x = V·t, y = ½gt²
- * ⇒ x = 2√(h·y). Delik yüzeyin h altında. Sahne çizmez; "Derinleş"teki türetimin sayısıdır.
+ * ⇒ x = 2√(h·y). Delik yüzeyin h altında. Sahne menzil çizmez; bu işlev "Derinleş"teki türetimin
+ * (x = 2√(h·y), en uzak delik h = y'de) kaynağıdır ve birim testi o iddiaları bununla sınar.
  */
 export function jetRange(drop: number, heightAboveFloor: number): number {
   if (!Number.isFinite(drop) || !Number.isFinite(heightAboveFloor) || heightAboveFloor < 0) {

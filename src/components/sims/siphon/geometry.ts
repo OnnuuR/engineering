@@ -107,7 +107,7 @@ export const dropBarX = (l: Layout): number => px(l, -l.tankWidth + 0.3);
 /** Zikzak kesiğin yarı genişliği [px]: iki zikzak ±4 px'te, genliği 4 px, artı zemin şeridi. */
 export const BREAK_HALF = 9;
 /** h yazısının ölçü çubuğunun sağında kapladığı en büyük yer [px]: 6 px boşluk ve "h = 2,5 m" (12 px, kalın). */
-export const DROP_LABEL_ROOM = 72;
+const DROP_LABEL_ROOM = 72;
 
 /**
  * Zikzak kesiğin ortası [px]. h yazısının ölçü çubuğunun sağındaki yeri ile depodaki hortum kolu
@@ -120,6 +120,9 @@ export function breakX(l: Layout): number {
   if (to - from >= 2 * BREAK_HALF + 2) return (from + to) / 2;
   return px(l, -l.tankWidth / 2);
 }
+
+/** Zikzak kesiğin üst ucu [px]: yüzeyin 6 px üstü (kesik suyun içinden geçer). */
+export const breakTop = (l: Layout): number => py(l, 0) - 6;
 
 /** Jetin, ağızdan çıktıktan t saniye sonraki noktası [px] (yatay atış, sürtünmesiz). */
 export function jetPoint(l: Layout, x0: number, z0: number, v: number, dir: 1 | -1, t: number): { x: number; y: number } {

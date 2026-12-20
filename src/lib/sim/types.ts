@@ -42,6 +42,12 @@ export interface NumberParam extends ParamBase {
   kind: 'number';
   unit: string;
   digits: number;
+  /**
+   * Kaydırıcının ekran okuyucuya söylenen değeri (`aria-valuetext`). Verilmezse biçimlenmiş sayı ve
+   * birim okunur. İşaretli bir değerin sözle okunması gerektiğinde kullanılır (ör. "yüzeyin 0,5 m
+   * üstünde"; "eksi 0,5 m derinlik" değil).
+   */
+  valueText?: (value: number) => string;
 }
 
 export interface ChoiceParam extends ParamBase {
