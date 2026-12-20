@@ -337,6 +337,8 @@ describe('Pitot göstergesi: yazılar', () => {
     expect(altitudeName('isa0')).toBe('deniz seviyesi');
     expect(altitudeName('isa6')).toBe('6 km');
     const label = plain(pitotLabel(open, input, result));
+    // Sondanın delikleri lejanttaki ve metindeki terimlerle: durma deliği (p₀), statik delikler (p)
+    expect(label).toContain('ucundaki durma deliği akışa bakar ve durma basıncını (p₀), yanındaki statik delikler statik basıncı (p) alır.');
     expect(label).toContain('Okunan fark 825 Pa, ibre 36,7 m/s gösteriyor.');
     expect(label).toContain('Gerçek hava hızı 50,0 m/s (6 km, ρ = 0,660 kg/m³)');
     expect(label).toContain('Pembe işaret ibrenin sağında: gösterge gerçek hızdan az yazıyor.');

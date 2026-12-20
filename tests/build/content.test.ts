@@ -1357,7 +1357,10 @@ describe('sayfaya özgü iddialar', () => {
     expect(body).not.toMatch(/\d/);
     expect(concept.body).not.toMatch(/<Canli id="(?:vIndicated|vLag|indicatedRatio|dyn1|rho)"/u);
     expect(body.toLocaleLowerCase('tr')).not.toMatch(/yüksekte|yanlış|küçü|düşük|(?<!\p{L})az(?!\p{L})|azal|fazla|seyrek|büyü/u);
+    // Delikler lejanttaki terimlerle; "durma deliği durma basıncını" tekrarı yok.
+    expect(body).not.toMatch(/durma deliği durma/u);
     for (const phrase of [
+      "Sondanın ucundaki durma deliği p₀'ı, yanındaki statik delikler p'yi alır;",
       'gösterge yalnızca farkı, ½ρV²\'yi okur',
       'Hız yazıları bu farkın deniz seviyesi standart havasıyla',
       'pembe işaret gerçek hava hızını',

@@ -345,8 +345,8 @@ export function pitotTexts(layout: Layout, scene: PitotScene, result: VenturiRes
  */
 export function pitotLabel(scene: PitotScene, input: VenturiInput, result: VenturiResult): string {
   const scenery =
-    'Hava akımında L biçimli Pitot-statik sonda: ucu akışa bakar ve durma basıncını (p₀), yanındaki delikler statik ' +
-    'basıncı (p) alır. Üstteki şerit gösterge yalnızca farkı okur; hız yazıları deniz seviyesi havası için basılmıştır. ';
+    'Hava akımında L biçimli Pitot-statik sonda: ucundaki durma deliği akışa bakar ve durma basıncını (p₀), yanındaki ' +
+    'statik delikler statik basıncı (p) alır. Üstteki şerit gösterge yalnızca farkı okur; hız yazıları deniz seviyesi havası için basılmıştır. ';
   if (scene.locked) return `${scenery}Okumalar tahminden sonra görünür.`;
   const where = altitudeName(scene.altitude);
   const relation =
