@@ -151,8 +151,11 @@ export function streamLayout(layout: Layout, g: PitotGeometry = pitotGeometry(la
   return { ...layout, centerY: g.axisY, maxRadius: (g.streamBottom - g.streamTop) / 2 / STREAM_FADE };
 }
 
-/** Okun ekseninden kılıfının dış kenarına en çok [px] (uç 8 px'te: 0,6 × 8 + 1,5) ve yazıyla arasında kalan boşluk. */
-const ARROW_HALF = 6.3;
+/**
+ * Okun ekseninden kılıfının dış kenarına en çok [px] (uç 8 px'te: 0,6 × 8 + 1,5) ve yazıyla arasında kalan boşluk.
+ * Çizimle karşılaştıran birim testi korur: her okun `arrowBox`'ı ve çizilen kılıfı bu payın içindedir.
+ */
+export const ARROW_HALF = 6.3;
 const ARROW_GAP = 3;
 
 /**

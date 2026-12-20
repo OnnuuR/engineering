@@ -55,6 +55,11 @@ const SPEED_SCALE = 1 / 9;
 /** Hız okunun en kısa boyu [px]; bunun altında ok seçilemez. */
 const ARROW_MIN_LENGTH = 4;
 const ARROW_MAX_HEAD = 8;
+/** Okun ucunun yarı genişliği, ucun boyunun bu katı; gövde de ucun bu kadar gerisinde biter. */
+const ARROW_HEAD_SPREAD = 0.6;
+/** Kılıfın çizgi kalınlıkları [px]: gövdede ve ucun çevresinde. Çizim ve `arrowBox` bunları kullanır. */
+const ARROW_SHAFT_CASING = 6;
+const ARROW_HEAD_CASING = 3;
 
 /**
  * Kesit numaralarının borunun alt duvarından uzaklığı [px]. Tutamaç alt duvardaysa (düz boruda
@@ -1271,10 +1276,15 @@ export function velocityArrows(
   });
 }
 
-/** Okun kılıfıyla birlikte kapladığı kutu. */
+/**
+ * Okun kılıfıyla birlikte kapladığı kutu; çizimle aynı sabitlerden. Dikeyde ucun yarı genişliğine
+ * ya da gövde kılıfının yarısına, hangisi büyükse, ucun kılıfının yarısı eklenir (çizimden biraz geniş).
+ */
 export function arrowBox(arrow: VelocityArrow): Box {
-  const half = Math.max(3, arrow.head * 0.6);
-  return { left: arrow.tail - 3, right: arrow.tip + 1.5, top: arrow.y - half - 1.5, bottom: arrow.y + half + 1.5 };
+  const shaft = ARROW_SHAFT_CASING / 2;
+  const rim = ARROW_HEAD_CASING / 2;
+  const half = Math.max(shaft, arrow.head * ARROW_HEAD_SPREAD) + rim;
+  return { left: arrow.tail - shaft, right: arrow.tip + rim, top: arrow.y - half, bottom: arrow.y + half };
 }
 
 /**
@@ -1294,10 +1304,10 @@ function drawVelocityArrows(
   const heads = new Path2D();
   for (const { tail, tip, y, head } of velocityArrows(layout, input, result, laneY)) {
     shafts.moveTo(tail, y);
-    shafts.lineTo(tip - head * 0.6, y);
+    shafts.lineTo(tip - head * ARROW_HEAD_SPREAD, y);
     heads.moveTo(tip, y);
-    heads.lineTo(tip - head, y - head * 0.6);
-    heads.lineTo(tip - head, y + head * 0.6);
+    heads.lineTo(tip - head, y - head * ARROW_HEAD_SPREAD);
+    heads.lineTo(tip - head, y + head * ARROW_HEAD_SPREAD);
     heads.closePath();
   }
 
@@ -1305,9 +1315,9 @@ function drawVelocityArrows(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = CASING;
-  ctx.lineWidth = 6;
+  ctx.lineWidth = ARROW_SHAFT_CASING;
   ctx.stroke(shafts);
-  ctx.lineWidth = 3;
+  ctx.lineWidth = ARROW_HEAD_CASING;
   ctx.stroke(heads);
   ctx.strokeStyle = theme.dynamic;
   ctx.fillStyle = theme.dynamic;

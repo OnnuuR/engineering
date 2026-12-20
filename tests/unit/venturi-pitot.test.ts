@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { overlaps, type Box } from '@/components/sims/shared/canvas';
+import { CASING, overlaps, type Box } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { computeLayout } from '@/components/sims/venturi/geometry';
 import {
+  ARROW_HALF,
   PITOT_SPEED_SCALE,
   altitudeName,
   arrowLane,
@@ -183,8 +184,8 @@ describe('Pitot göstergesi: ölçek, bölmeler, ibre ve işaret', () => {
       // Oklar sondanın kolunun ve durma deliğinin yazısının üstünde, akımın içinde (kılıflarıyla)
       const lane = arrowLane(stream, g);
       expect(lane).toBeLessThan(g.axisY - g.thick);
-      expect(lane + 6.3, `${width} px`).toBeLessThan(g.noseLabelY - g.small);
-      expect(lane - 6.3, `${width} px`).toBeGreaterThan(g.streamTop);
+      expect(lane + ARROW_HALF, `${width} px`).toBeLessThan(g.noseLabelY - g.small);
+      expect(lane - ARROW_HALF, `${width} px`).toBeGreaterThan(g.streamTop);
       // Sonda: uç akışa bakar (solda), statik delikler uçla dirsek arasında
       expect(g.noseX).toBeLessThan(g.holesX);
       expect(g.holesX).toBeLessThan(g.stemX);
@@ -436,6 +437,49 @@ describe('Pitot sahnesinin çizimi', () => {
       expect(shafts, `${width} px`).toHaveLength(1);
       expect(shafts[0]!.left).toBeCloseTo(Math.min(...arrows.map((a) => a.tail)), 9);
       expect(shafts[0]!.right).toBeCloseTo(Math.max(...arrows.map((a) => a.tip - a.head * 0.6)), 9);
+    }
+  });
+
+  it('okların çizilen kılıfı arrowBox kutusunun ve şeridin dikey payının (ARROW_HALF) içindedir', () => {
+    for (const width of CANVAS_WIDTHS) {
+      const layout = layoutOf(width);
+      const g = pitotGeometry(layout);
+      const stream = streamLayout(layout, g);
+      const lane = arrowLane(stream, g);
+      for (const { altitude, v1 } of [
+        { altitude: 'isa0', v1: 10 },
+        { altitude: 'isa0', v1: 80 },
+        { altitude: 'isa6', v1: 45 },
+        { altitude: 'isa6', v1: 80 },
+      ] as const) {
+        const at = `${width} px, ${altitude}, ${v1} m/s`;
+        const { input, result } = solve(altitude, v1);
+        const boxes = velocityArrows(stream, input, result, () => lane).map(arrowBox);
+        // Okların gövdesi ve ucu (kılıfı ve rengi): bütün köşeleri şeridin yakınında olan koyu ya da turuncu şekiller.
+        // Çizginin mürekkebi köşelerden kalınlığının yarısı kadar taşar (yuvarlak uç ve birleşim).
+        const ink = draw(width, altitude, v1, false, true)
+          .shapes.filter((s) => (s.color === CASING || s.color === THEME.dynamic) && s.points.every(([, y]) => Math.abs(y - lane) <= 10))
+          .map((s) => {
+            const box = extent(s.points);
+            const pad = s.kind === 'stroke' ? s.lineWidth / 2 : 0;
+            return { left: box.left - pad, right: box.right + pad, top: box.top - pad, bottom: box.bottom + pad };
+          });
+        // Kılıflı gövde, kılıflı uç, turuncu gövde ve turuncu uç
+        expect(ink, at).toHaveLength(4);
+        const drawn = { top: Math.min(...ink.map((b) => b.top)), bottom: Math.max(...ink.map((b) => b.bottom)) };
+        const left = Math.min(...ink.map((b) => b.left));
+        const right = Math.max(...ink.map((b) => b.right));
+        expect(drawn.top, at).toBeGreaterThanOrEqual(Math.min(...boxes.map((b) => b.top)) - 1e-9);
+        expect(drawn.bottom, at).toBeLessThanOrEqual(Math.max(...boxes.map((b) => b.bottom)) + 1e-9);
+        expect(left, at).toBeGreaterThanOrEqual(Math.min(...boxes.map((b) => b.left)) - 1e-9);
+        expect(right, at).toBeLessThanOrEqual(Math.max(...boxes.map((b) => b.right)) + 1e-9);
+        // Şeridi yerleştiren pay hem kutuyu hem çizimi kapsar
+        for (const box of boxes) {
+          expect(lane - box.top, at).toBeLessThanOrEqual(ARROW_HALF + 1e-9);
+          expect(box.bottom - lane, at).toBeLessThanOrEqual(ARROW_HALF + 1e-9);
+        }
+        expect(Math.max(lane - drawn.top, drawn.bottom - lane), at).toBeLessThanOrEqual(ARROW_HALF + 1e-9);
+      }
     }
   });
 });
