@@ -50,7 +50,7 @@ export interface ConceptForValidation {
     }[];
   };
   formulas: { id: string; depth: boolean }[];
-  applications: { id: string; preset?: string }[];
+  applications: { id: string; preset?: string; see?: string }[];
   misconceptions: Ref[];
   /** Sayfadaki bütün LaTeX kaynakları: formüller, türetim ve örnek adımları, MDX gövdesi */
   latex: string[];
@@ -472,6 +472,11 @@ export function validateConcept(
   }
   checkUnique('misconceptions', concept.misconceptions.map((m) => m.id), errors);
   checkUnique('applications', concept.applications.map((a) => a.id), errors);
+  for (const app of concept.applications) {
+    if (app.see === undefined) continue;
+    if (app.see === concept.canonical_id) errors.push(`applications.${app.id}: see kavramın kendisini gösteremez`);
+    else if (!ctx.knownConceptIds.has(app.see)) errors.push(`applications.${app.id}: see "${app.see}" taksonomide tanımlı değil`);
+  }
 
   // --- yayın kapıları
   if (concept.status === 'published' && concept.reviewedBy.length === 0) {

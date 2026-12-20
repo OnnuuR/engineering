@@ -278,6 +278,8 @@ const concepts = defineCollection({
           /** Bu olgu gerçekten bu kavramla mı açıklanır? */
           verdict: z.enum(['genuine', 'partial', 'misattributed']),
           preset: z.string().optional(),
+          /** Olguyu ayrıntısıyla anlatan başka bir kavram sayfası (`canonical_id`): kartta bağlantı olur. */
+          see: z.string().optional(),
         }),
       )
       .min(1)

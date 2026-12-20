@@ -34,7 +34,7 @@ interface Props {
   page: ConceptPage;
 }
 
-const { concept, cards, topic, course, discipline, misconceptions, requires, next, time } = Astro.props.page;
+const { concept, cards, topic, course, discipline, misconceptions, requires, next, seeAlso, time } = Astro.props.page;
 const data = concept.data;
 
 if (!data.sim) {
@@ -482,6 +482,7 @@ const jsonLd = JSON.stringify({
               data.applications.map((app) => {
                 const verdict = VERDICTS[app.verdict];
                 const preset = app.preset ? presetValues.get(app.preset) : undefined;
+                const see = app.see ? seeAlso[app.see] : undefined;
                 return (
                   <li>
                     <div class="card application" id={`uygulama-${app.id}`} data-application={app.id}>
@@ -491,6 +492,12 @@ const jsonLd = JSON.stringify({
                       </p>
                       <h3>{app.title}</h3>
                       <p class="muted">{app.description}</p>
+                      {/* Olguyu ayrıntısıyla anlatan sayfa: yazılmışsa bağlantı, yazılmamışsa "yakında". */}
+                      {see && (
+                        <p class="small see">
+                          {see.url ? <a href={see.url}>Ayrıntısı: {see.title}</a> : <span>Ayrıntısı: {see.title} (yakında)</span>}
+                        </p>
+                      )}
                       {/* Kartların düğmeleri aynı görünür metni taşır; erişilebilir ad, düğme listesinde
                           ayırt edilebilsin diye kartın başlığını da söyler (görünür metinle başlar). Düğme
                           yerinde ve kapalı çizilir, sayfa betiği bağlayınca açılır; JavaScript yoksa gizlidir. */}

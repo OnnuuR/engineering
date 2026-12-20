@@ -401,6 +401,14 @@ describe('validateConcept', () => {
     expect(errorsOf({ ...base, applications: [{ id: 'karburator', preset: 'yok' }] }).join('\n')).toContain(
       'preset "yok" tanımlı değil',
     );
+    // Kartın bağlandığı kavram taksonomide olmalı ve sayfanın kendisi olamaz.
+    expect(errorsOf({ ...base, applications: [{ id: 'karburator', see: 'me.yok' }] })).toContain(
+      'applications.karburator: see "me.yok" taksonomide tanımlı değil',
+    );
+    expect(errorsOf({ ...base, applications: [{ id: 'karburator', see: base.canonical_id }] })).toContain(
+      'applications.karburator: see kavramın kendisini gösteremez',
+    );
+    expect(errorsOf({ ...base, applications: [{ id: 'karburator', see: 'me.fluid-mechanics.kinematics.continuity' }] })).toEqual([]);
   });
 
   it('bayraklar (doğru/yanlış) metinde canlı değer ya da sayısal cevap olamaz', () => {

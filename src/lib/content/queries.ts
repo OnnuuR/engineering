@@ -234,6 +234,8 @@ export interface ConceptPage {
   misconceptions: Misconception[];
   requires: Array<ConceptListing & { topicUrl: string }>;
   next: ConceptListing | null;
+  /** Gerçek dünya kartlarının bağlandığı kavramlar (`applications[].see`), kimlikleriyle */
+  seeAlso: Record<string, ConceptListing>;
   /** Sayfanın hesaplanan süresi (çekirdek ve derinleş) */
   time: ReadingTime;
 }
@@ -326,6 +328,12 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
         return listing ? [listing] : [];
       }),
       next: position >= 0 ? (listings[position + 1] ?? null) : null,
+      seeAlso: Object.fromEntries(
+        concept.data.applications.flatMap((app) => {
+          const listing = app.see ? index.get(app.see) : undefined;
+          return listing ? [[listing.canonicalId, listing] as const] : [];
+        }),
+      ),
       time,
     });
   }

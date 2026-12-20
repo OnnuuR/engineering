@@ -288,9 +288,12 @@ describe('sayfaya özgü metinler', () => {
     // "akışın yarattığı akım çizgisi" diye okunmasın: yaratılan şey basınç farkıdır.
     const paper = html.all('.application').filter((card) => textOf(card).includes('Üflenen kâğıt şeridi'));
     expect(paper).toHaveLength(1);
-    expect(squash(textOf(paper[0]!))).toContain(
-      'eğri yüzeyi izleyen akışın (Coanda etkisi) akım çizgilerine dik yönde yarattığı basınç farkıdır.',
-    );
+    expect(squash(textOf(paper[0]!))).toContain('eğri yüzeyi izleyen akışın akım çizgilerine dik yönde yarattığı basınç farkıdır.');
+    // "Coanda etkisi" adı basınç farkına verilmez (eğri akım çizgileri sayfasında yüzeyi izleme eğiliminin adıdır);
+    // kart o sayfaya bağlanır.
+    expect(html.all('p.muted', paper[0]).map(textOf).join(' ')).not.toContain('Coanda');
+    const see = html.all('a', paper[0]).map((link) => [squash(textOf(link)), attr(link, 'href')]);
+    expect(see).toEqual([['Ayrıntısı: Eğri Akım Çizgileri ve Coanda Etkisi', '/makine/akiskanlar-mekanigi/bernoulli/egri-akim-cizgileri/']]);
   });
 
   it('Bernoulli: akılda kalacak veriler: ölçek cümlesi debi koşulunu, liste geçerlilik sınırını içerir', () => {
