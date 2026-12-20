@@ -256,6 +256,9 @@
       const count = particleCount(layout.width);
       particles ??= new ParticleField(count);
       particles.resize(count);
+      // Pitot sayfasının hava hızları (10-80 m/s) kendi ölçeğiyle akar; çizimdeki ölçek `drawPitotScene`
+      // içindedir. Bu satır yalnızca hareketin hızını belirler, hiçbir okumayı değiştirmez; bileşen testi
+      // altyapısı olmadığından görünüme geçişi testle değil bu notla korunur.
       if (animate) particles.advance(dt, input, pitot ? PITOT_SPEED_SCALE : undefined);
       drawScene(ctx, {
         layout,
