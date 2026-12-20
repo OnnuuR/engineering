@@ -114,7 +114,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
       ctx.lineTo(xEarly, y + 6);
       ctx.stroke();
     }
-    // Taşıma oku (sabit ölçek), çeyrek veterden.
+    // Taşıma oku (sabit ölçek), çeyrek veterin hizasında kanadın taşıma yanındaki yüzeyinden.
     if (g.arrow) {
       const { x, y0, y1 } = g.arrow;
       const d = Math.sign(y1 - y0);

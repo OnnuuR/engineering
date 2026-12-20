@@ -8,6 +8,7 @@ import {
   LOCKED_AGE,
   computeLayout,
   flowFor,
+  insideWing,
   px,
   sceneGeometry,
   travelStartAge,
@@ -110,14 +111,41 @@ describe('kanat sahnesinin ölçeği', () => {
           expect([shafts, heads], `${w} ${profile} ${alpha}`).toEqual([[], []]);
           continue;
         }
-        // Gövdenin başı çeyrek veterde; ucun tepesi (dolu üçgenin ilk köşesi) taşımayla orantılı uzaklıkta.
+        // Gövdenin başı çeyrek veterin hizasında, kanadın taşıma yanındaki yüzeyinde; ucun tepesi (dolu üçgenin
+        // ilk köşesi) taşımayla orantılı uzaklıkta.
         const [x0, y0] = shafts[0]!.points[0]!;
         const [x1, y1] = heads[0]!.points[0]!;
+        const { geometry } = scene(w, profile, alpha);
+        expect(x0).toBeCloseTo(geometry.quarter[0], 9);
         expect(x1).toBeCloseTo(x0, 9);
+        expect(y0, `${w} ${profile} ${alpha}`).toBeCloseTo(lift > 0 ? geometry.quarterTop : geometry.quarterBottom, 9);
         expect(y0 - y1, `${w} ${profile} ${alpha}`).toBeCloseTo((lift / LIFT_FULL) * LIFT_LEN * l.scale, 6);
       }
     }
     expect(LIFT_FULL).toBeGreaterThan(airfoilSim.solve({ profile: 'cambered', alpha: 10 }).lift as number);
+  });
+
+  it('taşıma oku kanadın gövdesinin dışında: gövdesinin noktaları ve ucunun üç köşesi kanadın içinde değil (63 durum, küçük taşıma dahil)', () => {
+    const inside: string[] = [];
+    for (const w of WIDTHS) {
+      for (const { profile, alpha } of STATES) {
+        const { recording, geometry, q } = draw(w, profile, alpha);
+        // Okun yönü (y, px): taşıma yukarıyken −1. Yüzeye oturan noktalar (gövdenin başı, kısa okta ucun tabanı)
+        // ana hattın üstündedir; onlar 2 px dışarı kaydırılarak sınanır (ana hattın çizgisi 1,5 px).
+        const away = (q.lift as number) > 0 ? -1 : 1;
+        const marks = recording.shapes.filter((s) => s.color === THEME.mark);
+        for (const shape of marks) {
+          const pts = shape.points;
+          const samples =
+            shape.kind === 'stroke'
+              ? Array.from({ length: 11 }, (_, i) => [pts[0]![0], pts[0]![1] + ((pts[1]![1] - pts[0]![1]) * i) / 10] as const)
+              : pts;
+          for (const [x, y] of samples)
+            if (insideWing(geometry, x, y + 2 * away)) inside.push(`${w} ${profile} ${alpha}: ${shape.kind} (${x.toFixed(1)}, ${y.toFixed(1)})`);
+        }
+      }
+    }
+    expect(inside.slice(0, 10)).toEqual([]);
   });
 
   it('ayraç boyu varış farkıyla orantılı: ayraç ≈ V∞·Δt (yüzeye 4 mm yakın zerreler), yönü farkın işaretiyle aynı', () => {
@@ -262,6 +290,21 @@ describe('kanat sahnesinin yazıları', () => {
             if (lift.box.bottom > geometry.quarterTop || lift.box.bottom < geometry.quarterTop - 40) found.push(`${tag}: L′ çeyrek veterin üstünde değil`);
             if (lift.box.left > qx + 12 || lift.box.right < qx - 12) found.push(`${tag}: L′ çeyrek veterin hizasında değil`);
           }
+        }
+    expect(found.slice(0, 20)).toEqual([]);
+  });
+
+  it('eşit geçiş yazısı L′ yazısına bağlı: yatayda L′ yazısıyla örtüşür, dikeyde en çok 30 px ötede (kenara kopmaz)', () => {
+    const found: string[] = [];
+    for (const width of WIDTHS)
+      for (const { profile, alpha } of STATES)
+        for (const [font, measure] of MEASURES) {
+          const { labels } = scene(width, profile, alpha, false, measure);
+          const lift = labels.find((p) => p.id === 'lift')!.box;
+          const et = labels.find((p) => p.id === 'et')!.box;
+          const tag = `${width} ${profile} ${alpha} ${font}`;
+          if (et.right < lift.left || et.left > lift.right) found.push(`${tag}: yatayda kopuk`);
+          if (Math.max(et.top - lift.bottom, lift.top - et.bottom) > 30) found.push(`${tag}: dikeyde uzak`);
         }
     expect(found.slice(0, 20)).toEqual([]);
   });

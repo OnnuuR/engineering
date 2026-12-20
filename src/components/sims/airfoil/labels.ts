@@ -1,5 +1,5 @@
 import { overlaps, type Box, type Measure } from '../shared/canvas';
-import { keyShapes, type Layout, type SceneGeometry } from './geometry';
+import { boxInWing, keyShapes, type Layout, type SceneGeometry } from './geometry';
 import type { SceneTexts } from './text';
 
 /**
@@ -10,7 +10,8 @@ import type { SceneTexts } from './text';
  * - Ayraç yazısı önce ayracın altında ve ortasında denenir; adaylar ayraca uzaklıklarına göre sıralanır.
  * - L′ yazısı okun ucunun yanında (ok yoksa çeyrek veterin hemen üstünde); eşit geçiş yazısı her
  *   durumda L′ yazısının kanattan uzak yanında (taşıma yukarıyken üstünde, aşağıyken altında).
- * - Hiçbir yazı kanada, görünür dumana, oka, ayraca, öbür yazılara ve tuval kenarına değmez.
+ * - Hiçbir yazı kanada (ana hattına ya da gövdesinin içine), görünür dumana, oka, ayraca, öbür yazılara
+ *   ve tuval kenarına değmez.
  * Kilitliyken hiçbir yazı yoktur: varış sırası ve sayılar (kapının cevabı) çizilmez.
  */
 export interface LabelState extends SceneTexts {
@@ -77,7 +78,11 @@ export function placeLabels(l: Layout, g: SceneGeometry, s: LabelState, measure:
   const shapes = keyShapes(g).map(([, b]) => b);
   const fit = (c: Candidate) => boxOf(c, size, lineHeight, measure);
   const free = (b: Box, others: readonly Box[] = []) =>
-    inside(b, l) && !shapes.some((o) => overlaps(b, o, 2)) && !placed.some((p) => overlaps(b, p.box, 3)) && !others.some((o) => overlaps(b, o, 1));
+    inside(b, l) &&
+    !boxInWing(g, b) &&
+    !shapes.some((o) => overlaps(b, o, 2)) &&
+    !placed.some((p) => overlaps(b, p.box, 3)) &&
+    !others.some((o) => overlaps(b, o, 1));
   const place = (id: Placed['id'], c: Candidate, tone: Tone): Placed => {
     const p: Placed = { id, lines: c.lines, x: c.x, y: c.y, align: c.align, size, lineHeight, tone, box: fit(c) };
     placed.push(p);
@@ -150,13 +155,12 @@ export function placeLabels(l: Layout, g: SceneGeometry, s: LabelState, measure:
       const n = lines.length;
       for (let k = 0; k <= 6; k++) {
         const y = away < 0 ? lb.top - 2 - size * 0.62 - (n - 1) * lineHeight - k * 4 : lb.bottom + 2 + size * 0.62 + k * 4;
+        // Yalnızca L′ yazısına bağlı adaylar: eşit geçiş yazısı L′ yazısından kopup tuvalin kenarına gitmez.
         const xs: Array<readonly [number, Candidate['align']]> = [
           [lc.x, lc.align],
           [lb.left, 'left'],
           [lb.right, 'right'],
           [(lb.left + lb.right) / 2, 'center'],
-          [EDGE + 4, 'left'],
-          [l.width - EDGE - 4, 'right'],
         ];
         for (const [i, [x, align]] of xs.entries()) scored.push({ c: { x, y, align, lines }, cost: k * 4 + v * 10 + i * 3 });
       }
@@ -181,7 +185,7 @@ export function placeLabels(l: Layout, g: SceneGeometry, s: LabelState, measure:
   return placed;
 }
 
-/** Yerleşmiş yazıların çakışmaları (test ve denetim için): tuval kenarı, öbür yazılar, kanat, duman, ok, ayraç. */
+/** Yerleşmiş yazıların çakışmaları (test ve denetim için): tuval kenarı, öbür yazılar, kanat (ana hat ve gövde), duman, ok, ayraç. */
 export function collisions(l: Layout, g: SceneGeometry, labels: readonly Placed[]): string[] {
   const found: string[] = [];
   const shapes = keyShapes(g);
@@ -190,6 +194,7 @@ export function collisions(l: Layout, g: SceneGeometry, labels: readonly Placed[
     for (const b of labels.slice(i + 1)) if (overlaps(a.box, b.box, 0)) found.push(`${a.id} × ${b.id}`);
     const hit = new Set(shapes.filter(([, box]) => overlaps(a.box, box, 0)).map(([name]) => name));
     for (const name of hit) found.push(`${a.id} × ${name}`);
+    if (boxInWing(g, a.box)) found.push(`${a.id} kanadın içinde`);
   }
   return found;
 }

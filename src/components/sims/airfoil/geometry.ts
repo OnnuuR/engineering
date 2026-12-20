@@ -163,9 +163,10 @@ export interface Bracket {
 
 export interface SceneGeometry {
   wing: [number, number][];
-  /** Çeyrek veter noktası [px] (ok buradan çıkar) ve orada kanadın üst yüzeyinin y'si */
+  /** Çeyrek veter noktası [px] ve orada kanadın üst ve alt yüzeyinin y'si (ok taşıma yanındaki yüzeyden çıkar) */
   quarter: [number, number];
   quarterTop: number;
+  quarterBottom: number;
   pulses: Pulse[];
   lines: [number, number][][];
   arrow: Arrow | null;
@@ -215,12 +216,17 @@ export function sceneGeometry(l: Layout, input: SceneInput): SceneGeometry {
   const wing = f.outline(240).map(([x, y]) => px(l, x, y));
   const a = (input.alpha * Math.PI) / 180;
   const quarter = px(l, 0.25 * Math.cos(a), -0.25 * Math.sin(a));
-  // Üst yüzeyin çeyrek veterdeki y'si: ana hattın o x'ten geçen parçalarının en üstü.
+  // Üst ve alt yüzeyin çeyrek veterdeki y'si: ana hattın o x'ten geçen parçalarının en üstü ve en altı.
   let quarterTop = quarter[1];
+  let quarterBottom = quarter[1];
   for (let i = 1; i < wing.length; i++) {
     const [x0, y0] = wing[i - 1]!;
     const [x1, y1] = wing[i]!;
-    if ((x0 - quarter[0]) * (x1 - quarter[0]) <= 0 && x0 !== x1) quarterTop = Math.min(quarterTop, y0 + ((y1 - y0) * (quarter[0] - x0)) / (x1 - x0));
+    if ((x0 - quarter[0]) * (x1 - quarter[0]) <= 0 && x0 !== x1) {
+      const y = y0 + ((y1 - y0) * (quarter[0] - x0)) / (x1 - x0);
+      quarterTop = Math.min(quarterTop, y);
+      quarterBottom = Math.max(quarterBottom, y);
+    }
   }
   const hero = s.heroStep * s.dt;
   const age = input.locked ? LOCKED_AGE : Math.min(hero, input.age ?? hero);
@@ -233,8 +239,11 @@ export function sceneGeometry(l: Layout, input: SceneInput): SceneGeometry {
   let arrow: Arrow | null = null;
   let bracket: Bracket | null = null;
   if (!input.locked) {
+    // Ok çeyrek veterin hizasında, kanadın taşıma yanındaki yüzeyinden çıkar: küçük taşımada da gövdenin
+    // dışında görünür. Boyu yine taşımayla orantılı (sıfırı yüzeyde).
     const len = liftArrowLength(l, input.lift);
-    if (Math.abs(len) >= 1) arrow = { x: quarter[0], y0: quarter[1], y1: quarter[1] - len };
+    const base = len > 0 ? quarterTop : quarterBottom;
+    if (Math.abs(len) >= 1) arrow = { x: quarter[0], y0: base, y1: base - len };
     if (step >= s.heroStep) {
       const row = s.positions[s.heroStep]!;
       const pu = row[s.iUpper]!;
@@ -248,6 +257,7 @@ export function sceneGeometry(l: Layout, input: SceneInput): SceneGeometry {
     wing,
     quarter,
     quarterTop,
+    quarterBottom,
     pulses,
     lines: lines.map((path) => path.map(([x, y]) => px(l, x, y))),
     arrow,
@@ -296,3 +306,28 @@ export function keyShapes(g: SceneGeometry): Named[] {
   }
   return out;
 }
+
+/** Nokta kanadın içinde mi (çift-tek kuralı, ana hattın çokgeniyle). */
+export function insideWing(g: SceneGeometry, x: number, y: number): boolean {
+  let inside = false;
+  const w = g.wing;
+  for (let i = 0, j = w.length - 1; i < w.length; j = i++) {
+    const [xi, yi] = w[i]!;
+    const [xj, yj] = w[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Kutu kanadın gövdesine biniyor mu: köşelerinden ya da ortasından biri kanadın içinde. Ana hattı kesen
+ * kutuyu `keyShapes`in kanat parçaları yakalar; bu denetim tamamen içeride kalan kutuyu da yakalar.
+ */
+export const boxInWing = (g: SceneGeometry, b: Box): boolean =>
+  [
+    [b.left, b.top],
+    [b.right, b.top],
+    [b.left, b.bottom],
+    [b.right, b.bottom],
+    [(b.left + b.right) / 2, (b.top + b.bottom) / 2],
+  ].some(([x, y]) => insideWing(g, x!, y!));
