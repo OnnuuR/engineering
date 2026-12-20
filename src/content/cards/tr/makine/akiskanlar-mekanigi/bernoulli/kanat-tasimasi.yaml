@@ -4,7 +4,7 @@ sticky:
     text: "Taşıyan kanat havayı saptırır; taşıma saptırmanın ters yönündedir. Aynı kuvvet, yüzeydeki basınçların toplamıdır."
   - id: s2
     kind: scaling
-    text: "Taşıma varken duman çizgisi kanatta kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner."
+    text: "Duman çizgisi kanatta kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner."
   - id: s3
     kind: magnitude
     text: "Eşit geçiş süresi diye bir yasa yoktur: yol farkından hesaplanan taşıma kamburlu kanatta 4°'de modelinkinin yüzde 3'ü kadardır; simetrik kanatta sıfırdır, oysa simetrik kanat hücum açısıyla taşır."
@@ -21,39 +21,39 @@ flashcards:
 quiz:
   - id: q1
     type: choice
-    # İki durum karşılaştırılır (W34b): düz uçuş ve sırtüstü uçuş. Kuramın yönü ile gerçek taşımanın yönü ayrılır.
+    # Yeni bir kanat (W34b): simülasyonun kendi kolu değil. Kuramın sayıca yetersizliği; sayılar soru metninden.
     prompt: >-
-      Kamburlu kanatlı bir uçak önce düz, sonra sırtüstü uçuyor. Sırtüstüyken kanadın uzun yolu altta;
-      pilot burnu kaldırdığı için kanat yine yukarı taşıyor. Eşit geçiş kuramı sırtüstü uçuşta taşıma
-      için ne der?
+      Bir kanadın üst yolu alt yolundan %2 uzun; kanat 0,5 taşıma katsayısıyla uçuyor. Eşit geçiş
+      kuramının verdiği taşıma, bu taşımanın ne kadarıdır?
     options:
-      - { id: a, label: Aşağı yönde taşıma }
-      - { id: b, label: Düz uçuştakinden büyük yukarı taşıma }
-      - { id: c, label: Sıfır taşıma }
+      - { id: a, label: Onda birinden azı }
+      - { id: b, label: Yarısına yakın bir kısmı }
+      - { id: c, label: Tamamı }
     correct: a
     misconception: equal-transit-time
-    explanation: "Kurama göre uzun yoldaki hava hızlıdır; uzun yol altta olunca basınç altta düşer ve kuram 17 N/m aşağı der. Oysa kanat yukarı taşır: taşımanın yönünü yol farkı değil, havanın saptırıldığı yön belirler."
+    explanation: "Kurama göre üstteki hava %2 hızlıdır; Bernoulli ile cₗ = 1,02² − 1 ≈ 0,04 eder, 0,5'in onda birinden azı (yaklaşık %8). Taşımanın geri kalanını yol farkı değil, havanın saptırılması verir."
   - id: q2
     type: choice
     prompt: >-
       Biri "Kanadı Bernoulli değil Newton açıklar: kanat havayı aşağı iter" diyor. Hangisi doğru?
     options:
       - { id: a, label: "Newton haklı; Bernoulli geçersiz" }
-      - { id: b, label: "İkisi aynı akışı anlatır" }
+      - { id: b, label: "İkisi de geçerli" }
       - { id: c, label: "Bernoulli haklı; Newton geçersiz" }
     correct: b
     misconception: bernoulli-vs-newton
     explanation: "Taşıma yukarıyken havayı aşağı saptıran basınç alanı, üst yüzeyde alttakinden düşük basınç demektir. Yüzey basınçlarının toplamı da saptırılan havanın tepkisi de aynı taşımadır."
   - id: q3
     type: choice
+    # Yeni bir durum (W34b): kanadın üst yüzeyinde basıncın yeniden arttığı bölge; hızlanmanın yönünü basınç farkı verir.
     prompt: >-
-      Kanadın üzerine yaklaşan hava hızlanırken basıncı düşüyor. Bir hava parçasını hızlandıran kuvveti ne
-      sağlar?
+      Kamburlu bir kanat yukarı taşırken üst yüzeyindeki basınç, en düşük değerinden sonra firar
+      kenarına doğru yeniden artıyor. Bu bölgede yüzey boyunca giden bir hava parçasının hızı ne olur?
     options:
-      - { id: a, label: "Önündeki basıncın düşük olması" }
-      - { id: b, label: "Yolu aynı sürede bitirme zorunluluğu" }
-      - { id: c, label: "Hızın kendisi: hız basıncı düşürür" }
+      - { id: a, label: "Azalır" }
+      - { id: b, label: "Artar: uzun yolu yetiştirmeli" }
+      - { id: c, label: "Değişmez: basıncı hız belirler" }
     correct: a
     misconception: velocity-causes-low-pressure
-    explanation: "Newton'un ikinci yasası: hava parçası ancak net bir kuvvetle hızlanır; akışkanda bu kuvveti arkadaki yüksek, öndeki düşük basınç verir."
+    explanation: "Basıncın arttığı bölgede parçanın önündeki basınç arkasındakinden yüksektir: net kuvvet onu frenler ve hızı azalır. Hızı değiştiren, basınç farkıdır."
 selfExplainPrompt: Kopukluğun yönü neden taşımanın yönüyle birlikte değişiyor? Kendi kelimelerinle yaz.

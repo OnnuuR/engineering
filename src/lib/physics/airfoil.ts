@@ -203,6 +203,21 @@ export function peakSpeedRatio(id: ProfileId, alphaDeg: number, samples = 7200):
 export const peakMach = (id: ProfileId, alphaDeg: number): number => (peakSpeedRatio(id, alphaDeg) * SPEED) / AIR.soundSpeed;
 
 /**
+ * Üst yüzey boyunca hız / V, hücum kenarından firar kenarına: her örnekte veter boyunca konum (x/c, hücum
+ * kenarından) ve hız. Firar kenarının kendisi (0/0 limiti) örneklenmez.
+ */
+export function upperSurfaceSpeeds(id: ProfileId, alphaDeg: number, samples = 400): Array<{ x: number; speed: number }> {
+  const g = geometry(id);
+  const out: Array<{ x: number; speed: number }> = [];
+  for (let k = 0; k < samples; k++) {
+    const th = g.thetaLe + ((-g.beta - g.thetaLe) * k) / samples;
+    const { z, speed } = surfaceSample(g, rad(alphaDeg), th);
+    out.push({ x: (z[0] - g.xLe) / g.chordRaw, speed });
+  }
+  return out;
+}
+
+/**
  * Üst ve alt yüzeyin uzunluğu (veter birimi): firar kenarından (θ = −β) hücum kenarına iki yandan,
  * yay uzunluğu öğesi |dz/dζ|·a·dθ'nın Simpson integraliyle. Yüzey düzgün olduğundan küçük `n` de
  * aynı sonuca yakınsar.

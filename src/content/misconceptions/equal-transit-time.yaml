@@ -1,11 +1,11 @@
 title: Eşit geçiş süresi
 claim: >-
-  Kanadın üstünden giden hava, alttan gidenle aynı anda arka kenara varmak
+  Kanadın üstünden giden hava, alttan gidenle aynı anda firar kenarına varmak
   zorundadır; üst yol daha uzun olduğu için hızlanır ve basıncı düşer.
 whyWrong: >-
-  Böyle bir zorunluluk yoktur: kesikli duman kullanılan rüzgâr tüneli
-  deneylerinde taşıyan bir kanadın iki yanından geçen hava arka kenarda
-  buluşmaz. Yol farkına dayanan hesap gerçek taşımanın çok küçük bir kısmını
+  Böyle bir zorunluluk yoktur: kesikli duman çizgileri kullanılan rüzgâr
+  tüneli deneylerinde taşıyan bir kanadın iki yanından geçen hava firar
+  kenarında buluşmaz. Yol farkına dayanan hesap gerçek taşımanın çok küçük bir kısmını
   verir; simetrik kanatların ve sırtüstü uçan bir uçağın nasıl taşıma
   ürettiğini de açıklayamaz.
 correct: >-

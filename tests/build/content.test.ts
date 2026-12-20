@@ -31,6 +31,7 @@ import {
   streamlines as airfoilStreamlines,
   surfaceArrivalGap as airfoilSurfaceGap,
   thicknessRatio as airfoilThickness,
+  upperSurfaceSpeeds as airfoilUpperSurface,
   type ProfileId,
 } from '@/lib/physics/airfoil';
 import { readoutRows as airfoilReadoutRows } from '@/components/sims/airfoil/text';
@@ -2732,7 +2733,7 @@ describe('sayfaya özgü iddialar', () => {
       const table: ReadonlyArray<[string, Check]> = [
         // Açılış: gözlem ve soru.
         ['Rüzgâr tünelinde kanadın önüne, akışa dik bir duman çizgisi bırakılıyor.', sabit],
-        ['Çizgi kanadın burnunda ikiye ayrılıyor: bir parçası kanadın üzerinden, öbürü altından geçiyor.', sabit],
+        ['Çizgi kanadın burnunda (hücum kenarında) ikiye ayrılıyor: bir parçası kanadın üzerinden, öbürü altından geçiyor.', sabit],
         ['Firar kenarında ne olur?', sabit],
         // Kapı
         ["Kamburlu bir kanat 30 m/s'lik hava akımında, 4° hücum açısıyla taşıma kuvveti (günlük dilde kaldırma) üretiyor.", sabit],
@@ -2744,7 +2745,7 @@ describe('sayfaya özgü iddialar', () => {
         ['Üst yol daha uzun ama üstteki hava daha hızlıdır: 11,5 ms önce varır.', (p, q) => gateUpperLonger(p, q) && gateUpperFirst(p, q)],
         ['Taşıma aşağı dönünce sıra tersine döner.', reversed],
         // Gövde
-        ['Kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve basınç kıvrımın dışına doğru artar.', sabit],
+        ['Taşıyan kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve basınç kıvrımın dışına doğru artar.', deflects],
         [
           'Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür.',
           (p, q) => upLowPressure(p, q) && deflects(p, q),
@@ -2771,7 +2772,7 @@ describe('sayfaya özgü iddialar', () => {
         ['Taşıyan kanat havayı saptırır; taşıma saptırmanın ters yönündedir.', deflects],
         ['Aynı kuvvet, yüzeydeki basınçların toplamıdır.', pressureSum],
         [
-          'Taşıma varken duman çizgisi kanatta kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner.',
+          'Duman çizgisi kanatta kopar ve bir daha birleşmez; kopukluk taşımayla birlikte büyür, taşıma sıfırken neredeyse kapanır, taşıma aşağı dönünce ters döner.',
           (p, q) => opens(p, q) && grows(p, q) && closes(p, q) && reversed(p, q),
         ],
         [
@@ -2926,25 +2927,30 @@ describe('sayfaya özgü iddialar', () => {
     });
 
     it('quiz maddeleri METİNLERİYLE modelden: yön sözcükleri ve sayılar; doğru seçenek en uzun değil (W34a, T31d)', () => {
-      // q1 (equal-transit-time): sırtüstü uçuşta kuramın yönü ile gerçek taşımanın yönü (iki durumun karşılaştırması).
-      const q1 = choice('q1');
+      // W27: eşit geçiş kuramı ayna simetrik; sırtüstününki kamburlununkinin tam eksisi, tablo "17 N/m aşağı" yazar.
       const invertedEt = n({ alpha: 8, profile: 'inverted' }).liftEqualTransit;
       const camberedEt = n({ alpha: 8, profile: 'cambered' }).liftEqualTransit;
-      // W27: ayna simetrik tanım; sırtüstününki kamburlununkinin tam eksisi.
       expect(Math.abs(invertedEt + camberedEt)).toBeLessThan(1e-9);
       expect(row({ alpha: 8, profile: 'inverted' }, 'equalTransit')).toBe(`${row({ alpha: 8, profile: 'cambered' }, 'equalTransit').replace(/ yukarı$/u, '')} aşağı`);
-      expect(squash(q1.prompt)).toContain('Sırtüstüyken kanadın uzun yolu altta');
-      expect(squash(q1.prompt)).toContain('kanat yine yukarı taşıyor');
-      // Uzun yol altta (yol oranı < 1) ve burun kalkmışken (α > 4°) model yukarı taşır.
-      expect(airfoilPathRatio('inverted')).toBeLessThan(1);
-      expect(alphas.filter((alpha) => n({ alpha, profile: 'inverted' }).lift > 0)).toEqual([5, 6, 7, 8, 9, 10]);
-      const etWord = invertedEt < 0 ? 'Aşağı' : invertedEt > 0 ? 'Düz uçuştakinden büyük yukarı' : 'Sıfır';
-      expect(squash(q1.options.find((option) => option.id === q1.correct)!.label).startsWith(etWord)).toBe(true);
-      expect(q1.options.map((option) => squash(option.label))).toEqual(['Aşağı yönde taşıma', 'Düz uçuştakinden büyük yukarı taşıma', 'Sıfır taşıma']);
-      const realWord = n({ alpha: 8, profile: 'inverted' }).lift > 0 ? 'yukarı' : 'aşağı';
+      // Kuramın katsayısı modelde de (yol oranı)² − 1: q1 aynı tanımı başka bir kanada uygular.
+      expect(Math.abs(airfoilEqualTransitCl('cambered') - (airfoilPathRatio('cambered') ** 2 - 1))).toBeLessThan(1e-12);
+      // q1 (equal-transit-time): yeni bir kanat (W34b). Sorudaki sayılar ayrıştırılır; seçenek ve açıklama onlardan.
+      const q1 = choice('q1');
+      const q1Prompt = squash(q1.prompt);
+      const longer = Number(/üst yolu alt yolundan %(\d+(?:,\d+)?) uzun/u.exec(q1Prompt)![1]!.replace(',', '.'));
+      const realCl = Number(/(\d+(?:,\d+)?) taşıma katsayısıyla/u.exec(q1Prompt)![1]!.replace(',', '.'));
+      const ratio = 1 + longer / 100;
+      const theoryCl = ratio ** 2 - 1;
+      const share = theoryCl / realCl;
+      const shareWord = share < 0.1 ? 'Onda birinden azı' : share < 0.6 ? 'Yarısına yakın bir kısmı' : 'Tamamı';
+      expect(q1.options.map((option) => squash(option.label))).toEqual(['Onda birinden azı', 'Yarısına yakın bir kısmı', 'Tamamı']);
+      expect(squash(q1.options.find((option) => option.id === q1.correct)!.label)).toBe(shareWord);
+      // Sorudaki kanadın yol farkı bu sayfanın kanadınınkinden büyük: payın küçüklüğü yalnızca bu kanadın özelliği değil.
+      expect(ratio).toBeGreaterThan(airfoilPathRatio('cambered'));
       expect(squash(q1.explanation ?? '')).toBe(
-        `Kurama göre uzun yoldaki hava hızlıdır; uzun yol altta olunca basınç altta düşer ve kuram ${row({ alpha: 8, profile: 'inverted' }, 'equalTransit')} der. ` +
-          `Oysa kanat ${realWord} taşır: taşımanın yönünü yol farkı değil, havanın saptırıldığı yön belirler.`,
+        `Kurama göre üstteki hava %${longer} ${ratio > 1 ? 'hızlıdır' : 'yavaştır'}; Bernoulli ile cₗ = ${comma(ratio, 2)}² − 1 ≈ ${comma(theoryCl, 2)} eder, ` +
+          `${comma(realCl, 1)}'in ${shareWord.toLocaleLowerCase('tr')} (yaklaşık %${Math.round(share * 100)}). ` +
+          'Taşımanın geri kalanını yol farkı değil, havanın saptırılması verir.',
       );
       // q2 (bernoulli-vs-newton): taşıma yukarıyken (kamburlu 4°) üst yüzeyde basınç alttakinden düşük, akış aşağı saptırılır.
       const q2 = choice('q2');
@@ -2955,24 +2961,34 @@ describe('sayfaya özgü iddialar', () => {
         `Taşıma yukarıyken havayı aşağı saptıran basınç alanı, üst yüzeyde alttakinden ${lowerUpper} basınç demektir. ` +
           'Yüzey basınçlarının toplamı da saptırılan havanın tepkisi de aynı taşımadır.',
       );
-      expect(q2.options.find((option) => option.id === q2.correct)!.label).toBe('İkisi aynı akışı anlatır');
-      // q3 (velocity-causes-low-pressure): kanadın üzerine yaklaşan bir hava parçası hızlanır; Bernoulli ile arkasındaki
-      // basınç önündekinden yüksektir. Yön sözcükleri modelin akım çizgisinden okunur.
-      const flow = airfoilField('cambered', 4);
-      const [line] = airfoilStreamlines(flow, [airfoilDivideY(flow) + 0.03]);
-      const speeds = line!.map(([x, y]) => Math.hypot(...(flow.velocity(x, y) ?? [Number.NaN, Number.NaN])));
-      // Burnun üstüne varana dek (x < 0,1) hızın en çok arttığı adım.
-      let best = 0;
-      for (let k = 1; k < line!.length; k++) if (line![k]![0] < 0.1 && speeds[k]! - speeds[k - 1]! > speeds[best + 1]! - speeds[best]!) best = k - 1;
-      const pressure = (speed: number) => 0.5 * FLUIDS.air.density * AIRFOIL_SPEED ** 2 * (1 - speed ** 2);
-      expect(speeds[best + 1]!).toBeGreaterThan(speeds[best]!);
-      const [behind, ahead] = pressure(speeds[best]!) > pressure(speeds[best + 1]!) ? ['yüksek', 'düşük'] : ['düşük', 'yüksek'];
+      expect(q2.options.find((option) => option.id === q2.correct)!.label).toBe('İkisi de geçerli');
+      // q2'nin doğru seçeneği Derinleş'teki bernoulli-vs-newton kartının cümlesini tekrar etmez.
+      const dichotomy = concept.misconceptions.find((entry) => entry.id === 'bernoulli-vs-newton')!;
+      expect(stringsIn(dichotomy.data).some((item) => squash(item.text).includes('İkisi de geçerli'))).toBe(false);
+      // q3 (velocity-causes-low-pressure): kamburlu kanat yukarı taşırken üst yüzeyde basınç en düşük değerinden
+      // sonra firar kenarına doğru artar (modelden, 14 durum); orada hız azalır. Yön sözcükleri modelden.
       const q3 = choice('q3');
-      expect(squash(q3.prompt)).toContain('Kanadın üzerine yaklaşan hava hızlanırken basıncı düşüyor.');
+      expect(squash(q3.prompt)).toContain('Kamburlu bir kanat yukarı taşırken üst yüzeyindeki basınç, en düşük değerinden sonra firar kenarına doğru yeniden artıyor.');
+      const lifting = alphas.filter((alpha) => n({ alpha, profile: 'cambered' }).lift > 0);
+      expect(lifting).toHaveLength(14);
+      const trends = new Set<string>();
+      for (const alpha of lifting) {
+        const surface = airfoilUpperSurface('cambered', alpha, 2000);
+        const pressure = surface.map(({ speed }) => 0.5 * FLUIDS.air.density * AIRFOIL_SPEED ** 2 * (1 - speed ** 2));
+        const lowest = pressure.indexOf(Math.min(...pressure));
+        // Basınç en düşük noktadan firar kenarına dek artar (premis) ve orada hız azalır (cevap).
+        for (let k = lowest + 1; k < surface.length; k++) {
+          expect(pressure[k]!, `${alpha}° x=${surface[k]!.x}`).toBeGreaterThanOrEqual(pressure[k - 1]!);
+          trends.add(surface[k]!.speed < surface[k - 1]!.speed ? 'Azalır' : surface[k]!.speed > surface[k - 1]!.speed ? 'Artar' : 'Değişmez');
+        }
+      }
+      expect([...trends]).toEqual(['Azalır']);
+      expect(q3.options.find((option) => option.id === q3.correct)!.label).toBe([...trends][0]);
+      expect(q3.options.map((option) => squash(option.label).split(':')[0])).toEqual(['Azalır', 'Artar', 'Değişmez']);
       expect(squash(q3.explanation ?? '')).toBe(
-        `Newton'un ikinci yasası: hava parçası ancak net bir kuvvetle hızlanır; akışkanda bu kuvveti arkadaki ${behind}, öndeki ${ahead} basınç verir.`,
+        `Basıncın arttığı bölgede parçanın önündeki basınç arkasındakinden yüksektir: net kuvvet onu frenler ve hızı ${[...trends][0]!.toLocaleLowerCase('tr')}. ` +
+          'Hızı değiştiren, basınç farkıdır.',
       );
-      expect(q3.options.find((option) => option.id === q3.correct)!.label).toBe(`Önündeki basıncın ${ahead} olması`);
       // Her yanılgıyı bir madde sınar; kapının "Aynı anda" seçeneği equal-transit-time'a bağlıdır.
       expect(new Set(concept.cards.quiz.map((item) => item.misconception?.id))).toEqual(new Set(concept.data.misconceptions.map((entry) => entry.id)));
       const gateMisconceptions = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
@@ -3084,6 +3100,9 @@ describe('sayfaya özgü iddialar', () => {
         [String(Math.round((100 * n(cambered4).liftEqualTransit) / n(cambered4).lift)), 'kuram / model, kamburlu 4° (%)'],
         [comma(nearFar('cambered', 4), 2), 'yakın / uzak, kamburlu 4°'],
         [String(Math.round((factor - 1) * 10) * 10), 'kalınlığın katsayıya payı (%)'],
+        // q1: yolu %2 uzun bir kanat (soru metni; maddenin testi bu sayıları sorudan türetir)
+        [comma(1.02, 2), 'q1: yol oranı'],
+        [comma(1.02 ** 2 - 1, 2), 'q1: kuramın c_l'],
         // "Sıra sende": c_l 0,718 (kamburlu 2°)
         [comma(n({ alpha: 2, profile: 'cambered' }).cl, 3), '"Sıra sende": c_l'],
         // Çözümlü örnek: planör
@@ -3124,7 +3143,7 @@ describe('sayfaya özgü iddialar', () => {
       }
       expect(used.has('0,72') && used.has('1,0155') && used.has('0,031') && used.has('11,8') && used.has('0,23')).toBe(true);
       // Sayı ile birim arasında dar bölünemez boşluk (U+202F): kapıda (ms), hazır ayarda ve görevin kısa adında (N/m).
-      for (const text of [concept.data.predict.options[0]!.feedback, config.presets[0]!.description ?? '', zero.short ?? '', choice('q1').explanation ?? '']) {
+      for (const text of [concept.data.predict.options[0]!.feedback, config.presets[0]!.description ?? '', zero.short ?? '']) {
         expect(text).toMatch(/\d\u202f(?:ms|N\/m)(?!\p{L})/u);
         expect(text).not.toMatch(/\d (?:ms|N\/m|m\/s)(?!\p{L})/u);
       }

@@ -983,12 +983,12 @@ export const KANAT: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: 'Aşağı yönde taşıma', exact: true }).click();
-      await quiz.getByRole('button', { name: 'İkisi aynı akışı anlatır', exact: true }).click();
-      await quiz.getByRole('button', { name: 'Önündeki basıncın düşük olması', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Onda birinden azı', exact: true }).click();
+      await quiz.getByRole('button', { name: 'İkisi de geçerli', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Azalır', exact: true }).click();
     },
     // Her biri bağlı olduğu yanılgının cevabı: eşit geçiş süresi, Bernoulli ya da Newton, hız basıncı düşürür.
-    wrong: ['Düz uçuştakinden büyük yukarı taşıma', 'Newton haklı; Bernoulli geçersiz', 'Hızın kendisi: hız basıncı düşürür'],
+    wrong: ['Tamamı', 'Newton haklı; Bernoulli geçersiz', 'Değişmez: basıncı hız belirler'],
   },
   flashcards: 3,
   fadedFields: 1,

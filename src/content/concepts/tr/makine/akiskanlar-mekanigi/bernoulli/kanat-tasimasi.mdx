@@ -7,8 +7,8 @@ description: >-
   Kanadın üzerinden ve altından geçen hava firar kenarında buluşur mu? Duman çizgileriyle etkileşimli
   kanat, eşit geçiş süresi yanılgısı, çözümlü örnek ve quiz.
 hook: >-
-  Rüzgâr tünelinde kanadın önüne, akışa dik bir duman çizgisi bırakılıyor. Çizgi kanadın burnunda
-  ikiye ayrılıyor: bir parçası kanadın üzerinden, öbürü altından geçiyor. Firar kenarında ne olur?
+  Rüzgâr tünelinde kanadın önüne, akışa dik bir duman çizgisi bırakılıyor. Çizgi kanadın burnunda (hücum
+  kenarında) ikiye ayrılıyor: bir parçası kanadın üzerinden, öbürü altından geçiyor. Firar kenarında ne olur?
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: A
 level: 2
@@ -96,7 +96,7 @@ formulas:
     label: İnce kanat
     latex: "c_l \\approx 2\\pi \\sin(\\alpha - \\alpha_0)"
     depth: true
-    note: "α₀: sıfır taşıma açısı; bu kanatta −4°. Kalınlık bu kanatta katsayıyı yaklaşık %10 artırır."
+    note: "α₀: sıfır taşıma açısı; kamburlu kanatta −4°. Kalınlık bu kanatta katsayıyı yaklaşık %10 artırır."
 
 assumptions:
   - İki boyutlu akış; kanat sonsuz uzun
@@ -109,8 +109,9 @@ derivation:
   - title: "Dolaşım ve Kutta koşulu"
     latex: "\\Gamma = 4\\pi a V_\\infty \\sin(\\alpha + \\beta)"
     text: >-
-      Kanat, bir dairenin Joukowski dönüşümüyle elde edilir. Dolaşım hangi değeri alırsa alsın akış
-      geçerli bir çözümdür; keskin firar kenarında hızı sonlu bırakan tek değer budur.
+      Kanat, bir dairenin Joukowski dönüşümüyle elde edilir; a dairenin yarıçapı, −β sıfır taşıma
+      açısıdır (kamburlu kanatta −4°, simetrik kanatta 0°, sırtüstü kanatta 4°). Dolaşım hangi değeri
+      alırsa alsın akış geçerli bir çözümdür; keskin firar kenarında hızı sonlu bırakan tek değer budur.
   - title: "Taşıma"
     latex: "L' = \\rho V_\\infty \\Gamma, \\qquad c_l = \\frac{2\\Gamma}{V_\\infty c}"
     text: Yüzey basıncının integrali aynı sonucu verir; simülasyonun birim testi ikisini karşılaştırır.
@@ -138,8 +139,10 @@ breaks:
       kopar; bu, viskozitenin sonucudur ve modelin dışındadır.
   - condition: Büyük hücum açısı
     why: >-
-      Sınır tabaka üst yüzeyden ayrılır, taşıma düşer. Model bunu hesaplamaz; aralık bu yüzden iki yönde
-      10°'de kesilir.
+      Sınır tabaka yüzeyden (eksi açıda alt yüzeyden) ayrılır, taşıma düşer. Model bunu hesaplamaz;
+      aralık bu yüzden iki yönde 10°'de kesilir. Aralığın uçlarında (kamburlu kanatta 10°, sırtüstü
+      kanatta −10°) modelin taşıma katsayısı, gerçek bir kanadın tutunmayı yitirmeye yaklaştığı
+      değerlere varır; oradaki sayılara ihtiyatla bakılmalı.
   - condition: Sürükleme
     why: Potansiyel akışta kanada etkiyen sürükleme sıfırdır (d'Alembert). Gerçek kanadın sürüklemesi sınır tabakadan gelir.
   - condition: Sonlu kanat
@@ -214,7 +217,7 @@ reviewedBy: []
 updated: 2026-12-20
 version: 1
 ---
-Kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve basınç kıvrımın dışına doğru artar. Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür. Taşıma aşağıyken bu sıra tersine döner. Şu an taşımanın büyüklüğü <Canli id="liftAbs" />.
+Taşıyan kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve basınç kıvrımın dışına doğru artar. Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür. Taşıma aşağıyken bu sıra tersine döner. Şu an taşımanın büyüklüğü <Canli id="liftAbs" />.
 
 Hız alanı bilinince Bernoulli denklemi yüzeydeki basınçları doğru verir, ama hızın nedenini söylemez. Basınç alanı ile hız alanı birlikte kurulur: Newton'un ikinci yasasına göre hava parçasını hızlandıran da yolunu kıvıran da basınç farkıdır.
 
