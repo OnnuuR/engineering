@@ -455,10 +455,10 @@ describe('sifon görünümünün ekran okuyucu metinleri (T26)', () => {
   it('h kaydırıcısının değer metni de sözle: "yüzeyin 0,5 m üstünde", eksi işaret yok', () => {
     const param = siphonSim.params.find((p) => p.id === 'drop') as NumberParam;
     expect(param.valueText).toBeDefined();
-    for (const drop of DROPS) {
-      expect(param.valueText!(drop), `${drop}`).toBe(holePlace(drop));
-      expect(param.valueText!(drop)).not.toMatch(/[−-]\d/);
-    }
+    expect(param.valueText!(-0.5)).toBe('yüzeyin 0,5\u202fm üstünde');
+    expect(param.valueText!(0)).toBe('yüzey düzeyinde');
+    expect(param.valueText!(1)).toBe('yüzeyin 1,0\u202fm altında');
+    for (const drop of DROPS) expect(param.valueText!(drop), `${drop}`).not.toMatch(/[−-]\d/);
     // Tepe kaydırıcısı işaretsizdir: sayı ve birim okunur.
     expect((siphonSim.params.find((p) => p.id === 'crest') as NumberParam).valueText).toBeUndefined();
   });
