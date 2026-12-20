@@ -102,8 +102,8 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       // yazısı tablodan ayrılırsa burada düşer.
       for (const [id, full, shown] of [
         ['v', scene.vText, `${state.v} m/s`],
-        ['dp', scene.dpText, rows[0]],
-        ['force', scene.fText, rows[1]],
+        ['dp', scene.dpText, rows[0]!],
+        ['force', scene.fText, rows[1]!],
       ] as const) {
         const drawn = squash(texts.find((text) => text.id === id)!.text);
         expect(value(drawn), `${where} ${id}`).toBe(squash(shown));
