@@ -651,8 +651,114 @@ export const VENTURI_ETKISI: ConceptFixture = {
   tableEnd: 'Toplam',
 };
 
+/** Pitot sayfasının değer tablosunda bir satırın değeri (başlığıyla bulunur). */
+const pitotRow = (page: Page, label: string): Locator =>
+  page.locator('.readout table').first().locator('tr', { has: page.locator('th', { hasText: label }) }).locator('td');
+
+export const PITOT: ConceptFixture = {
+  key: 'pitot',
+  url: '/makine/akiskanlar-mekanigi/bernoulli/pitot-tupu/',
+  topicUrl: '/makine/akiskanlar-mekanigi/bernoulli/',
+  id: 'me.fluid-mechanics.bernoulli.pitot-tube',
+  title: 'Pitot Tüpü ve Hız Göstergesi',
+  // Bernoulli ile aynı simülasyon; çizim sayfa düzeyindeki `sim.view.pitot` seçeneğiyle hava akımında
+  // Pitot-statik sondayı ve şerit göstergeyi çizer. Akışkan havadır, seçilen şey irtifadır.
+  viewChunk: /\/_astro\/VenturiView\.[^/]+\.js$/,
+  gate: { correct: "50 m/s'den az", wrong: 'Yine 50 m/s', correctId: 'az' },
+  // Kaydırıcı tektir (gerçek hava hızı); irtifa üç seçenekli bir seçimdir.
+  sliders: [/Gerçek hava hızı/],
+  // Gösteri 6 km'de gerçek hava hızını 50 m/s'den 74 m/s'ye çıkarır; hiçbir görevin hedefinde bitmez.
+  demo: { value: '74', valueText: /^74,0\sm\/s$/ },
+  // Gövdedeki tek canlı değer gerçek hava hızıdır; kapının cevabı olan gösterge hızı canlı yazılmaz.
+  liveProbe: 'v1',
+  quiz: {
+    total: 3,
+    numeric: false,
+    async solve(page) {
+      const quiz = quizOf(page);
+      await quiz.getByRole('button', { name: 'Yalnızca havanın yoğunluğuna ve hıza', exact: true }).click();
+      await quiz.getByRole('button', { name: /^58,7\sm\/s$/ }).click();
+      await quiz.getByRole('button', { name: /^Gösterge yine 50\sm\/s$/ }).click();
+    },
+    wrong: ['Dış basınç düşünce fark büyür', /^69,4\sm\/s$/, /^Gerçek hava hızı 50\sm\/s$/],
+  },
+  flashcards: 4,
+  fadedFields: 2,
+  unlock: { task: 'gosterge-50', card: 'ias-tas' },
+  taskAsk: false,
+  // Hiçbir durumda uyarı yoktur: her irtifada ve hızda Ma < 0,3 (derleme testi).
+  presets: { calm: 'Deniz seviyesi, 50 m/s', alert: null },
+  advanced: false,
+  states: [
+    {
+      // Kapının sorusu açılış durumunun kendisidir: kilitliyken tablo göstergeden türeyen okumaları yazmaz,
+      // tuvalin metni de okumayı söylemez. Kilitli sayfa, öğrencinin açtığı sayfaya dokunmadan, depoyu
+      // paylaşmayan yeni bir ziyaretçide açılır; ardından açık sayfada okumaların yazıldığı doğrulanır.
+      name: 'kapı kilitliyken okumalar görünmez',
+      async reach(page) {
+        const browser = page.context().browser();
+        if (!browser) throw new Error('pitot: tarayıcıya ulaşılamadı');
+        const visitor = await browser.newContext();
+        try {
+          const fresh = await visitor.newPage();
+          await fresh.goto(new URL(PITOT.url, page.url()).href);
+          await islandsSettled(fresh);
+          await expect(fresh.locator('.gate')).not.toHaveClass(/answered/);
+          for (const label of ['Okunan fark', 'Gösterge hızı', 'Gerçek − gösterge']) {
+            await expect(pitotRow(fresh, label), label).toHaveText(/^\s*—\s*$/);
+          }
+          await expect(pitotRow(fresh, 'Gerçek hava hızı')).toHaveText(/^\s*50,0\sm\/s\s*$/);
+          await expect(canvas(fresh)).toHaveAttribute('aria-label', /Okumalar tahminden sonra görünür\.$/);
+          await expect(canvas(fresh)).not.toHaveAttribute('aria-label', /\d/);
+        } finally {
+          await visitor.close();
+        }
+        for (const label of ['Okunan fark', 'Gösterge hızı', 'Gerçek − gösterge']) {
+          await expect(pitotRow(page, label), label).toHaveText(/\d/);
+        }
+      },
+    },
+    {
+      // Tek hazır ayar: deniz seviyesinde ibre ile pembe işaret çakışır, gösterge gerçek hızı yazar.
+      name: 'deniz seviyesi hazır ayarı',
+      async reach(page) {
+        await page.locator('.controls').getByRole('button', { name: PITOT.presets.calm, exact: true }).click();
+        await expect(slider(page, PITOT)).toHaveValue('50');
+        await expect(pitotRow(page, 'İrtifa')).toHaveText(/^\s*0\skm\s*$/);
+        await expect(pitotRow(page, 'Okunan fark')).toHaveText(/^\s*1531\sPa\s*$/);
+        await expect(pitotRow(page, 'Gösterge hızı')).toHaveText(/^\s*50,0\sm\/s\s*$/);
+        await expect(pitotRow(page, 'Gerçek − gösterge')).toHaveText(/^\s*0,0\sm\/s\s*$/);
+        await expect(canvas(page)).toHaveAttribute('aria-label', /Deniz seviyesinde ibre ile pembe işaret aynı yerde\./);
+        await expect(page.locator('.alerts')).toHaveCount(0);
+      },
+    },
+    {
+      // En büyük açıklık ve tablodaki en uzun değerler: 6 km, 80 m/s (ikinci görevin bölgesi).
+      name: '6 km ve en büyük hızdayken',
+      async reach(page) {
+        await page.locator('label.segment', { hasText: /\b6\skm\b/ }).click();
+        await slider(page, PITOT).fill('80');
+        await expect(pitotRow(page, 'Okunan fark')).toHaveText(/^\s*2111\sPa\s*$/);
+        await expect(pitotRow(page, 'Gerçek − gösterge')).toHaveText(/^\s*21,3\sm\/s\s*$/);
+        await expect(page.locator('.alerts')).toHaveCount(0);
+      },
+    },
+  ],
+  // Kapının sözcükleri; "az" yok ("yazar" içinde geçer). Cümle bir hız yazıldığını söyler, hangisini değil.
+  lede: { forbidden: ['fazla', 'yine', 'aynı', 'seyrek', 'küçük', 'düşük'], asks: 'bir hız yazar' },
+  units: /\d\u202f(?:Pa|kPa|m\/s|kg\/m³|km|K)(?!\p{L})/u,
+  // Pitot sondası (`sim.view.pitot`): sütunlu çizimin lejantı yerine göstergenin ve sondanın üç maddesi.
+  legend: [
+    /^turuncu bant ve beyaz ibre: okunan fark Δp = p₀ − p; üst yazılar onu deniz seviyesi havasıyla hıza çevirir$/,
+    /^pembe işaret: gerçek hava hızı, aynı yazılara göre$/,
+    /^sonda: uçtaki delik p₀ \(turuncu\), yandaki delikler p \(mavi\)$/,
+  ],
+  // Pitot tablosu tek sütunludur; son satır gerçek hız ile gösterge hızının farkı.
+  tableEnd: 'Gerçek − gösterge V − V_g',
+};
+
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */
-export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, SUREKLILIK, BERNOULLI, UC_BASINC, VENTURI_ETKISI];
+export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, SUREKLILIK, BERNOULLI, UC_BASINC, VENTURI_ETKISI, PITOT];
 
 /**
  * Şablon katmanını süren testlerin dondurulmuş fikstürleri. Yeni bir kavram sayfası bu listeye
