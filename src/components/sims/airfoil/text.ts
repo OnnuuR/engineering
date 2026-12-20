@@ -85,15 +85,15 @@ const SCENERY = 'Rüzgâr tünelinde bir kanat kesiti ve burnun önünde akışa
 export function stageLabel(q: SimQuantities, locked: boolean): string {
   if (locked) return `${SCENERY} Okumalar tahminden sonra görünür.`;
   const lift = q.lift as number;
-  const arrow = roundsToZero(lift) ? 'Taşıma sıfır, ok yok.' : `Pembe ok taşımayı gösterir, ${lift > 0 ? 'yukarı' : 'aşağı'}.`;
+  const arrow = roundsToZero(lift) ? 'Taşıma sıfır, ok yok.' : `Ok taşımayı gösterir, ${lift > 0 ? 'yukarı' : 'aşağı'}.`;
   return (
     `Rüzgâr tünelinde ${PROFILE_NAMES[profileOf(q)].toLocaleLowerCase('tr')} bir kanat kesiti, ${alphaText(q.alpha as number)}. ` +
-    `Duman çizgisi kanatta ikiye bölünür; firar kenarına ${gapWords(q)}. ${arrow} Değerler tabloda.`
+    `Duman çizgisi kanatta ikiye bölünür; firar kenarına ${gapWords(q)} varır. ${arrow} Değerler tabloda.`
   );
 }
 
 /** Durulunca okunan özet: kanat, açı, taşıma ve (açıksa) varış. */
 export function summaryText(q: SimQuantities, locked: boolean): string {
   const head = `${PROFILE_NAMES[profileOf(q)]} kanat, ${alphaText(q.alpha as number)}: taşıma ${directed(q.lift as number)}`;
-  return locked ? `${head}.` : `${head}; firar kenarına ${gapWords(q)}.`;
+  return locked ? `${head}.` : `${head}; firar kenarına ${gapWords(q)} varır.`;
 }

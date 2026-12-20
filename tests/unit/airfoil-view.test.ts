@@ -388,21 +388,24 @@ describe('kanat görünümünün metinleri', () => {
     }
     const open = stageLabel(airfoilSim.solve({ profile: 'inverted', alpha: -3 }), false).replace(/\u202f/g, ' ');
     expect(open).toContain('sırtüstü bir kanat kesiti, burun 3° aşağı');
-    expect(open).toContain('firar kenarına alttaki 10,0 ms önce');
-    expect(open).toContain('Pembe ok taşımayı gösterir, aşağı.');
+    expect(open).toContain('firar kenarına alttaki 10,0 ms önce varır.');
+    expect(open).toContain(' Ok taşımayı gösterir, aşağı.');
+    // Renk adı söylenmez (ekran okuyucu kullanıcısı rengi görmez).
+    for (const s of STATES) expect(stageLabel(airfoilSim.solve(s), false)).not.toMatch(/pembe|turuncu|mavi|beyaz/iu);
   });
 
   it('özet her kontrolü söyler: açı ve kanat değişince özet değişir, sayılar tablonunkiyle aynı', () => {
     const say = (profile: ProfileId, alpha: number, locked = false) => summaryText(airfoilSim.solve({ profile, alpha }), locked).replace(/\u202f/g, ' ');
-    expect(say('cambered', 4)).toBe('Kamburlu kanat, burun 4° yukarı: taşıma 516 N/m yukarı; firar kenarına üstteki 11,5 ms önce.');
+    expect(say('cambered', 4)).toBe('Kamburlu kanat, burun 4° yukarı: taşıma 516 N/m yukarı; firar kenarına üstteki 11,5 ms önce varır.');
     expect(say('cambered', 4, true)).toBe('Kamburlu kanat, burun 4° yukarı: taşıma 516 N/m yukarı.');
-    expect(say('symmetric', 4)).toBe('Simetrik kanat, burun 4° yukarı: taşıma 258 N/m yukarı; firar kenarına üstteki 5,4 ms önce.');
-    expect(say('inverted', -8)).toBe('Sırtüstü kanat, burun 8° aşağı: taşıma 771 N/m aşağı; firar kenarına alttaki 17,2 ms önce.');
+    expect(say('symmetric', 4)).toBe('Simetrik kanat, burun 4° yukarı: taşıma 258 N/m yukarı; firar kenarına üstteki 5,4 ms önce varır.');
+    expect(say('inverted', -8)).toBe('Sırtüstü kanat, burun 8° aşağı: taşıma 771 N/m aşağı; firar kenarına alttaki 17,2 ms önce varır.');
     // Her kontrol tek başına oynatılınca özet değişir.
     const all = new Set(STATES.map(({ profile, alpha }) => say(profile, alpha)));
     expect(all.size).toBe(63);
     for (const alpha of ALPHAS) expect(new Set(PROFILE_IDS.map((p) => say(p, alpha))).size).toBe(3);
     for (const p of PROFILE_IDS) expect(new Set(ALPHAS.map((a) => say(p, a))).size).toBe(21);
+    expect(say('symmetric', 0)).toBe('Simetrik kanat, veter akışa paralel: taşıma 0 N/m; firar kenarına ikisi aynı anda varır.');
   });
 });
 
