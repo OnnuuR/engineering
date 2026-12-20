@@ -73,12 +73,13 @@ sim:
         50 m/s'nin farkı.
       unlocks: ias-tas
     - id: aciklik-20
-      goal: "Gösterge hızı gerçek hava hızının en az 20 m/s altında kalsın."
-      short: V − V_g ≥ 20 m/s
+      goal: "Gerçek hava hızı ile gösterge hızı arasındaki açıklık 20 m/s'yi geçsin."
+      short: V − V_g > 20 m/s
       hint: "Açıklık hangi irtifada ve hangi hızda en büyük?"
-      # vLag = V − V_g. 6 km'de 0,2662 V ≥ 20 ⇔ V ≥ 75,1: v₁ 76-80. 3 km'de en çok 11,1 m/s, deniz seviyesinde 0.
+      # vLag = V − V_g. 6 km'de 0,2662 V > 20 ⇔ V > 75,1: v₁ 76-80. 3 km'de en çok 11,1 m/s, deniz seviyesinde 0.
+      # Kesin büyük: 75 m/s'de açıklık 19,96, tabloda "20,0 m/s"; 20'yi geçmez, görev de tamamlanmaz.
       conditions:
-        - { quantity: vLag, op: gte, value: 20 }
+        - { quantity: vLag, op: gt, value: 20 }
       success: >-
         Açıklık 20 m/s'yi geçti, ama oran aynı: 6 km'de gösterge her hızda gerçek hızın yaklaşık 0,73'ü.
 
@@ -86,7 +87,7 @@ formulas:
   - id: pitot
     label: Farktan hız
     latex: 'V = \sqrt{\frac{2\,(p_0 - \st{p})}{\rho}}'
-    note: Uçtaki delik p₀'ı, yandaki delikler p'yi alır; yoğunluk ölçülmez, bilinmelidir.
+    note: Uçtaki durma deliği p₀'ı, yandaki statik delikler p'yi alır; yoğunluk ölçülmez, bilinmelidir.
   - id: ias
     label: Gösterge hızı
     latex: 'V_g = \sqrt{\frac{2\,(p_0 - p)}{\rho_0}} = V\sqrt{\frac{\rho}{\rho_0}}'
@@ -94,7 +95,7 @@ formulas:
     note: ρ₀ = 1,225 kg/m³, deniz seviyesinde standart hava. Sıkıştırılamaz akışta geçerlidir.
 
 assumptions:
-  - Daimi, sıkıştırılamaz ve sürtünmesiz akış (Ma < 0,3); uçtaki delikte akış kayıpsız durur
+  - Daimi, sıkıştırılamaz ve sürtünmesiz akış (Ma < 0,3); durma deliğinde akış kayıpsız durur
   - Sonda akışla aynı doğrultuda; statik delikler gövdenin bozduğu akışın dışında
   - Hava standart atmosferde; yoğunluk ve ses hızı irtifadan standart atmosfer formülüyle hesaplanır
   - Göstergenin kendi hataları ve sondanın yerleşim hatası yok
@@ -102,7 +103,7 @@ assumptions:
 derivation:
   - title: İki delik, iki basınç
     latex: 'p_0 = p + \tfrac{1}{2}\rho V^2'
-    text: Uçtaki deliğe giden akım çizgisinde akış durur; yandaki deliklerin önünden akış geçer.
+    text: Durma deliğine giden akım çizgisinde akış durur; statik deliklerin önünden akış geçer.
   - title: Gösterge farkı okur
     latex: 'p_0 - p = \tfrac{1}{2}\rho V^2'
     text: Dış basınç farkta sadeleşir; yoğunluk sadeleşmez, farkın katsayısıdır.
@@ -119,16 +120,16 @@ derivation:
 breaks:
   - condition: Hava hızlıysa (Ma > 0,3)
     why: >-
-      Durdurulan hava sıkışır; fark ½ρV²'den büyük çıkar. Bütün hız göstergeleri bu yüzden sıkıştırılabilir
-      bağıntıyla, deniz seviyesi havasına göre bölmelenir. Düşük hızda bu sayfanın bağıntısıyla aradaki fark yüzde
-      birin altındadır; yolcu uçaklarının seyrinde ise bu sayfanın bağıntısı geçmez.
+      Durdurulan hava sıkışır; fark ½ρV²'den büyük çıkar. Uçaklardaki bütün hız göstergeleri bu yüzden
+      sıkıştırılabilir bağıntıyla, deniz seviyesi havasına göre bölmelenir. Düşük hızda iki bağıntının aynı farktan
+      verdiği hızlar yüzde birden az ayrılır; yolcu uçaklarının seyrinde ise bu sayfanın bağıntısı geçmez.
   - condition: Sonda akışa göre büyük açıyla eğikse
     why: >-
-      Küçük açılarda okuma pek değişmez. Büyük açılarda uçtaki delik tam durma basıncını almaz, statik delikler
+      Küçük açılarda okuma pek değişmez. Büyük açılarda durma deliği tam durma basıncını almaz, statik delikler
       de statik basınçtan sapar; okuma küçülür.
   - condition: Bir delik tıkanırsa
     why: >-
-      Tıkalı uç ya da tıkalı statik delik farkı yanlış verir; gösterge yanlış bir hızı güvenle yazar. Uçaklarda
+      Tıkalı durma deliği ya da tıkalı statik delik farkı yanlış verir; gösterge yanlış bir hızı güvenle yazar. Uçaklarda
       sondalar ısıtılır, yerdeyken kılıfla örtülür. Modelde tıkalı delik yoktur.
 
 applications:
@@ -140,18 +141,18 @@ applications:
       gerçek hava hızından küçüktür. Navigasyon için gerçek hız gerekir; tutunma ve kalkış hızları ise gösterge
       hızıyla verilir, çünkü kanat da farkı hisseder.
   - id: ruzgar-tuneli
-    title: Rüzgâr tünelinde ve kanalda hız ölçümü
+    title: Rüzgâr tünelinde yoğunluk düzeltmesi
     verdict: genuine
     description: >-
-      Laboratuvarda Pitot-statik tüp akımın hızını farktan ölçer. Fark, o anki havanın yoğunluğuyla hıza
-      çevrilir; yoğunluk tünelin sıcaklığından ve basıncından hesaplanır. Deniz seviyesi havasıyla çevrilen fark
-      burada da gösterge hızı verir.
+      Laboratuvarda farkı hıza çevirmek için standart hava değil, o anki havanın yoğunluğu kullanılır; yoğunluk
+      tünelin sıcaklığından ve basıncından hesaplanır. Deniz seviyesi havasıyla çevrilen fark burada da yalnızca
+      gösterge hızı verir.
   - id: birgenair
     title: Birgenair 301 (1996)
     verdict: genuine
     description: >-
-      Kaza, kaptanın hız göstergesine yanlış veri gelmesiyle başlayan bir zincirle ilişkilendirilir; nedeni
-      büyük olasılıkla tıkalı bir pitot tüpüdür.
+      Kaza, kaptanın hız göstergesine yanlış veri gelmesiyle başlayan bir zincirle ilişkilendirilir; yanlış
+      verinin kaynağı büyük olasılıkla tıkalı bir pitot tüpüdür.
 
 misconceptions:
   - pitot-reads-speed
@@ -208,8 +209,8 @@ updated: 2026-12-20
 version: 1
 ---
 
-Sondanın ucundaki delik durma basıncını, yanındaki delikler statik basıncı alır; gösterge yalnızca farkı, ½ρV²'yi okur. Hız yazıları bu farkın deniz seviyesi standart havasıyla, $\rho_0 = 1{,}225\ \text{kg/m}^3$ ile hesaplanmış karşılığıdır. İbrenin gösterdiği yazı gösterge hızıdır; pembe işaret gerçek hava hızını (şu an <Canli id="v1" />) aynı yazılara göre gösterir.
+Sondanın ucundaki durma deliği durma basıncını, yanındaki statik delikler statik basıncı alır; gösterge yalnızca farkı, ½ρV²'yi okur. Hız yazıları bu farkın deniz seviyesi standart havasıyla, $\rho_0 = 1{,}225\ \text{kg/m}^3$ ile hesaplanmış karşılığıdır. İbrenin gösterdiği yazı gösterge hızıdır; pembe işaret gerçek hava hızını (şu an <Canli id="v1" />) aynı yazılara göre gösterir.
 
-Hızı sabit tutup irtifayı değiştir: ibre mi kıpırdıyor, işaret mi, hiçbiri mi? Sonra hızı değiştir: gösterge hızı ile gerçek hız arasındaki fark hızla nasıl değişiyor?
+Hızı sabit tutup irtifayı değiştir: ibre mi kıpırdıyor, işaret mi, hiçbiri mi? Sonra hızı değiştir: gösterge hızı ile gerçek hız arasındaki açıklık hızla nasıl değişiyor?
 
 Kanadın taşıması da, aynı hücum açısında, ½ρV² ile orantılıdır. Gösterge kanadın hissettiği farkı okur; tutunma ve kalkış hızları bu yüzden gösterge hızıyla izlenir.

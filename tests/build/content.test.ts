@@ -1279,9 +1279,9 @@ describe('sayfaya özgü iddialar', () => {
     // Kanat yalnızca gövdede ve "Akılda kalsın"da: başarı cümlesi onu tekrar etmez.
     expect(indicated.success).not.toMatch(/kanat/u);
 
-    // T2: V − V_g ≥ 20; onay "20 m/s'yi geçti" (kesin büyük) ve 6 km'de oran 0,73: tamamlayan her durumda.
-    expect(lag.conditions).toEqual([{ quantity: 'vLag', op: 'gte', value: 20 }]);
-    expect(squash(lag.goal)).toBe('Gösterge hızı gerçek hava hızının en az 20 m/s altında kalsın.');
+    // T2: V − V_g > 20 (kesin büyük, hedef "geçsin" der); onay "20 m/s'yi geçti" ve 6 km'de oran 0,73: tamamlayan her durumda.
+    expect(lag.conditions).toEqual([{ quantity: 'vLag', op: 'gt', value: 20 }]);
+    expect(squash(lag.goal)).toBe("Gerçek hava hızı ile gösterge hızı arasındaki açıklık 20 m/s'yi geçsin.");
     expect(squash(lag.success)).toBe(`Açıklık 20 m/s'yi geçti, ama oran aynı: 6 km'de gösterge her hızda gerçek hızın yaklaşık ${show(at('isa6', 50), 'indicatedRatio')}'ü.`);
     for (const params of completing(lag)) {
       const n = solve(params);
@@ -1291,6 +1291,30 @@ describe('sayfaya özgü iddialar', () => {
     }
     // "her hızda": 6 km'de oran hızdan bağımsız.
     expect(new Set(speeds.map((v1) => show(at('isa6', v1), 'indicatedRatio')))).toEqual(new Set(['0,73']));
+
+    // Öğrenci koşulu tabloda okur: her durumda, tablonun yuvarladığı değer koşulu ham değerle aynı biçimde
+    // karşılar ya da karşılamaz. (75 m/s'de açıklık 19,96, tabloda "20,0": "en az 20" deseydi tamamlanmamış
+    // bir görevin hedefini tablo karşılanmış gösterirdi; "20'yi geçsin" demek, 20,0'ı dışarıda bırakır.)
+    const compare = (op: string, a: number, b: number) => (op === 'lt' ? a < b : op === 'lte' ? a <= b : op === 'gt' ? a > b : a >= b);
+    const mismatched: string[] = [];
+    const numeric = (condition: Challenge['conditions'][number]) =>
+      'op' in condition && typeof condition.value === 'number' && ['lt', 'lte', 'gt', 'gte'].includes(condition.op);
+    for (const challenge of config.challenges) {
+      expect(challenge.conditions.some(numeric), challenge.id).toBe(true);
+      for (const params of states) {
+        const read = challenge.conditions.every((condition) =>
+          numeric(condition)
+            ? compare(
+                condition.op,
+                Number(show(params, condition.quantity).replace(/\s.*$/u, '').replace(',', '.')),
+                condition.value as number,
+              )
+            : evaluateConditions([condition], { ...params, ...sim.solve(params) }),
+        );
+        if (read !== holds(params, challenge)) mismatched.push(`${challenge.id} ${JSON.stringify(params)}: tabloya göre ${read}`);
+      }
+    }
+    expect(mismatched).toEqual([]);
   });
 
   it('Pitot: çekirdekte Mach sayısı, yolcu uçağı ve kapının yönü yok; kanat iddiası bir kez gövdede, bir kez "Akılda kalsın"da', () => {
@@ -1402,10 +1426,10 @@ describe('sayfaya özgü iddialar', () => {
       [String(Math.round(solve(at('isa0', 50)).dyn1!)), 'deniz seviyesinde 50 m/s farkı [Pa]'],
       [show(at('isa6', 50), 'indicatedRatio'), 'gösterge oranı (6 km)'],
       [show(at('isa3', 50), 'indicatedRatio'), 'gösterge oranı (3 km)'],
-      [show(at('isa6', 40), 'vIndicated').replace(/ m\/s$/u, ''), 'q2: 40 m/s'],
-      [show(at('isa6', 80), 'vIndicated').replace(/ m\/s$/u, ''), 'q2: 80 m/s'],
-      [c(80 - (40 - solve(at('isa6', 40)).vIndicated!), 1), 'q2: sabit eksik çeldiricisi'],
-      [c(80 * (isa6.density / PITOT_CAL_DENSITY), 1), 'q2: karekökü unutulmuş çeldirici'],
+      [show(at('isa3', 40), 'vLag').replace(/ m\/s$/u, ''), 'q2: 3 km, 40 m/s açıklığı'],
+      [show(at('isa3', 80), 'vLag').replace(/ m\/s$/u, ''), 'q2: 3 km, 80 m/s açıklığı'],
+      [c(50 / Math.sqrt(isa6.density / PITOT_CAL_DENSITY), 1), 'q3: 6 km, gösterge 50 m/s için gerçek hız'],
+      [c(50 * (PITOT_CAL_DENSITY / isa6.density), 1), 'q3: karekökü unutulmuş çeldirici'],
       [String(Math.round(0.5 * PITOT_CAL_DENSITY * 45 * 45)), 'çözümlü örnek: fark [Pa]'],
       [c(solve(example).v1!, 1), 'çözümlü örnek: gerçek hız'],
       [show(example, 'mach2'), 'çözümlü örnek: Ma'],
@@ -1430,7 +1454,7 @@ describe('sayfaya özgü iddialar', () => {
     }
     expect(unknown).toEqual([]);
     // Tablo boş geçmesin: özel sayılar gerçekten metinde.
-    for (const token of ['0,73', '1,225', '0,660', '316,4', '36,7', '1531', '29,4', '58,7', '69,4', '43,1', '1240', '52,2', '0,86', '328,6', '0,16']) {
+    for (const token of ['0,73', '1,225', '0,660', '316,4', '36,7', '1531', '5,5', '11,1', '68,1', '92,8', '1240', '52,2', '0,86', '328,6', '0,16']) {
       expect(used.has(token), token).toBe(true);
     }
     // 0,73: gösterge oranı √(ρ/ρ₀), 6 km'de; her yazıldığı yerde bu değer.
@@ -1480,17 +1504,32 @@ describe('sayfaya özgü iddialar', () => {
     expect(isa6.pressure / ISA_P0).toBeLessThan(0.6);
     // Dış basınç modelde farkı değiştirmez: aynı yoğunluk ve hızda fark ½ρV² (p₁ farkta sadeleşir).
     for (const v1 of [10, 50, 80]) expect(solve(at('isa6', v1)).dyn1).toBeCloseTo(0.5 * isa6.density * v1 * v1, 6);
+    // q2 (pitot-reads-speed): 3 km'de 40 ve 80 m/s'nin açıklıkları modelden; çeldiriciler yanılgının cevabı
+    // (sıfır: gösterge gerçek hızı okur) ve sabit eksik. Kapının irtifası (6 km) ve yönü soruda yazmaz.
     const q2 = choice('q2');
+    const lag40 = show(at('isa3', 40), 'vLag');
+    const lag80 = show(at('isa3', 80), 'vLag');
+    expect([lag40, lag80]).toEqual(['5,5 m/s', '11,1 m/s']);
     expect(squash(q2.prompt)).toBe(
-      `6 km'de gerçek hava hızı 40 m/s iken gösterge ${show(at('isa6', 40), 'vIndicated')} okuyor. Aynı irtifada gerçek hız 80 m/s olursa gösterge?`,
+      "Uçak 3 km'de önce 40 m/s, sonra 80 m/s gerçek hava hızıyla uçuyor. Gerçek hız ile gösterge hızı arasındaki açıklık?",
     );
-    const v40 = solve(at('isa6', 40)).vIndicated!;
+    expect(q2.misconception).toMatchObject({ id: 'pitot-reads-speed' });
     expect(q2.options.map((option) => squash(option.label))).toEqual([
-      `${c(80 - (40 - v40), 1)} m/s`,
-      show(at('isa6', 80), 'vIndicated'),
-      `${c(80 * (isa6.density / PITOT_CAL_DENSITY), 1)} m/s`,
+      'İkisinde de sıfır: gösterge gerçek hızı okur',
+      `İkisinde de aynı, yaklaşık ${lag40}`,
+      `40 m/s'de yaklaşık ${lag40}, 80 m/s'de yaklaşık ${lag80}`,
     ]);
-    expect(q2.correct).toBe('b');
-    expect(squash(q2.explanation ?? '')).toContain(`${c(80 - (40 - v40), 1)} sabit bir eksik varsayar; ${c(80 * (isa6.density / PITOT_CAL_DENSITY), 1)} karekökü unutur.`);
+    expect(q2.correct).toBe('c');
+    expect(squash(q2.explanation ?? '')).toContain(`3 km'de bu oran yaklaşık ${show(at('isa3', 40), 'indicatedRatio')}`);
+    expect(squash(q2.prompt)).not.toMatch(/6 km|(?<!\p{L})az(?!\p{L})|düşük|küçük/u);
+    // q3 (ias-is-wrong): aynı taşıma aynı gösterge hızı; cevap gerçek hızdır, çekirdekte yazmaz. Çeldiriciler
+    // yanılgının cevabı (gerçek hız 50 m/s) ve karekökü unutmak.
+    const q3 = choice('q3');
+    const true50 = 50 / Math.sqrt(isa6.density / PITOT_CAL_DENSITY);
+    expect(solve({ ...defaults, fluid: 'isa6', v1: true50 }).vIndicated).toBeCloseTo(50, 9);
+    expect(q3.misconception).toMatchObject({ id: 'ias-is-wrong' });
+    expect(q3.options.map((option) => squash(option.label))).toEqual(['50 m/s', `${c(true50, 1)} m/s`, `${c(50 * (PITOT_CAL_DENSITY / isa6.density), 1)} m/s`]);
+    expect(q3.correct).toBe('b');
+    expect(squash(q3.explanation ?? '')).toContain(`${c(50 * (PITOT_CAL_DENSITY / isa6.density), 1)} karekökü unutur.`);
   });
 });

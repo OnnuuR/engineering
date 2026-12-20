@@ -6,7 +6,7 @@ sticky:
     kind: magnitude
     text: "Yüksekte hava seyrektir; gösterge hızı V·√(ρ/ρ₀) olur. 6 km'de gerçek hızın yaklaşık 0,73'ü: sabit bir oran, sabit bir eksik değil."
   - id: s3
-    kind: limit
+    kind: scaling
     text: "Kanadın taşıması da, aynı hücum açısında, ½ρV² ile orantılıdır; tutunma ve kalkış hızları bu yüzden gösterge hızıyla izlenir. Gösterge yanlış değildir, kanadın hissettiği farkı okur."
 flashcards:
   - id: f1
@@ -34,22 +34,22 @@ quiz:
     explanation: "Dış basınç iki deliğe de biner ve sadeleşir: fark ½ρV²'dir. Dış basınç ancak yoğunluğu değiştirerek etki eder; yoğunluk da sadeleşmez."
   - id: q2
     type: choice
-    prompt: "6 km'de gerçek hava hızı 40 m/s iken gösterge 29,4 m/s okuyor. Aynı irtifada gerçek hız 80 m/s olursa gösterge?"
+    prompt: "Uçak 3 km'de önce 40 m/s, sonra 80 m/s gerçek hava hızıyla uçuyor. Gerçek hız ile gösterge hızı arasındaki açıklık?"
     options:
-      - { id: a, label: "69,4 m/s" }
-      - { id: b, label: "58,7 m/s" }
-      - { id: c, label: "43,1 m/s" }
-    correct: b
+      - { id: a, label: "İkisinde de sıfır: gösterge gerçek hızı okur" }
+      - { id: b, label: "İkisinde de aynı, yaklaşık 5,5 m/s" }
+      - { id: c, label: "40 m/s'de yaklaşık 5,5 m/s, 80 m/s'de yaklaşık 11,1 m/s" }
+    correct: c
     misconception: pitot-reads-speed
-    explanation: "Gösterge farkı okur ve yazısı V·√(ρ/ρ₀)'dır: oran sabit, açıklık hızla büyür. 69,4 sabit bir eksik varsayar; 43,1 karekökü unutur."
+    explanation: "Gösterge farkı okur ve yazısı V·√(ρ/ρ₀)'dır; 3 km'de bu oran yaklaşık 0,86. Oran sabittir, açıklık hızla orantılı büyür. Sıfır diyen gösterge gerçek hızı okur sanır; aynı açıklık diyen sabit bir eksik varsayar."
   - id: q3
     type: choice
-    prompt: "Kanat deniz seviyesinde gösterge 50 m/s'de yeterli taşıma veriyor. 6 km'de aynı hücum açısında aynı taşıma için ne gerekir?"
+    prompt: "Kanat deniz seviyesinde, gösterge 50 m/s okurken yeterli taşıma veriyor. 6 km'de aynı hücum açısında aynı taşıma için gerçek hava hızı ne olmalı?"
     options:
-      - { id: a, label: "Gösterge yine 50 m/s" }
-      - { id: b, label: "Gerçek hava hızı 50 m/s" }
-      - { id: c, label: "Gösterge 50 m/s'den fazla" }
-    correct: a
+      - { id: a, label: "50 m/s" }
+      - { id: b, label: "68,1 m/s" }
+      - { id: c, label: "92,8 m/s" }
+    correct: b
     misconception: ias-is-wrong
-    explanation: "Taşıma ½ρV² ile orantılı; gösterge de bu farkı okur. Aynı gösterge hızı, aynı fark."
+    explanation: "Taşıma ½ρV² ile orantılıdır: aynı taşıma aynı farkı, yani aynı gösterge hızını ister; 6 km'de gerçek hız 50/√(ρ/ρ₀) olur. 50 m/s taşımayı gerçek hıza bağlar; 92,8 karekökü unutur."
 selfExplainPrompt: Yüksekte gösterge hızı neden gerçek hızdan ayrılır? Bu neden kanat için bir hata değildir?

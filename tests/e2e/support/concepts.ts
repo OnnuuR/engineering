@@ -677,10 +677,12 @@ export const PITOT: ConceptFixture = {
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: 'Yalnızca havanın yoğunluğuna ve hıza', exact: true }).click();
-      await quiz.getByRole('button', { name: /^58,7\sm\/s$/ }).click();
-      await quiz.getByRole('button', { name: /^Gösterge yine 50\sm\/s$/ }).click();
+      await quiz.getByRole('button', { name: /^40\sm\/s'de yaklaşık 5,5\sm\/s, 80\sm\/s'de yaklaşık 11,1\sm\/s$/ }).click();
+      await quiz.getByRole('button', { name: /^68,1\sm\/s$/ }).click();
     },
-    wrong: ['Dış basınç düşünce fark büyür', /^69,4\sm\/s$/, /^Gerçek hava hızı 50\sm\/s$/],
+    // Her biri bağlı olduğu yanılgının cevabı: dış basınç düşünce fark büyür; gösterge gerçek hızı okur;
+    // taşıma gerçek hıza bağlıdır.
+    wrong: ['Dış basınç düşünce fark büyür', /^İkisinde de sıfır: gösterge gerçek hızı okur$/, /^50\sm\/s$/],
   },
   flashcards: 4,
   fadedFields: 2,
