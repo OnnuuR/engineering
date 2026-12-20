@@ -708,6 +708,8 @@ export const PITOT: ConceptFixture = {
           await fresh.goto(new URL(PITOT.url, page.url()).href);
           await islandsSettled(fresh);
           await expect(fresh.locator('.gate')).not.toHaveClass(/answered/);
+          // Görünmeyen tuval çizilmez: kaydı okumadan önce tuval ekrana getirilir.
+          await canvas(fresh).scrollIntoViewIfNeeded();
           await expect
             .poll(async () => (await recordedFrame(fresh)).texts.map((text) => text.text).join(' | '), { message: 'kilitli tuvalin yazıları' })
             .toMatch(/gösterge/u);
