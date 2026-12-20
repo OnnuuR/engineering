@@ -2,7 +2,7 @@
   "concepts": {
     "me.fluid-mechanics.bernoulli.airfoil-lift": {
       "lab": [94, 89, 87, 87, 87, 84, 84, 72, 71, 70, 73, 50, 54],
-      "quiz": [86, 80, 75, 73, 68, 62, 61, 57, 57, 57, 55, 55, 55]
+      "quiz": [84, 76, 71, 71, 68, 63, 62, 59, 59, 57, 55, 55, 55]
     },
     "me.fluid-mechanics.bernoulli.bernoulli-equation": {
       "lab": [123, 111, 111, 110, 105, 99, 99, 92, 89, 88, 86, 65, 65],
