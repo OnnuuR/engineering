@@ -239,12 +239,24 @@ describe('sifon sahnesinin geometrisi', () => {
     expect(ceilingSegments(l, near)).toHaveLength(2);
   });
 
-  it('delik çeperde akış yokken de açıktır (ekran okuyucu metni deliği söyler)', () => {
+  it('delik çeperde akış yokken de açıktır (ekran okuyucu metni deliği söyler); ağzın altında kalır, çeperin tepesini silmez', () => {
     for (const drop of [-0.5, 0, 1]) {
       const { l, recording } = draw(332, 2, drop);
       const hole = recording.shapes.find((s) => s.kind === 'fillRect' && s.color === BACKDROP && s.left < holeX(l) && s.right > holeX(l));
       expect(hole, `${drop}`).toBeDefined();
-      expect((hole!.top + hole!.bottom) / 2).toBeCloseTo(py(l, -drop), 6);
+      expect(hole!.bottom).toBeCloseTo(py(l, -drop) + 3, 6);
+      expect(hole!.top).toBeLessThan(py(l, -drop));
+      if (drop >= 0) expect((hole!.top + hole!.bottom) / 2).toBeCloseTo(py(l, -drop), 6);
+    }
+    // Ağzın hemen altındaki deliklerde (h −0,5 … −0,1) koyu dikdörtgenin üst kenarı ağzın en az 2 px altında.
+    for (const width of WIDTHS) {
+      for (const drop of [-0.5, -0.4, -0.3, -0.2, -0.1]) {
+        const { l, recording } = draw(width, 2, drop);
+        const mouth = l.oy - WORLD.rim * l.scale;
+        const hole = recording.shapes.find((s) => s.kind === 'fillRect' && s.color === BACKDROP && s.left < holeX(l) && s.right > holeX(l))!;
+        expect(hole.top, `${width} h ${drop}`).toBeGreaterThanOrEqual(mouth + 2 - 1e-9);
+        expect(hole.bottom, `${width} h ${drop}`).toBeGreaterThan(hole.top);
+      }
     }
   });
 

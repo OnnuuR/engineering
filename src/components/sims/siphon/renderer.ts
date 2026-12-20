@@ -29,6 +29,9 @@ export { computeLayout, crestHandle, outletHandle, type Layout } from './geometr
  * yeniden çizilir. Yerleşim `geometry.ts`, yazıların yeri `labels.ts` içindedir; burada yalnızca
  * çizim sırası ve renkler var.
  */
+/** Deliğin üst kenarı ile çeperin ağzı arasında en az kalan çeper [px]. */
+const HOLE_RIM_GAP = 2;
+
 export interface SceneState extends LabelState {
   vHole: number;
   vSiphon: number;
@@ -201,8 +204,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.stroke();
   tankBreak(ctx, l, theme);
   // Delik çeperde her zaman açıktır; akış yokken de (yüzeyin üstünde ya da düzeyinde) boş görünür.
+  // Ağzın hemen altındaki delik (h −0,5 ve −0,4) çeperin tepesini silmez: üst kenarı ağzın 2 px altında kırpılır.
+  const holeTop = Math.max(holeY - 3, py(l, WORLD.rim) + HOLE_RIM_GAP);
   ctx.fillStyle = BACKDROP;
-  ctx.fillRect(wl - 4, holeY - 3, 8, 6);
+  ctx.fillRect(wl - 4, holeTop, 8, holeY + 3 - holeTop);
 
   drawCeiling(ctx, l, s, theme);
 
