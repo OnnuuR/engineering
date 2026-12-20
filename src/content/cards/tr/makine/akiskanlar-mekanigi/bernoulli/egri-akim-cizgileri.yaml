@@ -50,9 +50,9 @@ quiz:
     explanation: "Suyu kaşığın tarafına kıvırmak o yöne net kuvvet ister; tepkisi kaşığı suya doğru çeker."
   - id: q3
     type: choice
-    prompt: >-
-      İki düzenekte aynı kalınlıkta hava jeti eğri bir levhayı izliyor. A: 30 m/s, yarıçap 150 mm.
-      B: 20 m/s, yarıçap 50 mm. Yüzeydeki fark hangisinde daha büyük?
+    # "A:" ve "B:" değerlerinden ayrı satıra düşmesin: ardlarında bölünemez boşluk (\u00A0) var.
+    prompt: "İki düzenekte aynı kalınlıkta hava jeti eğri bir levhayı izliyor. A:\u00A030 m/s, yarıçap 150 mm.
+      B:\u00A020 m/s, yarıçap 50 mm. Yüzeydeki fark hangisinde daha büyük?"
     options:
       - { id: a, label: "A'da: jet daha hızlı akıyor" }
       - { id: b, label: "B'de: V²/R oranı daha büyük" }

@@ -1,7 +1,7 @@
 title: Jet yüzeye bastırır
 claim: Bir yüzey boyunca akan jet yüzeye bastırır; yüzey jetten uzağa itilir.
 whyWrong: >-
-  Yüzey boyunca ona paralel akan jet yüzeye çarpmaz; yüzeye bastıran, ona çarpıp yön değiştiren jettir.
+  Yüzey boyunca ona paralel akan jet yüzeye çarpmaz; hızlı akması tek başına yüzeyi itmez.
   Dışbükey bir yüzeyi izleyen jetin eğri yolda kalması için yüzeye doğru basınç düşmelidir; yüzeyin
   öbür yanındaki hava onu jete doğru iter. Jet içbükey bir yüzeyin iç yanında dönerken ise yüzey
   gerçekten itilir: belirleyen, kıvrılmanın yönüdür.

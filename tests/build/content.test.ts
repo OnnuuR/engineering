@@ -2350,6 +2350,8 @@ describe('sayfaya özgü iddialar', () => {
       const q3 = choice('q3');
       const setup = squash(q3.prompt).match(/A: (\d+) m\/s, yarıçap (\d+) mm\. B: (\d+) m\/s, yarıçap (\d+) mm\./u);
       expect(setup, 'q3 sorusunda iki düzenek').not.toBeNull();
+      // S30c: "A:" ve "B:" değerlerinden satır sonunda kopmaz (bölünemez boşluk).
+      expect(q3.prompt).toMatch(/A:\u00a0\d.*B:\u00a0\d/su);
       const [vA, rA, vB, rB] = setup!.slice(1).map(Number) as [number, number, number, number];
       const [caseA, caseB] = [sim.normalize({ v: vA, r: rA }, defaults), sim.normalize({ v: vB, r: rB }, defaults)];
       expect([caseA, caseB]).toEqual([
@@ -2368,6 +2370,18 @@ describe('sayfaya özgü iddialar', () => {
       expect(q3.options.map((option) => squash(option.label).split(':')[0])).toEqual(["A'da", "B'de", 'Eşit']);
       expect(q3.correct).toBe(q3.options.find((option) => squash(option.label).startsWith(`${winner}:`))?.id);
       expect(squash(q3.explanation ?? '')).toContain(`Fark ρV²t/R ile büyür: A'da ${show(caseA, 'deltaP')}, B'de ${show(caseB, 'deltaP')}.`);
+      // S30a: açıklamanın yön cümlesi ve üç seçeneğin TAM metni modelden. Hızlı düzenek (A) zayıf kıvrımlıdır; farkı
+      // küçükse "küçük", değilse "büyük". a'nın gerekçesi hız karşılaştırması, b'ninki V²/R karşılaştırması.
+      const sizeWord = dpA < dpB ? 'küçük' : 'büyük';
+      expect(squash(q3.explanation ?? '')).toContain(`Hızlı jet, kıvrım zayıfsa ${sizeWord} fark verir.`);
+      const sharpness = (params: { v: number; r: number }) => params.v ** 2 / (params.r / 1000);
+      const ratioWord = sharpness({ v: vB, r: rB }) > sharpness({ v: vA, r: rA }) ? 'daha büyük' : 'daha küçük';
+      const speedWord = vA > vB ? 'daha hızlı' : 'daha yavaş';
+      expect(q3.options.map((option) => squash(option.label))).toEqual([
+        `A'da: jet ${speedWord} akıyor`,
+        `B'de: V²/R oranı ${ratioWord}`,
+        'Eşit: hız farkı kıvrımı dengeler',
+      ]);
       // Kapının düz masasını anmaz ("düzenek" sözcüğü düz yüzey değildir).
       expect(squash(q3.prompt)).not.toMatch(/düz(?!enek)|masa/u);
       // S29b: q1, s1 ve f1'deki yön modelden: yüzeydeki (iç yandaki) basınç çevreden (dış kenardan) düşükse basınç
@@ -2407,10 +2421,10 @@ describe('sayfaya özgü iddialar', () => {
       // (düz yüzeyde basıncın çevre basıncı olduğunu) yazmaz; kart dışbükey ve içbükey yüzeyi anlatır.
       const presses = concept.misconceptions.find((entry) => entry.id === 'jet-presses-surface')!;
       for (const item of stringsIn(presses.data)) expect(squash(item.text), item.at).not.toMatch(/düz|çevre basıncı|aynı/iu);
-      // S29e: kart kapının "Yüksek" seçeneğine bağlıdır ve o seçeneği yanıtlar (cevabı, "aynı"yı yazmadan): yüzeye
-      // paralel akan jet yüzeye çarpmaz; bastıran, yüzeye çarpıp yön değiştiren jettir.
+      // S29e/S30b: kart kapının "Yüksek" seçeneğine bağlıdır ve o seçeneği yanıtlar (cevabı, "aynı"yı yazmadan): yüzeye
+      // paralel akan jet yüzeye çarpmaz; hızlı akması tek başına yüzeyi itmez (içbükey yüzeyin itildiğini kart söyler).
       expect(concept.data.predict.options.filter((option) => option.misconception?.id === presses.id).map((option) => option.label)).toEqual(['Yüksek']);
-      expect(sentencesOf(presses.data.whyWrong)[0]).toBe('Yüzey boyunca ona paralel akan jet yüzeye çarpmaz; yüzeye bastıran, ona çarpıp yön değiştiren jettir.');
+      expect(sentencesOf(presses.data.whyWrong)[0]).toBe('Yüzey boyunca ona paralel akan jet yüzeye çarpmaz; hızlı akması tek başına yüzeyi itmez.');
       // Çözümlü örnek: V 20 m/s, R 40 mm: 60 Pa ve 6,1 mm su; t/R = 0,125'te iki uç hız profili en çok %6,3 ayrılır (S21).
       const worked = [concept.data.worked.intro, ...concept.data.worked.steps.map((step) => step.text ?? '')].map(squash).join(' ');
       const example = { v: 20, r: 40 };
