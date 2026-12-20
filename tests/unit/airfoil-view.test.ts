@@ -3,6 +3,7 @@ import type { Measure, Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import {
+  bareGeometry,
   LIFT_FULL,
   LIFT_LEN,
   LOCKED_AGE,
@@ -146,6 +147,20 @@ describe('kanat sahnesinin ölçeği', () => {
       }
     }
     expect(inside.slice(0, 10)).toEqual([]);
+  });
+
+  it('dumansız ilk kare (duman hesaplanmadan önce): tam karenin kanadı ve akım çizgileri; duman, ok, ayraç yok', () => {
+    for (const w of [262, 842]) {
+      const l = layoutAt(w);
+      for (const [profile, alpha] of [['cambered', 4], ['inverted', -7]] as const) {
+        const bare = bareGeometry(l, profile, alpha);
+        const { geometry } = scene(w, profile, alpha);
+        expect([bare.pulses, bare.arrow, bare.bracket]).toEqual([[], null, null]);
+        expect(bare.wing).toEqual(geometry.wing);
+        expect(bare.lines).toEqual(geometry.lines);
+        expect([bare.quarter, bare.quarterTop, bare.quarterBottom]).toEqual([geometry.quarter, geometry.quarterTop, geometry.quarterBottom]);
+      }
+    }
   });
 
   it('ayraç boyu varış farkıyla orantılı: ayraç ≈ V∞·Δt (yüzeye 4 mm yakın zerreler), yönü farkın işaretiyle aynı', () => {

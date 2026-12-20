@@ -95,18 +95,34 @@ function jobFor(profile: ProfileId, alpha: number): { f: Field; job: SmokeJob } 
   return entry;
 }
 
+const lineCache = new Map<string, C[][]>();
+
+/** Durumun soluk akım çizgileri: ucuzdur (8 çizgi, iri adım); dumandan ayrı önbellekte. */
+function linesFor(profile: ProfileId, alpha: number): C[][] {
+  const key = keyOf(profile, alpha);
+  let lines = lineCache.get(key);
+  if (!lines) {
+    lines = streamlines(jobFor(profile, alpha).f, LINE_Y);
+    lineCache.set(key, lines);
+  }
+  return lines;
+}
+
 /** Durumun akışı: duman darbesi ve akım çizgileri. Hesaplanmamışsa bir kerede hesaplanır (saf, belirlenimli). */
 export function flowFor(profile: ProfileId, alpha: number): Flow {
   const key = keyOf(profile, alpha);
   let hit = flows.get(key);
   if (!hit) {
     const { f, job } = jobFor(profile, alpha);
-    hit = { f, s: job.result(), lines: streamlines(f, LINE_Y) };
+    hit = { f, s: job.result(), lines: linesFor(profile, alpha) };
     flows.set(key, hit);
     jobs.delete(key);
   }
   return hit;
 }
+
+/** Durumun dumanı hesaplanmış mı (hesaplanmışsa `flowFor` beklemez). */
+export const flowReady = (profile: ProfileId, alpha: number): boolean => flows.has(keyOf(profile, alpha));
 
 const gapsReady = new Set<string>();
 
@@ -211,10 +227,10 @@ export const heroAge = (profile: ProfileId, alpha: number): number => {
  */
 export const travelStartAge = (l: Layout): number => Math.max(0, l.win.x0 - RELEASE_X - 0.1);
 
-export function sceneGeometry(l: Layout, input: SceneInput): SceneGeometry {
-  const { f, s, lines } = flowFor(input.profile, input.alpha);
+/** Kanadın ana hattı, çeyrek veter ve oradaki iki yüzey (piksel): dumandan bağımsız, ucuz. */
+function wingFrame(l: Layout, f: Field, alphaDeg: number) {
   const wing = f.outline(240).map(([x, y]) => px(l, x, y));
-  const a = (input.alpha * Math.PI) / 180;
+  const a = (alphaDeg * Math.PI) / 180;
   const quarter = px(l, 0.25 * Math.cos(a), -0.25 * Math.sin(a));
   // Üst ve alt yüzeyin çeyrek veterdeki y'si: ana hattın o x'ten geçen parçalarının en üstü ve en altı.
   let quarterTop = quarter[1];
@@ -228,6 +244,22 @@ export function sceneGeometry(l: Layout, input: SceneInput): SceneGeometry {
       quarterBottom = Math.max(quarterBottom, y);
     }
   }
+  return { wing, quarter, quarterTop, quarterBottom };
+}
+
+/**
+ * Dumansız kare: kanat ve soluk akım çizgileri. Dumanı henüz hesaplanmamış bir durumun ilk çizimi
+ * bununla yapılır (ısınmadan önce ilk çizim beklemesin); duman hazır olunca tam kare çizilir.
+ */
+export function bareGeometry(l: Layout, profile: ProfileId, alpha: number): SceneGeometry {
+  const frame = wingFrame(l, jobFor(profile, alpha).f, alpha);
+  const lines = linesFor(profile, alpha).map((path) => path.map(([x, y]) => px(l, x, y)));
+  return { ...frame, pulses: [], lines, arrow: null, bracket: null };
+}
+
+export function sceneGeometry(l: Layout, input: SceneInput): SceneGeometry {
+  const { f, s, lines } = flowFor(input.profile, input.alpha);
+  const { wing, quarter, quarterTop, quarterBottom } = wingFrame(l, f, input.alpha);
   const hero = s.heroStep * s.dt;
   const age = input.locked ? LOCKED_AGE : Math.min(hero, input.age ?? hero);
   const step = Math.round(age / s.dt);

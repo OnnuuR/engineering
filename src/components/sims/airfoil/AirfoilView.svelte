@@ -8,7 +8,17 @@
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
-  import { computeLayout, heroAge, sceneGeometry, travelStartAge, warmStep, type Layout, type SceneGeometry } from './geometry';
+  import {
+    bareGeometry,
+    computeLayout,
+    flowReady,
+    heroAge,
+    sceneGeometry,
+    travelStartAge,
+    warmStep,
+    type Layout,
+    type SceneGeometry,
+  } from './geometry';
   import { LABEL_WEIGHT, placeLabels, type Placed } from './labels';
   import { heroLoop, loopFrame, tickLoop, type LoopState } from './loop';
   import { LEGEND, drawScene } from './renderer';
@@ -62,7 +72,8 @@
     return w;
   }
 
-  type Hero = { geometry: SceneGeometry; labels: Placed[] };
+  /** `bare`: dumanı henüz hesaplanmamış durumun geçici karesi (kanat ve akım çizgileri; yazı, ok, ayraç yok). */
+  type Hero = { geometry: SceneGeometry; labels: Placed[]; bare?: boolean };
   /**
    * Kahraman kareleri önbellekte: anahtar boyut, durum ve kilit. Isınma bittikten sonra o anki boyutun
    * 63 karesi de önceden yerleşir; sürüklemede yalnızca çizim kalır. Boyut, yazı tipi ya da yazı ölçüsü
@@ -70,6 +81,9 @@
    */
   const heroes = new Map<string, Hero>();
   let heroesFor = '';
+  /** Son ölçülen imza ve zamanı: imza bir an içinde (ısınmanın ardışık adımları, bir sürükleme karesi) bir kez ölçülür. */
+  let signature = '';
+  let signatureAt = -Infinity;
   /**
    * Yazı ölçüsünün imzası: örnek bir yazının o anki genişliği. Tarayıcı tuvalin yazısına öğenin CSS harf
    * aralığını da uygular (metin aralığı ayarı, WCAG 1.4.12); ayar değişince ölçülmüş genişlikler ve
@@ -81,8 +95,16 @@
     ctx.font = `${LABEL_WEIGHT} 12px ${FONT}`;
     return ctx.measureText('üstteki 0,0 ms önce').width.toFixed(2);
   }
+  function currentSignature(): string {
+    const now = performance.now();
+    if (now - signatureAt > 100) {
+      signature = measureSignature();
+      signatureAt = now;
+    }
+    return signature;
+  }
   function heroFor(l: Layout, profile: ProfileId, alpha: number, isLocked: boolean): Hero {
-    const scope = `${l.width}x${l.height}|${fontEpoch}|${measureSignature()}`;
+    const scope = `${l.width}x${l.height}|${fontEpoch}|${currentSignature()}`;
     if (scope !== heroesFor) {
       heroes.clear();
       widths.clear();
@@ -100,11 +122,35 @@
     return h;
   }
 
-  /** Kahraman karesinin geometrisi ve yazıları: durum ya da boyut değişince bir kez. */
-  const hero = $derived.by((): Hero | null => {
-    if (!layout || !measureCtx) return null;
+  /**
+   * Kahraman karesinin geometrisi ve yazıları: durum ya da boyut değişince bir kez. Dumanı henüz
+   * hesaplanmamış durumda (ısınmadan önce: ilk çizim, erken sürükleme) önce dumansız kare çizilir, tam kare
+   * bir sonraki görev olarak hesaplanır: ilk çizim dumanın hesabını beklemez.
+   */
+  let hero = $state.raw<Hero | null>(null);
+  $effect(() => {
+    const l = layout;
+    const { profile, alpha } = params;
+    const isLocked = locked;
     void fontEpoch;
-    return heroFor(layout, params.profile, params.alpha, locked);
+    if (!l || !measureCtx) {
+      hero = null;
+      return;
+    }
+    if (flowReady(profile, alpha)) {
+      hero = heroFor(l, profile, alpha, isLocked);
+      return;
+    }
+    hero = { geometry: bareGeometry(l, profile, alpha), labels: [], bare: true };
+    // Dumansız kare çizildikten sonra (bir sonraki karenin ardından) tam kare hesaplanır.
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => (hero = heroFor(l, profile, alpha, isLocked)), 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
   });
 
   // ------------------------------------------------------------ çizim döngüsü
@@ -148,8 +194,10 @@
       if (!layout || !theme || !scene || !visible || document.hidden) return;
       if (!animate && !dirty) return;
 
-      if (animate) loop = tickLoop(loop, dt, heroAge(params.profile, params.alpha), travelStartAge(layout));
-      const { age, opacity } = animate ? loopFrame(loop) : { age: null, opacity: 1 };
+      // Dumansız karede döngü işlemez: bekleme tam kare çizilince başlar.
+      const looping = animate && !scene.bare;
+      if (looping) loop = tickLoop(loop, dt, heroAge(params.profile, params.alpha), travelStartAge(layout));
+      const { age, opacity } = looping ? loopFrame(loop) : { age: null, opacity: 1 };
       if (dirty || age !== drawnAge || opacity !== drawnOpacity) {
         const dpr = canvasPixelRatio();
         const w = Math.round(layout.width * dpr);
@@ -168,7 +216,7 @@
         drawnOpacity = opacity;
         dirty = false;
         // Tarayıcı denetimi için: kahraman karesi (ayraç ve yazılarıyla) mı çizili?
-        const heroShown = String(age === null && !locked);
+        const heroShown = String(age === null && !locked && !scene.bare);
         if (root.dataset.hero !== heroShown) root.dataset.hero = heroShown;
       }
       if (animate) frame = requestAnimationFrame(tick);
