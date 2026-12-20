@@ -1,0 +1,10 @@
+title: Hızlı jetin basıncı düşüktür
+claim: Hızla akan bir hava jetinin içinde basınç, çevredeki durgun havanınkinden düşüktür.
+whyWrong: >-
+  Akışa dik yönde basınç ancak akım çizgileri kıvrılırsa değişir. Düz bir jetin dış kenarı durgun
+  havaya değer; içi de çevre basıncındadır. "Hızlı yerde basınç düşük" cümlesi aynı akım çizgisi
+  boyunca geçerlidir; jet ile durgun hava farklı kaynaklardan gelir.
+correct: Düz jetin içi çevre basıncındadır; basınç ancak jet kıvrılırsa kıvrımın içine doğru düşer.
+sources:
+  - title: "Weltner, K., Ingelman-Sundberg, M. Misinterpretations of Bernoulli's Law."
+    lang: en

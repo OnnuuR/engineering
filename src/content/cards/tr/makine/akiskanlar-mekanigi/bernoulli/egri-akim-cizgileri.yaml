@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Akım çizgileri kıvrılıyorsa basınç kıvrımın dışına doğru artar: ∂p/∂n = ρV²/R. Bernoulli akım çizgisi boyunca, bu bağıntı ona dik yönde konuşur."
+  - id: s2
+    kind: scaling
+    text: "Eğri yüzeyi izleyen ince jette yüzey basıncı çevreden yaklaşık ρV²t/R düşüktür; yüzey jete doğru çekilir. Hız iki katına çıkınca fark dört katına çıkar, yarıçap iki katına çıkınca yarıya iner."
+  - id: s3
+    kind: limit
+    text: "Model jetin yüzeyi neden izlediğini ve nerede ayrıldığını hesaplamaz; izlediği sürece ne olduğunu söyler. ρV²t/R ancak jet yarıçapa göre inceyse geçerlidir."
+flashcards:
+  - id: f1
+    front: "∂p/∂n = ρV²/R bağıntısında basınç hangi yöne doğru artar?"
+    back: "Kıvrımın dışına doğru: n eğrilik merkezinden dışarı bakar. Kıvrımın içine doğru basınç düşer."
+  - id: f2
+    front: Eğri yüzeyi izleyen ince bir jette yüzeydeki basınç çevreye göre ne kadardır?
+    back: "Yaklaşık ρV²t/R kadar düşük (t ≪ R). Yüzey jete doğru çekilir."
+  - id: f3
+    front: Jetin hızı da yüzeyin yarıçapı da iki katına çıkarsa yüzeydeki fark ne olur?
+    back: "İki katına çıkar: V² dört katına, 1/R yarıya."
+  - id: f4
+    front: Eğri yüzeyi izleyen jet modeli neyi hesaplamaz?
+    back: "Jetin yüzeyi neden izlediğini (yapışmayı) ve nerede ayrıldığını. Yalnızca izlediği sürece basıncı ve kuvveti verir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bu kez 25 m/s'lik jet içbükey bir oluğun iç yüzünü izleyerek dönüyor; oluk jetin dış yanında.
+      Oluğun yüzeyindeki delik çevreye göre ne okur?
+    options:
+      - { id: a, label: "Düşük: jet hızlı akıyor" }
+      - { id: b, label: Yüksek }
+      - { id: c, label: "Fark yok: jet durgun havaya değiyor" }
+    correct: b
+    misconception: free-jet-low-pressure
+    explanation: >-
+      Basınç kıvrımın dışına doğru artar ve oluk dış yandadır: yüzey yaklaşık ρV²t/R yüksek okur.
+      Farkın yönünü hız değil, kıvrılma belirler.
+  - id: q2
+    type: choice
+    prompt: >-
+      Serbestçe asılı bir kaşığın dışbükey sırtını musluktan akan suya değdiriyorsun; su sırtı izleyerek
+      kaşığın tarafına kıvrılıyor. Kaşık ne yapar?
+    options:
+      - { id: a, label: Sudan uzağa itilir }
+      - { id: b, label: Suya doğru çekilir }
+      - { id: c, label: "Yerinde kalır: su ona yalnızca sürtünür" }
+    correct: b
+    misconception: jet-presses-surface
+    explanation: "Suyu kaşığın tarafına kıvırmak o yöne net kuvvet ister; tepkisi kaşığı suya doğru çeker."
+  - id: q3
+    type: choice
+    prompt: Eğri levhayı izleyen jette yüzeydeki basınç çevreden düşük. Hangi açıklama doğrudur?
+    options:
+      - { id: a, label: Jet hızlı aktığı için basıncı kendiliğinden düşer }
+      - { id: b, label: Eğri yolda kalmak içeri doğru net kuvvet ister }
+      - { id: c, label: Jet levhaya sürtünüp yavaşladığı için basınç düşer }
+    correct: b
+    misconception: velocity-causes-low-pressure
+    explanation: "Newton'un ikinci yasası: eğri yolda kalmak ρV²/R'lik bir basınç gradyanı ister. Hız tek başına basıncı düşürmez."
+selfExplainPrompt: Levha düzleşince yüzeydeki fark neden sıfıra gidiyor? Kendi kelimelerinle yaz.

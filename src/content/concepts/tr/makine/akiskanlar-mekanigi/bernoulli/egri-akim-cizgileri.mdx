@@ -1,0 +1,241 @@
+---
+canonical_id: me.fluid-mechanics.bernoulli.normal-pressure-gradient
+short_id: Cj7nRw2k
+title: Eğri Akım Çizgileri ve Coanda Etkisi
+seo_title: "Akım Çizgisine Dik Basınç Gradyanı: Eğri Yüzeyi İzleyen Jet"
+description: >-
+  Akım çizgileri kıvrılınca basınç akışa dik yönde değişir: ∂p/∂n = ρV²/R. Eğri levhayı izleyen hava
+  jeti simülasyonu, çözümlü örnek ve quiz.
+hook: >-
+  Bir kâğıt şeridini alt dudağının hemen altına tut ve üstünden üfle: sarkan şerit kalkar. Şeridi ne kaldırır?
+topic: makine/akiskanlar-mekanigi/bernoulli
+tier: A
+level: 2
+requires:
+  - me.fluid-mechanics.bernoulli.bernoulli-equation
+  - me.fluid-mechanics.bernoulli.three-pressures
+
+predict:
+  prompt: >-
+    Yassı ağızlı bir üfleyici masaya dayalı; hava jeti masanın düz yüzeyi boyunca 25 m/s ile akıyor.
+    Jetin altında masaya açılmış küçük bir delik, çevredeki durgun havaya göre nasıl bir basınç okur?
+  options:
+    - id: dusuk
+      label: Düşük
+      misconception: free-jet-low-pressure
+      feedback: >-
+        Jet hızlı, ama akım çizgileri düz: masadaki delik çevre basıncını okur. Masa 55 mm yarıçapla kıvrılıp
+        jet onu izlerse delik 68 Pa düşük okur.
+    - id: ayni
+      label: Aynı
+      correct: true
+      feedback: >-
+        Akım çizgileri düz: akışa dik yönde basınç değişmez. Masa 55 mm yarıçapla kıvrılıp jet onu izlerse
+        delik 68 Pa düşük okur.
+    - id: yuksek
+      label: Yüksek
+      misconception: jet-presses-surface
+      feedback: >-
+        Jet masaya paralel akar, ona bastırmaz. Masa 55 mm yarıçapla kıvrılıp jet onu izlerse delik
+        68 Pa düşük okur: levha jete doğru çekilir.
+
+sim:
+  component: walljet
+  defaults: { v: 25, r: 100 }
+  # Jet havadır; kalınlığı 5 mm, genişliği 50 mm, levhanın eğri bölümü 40 mm: sabit. Aralık ince jet
+  # sınırında kesilir (R ≥ 35 mm): uyarı bölgesi yoktur.
+  primary: [r, v]
+  secondary: []
+  # Gösteri levhayı kıvırır: R 100 → 55 mm (fark 37,5 → 68 Pa). Hiçbir görevin hedefinde bitmez.
+  demo: { param: r, to: 55, durationMs: 2600 }
+  presets:
+    - id: ufleme
+      label: Üflenen kâğıt
+      description: "Jet 10 m/s, yarıçap 60 mm: yüzeyde fark 10 Pa, levhaya 20 mN."
+      values: { v: 10, r: 60 }
+    - id: duz-hizli
+      label: Hızlı jet, düz levha
+      description: "Jet 30 m/s, yarıçap 200 mm: en hızlı jet, ama levha neredeyse düz; yüzeyde fark 27 Pa."
+      values: { v: 30, r: 200 }
+  challenges:
+    - id: duzlestir
+      goal: "Jet en az 25 m/s iken yüzeydeki farkı 25 Pa'nın altına indir."
+      short: V ≥ 25 m/s, Δp < 25 Pa
+      hint: "Fark yarıçapla ters orantılı: levhayı düzleştir."
+      conditions:
+        - { quantity: v, op: gte, value: 25 }
+        - { quantity: deltaP, op: lt, value: 24.5 }
+      success: >-
+        Jet hızlı, ama levha neredeyse düz: fark 25 Pa'nın altında ve düzleştikçe sıfıra gider.
+      unlocks: uflenen-kagit
+    - id: keskinlestir
+      goal: "Yüzeydeki farkı en az 70 Pa yap."
+      short: Δp ≥ 70 Pa
+      hint: "Δp ≈ ρV²t/R: yarıçapı küçült ya da jeti hızlandır."
+      conditions:
+        - { quantity: deltaP, op: gte, value: 70 }
+      success: >-
+        Fark en az 70 Pa; levhayı jete doğru çeken net kuvvet en az 135 mN.
+
+formulas:
+  - id: normal
+    label: Akım çizgisine dik basınç gradyanı
+    latex: '\frac{\partial p}{\partial n} = \frac{\rho V^2}{R}'
+    note: "n eğrilik merkezinden dışarı bakar: basınç kıvrımın dışına doğru artar."
+  - id: thin-jet
+    label: Eğri yüzeyi izleyen ince jet
+    latex: '\Delta p \approx \frac{\rho V^2 t}{R}'
+    depth: true
+    note: "t ≪ R. Δp, yüzeyde çevreye göre basınç düşüşüdür."
+  - id: force
+    label: Levhaya etkiyen net kuvvet
+    latex: 'F = 2\,\rho V^2 t\, b\,\sin\frac{\theta}{2}'
+    depth: true
+    note: "b jetin genişliği, θ jetin döndüğü açı. Momentumdan."
+
+assumptions:
+  - Daimi, sıkıştırılamaz ve sürtünmesiz akış; yerçekimi ihmal edilir
+  - Jet iki boyutlu, kalınlığı ve hızı sabit; çevre havasını sürüklemez
+  - Jetin dış kenarı durgun havaya değer ve çevre basıncındadır
+  - Jet levhayı sonuna kadar izler; neden izlediğini ve nerede ayrılacağını model hesaplamaz
+
+derivation:
+  - title: "Newton, akım çizgisine dik"
+    latex: 'p\,A - (p + dp)\,A = -\rho\,A\,dn\,\frac{V^2}{R}'
+    text: >-
+      Eğri yolda kalan küçük bir akışkan kutusu merkeze doğru V²/R ile ivmelenir. Yerçekimi ihmal edilirse
+      bu ivmeyi veren tek kuvvet iki yüzündeki basınç farkıdır: dış yüzdeki basınç daha büyük olmalı.
+  - title: Bağıntı
+    latex: '\frac{\partial p}{\partial n} = \frac{\rho V^2}{R}'
+    text: n eğrilik merkezinden dışarı bakar. Akım çizgileri düzse (R → ∞) dik yönde basınç değişmez.
+  - title: "Jetin kalınlığı boyunca topla"
+    latex: '\Delta p = \int_R^{R+t} \frac{\rho V^2}{r}\,dr = \rho V^2 \ln\!\left(1 + \frac{t}{R}\right) \approx \frac{\rho V^2 t}{R}'
+    text: >-
+      Dış kenarda basınç çevre basıncıdır; yüzeye doğru indikçe düşer, en düşük değer yüzeydedir.
+      t ≪ R iken logaritma t/R'ye eşittir.
+  - title: "Kuvvet: momentum"
+    latex: 'F = 2\,\dot m V \sin\frac{\theta}{2}, \qquad \dot m = \rho V t b'
+    text: >-
+      Jet aynı hızla, θ kadar dönmüş çıkar; iki uçta basınç çevre basıncıdır. Levhaya etkiyen kuvvet
+      jete etkiyenin tersidir: levha jete doğru çekilir. İnce jette bu, yüzeydeki farkın levha boyunca
+      toplamına eşittir.
+
+breaks:
+  - condition: Jet yarıçapa göre ince değilse
+    why: >-
+      Hız ve basınç jetin kalınlığı boyunca belirgin değişir; sonuç jetin hız profiline bağlıdır. Düzgün
+      hızlı jet ρV² ln(1 + t/R), dönmesiz jet ½ρV²[(1 + t/R)² − 1] verir. Simülasyonun en keskin
+      kıvrımında (R = 35 mm, t/R = 0,14) ikisi ρV²t/R'den yüzde 6,5 aşağı ve yüzde 7,1 yukarı ayrılır;
+      aralık bu yüzden 35 mm'de başlar. Daha keskin bir kıvrımda jetin yüzeyi izleyip izlemediğini de
+      model söyleyemez.
+  - condition: Jet neden yapışır, nerede ayrılır?
+    # HAKEM: Coanda etkisinin dar anlamı (aynı akışkanda jetin yakın yüzeyi izlemesi; çevre havasını
+    # sürükleme ve sürtünme) bir akışkanlar kaynağıyla doğrulanmalı.
+    why: >-
+      Model jetin levhayı izlediğini varsayar. Jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir;
+      jetin çevre havasını sürüklemesi ve sürtünmeyle ilgilidir ve bu model onu hesaplamaz. Yüzey çok keskin
+      kıvrılırsa ya da yeterince uzunsa jet bir yerde ayrılır; ayrılma yeri de hesaplanmaz. Simülasyonda jet
+      levhanın ucunda teğet bırakır.
+  - condition: Gerçek jet
+    why: >-
+      Jetin kenarındaki karışma çevre havasını sürükler; jet yol boyunca kalınlaşır, hızı düşer, akış
+      türbülanslı olur. Model kalınlığı ve hızı sabit tutar; üç boyutlu bir jetin yanlardan kaçışını ve yayın
+      iki ucundaki yumuşak geçişi içermez: oklar yay boyunca eşittir.
+  - condition: Akım çizgileri arasında "hızlı yerde basınç düşük" denirse
+    why: >-
+      Bu ancak bütün akım çizgileri aynı Bernoulli sabitini taşıyorsa doğrudur (dönmesiz akış). Katı cisim
+      gibi dönen suda (dönen kova) dışta hem hız hem basınç yüksektir; Bernoulli sabiti akım çizgisinden akım
+      çizgisine değişir. Jet ile durgun hava da farklı kaynaklardan gelir. ∂p/∂n = ρV²/R ikisinde de geçerlidir.
+
+applications:
+  - id: uflenen-kagit
+    title: Üflenen kâğıt şeridi
+    verdict: misattributed
+    preset: ufleme
+    description: >-
+      Sık sık "hızlı hava, düşük basınç" diye anlatılır; oysa aynı jet düz bir masayı kaldırmaz. Modelin
+      açıkladığı: şerit aşağı kıvrık, jet onu izlerken kıvrılır ve üst yüzde basınç düşer; 80 g/m²'lik
+      kâğıdın ağırlığı metrekarede yaklaşık 0,8 N: 1 Pa'lık bir fark bile yeter. Açıklamadığı: jetin
+      şeridi neden izlediği ve nerede bıraktığı.
+  - id: kasik
+    # HAKEM: "çaydanlık etkisi" adı ve Coanda'nın dar anlamı kaynakla doğrulanmalı.
+    title: Musluk suyu ve kaşık
+    verdict: partial
+    description: >-
+      Serbestçe asılı bir kaşığın sırtını musluk suyuna değdir: su sırtı izleyip kıvrılır, kaşık suya doğru
+      çekilir. Suyu kıvıran bir basınç farkı vardır ve kaşık onun tepkisini hisseder; bu kısım sağlamdır.
+      Suyun kaşığa neden yapıştığında ıslatma ve yüzey gerilimi başroldedir (çaydanlık etkisi); buna
+      Coanda etkisi demek tartışmalıdır.
+  - id: nehir
+    title: Nehir kıvrımı
+    verdict: genuine
+    description: >-
+      Kıvrımda su yüzeyi dış kıyıda biraz yüksektir: suyu döndüren basınç farkını yüzeyin eğimi sağlar.
+  - id: dirsek
+    title: Dirsek debimetresi
+    verdict: genuine
+    description: >-
+      Boru dirseğinde akım çizgileri kıvrılır; dış duvardaki basınç iç duvardakinden yüksektir. İki duvara
+      açılan deliklerin farkı hızın karesiyle büyür ve kalibrasyonla debiye çevrilir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricilerinin yanılgısı değildir.
+misconceptions:
+  - velocity-causes-low-pressure
+  - free-jet-low-pressure
+  - jet-presses-surface
+
+worked:
+  title: "Çözümlü örnek: farkı U manometreyle ölçmek"
+  intro: >-
+    Bir üfleyicinin 5 mm kalınlığındaki hava jeti, yarıçapı 40 mm olan eğri bir levhayı 20 m/s ile izliyor.
+    Levhadaki delik suyla dolu bir U manometreye bağlı. Basınç farkını ve manometredeki su sütununu bulalım.
+  steps:
+    - title: Verilenler
+      text: "ρ = 1,2 kg/m³ (hava), V = 20 m/s, t = 5 mm, R = 40 mm; manometrede su, ρ_su = 1000 kg/m³, g = 9,81 m/s²."
+    - title: İnce jet mi?
+      text: "t/R = 5/40 = 0,125: ince sayılır; iki uç hız profili bu değerde ρV²t/R'den en çok yüzde 6,3 ayrılır."
+    - title: Basınç farkı
+      latex: '\Delta p \approx \rho V^2 t / R'
+      text: "1,2 × 20² × 0,005 / 0,040 = 60 Pa: yüzey çevreden 60 Pa düşük."
+    - title: Su sütunu
+      latex: 'h = \Delta p / (\rho_\text{su}\, g)'
+      text: "60 / (1000 × 9,81) = 0,0061 m ≈ 6,1 mm. Okunur ama küçük; eğik manometre okumayı büyütür."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Aynı üfleyicinin jeti 5 mm kalınlığında ve 50 mm genişliğinde, hızı 30 m/s. Jet, 40 mm uzunluğunda
+      ve yarıçapı 120 mm olan eğri bir levhayı sonuna kadar izliyor. Yüzeydeki basınç farkını ve levhaya
+      etkiyen net kuvveti bul.
+    given: { v: 30, r: 120 }
+    fields:
+      - id: dp
+        label: Yüzeydeki basınç farkı Δp
+        unit: Pa
+        quantity: deltaPFine
+        hint: "Δp ≈ ρV²t/R, ρ = 1,2 kg/m³."
+      - id: f
+        label: Levhaya etkiyen net kuvvet F
+        unit: mN
+        quantity: force
+        hint: "θ = L/R radyan; F = 2ρV²tb·sin(θ/2)."
+
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları. Bernoulli denklemi bölümü (akım çizgisine dik yönde kuvvet dengesi)."
+  - title: "White, F. M. Fluid Mechanics. Bernoulli equation and streamline curvature."
+    lang: en
+  - title: "Weltner, K., Ingelman-Sundberg, M. Misinterpretations of Bernoulli's Law."
+    lang: en
+  - title: "Babinsky, H. (2003). How do wings work?"
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-20
+version: 1
+---
+Eğri yolda giden her akışkan parçacığı merkeze doğru $V^2/R$ ile ivmelenir. Newton'un ikinci yasası bunun için merkeze doğru net kuvvet ister; yerçekimi ihmal edilirse onu yalnızca basınç farkı verir: dış yandaki basınç iç yandakinden büyüktür. Bernoulli akım çizgisi boyunca konuşur; bu bağıntı ona dik yönde.
+
+Jet eğri bölümü izlerken basınç dış kenarından yüzeye doğru düşer: yüzey çevreden <Canli id="deltaP" /> düşük ($\Delta p \approx \rho V^2 t/R$). Kıvrım keskinleştikçe fark büyür; yarıçap büyüdükçe levha düzleşir.
+
+Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, şu an <Canli id="force" />: jeti kıvıran kuvvetin tepkisi.
+
+Kâğıt şeridi de böyledir: şerit aşağı kıvrıktır, jet onu izlerken kıvrılır ve üst yüzde basınç düşer; düz bir masanın üstünde aynı jet hiçbir şey kaldırmaz. Sıradaki kavram, kanat, aynı bağıntıya yaslanır. Model jetin yüzeyi izlediğini varsayar, nedenini ve nerede ayrılacağını hesaplamaz; jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir.

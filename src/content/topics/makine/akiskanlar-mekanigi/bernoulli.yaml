@@ -26,8 +26,8 @@ concepts:
     title_en: Torricelli's Law and the Siphon
     tier: B
   - canonical_id: me.fluid-mechanics.bernoulli.normal-pressure-gradient
-    title: Akım Çizgisine Dik Basınç Gradyanı ve Coanda Etkisi
-    title_en: Pressure Gradient Normal to Streamlines and the Coanda Effect
+    title: Eğri Akım Çizgileri ve Coanda Etkisi
+    title_en: Curved Streamlines and the Coanda Effect
     tier: A
   - canonical_id: me.fluid-mechanics.bernoulli.airfoil-lift
     title: Kanat Nasıl Kaldırma Üretir? Eşit Geçiş Süresi Yanılgısı
