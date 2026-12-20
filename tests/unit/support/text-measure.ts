@@ -80,3 +80,15 @@ export const dejavuMeasure: Measure = (text, size, weight) => {
 
 /** Dar bir yazı tipinin karşılığı (ortalama 0,5 em): yerleşim yazı daraldığında da çakışmasız kalmalı. */
 export const narrowMeasure: Measure = (text, size) => text.length * size * 0.5;
+
+/**
+ * WCAG 1.4.12 metin aralığı (harf arası 0,12 em, sözcük arası 0,16 em) uygulanmış DejaVu: kullanıcı
+ * aralığı açtığında da yazılar sahnede çakışmasız kalmalı (uçtan uca testin geniş aralık durumu).
+ * Tuval aralığı tuval öğesinin hesaplanmış stilinden alır; em orada öğenin yazı boyutudur (sitenin
+ * gövde yazısı, 17 px), tuvale yazılan yazınınki değil.
+ */
+const CANVAS_EM = 17;
+export const wideSpacingMeasure: Measure = (text, size, weight) =>
+  dejavuMeasure(text, size, weight) +
+  [...text].length * 0.12 * CANVAS_EM +
+  [...text].filter((ch) => ch === ' ' || ch === '\u202f').length * 0.16 * CANVAS_EM;

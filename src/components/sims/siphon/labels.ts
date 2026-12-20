@@ -144,16 +144,34 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
   const flowing = s.region !== 'noFlow';
   const running = s.region === 'flowing' || s.region === 'nearLimit';
 
-  const put = (id: string, text: string, tone: Tone, candidates: Candidate[], opts: { size?: number; bold?: boolean } = {}) => {
-    const fs = opts.size ?? size;
+  /**
+   * Yazıyı ilk boş adaya koyar. Hiçbiri boş değilse ve `fallback` verilmişse aynı adayları bir punto
+   * küçük yazıyla dener (geniş metin aralığında dar sahne); o da olmazsa ilk adaya, asıl boyutla.
+   */
+  const put = (
+    id: string,
+    text: string,
+    tone: Tone,
+    candidates: Candidate[],
+    opts: { size?: number; bold?: boolean; fallback?: number } = {},
+  ) => {
     const bold = opts.bold ?? false;
-    const width = measure(text, fs, bold ? 700 : 400);
     const free = (b: Box) =>
       insideCanvas(b, l) &&
       !blocks.some((o) => appliesTo(o, id) && overlaps(b, o.box, 2)) &&
       !placed.some((p) => overlaps(b, p.box, 3));
-    const chosen = candidates.find((c) => free(boxOf(c, width, fs))) ?? candidates[0]!;
-    placed.push({ id, text, ...chosen, size: fs, bold, tone, box: boxOf(chosen, width, fs) });
+    const sizes = [opts.size ?? size, ...(opts.fallback === undefined ? [] : [opts.fallback])];
+    for (const fs of sizes) {
+      const width = measure(text, fs, bold ? 700 : 400);
+      const chosen = candidates.find((c) => free(boxOf(c, width, fs)));
+      if (chosen) {
+        placed.push({ id, text, ...chosen, size: fs, bold, tone, box: boxOf(chosen, width, fs) });
+        return;
+      }
+    }
+    const fs = sizes[0]!;
+    const first = candidates[0]!;
+    placed.push({ id, text, ...first, size: fs, bold, tone, box: boxOf(first, measure(text, fs, bold ? 700 : 400), fs) });
   };
 
   const holeY = py(l, -s.drop);
@@ -162,6 +180,8 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
   const crestY = py(l, s.crest);
   const mid = crestMid(l, s.crest);
   const surfaceY = py(l, 0);
+  /** Depodaki hortum kolunun solundan 5 px: sağa hizalı yazıların bittiği yer. */
+  const armLeft = px(l, WORLD.intakeX) - hoseWidth(l) / 2 - 5;
 
   // Tavan çizgisinin yazısı: çizginin hemen üstünde ya da altında, önce solda.
   if (hasCeiling(s.region)) {
@@ -172,7 +192,10 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
       { x: xl, y: ly + 10, align: 'left' },
       { x: l.width - 4, y: ly - 10, align: 'right' },
       { x: l.width - 4, y: ly + 10, align: 'right' },
-    ], { size: small });
+      // Geniş metin aralığında, tepe çizginin üstündeyken: kıvrımın üstünden ya da altından geçer.
+      { x: l.width - 4, y: ly - 16, align: 'right' },
+      { x: l.width - 4, y: ly + 16, align: 'right' },
+    ], { size: small, fallback: small - 1 });
   }
 
   // Tepedeki basınç: tepe kıvrımının sağında; dar sahnede ya da çizgiye binecekse kıvrımın üstünde,
@@ -181,6 +204,8 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
     const x = px(l, WORLD.downX) + 12;
     const handle = crestHandle(l, s.crest);
     const beside = handle.x - HANDLE_R - 6;
+    // Tavan çizgisinin boşluğu ile kıvrımın üst kenarı arasındaki şeridin ortası.
+    const strip = hasCeiling(s.region) ? (py(l, s.ceiling) + CEILING_CLEARANCE + crestY - hoseWidth(l) / 2) / 2 : crestY - 15;
     put('pCrest', `tepe: ${s.pCrestText}`, s.region === 'nearLimit' ? 'warn' : running ? 'text' : 'muted', [
       { x, y: crestY, align: 'left' },
       { x, y: crestY + 18, align: 'left' },
@@ -191,7 +216,11 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
       { x: beside, y: crestY + 18, align: 'right' },
       { x: l.width - 3, y: crestY + 34, align: 'right' },
       { x: mid.x, y: crestY - 40, align: 'center' },
-    ], { bold: running });
+      // Geniş metin aralığında (WCAG 1.4.12) dar sahnede: tutamacın altında, depodaki kolun solunda
+      // biter; ya da sağa yaslı, tavan çizgisi ile kıvrım arasındaki dar şeritte.
+      { x: armLeft, y: crestY + 30, align: 'right' },
+      { x: l.width - 3, y: strip, align: 'right' },
+    ], { bold: running, fallback: small });
   }
 
   // Hızlar jetlerin üstünde (kilitliyken yok: kapının cevabıdır).
@@ -222,7 +251,13 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
       { x: wl - 8, y: py(l, -s.drop / 2), align: 'right' },
       { x: wl - 8, y: py(l, WORLD.rim) - 12, align: 'right' },
       { x: wl + 2, y: py(l, WORLD.rim) - 12, align: 'left' },
-    ], { bold: true });
+      // Geniş metin aralığında (WCAG 1.4.12) dar sahnede: deponun ağzının üstünde ya da (alçak tepede)
+      // tepe tutamacının üstünde, depodaki kolun solunda biter; o da olmazsa tuvalin sol kenarında.
+      { x: armLeft, y: py(l, WORLD.rim) - 16, align: 'right' },
+      { x: armLeft, y: crestY - 26, align: 'right' },
+      { x: 3, y: py(l, WORLD.rim) - 12, align: 'left' },
+      { x: 3, y: py(l, WORLD.rim) - 30, align: 'left' },
+    ], { bold: true, fallback: small });
   } else {
     // Akış yok: yazı suyun üstüne binmez; deliğin solunda ve ağzın sağında.
     put('noFlowHole', 'akış yok', 'warn', [

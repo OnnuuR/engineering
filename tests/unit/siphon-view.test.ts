@@ -22,7 +22,7 @@ import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { siphonRegion, siphonSim, siphonText } from '@/lib/sim/siphon.sim';
 import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
-import { dejavuMeasure, narrowMeasure } from './support/text-measure';
+import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 const grid = (min: number, max: number, step: number) =>
   Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round((min + i * step) * 1e6) / 1e6);
@@ -214,13 +214,13 @@ describe('sifon sahnesinin geometrisi', () => {
 });
 
 describe('sifon sahnesinin yazıları', () => {
-  it('yazılar birbirine, tutamaçlara, hortuma, zikzağa ve tavan çizgisine (±4 px) binmez: 2821 durum × dört genişlik × kilitli/açık', () => {
+  it('yazılar birbirine, tutamaçlara, hortuma, zikzağa ve tavan çizgisine (±4 px) binmez: 2821 durum × dört genişlik × kilitli/açık × üç ölçü', () => {
     const found: string[] = [];
     for (const width of WIDTHS) {
       const l = layoutAt(width);
       for (const { crest, drop } of STATES) {
         for (const locked of [false, true]) {
-          for (const [font, measure] of [['DejaVu', dejavuMeasure], ['dar', narrowMeasure]] as const) {
+          for (const [font, measure] of [['DejaVu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const) {
             const s = stateOf(crest, drop, locked);
             for (const problem of collisions(l, s, placeLabels(l, s, measure))) {
               found.push(`${width}px H ${crest} h ${drop}${locked ? ' kilitli' : ''} ${font}: ${problem}`);
