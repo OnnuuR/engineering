@@ -439,6 +439,32 @@
     };
   });
 
+  /**
+   * Geniş ekranda yapışkan bölme tezgâhın alt kenarına gelince onunla birlikte yukarı itilir. Sağ
+   * sütun bölmeden az uzunsa (az satırlı tablo, kısa görevler) tarayıcının klavyeyle gelinen kontrolü
+   * ortalaması bölmeyi çubukların altına iter; çizimin üstü örtülürdü. Tarayıcı kaydırdıktan sonra
+   * (odak olayı kaydırmadan sonra gelir) sayfa, kontrol ekranın altından çıkmadan, bölme yapıştığı
+   * yere dönene dek geri kaydırılır. Yalnızca klavye odağında (`:focus-visible`): tıklanan kontrolün
+   * altındaki sayfa kaymaz.
+   */
+  $effect(() => {
+    const bench = benchEl;
+    if (!wide || !pinned || !viewSettled || !bench) return;
+    const pane = bench.querySelector<HTMLElement>('[data-sim-pane]');
+    if (!pane) return;
+    const onFocus = (event: FocusEvent) => {
+      const control = event.target;
+      if (!(control instanceof HTMLElement) || pane.contains(control) || !control.matches(':focus-visible')) return;
+      const covered = (parseFloat(getComputedStyle(pane).top) || 0) - pane.getBoundingClientRect().top;
+      if (covered <= 0.5) return;
+      const box = (control.closest('label') ?? control).getBoundingClientRect();
+      const shift = Math.min(covered, window.innerHeight - FOCUS_BOTTOM_GAP_PX - box.bottom);
+      if (shift > 0) window.scrollBy({ top: -shift, behavior: 'instant' });
+    };
+    bench.addEventListener('focusin', onFocus);
+    return () => bench.removeEventListener('focusin', onFocus);
+  });
+
   onMount(() => {
     const settled = viewPromise.then(tick, tick);
     // Görünüm yerleşince (inemediyse hata iletisiyle) sayfadaki yuva bırakılır (`releaseHold`): o ana
