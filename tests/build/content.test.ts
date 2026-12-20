@@ -1777,6 +1777,14 @@ describe('sayfaya özgü iddialar', () => {
       expect(squash(concept.misconceptions.find((entry) => entry.id === 'siphon-crest-slows')!.data.correct)).toBe(
         'Hortum dolu akarken tepe hızın hesabına girmez; yükseldikçe yalnızca tepedeki basıncı düşürür.',
       );
+      // Yanılgı kartı "derinlikle orantılı hız": dört katına çıkan gösterge basıncıdır; basınç farkı ½ρV²'ye
+      // dönüşür, hız onun kareköküyle artar (hız ile enerji birbirinin seçeneği gibi sunulmaz).
+      const proportional = concept.misconceptions.find((entry) => entry.id === 'speed-proportional-to-depth')!.data;
+      expect(squash(proportional.claim)).toContain('oradaki gösterge basıncı dört katıdır');
+      expect(squash(proportional.whyWrong)).toBe(
+        "Dört katına çıkan şey gösterge basıncıdır (ρgh). Bu basınç farkı hareket enerjisine (½ρV²) dönüşür: ½ρV² de dört katına çıkar, hız ise bunun kareköküyle artar, yalnızca iki katına.",
+      );
+      expect(squash(proportional.whyWrong)).not.toMatch(/hızını değil|hızı değil/u);
       // Kilitli kapının altında açık duran metin kapının cevabını söylemez: "Derinleş"teki yanılgı özetinin
       // ilk satırı kapının bir çeldiricisinin yanılgısı değildir, sayfa açıklaması cevabı yazmaz, gövde "hortumun
       // nereden geçtiği" (q3'ün cevabı) demez.
