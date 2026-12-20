@@ -1560,7 +1560,12 @@ describe('sayfaya özgü iddialar', () => {
     const shown = sim.normalize({ [config.demo!.param]: config.demo!.to }, defaults);
     const grid = (id: string) => gridOf(sim.range(id, defaults));
     const states = grid('drop').flatMap((drop) => grid('crest').map((crest) => sim.normalize({ drop, crest }, defaults)));
-    type Solved = Record<string, number> & { flowing: boolean; running: boolean; vaporAtCrest: boolean; nearLimit: boolean };
+    type Solved = Record<'crest' | 'drop' | 'vHole' | 'vSiphon' | 'pCrest' | 'pCrestGauge' | 'crestAboveOutlet', number> & {
+      flowing: boolean;
+      running: boolean;
+      vaporAtCrest: boolean;
+      nearLimit: boolean;
+    };
     const n = (params: SimParams) => sim.solve(params) as unknown as Solved;
     type Challenge = (typeof config.challenges)[number];
     const holds = (params: SimParams, challenge: Challenge) => evaluateConditions(challenge.conditions, { ...params, ...sim.solve(params) });
