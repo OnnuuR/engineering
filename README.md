@@ -1,12 +1,12 @@
 # Mühendislik Atlası (çalışma adı)
 
-Mühendislik teorisini etkileşimli simülasyon, yanılgı çürütme ve aralıklı tekrarla öğreten, Türkçe öncelikli bir öğrenme sitesi. Tek kod tabanından web sitesi, kurulabilir PWA ve Android uygulaması çıkar. İlk disiplin Makine Mühendisliği; ilk altı kavram Hidrostatik Basınç, Süreklilik Denklemi, Bernoulli Denklemi, Statik, Dinamik ve Durma Basıncı, Venturi Etkisi ve Venturimetre ve Pitot Tüpü ve Hız Göstergesi.
+Mühendislik teorisini etkileşimli simülasyon, yanılgı çürütme ve aralıklı tekrarla öğreten, Türkçe öncelikli bir öğrenme sitesi. Tek kod tabanından web sitesi, kurulabilir PWA ve Android uygulaması çıkar. İlk disiplin Makine Mühendisliği; ilk yedi kavram Hidrostatik Basınç, Süreklilik Denklemi, Bernoulli Denklemi, Statik, Dinamik ve Durma Basıncı, Venturi Etkisi ve Venturimetre, Pitot Tüpü ve Hız Göstergesi ve Torricelli Yasası ve Sifon.
 
 > "Mühendislik Atlası" bir yer tutucudur. Ad kararı verilince yalnızca `src/config/site.ts` ve `public/` altındaki simgeler değişir.
 
 ## Durum
 
-Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile **ilk altı kavram sayfasını** içerir.
+Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile **ilk yedi kavram sayfasını** (dört simülasyon: depo, boru, Venturi, sifon) içerir.
 
 | Parça | Durum |
 | --- | --- |
@@ -17,6 +17,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | Statik, Dinamik ve Durma Basıncı sayfası (aynı Venturi simülasyonu; sayfa düzeyindeki `sim.view.probes` seçeneğiyle sütunlar yerine ölçme tüpleri) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
 | Venturi Etkisi ve Venturimetre sayfası (aynı Venturi simülasyonu; `sim.view.meter` seçeneğiyle sütunlar yerine fark basınç göstergesi, tek kontrol giriş hızı) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
 | Pitot Tüpü ve Hız Göstergesi sayfası (aynı Venturi simülasyonu; `sim.view.pitot` seçeneğiyle boru yerine hava akımında Pitot-statik sonda ve şerit gösterge; akışkan hava, kontroller gerçek hava hızı ve irtifa) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
+| Torricelli Yasası ve Sifon sayfası (dördüncü simülasyon `siphon`: aynı depoda, aynı derinlikte delik ve sifon; kontroller tepe yüksekliği ve çıkış derinliği, tepede mutlak basınç ve buhar basıncı sınırı) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
 | İki katmanlı sayfa düzeni (çekirdek + kapalı kapılar), içerikten hesaplanan süre ve süre bütçesi | Hazır: [ADR-0003](docs/adr/0003-iki-katman.md) |
 | Geniş ekranda iki sütunlu laboratuvar (yapışık çizim), yenilemede kaymayan sayfa | Hazır: [ADR-0005](docs/adr/0005-genis-ekran-duzeni.md) |
 | Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
@@ -25,7 +26,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | Android paketi (TWA) | Adımlar yazılı, alan adı ve Play hesabı bekliyor: [docs/android.md](docs/android.md) |
 | Arama, site haritası, paylaşım görselleri, İngilizce, kısa video dışa aktarımı | Planlandı, henüz yok |
 
-Altı sayfanın durumu da bilinçli olarak `review`: simülasyon, çözümlü örnek ve hesaplanan cevaplar birim testli fizik modelinden gelir, ama anlatım ve metindeki sabit sayılar henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez. Sitenin başlangıç noktası öğrenme sırasındaki ilk kavramdır: ana sayfadaki düğme ve boş tekrar kuyruğu Hidrostatik Basınç sayfasına götürür.
+Yedi sayfanın durumu da bilinçli olarak `review`: simülasyon, çözümlü örnek ve hesaplanan cevaplar birim testli fizik modelinden gelir, ama anlatım ve metindeki sabit sayılar henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez. Sitenin başlangıç noktası öğrenme sırasındaki ilk kavramdır: ana sayfadaki düğme ve boş tekrar kuyruğu Hidrostatik Basınç sayfasına götürür.
 
 ## Çalıştırma
 
