@@ -193,10 +193,10 @@ describe('test bütçesi', () => {
     expect(() => fixturesOf(source.replace('[A, C, B]', '[A, C, B, D]'))).toThrow(/D fikstürü okunamadı/);
   });
 
-  it('gerçek fikstür dosyası okunur: altı kavram, Hidrostatik ve Bernoulli dondurulmuş', () => {
+  it('gerçek fikstür dosyası okunur: yedi kavram, Hidrostatik ve Bernoulli dondurulmuş', () => {
     const source = readFileSync(new URL('../e2e/support/concepts.ts', import.meta.url), 'utf8');
     const fixtures = fixturesOf(source);
-    expect(fixtures.concepts.map(({ key }) => key)).toEqual(['hidrostatik', 'sureklilik', 'bernoulli', 'uc-basinc', 'venturi-etkisi', 'pitot']);
+    expect(fixtures.concepts.map(({ key }) => key)).toEqual(['hidrostatik', 'sureklilik', 'bernoulli', 'uc-basinc', 'venturi-etkisi', 'pitot', 'sifon']);
     expect(fixtures.concepts.every(({ url }) => /^\/makine\/[\w/-]+\/$/.test(url))).toBe(true);
     expect(fixtures.frozen).toEqual(['bernoulli', 'hidrostatik']);
   });

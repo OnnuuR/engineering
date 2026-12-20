@@ -79,7 +79,8 @@ for (const { view: sim, concept } of SIMS) {
     await page.goto(concept.url);
     await expect(page.locator('.lab-slot[data-settled]')).toBeAttached();
     const preset = (name: string) => page.locator('.lab [data-sim-controls]').getByRole('button', { name, exact: true }).click();
-    await preset(concept.presets.calm);
+    // Uyarısız hazır ayarı olmayan sayfada (`calm: null`) adım açılış durumunda koşar.
+    if (concept.presets.calm !== null) await preset(concept.presets.calm);
     await expect(page.locator('.lab .alerts')).toHaveCount(0);
     const stage = '.lab [data-sim-stage]';
 
