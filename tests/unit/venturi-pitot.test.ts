@@ -289,6 +289,11 @@ describe('Pitot göstergesi: yazılar', () => {
     expect(label).toContain('Pembe işaret ibrenin sağında');
     const sea = solve('isa0', 50);
     expect(plain(pitotLabel({ altitude: 'isa0', locked: false }, sea.input, sea.result))).toContain('Deniz seviyesinde ibre ile pembe işaret aynı yerde.');
+    // Kilitliyken metin okumayı ve ibre ile işaretin yerini (kapının cevabı) yazmaz.
+    const locked = plain(pitotLabel({ altitude: 'isa6', locked: true }, input, result));
+    expect(locked).toMatch(/Okumalar tahminden sonra görünür\.$/u);
+    expect(locked).not.toMatch(/\d|ibrenin|azını|36,7/u);
+    expect(label.startsWith(locked.replace('Okumalar tahminden sonra görünür.', ''))).toBe(true);
     expect(plain(pitotNote(open, input))).toBe(
       'Gösterge yalnızca farkı okur ve onu deniz seviyesindeki standart havanın yoğunluğuyla (ρ₀ = 1,225 kg/m³) hıza çevirir: V_g = √(2Δp/ρ₀). Seçilen irtifada (6 km) ρ = 0,660 kg/m³.',
     );

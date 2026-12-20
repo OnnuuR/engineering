@@ -330,16 +330,22 @@ export function pitotTexts(layout: Layout, scene: PitotScene, result: VenturiRes
 
 // ------------------------------------------------------------------ metinler
 
-/** Tuvalin ekran okuyucu metni: sahne, göstergenin okuması ve gerçek hız. */
+/**
+ * Tuvalin ekran okuyucu metni: sahne, göstergenin okuması ve gerçek hız. Kapı kilitliyken yalnızca sahne:
+ * okuma ve ibre ile işaretin yeri kapının cevabıdır (çizim de onları göstermez).
+ */
 export function pitotLabel(scene: PitotScene, input: VenturiInput, result: VenturiResult): string {
+  const scenery =
+    'Hava akımında L biçimli Pitot-statik sonda: ucu akışa bakar ve durma basıncını (p₀), yanındaki delikler statik ' +
+    'basıncı (p) alır. Üstteki şerit gösterge yalnızca farkı okur; hız yazıları deniz seviyesi havası için basılmıştır. ';
+  if (scene.locked) return `${scenery}Okumalar tahminden sonra görünür.`;
   const where = altitudeName(scene.altitude);
   const relation =
     scene.altitude === 'isa0'
       ? 'Deniz seviyesinde ibre ile pembe işaret aynı yerde.'
       : 'Pembe işaret ibrenin sağında: gösterge gerçek hızdan azını yazıyor.';
   return (
-    'Hava akımında L biçimli Pitot-statik sonda: ucu akışa bakar ve durma basıncını (p₀), yanındaki delikler statik ' +
-    'basıncı (p) alır. Üstteki şerit gösterge yalnızca farkı okur; hız yazıları deniz seviyesi havası için basılmıştır. ' +
+    scenery +
     `Okunan fark ${pascal(result.dyn1)}, ibre ${speed(indicatedAirspeed(result.dyn1))} gösteriyor. ` +
     `Gerçek hava hızı ${speed(result.v1)} (${where}, ρ = ${density(input.fluid.density)}); pembe işaret onun yeri. ` +
     `${relation} Güncel değerler tabloda.`
