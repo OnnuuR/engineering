@@ -33,7 +33,7 @@ export interface SceneWindow {
 /** Geniş sahne: yukarı akımda henüz bölünmemiş bir "önce" darbesine yer var; veter genişliğin %37'si. */
 const WIN_WIDE: SceneWindow = { x0: -0.7, x1: 2.0, y0: -0.72, y1: 0.72 };
 /** Telefon: tek kahraman darbe; veter genişliğin %55'inden büyük (1 / 1,81). */
-const WIN_COMPACT: SceneWindow = { x0: -0.02, x1: 1.79, y0: -0.62, y1: 0.72 };
+const WIN_COMPACT: SceneWindow = { x0: -0.02, x1: 1.79, y0: -0.66, y1: 0.68 };
 
 export interface Layout {
   width: number;

@@ -149,6 +149,19 @@ describe('kanat sahnesinin ölçeği', () => {
     expect(inside.slice(0, 10)).toEqual([]);
   });
 
+  it('taşıma okunun ucu her durumda tuvalin içinde (en büyük taşımada da, en dar telefonda da)', () => {
+    const out: string[] = [];
+    for (const w of WIDTHS) {
+      for (const { profile, alpha } of STATES) {
+        const { l, geometry } = scene(w, profile, alpha);
+        if (!geometry.arrow) continue;
+        const { y1 } = geometry.arrow;
+        if (y1 < 2 || y1 > l.height - 2) out.push(`${w} ${profile} ${alpha}: ${y1.toFixed(1)} / ${l.height.toFixed(0)}`);
+      }
+    }
+    expect(out).toEqual([]);
+  });
+
   it('dumansız ilk kare (duman hesaplanmadan önce): tam karenin kanadı ve akım çizgileri; duman, ok, ayraç yok', () => {
     for (const w of [262, 842]) {
       const l = layoutAt(w);
