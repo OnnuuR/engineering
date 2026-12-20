@@ -1,5 +1,6 @@
 import { continuitySim } from './continuity.sim';
 import { hydrostaticSim } from './hydrostatic.sim';
+import { siphonSim } from './siphon.sim';
 import type { SimDefinition } from './types';
 import { venturiSim } from './venturi.sim';
 
@@ -12,6 +13,7 @@ const SIMS: Readonly<Record<string, SimDefinition>> = {
   [continuitySim.key]: continuitySim,
   [hydrostaticSim.key]: hydrostaticSim,
   [venturiSim.key]: venturiSim,
+  [siphonSim.key]: siphonSim,
 };
 
 export const SIM_KEYS = Object.keys(SIMS);

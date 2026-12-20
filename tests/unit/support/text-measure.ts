@@ -1,0 +1,82 @@
+import type { Measure } from '@/components/sims/shared/canvas';
+
+/**
+ * Tuval yazısının genişliği, uçtan uca koşunun yazı tipinde (DejaVu Sans; bkz. `DEJAVU_ADVANCE`)
+ * ölçülmüş karakter genişliklerinden [em, yukarı yuvarlanmış]: `system-ui` yığını o yazı tipine
+ * çözülürken her karakterin 100 px'teki `measureText` genişliği, düz ve kalın. Tabloda olmayan
+ * karakter 1 em sayılır (geniş tarafta kalır).
+ */
+const REGULAR: ReadonlyArray<readonly [string, number]> = [
+  ['\u202f', 0.2],
+  ['ıijl', 0.28],
+  ['IİJ', 0.3],
+  [' ,.', 0.32],
+  [':/', 0.34],
+  ['f', 0.36],
+  ['t()', 0.4],
+  ['r', 0.42],
+  ['sşz', 0.53],
+  ['cç', 0.55],
+  ['L', 0.56],
+  ['kF', 0.58],
+  ['vy', 0.6],
+  ['P', 0.61],
+  ['aeoöTY', 0.62],
+  ['0123456789bdgğhnpuüESŞ', 0.64],
+  ['K', 0.66],
+  ['ABVZ', 0.69],
+  ['CÇR', 0.7],
+  ['UÜ', 0.74],
+  ['N', 0.75],
+  ['H', 0.76],
+  ['DGĞ', 0.78],
+  ['OÖ', 0.79],
+  ['=−+', 0.84],
+  ['M', 0.87],
+  ['%', 0.96],
+  ['m', 0.98],
+  ['—', 1],
+];
+const BOLD: ReadonlyArray<readonly [string, number]> = [
+  ['\u202f', 0.2],
+  ['ıijl ', 0.35],
+  ['/', 0.37],
+  ['IİJ,.', 0.38],
+  [':', 0.4],
+  ['f', 0.44],
+  ['()', 0.46],
+  ['t', 0.48],
+  ['r', 0.5],
+  ['z', 0.59],
+  ['cçsş', 0.6],
+  ['L', 0.64],
+  ['vy', 0.66],
+  ['k', 0.67],
+  ['ae', 0.68],
+  ['oöEFT', 0.69],
+  ['0123456789', 0.7],
+  ['bdgğhnpuü', 0.72],
+  ['SŞYZ', 0.73],
+  ['CÇP', 0.74],
+  ['B', 0.77],
+  ['AKRV', 0.78],
+  ['UÜ', 0.82],
+  ['GĞ', 0.83],
+  ['DHN=−+', 0.84],
+  ['OÖ', 0.86],
+  ['M—', 1],
+  ['%', 1.01],
+  ['m', 1.05],
+];
+
+const table = (rows: ReadonlyArray<readonly [string, number]>) =>
+  new Map(rows.flatMap(([chars, em]) => [...chars].map((ch) => [ch, em] as const)));
+const WIDTHS = { regular: table(REGULAR), bold: table(BOLD) };
+
+export const dejavuMeasure: Measure = (text, size, weight) => {
+  const widths = weight >= 600 ? WIDTHS.bold : WIDTHS.regular;
+  return [...text].reduce((sum, ch) => sum + (widths.get(ch) ?? 1), 0) * size;
+};
+
+/** Dar bir yazı tipinin karşılığı (ortalama 0,5 em): yerleşim yazı daraldığında da çakışmasız kalmalı. */
+export const narrowMeasure: Measure = (text, size) => text.length * size * 0.5;

@@ -14,6 +14,7 @@ export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewPro
   continuity: () => import('./continuity/ContinuityView.svelte'),
   hydrostatic: () => import('./hydrostatic/HydrostaticView.svelte'),
   venturi: () => import('./venturi/VenturiView.svelte'),
+  siphon: () => import('./siphon/SiphonView.svelte'),
 };
 
 /**
@@ -27,4 +28,6 @@ export const STAGES: Record<string, StageBox> = {
   venturi: { ratio: 0.52, min: 300, max: 460, compact: { ratio: 0.8, min: 300, max: 460 } },
   // Telefonda sabit yükseklik: sıkışık düzenin etiketleri bu yükseklik için yerleştirilmiştir.
   hydrostatic: { ratio: 0.5, min: 320, max: 420, compact: { ratio: 0.5, min: 300, max: 300 } },
+  // Dikey sahne: 10 m'lik tepe ile 2,8 m derin depo aynı metre ölçeğinde; telefonda uzun kutu.
+  siphon: { ratio: 0.62, min: 380, max: 480, compact: { ratio: 1.25, min: 420, max: 480 } },
 };

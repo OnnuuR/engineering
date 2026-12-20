@@ -131,6 +131,11 @@ class RecordingContext {
     this.path.push([x, y]);
   }
 
+  /** Köşeyi yuvarlayan yay: kutu için köşe noktası ve ikinci doğrultunun noktası yeter (üst sınır). */
+  arcTo(x1: number, y1: number, x2: number, y2: number): void {
+    this.path.push([x1, y1], [x2, y2]);
+  }
+
   arc(x: number, y: number, radius: number): void {
     this.path.push([x - radius, y - radius], [x + radius, y + radius]);
   }
