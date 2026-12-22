@@ -1,17 +1,17 @@
 sticky:
   - id: s1
     kind: limit
-    text: "Önce iki yeri bul: ikisi aynı akışta değilse ya da yolda enerji değişiyorsa hızdan basınca geçilmez."
+    text: "Önce iki yeri bul: aynı akışta değillerse ya da yolda enerji değişiyorsa yalnız hızdan basınca geçilmez."
   - id: s2
     kind: mechanism
     text: "Sayıların tutması nedeni açıklamaz: Bernoulli basıncı verir, akışın neden hızlandığını söylemez."
   - id: s3
     kind: magnitude
-    text: "Daralmış kalp kapağında basınç farkı yaklaşık 4v² mmHg'dir: jet 4 m/s ise 64 mmHg."
+    text: "Daralmış kalp kapağının öncesi ile jetin en dar yeri arasındaki basınç farkı yaklaşık 4v² mmHg'dir: tepe hızı 4 m/s ise 64 mmHg."
 flashcards:
   - id: f1
-    front: Bir olaya "Bernoulli" demeden önce, iki yeri bulduktan sonra hangi üç soru sorulur?
-    back: "Aynı akış mı? Enerjisi aynı mı? Hızın nedeni belli mi?"
+    front: Bir olaya "Bernoulli" demeden önce ne yaparsın?
+    back: "Hızları karşılaştırılan iki yeri bul. Sonra sor: Aynı akış mı? Enerjisi aynı mı? Hızın nedeni belli mi?"
   - id: f2
     front: '"Kısmen" hükmü ne demektir?'
     back: "Bernoulli iki yer arasında geçerlidir ve basıncı doğru verir, ama hızın nedenini söylemez. Kanat ve dönen top böyledir."
@@ -20,7 +20,7 @@ flashcards:
     back: "½ρv²'den: 0,5 × 1060 kg/m³ / 133,3 ≈ 3,98. Hız m/s yazılınca fark mmHg çıkar."
   - id: f4
     front: Su aşağı inen bir boruda hızlanıyor. Basıncı kesinlikle düşer mi?
-    back: "Hayır. Hızlanma basıncı düşürür, iniş artırır (ρgh). Hangisi büyükse sonucu o belirler: slogan değil, denklem."
+    back: "Hayır. Sürtünme küçükse denklemde iki terim yarışır: hız terimi basınç hanesinden düşer, iniş terimi (ρgh) ekler. Büyük olan belirler: slogan değil, denklem."
 quiz:
   - id: q1
     type: choice
@@ -37,25 +37,23 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      Hidrofoil tekneyi su altındaki kanadı kaldırır. Bernoulli, ölçülen hızlardan ölçülen basınçları
-      doğru buluyor. "Tekneyi Bernoulli kaldırıyor" cümlesi nasıldır?
+      Hidrofoil teknenin sualtı kanadında basınçlar toplanınca 10 kN taşıma çıkıyor. Kanat suyu aşağı
+      itiyor: suyun tepkisi kanadı ayrıca kaldırır mı?
     options:
-      - { id: a, label: "Yanlış: Newton açıklar, Bernoulli değil" }
-      - { id: b, label: "Tam: Bernoulli açıklar, Newton değil" }
-      - { id: c, label: "Eksik: hızın nedenini söylemiyor" }
+      - { id: a, label: "Hayır: taşıma basınçtandır, tepkiden değil" }
+      - { id: b, label: "Evet: tepki eklenir, taşıma 10 kN'u aşar" }
+      - { id: c, label: "Hayır: tepki, o 10 kN'un kendisidir" }
     correct: c
     misconception: bernoulli-vs-newton
-    explanation: "Basınçlar doğru, suyun üstte neden hızlandığı eksik. Newton rakip değildir: kanat suyu aşağı saptırır, tepkisi aynı taşımadır."
+    explanation: "Su kanada yüzeyinden dokunur: Newton'un tepkisi ile basınçların toplamı aynı kuvvettir."
   - id: q3
     type: choice
-    prompt: >-
-      Sakin akan bir ırmak dar bir boğaza girerken hızlanıyor, yüzeyi de biraz alçalıyor. Suyu ne
-      hızlandırır?
+    prompt: Sakin akan bir ırmak dar bir boğaza girerken hızlanıyor. Suyu ne hızlandırır?
     options:
       - { id: a, label: "Düşük basınç: hızlanan su onu yaratır, o da suyu çeker" }
       - { id: b, label: "Boğazdan önce suyun daha yüksek durması" }
       - { id: c, label: "Hiçbir kuvvet: hız kendiliğinden artar" }
     correct: b
     misconception: velocity-causes-low-pressure
-    explanation: "Geride su yüksek, aynı düzeyde basınç da yüksektir: net kuvvet suyu ileri iter. Hız sonuçtur, neden değil."
-selfExplainPrompt: 'Çevrende "Bernoulli yüzünden" denen bir olay seç. İlk "hayır" hangi soruda?'
+    explanation: "Geride su da aynı düzeyde basınç da yüksektir: net kuvvet suyu ileri iter. Hız tek başına basıncı düşürmez."
+selfExplainPrompt: 'Çevrende "Bernoulli yüzünden" denen bir olay seç. Varsa ilk "hayır" hangi soruda?'

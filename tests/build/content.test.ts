@@ -269,13 +269,13 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
     );
     expect(stems.length).toBeGreaterThan(0);
     for (const stem of stems) expect(lede, stem).not.toContain(stem);
+    // Satırı olmayan sayfa sessizce geçmez.
     const own = LEDE[concept.data.canonical_id];
-    if (own) {
-      expect(own.forbidden.length).toBeGreaterThan(0);
-      for (const verdict of own.forbidden) expect(lede, verdict).not.toContain(verdict);
-      // Cümle yine de soruyu kurar ve cevabı kapıya bırakır.
-      expect(lede).toContain(own.asks);
-    }
+    if (!own) throw new Error(`${concept.data.canonical_id}: LEDE satırı yok`);
+    expect(own.forbidden.length).toBeGreaterThan(0);
+    for (const verdict of own.forbidden) expect(lede, verdict).not.toContain(verdict);
+    // Cümle yine de soruyu kurar ve cevabı kapıya bırakır.
+    expect(lede).toContain(own.asks);
   });
 });
 
