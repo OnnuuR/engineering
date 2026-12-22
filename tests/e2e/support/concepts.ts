@@ -257,13 +257,17 @@ export async function answerCase(page: Page, example: ClassifyFixture['classify'
   // Düğmenin adı koşulu da taşır (görünen yazı adın içindedir); seçenek adının başıyla bulunur.
   const option = (name: string) => now.getByRole('group').getByRole('button').and(page.locator('.option').filter({ hasText: name }));
   if (how !== 'first') {
-    const names = ['1 Aynı akış mı?', '2 Enerjisi aynı mı?', '3 Hızın nedeni belli mi?', PASSES_NAME].filter((name) => !example.answers.includes(name));
+    const questions = ['1 Aynı akış mı?', '2 Enerjisi aynı mı?', '3 Hızın nedeni belli mi?'];
+    const names = [...questions, PASSES_NAME].filter((name) => !example.answers.includes(name));
     await activate(page, option(names[0]!));
     await expectChoiceInView(page);
     if (how === 'second') await page.reload();
     await expect(now).toHaveAttribute('data-outcome', 'open');
     await expect(option(names[0]!)).toHaveAttribute('aria-pressed', 'true');
     await expect(option(names[0]!)).toContainText('✗ seçimin yanlış');
+    // Yalnızca seçilen sorunun cevabı açılır; öbür soruların cevabı hükme dek yazılmaz.
+    await expect(now.locator('.reply')).toHaveText([example.replies[questions.indexOf(names[0]!)]!]);
+    await expect(option(names[0]!).locator('.reply')).toHaveCount(1);
     await expect(result).toContainText(example.feedback[0]);
     await expect(result).toContainText('Bir hakkın daha var.');
     await expect(now.locator('.option.correct')).toHaveCount(0);
