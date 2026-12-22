@@ -1,10 +1,10 @@
 # Sayfa yazım rehberi
 
-Bu rehber, onuncu ve sonraki kavram sayfalarını yazacak kişi ya da ajan içindir. İlk dokuz sayfada gerçekten yapılmış hataları ve onlardan çıkan kuralları toplar. Amaç aynı hataları yeniden yapmamaktır.
+Bu rehber, on birinci ve sonraki kavram sayfalarını yazacak kişi ya da ajan içindir. İlk on sayfada gerçekten yapılmış hataları ve onlardan çıkan kuralları toplar. Amaç aynı hataları yeniden yapmamaktır.
 
-Rehber şunlar değildir: kurulum belgesi, şablon başvurusu ya da mimari kayıt. Dosya düzeni, komutlar ve içerik alanları [README](../README.md) içindedir ("Yeni kavram eklemek", "Yeni simülasyon eklemek"). Kararların gerekçesi ADR'lerdedir: simülasyon sözleşmesi [ADR-0002](adr/0002-ikinci-simulasyon.md), iki katman ve süre [ADR-0003](adr/0003-iki-katman.md), test katmanları [ADR-0004](adr/0004-test-butcesi.md), geniş ekran [ADR-0005](adr/0005-genis-ekran-duzeni.md), sayfa başına bütçe [ADR-0006](adr/0006-sayfa-basina-test-butcesi.md). Rehber ile ADR çelişirse ADR geçerlidir.
+Rehber şunlar değildir: kurulum belgesi, şablon başvurusu ya da mimari kayıt. Dosya düzeni, komutlar ve içerik alanları [README](../README.md) içindedir ("Yeni kavram eklemek", "Yeni simülasyon eklemek"). Kararların gerekçesi ADR'lerdedir: simülasyon sözleşmesi [ADR-0002](adr/0002-ikinci-simulasyon.md), iki katman ve süre [ADR-0003](adr/0003-iki-katman.md), test katmanları [ADR-0004](adr/0004-test-butcesi.md), geniş ekran [ADR-0005](adr/0005-genis-ekran-duzeni.md), sayfa başına bütçe [ADR-0006](adr/0006-sayfa-basina-test-butcesi.md), simülasyonsuz sayfa [ADR-0007](adr/0007-simulasyonsuz-sayfa.md). Rehber ile ADR çelişirse ADR geçerlidir.
 
-Her kuralın altında nedeni durur. "Nasıl korunur" satırı yalnızca depoda gerçekten bir denetim varsa yazılır; satır yoksa kuralı yazar ve doğrulayıcı tutar. Sayfaya özgü testler yeni sayfaya kendiliğinden koşmaz: örnek alınır, yeni sayfa için yeniden yazılır. Belirli bir sayfanın sayıları (24,5 Pa gibi) kural değil örnektir. Sayfaların kısa adları: Hidrostatik, Süreklilik, Bernoulli, Üç basınç (Statik, Dinamik ve Durma Basıncı), Venturi, Pitot, Sifon, Eğri jet (Eğri Akım Çizgileri ve Coanda Etkisi), Kanat. "Izgara", sayfadaki kontrollerin ulaşabildiği bütün durumlardır. "Gösteri sonu", kapı cevaplandıktan sonra oynayan gösterinin bittiği durumdur.
+Her kuralın altında nedeni durur. "Nasıl korunur" satırı yalnızca depoda gerçekten bir denetim varsa yazılır; satır yoksa kuralı yazar ve doğrulayıcı tutar. Sayfaya özgü testler yeni sayfaya kendiliğinden koşmaz: örnek alınır, yeni sayfa için yeniden yazılır. Belirli bir sayfanın sayıları (24,5 Pa gibi) kural değil örnektir. Sayfaların kısa adları: Hidrostatik, Süreklilik, Bernoulli, Üç basınç (Statik, Dinamik ve Durma Basıncı), Venturi, Pitot, Sifon, Eğri jet (Eğri Akım Çizgileri ve Coanda Etkisi), Kanat, Günlük (Günlük Hayatta Bernoulli). "Izgara", sayfadaki kontrollerin ulaşabildiği bütün durumlardır. "Gösteri sonu", kapı cevaplandıktan sonra oynayan gösterinin bittiği durumdur.
 
 Kurallarda geçen öbür terimler:
 
@@ -83,7 +83,7 @@ Kurallarda geçen öbür terimler:
 
 **2.6 Açılış cümlesi fiziksel olarak savunulabilir olsun, soruyu kursun, cevabı söylemesin ve yanlış seçeneğe itmesin.**
 - Neden: Venturi'nin ilk cümlesi debiyi "akışa hiçbir şey sokmadan" ölçmekten söz ediyordu; oysa ölçer borunun kendisini daraltır.
-- Nasıl korunur: "giriş cümlesi tahmin sorusunun cevabını önceden söylemez" testi (`content.test.ts`). Test, kapı seçeneklerinin sözcüklerini her sayfada arar; elle seçilen yasaklı sözcükleri ve cümlenin kurduğu soruyu ise aynı dosyadaki `LEDE` tablosundan okur. Yeni sayfanın satırını o tabloya ekle: satır yoksa test uyarmadan geçer. Fikstürün `lede` alanını hiçbir test okumaz; onu doldurmak yetmez. Fiziksel doğruluğu test denetlemez.
+- Nasıl korunur: "giriş cümlesi tahmin sorusunun cevabını önceden söylemez" testi (`content.test.ts`). Test, kapı seçeneklerinin sözcüklerini her sayfada arar; elle seçilen yasaklı sözcükleri ve cümlenin kurduğu soruyu ise aynı dosyadaki `LEDE` tablosundan okur. Yeni sayfanın satırını o tabloya ekle: satır yoksa test düşer. Fikstürün `lede` alanını hiçbir test okumaz; onu doldurmak yetmez. Fiziksel doğruluğu test denetlemez.
 
 ## 3. Çekirdek metin
 
@@ -419,6 +419,30 @@ Teslimden önce işaretle. Parantezdeki sayı kuralın numarasıdır.
 6. **Uçtan uca test yazılmaz.** Sayfa yalnızca fikstürden gelen 8 testi ekler; simülasyonun 5'i eklenmez. Kilitli tuval gibi ek denetimi fikstürün `states` listesine bir durum olarak koy; gerisi birim ve derleme testidir. `states` kapı açıldıktan sonra koşar; kilitli sayfayı yeni bir tarayıcı bağlamında aç (örnek: Pitot'un "kapı kilitliyken okumalar görünmez" durumu).
 7. **Kalanı ortaktır:** birim (12.2), eski sayfaların bağları, bütçe, ayrılan yer ve belgeler; aşağıdaki listenin 6. ve 9-11. adımları. ADR-0002 ekinde yeni simülasyonun neden gerekmediğini yaz.
 
+## Simülasyonsuz sayfa (Katman C)
+
+Bugün tek örneği Günlük'tür ve planda başkası yoktur ([ADR-0007](adr/0007-simulasyonsuz-sayfa.md)). Önce simülasyonun gerçekten gereksiz olduğunu göster: kavramın değişen bir büyüklüğü varsa bu bölüm sana göre değildir.
+
+Adımlar:
+
+1. **Ölçüt:** en çok üç soru; cevabı "evet" olan iddia geçer, ilk "hayır"da takılır. Alanlar `src/content.config.ts` içindeki `classify` tanımındadır.
+2. **Ölçütü sına:** içeriği yazmadan önce ölçütü depodaki bütün gerçek dünya kartlarına (`applications`) ve sayfada geçmeyen en az on örneğe harfiyen uygula. Hükmü kartın `verdict` alanıyla karşılaştır; ayrışan her satırın nedeni yazılı olsun.
+3. **Örnekler:** hükmü tartışmasız olanları seç. Her örneğin üç gerekçesi (`reasons`), bir şeması (`src/components/learn/classify-figures/`) ve cevabı söylemeyen bir `alt` metni olur.
+4. **Kalan içerik:** modele dayanan alan yazılamaz; çözümlü örneğin ve quizin cevapları sabittir (`value`), "Sıra sende" `given: {}` yazar. Her sayıyı `tests/build/classify.test.ts` içinde `src/lib/physics/` işlevleriyle yeniden hesapla.
+5. **Fikstür:** `tests/e2e/support/concepts.ts` içinde bir `ClassifyFixture`; `CONCEPTS`e değil `PAGES`e eklenir. Uçtan uca test yazılmaz: 8 test döngülerden gelir. Alıştırmayı yürüten adımlar `answerCase` ve `finishCases`tir.
+6. **Derleme testleri:** `LEDE` satırı zorunludur (eksikse test düşer); `tests/build/dist.test.ts` içindeki sayfa sayısını güncelle.
+7. **Ortak adımlar:** ayrılan yer ve belgeler, aşağıdaki listenin 10. ve 11. adımları.
+
+Günlük'te gerçekten yapılmış hatalar ve çıkan dersler:
+
+- **Soru "var mı" değil "kuruyor mu" diye sorar.** İlk ölçüt "yolda dar geçit, yükseklik farkı ya da durma noktası var mı" diyordu. Kanadın, topun ve uçurtmanın önünde de durma noktası vardır; ölçüt üçünü de "gerçekten bu ilke" sayıyordu. Son söz, hız farkını bunlardan birinin kurup kurmadığını sorar.
+- **Ölçüt niyetle değil sözcükleriyle sınanır.** "Uzun boru yoksa" diyen soru şırınga iğnesini geçiriyordu: iğne kısadır, ama incedir ve sürtünme kaybı dinamik basıncın 21 katıdır. "Fan ya da pompa" diyen soru da türbini geçiriyordu. Yazan kişi bu boşlukları görmez, çünkü niyetini bilir; tablo gösterir.
+- **Karşılaştırılan iki yer örneğin parçasıdır.** Aynı vana, önü ile dar aralığı karşılaştırılırsa geçer, önü ile ardı karşılaştırılırsa takılır. Yerler seçimden önce şemada ve metinde bellidir.
+- **Körlemesine tıklama öğretmez.** Yalnızca hüküm soran alıştırma üç düğmeyi deneyerek biter. Öğrenci takıldığı soruyu seçer, iki hakkı vardır, sayaca ilk seçim girer. İlk yanlıştan sonra yalnızca seçilen sorunun gerekçesi yazılır, cevap gösterilmez. `validate.ts` hep aynı düğmeye basanın örneklerin yarısından çoğunu bilmesini reddeder.
+- **Tek doğru cevabı olmayan örnek ya düşer ya iki cevabı da kabul eder.** Saç kurutma makinesindeki top iki soruda takılır; `stops` ikisini de taşır ve sonuç öbürünün de doğru olduğunu söyler. Rüzgârda dışarı çekilen perdede ise iki yerin aynı akışta olup olmadığı olaya bağlıdır; o örnek sayfaya girmez.
+- **Eski sayfalar ölçütle çelişebilir.** Bernoulli sayfasının kavitasyon kartı pervane kanadını "gerçekten bu ilke" sayıyordu, kanat kartları ise "kısmen". Örnek yarı kapalı vanayla değişti.
+- **Düğmenin adı görünen yazının tamamıdır.** Koşul düğmenin üstünde duruyor ama adında geçmiyordu; axe taraması (`label-content-name-mismatch`) yakaladı.
+
 ## Yeni simülasyon eklerken
 
 Ayrıntı README'de, "Yeni simülasyon eklemek" başlığındadır. `<ad>` simülasyonun anahtarıdır (ör. `siphon`, `walljet`, `airfoil`).
@@ -429,8 +453,8 @@ Ayrıntı README'de, "Yeni simülasyon eklemek" başlığındadır. `<ad>` simü
 4. **Görünüm:** `src/components/sims/<ad>/`: `<Ad>View.svelte`, `geometry.ts`, `labels.ts`, `renderer.ts`, `text.ts`. Ortak parçalar `src/components/sims/shared/` içindedir. Sahne sürekli hareketliyse döngünün durumlarını da saf bir modülde tut (örnek `airfoil/loop.ts`; 7.6). Birim testi `tests/unit/<ad>-view.test.ts`.
 5. **Kayıtlar:** tanım `src/lib/sim/registry.ts`, görünüm ve kutu oranı `src/components/sims/views.ts` (`VIEWS` ve `STAGES`). Kayıt defteri ile `VIEWS` eşliğini `tests/unit/views.test.ts`, `VIEWS` ile `STAGES` eşliğini `tests/unit/stage.test.ts` sınar.
 6. **İçerik:** MDX `src/content/concepts/tr/…`, kartlar `src/content/cards/tr/…`, yanılgılar `src/content/misconceptions/`, konu listesi `src/content/topics/…`. Sayfanın derleme testleri `tests/build/content.test.ts` içine yazılır; aynı dosyadaki `LEDE` tablosuna sayfanın satırı eklenir (2.6). Konuyu önceden anan eski sayfaların kartını `applications[].see` ile yeni sayfaya bağla, paylaşılan yanılgı kartını yeni terimlerle güncelle (3.7, 3.8).
-7. **Fikstür:** `tests/e2e/support/concepts.ts`; `CONCEPTS` listesine öğrenme sırasındaki yerine. `FIXTURES`e yazma. Uyarı vermeyen simülasyonda `presets.alert`, uyarısız hazır ayarı olmayan sayfada `presets.calm` `null` olur. Türün istediği `lede` ve `units` alanlarını doldur, ama onları hiçbir test okumaz: asıl denetim `LEDE` ve `PLAIN_UNIT` ile yapılır (2.6, 12.2).
+7. **Fikstür:** `tests/e2e/support/concepts.ts`; `CONCEPTS` listesine öğrenme sırasındaki yerine (`PAGES` onu içerir). `FIXTURES`e yazma. Uyarı vermeyen simülasyonda `presets.alert`, uyarısız hazır ayarı olmayan sayfada `presets.calm` `null` olur. Türün istediği `lede` ve `units` alanlarını doldur, ama onları hiçbir test okumaz: asıl denetim `LEDE` ve `PLAIN_UNIT` ile yapılır (2.6, 12.2).
 8. **Uçtan uca testler:** görünümün spec dosyasına (`tests/e2e/<kısa ad>-lab.spec.ts`) üç test: 320 px'te yazılar ve tablo değerleri; iki görev, fareyle ve klavyeyle; kilitli kapı ve durağan gösteri sonu.
-9. **Bütçe:** `TABAN + SIM_BASINA × simülasyon + SAYFA_BASINA × sayfa`. Dokuz sayfa ve altı simülasyonla 231 + 5 × 6 + 8 × 9 = 333, liste 328'dir. Sayılar elle yazılmaz, `pnpm test:budget` hesaplar. `tests/unit/test-budget.test.ts` gerçek fikstürdeki kavram sayısını sabitler; yeni sayfayla güncellenir.
+9. **Bütçe:** `TABAN + SIM_BASINA × simülasyon + SAYFA_BASINA × sayfa`. On sayfa ve altı simülasyonla 231 + 5 × 6 + 8 × 10 = 341, liste 336'dır. Sayılar elle yazılmaz, `pnpm test:budget` hesaplar. `tests/unit/test-budget.test.ts` gerçek fikstürdeki kavram sayısını sabitler; yeni sayfayla güncellenir.
 10. **Ayrılan yer:** `pnpm build && pnpm reserve`; `src/data/island-reserve.json` depoya eklenir.
 11. **Belgeler:** README (baştaki ve "Bilinen sınırlar"daki sayfa sayısı, simülasyon sayısı, durum tablosu, testler) ve ADR-0002'ye ek: neden yeni simülasyon gerektiği, model ve aralık, bütçe, şablonda değişenler.

@@ -39,7 +39,7 @@ Plan bir öneriydi; uygulama sırasında şu noktalarda bilinçli olarak ayrıld
 
 **Derleme anı güvenlik uyarıları kabul edildi.** `workbox-build` 7.4.1 üzerinden gelen iki uyarı (glob GHSA-3g3m-2fjr-6pw4, minimatch GHSA-g3hv-75wg-m249) yalnızca derlemede ve depodaki desenlerle çalışan kodu ilgilendirir; düzeltme glob 14 ve minimatch 11 gerektirir. `package.json` içindeki `pnpm.auditConfig.ignoreGhsas` listesindedirler; `workbox-build` bağımlılığını yükseltince silinmelidir.
 
-**Ertelenenler:** Pagefind araması, site haritası, paylaşım görselleri, `/c/<short_id>` kısa bağlantıları, İngilizce, kısa video dışa aktarımı, Katman C sayfa şablonu. Şema bunların alanlarını (`short_id`, `canonical_id`, yerel ayar dizini) şimdiden taşıyor.
+**Ertelenenler:** Pagefind araması, site haritası, paylaşım görselleri, `/c/<short_id>` kısa bağlantıları, İngilizce, kısa video dışa aktarımı, Katman C sayfa şablonu (sonradan yazıldı: [ADR-0007](0007-simulasyonsuz-sayfa.md)). Şema bunların alanlarını (`short_id`, `canonical_id`, yerel ayar dizini) şimdiden taşıyor.
 
 ## Uygulamada öğrenilenler
 
