@@ -191,6 +191,56 @@ const sim = z.strictObject({
     .optional(),
 });
 
+// ---------------------------------------------------------------- sınıflandırma (simülasyonsuz Katman C)
+
+const slugId = z.string().regex(new RegExp(`^${slugPart}$`), { error: 'kimlik küçük harf, rakam ve tireden oluşmalı' });
+
+/**
+ * Simülasyonun yerini tutan alıştırma: öğrenci her örneğe sayfanın üç soruluk ölçütünü uygular.
+ * Cevabı tek alan söyler (`stops`); hüküm ondan türetilir (`src/lib/content/classify.ts`).
+ */
+const classify = z.strictObject({
+  before: prose(140),
+  after: prose(140),
+  criteria: z
+    .array(
+      z.strictObject({
+        id: slugId,
+        title: z.string().max(32),
+        /** "Evet" cevabı geçer, "hayır" cevabında iddia takılır */
+        question: prose(110),
+        /** Bu soruda takılan iddianın hükmü */
+        verdict: z.enum(['partial', 'misattributed']),
+      }),
+    )
+    .length(3),
+  items: z
+    .array(
+      z.strictObject({
+        id: slugId,
+        title: z.string().max(40),
+        claim: prose(150),
+        /** `src/components/learn/classify-figures/index.ts` içindeki anahtar */
+        figure: z.string(),
+        /** Şemanın sözle anlatımı; cevabı söylemez */
+        alt: prose(200),
+        /** 1 ve 2 numaralı yerlerin şemadaki adları */
+        places: z.array(z.string().max(18)).length(2),
+        /** Hükümden sonra şemaya yazılır: arada ne var? */
+        between: z.string().max(30),
+        /** İddianın takıldığı soru(lar); boşsa hiçbirinde takılmaz. Birden çoksa hepsi doğru cevaptır. */
+        stops: z.array(z.string()),
+        /** Her sorunun bu örnekte neden o cevabı aldığı. Soru numarasını ve yönünü bileşen de içerik de söylemez. */
+        reasons: z.record(z.string(), prose(160)),
+        /** Hükümden sonraki ortak açıklama */
+        why: prose(260),
+        see: canonicalId(4).optional(),
+      }),
+    )
+    .min(4)
+    .max(6),
+});
+
 // ---------------------------------------------------------------- kavram
 
 /** Sayısal cevap: ya sabit bir değer ya da fizik modelinden hesaplanan bir büyüklük. */
@@ -247,6 +297,8 @@ const concepts = defineCollection({
     }),
 
     sim: sim.optional(),
+    /** Simülasyonsuz sayfanın etkileşimi; `sim` ile birlikte yazılamaz (içerik doğrulayıcı). */
+    classify: classify.optional(),
 
     formulas: z
       .array(
@@ -295,6 +347,7 @@ const concepts = defineCollection({
       faded: z.strictObject({
         title: z.string(),
         prompt: prose(),
+        /** Modele verilen değerler. Unutulamaz; simülasyonsuz sayfada boş nesnedir (`given: {}`). */
         given: paramRecord,
         fields: z
           .array(
@@ -302,7 +355,9 @@ const concepts = defineCollection({
               id: z.string(),
               label: prose(),
               unit: z.string().optional(),
-              quantity: z.string(),
+              /** Cevabı modelden veren büyüklük; simülasyonsuz sayfada yerine `value` yazılır (içerik doğrulayıcı). */
+              quantity: z.string().optional(),
+              value: z.number().optional(),
               tolerance: z.number().positive().max(0.25).default(0.05),
               hint: prose(),
             }),

@@ -3,6 +3,7 @@ import { liveTokens } from '@/lib/sim/display';
 import { getSim, hasSim } from '@/lib/sim/registry';
 import { TERM_MACROS, termKindsIn, unbracedTermsIn } from '@/lib/sim/terms';
 import type { NumberRange, ParamValue, SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
+import { PASSES, answersOf, type ClassifyData } from './classify';
 import { findCycle } from './graph';
 import { UNCOUNTED_CAPS, countWords } from './reading-time';
 
@@ -49,6 +50,7 @@ export interface ConceptForValidation {
       unlocks?: string;
     }[];
   };
+  classify?: ClassifyData;
   formulas: { id: string; depth: boolean }[];
   applications: { id: string; preset?: string; see?: string }[];
   misconceptions: Ref[];
@@ -57,7 +59,7 @@ export interface ConceptForValidation {
   worked: {
     intro: string;
     steps: { text: string }[];
-    faded: { given: Record<string, ParamValue>; fields: { id: string; quantity: string; hint?: string }[] };
+    faded: { given: Record<string, ParamValue>; fields: { id: string; quantity?: string; value?: number; hint?: string }[] };
   };
 }
 
@@ -80,6 +82,8 @@ export interface ValidationContext {
   knownMisconceptionIds: ReadonlySet<string>;
   /** Tahmin kapısı figürlerinin kayıtlı anahtarları (figürler Svelte bileşenidir; doğrulayıcı onları içe aktarmaz) */
   knownGateFigures: ReadonlySet<string>;
+  /** Sınıflandırma şemalarının kayıtlı anahtarları */
+  knownClassifyFigures: ReadonlySet<string>;
 }
 
 /** Taksonominin, bağlantı kurallarının ihtiyaç duyduğu kadarı (koleksiyon girdileriyle aynı biçimde). */
@@ -330,10 +334,91 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
   checkUnique('worked.faded.fields', concept.worked.faded.fields.map((f) => f.id), errors);
   for (const field of concept.worked.faded.fields) {
     const label = `worked.faded.fields.${field.id}`;
+    if (field.quantity === undefined || field.value !== undefined) {
+      errors.push(`${label}: simülasyonlu sayfada cevap modelden gelir (quantity), elle yazılmaz (value)`);
+      continue;
+    }
     if (requireNumericQuantity(label, sim, field.quantity, errors)) {
       requireSolvable(label, sim, concept.worked.faded.given, field.quantity, errors);
     }
   }
+}
+
+/** Metin soru numarası anıyor mu ("2. soruda")? Numarayı ve sonucu yalnızca bileşen yazar. */
+const NAMES_QUESTION = /\d\.\s*soru/;
+
+/**
+ * Sınıflandırma alıştırması. Cevabın kendisi içeriğindir; burada içeriğin kendi içinde çelişmediği,
+ * her seçimin bir karşılığı olduğu ve ölçüte bakmadan verilen tek bir cevabın işe yaramadığı denetlenir.
+ */
+function validateClassify(concept: ConceptForValidation, ctx: ValidationContext, errors: string[]): void {
+  const { classify } = concept;
+  if (!classify) return;
+  const { criteria, items } = classify;
+  const ids = criteria.map((c) => c.id);
+  checkUnique('classify.criteria', ids, errors);
+  checkUnique('classify.items', items.map((item) => item.id), errors);
+  if (ids.includes(PASSES)) errors.push(`classify.criteria: "${PASSES}" kimliği "takılmaz" seçeneğine ayrılmıştır`);
+  // Ağır hüküm önce sorulur: denklemin yazılamadığı yerde "kısmen" denmez.
+  if (criteria.some((c, i) => c.verdict === 'misattributed' && criteria[i - 1]?.verdict === 'partial')) {
+    errors.push('classify.criteria: "partial" sorusu "misattributed" sorusundan önce gelemez');
+  }
+
+  for (const item of items) {
+    const label = `classify.items.${item.id}`;
+    checkUnique(`${label}.stops`, item.stops, errors);
+    for (const id of item.stops) if (!ids.includes(id)) errors.push(`${label}.stops: "${id}" ölçütün sorusu değil`);
+    const verdicts = new Set(criteria.filter((c) => item.stops.includes(c.id)).map((c) => c.verdict));
+    if (verdicts.size > 1) errors.push(`${label}.stops: doğru sayılan sorular farklı hükümler veriyor`);
+    for (const id of ids) if (!item.reasons[id]) errors.push(`${label}.reasons: "${id}" sorusunun gerekçesi yok`);
+    for (const id of Object.keys(item.reasons)) {
+      if (!ids.includes(id)) errors.push(`${label}.reasons: "${id}" ölçütün sorusu değil`);
+    }
+    for (const [at, text] of [...Object.entries(item.reasons).map(([id, text]) => [`reasons.${id}`, text] as const), ['why', item.why] as const]) {
+      if (NAMES_QUESTION.test(text)) errors.push(`${label}.${at}: soru numarası yazılamaz (numarayı bileşen yazar)`);
+    }
+    if (!ctx.knownClassifyFigures.has(item.figure)) errors.push(`${label}: "${item.figure}" kayıtlı bir şema değil`);
+    if (item.see === concept.canonical_id) errors.push(`${label}: see kavramın kendisini gösteremez`);
+    else if (item.see !== undefined && !ctx.knownConceptIds.has(item.see)) {
+      errors.push(`${label}: see "${item.see}" taksonomide tanımlı değil`);
+    }
+  }
+
+  // Her soru en az bir örneği düşürür; yoksa öğrenci onu hiç kullanmadan bitirir.
+  for (const id of ids) {
+    if (!items.some((item) => item.stops.includes(id))) errors.push(`classify.criteria.${id}: bu soruda takılan örnek yok`);
+  }
+  // En az iki örnek geçer ("hepsi yanlış" ezberi tutmaz); hiçbir tek cevap örneklerin yarısından çoğunda doğru değildir.
+  if (items.filter((item) => item.stops.length === 0).length < 2) errors.push('classify.items: en az iki örnek bütün sorulardan geçmeli');
+  for (const id of [...ids, PASSES]) {
+    const right = items.filter((item) => answersOf(criteria, item).includes(id)).length;
+    if (right > items.length / 2) {
+      errors.push(`classify.items: hep "${id}" diyen öğrenci ${items.length} örneğin ${right} tanesini bilir; en çok yarısı olabilir`);
+    }
+  }
+}
+
+/** Simülasyonsuz sayfa (Katman C): modele dayanan hiçbir alan yazılamaz, sayısal cevap `value`dan gelir. */
+function validateWithoutSim(concept: ConceptForValidation, ctx: ValidationContext, errors: string[]): void {
+  if (concept.tier !== 'C') errors.push(`sim: Katman ${concept.tier} kavramın simülasyonu olmalı`);
+  else if (!concept.classify) errors.push('classify: simülasyonsuz sayfanın sınıflandırma alıştırması olmalı');
+  validateClassify(concept, ctx, errors);
+
+  const { faded, intro, steps } = concept.worked;
+  if (Object.keys(faded.given).length > 0) errors.push('worked.faded.given: simülasyonsuz sayfada modele verilecek değer yok');
+  checkUnique('worked.faded.fields', faded.fields.map((f) => f.id), errors);
+  for (const field of faded.fields) {
+    if (field.value === undefined || field.quantity !== undefined) {
+      errors.push(`worked.faded.fields.${field.id}: simülasyonsuz sayfada cevap value ile yazılır, quantity ile değil`);
+    }
+  }
+  for (const text of [intro, ...steps.map((step) => step.text)]) {
+    for (const token of liveTokens(text)) errors.push(`worked: {{${token}}} için kavramın simülasyonu olmalı`);
+  }
+  for (const app of concept.applications) {
+    if (app.preset) errors.push(`applications.${app.id}: simülasyonsuz sayfada hazır ayar (preset) yok`);
+  }
+  errors.push(...termProblems(concept.latex, null));
 }
 
 /**
@@ -515,7 +600,7 @@ export function validateConcept(
     capWords(`sim.presets.${preset.id}.description`, preset.description, UNCOUNTED_CAPS.presetDescription);
   }
 
-  // --- simülasyon
+  // --- etkileşim: simülasyon ya da (Katman C) sınıflandırma
   let sim: SimDefinition | null = null;
   if (concept.sim) {
     if (!hasSim(concept.sim.component)) {
@@ -524,9 +609,9 @@ export function validateConcept(
       sim = getSim(concept.sim.component, concept.sim.view);
       validateSim(concept, sim, errors);
     }
+    if (concept.classify) errors.push('classify: simülasyonlu sayfada yazılamaz');
   } else {
-    if (concept.tier !== 'C') errors.push(`sim: Katman ${concept.tier} kavramın simülasyonu olmalı`);
-    errors.push(...termProblems(concept.latex, null));
+    validateWithoutSim(concept, ctx, errors);
   }
 
   // --- kartlar

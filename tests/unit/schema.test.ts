@@ -128,6 +128,14 @@ describe('içerik şeması', () => {
     expect(schemaOf('concepts').safeParse(concept()).success).toBe(true);
   });
 
+  it('"Sıra sende"nin verilen değerleri unutulamaz: `given` için varsayılan yoktur', () => {
+    // Boş nesne varsayılanı olsaydı simülasyonlu sayfada unutulan alan şemadan geçer, hata modele kalırdı.
+    const { worked } = concept();
+    const { given: _, ...faded } = worked.faded;
+    const { error } = schemaOf('concepts').safeParse(concept({ worked: { ...worked, faded } }));
+    expect(error?.issues).toEqual([expect.objectContaining({ code: 'invalid_type', path: ['worked', 'faded', 'given'] })]);
+  });
+
   it('yanlış yazılmış isteğe bağlı anahtarı sessizce atmaz', () => {
     // `tolerence` atılsaydı madde varsayılan %5 toleransla yayımlanırdı.
     const typo = schemaOf('cards').safeParse(cards({ tolerence: 0.01 }));

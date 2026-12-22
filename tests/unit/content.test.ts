@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ClassifyData } from '@/lib/content/classify';
 import { findCycle, topologicalOrder } from '@/lib/content/graph';
 import { cardKey, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from '@/lib/content/paths';
 import {
@@ -100,7 +101,50 @@ const ctx: ValidationContext = {
   knownConceptIds: new Set([ID, 'me.fluid-mechanics.kinematics.continuity']),
   knownMisconceptionIds: new Set(['equal-transit-time', 'always-valid']),
   knownGateFigures: new Set(['stepped-tank']),
+  knownClassifyFigures: new Set(['fan', 'valve']),
 };
+
+/** Simülasyonsuz (Katman C) sayfanın geçerli alıştırması: dört örnek, her soruda takılan bir tane, iki geçen. */
+function classify(): ClassifyData {
+  const item = (id: string, stops: string[]): ClassifyData['items'][number] => ({
+    id,
+    title: id,
+    claim: 'İddia.',
+    figure: 'fan',
+    alt: 'Şema.',
+    places: ['önce', 'sonra'],
+    between: 'arada',
+    stops,
+    reasons: { akis: 'Çünkü.', enerji: 'Çünkü.', neden: 'Çünkü.' },
+    why: 'Açıklama.',
+  });
+  return {
+    before: 'Önce iki yeri bul.',
+    after: 'Sonra denklemi yaz.',
+    criteria: [
+      { id: 'akis', title: 'Aynı akış mı?', question: 'Varıyorsa evet.', verdict: 'misattributed' },
+      { id: 'enerji', title: 'Enerjisi aynı mı?', question: 'Arada fan yoksa evet.', verdict: 'misattributed' },
+      { id: 'neden', title: 'Nedeni belli mi?', question: 'Dar geçit kuruyorsa evet.', verdict: 'partial' },
+    ],
+    items: [item('top', ['akis', 'enerji']), item('donen', ['neden']), item('kapak', []), item('meme', [])],
+  };
+}
+
+function simless(overrides: Partial<ConceptForValidation> = {}): ConceptForValidation {
+  const base = concept();
+  return {
+    ...base,
+    tier: 'C',
+    sim: undefined,
+    classify: classify(),
+    applications: [{ id: 'dus-perdesi' }],
+    latex: ['p + \\rho g z'],
+    worked: { intro: 'Hız 3 m/s.', steps: [{ text: '4 × 9 = 36' }], faded: { given: {}, fields: [{ id: 'dp', value: 99.4, hint: 'Kare al.' }] } },
+    ...overrides,
+  };
+}
+
+const simlessCards = (): CardsForValidation => cards({ quiz: [cards().quiz[0]!] });
 
 const errorsOf = (c: ConceptForValidation, k: CardsForValidation | undefined = cards(), context = ctx) =>
   validateConcept(c, k, context);
@@ -248,6 +292,10 @@ describe('validateConcept', () => {
       'sim.component: "yok" kayıtlı bir simülasyon değil',
     );
     expect(errorsOf({ ...base, sim: undefined })[0]).toContain('Katman A kavramın simülasyonu olmalı');
+    // Sınıflandırma alıştırması Katman A ve B'yi simülasyondan muaf tutmaz.
+    for (const tier of ['A', 'B'] as const) {
+      expect(errorsOf(simless({ tier }), simlessCards())).toEqual([`sim: Katman ${tier} kavramın simülasyonu olmalı`]);
+    }
   });
 
   it('simülasyon kimliklerini denetler', () => {
@@ -456,12 +504,94 @@ describe('validateConcept', () => {
   });
 
   it('simülasyonu olmayan kavramda terim makrosu kullanılamaz', () => {
-    const plain = { ...concept(), tier: 'C' as const, sim: undefined, applications: [] };
-    const simless = cards({ quiz: [cards().quiz[0]!] });
-    expect(errorsOf({ ...plain, latex: ['p + \\rho g z'] }, simless)).toEqual([]);
-    expect(errorsOf({ ...plain, latex: ['\\st{p} + \\rho g z'] }, simless)).toEqual([
+    expect(errorsOf(simless({ latex: ['p + \\rho g z'] }), simlessCards())).toEqual([]);
+    expect(errorsOf(simless({ latex: ['\\st{p} + \\rho g z'] }), simlessCards())).toEqual([
       'formüllerdeki "\\st" terimi: kavramın simülasyonu yok',
     ]);
+  });
+
+  it('simülasyonsuz sayfanın bir alıştırması olur, modele dayanan alanı olmaz', () => {
+    const errors = (overrides: Partial<ConceptForValidation>) => errorsOf(simless(overrides), simlessCards());
+    const { worked } = simless();
+    expect(errors({})).toEqual([]);
+    expect(errors({ classify: undefined })).toEqual(['classify: simülasyonsuz sayfanın sınıflandırma alıştırması olmalı']);
+    expect(errors({ applications: [{ id: 'x', preset: 'venturimetre' }] })).toEqual([
+      'applications.x: simülasyonsuz sayfada hazır ayar (preset) yok',
+    ]);
+    expect(errors({ worked: { ...worked, intro: 'v = {{v2}}' } })).toEqual(['worked: {{v2}} için kavramın simülasyonu olmalı']);
+    expect(errors({ worked: { ...worked, faded: { ...worked.faded, given: { v1: 2 } } } })).toEqual([
+      'worked.faded.given: simülasyonsuz sayfada modele verilecek değer yok',
+    ]);
+    for (const field of [{ id: 'dp' }, { id: 'dp', quantity: 'v2' }, { id: 'dp', quantity: 'v2', value: 1 }]) {
+      expect(errors({ worked: { ...worked, faded: { given: {}, fields: [field] } } })).toEqual([
+        'worked.faded.fields.dp: simülasyonsuz sayfada cevap value ile yazılır, quantity ile değil',
+      ]);
+    }
+  });
+
+  it('simülasyonlu sayfa sınıflandırma taşımaz, "Sıra sende" cevabını elle yazmaz', () => {
+    const base = concept();
+    expect(errorsOf({ ...base, classify: classify() })).toEqual(['classify: simülasyonlu sayfada yazılamaz']);
+    for (const field of [{ id: 'v2' }, { id: 'v2', value: 40 }, { id: 'v2', quantity: 'v2', value: 40 }]) {
+      expect(errorsOf({ ...base, worked: { ...base.worked, faded: { ...base.worked.faded, fields: [field] } } })).toEqual([
+        'worked.faded.fields.v2: simülasyonlu sayfada cevap modelden gelir (quantity), elle yazılmaz (value)',
+      ]);
+    }
+  });
+
+  describe('sınıflandırma alıştırması', () => {
+    type Item = ClassifyData['items'][number];
+    /** Bir örneği değiştirilmiş alıştırmanın hataları */
+    const withItem = (index: number, patch: Partial<Item>) => {
+      const data = classify();
+      return errorsOf(simless({ classify: { ...data, items: data.items.map((item, i) => (i === index ? { ...item, ...patch } : item)) } }), simlessCards());
+    };
+    const withCriteria = (edit: (criteria: ClassifyData['criteria']) => ClassifyData['criteria']) => {
+      const data = classify();
+      return errorsOf(simless({ classify: { ...data, criteria: edit(data.criteria) } }), simlessCards());
+    };
+
+    it('kimlikler tekil ve tanımlıdır', () => {
+      expect(withItem(1, { id: 'top' })).toEqual(['classify.items: yinelenen kimlik(ler): top']);
+      expect(withItem(1, { stops: ['neden', 'neden'] })).toEqual(['classify.items.donen.stops: yinelenen kimlik(ler): neden']);
+      expect(withItem(1, { stops: ['neden', 'hiz'] })).toEqual(['classify.items.donen.stops: "hiz" ölçütün sorusu değil']);
+      expect(withItem(0, { figure: 'fna' })).toEqual(['classify.items.top: "fna" kayıtlı bir şema değil']);
+      expect(withItem(0, { see: 'me.yok' })).toEqual(['classify.items.top: see "me.yok" taksonomide tanımlı değil']);
+      expect(withItem(0, { see: ID })).toEqual(['classify.items.top: see kavramın kendisini gösteremez']);
+      expect(withCriteria((all) => all.map((c, i) => (i === 1 ? { ...c, id: 'akis' } : c))).join('\n')).toContain(
+        'classify.criteria: yinelenen kimlik(ler): akis',
+      );
+      expect(withCriteria((all) => all.map((c, i) => (i === 1 ? { ...c, id: 'hicbiri' } : c))).join('\n')).toContain(
+        '"hicbiri" kimliği "takılmaz" seçeneğine ayrılmıştır',
+      );
+    });
+
+    it('birden çok doğru soru aynı hükmü verir; ağır hüküm önce sorulur', () => {
+      // İlk örneğin iki doğru sorusu vardır ve sayfa geçerlidir (yukarıdaki test); farklı hüküm olursa hüküm belirsizdir.
+      expect(withItem(0, { stops: ['akis', 'neden'] })).toContain('classify.items.top.stops: doğru sayılan sorular farklı hükümler veriyor');
+      expect(withCriteria((all) => [all[2]!, all[0]!, all[1]!])).toEqual([
+        'classify.criteria: "partial" sorusu "misattributed" sorusundan önce gelemez',
+      ]);
+    });
+
+    it('her sorunun her örnekte bir gerekçesi vardır; metin soru numarası yazmaz', () => {
+      const { reasons } = classify().items[0]!;
+      const { akis: _, ...missing } = reasons;
+      expect(withItem(0, { reasons: missing })).toEqual(['classify.items.top.reasons: "akis" sorusunun gerekçesi yok']);
+      expect(withItem(0, { reasons: { ...reasons, hiz: 'Çünkü.' } })).toEqual(['classify.items.top.reasons: "hiz" ölçütün sorusu değil']);
+      expect(withItem(0, { reasons: { ...reasons, neden: '2.\u00a0soruda takılıyor.' } })).toEqual([
+        'classify.items.top.reasons.neden: soru numarası yazılamaz (numarayı bileşen yazar)',
+      ]);
+      expect(withItem(0, { why: 'Zaten 1. soruda takılır.' })).toEqual([
+        'classify.items.top.why: soru numarası yazılamaz (numarayı bileşen yazar)',
+      ]);
+    });
+
+    it('her soru kullanılır; ölçüte bakmadan verilen tek cevap örneklerin yarısından çoğunu bilmez', () => {
+      expect(withItem(0, { stops: ['akis'] })).toEqual(['classify.criteria.enerji: bu soruda takılan örnek yok']);
+      expect(withItem(3, { stops: ['neden'] })).toEqual(['classify.items: en az iki örnek bütün sorulardan geçmeli']);
+      expect(withItem(1, { stops: [] }).join('\n')).toContain('hep "hicbiri" diyen öğrenci 4 örneğin 3 tanesini bilir');
+    });
   });
 
   it('kart dosyası zorunludur', () => {

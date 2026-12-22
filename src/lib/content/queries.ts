@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { CLASSIFY_FIGURES } from '@/components/learn/classify-figures';
 import { GATE_FIGURES } from '@/components/learn/gate-figures';
 import { findCycle, topologicalOrder } from './graph';
 import { DEFAULT_LOCALE, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from './paths';
@@ -234,7 +235,7 @@ export interface ConceptPage {
   misconceptions: Misconception[];
   requires: Array<ConceptListing & { topicUrl: string }>;
   next: ConceptListing | null;
-  /** Gerçek dünya kartlarının bağlandığı kavramlar (`applications[].see`), kimlikleriyle */
+  /** Gerçek dünya kartlarının ve sınıflandırma örneklerinin bağlandığı kavramlar (`see`), kimlikleriyle */
   seeAlso: Record<string, ConceptListing>;
   /** Sayfanın hesaplanan süresi (çekirdek ve derinleş) */
   time: ReadingTime;
@@ -294,6 +295,7 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
       knownConceptIds,
       knownMisconceptionIds: new Set(misconceptionsById.keys()),
       knownGateFigures: new Set(Object.keys(GATE_FIGURES)),
+      knownClassifyFigures: new Set(CLASSIFY_FIGURES),
     });
     problems.push(...errors.map((e) => `${where}: ${e}`));
 
@@ -329,8 +331,8 @@ export async function getConceptPages(): Promise<ConceptPage[]> {
       }),
       next: position >= 0 ? (listings[position + 1] ?? null) : null,
       seeAlso: Object.fromEntries(
-        concept.data.applications.flatMap((app) => {
-          const listing = app.see ? index.get(app.see) : undefined;
+        [...concept.data.applications, ...(concept.data.classify?.items ?? [])].flatMap(({ see }) => {
+          const listing = see ? index.get(see) : undefined;
           return listing ? [[listing.canonicalId, listing] as const] : [];
         }),
       ),
