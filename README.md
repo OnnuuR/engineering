@@ -189,6 +189,8 @@ Aşağıdaki davranışların her biri bilinçli bir karardır; değiştirmeden 
 
 ## Yeni kavram eklemek
 
+Yazmaya başlamadan önce [docs/sayfa-yazim-rehberi.md](docs/sayfa-yazim-rehberi.md) dosyasını oku: önceki sayfalarda yapılmış hatalar, onlardan çıkan kurallar ve teslim denetim listesi.
+
 1. Kavramı ilgili konunun listesine ekle: `src/content/topics/<disiplin>/<ders>/<konu>.yaml` içindeki `concepts`.
 2. Sayfayı yaz: `src/content/concepts/tr/<disiplin>/<ders>/<konu>/<kavram>.mdx`. Örnek olarak `hidrostatik-basinc.mdx` ya da `bernoulli-denklemi.mdx` dosyasını kullan. Sayfa `status: draft` iken yalnızca `pnpm dev` ile görünür; derlemeye `review` olunca girer. Hangi öğenin çekirdeğe, hangisinin derinleşe gideceği aşağıda, "İki katman: ne nereye gider" başlığındadır; süre bütçesini baştan hesaba kat.
 3. Kartları yaz: aynı yolda `src/content/cards/tr/…/<kavram>.yaml`. Yeni yanılgılar `src/content/misconceptions/` altına birer dosyadır.

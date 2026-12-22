@@ -1,0 +1,399 @@
+# Sayfa yazım rehberi
+
+Bu rehber, onuncu ve sonraki kavram sayfalarını yazacak kişi ya da ajan içindir. İlk dokuz sayfada gerçekten yapılmış hataları ve onlardan çıkan kuralları toplar. Amaç aynı hataları yeniden yapmamaktır.
+
+Rehber şunlar değildir: kurulum belgesi, şablon başvurusu ya da mimari kayıt. Dosya düzeni, komutlar ve içerik alanları [README](../README.md) içindedir ("Yeni kavram eklemek", "Yeni simülasyon eklemek"). Kararların gerekçesi ADR'lerdedir: simülasyon sözleşmesi [ADR-0002](adr/0002-ikinci-simulasyon.md), iki katman ve süre [ADR-0003](adr/0003-iki-katman.md), test katmanları [ADR-0004](adr/0004-test-butcesi.md), geniş ekran [ADR-0005](adr/0005-genis-ekran-duzeni.md), sayfa başına bütçe [ADR-0006](adr/0006-sayfa-basina-test-butcesi.md). Rehber ile ADR çelişirse ADR geçerlidir.
+
+Her kuralın altında nedeni durur. "Nasıl korunur" satırı yalnızca depoda gerçekten bir denetim varsa yazılır; satır yoksa kuralı yazar ve doğrulayıcı tutar. Sayfaya özgü testler yeni sayfaya kendiliğinden koşmaz: örnek alınır, yeni sayfa için yeniden yazılır. Belirli bir sayfanın sayıları (24,5 Pa gibi) kural değil örnektir. Sayfaların kısa adları: Hidrostatik, Süreklilik, Bernoulli, Üç basınç (Statik, Dinamik ve Durma Basıncı), Venturi, Pitot, Sifon, Eğri jet (Eğri Akım Çizgileri ve Coanda Etkisi), Kanat. "Izgara", sayfadaki kontrollerin ulaşabildiği bütün durumlardır. "Gösteri sonu", kapı cevaplandıktan sonra oynayan gösterinin bittiği durumdur.
+
+## 1. Fikir ve görüntü
+
+**1.1 Sayfayı, tek bir duran karede hareketsiz okunan tek bir fikir üzerine kur; öbür sayfaların görüntüsünü tekrar etme.**
+- Neden: Kanat'ta yüzeye dik basınç okları önerildi ve alınmadı, çünkü Eğri jet'in görüntüsüydü. Yerine kanatta ikiye bölünen duman çizgisi seçildi.
+- Nasıl korunur: `tests/e2e/kanat-lab.spec.ts` ve `egri-lab.spec.ts`, hareket azaltılmışken gösteri sonunun durağan bir kare olduğunu ve ana öğeyi taşıdığını sınar.
+
+**1.2 Görüntüye çalışan bir denemede karar ver, kâğıtta değil.**
+- Neden: Kanat'ta eşit geçiş kuramının taşıması ikinci bir ok olarak düşünülmüştü; denemede 3-4 piksellik bir leke çıktı ve yazıya çevrildi. Eğri jet'te geniş ekranın üst yarısının boş kaldığı da denemede görüldü.
+
+**1.3 Ana etkiyi telefonda ölç: 390 px'te açılışta en az 40 CSS pikseli ya da gözle görülür bir oran farkı olsun.**
+- Neden: Pitot'un ilk tasarımı su ile yağ arasındaki yüzde 5'lik sapmaya dayanıyordu; telefonda 18 pikseldi ve tasarım baştan yapıldı. Eğri jet ve Kanat gösteri sonu için ayrı ölçüt koydu: 390 px'te en az 60, 320 px'te en az 48 piksel (Eğri jet'te bu ölçüt açılış ölçütünün yerini aldı).
+- Nasıl korunur: `tests/unit/walljet-view.test.ts` ve `airfoil-view.test.ts` bu boyları ölçer; `siphon-view.test.ts` tepenin kaç piksel yükseldiğini sabitler.
+
+**1.4 Bir büyüklüğü gösteren çizimi pikselle orantılı, sıfırını fiziksel, ölçeğini sabit tut.**
+- Neden: Kaydırıcı oynarken değişen ölçek, fizik değişmemişken çizimi oynatır. Hidrostatik'te farkın taraması F sütununun üstüne çizilince sabit kalması gereken sütun uzuyor görünüyordu.
+- Nasıl korunur: görünüm birim testlerindeki "ölçek sabit" ve "pikselle orantılı" denetimleri (`siphon-view`, `walljet-view`, `airfoil-view`). Tam ölçeği ızgaranın en büyük durumundan al.
+
+**1.5 Aralığın uçlarını, sıfırı ve eksi değerleri de çiz ve bak.**
+- Neden: Kanat'ta sırtüstü kanadın en büyük aşağı taşımasında okun ucu telefonda tuvalden taşıyordu. Sifon'da çıkış yüzeyin üstündeyken deliğin dikdörtgeni çeperin tepesini siliyordu.
+- Nasıl korunur: `airfoil-view.test.ts` ("ucu her durumda tuvalin içinde"), `siphon-view.test.ts` ("ağzın altında kalır").
+
+**1.6 Gösteri sonu karesini fikri taşıyacak biçimde seç.**
+- Neden: Öğrencinin kapıdan sonra gördüğü ilk kare odur; görevlere de oradan başlar. Dönüş ziyareti de aynı durumda açılır.
+- Nasıl korunur: gösteri sonunu sınayan üçüncü test, `sifon-lab`, `egri-lab` ve `kanat-lab` spec dosyalarında.
+
+**1.7 Tutamaç, ok ve etiket fikri taşıyan öğeyi örtmesin; 390 ve 320 px'te ve uçlarda da.**
+- Neden: Üç basınç'ta dar boğazda tutamaç, durma tüpünün akışa bakan ağzını örtüyordu; o ağız sayfanın ana fikriydi. Sifon'da tepe tutamacı kırmızı sınır çizgisinin ve zikzak kesiğin üstüne biniyordu.
+- Nasıl korunur: `siphon-view.test.ts` ("tepe tutamacı kırmızı tavan çizgisini ve zikzak kesiği örtmez").
+
+**1.8 Etiketleri saf bir işlevde yerleştir ve çakışmayı bütün ızgarada sına: kilitli ve açık, dar ve geniş tuval, dar ve geniş yazı.**
+- Neden: Pitot'ta sınanan dört genişlik 1024 px'lik pencerenin tuvalini kapsamıyordu; "durma deliği" yazısı hız okunun üstüne biniyordu, ok da engel listesinde yoktu.
+- Nasıl korunur: `labels.ts` dosyaları (`siphon`, `walljet`, `airfoil`) ve görünüm birim testleri; üç yazı ölçüsü `tests/unit/support/text-measure.ts` içindedir. Gerçek yazı tipiyle 320 px'i spec dosyası sınar.
+
+**1.9 Şeklin içini de engel say; birlikte okunan iki yazıyı birbirine bağla.**
+- Neden: Kanat'ta engel yalnızca ana hattı kapsıyordu. "L′ 65 N/m" yazısı bütünüyle kanadın içine çizildi, test geçti; ona ait kuram yazısı da tuvalin sağ kenarına koptu.
+- Nasıl korunur: `airfoil-view.test.ts` (kanadın gövdesine nokta-çokgen denetimi; "eşit geçiş yazısı L′ yazısına bağlı").
+
+**1.10 Geniş ekranda sahne kutusunu doldur; açılış ve gösteri sonu karelerini 1280x800'de ölç.**
+- Neden: Sifon'un sabit ölçeği açılış karesinin üst yarısını boş bıraktı. Kanat'ta kutunun oranı bu yüzden sahnenin oranından alındı.
+- Nasıl korunur: `airfoil-view.test.ts` ("sahne iki ekseni doldurur"); kutu oranları `src/components/sims/views.ts` içindeki `STAGES` kaydındadır.
+
+## 2. Tahmin kapısı ve kilitli kapının altı
+
+**2.1 Yanlış sezgiyle doğru cevaplanabilen kapı sorma.**
+- Neden: Eğri jet için önerilen dirsek sahnesi elendi, çünkü sorusu merkezkaç sezgisiyle de doğru biliniyordu. Böyle bir kapı yanılgıyı açığa çıkarmaz.
+
+**2.2 Kapının doğru seçeneğini çekirdekte aynen yazma; hiçbir cümle cevabı sonucuyla vermesin.**
+- Neden: Kapı yalnızca simülasyonu kilitler, altındaki metin okunur. Eğri jet'in gövdesindeki "düz bir masanın üstünde aynı jet hiçbir şey kaldırmaz" yan cümlesi kapının cevabıydı ve çıkarıldı. Cevabın yönünü sezdirmek kabul edilmiş sınırdır (bölüm 11).
+- Nasıl korunur: `tests/build/content.test.ts`, Eğri jet ve Kanat bölümlerindeki `lockedText` yasakları. Yeni sayfanın yasaklı sözcüklerini kendin yaz.
+
+**2.3 Kapının cevabı olan büyüklüğü çekirdekte canlı değer olarak yazma.**
+- Neden: Kapı kilitliyken canlı değerler gösteri sonunu gösterir. Venturi'de gövde "şu an 120,0 kPa" yazıyordu; bu, doğru seçeneğin geri bildirimindeki sayıydı.
+- Nasıl korunur: `content.test.ts`, gövdedeki `<Canli id="…">` kimliklerini son üç sayfa için sabitler.
+
+**2.4 Kapının çeldiricisine bağlı yanılgı kartında doğru seçeneği yazma ve o kartı listenin başına koyma.**
+- Neden: Derinleş kapıları kilitliyken de açılır ve kapalı kapının özeti ilk yanılgının adını gösterir. Sifon'da özet "Yüksek tepe sifonu yavaşlatır" diyerek bir seçeneği eliyordu. Sıra değişti, ama kartın içi cevabı vermeyi sürdürdü.
+- Nasıl korunur: `content.test.ts`, Sifon, Eğri jet ve Kanat bölümlerindeki `gateMisconceptions` denetimleri.
+
+**2.5 Kapının cevabını kilitli tuvalde, tabloda ve ekran okuyucu metninde gizle; bulanıklığa güvenme.**
+- Neden: Pitot'ta bulanık tuvalde turuncu bandın bittiği yer seçiliyordu ve cevabın yönünü veriyordu. Şimdi cevabı taşıyan ok, işaret ve sayı kilitliyken hiç çizilmez, tablo "—" yazar.
+- Nasıl korunur: `egri-lab.spec.ts` ve `kanat-lab.spec.ts` içindeki kilitli kapı testi tuvalin kaydını ve piksel rengini okur. Kilit görünüme `locked` özelliğiyle gelir (`src/components/learn/types.ts`).
+
+**2.6 Açılış cümlesi fiziksel olarak savunulabilir olsun, soruyu kursun, cevabı söylemesin ve yanlış seçeneğe itmesin.**
+- Neden: Venturi'nin ilk cümlesi debiyi "akışa hiçbir şey sokmadan" ölçmekten söz ediyordu; oysa ölçer borunun kendisini daraltır.
+- Nasıl korunur: "giriş cümlesi tahmin sorusunun cevabını önceden söylemez" testi (`content.test.ts`) ve fikstürün `lede` alanı. Fiziksel doğruluğu test denetlemez.
+
+## 3. Çekirdek metin
+
+**3.1 Her çekirdek cümlesini, ulaşılabilen her durumda sına.**
+- Neden: Kanat'ta "Kanat çevresindeki havayı saptırır" cümlesi taşımanın sıfır olduğu üç durumda yanlıştı. Kapı açıklaması, görev, ipucu ve başarı cümleleri de bu kurala girer.
+- Nasıl korunur: Sifon, Eğri jet ve Kanat için `content.test.ts` içindeki cümle tablosu. Tabloda olmayan cümle de, metinde kalmamış tablo satırı da testi düşürür. Yeni sayfaya aynı tabloyu yaz.
+
+**3.2 Çekirdeği yanlışlayan kontrolü açma.**
+- Neden: Akışkan seçimi ya da "Gelişmiş" altındaki bir kontrol, cümlelerin sınanacağı durumları çoğaltır. "Gaz" ve "hava" sözcükleri çekirdekte ancak her cümle havada da doğruysa geçer; Üç basınç ve Venturi bu yüzden onları çekirdekte kullanmaz.
+- Nasıl korunur: `content.test.ts`, "Üç basınç: çekirdekte gaz ve hava yoktur" ve Venturi'deki karşılığı.
+
+**3.3 Modelin geçersiz olduğu yerde kesin sayı ya da kesin olgu yazma: aralığı geçerlilik sınırında kes ya da değeri "—" yapıp nedenini söyle.**
+- Neden: Sifon'un fikri sınırın kendisiydi; geçersiz bölge kaldı, hız ve tepe basıncı orada "—" oldu ve "koptu" denmedi. Eğri jet'te geçersiz bölgede sarılmış jet çizmek yapışmayı varmış gibi gösteriyordu; aralık kesildi. Görev koşulları da geçerlilik bayrağına bağlanır.
+- Nasıl korunur: Sifon'un dört bölge testi, Eğri jet'in ince jet sınırı ve Kanat'ın Mach testi (`content.test.ts`).
+
+**3.4 Modelin varsaydığını modelin sonucu gibi sunma; varsayım ve yazı çizimle de çelişmesin.**
+- Neden: Kanat modeli akışın firar kenarından düzgün ayrıldığını varsayar; yüzeyi neden izlediğini hesaplamaz. Sayfa bunu bir cümleyle söyler. Modelden türetilip sınanmayan sayısal iddia (ör. momentum akısıyla taşıma) yazılmadı. Sifon'da "tepe buraya çıkamaz" yazısı, tepe çizginin üstünde çizilebildiği için kaldırıldı.
+
+**3.5 Neden ile birlikte değişimi ayır; iki geçerli anlatımdan birini "doğru açıklama" ilan etme.**
+- Neden: "Hız basıncı düşürür" sayfaların çürüttüğü yanılgıdır ve düzeltme cümlelerine kolayca geri sızar. Kanat'ta Bernoulli ile Newton aynı akışın iki anlatımıdır.
+- Nasıl korunur: `content.test.ts`, Eğri jet ve Kanat'ta yasaklı nedensellik kalıpları.
+
+**3.6 Genel cümle eklerken aynı kartın ve sayfanın öbür cümleleriyle çelişip çelişmediğine bak.**
+- Neden: Eğri jet'in bir kartı önce yüzeye yalnızca çarpan jetin bastırdığını, iki cümle sonra içbükey yüzeyin çarpma olmadan itildiğini söylüyordu. Kanat'ta koşulu silinen "duman çizgisi kopar" cümlesi, "parçalar hizalandı" diyen görev onayıyla çelişti.
+
+**3.7 Bir büyüklüğe tek ad ver; adı metinde, tabloda, lejantta, görevde ve paylaşılan kartta aynı kullan.**
+- Neden: Pitot'ta "fark" hem basınç farkı hem hız farkıydı. Eğri jet'te aynı kuvvet bir yerde iter, bir yerde çekerdi. Kanat'ta "firar kenarı" paylaşılan kartta "arka kenar"dı. Doğrulanmamış terimi hakem notuna yaz.
+
+**3.8 Öbür sayfaların söylediğini tekrar etme, üstüne kur; onlarla çelişen kartı düzelt.**
+- Neden: Bernoulli'nin üflenen kâğıt kartı "Coanda etkisi" adını basınç farkına veriyordu ve Eğri jet ile çelişiyordu. Tek cümlesi düzeltildi ve kart yeni sayfaya bağlandı.
+- Nasıl korunur: bağ `applications[].see` alanıyla kurulur ve `src/lib/content/validate.ts` içinde doğrulanır. Çelişkiyi test bulmaz.
+
+**3.9 İşaret değiştiren büyüklüğü metinde yönüyle ya da mutlak değeriyle yaz; yönü iki kez söyleme.**
+- Neden: Kanat'ta "Şu an taşımanın büyüklüğü 771 N/m" cümlesi aşağı taşımada da doğru kalır; yönü tablo ve ok söyler ("259 N/m aşağı", "−259 N/m aşağı" değil).
+
+**3.10 Çekirdeği en çok 420 s için tasarla; her metin değişikliğinden sonra süreyi yeniden ölç.**
+- Neden: Derleme sınırı 480 s'dir. Hidrostatik'te 0,9 s pay kaldı, eklenen tek cümle sınırı aşabilir. Son dört sayfa 420 s hedefiyle yazıldı; eklenen sözcüğün karşılığı aynı yerden kısılır.
+- Nasıl korunur: `src/lib/content/reading-time.ts` süreyi hesaplar, 480 s'yi aşan sayfa derlenmez. Son üç sayfada 420 s testi vardır ("çekirdek süresi en çok 420 s").
+
+## 4. Görevler ve hazır ayarlar
+
+**4.1 Görevin tamamlandığı durumları ızgarada say; açılıştan ve gösteri sonundan en az dört beş kaydırıcı değeri tamamlasın.**
+- Neden: Üç basınç'ta dar bir hedef penceresi 59 giriş hızının 36'sında hiçbir boğaz alanıyla tutmuyordu. Öbür kontrolün her değerinde de, hedef fiziksel olarak ulaşılabiliyorsa bir çözüm olmalı. Kanat'ın ikinci görevi bilinçli istisnadır: tek durum tamamlar, ama hedef görünür ve yuvarlak bir değerdir (0°).
+- Nasıl korunur: her sayfanın görev testi `content.test.ts` içindedir ve sayıyı sabitler.
+
+**4.2 Izgarayı yalnızca sayfada gerçekten kontrol olan parametreler üzerinde döndür.**
+- Neden: Sifon'da derinlik kaydırıcısı ön bilgiden silinince görev ulaşılamaz oluyordu, ama derleme ve birim testleri geçiyordu.
+- Nasıl korunur: `content.test.ts` içindeki `grid` işlevleri kontrol olmayan parametreyi açılış değerinde tutar (`controls.has`).
+
+**4.3 Hedefi ve başarı cümlesini mutlak değerle yaz; her görevi hem açılıştan hem gösteri sonundan dene.**
+- Neden: Venturi'de "farkı iki katına çıkar" görevi, gösteriden sonra farkı yarıya indirtiyordu ve başarı cümlesi yanlış oluyordu.
+- Nasıl korunur: `content.test.ts`, "görevler mutlak hedefli" testleri.
+
+**4.4 Hedef cümlesi koşulu aynen anlatsın ve öğrencinin çizimde gördüğüyle uyuşsun; başarı cümlesi tamamlayan her durumda doğru olsun.**
+- Neden: Üç basınç'ta görev "sol tüpü boşalt" diyordu; tüp gerçekten boşalınca görev tamamlanmıyordu, tamamlandığında tüpte su duruyordu.
+- Nasıl korunur: onay cümlelerini tamamlayan her durumda sınayan testler (`content.test.ts`, Üç basınç, Venturi, Pitot).
+
+**4.5 Koşulu, tablodaki yuvarlanmış değerle hiçbir durumda çelişmeyecek biçimde seç.**
+- Neden: Pitot'ta tablo "20,0 m/s" yazarken "en az 20" görevi tamamlanmıyordu. Eğri jet'te tablo "25 Pa" yazarken "25'in altı" görevi tamamlanıyordu; eşik 24,5 Pa oldu.
+- Nasıl korunur: `content.test.ts`, Pitot, Sifon, Eğri jet ve Kanat görev testleri ham koşul ile biçimlenmiş değeri bütün ızgarada karşılaştırır.
+
+**4.6 Hiçbir hazır ayar, ızgaranın hiçbir durumundan bir görevi tamamlamasın.**
+- Neden: Hazır ayar atladığı kontrolü öğrencinin değerinde bırakır, bu yüzden sonuç başlangıca bağlıdır. Sifon'da "Tepe 8 m" bir kenar durumda birinci görevi tamamlıyordu ve kaldırıldı.
+- Nasıl korunur: Sifon, Eğri jet ve Kanat'ta her hazır ayarı her durumdan başlatan testler. Doğrulayıcı yalnızca açılışı ve gösteri sonunu denetler.
+
+**4.7 Hazır ayar, sabit kaldığını göstereceği şeyi oynatmasın; sayfadaki kontrol ise o parametreyi atla.**
+- Neden: Venturi'nin "Hat basıncı iki katı" ayarı giriş hızını da değiştiriyordu; ibre sıçrıyor, öğrenci dersin tersini görüyordu.
+- Nasıl korunur: `validate.ts`, kontrol olmayan parametrenin atlanmasını ve değerin kırpılmasını derleme hatası sayar.
+
+**4.8 Fikri hazır ayarın açıklamasına yaslama.**
+- Neden: Açıklama dokunmatik ekranda görünmez, yalnızca `title` olarak durur. Venturi'de ayarın neyi gösterdiğini söyleyen tek cümle oradaydı.
+
+**4.9 Görevi gösteri sonundan tek dokunuşla tamamlanır bırakma; gösteriyi de görevin hedefinde bitirme.**
+- Neden: Kanat'ın eski ikinci görevi ("en az 300 N/m") gösteriden sonra yalnızca simetrik kanat seçilince tamamlanıyordu ve değiştirildi.
+- Nasıl korunur: koşul açılışta ya da gösteri sonunda sağlanıyorsa `validate.ts` derlemeyi durdurur. Tek dokunuşu yalnızca sayım gösterir.
+
+**4.10 İpucu gerçekten ekranda olan bir şeyi göstersin ve tek biçimde okunsun.**
+- Neden: Sifon'un ipucu "sınır, tepe ile çıkış arasındadır" diyordu; çizimdeki sınır çizgisi ise tepenin üstündeydi. "Tepe ile çıkış arası en çok yaklaşık 10 m olabilir" biçimine döndü.
+
+## 5. Quiz, kartlar ve yanılgılar
+
+**5.1 Her yanılgıyı bir madde sınasın ve o yanılgıya sahip öğrencinin vereceği cevap seçeneklerde bulunsun.**
+- Neden: Pitot'un ikinci maddesi "gösterge gerçek hızı okur" yanılgısına bağlıydı, ama seçeneklerde gerçek hız yoktu. Kanat'ın üçüncü maddesinin bir ara sürümünü yanılgı sahibi de doğru cevaplardı.
+- Nasıl korunur: `validate.ts` yalnızca bağın varlığını denetler; bağın anlamını doğrulayıcı okur.
+
+**5.2 Maddeyi yeni bir durumda sor: kapıyı, simülasyonun kolunu ya da görevin az önce yaptırdığını tekrar etme.**
+- Neden: Eğri jet'in üçüncü maddesi yarıçap büyüyünce farkın ne olacağını soruyordu; birinci görev bunu yeni yaptırmıştı. Yerine iki düzeneğin karşılaştırması geldi. Yine de madde çekirdekten cevaplanabilmelidir (README).
+
+**5.3 Doğru cevabı çekirdekte, ipucunda, hazır ayar açıklamasında ya da kartta aynen yazma; bir ilişkiyi üç yerde aynı sözlerle tekrar etme.**
+- Neden: Eğri jet ve Kanat'ta bazı doğru seçenekler gövdeden ya da yanılgı kartından neredeyse kopyaydı; madde kavramayı değil metni tanımayı ölçüyordu. Sifon'da dört kat derinlik ile iki kat hız ilişkisi maddede, bilgi kartında ve yanılgı kartında birden vardı.
+- Nasıl korunur: son üç sayfanın quiz testleri doğru seçeneği gövdede ve "Akılda kalsın"da arar. İpucu, tablo ve Derinleş kartlarına elle bak.
+
+**5.4 Doğru seçeneği uzunluğuyla ya da biçimiyle ele verme.**
+- Neden: Pitot'ta doğru seçenek en uzundu. Kanat'ın bir ara sürümünde yalnızca doğru seçenek gerekçesizdi. Seçenekler benzer uzunlukta ve aynı yapıda olsun.
+- Nasıl korunur: son dört sayfada uzunluk testi (`content.test.ts`, `correctLength`). Biçim farkını test görmez.
+
+**5.5 Yarı doğru çeldirici yazma; sorunun varsayımlarını soruda söyle.**
+- Neden: Sifon'da "hortumu alçaktan geçiririm" seçeneği, açıklamaya sürtünme girince yarı doğru oluyordu. Pitot'ta "dış basınçla orantılıdır" sabit sıcaklıkta doğruydu. Eğri jet'te levhanın uzunluğunun sabit olduğu söylenmeyince kuvvet sorusu belirsizdi.
+
+**5.6 Açıklamada yanılgıya pay bırakma.**
+- Neden: Kanat'ta "taşımanın geri kalanını saptırma verir" cümlesi, taşımanın yüzde 8'i yol farkından geliyormuş gibi okunuyordu. Yanlış kuramın sayısı gerçek kuvvetin parçası değildir.
+- Nasıl korunur: `content.test.ts`, Kanat'ın birinci maddesinde "geri kalan" yasağı.
+
+**5.7 Quiz seçeneğine bir hazır ayar düğmesinin adını verme; "A:" gibi etiketi değerinden koparma.**
+- Neden: Kanat'ta "Sıfır taşıma" hem düğme hem seçenekti; ekran okuyucuda ve testte iki öğe çıkıyordu. Eğri jet'te 320 px'te "A:" satır sonunda kalıyordu; araya bölünemez boşluk konur.
+
+## 6. Derinleş
+
+**6.1 Çözümlü örneği sabit sayılarla yaz; hiçbir cümlesi "şu an simülasyonda" demesin ve sayıları başka sayfanınkini tekrar etmesin.**
+- Neden: Venturi'nin örneği göstergenin 187,5 kPa okuduğunu olgu gibi yazıyordu; öğrenci o an 30 ya da 120 kPa görüyordu.
+
+**6.2 Her çarpanı birimiyle yaz ve her simgeyi ilk kullandığı yerde tanımla.**
+- Neden: Sifon'da "1000 × 9,81 × 4,0 Pa" yazımı "4,0 Pa" diye okunuyordu. Kanat'ın türetiminde a ve β hiç tanımlanmamıştı; "bu kanatta" sözü de üç kanatlı sayfada belirsizdi.
+
+**6.3 Türetimin sonucunu olduğu kadar gerekçesini de sına.**
+- Neden: Kanat'ta varış farkının ilk gerekçesi ters işaret veriyordu. Eleştirmen buldu, gerekçe sayfaya girmeden yeniden türetildi.
+
+**6.4 Yaklaşık eşitliği "eşittir" diye, mutlak ile gösterge basıncını tek sözcükle yazma.**
+- Neden: Eğri jet'te "logaritma t/R'ye eşittir" yalnızca ince jette yaklaşık doğrudur. Sifon'un kartında "basınç dört katıdır" yalnızca gösterge basıncı için doğruydu.
+
+**6.5 Gerçek dünya kartında modelin neyi açıklayıp neyi açıklamadığını ayır; doğrulanmamış genelleme yazma.**
+- Neden: Eğri jet'ten saç kurutma makinesindeki top kartı çıktı, çünkü açıklaması tartışmalıydı. Kanat'ta "akrobasi uçakları simetrik kanatlıdır" yerine "simetrik profilli bir kanat" dendi. Hüküm [planın](PLAN.md) gerçek, kısmi ve yanlış atfedilen ayrımına uyar.
+
+**6.6 "Nerede bozulur?" cümlesini ulaşılabilen her yönde düşün.**
+- Neden: Kanat'ta ayrılma yalnızca üst yüzey için yazılmıştı; aralığın eksi ucunda alt yüzeyde olur.
+
+**6.7 Kaynak uydurma: baskı, sayfa, cilt ya da yıl emin değilsen yazılmaz.**
+- Neden: Son sayfalarda yalnızca planın adını verdiği ya da depoda bulunan kaynaklar kullanıldı. "Kaynak doğrulanmalı" notu öğrenciye gösterilmez; hakem notuna yazılır.
+
+## 7. Simülasyon kodu
+
+**7.1 Çizim yetiyorsa seçenek ekle; yeni büyüklük ya da kontrol gerekiyorsa yeni simülasyon yaz.**
+- Neden: Plan Sifon için var olan simülasyona seçenek öngörmüştü; serbest jet, tepe basıncı ve buhar sınırı hiçbirinde yoktu ve dördüncü simülasyon gerekti. Üç basınç, Venturi ve Pitot'un ana farkı çizimdi, seçenek yetti (Pitot'un birkaç ek büyüklüğü yalnızca kendi tanımındadır).
+- Nasıl korunur: seçenek sözleşmesi `viewOptions` ve `forView` (`src/lib/sim/types.ts`); gerekçe ADR-0002 eklerinde.
+
+**7.2 Fiziği saf işlevlerde yaz ve ikinci bir yoldan doğrula.**
+- Neden: Kanat'ta yüzey basıncının integrali ile ρV∞Γ, Eğri jet'te iki uç hız profili ile ince jet formülü karşılaştırıldı. Tek yoldan hesaplanan sayı kendi hatasını göstermez.
+- Nasıl korunur: `tests/unit/airfoil.test.ts`, `walljet.test.ts`, `siphon.test.ts`.
+
+**7.3 Yerleşimi, çizimi ve metni saf modüllere ayır; bileşen yalnızca durumu okuyup çizdirsin.**
+- Neden: Çakışma, orantı ve kilit ancak o zaman tarayıcısız, bütün ızgarada sınanır. Çakışma kutusunun payı ile çizimin payı da tek kaynaktan gelsin.
+- Nasıl korunur: `geometry.ts`, `labels.ts`, `renderer.ts`, `text.ts` düzeni ve kaydeden sahte tuval (`tests/unit/support/recording-canvas.ts`).
+
+**7.4 Çizimi belirlenimli yap: aynı durum aynı kareyi versin, rastgelelik kullanma.**
+- Neden: Kanat'ın zerreleri saf bir işlevden gelir; hareket azaltılmış kare bu yüzden sabittir ve sınanabilir.
+- Nasıl korunur: son üç spec dosyası, gösteri sonu karesinin özetini aradan zaman geçtikten sonra yeniden karşılaştırır.
+
+**7.5 Sayısal izlemede adımı küçült; zerreyi ya da çizgiyi yüzeyde takılı bırakma.**
+- Neden: Kanat'ın denemelerinde sabit adımla izlenen zerre burunda, bazı akım çizgileri gövdede takılıyordu. Adım yarılama ikisini de çözdü.
+- Nasıl korunur: `tests/unit/airfoil.test.ts` bunu bütün durumlarda denetler.
+
+**7.6 Hareketli sahnede parametre değişince bekleme sayacını sıfırla.**
+- Neden: Kanat'ın denemesinde öğrenci açıyı değiştirince sonuç karesi hemen kaybolabiliyordu. Artık her ayarın sonucu en az 2,5 s kalır.
+- Nasıl korunur: `airfoil-view.test.ts` ("duman döngüsü") ve `kanat-lab.spec.ts`.
+
+**7.7 Ağır hesabı ilk çizimin önüne koyma; önce ucuz kareyi çiz, gerisini boşta hazırla.**
+- Neden: Kanat'ta ilk çizim dumanın hesabını bekliyordu ve yavaşlatılmış işlemcide 200 ms ölçütünü yedi koşunun beşinde aştı. Şimdi önce dumansız kare çizilir. Ölçümü makine boştayken al; yük altındaki sayı bağlayıcı değildir.
+
+**7.8 Sayfaya özgü aralığı ve büyüklüğü sayfanın kendi tanımına koy, paylaşılan tanımı genişletme.**
+- Neden: Venturi için suyun basınç aralığı 400 kPa'ya çıkarılınca Bernoulli'nin kaydırıcısı da değişti. Aralık sayfaya özgü tanıma taşındı.
+- Nasıl korunur: `forView`; `tests/unit/venturi-probes.test.ts` seçeneksiz çizimin çağrı dökümünü sabitler.
+
+**7.9 Ortak renk ve yardımcıyı `src/components/sims/shared/` içinden al; yalnızca dosya içinde kullanılan adı dışa aktarma.**
+- Neden: Sifon zemin rengini elle kopyalamıştı; ortak renk değişseydi delik lekeye dönerdi. Kanat'ta yaklaşık 25 ad gereksiz yere dışa açıktı.
+
+**7.10 `normalize` değeri hem aralığa hem adıma oturtsun.**
+- Neden: Kanat'ta açı aralığa sıkıştırılıyor ama adıma oturmuyordu; ara değer önbelleğe yeni anahtar ekleyebilirdi.
+
+## 8. Testler
+
+**8.1 Metindeki her sayıyı modele bağla.**
+- Neden: Üç basınç'ta quiz açıklamalarındaki, ipucundaki ve gerçek dünya kartındaki bazı sayılar değiştirilince bütün testler geçiyordu.
+- Nasıl korunur: `content.test.ts` içindeki `scanNumbers` kapıyı ve hazır ayar açıklamalarını her sayfada tarar. Geri kalan metin için sayfanın kendi testini yaz; modelin yazmadığı sayıyı nedeniyle istisna listesine koy.
+
+**8.2 Bir metni koruyan test o metni okusun: sayıları, doğru seçeneğin kimliğini, her seçeneğin tam metnini ve yön sözcüklerini.**
+- Neden: Eğri jet'te bir döngü yalnızca modeli hesaplıyordu. Kart "iki katına" yerine "dört katına" yazınca, açıklama "küçülür" yerine "büyür" deyince testler yeşil kaldı.
+- Nasıl korunur: örnek, Kanat'ın "quiz maddeleri METİNLERİYLE modelden" testi: yön sözcükleri modelin eğiliminden türer.
+
+**8.3 Her yeni testi ürünü bir kez bozarak dene; yön bildiren cümlede sözcüğü ters çevir.**
+- Neden: Düşmeyen test korumaz. Bağımsız doğrulayıcıların test bulgularının çoğu böyle bir bozmayla çıktı. Hangi bozmanın hangi testi düşürdüğünü raporda yaz.
+
+**8.4 Beklenen değeri ürünün aynı işlevinden alma; kendiliğinden doğru olan denetim yazma.**
+- Neden: Sifon'da zikzak testi çizimi değil geometri işlevini okuyordu, engel kutuları da ürünün kendi listesinden geliyordu; ikisi de bozulunca test geçti. Kanat'ta bir denetim taşıma sıfırken her zaman doğruydu.
+- Nasıl korunur: örnek, `siphon-view.test.ts` ve `walljet-view.test.ts` (çizim kaydından, engel listesinden bağımsız).
+
+**8.5 Saf işlevi sınadıktan sonra görünümün onu gerçekten kullandığını da sına.**
+- Neden: Aynı açık dört sayfada çıktı: Üç basınç'ta çizim seçeneğinin yolu, Venturi'de kayıp bildirimi, Pitot'ta kilidin tuvale geçişi, Eğri jet'te ekran okuyucu özeti. Bağlantı koparılınca testler geçiyordu.
+- Nasıl korunur: fikstürün `legend` ve `tableEnd` alanları, `dist.test.ts` içindeki çizim seçeneği testi, spec dosyalarının kilit ve özet adımları. Var olan teste adım ekle, yeni test açma.
+
+**8.6 Tuvali okuyan uçtan uca testte önce tuvali ekrana getir.**
+- Neden: Ekran dışındaki tuval çizilmeyebilir; test eski ya da boş kareyi okur.
+- Nasıl korunur: `scrollIntoViewIfNeeded` kalıbı (`tests/e2e/support/concepts.ts`, `kanat-lab.spec.ts`).
+
+**8.7 Uçtan uca bozma denemesini yeniden derleyerek, `CI=1` ile ve boş bir portta koş.**
+- Neden: `CI` yokken Playwright açık kalmış sunucuyu yeniden kullanır ve bozulmamış derlemeyi sınar. Ayrı port `E2E_PORT` ile verilir.
+- Nasıl korunur: `playwright.config.ts` içindeki `reuseExistingServer`. Örnek: `pnpm build && CI=1 E2E_PORT=5010 pnpm test:e2e -g "kanat"`.
+
+**8.8 Büyük ızgara testinde ihlalleri bir listede topla, her karşılaştırmada `expect` çağırma.**
+- Neden: Pitot'un çakışma testi 5 s'lik sınıra dayanıyordu ve paralel koşuda rastgele düşüyordu.
+- Nasıl korunur: `tests/unit/venturi-pitot.test.ts` içindeki `failures` kalıbı.
+
+**8.9 Test bütçesinde kal: sayfa 8, yeni simülasyon 5 uçtan uca test ekler; gerisi birim ve derleme testidir.**
+- Neden: Sekiz test fikstürden kendiliğinden gelir. Simülasyonun beş testinin ikisi de kendiliğinden gelir, üçü görünümün spec dosyasına yazılır.
+- Nasıl korunur: `pnpm test:budget` (`scripts/test-budget.mjs`). Hiçbir test atlanmaz, kapatılmaz ya da zayıflatılmaz.
+
+## 9. Erişilebilirlik
+
+**9.1 Eksi değer alabilen kontrolü sözle okut; adı eksi değerde yanlış olmasın.**
+- Neden: Sifon'da "yüzeyin altındaki derinliği" kaydırıcısı "−0,5 m" okunuyordu. Şimdi "yüzeyin 0,5 m üstünde", Kanat'ta "burun 8° yukarı" denir.
+- Nasıl korunur: tanımdaki `valueText`, fikstürün `demo.valueText` alanı ve `siphon-view.test.ts`.
+
+**9.2 Ekran okuyucu özeti her kontrolün değişikliğini yansıtsın; test her kontrolü oynatsın.**
+- Neden: Eğri jet'te test yalnızca yarıçapı oynatıyordu; hızı yok sayan özet geçerdi.
+- Nasıl korunur: `airfoil-view.test.ts` ("özet her kontrolü söyler") ve `egri-lab.spec.ts` içindeki kaydırıcı testi.
+
+**9.3 Ekran okuyucu metnini tam cümleyle ve renk adı vermeden yaz.**
+- Neden: Kanat'ın ilk metni "üstteki 17,2 ms önce." diye yüklemsiz bitiyor ve "Pembe ok" diyordu.
+
+**9.4 Hareket azaltılmış kareyi ayrıca tasarla.**
+- Neden: Üç basınç'ta durağan karede hız okları tüplerin yatay kollarının arkasında kalıyordu; hareket olmayınca hız neredeyse görünmüyordu.
+
+**9.5 Tezgâhın son kontrolünün altında yeterince içerik bırak; klavyeyle 1280x800 ve 1024x768'de dene.**
+- Neden: Geniş düzende klavyeyle son ipucuna gidilince yapışık çizim üst çubukların altına itilebiliyordu. Sifon bunu tabloya bir satır ekleyerek çözdü, Eğri jet'te laboratuvara bir geri kaydırma eklendi.
+- Nasıl korunur: `tests/e2e/layout-robustness.spec.ts`, klavye odağı testi (her sayfada).
+
+**9.6 Geniş metin aralığında ve %200 yazıda dene.**
+- Neden: Tarayıcı CSS harf aralığını tuval yazısına da uygular; etiketler genişler. Kanat bu yüzden yazı ölçüsü değişince yeniden yerleşir.
+- Nasıl korunur: `site-text-spacing.spec.ts`, `layout-robustness.spec.ts` ve görünümün 320 px testi.
+
+## 10. Süreç
+
+**10.1 Uygulamadan önce birbirinden farklı tasarımları çalışan denemelerle karşılaştır, bağımsız bir eleştirmene okut ve kararı yaz; denemeyi ürüne olduğu gibi taşıma.**
+- Neden: Pitot'un su ve yağ fikri, Eğri jet'in dirseği ve Kanat'ın basınç okları bu turda elendi. Sifon'un elenen kadran göstergesi, anahtarı ve testleri ürüne alınmadı. Ana dal ilerlediyse paylaşılan dosyaları elle birleştir.
+
+**10.2 Sayfayı, onu yazmamış birine doğrulat; fiziği ayrı hesaplasın, sayfayı tarayıcıda kullansın, ürünü bozsun.**
+- Neden: Birim ve derleme testleri yeşilken kanadın içindeki yazı, kopuk test bağları ve cevabını veren quiz maddeleri böyle bulundu.
+
+**10.3 Düzeltmeyi de bağımsız incelet.**
+- Neden: Kanat'ta en ağır bulgu düzeltme turunda doğdu: yeni quiz açıklaması yanlış fizik ima ediyordu ve test o cümleyi harfi harfine sabitlemişti. Eğri jet ve Sifon'da "kapandı" denen bazı maddeler yarım kapanmıştı.
+
+**10.4 "Geçiyor" deme, koş ve çıktıyı yaz.**
+- Neden: Sifon'un ilk turunda "derleme geçiyor" dendi, altı derleme testi kırıktı. Sıra: `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist`, `pnpm test:budget`, `pnpm reserve --check`, sonra uçtan uca testler. İlk beşini `pnpm verify` koşar.
+
+**10.5 Karar belgesindeki ve rapordaki sayıyı da modele karşı sına.**
+- Neden: Kanat'ın kararı yol oranını 1,0157 yazıyordu, model 1,0155 verdi. Sifon'un tasarım raporunda da iki yanlış vardı; sayfa onlardan kopyalansaydı hata yayımlanırdı.
+
+**10.6 Paylaşılan bir dosyaya dokununca öbür sayfaların testlerini de koş ve bu etkiyi yaz.**
+- Neden: Yanılgı kartları, `format.ts`, simülasyon tanımları ve şablon birden çok sayfayı besler. Kanat'ta terim değişikliği Bernoulli'nin kartına ve konu dosyasına da uzandı.
+
+**10.7 Laboratuvarın ya da quizin boyu değişince ayrılan yeri yeniden ölç.**
+- Neden: Ayrılan yer ölçülmüş veridir; madde değişince eskiyebilir. Kanat'ın yeni maddeleri quiz satırının yeniden ölçülmesini gerektirdi.
+- Nasıl korunur: `pnpm build && pnpm reserve`, sonra `pnpm reserve --check`. Başka sayfanın satırı değiştiyse nedenini bul; ölçüm yük altında dalgalanabilir.
+
+## 11. Site düzeyinde kabul edilmiş sınırlar
+
+Bunlar bilinir ve sayfa içinde çözülmeye çalışılmaz. Değiştirmek şablon ya da site işidir. Kapı ve ayrılan yer sınırlarının ayrıntısı ADR-0002'de, "Kabul edilen sınırlar" başlığındadır.
+
+- **Kilitli kapının altındaki metin cevabın yönünü sezdirir.** Çekirdek ve Derinleş kapı açılmadan okunur. Çekirdeğin gizlenmesi şimdilik yapılmayacak; 2.2, 2.3 ve 2.4 yine geçerlidir.
+- **Kilitliyken canlı değerler gösteri sonunu gösterir.** "Şu an" sözü o anda bulanık tablodaki değerle uyuşmayabilir.
+- **Yanılgı etiketi quizde soru başınadır, seçenek başına değil.** Başka bir hatayla yanlış cevap veren öğrenci de sorunun etiketini görür.
+- **Sabit ve orantılı ölçek en küçük durumlarda birkaç piksellik ok verir, bazı geniş ekran karelerinde boşluk bırakır** (Eğri jet, Sifon). Ölçek bunun için değiştirilmez.
+- **Daha önce gelmiş öğrencinin laboratuvarı ayrılan yerden uzundur**; ölçüm ilk ziyarete göredir.
+- **Bir görevin tamamlandığı anda kare 50 ms'yi aşabilir.** Kartın kilidini açan iş şablondadır; Kanat'ın sürükleme ölçütü bu anı saymaz.
+- **Her yeni simülasyonun fiziği ve tanımı bütün sayfalara iner.** Kayıt defteri tanımları baştan yükler; tembel yükleme ayrı iştir.
+- **Küçük yardımcıların (`clamp`, `boxOf` gibi) görünümler arasındaki kopyaları** ayrı bir temizlik işidir.
+- **%200 yazıda okuma tablosu kendi kutusu içinde yana kayabilir;** sayfa taşmaz.
+
+## 12. Derlemeyi ve testleri kıran bilinen tuzaklar
+
+- **12.1 KaTeX'te Türkçe harf.** Matematik kipinde ASCII dışı harf derlemeyi durdurur; Türkçe sözcüğü `\text{}` içine yaz (`src/lib/math/katex-options.ts`, `strict`).
+- **12.2 Sayı ile birim arasındaki boşluk.** Etikette ve gövdede dar bölünemez boşluk (U+202F) gerekir. Şemadan geçen metni `tieUnits` bağlar, MDX gövdesini ve tanımdaki `hint` alanını sen bağlarsın. Listede olmayan birimi (ör. °C) hiçbir şey bağlamaz: `src/lib/format.ts` içindeki `UNIT` listesine ve fikstürün `units` alanına ekle.
+- **12.3 Çift oran.** "Saniyede 2 L/s" yazımı derleme testinde düşer.
+- **12.4 Tire.** İçerikte ve arayüz metinlerinde uzun tire (U+2014) ve yarım tire (U+2013) yasaktır; aralığı klavyedeki kısa çizgiyle (-) yaz. Değeri olmayan okumanın tek başına "—" işareti serbesttir.
+- **12.5 Hazır ayar açıklamasındaki sayı.** Simülasyon o ayarda, atlanan kontrolün her değerinde aynı sayıyı göstermelidir.
+- **12.6 "Sıra sende" cevabı.** Modelin biçimlendirdiği cevap, alanın kabul payı içinde kalmalıdır.
+- **12.7 Kapı etiketleri ile açılış cümlesi.** Seçeneklerdeki beş ve daha çok harfli sözcüklerin ilk beş harfi açılış cümlesinde geçemez. Yasaklı kısa sözcük seçerken alt dizelere dikkat et: "az", "yazar" içinde de geçer.
+- **12.8 Betikle çalışan düğme.** `dist.test.ts` her sayfada en az bir tane ister: formülde vurgu terimi, gövdede hazır ayar düğmesi ya da `preset` taşıyan bir gerçek dünya kartı.
+- **12.9 Ayrılan yer kaydı.** Yeni sayfa için `pnpm reserve` koşulmadıysa `tests/unit/reserve.test.ts` düşer.
+- **12.10 Fikstür.** Derlenmiş sayfanın `CONCEPTS` kaydı yoksa `pnpm test:budget` düşer. Quiz ya da lejant değişince fikstürdeki düğme adları da değişir.
+- **12.11 Eski `dist/`.** Derleme testleri ve bütçe bekçisi, kaynaktan eski derlemeyle koşmaz; önce `pnpm build`. Şema ya da dönüşüm değiştiyse `pnpm build --force`.
+- **12.12 Sınırlar.** Görev ipucu en çok 35, hazır ayar açıklaması en çok 25 sözcüktür. "Akılda kalsın" en az üç farklı türde veri ister. İlk formül `depth: true` taşıyamaz.
+
+## Yeni sayfa için denetim listesi
+
+Teslimden önce işaretle. Parantezdeki sayı kuralın numarasıdır.
+
+- [ ] Gösteri sonu karesi hareketsizken fikri gösteriyor; başka sayfanın görüntüsü değil (1.1, 1.6).
+- [ ] Ana etki 390 ve 320 px'te ölçüldü ve yazıldı (1.3).
+- [ ] Ölçek sabit, sıfır fiziksel; aralığın uçlarına görüntüyle bakıldı (1.4, 1.5).
+- [ ] Tutamaç, ok ve yazı çakışmaları bütün ızgarada sınandı (1.7, 1.8, 1.9).
+- [ ] 1280x800'de sahne kutuyu dolduruyor (1.10).
+- [ ] Kilitli sayfanın görünen metni baştan sona okundu; cevap aynen ya da sonucuyla yazmıyor (2.2, 2.3, 2.4).
+- [ ] Kilitli tuval, tablo ve ekran okuyucu metni cevabı taşımıyor (2.5).
+- [ ] Açılış cümlesi fiziksel olarak savunulabilir (2.6).
+- [ ] Cümle tablosu yazıldı; her çekirdek cümlesi her durumda doğru (3.1, 3.3).
+- [ ] Terimler tek; öbür sayfaların kartlarıyla çelişki yok (3.7, 3.8).
+- [ ] Çekirdek süresi ölçüldü ve en çok 420 s (3.10).
+- [ ] Görev ızgaraları açılıştan ve gösteri sonundan sayıldı; tek dokunuşla biten görev yok (4.1, 4.3, 4.9).
+- [ ] Ham koşul ile tablodaki yuvarlanmış değer her durumda aynı sonucu veriyor (4.5).
+- [ ] Hiçbir hazır ayar hiçbir durumdan görev tamamlamıyor ve sabit kalması gerekeni oynatmıyor (4.6, 4.7).
+- [ ] Her yanılgının maddesi gerçekten onu sınıyor; maddeler yeni durum soruyor (5.1, 5.2, 5.3).
+- [ ] Seçenekler benzer uzunlukta ve yapıda; çeldirici yarı doğru değil; açıklama yanılgıya pay bırakmıyor (5.4, 5.5, 5.6).
+- [ ] Çözümlü örnek sabit sayılı, birimleri açık (6.1, 6.2).
+- [ ] Gerçek dünya kartları modelin sınırını söylüyor; uydurma kaynak yok (6.5, 6.7).
+- [ ] Metindeki her sayı ve yön sözcüğü teste bağlı; her yeni test bir bozmayla düştü (8.1, 8.2, 8.3).
+- [ ] Görünümün saf işlevlere bağı ve kilit tarayıcıda sınandı (8.5).
+- [ ] Eksi değerler sözle okunuyor; özet her kontrolle değişiyor (9.1, 9.2).
+- [ ] Klavyeyle 1280x800 ve 1024x768'de gezildi; %200 yazı ve geniş aralık denendi (9.5, 9.6).
+- [ ] Bağımsız doğrulama yapıldı; düzeltmeler de ayrıca incelendi (10.2, 10.3).
+- [ ] Ayrılan yer ölçüldü; bütün komutlar koşuldu ve çıktıları yazıldı (10.4, 10.7).
+
+## Yeni simülasyon eklerken
+
+Ayrıntı README'de, "Yeni simülasyon eklemek" başlığındadır. `<ad>` simülasyonun anahtarıdır (ör. `siphon`, `walljet`, `airfoil`).
+
+1. **Gerek var mı:** önce 7.1. Yalnızca çizim değişiyorsa var olan simülasyona `sim.view` seçeneği ekle.
+2. **Fizik:** `src/lib/physics/<ad>.ts` ve `tests/unit/<ad>.test.ts`. Sabitler `src/lib/physics/constants.ts` içinden gelir.
+3. **Tanım:** `src/lib/sim/<ad>.sim.ts`: parametreler, aralıklar, büyüklükler, gerekiyorsa `validity` ve `valueText`.
+4. **Görünüm:** `src/components/sims/<ad>/`: `<Ad>View.svelte`, `geometry.ts`, `labels.ts`, `renderer.ts`, `text.ts`. Ortak parçalar `src/components/sims/shared/` içindedir. Birim testi `tests/unit/<ad>-view.test.ts`.
+5. **Kayıtlar:** tanım `src/lib/sim/registry.ts`, görünüm ve kutu oranı `src/components/sims/views.ts` (`VIEWS` ve `STAGES`). Eşliği `tests/unit/views.test.ts` sınar.
+6. **İçerik:** MDX `src/content/concepts/tr/…`, kartlar `src/content/cards/tr/…`, yanılgılar `src/content/misconceptions/`, konu listesi `src/content/topics/…`. Sayfanın derleme testleri `tests/build/content.test.ts` içine yazılır.
+7. **Fikstür:** `tests/e2e/support/concepts.ts`; `CONCEPTS` listesine öğrenme sırasındaki yerine. `FIXTURES`e yazma. Uyarı vermeyen simülasyonda `presets.alert`, uyarısız hazır ayarı olmayan sayfada `presets.calm` `null` olur.
+8. **Uçtan uca testler:** görünümün spec dosyasına (`tests/e2e/<kısa ad>-lab.spec.ts`) üç test: 320 px'te yazılar ve tablo değerleri; iki görev, fareyle ve klavyeyle; kilitli kapı ve durağan gösteri sonu.
+9. **Bütçe:** `TABAN + SIM_BASINA × simülasyon + SAYFA_BASINA × sayfa`. Dokuz sayfa ve altı simülasyonla 231 + 5 × 6 + 8 × 9 = 333, liste 328'dir. Sayılar elle yazılmaz, `pnpm test:budget` hesaplar. `tests/unit/test-budget.test.ts` gerçek fikstürdeki kavram sayısını sabitler; yeni sayfayla güncellenir.
+10. **Rezerv:** `pnpm build && pnpm reserve`; `src/data/island-reserve.json` depoya eklenir.
+11. **Belgeler:** README (sayfa ve simülasyon sayısı, durum tablosu, testler) ve ADR-0002'ye ek: neden yeni simülasyon gerektiği, model ve aralık, bütçe, şablonda değişenler.
