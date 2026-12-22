@@ -1193,7 +1193,7 @@ export const GUNLUK: ClassifyFixture = {
       replies: ['Evet', 'Hayır', 'Hayır'],
       feedback: [
         '“Aynı akış mı?” sorusunun cevabı “evet”. Hava arkadan gelir',
-        '“Hızın nedeni belli mi?” sorusunun cevabı “hayır”, ama aranan ilk “hayır”dır. İki yer arasında dar geçit yok',
+        '“Hızın nedeni belli mi?” sorusunun cevabı “hayır”, ama ilk “hayır” bu değil. İki yer arasında dar geçit yok',
       ],
       result: ['2. soruda takılıyor.', 'Hava yolda fandan enerji alır.', 'fandan uzakta basınç'],
       between: 'arada fan: enerji ekler',
@@ -1225,7 +1225,7 @@ export const GUNLUK: ClassifyFixture = {
       answers: ['1 Aynı akış mı?', '2 Enerjisi aynı mı?'],
       verdict: 'Yanlış atfedilir',
       replies: ['Hayır', 'Hayır', 'Hayır'],
-      feedback: ['cevabı “hayır”, ama aranan ilk “hayır”dır. Jeti dar bir geçit değil', 'Üç sorudan en az birinin cevabı “hayır”.'],
+      feedback: ['cevabı “hayır”, ama ilk “hayır” bu değil. Jeti dar bir geçit değil', 'Üç sorudan en az birinin cevabı “hayır”.'],
       result: ['1. soruda takılıyor (2. soru da doğru cevaptır).', 'iki ayrı havadır.', 'fan ona enerji verir.', 'Jetin topu neden sardığı'],
       between: 'ayrı hava, arada fan',
       mark: 'break',

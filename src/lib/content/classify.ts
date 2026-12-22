@@ -130,11 +130,11 @@ const ordinal = (criteria: Criteria, id: string): string => `${criteria.findInde
 /**
  * Yanlış seçimden sonraki cümleler: seçilen sorunun bu örnekteki cevabı ve nedeni. Hangi soruya gidileceğini
  * söylemez; söyleseydi örnek, okunmadan bu cümleyi izleyerek bitirilebilirdi. Cevabı "hayır" olan ama ilk
- * "hayır" olmayan soruda aranan şey yinelenir: yoksa gerekçe öğrenciyi haklı, işaret haksız çıkarırdı.
+ * "hayır" olmayan soruda bunun ilk olmadığı söylenir: yoksa gerekçe öğrenciyi haklı, işaret haksız çıkarırdı.
  */
 export function feedbackOf(criteria: Criteria, item: Pick<ClassifyItem, 'stops' | 'laterNo' | 'reasons'>, id: string): string {
   if (id === PASSES) return 'Üç sorudan en az birinin cevabı “hayır”.';
-  const reply = replyOf(item, id) === 'Evet' ? '“evet”' : '“hayır”, ama aranan ilk “hayır”dır';
+  const reply = replyOf(item, id) === 'Evet' ? '“evet”' : '“hayır”, ama ilk “hayır” bu değil';
   return `“${criteria.find((c) => c.id === id)?.title}” sorusunun cevabı ${reply}. ${item.reasons[id] ?? ''}`;
 }
 

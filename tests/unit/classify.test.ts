@@ -109,7 +109,7 @@ describe('metin', () => {
     expect(['akis', 'enerji', 'neden'].map((id) => replyOf(passing, id))).toEqual(['Evet', 'Evet', 'Evet']);
   });
 
-  it('geri bildirim seçilen sorunun cevabı ve gerekçesidir: soru numarası, gidilecek yön ve doğru cevap söylemez', () => {
+  it('geri bildirim seçilen sorunun cevabı ve gerekçesidir: doğru soruyu adıyla ya da numarasıyla söylemez', () => {
     // Doğru sorudan önceki ve sonraki soruya aynı biçimde cevap verilir: cümlenin kalıbı yönü ele vermez.
     const middle = { stops: ['enerji'], laterNo: [], reasons };
     expect(feedbackOf(criteria, middle, 'akis')).toBe('“Aynı akış mı?” sorusunun cevabı “evet”. Akış gerekçesi.');
@@ -117,7 +117,7 @@ describe('metin', () => {
     expect(feedbackOf(criteria, middle, PASSES)).toBe('Üç sorudan en az birinin cevabı “hayır”.');
     // Cevabı "hayır" olduğu hâlde yanlış sayılan seçim nedenini söyler.
     expect(feedbackOf(criteria, { ...middle, laterNo: ['neden'] }, 'neden')).toBe(
-      '“Nedeni belli mi?” sorusunun cevabı “hayır”, ama aranan ilk “hayır”dır. Neden gerekçesi.',
+      '“Nedeni belli mi?” sorusunun cevabı “hayır”, ama ilk “hayır” bu değil. Neden gerekçesi.',
     );
   });
 
