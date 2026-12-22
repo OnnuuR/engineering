@@ -7,7 +7,7 @@ sticky:
     text: "Dinamik basınç: suda 1 m/s'de ≈ 0,5 kPa, 10 m/s'de ≈ 50 kPa; havada 10 m/s'de yalnızca ≈ 60 Pa. Uçak kanatlarının bu kadar büyük olmasının sebebi bu."
   - id: s3
     kind: mechanism
-    text: "Basınç farkı akışkanı hızlandırır; akışkan hızlanırken basıncı düşer. Sebep sıkışma değildir."
+    text: "Yatay akışta basınç farkı akışkanı hızlandırır; akışkan hızlanırken basıncı düşer. Sebep sıkışma değildir."
   - id: s4
     kind: limit
     text: "Kullanmadan önce dört soru: akış daimi mi, sıkıştırılamaz mı (havada ≈ 100 m/s'ye kadar), sürtünme ihmal edilebilir mi, iki nokta aynı akım çizgisinde mi?"
@@ -35,7 +35,7 @@ flashcards:
     back: "Hayır. Pompa akışkana enerji ekler, toplam basınç artar. Pompa işini ve kayıpları içeren enerji denklemi gerekir."
   - id: f8
     front: Bir hortumun ucundan açık havaya hızla çıkan su jetinin içindeki basınç ne kadardır?
-    back: "Atmosfer basıncı: jet açık havayla çevrilidir. Hız tek başına basıncı düşürmez; basınç, akışkan hızlanırken düşer."
+    back: "Atmosfer basıncı: jet açık havayla çevrilidir. Hız tek başına basıncı düşürmez; yatay akışta basınç, akışkan hızlanırken düşer."
 
 quiz:
   - id: q1
