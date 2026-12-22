@@ -1206,7 +1206,7 @@ export const GUNLUK: ClassifyFixture = {
       verdict: 'Kısmen',
       replies: ['Evet', 'Evet', 'Hayır'],
       feedback: ['cevabı “evet”. Topla birlikte gidersen', 'cevabı “evet”. Arada fan ya da pompa yok'],
-      result: ['3. soruda takılıyor.', 'İki yanda geçit aynı', 'Basınçlar doğru çıkar'],
+      result: ['3. soruda takılıyor.', 'İki yanda geçit aynı', 'hızın nedenini söylemez'],
       between: 'tek akış, ama neden hızlı?',
     },
     {
