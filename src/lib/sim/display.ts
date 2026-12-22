@@ -14,7 +14,7 @@ export function formatById(sim: SimDefinition, quantities: SimQuantities, id: st
   return formatQuantity(meta, quantities[id]);
 }
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

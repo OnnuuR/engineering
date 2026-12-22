@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
+import ClassifyLab from '@/components/learn/ClassifyLab.svelte';
 import ConceptLab from '@/components/learn/ConceptLab.svelte';
 import FadedExample from '@/components/learn/FadedExample.svelte';
 import GateFigure from '@/components/learn/GateFigure.svelte';
@@ -13,12 +14,14 @@ import Formula from '@/components/ui/Formula.astro';
 import FormulaCard from '@/components/ui/FormulaCard.astro';
 import SourceRef from '@/components/ui/SourceRef.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { VERDICTS, answersOf, resultOf, verdictOf } from '@/lib/content/classify';
 import { DOOR_IDS, derivationDoorTitle, doorTeasers } from '@/lib/content/doors';
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
 import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
 import { isDepthFormula } from '@/lib/content/reading-time';
+import { formatNumber } from '@/lib/format';
 import { reserveFor, reserveStyle } from '@/lib/layout/reserve';
-import { formatById, renderLiveText, tokenize } from '@/lib/sim/display';
+import { escapeHtml, formatById, renderLiveText, tokenize } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import { termKindsIn } from '@/lib/sim/terms';
 import type { SimParams } from '@/lib/sim/types';
@@ -37,16 +40,19 @@ interface Props {
 const { concept, cards, topic, course, discipline, misconceptions, requires, next, seeAlso, time } = Astro.props.page;
 const data = concept.data;
 
-if (!data.sim) {
-  throw new Error(`${concept.id}: bu sayfa şablonu simülasyonlu kavramlar içindir (Katman A/B).`);
+// ---- etkileşim: simülasyon ya da, simülasyonsuz Katman C sayfasında, sınıflandırma alıştırması.
+// Hangi katmanın hangisini taşıyabileceğini içerik doğrulayıcı söyler; burada yalnızca biri aranır.
+const simConfig = data.sim;
+const { classify } = data;
+if (!simConfig === !classify) {
+  throw new Error(`${concept.id}: kavramın tek bir etkileşimi olur: sim ya da classify`);
 }
 
-// ---- simülasyon: iki durum derleme anında hesaplanır
-const simConfig = data.sim;
-const sim = getSim(simConfig.component, simConfig.view);
+// ---- simülasyon: iki durum derleme anında hesaplanır (simülasyonsuz sayfada hepsi `undefined`)
+const sim = simConfig && getSim(simConfig.component, simConfig.view);
 // Adaların ilk ziyarette açıldığı durum. Tahmin kapısı cevabı ele vermesin diye yalındır
 // (Bernoulli sayfasında düz boru).
-const simDefaults = sim.normalize(simConfig.defaults);
+const simDefaults = simConfig && sim?.normalize(simConfig.defaults);
 // Statik metindeki canlı değerler ise gösterinin bittiği durumla yazılır. Varsayılan
 // durumda anlatım gösterinin sonucunu anlatırken sayılar henüz hiçbir şeyin değişmediği
 // durumu gösterirdi (Bernoulli sayfasında "kesit daralınca hız artar" cümlesinin yanında giriş
@@ -54,13 +60,17 @@ const simDefaults = sim.normalize(simConfig.defaults);
 // Kapı açılıp gösteri oynayana dek sayfa betiği bu değerleri değiştirmez, canlı quiz maddesi
 // de aynı durumu okur; sonrası canlıdır. Kapı önceki ziyarette cevaplandıysa laboratuvar
 // doğrudan bu durumda açılır: gösteri yeniden oynamaz, metin de yerinden oynamaz.
-const shownParams = simConfig.demo
-  ? sim.normalize({ [simConfig.demo.param]: simConfig.demo.to }, simDefaults)
+const shownParams = simConfig?.demo
+  ? sim?.normalize({ [simConfig.demo.param]: simConfig.demo.to }, simDefaults)
   : simDefaults;
-const shownQuantities = sim.solve(shownParams);
+const shownQuantities = shownParams && sim?.solve(shownParams);
 // İçerikte verilen değerler arayüz aralığına sıkıştırılmadan, olduğu gibi çözülür.
-const solveWith = (given: SimParams) => sim.solve(given);
-const live = (text: string) => renderLiveText(text, sim, shownQuantities);
+const solveWith = (given: SimParams) => {
+  if (!sim) throw new Error(`${concept.id}: modelden hesaplanan bir cevap için simülasyon gerekir`);
+  return sim.solve(given);
+};
+// Simülasyonsuz sayfanın metninde canlı değer olamaz (içerik doğrulayıcı); metin aynı kaçışla yazılır.
+const live = (text: string) => (sim && shownQuantities ? renderLiveText(text, sim, shownQuantities) : escapeHtml(text));
 
 // Çözümlü örneğin geçerlilik notu yalnızca örnek, model geçersizken gerçek bir okuma olmayan bir
 // büyüklüğü (`validity.affected`) kullanıyorsa yazılır. Girişe bağlı bir örneğin üstündeki not,
@@ -68,13 +78,14 @@ const live = (text: string) => renderLiveText(text, sim, shownQuantities);
 const workedLive = [data.worked.intro, ...data.worked.steps.map((step) => step.text)].flatMap((text) =>
   tokenize(text).flatMap((part) => ('live' in part ? [part.live] : [])),
 );
-const workedNote = sim.validity?.affected.some((id) => workedLive.includes(id)) ? sim.validity.note : null;
+const workedNote = sim?.validity?.affected.some((id) => workedLive.includes(id)) ? sim.validity.note : null;
 
 // MDX gövdesindeki <Canli id="..." /> bileşenleri bu bağlamdan okur.
-Astro.locals.liveContext = { sim, quantities: shownQuantities };
+if (sim && shownQuantities) Astro.locals.liveContext = { sim, quantities: shownQuantities };
 const { Content } = await render(concept);
 
-// ---- sayısal cevaplar elle yazılmaz, fizik modelinden hesaplanır
+// ---- sayısal cevaplar elle yazılmaz, fizik modelinden hesaplanır; simülasyonsuz sayfada içerikteki
+// `value`dur ve testler onu modelle karşılaştırır (tests/build/classify.test.ts)
 const numberOf = (solved: Record<string, number | boolean>, id: string, where: string): number => {
   const value = solved[id];
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -83,13 +94,20 @@ const numberOf = (solved: Record<string, number | boolean>, id: string, where: s
   return value;
 };
 
-const fadedSolved = solveWith(data.worked.faded.given);
+const fadedSolved = sim?.solve(data.worked.faded.given);
+type FadedData = (typeof data.worked.faded.fields)[number];
+const fadedAnswer = ({ id, quantity, value, unit }: FadedData): Pick<FadedField, 'answer' | 'answerText'> => {
+  if (sim && fadedSolved && quantity !== undefined) {
+    return { answer: numberOf(fadedSolved, quantity, `worked.faded.${id}`), answerText: formatById(sim, fadedSolved, quantity) };
+  }
+  if (value === undefined) throw new Error(`${concept.id}: worked.faded.${id} cevapsız`);
+  return { answer: value, answerText: `${formatNumber(value, 2, true)}${unit ? `\u202f${unit}` : ''}` };
+};
 const fadedFields: FadedField[] = data.worked.faded.fields.map((field) => ({
   id: field.id,
   label: field.label,
   unit: field.unit,
-  answer: numberOf(fadedSolved, field.quantity, `worked.faded.${field.id}`),
-  answerText: formatById(sim, fadedSolved, field.quantity),
+  ...fadedAnswer(field),
   tolerance: field.tolerance,
   hint: field.hint,
 }));
@@ -117,7 +135,7 @@ const quizItems: QuizItemView[] = cards.data.quiz.map((item) => {
 });
 
 const cardKeys = cards.data.flashcards.map((card) => cardKey(data.canonical_id, card.id));
-const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
+const presetValues = new Map(simConfig?.presets.map((p) => [p.id, p.values]));
 
 // ---- formül terimlerinin vurgu düğmeleri
 // Renkli terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve klavyeyle
@@ -125,7 +143,7 @@ const presetValues = new Map(simConfig.presets.map((p) => [p.id, p.values]));
 // tanımından gelir (çizimin yanındaki "Vurgu: …" düğmesi de oradan okur) ve yalnızca bu
 // sayfanın formüllerinde geçen terimler için düğme çıkar (makrolar: src/lib/sim/terms.ts).
 const usedTerms = termKindsIn(conceptLatex(concept).join('\n'));
-const highlightTerms = sim.highlights.filter((term) => usedTerms.includes(term.kind));
+const highlightTerms = sim?.highlights.filter((term) => usedTerms.includes(term.kind)) ?? [];
 
 // ---- formüller: ilki her zaman çekirdektir; `depth: true` olanlar türetim kapısında durur
 const formulas = data.formulas.map((formula, index) => ({ ...formula, main: index === 0, depth: isDepthFormula(formula, index) }));
@@ -155,11 +173,6 @@ const reserve = reserveFor(data.canonical_id);
 
 // ---- etiketler
 const LEVELS = ['Giriş', 'Temel', 'Orta', 'İleri'] as const;
-const VERDICTS = {
-  genuine: { label: 'Gerçekten bu ilke', tone: 'tag--ok' },
-  partial: { label: 'Kısmen', tone: 'tag--warn' },
-  misattributed: { label: 'Yanlış atfedilir', tone: 'tag--bad' },
-} as const;
 const STICKY_KINDS = {
   scaling: 'Ölçekleme',
   magnitude: 'Büyüklük mertebesi',
@@ -171,7 +184,7 @@ const STICKY_KINDS = {
 // Şerit çekirdeğin bölümlerini ve derinleş katmanına tek bir bağlantıyı listeler; kapıların kendileri
 // şeritte yoktur.
 const sections = [
-  { id: 'simulasyon', label: 'Simülasyon' },
+  classify ? { id: 'ornekler', label: 'Örnekler' } : { id: 'simulasyon', label: 'Simülasyon' },
   { id: 'aciklama', label: 'Ne oluyor?' },
   { id: 'formul', label: 'Formül' },
   // "Akılda kalsın" quizden sonra gelir: özet kartları quizin hemen üstünde dursaydı
@@ -190,7 +203,7 @@ const jsonLd = JSON.stringify({
   headline: data.seo_title,
   description: data.description,
   inLanguage: 'tr',
-  learningResourceType: 'Etkileşimli simülasyon',
+  learningResourceType: classify ? 'Etkileşimli alıştırma' : 'Etkileşimli simülasyon',
   educationalLevel: LEVELS[data.level - 1],
   timeRequired: `PT${time.core.minutes}M`,
   dateModified: data.updated.toISOString().slice(0, 10),
@@ -237,9 +250,9 @@ const jsonLd = JSON.stringify({
   <article
     data-concept-root
     data-concept-id={data.canonical_id}
-    data-sim={sim.key}
-    data-sim-defaults={JSON.stringify(simDefaults)}
-    data-sim-view={simConfig.view ? JSON.stringify(simConfig.view) : undefined}
+    data-sim={sim?.key}
+    data-sim-defaults={simDefaults && JSON.stringify(simDefaults)}
+    data-sim-view={simConfig?.view ? JSON.stringify(simConfig.view) : undefined}
   >
     <header class="section head">
       <div class="container">
@@ -297,49 +310,128 @@ const jsonLd = JSON.stringify({
       </div>
     </nav>
 
-    <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
-      <div class="container container--lab">
-        <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
-        <div class="lab-slot" data-hold style={reserve ? reserveStyle(reserve.lab) : undefined}>
-          <ConceptLab
-            client:only="svelte"
-            conceptId={data.canonical_id}
-            simKey={sim.key}
-            defaults={simDefaults}
-            primary={simConfig.primary}
-            secondary={simConfig.secondary}
-            presets={simConfig.presets}
-            demo={simConfig.demo}
-            {...(simConfig.view && { viewOptions: simConfig.view })}
-            predict={{
-              prompt: data.predict.prompt,
-              // Figürsüz kapının adaya giden verisi eskisi gibidir: boş bir `figure` anahtarı da taşımaz.
-              ...(data.predict.figure && { figure: data.predict.figure }),
-              options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
-            }}
-            challenges={simConfig.challenges}
-          >
-            <div slot="fallback" class="lab-fallback">
-              {/* Canlanan kapının başlığıyla aynı üst satır, yazı ve satır aralığı: öğrencinin okuduğu satırlar
-                  ada canlanırken yerinden oynamaz (PredictGate.svelte, `legend`). */}
-              <p class="gate-question">
-                <span class="eyebrow">Önce tahmin et</span>
-                <span class="prompt">{data.predict.prompt}</span>
-              </p>
-              {data.predict.figure && <GateFigure name={data.predict.figure} />}
-              {/* Adanın parçası inemezse sayfa betiği iletiyi `data-load-failed` ile değiştirir (hold.ts). */}
-              <p
-                class="muted small"
-                role="status"
-                data-load-failed="Etkileşimli simülasyon yüklenemedi; sayfayı yenilemek işe yarayabilir."
-              >
-                Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
-              </p>
+    {
+      sim && simConfig && simDefaults && (
+        <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
+            <div class="container container--lab">
+              <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
+              <div class="lab-slot" data-hold style={reserve ? reserveStyle(reserve.lab) : undefined}>
+                <ConceptLab
+                  client:only="svelte"
+                  conceptId={data.canonical_id}
+                  simKey={sim.key}
+                  defaults={simDefaults}
+                  primary={simConfig.primary}
+                  secondary={simConfig.secondary}
+                  presets={simConfig.presets}
+                  demo={simConfig.demo}
+                  {...(simConfig.view && { viewOptions: simConfig.view })}
+                  predict={{
+                    prompt: data.predict.prompt,
+                    // Figürsüz kapının adaya giden verisi eskisi gibidir: boş bir `figure` anahtarı da taşımaz.
+                    ...(data.predict.figure && { figure: data.predict.figure }),
+                    options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
+                  }}
+                  challenges={simConfig.challenges}
+                >
+                  <div slot="fallback" class="lab-fallback">
+                    {/* Canlanan kapının başlığıyla aynı üst satır, yazı ve satır aralığı: öğrencinin okuduğu satırlar
+                        ada canlanırken yerinden oynamaz (PredictGate.svelte, `legend`). */}
+                    <p class="gate-question">
+                      <span class="eyebrow">Önce tahmin et</span>
+                      <span class="prompt">{data.predict.prompt}</span>
+                    </p>
+                    {data.predict.figure && <GateFigure name={data.predict.figure} />}
+                    {/* Adanın parçası inemezse sayfa betiği iletiyi `data-load-failed` ile değiştirir (hold.ts). */}
+                    <p
+                      class="muted small"
+                      role="status"
+                      data-load-failed="Etkileşimli simülasyon yüklenemedi; sayfayı yenilemek işe yarayabilir."
+                    >
+                      Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
+                    </p>
+                  </div>
+                </ConceptLab>
+              </div>
             </div>
-          </ConceptLab>
-        </div>
-      </div>
-    </section>
+          </section>
+      )
+    }
+
+    {
+      classify && (
+        <section class="section" id="ornekler" aria-labelledby="ornekler-baslik">
+          <div class="container container--lab">
+            <h2 id="ornekler-baslik">Tahmin et, sonra ayır</h2>
+            <div class="lab-slot" data-hold style={reserve ? reserveStyle(reserve.lab) : undefined}>
+              <ClassifyLab
+                client:only="svelte"
+                conceptId={data.canonical_id}
+                predict={{
+                  prompt: data.predict.prompt,
+                  ...(data.predict.figure && { figure: data.predict.figure }),
+                  options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
+                }}
+                classify={{
+                  ...classify,
+                  items: classify.items.map(({ see, ...item }) => {
+                    const link = see ? seeAlso[see] : undefined;
+                    return { ...item, ...(link?.url && { see: { url: link.url, title: link.title } }) };
+                  }),
+                }}
+              >
+                <div slot="fallback" class="lab-fallback">
+                  <p class="gate-question">
+                    <span class="eyebrow">Önce tahmin et</span>
+                    <span class="prompt">{data.predict.prompt}</span>
+                  </p>
+                  {data.predict.figure && <GateFigure name={data.predict.figure} />}
+                  <p
+                    class="muted small"
+                    role="status"
+                    data-load-failed="Örnekler yüklenemedi; sayfayı yenilemek işe yarayabilir."
+                  >
+                    Örnekler yükleniyor. JavaScript kapalıysa alıştırma çalışmaz; örnekler ve hükümleri aşağıda düz metin olarak
+                    durur.
+                  </p>
+                </div>
+              </ClassifyLab>
+            </div>
+            {/* JavaScript'siz okuyanın alıştırması: aynı içerik, aynı işlevlerle (`resultOf`), düz metin. Betik
+                çalışıyorsa tarayıcı `noscript`in içini hiç çizmez ve yardımcı teknolojiye vermez: cevap ele geçmez. */}
+            <noscript>
+              <div class="classify-text">
+                <p>{classify.before}</p>
+                <ol>
+                  {classify.criteria.map((criterion) => (
+                    <li>
+                      <strong>{criterion.title}</strong> {criterion.question}
+                    </li>
+                  ))}
+                </ol>
+                <p>{classify.after}</p>
+                {classify.items.map((item) => {
+                  const { label, tone } = VERDICTS[verdictOf(classify.criteria, item)];
+                  const { headline, reason } = resultOf(classify.criteria, item, answersOf(classify.criteria, item));
+                  return (
+                    <section>
+                      <h3>{item.title}</h3>
+                      <p class="claim">“{item.claim}”</p>
+                      <p class="small muted">
+                        1: {item.places[0]}. 2: {item.places[1]}.
+                      </p>
+                      <p>
+                        <span class={`tag ${tone}`}>{label}</span> <strong>{headline}</strong> {reason} {item.why}
+                      </p>
+                    </section>
+                  );
+                })}
+              </div>
+            </noscript>
+          </div>
+        </section>
+      )
+    }
 
     <section class="section" id="aciklama" aria-labelledby="aciklama-baslik">
       <div class="prose">
@@ -396,10 +488,8 @@ const jsonLd = JSON.stringify({
             items={quizItems}
             cardKeys={cardKeys}
             selfExplainPrompt={cards.data.selfExplainPrompt}
-            simKey={sim.key}
-            simDefaults={simDefaults}
-            simShown={shownParams}
-            {...(simConfig.view && { simView: simConfig.view })}
+            {...(sim && { simKey: sim.key, simDefaults, simShown: shownParams })}
+            {...(simConfig?.view && { simView: simConfig.view })}
           >
             <p
               slot="fallback"
@@ -616,12 +706,20 @@ const jsonLd = JSON.stringify({
           {
             reviewPending && (
               <div class="notice review-notice" id="hakem-notu">
-                <p>
-                  <strong>Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.</strong> Simülasyon, çözümlü örnek ve
-                  "Sıra sende" cevapları otomatik testlerle denetlenen fizik modelinden hesaplanır; açıklama metinleri ve
-                  metindeki sabit sayılar henüz bağımsız bir uzman tarafından doğrulanmadı. Bir hata görürsen aşağıdaki
-                  kaynaklarla karşılaştır.
-                </p>
+                {classify ? (
+                  <p>
+                    <strong>Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.</strong> Metindeki sayılar otomatik
+                    testlerde yeniden hesaplanır; örneklerin hükümleri ve açıklama metinleri henüz bağımsız bir uzman tarafından
+                    doğrulanmadı. Bir hata görürsen aşağıdaki kaynaklarla karşılaştır.
+                  </p>
+                ) : (
+                  <p>
+                    <strong>Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.</strong> Simülasyon, çözümlü örnek ve
+                    "Sıra sende" cevapları otomatik testlerle denetlenen fizik modelinden hesaplanır; açıklama metinleri ve
+                    metindeki sabit sayılar henüz bağımsız bir uzman tarafından doğrulanmadı. Bir hata görürsen aşağıdaki
+                    kaynaklarla karşılaştır.
+                  </p>
+                )}
               </div>
             )
           }

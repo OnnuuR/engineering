@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Önce iki yeri bul: ikisi aynı akışta değilse ya da yolda enerji değişiyorsa hızdan basınca geçilmez."
+  - id: s2
+    kind: mechanism
+    text: "Sayıların tutması nedeni açıklamaz: Bernoulli basıncı verir, akışın neden hızlandığını söylemez."
+  - id: s3
+    kind: magnitude
+    text: "Daralmış kalp kapağında basınç farkı yaklaşık 4v² mmHg'dir: jet 4 m/s ise 64 mmHg."
+flashcards:
+  - id: f1
+    front: Bir olaya "Bernoulli" demeden önce, iki yeri bulduktan sonra hangi üç soru sorulur?
+    back: "Aynı akış mı? Enerjisi aynı mı? Hızın nedeni belli mi?"
+  - id: f2
+    front: '"Kısmen" hükmü ne demektir?'
+    back: "Bernoulli iki yer arasında geçerlidir ve basıncı doğru verir, ama hızın nedenini söylemez. Kanat ve dönen top böyledir."
+  - id: f3
+    front: Kalp kapağındaki 4v² nereden gelir?
+    back: "½ρv²'den: 0,5 × 1060 kg/m³ / 133,3 ≈ 3,98. Hız m/s yazılınca fark mmHg çıkar."
+  - id: f4
+    front: Su aşağı inen bir boruda hızlanıyor. Basıncı kesinlikle düşer mi?
+    back: "Hayır. Hızlanma basıncı düşürür, iniş artırır (ρgh). Hangisi büyükse sonucu o belirler: slogan değil, denklem."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Yatay, çapı değişmeyen bir boruda su 2 m/s ile akıyor; 100 m sonra basınç 40 kPa düşük. Bernoulli
+      oradaki hızı 9,2 m/s veriyor. Gerçek hız nedir?
+    options:
+      - { id: a, label: "9,2 m/s" }
+      - { id: b, label: "2 m/s" }
+      - { id: c, label: "İkisinin arasında" }
+    correct: b
+    misconception: always-valid
+    explanation: "Çap ve debi aynı, hız da aynı. 40 kPa hıza değil, sürtünmeye gitti."
+  - id: q2
+    type: choice
+    prompt: >-
+      Hidrofoil tekneyi su altındaki kanadı kaldırır. Bernoulli, ölçülen hızlardan ölçülen basınçları
+      doğru buluyor. "Tekneyi Bernoulli kaldırıyor" cümlesi nasıldır?
+    options:
+      - { id: a, label: "Yanlış: Newton açıklar, Bernoulli değil" }
+      - { id: b, label: "Tam: Bernoulli açıklar, Newton değil" }
+      - { id: c, label: "Eksik: hızın nedenini söylemiyor" }
+    correct: c
+    misconception: bernoulli-vs-newton
+    explanation: "Basınçlar doğru, suyun üstte neden hızlandığı eksik. Newton rakip değildir: kanat suyu aşağı saptırır, tepkisi aynı taşımadır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Sakin akan bir ırmak dar bir boğaza girerken hızlanıyor, yüzeyi de biraz alçalıyor. Suyu ne
+      hızlandırır?
+    options:
+      - { id: a, label: "Düşük basınç: hızlanan su onu yaratır, o da suyu çeker" }
+      - { id: b, label: "Boğazdan önce suyun daha yüksek durması" }
+      - { id: c, label: "Hiçbir kuvvet: hız kendiliğinden artar" }
+    correct: b
+    misconception: velocity-causes-low-pressure
+    explanation: "Geride su yüksek, aynı düzeyde basınç da yüksektir: net kuvvet suyu ileri iter. Hız sonuçtur, neden değil."
+selfExplainPrompt: 'Çevrende "Bernoulli yüzünden" denen bir olay seç. İlk "hayır" hangi soruda?'

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { VERDICTS, verdictOf } from '@/lib/content/classify';
 import { formatById } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
 import { loadConcepts, type ConceptEntry } from './support/content';
 import { distFile, distPage, distSource, distUrls } from './support/dist';
-import { attr, textOf, textWithout, type Element, type Html } from './support/html';
+import { attr, parseHtml, textOf, textWithout, type Element, type Html } from './support/html';
 
 /**
  * Derlenmiş sitenin kendisi: betik çalışmadan sunulan HTML. Buradaki her denetim bütün kavram
@@ -19,6 +20,9 @@ const SUREKLILIK = 'me.fluid-mechanics.kinematics.continuity';
 
 /** Şablonun derlediği kavram sayfaları: taslaklar üretim derlemesinde yoktur. */
 const PAGES = loadConcepts().filter((concept) => concept.data.status !== 'draft');
+const SIM_PAGES = PAGES.filter((concept) => concept.data.sim);
+/** Simülasyonsuz (Katman C) sayfalar: yerini sınıflandırma alıştırması alır. */
+const CLASSIFY_PAGES = PAGES.filter((concept) => !concept.data.sim);
 const pageOf = (canonicalId: string): ConceptEntry => {
   const concept = PAGES.find((entry) => entry.data.canonical_id === canonicalId);
   if (!concept) throw new Error(`${canonicalId}: yayımlanmış kavram sayfası yok`);
@@ -55,6 +59,19 @@ it('her yayımlanmış kavramın derlenmiş bir sayfası vardır', () => {
   for (const concept of PAGES) expect(urls, concept.file).toContain(concept.url);
 });
 
+it('dokuz sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve alıştırması vardır', () => {
+  // Modele bağlı denetimler yalnızca SIM_PAGES'te koşar: bir sayfa `sim` alanını yitirirse ya da şablon
+  // simülasyonu çizmezse o denetimler sessizce eksilmez, bu sayım düşer. Yeni sayfa sayıyı bilerek değiştirir.
+  const built = distUrls().filter((url) => distPage(url).all('[data-concept-root]').length > 0);
+  const having = (selector: string) => built.filter((url) => distPage(url).all(selector).length > 0).sort();
+  const urls = (pages: ConceptEntry[]) => pages.map((page) => page.url).sort();
+  expect(having('[data-concept-root][data-sim] #simulasyon astro-island')).toEqual(urls(SIM_PAGES));
+  expect(having('[data-concept-root]:not([data-sim]) #ornekler astro-island')).toEqual(urls(CLASSIFY_PAGES));
+  expect(built).toHaveLength(10);
+  expect(SIM_PAGES).toHaveLength(9);
+  expect(CLASSIFY_PAGES.map((page) => page.data.tier)).toEqual(['C']);
+});
+
 describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_url, concept) => {
   const html = (): Html => distPage(concept.url);
   const root = (): Element => html().one('[data-concept-root]');
@@ -78,6 +95,53 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { name?: string };
     expect(jsonLd.name).toBe(concept.data.title);
   });
+
+  it('başlık, "Derinleş" ve yapılandırılmış veri içerikten hesaplanan süreleri yazar', () => {
+    const { time } = concept;
+    expect(squash(textOf(html().one('header .meta > .tag')))).toBe(`${time.core.minutes} dk`);
+    expect(squash(textOf(html().one('header .meta a[href="#derinles"]')))).toBe(`derinleş +${time.depth.minutes} dk`);
+    expect(squash(textOf(html().one('#derinles-baslik .depth-time')))).toBe(`+${time.depth.minutes} dk`);
+    const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { timeRequired?: string };
+    expect(jsonLd.timeRequired).toBe(`PT${time.core.minutes}M`);
+  });
+
+  it('kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır', () => {
+    // Görünür metin adın başındadır (görünen ad, söylenen ad); başlık listede düğmeleri ayırır.
+    const cards = html()
+      .all('[data-application]')
+      .filter((card) => html().all('button', card).length > 0);
+    expect(cards.length).toBe(concept.data.applications.filter((application) => application.preset).length);
+    for (const card of cards) {
+      const title = squash(textOf(html().one('h3', card)));
+      const [button, ...others] = html().all('button', card);
+      expect(others, title).toEqual([]);
+      expect(attr(button!, 'aria-label')).toBe(`Simülasyonda göster: ${title}`);
+      expect(squash(textOf(button!))).toBe('Simülasyonda göster');
+    }
+  });
+
+  it('elle yazılmış değer, katsayı ve karşılaştırma işleci yanındaki sayıdan satır sonunda ayrılmaz', () => {
+    // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar. Hesaplanan değerler,
+    // okuma tabloları ve formüller burada taranmaz: onları biçimlendirici yazar.
+    const authored = authoredText(html(), root());
+    expect(authored).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+    expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+    // Katsayı da sayısından ayrılmaz ("4 katına").
+    expect(authored).not.toMatch(/\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u);
+    // Kısa karşılaştırma ("Ma > 0,3") işleciyle birlikte bağlanır.
+    expect(authored).not.toMatch(/\S [=≈<>≤≥] \d/);
+  });
+
+  it('formül işaretlemesi tek KaTeX sürümündendir', () => {
+    // İkinci bir KaTeX kopyası (ör. rehype-katex'in kendi bağımlılığı) MDX gövdesini eski sınıf adlarıyla
+    // üretir; yayımlanan stil dosyası onları tanımaz. Bütün sayfalar aşağıda da taranır.
+    expect(distSource(concept.url)).not.toMatch(/class="(base|strut|sizing)[ "]/);
+  });
+});
+
+describe.each(SIM_PAGES.map((concept) => [concept.url, concept] as const))('%s (simülasyonlu)', (_url, concept) => {
+  const html = (): Html => distPage(concept.url);
+  const root = (): Element => html().one('[data-concept-root]');
 
   it('canlı değerler gösterinin bittiği durumla, modelin biçimlendirdiği gibi yazılır', () => {
     // Varsayılan durumda anlatım gösterinin sonucunu anlatırken sayılar henüz hiçbir şeyin değişmediği
@@ -192,47 +256,39 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
       .flatMap((rule) => rule[1]!.split(',').map((selector) => selector.replace(/\[data-astro-cid-[^\]]+\]/g, '').trim()));
     expect(hiding).toEqual(expect.arrayContaining(['.hl-toggles', '.hl-show', 'button[data-preset]']));
   });
+});
 
-  it('başlık, "Derinleş" ve yapılandırılmış veri içerikten hesaplanan süreleri yazar', () => {
-    const { time } = concept;
-    expect(squash(textOf(html().one('header .meta > .tag')))).toBe(`${time.core.minutes} dk`);
-    expect(squash(textOf(html().one('header .meta a[href="#derinles"]')))).toBe(`derinleş +${time.depth.minutes} dk`);
-    expect(squash(textOf(html().one('#derinles-baslik .depth-time')))).toBe(`+${time.depth.minutes} dk`);
-    const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { timeRequired?: string };
-    expect(jsonLd.timeRequired).toBe(`PT${time.core.minutes}M`);
+describe.each(CLASSIFY_PAGES.map((concept) => [concept.url, concept] as const))('%s (simülasyonsuz)', (_url, concept) => {
+  const html = (): Html => distPage(concept.url);
+
+  it('modele bağlı hiçbir şey taşımaz: canlı değer, vurgu düğmesi, hazır ayar, simülasyon bağlantısı', () => {
+    expect(html().all('[data-sim], [data-sim-defaults], [data-live], [data-hl-toggle], [data-preset], #simulasyon')).toEqual([]);
+    expect(html().all('.toc a[href="#ornekler"]')).toHaveLength(1);
+    const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { learningResourceType?: string };
+    expect(jsonLd.learningResourceType).toBe('Etkileşimli alıştırma');
   });
 
-  it('kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır', () => {
-    // Görünür metin adın başındadır (görünen ad, söylenen ad); başlık listede düğmeleri ayırır.
-    const cards = html()
-      .all('[data-application]')
-      .filter((card) => html().all('button', card).length > 0);
-    expect(cards.length).toBe(concept.data.applications.filter((application) => application.preset).length);
-    for (const card of cards) {
-      const title = squash(textOf(html().one('h3', card)));
-      const [button, ...others] = html().all('button', card);
-      expect(others, title).toEqual([]);
-      expect(attr(button!, 'aria-label')).toBe(`Simülasyonda göster: ${title}`);
-      expect(squash(textOf(button!))).toBe('Simülasyonda göster');
+  it('JavaScript kapalıyken sorular, örnekler, iddialar, hükümler ve gerekçeler düz metindir', () => {
+    // `noscript`in içi, betiği açık bir ayrıştırıcı (parse5) için metindir: ayrıca ayrıştırılır.
+    const { criteria, items } = concept.data.classify!;
+    const plain = parseHtml(textOf(html().one('#ornekler noscript')), `${concept.url} noscript`);
+    expect(plain.texts('li').map(squash)).toEqual(criteria.map((c) => squash(`${c.title} ${c.question}`)));
+    const sections = plain.all('section');
+    expect(sections.map((section) => squash(textOf(plain.one('h3', section))))).toEqual(items.map((item) => item.title));
+    for (const [index, item] of items.entries()) {
+      const text = squash(textOf(sections[index]!));
+      expect(text, item.id).toContain(squash(item.claim));
+      expect(text, item.id).toContain(VERDICTS[verdictOf(criteria, item)].label);
+      expect(text, item.id).toContain(squash(item.why));
+      if (item.stops.length > 0) expect(text, item.id).toMatch(/\d\. soruda takılıyor/);
+      else expect(text, item.id).toContain('Üç sorudan da geçiyor.');
     }
   });
 
-  it('elle yazılmış değer, katsayı ve karşılaştırma işleci yanındaki sayıdan satır sonunda ayrılmaz', () => {
-    // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar. Hesaplanan değerler,
-    // okuma tabloları ve formüller burada taranmaz: onları biçimlendirici yazar.
-    const authored = authoredText(html(), root());
-    expect(authored).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
-    expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
-    // Katsayı da sayısından ayrılmaz ("4 katına").
-    expect(authored).not.toMatch(/\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u);
-    // Kısa karşılaştırma ("Ma > 0,3") işleciyle birlikte bağlanır.
-    expect(authored).not.toMatch(/\S [=≈<>≤≥] \d/);
-  });
-
-  it('formül işaretlemesi tek KaTeX sürümündendir', () => {
-    // İkinci bir KaTeX kopyası (ör. rehype-katex'in kendi bağımlılığı) MDX gövdesini eski sınıf adlarıyla
-    // üretir; yayımlanan stil dosyası onları tanımaz. Bütün sayfalar aşağıda da taranır.
-    expect(distSource(concept.url)).not.toMatch(/class="(base|strut|sizing)[ "]/);
+  it('cevap, betik çalışırken okunan metinde önceden durmaz: yer tutan ileti yalnızca kapının sorusunu taşır', () => {
+    const fallback = squash(textOf(html().one('#ornekler .lab-fallback')));
+    expect(fallback).toContain(squash(concept.data.predict.prompt));
+    for (const { label } of Object.values(VERDICTS)) expect(fallback).not.toContain(label);
   });
 });
 

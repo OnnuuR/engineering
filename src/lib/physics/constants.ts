@@ -8,3 +8,9 @@ export const G = 9.81;
 
 /** Standart atmosfer basıncı [Pa] */
 export const P_ATM = 101_325;
+
+/** Milimetre cıva [Pa] */
+export const MMHG = 133.322;
+
+/** Kanın yoğunluğu [kg/m³]. Simülasyon akışkanı değildir (`FLUIDS`): hiçbir sahnede seçilemez. */
+export const BLOOD_DENSITY = 1060;

@@ -52,6 +52,7 @@ const PITOT = 'me.fluid-mechanics.bernoulli.pitot-tube';
 const SIFON = 'me.fluid-mechanics.bernoulli.torricelli-and-siphon';
 const EGRI = 'me.fluid-mechanics.bernoulli.normal-pressure-gradient';
 const KANAT = 'me.fluid-mechanics.bernoulli.airfoil-lift';
+const GUNLUK = 'me.fluid-mechanics.bernoulli.everyday-gallery';
 
 const CONCEPTS = loadConcepts();
 const conceptOf = (canonicalId: string): ConceptEntry => {
@@ -61,6 +62,12 @@ const conceptOf = (canonicalId: string): ConceptEntry => {
 };
 // Sayfanın kendi tanımı: çizim seçeneği bir aralığı yalnızca o sayfada değiştirebilir (fark göstergesinde p₁).
 const simOf = (concept: ConceptEntry): SimDefinition => getSim(concept.data.sim?.component ?? '', concept.data.sim?.view);
+
+/** "Sıra sende" alanının modelden okuduğu büyüklük; simülasyonlu sayfada zorunludur (içerik doğrulayıcı). */
+const quantityOf = (field: { id: string; quantity?: string }): string => {
+  if (field.quantity === undefined) throw new Error(`worked.faded.${field.id}: quantity yok`);
+  return field.quantity;
+};
 
 type PresetEntry = NonNullable<ConceptEntry['data']['sim']>['presets'][number];
 
@@ -249,6 +256,8 @@ const LEDE: Readonly<Record<string, { forbidden: readonly string[]; asks: string
   // Doğru cevabın (üstteki önce, erken) ve iki yanlışın (aynı anda, alttaki) sözcükleri; kopukluk ve buluşma da yok.
   // Cümle duman çizgisinin ikiye ayrıldığını söyler, firar kenarındaki sonucu kapıya bırakır.
   [KANAT]: { forbidden: ['önce', 'aynı', 'erken', 'buluş', 'birleş', 'kopa', 'kopu', 'üstte', 'altta'], asks: 'firar kenarında ne olur?' },
+  // Doğru cevabın ve iki yanlışın sözcükleri; cümle sayfanın sorusunu kurar, ölçütü anmaz.
+  [GUNLUK]: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde haklılar?' },
 };
 
 describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s', (_file, concept) => {
@@ -268,7 +277,10 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
       expect(lede).toContain(own.asks);
     }
   });
+});
 
+// Modele bağlı denetimler: simülasyonsuz sayfanın sayıları classify.test.ts'te. Sayfaların sayısını dist.test.ts tutar.
+describe.each(CONCEPTS.filter((concept) => concept.data.sim).map((concept) => [concept.file, concept] as const))('%s (simülasyonlu)', (_file, concept) => {
   it('hazır ayarların açıklamalarındaki sayılar, simülasyonun o ayarda gösterdikleridir', () => {
     const sim = simOf(concept);
     const config = concept.data.sim!;
@@ -314,9 +326,9 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
     const { faded } = concept.data.worked;
     const solved = sim.solve(faded.given);
     for (const field of faded.fields) {
-      const answer = solved[field.quantity];
+      const answer = solved[quantityOf(field)];
       expect(typeof answer === 'number' && Number.isFinite(answer), field.id).toBe(true);
-      const printed = parseUserNumber(formatById(sim, solved, field.quantity).replace(/[^\d,.−-]/g, ''));
+      const printed = parseUserNumber(formatById(sim, solved, quantityOf(field)).replace(/[^\d,.−-]/g, ''));
       expect(printed !== null && isWithinTolerance(printed, answer as number, field.tolerance), field.id).toBe(true);
     }
     for (const item of concept.cards.quiz) {
@@ -460,13 +472,13 @@ describe('sayfaya özgü iddialar', () => {
     const solved = sim.solve(faded.given);
     const [force, weight] = faded.fields;
     const accepts = (field: typeof force, raw: string) =>
-      isWithinTolerance(parseUserNumber(raw)!, solved[field!.quantity] as number, field!.tolerance);
+      isWithinTolerance(parseUserNumber(raw)!, solved[quantityOf(field!)] as number, field!.tolerance);
     // 750 × 9,81 × 10 × 2 = 147,15 kN; g = 10 ile 150 kN (%1,9 fazla) kabul edilir.
-    expect(squash(formatById(sim, solved, force!.quantity))).toBe('147,15 kN');
+    expect(squash(formatById(sim, solved, quantityOf(force!)))).toBe('147,15 kN');
     expect(accepts(force, '150')).toBe(true);
     // Kuvvet yerine benzinin ağırlığını (27,96 kN) yazan öğrenci geçmez.
     expect(accepts(force, '27,96')).toBe(false);
-    expect(squash(formatById(sim, solved, weight!.quantity))).toBe('27,96 kN');
+    expect(squash(formatById(sim, solved, quantityOf(weight!)))).toBe('27,96 kN');
     expect(accepts(weight, '27.9')).toBe(true);
   });
 
@@ -809,7 +821,7 @@ describe('sayfaya özgü iddialar', () => {
     expect([solved.a1, solved.a2, solved.v1, solved.p1]).toEqual([50, 25, 2, 50000]);
     const prompt = squash(faded.prompt);
     for (const text of ['giriş kesiti 50 cm²', 'boğazı 25 cm²', '2 m/s', 'statik basınç 50 kPa']) expect(prompt).toContain(text);
-    expect(faded.fields.map((field) => squash(formatById(sim, solved, field.quantity)))).toEqual(['4,00 m/s', '0,61 m']);
+    expect(faded.fields.map((field) => squash(formatById(sim, solved, quantityOf(field))))).toEqual(['4,00 m/s', '0,61 m']);
     // Quiz açıklamalarının aritmetiği: açıklamadaki her sayı yukarıda modelle sınanan değerdir.
     const explanation = (item: string) => squash(cards.quiz.find((quiz) => quiz.id === item)!.explanation ?? '');
     const kpa = (params: SimParams, id: string) => show(params, id).replace(/\s?kPa$/u, '');
@@ -1151,7 +1163,7 @@ describe('sayfaya özgü iddialar', () => {
     for (const text of [`giriş kesiti ${solved.a1} cm²`, `boğaz ${show(given, 'a2')}`, `göstergesi ${show(given, 'deltaP')} okuyor`]) {
       expect(prompt).toContain(text);
     }
-    expect(faded.fields.map((field) => show(given, field.quantity))).toEqual(['3,00 m/s', '15,00 L/s']);
+    expect(faded.fields.map((field) => show(given, quantityOf(field)))).toEqual(['3,00 m/s', '15,00 L/s']);
     // Çözümlü örnek ve "Sıra sende" Bernoulli'nin venturimetre durumunu (30 kPa) tekrar etmez.
     expect(solved.deltaP).not.toBe(solve(defaults).deltaP);
     // Çözümlü örneğin sayıları sabittir (canlı değil; açılışta canlı örnek 30 kPa yazardı) ve modelin v₁ = 5 m/s
@@ -1524,7 +1536,7 @@ describe('sayfaya özgü iddialar', () => {
       `Standart atmosferde 6 km'de (ρ ≈ ${show(given, 'rho')}, a ≈ ${show(given, 'soundSpeed')}) bir uçak havaya göre 60 m/s ile uçuyor. ` +
         'Hız göstergesi ne okur, Mach sayısı kaçtır?',
     );
-    expect(faded.fields.map((field) => show(given, field.quantity))).toEqual(['44,0 m/s', '0,19']);
+    expect(faded.fields.map((field) => show(given, quantityOf(field)))).toEqual(['44,0 m/s', '0,19']);
 
     // Quiz: q1'in "yarısı" 6 km'nin dış basıncı; q2'nin dört sayısı modelden.
     const choice = (id: string) => {

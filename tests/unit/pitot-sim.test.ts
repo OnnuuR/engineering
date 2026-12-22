@@ -145,6 +145,7 @@ describe('Pitot seçeneği: içerik doğrulayıcı', () => {
     knownConceptIds: new Set([ID]),
     knownMisconceptionIds: new Set(['pitot-reads-speed']),
     knownGateFigures: new Set(),
+    knownClassifyFigures: new Set(),
   };
   const sea = { fluid: 'isa0', v1: 50, a2: 50, p1: 0, loss: false };
   const concept = (sim: Partial<NonNullable<ConceptForValidation['sim']>> = {}): ConceptForValidation => ({

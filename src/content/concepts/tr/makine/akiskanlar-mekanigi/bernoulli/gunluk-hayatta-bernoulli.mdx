@@ -1,0 +1,237 @@
+---
+canonical_id: me.fluid-mechanics.bernoulli.everyday-gallery
+short_id: Gh4kBq8w
+title: "Günlük Hayatta Bernoulli: Doğru ve Yanlış Örnekler"
+seo_title: "Günlük Hayatta Bernoulli Örnekleri: Hangisi Doğru, Hangisi Yanlış?"
+description: >-
+  Vantilatör, dönen top, kalp kapağı, saç kurutma makinesinde duran top: hangisini Bernoulli açıklar?
+  Üç soruluk ölçüt, beş örneklik alıştırma ve quiz.
+hook: >-
+  Dönen top, daralmış kalp kapağı, saç kurutma makinesinin üstünde duran top: hepsine "Bernoulli"
+  denir. Hangisinde haklılar?
+topic: makine/akiskanlar-mekanigi/bernoulli
+tier: C
+level: 2
+requires:
+  - me.fluid-mechanics.bernoulli.bernoulli-equation
+  - me.fluid-mechanics.bernoulli.normal-pressure-gradient
+  - me.fluid-mechanics.bernoulli.airfoil-lift
+
+# HAKEM: sürtünme ihmal edildi. Boru 5 cm çaplı, sürtünme katsayısı 0,03 ve su yol boyunca 4 m/s olsa bile kayıp
+# yaklaşık 14 kPa'dır; doğru seçenek değişmez.
+predict:
+  prompt: >-
+    Su, aşağıda daralan dik bir boruyla üst kattan alt kata iniyor: üstte hızı 2 m/s, 3 m aşağıda
+    4 m/s. Sürtünme küçük. Aşağıdaki basınç yukarıdakine göre nasıldır?
+  options:
+    - id: dusuk
+      label: Daha düşük
+      misconception: velocity-causes-low-pressure
+      feedback: >-
+        Hızlanma basınçtan 6 kPa götürür, ama 3 m'lik iniş 29 kPa getirir: basınç 23 kPa artar. "Hızlı
+        yerde basınç düşük" denklemin tamamı değildir.
+    - id: ayni
+      label: Aynı
+      feedback: >-
+        Hızlanma basınçtan 6 kPa götürür, 3 m'lik iniş 29 kPa getirir. İkisi dengelenmez: basınç 23 kPa artar.
+    - id: yuksek
+      label: Daha yüksek
+      correct: true
+      feedback: >-
+        Hızlanma basınçtan 6 kPa götürür, 3 m'lik iniş 29 kPa getirir: basınç 23 kPa artar. "Hızlı yerde
+        basınç düşük" denklemin tamamı değildir.
+
+classify:
+  before: "Önce iddianın hızlarını karşılaştırdığı iki yeri bul: 1 ve 2. Sonra sırayla sor. İlk “hayır”da iddia takılır."
+  after: "Üçüne de evetse sloganı değil denklemi yaz: yükseklik değişiyorsa o da hesaba girer."
+  criteria:
+    - id: akis
+      title: Aynı akış mı?
+      question: 1'deki akışkan 2'ye varıyorsa ya da ikisi aynı akışın iki koluysa evet.
+      verdict: misattributed
+    - id: enerji
+      title: Enerjisi aynı mı?
+      question: Yolda fan, pompa, karışma ya da uzun, sürtünmeli bir boru yoksa evet.
+      verdict: misattributed
+    - id: neden
+      title: Hızın nedeni belli mi?
+      question: Dar geçit, yükseklik farkı ya da akışın durduğu bir nokta varsa evet.
+      verdict: partial
+  items:
+    - id: vantilator
+      title: Vantilatörün rüzgârı
+      claim: Vantilatörün önünde hava hızlı, arkasında neredeyse durgun. Demek ki öndeki basınç düşük.
+      figure: fan
+      alt: Ortada bir vantilatör. 1 numaralı yer arkasında, hava yavaş; 2 numaralı yer önünde, hava hızlı.
+      places: [arkada, önde]
+      between: "arada fan: enerji ekler"
+      stops: [enerji]
+      reasons:
+        akis: "Hava arkadan gelir, pervaneden geçip öne varır."
+        enerji: "Hava yolda fandan enerji alır."
+        neden: "İki yer arasında dar geçit yok: havayı fan hızlandırır."
+      why: >-
+        10 m/s için denklem 60 Pa düşüş verirdi; oysa öndeki basınç odanınkine çok yakındır.
+    # HAKEM: hüküm, ince sınır tabakanın dışındaki ve akış ayrılmadan önceki bölge içindir.
+    - id: donen-top
+      title: Dönen top
+      claim: Dönen topun bir yanında hava hızlı, basınç düşük; öbür yanında yavaş. Top hızlı yana sapar.
+      figure: spin
+      alt: Hava soldan, dönen bir topa doğru akıyor. 1 numaralı yer topun altındaki yavaş yan, 2 numaralı yer üstündeki hızlı yan.
+      places: [yavaş yan, hızlı yan]
+      between: "tek akış, ama neden hızlı?"
+      stops: [neden]
+      reasons:
+        akis: "Topla birlikte gidersen karşıdan gelen hava topta ikiye ayrılır: iki yan aynı akışın iki koludur."
+        enerji: "Arada fan ya da pompa yok; yüzeydeki ince tabakanın dışında kayıp küçüktür."
+        neden: "İki yanda geçit aynı: biri neden hızlı?"
+      why: >-
+        Basınçlar doğru çıkar, ama hız farkını dönen yüzeye yapışan ince hava (sınır tabaka) kurar;
+        Bernoulli bunu söylemez.
+      see: me.fluid-mechanics.bernoulli.airfoil-lift
+    # HAKEM: 4 m/s ve 64 mmHg için klinik kaynak eklenmeli.
+    - id: kapak
+      title: Daralmış kalp kapağı
+      claim: Kan dar kapakta hızlanır, basıncı düşer. Hızından basınç farkı hesaplanır.
+      figure: valve
+      alt: Kan geniş bir boşluktan, yarı kapalı iki kapakçığın arasına akıyor. 1 numaralı yer kapaktan önce, 2 numaralı yer jetin en dar yerinde.
+      places: [kapaktan önce, jetin en dar yeri]
+      between: "tek akış, dar geçit"
+      stops: []
+      reasons:
+        akis: "Kan 1'den 2'ye akar."
+        enerji: "Yol kısa ve akış hızlanıyor: kayıp küçük, arada pompa yok."
+        neden: "Dar açıklık var: aynı debi küçük kesitten ancak hızlanarak geçer."
+      why: >-
+        Aynı kan, kısa yol, dar açıklık. Jet 4 m/s ise kapağın öncesi ile jet arasında yaklaşık
+        64 mmHg fark vardır.
+      see: me.fluid-mechanics.bernoulli.venturi-effect
+    # HAKEM: sekizinci sayfada bu örnek "açıklaması tartışmalı" diye çıkarılmıştı. İki soru da doğru cevap sayılır; hüküm ikisinde de aynıdır.
+    - id: kurutma
+      title: Saç kurutma makinesinde top
+      claim: Yukarı üflenen jet hızlı, basıncı düşük; yandaki durgun hava topu jetin içinde tutar.
+      figure: jet
+      alt: Yukarı üfleyen bir saç kurutma makinesinin jetinde asılı duran top. 1 numaralı yer yandaki oda havası, 2 numaralı yer topun altında, jetin içi.
+      places: [oda havası, jetin içi]
+      between: iki ayrı hava
+      stops: [akis, enerji]
+      reasons:
+        akis: "1'deki oda havası, 2'deki makinenin jetidir: iki ayrı hava."
+        enerji: "Oda havası jete makineden geçerek varır; orada fandan enerji alır."
+        neden: "Jeti dar bir geçit değil, makinenin fanı hızlandırır."
+      why: >-
+        Toptan uzakta jetin basıncı odanınkiyle aynıdır. Topun çevresindeki basınç farkları gerçektir:
+        top yana kayınca jet onu sarıp o yana sapar, tepkisi topu geri iter.
+      see: me.fluid-mechanics.bernoulli.normal-pressure-gradient
+    - id: meme
+      title: Yangın hortumunun memesi
+      claim: Meme daraldığı için su hızlanır; basıncı hortumdakinden atmosfer basıncına iner.
+      figure: nozzle
+      alt: Kalın bir hortumun ucunda daralan bir meme; su havaya fışkırıyor. 1 numaralı yer hortumun içinde, 2 numaralı yer memenin ağzında.
+      places: [hortumda, ağızda]
+      between: "tek akış, dar geçit"
+      stops: []
+      reasons:
+        akis: "Su hortumdan memenin ağzına akar."
+        enerji: "Meme kısa ve düzgün: kayıp küçük, arada pompa yok."
+        neden: "Meme daralıyor: aynı debi küçük kesitten ancak hızlanarak geçer."
+      why: >-
+        Hız 2 m/s'den 20 m/s'ye çıkıyorsa hortumdaki basınç dışarıdan 198 kPa fazladır. Daralma suyu
+        hızlanmaya zorlar; hızlandıran kuvvet bu basınç farkıdır.
+      see: me.fluid-mechanics.bernoulli.venturi-effect
+
+formulas:
+  # Ayrı satırlar: ilki Pa, ikincisi mmHg verir; ikisi eşitlenmez.
+  - id: doppler
+    label: Kalp kapağında hızdan basınca
+    latex: "\\begin{aligned} \\Delta p &= \\tfrac{1}{2}\\rho v^2 \\\\ \\Delta P &\\approx 4v^2 \\end{aligned}"
+    note: "v m/s; ilk satır Pa, ikincisi mmHg. Kapaktan önceki hız ihmal edilir."
+
+assumptions:
+  - Akış daimi; gazsa yavaş (Ma < 0,3)
+  - "Hüküm olaya değil, iddianın karşılaştırdığı iki yere verilir: başka iki yer seçilirse değişebilir"
+  - "İki kol karşılaştırılıyorsa: ayrılmadan önce akışın hızı ve basıncı her yerde aynı"
+  - Top, uçak ya da gemi gibi hareket eden cisimlerde olaya onunla birlikte giden gözlemciden bakılır
+  - Şemalar ölçekli değildir
+
+derivation:
+  - title: Kapağın öncesi ve jet
+    latex: "p_1 + \\tfrac{1}{2}\\rho v_1^2 = p_2 + \\tfrac{1}{2}\\rho v_2^2"
+    text: 2 numaralı yer jetin en dar yeridir. Kan oraya kadar hızlanır ve kayıp küçüktür; yükseklik farkı ihmal edilir.
+  - title: Kapak öncesi hız ihmal edilir
+    latex: "\\Delta p = \\tfrac{1}{2}\\rho\\,(v_2^2 - v_1^2) \\approx \\tfrac{1}{2}\\rho v_2^2"
+    text: "v₁ = 1 m/s ve v₂ = 3 m/s iken fark 36 mmHg değil, 32 mmHg'dir: ihmal her zaman küçük değildir."
+  - title: Birimler
+    latex: "\\frac{\\tfrac{1}{2} \\cdot 1060}{133{,}3} = 3{,}98 \\approx 4"
+    text: "Kanın yoğunluğu 1060 kg/m³, 1 mmHg yaklaşık 133,3 Pa alınır. Yuvarlama hatası yüzde 1'in altındadır."
+
+breaks:
+  - condition: Yanlış iki yer seçilirse
+    why: >-
+      Karbüratörde hızları karşılaştırılan yerler hava girişi ile boğazdır, haznedeki durgun yakıt değil. Doğru iki
+      yerle üç sorudan da geçer.
+  - condition: İki yer değil, iki an karşılaştırılıyorsa
+    why: Vana birden kapanınca basınç sıçrar (su darbesi). Akış daimi değildir; sorular bu olaya uygulanmaz.
+  - condition: Gaz hızlıysa (Ma > 0,3)
+    why: Üç soruya da evet çıksa bile yoğunluk değişir; sıkıştırılabilir akış bağıntıları gerekir.
+  - condition: Akım çizgileri duvarsız sıklaşıyorsa
+    why: >-
+      Kanadın üstünde akım çizgileri sıklaşır, ama onları daraltan ikinci bir duvar yoktur. Sıklaşma neden değil,
+      açıklanması gereken şeydir; üçüncü sorunun cevabı hayırdır.
+  - condition: Jet kapaktan sonra karışıyorsa
+    why: Kan durgun kanla karışırken enerjisinin bir bölümü kaybolur. 4v² bağıntısı jetin en dar yerinden öteye uzatılamaz.
+
+applications:
+  # HAKEM: olay tartışmalı. Kaynak yalnızca plandaki haberdir; açılıp okunmadı.
+  - id: dus-perdesi
+    title: İçeri çekilen duş perdesi
+    verdict: misattributed
+    description: >-
+      "İçeride hava hızlı, dışarıda durgun; perdeyi Bernoulli çeker" denir. İddia ilk soruda takılır: perdenin iki
+      yanındaki hava aynı akış değildir. Perdeyi neyin çektiği ise tartışmalıdır: damlaların içeride kurduğu bir hava
+      girdabı da, sıcak havanın yükselmesi de öne sürülmüştür.
+
+# İlki kapalı kapının özetinde görünür: tahmin kapısına bağlı değildir ve cevabını vermez.
+misconceptions:
+  - bernoulli-vs-newton
+  - always-valid
+  - velocity-causes-low-pressure
+
+worked:
+  title: "Çözümlü örnek: hızdan basınç farkına"
+  intro: Ultrason, daralmış bir kalp kapağındaki kan jetinin hızını 3 m/s ölçüyor. Kapaktan önceki hız çok küçük.
+  steps:
+    - title: Üç soru
+      text: Kan kapaktan önceki yerden jete varıyor; yol kısa ve arada pompa yok; hızın nedeni dar açıklık. Üçüne de evet.
+    - title: Denklem
+      text: "Yükseklik farkı önemsiz: Δp = 0,5 × 1060 kg/m³ × (3 m/s)² = 4770 Pa."
+    - title: Birim
+      text: "4770 / 133,3 = 35,8; yaklaşık 36 mmHg. Kısayol da aynı sayıyı verir: 4 × 3² = 36."
+  faded:
+    title: Sıra sende
+    prompt: Başka bir kapakta jetin hızı 5 m/s, kapaktan önceki hız çok küçük. Kanın yoğunluğu 1060 kg/m³. Basınç farkı kaç mmHg?
+    given: {}
+    fields:
+      - id: dp
+        label: Basınç farkı
+        unit: mmHg
+        value: 99.4
+        hint: "Önce ½ρv² ile pascal bul, sonra 133,3'e böl."
+
+sources:
+  - title: "Çengel, Y. A., Cimbala, J. M. Akışkanlar Mekaniği: Temelleri ve Uygulamaları."
+  - title: "Weltner, K., Ingelman-Sundberg, M. Misinterpretations of Bernoulli's Law."
+    lang: en
+  - title: "ScienceDaily (2001): duş perdesi üzerine sayısal çalışma haberi (Schmidt)"
+    url: https://www.sciencedaily.com/releases/2001/07/010710073918.htm
+    note: tek bir sayısal çalışmanın haberi
+status: review
+reviewedBy: []
+updated: 2026-12-22
+version: 1
+---
+İlk iki soru, iki yer arasında Bernoulli yazılabilir mi, onu denetler. Birinde takılan iddia **yanlış atfedilmiştir**. Yanlış atıf, Bernoulli yanlıştır demek değildir; o iki yer arasında kullanılamaz demektir.
+
+Yalnızca üçüncüde takılan iddia **kısmen** doğrudur: basınçlar doğru çıkar, hızın nedeni eksiktir.
+
+Üç soru en sık yapılan hataları yakalar; Bernoulli'nin bütün koşulları değildir. Akış daimi, gaz da yavaş olmalıdır ($\text{Ma} < 0{,}3$): [bütün varsayımlar](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/#turetim).
