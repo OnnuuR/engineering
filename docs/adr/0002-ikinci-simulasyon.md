@@ -206,3 +206,23 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 **Ortak dosyalar.** Değer-birim listesine `rad/s` eklendi (`format.ts`, birim testi ve `PLAIN_UNIT`); öbür sayfaların metninde bu birim yoktur. Sayfaya özgü derleme testleri `tests/build/rezonans.test.ts` içindedir (Günlük'ün `classify.test.ts`i gibi): ortak dosya büyümesin. Şablon değişmedi.
 
 **Test bütçesi.** Simülasyon 5, sayfa 8 uçtan uca test ekler: 231 + 5 × 8 + 8 × 12 = 367, liste 362.
+
+## Ek: dokuzuncu simülasyon, serbest cisim diyagramı (2026-12-22)
+
+**Bağlam.** On üçüncü sayfa, Serbest Cisim Diyagramı, Statik dersinin ilk sayfasıdır. Öğrencinin yapması gereken iş bir büyüklüğü değiştirmek değil karar vermektir: cismi çevresinden ayır, her kesimde hangi kuvvetin kaldığını seç, sonucu gör. Var olan sekiz simülasyonun hiçbirinde mesnet, tepki ve seçilen kuvvet yoktur.
+
+**Karar.** Yeni simülasyon `freebody`, yine üç dosya ailesi ve iki kayıt satırıdır: fizik `src/lib/physics/arm.ts`, tanım `src/lib/sim/freebody.sim.ts`, görünüm `src/components/sims/freebody/`. Sahne: 2 m'lik yatay kol (120 N), sol ucunda mafsal, sağ ucunda duvara çıkan 3-4-5 halat, d uzaklığında asılı tabela (240 N). Kontroller kolu çevresinden ayırma (0-6 adım; ilk üçü birer bağı keser) ve d (0,4-1,8 m, adım 0,1). T = 100 + 200d, A_x = 80 + 160d, A_y = 300 − 120d (N, d metre): aralığın tamamında üçü de artıdır, halat gevşemez. Görev sınırı (360 N) d = 1,3 m'de tam tutar ve sayılmaz.
+
+**Kurma paneli.** Kuvvetler görünümde seçilir: üç kesim ve "Başka" için birer soru, her soruda iki ya da üç seçenek (240 birleşim, biri doğru). Sekiz adaylık düz bir liste denendi ve bırakıldı: kesim ile kuvvet arasındaki bağı göstermiyordu. Yanlışlar üç türdür: kola etkimeyen ok, eksik tepki (kol düşer ya da kayar) ve unutulan yük (kol durur, sayı yanlıştır). Aynı kusurla ilk bırakış yalnızca türü söyler, ikincisi kesimi ve nedeni; eleyerek bitirmek böylece uzun sürer. Her seçim simülasyonun bir parametresidir, görünümün gizli durumu yoktur: hazır ayar, görev ve özet aynı durumu okur. Görünüm yalnızca aynı kusurla kaç kez bırakıldığını sayar.
+
+**Tek hazır ayar.** "Halat kopmuş" üç kusurlu bir diyagram getirir; tek ok eklemek ilk görevi bitirmez.
+
+**Renkler.** Turuncu yük, mavi mesnet tepkisi demektir; bu anlam Statik dersine özgüdür. Akışkanlar sayfalarında aynı iki renk basınç ve hız için kullanılır; iki ders aynı ekranda görünmediği için ortak paletten yeni renk açılmadı. Büyüklüğü bilinmeyen tepki kesik çizilir ve boyu sabittir; diyagram tamamlanınca beş ok aynı ölçekle çizilir. Renk tek başına anlam taşımaz: yön, ad ve kesik çizgi de söyler.
+
+**Çizim.** Sürekli hareket olmadığı için çizim tuval değil SVG'dir. Stiller bileşenle birlikte gelir (`css="injected"`): ortak CSS parçası büyümez. Ok ve mesnet parçaları `src/components/sims/statics/` altındadır, dersin sonraki sayfaları onları kullanabilir. Yazı yerleşimi saf işlevdir (`labels.ts`); 240 birleşim, 15 yer, bırakılmış ve tutulan kol, yedi genişlik ve üç yazı ölçüsüyle çakışma birim testinde aranır (`tests/unit/freebody-view.test.ts`).
+
+**Başlangıç kavramı.** Statik ders sırasında Akışkanlar Mekaniği'nden önce gelir; "öğrenme sırasındaki ilk kavram" kuralı ana sayfanın düğmesini bu sayfaya çevirirdi. Başlangıç artık açık bir seçimdir: `src/config/site.ts` içindeki `START_CONCEPT` (Hidrostatik Basınç). Değer bilinmeyen bir kavramı gösterirse derleme durur. Bu seçim, yukarıda Mohr Dairesi ekinde anlatılan "ilk açık dersin ilk kavramı" kuralının yerini alır; fikstürdeki `CONCEPTS` ders sırasındadır, ana sayfa testi başlangıcı ondan değil `START`tan okur.
+
+**Test bütçesi.** Yeni simülasyon `SIM_BASINA` payını (5) alır: `SIMS` üzerinde dönen 2 test ve görünümün kendi spec dosyasında 3 test (`tests/e2e/serbest-cisim-lab.spec.ts`). Sayfa fikstürü `serbest-cisim` sayfa başına 8 test getirir. Bütçe 231 + 5 × 9 + 8 × 13 = 380; liste 375. Çekirdek cümleleri, görevler, hazır ayar ve metindeki sayılar derleme testindedir (`tests/build/content.test.ts`).
+
+**Hazır ayarlar uyarı açmaz.** Simülasyon uyarı vermez; fikstürün `presets.alert` alanı `null`dır. Şablon değişmedi.
