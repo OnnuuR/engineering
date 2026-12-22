@@ -1,0 +1,13 @@
+title: En büyük kayma düzleminde normal gerilme sıfırdır
+claim: >-
+  Asal düzlemlerde kayma sıfır olduğuna göre, kaymanın en büyük olduğu düzlemlerde de normal
+  gerilme sıfırdır.
+whyWrong: >-
+  Asal düzlemler dairenin yatay eksendeki iki ucudur. En üst ve en alt nokta ise dikey eksende
+  değil, dairenin merkezinin üstünde ve altındadır; merkez çoğu durumda sıfırda değildir.
+correct: >-
+  O düzlemlerde normal gerilme ortalama gerilmedir. Sıfır olması, saf kaymadaki gibi merkezin
+  sıfırda bulunduğu özel durumdur.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en

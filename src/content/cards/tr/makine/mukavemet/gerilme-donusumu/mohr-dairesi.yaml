@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: scaling
+    text: "Eleman θ döner, nokta 2θ döner. Dairede okuduğun açıyı ikiye böl."
+  - id: s2
+    kind: mechanism
+    text: "Asal gerilmeler dairenin yatay eksendeki iki ucudur: σ₁ = C + R, σ₂ = C − R. O düzlemlerde kayma yoktur."
+  - id: s3
+    kind: magnitude
+    text: "Düzlem içi en büyük kayma R'dir; o düzlemde normal gerilme C'dir, yalnızca C = 0 ise sıfırdır."
+flashcards:
+  - id: f1
+    front: Mohr dairesinin merkezi ve yarıçapı neye eşittir?
+    back: "Merkez ortalama gerilme, C = (σx + σy)/2. Yarıçap düzlem içi en büyük kayma, R = √(((σx − σy)/2)² + τxy²)."
+  - id: f2
+    front: Asal düzlemler ile en büyük kayma düzlemleri arasında elemanda kaç derece vardır?
+    back: "45°. Dairede aralarında 90° vardır, elemanda bunun yarısı."
+  - id: f3
+    front: Daire ne zaman bir noktaya iner ve bu ne demektir?
+    back: "σx = σy ve τxy = 0 ise. Düzlem içinde kayma hiçbir açıda çıkmaz; her düzlem asaldır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Dairede x yüzünün noktasından σ₁ ucuna saat yönünün tersine 70° var. Bu sayfanın işaret kuralıyla
+      elemanı asal düzleme getirmek için ne yaparsın?
+    options:
+      - { id: a, label: "Saat yönünün tersine 70° döndürürüm" }
+      - { id: b, label: "Saat yönünün tersine 35° döndürürüm" }
+      - { id: c, label: "Saat yönünde 35° döndürürüm" }
+    correct: b
+    misconception: mohr-angle-same
+    explanation: "Dairedeki açı elemandakinin iki katıdır: 70° yerine 35°. Bu kuralda yön aynıdır, çünkü τ ekseninin artı ucu aşağı çizilir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Asal gerilmeler σ₁ = 80 MPa ve σ₂ = 20 MPa. Düzlem içi en büyük kaymanın düzleminde hangi gerilmeler
+      vardır?
+    options:
+      - { id: a, label: "Normal 0 MPa, kayma 30 MPa" }
+      - { id: b, label: "Normal 50 MPa, kayma 60 MPa" }
+      - { id: c, label: "Normal 50 MPa, kayma 30 MPa" }
+    correct: c
+    misconception: max-shear-no-normal
+    explanation: "Merkez iki asal gerilmenin ortalaması, 50 MPa; yarıçap farkın yarısı, 30 MPa. 60 MPa ise dairenin çapıdır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir levha x yönünde 60 MPa ile çekiliyor, y yönünde 60 MPa ile bastırılıyor; kenarlarına kayma
+      uygulanmıyor. 45° dönmüş düzlemde ne bulursun?
+    options:
+      - { id: a, label: "60 MPa kayma, normal gerilme yok" }
+      - { id: b, label: "60 MPa normal gerilme, kayma yok" }
+      - { id: c, label: "Ne normal gerilme ne kayma" }
+    correct: a
+    misconception: no-applied-shear
+    explanation: "Merkez (60 − 60)/2 = 0, yarıçap 60 MPa. 45° dönünce nokta dairenin tepesine gelir: uygulanan yüklerde kayma olmadığı hâlde bu düzlemde yalnızca kayma vardır."
+selfExplainPrompt: Eleman 180° dönünce nokta neden tam bir tur atmış olur? Kendi kelimelerinle yaz.

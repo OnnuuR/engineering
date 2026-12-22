@@ -1,0 +1,12 @@
+title: Dairedeki açı elemandaki açıdır
+claim: >-
+  Dairede iki nokta arasında kaç derece varsa eleman da o kadar döndürülür.
+whyWrong: >-
+  Eleman 180° dönünce yüzleri aynı düzlemlere geri gelir; nokta bu sırada dairede tam bir tur atmış
+  olur. Dönüşüm denklemlerinde de θ değil 2θ geçer.
+correct: >-
+  Dairede okunan açı ikiye bölünür. Yönü, kullanılan işaret kuralı belirler: τ ekseninin artı ucu
+  aşağı çizilirse eleman ve nokta aynı yöne döner.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en

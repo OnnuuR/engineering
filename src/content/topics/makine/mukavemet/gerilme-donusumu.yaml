@@ -1,0 +1,11 @@
+canonical_id: me.mechanics-of-materials.stress-transformation
+course: makine/mukavemet
+title: Gerilme Dönüşümü
+title_en: Stress Transformation
+summary: Aynı yük altında bakılan düzlem değişince gerilmelerin nasıl değiştiği; asal gerilmeler ve en büyük kayma.
+order: 1
+concepts:
+  - canonical_id: me.mechanics-of-materials.stress-transformation.mohrs-circle
+    title: Mohr Dairesi
+    title_en: Mohr's Circle
+    tier: A

@@ -1,0 +1,220 @@
+---
+canonical_id: me.mechanics-of-materials.stress-transformation.mohrs-circle
+short_id: Mh6rC2ts
+title: Mohr Dairesi
+seo_title: "Mohr Dairesi: Çizimi, Asal Gerilmeler ve Çözümlü Örnek"
+description: >-
+  Mohr dairesi nasıl okunur? Gerilme elemanını döndür, noktanın dairede iki kat döndüğünü gör; asal
+  gerilmeler, en büyük kayma gerilmesi, çözümlü örnek ve quiz.
+hook: >-
+  Yük altındaki bir parçanın içinden küçük bir kare seç. Yükü değiştirmeden kareyi döndür:
+  yüzlerindeki gerilmeler değişebilir. Bütün açıları tek bir çizimde görebilir misin?
+topic: makine/mukavemet/gerilme-donusumu
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Bir çubuk yalnızca çekiliyor: σx = 100 MPa. En büyük kayma gerilmesi hangi düzlemde ve kaç MPa?
+    0°, çubuğa dik kesittir.
+  options:
+    - id: yok
+      label: Yalnızca çekiliyor, kayma yok
+      misconception: no-applied-shear
+      feedback: >-
+        0°'de öyle; ama eğik kesitte kuvvetin yüzey boyunca bileşeni vardır: 45°'de 50 MPa.
+    - id: dik
+      label: 0°'de, 100 MPa
+      feedback: >-
+        0°'de gerilmenin tamamı normaldir. Kayma 45°'de en büyüktür: 50 MPa.
+    - id: kirkbes
+      label: 45°'de, 50 MPa
+      correct: true
+      feedback: >-
+        45°'de nokta dairenin tepesindedir: kayma yarıçap kadar, 50 MPa.
+    - id: tam
+      label: 45°'de, 100 MPa
+      feedback: >-
+        Açı doğru. Kayma ise dairenin çapı değil yarıçapı kadardır: 50 MPa.
+
+sim:
+  component: mohr
+  # Düzlem gerilme, MPa. 181 açı × 11³ gerilme durumu; model her durumda kesindir.
+  defaults: { theta: 0, sx: 100, sy: 0, txy: 0 }
+  primary: [theta, sx, txy]
+  secondary: [sy]
+  # Eleman 45°, nokta 90° döner. İki görev de kayma uygulanmasını istediği için burada bitmez.
+  demo: { param: theta, to: 45, durationMs: 3000 }
+  presets:
+    # Hepsi θ'yı sıfırlar: öğrencinin açısında bırakılsaydı bir görev kendiliğinden tamamlanabilirdi.
+    - id: saf-kayma
+      label: Saf kayma
+      description: "Yalnızca 50 MPa kayma: dairenin merkezi sıfırda, asal düzlemler 45° ötede."
+      values: { theta: 0, sx: 0, sy: 0, txy: 50 }
+    - id: mil
+      label: Çekme ve kayma
+      description: "80 MPa çekme, 30 MPa kayma: merkez 40 MPa'da, yarıçap 50 MPa."
+      values: { theta: 0, sx: 80, sy: 0, txy: 30 }
+    - id: esit
+      label: Her yönde eşit çekme
+      description: "İki yönde de 60 MPa çekme: daire bir noktaya iner."
+      values: { theta: 0, sx: 60, sy: 60, txy: 0 }
+  challenges:
+    - id: asal
+      goal: "En az 20 MPa kayma uygula. Sonra elemanı döndür ve x′ yüzündeki kaymayı en çok 2 MPa'ya indir."
+      short: "τxy ≥ 20 MPa, τx′y′ ≈ 0"
+      hint: "Noktayı yatay eksene getir. Tablodaki θp doğrudan bu açıyı verir."
+      # Tam sayı açılarda kalan kayma en çok R·sin 1° ≈ 1,95 MPa: her yükte çözüm var; tablo 2'ye kadar yazar.
+      conditions:
+        - { quantity: txyAbs, op: gte, value: 20 }
+        - { quantity: tauAbs, op: lt, value: 2.5 }
+      success: >-
+        Nokta yatay eksenin yanında: x′ yüzünde kayma neredeyse yok, normal gerilme de asal gerilmelerden
+        birine neredeyse eşit.
+      unlocks: mil
+    - id: kayma
+      goal: "σx en az 40 MPa, kayma en az 20 MPa iken x′ yüzünü kaymanın en büyük olduğu düzleme getir."
+      short: "τx′y′ = ±R"
+      hint: "Noktayı dairenin tepesine ya da dibine getir: asal düzlemden 45° daha döndür."
+      # Bayrak: |σx′ − C| < 2,5 MPa (tablodaki iki tam sayı en çok 2 ayrılır).
+      conditions:
+        - { quantity: sx, op: gte, value: 40 }
+        - { quantity: txyAbs, op: gte, value: 20 }
+        - { quantity: atMaxShear, op: is, value: true }
+      success: >-
+        Kayma yarıçap kadar. Normal gerilme ise tabloda ortalama gerilmenin yanı başında: onu
+        merkez belirler.
+
+formulas:
+  - id: yaricap
+    label: Merkez ve yarıçap
+    latex: "C = \\tfrac{\\sigma_x + \\sigma_y}{2}, \\quad R = \\sqrt{\\left(\\tfrac{\\sigma_x - \\sigma_y}{2}\\right)^2 + \\tau_{xy}^2}"
+    note: "R aynı zamanda düzlem içi en büyük kayma gerilmesidir."
+  - id: asal
+    label: Asal gerilmeler
+    latex: "\\sigma_{1,2} = C \\pm R"
+    note: "Bu iki düzlemde kayma sıfırdır."
+  - id: aci
+    label: Asal düzlemin açısı
+    latex: "\\tan 2\\theta_p = \\frac{2\\tau_{xy}}{\\sigma_x - \\sigma_y}"
+    depth: true
+    note: "İki kök 90° ayrıdır; hangisinin σ₁ olduğunu daire gösterir."
+
+assumptions:
+  - Düzlem gerilme; üçüncü yöndeki yüzde gerilme yok
+  - Tek bir noktanın gerilme durumu; eleman çok küçük
+  - Kaymalar dengededir (τxy = τyx)
+
+derivation:
+  - title: "Dönüşüm denklemleri"
+    latex: "\\begin{aligned} \\sigma_{x'} &= C + \\tfrac{\\sigma_x-\\sigma_y}{2}\\cos 2\\theta + \\tau_{xy}\\sin 2\\theta \\\\ \\tau_{x'y'} &= -\\tfrac{\\sigma_x-\\sigma_y}{2}\\sin 2\\theta + \\tau_{xy}\\cos 2\\theta \\end{aligned}"
+    text: >-
+      Elemandan θ eğimli bir parça kesilir, kuvvet dengesi yazılır. Alanlar cos θ ve sin θ ile küçülür;
+      çarpımları 2θ'ya dönüşür.
+  - title: "Daire"
+    latex: "(\\sigma_{x'} - C)^2 + \\tau_{x'y'}^2 = R^2"
+    text: >-
+      C karşıya geçirilir, iki denklemin karesi toplanır; θ sadeleşir. Kalan bağıntı, merkezi (C, 0) ve
+      yarıçapı R olan bir dairedir.
+  - title: "En büyük kayma düzlemleri"
+    latex: "\\theta_s = \\theta_p \\pm 45^\\circ"
+    text: >-
+      Dairenin tepesi ve dibi, yatay uçlardan 90° ötededir; elemanda bu 45° eder. Orada normal gerilme
+      C'dir.
+
+breaks:
+  - condition: Mutlak en büyük kayma
+    why: >-
+      Bu daire yalnızca düzlem içindeki dönüşleri gösterir. Düzlem gerilmede üçüncü asal gerilme sıfırdır;
+      σ₁ ile σ₂ aynı işaretliyse mutlak en büyük kayma R'den büyüktür ve büyüklüğü en büyük olan asal
+      gerilmenin yarısıdır. 60 MPa'lık eşit çekmede daire bir nokta olsa da 30 MPa eder.
+  - condition: Üç boyutlu gerilme
+    why: Üçüncü yönde de gerilme varsa tek daire yetmez; bu sayfanın modeli onu hesaplamaz.
+  - condition: Malzemenin dayanımı
+    why: >-
+      Daire gerilmeleri verir, malzemenin dayanıp dayanmayacağını vermez. Sünek metaller çekmede çoğu
+      zaman 45° düzlemlerinde kaymaya başlar; akma ölçütleri ayrı bir sayfanın konusudur.
+
+applications:
+  - id: mil
+    title: Eğilen ve burulan mil
+    verdict: genuine
+    preset: mil
+    description: >-
+      Mil yüzeyindeki bir noktada eğilme normal gerilme, burulma kayma gerilmesi üretir. Asal gerilmeler
+      ikisinin birleşiminden, dairenin iki ucundan okunur.
+  - id: tebesir
+    title: Burulan tebeşir
+    verdict: partial
+    preset: saf-kayma
+    description: >-
+      Burulan tebeşir çoğunlukla eksenine yaklaşık 45° açılı, sarmal bir yüzeyden kırılır. Daire en büyük
+      çekmenin yönünü açıklar; gevrek malzemenin o yönde kırılacağını ise model söylemez.
+  - id: kure-tank
+    title: Basınçlı küre tank
+    verdict: genuine
+    preset: esit
+    description: >-
+      İnce cidarlı küre tankın duvarında çekme her yönde yaklaşık eşittir: daire bir noktaya iner, duvarın
+      düzlemi içinde kayma çıkmaz.
+
+# İlki kapalı kapının özetinde görünür: tahmin kapısının çeldiricisi değildir.
+misconceptions:
+  - mohr-angle-same
+  - max-shear-no-normal
+  - no-applied-shear
+
+worked:
+  title: "Çözümlü örnek: mil yüzeyi"
+  intro: Bir milin yüzeyindeki noktada σx = 120 MPa, σy = 0 MPa, τxy = 80 MPa.
+  steps:
+    - title: Merkez
+      latex: "C = \\tfrac{120 + 0}{2} = 60\\ \\text{MPa}"
+      text: "Ortalama gerilme 60 MPa."
+    - title: Yarıçap
+      latex: "R = \\sqrt{60^2 + 80^2} = 100\\ \\text{MPa}"
+      text: "Düzlem içi en büyük kayma da budur: 100 MPa."
+    - title: Asal gerilmeler
+      text: "σ₁ = 60 + 100 = 160 MPa, σ₂ = 60 − 100 = −40 MPa."
+    - title: Açı
+      latex: "\\tan 2\\theta_p = \\tfrac{80}{60}"
+      text: "Dairede 2θp = 53,1°; eleman saat yönünün tersine bunun yarısı, 26,6° döndürülür."
+  faded:
+    title: Sıra sende
+    prompt: "Başka bir noktada σx = 60 MPa, σy = 0 MPa, τxy = 40 MPa. Yarıçapı ve büyük asal gerilmeyi bul."
+    given: { theta: 0, sx: 60, sy: 0, txy: 40 }
+    fields:
+      - id: r
+        label: Yarıçap R
+        unit: MPa
+        quantity: radius
+        hint: "R² = ((σx − σy)/2)² + τxy²"
+      - id: s1
+        label: Büyük asal gerilme σ₁
+        unit: MPa
+        quantity: s1
+        hint: "σ₁ = C + R; önce C'yi bul."
+
+# HAKEM: τ ekseninin artı ucunun aşağı alınması (eleman ve nokta aynı yöne döner) bir seçimdir; derste
+# kullanılan Türkçe ders kitabının kuralıyla karşılaştırılmalı.
+# HAKEM: tebeşirin ve sünek metalin 45° davranışı için bir malzeme mekaniği kaynağı gösterilmeli.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en
+  - title: "Beer, F. P., Johnston, E. R. Mechanics of Materials."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-22
+version: 1
+---
+Her açıdaki normal gerilme ve kayma gerilmesi çifti (σx′, τx′y′) tek bir dairenin üstündedir: merkezi ortalama gerilme $C$, yarıçapı $R$.
+
+Eleman θ kadar dönünce nokta dairede aynı yöne 2θ döner; şu an <Canli id="twoTheta" />. Birbirine dik iki yüz bu yüzden dairenin karşılıklı iki ucudur.
+
+Dairenin yatay ekseni kestiği uçlarda kayma yoktur; oradaki normal gerilmeler asal gerilmelerdir. Tepede ve dipte kayma en büyüktür, normal gerilme ise merkezdeki değerdir.
+
+İki normal gerilme eşitse ve kayma yoksa daire bir noktaya iner: her düzlem asaldır, asal açı tanımsızdır.
+
+İşaret kuralımız: sağ yüzde yukarı bakan kayma artıdır; dairede τ ekseninin artı ucu aşağıdadır. Bazı kitaplar başka kural seçer; çizim ve dönüş yönü değişir, asal gerilmeler değişmez.

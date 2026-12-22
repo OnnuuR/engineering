@@ -4,7 +4,7 @@ title: "Mukavemet"
 title_en: "Mechanics of Materials"
 summary: "Yük altındaki parçalar: gerilme, şekil değiştirme, eğilme, burulma ve burkulma."
 order: 5
-status: planned
+status: active
 requires:
   - makine/statik
 highlights:

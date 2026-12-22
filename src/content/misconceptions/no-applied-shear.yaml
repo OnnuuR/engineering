@@ -1,0 +1,12 @@
+title: Kayma uygulanmadıysa kayma gerilmesi yoktur
+claim: >-
+  Parçaya yalnızca çekme ya da basma uygulanıyorsa içinde kayma gerilmesi oluşmaz.
+whyWrong: >-
+  Gerilme, seçilen düzleme bağlıdır. Eğik bir kesitte iç kuvvet yüzeye dik değildir; yüzey boyunca
+  bir bileşeni vardır ve kayma gerilmesi odur.
+correct: >-
+  Uygulanan kayma yalnızca seçilen eksenlerdeki değerdir. Asal gerilmeler birbirine eşit değilse
+  asal düzlemler dışında her düzlemde kayma vardır.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en
