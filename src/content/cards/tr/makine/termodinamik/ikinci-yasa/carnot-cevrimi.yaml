@@ -1,0 +1,56 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "T-s diyagramında tersinir bir sürecin altındaki alan ısıdır; Carnot çevriminin içinde kalan alan iştir."
+  - id: s2
+    kind: scaling
+    text: "En yüksek verim 1 − TL/TH, sıcaklıklar kelvin. Yükseltmenin iki yolu var: TH'yi artırmak, TL'yi düşürmek."
+  - id: s3
+    kind: limit
+    text: "Bu bir üst sınırdır. Ona varan makinenin gücü sıfıra gider."
+flashcards:
+  - id: f1
+    front: T-s diyagramında Carnot çevriminin alt kenarı ile 0 K arasındaki alan nedir?
+    back: "Soğuk kaynağa atılan ısı: QL = TL × ΔS. Dikdörtgenin içi iş, ikisinin toplamı alınan ısıdır."
+  - id: f2
+    front: Carnot verimi hangi iki büyüklüğe bağlıdır, hangi birimle?
+    back: "Yalnızca iki kaynağın sıcaklığına, kelvin olarak: 1 − TL/TH. Gaza ve ısının miktarına bağlı değildir."
+  - id: f3
+    front: Sürtünmesiz bir ısı makinesi neden yine de ısı atar?
+    back: "Isıyla gelen entropiyi geri vermesi gerekir. İş entropi taşımaz; entropi ancak ısıyla çıkar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Çevre 20 °C'de. Isı kaynağının sıcaklığı 100 °C'den 200 °C'ye çıkarılıyor. Carnot verimi nasıl değişir?
+    options:
+      - { id: a, label: "%80'den %90'a çıkar" }
+      - { id: b, label: "%21'den %38'e çıkar" }
+      - { id: c, label: "%21'den %42'ye çıkar" }
+    correct: b
+    misconception: efficiency-in-celsius
+    explanation: "Kelvinle 1 − 293/373 = 0,21 ve 1 − 293/473 = 0,38. °C ile hesaplayan 0,80 ve 0,90 bulur. Kaynağın mutlak sıcaklığı iki katına değil, yaklaşık 1,3 katına çıkar."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir mucit, sürtünmesi ve ısı kaçağı hiç olmayan makinesinin çevreye ısı vermeden sürekli çalıştığını söylüyor. Ne dersin?
+    options:
+      - { id: a, label: "Olabilir: sürtünme yoksa kayıp da yoktur" }
+      - { id: b, label: "Olabilir, ama ancak çok yavaş çalışırsa" }
+      - { id: c, label: "Olamaz: aldığı entropi içinde birikirdi" }
+    correct: c
+    misconception: friction-is-only-loss
+    explanation: "Makinenin her çevrimde başa dönmesi için ısıyla aldığı entropiyi geri vermesi gerekir; iş entropi taşımaz. Yavaşlık yalnızca atılan ısıyı en aza indirir, sıfırlamaz."
+  - id: q3
+    type: choice
+    prompt: >-
+      Aynı boydaki iki motor aynı iki sıcaklık arasında çalışıyor. A Carnot verimine neredeyse ulaşıyor, B yarısında
+      kalıyor. Aracı yokuşta hangisi çeker?
+    options:
+      - { id: a, label: "A: yakıttan daha çok iş alıyor" }
+      - { id: b, label: "B: A'nın gücü çok küçüktür" }
+      - { id: c, label: "İkisi de: sıcaklıkları aynı" }
+    correct: b
+    misconception: carnot-engine-is-goal
+    explanation: "A sınıra ancak ısıyı çok küçük sıcaklık farkıyla, yani çok yavaş alarak yaklaşır. Aynı ısıdan daha çok iş alır, ama bu iş çok uzun sürer: gücü küçüktür."
+selfExplainPrompt: Soğuk kaynak soğudukça makine neden daha az ısı atar? Entropiyi kullanarak kendi kelimelerinle yaz.

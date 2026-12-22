@@ -1,0 +1,14 @@
+title: Carnot makinesi en iyi makinedir, onu yapmalıyız
+claim: >-
+  En verimli çevrim Carnot çevrimi olduğuna göre iyi mühendislik, motorları ve santralleri Carnot
+  makinesine çevirmektir.
+whyWrong: >-
+  Isı ancak sıcaklık farkıyla akar. Tersinir çevrimde gaz, kaynakla aynı sıcaklıkta kalmak zorundadır; bu
+  yüzden ısı sonsuz yavaş geçer ve makinenin gücü sıfıra gider. Verimi en yüksek olan makine, hiç güç
+  vermeyendir.
+correct: >-
+  Carnot verimi bir hedef değil, karşılaştırma sınırıdır. Gerçek makineler güç alabilmek için sıcaklık farkını,
+  yani bir miktar tersinmezliği kabul eder. Sınır, daha iyi tasarımla ne kadar yol kaldığını söyler.
+# HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

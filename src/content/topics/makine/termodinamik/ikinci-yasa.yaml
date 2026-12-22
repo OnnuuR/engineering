@@ -1,0 +1,11 @@
+canonical_id: me.thermodynamics.second-law
+course: makine/termodinamik
+title: İkinci Yasa ve Entropi
+title_en: Second Law and Entropy
+summary: Isının ne kadarının işe çevrilebileceği, tersinir süreçler, entropi ve sıcaklık-entropi (T-s) diyagramı.
+order: 3
+concepts:
+  - canonical_id: me.thermodynamics.second-law.carnot-cycle
+    title: Carnot Çevrimi ve T-s Diyagramı
+    title_en: Carnot Cycle and T-s Diagram
+    tier: A

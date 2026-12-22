@@ -1,0 +1,215 @@
+---
+canonical_id: me.thermodynamics.second-law.carnot-cycle
+short_id: Tc4nQ8sv
+title: "Carnot Çevrimi ve T-s Diyagramı"
+seo_title: "Carnot Çevrimi ve T-s Diyagramı: Carnot Verimi Formülü"
+description: >-
+  Carnot verimi neden 1 − T_L/T_H? Etkileşimli piston ve T-s diyagramında alınan ısıyı, işi ve atılan ısıyı
+  alan olarak gör; çözümlü örnek ve quiz.
+hook: >-
+  Bir otomobil motorunda yakıtın verdiği ısının büyük bölümü egzozdan ve radyatörden havaya gider. Kusursuz bir
+  tasarım bu ısının ne kadarını kurtarabilirdi?
+topic: makine/termodinamik/ikinci-yasa
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Bir ısı makinesi 327 °C'deki kaynaktan ısı alıyor, 27 °C'deki çevreye ısı atıyor. Aldığı ısının en çok ne
+    kadarını işe çevirebilir?
+  options:
+    - id: onda-dokuz
+      label: Yaklaşık onda dokuzunu
+      misconception: efficiency-in-celsius
+      feedback: >-
+        1 − 27/327 bu sonucu verir, ama oran °C ile alınmaz. Kelvinle 600 K ve 300 K: sınır 1 − 300/600, yani
+        yarısı. Kalan 500 kJ atılır.
+    - id: yarisi
+      label: En çok yarısını
+      correct: true
+      feedback: >-
+        Kelvinle 600 K ve 300 K: 1 − 300/600 = 0,5. Alınan 1000 kJ'nin 500 kJ'si iş olur, 500 kJ'si atılır.
+    - id: tamami
+      label: Sürtünme yoksa tamamını
+      misconception: friction-is-only-loss
+      feedback: >-
+        Sürtünmesiz makine de ısı atmak zorundadır. 600 K ile 300 K arasında en iyisi bile aldığı 1000 kJ'nin
+        yarısını atar.
+
+sim:
+  component: carnot
+  defaults: { th: 600, tl: 450, qh: 1000 }
+  primary: [tl, th, qh]
+  secondary: []
+  # Gösteri soğuk kaynağı kapının sorduğu 300 K'e indirir: alttaki şerit dörtte üçten yarıya iner.
+  demo: { param: tl, to: 300, durationMs: 3500 }
+  presets:
+    # Hiçbiri görev tamamlamaz: alınan ısı 1000 kJ'dir ve verim %75'in altındadır.
+    - id: santral
+      label: Buhar santrali
+      description: "TH = 830 K, TL = 300 K: Carnot verimi %64, iş 639 kJ."
+      values: { th: 830, tl: 300, qh: 1000 }
+    - id: sicak-gun
+      label: Sıcak bir gün
+      description: "TH = 600 K, TL = 320 K: Carnot verimi %47, iş 467 kJ."
+      values: { th: 600, tl: 320, qh: 1000 }
+    - id: yakin
+      label: Yakın sıcaklıklar
+      description: "TH = 550 K, TL = 450 K: Carnot verimi %18, iş 182 kJ."
+      values: { th: 550, tl: 450, qh: 1000 }
+  challenges:
+    - id: az-isi
+      goal: "Yalnızca 800 kJ ısı alarak en az 500 kJ iş çıkar."
+      short: "QH = 800 kJ, W ≥ 500 kJ"
+      hint: "Isıyı azaltmak verimi değiştirmez. Çevrimi uzat: hangi kenarı kaydırabilirsin?"
+      # Tablo tam kJ yazar: eşik, "500" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: qh, op: gt, value: 790 }
+        - { quantity: qh, op: lt, value: 810 }
+        - { quantity: w, op: gte, value: 499.5 }
+      success: >-
+        Sıcaklıkların arası açılınca bu iş için daha az ısı yetti; atılan ısı da 300 kJ'yi aşmıyor.
+      unlocks: santral
+    - id: dortte-uc
+      goal: "Carnot verimini en az %75 yap."
+      short: "η ≥ %75"
+      hint: "Tek kaynak yetmez. TL, TH'nin dörtte biri kadar olmalı."
+      conditions:
+        - { quantity: efficiency, op: gte, value: 74.5 }
+      success: >-
+        Alttaki şerit dikdörtgenin yaklaşık dörtte birine ya da altına indi. %100 için TL'nin 0 K olması gerekirdi.
+      unlocks: jeotermal
+
+formulas:
+  - id: verim
+    label: Carnot verimi
+    latex: "\\eta_C = \\frac{W}{Q_H} = 1 - \\frac{T_L}{T_H}"
+    note: "TH ve TL sıcak ve soğuk kaynağın mutlak sıcaklığı (kelvin), QH alınan ısı, QL atılan ısı, W iştir."
+  - id: alanlar
+    label: T-s diyagramındaki alanlar
+    latex: "\\begin{gathered} Q_H = T_H\\,\\Delta S, \\quad Q_L = T_L\\,\\Delta S \\\\ W = (T_H - T_L)\\,\\Delta S \\end{gathered}"
+    note: "S gazın toplam entropisidir (kJ/K). Kilogram başına değeri s ile yazılır; diyagramın adı oradan gelir."
+    depth: true
+
+assumptions:
+  - Dört adım da tersinirdir; gaz, ısı alışverişinde kaynakla aynı sıcaklıktadır
+  - "Kaynaklar çok büyüktür: ısı verince ya da alınca sıcaklıkları değişmez"
+  - Sürtünme ve ısı kaçağı yoktur
+  - "Çizimdeki gaz, miktarı sabit tek atomlu ideal gazdır; yalnızca pistonun yerini belirler"
+  - "Çizimin hızı bir ölçek değildir: gerçek tersinir çevrim sonsuz yavaştır"
+
+derivation:
+  - title: Entropinin tanımı
+    latex: "dS = \\frac{\\delta Q_{\\text{tersinir}}}{T} \\;\\Rightarrow\\; Q = \\int T\\,dS"
+    text: "Tersinir bir süreçte ısı, T-s çizgisinin altındaki alandır. Sıcaklık sabitse alan bir dikdörtgendir: Q = T ΔS."
+  - title: Çevrim kapanır
+    latex: "\\frac{Q_H}{T_H} = \\frac{Q_L}{T_L} = \\Delta S"
+    text: "Gaz başladığı duruma döner, entropisi de. Adyabatik ve tersinir adımlarda entropi değişmez; sıcak kaynaktan alınanın hepsi soğuk kaynağa verilir."
+  - title: Verim
+    latex: "\\eta_C = 1 - \\frac{Q_L}{Q_H} = 1 - \\frac{T_L}{T_H}"
+    text: "ΔS sadeleşir: gazın cinsi ve ısının miktarı sonuca girmez."
+  - title: Neden üst sınır?
+    latex: "\\frac{Q_L}{T_L} - \\frac{Q_H}{T_H} \\ge 0 \\;\\Rightarrow\\; \\eta \\le 1 - \\frac{T_L}{T_H}"
+    latexNarrow: "\\begin{gathered} \\frac{Q_L}{T_L} - \\frac{Q_H}{T_H} \\ge 0 \\\\ \\Rightarrow\\; \\eta \\le 1 - \\frac{T_L}{T_H} \\end{gathered}"
+    text: "İkinci yasa: kaynakların toplam entropisi azalamaz. Eşitlik yalnızca tersinir çevrimdedir; her tersinmezlik QL'yi büyütür."
+  - title: Pistonun hareketi
+    latex: "\\frac{V_2}{V_1} = e^{\\Delta S/(nR)}, \\qquad \\frac{V_3}{V_2} = \\left(\\frac{T_H}{T_L}\\right)^{1/(\\gamma-1)}"
+    latexNarrow: "\\begin{aligned} \\frac{V_2}{V_1} &= e^{\\Delta S/(nR)} \\\\ \\frac{V_3}{V_2} &= \\left(\\frac{T_H}{T_L}\\right)^{1/(\\gamma-1)} \\end{aligned}"
+    text: "İdeal gaz için; n mol sayısı, R gaz sabiti, γ ısı sığaları oranıdır. Aynı çevrim P-v diyagramında dört eğriyle çevrili bir bölgedir; içindeki alan yine iştir."
+
+breaks:
+  - condition: Isı değişen sıcaklıkta alınıyorsa
+    why: >-
+      Kazanda su ısınırken sıcaklığı da artar; ısının bir bölümü TH'den daha soğukken alınır. Verim, en yüksek
+      sıcaklıkla hesaplanan Carnot veriminin altında kalır.
+  - condition: Makine güç veriyorsa
+    why: >-
+      Isının sonlu hızda akması için gaz sıcak kaynaktan soğuk, soğuk kaynaktan sıcak olmalıdır. Gazın gördüğü
+      sıcaklık aralığı daralır, verim düşer.
+  - condition: Isı makinesi olmayan dönüştürücüler
+    why: >-
+      Yakıt pili, rüzgâr türbini ve elektrik motoru ısıyı işe çevirmez. 1 − TL/TH onların sınırı değildir.
+
+applications:
+  # HAKEM: buhar sıcaklığı ve gerçek santral verimi için bir enerji santrali kaynağı gerekir.
+  - id: santral
+    title: Buharla çalışan santral
+    verdict: partial
+    preset: santral
+    description: >-
+      Türbine giren buhar yaklaşık 560 °C, çevre 27 °C ise Carnot verimi %64'tür. Gerçek santrallerin verimi bunun
+      epey altındadır: ısı daha düşük sıcaklıklarda da alınır, süreçler tersinir değildir.
+  - id: jeotermal
+    title: Jeotermal santral
+    verdict: partial
+    description: >-
+      150 °C'lik sıcak su ile 27 °C'lik çevre arasında sınır yalnızca %29'dur. Düşük verim kötü tasarımdan değil,
+      kaynağın soğukluğundan gelir; ısı burada yakıtsızdır, o yüzden yine de kullanılır.
+  - id: buzdolabi
+    title: Buzdolabı ve ısı pompası
+    verdict: genuine
+    description: >-
+      Carnot çevrimi ters yönde dolaşılırsa iş verilir, soğuk yerden ısı alınıp sıcak yere bırakılır. İki sıcaklık
+      birbirine yaklaştıkça aynı ısıyı taşımak için gereken iş azalır.
+  - id: kombi
+    title: Verimi %90'ı geçen kombi
+    verdict: misattributed
+    description: >-
+      Kombi Carnot sınırını aşmış sayılmaz, çünkü ısı makinesi değildir: yakıtın ısısını işe çevirmez, suya verir.
+      Oradaki verim, ısının ne kadarının suya geçtiğini söyler.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - carnot-engine-is-goal
+  - friction-is-only-loss
+  - efficiency-in-celsius
+
+worked:
+  title: "Çözümlü örnek: 527 °C ile 47 °C arasında"
+  intro: "Tersinir bir ısı makinesi her çevrimde 527 °C'deki kaynaktan 1200 kJ ısı alıyor, 47 °C'deki çevreye ısı atıyor."
+  steps:
+    - title: Kelvine çevir
+      text: "TH = 527 + 273 = 800 K; TL = 47 + 273 = 320 K"
+    - title: Verim
+      latex: "\\eta_C = 1 - \\frac{T_L}{T_H}"
+      text: "1 − 320/800 = 1 − 0,40 = 0,60; yani %60"
+    - title: İş ve atılan ısı
+      text: "W = 0,60 × 1200 kJ = 720 kJ; QL = 1200 kJ − 720 kJ = 480 kJ"
+    - title: Entropiyle denetle
+      latex: "\\Delta S = \\frac{Q_H}{T_H} = \\frac{Q_L}{T_L}"
+      text: "1200 kJ / 800 K = 1,5 kJ/K ve 480 kJ / 320 K = 1,5 kJ/K. İkisi eşit: çevrim tersinirdir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Kaynak 477 °C, çevre 57 °C. Makine her çevrimde 1100 kJ ısı alıyor. Carnot verimini ve en az atılan ısıyı bul.
+    given: { th: 750, tl: 330, qh: 1100 }
+    fields:
+      - id: eta
+        label: Carnot verimi
+        unit: "%"
+        quantity: efficiency
+        hint: "Önce kelvin: 477 + 273 ve 57 + 273."
+      - id: ql
+        label: Atılan ısı QL
+        unit: kJ
+        quantity: ql
+        hint: "Alınan ısıdan işi çıkar ya da QH × TL/TH."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel termodinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-22
+version: 1
+---
+Isı makinesi sıcak kaynaktan ısı alır, bir bölümünü işe çevirir, kalanını soğuk kaynağa atar. Carnot çevrimi bunu dört **tersinir** adımla yapar. Gaz sıcak kaynağa değerken genişler, yalıtılınca genişleyerek soğur. Soğuk kaynağa değerken sıkışır, yalıtılınca sıkışarak ısınır.
+
+**Entropi** (S) değişimi, tersinir bir süreçte alınan ısının mutlak sıcaklığa bölümüdür: gaz ısı alınca entropisi artar, ısı verince azalır. Bu yüzden sıcaklık-entropi (T-s) diyagramında tersinir sürecin altındaki alan ısıdır.
+
+Çevrim bu diyagramda bir dikdörtgendir. Gaz sıcak kaynaktan ısı alırken entropisi artar (şu an <Canli id="ds" />). Başa dönmek için aynı entropiyi soğuk kaynağa vermelidir; bunun ısı karşılığı alttaki şerittir.
+
+Oranlar mutlak sıcaklıkla alınır; dikey eksen bu yüzden 0 K'den başlar. Soğuk kaynak şu an <Canli id="tl" />, yani <Canli id="tlC" />.
+
+Aynı iki kaynak arasında hiçbir makine Carnot veriminin üstüne çıkamaz; gazın cinsi bu sınırı değiştirmez. Sınıra varmak için gaz, kaynakla aynı sıcaklıkta ısı alıp vermelidir. O zaman ısı sonsuz yavaş geçer ve makinenin gücü sıfıra gider.
