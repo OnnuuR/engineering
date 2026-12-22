@@ -1,0 +1,10 @@
+title: Mesnet tepkisi yükün aynasıdır
+claim: >-
+  Mesnet yükü taşır; o hâlde tepkisi yukarı doğrudur ve ağırlık kadardır. Normal kuvvet de ağırlığa eşittir.
+whyWrong: >-
+  Halat ve kayar mesnet gibi tek doğrultulu bağlarda tepkinin doğrultusunu bağ belirler; sabit mafsalda bileşkenin
+  doğrultusu da dengeden çıkar. Cisme başka kuvvetler de etkiyorsa büyüklük de ağırlıktan ayrılır: üstüne bastırdığın
+  bir kutuyu zemin, ağırlığından fazlasıyla iter.
+correct: >-
+  Tepkiyi bilinmeyen olarak çiz, sonra denge denklemlerinden bul. Normal kuvvet değdiği yüzeye diktir;
+  ağırlığa ancak denge öyle gerektiriyorsa eşit çıkar.

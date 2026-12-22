@@ -4,7 +4,7 @@ title: "Statik"
 title_en: "Statics"
 summary: "Dengedeki cisimler: kuvvet, moment ve serbest cisim diyagramı. Mekanik gövdenin kökü."
 order: 1
-status: planned
+status: active
 highlights:
   - { tr: "Serbest cisim diyagramı", en: "Free-body diagram" }
   - { tr: "Moment ve kuvvet çifti", en: "Moment and couples" }

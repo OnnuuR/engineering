@@ -1,0 +1,9 @@
+title: Etki ile tepki aynı diyagrama çizilir
+claim: >-
+  Her etkiye eşit ve zıt bir tepki vardır; ikisini de cismin diyagramına çizmek gerekir, zaten birbirini götürürler.
+whyWrong: >-
+  Etki ile tepki iki ayrı cisme etkir. Cismin çevresine uyguladığı kuvvet onun dengesine girmez. İkisini birlikte
+  çizersen birbirini götürür; yalnızca cismin uyguladığını çizersen kuvvet ters yöne döner. İki durumda da denge bozulur.
+correct: >-
+  Her ok için "kim, kime uyguluyor?" diye sor. "Kime" sorusunun cevabı ayırdığın cisim değilse ok bu diyagrama
+  girmez.

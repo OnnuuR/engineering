@@ -1,0 +1,8 @@
+title: İç kuvvetler de diyagrama girer
+claim: >-
+  Parçalar birbirini çekip itiyor; bütünün diyagramında aralarındaki kuvvetler de çizilmelidir.
+whyWrong: >-
+  Sınırın içinde kalan bağ kesilmemiştir. Parçaların birbirine uyguladığı kuvvetler sınırın içinde
+  eş ve zıttır; bütünün dengesine toplamda hiçbir şey eklemezler.
+correct: >-
+  Yalnızca sınırın kestiği bağlar kuvvet bırakır. İç kuvveti bulmak istiyorsan sınırı onu kesecek biçimde yeniden çiz.

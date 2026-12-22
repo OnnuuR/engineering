@@ -1,0 +1,11 @@
+canonical_id: me.statics.equilibrium
+course: makine/statik
+title: Denge ve Serbest Cisim Diyagramı
+title_en: Equilibrium and Free-Body Diagrams
+summary: Cismi çevresinden ayırmak, ona etkiyen kuvvetleri çizmek ve bilinmeyenleri denge denklemleriyle bulmak.
+order: 1
+concepts:
+  - canonical_id: me.statics.equilibrium.free-body-diagram
+    title: Serbest Cisim Diyagramı
+    title_en: Free-Body Diagram
+    tier: A

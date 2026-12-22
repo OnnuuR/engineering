@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Cismi kes, kestiğin her yerde bir kuvvet bırak. Diyagramda bağlar değil, yalnızca cisme etkiyen kuvvetler durur."
+  - id: s2
+    kind: limit
+    text: "Cismin çevresine uyguladığı kuvvet ve sınırın içinde kalan kuvvetler diyagrama girmez."
+  - id: s3
+    kind: magnitude
+    text: "Bağın türü hangi kuvvetin gelebileceğini söyler, gerisini denge verir: düzlemde tek cisim için üç denklemle en çok üç bilinmeyen çözülür."
+flashcards:
+  - id: f1
+    front: Sabit mafsal, kayar mesnet ve ankastre düzlemde kaç bilinmeyen bırakır?
+    back: "Sabit mafsal iki (iki kuvvet bileşeni), kayar mesnet bir (yüzeyine dik kuvvet), ankastre üç (iki bileşen ve bir moment)."
+  - id: f2
+    front: Bir halat cisme hangi doğrultuda ve yönde kuvvet uygular?
+    back: "Halat boyunca ve cisimden uzağa: yalnızca çeker, itemez."
+  - id: f3
+    front: Mafsal tepkisinin yönünü bilmiyorsan ne yaparsın?
+    back: "Bir yön varsayıp çözersin; sonuç eksi çıkarsa kuvvet ters yöndedir. Halatta ve yalnızca iten temasta ise eksi sonuç, bağın çözüldüğünü söyler."
+  - id: f4
+    front: Unutulan tepki ile unutulan yük arasındaki fark nedir?
+    back: "Gerekli bir tepki unutulursa denge sağlanamaz ve hata görünür. Bir yük unutulursa denklemler yine çözülür; sonuç sessizce yanlıştır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Merdiven pürüzsüz, düşey bir duvara dayalı duruyor. Merdivenin diyagramında, duvara değdiği uçta hangi kuvvet vardır?
+    options:
+      - { id: a, label: "Yatay, duvardan odaya doğru" }
+      - { id: b, label: "Yatay, odadan duvara doğru" }
+      - { id: c, label: "Düşey, zeminden tavana doğru" }
+    correct: a
+    misconception: reaction-partner-on-body
+    explanation: "Pürüzsüz duvar merdiveni yalnızca kendi yüzeyine dik ve duvardan uzağa iter. Odadan duvara bakan kuvveti merdiven duvara uygular; o, duvarın diyagramındadır."
+  - id: q2
+    type: choice
+    prompt: >-
+      200 N ağırlığındaki kutu yatay zeminde duruyor; bir ip onu 50 N ile düşey yukarı çekiyor. Zemin kutuyu ne
+      kadarlık bir kuvvetle iter?
+    options:
+      - { id: a, label: "150 N" }
+      - { id: b, label: "200 N" }
+      - { id: c, label: "250 N" }
+    correct: a
+    misconception: reaction-mirrors-load
+    explanation: "Düşeyde üç kuvvet var: zeminin itmesi + 50 N − 200 N = 0. Zemin 150 N ile iter; normal kuvvet ağırlığın kopyası değildir, dengeden çıkar."
+  - id: q3
+    type: choice
+    prompt: >-
+      Üst üste duran iki kutuyu birlikte tek cisim sayıp diyagramını çiziyorsun. Kutuların birbirine uyguladığı
+      kuvvetler ne olur?
+    options:
+      - { id: a, label: "İkisi de çizilir, toplamları sıfırdır" }
+      - { id: b, label: "Hiçbiri çizilmez, sınır onları kesmez" }
+      - { id: c, label: "Yalnızca alttakine etkiyen çizilir" }
+    correct: b
+    misconception: internal-force-drawn
+    explanation: "Sınır iki kutunun dışından geçer, aralarındaki temas kesilmez. Üstteki kutuyu tek başına ayırsaydın o temas kesilir ve kuvveti çizilirdi."
+selfExplainPrompt: Diyagrama koyacağın bir oku hangi soruyla sınarsın? Kendi kelimelerinle yaz.

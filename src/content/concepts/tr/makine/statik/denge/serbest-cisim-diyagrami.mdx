@@ -1,0 +1,192 @@
+---
+canonical_id: me.statics.equilibrium.free-body-diagram
+short_id: Sc7dKm2x
+title: "Serbest Cisim Diyagramı"
+seo_title: "Serbest Cisim Diyagramı Nasıl Çizilir? Mesnet Tepkileri ve Denge"
+description: >-
+  Serbest cisim diyagramını kendin kur: cismi çevresinden ayır, ona etkiyen kuvvetleri seç, bırak ve
+  dengede durup durmadığını gör. Çözümlü örnek ve quiz.
+# HAKEM: "sabit mafsal" (öbür adı sabit mesnet), "kayar mesnet" (hareketli mesnet), "ankastre" ve halatı, askıyı da kapsayan
+# "bağ" terimleri bir Türkçe statik ders kitabıyla doğrulanmalı.
+hook: >-
+  Bir kafenin tabelası yatay bir koldan sarkıyor; kolun boştaki ucunu eğik bir halat tutuyor. Kolu yerinde
+  tutan mafsal ona tam olarak ne yapıyor?
+topic: makine/statik/denge
+tier: A
+level: 1
+requires: []
+
+predict:
+  prompt: >-
+    Kolu duvardaki mafsalından söktün; halat ve tabela yerinde kaldı. Halat kolun boştaki ucundan duvarın yukarısına
+    çıkıyor. Kol kıpırdamasın diye söktüğün ucu elinle tutuyorsun. Kola ne uygularsın?
+  options:
+    - id: yukari
+      label: Yalnızca yukarı iterim
+      misconception: reaction-mirrors-load
+      feedback: >-
+        Yetmez: halat eğik olduğu için kolu duvara doğru da çeker, kol elinden kayar. Onu duvardan uzağa da itmen
+        gerekir.
+    - id: uzaga
+      label: Yukarı ve duvardan uzağa iterim
+      correct: true
+      feedback: >-
+        Halat kolu yukarı ve duvara doğru çeker. Elin eksik kalan yukarı kuvveti ve duvardan uzağa bir itmeyi verir.
+        Mafsal da tam olarak bunu yapar.
+    - id: duvara
+      label: Yukarı iter, duvara doğru çekerim
+      feedback: >-
+        Kolu duvara doğru zaten halat çekiyor. Sen de çekersen onu karşılayan kalmaz; elin duvardan uzağa itmeli.
+
+sim:
+  component: freebody
+  # Kol 2 m ve 120 N, tabela 240 N, halat 3-4-5 üçgeni: sabit. Kontroller ayırma ve tabelanın yeri; kuvvetler görünümde seçilir.
+  defaults: { d: 1.2 }
+  primary: [pull, d]
+  secondary: []
+  # Gösteri sınırı çizer, üç bağı sırayla keser ve kolu ayırır: diyagram boş gelir, kuvvetleri öğrenci koyar.
+  demo: { param: pull, to: 6, durationMs: 3200 }
+  presets:
+    # Üç kusurlu diyagram (halat yok, ağırlık yok, mafsalın yatay kuvveti yok): tek ok eklemek görevi bitirmez.
+    - id: halatsiz
+      label: Halat kopmuş
+      description: "Halatın yerine kuvvet konmamış, başka eksikleri de olan bir diyagram: kol bırakılınca ne olur?"
+      values: { pull: 6, release: true, pin: up, rope: none, hang: down, other: none }
+  challenges:
+    - id: kur
+      goal: "Kolun diyagramını kur ve kolu bırak: yerinde dursun, sonuç doğru olsun."
+      short: Diyagramı kur, bırak
+      hint: "Her kesimde sor: bu bağ kola hangi yönde kuvvet uygulayabilir? Kesmeden etkiyen kuvveti de unutma."
+      conditions:
+        - { quantity: balanced, op: is, value: true }
+      success: >-
+        Diyagramda beş ok var. İki yükü biliyordun; üç bilinmeyeni üç denge denklemi verdi.
+      unlocks: vinc
+    - id: gergin
+      goal: "Diyagram kuruluyken halatın çekmesini iki ağırlığın toplamından (360 N) büyük yap."
+      short: T > 360 N
+      hint: "Tabelayı kaydır: mafsala göre momenti hangi yönde büyür?"
+      conditions:
+        - { quantity: balanced, op: is, value: true }
+        - { quantity: tension, op: gt, value: 360 }
+      success: >-
+        Halat, taşınan bütün ağırlıktan çok geriliyor. Eğik çektiği için yükü çekmesinin yalnızca düşey bileşeni taşır.
+      unlocks: ip
+
+formulas:
+  - id: denge
+    label: Düzlemde denge
+    latex: "\\begin{gathered} \\sum F_x = 0, \\quad \\sum F_y = 0 \\\\ \\sum M_A = 0 \\end{gathered}"
+    note: "Toplamlara yalnızca diyagramdaki kuvvetler girer; A mafsaldır. Tek cisim için üç denklemle en çok üç bilinmeyen çözülür."
+  - id: halat
+    label: Halatın çekmesi
+    latex: "T = \\frac{G\\,L/2 + P\\,d}{L \\sin\\theta}"
+    depth: true
+    note: "L: kolun boyu (2 m), θ: halatın kolla açısı (sin θ = 0,6), d: tabelanın mafsaldan uzaklığı."
+
+assumptions:
+  - Kol rijittir; kuvvetler tek bir düzlemdedir
+  - Mafsal sürtünmesizdir, dönmeye karşı koymaz
+  - Halat ağırlıksızdır ve yalnızca çeker
+  - Kol 120 N ağırlığında ve düzgün dağılımlıdır; ağırlığı ortasına etkir
+  - Tabela 240 N ağırlığındadır ve kola tek noktadan asılıdır
+
+derivation:
+  - title: "Mafsala göre moment"
+    latex: "T \\sin\\theta \\cdot L - G\\,\\frac{L}{2} - P\\,d = 0"
+    text: >-
+      Moment merkezi olarak mafsal seçilir: iki bilinmeyen bileşen bu noktadan geçer, momentleri sıfırdır.
+      Geriye tek bilinmeyen kalır, T.
+  - title: "Yatay denge"
+    latex: "A_x - T\\cos\\theta = 0"
+    text: Halatın yatay bileşenini mafsal karşılar.
+  - title: "Düşey denge"
+    latex: "A_y + T\\sin\\theta - G - P = 0"
+    text: >-
+      Tabela uca yaklaştıkça halatın çekmesi büyür, mafsalın düşey kuvveti küçülür.
+
+breaks:
+  - condition: Üçten çok bilinmeyen
+    why: >-
+      Mafsalın yerine ankastre konursa bilinmeyen sayısı dörde çıkar. Diyagram yine doğrudur, ama üç denge denklemi
+      yetmez; kolun şekil değiştirmesi de hesaba katılır.
+  - condition: İvmelenen cisim
+    why: >-
+      Diyagram aynı kurallarla çizilir, ama kuvvetlerin toplamı sıfır değil, kütle ile ivmenin çarpımıdır. Bu çarpım
+      ayrı bir kuvvet oku olarak çizilmez.
+  - condition: Gevşeyen halat
+    why: Çözüm halatta eksi bir çekme verirse model geçersizdir; halat itemez. Bu sahnede çekme hep artıdır.
+
+applications:
+  - id: vinc
+    title: Halatı kopan vinç kolu
+    verdict: genuine
+    preset: halatsiz
+    description: >-
+      Halat koparsa çekmesi diyagramdan silinir ve kol mafsalı çevresinde döner. Diyagram dengenin bozulduğunu
+      söyler; kolun ne kadar hızlı düştüğünü söylemez.
+  - id: ip
+    title: Gergin çamaşır ipi
+    verdict: genuine
+    description: >-
+      Yataya yakın duran ipte küçük bir yük büyük bir çekme doğurur. Yük ortadayken ve ip iki yanda yatayla 5° açı
+      yaparken ipteki çekme yükün yaklaşık 5,7 katıdır.
+  - id: raf
+    title: İki ayaklı raf
+    verdict: genuine
+    description: >-
+      Ayakları yalnızca düşey yük taşıyan bir rafta kitapları bir uca yığınca o uçtaki ayak daha çok taşır. İki ayağın
+      kuvvetinin toplamı yine rafın ve kitapların ağırlığı kadardır.
+
+misconceptions:
+  - reaction-partner-on-body
+  - internal-force-drawn
+  - reaction-mirrors-load
+
+worked:
+  title: "Çözümlü örnek: iki mesnetli kiriş"
+  intro: >-
+    Ağırlığı ihmal edilen 6 m'lik yatay kirişin sol ucunda (A) sabit mafsal, sağ ucunda (B) kayar mesnet var. A'dan
+    2 m uzağa 900 N'luk düşey bir yük asılı.
+  steps:
+    - title: Ayır ve çiz
+      text: "Sabit mafsal yatay ve düşey iki bileşen bırakır. Kayar mesnet yüzeyine dik tek kuvvet bırakır: B. Yük aşağı 900 N."
+    - title: A'ya göre moment
+      latex: "B \\cdot 6 - 900 \\cdot 2 = 0"
+      text: "B = 900 N × 2 m / 6 m = 300 N, yukarı."
+    - title: Kuvvet dengesi
+      latex: "A_x = 0, \\qquad A_y + B - 900 = 0"
+      text: "A'nın düşey kuvveti 900 N − 300 N = 600 N, yukarı. Yük A'ya yakın olduğu için daha çoğunu A taşır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki kolda tabela mafsaldan 1,5 m uzağa asılıyor. Kol 2 m ve 120 N, tabela 240 N; sin θ = 0,6,
+      cos θ = 0,8. Halatın çekmesini ve mafsalın yatay kuvvetini bul.
+    given: { d: 1.5 }
+    fields:
+      - id: t
+        label: Halatın çekmesi T
+        unit: N
+        quantity: tension
+        hint: "Mafsala göre moment al: iki yükün momentini halatın düşey bileşeninin momenti karşılar."
+      - id: ax
+        label: Mafsalın yatay kuvveti Aₓ
+        unit: N
+        quantity: ax
+        hint: "Yatayda iki kuvvet var: Aₓ ve T cos θ."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel statik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-22
+version: 1
+---
+Serbest cisim diyagramı, çevresinden ayrılmış tek bir cismi ve ona dışarıdan etkiyen kuvvetleri gösterir. Önce ayırma sınırını çiz: kolun çevresinden geçen kapalı çizgi mafsalı, halatı ve tabelanın askısını keser. Çizimdeki sınırın şu an kestiği bağ sayısı <Canli id="cuts" />.
+
+Kestiğin her bağın yerine bir kuvvet bırak; bağı artık çizme. Bağın türü hangi kuvvetin gelebileceğini söyler; büyüklüğünü ve bağın belirlemediği yönü denge söyler. Halat yalnızca kendi boyunca çeker. Sabit mafsal ucun hiçbir yöne kaymasına izin vermez, bu yüzden iki bileşen bırakır; dönmeye karşı koymaz, moment bırakmaz. Ağırlık için bir bağ kesmen gerekmez: kola uzaktan etkir.
+
+Her okta "kim, kime uyguluyor?" diye sor. Kolun duvara uyguladığı kuvvet duvarın diyagramındadır, kolunkinde değil.
+
+Şu an iki yükün mafsala göre momenti <Canli id="moment" />; mafsal dönmeye karşı koymadığı için bu momenti yalnızca halat karşılar. Gerekli bir tepkiyi unutursan denge kurulamaz. Bir yükü unutursan kurulur, ama başka bir cismin dengesidir.
