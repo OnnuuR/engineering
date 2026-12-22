@@ -84,8 +84,24 @@ type LabField =
 
 /** Simülasyonsuz sayfa (Katman C): laboratuvarın yerinde sınıflandırma alıştırması durur. `'classify' in page` iki türü ayırır. */
 export interface ClassifyFixture extends Omit<ConceptFixture, LabField> {
-  /** Örnekler sırasıyla: başlık, doğru sayılan her seçeneğin düğme adı (birden çok olabilir) ve bileşenin yazdığı hüküm */
-  classify: ReadonlyArray<{ title: string; answers: readonly [string, ...string[]]; verdict: string }>;
+  /** Örnekler sırasıyla */
+  classify: ReadonlyArray<{
+    /** Kayıttaki kimlik */
+    id: string;
+    title: string;
+    /** Doğru sayılan her seçeneğin düğme adı (birden çok olabilir) ve bileşenin yazdığı hüküm */
+    answers: readonly [string, ...string[]];
+    verdict: string;
+    /** Üç sorunun bu örnekteki cevapları */
+    replies: readonly ['Evet' | 'Hayır', 'Evet' | 'Hayır', 'Evet' | 'Hayır'];
+    /** Doğru olmayan ilk iki seçeneğin (düğme sırasıyla) geri bildiriminden birer parça */
+    feedback: readonly [string, string];
+    /** Sonuç metninden parçalar: her doğru cevabın gerekçesi ve ortak açıklama */
+    result: readonly string[];
+    /** Şemada hükümden sonra beliren yazı ve yolun işareti */
+    between: string;
+    mark?: 'machine' | 'break';
+  }>;
 }
 export type PageFixture = ConceptFixture | ClassifyFixture;
 
@@ -196,46 +212,105 @@ export const caseOf = (page: Page): Locator => page.locator('.lab [data-case]');
 /** Hiçbir soruda takılmayan örneğin cevabı; öbür örneklerde yanlış seçimdir. */
 export const PASSES_NAME = 'Hiçbirinde takılmıyor';
 
+/** Örneğin bitiş yolu: ilk seçimde, ikinci seçimde ya da iki hak da yanlış kullanılarak. */
+type Finish = 'first' | 'second' | 'missed';
+/** Örnek satırlarında ve seçilen düğmede yazan durum */
+export const CASE_STATUS: Record<Finish, string> = { first: '✓ ilk seçimde bildin', second: 'ikinci seçimde buldun', missed: '✗ bilemedin' };
+
 /**
- * Ekrandaki örneği cevaplar. `wrong`: iki hakkı da yanlış kullanır; ilkinden sonra örnek açık kalır.
+ * Klavyeyle seçimden sonra: odaktaki düğmenin üstü yapışkan çubukların ya da üstte kalan şemanın altında değildir
+ * ve sonuç ekrana gelmiştir; düğme ile sonuç birlikte sığmıyorsa sayfa düğmenin izin verdiği yere dek kaymıştır.
  */
-export async function answerCase(page: Page, example: ClassifyFixture['classify'][number], wrong = false): Promise<void> {
-  const now = caseOf(page);
-  await expect(now.getByRole('heading')).toHaveText(example.title);
-  // Düğmenin adı koşulu da taşır (görünen yazı adın içindedir); seçenek adının başıyla bulunur.
-  const option = (name: string) => now.getByRole('group').getByRole('button').and(page.locator('.option').filter({ hasText: name }));
-  if (wrong) {
-    const names = ['1 Aynı akış mı?', '2 Enerjisi aynı mı?', '3 Hızın nedeni belli mi?', PASSES_NAME].filter((name) => !example.answers.includes(name));
-    await activate(page, option(names[0]!));
-    await expect(now).toHaveAttribute('data-outcome', 'open');
-    await expect(now.locator('.result')).toContainText('Bir hakkın daha var.');
-    await activate(page, option(names[1]!));
-  } else {
-    await activate(page, option(example.answers[0]));
-  }
-  await expect(now).toHaveAttribute('data-outcome', wrong ? 'missed' : 'first');
-  await expect(now.locator('.result .tag')).toHaveText(example.verdict);
-  // Hükümden sonra doğru sayılan her seçenek işaretlenir, öğrenci hangisini seçmiş olursa olsun.
-  const right = now.locator('.option.correct');
-  await expect(right).toHaveCount(example.answers.length);
-  await expect(right).toContainText([...example.answers]);
+async function expectChoiceInView(page: Page): Promise<void> {
+  const problem = () =>
+    page.evaluate(() => {
+      const button = document.activeElement as HTMLElement;
+      if (!button.matches('[data-case] .option')) return 'odak seçilen düğmede değil';
+      const box = button.getBoundingClientRect();
+      const covered = [0.05, 0.5, 0.95].filter((x) => !button.contains(document.elementFromPoint(box.left + box.width * x, box.top + 4)));
+      if (covered.length > 0) return 'düğmenin üstü örtülü';
+      const result = (document.querySelector('[data-case] .result') as Element).getBoundingClientRect();
+      if (result.bottom <= window.innerHeight + 1) return null;
+      const above = [...document.querySelectorAll('body > header, .toc, [data-case] .figure')]
+        .filter((bar) => getComputedStyle(bar).position === 'sticky')
+        .map((bar) => bar.getBoundingClientRect())
+        .filter((bar) => bar.left < box.right && bar.right > box.left && bar.top < box.top);
+      const room = box.top - Math.max(0, ...above.map((bar) => bar.bottom));
+      return room > 64 ? `sonuç ekranın altında, düğmenin üstünde ${Math.round(room)} px boş` : null;
+    });
+  await expect.poll(problem).toBeNull();
 }
 
 /**
- * Alıştırmayı baştan sona klavyeyle bitirir. `wrong` sıradaki örneklerde iki hak da yanlış kullanılır. Her geçişte
- * odak yeni örneğin başlığındadır: klavye kullanan öğrenci sayfanın başına düşmez.
+ * Ekrandaki örneği klavyeyle bitirir. İlk yanlıştan sonra örnek açık kalır: seçilen sorunun cevabı ve nedeni yazılır,
+ * doğru seçenek ve şemanın yolu görünmez. `second` o anda sayfayı yeniler: verilen seçim kayıttadır, hak geri gelmez.
  */
-export async function finishCases(page: Page, concept: ClassifyFixture, wrong: readonly number[] = []): Promise<void> {
+export async function answerCase(page: Page, example: ClassifyFixture['classify'][number], how: Finish = 'first'): Promise<void> {
+  const now = caseOf(page);
+  const result = now.locator('.result');
+  await expect(now.getByRole('heading')).toHaveText(example.title);
+  await expect(now.locator('.figure .path')).toHaveCount(0);
+  await expect(now.locator('.figure')).not.toContainText(example.between);
+  await expect(now.locator('.reply')).toHaveCount(0);
+  // Sonuç, içeriği gelmeden önce de canlı bölgedir; odak düğmede kalan ekran okuyucu onu buradan duyar.
+  await expect(result).toHaveAttribute('aria-live', 'polite');
+  // Düğmenin adı koşulu da taşır (görünen yazı adın içindedir); seçenek adının başıyla bulunur.
+  const option = (name: string) => now.getByRole('group').getByRole('button').and(page.locator('.option').filter({ hasText: name }));
+  if (how !== 'first') {
+    const names = ['1 Aynı akış mı?', '2 Enerjisi aynı mı?', '3 Hızın nedeni belli mi?', PASSES_NAME].filter((name) => !example.answers.includes(name));
+    await activate(page, option(names[0]!));
+    await expectChoiceInView(page);
+    if (how === 'second') await page.reload();
+    await expect(now).toHaveAttribute('data-outcome', 'open');
+    await expect(option(names[0]!)).toHaveAttribute('aria-pressed', 'true');
+    await expect(option(names[0]!)).toContainText('✗ seçimin yanlış');
+    await expect(result).toContainText(example.feedback[0]);
+    await expect(result).toContainText('Bir hakkın daha var.');
+    await expect(now.locator('.option.correct')).toHaveCount(0);
+    await expect(now.locator('.figure .path')).toHaveCount(0);
+    if (how === 'missed') await activate(page, option(names[1]!));
+  }
+  if (how !== 'missed') await activate(page, option(example.answers[0]));
+  await expect(now).toHaveAttribute('data-outcome', how);
+  await expectChoiceInView(page);
+  await expect(result.locator('.tag')).toHaveText(example.verdict);
+  for (const part of example.result) await expect(result).toContainText(part);
+  // İki hakkı da bitiren öğrenci ikinci seçiminin neden yanlış olduğunu da okur.
+  if (how === 'missed') await expect(result).toContainText(example.feedback[1]);
+  // Hükümden sonra doğru sayılan her seçenek işaretlenir, öğrenci hangisini seçmiş olursa olsun. Sorunun cevabı
+  // seçimin işaretinden ayrı, sözle yazılır.
+  const right = now.locator('.option.correct');
+  await expect(right).toHaveCount(example.answers.length);
+  await expect(right).toContainText([...example.answers]);
+  await expect(now.locator('.reply')).toHaveText([...example.replies]);
+  await expect(right.first()).toContainText(how === 'missed' ? '✓ doğru seçenek' : '✓ seçimin doğru');
+  // Şema: yol, işareti ve "arada ne var"; kopuk yol kesik çizilir. Beliren yazı resmin adına da girer.
+  await expect(now.locator('.figure .path')).toHaveCount(1);
+  await expect(now.locator('.figure .path[stroke-dasharray]')).toHaveCount(example.mark === 'break' ? 1 : 0);
+  await expect(now.locator('.figure [data-mark]')).toHaveCount(example.mark ? 1 : 0);
+  if (example.mark) await expect(now.locator('.figure [data-mark]')).toHaveAttribute('data-mark', example.mark);
+  await expect(now.locator('.figure')).toContainText(example.between);
+  await expect(now.getByRole('img')).toHaveAccessibleName(new RegExp(`“${example.between.replace(/[?]/g, '\\$&')}”`));
+}
+
+/**
+ * Alıştırmayı baştan sona klavyeyle bitirir. `missed` sıradaki örneklerde iki hak da yanlış kullanılır, `second`
+ * sıradakiler ikinci seçimde bulunur. Her geçişte odak yeni örneğin başlığındadır: klavye kullanan öğrenci sayfanın
+ * başına düşmez.
+ */
+export async function finishCases(page: Page, concept: ClassifyFixture, missed: readonly number[] = [], second: readonly number[] = []): Promise<void> {
   for (const [index, example] of concept.classify.entries()) {
     if (index > 0) {
       await activate(page, caseOf(page).getByRole('button', { name: 'Sıradaki örnek' }));
       await expect(caseOf(page).getByRole('heading')).toBeFocused();
     }
-    await answerCase(page, example, wrong.includes(index));
+    await answerCase(page, example, missed.includes(index) ? 'missed' : second.includes(index) ? 'second' : 'first');
   }
   await expect(caseOf(page).getByRole('button', { name: 'Sıradaki örnek' })).toHaveCount(0);
   const { length } = concept.classify;
-  await expect(page.locator('.lab [data-tally]')).toHaveText(`İlk seçimde bildiğin: ${length - wrong.length} / ${length}. Biten örnek: ${length}.`);
+  await expect(page.locator('.lab [data-tally]')).toHaveText(
+    `İlk seçimde bildiğin: ${length - missed.length - second.length} / ${length}. Biten örnek: ${length}.`,
+  );
 }
 
 /** Kavram sayfasını açar ve tahmin kapısını geçer. Gösterinin oynamasını beklemez. */
@@ -1110,11 +1185,61 @@ export const GUNLUK: ClassifyFixture = {
   title: 'Günlük Hayatta Bernoulli: Doğru ve Yanlış Örnekler',
   gate: { correct: 'Daha yüksek', wrong: 'Daha düşük', correctId: 'yuksek' },
   classify: [
-    { title: 'Vantilatörün rüzgârı', answers: ['2 Enerjisi aynı mı?'], verdict: 'Yanlış atfedilir' },
-    { title: 'Dönen top', answers: ['3 Hızın nedeni belli mi?'], verdict: 'Kısmen' },
-    { title: 'Daralmış kalp kapağı', answers: ['Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
-    { title: 'Saç kurutma makinesinde top', answers: ['1 Aynı akış mı?', '2 Enerjisi aynı mı?'], verdict: 'Yanlış atfedilir' },
-    { title: 'Yangın hortumunun memesi', answers: ['Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
+    {
+      id: 'vantilator',
+      title: 'Vantilatörün rüzgârı',
+      answers: ['2 Enerjisi aynı mı?'],
+      verdict: 'Yanlış atfedilir',
+      replies: ['Evet', 'Hayır', 'Hayır'],
+      feedback: [
+        '“Aynı akış mı?” sorusunun cevabı “evet”. Hava arkadan gelir',
+        '“Hızın nedeni belli mi?” sorusunun cevabı “hayır”, ama aranan ilk “hayır”dır. İki yer arasında dar geçit yok',
+      ],
+      result: ['2. soruda takılıyor.', 'Hava yolda fandan enerji alır.', 'fandan uzakta basınç'],
+      between: 'arada fan: enerji ekler',
+      mark: 'machine',
+    },
+    {
+      id: 'donen-top',
+      title: 'Dönen top',
+      answers: ['3 Hızın nedeni belli mi?'],
+      verdict: 'Kısmen',
+      replies: ['Evet', 'Evet', 'Hayır'],
+      feedback: ['cevabı “evet”. Topla birlikte gidersen', 'cevabı “evet”. Arada fan ya da pompa yok'],
+      result: ['3. soruda takılıyor.', 'İki yanda geçit aynı', 'Basınçlar doğru çıkar'],
+      between: 'tek akış, ama neden hızlı?',
+    },
+    {
+      id: 'kapak',
+      title: 'Daralmış kalp kapağı',
+      answers: [PASSES_NAME],
+      verdict: 'Gerçekten bu ilke',
+      replies: ['Evet', 'Evet', 'Evet'],
+      feedback: ["cevabı “evet”. Kan 1'den 2'ye akar.", 'cevabı “evet”. Yol kısa ve akış hızlanıyor'],
+      result: ['Üç sorudan da geçiyor.', 'Kan atımlı akar'],
+      between: 'tek akış, dar geçit',
+    },
+    {
+      id: 'kurutma',
+      title: 'Saç kurutma makinesinde top',
+      answers: ['1 Aynı akış mı?', '2 Enerjisi aynı mı?'],
+      verdict: 'Yanlış atfedilir',
+      replies: ['Hayır', 'Hayır', 'Hayır'],
+      feedback: ['cevabı “hayır”, ama aranan ilk “hayır”dır. Jeti dar bir geçit değil', 'Üç sorudan en az birinin cevabı “hayır”.'],
+      result: ['1. soruda takılıyor (2. soru da doğru cevaptır).', 'iki ayrı havadır.', 'fan ona enerji verir.', 'Jetin topu neden sardığı'],
+      between: 'ayrı hava, arada fan',
+      mark: 'break',
+    },
+    {
+      id: 'meme',
+      title: 'Yangın hortumunun memesi',
+      answers: [PASSES_NAME],
+      verdict: 'Gerçekten bu ilke',
+      replies: ['Evet', 'Evet', 'Evet'],
+      feedback: ['cevabı “evet”. Su hortumdan', 'cevabı “evet”. Meme kısa ve düzgün'],
+      result: ['Üç sorudan da geçiyor.', 'Daralma suyu hızlanmaya zorlar'],
+      between: 'tek akış, dar geçit',
+    },
   ],
   quiz: {
     total: 3,
@@ -1129,7 +1254,7 @@ export const GUNLUK: ClassifyFixture = {
   },
   flashcards: 4,
   fadedFields: 1,
-  lede: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde haklılar?' },
+  lede: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde bu doğru?' },
   units: /\d\u202f(?:m\/s|Pa|kPa|mmHg)(?!\p{L})/u,
 };
 

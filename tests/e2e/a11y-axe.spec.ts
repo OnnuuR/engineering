@@ -291,7 +291,7 @@ for (const concept of CONCEPT_PAGES) {
         await forgetProgress(page);
         await openGate(page, concept);
         await scan('alıştırma açık');
-        await answerCase(page, concept.classify[0]!, true);
+        await answerCase(page, concept.classify[0]!, 'missed');
         await scan('iki hakkı da yanlış kullanılmış örnek');
         await forgetProgress(page);
         await openGate(page, concept);

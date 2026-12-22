@@ -1,5 +1,5 @@
 import { expect, test } from './test';
-import { cardKeysOf, caseOf, finishCases, islandsSettled, PAGES, predictOn, quizOf } from './concepts';
+import { activate, cardKeysOf, CASE_STATUS, caseOf, finishCases, islandsSettled, PAGES, predictOn, quizOf, STORAGE_KEY } from './concepts';
 import { openDoors } from './doors';
 
 /**
@@ -32,10 +32,21 @@ for (const concept of PAGES) {
       await expect(caseOf(page).getByRole('group')).toHaveCount(0);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await predictOn(page, concept);
-      await finishCases(page, concept, [0]);
-      // Yenilemede kayıt geri okunur: cevaplar, sayaç ve açık kapı yerindedir.
+      await finishCases(page, concept, [0], [1]);
       const rows = page.getByRole('list', { name: 'Biten örnekler' }).getByRole('listitem');
+      const outcomes = concept.classify.map((_, index) => (['missed', 'second'] as const)[index] ?? 'first');
       await expect(rows).toHaveCount(concept.classify.length);
+      await expect(rows.locator('.status')).toHaveText(outcomes.map((outcome) => CASE_STATUS[outcome]));
+      // Görev olarak yalnızca ilk seçimde bilinenler tamamlanır.
+      const known = concept.classify.filter((_, index) => outcomes[index] === 'first').map((example) => example.id);
+      const stored = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+      expect((JSON.parse(stored ?? '{}') as Record<string, { challenges?: string[] }>)[concept.id]?.challenges).toEqual(known);
+      // Biten örneğin satırı o örneği açar.
+      for (const index of [1, 3]) {
+        await activate(page, rows.nth(index).getByRole('button'));
+        await expect(caseOf(page).getByRole('heading')).toHaveText(concept.classify[index]!.title);
+      }
+      // Yenilemede kayıt geri okunur: cevaplar, sayaç ve açık kapı yerindedir.
       const finished = await rows.allInnerTexts();
       await page.reload();
       await expect(rows).toHaveCount(concept.classify.length);
