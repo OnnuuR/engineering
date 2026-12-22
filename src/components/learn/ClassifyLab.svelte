@@ -41,7 +41,6 @@
     };
   }
   let { conceptId, predict, classify }: Props = $props();
-  const uid = $props.id();
 
   // Sayfanın verisi ömrü boyunca değişmez: başlangıç değerleri bir kez okunur.
   // svelte-ignore state_referenced_locally
@@ -147,15 +146,13 @@
                 class:wrong={marked && !right}
                 aria-pressed={chosen}
                 aria-disabled={done || chosen}
-                aria-labelledby="{uid}-{choice.id}"
-                aria-describedby="{uid}-{choice.id}-kosul"
                 onclick={() => choose(choice.id)}
               >
-                <span class="name" id="{uid}-{choice.id}">
+                <span class="name">
                   {#if choice.no}<span class="no">{choice.no}</span>{/if}
                   <span>{choice.title}{#if marked}<AnswerMark correct={right} />{/if}</span>
                 </span>
-                <span class="detail" id="{uid}-{choice.id}-kosul">{choice.detail}</span>
+                <span class="detail">{choice.detail}</span>
               </button>
             {/each}
           </fieldset>
@@ -474,7 +471,10 @@
         grid-column: 1 / -1;
       }
 
+      /* Uzun açıklama okunurken ve klavyeyle aşağıdaki düğmelere inilirken şema yanında kalır. */
       .figure {
+        position: sticky;
+        top: calc(var(--sticky-height, var(--header-sticky)) + 0.5rem);
         max-width: none;
       }
 
