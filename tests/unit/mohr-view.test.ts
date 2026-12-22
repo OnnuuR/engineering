@@ -93,23 +93,25 @@ describe('Mohr görünümü: yerleşim', () => {
   });
 });
 
-/** Çağrıları sayan tuval: hangi renkte ne yazıldı, hangi yarıçapta yay çizildi. */
+interface Arc { x: number; y: number; r: number; from: number; to: number; ccw: boolean }
+
+/** Çağrıları sayan tuval: hangi renkte ne yazıldı, hangi yaylar çizildi. */
 function record(s: LabelState) {
   const texts: string[] = [];
-  const radii: number[] = [];
+  const arcs: Arc[] = [];
   const colors: string[] = [];
   const ctx = {
     font: '', fillStyle: '', strokeStyle: '',
     measureText: (text: string) => ({ width: text.length * 7 }),
     fillText: (text: string) => texts.push(text),
-    arc: (_x: number, _y: number, r: number) => radii.push(r),
+    arc: (x: number, y: number, r: number, from: number, to: number, ccw = false) => arcs.push({ x, y, r, from, to, ccw }),
     stroke() { colors.push(String(this.strokeStyle)); },
   };
   const noop = () => undefined;
   const proxy = new Proxy(ctx, { get: (target, key) => (key in target ? (target as never)[key] : noop) });
   const theme = { text: '#ffffff', muted: '#aaaaaa', border: '#333333', staticColor: '#0000ff', staticPale: '#ddddff', dynamic: '#ff8800', mark: '#ff00aa' } as Theme;
   drawScene(proxy as unknown as CanvasRenderingContext2D, layoutAt(330), s, theme);
-  return { texts, radii, colors };
+  return { texts, arcs, radii: arcs.map(({ r }) => r), colors };
 }
 
 describe('Mohr görünümü: çizim ve metin', () => {
@@ -125,6 +127,30 @@ describe('Mohr görünümü: çizim ve metin', () => {
     const open = record(stateOf({ ...OPEN, theta: 45 }));
     expect(open.radii.some((r) => Math.abs(r - circleGeometry(layoutAt(330), OPEN, 0).r) < 1e-9)).toBe(true);
     expect(open.colors).toContain('#ff8800');
+  });
+
+  it('yaylar saat yönünün tersine: elemanda x ekseninden θ, dairede boş halkadan x′ noktasına 2θ', () => {
+    const load = { sx: 80, sy: 0, txy: 30 };
+    const theta = 40;
+    const l = layoutAt(330);
+    const g = circleGeometry(l, load, theta);
+    // Tam turlar (daire ve noktalar) dışında kalanlar dönüş yaylarıdır.
+    const turns = record(stateOf({ ...load, theta })).arcs.filter(({ from, to }) => Math.abs(to - from) < 2 * Math.PI - 1e-9);
+    expect(turns).toHaveLength(2);
+    const [element, circle] = turns as [Arc, Arc];
+    const onArc = (a: Arc, angle: number) => [Math.cos(angle), Math.sin(angle)].map((v, i) => [a.x, a.y][i]! + a.r * v);
+    /** Merkezden noktaya giden doğrunun yayı kestiği yer */
+    const toward = (a: Arc, [x, y]: readonly [number, number]) => onArc(a, Math.atan2(y - a.y, x - a.x));
+    const same = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 9));
+    // Tuval açısı saat yönünde artar: saat yönünün tersine yayda bitiş başlangıçtan küçüktür.
+    const sweep = (a: Arc) => ((a.from - a.to) * 180) / Math.PI;
+    expect([element.ccw, circle.ccw]).toEqual([true, true]);
+    expect([element.x, element.y, element.from]).toEqual([l.ex, l.ey, 0]);
+    expect(sweep(element)).toBeCloseTo(theta, 9);
+    expect([circle.x, circle.y]).toEqual([...g.center]);
+    expect(sweep(circle)).toBeCloseTo(2 * theta, 9);
+    same(onArc(circle, circle.from), toward(circle, g.ref));
+    same(onArc(circle, circle.to), toward(circle, g.x));
   });
 
   it('özet her kontrolle değişir; daire noktayken açı tanımsız yazılır', () => {
