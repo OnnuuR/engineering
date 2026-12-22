@@ -12,3 +12,6 @@ export const SITE = {
   themeColor: '#0b1020',
   backgroundColor: '#0b1020',
 } as const;
+
+/** Yeni gelenin yönlendirildiği kavram (`canonical_id`): ana sayfadaki düğme ve boş tekrar kuyruğu. */
+export const START_CONCEPT = 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure';

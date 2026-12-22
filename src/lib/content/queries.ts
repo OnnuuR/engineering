@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { START_CONCEPT } from '@/config/site';
 import { CLASSIFY_FIGURES } from '@/components/learn/classify-figures';
 import { GATE_FIGURES } from '@/components/learn/gate-figures';
 import { findCycle, topologicalOrder } from './graph';
@@ -102,15 +103,14 @@ export async function getActiveCourses(): Promise<Array<{ course: Course; discip
   return result;
 }
 
-/** Öğrenme sırasındaki ilk yayımlanmış kavram (ana sayfadaki "başla" düğmesi için). */
-export async function getStartingPoint(): Promise<{ title: string; url: string } | null> {
-  for (const { course } of await getActiveCourses()) {
-    for (const topic of await getTopics(course.id)) {
-      const first = (await getConceptListings(topic)).find((l) => l.url !== null);
-      if (first?.url) return { title: first.title, url: first.url };
-    }
-  }
-  return null;
+/**
+ * Sitenin başlangıç kavramı (ana sayfadaki "başla" düğmesi ve boş tekrar kuyruğu için). Ders sırasından
+ * türetilmez, `START_CONCEPT` ile açıkça seçilir: başa eklenen yeni bir ders ilk izlenimi değiştirmez.
+ */
+export async function getStartingPoint(): Promise<{ title: string; url: string }> {
+  const start = (await getConceptIndex()).get(START_CONCEPT);
+  if (!start?.url) throw new Error(`Başlangıç kavramı yayımlanmamış: ${START_CONCEPT}`);
+  return { title: start.title, url: start.url };
 }
 
 /** Bir disiplinin dersleri, ön koşullar önce gelecek şekilde. */
