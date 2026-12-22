@@ -242,10 +242,29 @@ async function expectChoiceInView(page: Page): Promise<void> {
 }
 
 /**
- * Ekrandaki örneği klavyeyle bitirir. İlk yanlıştan sonra örnek açık kalır: seçilen sorunun cevabı ve nedeni yazılır,
+ * Fareyle ya da dokunarak seçer: seçenek ekranın alt kenarındadır, sonuç onun altında, ekranın dışında belirir.
+ * Bu yolda sonuç önceliklidir: bütünüyle görünür alana gelir ve üstü çubukların ya da şemanın altında kalmaz.
+ */
+async function clickOption(page: Page, option: Locator): Promise<void> {
+  await option.evaluate((button) => button.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  const result = page.locator('[data-case] .result');
+  expect(await result.evaluate((el) => el.getBoundingClientRect().bottom > window.innerHeight), 'sonucun yeri seçimden önce ekranın dışındadır').toBe(true);
+  await option.click();
+  await expect(result).not.toBeEmpty();
+  const problem = () =>
+    result.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      if (box.bottom > window.innerHeight + 1) return `sonuç ekranın ${Math.round(box.bottom - window.innerHeight)} px altında`;
+      return el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 4)) ? null : 'sonucun üstü örtülü';
+    });
+  await expect.poll(problem).toBeNull();
+}
+
+/**
+ * Ekrandaki örneği klavyeyle bitirir; `pointer` ise doğru seçeneğe tıklar. İlk yanlıştan sonra örnek açık kalır: seçilen sorunun cevabı ve nedeni yazılır,
  * doğru seçenek ve şemanın yolu görünmez. `second` o anda sayfayı yeniler: verilen seçim kayıttadır, hak geri gelmez.
  */
-export async function answerCase(page: Page, example: ClassifyFixture['classify'][number], how: Finish = 'first'): Promise<void> {
+export async function answerCase(page: Page, example: ClassifyFixture['classify'][number], how: Finish = 'first', pointer = false): Promise<void> {
   const now = caseOf(page);
   const result = now.locator('.result');
   await expect(now.getByRole('heading')).toHaveText(example.title);
@@ -274,9 +293,9 @@ export async function answerCase(page: Page, example: ClassifyFixture['classify'
     await expect(now.locator('.figure .path')).toHaveCount(0);
     if (how === 'missed') await activate(page, option(names[1]!));
   }
-  if (how !== 'missed') await activate(page, option(example.answers[0]));
+  if (how !== 'missed') await (pointer ? clickOption : activate)(page, option(example.answers[0]));
   await expect(now).toHaveAttribute('data-outcome', how);
-  await expectChoiceInView(page);
+  if (!pointer) await expectChoiceInView(page);
   await expect(result.locator('.tag')).toHaveText(example.verdict);
   for (const part of example.result) await expect(result).toContainText(part);
   // İki hakkı da bitiren öğrenci ikinci seçiminin neden yanlış olduğunu da okur.
@@ -299,16 +318,16 @@ export async function answerCase(page: Page, example: ClassifyFixture['classify'
 
 /**
  * Alıştırmayı baştan sona klavyeyle bitirir. `missed` sıradaki örneklerde iki hak da yanlış kullanılır, `second`
- * sıradakiler ikinci seçimde bulunur. Her geçişte odak yeni örneğin başlığındadır: klavye kullanan öğrenci sayfanın
+ * sıradakiler ikinci seçimde bulunur, `clicked` sıradakilerde doğru seçeneğe fareyle basılır. Her geçişte odak yeni örneğin başlığındadır: klavye kullanan öğrenci sayfanın
  * başına düşmez.
  */
-export async function finishCases(page: Page, concept: ClassifyFixture, missed: readonly number[] = [], second: readonly number[] = []): Promise<void> {
+export async function finishCases(page: Page, concept: ClassifyFixture, missed: readonly number[] = [], second: readonly number[] = [], clicked: readonly number[] = []): Promise<void> {
   for (const [index, example] of concept.classify.entries()) {
     if (index > 0) {
       await activate(page, caseOf(page).getByRole('button', { name: 'Sıradaki örnek' }));
       await expect(caseOf(page).getByRole('heading')).toBeFocused();
     }
-    await answerCase(page, example, missed.includes(index) ? 'missed' : second.includes(index) ? 'second' : 'first');
+    await answerCase(page, example, missed.includes(index) ? 'missed' : second.includes(index) ? 'second' : 'first', clicked.includes(index));
   }
   await expect(caseOf(page).getByRole('button', { name: 'Sıradaki örnek' })).toHaveCount(0);
   const { length } = concept.classify;

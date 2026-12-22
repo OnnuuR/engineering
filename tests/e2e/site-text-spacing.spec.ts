@@ -83,8 +83,9 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(concept.url);
       await predictOn(page, concept);
-      // Bitmiş alıştırma: en uzun sonuç metni ve örnek listesi de ölçülür.
-      if ('classify' in concept) await finishCases(page, concept, [0]);
+      // Bitmiş alıştırma: en uzun sonuç metni ve örnek listesi de ölçülür. Son örneğin seçeneğine tıklanır:
+      // telefonda sonuç dört seçeneğin altında, ekranın dışında belirir ve kendiliğinden görünür alana gelir.
+      if ('classify' in concept) await finishCases(page, concept, [0], [], [concept.classify.length - 1]);
       await openDoors(page);
       await applyWideText(page);
       expect(await overflowingText(page)).toEqual([]);
