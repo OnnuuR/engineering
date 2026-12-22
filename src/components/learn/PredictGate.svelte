@@ -12,9 +12,16 @@
     predict: PredictConfig;
     chosen: string | undefined;
     onchoose: (id: string) => void;
+    /** Cevaptan önce seçeneklerin altındaki cümle: kapı neyi açar? */
+    invite?: string;
   }
 
-  let { predict, chosen, onchoose }: Props = $props();
+  let {
+    predict,
+    chosen,
+    onchoose,
+    invite = 'Cevabını seçince simülasyon açılır ve sonucu kendi gözünle görürsün.',
+  }: Props = $props();
 
   /**
    * Yan yana duran seçeneklerin sütunu telefonda 8rem'e iner: bir iki sözcüklük cevap ("Azalır")
@@ -72,7 +79,7 @@
         {chosenOption.feedback}
       </p>
     {:else}
-      <p class="muted small">Cevabını seçince simülasyon açılır ve sonucu kendi gözünle görürsün.</p>
+      <p class="muted small">{invite}</p>
     {/if}
   </div>
 </fieldset>
