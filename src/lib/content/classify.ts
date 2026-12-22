@@ -30,6 +30,11 @@ export interface ClassifyItem {
   between: string;
   /** İddianın takıldığı sorular; boşsa hiçbirinde takılmaz. Birden çoksa hepsi doğru cevaptır. */
   stops: ReadonlyArray<string>;
+  /**
+   * Takıldığı sorudan sonra gelen ve cevabı yine "hayır" olan sorular. Doğru cevap değildirler (aranan ilk
+   * "hayır"dır), ama öğrenciye cevaplarının "evet" olduğu da söylenemez.
+   */
+  laterNo: ReadonlyArray<string>;
   /** Her sorunun bu örnekte neden o cevabı aldığı (soru kimliği -> cümle) */
   reasons: Readonly<Record<string, string>>;
   /** Hükümden sonra, hangi doğru cevap verilmiş olursa olsun okunan açıklama */
@@ -68,6 +73,10 @@ export function answersOf(criteria: Criteria, item: Judged): string[] {
   if (item.stops.length === 0) return [PASSES];
   return criteria.filter((c) => item.stops.includes(c.id)).map((c) => c.id);
 }
+
+/** Sorunun bu örnekteki cevabı; öğrencinin seçiminin doğru olup olmadığından ayrıdır. */
+export const replyOf = (item: Pick<ClassifyItem, 'stops' | 'laterNo'>, id: string): 'Evet' | 'Hayır' =>
+  item.stops.includes(id) || item.laterNo.includes(id) ? 'Hayır' : 'Evet';
 
 /** Örneğin hükmü. Doğrulayıcı, bir örneğin bütün `stops` sorularının aynı hükmü taşımasını ister. */
 export function verdictOf(criteria: Criteria, item: Judged): Verdict {
@@ -119,16 +128,19 @@ export function tally(attempts: ReadonlyArray<Attempt>): { done: number; first: 
 const ordinal = (criteria: Criteria, id: string): string => `${criteria.findIndex((c) => c.id === id) + 1}.\u00a0soru`;
 
 /**
- * Yanlış seçimden sonraki cümle: yalnızca seçilen sorunun bu örnekte neden o cevabı aldığı. Sorunun
- * önde mi arkada mı kaldığını söylemez; söyleseydi örnek, okunmadan bu cümleyi izleyerek bitirilebilirdi.
+ * Yanlış seçimden sonraki cümleler: seçilen sorunun bu örnekteki cevabı ve nedeni. Hangi soruya gidileceğini
+ * söylemez; söyleseydi örnek, okunmadan bu cümleyi izleyerek bitirilebilirdi. Cevabı "hayır" olan ama ilk
+ * "hayır" olmayan soruda aranan şey yinelenir: yoksa gerekçe öğrenciyi haklı, işaret haksız çıkarırdı.
  */
-export function feedbackOf(item: Pick<ClassifyItem, 'reasons'>, id: string): string {
-  return id === PASSES ? 'Üç sorudan en az birinin cevabı “hayır”.' : (item.reasons[id] ?? '');
+export function feedbackOf(criteria: Criteria, item: Pick<ClassifyItem, 'stops' | 'laterNo' | 'reasons'>, id: string): string {
+  if (id === PASSES) return 'Üç sorudan en az birinin cevabı “hayır”.';
+  const reply = replyOf(item, id) === 'Evet' ? '“evet”' : '“hayır”, ama aranan ilk “hayır”dır';
+  return `“${criteria.find((c) => c.id === id)?.title}” sorusunun cevabı ${reply}. ${item.reasons[id] ?? ''}`;
 }
 
 /**
- * Biten örneğin sonuç cümlesi ve gerekçesi. Birden çok doğru soru varsa öğrencinin bulduğu anlatılır
- * (bulamadıysa ilki), öbürünün de doğru olduğu söylenir.
+ * Biten örneğin sonuç cümlesi ve gerekçesi. Birden çok doğru soru varsa öğrencinin bulduğu başa yazılır
+ * (bulamadıysa ilki), öbürünün de doğru olduğu söylenir ve bütün gerekçeler soruların sırasıyla verilir.
  */
 export function resultOf(
   criteria: Criteria,
@@ -140,5 +152,5 @@ export function resultOf(
   if (shown === PASSES) return { headline: 'Üç sorudan da geçiyor.', reason: '' };
   const others = answers.filter((id) => id !== shown).map((id) => ordinal(criteria, id));
   const also = others.length > 0 ? ` (${others.join(' ve ')} da doğru cevaptır)` : '';
-  return { headline: `${ordinal(criteria, shown)}da takılıyor${also}.`, reason: item.reasons[shown] ?? '' };
+  return { headline: `${ordinal(criteria, shown)}da takılıyor${also}.`, reason: answers.map((id) => item.reasons[id] ?? '').join(' ') };
 }

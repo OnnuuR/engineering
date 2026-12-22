@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { Verdict } from '@/lib/content/classify';
   import type { ClassifyFigureName } from './index';
+  import { LAYOUTS } from './layouts';
 
   /**
    * Örneklerin ortak görsel dili: iddianın karşılaştırdığı iki yer (1 ve 2, adlarıyla), akış ve,
@@ -29,59 +30,13 @@
   const TONES: Record<Verdict, string> = { genuine: 'var(--ok)', partial: 'var(--warn)', misattributed: 'var(--bad)' };
   const tone = $derived(TONES[verdict]);
 
-  type Pt = readonly [x: number, y: number];
-  interface Layout {
-    points: readonly [Pt, Pt];
-    /** Yer adlarının ortası */
-    labels: readonly [Pt, Pt];
-    /** "Arada ne var" yazısının ortası */
-    note: Pt;
-    path: string;
-    /** Yolun üstündeki işaret: enerji ekleyen makine (artı) ya da kopukluk (çarpı) */
-    mark?: { kind: 'machine' | 'break'; at: Pt };
-  }
-  const LAYOUTS: Record<ClassifyFigureName, Layout> = {
-    // 2 numaralı yer fandan yaklaşık iki çap ötededir: hemen önünde basınç odanınkinden yüksektir.
-    fan: {
-      points: [[34, 82], [266, 82]],
-      labels: [[38, 114], [262, 114]],
-      note: [160, 186],
-      path: 'M34 82H266',
-      mark: { kind: 'machine', at: [98, 82] },
-    },
-    valve: {
-      points: [[62, 78], [190, 78]],
-      labels: [[70, 162], [212, 162]],
-      note: [160, 188],
-      path: 'M62 78H190',
-    },
-    spin: {
-      points: [[172, 134], [172, 34]],
-      labels: [[172, 168], [172, 13]],
-      note: [160, 188],
-      path: 'M18 83H88C128 83 126 34 172 34M88 83C128 83 126 134 172 134',
-    },
-    jet: {
-      points: [[252, 104], [110, 112]],
-      labels: [[252, 136], [46, 118]],
-      note: [234, 184],
-      path: 'M238 104.8L124 111.2',
-      mark: { kind: 'break', at: [181, 108] },
-    },
-    nozzle: {
-      points: [[56, 82], [214, 82]],
-      labels: [[56, 154], [222, 124]],
-      note: [160, 184],
-      path: 'M56 82H214',
-    },
-  };
   /** Doğrulayıcı bilinmeyen anahtarı derlemede reddeder. */
   const layout = $derived(LAYOUTS[name as ClassifyFigureName]);
 </script>
 
 {#snippet flow(d: string)}<path {d} marker-end="url(#{uid}-ok)" />{/snippet}
 
-<svg viewBox="0 -4 320 200" role="img" aria-label={alt} font-size="16" font-weight="650" fill="currentColor">
+<svg viewBox="0 -4 320 200" role="img" aria-label={revealed ? `${alt} Aradaki yolun yazısı: “${between}”.` : alt} font-size="16" font-weight="650" fill="currentColor">
   <defs>
     <marker id="{uid}-ok" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
       <path d="M0 0L8 4L0 8Z" fill="context-stroke" />
@@ -134,12 +89,14 @@
     <path class="path" d={layout.path} stroke={tone} stroke-dasharray={layout.mark?.kind === 'break' ? '5 7' : undefined} />
     {#if layout.mark}
       {@const { kind, at: [x, y] } = layout.mark}
-      {#if kind === 'machine'}
-        <circle cx={x} cy={y} r="14" fill={tone} />
-        <path d="M{x - 8} {y}h16M{x} {y - 8}v16" stroke="var(--bg)" stroke-width="3" />
-      {:else}
-        <path d="M{x - 7} {y - 8}l14 16M{x + 7} {y - 8}l-14 16" stroke={tone} stroke-width="4" />
-      {/if}
+      <g data-mark={kind}>
+        {#if kind === 'machine'}
+          <circle cx={x} cy={y} r="14" fill={tone} />
+          <path d="M{x - 8} {y}h16M{x} {y - 8}v16" stroke="var(--bg)" stroke-width="3" />
+        {:else}
+          <path d="M{x - 7} {y - 8}l14 16M{x + 7} {y - 8}l-14 16" stroke={tone} stroke-width="4" />
+        {/if}
+      </g>
     {/if}
     <text class="label" x={layout.note[0]} y={layout.note[1]} fill={tone}>{between}</text>
   {/if}
@@ -220,6 +177,13 @@
   @media (min-width: 60rem) {
     .label {
       font-size: 12px;
+    }
+  }
+  /* Zorlanmış renklerde yazı sistem rengine geçer; konturu da zeminle birlikte geçmezse yazıyı örter. */
+  @media (forced-colors: active) {
+    .label {
+      fill: CanvasText;
+      stroke: Canvas;
     }
   }
   .point {

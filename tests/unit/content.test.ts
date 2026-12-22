@@ -115,6 +115,7 @@ function classify(): ClassifyData {
     places: ['önce', 'sonra'],
     between: 'arada',
     stops,
+    laterNo: [],
     reasons: { akis: 'Çünkü.', enerji: 'Çünkü.', neden: 'Çünkü.' },
     why: 'Açıklama.',
   });
@@ -585,6 +586,32 @@ describe('validateConcept', () => {
       expect(withItem(0, { why: 'Zaten 1. soruda takılır.' })).toEqual([
         'classify.items.top.why: soru numarası yazılamaz (numarayı bileşen yazar)',
       ]);
+    });
+
+    it('takılınan sorudan sonraki "hayır"lar: yalnızca gerçekten sonra gelen, tanımlı soru yazılır', () => {
+      const wrong = (id: string) => [`classify.items.top.laterNo: "${id}" takılınan sorudan sonraki bir soru değil`];
+      expect(withItem(0, { laterNo: ['neden'] })).toEqual([]);
+      expect(withItem(0, { laterNo: ['enerji'] })).toEqual(wrong('enerji'));
+      expect(withItem(0, { laterNo: ['hiz'] })).toEqual(wrong('hiz'));
+      expect(withItem(0, { laterNo: ['neden', 'neden'] })).toEqual(['classify.items.top.laterNo: yinelenen kimlik(ler): neden']);
+      // Bütün sorulardan geçen örnekte hiçbir cevap "hayır" değildir.
+      expect(withItem(2, { laterNo: ['neden'] })).toEqual(['classify.items.kapak.laterNo: "neden" takılınan sorudan sonraki bir soru değil']);
+    });
+
+    it('seçimden önce ya da ilk yanlıştan sonra okunan hiçbir metin cevabı, yönü ya da soru numarasını söylemez', () => {
+      const number = (at: string) => [`classify.items.top.${at}: soru numarası yazılamaz (numarayı bileşen yazar)`];
+      const result = (at: string) => [`classify.items.top.${at}: hangi soruya bakılacağı ya da takılınan yer yazılamaz (sonucu bileşen yazar)`];
+      for (const at of ['title', 'claim', 'alt', 'between', 'why'] as const) {
+        expect(withItem(0, { [at]: 'Bir vantilatör, 2. soruda.' }), at).toEqual(number(at));
+        expect(withItem(0, { [at]: 'İddia burada takılır.' }), at).toEqual(result(at));
+      }
+      expect(withItem(0, { places: ['önce', '2. soru'] })).toEqual(number('places.1'));
+      const { reasons } = classify().items[0]!;
+      for (const text of ['Öne varır; sıradaki soruya bak.', 'Önceki soru daha önemli.', 'Bu soruyu geçer.', 'Üç sorudan da geçiyor.', 'İlk soruda kalır.']) {
+        expect(withItem(0, { reasons: { ...reasons, akis: text } }), text).toEqual(result('reasons.akis'));
+      }
+      // "Geçmek" akışkan için serbesttir.
+      expect(withItem(0, { reasons: { ...reasons, akis: 'Hava pervaneden geçip öne varır; dar yerden hızlanarak geçer.' } })).toEqual([]);
     });
 
     it('her soru kullanılır; ölçüte bakmadan verilen tek cevap örneklerin yarısından çoğunu bilmez', () => {

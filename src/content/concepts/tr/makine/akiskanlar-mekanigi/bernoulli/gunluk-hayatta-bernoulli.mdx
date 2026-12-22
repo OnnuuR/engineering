@@ -7,8 +7,8 @@ description: >-
   Vantilatör, dönen top, kalp kapağı, saç kurutma makinesinde duran top: hangisini Bernoulli açıklar?
   Üç soruluk ölçüt, beş örneklik alıştırma ve quiz.
 hook: >-
-  Dönen top, daralmış kalp kapağı, saç kurutma makinesinde duran top: hepsine "Bernoulli"
-  denir. Hangisinde haklılar?
+  Dönen top, daralmış kalp kapağı, saç kurutma makinesinde duran top: hepsi "Bernoulli"
+  ile açıklanır. Hangisinde bu doğru?
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: C
 level: 2
@@ -19,9 +19,12 @@ requires:
 
 # HAKEM: sürtünme ihmal edildi. Boru 5 cm çaplı, sürtünme katsayısı 0,03 ve su yol boyunca 4 m/s olsa bile kayıp
 # yaklaşık 14 kPa'dır; doğru seçenek değişmez.
+# HAKEM: "boyu boyunca giderek" koşulu ikinci cümle içindir. Çap yol boyunca düzgün küçülürse akışkanın ivmesi en çok 4,4 m/s²'dir,
+# g'den küçük: basınç her yerde aşağı doğru artar, suyu hızlandıran net kuvvet ağırlıktan gelir. Boru yalnızca altta,
+# kısa bir yolda daralsaydı suyu orada basınç farkı hızlandırırdı; iki uç arasındaki +23 kPa ise değişmezdi.
 predict:
   prompt: >-
-    Su, aşağıda daralan dik bir borudan iniyor. Hızı üstte 2 m/s,
+    Su, boyu boyunca giderek daralan dik bir borudan iniyor. Hızı üstte 2 m/s,
     3 m aşağıda 4 m/s; sürtünme küçük. Aşağıdaki basınç yukarıdakine göre nasıldır?
   options:
     - id: dusuk
@@ -52,7 +55,7 @@ classify:
       verdict: misattributed
     - id: enerji
       title: Enerjisi aynı mı?
-      question: Yolda fan, pompa, türbin, kısık vana ardındaki gibi karışma ya da uzun veya ince, sürtünmeli boru yoksa evet.
+      question: Yolda enerjiyi değiştiren bir şey (fan, pompa, türbin, ısıtma, kısık vana ardındaki karışma, uzun ya da ince boru) yoksa evet.
       verdict: misattributed
     - id: neden
       title: Hızın nedeni belli mi?
@@ -61,18 +64,19 @@ classify:
   items:
     - id: vantilator
       title: Vantilatörün rüzgârı
-      claim: Vantilatörün önünde hava hızlı, arkasında durgun. Demek ki öndeki basınç düşük.
+      claim: "Vantilatörün önünde hava hızlı, arkasında durgun: öndeki basınç düşük."
       figure: fan
       alt: Ortada bir vantilatör. 1 numaralı yer arkasında, hava yavaş; 2 numaralı yer önünde, hava hızlı.
       places: [arkada, önde]
       between: "arada fan: enerji ekler"
       stops: [enerji]
+      laterNo: [neden]
       reasons:
         akis: "Hava arkadan gelir, pervaneden geçip öne varır."
         enerji: "Hava yolda fandan enerji alır."
         neden: "İki yer arasında dar geçit yok: havayı fan hızlandırır."
       why: >-
-        10 m/s için denklem 60 Pa düşüş verirdi; oysa fandan uzakta basınç odanınkine çok yakındır.
+        10 m/s için denklem 60 Pa düşüş verirdi; oysa fandan uzakta basınç odanınkine yakındır.
     # HAKEM: eyleyici disk modelinde basınç fanın hemen önünde odanınkinden yüksektir, bir iki çap ötede ona yaklaşır.
     # Dağılım bir ders kitabının pervane (momentum kuramı) bölümünde doğrulanmalı; gerçek vantilatörde dönme de vardır.
     # HAKEM: hüküm, ince sınır tabakanın dışındaki ve akış ayrılmadan önceki bölge içindir. Olağan Magnus etkisi
@@ -91,8 +95,8 @@ classify:
         enerji: "Arada fan ya da pompa yok; yüzeydeki ince tabakanın dışında kayıp küçüktür."
         neden: "İki yanda geçit aynı, akış ikisinde de durmuyor."
       why: >-
-        Basınçlar doğru çıkar. Hız farkı ise yüzeye yapışan ince havanın iki yanda farklı yerde ayrılması ve
-        arkadaki akışın yavaş yana sapmasıyla kurulur; Bernoulli bunu söylemez.
+        Basınçlar doğru çıkar; hız farkını yüzeydeki ince havanın iki yanda farklı yerde ayrılması ve
+        arkadaki akışın yavaş yana sapması kurar.
       see: me.fluid-mechanics.bernoulli.airfoil-lift
     # HAKEM: 4v² kısaltması, 4 m/s dolayındaki jet hızı, kapaktan önceki hızın ne zaman ihmal edilemeyeceği ve atımlı
     # akışta tepe anındaki geçerlilik için açılıp okunmuş klinik kaynak yok. Bakılacak yer: aort darlığında Doppler
@@ -112,6 +116,7 @@ classify:
       why: >-
         Kan atımlı akar; hesap, jetin en hızlı anı içindir: 4 m/s ise fark yaklaşık 64 mmHg'dir.
       see: me.fluid-mechanics.bernoulli.venturi-effect
+    # İki doğru cevabın gerekçesi sonuçta art arda okunur.
     # HAKEM: sekizinci sayfada bu örnek "açıklaması tartışmalı" diye çıkarılmıştı. İki soru da doğru cevap sayılır; hüküm
     # ikisinde de aynıdır. Jetin topla birlikte saptığı ve topu geri iten kuvvet deneyle, jetin topu neden sardığı ayrıca
     # doğrulanmalı. Bakılacak yer: fizik eğitimi dergilerindeki asılı top deneyleri.
@@ -123,9 +128,10 @@ classify:
       places: [yandaki hava, jetin içi]
       between: "ayrı hava, arada fan"
       stops: [akis, enerji]
+      laterNo: [neden]
       reasons:
-        akis: "Yandaki durgun hava ile makinenin jeti iki ayrı havadır."
-        enerji: "Jet, makinenin fanla üflediği oda havasıdır: yolda enerji alır."
+        akis: "Yandaki durgun hava ile jet iki ayrı havadır."
+        enerji: "Jet de oda havasıdır dersen, fan ona enerji verir."
         neden: "Jeti dar bir geçit değil, makinenin fanı hızlandırır."
       why: >-
         Topun çevresindeki basınç farkları gerçektir: top yana kayınca jet onu sarıp o yana sapar, tepkisi
@@ -196,9 +202,14 @@ breaks:
   - condition: Akım çizgileri duvarsız sıklaşıyorsa
     why: >-
       Kanadın üstünde akım çizgileri sıklaşır, ama onları daraltan ikinci bir duvar yoktur. Sıklaşma neden değil,
-      açıklanması gereken şeydir; üçüncü sorunun cevabı hayırdır.
+      açıklanması gereken şeydir; üçüncü sorunun cevabı hayırdır. Rüzgârdaki şemsiyenin altında havanın durması da
+      üstteki havanın neden hızlandığını açıklamaz.
   - condition: Jet kapaktan sonra karışıyorsa
-    why: Kan durgun kanla karışırken enerjisinin bir bölümü kaybolur. 4v² bağıntısı jetin en dar yerinden öteye uzatılamaz.
+    # HAKEM: basınç geri kazanımının (pressure recovery) büyüklüğü kapağın ve ana damarın alanına bağlıdır; terim ve
+    # Doppler ile kateter ölçümü arasındaki fark aort darlığı kılavuzlarında doğrulanmalı. Burada yalnızca yönü yazılır.
+    why: >-
+      Jet yavaşlarken basıncın bir bölümü geri gelir, kalan enerji karışmada kaybolur. Kapaktan uzakta ölçülen kalıcı fark
+      bu yüzden 4v²'den küçüktür: 4v² yalnızca jetin en dar yerine kadar olan farktır.
 
 applications:
   # HAKEM: olay tartışmalı ve iki öneri için de açılıp okunmuş kaynak yok; planın andığı haber (ScienceDaily, 2001, Schmidt)

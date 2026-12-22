@@ -168,6 +168,13 @@ const teasers = doorTeasers({
   reviewPending,
 });
 
+// ---- tahmin kapısı: iki etkileşimin adası da aynı veriyi alır. Figürsüz kapıda boş bir `figure` anahtarı da yoktur.
+const predict = {
+  prompt: data.predict.prompt,
+  ...(data.predict.figure && { figure: data.predict.figure }),
+  options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
+};
+
 // ---- adalar canlanmadan önce ayrılan yer (stil bloğundaki açıklamaya bak)
 const reserve = reserveFor(data.canonical_id);
 
@@ -313,48 +320,43 @@ const jsonLd = JSON.stringify({
     {
       sim && simConfig && simDefaults && (
         <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
-            <div class="container container--lab">
-              <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
-              <div class="lab-slot" data-hold style={reserve ? reserveStyle(reserve.lab) : undefined}>
-                <ConceptLab
-                  client:only="svelte"
-                  conceptId={data.canonical_id}
-                  simKey={sim.key}
-                  defaults={simDefaults}
-                  primary={simConfig.primary}
-                  secondary={simConfig.secondary}
-                  presets={simConfig.presets}
-                  demo={simConfig.demo}
-                  {...(simConfig.view && { viewOptions: simConfig.view })}
-                  predict={{
-                    prompt: data.predict.prompt,
-                    // Figürsüz kapının adaya giden verisi eskisi gibidir: boş bir `figure` anahtarı da taşımaz.
-                    ...(data.predict.figure && { figure: data.predict.figure }),
-                    options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
-                  }}
-                  challenges={simConfig.challenges}
-                >
-                  <div slot="fallback" class="lab-fallback">
-                    {/* Canlanan kapının başlığıyla aynı üst satır, yazı ve satır aralığı: öğrencinin okuduğu satırlar
-                        ada canlanırken yerinden oynamaz (PredictGate.svelte, `legend`). */}
-                    <p class="gate-question">
-                      <span class="eyebrow">Önce tahmin et</span>
-                      <span class="prompt">{data.predict.prompt}</span>
-                    </p>
-                    {data.predict.figure && <GateFigure name={data.predict.figure} />}
-                    {/* Adanın parçası inemezse sayfa betiği iletiyi `data-load-failed` ile değiştirir (hold.ts). */}
-                    <p
-                      class="muted small"
-                      role="status"
-                      data-load-failed="Etkileşimli simülasyon yüklenemedi; sayfayı yenilemek işe yarayabilir."
-                    >
-                      Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
-                    </p>
-                  </div>
-                </ConceptLab>
-              </div>
+          <div class="container container--lab">
+            <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
+            <div class="lab-slot" data-hold style={reserve ? reserveStyle(reserve.lab) : undefined}>
+              <ConceptLab
+                client:only="svelte"
+                conceptId={data.canonical_id}
+                simKey={sim.key}
+                defaults={simDefaults}
+                primary={simConfig.primary}
+                secondary={simConfig.secondary}
+                presets={simConfig.presets}
+                demo={simConfig.demo}
+                {...(simConfig.view && { viewOptions: simConfig.view })}
+                predict={predict}
+                challenges={simConfig.challenges}
+              >
+                <div slot="fallback" class="lab-fallback">
+                  {/* Canlanan kapının başlığıyla aynı üst satır, yazı ve satır aralığı: öğrencinin okuduğu satırlar
+                      ada canlanırken yerinden oynamaz (PredictGate.svelte, `legend`). */}
+                  <p class="gate-question">
+                    <span class="eyebrow">Önce tahmin et</span>
+                    <span class="prompt">{data.predict.prompt}</span>
+                  </p>
+                  {data.predict.figure && <GateFigure name={data.predict.figure} />}
+                  {/* Adanın parçası inemezse sayfa betiği iletiyi `data-load-failed` ile değiştirir (hold.ts). */}
+                  <p
+                    class="muted small"
+                    role="status"
+                    data-load-failed="Etkileşimli simülasyon yüklenemedi; sayfayı yenilemek işe yarayabilir."
+                  >
+                    Etkileşimli simülasyon yükleniyor. JavaScript kapalıysa simülasyon çalışmaz; sayfanın geri kalanı okunabilir.
+                  </p>
+                </div>
+              </ConceptLab>
             </div>
-          </section>
+          </div>
+        </section>
       )
     }
 
@@ -367,11 +369,7 @@ const jsonLd = JSON.stringify({
               <ClassifyLab
                 client:only="svelte"
                 conceptId={data.canonical_id}
-                predict={{
-                  prompt: data.predict.prompt,
-                  ...(data.predict.figure && { figure: data.predict.figure }),
-                  options: data.predict.options.map(({ id, label, correct, feedback }) => ({ id, label, correct, feedback })),
-                }}
+                predict={predict}
                 classify={{
                   ...classify,
                   items: classify.items.map(({ see, ...item }) => {

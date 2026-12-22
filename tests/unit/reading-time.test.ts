@@ -190,7 +190,7 @@ describe('süre hesabı', () => {
     expect(layerOf(time, 'task:sorulu')).toBe('core');
   });
 
-  it('sınıflandırma: sorular bir kez, her örnek en uzun doğru gerekçesiyle ve tek seçimin 15 saniyesiyle sayılır', () => {
+  it('sınıflandırma: sorular bir kez, her örnek doğru cevaplarının gerekçeleriyle ve tek seçimin 15 saniyesiyle sayılır', () => {
     // Payı kapının ve seçmeli quizin payıdır; görevin 60 saniyesi değil (simülasyonda aranacak bir ayar yok).
     expect(READING.classifyItem).toBe(READING.quizChoice);
     expect(READING.classifyItem).toBe(READING.gate);
@@ -218,7 +218,7 @@ describe('süre hesabı', () => {
       }),
     );
     expect(contributor(time, 'classify')).toMatchObject({ words: 29, fixed: 0, seconds: read(29) });
-    expect(contributor(time, 'classify:top')).toMatchObject({ words: 44, fixed: 15, seconds: read(44) + 15 });
+    expect(contributor(time, 'classify:top')).toMatchObject({ words: 48, fixed: 15, seconds: read(48) + 15 });
     // Bütün sorulardan geçen örnekte gerekçe yazılmaz, yalnızca ortak açıklama okunur.
     expect(contributor(time, 'classify:kapak')).toMatchObject({ words: 38, fixed: 15 });
     expect(layerOf(time, 'classify:top')).toBe('core');

@@ -208,7 +208,7 @@ const classify = z.strictObject({
         id: slugId,
         title: z.string().max(32),
         /** "Evet" cevabı geçer, "hayır" cevabında iddia takılır */
-        question: prose(110),
+        question: prose(135),
         /** Bu soruda takılan iddianın hükmü */
         verdict: z.enum(['partial', 'misattributed']),
       }),
@@ -230,6 +230,8 @@ const classify = z.strictObject({
         between: z.string().max(30),
         /** İddianın takıldığı soru(lar); boşsa hiçbirinde takılmaz. Birden çoksa hepsi doğru cevaptır. */
         stops: z.array(z.string()),
+        /** İlk "hayır"dan sonra, cevabı yine "hayır" olan sorular. Doğru cevap sayılmazlar; bileşen cevaplarını doğru yazar. */
+        laterNo: z.array(z.string()).default([]),
         /** Her sorunun bu örnekte neden o cevabı aldığı. Soru numarasını ve yönünü bileşen de içerik de söylemez. */
         reasons: z.record(z.string(), prose(160)),
         /** Hükümden sonraki ortak açıklama */

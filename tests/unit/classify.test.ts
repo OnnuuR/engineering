@@ -6,6 +6,7 @@ import {
   feedbackOf,
   pick,
   readAttempt,
+  replyOf,
   resultOf,
   serialize,
   tally,
@@ -20,9 +21,9 @@ const criteria: ClassifyData['criteria'] = [
   { id: 'neden', title: 'Nedeni belli mi?', question: '', verdict: 'partial' },
 ];
 const reasons = { akis: 'Akış gerekçesi.', enerji: 'Enerji gerekçesi.', neden: 'Neden gerekçesi.' };
-const single = { stops: ['neden'], reasons };
-const double = { stops: ['enerji', 'akis'], reasons };
-const passing = { stops: [], reasons };
+const single = { stops: ['neden'], laterNo: [], reasons };
+const double = { stops: ['enerji', 'akis'], laterNo: ['neden'], reasons };
+const passing = { stops: [], laterNo: [], reasons };
 
 const OPTIONS = [...criteria.map((c) => c.id), PASSES];
 const start: Attempt = { picks: [], outcome: 'open' };
@@ -102,23 +103,33 @@ describe('sayaç', () => {
 });
 
 describe('metin', () => {
-  it('geri bildirim yalnızca seçilen sorunun gerekçesidir: soru numarası, yön ve doğru cevap söylemez', () => {
-    // Doğru sorudan önceki ve sonraki soruya aynı biçimde cevap verilir: cümlenin kalıbı yönü ele vermez.
-    const middle = { stops: ['enerji'], reasons };
-    expect(feedbackOf(middle, 'akis')).toBe('Akış gerekçesi.');
-    expect(feedbackOf(middle, 'neden')).toBe('Neden gerekçesi.');
-    expect(feedbackOf(middle, PASSES)).toBe('Üç sorudan en az birinin cevabı “hayır”.');
+  it('sorunun cevabı seçimin doğruluğundan ayrıdır: takılınan soru da, ondan sonraki "hayır" da "Hayır"dır', () => {
+    expect(['akis', 'enerji', 'neden'].map((id) => replyOf(double, id))).toEqual(['Hayır', 'Hayır', 'Hayır']);
+    expect(['akis', 'enerji', 'neden'].map((id) => replyOf(single, id))).toEqual(['Evet', 'Evet', 'Hayır']);
+    expect(['akis', 'enerji', 'neden'].map((id) => replyOf(passing, id))).toEqual(['Evet', 'Evet', 'Evet']);
   });
 
-  it('sonuç, öğrencinin bulduğu soruyu ve gerekçesini anlatır; öbür doğru soruyu da anar', () => {
+  it('geri bildirim seçilen sorunun cevabı ve gerekçesidir: soru numarası, gidilecek yön ve doğru cevap söylemez', () => {
+    // Doğru sorudan önceki ve sonraki soruya aynı biçimde cevap verilir: cümlenin kalıbı yönü ele vermez.
+    const middle = { stops: ['enerji'], laterNo: [], reasons };
+    expect(feedbackOf(criteria, middle, 'akis')).toBe('“Aynı akış mı?” sorusunun cevabı “evet”. Akış gerekçesi.');
+    expect(feedbackOf(criteria, middle, 'neden')).toBe('“Nedeni belli mi?” sorusunun cevabı “evet”. Neden gerekçesi.');
+    expect(feedbackOf(criteria, middle, PASSES)).toBe('Üç sorudan en az birinin cevabı “hayır”.');
+    // Cevabı "hayır" olduğu hâlde yanlış sayılan seçim nedenini söyler.
+    expect(feedbackOf(criteria, { ...middle, laterNo: ['neden'] }, 'neden')).toBe(
+      '“Nedeni belli mi?” sorusunun cevabı “hayır”, ama aranan ilk “hayır”dır. Neden gerekçesi.',
+    );
+  });
+
+  it('sonuç, öğrencinin bulduğu soruyu ve gerekçesini anlatır; öbür doğru soruyu ve onun gerekçesini de verir', () => {
     expect(resultOf(criteria, single, ['akis', 'neden'])).toEqual({ headline: '3.\u00a0soruda takılıyor.', reason: 'Neden gerekçesi.' });
     expect(resultOf(criteria, double, ['enerji'])).toEqual({
       headline: '2.\u00a0soruda takılıyor (1.\u00a0soru da doğru cevaptır).',
-      reason: 'Enerji gerekçesi.',
+      reason: 'Akış gerekçesi. Enerji gerekçesi.',
     });
     expect(resultOf(criteria, double, ['neden', PASSES])).toEqual({
       headline: '1.\u00a0soruda takılıyor (2.\u00a0soru da doğru cevaptır).',
-      reason: 'Akış gerekçesi.',
+      reason: 'Akış gerekçesi. Enerji gerekçesi.',
     });
     expect(resultOf(criteria, passing, ['akis', PASSES])).toEqual({ headline: 'Üç sorudan da geçiyor.', reason: '' });
   });

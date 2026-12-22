@@ -346,6 +346,8 @@ function validateSim(concept: ConceptForValidation, sim: SimDefinition, errors: 
 
 /** Metin soru numarası anıyor mu ("2. soruda")? Numarayı ve sonucu yalnızca bileşen yazar. */
 const NAMES_QUESTION = /\d\.\s*soru/;
+/** Metin yön ya da sonuç söylüyor mu ("sıradaki soruya bak", "ilk soruda takılır", "üç soruyu da geçer")? */
+const NAMES_RESULT = /(?:[iİ]lk|önceki|sıradaki|sonraki|öbür)\s+soru|soru\p{L}*\s+(?:da\s+)?geç|takıl/iu;
 
 /**
  * Sınıflandırma alıştırması. Cevabın kendisi içeriğindir; burada içeriğin kendi içinde çelişmediği,
@@ -370,12 +372,22 @@ function validateClassify(concept: ConceptForValidation, ctx: ValidationContext,
     for (const id of item.stops) if (!ids.includes(id)) errors.push(`${label}.stops: "${id}" ölçütün sorusu değil`);
     const verdicts = new Set(criteria.filter((c) => item.stops.includes(c.id)).map((c) => c.verdict));
     if (verdicts.size > 1) errors.push(`${label}.stops: doğru sayılan sorular farklı hükümler veriyor`);
+    checkUnique(`${label}.laterNo`, item.laterNo, errors);
+    // Sıra şarttır: takılınan sorudan önceki bir "hayır", ilk "hayır"ın kendisi olurdu.
+    const lastStop = Math.max(...item.stops.map((id) => ids.indexOf(id)));
+    for (const id of item.laterNo) {
+      if (item.stops.length === 0 || ids.indexOf(id) <= lastStop) errors.push(`${label}.laterNo: "${id}" takılınan sorudan sonraki bir soru değil`);
+    }
     for (const id of ids) if (!item.reasons[id]) errors.push(`${label}.reasons: "${id}" sorusunun gerekçesi yok`);
     for (const id of Object.keys(item.reasons)) {
       if (!ids.includes(id)) errors.push(`${label}.reasons: "${id}" ölçütün sorusu değil`);
     }
-    for (const [at, text] of [...Object.entries(item.reasons).map(([id, text]) => [`reasons.${id}`, text] as const), ['why', item.why] as const]) {
+    // Başlık, iddia, şemanın anlatımı ve yer adları seçimden önce, gerekçe ise ilk yanlıştan sonra okunur.
+    const { title, claim, alt, places, between, why, reasons } = item;
+    const texts = { title, claim, alt, 'places.0': places[0], 'places.1': places[1], between, why };
+    for (const [at, text = ''] of [...Object.entries(texts), ...Object.entries(reasons).map(([id, reason]) => [`reasons.${id}`, reason])] as [string, string?][]) {
       if (NAMES_QUESTION.test(text)) errors.push(`${label}.${at}: soru numarası yazılamaz (numarayı bileşen yazar)`);
+      else if (NAMES_RESULT.test(text)) errors.push(`${label}.${at}: hangi soruya bakılacağı ya da takılınan yer yazılamaz (sonucu bileşen yazar)`);
     }
     if (!ctx.knownClassifyFigures.has(item.figure)) errors.push(`${label}: "${item.figure}" kayıtlı bir şema değil`);
     if (item.see === concept.canonical_id) errors.push(`${label}: see kavramın kendisini gösteremez`);

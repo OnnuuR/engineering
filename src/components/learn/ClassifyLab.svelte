@@ -11,6 +11,7 @@
     feedbackOf,
     pick,
     readAttempt,
+    replyOf,
     resultOf,
     serialize,
     tally,
@@ -20,7 +21,6 @@
   } from '@/lib/content/classify';
   import { releaseHoldAfterFrames } from '@/lib/layout/hold';
   import { addAskAnswer, addCompletedChallenge, getProgress, updateProgress } from '@/lib/progress';
-  import AnswerMark from './AnswerMark.svelte';
   import ClassifyFigure from './classify-figures/ClassifyFigure.svelte';
   import PredictGate from './PredictGate.svelte';
   import type { PredictConfig } from './types';
@@ -76,7 +76,8 @@
     second: { mark: '', text: 'ikinci seçimde buldun' },
     missed: { mark: '✗', text: 'bilemedin' },
   };
-  const statusOf = (outcome: Outcome) => STATUS[outcome === 'open' ? 'missed' : outcome];
+
+  const pickText = (chosen: boolean, right: boolean) => (!chosen ? 'doğru seçenek' : right ? 'seçimin doğru' : 'seçimin yanlış');
 
   function predictAnswer(id: string): void {
     if (open) return;
@@ -84,15 +85,33 @@
     updateProgress(conceptId, { prediction: id });
   }
 
-  async function choose(id: string): Promise<void> {
+  /**
+   * Seçimden sonra sonucu ekrana getirir. Klavyeyle seçildiyse (`keyboard`) odak düğmededir ve düğme yapışkan
+   * çubukların ya da üstte kalan şemanın altına girmez (WCAG 2.4.11): kaydırma, düğmenin payı bitince durur. Payı
+   * odaklanmanın kullandığı CSS söyler (`scroll-margin-top`, `scroll-padding-top`). Dokunarak seçende sonuç önceliklidir.
+   */
+  function reveal(button: HTMLElement, keyboard: boolean): void {
+    if (!resultEl) return;
+    if (!keyboard) return resultEl.scrollIntoView({ block: 'nearest' });
+    const px = (value: string) => parseFloat(value) || 0;
+    const missing = resultEl.getBoundingClientRect().bottom + px(getComputedStyle(resultEl).scrollMarginBottom) - window.innerHeight;
+    const covered = px(getComputedStyle(button).scrollMarginTop) + px(getComputedStyle(document.documentElement).scrollPaddingTop);
+    const top = Math.min(Math.max(0, missing), button.getBoundingClientRect().top - covered);
+    if (top !== 0) window.scrollBy({ top });
+  }
+
+  async function choose(id: string, event: MouseEvent & { currentTarget: HTMLElement }): Promise<void> {
+    const button = event.currentTarget;
+    // Klavyeyle basılan düğmenin tıklamasında basış sayısı sıfırdır.
+    const keyboard = event.detail === 0;
     const next = pick(criteria, item, attempt, id);
     if (next === attempt) return;
     attempts = attempts.with(index, next);
     addAskAnswer(conceptId, item.id, serialize(next));
     if (next.outcome === 'first') addCompletedChallenge(conceptId, item.id);
-    // Odak düğmede kalır (ekran okuyucu sonucu canlı bölgeden duyar); sonuç ekranın altındaysa görünür olur.
+    // Odak düğmede kalır (ekran okuyucu sonucu canlı bölgeden duyar).
     await tick();
-    resultEl?.scrollIntoView({ block: 'nearest' });
+    reveal(button, keyboard);
   }
 
   async function show(to: number): Promise<void> {
@@ -139,6 +158,9 @@
               {@const chosen = attempt.picks.includes(choice.id)}
               {@const right = answers.includes(choice.id)}
               {@const marked = chosen || (done && right)}
+              <!-- Sorunun cevabı ile seçimin doğruluğu ayrı ayrı ve sözle yazılır: yalnız ✓, "Aynı akış mı?"nın yanında
+                   "evet" diye okunurdu, oysa doğru seçim cevabı "hayır" olan sorudur. -->
+              {@const reply = choice.no && (done || chosen) ? replyOf(item, choice.id) : ''}
               <button
                 type="button"
                 class="option"
@@ -146,11 +168,14 @@
                 class:wrong={marked && !right}
                 aria-pressed={chosen}
                 aria-disabled={done || chosen}
-                onclick={() => choose(choice.id)}
+                onclick={(event) => choose(choice.id, event)}
               >
                 <span class="name">
                   {#if choice.no}<span class="no">{choice.no}</span>{/if}
-                  <span>{choice.title}{#if marked}<AnswerMark correct={right} />{/if}</span>
+                  <span>{choice.title}{#if reply}{' '}<span class="reply">{reply}</span>{/if}</span>
+                  {#if marked}
+                    <span class="pick"><span aria-hidden="true">{right ? '✓' : '✗'}</span>{' '}{pickText(chosen, right)}</span>
+                  {/if}
                 </span>
                 <span class="detail">{choice.detail}</span>
               </button>
@@ -159,10 +184,12 @@
 
           <div class="result" aria-live="polite" bind:this={resultEl}>
             {#if done}
+              <!-- İkinci seçim de yanlışsa onun nedeni de yazılır; birincininki ilk yanlıştan sonra okunmuştu. -->
+              {#if attempt.outcome === 'missed'}<p>{feedbackOf(criteria, item, attempt.picks.at(-1)!)}</p>{/if}
               <p><span class="tag {verdict.tone}">{verdict.label}</span> <strong>{result.headline}</strong></p>
               <p>{result.reason} {item.why}</p>
             {:else if attempt.picks.length > 0}
-              <p>{feedbackOf(item, attempt.picks[0]!)} <strong>Bir hakkın daha var.</strong></p>
+              <p>{feedbackOf(criteria, item, attempt.picks[0]!)} <strong>Bir hakkın daha var.</strong></p>
             {/if}
           </div>
           {#if done && item.see}
@@ -182,7 +209,7 @@
               {@const { outcome } = attempts[n]!}
               {#if outcome !== 'open'}
                 {@const hukum = VERDICTS[verdictOf(criteria, it)]}
-                {@const status = statusOf(outcome)}
+                {@const status = STATUS[outcome]}
                 <li>
                   <button type="button" class="row" aria-current={n === index ? 'true' : undefined} onclick={() => show(n)}>
                     <span>{it.title}</span>
@@ -343,12 +370,35 @@
 
   .name {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
     font-weight: 650;
   }
 
-  .name > :last-child {
+  .name > :not(.no) {
     min-width: 0;
+  }
+
+  /* Dar düğmede başlık numaranın yanında kalır; sığmayan işaret alt satıra iner. */
+  .name > .no + span {
+    max-width: calc(100% - 1.5rem);
+  }
+
+  .reply {
+    color: var(--accent);
+  }
+
+  .pick {
+    margin-inline-start: auto;
+    font-size: 0.92rem;
+  }
+
+  .correct .pick {
+    color: var(--ok);
+  }
+
+  .wrong .pick {
+    color: var(--bad);
   }
 
   .no {
@@ -434,7 +484,7 @@
     @container page (min-width: 18em) {
       .done .figure {
         position: sticky;
-        top: 0.5rem;
+        top: calc(var(--sticky-height, var(--header-sticky)) + 0.5rem);
         z-index: 1;
         box-shadow:
           0 0 0 1px var(--border),

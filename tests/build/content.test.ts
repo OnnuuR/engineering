@@ -257,7 +257,7 @@ const LEDE: Readonly<Record<string, { forbidden: readonly string[]; asks: string
   // Cümle duman çizgisinin ikiye ayrıldığını söyler, firar kenarındaki sonucu kapıya bırakır.
   [KANAT]: { forbidden: ['önce', 'aynı', 'erken', 'buluş', 'birleş', 'kopa', 'kopu', 'üstte', 'altta'], asks: 'firar kenarında ne olur?' },
   // Doğru cevabın ve iki yanlışın sözcükleri; cümle sayfanın sorusunu kurar, ölçütü anmaz.
-  [GUNLUK]: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde haklılar?' },
+  [GUNLUK]: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde bu doğru?' },
 };
 
 describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s', (_file, concept) => {

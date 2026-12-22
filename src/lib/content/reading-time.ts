@@ -327,11 +327,12 @@ export function readingTime({ concept, body, cards, misconceptions }: PageForTim
       fixedMs: 0,
     });
     for (const item of classify.items) {
-      const longestReason = Math.max(0, ...item.stops.map((id) => countWords(item.reasons[id] ?? '')));
+      // Birden çok doğru cevabı olan örnekte hepsinin gerekçesi okunur (`resultOf`).
+      const reasons = item.stops.map((id) => item.reasons[id]);
       core.push({
         id: `classify:${item.id}`,
         label: `Örnek ${item.id}`,
-        words: sumWords([item.title, item.claim, ...item.places, item.between, item.why]) + longestReason,
+        words: sumWords([item.title, item.claim, ...item.places, item.between, item.why, ...reasons]),
         fixedMs: s(READING.classifyItem),
       });
     }

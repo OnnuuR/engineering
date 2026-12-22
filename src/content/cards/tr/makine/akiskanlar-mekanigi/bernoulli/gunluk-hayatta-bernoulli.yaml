@@ -7,7 +7,7 @@ sticky:
     text: "Sayıların tutması nedeni açıklamaz: Bernoulli basıncı verir, akışın neden hızlandığını söylemez."
   - id: s3
     kind: magnitude
-    text: "Daralmış kalp kapağının öncesi ile jetin en dar yeri arasındaki basınç farkı yaklaşık 4v² mmHg'dir: tepe hızı 4 m/s ise 64 mmHg."
+    text: "Daralmış kalp kapağının öncesi ile jetin en dar yeri arasındaki basınç farkı yaklaşık 4v² mmHg'dir (v m/s)."
 flashcards:
   - id: f1
     front: Bir olaya "Bernoulli" demeden önce ne yaparsın?
@@ -20,7 +20,7 @@ flashcards:
     back: "½ρv²'den: 0,5 × 1060 kg/m³ / 133,3 ≈ 3,98. Hız m/s yazılınca fark mmHg çıkar."
   - id: f4
     front: Su aşağı inen bir boruda hızlanıyor. Basıncı kesinlikle düşer mi?
-    back: "Hayır. Sürtünme küçükse denklemde iki terim yarışır: hız terimi basınç hanesinden düşer, iniş terimi (ρgh) ekler. Büyük olan belirler: slogan değil, denklem."
+    back: "Hayır. Sürtünme küçükse p₂ − p₁ = ρgh − ½ρ(v₂² − v₁²). İniş payı (ρgh) büyükse basınç artar."
 quiz:
   - id: q1
     type: choice
@@ -55,5 +55,5 @@ quiz:
       - { id: c, label: "Hiçbir kuvvet: hız kendiliğinden artar" }
     correct: b
     misconception: velocity-causes-low-pressure
-    explanation: "Geride su da aynı düzeyde basınç da yüksektir: net kuvvet suyu ileri iter. Hız tek başına basıncı düşürmez."
+    explanation: "Su yüzeyi geride daha yüksektir; aynı düzeyde basınç da orada büyüktür. Net kuvvet suyu ileri iter."
 selfExplainPrompt: 'Çevrende "Bernoulli yüzünden" denen bir olay seç. Varsa ilk "hayır" hangi soruda?'
