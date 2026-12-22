@@ -73,7 +73,7 @@ it('her yayımlanmış kavramın derlenmiş bir sayfası vardır', () => {
   for (const concept of PAGES) expect(urls, concept.file).toContain(concept.url);
 });
 
-it('dokuz sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve alıştırması vardır', () => {
+it('on sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve alıştırması vardır', () => {
   // Modele bağlı denetimler yalnızca SIM_PAGES'te koşar: bir sayfa `sim` alanını yitirirse ya da şablon
   // simülasyonu çizmezse o denetimler sessizce eksilmez, bu sayım düşer. Yeni sayfa sayıyı bilerek değiştirir.
   const built = distUrls().filter((url) => distPage(url).all('[data-concept-root]').length > 0);

@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "r = 1'de yay kuvveti ile kütlenin ataleti birbirini götürür; kuvveti yalnızca sönümleyici dengeler."
+  - id: s2
+    kind: magnitude
+    text: "r = 1'de M = 1/(2ζ): ζ = 0,1 iken 5, ζ = 0,05 iken 10. Sönüm varken genlik sonsuz olmaz."
+  - id: s3
+    kind: scaling
+    text: "Faz açısı frekansla büyür; r = 1'de sönüm ne olursa olsun 90°, yani çeyrek turdur."
+flashcards:
+  - id: f1
+    front: Doğal frekansında zorlanan bir sistemde genlik oranı kaçtır? Hangi büyüklük belirler?
+    back: "M = 1/(2ζ). Yalnızca sönüm oranı belirler: yay ile atalet birbirini götürür."
+  - id: f2
+    front: Zorlama doğal frekansın çok altındayken ve çok üstündeyken faz açısı kaça yaklaşır?
+    back: "Çok altında 0°'ye (kütle kuvvetle birlikte), çok üstünde 180°'ye (kütle kuvvete zıt)."
+  - id: f3
+    front: Genlik eğrisinin tepesi tam r = 1'de midir?
+    back: "Hayır. Tepe √(1 − 2ζ²) frekans oranındadır, yani 1'in solunda; ζ ≥ 1/√2 ise tepe yoktur."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Sönüm oranı 0,04 olan bir makine ayağı, genliği sabit bir kuvvetle tam doğal frekansında zorlanıyor.
+      Kalıcı rejimdeki genlik, durgun yer değiştirmenin kaç katıdır?
+    options:
+      - { id: a, label: Sonsuz katı }
+      - { id: b, label: "12,5 katı" }
+      - { id: c, label: "25 katı" }
+    correct: b
+    misconception: resonance-is-infinite
+    explanation: "1/(2ζ) = 1/(2 × 0,04) = 12,5. Büyük ama sonludur: sönümün her turda götürdüğü enerji, kuvvetin verdiğine bu genlikte eşitlenir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir parçayı sarsıcıyla zorlayıp frekansı yavaşça artırıyorsun. Sönüm büyük olduğu için genliğin tepesi
+      belirsiz. Doğal frekansı faz ölçümünden nasıl bulursun?
+    options:
+      - { id: a, label: Gecikmenin sıfır olduğu frekans }
+      - { id: b, label: Gecikmenin çeyrek tur olduğu frekans }
+      - { id: c, label: Gecikmenin yarım tur olduğu frekans }
+    correct: b
+    misconception: response-in-phase
+    explanation: "Faz açısı doğal frekansta her sönümde 90°'dir; bu yüzden faz, sönümle yeri kayan tepeden daha güvenilir bir işarettir. Gecikme yalnızca çok yavaş zorlamada sıfıra yaklaşır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir hoparlörün diyaframına genliği sabit bir kuvvet etkiyor. Frekans, doğal frekansın iki katından dört
+      katına çıkarılıyor. Sönüm çok küçükse diyaframın genliği ne olur?
+    options:
+      - { id: a, label: Yaklaşık iki katına çıkar }
+      - { id: b, label: Yaklaşık beşte birine düşer }
+      - { id: c, label: Yaklaşık olarak aynı kalır }
+    correct: b
+    misconception: faster-forcing-bigger
+    explanation: "Küçük sönümde M ≈ 1/|1 − r²|: r = 2'de 1/3, r = 4'te 1/15. Oranları 1/5'tir."
+selfExplainPrompt: Doğal frekansta genliği neden yalnızca sönüm sınırlar? Kendi kelimelerinle yaz.

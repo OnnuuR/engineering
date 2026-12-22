@@ -4,7 +4,7 @@ title: "Mekanik Titreşimler"
 title_en: "Mechanical Vibrations"
 summary: "Doğal frekans, sönüm, rezonans ve titreşim yalıtımı."
 order: 11
-status: planned
+status: active
 requires:
   - makine/dinamik
 highlights:

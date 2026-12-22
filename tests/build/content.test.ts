@@ -53,6 +53,7 @@ const SIFON = 'me.fluid-mechanics.bernoulli.torricelli-and-siphon';
 const EGRI = 'me.fluid-mechanics.bernoulli.normal-pressure-gradient';
 const KANAT = 'me.fluid-mechanics.bernoulli.airfoil-lift';
 const MOHR = 'me.mechanics-of-materials.stress-transformation.mohrs-circle';
+const REZONANS = 'me.vibrations.forced.resonance-and-phase';
 const GUNLUK = 'me.fluid-mechanics.bernoulli.everyday-gallery';
 
 const CONCEPTS = loadConcepts();
@@ -103,7 +104,7 @@ const gridOf = ({ min, max, step }: { min: number; max: number; step: number }):
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 /** Satır sonunda sayısından ayrılmaması gereken birimler (`tieUnits` ile aynı liste). */
-const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
+const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
 const PLAIN_MULTIPLE = /\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u;
 const PLAIN_COMPARISON = /\S [=≈<>≤≥] \d/;
 
@@ -259,6 +260,8 @@ const LEDE: Readonly<Record<string, { forbidden: readonly string[]; asks: string
   [KANAT]: { forbidden: ['önce', 'aynı', 'erken', 'buluş', 'birleş', 'kopa', 'kopu', 'üstte', 'altta'], asks: 'firar kenarında ne olur?' },
   // Kapının sorduğu büyüklük, açı ve değer; cümle yalnızca kareyi döndürmeyi anlatır.
   [MOHR]: { forbidden: ['kayma', '45', '50', 'yarı', 'çekil'], asks: 'tek bir çizimde görebilir misin?' },
+  // Doğru cevabın (küçük genlikle, zıt) ve iki yanlışın sözcükleri; cümle yalnızca itişlerin sıklaştığını söyler.
+  [REZONANS]: { forbidden: ['zıt', 'ters yön', 'küçü', 'büyü', 'birlikte', 'azal', 'genlik'], asks: 'salıncak ne yapar?' },
   // Doğru cevabın ve iki yanlışın sözcükleri; cümle sayfanın sorusunu kurar, ölçütü anmaz.
   [GUNLUK]: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde bu doğru?' },
 };

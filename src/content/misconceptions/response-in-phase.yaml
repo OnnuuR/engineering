@@ -1,0 +1,12 @@
+title: Kütle kuvveti hep aynı anda izler
+claim: >-
+  Kuvvet yukarı doğru en büyükken kütle de en yukarıdadır; hareket kuvveti olduğu gibi izler.
+whyWrong: >-
+  Kuvvet kütlenin yerini değil ivmesini belirler; araya yay ve sönümleyici de girer. Kütle kuvveti
+  yalnızca çok yavaş zorlamada gecikmesiz izler. Frekans arttıkça gecikme büyür.
+correct: >-
+  Yer değiştirme kuvvetin faz açısı kadar gerisindedir. Bu açı frekans oranı ile sönüm oranına bağlıdır ve
+  doğal frekansta her sönümde çeyrek turdur.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations. Harmonik zorlama bölümü."
+    lang: en

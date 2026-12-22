@@ -1,0 +1,19 @@
+canonical_id: me.vibrations.forced
+course: makine/mekanik-titresimler
+title: Zorlanmış Titreşim
+title_en: Forced Vibration
+summary: Dışarıdan harmonik bir kuvvetle ya da tabandan zorlanan tek serbestlik dereceli sistem; rezonans, faz ve iletilebilirlik.
+order: 2
+concepts:
+  - canonical_id: me.vibrations.forced.resonance-and-phase
+    title: Rezonans ve Faz
+    title_en: Resonance and Phase
+    tier: A
+  - canonical_id: me.vibrations.forced.transmissibility
+    title: İletilebilirlik ve Titreşim Yalıtımı
+    title_en: Transmissibility and Vibration Isolation
+    tier: A
+  - canonical_id: me.vibrations.forced.tuned-mass-damper
+    title: Ayarlı Kütle Sönümleyici
+    title_en: Tuned Mass Damper
+    tier: B

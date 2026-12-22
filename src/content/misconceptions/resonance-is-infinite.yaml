@@ -1,0 +1,13 @@
+title: Rezonansta genlik sonsuz olur
+claim: >-
+  Bir sistem doğal frekansında zorlanırsa genliği sonsuza gider.
+whyWrong: >-
+  Sonsuz değer yalnızca hiç sönümü olmayan ideal sistemin formülünde çıkar; orada bile genlik bir anda
+  değil, zamanla doğrusal büyür. Gerçek sistemde her turda bir miktar enerji sönümle kaybolur. Genlik,
+  kaybolan enerji kuvvetin verdiğine eşit olana dek büyür ve orada kalır.
+correct: >-
+  Kalıcı rejimde r = 1'deki genlik, durgun yer değiştirmenin 1/(2ζ) katıdır. Hafif sönümde bu değer büyük,
+  ama sonludur; parça bu genliğe dayanamıyorsa yine de kırılır.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations. Harmonik zorlama bölümü."
+    lang: en

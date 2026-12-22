@@ -1,0 +1,12 @@
+title: Daha sık itersem daha çok sallanır
+claim: >-
+  Aynı büyüklükteki kuvveti ne kadar yüksek frekansla uygularsam titreşim o kadar büyür.
+whyWrong: >-
+  Genlik frekansla sürekli artmaz. Hafif sönümlü sistemde doğal frekansın yakınında bir tepeden geçer. Ondan
+  sonra kuvvet, kütle çok yol alamadan yön değiştirir.
+correct: >-
+  Genliği frekansın kendisi değil, doğal frekansa oranı belirler. Kuvvetin büyüklüğü frekansla değişmiyorsa
+  tepenin üstünde frekans arttıkça genlik düşer.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations. Harmonik zorlama bölümü."
+    lang: en
