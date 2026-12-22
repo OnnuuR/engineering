@@ -1,5 +1,5 @@
 import { expect, MOBIL, test, type Page } from './support/test';
-import { BERNOULLI, CONCEPTS } from './support/concepts';
+import { BERNOULLI, PAGES } from './support/concepts';
 
 /**
  * Kurulu uygulamanın (PWA, Android paketi) çevrim dışı davranışı: manifestin
@@ -44,7 +44,7 @@ test('sorgu dizgisi ve eğik çizgisiz adres ön-önbellekteki sayfayı gizlemez
   await context.setOffline(true);
   await page.goto('/tekrar/?kaynak=kisayol');
   await expect(heading(page)).toHaveText('Tekrar');
-  for (const concept of CONCEPTS) {
+  for (const concept of PAGES) {
     await page.goto(`${concept.url}?ref=paylasim#formul`);
     await expect(heading(page)).toHaveText(concept.title);
   }
@@ -97,7 +97,7 @@ test('ön-önbellekteki her sayfa çevrim dışı açılır ve yazı tiplerini a
     }
     return urls;
   });
-  for (const concept of CONCEPTS) expect(pages).toContain(concept.url);
+  for (const concept of PAGES) expect(pages).toContain(concept.url);
 
   await context.setOffline(true);
   const loaded = new Set<string>();

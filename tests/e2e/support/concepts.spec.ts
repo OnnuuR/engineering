@@ -1,21 +1,21 @@
 import { expect, test } from './test';
-import { cardKeysOf, CONCEPTS, islandsSettled, quizOf } from './concepts';
+import { cardKeysOf, caseOf, finishCases, islandsSettled, PAGES, predictOn, quizOf } from './concepts';
 import { openDoors } from './doors';
 
 /**
- * Fikstürlerin kendi güvencesi. Her kavram sayfasında geçerli olması gereken testler `CONCEPTS`
- * üzerinde döner: liste boşalırsa ya da bir fikstür sayfasından koparsa o testler neyi kaçırdığını
+ * Fikstürlerin kendi güvencesi. Her kavram sayfasında geçerli olması gereken testler `PAGES` ve
+ * `CONCEPTS` üzerinde döner: liste boşalırsa ya da bir fikstür sayfasından koparsa o testler neyi kaçırdığını
  * göstermeden geçer. Burada her fikstürün, derlenmiş sayfasını gerçekten tarif ettiği sınanır.
  */
 test('fikstür listesi boş değildir ve her kavramı bir kez içerir', () => {
-  expect(CONCEPTS.length).toBeGreaterThan(0);
+  expect(PAGES.length).toBeGreaterThan(0);
   for (const field of ['key', 'url', 'id'] as const) {
-    const values = CONCEPTS.map((concept) => concept[field]);
+    const values = PAGES.map((concept) => concept[field]);
     expect(new Set(values).size, field).toBe(values.length);
   }
 });
 
-for (const concept of CONCEPTS) {
+for (const concept of PAGES) {
   test(`${concept.key}: fikstür derlenmiş sayfayı tarif eder`, async ({ page }) => {
     await page.goto(concept.url);
     await expect(page.locator('main h1')).toHaveText(concept.title);
@@ -26,19 +26,35 @@ for (const concept of CONCEPTS) {
     await expect(gate.getByRole('button', { name: concept.gate.correct, exact: true })).toBeVisible();
     await expect(gate.getByRole('button', { name: concept.gate.wrong, exact: true })).toBeVisible();
 
-    // Kilitli simülasyon erişilebilirlik ağacında yoktur; kaydırıcılar etiketlerinden okunur.
     await islandsSettled(page);
-    const labels = await page.locator('.controls .field:has(input[type="range"]) label').allInnerTexts();
-    for (const name of concept.sliders) expect(labels.some((label) => name.test(label)), String(name)).toBe(true);
+    if ('classify' in concept) {
+      // Kilitli alıştırma erişilebilirlik ağacında yoktur; kapı cevaplanınca baştan sona klavyeyle biter.
+      await expect(caseOf(page).getByRole('group')).toHaveCount(0);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await predictOn(page, concept);
+      await finishCases(page, concept, [0]);
+      // Yenilemede kayıt geri okunur: cevaplar, sayaç ve açık kapı yerindedir.
+      const rows = page.getByRole('list', { name: 'Biten örnekler' }).getByRole('listitem');
+      await expect(rows).toHaveCount(concept.classify.length);
+      const finished = await rows.allInnerTexts();
+      await page.reload();
+      await expect(rows).toHaveCount(concept.classify.length);
+      expect(await rows.allInnerTexts()).toEqual(finished);
+    } else {
+      // Kilitli simülasyon erişilebilirlik ağacında yoktur; kaydırıcılar etiketlerinden okunur.
+      const labels = await page.locator('.controls .field:has(input[type="range"]) label').allInnerTexts();
+      for (const name of concept.sliders) expect(labels.some((label) => name.test(label)), String(name)).toBe(true);
 
-    // Lejant çizimin hangi yoldan geçtiğini gösterir (sayfa düzeyindeki seçenek görünüme ulaştı mı).
-    const legend = (await page.locator('.lab [data-sim-key] > li').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim());
-    expect(legend).toHaveLength(concept.legend.length);
-    concept.legend.forEach((item, i) => expect(legend[i], String(item)).toMatch(item));
-    // Tablonun son satırının adı da seçeneğe bağlıdır (üç basınç sayfasında durma basıncı).
-    await expect(page.locator('.lab table').first().locator('tr').last().locator('th').first()).toHaveText(concept.tableEnd);
+      // Lejant çizimin hangi yoldan geçtiğini gösterir (sayfa düzeyindeki seçenek görünüme ulaştı mı).
+      const legend = (await page.locator('.lab [data-sim-key] > li').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim());
+      expect(legend).toHaveLength(concept.legend.length);
+      concept.legend.forEach((item, i) => expect(legend[i], String(item)).toMatch(item));
+      // Tablonun son satırının adı da seçeneğe bağlıdır (üç basınç sayfasında durma basıncı).
+      await expect(page.locator('.lab table').first().locator('tr').last().locator('th').first()).toHaveText(concept.tableEnd);
 
-    await expect(page.locator(`[data-live="${concept.liveProbe}"]`).first()).toBeVisible();
+      await expect(page.locator(`[data-live="${concept.liveProbe}"]`).first()).toBeVisible();
+    }
+
     await expect(quizOf(page).locator('.items > li')).toHaveCount(concept.quiz.total);
     await openDoors(page);
     await expect(page.locator('.faded ol > li')).toHaveCount(concept.fadedFields);

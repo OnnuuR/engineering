@@ -3,7 +3,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, MOBIL, test, type Page } from './support/test';
-import { CONCEPTS, FIXTURES, slider, submit, TEMPLATE_FIXTURE, type ConceptFixture } from './support/concepts';
+import {
+  answerCase,
+  FIXTURES,
+  finishCases,
+  PAGES as CONCEPT_PAGES,
+  predictOn,
+  slider,
+  submit,
+  TEMPLATE_FIXTURE,
+  type PageFixture,
+} from './support/concepts';
 import { DOOR, openDoors } from './support/doors';
 
 /**
@@ -40,8 +50,10 @@ function builtPages(): { path: string; interactive: boolean }[] {
 
 const PAGES = builtPages();
 /** Durumları aşağıda tek tek taranan etkileşimli sayfalar. */
-const SCANNED_BY_STATE = [...CONCEPTS.map((concept) => concept.url), REVIEW];
+const SCANNED_BY_STATE = [...CONCEPT_PAGES.map((concept) => concept.url), REVIEW];
 
+/** Laboratuvar çizildi: simülasyonun tuvali ya da simülasyonsuz sayfada alıştırmanın örneği. */
+const DRAWN = '.lab :is(canvas, [data-case])';
 const quizItems = (page: Page) => page.locator('.quiz .items > li');
 const fadedFields = (page: Page) => page.locator('.faded ol > li');
 
@@ -70,7 +82,7 @@ async function violations(page: Page): Promise<string[]> {
  * dek beklenmezse kapalı mı açık mı tarandıkları zamanlamaya kalırdı.
  */
 async function conceptReady(page: Page): Promise<void> {
-  await expect(page.locator('.lab canvas')).toBeAttached();
+  await expect(page.locator(DRAWN)).toBeAttached();
   await expect(page.locator('.quiz')).toBeVisible();
   await openDoors(page);
   await page.locator('.faded').scrollIntoViewIfNeeded();
@@ -78,9 +90,16 @@ async function conceptReady(page: Page): Promise<void> {
 }
 
 /** Tahmin kapısını geçer ve gösterinin bittiği durumu bekler. */
-async function openGate(page: Page, concept: ConceptFixture, prediction = concept.gate.correct): Promise<void> {
+async function openGate(page: Page, concept: PageFixture, prediction = concept.gate.correct): Promise<void> {
   await page.goto(concept.url);
   await conceptReady(page);
+  if ('classify' in concept) {
+    await predictOn(page, concept, prediction);
+    await expect(page.locator('.gate.answered')).toBeVisible();
+    // Tarama belirli bir konumdan yapılır (`answerTheRest`teki gerekçe).
+    await page.locator('[data-case]').evaluate((example) => example.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    return;
+  }
   // Kilitliyken simülasyon erişilebilirlik ağacında yoktur; kaydırıcı CSS ile okunur.
   const initial = await page.locator('.controls input[type="range"]').first().inputValue();
   await page.locator('.gate').getByRole('button', { name: prediction, exact: true }).click();
@@ -163,7 +182,7 @@ async function answerTheRest(page: Page): Promise<void> {
 }
 
 /** Kavramın kartlarını quiz üzerinden tekrar kuyruğuna ekler. */
-async function enroll(page: Page, concept: ConceptFixture): Promise<void> {
+async function enroll(page: Page, concept: PageFixture): Promise<void> {
   await openGate(page, concept);
   await finishQuiz(page, concept.quiz.numeric);
   const button = page.locator('.quiz .enroll button');
@@ -244,16 +263,16 @@ test.describe('statik sayfalar', () => {
  * Şablonun durumları (formül vurgusu, "Sıra sende", quiz ara durumu, kart ekleme) içerikten
  * bağımsızdır; aşağıda TEMPLATE_FIXTURE'da yürünür.
  */
-for (const concept of CONCEPTS) {
-  const tag = FIXTURES.includes(concept) ? [MOBIL] : [];
+for (const concept of CONCEPT_PAGES) {
+  const tag = FIXTURES.some((fixture) => fixture === concept) ? [MOBIL] : [];
   test.describe(`kavram sayfası: ${concept.key}`, { tag }, () => {
-    test('kapılar, yanlış tahmin, simülasyonun uç durumları, görev ipucu ve biten quiz ihlalsizdir', async ({ page }) => {
+    test('kapılar, yanlış tahmin, laboratuvarın durumları, görev ipucu ve biten quiz ihlalsizdir', async ({ page }) => {
       test.setTimeout(120_000);
       const { found, scan } = collector(page);
 
       await page.goto(concept.url);
       // Öğrencinin ilk gördüğü sayfa: kapılar kapalı, yalnızca özetleri (başlık ve tanıtım satırı) taranır.
-      await expect(page.locator('.lab canvas')).toBeAttached();
+      await expect(page.locator(DRAWN)).toBeAttached();
       await expect(page.locator('.quiz')).toBeVisible();
       await expect(page.locator(`${DOOR}[open]`)).toHaveCount(0);
       await scan('kapılar kapalı');
@@ -268,27 +287,39 @@ for (const concept of CONCEPTS) {
       await expect(page.locator('.gate .option.correct')).toHaveCount(1);
       await scan('yanlış tahminden sonra');
 
-      // Simülasyona özgü durumlar: uyarıların açıldığı uçlar. Her biri yeniden yüklenen sayfada.
-      for (const state of concept.states) {
+      if ('classify' in concept) {
         await forgetProgress(page);
         await openGate(page, concept);
-        await state.reach(page);
-        await scan(state.name);
-      }
+        await scan('alıştırma açık');
+        await answerCase(page, concept.classify[0]!, true);
+        await scan('iki hakkı da yanlış kullanılmış örnek');
+        await forgetProgress(page);
+        await openGate(page, concept);
+        await finishCases(page, concept, [0]);
+        await scan('bitmiş alıştırma');
+      } else {
+        // Simülasyona özgü durumlar: uyarıların açıldığı uçlar. Her biri yeniden yüklenen sayfada.
+        for (const state of concept.states) {
+          await forgetProgress(page);
+          await openGate(page, concept);
+          await state.reach(page);
+          await scan(state.name);
+        }
 
-      await forgetProgress(page);
-      await openGate(page, concept);
-      const ask = page.locator('.challenges .ask').first();
-      if (concept.taskAsk) {
-        await ask.locator('.chip').first().click();
-        await expect(ask.locator('.chip').first()).toHaveAttribute('aria-pressed', 'true');
-        await expect(ask.locator('.ask-feedback')).not.toBeEmpty();
+        await forgetProgress(page);
+        await openGate(page, concept);
+        const ask = page.locator('.challenges .ask').first();
+        if (concept.taskAsk) {
+          await ask.locator('.chip').first().click();
+          await expect(ask.locator('.chip').first()).toHaveAttribute('aria-pressed', 'true');
+          await expect(ask.locator('.ask-feedback')).not.toBeEmpty();
+        }
+        const hint = page.locator('.challenges .hint-toggle').first();
+        await hint.click();
+        await expect(hint).toHaveAttribute('aria-expanded', 'true');
+        if (!concept.taskAsk) await expect(page.locator('.challenges .ask')).toHaveCount(0);
+        await scan(concept.taskAsk ? 'görev sorusu cevaplanmış ve ipucu açıkken' : 'ipucu açıkken');
       }
-      const hint = page.locator('.challenges .hint-toggle').first();
-      await hint.click();
-      await expect(hint).toHaveAttribute('aria-expanded', 'true');
-      if (!concept.taskAsk) await expect(page.locator('.challenges .ask')).toHaveCount(0);
-      await scan(concept.taskAsk ? 'görev sorusu cevaplanmış ve ipucu açıkken' : 'ipucu açıkken');
 
       await forgetProgress(page);
       await openGate(page, concept);

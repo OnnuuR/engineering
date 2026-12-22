@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { answerQuizWrongOf, CONCEPTS, predictOn, TEMPLATE_FIXTURE } from './support/concepts';
+import { answerQuizWrongOf, finishCases, PAGES, predictOn, TEMPLATE_FIXTURE } from './support/concepts';
 import { openDoors } from './support/doors';
 import { applyWideText } from './support/wide-text';
 
@@ -9,7 +9,7 @@ import { applyWideText } from './support/wide-text';
  */
 /**
  * Kabuk sayfaları, sayfa türü başına bir: ana sayfa, katalog, ders, konu (TEMPLATE_FIXTURE'ınki),
- * tekrar, çevrim dışı, 404. Kavram sayfaları aşağıdaki "simülasyon açıkken" testinde ve
+ * tekrar, çevrim dışı, 404. Kavram sayfaları aşağıdaki "laboratuvar açıkken" testinde ve
  * layout-robustness'in %200 yazı testinde sınanır.
  */
 const SHELL_PAGES = [
@@ -78,11 +78,13 @@ test.describe('kabuk sayfası: 320 px, yazı %200, metin aralığı geniş', () 
 test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const concept of CONCEPTS) {
-    test(`${concept.key}: kavram sayfası, simülasyon açıkken de yana taşmaz`, async ({ page }) => {
+  for (const concept of PAGES) {
+    test(`${concept.key}: kavram sayfası, laboratuvar açıkken de yana taşmaz`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(concept.url);
       await predictOn(page, concept);
+      // Bitmiş alıştırma: en uzun sonuç metni ve örnek listesi de ölçülür.
+      if ('classify' in concept) await finishCases(page, concept, [0]);
       await openDoors(page);
       await applyWideText(page);
       expect(await overflowingText(page)).toEqual([]);

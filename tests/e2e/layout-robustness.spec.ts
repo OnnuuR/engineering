@@ -1,12 +1,16 @@
 import { expect, test, type Page } from './support/test';
 import { RESERVE_TOLERANCE, RESERVE_WIDTHS } from '@/lib/layout/reserve-ladder';
 import {
+  activate,
+  answerCase,
   answerQuizWrongOf,
   BERNOULLI,
-  CONCEPTS,
+  caseOf,
+  finishCases,
   FIXTURES,
   islandsSettled,
   openAdvanced,
+  PAGES,
   predictOn,
   seedStorage,
   slider,
@@ -174,7 +178,7 @@ test.describe('yapışkan çubuklar', () => {
     { width: 1280, height: 800 },
     { width: 1024, height: 768 },
   ]) {
-    for (const concept of CONCEPTS) {
+    for (const concept of PAGES) {
       test(`${concept.key}: ${width}x${height}: klavyeyle tezgâhtaki her kontrole geçince çizim gereğinden fazla örtülmez`, async ({
         page,
       }) => {
@@ -185,15 +189,23 @@ test.describe('yapışkan çubuklar', () => {
         await page.goto(concept.url);
         await islandsSettled(page);
         await predictOn(page, concept);
-        if (concept.advanced) await openAdvanced(page);
-        else await expect(page.locator('.controls details')).toHaveCount(0);
-        await page.locator('[data-sim-stage]').scrollIntoViewIfNeeded();
-        await page.clock.runFor(2000);
-        await expect(page.locator('.toolbar .status')).toHaveText(/görev seni bekliyor/);
+        if ('classify' in concept) {
+          // İkinci örneğin bitmiş hâli bütün kontrolleri taşır: seçenekler, kaynak sayfa, sıradaki örnek, biten örnekler.
+          await answerCase(page, concept.classify[0]!);
+          await activate(page, caseOf(page).getByRole('button', { name: 'Sıradaki örnek' }));
+          await answerCase(page, concept.classify[1]!);
+        } else {
+          if (concept.advanced) await openAdvanced(page);
+          else await expect(page.locator('.controls details')).toHaveCount(0);
+          await page.locator('[data-sim-stage]').scrollIntoViewIfNeeded();
+          await page.clock.runFor(2000);
+          await expect(page.locator('.toolbar .status')).toHaveText(/görev seni bekliyor/);
+        }
+        const [bench, drawing] = 'classify' in concept ? ['.lab .bench', '[data-case] .figure'] : ['[data-sim-bench]', '[data-sim-stage]'];
 
         /** Sekme sırasındaki kontroller; bir radyo grubundan yalnızca seçili olan. */
         const order = 'a[href], button, input, select, summary, textarea';
-        const controls = await page.locator(`[data-sim-bench] :is(${order})`).evaluateAll((elements) =>
+        const controls = await page.locator(`${bench} :is(${order})`).evaluateAll((elements) =>
           elements
             .filter((element) => {
               const control = element as HTMLInputElement;
@@ -204,7 +216,7 @@ test.describe('yapışkan çubuklar', () => {
               return (element.textContent?.trim() || (element as HTMLInputElement).type).slice(0, 30);
             }),
         );
-        expect(controls.length).toBeGreaterThan(concept.sliders.length + 4);
+        expect(controls.length).toBeGreaterThan('classify' in concept ? 7 : concept.sliders.length + 4);
         const stops = page.locator('[data-test-stop]');
 
         for (let index = 0; index < controls.length; index++) {
@@ -227,8 +239,8 @@ test.describe('yapışkan çubuklar', () => {
             );
             await page.keyboard.press(backwards ? 'Shift+Tab' : 'Tab');
             await expect(stops.nth(index), where).toBeFocused();
-            const seen = await stops.nth(index).evaluate((control) => {
-              const stage = (document.querySelector('[data-sim-stage]') as Element).getBoundingClientRect();
+            const seen = await stops.nth(index).evaluate((control, selector) => {
+              const stage = (document.querySelector(selector) as Element).getBoundingClientRect();
               const box = (control.closest('label') ?? control).getBoundingClientRect();
               const bars = Math.max(
                 0,
@@ -244,10 +256,13 @@ test.describe('yapışkan çubuklar', () => {
                 // Kontrolün üstü çubukların altında kalmaz; odak çerçevesi (3 px + 2 px) da sayılır.
                 top: box.top - 5 - bars,
                 below: window.innerHeight - box.bottom,
+                // "Biten örnekler" satırları alıştırmanın altında bir listedir: çizimi değiştirmez, başka örneğe götürür.
+                elsewhere: control.closest('.results') !== null,
               };
-            });
+            }, drawing);
             expect(seen.top, `${where}: kontrolün üstü çubukların altında`).toBeGreaterThanOrEqual(0);
             expect(seen.below, `${where}: kontrol ekranın altında`).toBeGreaterThanOrEqual(0);
+            if (seen.elsewhere) continue;
             if (seen.fits) expect(seen.covered, `${where}: çizimin örtülen kısmı (px)`).toBe(0);
             else expect(seen.below, `${where}: kontrol ekranın altına oturmadı (px)`).toBeLessThanOrEqual(20);
           }
@@ -473,7 +488,7 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
   // çizimin altındaki satırdan taşıyordu; hazır ayarlar, görev ve quiz seçenekleri sözcük içinden
   // bölünüyordu. Her durumda iki koşul birlikte sınanır; sayfa bir kez açılır.
   for (const width of [320, 360]) {
-    for (const concept of CONCEPTS) {
+    for (const concept of PAGES) {
       test(`${concept.key}: ${width} px, yazı %200: sayfa yana taşmaz, düğme yazısı sözcük içinden bölünmez`, async ({ page }) => {
         await page.setViewportSize({ width, height: 740 });
         // Dönen öğrenci: önceki ziyaretin quiz sonucu kayıtlıdır ve "Son denemen: N / N doğru." satırı
@@ -500,29 +515,35 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
         expect(cards).toHaveLength(total);
         for (const right of cards) expect(right).toBeLessThanOrEqual(column + 0.5);
 
-        // Kapı cevaplandı: görev soruları açık, "Gelişmiş" altındaki seçimler de görünür.
         await predictOn(page, concept);
-        if (concept.advanced) await openAdvanced(page);
-        else await expect(page.locator('.controls details')).toHaveCount(0);
-        await expectReadable('kapı cevaplandı, görev soruları');
+        if ('classify' in concept) {
+          await expectReadable('kapı cevaplandı, alıştırma');
+          await finishCases(page, concept, [0]);
+          await expectReadable('biten alıştırma');
+        } else {
+          // Kapı cevaplandı: görev soruları açık, "Gelişmiş" altındaki seçimler de görünür.
+          if (concept.advanced) await openAdvanced(page);
+          else await expect(page.locator('.controls details')).toHaveCount(0);
+          await expectReadable('kapı cevaplandı, görev soruları');
 
-        // Hareket azaltılmamışken sürekli hareketi olan görünüm duraklatma düğmesini de çizer; öğrenci
-        // kaydırıcıya dokununca satırda görev yazar.
-        await page.emulateMedia({ reducedMotion: 'no-preference' });
-        await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
-        await slider(page, concept).fill(concept.demo.value);
-        // Satır göreve götüren bir düğmedir; adı eylemini de söyler.
-        await expect(page.locator('.toolbar .status')).toHaveAccessibleName(/^Görev \d\/\d: .+, (göreve|soruya) git$/);
-        await expectReadable('çizimin altındaki satır');
-        await page.emulateMedia({ reducedMotion: 'reduce' });
+          // Hareket azaltılmamışken sürekli hareketi olan görünüm duraklatma düğmesini de çizer; öğrenci
+          // kaydırıcıya dokununca satırda görev yazar.
+          await page.emulateMedia({ reducedMotion: 'no-preference' });
+          await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+          await slider(page, concept).fill(concept.demo.value);
+          // Satır göreve götüren bir düğmedir; adı eylemini de söyler.
+          await expect(page.locator('.toolbar .status')).toHaveAccessibleName(/^Görev \d\/\d: .+, (göreve|soruya) git$/);
+          await expectReadable('çizimin altındaki satır');
+          await page.emulateMedia({ reducedMotion: 'reduce' });
 
-        // Simülasyonun uç durumları: en uzun uyarılar ve tablodaki gizli metinler.
-        for (const state of concept.states) {
-          await state.reach(page);
-          await expectNoSidewaysScroll(page, state.name);
+          // Simülasyonun uç durumları: en uzun uyarılar ve tablodaki gizli metinler.
+          for (const state of concept.states) {
+            await state.reach(page);
+            await expectNoSidewaysScroll(page, state.name);
+          }
+          await page.getByRole('button', { name: 'Sıfırla', exact: true }).click();
+          await slider(page, concept).fill(concept.demo.value);
         }
-        await page.getByRole('button', { name: 'Sıfırla', exact: true }).click();
-        await slider(page, concept).fill(concept.demo.value);
 
         // "Sıra sende": yanlış bir alan, açık bir ipucu.
         const faded = page.locator('.faded');
@@ -741,14 +762,14 @@ test.describe('adalar için ayrılan yer', () => {
   // yolu hiç çalışmaz. Her yüklemeden önce ilerleme silinir: her genişlik ilk ziyareti ölçer.
   test.use({ serviceWorkers: 'block' });
 
-  for (const concept of CONCEPTS) {
+  for (const concept of PAGES) {
     test(`${concept.key}: her kademe genişliğinde yedek içerik, canlanan adanın kaplayacağı yüksekliği ayırır`, async ({
       page,
     }) => {
       test.setTimeout(90_000);
       // Ada betikleri bekletilir: önce yedek içerik ölçülür.
       let held = Promise.withResolvers<void>();
-      await page.route(/\/_astro\/(ConceptLab|Quiz)\.[^/]+\.js$/, async (route) => {
+      await page.route(/\/_astro\/(ConceptLab|ClassifyLab|Quiz)\.[^/]+\.js$/, async (route) => {
         await held.promise;
         await route.continue();
       });

@@ -4,8 +4,9 @@ import { canvas, recordCanvas, recordedFrame } from './canvas';
 /**
  * Kavram sayfalarını süren testlerin ortak katmanı. Bir sayfanın testlerce bilinmesi gereken
  * yanları (adresi, kapının cevapları, kaydırıcı adları, quizin çözümü…) tek bir `ConceptFixture`
- * içinde durur. Her kavram sayfasında geçerli olması gereken testler `CONCEPTS` üzerinde döner:
- * yeni bir sayfa buraya yazılınca o testlerin hepsi ona da koşar, spec dosyaları değişmez.
+ * içinde durur. Her kavram sayfasında geçerli olması gereken testler `PAGES` üzerinde döner,
+ * simülasyonu sınayanlar `CONCEPTS` üzerinde: yeni bir sayfa buraya yazılınca o testlerin hepsi ona
+ * da koşar, spec dosyaları değişmez. Simülasyonsuz sayfanın fikstürü `ClassifyFixture`tır.
  *
  * Sayfaya özgü olmayan yardımcılar da buradadır; `support/concept.ts` hepsini Bernoulli sayfasına
  * bağlanmış adlarıyla yeniden dışa açar.
@@ -114,11 +115,12 @@ export const quizOf = (page: Page): Locator => page.locator('.quiz');
 export const quizItem = (page: Page, no: number): Locator => quizOf(page).locator('.items > li').nth(no - 1);
 
 /**
- * Adalar yerleşti: laboratuvarın çizim alanı ve quiz sayfada. Yerleşim ölçen testler bunu bekler.
- * Görünüm sözleşmesinin zorunlu kıldığı `data-sim-stage`i bekler; çizimin tuval olması gerekmez.
+ * Adalar yerleşti: laboratuvarın çizim alanı (simülasyonsuz sayfada alıştırmanın örneği) ve quiz sayfada.
+ * Yerleşim ölçen testler bunu bekler. Görünüm sözleşmesinin zorunlu kıldığı `data-sim-stage`i bekler;
+ * çizimin tuval olması gerekmez.
  */
 export async function islandsSettled(page: Page): Promise<void> {
-  await expect(page.locator('.lab [data-sim-stage]')).toBeAttached();
+  await expect(page.locator('.lab :is([data-sim-stage], [data-case])')).toBeAttached();
   await expect(quizOf(page)).toBeVisible();
 }
 
@@ -181,10 +183,59 @@ export function slider(page: Page, concept: ConceptFixture, index = 0): Locator 
   return page.getByRole('slider', { name });
 }
 
-/** Açık sayfada tahmin kapısını cevaplar ve simülasyonun açılmasını bekler. */
-export async function predictOn(page: Page, concept: ConceptFixture, answer = concept.gate.correct): Promise<void> {
+/** Açık sayfada tahmin kapısını cevaplar ve simülasyonun (ya da alıştırmanın) açılmasını bekler. */
+export async function predictOn(page: Page, concept: PageFixture, answer = concept.gate.correct): Promise<void> {
   await page.getByRole('button', { name: answer, exact: true }).click();
-  await expect(slider(page, concept)).toBeEnabled();
+  if ('classify' in concept) await expect(caseOf(page).getByRole('group')).toBeVisible();
+  else await expect(slider(page, concept)).toBeEnabled();
+}
+
+/** Sınıflandırma alıştırmasında ekrandaki örnek. */
+export const caseOf = (page: Page): Locator => page.locator('.lab [data-case]');
+
+/** Hiçbir soruda takılmayan örneğin cevabı; öbür örneklerde yanlış seçimdir. */
+export const PASSES_NAME = 'Hiçbirinde takılmıyor';
+
+/**
+ * Ekrandaki örneği cevaplar. `wrong`: iki hakkı da yanlış kullanır; ilkinden sonra örnek açık kalır.
+ */
+export async function answerCase(page: Page, example: ClassifyFixture['classify'][number], wrong = false): Promise<void> {
+  const now = caseOf(page);
+  await expect(now.getByRole('heading')).toHaveText(example.title);
+  // Düğmenin adı koşulu da taşır (görünen yazı adın içindedir); seçenek adının başıyla bulunur.
+  const option = (name: string) => now.getByRole('group').getByRole('button').and(page.locator('.option').filter({ hasText: name }));
+  if (wrong) {
+    const names = ['1 Aynı akış mı?', '2 Enerjisi aynı mı?', '3 Hızın nedeni belli mi?', PASSES_NAME].filter((name) => !example.answers.includes(name));
+    await activate(page, option(names[0]!));
+    await expect(now).toHaveAttribute('data-outcome', 'open');
+    await expect(now.locator('.result')).toContainText('Bir hakkın daha var.');
+    await activate(page, option(names[1]!));
+  } else {
+    await activate(page, option(example.answers[0]));
+  }
+  await expect(now).toHaveAttribute('data-outcome', wrong ? 'missed' : 'first');
+  await expect(now.locator('.result .tag')).toHaveText(example.verdict);
+  // Hükümden sonra doğru sayılan her seçenek işaretlenir, öğrenci hangisini seçmiş olursa olsun.
+  const right = now.locator('.option.correct');
+  await expect(right).toHaveCount(example.answers.length);
+  await expect(right).toContainText([...example.answers]);
+}
+
+/**
+ * Alıştırmayı baştan sona klavyeyle bitirir. `wrong` sıradaki örneklerde iki hak da yanlış kullanılır. Her geçişte
+ * odak yeni örneğin başlığındadır: klavye kullanan öğrenci sayfanın başına düşmez.
+ */
+export async function finishCases(page: Page, concept: ClassifyFixture, wrong: readonly number[] = []): Promise<void> {
+  for (const [index, example] of concept.classify.entries()) {
+    if (index > 0) {
+      await activate(page, caseOf(page).getByRole('button', { name: 'Sıradaki örnek' }));
+      await expect(caseOf(page).getByRole('heading')).toBeFocused();
+    }
+    await answerCase(page, example, wrong.includes(index));
+  }
+  await expect(caseOf(page).getByRole('button', { name: 'Sıradaki örnek' })).toHaveCount(0);
+  const { length } = concept.classify;
+  await expect(page.locator('.lab [data-tally]')).toHaveText(`İlk seçimde bildiğin: ${length - wrong.length} / ${length}. Biten örnek: ${length}.`);
 }
 
 /** Kavram sayfasını açar ve tahmin kapısını geçer. Gösterinin oynamasını beklemez. */
@@ -219,7 +270,7 @@ export async function finishQuizOf(page: Page, concept: ConceptFixture): Promise
 }
 
 /** Yanılgıya bağlı seçmeli maddeleri yanlış cevaplar: her birinin altında "Yaygın yanılgı: …" etiketi çıkar. */
-export async function answerQuizWrongOf(page: Page, concept: ConceptFixture): Promise<void> {
+export async function answerQuizWrongOf(page: Page, concept: PageFixture): Promise<void> {
   const quiz = quizOf(page);
   await quiz.scrollIntoViewIfNeeded();
   for (const name of concept.quiz.wrong) await quiz.getByRole('button', { name }).click();
@@ -1071,10 +1122,10 @@ export const GUNLUK: ClassifyFixture = {
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: /^2\sm\/s/ }).click();
-      await quiz.getByRole('button', { name: /^Eksik/ }).click();
+      await quiz.getByRole('button', { name: /^Hayır: tepki/ }).click();
       await quiz.getByRole('button', { name: /^Boğazdan önce/ }).click();
     },
-    wrong: [/^9,2/, /^Yanlış: Newton/, /^Düşük basınç/],
+    wrong: [/^9,2/, /^Hayır: taşıma/, /^Düşük basınç/],
   },
   flashcards: 4,
   fadedFields: 1,
@@ -1092,8 +1143,8 @@ export const PAGES: readonly [PageFixture, ...PageFixture[]] = [...CONCEPTS, GUN
  * Şablon katmanını süren testlerin dondurulmuş fikstürleri. Yeni bir kavram sayfası bu listeye
  * girmez: şablonun her dalı bu iki sayfadan birinde yürür. Yalnızca Hidrostatik'te kapı figürü ve
  * cümle uzunluğunda kapı seçenekleri, yalnızca Bernoulli'de geçerlilik işaretleri ve Derinleş
- * içindeki formüller vardır. Şablona yalnızca yeni bir sayfanın aldığı bir dal eklenirse o sayfa
- * buraya fikstür olarak yazılır. Girdisi sayfanın kendi içeriği olan testler `CONCEPTS` üzerinde döner.
+ * içindeki formüller vardır. Tek istisna simülasyonsuz daldır (`GUNLUK`): onu, `PAGES` üzerinde dönen
+ * testler yürütür. Girdisi sayfanın kendi içeriği olan testler `PAGES` ve `CONCEPTS` üzerinde döner.
  */
 export const FIXTURES: readonly [ConceptFixture, ...ConceptFixture[]] = Object.freeze([HIDROSTATIK, BERNOULLI] as const);
 
