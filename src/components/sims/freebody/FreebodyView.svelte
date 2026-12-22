@@ -36,7 +36,7 @@
   const fault = $derived(dropped ? faultOf(p) : null);
   const named = $derived(fault !== null && (seen[fault] ?? 0) > 1);
   const verdict = $derived(dropped ? verdictOf(p, named) : null);
-  const wrongSite = $derived(fault !== null && named ? FAULTS[fault].site : null);
+  const wrongSites = $derived(fault !== null && named ? [FAULTS[fault].site, FAULTS[fault].also] : []);
   const active = $derived(SITES.find((entry) => entry.id === site)!);
   const rows = $derived(readoutRows(p));
   const label = $derived(stageLabel(p, locked));
@@ -141,7 +141,7 @@
 
           {#if free && !locked}
             {#each body.marks as m (m.id)}
-              {@const bad = wrongSite === m.site && FAULTS[fault!].kind === 'wrong' && !(m.id === 'p' && fault === 'hangBoth') && !(fault === 'pinMoment' && m.id !== 'm')}
+              {@const bad = wrongSites.includes(m.site) && FAULTS[fault!].kind === 'wrong' && !(m.id === 'p' && fault === 'hangBoth') && !(fault === 'pinMoment' && m.id !== 'm')}
               {#if m.id === 'm'}
                 <g class:bad class="moment">
                   <path d="M{m.at.x + 25} {m.at.y - 9}A26 26 0 0 0 {m.at.x - 9} {m.at.y - 25}" class="arc" />
@@ -177,10 +177,10 @@
     <div class="sites" role="group" aria-label="Kolun kuvvetleri">
       {#each SITES as entry, i (entry.id)}
         <button
-          type="button" class="site" class:filled={!locked && p[entry.id] !== 'none'} class:wrong={wrongSite === entry.id}
+          type="button" class="site" class:filled={!locked && p[entry.id] !== 'none'} class:wrong={wrongSites.includes(entry.id)}
           aria-pressed={site === entry.id} disabled={locked} onclick={() => (site = entry.id)}
         >
-          <span class="no" aria-hidden="true">{wrongSite === entry.id ? '✗' : i < 3 ? i + 1 : '+'}</span>
+          <span class="no" aria-hidden="true">{wrongSites.includes(entry.id) ? '✗' : i < 3 ? i + 1 : '+'}</span>
           <span>{entry.name}</span>
           {#if !locked && p[entry.id] !== 'none'}<span class="sr-only">(seçildi)</span>{/if}
         </button>

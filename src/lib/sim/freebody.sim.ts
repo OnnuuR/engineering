@@ -107,12 +107,12 @@ function applyPatch(patch: SimParams, previous?: SimParams): FreebodyParams {
 
 export type Fault =
   | 'pinMoment' | 'ropeVertical' | 'ropeAxial' | 'ropePush' | 'hangUp' | 'hangBoth' | 'otherSign'
-  | 'noLoads' | 'ropeNone' | 'pinNone' | 'pinUp' | 'armNone' | 'hangNone';
+  | 'noLoads' | 'bothNone' | 'ropeNone' | 'pinNone' | 'pinUp' | 'armNone' | 'hangNone';
 /** `wrong`: kola böyle etkimeyen bir ok var; `missing`: gerekli tepki yok, kol durmaz; `silent`: yük yok, kol durur ama başka bir cisimdir. */
 export type FaultKind = 'wrong' | 'missing' | 'silent';
 
-/** Kusurun türü ve hangi kesimde olduğu */
-export const FAULTS: Readonly<Record<Fault, { kind: FaultKind; site: SiteId }>> = {
+/** Kusurun türü ve hangi kesimde olduğu; `also`: aynı kusurun ikinci kesimi */
+export const FAULTS: Readonly<Record<Fault, { kind: FaultKind; site: SiteId; also?: SiteId }>> = {
   pinMoment: { kind: 'wrong', site: 'pin' },
   ropeVertical: { kind: 'wrong', site: 'rope' },
   ropeAxial: { kind: 'wrong', site: 'rope' },
@@ -121,6 +121,7 @@ export const FAULTS: Readonly<Record<Fault, { kind: FaultKind; site: SiteId }>> 
   hangBoth: { kind: 'wrong', site: 'hang' },
   otherSign: { kind: 'wrong', site: 'other' },
   noLoads: { kind: 'silent', site: 'hang' },
+  bothNone: { kind: 'missing', site: 'pin', also: 'rope' },
   ropeNone: { kind: 'missing', site: 'rope' },
   pinNone: { kind: 'missing', site: 'pin' },
   pinUp: { kind: 'missing', site: 'pin' },
@@ -138,6 +139,7 @@ export function faultOf({ pin, rope, hang, other }: Picks): Fault | null {
   if (hang === 'both') return 'hangBoth';
   if (other === 'sign') return 'otherSign';
   if (hang === 'none' && other === 'none') return 'noLoads';
+  if (pin === 'none' && rope === 'none') return 'bothNone';
   if (rope === 'none') return 'ropeNone';
   if (pin === 'none') return 'pinNone';
   if (pin === 'up') return 'pinUp';

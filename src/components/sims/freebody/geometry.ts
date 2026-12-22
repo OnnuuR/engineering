@@ -49,10 +49,12 @@ export const progress = (pull: number) => ({
   moved: clamp01((pull - CUTS) / (PULL_RANGE.max - CUTS)),
 });
 
-/** Eksik tepkinin sonucu: kol hangi ucu çevresinde döner [derece, saat yönü artı] ya da nereye kayar [px]. */
+/** Eksik tepkinin sonucu: kol hangi ucu çevresinde döner [derece, saat yönü artı] ya da nereye gider [px]. */
 export const FALL = 7;
 export const SLIDE = 22;
-const MOTION: Partial<Record<Fault, 'free' | 'pin' | 'slide'>> = { ropeNone: 'free', pinNone: 'pin', pinUp: 'slide' };
+/** İki tepki de yoksa kolun bütünü iner: hiçbir ucu yerinde tutulmaz. */
+export const DROP = 22;
+const MOTION: Partial<Record<Fault, 'free' | 'pin' | 'slide' | 'drop'>> = { bothNone: 'drop', ropeNone: 'free', pinNone: 'pin', pinUp: 'slide' };
 
 export type MarkId = 'ax' | 'ay' | 'm' | 't' | 'p' | 'pUp' | 'g' | 'w';
 export interface ForceMark {
@@ -91,7 +93,7 @@ export function bodyOf(l: Layout, p: FreebodyParams, fall = 1): Body {
   const rad = (turn * Math.PI) / 180;
   const u = { x: Math.cos(rad), y: Math.sin(rad) };
   const end = { x: start.x + len, y: start.y };
-  const a = motion === 'pin' ? { x: end.x - u.x * len, y: end.y - u.y * len } : { x: start.x - (motion === 'slide' ? SLIDE * fall : 0), y: start.y };
+  const a = motion === 'pin' ? { x: end.x - u.x * len, y: end.y - u.y * len } : { x: start.x - (motion === 'slide' ? SLIDE * fall : 0), y: start.y + (motion === 'drop' ? DROP * fall : 0) };
   const on = (s: number): Pt => ({ x: a.x + u.x * s, y: a.y + u.y * s });
   const [b, c, h] = [on(len), on(len / 2), on(p.d * l.metre)];
 

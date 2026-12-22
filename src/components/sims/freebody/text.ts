@@ -41,6 +41,7 @@ export function verdictOf(p: FreebodyParams, named: boolean): Verdict {
     hangBoth: { tone: 'bad', title: 'Kesim 3: biri kola etkimez.', why: 'Etki ile tepki iki ayrı cisme etkir. Yukarı olanı kol askıya uygular; o ok askının diyagramındadır.' },
     otherSign: { tone: 'bad', title: 'Tabelanın ağırlığı kola etkimez.', why: 'Dünya tabelayı çeker, tabela da askıyı. Kola bu yük 3 numaralı kesimden gelir.' },
     noLoads: { tone: 'warn', title: stands, why: 'Hiç yük yok. Kola ne asılı? Kolun kendi ağırlığı nerede?' },
+    bothNone: { tone: 'bad', title: 'Kol bütünüyle düşüyor.', why: 'Kesim 1 ve 2 boş: kolu tutan bir kuvvet yok.' },
     ropeNone: { tone: 'bad', title: 'Kolun boştaki ucu düşüyor.', why: 'Kesim 2 boş: ucu yukarı tutan bir kuvvet yok.' },
     pinNone: { tone: 'bad', title: 'Mafsal ucu düşüyor.', why: 'Kesim 1 boş: halat iki yükün yalnızca bir kısmını taşır.' },
     pinUp: { tone: 'bad', title: 'Kol duvara doğru kayıyor.', why: "Halat eğik, kolu yatayda da çeker. Kesim 1'de onu karşılayan bir kuvvet yok." },

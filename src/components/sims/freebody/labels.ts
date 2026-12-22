@@ -85,7 +85,8 @@ export function placeLabels(l: Layout, body: Body, newtons: (n: number) => strin
     const y = gLine;
     const near = (p ?? up) !== undefined && Math.abs(h.x - c.x) < width / 2 + 12;
     if (!near || !p) left(g, c.x - width / 2, near ? y + 18 : y);
-    else if (h.x - 8 - width > a.x - 2) right(g, h.x - 8, y);
+    // Mafsal kesimi boşken ucun solu da boştur: bütünüyle inen kolda okun altına yer kalmaz.
+    else if (h.x - 8 - width > (ax || ay || moment ? a.x - 2 : 6)) right(g, h.x - 8, y);
     else if (h.x + 6 + width < l.width - 1) left(g, h.x + 6, y);
     // Büyütülmüş harf aralığında iki yan da dar kalabilir: okun ucunun altı boştur.
     else left(g, h.x - width / 2, Math.min(p.at.y + p.length + 14, l.height - 5));

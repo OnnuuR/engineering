@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyOf, HANGER, layoutOf, MARGIN, sceneCuts, segmentOf, SLIDE, type Layout } from '@/components/sims/freebody/geometry';
+import { bodyOf, DROP, HANGER, layoutOf, MARGIN, sceneCuts, segmentOf, SLIDE, type Layout } from '@/components/sims/freebody/geometry';
 import { captions, labelBox, LABEL_SIZE, placeLabels, signBox, SUB_SIZE } from '@/components/sims/freebody/labels';
 import { newtons, readoutRows, stageLabel, verdictOf } from '@/components/sims/freebody/text';
 import type { Box, Measure } from '@/components/sims/shared/canvas';
@@ -107,7 +107,7 @@ describe('serbest cisim diyagramının çizimi', () => {
     expect(340 * layouts[0]!.newton).toBeGreaterThanOrEqual(60);
   });
 
-  it('halatsız kolun boştaki ucu, mafsalsız kolun mafsal ucu iner; yatay bileşensiz kol duvara kayar; öbürleri yerinde kalır', () => {
+  it('halatsız kolun boştaki ucu, mafsalsız kolun mafsal ucu, ikisi de yoksa iki ucu iner; yatay bileşensiz kol duvara kayar; öbürleri yerinde kalır', () => {
     const l = layouts[1]!;
     const base = bodyOf(l, state({ ...COMPLETE }));
     const drop = (patch: Record<string, string>) => {
@@ -118,6 +118,10 @@ describe('serbest cisim diyagramının çizimi', () => {
     expect([ropeA, ropeB! > 15]).toEqual([0, true]);
     const [, pinA, , pinB] = drop({ pin: 'none' });
     expect([pinA! > 15, pinB]).toEqual([true, 0]);
+    for (const loads of [{}, { other: 'none' }, { hang: 'none' }] as Array<Record<string, string>>) {
+      expect(drop({ pin: 'none', rope: 'none', ...loads })).toEqual([0, DROP, 0, DROP]);
+    }
+    expect(verdictOf(state({ ...COMPLETE, pin: 'none', rope: 'none', release: true }), true).why).toMatch(/Kesim 1 ve 2 boş/u);
     expect(drop({ pin: 'up' })).toEqual([-SLIDE, 0, -SLIDE, 0]);
     for (const patch of [{}, { other: 'none' }, { hang: 'none' }, { rope: 'push' }, { pin: 'moment' }] as Array<Record<string, string>>) expect(drop(patch)).toEqual([0, 0, 0, 0]);
   });
