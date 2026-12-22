@@ -48,6 +48,7 @@ import { CONTINUITY_PROFILE } from '@/lib/physics/continuity';
 import { CONTINUITY_A1_CM2, continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
 import { formatById } from '@/lib/sim/display';
 import { DEJAVU_ADVANCE, RecordedPath, recordingCanvas, type Recording } from './support/recording-canvas';
+import { changedFields, deepFreeze } from './support/shared-result';
 
 const STAGE = STAGES.continuity;
 if (!STAGE) throw new Error('süreklilik görünümünün çizim alanı kutusu yok');
@@ -622,19 +623,33 @@ describe('sabit iki dilim', () => {
     }
   });
 
+  /** Etiket taramasının genişlikleri: sayfanın dördü ve 256-1408 px, 24 px adımla */
+  const TAG_WIDTHS = [...new Set([...Object.values(PAGE_WIDTHS), ...Array.from({ length: 49 }, (_, i) => 256 + i * 24)])];
+
+  it('belirlenimli: ikinci taramada her genişlik ve A₂’nin dilimleri ile çözümü ilkiyle aynı', () => {
+    const sweep = () =>
+      AREAS.flatMap((a2) => [
+        ...[0.5, 2, 4].map((q) => ({ where: `çözüm, Q = ${q}, A₂ = ${a2}`, result: { quantities: continuitySim.solve({ q, a2 }) } })),
+        ...TAG_WIDTHS.map((width) => ({ where: `${width} px, A₂ = ${a2}`, result: { slices: referenceSlices(layoutFor(width), a2) } })),
+      ]);
+    const first = deepFreeze(sweep());
+    const again = sweep();
+    const failures = first.filter(({ result }, i) => changedFields<object>(result, again[i]!.result).length > 0).map(({ where }) => where);
+    expect(failures.slice(0, 20)).toEqual([]);
+  });
+
   it('etiketler duvarın üstünde, bütün genişlikleri boyunca; yazı bandına, kesit yazılarına, tutamaca, kesit çizgilerine, oklara, birbirine ve kenara binmez', () => {
     const problems: string[] = [];
     const missing: string[] = [];
     let placed = 0;
-    const widths = [...new Set([...Object.values(PAGE_WIDTHS), ...Array.from({ length: 49 }, (_, i) => 256 + i * 24)])];
     // Çözüm yalnızca (Q, A₂)'ye bağlıdır; genişlik ve yazı tipi döngüsünde yeniden hesaplanmaz.
-    const solved = new Map(AREAS.map((a2) => [a2, [0.5, 2, 4].map((q) => continuitySim.solve({ q, a2 }))]));
-    for (const width of widths) {
+    const solved = new Map(AREAS.map((a2) => [a2, deepFreeze([0.5, 2, 4].map((q) => continuitySim.solve({ q, a2 })))]));
+    for (const width of TAG_WIDTHS) {
       const layout = layoutFor(width);
       const span = layout.pipeRight - layout.pipeLeft;
       for (const a2 of AREAS) {
         // Dilimler yazı tipine bağlı değildir: iki yazı genişliği aynı dilimleri kullanır.
-        const references = referenceSlices(layout, a2);
+        const references = deepFreeze(referenceSlices(layout, a2));
         for (const charWidth of [DEJAVU_ADVANCE, DEJAVU_ADVANCE * 1.25]) {
           const tags = placeMarkTags(layout, a2, references, MARK_TEXT, measureWith(charWidth));
           if (tags.length < 2) missing.push(`${width} px, ${charWidth.toFixed(1)}, A₂ = ${a2}: ${tags.length}`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BACKDROP, type Theme } from '@/components/sims/shared/canvas';
+import { BACKDROP, overlaps, type Theme } from '@/components/sims/shared/canvas';
 import {
   BREAK_HALF,
   HANDLE_R,
@@ -16,6 +16,7 @@ import {
   outletHandle,
   px,
   py,
+  tankLeft,
 } from '@/components/sims/siphon/geometry';
 import { CEILING_CLEARANCE, collisions, obstacles, placeLabels, type LabelState } from '@/components/sims/siphon/labels';
 import { ceilingSegments, drawScene, type SceneState } from '@/components/sims/siphon/renderer';
@@ -25,6 +26,7 @@ import { STAGES } from '@/components/sims/views';
 import { holePlace, siphonRegion, siphonSim, siphonText } from '@/lib/sim/siphon.sim';
 import type { NumberParam } from '@/lib/sim/types';
 import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
+import { changedFields, deepFreeze } from './support/shared-result';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 const grid = (min: number, max: number, step: number) =>
@@ -56,12 +58,12 @@ const THEME: Theme = {
   bad: '#ff7b7b',
 };
 
-/** Durumun saf sonucu (çözüm ve biçimlenmiş yazılar) dosyada bir kez hesaplanır, testler paylaşır ve değiştirmez. */
+/** Durumun saf sonucu (çözüm ve biçimlenmiş yazılar) dosyada bir kez hesaplanır ve dondurulur, testler paylaşır. */
 const scenes = new Map<string, SceneState>();
 function sceneOf(crest: number, drop: number, locked = false): SceneState {
   const key = `${crest}|${drop}|${locked}`;
   let hit = scenes.get(key);
-  if (!hit) scenes.set(key, (hit = computeScene(crest, drop, locked)));
+  if (!hit) scenes.set(key, (hit = deepFreeze(computeScene(crest, drop, locked))));
   return hit;
 }
 function computeScene(crest: number, drop: number, locked: boolean): SceneState {
@@ -279,6 +281,16 @@ describe('sifon sahnesinin geometrisi', () => {
 });
 
 describe('sifon sahnesinin yazıları', () => {
+  it('belirlenimli: yeniden hesaplanan durum (çözüm ve yazılar) ortak durumla aynı, ızgaranın her noktasında', () => {
+    const failures: string[] = [];
+    for (const { crest, drop } of STATES)
+      for (const locked of [false, true]) {
+        const changed = changedFields(sceneOf(crest, drop, locked), computeScene(crest, drop, locked));
+        if (changed.length > 0) failures.push(`H ${crest} h ${drop}${locked ? ' kilitli' : ''}: ${changed.join(', ')} değişti`);
+      }
+    expect(failures.slice(0, 20)).toEqual([]);
+  });
+
   it('yazılar birbirine, tutamaçlara, hortuma, zikzağa ve tavan çizgisine (±4 px) binmez: 2821 durum × dört genişlik × kilitli/açık × üç ölçü', () => {
     const found: string[] = [];
     for (const width of WIDTHS) {
@@ -391,6 +403,27 @@ describe('sifon sahnesinin yazıları', () => {
         for (const label of placeLabels(layoutAt(width), stateOf(crest, drop), dejavuMeasure)) expect(label.text).not.toContain('çıkamaz');
       }
     }
+  });
+
+  it('yazılar tepe ve çıkış tutamaçlarına ve kesikli düzey çizgisine 2 px payla değmez (ürünün engel listesinden bağımsız), üç ölçüde', () => {
+    const failures: string[] = [];
+    for (const width of WIDTHS) {
+      const l = layoutAt(width);
+      for (const { crest, drop } of STATES) {
+        const y = py(l, -drop);
+        const forbidden = [
+          ...[crestHandle(l, crest), outletHandle(l, drop)].map((c, i) => ({
+            name: i === 0 ? 'tepe tutamacı' : 'çıkış tutamacı',
+            box: { left: c.x - HANDLE_R, right: c.x + HANDLE_R, top: c.y - HANDLE_R, bottom: c.y + HANDLE_R },
+          })),
+          { name: 'düzey çizgisi', box: { left: tankLeft(l), right: px(l, WORLD.downX) - 6, top: y - 1, bottom: y + 1 } },
+        ];
+        for (const measure of [dejavuMeasure, narrowMeasure, wideSpacingMeasure])
+          for (const { id, box } of placeLabels(l, stateOf(crest, drop), measure))
+            for (const o of forbidden) if (overlaps(box, o.box, 2)) failures.push(`${width}px H ${crest} h ${drop}: ${id} × ${o.name}`);
+      }
+    }
+    expect(failures.slice(0, 20)).toEqual([]);
   });
 
   it('kilitliyken hız yazıları yoktur (kapının cevabı); tutamaçlar engel değildir', () => {

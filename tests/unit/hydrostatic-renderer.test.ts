@@ -44,6 +44,7 @@ import {
   type DrawnText,
   type Recording,
 } from './support/recording-canvas';
+import { changedFields, deepFreeze } from './support/shared-result';
 
 /** Çizim alanının CSS'in verdiği yüksekliği, görünümün ölçtüğü gibi tam piksele yuvarlanmış. */
 const HYDROSTATIC_STAGE = STAGES.hydrostatic;
@@ -76,13 +77,13 @@ const vessel = (params: Partial<HydrostaticParams> = {}) => solveSteppedVessel(t
 
 /**
  * Sahnenin yerleşimden bağımsız kısmı (çözüm ve biçimlenmiş yazılar): saf sonuç, durum başına dosyada bir kez
- * hesaplanır; çizimler paylaşır ve değiştirmez.
+ * hesaplanır ve dondurulur; çizimler paylaşır.
  */
 const sceneStates = new Map<string, Omit<Scene, 'layout' | 'theme' | 'highlight'>>();
 function sceneState(params: HydrostaticParams) {
   const key = `${params.fluid}|${params.h}|${params.a2}`;
   let hit = sceneStates.get(key);
-  if (!hit) sceneStates.set(key, (hit = computeSceneState(params)));
+  if (!hit) sceneStates.set(key, (hit = deepFreeze(computeSceneState(params))));
   return hit;
 }
 
@@ -274,6 +275,17 @@ describe('sıvının tonu', () => {
 });
 
 describe('sahnenin çizimi', () => {
+  it('belirlenimli: yeniden hesaplanan çözüm ve yazılar ortak durumla aynı kaydırıcıların her durumunda', () => {
+    const failures: string[] = [];
+    for (const fluid of ['water', 'gasoline'] as const)
+      for (const h of sliderValues('h'))
+        for (const a2 of AREAS) {
+          const changed = changedFields(sceneState({ fluid, h, a2 }), computeSceneState({ fluid, h, a2 }));
+          if (changed.length > 0) failures.push(`${fluid}, h=${h}, A₂=${a2}: ${changed.join(', ')} değişti`);
+        }
+    expect(failures.slice(0, 20)).toEqual([]);
+  });
+
   it('her değer kendi çağrısıyla, okuma tablosundaki metinle yazılır', () => {
     for (const layout of [PHONE, WIDE]) {
       const scene = sceneFor(layout, { a2: 0.2 });

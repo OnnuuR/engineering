@@ -25,7 +25,8 @@ import {
   type Smoke,
 } from '@/lib/physics/airfoil';
 import { AIRFOIL_ALPHA_RANGE, alphaText, airfoilSim, parseAirfoilParams } from '@/lib/sim/airfoil.sim';
-import { LINE_Y } from '@/components/sims/airfoil/geometry';
+import { LINE_Y, flowFor } from '@/components/sims/airfoil/geometry';
+import { changedFields } from './support/shared-result';
 
 const ALPHAS = Array.from({ length: 21 }, (_, i) => i - 10);
 const STATES = PROFILE_IDS.flatMap((profile) => ALPHAS.map((alpha) => ({ profile, alpha })));
@@ -261,7 +262,7 @@ describe('eşit geçiş kuramı', () => {
 });
 
 describe('duman ve akım çizgileri', () => {
-  /** 63 durumun dumanı (saf sonuç, değiştirilmez) dosyada bir kez hesaplanır; belirlenimlilik testi `smoke`u kendisi çağırır. */
+  /** 63 durumun dumanı (değiştirilmez) dosyada bir kez hesaplanır; belirlenimlilik testleri `smoke`u kendileri çağırır. */
   const smokes = new Map<string, Smoke>();
   const smokeOf = (profile: ProfileId, alpha: number): Smoke => {
     const key = `${profile}|${alpha}`;
@@ -301,6 +302,35 @@ describe('duman ve akım çizgileri', () => {
     const a = smoke(field('inverted', -7));
     const b = smoke(field('inverted', -7));
     expect(a.positions).toEqual(b.positions);
+  });
+
+  it('belirlenimli: yeniden hesaplanan duman ortak dumanla aynı (her kanatta üç açıda bir, 21 durum)', () => {
+    const failures: string[] = [];
+    for (const { profile, alpha } of STATES.filter((_, i) => i % 3 === 0)) {
+      const changed = changedFields(smokeOf(profile, alpha), smoke(field(profile, alpha)));
+      if (changed.length > 0) failures.push(`${profile} ${alpha}: ${changed.join(', ')} değişti`);
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('sahnenin akış önbelleği her çağrıda fizik modülünün dumanını verir (21 durum)', () => {
+    const failures: string[] = [];
+    for (const { profile, alpha } of STATES.filter((_, i) => i % 3 === 0))
+      for (const call of [1, 2]) {
+        const changed = changedFields(smokeOf(profile, alpha), flowFor(profile, alpha).s);
+        if (changed.length > 0) failures.push(`${profile} ${alpha}, ${call}. çağrı: ${changed.join(', ')} farklı`);
+      }
+    expect(failures).toEqual([]);
+  });
+
+  it('bölen akım çizgisi gövdenin akım çizgisidir: ana hattın her noktasında ψ = ψ_bölen (63 durum)', () => {
+    const failures: string[] = [];
+    for (const { profile, alpha } of STATES) {
+      const f = field(profile, alpha);
+      const worst = Math.max(...f.outline(60).map(([x, y]) => Math.abs(f.stream(x, y) - f.psiDivide)));
+      if (!(worst < 1e-6)) failures.push(`${profile} ${alpha}: en büyük fark ${worst}`);
+    }
+    expect(failures.slice(0, 20)).toEqual([]);
   });
 
   it('adım yarılanınca kahraman karesindeki ayraç en çok 3 mm değişir', () => {

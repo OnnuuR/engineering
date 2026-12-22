@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { Measure, Theme } from '@/components/sims/shared/canvas';
+import { overlaps, type Measure, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import {
@@ -22,6 +22,7 @@ import { HIDDEN, directed, readoutRows, sceneTexts, stageLabel, summaryText } fr
 import { PROFILE_IDS, SPEED, type ProfileId } from '@/lib/physics/airfoil';
 import { airfoilSim } from '@/lib/sim/airfoil.sim';
 import { recordingCanvas } from './support/recording-canvas';
+import { changedFields, deepFreeze } from './support/shared-result';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 const ALPHAS = Array.from({ length: 21 }, (_, i) => i - 10);
@@ -62,7 +63,9 @@ function computeScene(width: number, profile: ProfileId, alpha: number, locked: 
 
 /**
  * Sahne saf bir hesaptır ve pahalı kısmı yazı yerleşimidir (durum başına 1-4 ms): aynı (genişlik, durum,
- * kilit, ölçü) dosyada bir kez hesaplanır, testler paylaşır. Paylaşılan sahne değiştirilmez.
+ * kilit, ölçü) dosyada bir kez hesaplanır, testler paylaşır. Paylaşılan sahne değiştirilmez: çözüm, yazılar, ok ve
+ * ayraç dondurulur. Kanadın ve dumanın nokta dizileri dondurulmaz (yerleşimi 2-3 kat yavaşlatır); onların
+ * değişmediğini ve yeniden hesabın aynı sonucu verdiğini "yeniden hesaplanan sahne" testleri sınar.
  */
 const scenes = new Map<Measure, Map<string, ReturnType<typeof computeScene>>>();
 function scene(width: number, profile: ProfileId, alpha: number, locked = false, measure: Measure = dejavuMeasure) {
@@ -70,7 +73,12 @@ function scene(width: number, profile: ProfileId, alpha: number, locked = false,
   if (!byState) scenes.set(measure, (byState = new Map()));
   const key = `${width}|${profile}|${alpha}|${locked}`;
   let hit = byState.get(key);
-  if (!hit) byState.set(key, (hit = computeScene(width, profile, alpha, locked, measure)));
+  if (!hit) {
+    hit = computeScene(width, profile, alpha, locked, measure);
+    deepFreeze([hit.q, hit.labels, hit.geometry.arrow, hit.geometry.bracket]);
+    Object.freeze(hit.geometry);
+    byState.set(key, hit);
+  }
   return hit;
 }
 
@@ -354,6 +362,27 @@ describe('kanat sahnesinin yazıları', () => {
     });
   }
 
+  it('yazı payları ürünün engel listesinden bağımsız: kenardan ve oktan 2 px, ayraç yazısı öbür yazılardan 3 px; kutu yazının ölçüsü kadar', () => {
+    const found: string[] = [];
+    for (const width of WIDTHS)
+      for (const { profile, alpha } of STATES)
+        for (const [font, measure] of MEASURES) {
+          const { l, geometry, labels } = scene(width, profile, alpha, false, measure);
+          const tag = `${width} ${profile} ${alpha} ${font}`;
+          // Çizilen ok: gövde ile ucun ±7 px'lik tabanı
+          const a = geometry.arrow;
+          const arrow = a && { left: a.x - 7, right: a.x + 7, top: Math.min(a.y0, a.y1), bottom: Math.max(a.y0, a.y1) };
+          for (const { id, box, lines, size } of labels) {
+            if (Math.min(box.left, box.top, l.width - box.right, l.height - box.bottom) < 2) found.push(`${tag}: ${id} kenara 2 px'ten yakın`);
+            if (arrow && overlaps(box, arrow, 2)) found.push(`${tag}: ${id} oka 2 px'ten yakın`);
+            if (Math.abs(box.right - box.left - Math.max(...lines.map((t) => measure(t, size, 600)))) > 1e-6) found.push(`${tag}: ${id} kutusu yazının genişliğinde değil`);
+          }
+          const gap = labels.find((p) => p.id === 'gap')!;
+          for (const other of labels) if (other !== gap && overlaps(gap.box, other.box, 3)) found.push(`${tag}: gap ile ${other.id} arası 3 px'ten az`);
+        }
+    expect(found.slice(0, 20)).toEqual([]);
+  });
+
   it('eşit geçiş yazısı her durumda L′ yazısının kanattan uzak yanında; sıfır taşımada L′ çeyrek veterin hemen üstünde', () => {
     const found: string[] = [];
     for (const width of WIDTHS)
@@ -434,6 +463,39 @@ describe('kanat sahnesinin yazıları', () => {
     expect(at('cambered', -4).slice(0, 2)).toEqual(['üstteki 0,4 ms önce', '0 N/m']);
     expect(at('inverted', 0).slice(0, 3)).toEqual(['alttaki 5,8 ms önce', '259 N/m aşağı', '17 N/m aşağı']);
     expect(at('symmetric', 0).slice(0, 3)).toEqual(['ikisi aynı anda', '0 N/m', '0 N/m']);
+  });
+});
+
+describe('kanat sahnesi belirlenimlidir', () => {
+  prepareFlows();
+  prepareScenes(MEASURES.map(([, measure]) => measure));
+
+  // Öbür testler sahneyi ortak önbellekten okur: çağrı geçmişine bağlı bir hatayı yalnızca buradaki yeniden hesap görür.
+  for (const width of WIDTHS)
+    for (const [font, measure] of MEASURES) {
+      it(`yeniden hesaplanan sahne ilk hesapla aynı: ${width} px, ${font} ölçü, 63 durum × kilitli/açık`, () => {
+        const failures: string[] = [];
+        for (const { profile, alpha } of STATES)
+          for (const locked of [false, true]) {
+            const first = scene(width, profile, alpha, locked, measure);
+            const changed = changedFields(first, computeScene(width, profile, alpha, locked, measure));
+            if (changed.length > 0) failures.push(`${profile} ${alpha}°${locked ? ' kilitli' : ''}: ${changed.join(', ')} değişti`);
+          }
+        expect(failures.slice(0, 20)).toEqual([]);
+      });
+    }
+
+  it('aynı sahne art arda 12 kez hesaplanınca da değişmez', () => {
+    const failures: string[] = [];
+    for (const width of WIDTHS)
+      for (const [profile, alpha] of [['cambered', 4], ['symmetric', 0], ['inverted', -7]] as const) {
+        const first = scene(width, profile, alpha);
+        for (let call = 1; call <= 12; call++) {
+          const changed = changedFields(first, computeScene(width, profile, alpha, false, dejavuMeasure));
+          if (changed.length > 0) failures.push(`${width} ${profile} ${alpha}°, ${call}. yineleme: ${changed.join(', ')} değişti`);
+        }
+      }
+    expect(failures.slice(0, 20)).toEqual([]);
   });
 });
 
