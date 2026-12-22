@@ -6,7 +6,7 @@ Mühendislik teorisini etkileşimli simülasyon ve alıştırma, yanılgı çür
 
 ## Durum
 
-Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile **ilk on bir kavram sayfasını** içerir: onu yedi simülasyonu (depo, boru, Venturi, sifon, eğri jet, kanat, Mohr dairesi) kullanır, biri simülasyonsuzdur.
+Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile **ilk on iki kavram sayfasını** içerir: on biri sekiz simülasyonu (depo, boru, Venturi, sifon, eğri jet, kanat, Mohr dairesi, kütle-yay-sönümleyici) kullanır, biri simülasyonsuzdur.
 
 | Parça | Durum |
 | --- | --- |
@@ -22,6 +22,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | Kanat Nasıl Taşıma Üretir? Eşit Geçiş Süresi Yanılgısı sayfası (altıncı simülasyon `airfoil`: rüzgâr tünelinde Joukowski kanadı ve kanatta ikiye bölünen duman çizgisi; kontroller hücum açısı ve kanat (kamburlu, simetrik, sırtüstü), firar kenarına varış farkı, taşıma ve eşit geçiş kuramının öngördüğü taşıma) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
 | Günlük Hayatta Bernoulli: Doğru ve Yanlış Örnekler sayfası (simülasyonsuz, Katman C: öğrenci beş iddiayı üç soruyla ayırır; şema ve sınıflandırma alıştırması) | Hazır, **hakem bekliyor**: [ADR-0007](docs/adr/0007-simulasyonsuz-sayfa.md) |
 | Mohr Dairesi sayfası (Mukavemet dersinin ilk sayfası; yedinci simülasyon `mohr`: dönen gerilme elemanı ve daire; kontroller θ, σx, τxy ve σy) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
+| Rezonans ve Faz sayfası (Mekanik Titreşimler dersinin ilk sayfası; yedinci simülasyon `resonance`: harmonik kuvvetle zorlanan kütle-yay-sönümleyici, faz kadranı, genlik ve faz eğrileri; kontroller frekans oranı ve sönüm oranı) | Hazır, **hakem bekliyor**: [ADR-0002 eki](docs/adr/0002-ikinci-simulasyon.md) |
 | İki katmanlı sayfa düzeni (çekirdek + kapalı kapılar), içerikten hesaplanan süre ve süre bütçesi | Hazır: [ADR-0003](docs/adr/0003-iki-katman.md) |
 | Geniş ekranda iki sütunlu laboratuvar (yapışık çizim), yenilemede kaymayan sayfa | Hazır: [ADR-0005](docs/adr/0005-genis-ekran-duzeni.md) |
 | Aralıklı tekrar kuyruğu (FSRS, cihazda saklanır) | Hazır |
@@ -30,7 +31,7 @@ Bu depo, [docs/PLAN.md](docs/PLAN.md) içindeki planın **Faz 0 iskeleti** ile *
 | Android paketi (TWA) | Adımlar yazılı, alan adı ve Play hesabı bekliyor: [docs/android.md](docs/android.md) |
 | Arama, site haritası, paylaşım görselleri, İngilizce, kısa video dışa aktarımı | Planlandı, henüz yok |
 
-On bir sayfanın durumu da bilinçli olarak `review`: simülasyonlu sayfalarda simülasyon, çözümlü örnek ve hesaplanan cevaplar birim testli fizik modelinden gelir (simülasyonsuz sayfanın sayıları elle yazılır, derleme testi onları aynı fizik işlevleriyle yeniden hesaplar), ama anlatım ve metindeki sabit sayılar henüz bir akışkanlar uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez. Sitenin başlangıç noktası öğrenme sırasındaki ilk kavramdır: ana sayfadaki düğme ve boş tekrar kuyruğu Hidrostatik Basınç sayfasına götürür.
+On iki sayfanın durumu da bilinçli olarak `review`: simülasyonlu sayfalarda simülasyon, çözümlü örnek ve hesaplanan cevaplar birim testli fizik modelinden gelir (simülasyonsuz sayfanın sayıları elle yazılır, derleme testi onları aynı fizik işlevleriyle yeniden hesaplar), ama anlatım ve metindeki sabit sayılar henüz bir alan uzmanı tarafından incelenmedi. Şema, hakemsiz içeriğin `published` olmasına izin vermez. Sitenin başlangıç noktası öğrenme sırasındaki ilk kavramdır: ana sayfadaki düğme ve boş tekrar kuyruğu Hidrostatik Basınç sayfasına götürür.
 
 ## Çalıştırma
 
@@ -285,9 +286,10 @@ Simülasyonsuz sayfa (Katman C) `sim` ve `challenges` yerine `classify` alanın�
 
 ## Bilinen sınırlar
 
-- On bir kavram hazır (on biri de hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
+- On iki kavram hazır (hepsi hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
 - Günlük Hayatta Bernoulli sayfasının ölçütü bir eleme aracıdır, kanıt değil: hızlı gazda, akışın zamanla değiştiği olayda ve iki yerin aynı akışta olup olmadığının belirsiz kaldığı örnekte (rüzgârda perde) tek başına karar vermez. Sayfanın kaynağı bir ders kitabıdır; kalp kapağı, dönen top, saç kurutma makinesi, vantilatör ve duş perdesi anlatımları kaynakla karşılaştırılmadı ve hakem notu taşır.
 - Hidrostatik depo modeli atmosfere açık, durgun, sabit yoğunluklu sıvıyı çözer; çeperleri ya düşey ya yataydır. Kapalı ve basınçlandırılmış tank, ivmelenen kap ve eğik çeper modelde yoktur. Benzinin yoğunluğu (750 kg/m³) öğretim amaçlı yuvarlak bir değerdir. Çizimde depo yatayda 1,5 kat geniş çizilir (en ince boru telefonda da görünsün diye); alanlar yine hacimle orantılıdır.
+- Rezonans modeli yalnızca kalıcı rejimi, doğrusal yayı ve büyüklüğü frekansla değişmeyen kuvveti çözer. Geçici hareket, dönen dengesizlik ve taban uyarımı modelde yoktur; Derinleş'te anılır. Sönüm oranı 0,10'da kesilir. Sahnedeki hareket ağır çekimdir (doğal frekansta iki saniyede bir tur).
 - Tahmin kapısı cevaplanmamışken kapının altındaki metin (çözümlü örnek, yanılgı kartları, canlı değerler) gösterinin vardığı durumu söyler ve bu yüzden kapının cevabını içerir. Şablon düzeyinde kabul edilmiş bir sınırdır; ayrıntı ADR-0002'de ("Kabul edilen sınırlar").
 - Daha önce gelmiş öğrencinin laboratuvarı ayrılan yerden uzundur (kapı cevaplanmış, kayıtlı durum); sayfa bir çapayla açılırsa hedef yer değiştirebilir. Bu da kabul edilmiş şablon davranışıdır.
 - Süreklilik modeli tek boyutludur: kesitteki ortalama hızı verir, kesit içindeki hız dağılımını vermez. Akışkan yalnızca sudur, yoğunluğu sabittir; hızlı akan gaz yalnızca metinde anlatılır: formülün notunda bir yan cümle, Derinleş'te "Nerede bozulur?" içinde sabit sayılarla. Kol, dolan depo ve ani kesit değişimi modelde yoktur; Derinleş'te anlatılır.
