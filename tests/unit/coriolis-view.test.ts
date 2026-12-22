@@ -175,6 +175,10 @@ describe('coriolis sahnesi', () => {
     const colored = (locked: boolean) => draw(l, { r: 0.8 }, locked).shapes.filter(({ color }) => [ORANGE, PINK, BLUE, GREEN].includes(color));
     expect(colored(true)).toEqual([]);
     expect(colored(false).length).toBeGreaterThan(6);
+    const titles = (v: number) => draw(l, { v }).texts.map(({ text }) => text);
+    expect(titles(0.5)).toEqual(expect.arrayContaining(['v döner', 'ωr büyür']));
+    expect(titles(-0.5)).toEqual(expect.arrayContaining(['v döner', 'ωr küçülür']));
+    expect(titles(0)).toEqual(expect.arrayContaining(['v = 0', 'ωr sabit']));
     expect(draw(l, {}, true).texts.map(({ text }) => text)).toEqual(['ω']);
     expect(draw(l, { r: 0.8 }).texts.map(({ text }) => text)).toEqual(expect.arrayContaining(['Coriolis = 2,00\u202fm/s²', 'merkezcil = 3,20\u202fm/s²', '2ωv', 'ω²r']));
   });

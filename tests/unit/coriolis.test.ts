@@ -12,6 +12,7 @@ import {
   type Point,
 } from '@/lib/physics/coriolis';
 import { CORIOLIS_OMEGA_RANGE, CORIOLIS_R_RANGE, CORIOLIS_V_RANGE, coriolisSim, parseCoriolisParams } from '@/lib/sim/coriolis.sim';
+import type { SimParams } from '@/lib/sim/types';
 
 /** İkinci yol: konumun merkezi farkla ikinci türevi, dışa ve dönme yönündeki bileşenlerine ayrılmış. */
 const H = 1e-4;
@@ -93,7 +94,7 @@ describe('coriolis simülasyonu', () => {
     expect(Object.is(coriolisSim.normalize({ v: -0.04 }).v, 0)).toBe(true);
     expect(coriolisSim.normalize({ r: 0.7 }, { r: 0.3, v: -0.5, omega: 1, guide: 'free', mass: 0.4 })).toEqual({ r: 0.7, v: -0.5, omega: 1, guide: 'free', mass: 0.4 });
     expect(parseCoriolisParams({ omega: 12 }).omega).toBe(12);
-    for (const bad of [{ omega: 0 }, { r: -1 }, { v: 'a' }, { guide: 'x' }, { mass: 0 }]) expect(() => coriolisSim.solve(bad)).toThrow(TypeError);
+    for (const bad of [{ omega: 0 }, { r: -1 }, { v: 'a' }, { guide: 'x' }, { mass: 0 }] as SimParams[]) expect(() => coriolisSim.solve(bad)).toThrow(TypeError);
   });
 
   it('serbest diskte yan kuvvet sıfırdır, hız kaydırıcısı yönü sözle okur', () => {

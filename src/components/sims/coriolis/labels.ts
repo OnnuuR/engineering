@@ -15,7 +15,7 @@ export interface Label {
   y: number;
   size: number;
   weight: 500 | 700;
-  align: 'left' | 'center';
+  align: 'left' | 'center' | 'right';
   tone: Tone;
 }
 
@@ -39,8 +39,13 @@ export function bandLabels(l: Layout, lines: ReadonlyArray<{ text: string; tone:
   return lines.map(({ text, tone }, i) => label(`band${i}`, text, [l.band.x, l.band.y + l.font * 0.6 + i * (l.font + 5)], l.font + 1, 'left', tone));
 }
 
-export function panelTitles(l: Layout, titles: readonly [string, string], tones: readonly [Tone, Tone]): Label[] {
-  return ([l.turning, l.growing] as const).map((box, i) => label(`panel${i}`, titles[i]!, [box.x + 4, box.y + l.font * 0.6], l.font, 'left', tones[i]!));
+export function panelTitles(l: Layout, titles: readonly [string, string]): Label[] {
+  const { turning: a, growing: b } = l;
+  return [
+    label('panel0', titles[0], [a.x + 4, a.y + l.font * 0.6], l.font, 'left', 'turning'),
+    // Çevresel hız okları sağdan başlar; başlık onların başındadır.
+    label('panel1', titles[1], [b.x + b.w - 4, b.y + l.font * 0.6], l.font, 'right', 'growing'),
+  ];
 }
 
 /** Serbest diskte "iki yarı" çizimi yoktur; yerine iki gözlemcinin gördüğü yazılır, alt alta. */

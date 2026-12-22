@@ -47,6 +47,10 @@ export function bandLines(q: SimQuantities): Line[] {
   ];
 }
 
+/** "İki yarı" çizimlerinin başlıkları. */
+export const panelLines = (q: SimQuantities): [string, string] =>
+  q.v === 0 ? ['v = 0', 'ωr sabit'] : ['v döner', q.along ? 'ωr büyür' : 'ωr küçülür'];
+
 /** Serbest diski iki gözlemci nasıl görür? */
 export function observerLines(q: SimQuantities): Line[] {
   const still = q.v === 0;

@@ -4,14 +4,15 @@ import type { CoriolisParams } from '@/lib/sim/coriolis.sim';
 import type { SimQuantities } from '@/lib/sim/types';
 import { accelArrows, arrowLength, halvesOf, poseOf, toScreen, type Arrow, type Layout } from './geometry';
 import { arrowLabels, bandLabels, observerLabels, panelTitles, spinLabel, type Label, type Tone } from './labels';
-import { bandLines, observerLines } from './text';
+import { bandLines, observerLines, panelLines } from './text';
 
 /**
  * Üstten görünüş: tabla, oluk ve cisim. Coriolis oku iki renkli iki eşit yarıdan oluşur; aynı renkler "v
- * döner" ve "ωr büyür" çizimlerindedir. Kilitliyken yalnızca tabla, oluk ve cisim çizilir.
+ * döner" ve "ωr değişir" çizimlerindedir. Kilitliyken yalnızca tabla, oluk ve cisim çizilir.
  */
 export const LEGEND = [
-  { swatch: 'coriolis', text: 'Coriolis ivmesi 2ωv: iki eşit yarı, v döner ve ωr büyür' },
+  { swatch: 'coriolis', text: 'Coriolis ivmesi 2ωv: iki eşit yarı, v döner ve ωr değişir' },
+  { swatch: 'later', text: 'Küçük hız okları: soluk şimdiki, beyaz az sonraki' },
   { swatch: 'centripetal', text: 'Merkezcil ivme ω²r' },
   { swatch: 'fixed', text: 'Sabit gözlemcinin gördüğü iz' },
   { swatch: 'table', text: 'Tablanın üstünde kalan iz' },
@@ -138,7 +139,7 @@ export function sceneLabels(l: Layout, { params, q, locked }: Scene): Label[] {
   return [
     spinLabel(l),
     ...bandLabels(l, bandLines(q)),
-    ...panelTitles(l, ['v döner', 'ωr büyür'], ['turning', 'growing']),
+    ...panelTitles(l, panelLines(q)),
     ...arrowLabels(l, pose, sign, arrows),
   ];
 }

@@ -87,7 +87,7 @@ export function computeLayout(width: number, height: number): Layout {
     table: { cx: width * 0.26, cy: height / 2, radius },
     accel: radius * ACCEL,
     band: { x, y: top },
-    turning: { x, y: top + BAND + 24, w, h: turnH },
+    turning: { x, y: top + BAND + 24, w: 2 * MAX_GROWTH * speed + 24, h: turnH },
     growing: { x, y: top + BAND + 48 + turnH, w, h: growH },
     speed,
   };

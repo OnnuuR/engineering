@@ -113,6 +113,10 @@
     background: linear-gradient(90deg, var(--c-dynamic) 0 50%, var(--c-mark) 50%);
   }
 
+  .swatch--later {
+    background: linear-gradient(90deg, var(--border) 0 50%, var(--text) 50%);
+  }
+
   .swatch--centripetal {
     background: var(--c-static);
   }
