@@ -226,3 +226,19 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 **Test bütçesi.** Yeni simülasyon `SIM_BASINA` payını (5) alır: `SIMS` üzerinde dönen 2 test ve görünümün kendi spec dosyasında 3 test (`tests/e2e/serbest-cisim-lab.spec.ts`). Sayfa fikstürü `serbest-cisim` sayfa başına 8 test getirir. Bütçe 231 + 5 × 9 + 8 × 13 = 380; liste 375. Çekirdek cümleleri, görevler, hazır ayar ve metindeki sayılar derleme testindedir (`tests/build/content.test.ts`).
 
 **Hazır ayarlar uyarı açmaz.** Simülasyon uyarı vermez; fikstürün `presets.alert` alanı `null`dır. Şablon değişmedi.
+
+## Ek: onuncu simülasyon, Euler burkulması (2026-12-22)
+
+**Neden yeni simülasyon.** Kolonun kararlılığı, uç bağlantıları ve etkin boyu var olan dokuz simülasyonun hiçbirinde yoktur.
+
+**Karar.** Fizik `src/lib/physics/buckling.ts`, tanım `src/lib/sim/buckling.sim.ts`, görünüm `src/components/sims/buckling/`. Birincil kontroller yük P (0-80 kN, adım 0,5), boy L (0,5-2 m, adım 0,1) ve uç bağlantıları (dört seçenek); kesit (Ø20 mm çubuk, 40 × 8 mm lama) ve malzeme (500 ve 250 MPa'lık çelik, 250 MPa'lık alüminyum) "Gelişmiş" altındadır. K: 1; 2; 0,7; 0,5.
+
+**Geçerlilik.** Bodur kolonda (λ < π√(E/σ_akma)) kritik yük, kritik gerilme, oran ve büyüme `NaN`dır, tablo "—" yazar, uyarı açılır; kolon A·σ_akma'da ezilmiş sayılır. Oran 0,995'e varınca kolon burkulmuş sayılır: tablo 1,00 yazarken "ayakta" denmez.
+
+**Sapma.** Kolon baştan L/500 kadar, birinci burkulma biçiminde eğridir; yük bu eğriliği 1/(1 − P/P_kr) katına çıkarır. Eğrilik bu biçimde olduğu sürece çarpan dört uç bağlantısında da doğrusal kuramın kesin sonucudur; varsayım, eğriliğin biçimidir ve sayfada varsayım olarak yazar. Sapma 10 kat büyütülerek çizilir (lejantta yazar). 11 kattan sonra ne sayı yazılır ne çizim büyür; burkulmuş kolonun yayı bir işarettir, uyarı bunu söyler. Gösteri sonunda (14 kN) 500 MPa'lık çelikte en büyük gerilme akmanın altındadır.
+
+**Kapı ile gösteri.** Kapı, akma dayanımı iki kat yüksek çeliği sorar; sayfa o yeni kolonla açılır ve gösteri onu 14 kN'a yükler. Gösterge kritik yükü 15,5 kN'da, ezilme yükünü ölçeğin üstünde gösterir. Kilitliyken ikisi de çizilmez.
+
+**Şablonda değişen.** Seçenek düğmesinde iki satıra bölünen etiket ortalanır (`ParamControls.svelte`); tek satırlık etiket değişmez.
+
+**Test bütçesi.** Bir simülasyon (5) ve bir sayfa (8) eklenir. Tanım ortak parçaya girer, görünüm yalnızca kendi sayfasında iner.
