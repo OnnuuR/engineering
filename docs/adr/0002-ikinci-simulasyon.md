@@ -174,3 +174,19 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 **Hazır ayarlar uyarı açmaz.** Simülasyon uyarı vermez; fikstürün `presets.alert` alanı `null`dır.
 
 **Şablonda değişenler.** (1) Birim bağlayıcı (`tieUnits`) milisaniyeyi (ms) de sayıya dar bölünemez boşlukla bağlar; öbür sekiz sayfanın derlenmiş metninde "ms" geçmez. (2) Gövdedeki canlı değer işaretsiz bir büyüklük olabilsin diye tanımda taşımanın büyüklüğü (`liftAbs`) ayrı bir büyüklüktür: "Şu an taşımanın büyüklüğü 771 N/m" cümlesi aşağı taşımada da doğru kalır, yönü tablo ve ok söyler. (3) Terim: lift "taşıma"dır; Bernoulli konusunun başlığı, eşit geçiş süresi yanılgı kartı ve Bernoulli sayfasının kanat kartı buna çevrildi, kart yeni sayfaya bağlanır (`applications[].see`).
+
+## Ek: yedinci simülasyon, Mohr dairesi (2026-12-22)
+
+**Neden yeni simülasyon.** Mukavemet dersinin ilk sayfasıdır; var olan altı simülasyon akışkan sahneleridir, hiçbirinde gerilme durumu, dönen eleman ya da daire yoktur.
+
+**Karar.** Fizik `src/lib/physics/mohr.ts`, tanım `src/lib/sim/mohr.sim.ts`, görünüm `src/components/sims/mohr/`. Kontroller elemanın dönme açısı θ (0-180°, adım 1°), σx ve σy (±100 MPa, adım 20) ve τxy (±50 MPa, adım 10); σy "Gelişmiş" altındadır, çünkü birincil kontrol en çok üçtür. Model yalnızca düzlem gerilmedir ve her durumda kesindir: uyarı bölgesi yoktur. σx = σy ve τxy = 0 iken daire bir noktadır; θp büyüklüğü `NaN`dır, tablo "tanımsız (daire bir nokta)" yazar.
+
+**İşaret kuralı.** Sağ yüzde yukarı bakan kayma artıdır, dairede τ ekseninin artı ucu aşağıdadır; eleman ve nokta aynı yöne döner. Sayfa bunu kendi kuralı olarak yazar, bütün kitapların kuralı diye sunmaz.
+
+**Görev payları.** θ tam sayı adımlarla gezdiği için asal düzlem çoğu yükte iki adımın arasındadır; orada kalan kayma en çok R·sin 1° ≈ 1,95 MPa'dır. Görevler bu yüzden "sıfır" değil "en çok 2 MPa" ister; koşul 2,5'in altıdır, tablonun yuvarladığı değerle aynı sonucu verir.
+
+**Çizim.** Telefonda eleman üstte, daire altta; geniş ekranda yan yana. İki ölçek de sabittir. Değer yazılarının yeri sabit, dairenin çevresindeki adlar aday yerlerden seçilir. Kapı kilitliyken daire, dönüş ve bulunan değerler çizilmez, tablo "—" yazar.
+
+**Ders sırası.** Mukavemet dersi artık açıktır ve ders sıralamasında Akışkanlar Mekaniği'nden öncedir; ana sayfanın "ile başla" düğmesi kural gereği ilk açık dersin ilk kavramını gösterir. Kural değişmedi. Fikstürde Mohr bu yüzden `CONCEPTS`in başındadır.
+
+**Test bütçesi.** Bir simülasyon (5) ve bir sayfa (8) eklenir: 231 + 5 × 7 + 8 × 11 = 354. Şablon değişmedi. Tanım ortak parçaya girer, görünüm yalnızca kendi sayfasında iner.
