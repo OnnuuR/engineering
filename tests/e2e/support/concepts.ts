@@ -229,6 +229,10 @@ async function expectChoiceInView(page: Page): Promise<void> {
       const box = button.getBoundingClientRect();
       const covered = [0.05, 0.5, 0.95].filter((x) => !button.contains(document.elementFromPoint(box.left + box.width * x, box.top + 4)));
       if (covered.length > 0) return 'düğmenin üstü örtülü';
+      const figure = document.querySelector('[data-case] .figure') as Element;
+      const bars = [...document.querySelectorAll('body > header, .toc')].filter((bar) => getComputedStyle(bar).position === 'sticky');
+      const hidden = Math.max(0, ...bars.map((bar) => bar.getBoundingClientRect().bottom)) - figure.getBoundingClientRect().top;
+      if (getComputedStyle(figure).position === 'sticky' && hidden > 1) return `şemanın üstü ${Math.round(hidden)} px örtülü`;
       const result = (document.querySelector('[data-case] .result') as Element).getBoundingClientRect();
       if (result.bottom <= window.innerHeight + 1) return null;
       const above = [...document.querySelectorAll('body > header, .toc, [data-case] .figure')]

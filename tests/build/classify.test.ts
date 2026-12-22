@@ -84,7 +84,7 @@ describe('Günlük hayatta Bernoulli: sayılar ve cevaplar', () => {
     // Hızın nedeni sorusunda "evet" dar geçidi gösterir; "hayır" ya geçidi yok sayar ya iki yanda aynı bulur.
     for (const item of items) {
       const cause = squash(item.reasons['neden']!);
-      if (replyOf(item, 'neden') === 'Evet') expect(cause, item.id).toMatch(/aynı debi küçük kesitten ancak hızlanarak geçer/);
+      if (replyOf(item, 'neden') === 'Evet') expect(cause, item.id).toMatch(/^(Dar açıklık var|Meme daralıyor): aynı debi küçük kesitten ancak hızlanarak geçer/);
       else expect(cause, item.id).toMatch(/dar geçit yok|dar bir geçit değil|geçit aynı/);
     }
   });

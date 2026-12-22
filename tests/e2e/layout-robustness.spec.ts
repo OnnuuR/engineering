@@ -191,7 +191,10 @@ test.describe('yapışkan çubuklar', () => {
         await predictOn(page, concept);
         if ('classify' in concept) {
           // İkinci örneğin bitmiş hâli bütün kontrolleri taşır: seçenekler, kaynak sayfa, sıradaki örnek, biten örnekler.
+          // İlki tablet eninde ve kısa ekranda biter: iki yapışkan çubuk ve biten örneğin üstte kalan şeması birliktedir.
+          await page.setViewportSize({ width: 800, height: 600 });
           await answerCase(page, concept.classify[0]!);
+          await page.setViewportSize({ width, height });
           await activate(page, caseOf(page).getByRole('button', { name: 'Sıradaki örnek' }));
           await answerCase(page, concept.classify[1]!);
         } else {
