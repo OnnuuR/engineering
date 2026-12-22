@@ -1,0 +1,222 @@
+---
+canonical_id: me.mechanics-of-materials.buckling.euler-buckling
+short_id: Eb7kP4cr
+title: Euler Burkulması
+seo_title: "Euler Burkulması: Kritik Yük Formülü ve Çözümlü Örnek"
+description: >-
+  Kolon hangi yükte burkulur? Kritik yük formülünü, etkin boyu ve narinlik oranını etkileşimli bir
+  kolonla dene; uç bağlantıları, çözümlü örnek ve quiz.
+hook: >-
+  Plastik bir cetveli masaya dik koy, tepesinden bastır. Kırılmadan yana kaçar ve yay gibi eğilir.
+  Bir kolonun da böyle bir yükü vardır; o yükü ne belirler?
+topic: makine/mukavemet/burkulma
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Narin bir çelik kolon 15,5 kN'da burkuldu. Yerine aynı ölçülerde, akma dayanımı iki kat yüksek
+    (500 MPa) çelikten bir kolon kondu. Burkulduğu yük ne olur?
+  options:
+    - id: iki
+      label: İki katına çıkar
+      misconception: strength-prevents-buckling
+      feedback: >-
+        Dayanım, çeliğin ne zaman akacağını söyler. Bu kolon akmadan çok önce yana kaçar: yine 15,5 kN'da.
+    - id: biraz
+      label: Artar, ama iki katından az
+      misconception: strength-prevents-buckling
+      feedback: >-
+        Hiç artmaz. Kolonu düz tutan rijitliktir ve E iki çelikte aynıdır: yine 15,5 kN.
+    - id: ayni
+      label: Aynı kalır
+      correct: true
+      feedback: >-
+        E, ölçüler ve uçlar aynı: kritik yük yine 15,5 kN. Yeni kolon 14 kN'da belirgin biçimde eğildi.
+    - id: dort
+      label: Dört katına çıkar
+      feedback: >-
+        Boyu yarıya indirseydin dört katına çıkardı. Dayanım ise kritik yükü değiştirmez: yine 15,5 kN.
+
+sim:
+  component: buckling
+  # Kapının sorduğu yeni kolon: Ø20 mm, 500 MPa'lık çelik. P_kr = 15,503 kN.
+  defaults: { load: 2, length: 1, ends: pinned, section: round, material: strong }
+  primary: [load, length, ends]
+  secondary: [section, material]
+  # 14 kN: P/P_kr = 0,90, büyüme 10,3 kat. Bu çelikte en büyük gerilme hâlâ akmanın altındadır.
+  demo: { param: load, to: 14, durationMs: 3000 }
+  presets:
+    # Hepsi bütün kontrolleri verir: yükü öğrencide bıraksaydı bir görev kendiliğinden tamamlanabilirdi.
+    - id: celik
+      label: Sıradan çelik
+      description: "Akma dayanımı 250 MPa: ezilme yükü 78,5 kN'a iner, kritik yük 15,5 kN'dur."
+      values: { load: 14, length: 1, ends: pinned, section: round, material: steel }
+    - id: konsol
+      label: Üst ucu serbest
+      description: "Etkin boy 2,00 m: aynı çubuğun kritik yükü 3,9 kN."
+      values: { load: 3, length: 1, ends: cantilever, section: round, material: strong }
+    - id: lama
+      label: Yassı lama
+      description: "Kesit alanı çubuğunkine yakın, kritik yük 3,4 kN: ince yönde eğilir."
+      values: { load: 3, length: 1, ends: pinned, section: flat, material: strong }
+    - id: bodur
+      label: Bodur kolon
+      description: "Etkin boy 0,25 m: önce akma gelir. Ezilme yükü 78,5 kN."
+      values: { load: 20, length: 0.5, ends: fixed, section: round, material: steel }
+  challenges:
+    - id: tasit
+      goal: "Kolona en az 30 kN yükle, ama ayakta kalsın."
+      short: "P ≥ 30 kN, ayakta"
+      hint: "Önce kritik yükü yükselt: etkin boyu kısaltan iki yol var, boy ve uç bağlantıları."
+      conditions:
+        - { quantity: load, op: gte, value: 30 }
+        - { quantity: stands, op: is, value: true }
+      success: "Etkin boy kısaldı, kolon bu yükte ayakta kalıyor."
+      unlocks: iskele
+    - id: uzun
+      goal: "Boyu 2,0 m yap. Kolon yine en az 14 kN taşısın."
+      short: "L = 2,0 m, P ≥ 14 kN"
+      hint: "Boy iki katına çıkınca kritik yük dörtte bire iner. Dört katını geri veren uç bağlantısını ara."
+      conditions:
+        - { quantity: length, op: gte, value: 1.95 }
+        - { quantity: load, op: gte, value: 14 }
+        - { quantity: stands, op: is, value: true }
+      success: "Etkin boy yine 1,00 m: kritik yük, 1 m boyundaki iki ucu mafsallı kolonunkiyle aynı."
+
+formulas:
+  - id: kritik
+    label: Kritik yük
+    latex: "P_{\\text{kr}} = \\frac{\\pi^2 E I}{(KL)^2}"
+    note: "E elastisite modülü, I kesitin en küçük atalet momenti, KL etkin boydur."
+  - id: narinlik
+    label: Narinlik ve kritik gerilme
+    latex: "\\lambda = \\frac{KL}{r}, \\quad r = \\sqrt{\\frac{I}{A}}, \\quad \\sigma_{\\text{kr}} = \\frac{\\pi^2 E}{\\lambda^2}"
+    depth: true
+    note: "r atalet yarıçapıdır. σ_kr akma dayanımını aşıyorsa kolon bodurdur ve formül geçersizdir."
+
+assumptions:
+  - Yük merkezde ve düşey; kolon yatay yük taşımıyor
+  - Malzeme elastik; kesit boydan boya aynı
+  - Baştaki eğrilik L/500 ve burkulma biçiminde
+  - Uçlar her yönde aynı biçimde bağlı
+
+derivation:
+  - title: "Eğilmiş kolonun dengesi"
+    latex: "EI\\,w'' = -P\\,w"
+    text: >-
+      İki ucu mafsallı kolon biraz yana kaçsın: w, eksenden sapmadır. Yük, her kesitte P·w kadar eğilme
+      momenti yapar.
+  - title: "Yarım sinüs"
+    latex: "w = a \\sin\\frac{\\pi x}{L} \\;\\Rightarrow\\; P = \\frac{\\pi^2 E I}{L^2}"
+    text: >-
+      Uçlarda w = 0 olmalıdır. Eğilmiş duruş ilk kez bu yükte dengede kalır; a belirsizdir, yani bu denklem
+      sapmanın büyüklüğünü vermez.
+  - title: "Öbür uç bağlantıları"
+    latex: "P_{\\text{kr}} = \\frac{\\pi^2 E I}{(KL)^2}"
+    text: >-
+      Her bağlantıda kolonun bir parçası yarım sinüs gibi eğilir. O parçanın boyu KL'dir: konsolda 2L, iki
+      ucu ankastrede L/2, ankastre-mafsalda yaklaşık 0,7L.
+  - title: "Baştan eğri kolon"
+    latex: "\\frac{w}{w_0} = \\frac{1}{1 - P/P_{\\text{kr}}}"
+    text: >-
+      Baştaki eğrilik w₀ burkulma biçimindeyse yük onu bu kadar büyütür. Yük kritik değere yaklaştıkça
+      çarpan sınırsız büyür.
+
+breaks:
+  - condition: Bodur kolon
+    why: >-
+      Narinlik oranı π√(E/σ_akma) sınırının altındaysa önce akma gelir. Sınır, 250 MPa'lık çelikte yaklaşık
+      89'dur.
+  - condition: Gerçek kolonun kusurları
+    why: >-
+      Baştaki eğrilik ve eksen kaçıklığı, akmayı kritik yükten önce başlatabilir; orada dayanım da hesaba
+      girer. Tasarım yönetmelikleri bu yüzden Euler yükünü doğrudan kullanmaz.
+  - condition: Burkulduktan sonrası
+    why: Bu model büyük sapmaları hesaplamaz; çizimdeki kırmızı yay yalnızca bir işarettir.
+
+applications:
+  - id: iskele
+    title: İskele dikmesi ve çapraz bağ
+    verdict: genuine
+    description: >-
+      Dikmeyi ortasından yana bağlamak etkin boyunu yarıya indirir; ideal kolonda kritik yük dört katına
+      çıkar. Çaprazlar bu yüzden sökülmez.
+  - id: cetvel
+    title: Yassı cetvel
+    verdict: genuine
+    preset: lama
+    description: >-
+      Dik duran cetvele basınca hep ince olduğu yönde eğilir: en küçük atalet momenti o yöndedir.
+  - id: ray
+    title: Sıcakta yana kayan ray
+    verdict: partial
+    description: >-
+      Isınan ray uzayamayınca basılır ve yana kaçabilir. Bu bir burkulmadır; ama rayı balast da tuttuğu için
+      kritik yükü bu sayfanın formülü vermez.
+  - id: kutu
+    title: Üstüne basılan içecek kutusu
+    verdict: partial
+    description: >-
+      Kutunun ince cidarı buruşur: bu da bir kararlılık kaybıdır. Ama kolon bütün olarak eğilmez; Euler
+      formülü burada kullanılmaz.
+
+# İlki kapalı kapının özetinde görünür: tahmin kapısının çeldiricisi değildir.
+misconceptions:
+  - buckling-is-crushing
+  - buckles-any-axis
+  - strength-prevents-buckling
+
+worked:
+  title: "Çözümlü örnek: ahşap dikme"
+  intro: "50 mm × 100 mm kesitli, 3 m boyunda, iki ucu mafsallı bir ahşap dikme. E = 10 GPa."
+  steps:
+    - title: En küçük atalet momenti
+      latex: "I = \\tfrac{100 \\cdot 50^3}{12} = 1{,}04 \\times 10^6\\ \\text{mm}^4"
+      text: "Küpü alınan kenar kısa olandır: dikme 50 mm yönünde eğilir."
+    - title: Kritik yük
+      latex: "P_{\\text{kr}} = \\frac{\\pi^2 \\cdot 10\\,000 \\cdot 1{,}04 \\times 10^6}{3000^2}"
+      text: "E = 10 000 N/mm², boy 3000 mm: P_kr ≈ 11 400 N = 11,4 kN."
+    - title: Kritik gerilme
+      latex: "\\sigma_{\\text{kr}} = \\tfrac{11\\,400}{50 \\cdot 100} \\approx 2{,}3\\ \\text{MPa}"
+      text: "Ahşabın basınç dayanımı bunun kat kat üstündedir: dikme ezilmeden burkulur."
+  faded:
+    title: Sıra sende
+    prompt: "Ø20 mm, 1,6 m boyunda, iki ucu mafsallı çelik çubuk. E = 200 GPa, I = 7854 mm⁴, r = 5 mm. Kritik yükü ve narinlik oranını bul."
+    given: { load: 0, length: 1.6, ends: pinned, section: round, material: steel }
+    fields:
+      - id: pkr
+        label: Kritik yük
+        unit: kN
+        quantity: critical
+        hint: "Boyu 1600 mm, E'yi 200 000 N/mm² yaz; sonuç newton çıkar."
+      - id: lambda
+        label: Narinlik oranı λ
+        quantity: slenderness
+        hint: "λ = KL/r; mafsal-mafsalda K = 1. İki uzunluk da mm olsun."
+
+# HAKEM: "ezilme yükü" (A·σ_akma, squash load) ve "bodur kolon" adları derste kullanılan Türkçe kitapla karşılaştırılmalı.
+# HAKEM: ankastre-mafsalda K = 0,7 yuvarlak değerdir (kuramsal 0,699); çizim biçimi tan kL = kL kökünden gelir.
+# HAKEM: ray ve içecek kutusu kartları için bir yapı ya da demir yolu kaynağı gösterilmeli.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en
+  - title: "Beer, F. P., Johnston, E. R. Mechanics of Materials."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-22
+version: 1
+---
+Basılan narin kolon, yük kritik değere ulaşınca düz duramaz ve yana kaçar: buna burkulma denir. Bu bir kararlılık kaybıdır; ortalama gerilme o anda akma dayanımının altındadır.
+
+Kritik yük, etkin boy KL'nin karesiyle ters orantılıdır. KL, yarım dalga gibi eğilen parçanın boyudur; şu an <Canli id="effective" />.
+
+Mafsallı uç dönebilir, ankastre uç dönemez. Bu yüzden etkin boy iki ucu mafsallı kolonda boyun kendisi, bir ucu serbest kolonda iki katı, iki ucu ankastre kolonda yarısıdır.
+
+Kolon, atalet momentinin en küçük olduğu eksen etrafında eğilir. Bir cetveli yassı yönünde bükmek de bu yüzden kolaydır.
+
+Kolon kısa ve kalınsa, yani narinlik oranı sınırın altındaysa, önce akma gelir. Bu bodur kolonda Euler formülü kullanılmaz.
+
+Modelimizde kolon baştan çok az eğridir. Yük (şu an <Canli id="load" />) kritik değere yaklaştıkça bu eğrilik büyür; burkulduktan sonrasını model hesaplamaz.

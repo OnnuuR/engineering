@@ -1,0 +1,57 @@
+sticky:
+  - id: s1
+    kind: scaling
+    text: "Kritik yük boyun karesiyle düşer: boy iki katına çıkınca dörtte bire iner."
+  - id: s2
+    kind: magnitude
+    text: "İki ucu mafsallı kolona göre: ucu serbest kolon yükün dörtte birini, iki ucu ankastre kolon dört katını taşır."
+  - id: s3
+    kind: limit
+    text: "Narin kolonu düz tutan rijitliktir: E ve en küçük I. Bodur kolonda ise önce akma gelir."
+flashcards:
+  - id: f1
+    front: Euler'in kritik yükü hangi büyüklüklere bağlıdır?
+    back: "P_kr = π²EI/(KL)²: elastisite modülü E, en küçük atalet momenti I ve etkin boy KL."
+  - id: f2
+    front: Dört uç bağlantısında etkin boy katsayısı K kaçtır?
+    back: "İki ucu mafsallı 1; bir ucu serbest 2; bir ucu ankastre, öbürü mafsallı yaklaşık 0,7; iki ucu ankastre 0,5."
+  - id: f3
+    front: Narinlik oranı nedir ve Euler formülü hangi kolonda geçersizdir?
+    back: "λ = KL/r, r = √(I/A). λ, π√(E/σ_akma) sınırının altındaysa kolon bodurdur: önce akma gelir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Akma dayanımı 250 MPa olan narin bir çelik kolon, ortalama gerilme 60 MPa iken yana kaçtı. Hangi
+      açıklama doğru?
+    options:
+      - { id: a, label: "Çelik aktı; kolon yumuşadığı için eğildi" }
+      - { id: b, label: "Çelik henüz akmamıştı; düz duruş kararsızlaştı" }
+      - { id: c, label: "Çelik kırıldı; kolonun iki parçası yana açıldı" }
+    correct: b
+    misconception: buckling-is-crushing
+    explanation: "60 MPa, akma dayanımının dörtte birinden azdır: malzeme sağlamdı. Kolon kritik yüke vardığı için eğildi; eğildikten sonra gerilme artar ve akma o zaman başlayabilir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir alüminyum kolon 10 kN'da burkuluyor. Aynı ölçülerde, akma dayanımı da aynı olan çelikten yapılırsa?
+      E alüminyumda 70 GPa, çelikte 200 GPa; iki kolon da narin.
+    options:
+      - { id: a, label: "Yine 10 kN'da burkulur" }
+      - { id: b, label: "Yaklaşık 17 kN'da burkulur" }
+      - { id: c, label: "Yaklaşık 29 kN'da burkulur" }
+    correct: c
+    misconception: strength-prevents-buckling
+    explanation: "Boy, kesit ve uçlar aynıysa kritik yük E ile orantılıdır: 10 × 200/70 ≈ 28,6 kN. Dayanımların eşit olması sonucu belirlemez."
+  - id: q3
+    type: choice
+    prompt: >-
+      10 mm × 30 mm kesitli, uçları her yönde mafsallı narin bir lamaya yavaşça basılıyor. Hangi yöne eğilir?
+    options:
+      - { id: a, label: "10 mm'lik kenarı yönünde" }
+      - { id: b, label: "30 mm'lik kenarı yönünde" }
+      - { id: c, label: "İkisi de olabilir, şansa bağlı" }
+    correct: a
+    misconception: buckles-any-axis
+    explanation: "10 mm yönünde eğilmenin atalet momenti, öbür yöndekinin dokuzda biridir; kritik yük de o yönde dokuzda birdir ve ona önce ulaşılır."
+selfExplainPrompt: Bir kolonu ortasından yana bağlamak kritik yükünü neden artırır? Kendi kelimelerinle yaz.

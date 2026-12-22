@@ -1,4 +1,5 @@
 import { airfoilSim } from './airfoil.sim';
+import { bucklingSim } from './buckling.sim';
 import { continuitySim } from './continuity.sim';
 import { freebodySim } from './freebody.sim';
 import { hydrostaticSim } from './hydrostatic.sim';
@@ -24,6 +25,7 @@ const SIMS: Readonly<Record<string, SimDefinition>> = {
   [mohrSim.key]: mohrSim,
   [resonanceSim.key]: resonanceSim,
   [freebodySim.key]: freebodySim,
+  [bucklingSim.key]: bucklingSim,
 };
 
 export const SIM_KEYS = Object.keys(SIMS);

@@ -1,0 +1,11 @@
+canonical_id: me.mechanics-of-materials.buckling
+course: makine/mukavemet
+title: Burkulma
+title_en: Buckling
+summary: Basılan narin kolonların ezilmeden önce yana kaçması; kritik yük, etkin boy ve narinlik oranı.
+order: 2
+concepts:
+  - canonical_id: me.mechanics-of-materials.buckling.euler-buckling
+    title: Euler Burkulması
+    title_en: Euler Buckling
+    tier: A

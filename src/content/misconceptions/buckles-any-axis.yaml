@@ -1,0 +1,12 @@
+title: Kolon her yöne aynı yükte burkulur
+claim: >-
+  Kritik yük kolonun bir özelliğidir; hangi yöne eğildiği rastlantıdır.
+whyWrong: >-
+  Yassı bir kesitin atalet momenti iki eksende çok farklıdır. Her eksenin kendi kritik yükü vardır ve
+  yük, küçük olanına önce ulaşır.
+correct: >-
+  Uç bağlantıları her yönde aynıysa kolon, atalet momentinin en küçük olduğu eksen etrafında burkulur:
+  yassı lama ince olduğu yönde eğilir.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en

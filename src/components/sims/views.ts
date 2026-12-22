@@ -20,6 +20,7 @@ export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewPro
   mohr: () => import('./mohr/MohrView.svelte'),
   resonance: () => import('./resonance/ResonanceView.svelte'),
   freebody: () => import('./freebody/FreebodyView.svelte'),
+  buckling: () => import('./buckling/BucklingView.svelte'),
 };
 
 /**
@@ -46,4 +47,6 @@ export const STAGES: Record<string, StageBox> = {
   resonance: { ratio: 0.52, min: 340, max: 460, compact: { ratio: 1.3, min: 440, max: 460 } },
   // Telefonda gerçek sahne üstte, kolun diyagramı altta; geniş ekranda yan yana.
   freebody: { ratio: 0.6, min: 330, max: 400, compact: { ratio: 1.08, min: 342, max: 364 } },
+  // Dik kolon: 2 m'lik en uzun boy kutunun yüksekliğini doldurur (buckling/geometry.ts).
+  buckling: { ratio: 0.7, min: 380, max: 470, compact: { ratio: 1.45, min: 400, max: 470 } },
 };

@@ -1,0 +1,11 @@
+title: Burkulan kolonun malzemesi dayanamamıştır
+claim: >-
+  Kolon eğildiğine göre malzeme akmış ya da kırılmıştır; burkulma bir dayanım sorunudur.
+whyWrong: >-
+  Narin kolon, içindeki gerilme akma dayanımına varmadan yana kaçar. Düz duruş kararsızlaşır: en küçük
+  eğrilik büyümeye başlar. Malzeme o anda sağlam olabilir.
+correct: >-
+  Burkulma bir kararlılık kaybıdır. Akma ya da kırılma, kolon çok eğilirse sonradan gelir.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en

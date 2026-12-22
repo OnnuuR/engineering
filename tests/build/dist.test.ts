@@ -73,7 +73,7 @@ it('her yayımlanmış kavramın derlenmiş bir sayfası vardır', () => {
   for (const concept of PAGES) expect(urls, concept.file).toContain(concept.url);
 });
 
-it('on iki sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve alıştırması vardır', () => {
+it('on üç sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve alıştırması vardır', () => {
   // Modele bağlı denetimler yalnızca SIM_PAGES'te koşar: bir sayfa `sim` alanını yitirirse ya da şablon
   // simülasyonu çizmezse o denetimler sessizce eksilmez, bu sayım düşer. Yeni sayfa sayıyı bilerek değiştirir.
   const built = distUrls().filter((url) => distPage(url).all('[data-concept-root]').length > 0);
@@ -81,8 +81,8 @@ it('on iki sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve al�
   const urls = (pages: ConceptEntry[]) => pages.map((page) => page.url).sort();
   expect(having('[data-concept-root][data-sim] #simulasyon astro-island')).toEqual(urls(SIM_PAGES));
   expect(having('[data-concept-root]:not([data-sim]) #ornekler astro-island')).toEqual(urls(CLASSIFY_PAGES));
-  expect(built).toHaveLength(13);
-  expect(SIM_PAGES).toHaveLength(12);
+  expect(built).toHaveLength(14);
+  expect(SIM_PAGES).toHaveLength(13);
   expect(CLASSIFY_PAGES.map((page) => page.data.tier)).toEqual(['C']);
 });
 

@@ -1,0 +1,12 @@
+title: Dayanımı yüksek malzeme burkulmayı önler
+claim: >-
+  Akma dayanımı ne kadar yüksekse kolon o kadar büyük yükte burkulur.
+whyWrong: >-
+  Narin kolon elastik bölgede yana kaçar. Onu düz tutan şey eğilmeye karşı rijitliğidir: elastisite
+  modülü E ile atalet momenti I'nın çarpımı.
+correct: >-
+  Narin kolonu güçlendirmek için boyu kısaltılır, uçları ankastre yapılır ya da kesitin atalet momenti
+  büyütülür. Dayanım, akmanın önce geldiği bodur kolonda belirleyicidir.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en
