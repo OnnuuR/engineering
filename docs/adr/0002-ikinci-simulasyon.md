@@ -191,9 +191,9 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 
 **Test bütçesi.** Bir simülasyon (5) ve bir sayfa (8) eklenir: 231 + 5 × 7 + 8 × 11 = 354. Şablon değişmedi. Tanım ortak parçaya girer, görünüm yalnızca kendi sayfasında iner.
 
-## Ek: yedinci simülasyon, rezonans (2026-12-22)
+## Ek: sekizinci simülasyon, rezonans (2026-12-22)
 
-**Bağlam.** Mekanik Titreşimler dersinin ilk sayfası, Rezonans ve Faz, akışkanlar dışındaki ilk sayfadır. Var olan altı simülasyonun hiçbirinde zamanla değişen kuvvet, frekans ekseni ya da faz yoktur. Ders `active` oldu, "Zorlanmış Titreşim" konusu açıldı (üç kavram, biri yazılı).
+**Bağlam.** Mekanik Titreşimler dersinin ilk sayfası, Rezonans ve Faz, akışkanlar dışındaki ikinci sayfadır (ilki Mohr Dairesi). Var olan yedi simülasyonun hiçbirinde zamanla değişen kuvvet, frekans ekseni ya da faz yoktur. Ders `active` oldu, "Zorlanmış Titreşim" konusu açıldı (üç kavram, biri yazılı).
 
 **Karar.** Yeni simülasyon `resonance`, yine üç dosya ailesi ve iki kayıt satırıdır: fizik `src/lib/physics/resonance.ts`, tanım `src/lib/sim/resonance.sim.ts`, görünüm `src/components/sims/resonance/`. Kontroller frekans oranı r (0,10-3,50) ve sönüm oranı ζ (0,10-1,00), adım 0,05: 1311 durum. m, k ve F₀ sonuca yalnızca F₀/k olarak girdiği için bütün büyüklükler boyutsuzdur. Model yalnızca kalıcı rejimi verir; her durumda geçerlidir, uyarı yoktur. Kapalı formülü birim testinde hareket denkleminin RK4 çözümü doğrular.
 
@@ -205,4 +205,4 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 
 **Ortak dosyalar.** Değer-birim listesine `rad/s` eklendi (`format.ts`, birim testi ve `PLAIN_UNIT`); öbür sayfaların metninde bu birim yoktur. Sayfaya özgü derleme testleri `tests/build/rezonans.test.ts` içindedir (Günlük'ün `classify.test.ts`i gibi): ortak dosya büyümesin. Şablon değişmedi.
 
-**Test bütçesi.** Simülasyon 5, sayfa 8 uçtan uca test ekler: 231 + 5 × 7 + 8 × 11 = 354, liste 349.
+**Test bütçesi.** Simülasyon 5, sayfa 8 uçtan uca test ekler: 231 + 5 × 8 + 8 × 12 = 367, liste 362.
