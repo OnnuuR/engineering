@@ -247,14 +247,15 @@ async function expectChoiceInView(page: Page): Promise<void> {
 
 /**
  * Fareyle ya da dokunarak seçer: seçenek ekranın alt kenarındadır, sonuç onun altında, ekranın dışında belirir.
- * Bu yolda sonuç önceliklidir: bütünüyle görünür alana gelir ve üstü çubukların ya da şemanın altında kalmaz.
+ * Bu yolda sonuç önceliklidir: `texts` parçalarını taşıyan sonuç bütünüyle görünür alana gelir ve üstü çubukların ya
+ * da şemanın altında kalmaz.
  */
-async function clickOption(page: Page, option: Locator): Promise<void> {
+async function clickOption(page: Page, option: Locator, texts: readonly string[]): Promise<void> {
   await option.evaluate((button) => button.scrollIntoView({ block: 'end', behavior: 'instant' }));
   const result = page.locator('[data-case] .result');
   expect(await result.evaluate((el) => el.getBoundingClientRect().bottom > window.innerHeight), 'sonucun yeri seçimden önce ekranın dışındadır').toBe(true);
   await option.click();
-  await expect(result).not.toBeEmpty();
+  for (const text of texts) await expect(result).toContainText(text);
   const problem = () =>
     result.evaluate((el) => {
       const box = el.getBoundingClientRect();
@@ -265,8 +266,9 @@ async function clickOption(page: Page, option: Locator): Promise<void> {
 }
 
 /**
- * Ekrandaki örneği klavyeyle bitirir; `pointer` ise doğru seçeneğe tıklar. İlk yanlıştan sonra örnek açık kalır: seçilen sorunun cevabı ve nedeni yazılır,
- * doğru seçenek ve şemanın yolu görünmez. `second` o anda sayfayı yeniler: verilen seçim kayıttadır, hak geri gelmez.
+ * Ekrandaki örneği klavyeyle bitirir; `pointer` ise her seçimi tıklayarak yapar. İlk yanlıştan sonra örnek açık kalır:
+ * seçilen sorunun cevabı ve nedeni yazılır, doğru seçenek ve şemanın yolu görünmez. `second` o anda sayfayı
+ * yeniler: verilen seçim kayıttadır, hak geri gelmez.
  */
 export async function answerCase(page: Page, example: ClassifyFixture['classify'][number], how: Finish = 'first', pointer = false): Promise<void> {
   const now = caseOf(page);
@@ -279,11 +281,16 @@ export async function answerCase(page: Page, example: ClassifyFixture['classify'
   await expect(result).toHaveAttribute('aria-live', 'polite');
   // Düğmenin adı koşulu da taşır (görünen yazı adın içindedir); seçenek adının başıyla bulunur.
   const option = (name: string) => now.getByRole('group').getByRole('button').and(page.locator('.option').filter({ hasText: name }));
+  const choose = async (name: string, ...texts: string[]) => {
+    if (pointer) return clickOption(page, option(name), texts);
+    await activate(page, option(name));
+    for (const text of texts) await expect(result).toContainText(text);
+    await expectChoiceInView(page);
+  };
   if (how !== 'first') {
     const questions = ['1 Aynı akış mı?', '2 Enerjisi aynı mı?', '3 Hızın nedeni belli mi?'];
     const names = [...questions, PASSES_NAME].filter((name) => !example.answers.includes(name));
-    await activate(page, option(names[0]!));
-    await expectChoiceInView(page);
+    await choose(names[0]!, example.feedback[0], 'Bir hakkın daha var.');
     if (how === 'second') await page.reload();
     await expect(now).toHaveAttribute('data-outcome', 'open');
     await expect(option(names[0]!)).toHaveAttribute('aria-pressed', 'true');
@@ -295,11 +302,10 @@ export async function answerCase(page: Page, example: ClassifyFixture['classify'
     await expect(result).toContainText('Bir hakkın daha var.');
     await expect(now.locator('.option.correct')).toHaveCount(0);
     await expect(now.locator('.figure .path')).toHaveCount(0);
-    if (how === 'missed') await activate(page, option(names[1]!));
+    if (how === 'missed') await choose(names[1]!, example.result[0]!);
   }
-  if (how !== 'missed') await (pointer ? clickOption : activate)(page, option(example.answers[0]));
+  if (how !== 'missed') await choose(example.answers[0], example.result[0]!);
   await expect(now).toHaveAttribute('data-outcome', how);
-  if (!pointer) await expectChoiceInView(page);
   await expect(result.locator('.tag')).toHaveText(example.verdict);
   for (const part of example.result) await expect(result).toContainText(part);
   // İki hakkı da bitiren öğrenci ikinci seçiminin neden yanlış olduğunu da okur.
@@ -322,8 +328,8 @@ export async function answerCase(page: Page, example: ClassifyFixture['classify'
 
 /**
  * Alıştırmayı baştan sona klavyeyle bitirir. `missed` sıradaki örneklerde iki hak da yanlış kullanılır, `second`
- * sıradakiler ikinci seçimde bulunur, `clicked` sıradakilerde doğru seçeneğe fareyle basılır. Her geçişte odak yeni örneğin başlığındadır: klavye kullanan öğrenci sayfanın
- * başına düşmez.
+ * sıradakiler ikinci seçimde bulunur, `clicked` sıradakilerde seçimler tıklanarak yapılır. Her geçişte odak yeni
+ * örneğin başlığındadır: klavye kullanan öğrenci sayfanın başına düşmez.
  */
 export async function finishCases(page: Page, concept: ClassifyFixture, missed: readonly number[] = [], second: readonly number[] = [], clicked: readonly number[] = []): Promise<void> {
   for (const [index, example] of concept.classify.entries()) {

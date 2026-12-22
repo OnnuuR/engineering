@@ -83,9 +83,13 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(concept.url);
       await predictOn(page, concept);
-      // Bitmiş alıştırma: en uzun sonuç metni ve örnek listesi de ölçülür. Son örneğin seçeneğine tıklanır:
-      // telefonda sonuç dört seçeneğin altında, ekranın dışında belirir ve kendiliğinden görünür alana gelir.
-      if ('classify' in concept) await finishCases(page, concept, [0], [], [concept.classify.length - 1]);
+      // Bitmiş alıştırma: en uzun sonuç metni ve örnek listesi de ölçülür. Bir örnekte önce yanlış, sonra doğru seçeneğe
+      // tıklanır: telefonda sonuç dört seçeneğin altında, ekranın dışında belirir ve kendiliğinden görünür alana gelir.
+      if ('classify' in concept) {
+        // Saç kurutmanın sonucu en uzunudur: düğmesiyle birlikte ekrana sığmaz, klavyenin kaydırması onu bütün göstermez.
+        const clicked = concept.classify.findIndex((example) => example.id === 'kurutma');
+        await finishCases(page, concept, [0], [clicked], [clicked]);
+      }
       await openDoors(page);
       await applyWideText(page);
       expect(await overflowingText(page)).toEqual([]);
