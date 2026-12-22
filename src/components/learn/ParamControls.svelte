@@ -339,6 +339,8 @@
     place-items: center;
     /* Genel `label` kuralındaki space-between ızgara sütununu sola yaslar; etiket ortalanmalı. */
     justify-content: center;
+    /* Dar düğmede iki satıra bölünen etiket de ortalanır. */
+    text-align: center;
     min-height: 2.75rem;
     margin: 0;
     border-radius: 6px;
