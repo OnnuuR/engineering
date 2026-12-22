@@ -272,7 +272,7 @@ Derlemenin denetlediği kurallardan bazıları:
 
 ## Bilinen sınırlar
 
-- Altı kavram hazır (altısı da hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
+- Dokuz kavram hazır (dokuzu da hakem bekliyor). İçerik üretimi, teknoloji değil, bu projenin darboğazıdır (bkz. plan, "Planındaki Zayıf Noktalar").
 - Hidrostatik depo modeli atmosfere açık, durgun, sabit yoğunluklu sıvıyı çözer; çeperleri ya düşey ya yataydır. Kapalı ve basınçlandırılmış tank, ivmelenen kap ve eğik çeper modelde yoktur. Benzinin yoğunluğu (750 kg/m³) öğretim amaçlı yuvarlak bir değerdir. Çizimde depo yatayda 1,5 kat geniş çizilir (en ince boru telefonda da görünsün diye); alanlar yine hacimle orantılıdır.
 - Tahmin kapısı cevaplanmamışken kapının altındaki metin (çözümlü örnek, yanılgı kartları, canlı değerler) gösterinin vardığı durumu söyler ve bu yüzden kapının cevabını içerir. Şablon düzeyinde kabul edilmiş bir sınırdır; ayrıntı ADR-0002'de ("Kabul edilen sınırlar").
 - Daha önce gelmiş öğrencinin laboratuvarı ayrılan yerden uzundur (kapı cevaplanmış, kayıtlı durum); sayfa bir çapayla açılırsa hedef yer değiştirebilir. Bu da kabul edilmiş şablon davranışıdır.
