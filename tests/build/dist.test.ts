@@ -3,6 +3,7 @@ import { VERDICTS, answersOf, verdictOf } from '@/lib/content/classify';
 import { formatById } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
+import { PAGES as FIXTURES } from '../e2e/support/concepts';
 import { loadConcepts, type ConceptEntry } from './support/content';
 import { distFile, distPage, distSource, distUrls } from './support/dist';
 import { attr, parseHtml, textOf, textWithout, type Element, type Html } from './support/html';
@@ -73,17 +74,20 @@ it('her yayımlanmış kavramın derlenmiş bir sayfası vardır', () => {
   for (const concept of PAGES) expect(urls, concept.file).toContain(concept.url);
 });
 
-it('on üç sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve alıştırması vardır', () => {
-  // Modele bağlı denetimler yalnızca SIM_PAGES'te koşar: bir sayfa `sim` alanını yitirirse ya da şablon
-  // simülasyonu çizmezse o denetimler sessizce eksilmez, bu sayım düşer. Yeni sayfa sayıyı bilerek değiştirir.
+it('içerik, fikstürler ve derlenmiş çıktı aynı sayfaları ve aynı simülasyonları söyler; simülasyonsuz sayfa Katman C\'dir ve alıştırması vardır', () => {
+  // Modele bağlı denetimler yalnızca SIM_PAGES'te koşar: bir sayfa `sim` alanını yitirirse ya da şablon simülasyonu
+  // çizmezse o denetimler sessizce eksilmez. Beklenti sayfanın fikstüründeki bildirimdir (tests/e2e/support/pages).
+  const declared = Object.fromEntries(FIXTURES.map((fixture) => [fixture.url, fixture.sim]));
+  expect(Object.keys(declared)).toHaveLength(FIXTURES.length);
+  expect(Object.fromEntries(PAGES.map((page) => [page.url, page.data.sim?.component ?? null]))).toEqual(declared);
+
   const built = distUrls().filter((url) => distPage(url).all('[data-concept-root]').length > 0);
   const having = (selector: string) => built.filter((url) => distPage(url).all(selector).length > 0).sort();
-  const urls = (pages: ConceptEntry[]) => pages.map((page) => page.url).sort();
-  expect(having('[data-concept-root][data-sim] #simulasyon astro-island')).toEqual(urls(SIM_PAGES));
-  expect(having('[data-concept-root]:not([data-sim]) #ornekler astro-island')).toEqual(urls(CLASSIFY_PAGES));
-  expect(built).toHaveLength(14);
-  expect(SIM_PAGES).toHaveLength(13);
-  expect(CLASSIFY_PAGES.map((page) => page.data.tier)).toEqual(['C']);
+  const urls = (withSim: boolean) => FIXTURES.filter((fixture) => (fixture.sim !== null) === withSim).map((fixture) => fixture.url).sort();
+  expect(Object.fromEntries(built.map((url) => [url, attr(distPage(url).one('[data-concept-root]'), 'data-sim') ?? null]))).toEqual(declared);
+  expect(having('[data-concept-root][data-sim] #simulasyon astro-island')).toEqual(urls(true));
+  expect(having('[data-concept-root]:not([data-sim]) #ornekler astro-island')).toEqual(urls(false));
+  for (const page of CLASSIFY_PAGES) expect(page.data.tier, page.file).toBe('C');
 });
 
 describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_url, concept) => {
