@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "2ωv'nin yarısı bağıl hızın dönmesinden, yarısı çevresel hızın (ωr) değişmesinden gelir."
+  - id: s2
+    kind: scaling
+    text: "Açısal hız ya da bağıl hız iki katına çıkarsa Coriolis ivmesi de iki katına çıkar."
+  - id: s3
+    kind: magnitude
+    text: "2 rad/s ile dönen tablada 0,5 m/s ile kayan blok yana 2 m/s² ivmelenir."
+flashcards:
+  - id: f1
+    front: Coriolis ivmesinin büyüklüğü ve yönü nedir?
+    back: "2ωv. Yönü, bağıl hız vektörünün dönme yönünde 90° çevrilmişidir."
+  - id: f2
+    front: 2ωv'deki 2 nereden gelir?
+    back: "Bir ωv bağıl hız vektörünün dönmesinden, bir ωv cismin altındaki çevresel hızın değişmesinden."
+  - id: f3
+    front: Dönen tablada merkezden uzaklık hangi ivmeyi büyütür, hangisini etkilemez?
+    back: "Merkezcil ivmeyi (ω²r) büyütür, Coriolis ivmesini (2ωv) etkilemez."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir lavaboyu soldaki musluktan doldurup boşaltınca su hep bir yöne, sağdaki musluktan doldurup
+      boşaltınca hep öbür yöne dönüyor. Dönme yönünün nedeni nedir?
+    options:
+      - { id: a, label: Dünya'nın kendi çevresinde dönmesi }
+      - { id: b, label: Dolarken suya verilen küçük dönme }
+      - { id: c, label: Giderin suyu hep bir yana çekmesi }
+    correct: b
+    misconception: sink-drain-coriolis
+    explanation: "Lavabo ile Dünya aynı kalırken musluk değişince yön değişti. Dünya'nın payı, bu küçük ilk dönmenin yanında ölçülemeyecek kadar azdır."
+  - id: q2
+    type: choice
+    prompt: >-
+      Dönen, sürtünmesiz bir platformun merkezinden itilen disk, platformla dönen kişiye göre yana sapıyor.
+      Diski yana iten nedir?
+    options:
+      - { id: a, label: "Dönen platform; diski sürükler" }
+      - { id: b, label: "Hiçbir şey; dönen, bakan kişidir" }
+      - { id: c, label: "Coriolis kuvveti; diski yana çeker" }
+    correct: b
+    misconception: coriolis-is-a-force
+    explanation: "Sürtünme olmadığından platform diski yana itemez. Yerde duran biri diskin düz gittiğini görür; sapma, bakanın eksenlerinin dönmesinden doğar."
+  - id: q3
+    type: choice
+    prompt: >-
+      Radyal kanallı bir çarkta suyun bağıl hızı dış uçta göbektekinin 1,5 katı. Dış uç, merkezden göbeğe göre
+      üç kat uzakta. Dış uçtaki Coriolis ivmesi göbektekinin kaç katıdır?
+    options:
+      - { id: a, label: "1,5 katı" }
+      - { id: b, label: "3 katı" }
+      - { id: c, label: "4,5 katı" }
+    correct: a
+    misconception: coriolis-grows-with-radius
+    explanation: "Açısal hız aynıdır, bağıl hız 1,5 katıdır: 2ωv de 1,5 katı olur. Uzaklığın üç katı, yalnızca merkezcil ivmeyi üç katına çıkarır."
+selfExplainPrompt: Olukta dışa kayan bloğu yan duvar neden itmek zorundadır? Kendi kelimelerinle yaz.

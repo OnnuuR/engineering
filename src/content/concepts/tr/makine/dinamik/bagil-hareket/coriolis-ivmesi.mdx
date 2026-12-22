@@ -1,0 +1,204 @@
+---
+canonical_id: me.dynamics.relative-motion.coriolis-acceleration
+short_id: Cr4vLb8k
+title: "Coriolis İvmesi"
+seo_title: "Coriolis İvmesi Nedir? 2ωv Formülü ve Yönü"
+description: >-
+  Dönen tablada kayan blok neden yana ivmelenir, 2ωv'deki 2 nereden gelir? Etkileşimli simülasyon,
+  çözümlü örnek, lavabo yanılgısı ve quiz.
+hook: >-
+  Dönen bir atlıkarıncada merkezden kenara dümdüz yürümeye çalış: zemin ayaklarını yana iter. Bu yan
+  itişin büyüklüğünü ne belirler?
+topic: makine/dinamik/bagil-hareket
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Tabla sabit açısal hızla dönüyor. Blok, tablanın oluğunda sabit hızla merkezden dışa kayıyor. Blok
+    merkezden uzaklaştıkça oluğun yan duvarının ona uyguladığı kuvvet nasıl değişir?
+  options:
+    - id: artar
+      label: Artar
+      misconception: coriolis-grows-with-radius
+      feedback: >-
+        Yan kuvvet 0,40 N'da kalır. Uzaklıkla büyüyen merkezcil ivmedir; o yana değil, merkeze doğrudur.
+    - id: azalir
+      label: Azalır
+      feedback: >-
+        Yan kuvvet 0,40 N'da kalır: 2ωv'nin çarpanları yol boyunca hiç değişmez.
+    - id: degismez
+      label: Değişmez
+      correct: true
+      feedback: >-
+        Yan kuvvet yol boyunca 0,40 N'dur: 2ωv'de uzaklık yoktur. Uzaklıkla büyüyen, merkeze doğru olan
+        merkezcil ivmedir.
+    - id: sifir
+      label: Sıfırdır, çünkü hız sabit
+      feedback: >-
+        Hız yalnızca tablaya göre sabittir. Sabit gözlemciye göre hem yönü hem büyüklüğü değişir; duvar bu
+        yüzden 0,40 N ile iter.
+
+sim:
+  component: coriolis
+  defaults: { r: 0.2, v: 0.5, omega: 2, guide: groove, mass: 0.2 }
+  primary: [r, v, omega]
+  secondary: [guide, mass]
+  # Gösteri bloğu dışa yürütür: Coriolis oku aynı kalır, merkezcil ok dört katına çıkar.
+  demo: { param: r, to: 0.8, durationMs: 4500 }
+  presets:
+    # Kütle atlanır: açıklamalardaki sayılar kütleye bağlı değildir. Hiçbiri bir görevi tamamlamaz.
+    - id: esit
+      label: Eşit ivmeler
+      description: "r = 0,50 m: Coriolis ivmesi de merkezcil ivme de 2,00 m/s²."
+      values: { r: 0.5, v: 0.5, omega: 2, guide: groove }
+    - id: duran
+      label: Duran blok
+      description: "Blok olukta durur: Coriolis ivmesi 0,00 m/s², merkezcil ivme 2,00 m/s²."
+      values: { r: 0.5, v: 0, omega: 2, guide: groove }
+    - id: oluksuz
+      label: Oluğu kaldır
+      description: "Serbest disk: yatay kuvvet 0,00 N; tablaya göre hızı 1,68 m/s."
+      values: { r: 0.8, v: 0.5, omega: 2, guide: free }
+  challenges:
+    - id: ters
+      goal: "Oluktaki bloğun Coriolis ivmesini dönmeye ters çevir ve en az 1,00 m/s² yap."
+      short: "ters yön, 2ωv ≥ 1,00"
+      hint: "Yön, bloğun dışa mı içe mi gittiğine bağlıdır."
+      conditions:
+        - { quantity: grooved, op: is, value: true }
+        - { quantity: against, op: is, value: true }
+        - { quantity: coriolis, op: gte, value: 0.995 }
+      success: >-
+        İçe giden blokta bağıl hız ters döner; Coriolis ivmesi de onunla birlikte ters döner.
+      unlocks: cark
+    - id: ayir
+      goal: "Olukta merkezcil ivmeyi en az 3,50, Coriolis ivmesini en çok 1,00 m/s² yap."
+      short: "ω²r ≥ 3,50; 2ωv ≤ 1,00"
+      hint: "Birini uzaklıkla büyüt, öbürünü bağıl hızla küçült."
+      conditions:
+        - { quantity: grooved, op: is, value: true }
+        - { quantity: centripetal, op: gte, value: 3.495 }
+        - { quantity: coriolis, op: lt, value: 1.005 }
+      success: >-
+        İki ivme ayrı şeylere bağlıdır: merkezcil uzaklığa, Coriolis bağıl hıza. Açısal hız ikisine de girer.
+      unlocks: kasirga
+
+formulas:
+  - id: coriolis
+    label: Coriolis ivmesi ve yan kuvvet
+    latex: "a_C = 2\\,\\omega\\,v, \\qquad N = m\\,a_C"
+    note: "ω tablanın açısal hızı, v bloğun tablaya göre hızıdır. Yönü bulmak için v okunu dönme yönünde 90° çevir."
+
+assumptions:
+  - Hareket yatay düzlemdedir ve tablanın açısal hızı sabittir
+  - "Blok tablaya göre sabit hızla ve merkez doğrusunda gider; bunun için bir ip onu merkeze doğru tutar"
+  - Sürtünme yoktur; oluğun duvarı bloğu yalnızca yandan iter
+  - "Serbest diske yatay hiçbir kuvvet etkimez; sabit eksenlerde merkez doğrusunda sabit hızla gider"
+
+# HAKEM: "bağıl hız", "çevresel hız" ve (başka kitaplarda) "sürüklenme hızı" adları bir Türkçe dinamik kitabıyla doğrulanmalı.
+derivation:
+  - title: Sabit eksenlerde hız
+    latex: "\\vec{v}_\\text{blok} = v\\,\\vec{e}_r + \\omega r\\,\\vec{e}_\\theta"
+    text: "e_r merkezden dışa, e_θ dönme yönünde birim vektördür. İlk terim bağıl hız, ikincisi tablanın o noktadaki çevresel hızıdır."
+  - title: Birim vektörler de döner
+    latex: "\\dot{\\vec{e}}_r = \\omega\\,\\vec{e}_\\theta, \\qquad \\dot{\\vec{e}}_\\theta = -\\omega\\,\\vec{e}_r"
+    text: "Tabla küçük bir açı dönünce e_r'nin ucu dönme yönünde, e_θ'nin ucu merkeze doğru kayar."
+  - title: Hızın türevi
+    latex: "\\vec{a} = \\underbrace{\\omega v\\,\\vec{e}_\\theta}_{v\\ \\text{döner}} + \\underbrace{\\omega v\\,\\vec{e}_\\theta}_{\\omega r\\ \\text{değişir}} - \\omega^2 r\\,\\vec{e}_r"
+    text: "v ve ω sabittir. İlk terim v·e_r'nin dönmesinden, ikincisi r'nin değişmesinden (ṙ = v) gelir. İkisi birlikte 2ωv eder; kalan terim merkezcil ivmedir."
+  - title: Genel bağıl ivme denklemi
+    latex: "\\vec{a} = \\vec{a}_O + \\vec{\\alpha}\\times\\vec{r} + \\vec{\\omega}\\times(\\vec{\\omega}\\times\\vec{r}) + 2\\,\\vec{\\omega}\\times\\vec{v}_\\text{bağıl} + \\vec{a}_\\text{bağıl}"
+    latexNarrow: "\\begin{aligned} \\vec{a} &= \\vec{a}_O + \\vec{\\alpha}\\times\\vec{r} \\\\ &+ \\vec{\\omega}\\times(\\vec{\\omega}\\times\\vec{r}) \\\\ &+ 2\\,\\vec{\\omega}\\times\\vec{v}_\\text{bağıl} + \\vec{a}_\\text{bağıl} \\end{aligned}"
+    text: "Merkez O sabit, α = 0 ve bağıl ivme sıfırsa yalnızca merkezcil terim ile Coriolis terimi kalır."
+
+breaks:
+  - condition: Tabla hızlanıyor ya da yavaşlıyor
+    why: "Açısal ivme α yana bir terim daha ekler: αr. Bu terim uzaklıkla büyür."
+  - condition: Blok merkez doğrusunda gitmiyor
+    why: "2ω × v yine bağıl hıza diktir, ama artık tam yana bakmaz; merkezcil ivmeye eklenen ya da ondan çıkan bir parçası olur."
+  - condition: Hareket dönme eksenine paralel
+    why: "Vektörel çarpım sıfırdır: dönen bir mil boyunca eksende ilerleyen parçada Coriolis ivmesi yoktur."
+
+applications:
+  - id: cark
+    title: Santrifüj pompanın çarkı
+    verdict: partial
+    description: >-
+      Su kanatların arasında dışa akarken kanat onu yandan iter; su bu itişle dönme yönünde hızlanır. Düz ve
+      radyal kanatta bu itiş buradaki 2ωv'dir. Gerçek kanatlar çoğunlukla eğridir; suyun hızı da yol boyunca
+      değişir.
+  # HAKEM: lavabo ve kasırga kartlarındaki ölçek karşılaştırması bir meteoroloji ya da akışkanlar kaynağıyla doğrulanmalı.
+  - id: lavabo
+    title: Lavabodaki girdap
+    verdict: misattributed
+    description: >-
+      Dünya'nın açısal hızı 7,29 × 10⁻⁵ rad/s'dir. Su 0,1 m/s ile akarsa 2ωv en çok 1,5 × 10⁻⁵ m/s² olur:
+      yerçekimi ivmesinin milyonda biri düzeyi. Dönme yönünü lavabonun biçimi ve suyun ilk hareketi belirler.
+  - id: kasirga
+    title: Kasırganın dönme yönü
+    verdict: partial
+    preset: oluksuz
+    description: >-
+      10 m/s'lik rüzgârda 2ωv en çok 1,5 × 10⁻³ m/s²'dir. Bu küçük ivme on saat sürerse 50 m/s'lik bir hız
+      değişimine denk gelir; bu yüzden yüzlerce kilometrelik hareketin yönünü belirler. Basınç farkı ve
+      sürtünme de rol oynar; onlar bu modelde yoktur.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - sink-drain-coriolis
+  - coriolis-is-a-force
+  - coriolis-grows-with-radius
+
+worked:
+  title: "Çözümlü örnek: dönen kolda kayan kızak"
+  intro: "Dakikada 120 devirle dönen yatay bir kolun üstünde 0,5 kg'lık kızak, kol boyunca dışa 0,8 m/s ile kayıyor. Kızak merkezden 0,3 m uzakta."
+  steps:
+    - title: Açısal hız
+      text: "ω = 2π × 120/60 = 12,57 rad/s"
+    - title: Coriolis ivmesi
+      latex: "a_C = 2\\,\\omega\\,v"
+      text: "2 × 12,57 rad/s × 0,8 m/s = 20,1 m/s², dönme yönünde"
+    - title: Kolun yan kuvveti
+      text: "N = 0,5 kg × 20,1 m/s² = 10,1 N"
+    - title: Toplam ivme
+      latex: "a = \\sqrt{a_C^2 + (\\omega^2 r)^2}"
+      text: "Merkezcil ivme 12,57² × 0,3 = 47,4 m/s². İkisi birbirine diktir: a = √(20,1² + 47,4²) = 51,5 m/s²"
+  faded:
+    title: Sıra sende
+    prompt: >-
+      5 rad/s ile dönen bir tablanın oluğunda 0,3 kg'lık blok dışa 1,2 m/s ile kayıyor. Coriolis ivmesini ve
+      yan duvarın kuvvetini bul.
+    given: { r: 0.4, v: 1.2, omega: 5, guide: groove, mass: 0.3 }
+    fields:
+      - id: ac
+        label: Coriolis ivmesi
+        unit: "m/s²"
+        quantity: coriolis
+        hint: "2ωv: üç çarpan var, 2'yi unutma."
+      - id: kuvvet
+        label: Yan duvarın kuvveti N
+        unit: "N"
+        quantity: sideForce
+        hint: "Bu ivmeyi bloğa duvar verir: N = m × 2ωv."
+
+sources:
+  # HAKEM: baskı ve bölüm numarası doğrulanmalı.
+  - title: "Hibbeler, R. C. Engineering Mechanics: Dynamics. Dönen eksenlerde bağıl hareket bölümü."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-22
+version: 1
+---
+
+Oluk bloğu tablaya göre düz bir yolda tutar; bloğun tablaya göre hızına **bağıl hız** (v) denir. Blok kayarken yerde duran, yani sabit gözlemci sarmal bir yol görür.
+
+Eğri yol ivme demektir. İvmenin merkeze doğru parçası **merkezcil ivmedir** (ω²r, şu an <Canli id="centripetal" />); blok olukta dursa da vardır. Yana doğru parçası **Coriolis ivmesidir** (2ωv, şu an <Canli id="coriolis" />); yalnızca blok tabla üstünde yer değiştirirken vardır.
+
+Buradaki 2, iki eşit yarının toplamıdır. Birinci yarı (ωv): bağıl hız vektörü tablayla birlikte döner. İkinci yarı (ωv): blok yer değiştirdikçe tablanın onun altındaki çevresel hızı (ωr) değişir; blok bu hıza uymak zorundadır.
+
+Bu gerçek bir ivmedir ve gerçek bir kuvvet ister: bloğu oluğun yan duvarı iter. Tablayla dönen gözlemciye göre blok yana ivmelenmez. O gözlemci, duvarın itişini dengelemek için ters yönde bir “Coriolis kuvveti” ekler; bu kuvveti uygulayan bir cisim yoktur.
+
+Oluğu kaldırınca bu görünür: serbest diske yatay kuvvet etkimez. Sabit gözlemci kayan diskin yolunu düz, tablayla dönen gözlemci eğri görür.

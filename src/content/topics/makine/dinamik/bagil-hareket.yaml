@@ -1,0 +1,11 @@
+canonical_id: me.dynamics.relative-motion
+course: makine/dinamik
+title: Dönen Eksenlerde Bağıl Hareket
+title_en: Relative Motion in Rotating Frames
+summary: Dönen bir cismin üstünde yer değiştiren noktanın hızı ve ivmesi; sabit ve dönen eksen takımları.
+order: 5
+concepts:
+  - canonical_id: me.dynamics.relative-motion.coriolis-acceleration
+    title: Coriolis İvmesi
+    title_en: Coriolis Acceleration
+    tier: A

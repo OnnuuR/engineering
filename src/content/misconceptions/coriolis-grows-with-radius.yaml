@@ -1,0 +1,11 @@
+title: Merkezden uzaklaştıkça Coriolis büyür
+claim: >-
+  Dışarıda tabla daha hızlı döner; öyleyse Coriolis ivmesi de dışarıda daha büyüktür.
+whyWrong: >-
+  Dışarıda büyüyen, tablanın çevresel hızıdır (ωr). Coriolis ivmesi bu hızın kendisine değil, cisim yol
+  aldıkça ne kadar çabuk değiştiğine bağlıdır.
+correct: >-
+  Coriolis ivmesini açısal hız ile bağıl hız belirler: 2ωv. Uzaklıkla orantılı olan merkezcil ivmedir: ω²r.
+sources:
+  - title: "Hibbeler, R. C. Engineering Mechanics: Dynamics. Dönen eksenlerde bağıl hareket bölümü."
+    lang: en

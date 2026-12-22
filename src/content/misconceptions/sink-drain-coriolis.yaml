@@ -1,0 +1,12 @@
+title: Lavabodaki suyun dönme yönünü Coriolis belirler
+claim: >-
+  Su, kuzey yarımkürede bir yöne, güney yarımkürede öbür yöne dönerek boşalır.
+whyWrong: >-
+  Dünya günde bir kez döner. Bu kadar yavaş dönmenin lavabodaki suya verdiği ivme, yerçekimi ivmesinin
+  milyonda biri düzeyindedir; su boşalana kadar da birikecek zaman bulamaz.
+correct: >-
+  Yönü lavabonun biçimi ve suyun doldurulurken kazandığı hareket belirler. Coriolis'in etkisi, günlerce süren ve
+  yüzlerce kilometreye yayılan rüzgârlarda belirgindir.
+sources:
+  - title: "Hibbeler, R. C. Engineering Mechanics: Dynamics. Dönen eksenlerde bağıl hareket bölümü."
+    lang: en

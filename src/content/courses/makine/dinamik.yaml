@@ -4,7 +4,7 @@ title: "Dinamik"
 title_en: "Dynamics"
 summary: "Hareket hâlindeki cisimler: kinematik, kuvvet-ivme, iş-enerji ve momentum."
 order: 4
-status: planned
+status: active
 requires:
   - makine/statik
 highlights:
