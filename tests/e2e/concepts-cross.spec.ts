@@ -2,7 +2,6 @@ import { expect, test, type Page } from './support/test';
 import {
   BERNOULLI,
   cardKeysOf,
-  CONCEPTS,
   finishQuizOf,
   HIDROSTATIK,
   islandsSettled,
@@ -10,13 +9,14 @@ import {
   predictOn,
   quizOf,
   SIMS,
+  START,
 } from './support/concepts';
 import { nextInTopic } from './support/taxonomy';
 
 /**
  * İki kavram sayfası yan yana: birinin kaydı (tahmin, kartlar) ötekine sızmaz, ön koşul ve
- * "sıradaki kavram" bağlantıları öğrenme sırasını izler, sitenin başlangıç noktası sıranın ilk
- * kavramıdır. Kart dosyasının önekleri tests/build/dist.test.ts içinde sınanır.
+ * "sıradaki kavram" bağlantıları öğrenme sırasını izler, sitenin başlangıç noktası seçilmiş
+ * kavramdır (`START_CONCEPT`). Kart dosyasının önekleri tests/build/dist.test.ts içinde sınanır.
  */
 const DAY = 24 * 60 * 60_000;
 
@@ -128,24 +128,23 @@ test('ön koşul ve sıradaki kavram: yazılmış sayfa bağlantıdır, yazılma
   await expect(next.getByRole('link')).toHaveCount(0);
 });
 
-test('ana sayfa ve boş tekrar kuyruğu öğrenme sırasının ilk kavramına götürür', async ({ page }) => {
-  const [first] = CONCEPTS;
+test('ana sayfa ve boş tekrar kuyruğu başlangıç kavramına götürür', async ({ page }) => {
   await page.goto('/');
-  const start = page.getByRole('link', { name: `${first.title} ile başla`, exact: true });
-  await expect(start).toHaveAttribute('href', first.url);
+  const start = page.getByRole('link', { name: `${START.title} ile başla`, exact: true });
+  await expect(start).toHaveAttribute('href', START.url);
   // Ana sayfanın adımları tek bir simülasyonu değil, her kavram sayfasını anlatır.
   await expect(page.locator('.steps')).toContainText('Kaydırıcıyı oynat ya da örnekleri ayır, sonucu kendin gör.');
   await start.click();
-  await expect(page.locator('main h1')).toHaveText(first.title);
+  await expect(page.locator('main h1')).toHaveText(START.title);
 
   await page.goto('/tekrar/');
   await expect(page.getByRole('heading', { name: 'Henüz kart eklemedin' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'İlk kavrama git' })).toHaveAttribute('href', first.url);
+  await expect(page.getByRole('link', { name: 'İlk kavrama git' })).toHaveAttribute('href', START.url);
   // Boş kuyruğun cümlesi unutanın kim olduğunu söyler. Cümleyi ada istemcide yazar; sayfanın açıklaması
   // (meta) derlenmiş HTML'de sınanır (tests/build/dist.test.ts).
   await expect(page.getByText('Kartlar, sen tam unutmak üzereyken yeniden sorulur')).toBeVisible();
 
   // Konu sayfası kavramları sırasıyla listeler; yazılmış olan bağlantıdır.
-  await page.goto(first.topicUrl);
-  await expect(page.locator('.concepts li').first().getByRole('link')).toHaveAttribute('href', first.url);
+  await page.goto(START.topicUrl);
+  await expect(page.locator('.concepts li').first().getByRole('link')).toHaveAttribute('href', START.url);
 });

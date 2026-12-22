@@ -53,7 +53,7 @@ const PAGES = builtPages();
 const SCANNED_BY_STATE = [...CONCEPT_PAGES.map((concept) => concept.url), REVIEW];
 
 /** Laboratuvar çizildi: simülasyonun tuvali ya da simülasyonsuz sayfada alıştırmanın örneği. */
-const DRAWN = '.lab :is(canvas, [data-case])';
+const DRAWN = '.lab :is(canvas, [data-sim-stage] svg, [data-case])';
 const quizItems = (page: Page) => page.locator('.quiz .items > li');
 const fadedFields = (page: Page) => page.locator('.faded ol > li');
 
