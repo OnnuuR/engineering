@@ -66,21 +66,33 @@ describe('Burkulma görünümü: yerleşim', () => {
   });
 });
 
-/** Çağrıları sayan tuval: yazılar ve çizgi renkleri. */
+/** Çağrıları sayan tuval: yazılar, çizgi renkleri, `rect` ile çizilen kesit ve kesikli çizgiler. */
 function record(p: BucklingParams, locked = false) {
   const texts: string[] = [];
   const colors: string[] = [];
+  const rects: number[][] = [];
+  const dashed: number[][][] = [];
+  let dash: number[] = [];
+  let points: number[][] = [];
   const ctx = {
     font: '', fillStyle: '', strokeStyle: '',
     measureText: (text: string) => ({ width: text.length * 7 }),
     fillText: (text: string) => texts.push(text.replace(/\s/g, ' ')),
-    stroke() { colors.push(String(this.strokeStyle)); },
+    stroke() {
+      colors.push(String(this.strokeStyle));
+      if (dash.length > 0) dashed.push(points);
+    },
+    beginPath: () => { points = []; },
+    moveTo: (x: number, y: number) => points.push([x, y]),
+    lineTo: (x: number, y: number) => points.push([x, y]),
+    setLineDash: (next: number[]) => { dash = next; },
+    rect: (...box: number[]) => rects.push(box),
   };
   const noop = () => undefined;
   const proxy = new Proxy(ctx, { get: (target, key) => (key in target ? (target as never)[key] : noop) });
   const theme = { text: '#ffffff', muted: '#aaaaaa', border: '#333333', staticColor: '#0000ff', staticPale: '#ddddff', dynamic: '#ff8800', mark: '#ff00aa', elevation: '#00ff00', bad: '#ff0000' } as Theme;
   drawScene(proxy as unknown as CanvasRenderingContext2D, layoutAt(330), stateOf(p, locked), theme);
-  return { texts, colors };
+  return { texts, colors, rects, dashed };
 }
 
 describe('Burkulma görünümü: çizim ve metin', () => {
@@ -111,6 +123,19 @@ describe('Burkulma görünümü: çizim ve metin', () => {
     expect(notice(buckled)).toMatchObject({ tone: 'bad', text: expect.stringMatching(/^Burkuldu\./) });
     expect(notice(stub)).toMatchObject({ tone: 'warn', text: expect.stringMatching(/λ = 50, sınır 89/) });
     expect(notice({ ...stub, load: 80 })).toMatchObject({ tone: 'bad', text: expect.stringContaining('kolon ezildi') });
+  });
+
+  it('lama kesiti: eğilme yönündeki (yatay) kenar kısa olandır; kesikli eksen dikey ve kesitin ortasındadır', () => {
+    expect(record(OPEN).rects).toEqual([]);
+    const { rects, dashed } = record({ ...OPEN, section: 'flat' });
+    expect(rects).toHaveLength(1);
+    const [x, y, across, along] = rects[0] as [number, number, number, number];
+    expect(along / across).toBeCloseTo(40 / 8, 9);
+    // Kesit ilk çizilendir: ilk kesikli çizgi onun eksenidir.
+    const [from, to] = dashed[0] as [[number, number], [number, number]];
+    expect([from[0], to[0]]).toEqual([expect.closeTo(x + across / 2, 9), expect.closeTo(x + across / 2, 9)]);
+    expect(from[1]).toBeLessThan(y);
+    expect(to[1]).toBeGreaterThan(y + along);
   });
 
   it('özet her kontrolle değişir', () => {
