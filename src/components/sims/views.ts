@@ -19,6 +19,7 @@ export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewPro
   airfoil: () => import('./airfoil/AirfoilView.svelte'),
   mohr: () => import('./mohr/MohrView.svelte'),
   resonance: () => import('./resonance/ResonanceView.svelte'),
+  freebody: () => import('./freebody/FreebodyView.svelte'),
 };
 
 /**
@@ -43,4 +44,6 @@ export const STAGES: Record<string, StageBox> = {
   mohr: { ratio: 0.52, min: 340, max: 420, compact: { ratio: 1.36, min: 400, max: 470 } },
   // Telefonda kütle ve kadran üstte, iki eğri altta: uzun kutu; genişte yan yana.
   resonance: { ratio: 0.52, min: 340, max: 460, compact: { ratio: 1.3, min: 440, max: 460 } },
+  // Telefonda gerçek sahne üstte, kolun diyagramı altta; geniş ekranda yan yana.
+  freebody: { ratio: 0.6, min: 330, max: 400, compact: { ratio: 1.08, min: 342, max: 364 } },
 };
