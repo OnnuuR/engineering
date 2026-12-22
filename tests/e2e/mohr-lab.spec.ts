@@ -4,7 +4,8 @@ import { onRim } from '@/components/sims/mohr/labels';
 import { readoutRows, sceneTexts, summaryText } from '@/components/sims/mohr/text';
 import { mohrSim, type MohrParams } from '@/lib/sim/mohr.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
-import { MOHR, openAdvanced, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { openAdvanced, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { MOHR } from './support/pages/mohr-dairesi';
 import { applyWideText } from './support/wide-text';
 
 /**

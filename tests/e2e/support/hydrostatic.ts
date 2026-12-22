@@ -18,7 +18,7 @@ import {
 
 /**
  * Hidrostatik Basınç sayfasına bağlanmış yardımcılar ve depo çizimini okuyan parçalar. Sayfaya
- * özgü bilgi `support/concepts.ts` içindeki `HIDROSTATIK` fikstüründedir.
+ * özgü bilgi `support/pages/hidrostatik-basinc.ts` içindeki `HIDROSTATIK` fikstüründedir.
  *
  * Çizim durağandır ve durum değişince eşzamanlı yeniden çizilir: tuvali okumadan önce ekrana
  * getirmek ya da kare beklemek gerekmez (Venturi görünümünün aksine).

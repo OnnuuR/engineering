@@ -4,7 +4,8 @@ import { LEGEND } from '@/components/sims/resonance/renderer';
 import { readoutRows } from '@/components/sims/resonance/text';
 import { resonanceSim, type ResonanceParams } from '@/lib/sim/resonance.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
-import { REZONANS, activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { REZONANS } from './support/pages/rezonans-ve-faz';
 import { applyWideText } from './support/wide-text';
 
 /**

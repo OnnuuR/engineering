@@ -124,42 +124,62 @@ export function conceptsOf(built) {
   return { pages: pages.sort(), sims: [...sims].sort() };
 }
 
-/** Kavram fikstürlerinin yazıldığı dosya. Bütçenin kaynağı değildir; yalnızca denetimlerin karşılığıdır. */
+/** Kavram fikstürleri sayfa başına bir dosyadadır. Bütçenin kaynağı değildir; yalnızca denetimlerin karşılığıdır. */
+const FIXTURE_DIR = 'tests/e2e/support/pages/';
+/** Dondurulmuş fikstürlerin adlarını taşıyan dosya; sayfa listelerini dizinden kurar. */
 const CONCEPTS_FILE = 'tests/e2e/support/concepts.ts';
 
 /**
- * Fikstür dosyasının metninden `CONCEPTS` ve `PAGES`, dondurulmuş fikstürler (`FIXTURES` ve `TEMPLATE_FIXTURE`) ve her
- * fikstürün kısa adı (`key`) ile adresi (`url`). Dosya TypeScript'tir ve `@playwright/test`i içe aktarır;
- * bekçi onu yüklemez, metninden okur. Okunamayan her parça hata fırlatır: ayrıştırma sessizce boş dönerse
- * aşağıdaki denetimler hiçbir şey denetlemeden geçerdi.
+ * Fikstür dosyalarının metninden her sayfanın kısa adı (`key`) ile adresi (`url`), adres sırasıyla; `source`tan
+ * (`concepts.ts`) dondurulmuş fikstürler (`FIXTURES` ve `TEMPLATE_FIXTURE`). Dosyalar TypeScript'tir ve
+ * `@playwright/test`i içe aktarır; bekçi onları yüklemez, metinlerinden okur. Okunamayan her parça hata
+ * fırlatır: ayrıştırma sessizce boş dönerse aşağıdaki denetimler hiçbir şey denetlemeden geçerdi.
  * @param {string} source
+ * @param {Array<{ file: string, source: string }>} pages dosya adı (`<slug>.ts`) ve metni
  * @returns {{ concepts: Array<{ key: string, url: string }>, frozen: string[] }}
  */
-export function fixturesOf(source) {
-  /** @param {string} text @param {RegExp} pattern @param {string} what */
-  const need = (text, pattern, what) => {
+export function fixturesOf(source, pages) {
+  /** @param {string} file @param {string} what */
+  const unreadable = (file, what) => new Error(`${file}: ${what} okunamadı; scripts/test-budget.mjs içindeki fixturesOf'u güncelle.`);
+  /** @param {string} file @param {string} text @param {RegExp} pattern @param {string} what */
+  const need = (file, text, pattern, what) => {
     const match = pattern.exec(text);
-    if (!match?.[1]) throw new Error(`${CONCEPTS_FILE}: ${what} okunamadı; scripts/test-budget.mjs içindeki fixturesOf'u güncelle.`);
+    if (!match?.[1]) throw unreadable(file, what);
     return match[1];
   };
-  const names = (/** @type {string} */ list) => list.split(',').map((name) => name.trim()).filter(Boolean);
-  /** @param {string} name */
-  const fixture = (name) => {
-    const body = need(source, new RegExp(`export const ${name}: (?:Concept|Classify)Fixture = \\{\\n([\\s\\S]*?)\\n\\};`), `${name} fikstürü`);
+  if (pages.length === 0) throw unreadable(FIXTURE_DIR, 'fikstür dosyaları');
+  const fixtures = pages.map(({ file, source: text }) => {
+    const where = `${FIXTURE_DIR}${file}`;
+    const [match, ...rest] = text.matchAll(/^export const (\w+): (?:Concept|Classify)Fixture = \{\n([\s\S]*?)\n\};/gm);
+    const [, name = '', body = ''] = match ?? [];
+    if (!name || rest.length > 0) throw unreadable(where, 'tek fikstür');
     // Yalnızca fikstürün birinci düzeydeki alanları (iki boşluk girinti); iç içe nesnelerdeki adlar karışmaz.
-    const field = (/** @type {string} */ key) => need(body, new RegExp(`^  ${key}: '([^']+)',$`, 'm'), `${name}.${key}`);
-    return { key: field('key'), url: field('url') };
-  };
-  // Simülasyonsuz sayfalar yalnızca `PAGES`tedir: `[...CONCEPTS, X]`.
-  const concepts = [
-    ...names(need(source, /export const CONCEPTS\b[^=]*=\s*\[([^\]]*)\]/, 'CONCEPTS listesi')),
-    ...names(need(source, /export const PAGES\b[^=]*=\s*\[\.\.\.CONCEPTS,([^\]]*)\]/, 'PAGES listesi')),
-  ].map(fixture);
+    const field = (/** @type {string} */ key) => need(where, body, new RegExp(`^  ${key}: '([^']+)',$`, 'm'), `${name}.${key}`);
+    const url = field('url');
+    // Kopyalanıp adresi değiştirilmeyen fikstür, dosyasının adından anlaşılır.
+    if (!url.endsWith(`/${file.replace(/\.ts$/, '')}/`)) throw new Error(`${where}: dosya adı sayfanın adresiyle (${url}) aynı değil.`);
+    return { name, key: field('key'), url };
+  });
   const frozen = [
-    ...names(need(source, /export const FIXTURES\b[^=]*=[^[]*\[([^\]]*)\]/, 'FIXTURES listesi')),
-    need(source, /export const TEMPLATE_FIXTURE\b[^=]*=\s*(\w+);/, 'TEMPLATE_FIXTURE'),
-  ].map((name) => fixture(name).key);
-  return { concepts, frozen: [...new Set(frozen)].sort() };
+    ...need(CONCEPTS_FILE, source, /export const FIXTURES\b[^=]*=[^[]*\[([^\]]*)\]/, 'FIXTURES listesi').split(','),
+    need(CONCEPTS_FILE, source, /export const TEMPLATE_FIXTURE\b[^=]*=\s*(\w+);/, 'TEMPLATE_FIXTURE'),
+  ].map((name) => {
+    const fixture = fixtures.find((entry) => entry.name === name.trim());
+    if (!fixture) throw unreadable(FIXTURE_DIR, `${name.trim()} fikstürü`);
+    return fixture.key;
+  });
+  return {
+    concepts: fixtures.map(({ key, url }) => ({ key, url })).sort((a, b) => (a.url < b.url ? -1 : 1)),
+    frozen: [...new Set(frozen)].sort(),
+  };
+}
+
+/** Depodaki fikstürler. */
+export async function readFixtures() {
+  const directory = new URL(FIXTURE_DIR, ROOT);
+  const files = (await readdir(directory)).filter((file) => file.endsWith('.ts'));
+  const pages = await Promise.all(files.map(async (file) => ({ file, source: await readFile(new URL(file, directory), 'utf8') })));
+  return fixturesOf(await readFile(new URL(CONCEPTS_FILE, ROOT), 'utf8'), pages);
 }
 
 /**
@@ -214,7 +234,7 @@ export function perPageCounts(report, fixtures) {
 }
 
 /**
- * Derlenmiş kavram sayfalarından fikstürü (`CONCEPTS`te, simülasyonsuzsa `PAGES`te adresi) olmayanlar. Böyle bir sayfa bütçeyi
+ * Derlenmiş kavram sayfalarından fikstürü (`PAGES`te adresi) olmayanlar. Böyle bir sayfa bütçeyi
  * `SAYFA_BASINA` kadar büyütür ama sayfa başına testlerin hiçbiri ona koşmaz.
  * @param {Content} content
  * @param {{ concepts: Array<{ url: string }> }} fixtures
@@ -295,7 +315,7 @@ export function violations(counts, forbidden, budget, { perPage = [], unfixtured
   );
   for (const page of unfixtured) {
     found.push(
-      `${page}: derlenmiş kavram sayfasının fikstürü yok. Sayfayı ${CONCEPTS_FILE} içinde CONCEPTS'e, simülasyonsuzsa PAGES'e yaz; ` +
+      `${page}: derlenmiş kavram sayfasının fikstürü yok. ${FIXTURE_DIR}<slug>.ts dosyasını yaz; ` +
         `yazılmazsa bütçe SAYFA_BASINA (${budget.perPage}) kadar büyür ama sayfa başına testlerin hiçbiri ona koşmaz.`,
     );
   }
@@ -435,7 +455,7 @@ async function main() {
   const counts = countListed(report);
   const content = conceptsOf(await builtPages());
   const budget = budgetOf(content);
-  const fixtures = fixturesOf(await readFile(new URL(CONCEPTS_FILE, ROOT), 'utf8'));
+  const fixtures = await readFixtures();
   const perPage = perPageCounts(report, fixtures);
   console.log(formatCounts(counts));
   console.log(`\nBütçe: ${formatFormula(budget)}`);

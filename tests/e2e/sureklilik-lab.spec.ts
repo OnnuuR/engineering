@@ -4,7 +4,8 @@ import { LEGEND } from '@/components/sims/continuity/renderer';
 import { formatById } from '@/lib/sim/display';
 import { continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
 import { canvas, digestPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
-import { openGateAfterDemoOf, openGateOf, slider, SUREKLILIK } from './support/concepts';
+import { openGateAfterDemoOf, openGateOf, slider } from './support/concepts';
+import { SUREKLILIK } from './support/pages/sureklilik-denklemi';
 import { applyWideText } from './support/wide-text';
 
 /**

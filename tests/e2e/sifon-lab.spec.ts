@@ -4,7 +4,8 @@ import { CEILING_CLEARANCE, obstacles } from '@/components/sims/siphon/labels';
 import { LEGEND } from '@/components/sims/siphon/renderer';
 import { siphonRegion, siphonSim, siphonText, type SiphonParams } from '@/lib/sim/siphon.sim';
 import { canvas, digestPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
-import { openGateAfterDemoOf, predictOn, SIFON, slider } from './support/concepts';
+import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { SIFON } from './support/pages/torricelli-ve-sifon';
 import { applyWideText } from './support/wide-text';
 
 /**

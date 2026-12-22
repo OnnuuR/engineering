@@ -4,7 +4,8 @@ import { collisions } from '@/components/sims/buckling/labels';
 import { readoutRows, sceneState, summaryText } from '@/components/sims/buckling/text';
 import { bucklingSim, type BucklingParams } from '@/lib/sim/buckling.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
-import { EULER, openAdvanced, openGateAfterDemoOf, pickOption, predictOn, slider } from './support/concepts';
+import { openAdvanced, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { EULER, pickOption } from './support/pages/euler-burkulmasi';
 import { applyWideText } from './support/wide-text';
 
 /**

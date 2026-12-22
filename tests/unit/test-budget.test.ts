@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
+import { conceptUrl } from '@/lib/content/paths';
 import {
   budgetOf,
   builtPages,
@@ -14,6 +15,7 @@ import {
   formatFormula,
   pagesWithoutFixture,
   perPageCounts,
+  readFixtures,
   SAYFA_BASINA,
   SIM_BASINA,
   staleSource,
@@ -158,48 +160,45 @@ describe('test bütçesi', () => {
     expect(found).toEqual([expect.stringMatching(/^tests\/e2e\/x\.spec\.ts:3: /)]);
   });
 
-  it('fikstür dosyasından CONCEPTS, PAGES ve dondurulmuş fikstürleri, kısa ad ve adresle okur', () => {
-    const source = [
-      "export const B: ConceptFixture = {",
-      "  key: 'b',",
-      "  url: '/b/',",
-      "  quiz: {",
-      "    key: 'iç içe',",
-      "  },",
-      "};",
-      "export const A: ConceptFixture = {",
-      "  url: '/a/',",
-      "  key: 'a',",
-      "};",
-      "export const C: ConceptFixture = {",
-      "  key: 'c',",
-      "  url: '/c/',",
-      "};",
-      "export const D: ClassifyFixture = {",
-      "  key: 'd',",
-      "  url: '/d/',",
-      "};",
-      "export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [A, C, B];",
-      "export const PAGES: readonly [PageFixture, ...PageFixture[]] = [...CONCEPTS, D];",
+  it('fikstür dosyalarından sayfaları adres sırasıyla, kısa ad ve adresle, listelerden dondurulmuşları okur', () => {
+    const page = (name: string, type = 'ConceptFixture') => ({
+      file: `${name}.ts`,
+      source: [
+        `export const ${name.toUpperCase()}: ${type} = {`,
+        `  key: '${name}',`,
+        `  url: '/x/${name}/',`,
+        "  quiz: {",
+        "    key: 'iç içe',",
+        "  },",
+        "};",
+        "export const yardimci = () => {};",
+      ].join('\n'),
+    });
+    const [a, b, c, d] = [page('a'), page('b'), page('c'), page('d', 'ClassifyFixture')];
+    const lists = [
       "export const FIXTURES: readonly [ConceptFixture, ...ConceptFixture[]] = Object.freeze([A, B] as const);",
       "export const TEMPLATE_FIXTURE: ConceptFixture = B;",
     ].join('\n');
-    expect(fixturesOf(source)).toEqual({
+    expect(fixturesOf(lists, [d, b, a, c])).toEqual({
       concepts: [
-        { key: 'a', url: '/a/' },
-        { key: 'c', url: '/c/' },
-        { key: 'b', url: '/b/' },
-        { key: 'd', url: '/d/' },
+        { key: 'a', url: '/x/a/' },
+        { key: 'b', url: '/x/b/' },
+        { key: 'c', url: '/x/c/' },
+        // Simülasyonsuz sayfa da sayılır.
+        { key: 'd', url: '/x/d/' },
       ],
       frozen: ['a', 'b'],
     });
     // Okunamayan parça sessizce boş dönmez: denetimler hiçbir şey denetlemeden geçerdi.
-    expect(() => fixturesOf(source.replace('export const CONCEPTS', 'const LISTE'))).toThrow(/CONCEPTS listesi okunamadı/);
-    expect(() => fixturesOf(source.replace("  url: '/c/',\n", ''))).toThrow(/C\.url okunamadı/);
-    expect(() => fixturesOf(source.replace('[A, C, B]', '[A, C, B, E]'))).toThrow(/E fikstürü okunamadı/);
-    // Simülasyonsuz sayfa da sessizce sayım dışı kalmaz.
-    expect(() => fixturesOf(source.replace('export const PAGES', 'const LISTE'))).toThrow(/PAGES listesi okunamadı/);
-    expect(() => fixturesOf(source.replace('D: ClassifyFixture', 'D: BaskaFixture'))).toThrow(/D fikstürü okunamadı/);
+    const edited = (from: string, to: string) => [a, b, { ...c, source: c.source.replace(from, to) }];
+    expect(() => fixturesOf(lists, [])).toThrow(/fikstür dosyaları okunamadı/);
+    expect(() => fixturesOf(lists, edited("  url: '/x/c/',\n", ''))).toThrow(/c\.ts: C\.url okunamadı/);
+    expect(() => fixturesOf(lists, edited('ConceptFixture', 'BaskaFixture'))).toThrow(/c\.ts: tek fikstür okunamadı/);
+    expect(() => fixturesOf(lists, edited('', `${d.source}\n`))).toThrow(/c\.ts: tek fikstür okunamadı/);
+    expect(() => fixturesOf(lists, edited('/x/c/', '/x/a/'))).toThrow(/c\.ts: dosya adı sayfanın adresiyle/);
+    // Dondurulmuş sayfanın dosyası silinemez, listesi adını yitiremez.
+    expect(() => fixturesOf(lists, [a, c])).toThrow(/B fikstürü okunamadı/);
+    expect(() => fixturesOf(lists.replace('FIXTURES', 'LISTE'), [a, b])).toThrow(/FIXTURES listesi okunamadı/);
   });
 
   it('her sayfada koşan döngüler PAGES üzerindedir: CONCEPTS üzerinde dönen test simülasyonsuz sayfayı sessizce atlardı', () => {
@@ -212,10 +211,14 @@ describe('test bütçesi', () => {
     expect(looping('PAGES').length).toBeGreaterThanOrEqual(4);
   });
 
-  it('gerçek fikstür dosyası okunur: on dört kavram, Hidrostatik ve Bernoulli dondurulmuş', () => {
-    const source = readFileSync(new URL('../e2e/support/concepts.ts', import.meta.url), 'utf8');
-    const fixtures = fixturesOf(source);
-    expect(fixtures.concepts.map(({ key }) => key)).toEqual(['serbest-cisim', 'mohr', 'euler', 'hidrostatik', 'sureklilik', 'bernoulli', 'uc-basinc', 'venturi-etkisi', 'pitot', 'sifon', 'egri', 'kanat', 'rezonans', 'gunluk']);
+  it('gerçek fikstürler okunur: içerikteki her kavram bir kez, Hidrostatik ve Bernoulli dondurulmuş', async () => {
+    const fixtures = await readFixtures();
+    const written = readdirSync(path.resolve('src/content/concepts'), { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.mdx') && !/^status: draft$/m.test(readFileSync(path.resolve('src/content/concepts', file), 'utf8')))
+      .map((file) => conceptUrl(file.replace(/\.mdx$/, '').split(path.sep).join('/')));
+    expect(written.length).toBeGreaterThan(0);
+    expect(fixtures.concepts.map(({ url }) => url)).toEqual(written.sort());
+    expect(new Set(fixtures.concepts.map(({ key }) => key)).size).toBe(written.length);
     expect(fixtures.concepts.every(({ url }) => /^\/makine\/[\w/-]+\/$/.test(url))).toBe(true);
     expect(fixtures.frozen).toEqual(['bernoulli', 'hidrostatik']);
   });

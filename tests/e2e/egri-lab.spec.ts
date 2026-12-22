@@ -5,7 +5,8 @@ import { LEGEND } from '@/components/sims/walljet/renderer';
 import { readoutRows, sceneTexts, summaryText } from '@/components/sims/walljet/text';
 import { walljetSim, type WallJetParams } from '@/lib/sim/walljet.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame, type Frame, type Rgba } from './support/canvas';
-import { EGRI, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { EGRI } from './support/pages/egri-akim-cizgileri';
 import { applyWideText } from './support/wide-text';
 
 /**

@@ -5,7 +5,8 @@ import { readoutRows, sceneTexts, summaryText } from '@/components/sims/airfoil/
 import type { ProfileId } from '@/lib/physics/airfoil';
 import { airfoilSim, type AirfoilParams } from '@/lib/sim/airfoil.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame, type Frame, type Rgba } from './support/canvas';
-import { KANAT, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { KANAT } from './support/pages/kanat-tasimasi';
 import { applyWideText } from './support/wide-text';
 
 /**

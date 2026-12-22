@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './support/test';
-import { chooseForce, dropArm, predictOn, SERBEST, slider } from './support/concepts';
+import { predictOn, slider } from './support/concepts';
+import { chooseForce, dropArm, SERBEST } from './support/pages/serbest-cisim-diyagrami';
 import { applyWideText } from './support/wide-text';
 
 /**

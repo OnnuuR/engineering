@@ -14,7 +14,7 @@ import {
 /**
  * Bernoulli sayfasına bağlanmış yardımcılar. Ortak adaları (laboratuvar, quiz, tekrar) bu sayfa
  * üzerinden sınayan spec dosyaları sayfayı adıyla anmaz; buradaki adları kullanır. Sayfaya özgü
- * bilgi `support/concepts.ts` içindeki `BERNOULLI` fikstüründedir: sayfa değişince orası güncellenir.
+ * bilgi `support/pages/bernoulli-denklemi.ts` içindeki `BERNOULLI` fikstüründedir: sayfa değişince orası güncellenir.
  */
 export {
   activate,
