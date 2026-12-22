@@ -1,32 +1,34 @@
-import { airfoilSim } from './airfoil.sim';
-import { bucklingSim } from './buckling.sim';
-import { continuitySim } from './continuity.sim';
-import { freebodySim } from './freebody.sim';
-import { hydrostaticSim } from './hydrostatic.sim';
-import { mohrSim } from './mohr.sim';
-import { resonanceSim } from './resonance.sim';
-import { siphonSim } from './siphon.sim';
 import type { SimDefinition } from './types';
-import { venturiSim } from './venturi.sim';
-import { walljetSim } from './walljet.sim';
+
+/**
+ * Bir `<anahtar>.sim.ts` dosyasının tanımı: adı `Sim` ile biten tek dışa aktarım. Anahtarı dosya
+ * adıyla aynıdır; aynı anahtarı iki dosya bu yüzden taşıyamaz.
+ */
+function simOf(path: string, exports: Readonly<Record<string, unknown>>): SimDefinition {
+  const names = Object.keys(exports).filter((name) => name.endsWith('Sim'));
+  if (names.length !== 1) {
+    throw new Error(`${path}: adı "Sim" ile biten tek bir dışa aktarım olmalı; bulunan: ${names.join(', ') || 'yok'}`);
+  }
+  const sim = exports[names[0]!] as SimDefinition;
+  if (path !== `./${sim.key}.sim.ts`) throw new Error(`${path}: simülasyonun anahtarı "${sim.key}" dosya adıyla aynı olmalı`);
+  return sim;
+}
+
+/** Dosya yolu -> modül eşlemesinden kayıt; anahtarlar alfabetik sıradadır. */
+export function collectSims(modules: Readonly<Record<string, Readonly<Record<string, unknown>>>>): Record<string, SimDefinition> {
+  const sims = Object.entries(modules).map(([path, exports]) => simOf(path, exports));
+  return Object.fromEntries(sims.map((sim) => [sim.key, sim] as const).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
 
 /**
  * Simülasyon kayıt defteri. İçerik dosyaları `sim.component` alanıyla buradaki
  * anahtarlara başvurur. Burada Svelte/DOM bağımlılığı yoktur: derleme anında
  * (içerik doğrulama, varsayılan değerlerin hesaplanması) ve testlerde de kullanılır.
+ *
+ * Kayıt satırı yoktur: bu klasöre konan her `<anahtar>.sim.ts` kayıtlıdır. `import.meta.glob`
+ * Vite'ındır; düz Node betikleri ve Playwright testleri bu modülü içe aktaramaz, tanımın dosyasını okur.
  */
-const SIMS: Readonly<Record<string, SimDefinition>> = {
-  [continuitySim.key]: continuitySim,
-  [hydrostaticSim.key]: hydrostaticSim,
-  [venturiSim.key]: venturiSim,
-  [siphonSim.key]: siphonSim,
-  [walljetSim.key]: walljetSim,
-  [airfoilSim.key]: airfoilSim,
-  [mohrSim.key]: mohrSim,
-  [resonanceSim.key]: resonanceSim,
-  [freebodySim.key]: freebodySim,
-  [bucklingSim.key]: bucklingSim,
-};
+const SIMS: Readonly<Record<string, SimDefinition>> = collectSims(import.meta.glob('./*.sim.ts', { eager: true }));
 
 export const SIM_KEYS = Object.keys(SIMS);
 
