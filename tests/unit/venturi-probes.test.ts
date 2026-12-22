@@ -28,6 +28,7 @@ import { chartScale } from '@/components/sims/venturi/scale';
 import { STAGES } from '@/components/sims/views';
 import { PROFILE, solveVenturi } from '@/lib/physics/venturi';
 import { toVenturiInput, venturiSim, type VenturiParams } from '@/lib/sim/venturi.sim';
+import { isClose } from './support/close';
 import { callTrace } from './support/call-trace';
 import { RecordedPath, recordingCanvas, type DrawnText, type Recording } from './support/recording-canvas';
 import { closedPathDigests } from './support/venturi-trace';
@@ -178,26 +179,31 @@ describe('ölçme tüpleri: sütun gibi okunur', () => {
 
   it('kavitasyon uyarısı yokken üç kesitin durma düzeyi aynıdır; turuncu kısım ½ρv² kadardır', () => {
     let checked = 0;
+    const failures: string[] = [];
     for (const width of CANVAS_WIDTHS) {
       for (const params of GRID) {
         const { pairs, result, scale } = pairsOf(width, params);
         if (result.cavitating) continue;
         checked++;
+        const check = (what: string, found: number | undefined, expected: number, digits: number) => {
+          if (!isClose(found, expected, digits)) failures.push(`${width} px, ${JSON.stringify(params)}: ${what} ${found}, beklenen ${expected}`);
+        };
         const tops = pairs.map((pair) => pair.pitotDynamic.top);
-        expect(tops[1]).toBeCloseTo(tops[0] as number, 9);
-        expect(tops[2]).toBeCloseTo(tops[0] as number, 9);
-        expect(tops[0]).toBeCloseTo(probeY(scale, result.total1), 9);
+        check('2. kesitin durma düzeyi (1. kesitinki olmalı)', tops[1], tops[0] as number, 9);
+        check('3. kesitin durma düzeyi (1. kesitinki olmalı)', tops[2], tops[0] as number, 9);
+        check('1. kesitin durma düzeyi', tops[0], probeY(scale, result.total1), 9);
         const dyn = [result.dyn1, result.dyn2, result.dyn3];
         pairs.forEach((pair, i) => {
           if (!pair.cut) {
             const k = (scale.zeroY - scale.topY) / scale.full;
-            expect(pair.pitotDynamic.bottom - pair.pitotDynamic.top).toBeCloseTo((dyn[i] as number) * k, 8);
+            check(`${i + 1}. kesitin turuncu boyu`, pair.pitotDynamic.bottom - pair.pitotDynamic.top, (dyn[i] as number) * k, 8);
             // Durma tüpünün mavisi statik tüpün suyuyla aynı düzeydedir.
-            expect(pair.pitotStatic?.top).toBeCloseTo(pair.water?.top ?? NaN, 10);
+            check(`${i + 1}. kesitin durma tüpündeki mavinin üstü (statik tüpün suyu)`, pair.pitotStatic?.top, pair.water?.top ?? NaN, 10);
           }
         });
       }
     }
+    expect(failures.slice(0, 20)).toEqual([]);
     expect(checked).toBeGreaterThan(5000);
   });
 

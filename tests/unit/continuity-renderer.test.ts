@@ -78,10 +78,11 @@ const AREAS = Array.from({ length: Math.round((A2.max - A2.min) / A2.step) + 1 }
 /** Çokgenin alanı (ayakkabı bağı formülü) [px²]. */
 function polygonArea(points: ReadonlyArray<readonly [number, number]>): number {
   let sum = 0;
-  points.forEach(([x1, y1], i) => {
-    const [x2, y2] = points[(i + 1) % points.length] as [number, number];
-    sum += x1 * y2 - x2 * y1;
-  });
+  let from = points[points.length - 1] as readonly [number, number];
+  for (const to of points) {
+    sum += from[0] * to[1] - to[0] * from[1];
+    from = to;
+  }
   return Math.abs(sum) / 2;
 }
 
@@ -626,18 +627,21 @@ describe('sabit iki dilim', () => {
     const missing: string[] = [];
     let placed = 0;
     const widths = [...new Set([...Object.values(PAGE_WIDTHS), ...Array.from({ length: 49 }, (_, i) => 256 + i * 24)])];
-    for (const charWidth of [DEJAVU_ADVANCE, DEJAVU_ADVANCE * 1.25]) {
-      for (const width of widths) {
-        const layout = layoutFor(width);
-        const span = layout.pipeRight - layout.pipeLeft;
-        for (const a2 of AREAS) {
-          const references = referenceSlices(layout, a2);
+    // Çözüm yalnızca (Q, A₂)'ye bağlıdır; genişlik ve yazı tipi döngüsünde yeniden hesaplanmaz.
+    const solved = new Map(AREAS.map((a2) => [a2, [0.5, 2, 4].map((q) => continuitySim.solve({ q, a2 }))]));
+    for (const width of widths) {
+      const layout = layoutFor(width);
+      const span = layout.pipeRight - layout.pipeLeft;
+      for (const a2 of AREAS) {
+        // Dilimler yazı tipine bağlı değildir: iki yazı genişliği aynı dilimleri kullanır.
+        const references = referenceSlices(layout, a2);
+        for (const charWidth of [DEJAVU_ADVANCE, DEJAVU_ADVANCE * 1.25]) {
           const tags = placeMarkTags(layout, a2, references, MARK_TEXT, measureWith(charWidth));
           if (tags.length < 2) missing.push(`${width} px, ${charWidth.toFixed(1)}, A₂ = ${a2}: ${tags.length}`);
           const grip = handlePosition(layout, a2);
           const gripBox = { left: grip.x - 16, right: grip.x + 16, top: grip.y - 16, bottom: grip.y + 16 };
           const arrows = arrowShapes(layout, CONTINUITY_A1_CM2 / a2).map(({ tip, length, head }) => ({ left: tip - length, right: tip, top: layout.centerY - head, bottom: layout.centerY + head }));
-          const labels = [0.5, 2, 4].flatMap((q) => placeLabels(layout, continuitySim.solve({ q, a2 }), measureWith(charWidth)).texts);
+          const labels = solved.get(a2)!.flatMap((quantities) => placeLabels(layout, quantities, measureWith(charWidth)).texts);
           tags.forEach((tag, i) => {
             placed += 1;
             const where = `${width} px, ${charWidth.toFixed(1)}, A₂ = ${a2}, ${i}`;

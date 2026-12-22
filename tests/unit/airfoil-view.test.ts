@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { Measure, Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
@@ -51,13 +51,51 @@ const THEME: Theme = {
   bad: '#ff7b7b',
 };
 
-function scene(width: number, profile: ProfileId, alpha: number, locked = false, measure: Measure = dejavuMeasure) {
+function computeScene(width: number, profile: ProfileId, alpha: number, locked: boolean, measure: Measure) {
   const l = layoutAt(width);
   const q = airfoilSim.solve({ profile, alpha });
   const lift = q.lift as number;
   const geometry = sceneGeometry(l, { profile, alpha, lift, locked, age: null });
   const labels = placeLabels(l, geometry, { ...sceneTexts(q), locked, lift }, measure);
   return { l, q, geometry, labels };
+}
+
+/**
+ * Sahne saf bir hesaptır ve pahalı kısmı yazı yerleşimidir (durum başına 1-4 ms): aynı (genişlik, durum,
+ * kilit, ölçü) dosyada bir kez hesaplanır, testler paylaşır. Paylaşılan sahne değiştirilmez.
+ */
+const scenes = new Map<Measure, Map<string, ReturnType<typeof computeScene>>>();
+function scene(width: number, profile: ProfileId, alpha: number, locked = false, measure: Measure = dejavuMeasure) {
+  let byState = scenes.get(measure);
+  if (!byState) scenes.set(measure, (byState = new Map()));
+  const key = `${width}|${profile}|${alpha}|${locked}`;
+  let hit = byState.get(key);
+  if (!hit) byState.set(key, (hit = computeScene(width, profile, alpha, locked, measure)));
+  return hit;
+}
+
+/**
+ * Ortak hesapları testlerden önce, 5 s'lik sınırdan uzak kancalara bölerek yapar. Hata burada yutulur: aynı
+ * hesabı isteyen test onu yeniden dener ve kendi adıyla düşer.
+ */
+const prepare = (work: () => void) =>
+  beforeAll(() => {
+    try {
+      work();
+    } catch {
+      // Bkz. yukarısı: hatayı test bildirir.
+    }
+  });
+
+/** 63 durumun dumanı ve tablo değerleri (modülün kendi önbelleğine): kanat başına bir kanca. */
+function prepareFlows(): void {
+  for (const profile of PROFILE_IDS)
+    prepare(() => {
+      for (const alpha of ALPHAS) {
+        flowFor(profile, alpha);
+        airfoilSim.solve({ profile, alpha });
+      }
+    });
 }
 
 function draw(width: number, profile: ProfileId, alpha: number, locked = false) {
@@ -72,7 +110,18 @@ const bracketLength = (width: number, profile: ProfileId, alpha: number) => {
   return Math.abs(b.xEarly - b.xLate);
 };
 
+/** Açık sahnenin verilen ölçülerdeki yerleşimleri: genişlik başına bir kanca. */
+function prepareScenes(measures: readonly Measure[]): void {
+  for (const width of WIDTHS)
+    prepare(() => {
+      for (const { profile, alpha } of STATES) for (const measure of measures) scene(width, profile, alpha, false, measure);
+    });
+}
+
 describe('kanat sahnesinin ölçeği', () => {
+  prepareFlows();
+  prepareScenes([dejavuMeasure]);
+
   it('veter telefonda sahne genişliğinin en az %55’i, geniş ekranda en az %35’i; sahne iki ekseni doldurur', () => {
     // 518 px da telefon düzenidir (sahne 520 px'ten dar)
     for (const w of [262, 332, 518]) expect(layoutAt(w).compact).toBe(true);
@@ -288,6 +337,9 @@ describe('kanat sahnesinin ölçeği', () => {
 });
 
 describe('kanat sahnesinin yazıları', () => {
+  prepareFlows();
+  prepareScenes(MEASURES.map(([, measure]) => measure));
+
   for (const width of WIDTHS) {
     it(`yazılar kanada, görünür dumana, oka, ayraca, birbirine ve kenara değmez: ${width} px, 63 durum × kilitli/açık × üç ölçü`, () => {
       const found: string[] = [];

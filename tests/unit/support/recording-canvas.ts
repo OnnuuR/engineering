@@ -32,9 +32,18 @@ export interface Recording {
 export const DEJAVU_ADVANCE = 7.2;
 
 function bounds(points: readonly Point[]): Box {
-  const xs = points.map(([x]) => x);
-  const ys = points.map(([, y]) => y);
-  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+  // Taramalar on binlerce sahne çizer: ara dizi kurmadan tek geçiş.
+  let left = Infinity;
+  let right = -Infinity;
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const [x, y] of points) {
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  return { left, right, top, bottom };
 }
 
 function intersect(a: Box, b: Box | null): Box {
@@ -59,6 +68,24 @@ class RecordedPath {
   closePath(): void {}
 }
 
+const once = <T>(compute: (text: string) => T) => {
+  const known = new Map<string, T>();
+  return (text: string): T => {
+    let value = known.get(text);
+    if (value === undefined) known.set(text, (value = compute(text)));
+    return value;
+  };
+};
+/** Yazı tipinin boyu [px] ve metnin karakter sayısı: taramalar aynı birkaç metni on binlerce kez ölçer. */
+const fontPxOf = once((font) => Number(/([\d.]+)px/.exec(font)?.[1] ?? 10));
+const lengthOf = once((text) => [...text].length);
+
+/** `save()` ile saklanan, `restore()` ile geri konan durum */
+type SavedState = Pick<
+  RecordingContext,
+  'fillStyle' | 'strokeStyle' | 'globalAlpha' | 'lineWidth' | 'lineJoin' | 'lineCap' | 'textAlign' | 'textBaseline' | 'font'
+> & { dash: number[]; clipBox: Box | null };
+
 class RecordingContext {
   fillStyle: string | object = '';
   strokeStyle: string | object = '';
@@ -74,12 +101,12 @@ class RecordingContext {
   private dash: number[] = [];
   private clipBox: Box | null = null;
   private path: Point[] = [];
-  private readonly stack: Array<Record<string, unknown>> = [];
+  private readonly stack: SavedState[] = [];
 
   constructor(private readonly charWidth: number) {}
 
   private get fontPx(): number {
-    return Number(/([\d.]+)px/.exec(this.font)?.[1] ?? 10);
+    return fontPxOf(this.font);
   }
 
   save(): void {
@@ -99,7 +126,19 @@ class RecordingContext {
   }
 
   restore(): void {
-    Object.assign(this, this.stack.pop());
+    const saved = this.stack.pop();
+    if (!saved) return;
+    this.fillStyle = saved.fillStyle;
+    this.strokeStyle = saved.strokeStyle;
+    this.globalAlpha = saved.globalAlpha;
+    this.lineWidth = saved.lineWidth;
+    this.lineJoin = saved.lineJoin;
+    this.lineCap = saved.lineCap;
+    this.textAlign = saved.textAlign;
+    this.textBaseline = saved.textBaseline;
+    this.font = saved.font;
+    this.dash = saved.dash;
+    this.clipBox = saved.clipBox;
   }
 
   setTransform(): void {}
@@ -155,10 +194,14 @@ class RecordingContext {
   private shape(kind: DrawnShape['kind'], points: Point[]): void {
     if (points.length === 0) return;
     const filled = kind === 'fill' || kind === 'fillRect';
+    const { left, right, top, bottom } = intersect(bounds(points), this.clipBox);
     this.recording.shapes.push({
       kind,
       points,
-      ...intersect(bounds(points), this.clipBox),
+      left,
+      right,
+      top,
+      bottom,
       color: String(filled ? this.fillStyle : this.strokeStyle),
       alpha: this.globalAlpha,
       lineWidth: this.lineWidth,
@@ -198,7 +241,7 @@ class RecordingContext {
   }
 
   measureText(text: string): { width: number } {
-    return { width: [...text].length * this.charWidth * (this.fontPx / 11) };
+    return { width: lengthOf(text) * this.charWidth * (this.fontPx / 11) };
   }
 
   strokeText(): void {}

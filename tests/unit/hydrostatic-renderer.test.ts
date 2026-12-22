@@ -74,8 +74,19 @@ const WIDE = layoutFor(988);
 const AREAS = sliderValues('a2');
 const vessel = (params: Partial<HydrostaticParams> = {}) => solveSteppedVessel(toVesselInput({ ...DEFAULTS, ...params }));
 
-function sceneFor(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight } = {}): Scene {
-  const params = { ...DEFAULTS, ...patch };
+/**
+ * Sahnenin yerleşimden bağımsız kısmı (çözüm ve biçimlenmiş yazılar): saf sonuç, durum başına dosyada bir kez
+ * hesaplanır; çizimler paylaşır ve değiştirmez.
+ */
+const sceneStates = new Map<string, Omit<Scene, 'layout' | 'theme' | 'highlight'>>();
+function sceneState(params: HydrostaticParams) {
+  const key = `${params.fluid}|${params.h}|${params.a2}`;
+  let hit = sceneStates.get(key);
+  if (!hit) sceneStates.set(key, (hit = computeSceneState(params)));
+  return hit;
+}
+
+function computeSceneState(params: HydrostaticParams): Omit<Scene, 'layout' | 'theme' | 'highlight'> {
   const quantities = hydrostaticSim.solve({ ...params });
   const input = toVesselInput(params);
   const labels = Object.fromEntries(
@@ -85,15 +96,16 @@ function sceneFor(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra:
     ]),
   ) as Record<SceneQuantity, SceneLabel>;
   return {
-    layout,
     input,
     result: solveSteppedVessel(input),
     wall: quantities.forceAboveWeight === true ? 'roof' : quantities.forceBelowWeight === true ? 'ledge' : null,
     labels,
     liquid: liquidLabel(params.fluid),
-    theme: THEME,
-    highlight: extra.highlight ?? null,
   };
+}
+
+function sceneFor(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight } = {}): Scene {
+  return { layout, ...sceneState({ ...DEFAULTS, ...patch }), theme: THEME, highlight: extra.highlight ?? null };
 }
 
 function draw(layout: Layout, patch: Partial<HydrostaticParams> = {}, extra: { highlight?: Highlight } = {}): Recording {
@@ -516,7 +528,7 @@ describe('sahnenin çizimi', () => {
           for (const fluid of ['water', 'gasoline'] as const) {
             for (const h of [1.5, 6, 12]) {
               for (const a2 of AREAS) {
-                const where = `${width} px, ${fluid}, h=${h}, A₂=${a2}, ${charWidth.toFixed(1)} px/karakter`;
+                const where = () => `${width} px, ${fluid}, h=${h}, A₂=${a2}, ${charWidth.toFixed(1)} px/karakter`;
                 const scene = sceneFor(layout, { fluid, h, a2 });
                 const { ctx, recording } = recordingCanvas(charWidth);
                 drawScene(ctx, scene);
@@ -524,20 +536,21 @@ describe('sahnenin çizimi', () => {
                 const value = recording.texts.find((text) => text.text === scene.labels.stepForce.value && text.top > layout.baseY);
                 // Taramada her durum için `expect` çağrısı testi dakikalarca uzatırdı: hatalar toplanır.
                 if (!scene.wall) {
-                  if (tag) failures.push(`${where}: çeperin kuvveti yokken "${tag.text}" yazıldı`);
+                  if (tag) failures.push(`${where()}: çeperin kuvveti yokken "${tag.text}" yazıldı`);
                   continue;
                 }
                 if (tag?.text !== WALL_NAME[scene.wall] || !value) {
-                  failures.push(`${where}: farkın adı ya da değeri çizilmedi`);
+                  failures.push(`${where()}: farkın adı ya da değeri çizilmedi`);
                   continue;
                 }
-                if (Math.abs(value.left - layout.weightBarX) > 1e-9 || tag.left <= layout.weightBarX) failures.push(`${where}: W'nin sol kenarında başlamıyor`);
-                if (Math.max(tag.right, value.right) > layout.composition.right) failures.push(`${where}: bileşimden taşıyor`);
-                const intruders = [...recording.shapes, ...recording.texts].filter((item) => overlaps(item, forbidden));
-                if (intruders.length > 0) failures.push(`${where}: F ile W arasında ${intruders.length} çizim`);
+                if (Math.abs(value.left - layout.weightBarX) > 1e-9 || tag.left <= layout.weightBarX) failures.push(`${where()}: W'nin sol kenarında başlamıyor`);
+                if (Math.max(tag.right, value.right) > layout.composition.right) failures.push(`${where()}: bileşimden taşıyor`);
+                const inForbidden = (item: Box) => overlaps(item, forbidden);
+                const intruders = recording.shapes.filter(inForbidden).length + recording.texts.filter(inForbidden).length;
+                if (intruders > 0) failures.push(`${where()}: F ile W arasında ${intruders} çizim`);
                 for (const own of [tag, value]) {
                   for (const other of recording.texts) {
-                    if (other !== tag && other !== value && overlaps(own, other)) failures.push(`${where}: "${own.text}" ile "${other.text}"`);
+                    if (other !== tag && other !== value && overlaps(own, other)) failures.push(`${where()}: "${own.text}" ile "${other.text}"`);
                   }
                 }
               }

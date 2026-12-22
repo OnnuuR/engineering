@@ -56,7 +56,15 @@ const THEME: Theme = {
   bad: '#ff7b7b',
 };
 
+/** Durumun saf sonucu (çözüm ve biçimlenmiş yazılar) dosyada bir kez hesaplanır, testler paylaşır ve değiştirmez. */
+const scenes = new Map<string, SceneState>();
 function sceneOf(crest: number, drop: number, locked = false): SceneState {
+  const key = `${crest}|${drop}|${locked}`;
+  let hit = scenes.get(key);
+  if (!hit) scenes.set(key, (hit = computeScene(crest, drop, locked)));
+  return hit;
+}
+function computeScene(crest: number, drop: number, locked: boolean): SceneState {
   const q = siphonSim.solve({ crest, drop });
   return {
     crest,
@@ -386,15 +394,19 @@ describe('sifon sahnesinin yazıları', () => {
   });
 
   it('kilitliyken hız yazıları yoktur (kapının cevabı); tutamaçlar engel değildir', () => {
+    const failures: string[] = [];
     for (const width of WIDTHS) {
+      const l = layoutAt(width);
       for (const { crest, drop } of STATES) {
-        const ids = placeLabels(layoutAt(width), stateOf(crest, drop, true), dejavuMeasure).map((p) => p.id);
-        expect(ids).not.toContain('vHole');
-        expect(ids).not.toContain('vSiphon');
-        const { labels } = { labels: draw(width, crest, drop, true).recording.texts };
-        for (const label of labels) expect(label.text, `${width} ${crest} ${drop}`).not.toMatch(/m\/s|V = /);
+        const where = `${width}px H ${crest} h ${drop} kilitli`;
+        const ids = placeLabels(l, stateOf(crest, drop, true), dejavuMeasure).map((p) => p.id);
+        for (const id of ['vHole', 'vSiphon'] as const) if (ids.includes(id)) failures.push(`${where}: ${id} yerleştirildi (yerleşenler: ${ids.join(', ')})`);
+        for (const { text } of draw(width, crest, drop, true).recording.texts) {
+          if (/m\/s|V = /.test(text)) failures.push(`${where}: hız yazısı "${text}" çizildi`);
+        }
       }
     }
+    expect(failures.slice(0, 20)).toEqual([]);
     expect(obstacles(layoutAt(332), stateOf(2, 1, true)).map((o) => o.name)).not.toContain('tepe tutamacı');
   });
 

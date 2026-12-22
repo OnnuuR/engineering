@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
   AIR,
   CHORD,
@@ -22,6 +22,7 @@ import {
   surfaceArrivalGap,
   thicknessRatio,
   type ProfileId,
+  type Smoke,
 } from '@/lib/physics/airfoil';
 import { AIRFOIL_ALPHA_RANGE, alphaText, airfoilSim, parseAirfoilParams } from '@/lib/sim/airfoil.sim';
 import { LINE_Y } from '@/components/sims/airfoil/geometry';
@@ -43,10 +44,26 @@ const cdiv = (p: Cx, q: Cx): Cx => {
 };
 const cexp = (t: number): Cx => [Math.cos(t), Math.sin(t)];
 
-function independent(profile: ProfileId, alphaDeg: number) {
+/** Dairenin merkezi ve yarıçapı ile yoğun çokgenden veter: yalnızca kanada bağlı, açıya değil; kanat başına bir kez. */
+const shapes = new Map<ProfileId, { mu: Cx; a: number; chord: number }>();
+function independentShape(profile: ProfileId) {
+  const hit = shapes.get(profile);
+  if (hit) return hit;
   const n = { cambered: 1, symmetric: 0, inverted: -1 }[profile] * 1.1 * Math.tan(4 * D);
   const mu: Cx = [-0.1, n];
   const a = Math.hypot(1.1, n);
+  let xmin = Infinity;
+  for (let k = 0; k < 200_000; k++) {
+    const zeta = cadd(mu, [a * Math.cos((2 * Math.PI * k) / 200_000), a * Math.sin((2 * Math.PI * k) / 200_000)]);
+    xmin = Math.min(xmin, cadd(zeta, cdiv([1, 0], zeta))[0]);
+  }
+  const shape = { mu, a, chord: 2 - xmin };
+  shapes.set(profile, shape);
+  return shape;
+}
+
+function independent(profile: ProfileId, alphaDeg: number) {
+  const { mu, a, chord } = independentShape(profile);
   const al = alphaDeg * D;
   // dw/dζ ζ = 1'de; Γ'yı sıfırlayan kök (Im[dw/dζ·(1 − μ)] Γ ile doğrusal)
   const dwAtTe = (g: number): Cx => {
@@ -62,12 +79,6 @@ function independent(profile: ProfileId, alphaDeg: number) {
     else lo = mid;
   }
   const gamma = (lo + hi) / 2;
-  let xmin = Infinity;
-  for (let k = 0; k < 200_000; k++) {
-    const zeta = cadd(mu, [a * Math.cos((2 * Math.PI * k) / 200_000), a * Math.sin((2 * Math.PI * k) / 200_000)]);
-    xmin = Math.min(xmin, cadd(zeta, cdiv([1, 0], zeta))[0]);
-  }
-  const chord = 2 - xmin;
   const cl = (2 * gamma) / chord;
   return { cl, lift: cl * 0.5 * 1.2 * 30 * 30 * 1, residual: Math.hypot(...dwAtTe(gamma)) };
 }
@@ -250,11 +261,28 @@ describe('eşit geçiş kuramı', () => {
 });
 
 describe('duman ve akım çizgileri', () => {
+  /** 63 durumun dumanı (saf sonuç, değiştirilmez) dosyada bir kez hesaplanır; belirlenimlilik testi `smoke`u kendisi çağırır. */
+  const smokes = new Map<string, Smoke>();
+  const smokeOf = (profile: ProfileId, alpha: number): Smoke => {
+    const key = `${profile}|${alpha}`;
+    let hit = smokes.get(key);
+    if (!hit) smokes.set(key, (hit = smoke(field(profile, alpha))));
+    return hit;
+  };
+  for (const profile of PROFILE_IDS)
+    beforeAll(() => {
+      try {
+        for (const alpha of ALPHAS) smokeOf(profile, alpha);
+      } catch {
+        // Hatayı, aynı hesabı yeniden deneyen test kendi adıyla bildirir.
+      }
+    });
+
   it('63 durumda hiçbir duman zerresi gövdeye girmez ve takılmaz; kahraman karesinde geride kalan yüzey zerresi firar kenarını geçmiş', () => {
     const problems: string[] = [];
     for (const { profile, alpha } of STATES) {
       const f = field(profile, alpha);
-      const s = smoke(f);
+      const s = smokeOf(profile, alpha);
       for (const [k, row] of s.positions.entries())
         for (const [j, [x, y]] of row.entries()) {
           if (!f.velocity(x, y)) problems.push(`${profile} ${alpha}: adım ${k} zerre ${j} gövdede`);
@@ -277,7 +305,7 @@ describe('duman ve akım çizgileri', () => {
 
   it('adım yarılanınca kahraman karesindeki ayraç en çok 3 mm değişir', () => {
     const bracket = (profile: ProfileId, alpha: number, dt?: number) => {
-      const s = smoke(field(profile, alpha), dt === undefined ? {} : { dt, maxSteps: 1200 });
+      const s = dt === undefined ? smokeOf(profile, alpha) : smoke(field(profile, alpha), { dt, maxSteps: 1200 });
       const row = s.positions[s.heroStep]!;
       return Math.abs(row[s.iUpper]![0] - row[s.iUpper - 1]![0]) * CHORD;
     };
