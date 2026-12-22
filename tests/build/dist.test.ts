@@ -81,8 +81,8 @@ it('dokuz sayfa simülasyonludur; simülasyonsuz tek sayfa Katman C\'dir ve alı
   const urls = (pages: ConceptEntry[]) => pages.map((page) => page.url).sort();
   expect(having('[data-concept-root][data-sim] #simulasyon astro-island')).toEqual(urls(SIM_PAGES));
   expect(having('[data-concept-root]:not([data-sim]) #ornekler astro-island')).toEqual(urls(CLASSIFY_PAGES));
-  expect(built).toHaveLength(10);
-  expect(SIM_PAGES).toHaveLength(9);
+  expect(built).toHaveLength(11);
+  expect(SIM_PAGES).toHaveLength(10);
   expect(CLASSIFY_PAGES.map((page) => page.data.tier)).toEqual(['C']);
 });
 
