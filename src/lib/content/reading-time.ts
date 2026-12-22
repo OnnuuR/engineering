@@ -1,6 +1,6 @@
 /**
  * Kavram sayfasının süresi: içerikten, derleme anında, iki katman için tek yöntemle hesaplanır.
- * Çekirdek her zaman açık olan kısımdır (tahmin kapısı, görevler, metin, çekirdek formüller, quiz,
+ * Çekirdek her zaman açık olan kısımdır (tahmin kapısı, görevler ya da sınıflandırma, metin, çekirdek formüller, quiz,
  * akılda kalsın); derinleş katmanı kapalı kapıların ardındaki kısımdır (yanılgılar, gerçek dünya,
  * çözümlü örnek ve "Sıra sende", derinleş formülleri, türetim, varsayımlar, "Nerede bozulur?").
  *
@@ -20,6 +20,11 @@ export const READING = {
   /** Her görev; tahmin sorusu varsa `taskAsk` de eklenir */
   task: 60,
   taskAsk: 15,
+  /**
+   * Sınıflandırmanın her örneği. Tek bir seçimdir ve öbür tek seçimlerle (`gate`, `taskAsk`, `quizChoice`) aynı
+   * payı alır; `task` payı değildir, çünkü görevin 60 saniyesi simülasyonda bir ayarı arama süresidir.
+   */
+  classifyItem: 15,
   /** Çekirdekteki her formül */
   coreFormula: 10,
   quizChoice: 15,
@@ -147,6 +152,21 @@ export interface ConceptForTiming {
       goal: string;
       ask?: { prompt: string; options: ReadonlyArray<{ label: string }>; explanation: string };
       success: string;
+    }>;
+  };
+  classify?: {
+    before: string;
+    after: string;
+    criteria: ReadonlyArray<{ title: string; question: string }>;
+    items: ReadonlyArray<{
+      id: string;
+      title: string;
+      claim: string;
+      places: ReadonlyArray<string>;
+      between: string;
+      stops: ReadonlyArray<string>;
+      reasons: Readonly<Record<string, string>>;
+      why: string;
     }>;
   };
   formulas: ReadonlyArray<Formula>;
@@ -294,6 +314,27 @@ export function readingTime({ concept, body, cards, misconceptions }: PageForTim
       ]),
       fixedMs: s(READING.task + (ask ? READING.taskAsk : 0)),
     });
+  }
+
+  // Sorular ve koşulları düğmelerde her örnekte yeniden durur; bir kez okunur, sonra yalnızca bakılır.
+  // Yanlış seçimin geri bildirimi, quizdeki gibi, sayılmaz: süre her etkileşimi bir kez yapanındır.
+  const { classify } = concept;
+  if (classify) {
+    core.push({
+      id: 'classify',
+      label: 'Alıştırmanın soruları',
+      words: sumWords([classify.before, classify.after, ...classify.criteria.flatMap((c) => [c.title, c.question])]),
+      fixedMs: 0,
+    });
+    for (const item of classify.items) {
+      const longestReason = Math.max(0, ...item.stops.map((id) => countWords(item.reasons[id] ?? '')));
+      core.push({
+        id: `classify:${item.id}`,
+        label: `Örnek ${item.id}`,
+        words: sumWords([item.title, item.claim, ...item.places, item.between, item.why]) + longestReason,
+        fixedMs: s(READING.classifyItem),
+      });
+    }
   }
 
   core.push({ id: 'body', label: 'Metin (Ne oluyor?)', words: countMdxWords(body), fixedMs: 0 });
