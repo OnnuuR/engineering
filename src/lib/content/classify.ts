@@ -123,7 +123,7 @@ const ordinal = (criteria: Criteria, id: string): string => `${criteria.findInde
  * önde mi arkada mı kaldığını söylemez; söyleseydi örnek, okunmadan bu cümleyi izleyerek bitirilebilirdi.
  */
 export function feedbackOf(item: Pick<ClassifyItem, 'reasons'>, id: string): string {
-  return id === PASSES ? 'Üç sorudan birinin cevabı “hayır”.' : (item.reasons[id] ?? '');
+  return id === PASSES ? 'Üç sorudan en az birinin cevabı “hayır”.' : (item.reasons[id] ?? '');
 }
 
 /**

@@ -107,7 +107,7 @@ describe('metin', () => {
     const middle = { stops: ['enerji'], reasons };
     expect(feedbackOf(middle, 'akis')).toBe('Akış gerekçesi.');
     expect(feedbackOf(middle, 'neden')).toBe('Neden gerekçesi.');
-    expect(feedbackOf(middle, PASSES)).toBe('Üç sorudan birinin cevabı “hayır”.');
+    expect(feedbackOf(middle, PASSES)).toBe('Üç sorudan en az birinin cevabı “hayır”.');
   });
 
   it('sonuç, öğrencinin bulduğu soruyu ve gerekçesini anlatır; öbür doğru soruyu da anar', () => {

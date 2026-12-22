@@ -27,7 +27,7 @@
 
   /**
    * Simülasyonsuz sayfanın etkileşimi (Katman C): öğrenci her örnekte iddianın ölçütün hangi sorusunda
-   * takıldığını seçer. Kurallar (hak sayısı, birden çok doğru soru, sayaç, kaydın biçimi) saf
+   * takıldığını (ilk "hayır") seçer. Kurallar (hak sayısı, birden çok doğru soru, sayaç, kaydın biçimi) saf
    * modüldedir (`lib/content/classify.ts`); bileşen durumu çizer, odağı ve kaydı yönetir.
    *
    * Kayıt görevlerin alanlarını kullanır: `asks[örnek]` verilen seçimler ("ilk/ikinci"), `challenges`
@@ -70,7 +70,7 @@
 
   const choices = [
     ...criteria.map((c, n) => ({ id: c.id, no: `${n + 1}`, title: c.title, detail: c.question })),
-    { id: PASSES, no: '✓', title: 'Hiçbirinde takılmıyor', detail: 'Üç sorunun da cevabı evet.' },
+    { id: PASSES, no: '', title: 'Hiçbirinde takılmıyor', detail: 'Üç sorunun da cevabı evet.' },
   ];
   const STATUS: Record<Exclude<Outcome, 'open'>, { mark: string; text: string }> = {
     first: { mark: '✓', text: 'ilk seçimde bildin' },
@@ -134,7 +134,7 @@
         </div>
         <div class="work">
           <fieldset>
-            <legend>İddia hangi soruda takılıyor?</legend>
+            <legend>İlk “hayır” hangi soruda?</legend>
             <!-- `aria-disabled` (`disabled` değil): kapanan düğme odağı <body>'ye düşürürdü (PredictGate). -->
             {#each choices as choice (choice.id)}
               {@const chosen = attempt.picks.includes(choice.id)}
@@ -152,7 +152,7 @@
                 onclick={() => choose(choice.id)}
               >
                 <span class="name" id="{uid}-{choice.id}">
-                  <span class="no">{choice.no}</span>
+                  {#if choice.no}<span class="no">{choice.no}</span>{/if}
                   <span>{choice.title}{#if marked}<AnswerMark correct={right} />{/if}</span>
                 </span>
                 <span class="detail" id="{uid}-{choice.id}-kosul">{choice.detail}</span>

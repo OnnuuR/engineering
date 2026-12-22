@@ -1061,9 +1061,9 @@ export const GUNLUK: ClassifyFixture = {
   classify: [
     { title: 'Vantilatörün rüzgârı', answers: ['2 Enerjisi aynı mı?'], verdict: 'Yanlış atfedilir' },
     { title: 'Dönen top', answers: ['3 Hızın nedeni belli mi?'], verdict: 'Kısmen' },
-    { title: 'Daralmış kalp kapağı', answers: ['✓ Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
+    { title: 'Daralmış kalp kapağı', answers: ['Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
     { title: 'Saç kurutma makinesinde top', answers: ['1 Aynı akış mı?', '2 Enerjisi aynı mı?'], verdict: 'Yanlış atfedilir' },
-    { title: 'Yangın hortumunun memesi', answers: ['✓ Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
+    { title: 'Yangın hortumunun memesi', answers: ['Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
   ],
   quiz: {
     total: 3,
