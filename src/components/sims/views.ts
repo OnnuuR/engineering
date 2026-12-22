@@ -17,6 +17,7 @@ export const VIEWS: Record<string, () => Promise<{ default: Component<SimViewPro
   siphon: () => import('./siphon/SiphonView.svelte'),
   walljet: () => import('./walljet/WalljetView.svelte'),
   airfoil: () => import('./airfoil/AirfoilView.svelte'),
+  mohr: () => import('./mohr/MohrView.svelte'),
 };
 
 /**
@@ -37,4 +38,6 @@ export const STAGES: Record<string, StageBox> = {
   // Oran, sahne penceresininki (airfoil/geometry.ts: geniş 2,7 × 1,44 veter, telefonda 1,81 × 1,34):
   // sahne kutuyu iki eksende doldurur, telefonda veter genişliğin %55'inden büyüktür.
   airfoil: { ratio: 0.5334, min: 300, max: 460, compact: { ratio: 0.7403, min: 190, max: 420 } },
+  // Telefonda eleman üstte, daire altta: uzun kutu. Geniş ekranda yan yana (mohr/geometry.ts).
+  mohr: { ratio: 0.52, min: 340, max: 420, compact: { ratio: 1.36, min: 400, max: 470 } },
 };
