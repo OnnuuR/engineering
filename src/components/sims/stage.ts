@@ -3,8 +3,9 @@
  * bir oranla (`aspect-ratio`), alt ve üst sınırla. Görünüm kutuyu gözlemler ve tuvalini ölçülen
  * kutuya göre çizer; ilk çizimden önce de, görünüm kodu inmeden de (yer tutucu) kutu aynıdır.
  *
- * Değerler görünüm kaydında (`views.ts`, `STAGES`) yazılır ve laboratuvar onları tezgâha CSS
- * değişkeni olarak verir. Görünüm kodu indirilmeden okunabilmeleri bu yüzdendir.
+ * Değerler simülasyonun klasöründe (`<anahtar>/stage.ts`) yazılır, `views.ts` onları `STAGES`
+ * kaydında toplar ve laboratuvar tezgâha CSS değişkeni olarak verir. Görünüm kodu indirilmeden
+ * okunabilmeleri bu yüzdendir.
  */
 export interface StageSize {
   /** Yükseklik / genişlik */
