@@ -20,6 +20,7 @@
     "test:budget": "node scripts/test-budget.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "reserve": "node scripts/measure-reserve.mjs",
+    "preview:bundle": "node scripts/preview-bundle.mjs",
     "verify": "pnpm check && pnpm test && pnpm build && pnpm test:dist && pnpm test:budget"
   },
   "dependencies": {

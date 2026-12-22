@@ -4,6 +4,7 @@ node_modules/
 # derleme çıktıları
 dist/
 .astro/
+.preview-site/
 
 # test çıktıları
 test-results/
