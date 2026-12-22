@@ -158,7 +158,7 @@ describe('test bütçesi', () => {
     expect(found).toEqual([expect.stringMatching(/^tests\/e2e\/x\.spec\.ts:3: /)]);
   });
 
-  it('fikstür dosyasından CONCEPTS ile dondurulmuş fikstürleri, kısa ad ve adresle okur', () => {
+  it('fikstür dosyasından CONCEPTS, PAGES ve dondurulmuş fikstürleri, kısa ad ve adresle okur', () => {
     const source = [
       "export const B: ConceptFixture = {",
       "  key: 'b',",
@@ -175,7 +175,12 @@ describe('test bütçesi', () => {
       "  key: 'c',",
       "  url: '/c/',",
       "};",
+      "export const D: ClassifyFixture = {",
+      "  key: 'd',",
+      "  url: '/d/',",
+      "};",
       "export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [A, C, B];",
+      "export const PAGES: readonly [PageFixture, ...PageFixture[]] = [...CONCEPTS, D];",
       "export const FIXTURES: readonly [ConceptFixture, ...ConceptFixture[]] = Object.freeze([A, B] as const);",
       "export const TEMPLATE_FIXTURE: ConceptFixture = B;",
     ].join('\n');
@@ -184,19 +189,23 @@ describe('test bütçesi', () => {
         { key: 'a', url: '/a/' },
         { key: 'c', url: '/c/' },
         { key: 'b', url: '/b/' },
+        { key: 'd', url: '/d/' },
       ],
       frozen: ['a', 'b'],
     });
     // Okunamayan parça sessizce boş dönmez: denetimler hiçbir şey denetlemeden geçerdi.
     expect(() => fixturesOf(source.replace('export const CONCEPTS', 'const LISTE'))).toThrow(/CONCEPTS listesi okunamadı/);
     expect(() => fixturesOf(source.replace("  url: '/c/',\n", ''))).toThrow(/C\.url okunamadı/);
-    expect(() => fixturesOf(source.replace('[A, C, B]', '[A, C, B, D]'))).toThrow(/D fikstürü okunamadı/);
+    expect(() => fixturesOf(source.replace('[A, C, B]', '[A, C, B, E]'))).toThrow(/E fikstürü okunamadı/);
+    // Simülasyonsuz sayfa da sessizce sayım dışı kalmaz.
+    expect(() => fixturesOf(source.replace('export const PAGES', 'const LISTE'))).toThrow(/PAGES listesi okunamadı/);
+    expect(() => fixturesOf(source.replace('D: ClassifyFixture', 'D: BaskaFixture'))).toThrow(/D fikstürü okunamadı/);
   });
 
-  it('gerçek fikstür dosyası okunur: dokuz kavram, Hidrostatik ve Bernoulli dondurulmuş', () => {
+  it('gerçek fikstür dosyası okunur: on kavram, Hidrostatik ve Bernoulli dondurulmuş', () => {
     const source = readFileSync(new URL('../e2e/support/concepts.ts', import.meta.url), 'utf8');
     const fixtures = fixturesOf(source);
-    expect(fixtures.concepts.map(({ key }) => key)).toEqual(['hidrostatik', 'sureklilik', 'bernoulli', 'uc-basinc', 'venturi-etkisi', 'pitot', 'sifon', 'egri', 'kanat']);
+    expect(fixtures.concepts.map(({ key }) => key)).toEqual(['hidrostatik', 'sureklilik', 'bernoulli', 'uc-basinc', 'venturi-etkisi', 'pitot', 'sifon', 'egri', 'kanat', 'gunluk']);
     expect(fixtures.concepts.every(({ url }) => /^\/makine\/[\w/-]+\/$/.test(url))).toBe(true);
     expect(fixtures.frozen).toEqual(['bernoulli', 'hidrostatik']);
   });

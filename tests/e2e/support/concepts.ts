@@ -77,6 +77,17 @@ export interface ConceptFixture {
   tableEnd: string;
 }
 
+/** Simülasyona bağlı alanlar: simülasyonlu sayfada hepsi zorunludur (`ConceptFixture`), öbüründe yoktur. */
+type LabField =
+  | 'viewChunk' | 'sliders' | 'demo' | 'liveProbe' | 'unlock' | 'presets' | 'advanced' | 'taskAsk' | 'states' | 'legend' | 'tableEnd';
+
+/** Simülasyonsuz sayfa (Katman C): laboratuvarın yerinde sınıflandırma alıştırması durur. `'classify' in page` iki türü ayırır. */
+export interface ClassifyFixture extends Omit<ConceptFixture, LabField> {
+  /** Örnekler sırasıyla: başlık, doğru sayılan her seçeneğin düğme adı (birden çok olabilir) ve bileşenin yazdığı hüküm */
+  classify: ReadonlyArray<{ title: string; answers: readonly [string, ...string[]]; verdict: string }>;
+}
+export type PageFixture = ConceptFixture | ClassifyFixture;
+
 /** Küçük arayüz durumunun (tahmin, görevler, quiz sonucu) localStorage anahtarı */
 export const STORAGE_KEY = 'atlas.progress.v1';
 
@@ -1040,8 +1051,42 @@ export const KANAT: ConceptFixture = {
   tableEnd: 'Hava hızı, veter',
 };
 
+export const GUNLUK: ClassifyFixture = {
+  key: 'gunluk',
+  url: '/makine/akiskanlar-mekanigi/bernoulli/gunluk-hayatta-bernoulli/',
+  topicUrl: '/makine/akiskanlar-mekanigi/bernoulli/',
+  id: 'me.fluid-mechanics.bernoulli.everyday-gallery',
+  title: 'Günlük Hayatta Bernoulli: Doğru ve Yanlış Örnekler',
+  gate: { correct: 'Daha yüksek', wrong: 'Daha düşük', correctId: 'yuksek' },
+  classify: [
+    { title: 'Vantilatörün rüzgârı', answers: ['2 Enerjisi aynı mı?'], verdict: 'Yanlış atfedilir' },
+    { title: 'Dönen top', answers: ['3 Hızın nedeni belli mi?'], verdict: 'Kısmen' },
+    { title: 'Daralmış kalp kapağı', answers: ['✓ Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
+    { title: 'Saç kurutma makinesinde top', answers: ['1 Aynı akış mı?', '2 Enerjisi aynı mı?'], verdict: 'Yanlış atfedilir' },
+    { title: 'Yangın hortumunun memesi', answers: ['✓ Hiçbirinde takılmıyor'], verdict: 'Gerçekten bu ilke' },
+  ],
+  quiz: {
+    total: 3,
+    numeric: false,
+    async solve(page) {
+      const quiz = quizOf(page);
+      await quiz.getByRole('button', { name: /^2\sm\/s/ }).click();
+      await quiz.getByRole('button', { name: /^Eksik/ }).click();
+      await quiz.getByRole('button', { name: /^Boğazdan önce/ }).click();
+    },
+    wrong: [/^9,2/, /^Yanlış: Newton/, /^Düşük basınç/],
+  },
+  flashcards: 4,
+  fadedFields: 1,
+  lede: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde haklılar?' },
+  units: /\d\u202f(?:m\/s|Pa|kPa|mmHg)(?!\p{L})/u,
+};
+
 /** Öğrenme sırasıyla: ilki ana sayfanın ve boş tekrar kuyruğunun gösterdiği kavramdır. */
 export const CONCEPTS: readonly [ConceptFixture, ...ConceptFixture[]] = [HIDROSTATIK, SUREKLILIK, BERNOULLI, UC_BASINC, VENTURI_ETKISI, PITOT, SIFON, EGRI, KANAT];
+
+/** Bütün kavram sayfaları, simülasyonsuzlar da: yalnızca sayfaya bakan testler bunun üzerinde döner. */
+export const PAGES: readonly [PageFixture, ...PageFixture[]] = [...CONCEPTS, GUNLUK];
 
 /**
  * Şablon katmanını süren testlerin dondurulmuş fikstürleri. Yeni bir kavram sayfası bu listeye

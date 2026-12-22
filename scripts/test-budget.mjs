@@ -145,12 +145,16 @@ export function fixturesOf(source) {
   const names = (/** @type {string} */ list) => list.split(',').map((name) => name.trim()).filter(Boolean);
   /** @param {string} name */
   const fixture = (name) => {
-    const body = need(source, new RegExp(`export const ${name}: ConceptFixture = \\{\\n([\\s\\S]*?)\\n\\};`), `${name} fikstürü`);
+    const body = need(source, new RegExp(`export const ${name}: (?:Concept|Classify)Fixture = \\{\\n([\\s\\S]*?)\\n\\};`), `${name} fikstürü`);
     // Yalnızca fikstürün birinci düzeydeki alanları (iki boşluk girinti); iç içe nesnelerdeki adlar karışmaz.
     const field = (/** @type {string} */ key) => need(body, new RegExp(`^  ${key}: '([^']+)',$`, 'm'), `${name}.${key}`);
     return { key: field('key'), url: field('url') };
   };
-  const concepts = names(need(source, /export const CONCEPTS\b[^=]*=\s*\[([^\]]*)\]/, 'CONCEPTS listesi')).map(fixture);
+  // Simülasyonsuz sayfalar yalnızca `PAGES`tedir: `[...CONCEPTS, X]`.
+  const concepts = [
+    ...names(need(source, /export const CONCEPTS\b[^=]*=\s*\[([^\]]*)\]/, 'CONCEPTS listesi')),
+    ...names(need(source, /export const PAGES\b[^=]*=\s*\[\.\.\.CONCEPTS,([^\]]*)\]/, 'PAGES listesi')),
+  ].map(fixture);
   const frozen = [
     ...names(need(source, /export const FIXTURES\b[^=]*=[^[]*\[([^\]]*)\]/, 'FIXTURES listesi')),
     need(source, /export const TEMPLATE_FIXTURE\b[^=]*=\s*(\w+);/, 'TEMPLATE_FIXTURE'),
