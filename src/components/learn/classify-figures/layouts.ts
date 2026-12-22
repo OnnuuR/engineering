@@ -3,7 +3,7 @@ import type { ClassifyFigureName } from './index';
 /**
  * Sınıflandırma şemalarında anlam taşıyan yerleşim: 1 ve 2 numaralı yerler, adları, aralarındaki yol ve
  * yolun üstündeki işaret. Bileşenden ayrı durur: tarayıcısız sınanır ve içerikteki cevapla (`stops`)
- * karşılaştırılır (`tests/build/classify.test.ts`).
+ * karşılaştırılır (`tests/build/pages/gunluk-hayatta-bernoulli.test.ts`).
  */
 export type Pt = readonly [x: number, y: number];
 export interface Layout {

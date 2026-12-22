@@ -85,7 +85,7 @@ if (sim && shownQuantities) Astro.locals.liveContext = { sim, quantities: shownQ
 const { Content } = await render(concept);
 
 // ---- sayısal cevaplar elle yazılmaz, fizik modelinden hesaplanır; simülasyonsuz sayfada içerikteki
-// `value`dur ve testler onu modelle karşılaştırır (tests/build/classify.test.ts)
+// `value`dur ve testler onu modelle karşılaştırır (tests/build/pages/gunluk-hayatta-bernoulli.test.ts)
 const numberOf = (solved: Record<string, number | boolean>, id: string, where: string): number => {
   const value = solved[id];
   if (typeof value !== 'number' || !Number.isFinite(value)) {
