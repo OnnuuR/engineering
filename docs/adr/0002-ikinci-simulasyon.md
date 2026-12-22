@@ -242,3 +242,5 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 **Şablonda değişen.** Seçenek düğmesinde iki satıra bölünen etiket ortalanır (`ParamControls.svelte`); tek satırlık etiket değişmez.
 
 **Test bütçesi.** Bir simülasyon (5) ve bir sayfa (8) eklenir: 231 + 5 × 10 + 8 × 14 = 393, liste 388. Tanım ortak parçaya girer, görünüm yalnızca kendi sayfasında iner.
+
+**Sonradan: yeni simülasyonların notları.** Bundan sonra eklenen simülasyonun notu buraya değil `docs/sims/<anahtar>.md` dosyasına yazılır: kapsam, model varsayımları, renk anlamları, bilinen sınırlar. Yukarıdaki ekler tarih kaydı olarak olduğu gibi kalır; andıkları elle yazılan kayıt satırlarının, tek ölçüm dosyasının ve tek fikstür dosyasının yerini simülasyon ve sayfa başına dosyalar aldı (README, "Yeni simülasyon eklemek").

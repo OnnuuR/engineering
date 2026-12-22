@@ -35,8 +35,8 @@ Sayfanın verecek bir simülasyonu yoktur ve bunu gizlemez. Liste etiketi "Alı�
 
 - `src/lib/content/validate.ts`: Katman A ve B'de simülasyonsuz sayfa, `sim` ile `classify`ın birlikte olması, hiç kullanılmayan soru, ikiden az "gerçek" örnek ve hep aynı düğmeye basanın örneklerin yarısından çoğunu bilmesi hatadır. Örneğin metinleri soru numarası, yön ya da takılınan yeri yazamaz.
 - `tests/unit/classify.test.ts`: durum makinesi, sayaç, geri bildirim seçimi, kayıt.
-- `tests/build/dist.test.ts`: simülasyonlu ve simülasyonsuz sayfa sayısını sabitler; yeni bir simülasyonsuz sayfa burada kırılır ve bu karar yeniden okunur. JavaScript kapalı görünüm de buradadır.
-- `tests/build/classify.test.ts`: bu sayfanın sayıları fizik işlevlerinden yeniden hesaplanır; soruların cevapları ve şemaların yerleşimi (`layouts.ts`) içerikle karşılaştırılır.
+- `tests/build/dist.test.ts`: simülasyonlu ve simülasyonsuz sayfa sayısını sabitler; yeni bir simülasyonsuz sayfa burada kırılır ve bu karar yeniden okunur. JavaScript kapalı görünüm de buradadır. Sonradan: sayı yerine içerik, fikstürdeki `sim` bildirimi ve derlenmiş sayfa karşılaştırılır; simülasyonsuz sayfa bunu `sim: null` ile bildirir ve Katman C olmak zorundadır.
+- `tests/build/pages/gunluk-hayatta-bernoulli.test.ts` (ilk adı `tests/build/classify.test.ts`): bu sayfanın sayıları fizik işlevlerinden yeniden hesaplanır; soruların cevapları ve şemaların yerleşimi (`layouts.ts`) içerikle karşılaştırılır.
 - Uçtan uca: yeni test yazılmadı. Yalnızca sayfaya bakan döngüler `PAGES` üzerinde, simülasyonu sınayanlar `CONCEPTS` üzerinde döner; sayfa `SAYFA_BASINA` payını (8) alır, `SIM_BASINA` payını almaz. Bütçe 231 + 5 × 6 + 8 × 10 = 341, liste 336'dır.
 
 ## Kapsam
