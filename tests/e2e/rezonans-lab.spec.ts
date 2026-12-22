@@ -106,15 +106,18 @@ test('kilitli kapıda ok, ibre, eğri ve değer yok; kapıdan sonra gösteri son
   await page.goto(REZONANS.url);
   await canvas(page).scrollIntoViewIfNeeded();
   const size = await canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
-  const pixels = () => readPixels(page, 0, 0, size.width, size.height);
-  await expect.poll(async () => (await pixels()).some((p) => p[3] > 200)).toBe(true);
+  await expect.poll(async () => (await recordedFrame(page)).texts.length).toBeGreaterThan(0);
   const colorOf = async (name: string) =>
     (await page.locator(`.legend .swatch--${name}`).evaluate((el) => getComputedStyle(el).backgroundColor)).match(/\d+/g)!.slice(0, 3).map(Number) as [number, number, number];
   const [force, mass] = [await colorOf('force'), await colorOf('mass')];
-  const count = async (color: [number, number, number]) =>
-    (await pixels()).filter((p) => p[3] > 200 && Math.hypot(p[0] - color[0], p[1] - color[1], p[2] - color[2]) < 30).length;
+  // Bütün tuvali taşımak pahalıdır: her durumda bir kez okunur, iki renk aynı okumadan sayılır.
+  const counts = async () => {
+    const pixels = await readPixels(page, 0, 0, size.width, size.height);
+    return [force, mass].map((color) => pixels.filter((p) => p[3] > 200 && Math.hypot(p[0] - color[0], p[1] - color[1], p[2] - color[2]) < 30).length) as [number, number];
+  };
   // Kilitliyken bu renkler yalnızca "F", "x" ve eksen adlarındadır; ok, ibre ve eğri birkaç kat fazlasını boyar.
-  const locked = [await count(force), await count(mass)] as const;
+  const locked = await counts();
+  expect(locked[0] + locked[1], 'eksen adları çizili').toBeGreaterThan(0);
   expect(drawn(await recordedFrame(page)).filter((text) => text.includes('='))).toEqual([]);
   expect(await tableOf(page)).toEqual(expected({ r: 0.5, zeta: 0.1 }, true));
   expect((await tableOf(page)).slice(0, 2)).toEqual(['—', '—']);
@@ -125,8 +128,9 @@ test('kilitli kapıda ok, ibre, eğri ve değer yok; kapıdan sonra gösteri son
   await expect(rSlider(page)).toHaveValue('3');
   await expect.poll(async () => drawn(await recordedFrame(page))).toEqual(expect.arrayContaining(['M = 0,12', 'φ = 176°']));
   expect(await tableOf(page)).toEqual(expected({ r: 3, zeta: 0.1 }));
-  expect(await count(force)).toBeGreaterThan(locked[0] + 100);
-  expect(await count(mass)).toBeGreaterThan(locked[1] + 300);
+  const open = await counts();
+  expect(open[0]).toBeGreaterThan(locked[0] + 100);
+  expect(open[1]).toBeGreaterThan(locked[1] + 300);
   expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
   const still = await digestPixels(page, 0, 0, size.width, size.height);
   await page.waitForTimeout(400);
