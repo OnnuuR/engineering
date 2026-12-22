@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /**
  * Var olan bir simülasyonu kullanan yeni kavram sayfasının eklediği uçtan uca test sayısı. Ölçüldü:
- * `CONCEPTS` üzerinde dönen testler sayfa başına 8 testtir, hepsi masaüstünde (axe yürüyüşü, 1024x768 ve
+ * `PAGES` ve `CONCEPTS` üzerinde dönen testler sayfa başına 8 testtir, hepsi masaüstünde (axe yürüyüşü, 1024x768 ve
  * 1280x800'de klavye odağı, %200 yazıda 320 ve 360 px taşması, ayrılan yükseklik süpürmesi, simülasyon
  * açıkken geniş metin aralığı, fikstür denetimi). Sayfaya özgü elle yazılan uçtan uca teste ayrı pay yoktur:
  * sayfanın kendi metin iddiaları `tests/build` içine yazılır.
@@ -128,7 +128,7 @@ export function conceptsOf(built) {
 const CONCEPTS_FILE = 'tests/e2e/support/concepts.ts';
 
 /**
- * Fikstür dosyasının metninden `CONCEPTS`, dondurulmuş fikstürler (`FIXTURES` ve `TEMPLATE_FIXTURE`) ve her
+ * Fikstür dosyasının metninden `CONCEPTS` ve `PAGES`, dondurulmuş fikstürler (`FIXTURES` ve `TEMPLATE_FIXTURE`) ve her
  * fikstürün kısa adı (`key`) ile adresi (`url`). Dosya TypeScript'tir ve `@playwright/test`i içe aktarır;
  * bekçi onu yüklemez, metninden okur. Okunamayan her parça hata fırlatır: ayrıştırma sessizce boş dönerse
  * aşağıdaki denetimler hiçbir şey denetlemeden geçerdi.
@@ -183,7 +183,7 @@ export function listedTitles(report) {
 }
 
 /**
- * `CONCEPTS` üzerinde dönen testler başlığa fikstürün kısa adını yazar: `sureklilik: …` ya da describe
+ * `PAGES` ve `CONCEPTS` üzerinde dönen testler başlığa fikstürün kısa adını yazar: `sureklilik: …` ya da describe
  * başlığında `kavram sayfası: sureklilik`. Bir test, başlık yolunun bir parçası bu adla başlıyor ya da
  * bitiyorsa o sayfanındır. Kısa ad dosya ya da test adı değiştirilmeden, fikstürün kendisinden gelir.
  * @param {string} key
@@ -195,8 +195,8 @@ function keyPattern(key) {
 }
 
 /**
- * Dondurulmamış her kavram sayfasının (`CONCEPTS`te olup `FIXTURES` ve `TEMPLATE_FIXTURE`te olmayan) başlığında
- * kısa adı geçen test sayısı, her projedeki kopyasıyla. Bu sayı `CONCEPTS` döngülerinin sayfa başına çarpanıdır:
+ * Dondurulmamış her kavram sayfasının (`PAGES`te olup `FIXTURES` ve `TEMPLATE_FIXTURE`te olmayan) başlığında
+ * kısa adı geçen test sayısı, her projedeki kopyasıyla. Bu sayı `PAGES` ve `CONCEPTS` döngülerinin sayfa başına çarpanıdır:
  * şablona sayfa başına dönen bir test eklenince bütün yeni sayfalarda birden büyür. Dondurulmuş sayfalar
  * şablon testlerini de taşır (ADR-0006), onlar ölçülmez.
  * @param {ListReport} report
@@ -214,7 +214,7 @@ export function perPageCounts(report, fixtures) {
 }
 
 /**
- * Derlenmiş kavram sayfalarından fikstürü (`CONCEPTS`te adresi) olmayanlar. Böyle bir sayfa bütçeyi
+ * Derlenmiş kavram sayfalarından fikstürü (`CONCEPTS`te, simülasyonsuzsa `PAGES`te adresi) olmayanlar. Böyle bir sayfa bütçeyi
  * `SAYFA_BASINA` kadar büyütür ama sayfa başına testlerin hiçbiri ona koşmaz.
  * @param {Content} content
  * @param {{ concepts: Array<{ url: string }> }} fixtures
@@ -295,7 +295,7 @@ export function violations(counts, forbidden, budget, { perPage = [], unfixtured
   );
   for (const page of unfixtured) {
     found.push(
-      `${page}: derlenmiş kavram sayfasının fikstürü yok. Sayfayı ${CONCEPTS_FILE} içinde CONCEPTS'e yaz; ` +
+      `${page}: derlenmiş kavram sayfasının fikstürü yok. Sayfayı ${CONCEPTS_FILE} içinde CONCEPTS'e, simülasyonsuzsa PAGES'e yaz; ` +
         `yazılmazsa bütçe SAYFA_BASINA (${budget.perPage}) kadar büyür ama sayfa başına testlerin hiçbiri ona koşmaz.`,
     );
   }
@@ -308,7 +308,7 @@ export function violations(counts, forbidden, budget, { perPage = [], unfixtured
     } else if (tests > budget.perPage) {
       found.push(
         `${key}: sayfa başına ${tests} test, SAYFA_BASINA ${budget.perPage} sınırını ${tests - budget.perPage} test ` +
-          `aşıyor. CONCEPTS üzerinde dönen yeni test her sayfada çoğalır: denetimi var olan bir sayfa başına teste ` +
+          `aşıyor. PAGES ya da CONCEPTS üzerinde dönen yeni test her sayfada çoğalır: denetimi var olan bir sayfa başına teste ` +
           `ekle, şablon testiyse FIXTURES ya da TEMPLATE_FIXTURE üzerinde döndür; gerçekten gerekiyorsa SAYFA_BASINA'yı ` +
           `gerekçesiyle yükselt (ADR-0006).`,
       );
