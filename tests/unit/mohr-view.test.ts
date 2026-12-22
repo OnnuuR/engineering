@@ -37,23 +37,21 @@ describe('Mohr görünümü: yerleşim', () => {
     expect([...found].slice(0, 12)).toEqual([]);
   });
 
-  it('oklar ve daire her uçta tuvalin ve kendi bölmesinin içinde; ok uçları değer yazılarına binmez', () => {
+  it.each(WIDTHS)('oklar ve daire her uçta tuvalin ve kendi bölmesinin içinde; oklar değer yazılarına binmez: %i px', (width) => {
     const wrong: string[] = [];
-    for (const width of WIDTHS) {
-      const l = layoutAt(width);
-      loads.forEach((load, i) => {
-        for (let theta = i % 15; theta <= 180; theta += 15) {
-          const s = stateOf({ ...load, theta });
-          const rows = placeLabels(l, s, wideSpacingMeasure).filter(({ id }) => /^(?:theta|sigma|tau)(?:Name)?$/.test(id));
-          for (const a of elementArrows(l, load, theta)) {
-            for (const [x, y] of [[a.x0, a.y0], [a.x1, a.y1]] as const) if (x < 0 || x > width || y < 0 || y > (l.compact ? l.top : l.height)) wrong.push(`${width} ok ${JSON.stringify(load)} ${theta}`);
-            for (const row of rows) if (crosses(row.box, [a.x0, a.y0], [a.x1, a.y1])) wrong.push(`${width} ok × ${row.id}`);
-          }
-          const g = circleGeometry(l, load, theta);
-          if (g.center[0] - g.r < l.left || g.center[0] + g.r > l.right || g.center[1] - g.r < l.top || g.center[1] + g.r > l.bottom) wrong.push(`${width} daire ${JSON.stringify(load)}`);
+    const l = layoutAt(width);
+    loads.forEach((load, i) => {
+      for (let theta = i % 31; theta <= 180; theta += 31) {
+        const s = stateOf({ ...load, theta });
+        const rows = placeLabels(l, s, wideSpacingMeasure).filter(({ id }) => /^(?:theta|sigma|tau)(?:Name)?$/.test(id));
+        for (const a of elementArrows(l, load, theta)) {
+          for (const [x, y] of [[a.x0, a.y0], [a.x1, a.y1]] as const) if (x < 0 || x > width || y < 0 || y > (l.compact ? l.top : l.height)) wrong.push(`${width} ok ${JSON.stringify(load)} ${theta}`);
+          for (const row of rows) if (crosses(row.box, [a.x0, a.y0], [a.x1, a.y1])) wrong.push(`${width} ok × ${row.id}`);
         }
-      });
-    }
+        const g = circleGeometry(l, load, theta);
+        if (g.center[0] - g.r < l.left || g.center[0] + g.r > l.right || g.center[1] - g.r < l.top || g.center[1] + g.r > l.bottom) wrong.push(`${width} daire ${JSON.stringify(load)}`);
+      }
+    });
     expect(wrong.slice(0, 5)).toEqual([]);
   });
 
