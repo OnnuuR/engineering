@@ -52,7 +52,8 @@ sim:
     - id: celik
       label: Sıradan çelik
       description: "Akma dayanımı 250 MPa: ezilme yükü 78,5 kN'a iner, kritik yük 15,5 kN'dur."
-      values: { load: 14, length: 1, ends: pinned, section: round, material: steel }
+      # 12 kN: bu çelik baştaki eğrilikle yaklaşık 13 kN'da akmaya başlar; çizilen eğilme elastik kalmalı.
+      values: { load: 12, length: 1, ends: pinned, section: round, material: steel }
     - id: konsol
       label: Üst ucu serbest
       description: "Etkin boy 2,00 m: aynı çubuğun kritik yükü 3,9 kN."

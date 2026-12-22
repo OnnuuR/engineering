@@ -3834,5 +3834,29 @@ describe('sayfaya özgü iddialar', () => {
       const bow = (1000 / 500) * end.growth;
       expect((14_000 / (Math.PI * 100)) + (14_000 * bow * 10) / ((Math.PI * 20 ** 4) / 64)).toBeLessThan(end.yield);
     });
+
+    it('hazır ayarlar: durum, açıklamadaki sayılar ve akmanın altında kalan en büyük gerilme modelden', () => {
+      const kn = (value: number) => `${value.toFixed(1).replace('.', ',')} kN`;
+      const m = (value: number) => `${value.toFixed(2).replace('.', ',')} m`;
+      // Beklenen durum ve açıklamanın sırasıyla yazdığı bütün kN ve m değerleri.
+      const expected: Record<string, { stocky: boolean; says: (q: Solved) => string[] }> = {
+        celik: { stocky: false, says: (q) => [kn(q.crush), kn(q.critical)] },
+        konsol: { stocky: false, says: (q) => [m(q.effective), kn(q.critical)] },
+        lama: { stocky: false, says: (q) => [kn(q.critical)] },
+        bodur: { stocky: true, says: (q) => [m(q.effective), kn(q.crush)] },
+      };
+      expect(config.presets.map(({ id }) => id)).toEqual(Object.keys(expected));
+      for (const preset of config.presets) {
+        const params = sim.normalize(preset.values, defaults);
+        const q = n(params);
+        const { stocky, says } = expected[preset.id]!;
+        expect([q.stocky, q.buckled, q.crushed, q.stands], preset.id).toEqual([stocky, false, false, true]);
+        expect(squash(preset.description ?? '').match(/\d+(?:,\d+)? (?:kN|m)(?!\p{L})/gu), preset.id).toEqual(says(q));
+        // P/A + P·w·c/I; w = L/500 × büyüme. Kesit ölçüleri elle: Ø20 mm ya da 40 × 8 mm.
+        const [area, inertia, c] = params.section === 'round' ? [Math.PI * 100, (Math.PI * 20 ** 4) / 64, 10] : [320, (40 * 8 ** 3) / 12, 4];
+        const bow = ((1000 * q.length) / 500) / (1 - q.load / euler(params));
+        expect((1000 * q.load) / area + (1000 * q.load * bow * c) / inertia, preset.id).toBeLessThan(q.yield);
+      }
+    });
   });
 });
