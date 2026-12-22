@@ -1506,10 +1506,10 @@ export const EULER: ConceptFixture = {
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: 'Çelik henüz akmamıştı; düz duruş kararsızlaştı', exact: true }).click();
-      await quiz.getByRole('button', { name: /^Yaklaşık 29\skN'da burkulur$/ }).click();
+      await quiz.getByRole('button', { name: /^Yaklaşık 29\skN'da$/ }).click();
       await quiz.getByRole('button', { name: /^10\smm'lik kenarı yönünde$/ }).click();
     },
-    wrong: ['Çelik aktı; kolon yumuşadığı için eğildi', /^Yine 10\skN'da burkulur$/, 'İkisi de olabilir, şansa bağlı'],
+    wrong: ['Çelik aktı; kolon yumuşadığı için eğildi', /^Yine 10\skN'da$/, 'İkisi de, şansa bağlı'],
   },
   flashcards: 3,
   fadedFields: 2,

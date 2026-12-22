@@ -34,12 +34,12 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      Bir alüminyum kolon 10 kN'da burkuluyor. Aynı ölçülerde, akma dayanımı da aynı olan çelikten yapılırsa?
-      E alüminyumda 70 GPa, çelikte 200 GPa; iki kolon da narin.
+      Bir alüminyum kolon 10 kN'da burkuluyor. Aynı ölçülerde, aynı akma dayanımlı çelikten yapılsa hangi
+      yükte burkulur? E alüminyumda 70 GPa, çelikte 200 GPa; ikisi de narin.
     options:
-      - { id: a, label: "Yine 10 kN'da burkulur" }
-      - { id: b, label: "Yaklaşık 17 kN'da burkulur" }
-      - { id: c, label: "Yaklaşık 29 kN'da burkulur" }
+      - { id: a, label: "Yine 10 kN'da" }
+      - { id: b, label: "Yaklaşık 17 kN'da" }
+      - { id: c, label: "Yaklaşık 29 kN'da" }
     correct: c
     misconception: strength-prevents-buckling
     explanation: "Boy, kesit ve uçlar aynıysa kritik yük E ile orantılıdır: 10 × 200/70 ≈ 28,6 kN. Dayanımların eşit olması sonucu belirlemez."
@@ -50,7 +50,7 @@ quiz:
     options:
       - { id: a, label: "10 mm'lik kenarı yönünde" }
       - { id: b, label: "30 mm'lik kenarı yönünde" }
-      - { id: c, label: "İkisi de olabilir, şansa bağlı" }
+      - { id: c, label: "İkisi de, şansa bağlı" }
     correct: a
     misconception: buckles-any-axis
     explanation: "10 mm yönünde eğilmenin atalet momenti, öbür yöndekinin dokuzda biridir; kritik yük de o yönde dokuzda birdir ve ona önce ulaşılır."

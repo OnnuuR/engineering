@@ -3803,7 +3803,7 @@ describe('sayfaya özgü iddialar', () => {
       expect(right('q1')).toBe('Çelik henüz akmamıştı; düz duruş kararsızlaştı');
       // q2: kritik yük E ile orantılı.
       const byModulus = (10 * n({ ...defaults, material: 'steel' }).critical) / n({ ...defaults, material: 'aluminium' }).critical;
-      expect(right('q2')).toBe(`Yaklaşık ${Math.round(byModulus)} kN'da burkulur`);
+      expect(right('q2')).toBe(`Yaklaşık ${Math.round(byModulus)} kN'da`);
       expect(squash(choice('q2').explanation)).toContain(`10 × 200/70 ≈ ${byModulus.toFixed(1).replace('.', ',')} kN`);
       // q3: I oranı (30/10)² = 9; ince kenar yönünde.
       expect((30 * 10 ** 3) / (10 * 30 ** 3)).toBeCloseTo(1 / 9, 12);
