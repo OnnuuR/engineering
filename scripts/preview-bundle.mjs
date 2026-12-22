@@ -13,6 +13,7 @@
  *   --cikti          paketin yazılacağı dizin (varsayılan: .preview-site)
  *   --guncellemeler  [{ "tarih": "YYYY-AA-GG", "metin": "Tek cümle." }, ...], yeniden eskiye (varsayılan: scripts/preview-updates.json)
  *   --moduller       rolldown'ın bulunduğu node_modules (varsayılan: node_modules; rolldown oraya Vite ile gelir)
+ *   --arama-etiketi  barındıranın arama özeti için okuduğu meta etiketinin adı; verilmezse etiket yazılmaz
  *   --yedeksiz       depolama yedeğini koymaz; yalnızca kaynağın kendi davranışını ölçmek için
  *
  * Varsayılan yollar depo köküne, elle verilen yollar çalışılan dizine göredir.
@@ -41,6 +42,7 @@ const { values: arg } = parseArgs({
     tarih: { type: 'string' },
     guncellemeler: { type: 'string', default: path.join(KOK, 'scripts/preview-updates.json') },
     moduller: { type: 'string', default: path.join(KOK, 'node_modules') },
+    'arama-etiketi': { type: 'string' },
     yedeksiz: { type: 'boolean', default: false },
   },
 });
@@ -49,6 +51,10 @@ const dur = (ileti) => {
 };
 for (const ad of ['surum', 'tarih']) if (!arg[ad]) dur(`--${ad} gerekli`);
 if (/^(?=.*[a-f])[0-9a-f]{7,40}$/i.test(arg.surum)) dur('--surum bir commit kimliğine benziyor; kutuda görüneceği için sıra adı verin (ör. 1)');
+const ARAMA_ETIKETI = arg['arama-etiketi'];
+if (ARAMA_ETIKETI !== undefined && !/^[a-z][a-z0-9:_-]{0,40}$/.test(ARAMA_ETIKETI)) {
+  dur('--arama-etiketi küçük harfle başlayan, en çok 41 karakterlik bir ad olmalı (a-z, 0-9, ":", "_", "-")');
+}
 
 const DIST = path.resolve(arg.dist);
 const CIKTI = path.resolve(arg.cikti);
@@ -465,7 +471,7 @@ function sayfaCevir(sayfa, js) {
   });
 
   let bas = '';
-  if (sayfa === 'index.html') bas += `<meta name="claude:search" content="${kacis(ARAMA)}">`;
+  if (sayfa === 'index.html' && ARAMA_ETIKETI) bas += `<meta name="${ARAMA_ETIKETI}" content="${kacis(ARAMA)}">`;
   if (sayfa === 'index.html') bas += KUTU_STILI;
   bas += basBetigi(kok);
   for (const v of veriler) {

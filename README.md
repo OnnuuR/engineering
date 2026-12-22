@@ -128,7 +128,7 @@ CI'da başarısız test bir kez yeniden denenir, ama ikinci denemede geçen (kar
 pnpm build && pnpm preview:bundle --surum 2 --tarih "$(git log -1 --format=%cI)"
 ```
 
-Ana sayfadaki "Son güncellemeler" listesi `scripts/preview-updates.json` dosyasından gelir; yeni madde başa yazılır. Sınırları: pakette çevrimdışı kullanım ve ana ekrana ekleme yoktur; adı `_` ya da `.` ile başlayan yol üretilmez. Beklenmeyen bir girdide betik paket yazmadan hata verir.
+Ana sayfadaki "Son güncellemeler" listesi `scripts/preview-updates.json` dosyasından gelir; yeni madde başa yazılır. Barındıran, arama özeti için bir meta etiketi istiyorsa adı `--arama-etiketi` ile verilir. Sınırları: pakette çevrimdışı kullanım ve ana ekrana ekleme yoktur; adı `_` ya da `.` ile başlayan yol üretilmez. Beklenmeyen bir girdide betik paket yazmadan hata verir.
 
 ## Mimari
 
