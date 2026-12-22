@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VERDICTS, verdictOf } from '@/lib/content/classify';
+import { VERDICTS, answersOf, verdictOf } from '@/lib/content/classify';
 import { formatById } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
@@ -29,6 +29,9 @@ const pageOf = (canonicalId: string): ConceptEntry => {
   return concept;
 };
 
+/** Yalnızca sınıflandırma alıştırmasının (ClassifyLab) ve şemalarının (ClassifyFigure) kullandığı sınıflar */
+const CLASSIFY_STYLE = /\.(?:claim|reply|pick|tissue|brass)\.svelte-/;
+
 /** Boşlukları tek tipe indirir (`toContainText` gibi): bölünemez ve dar boşluklar da boşluktur. */
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
@@ -41,6 +44,17 @@ const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
  */
 function authoredText(html: Html, root: Element): string {
   return textWithout(root, html.all('.live, .readout, .katex, script, style, template, svg, #aciklama', root));
+}
+
+/** Adanın özellikleri: Astro her değeri `[tür, değer]` ikilisi olarak yazar; burada yalnızca düz değer ve dizi vardır. */
+function islandProps(island: Element): unknown {
+  const revive = ([type, value]: [number, unknown]): unknown => {
+    if (type === 1) return (value as [number, unknown][]).map(revive);
+    if (type !== 0) throw new Error(`ada özelliğinde beklenmeyen tür: ${type}`);
+    return value !== null && typeof value === 'object' ? entries(value) : value;
+  };
+  const entries = (value: object) => Object.fromEntries(Object.entries(value).map(([key, pair]) => [key, revive(pair as [number, unknown])]));
+  return entries(JSON.parse(attr(island, 'props') ?? '{}') as object);
 }
 
 /** Sayfanın gösterdiği durum: gösteri varsa onun bittiği yer, yoksa varsayılanlar (`[concept].astro`). */
@@ -142,6 +156,14 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
 describe.each(SIM_PAGES.map((concept) => [concept.url, concept] as const))('%s (simülasyonlu)', (_url, concept) => {
   const html = (): Html => distPage(concept.url);
   const root = (): Element => html().one('[data-concept-root]');
+
+  it('yapılandırılmış veri simülasyonu söyler; sayfa sınıflandırma alıştırmasının stilini indirmez', () => {
+    const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { learningResourceType?: string };
+    expect(jsonLd.learningResourceType).toBe('Etkileşimli simülasyon');
+    // Alıştırmanın stili kendi betiğindedir (`css="injected"`); şablon onu her sayfada içe aktarır.
+    const css = [distSource(concept.url), ...html().all('link[rel="stylesheet"]').map((link) => distFile(attr(link, 'href')!.replace(/^\//, '')))];
+    for (const text of css) expect(text).not.toMatch(CLASSIFY_STYLE);
+  });
 
   it('canlı değerler gösterinin bittiği durumla, modelin biçimlendirdiği gibi yazılır', () => {
     // Varsayılan durumda anlatım gösterinin sonucunu anlatırken sayılar henüz hiçbir şeyin değişmediği
@@ -280,9 +302,31 @@ describe.each(CLASSIFY_PAGES.map((concept) => [concept.url, concept] as const))(
       expect(text, item.id).toContain(squash(item.claim));
       expect(text, item.id).toContain(VERDICTS[verdictOf(criteria, item)].label);
       expect(text, item.id).toContain(squash(item.why));
-      if (item.stops.length > 0) expect(text, item.id).toMatch(/\d\. soruda takılıyor/);
-      else expect(text, item.id).toContain('Üç sorudan da geçiyor.');
+      if (item.stops.length === 0) {
+        expect(text, item.id).toContain('Üç sorudan da geçiyor.');
+        continue;
+      }
+      const [first, ...others] = criteria.flatMap((c, i) => (item.stops.includes(c.id) ? [i + 1] : []));
+      expect(text, item.id).toContain(`${first}. soruda takılıyor`);
+      for (const no of others) expect(text, item.id).toContain(`${no}. soru da doğru cevaptır`);
+      for (const id of answersOf(criteria, item)) expect(text, `${item.id}: ${id}`).toContain(squash(item.reasons[id]!));
     }
+  });
+
+  it('bitmiş örneğin "Ayrıntısı" bağlantısı, içerikte yazılan kavramın derlenmiş sayfasına gider', () => {
+    // Bağlantı ancak tarayıcıda çizilir: kırık bağlantı taraması görmez, adresi adanın verisinden okunur.
+    const island = html().one('#ornekler astro-island');
+    const { classify } = islandProps(island) as { classify: { items: { id: string; see?: { url: string; title: string } }[] } };
+    const { items } = concept.data.classify!;
+    expect(classify.items.map((item) => item.id)).toEqual(items.map((item) => item.id));
+    expect(items.some((item) => item.see)).toBe(true);
+    for (const [index, item] of items.entries()) {
+      const target = item.see ? pageOf(item.see) : undefined;
+      expect(classify.items[index]!.see, item.id).toEqual(target && { url: target.url, title: target.data.title });
+      if (target) expect(distUrls()).toContain(target.url);
+    }
+    // Alıştırmanın stili kendi parçasıyla gelir; öbür sayfalarda aranan sınıflar gerçekten oradadır.
+    expect(distFile(attr(island, 'component-url')!.replace(/^\//, ''))).toMatch(CLASSIFY_STYLE);
   });
 
   it('cevap, betik çalışırken okunan metinde önceden durmaz: yer tutan ileti yalnızca kapının sorusunu taşır', () => {

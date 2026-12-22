@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { PASSES, readAttempt, resultOf, answersOf, verdictOf } from '@/lib/content/classify';
+import { LAYOUTS } from '@/components/learn/classify-figures/layouts';
+import type { ClassifyFigureName } from '@/components/learn/classify-figures';
+import { PASSES, answersOf, readAttempt, replyOf, resultOf, verdictOf } from '@/lib/content/classify';
 import { formatNumber } from '@/lib/format';
 import { G } from '@/lib/physics/constants';
 import { jetPressureDrop } from '@/lib/physics/doppler';
@@ -32,20 +34,84 @@ describe.each(pages.map((page) => [page.file, page.data.classify!] as const))('%
     }
   });
 
-  it('birden çok doğru sorusu olan örnekte her cevabın kendi gerekçesi yazılır', () => {
+  it('birden çok doğru sorusu olan örnekte, hangisi bulunursa bulunsun, her cevabın kendi gerekçesi yazılır', () => {
     const several = items.filter((item) => item.stops.length > 1);
+    expect(several.length).toBeGreaterThan(0);
     for (const item of several) {
-      const reasons = answersOf(criteria, item).map((id) => resultOf(criteria, item, [id]).reason);
-      expect(new Set(reasons).size, item.id).toBe(item.stops.length);
+      expect(new Set(item.stops.map((id) => item.reasons[id])).size, item.id).toBe(item.stops.length);
+      for (const picked of answersOf(criteria, item)) {
+        for (const id of item.stops) expect(resultOf(criteria, item, [picked]).reason, `${item.id}: ${picked}`).toContain(item.reasons[id]);
+      }
+    }
+  });
+
+  it('şemanın yolu içerikteki cevabı çizer: kopuk yol yalnızca ayrı akışta, makine yalnızca enerji değişince', () => {
+    for (const item of items) {
+      const { mark, path, points, labels } = LAYOUTS[item.figure as ClassifyFigureName];
+      expect(mark?.kind, item.id).toBe(item.stops.includes('akis') ? 'break' : item.stops.includes('enerji') ? 'machine' : undefined);
+      expect(path, item.id).toMatch(/^M/);
+      // Her yer adı kendi numarasının yanındadır.
+      const distance = (a: readonly [number, number], b: readonly [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      for (const n of [0, 1] as const) {
+        expect(distance(labels[n], points[n]), `${item.id}: ${item.places[n]}`).toBeLessThan(distance(labels[n], points[n === 0 ? 1 : 0]));
+      }
+      // İşaret iki yerin arasındadır.
+      if (mark) {
+        const xs = points.map(([x]) => x);
+        expect(mark.at[0], item.id).toBeGreaterThan(Math.min(...xs));
+        expect(mark.at[0], item.id).toBeLessThan(Math.max(...xs));
+      }
     }
   });
 });
 
-describe('Günlük hayatta Bernoulli: sayılar modelden', () => {
+describe('Günlük hayatta Bernoulli: sayılar ve cevaplar', () => {
   const page = pages.find((concept) => concept.data.canonical_id.endsWith('everyday-gallery'))!;
   const why = (id: string) => squash(page.data.classify!.items.find((item) => item.id === id)!.why);
   const half = (rho: number, v: number) => 0.5 * rho * v * v;
   const water = FLUIDS.water.density;
+
+  it('her sorunun her örnekteki cevabı ve gerekçenin o cevabı savunması', () => {
+    // Cevaplar elle yazılmıştır: içerikteki `stops` ya da `laterNo` değişirse hem bu tablo hem gerekçe yeniden okunur.
+    const { criteria, items } = page.data.classify!;
+    expect(Object.fromEntries(items.map((item) => [item.id, criteria.map((c) => replyOf(item, c.id)).join(' ')]))).toEqual({
+      vantilator: 'Evet Hayır Hayır',
+      'donen-top': 'Evet Evet Hayır',
+      kapak: 'Evet Evet Evet',
+      kurutma: 'Hayır Hayır Hayır',
+      meme: 'Evet Evet Evet',
+    });
+    // Hızın nedeni sorusunda "evet" dar geçidi gösterir; "hayır" ya geçidi yok sayar ya iki yanda aynı bulur.
+    for (const item of items) {
+      const cause = squash(item.reasons['neden']!);
+      if (replyOf(item, 'neden') === 'Evet') expect(cause, item.id).toMatch(/aynı debi küçük kesitten ancak hızlanarak geçer/);
+      else expect(cause, item.id).toMatch(/dar geçit yok|dar bir geçit değil|geçit aynı/);
+    }
+  });
+
+  it('şemalarda 1 ve 2, adlarının söylediği yerdedir', () => {
+    const at = (id: string) => {
+      const item = page.data.classify!.items.find((entry) => entry.id === id)!;
+      const layout = LAYOUTS[item.figure as ClassifyFigureName];
+      return { places: item.places, mark: layout.mark?.at, one: layout.points[0], two: layout.points[1] };
+    };
+    // Hava, kan ve su soldan sağa akar (oklar): "arkada", "önce" ve "hortumda" soldadır.
+    const fan = at('vantilator');
+    expect(fan.places).toEqual(['arkada', 'önde']);
+    expect(fan.one[0]).toBeLessThan(fan.mark![0]);
+    expect(fan.mark![0]).toBeLessThan(fan.two[0]);
+    expect(at('kapak').places).toEqual(['kapaktan önce', 'jetin en dar yeri']);
+    expect(at('kapak').one[0]).toBeLessThan(at('kapak').two[0]);
+    expect(at('meme').places).toEqual(['hortumda', 'ağızda']);
+    expect(at('meme').one[0]).toBeLessThan(at('meme').two[0]);
+    // Saat yönünde dönen topun üst yüzü havayla birlikte gider: hızlı yan üsttedir (SVG'de küçük y).
+    expect(at('donen-top').places).toEqual(['yavaş yan', 'hızlı yan']);
+    expect(at('donen-top').two[1]).toBeLessThan(at('donen-top').one[1]);
+    // Jet x = 103-117 arasındadır; yandaki hava onun dışında.
+    expect(at('kurutma').places).toEqual(['yandaki hava', 'jetin içi']);
+    expect(at('kurutma').two[0]).toBe(110);
+    expect(at('kurutma').one[0]).toBeGreaterThan(200);
+  });
 
   it('tahmin kapısı: hızın götürdüğü, yüksekliğin getirdiği ve doğru seçenek', () => {
     const { prompt, options } = page.data.predict;
@@ -53,6 +119,13 @@ describe('Günlük hayatta Bernoulli: sayılar modelden', () => {
     expect([v1, h, v2]).toEqual([2, 3, 4]);
     // "3 m" sorudaki "aşağıda"dan satır sonunda ayrılmaz: 4 m/s'nin yeri odur.
     expect(page.data.predict.prompt).toContain('3\u202fm\u00a0aşağıda 4\u202fm/s');
+    // Suyu ağırlığın hızlandırdığı ancak boru yol boyunca daralıyorsa her yerde doğrudur: çapı düzgün küçülen boruda
+    // ivme (v·dv/dz) hiçbir yerde g'yi aşmaz, basınç kesintisiz artar.
+    expect(squash(prompt)).toContain('boyu boyunca giderek daralan dik bir borudan iniyor');
+    const steps = Array.from({ length: 301 }, (_, i) => i / 300);
+    const speedAt = (z: number) => v1 / (1 - z * (1 - Math.sqrt(v1 / v2))) ** 2;
+    const accelerations = steps.slice(1).map((z, i) => (speedAt(z) ** 2 - speedAt(steps[i]!) ** 2) / 2 / (h / 300));
+    expect(Math.max(...accelerations)).toBeLessThan(G / 2);
     const speed = (half(water, v2) - half(water, v1)) / 1000;
     const height = (water * G * h) / 1000;
     expect(height).toBeGreaterThan(speed);
@@ -69,7 +142,8 @@ describe('Günlük hayatta Bernoulli: sayılar modelden', () => {
   it('örneklerin sayıları', () => {
     expect(why('vantilator')).toContain(`10 m/s için denklem ${formatNumber(half(FLUIDS.air.density, 10), 0)} Pa`);
     expect(why('kapak')).toContain(`4 m/s ise fark yaklaşık ${formatNumber(jetPressureDrop(4), 0)} mmHg`);
-    expect(squash(page.cards.sticky[2]!.text)).toContain(`4 m/s ise ${formatNumber(jetPressureDrop(4), 0)} mmHg`);
+    // "Akılda kalsın" farkın iki yerini ve birimleri söyler; sayısı alıştırmadadır.
+    expect(squash(page.cards.sticky[2]!.text)).toMatch(/kapağının öncesi ile jetin en dar yeri arasındaki .* yaklaşık 4v² mmHg'dir \(v m\/s\)\.$/);
     expect(why('meme')).toContain(`2 m/s'den 20 m/s'ye çıkıyorsa hortumdaki basınç dışarıdan ${formatNumber((half(water, 20) - half(water, 2)) / 1000, 0)} kPa`);
   });
 
@@ -94,8 +168,9 @@ describe('Günlük hayatta Bernoulli: sayılar modelden', () => {
     // "Varsa evet" yazılsaydı kanadın ve topun önündeki durma noktası "kısmen" hükmünü "gerçekten bu ilke"ye çevirirdi.
     const [flow, energy, cause] = page.data.classify!.criteria.map((c) => squash(c.question));
     expect(flow).toMatch(/varıyorsa .* iki koluysa evet\.$/);
-    for (const word of ['fan', 'pompa', 'türbin', 'vana', 'karışma', 'uzun', 'ince']) expect(energy).toContain(word);
-    expect(energy).toMatch(/yoksa evet\.$/);
+    // Isıtma: sıcak bacanın çekişi hız farkından değil yoğunluk farkındandır; ölçüt onu "gerçekten bu ilke" sayamaz.
+    for (const word of ['fan', 'pompa', 'türbin', 'ısıtma', 'vana', 'karışma', 'uzun', 'ince']) expect(energy).toContain(word);
+    expect(energy).toMatch(/^Yolda enerjiyi değiştiren bir şey \(.*\) yoksa evet\.$/);
     expect(cause).toMatch(/^Hız farkını .* iki yerden birinde .* kuruyorsa evet\.$/);
   });
 
@@ -134,6 +209,34 @@ describe('Günlük hayatta Bernoulli: sayılar modelden', () => {
       ...page.cards.quiz.map((entry) => entry.explanation ?? ''),
     ].map(squash);
     for (const text of own) expect(text).not.toMatch(/hızlanma basıncı|hız basıncı düşür|basınçtan .* götür|hızlı olduğu için/iu);
+  });
+
+  it('jet yavaşlarken basınç geri gelir: kapaktan uzaktaki kalıcı fark 4v²\'den küçüktür', () => {
+    const text = squash(page.data.breaks.find((entry) => entry.condition.includes('karışıyorsa'))!.why);
+    expect(text).toContain("bir bölümü geri gelir");
+    expect(text).toContain("4v²'den küçüktür");
+    // Ani genişleme (momentum dengesi, Borda-Carnot): geri gelen basınç ρ·v₃·(v₂ − v₃), jet yavaşlıyorsa artı.
+    for (const v3 of [0.5, 1, 2, 3.9]) {
+      const recovered = 1060 * v3 * (4 - v3);
+      expect(recovered).toBeGreaterThan(0);
+      expect(half(1060, 4) - recovered).toBeLessThan(half(1060, 4));
+    }
+  });
+
+  it('tekrar kartı: inen boruda basınç farkı, kapının sayılarını veren denklemdir', () => {
+    const back = squash(page.cards.flashcards.find((card) => card.id === 'f4')!.back);
+    expect(back).toContain('p₂ − p₁ = ρgh − ½ρ(v₂² − v₁²)');
+    expect(back).toMatch(/İniş payı .* büyükse basınç artar\.$/);
+  });
+
+  it('nedensellik koşulu: basınç farkının hızlandırdığını söyleyen genel cümleler yatay akışa bağlıdır', () => {
+    // Bu sayfanın kapısında suyu ağırlığı hızlandırır; koşulsuz cümle onunla çelişirdi.
+    const card = page.misconceptions.find((entry) => entry.id === 'velocity-causes-low-pressure')!.data;
+    expect(squash(card.whyWrong)).toContain('Yatay akışta bu kuvveti basınç farkı sağlar; akış inip çıkıyorsa ağırlık da katılır.');
+    expect(squash(card.correct)).toMatch(/^Yatay bir akım çizgisi boyunca /);
+    const bernoulli = loadConcepts().find((concept) => concept.data.canonical_id.endsWith('bernoulli-equation'))!.cards;
+    expect(squash(bernoulli.sticky.find((entry) => entry.id === 's3')!.text)).toMatch(/^Yatay akışta /);
+    expect(squash(bernoulli.flashcards.find((entry) => entry.id === 'f8')!.back)).toContain('yatay akışta basınç, akışkan hızlanırken düşer');
   });
 
   it('4v² kısaltması, türetim, çözümlü örnek ve "Sıra sende"', () => {

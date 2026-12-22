@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -200,6 +200,16 @@ describe('test bütçesi', () => {
     // Simülasyonsuz sayfa da sessizce sayım dışı kalmaz.
     expect(() => fixturesOf(source.replace('export const PAGES', 'const LISTE'))).toThrow(/PAGES listesi okunamadı/);
     expect(() => fixturesOf(source.replace('D: ClassifyFixture', 'D: BaskaFixture'))).toThrow(/D fikstürü okunamadı/);
+  });
+
+  it('her sayfada koşan döngüler PAGES üzerindedir: CONCEPTS üzerinde dönen test simülasyonsuz sayfayı sessizce atlardı', () => {
+    const directory = path.resolve('tests/e2e');
+    const files = readdirSync(directory, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.spec.ts'));
+    const sources = files.map((file) => ({ file, source: readFileSync(path.join(directory, file), 'utf8') }));
+    // Yalnızca simülasyonu sınayan bir döngü gerekirse adı burada, gerekçesiyle anılır.
+    const looping = (list: string) => sources.filter(({ source }) => new RegExp(`\\bof ${list}\\b|\\b${list}\\.(?:forEach|map|flatMap)\\b`).test(source)).map(({ file }) => file);
+    expect(looping('CONCEPTS')).toEqual([]);
+    expect(looping('PAGES').length).toBeGreaterThanOrEqual(4);
   });
 
   it('gerçek fikstür dosyası okunur: on kavram, Hidrostatik ve Bernoulli dondurulmuş', () => {
