@@ -241,4 +241,4 @@ Sayfa, kendi tasarım belgesinden (bölüm D) niyeti koruyarak şu noktalarda ay
 
 **Şablonda değişen.** Seçenek düğmesinde iki satıra bölünen etiket ortalanır (`ParamControls.svelte`); tek satırlık etiket değişmez.
 
-**Test bütçesi.** Bir simülasyon (5) ve bir sayfa (8) eklenir. Tanım ortak parçaya girer, görünüm yalnızca kendi sayfasında iner.
+**Test bütçesi.** Bir simülasyon (5) ve bir sayfa (8) eklenir: 231 + 5 × 10 + 8 × 14 = 393, liste 388. Tanım ortak parçaya girer, görünüm yalnızca kendi sayfasında iner.

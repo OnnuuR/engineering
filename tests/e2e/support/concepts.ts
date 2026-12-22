@@ -1494,7 +1494,7 @@ export const EULER: ConceptFixture = {
   topicUrl: '/makine/mukavemet/burkulma/',
   id: 'me.mechanics-of-materials.buckling.euler-buckling',
   title: 'Euler Burkulması',
-  // Sekizinci simülasyon: basılan narin kolon ve yük göstergesi.
+  // Onuncu simülasyon: basılan narin kolon ve yük göstergesi.
   viewChunk: /\/_astro\/BucklingView\.[^/]+\.js$/,
   gate: { correct: 'Aynı kalır', wrong: 'İki katına çıkar', correctId: 'ayni' },
   sliders: [/Kolonun üstündeki yük/, /Kolonun boyu/],
