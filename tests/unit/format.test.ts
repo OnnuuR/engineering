@@ -179,6 +179,12 @@ describe('tieUnits', () => {
     expect(tieUnits('hacim modülü yaklaşık 2,2 GPa')).toBe(`hacim modülü yaklaşık 2,2${NARROW}GPa`);
   });
 
+  it('sıcaklık, enerji ve entropi birimlerini bağlar; yüzde sayının önünde bitişiktir', () => {
+    expect(tieUnits("600 K'de, 27 °C, 1000 kJ, 1,67 kJ/K")).toBe(`600${NARROW}K'de, 27${NARROW}°C, 1000${NARROW}kJ, 1,67${NARROW}kJ/K`);
+    expect(tieUnits('3 Kasım')).toBe('3 Kasım');
+    expect(joinValue({ value: '50', unit: '%' })).toBe('%50');
+  });
+
   it('"ton" birimini bağlar; ek almış sözcüğü bağlamaz', () => {
     // Hesaplanan kütle de "ton" birimiyle yazılır; elle yazılan aynı görünmeli.
     expect(tieUnits('5,5 ton su, 4,2 ton.')).toBe(`5,5${NARROW}ton su, 4,2${NARROW}ton.`);

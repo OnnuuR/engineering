@@ -90,6 +90,8 @@ export function formatPressure(pa: number): FormattedValue {
 export function joinValue({ value, unit }: FormattedValue): string {
   // Düzlem açının derece işareti sayıya bitişik yazılır (42°); öbür birimler boşlukla.
   if (unit === '°') return `${value}°`;
+  // Yüzde işareti Türkçede sayıdan önce, bitişik yazılır (%50).
+  if (unit === '%') return `%${value}`;
   // Dar bölünemez boşluk: değer ile birim satır sonunda ayrılmasın.
   return unit ? `${value} ${unit}` : value;
 }
@@ -97,10 +99,11 @@ export function joinValue({ value, unit }: FormattedValue): string {
 /**
  * Sayıdan sonra birim sayılan yazımlar: basınç (Pa, kPa, MPa, GPa, bar, atm, mmHg), kuvvet ve özgül
  * ağırlık (mN, N, kN, N/m³), yoğunluk ve yüzey kütlesi (kg/m³, g/m²), hız ve ivme (m/s, m/s²), açısal frekans (rad/s), uzunluk,
- * alan ve hacim (mm, cm, m, km ile kare ve küpleri), kütle (ton), hacim ve debi (L, L/s, litre), süre (ms).
+ * alan ve hacim (mm, cm, m, km ile kare ve küpleri), kütle (ton), hacim ve debi (L, L/s, litre), süre (ms),
+ * sıcaklık (K, °C), enerji ve entropi (kJ, kJ/K).
  * Ardından harf gelen yazım birim değil sözcüktür ("5 metre", "2 Newton", "3 tonu") ve bağlanmaz.
  */
-const UNIT = /(\d) (?=(?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L}))/gu;
+const UNIT = /(\d) (?=(?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|kJ(?:\/K)?|K|°C|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L}))/gu;
 
 /**
  * Sayıdan ayrılınca anlamı kopan katsayı sözcükleri ("4 katına", "2 katıdır"). Satır sonunda

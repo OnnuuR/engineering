@@ -17,7 +17,7 @@ import { bodyProse, CONCEPTS, pageFileProblems, presetStates, quantityOf, scanNu
  */
 
 /** Satır sonunda sayısından ayrılmaması gereken birimler (`tieUnits` ile aynı liste). */
-const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
+const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|kJ(?:\/K)?|K|°C|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
 const PLAIN_MULTIPLE = /\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u;
 const PLAIN_COMPARISON = /\S [=≈<>≤≥] \d/;
 
@@ -73,7 +73,7 @@ describe('elle yazılmış metnin biçimi', () => {
     // burada da bağın kendisi aranır: her sayfanın metninde en az bir bağlı değer-birim çifti vardır.
     for (const concept of CONCEPTS) {
       const text = stringsIn(concept.data).concat(stringsIn(concept.cards)).map((entry) => entry.text).join('\n');
-      expect(text, concept.file).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+      expect(text, concept.file).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|kJ(?:\/K)?|K|°C)(?!\p{L})/u);
     }
   });
 

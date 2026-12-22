@@ -142,8 +142,8 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar. Hesaplanan değerler,
     // okuma tabloları ve formüller burada taranmaz: onları biçimlendirici yazar.
     const authored = authoredText(html(), root());
-    expect(authored).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
-    expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre)(?!\p{L})/u);
+    expect(authored).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|kJ(?:\/K)?|K|°C)(?!\p{L})/u);
+    expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|kJ(?:\/K)?|K|°C)(?!\p{L})/u);
     // Katsayı da sayısından ayrılmaz ("4 katına").
     expect(authored).not.toMatch(/\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u);
     // Kısa karşılaştırma ("Ma > 0,3") işleciyle birlikte bağlanır.
