@@ -4,7 +4,7 @@ import { amplitudePeak, amplitudeRatio, phaseAngle } from '@/lib/physics/resonan
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
-import { loadConcepts, stringsIn } from './support/content';
+import { loadConcepts, stringsIn } from '../support/content';
 
 /**
  * Rezonans ve Faz sayfasına özgü iddialar: çekirdek cümleleri, görevler, hazır ayarlar, quiz ve çözümlü
