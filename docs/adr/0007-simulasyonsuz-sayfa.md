@@ -10,7 +10,7 @@ Onuncu sayfa, Günlük Hayatta Bernoulli: Doğru ve Yanlış Örnekler, yeni bir
 
 Şablona ikinci bir dal eklendi. `sim` alanı olmayan sayfa `tier: C` olmak ve `classify` alanını taşımak zorundadır.
 
-- **Veri.** `classify`: ön adım (`before`), üç soru (`criteria`), örnekler (`items`) ve üç sorudan geçen iddiada yapılacak iş (`after`). Bir örneğin cevabını tek alan söyler: `stops`, iddianın takıldığı sorular. Hüküm ondan türetilir; metin ile hüküm ayrışamaz.
+- **Veri.** `classify`: ön adım (`before`), üç soru (`criteria`), örnekler (`items`) ve üç sorudan geçen iddiada yapılacak iş (`after`). Bir örneğin cevabını tek alan söyler: `stops`, iddianın takıldığı sorular. Hüküm ondan türetilir; metin ile hüküm ayrışamaz. `laterNo`, takılınan sorudan sonra cevabı yine "hayır" olan soruları taşır; hükmü değiştirmez, yalnızca sorunun cevabının doğru yazılmasını sağlar.
 - **Etkileşim.** Öğrenci her örnekte ilk "hayır"ın hangi soruda çıktığını seçer. İki hakkı vardır, sayaca yalnızca ilk seçimde bilinen girer. Durum makinesi, sayaç, geri bildirim ve kayıt biçimi saf modüldedir (`src/lib/content/classify.ts`); `ClassifyLab.svelte` onu çizer. Tahmin kapısı ortaktır (`PredictGate.svelte`).
 - **Şema.** Her örneğin küçük bir şeması vardır (`src/components/learn/classify-figures/`): karşılaştırılan iki yer baştan, aralarındaki yol hükümden sonra çizilir.
 - **Kalan her şey aynıdır:** quiz, kartlar, kapılar, süre hesabı, tekrar kuyruğu, çevrim dışı çalışma.
@@ -33,10 +33,10 @@ Sayfanın verecek bir simülasyonu yoktur ve bunu gizlemez. Liste etiketi "Alı�
 
 ## Bekçiler
 
-- `src/lib/content/validate.ts`: Katman A ve B'de simülasyonsuz sayfa, `sim` ile `classify`ın birlikte olması, hiç kullanılmayan soru, ikiden az "gerçek" örnek ve hep aynı düğmeye basanın örneklerin yarısından çoğunu bilmesi hatadır.
+- `src/lib/content/validate.ts`: Katman A ve B'de simülasyonsuz sayfa, `sim` ile `classify`ın birlikte olması, hiç kullanılmayan soru, ikiden az "gerçek" örnek ve hep aynı düğmeye basanın örneklerin yarısından çoğunu bilmesi hatadır. Örneğin metinleri soru numarası, yön ya da takılınan yeri yazamaz.
 - `tests/unit/classify.test.ts`: durum makinesi, sayaç, geri bildirim seçimi, kayıt.
 - `tests/build/dist.test.ts`: simülasyonlu ve simülasyonsuz sayfa sayısını sabitler; yeni bir simülasyonsuz sayfa burada kırılır ve bu karar yeniden okunur. JavaScript kapalı görünüm de buradadır.
-- `tests/build/classify.test.ts`: bu sayfanın sayıları fizik işlevlerinden yeniden hesaplanır.
+- `tests/build/classify.test.ts`: bu sayfanın sayıları fizik işlevlerinden yeniden hesaplanır; soruların cevapları ve şemaların yerleşimi (`layouts.ts`) içerikle karşılaştırılır.
 - Uçtan uca: yeni test yazılmadı. Yalnızca sayfaya bakan döngüler `PAGES` üzerinde, simülasyonu sınayanlar `CONCEPTS` üzerinde döner; sayfa `SAYFA_BASINA` payını (8) alır, `SIM_BASINA` payını almaz. Bütçe 231 + 5 × 6 + 8 × 10 = 341, liste 336'dır.
 
 ## Kapsam

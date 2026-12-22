@@ -366,7 +366,7 @@ Bunlar bilinir ve sayfa içinde çözülmeye çalışılmaz. Değiştirmek şabl
 - **12.7 Kapı etiketleri ile açılış cümlesi.** Seçeneklerdeki beş ve daha çok harfli sözcüklerin ilk beş harfi açılış cümlesinde geçemez. Yasaklı kısa sözcük seçerken alt dizelere dikkat et: "az", "yazar" içinde de geçer.
 - **12.8 Betikle çalışan düğme.** `dist.test.ts` her sayfada en az bir tane ister: formülde vurgu terimi, gövdede hazır ayar düğmesi ya da `preset` taşıyan bir gerçek dünya kartı.
 - **12.9 Ayrılan yer kaydı.** Yeni sayfa için `pnpm reserve` koşulmadıysa `tests/unit/reserve.test.ts` düşer.
-- **12.10 Fikstür.** Derlenmiş sayfanın `CONCEPTS` kaydı yoksa `pnpm test:budget` düşer. Quiz ya da lejant değişince fikstürdeki düğme adları da değişir.
+- **12.10 Fikstür.** Derlenmiş sayfanın `PAGES` kaydı yoksa `pnpm test:budget` düşer. Simülasyonlu sayfa `CONCEPTS` listesine yazılır (`PAGES` onu içerir), simülasyonsuz sayfa yalnızca `PAGES` listesine; bekçinin iletisi her durumda `CONCEPTS` der. Quiz ya da lejant değişince fikstürdeki düğme adları da değişir.
 - **12.11 Eski `dist/`.** Derleme testleri ve bütçe bekçisi, kaynaktan eski derlemeyle koşmaz; önce `pnpm build`. Şema ya da dönüşüm değiştiyse `pnpm build --force`.
 - **12.12 Sınırlar.** Görev ipucu en çok 35, hazır ayar açıklaması en çok 25 sözcüktür. "Akılda kalsın" en az üç farklı türde veri ister. İlk formül `depth: true` taşıyamaz.
 
@@ -427,7 +427,7 @@ Adımlar:
 
 1. **Ölçüt:** en çok üç soru; cevabı "evet" olan iddia geçer, ilk "hayır"da takılır. Alanlar `src/content.config.ts` içindeki `classify` tanımındadır.
 2. **Ölçütü sına:** içeriği yazmadan önce ölçütü depodaki bütün gerçek dünya kartlarına (`applications`) ve sayfada geçmeyen en az on örneğe harfiyen uygula. Hükmü kartın `verdict` alanıyla karşılaştır; ayrışan her satırın nedeni yazılı olsun.
-3. **Örnekler:** hükmü tartışmasız olanları seç. Her örneğin üç gerekçesi (`reasons`), bir şeması (`src/components/learn/classify-figures/`) ve cevabı söylemeyen bir `alt` metni olur.
+3. **Örnekler:** hükmü tartışmasız olanları seç. Takıldığı sorudan sonra cevabı yine "hayır" olan sorular `laterNo` alanına yazılır; bileşen her sorunun cevabını bu iki alandan yazar. Her örneğin üç gerekçesi (`reasons`), bir şeması (`src/components/learn/classify-figures/`) ve cevabı söylemeyen bir `alt` metni olur.
 4. **Kalan içerik:** modele dayanan alan yazılamaz; çözümlü örneğin ve quizin cevapları sabittir (`value`), "Sıra sende" `given: {}` yazar. Her sayıyı `tests/build/classify.test.ts` içinde `src/lib/physics/` işlevleriyle yeniden hesapla.
 5. **Fikstür:** `tests/e2e/support/concepts.ts` içinde bir `ClassifyFixture`; `CONCEPTS`e değil `PAGES`e eklenir. Uçtan uca test yazılmaz: 8 test döngülerden gelir. Alıştırmayı yürüten adımlar `answerCase` ve `finishCases`tir.
 6. **Derleme testleri:** `LEDE` satırı zorunludur (eksikse test düşer); `tests/build/dist.test.ts` içindeki sayfa sayısını güncelle.
@@ -439,7 +439,9 @@ Günlük'te gerçekten yapılmış hatalar ve çıkan dersler:
 - **Ölçüt niyetle değil sözcükleriyle sınanır.** "Uzun boru yoksa" diyen soru şırınga iğnesini geçiriyordu: iğne kısadır, ama incedir ve sürtünme kaybı dinamik basıncın 21 katıdır. "Fan ya da pompa" diyen soru da türbini geçiriyordu. Yazan kişi bu boşlukları görmez, çünkü niyetini bilir; tablo gösterir.
 - **Karşılaştırılan iki yer örneğin parçasıdır.** Aynı vana, önü ile dar aralığı karşılaştırılırsa geçer, önü ile ardı karşılaştırılırsa takılır. Yerler seçimden önce şemada ve metinde bellidir.
 - **Körlemesine tıklama öğretmez.** Yalnızca hüküm soran alıştırma üç düğmeyi deneyerek biter. Öğrenci takıldığı soruyu seçer, iki hakkı vardır, sayaca ilk seçim girer. İlk yanlıştan sonra yalnızca seçilen sorunun gerekçesi yazılır, cevap gösterilmez. `validate.ts` hep aynı düğmeye basanın örneklerin yarısından çoğunu bilmesini reddeder.
-- **Tek doğru cevabı olmayan örnek ya düşer ya iki cevabı da kabul eder.** Saç kurutma makinesindeki top iki soruda takılır; `stops` ikisini de taşır ve sonuç öbürünün de doğru olduğunu söyler. Rüzgârda dışarı çekilen perdede ise iki yerin aynı akışta olup olmadığı olaya bağlıdır; o örnek sayfaya girmez.
+- **Seçimin işareti sorunun cevabı gibi okunur.** Düğmenin adı evet/hayır sorusudur; yanındaki ✓ "evet" demekti, oysa doğru seçim cevabı "hayır" olan soruydu. Cevap ("Aynı akış mı? Hayır") ile seçimin işareti ("✓ seçimin doğru") ayrı ve sözle yazılır. Cevabı "hayır" olan ama ilk "hayır" olmayan soru yanlış sayılınca geri bildirim bunu da söyler.
+- **Genel nedensellik cümlesi koşuluyla yazılır.** "Akışkanı basınç farkı hızlandırır" yatay akışta doğrudur; dik boruda suyu ağırlığı hızlandırır. Ortak yanılgı kartı koşulsuzdu ve sayfanın kapısıyla çelişiyordu.
+- **Tek doğru cevabı olmayan örnek ya düşer ya iki cevabı da kabul eder.** Saç kurutma makinesindeki top iki soruda takılır; `stops` ikisini de taşır, sonuç iki gerekçeyi de yazar. Rüzgârda dışarı çekilen perdede ise iki yerin aynı akışta olup olmadığı olaya bağlıdır; o örnek sayfaya girmez.
 - **Eski sayfalar ölçütle çelişebilir.** Bernoulli sayfasının kavitasyon kartı pervane kanadını "gerçekten bu ilke" sayıyordu, kanat kartları ise "kısmen". Örnek yarı kapalı vanayla değişti.
 - **Düğmenin adı görünen yazının tamamıdır.** Koşul düğmenin üstünde duruyor ama adında geçmiyordu; axe taraması (`label-content-name-mismatch`) yakaladı.
 
