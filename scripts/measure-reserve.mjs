@@ -1,18 +1,23 @@
 // Adaların (laboratuvar, quiz) ilk ziyaretteki yüksekliğini derlenmiş kavram sayfalarında ölçer ve
-// canlanmadan önce ayrılacak yeri src/data/island-reserve.json dosyasına yazar.
-// Çalıştırma: pnpm build && pnpm reserve   (çıktı depoya eklenir; CI'da çalışmaz)
+// canlanmadan önce ayrılacak yeri src/data/island-reserve/<kavram kimliği>.json dosyasına yazar.
+// Çalıştırma: pnpm build && pnpm reserve   (yalnızca dosyası olmayan sayfaları ölçer; çıktı depoya eklenir; CI'da çalışmaz)
+// Bir sayfayı yeniden ölçmek: pnpm reserve --page <sayfanın adresindeki son ad ya da kavram kimliği>
+// Hepsini yeniden ölçmek: pnpm reserve --all   (merdiven değişince; sayfası kalmamış dosyaları da siler)
 // Yalnızca denetim: pnpm reserve --check   (hiçbir şey yazmaz; sözleşme dışı genişlik varsa tablo basıp hata verir)
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { preview } from 'astro';
 import { RESERVE_TOLERANCE, RESERVE_WIDTHS } from '../src/lib/layout/reserve-ladder.ts';
+import { MeasureError, modeOf, pagesToMeasure, serialize } from './reserve-pages.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const DIST = new URL('dist/', ROOT);
 const SRC = new URL('src/', ROOT);
-const OUT = new URL('src/data/island-reserve.json', ROOT);
-const CHECK = process.argv.includes('--check');
+/** Kavram başına bir ölçüm dosyası */
+const OUT = new URL('src/data/island-reserve/', ROOT);
+/** Dosyaların ölçüldüğü merdiven; yeni sayfa eklemek bunu değiştirmez. */
+const LADDER = new URL('src/data/island-reserve.json', ROOT);
 
 /**
  * Site kendi yazı tipini taşımaz; metnin genişliği, dolayısıyla satır kırılımı ve adanın
@@ -40,9 +45,6 @@ const SWEEP = [
   ...new Set([...range(320, 800, 8), ...range(880, 1440, 80), ...RESERVE_WIDTHS, ...RESERVE_WIDTHS.slice(1).map((w) => w - 1)]),
 ].sort((a, b) => a - b);
 
-/** Hata iletisiyle çıkmak için: yığın izi yazılmaz. */
-class MeasureError extends Error {}
-
 /** Derlenmiş kavram sayfaları, kimlik sırasıyla: `data-concept-root` taşıyan her `index.html`. */
 async function conceptPages() {
   const files = await readdir(DIST, { recursive: true }).catch(() => {
@@ -67,14 +69,14 @@ async function conceptPages() {
 
 /**
  * dist/ kaynaktan eskiyse betik bir önceki derlemenin sayfalarını ölçer ve makul görünen ama yanlış
- * sayılar yazardı. Ölçümün çıktısı olan dosya hariç, src/ altındaki en yeni dosya derlemeden sonra
+ * sayılar yazardı. Ölçümün çıktısı olan dosyalar hariç, src/ altındaki en yeni dosya derlemeden sonra
  * değiştiyse çalışmayı reddeder.
  */
 async function assertFresh(oldestBuild) {
   let newest = { time: 0, name: '' };
   for (const name of await readdir(SRC, { recursive: true })) {
     const path = name.replaceAll('\\', '/');
-    if (path === 'data/island-reserve.json') continue;
+    if (/^data\/island-reserve(\.json$|\/|$)/.test(path)) continue;
     const info = await stat(new URL(path, SRC));
     if (info.isFile() && info.mtimeMs > newest.time) newest = { time: info.mtimeMs, name: path };
   }
@@ -246,26 +248,57 @@ function report(found) {
   console.log(`\n${found.length} ölçüm ayrılan yerin ±%${RESERVE_TOLERANCE * 100} sözleşmesinin dışında.`);
 }
 
-/** Sayı dizileri tek satırda yazılır: dosyada her ada bir satır, her kademe bir sütundur. */
-function serialize(data) {
-  const json = JSON.stringify(data, null, 2);
-  return `${json.replace(/\[[^[\]{}]+\]/g, (list) => list.replace(/\s+/g, ' ').replace('[ ', '[').replace(' ]', ']'))}\n`;
+const fileOf = (id) => new URL(`${id}.json`, OUT);
+
+/** Ölçüm dosyası olan kavramların kimlikleri. */
+async function storedIds() {
+  const names = await readdir(OUT).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  return names.filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -'.json'.length));
 }
 
-/** Depodaki ölçüm dosyası; merdivenle ya da kavram listesiyle uyuşmuyorsa denetlenecek bir şey yoktur. */
-async function storedReserves(pages) {
-  const stored = JSON.parse(await readFile(OUT, 'utf8'));
-  if (JSON.stringify(stored.widths) !== JSON.stringify(RESERVE_WIDTHS)) {
-    throw new MeasureError('src/data/island-reserve.json başka bir merdivenle yazılmış. `pnpm reserve` ile yeniden ölç.');
+/** Depodaki dosyalar başka bir merdivenle ölçüldüyse ne denetlenebilir ne de yanlarına yeni sayfa eklenebilir. */
+async function assertLadder() {
+  const { widths } = JSON.parse(await readFile(LADDER, 'utf8'));
+  if (JSON.stringify(widths) !== JSON.stringify(RESERVE_WIDTHS)) {
+    throw new MeasureError('src/data/island-reserve/ başka bir merdivenle yazılmış. `pnpm reserve --all` ile yeniden ölç.');
   }
+}
+
+/** Depodaki ölçümler; dosyası olmayan sayfanın denetlenecek bir şeyi yoktur. */
+async function storedReserves(pages, stored) {
+  const concepts = {};
   for (const [id] of pages) {
-    if (!stored.concepts[id]) throw new MeasureError(`${id}: src/data/island-reserve.json içinde kayıt yok. \`pnpm reserve\` çalıştır.`);
+    if (!stored.includes(id)) throw new MeasureError(`${id}: src/data/island-reserve/ içinde dosyası yok. \`pnpm reserve\` çalıştır.`);
+    concepts[id] = JSON.parse(await readFile(fileOf(id), 'utf8'));
   }
-  return stored.concepts;
+  return concepts;
+}
+
+/** Ölçülen her kavramın dosyasını yazar; `all` merdiveni de yazar ve sayfası kalmamış dosyaları siler. */
+async function writeReserves(mode, concepts, stored) {
+  await mkdir(OUT, { recursive: true });
+  for (const [id, reserve] of Object.entries(concepts)) {
+    await writeFile(fileOf(id), serialize(reserve));
+    console.log(`${fileURLToPath(fileOf(id))} yazıldı.`);
+  }
+  if (mode !== 'all') return;
+  await writeFile(LADDER, serialize({ widths: RESERVE_WIDTHS }));
+  for (const id of stored) if (!concepts[id]) await rm(fileOf(id));
 }
 
 async function main() {
-  const pages = await conceptPages();
+  const request = modeOf(process.argv.slice(2));
+  const check = request.mode === 'check';
+  if (request.mode !== 'all') await assertLadder();
+  const stored = await storedIds();
+  const pages = pagesToMeasure(request, await conceptPages(), stored);
+  if (pages.length === 0) {
+    console.log('Ölçülmemiş sayfa yok. Yeniden ölçmek için: `pnpm reserve --page <ad>` ya da `pnpm reserve --all`.');
+    return;
+  }
   // Port 0: boş bir portu işletim sistemi seçer; çalışan bir önizleme ya da test sunucusuyla çakışmaz.
   const server = await preview({ root: fileURLToPath(ROOT), logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
   try {
@@ -273,15 +306,12 @@ async function main() {
     try {
       await assertFonts(browser);
       const measured = await measureAll(browser, `http://127.0.0.1:${server.port}`, pages);
-      const concepts = CHECK ? await storedReserves(pages) : reservesFrom(measured, pages);
-      if (!CHECK) {
-        await writeFile(OUT, serialize({ concepts, widths: RESERVE_WIDTHS }));
-        console.log(`${fileURLToPath(OUT)} yazıldı (${pages.length} kavram).`);
-      }
+      const concepts = check ? await storedReserves(pages, stored) : reservesFrom(measured, pages);
+      if (!check) await writeReserves(request.mode, concepts, stored);
       const found = violations(concepts, measured, pages);
       if (found.length > 0) {
         report(found);
-        throw new MeasureError(CHECK ? '' : 'Dosya yazıldı, ama sözleşme dışı genişlikler var: merdivene kademe ekle.');
+        throw new MeasureError(check ? '' : 'Dosya yazıldı, ama sözleşme dışı genişlikler var: merdivene kademe ekle.');
       }
       console.log(`Tüm ölçümler sözleşmenin içinde (${SWEEP.length} genişlik, iki yazı tipi).`);
     } finally {

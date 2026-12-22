@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import data from '@/data/island-reserve.json';
-import { reserveFor, reserveStyle } from '@/lib/layout/reserve';
+import { RESERVES, reserveFor, reserveStyle } from '@/lib/layout/reserve';
 import { RESERVE_WIDTHS } from '@/lib/layout/reserve-ladder';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -22,8 +22,8 @@ async function builtConceptIds(): Promise<string[]> {
 }
 
 describe('adalar için ayrılan yer', () => {
-  it('ölçüm dosyası merdivenin genişlikleriyle yazılmıştır', () => {
-    // Merdiven değişip dosya yeniden ölçülmediyse değerler yanlış kademelere düşer.
+  it('ölçüm dosyaları merdivenin genişlikleriyle yazılmıştır', () => {
+    // Merdiven değişip dosyalar yeniden ölçülmediyse (`pnpm reserve --all`) değerler yanlış kademelere düşer.
     expect(data.widths).toEqual([...RESERVE_WIDTHS]);
   });
 
@@ -44,7 +44,7 @@ describe('adalar için ayrılan yer', () => {
   });
 
   it('her kaydın iki adası için kademe başına bir pozitif değer vardır', () => {
-    const entries = Object.entries(data.concepts);
+    const entries = [...RESERVES];
     expect(entries.length).toBeGreaterThan(0);
     for (const [id, entry] of entries) {
       for (const island of ['lab', 'quiz'] as const) {
@@ -61,7 +61,7 @@ describe('adalar için ayrılan yer', () => {
     // çapayla açıldığında zıplar. Düzeltmesi: `pnpm build && pnpm reserve`.
     const ids = await builtConceptIds();
     expect(ids.length).toBeGreaterThan(0);
-    expect(Object.keys(data.concepts).sort()).toEqual(ids.sort());
+    expect([...RESERVES.keys()].sort()).toEqual(ids.sort());
   });
 
   it('şablonda ilkinden sonraki her kademe için bir medya sorgusu vardır; fazlası yoktur', async () => {
@@ -76,7 +76,7 @@ describe('adalar için ayrılan yer', () => {
   });
 
   it('ölçülmüş kavramın değerlerini verir, ölçülmemiş kavram için null döner', () => {
-    const [id, entry] = Object.entries(data.concepts)[0]!;
+    const [id, entry] = [...RESERVES][0]!;
     expect(reserveFor(id)).toEqual(entry);
     expect(reserveFor('me.olmayan.kavram')).toBeNull();
     // Nesnenin kendi anahtarı olmayan adlar da kayıt sayılmaz.
