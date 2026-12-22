@@ -6,6 +6,7 @@ import {
   finishQuizOf,
   HIDROSTATIK,
   islandsSettled,
+  PAGES,
   predictOn,
   quizOf,
   SIMS,
@@ -119,8 +120,8 @@ test('ön koşul ve sıradaki kavram: yazılmış sayfa bağlantıdır, yazılma
   await expect(page.locator('.requires')).toHaveCount(0);
 
   // Konusunda sıradaki kavramı henüz yazılmamış bir sayfa: kavram taksonomiden bulunur, adı elle yazılmaz.
-  const waiting = CONCEPTS.map((concept) => ({ concept, next: nextInTopic(concept.id) })).find(({ next }) => next && !next.written);
-  if (!waiting?.next) throw new Error('CONCEPTS içinde konusunun sıradaki kavramı yazılmamış sayfa kalmadı: "yakında" dalı sınanamıyor');
+  const waiting = PAGES.map((concept) => ({ concept, next: nextInTopic(concept.id) })).find(({ next }) => next && !next.written);
+  if (!waiting?.next) throw new Error('PAGES içinde konusunun sıradaki kavramı yazılmamış sayfa kalmadı: "yakında" dalı sınanamıyor');
   await page.goto(waiting.concept.url);
   const next = page.locator('article > footer .next');
   await expect(next).toHaveText(new RegExp(`Sıradaki kavram\\s*${waiting.next.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\(yakında\\)`));
@@ -133,7 +134,7 @@ test('ana sayfa ve boş tekrar kuyruğu öğrenme sırasının ilk kavramına g�
   const start = page.getByRole('link', { name: `${first.title} ile başla`, exact: true });
   await expect(start).toHaveAttribute('href', first.url);
   // Ana sayfanın adımları tek bir simülasyonu değil, her kavram sayfasını anlatır.
-  await expect(page.locator('.steps')).toContainText('Kaydırıcıyı oynat, çizimi sürükle, sonucu kendin gör.');
+  await expect(page.locator('.steps')).toContainText('Kaydırıcıyı oynat ya da örnekleri ayır, sonucu kendin gör.');
   await start.click();
   await expect(page.locator('main h1')).toHaveText(first.title);
 
