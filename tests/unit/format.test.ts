@@ -172,6 +172,7 @@ describe('tieUnits', () => {
     // Küçük kuvvetler milinewtonla, kâğıdın yüzey kütlesi g/m² ile yazılır (eğri akım çizgileri sayfası).
     expect(tieUnits("levhaya 20 mN, 80 g/m²'lik kâğıt")).toBe(`levhaya 20${NARROW}mN, 80${NARROW}g/m²'lik kâğıt`);
     // Süre milisaniyeyle yazılır (kanat sayfası: firar kenarına varış farkı); "5 metre" gibi "5 msn" de sözcüktür.
+    expect(tieUnits('açısal frekansı 18 rad/s, 2 radyan')).toBe(`açısal frekansı 18${NARROW}rad/s, 2 radyan`);
     expect(tieUnits("üstteki 11,5 ms önce, 0,4 ms'lik fark, 5 msn")).toBe(`üstteki 11,5${NARROW}ms önce, 0,4${NARROW}ms'lik fark, 5 msn`);
     expect(tieUnits('11,5 ms')).toBe(joinValue({ value: '11,5', unit: 'ms' }));
     // Hacim modülü gibi malzeme sabitleri gigapaskalla yazılır.
