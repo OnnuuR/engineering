@@ -132,6 +132,15 @@ describe('Rezonans ve Faz', () => {
     expect(wrong.slice(0, 10)).toEqual([]);
   });
 
+  it('kapının tek doğru seçeneği gösteri sonundaki modelin söylediğidir', () => {
+    const { r, zeta } = shown as State;
+    expect({ r, zeta }).toEqual({ r: 3, zeta: 0.1 });
+    expect(M(r, zeta)).toBeLessThan(1);
+    expect(PHI(r, zeta)).toBeGreaterThan(150);
+    const right = concept.data.predict.options.filter((option) => option.correct);
+    expect(right.map(({ id, label }) => [id, label])).toEqual([['zit', 'Küçük genlikle, kuvvete zıt yönde']]);
+  });
+
   it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...concept.data.formulas.map((formula) => formula.note ?? '')];
     for (const text of locked) expect(squash(text)).not.toMatch(/kuvvete zıt|ters yön|küçük genlik|genlik (?:düşer|azalır|küçülür)|aşağıda|180/iu);
