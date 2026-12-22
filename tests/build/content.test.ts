@@ -3208,6 +3208,17 @@ describe('sayfaya özgü iddialar', () => {
       expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
     });
 
+    it('kapının doğru cevabı modelin verdiğidir: en büyük kayma, açısı ve değeriyle', () => {
+      const turned = Array.from({ length: 91 }, (_, theta) => n({ sx: 100, sy: 0, txy: 0, theta }));
+      const most = turned.reduce((a, b) => (b.tauAbs > a.tauAbs + 1e-9 ? b : a));
+      expect(near(most.tauAbs, most.radius)).toBe(true);
+      const { options } = concept.data.predict;
+      expect(options.filter((option) => option.correct).map(({ id, label }) => [id, squash(label)])).toEqual([
+        ['kirkbes', `${most.theta}°'de, ${Math.round(most.tauAbs)} MPa`],
+      ]);
+      expect(options.map(({ id }) => id)).toEqual(['yok', 'dik', 'kirkbes', 'tam']);
+    });
+
     it('ızgara 11³ yük × 181 açı; model her durumda geçerli', () => {
       expect([loads.length, grid('theta').length]).toEqual([1331, 181]);
       expect(sim.validity).toBeUndefined();
