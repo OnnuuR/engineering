@@ -124,7 +124,8 @@ async function measure(browser, url, width, family) {
     // Yazı tipi ailesinin tek kaynağı global.css içindeki `--font` değişkenidir.
     await page.addStyleTag({ content: `:root { --font: '${family}'; }` });
     // Görünüm sözleşmesinin zorunlu kıldığı tek şey `data-sim-stage`tir; çizimin tuval olması gerekmez.
-    await page.locator('.lab [data-sim-stage]').waitFor({ state: 'attached' });
+    // Simülasyonsuz sayfada laboratuvarın yerinde sınıflandırma durur (`data-case`, ClassifyLab.svelte).
+    await page.locator('.lab :is([data-sim-stage], [data-case])').waitFor({ state: 'attached' });
     await page.locator('.quiz').waitFor({ state: 'visible' });
     return await page.evaluate(async () => {
       const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
