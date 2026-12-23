@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Sabit basınçta kaynayan suda termometre durur: ısı suyu ısıtmaz, buhara çevirir."
+  - id: s2
+    kind: magnitude
+    text: "Su 100 kPa'da yaklaşık 100 °C'de, 200 kPa'da 120 °C'de, 1 MPa'da 180 °C'de kaynar."
+  - id: s3
+    kind: scaling
+    text: "Kuruluk derecesi (x) buharın kütlece payıdır; nokta yatay çizgide x oranında ilerler."
+  - id: s4
+    kind: limit
+    text: "Kubbenin içinde basınç ve sıcaklık durumu bulmaya yetmez: v ya da x de gerekir."
+flashcards:
+  - id: f1
+    front: T-v diyagramında, kaynayan suyun yatay çizgisinin iki ucu nedir?
+    back: "Sol uç doymuş sıvı (vf), sağ uç doymuş buhar (vg). Aralarında su ile buhar birlikte durur ve sıcaklık doyma sıcaklığıdır."
+  - id: f2
+    front: Kuruluk derecesi buharın hacim payı mıdır?
+    back: "Hayır, kütlece payıdır. Hacim payı ayrıca hesaplanır: x·vg/v."
+  - id: f3
+    front: Basınç yükselince T-v diyagramındaki yatay çizgi nasıl değişir?
+    back: "Yukarı çıkar ve kısalır. Kritik noktada iki ucu birleşir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Silindirde 200 kPa'da doymuş buhar var. Piston basıncı sabit tutarken buhardan ısı çekiliyor ve yarısı suya
+      dönüyor. Sıcaklık ne olur?
+    options:
+      - { id: a, label: "120 °C'nin altına düşer" }
+      - { id: b, label: "120 °C'dedir, orada kalır" }
+      - { id: c, label: "120 °C'nin üstüne çıkar" }
+    correct: b
+    misconception: boiling-water-gets-hotter
+    explanation: "Kaynamanın tersi olur: nokta aynı yatay çizgide sola gider. Su ile buhar birlikteyken ısı alıp vermek sıcaklığı değil, buharın payını değiştirir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Yüksek bir dağda hava basıncı 70 kPa. Açık bir tencerede su kaç derecede kaynar?
+    options:
+      - { id: a, label: "Yaklaşık 90 °C'de" }
+      - { id: b, label: "Tam 100 °C'de" }
+      - { id: c, label: "Yaklaşık 110 °C'de" }
+    correct: a
+    misconception: water-boils-at-100
+    explanation: "Basınç düşünce doyma sıcaklığı da düşer: 70 kPa'da 90 °C. Makarna dağda bu yüzden daha geç pişer."
+  - id: q3
+    type: choice
+    prompt: >-
+      Kapalı bir tankta 100 kPa'da su ile buhar dengede. Tankın hacminin yarısı su, yarısı buhar. Kuruluk derecesi
+      kabaca nedir?
+    options:
+      - { id: a, label: "0,5'e yakın" }
+      - { id: b, label: "1'e yakın" }
+      - { id: c, label: "0'a yakın" }
+    correct: c
+    misconception: quality-is-volume-fraction
+    explanation: "Aynı hacimde su, buhardan 1624 kat ağırdır. Kuruluk derecesi 0,0006 çıkar: kütlenin neredeyse tamamı sudur."
+selfExplainPrompt: Kaynayan suya ısı verirken termometre neden durur, piston neden ilerler? Kendi kelimelerinle yaz.

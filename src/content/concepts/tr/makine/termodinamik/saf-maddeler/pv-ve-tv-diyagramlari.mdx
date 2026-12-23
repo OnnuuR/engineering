@@ -1,0 +1,222 @@
+---
+canonical_id: me.thermodynamics.pure-substances.pv-tv-diagrams
+short_id: Pv6nT3dq
+title: "P-v ve T-v Diyagramları"
+seo_title: "P-v ve T-v Diyagramları: Doyma Kubbesi ve Kuruluk Derecesi"
+description: >-
+  Suyu sabit basınçta ısıt: termometre durur, piston koşar. Etkileşimli T-v ve P-v diyagramında doyma kubbesi ve
+  kuruluk derecesi; çözümlü örnek ve quiz.
+hook: >-
+  Tencerede su kaynarken ocak ısı vermeyi sürdürür, termometre ise kıpırdamaz. Verilen ısı suda neyi değiştirir?
+topic: makine/termodinamik/saf-maddeler
+tier: A
+level: 1
+requires: []
+
+predict:
+  prompt: >-
+    Pistonlu bir silindirde 100 kPa'da su ile buharı dengede duruyor. Kütlenin yalnızca onda biri buhar. Silindirin
+    hacminin ne kadarını buhar kaplar?
+  options:
+    - id: onda-biri
+      label: Yaklaşık onda birini
+      misconception: quality-is-volume-fraction
+      feedback: >-
+        Onda bir, kütlenin payıdır. Kaynarken termometre durur, piston koşar: 1 kg buhar, 1 kg suyun 1624 katı yer
+        tutar. Hacmin %99'dan çoğu buhardır.
+    - id: yarisi
+      label: Yaklaşık yarısını
+      feedback: >-
+        Çok daha fazlasını: 1 kg buhar, 1 kg suyun 1624 katı yer tutar. Kütlesi buharın dokuz katı olan su, silindirin
+        dibinde bir film kadar kalır.
+    - id: tamami
+      label: Neredeyse tamamını
+      correct: true
+      feedback: >-
+        Hacmin %99'dan çoğu buhardır. Kaynarken termometre durur, piston koşar: 1 kg buhar, 1 kg suyun 1624 katı yer
+        tutar. Su, silindirin dibinde bir film kadar kalır.
+
+# HAKEM: terimler bir Türkçe termodinamik ders kitabıyla doğrulanmalı: "kuruluk derecesi" (x), "doyma kubbesi" (doyma
+# eğrisi, çan eğrisi), "sıkıştırılmış sıvı" (aşırı soğutulmuş sıvı), "kızgın buhar", "doyma sıcaklığı".
+sim:
+  component: phasechange
+  defaults: { q: 0, p: 100, diagram: tv }
+  primary: [q, p, diagram]
+  secondary: []
+  # Gösteri kapının durumunda biter: önce termometre yükselir, sonra durur ve piston ilerler; buhar kütlenin onda biridir.
+  demo: { param: q, to: 560, durationMs: 4000 }
+  presets:
+    # Diyagram öğrencinin seçtiği gibi kalır. Hiçbiri görev tamamlamaz: kuruluk derecesi 0,90'ın, basınç 500 kPa'nın altındadır.
+    - id: yarisi
+      label: Yarısı buhar
+      description: "100 kPa, 1460 kJ/kg: kuruluk derecesi 0,50, özgül hacim 0,846 m³/kg."
+      values: { q: 1460, p: 100 }
+    - id: duduklu
+      label: Düdüklü tencere
+      description: "200 kPa, 560 kJ/kg: su 120 °C'de kaynıyor."
+      values: { q: 560, p: 200 }
+    - id: kizgin
+      label: Kızgın buhar
+      description: "100 kPa, 2800 kJ/kg: 204 °C, silindirde su kalmadı."
+      values: { q: 2800, p: 100 }
+  challenges:
+    - id: son-damla
+      goal: "Kuruluk derecesini en az 0,90 yap; silindirde hâlâ su kalsın."
+      short: "x ≥ 0,90"
+      hint: "Isıyı artırırken termometreye bak. Kuruluk derecesi yalnızca su ile buhar birlikteyken vardır."
+      # Tablo iki ondalık yazar: 0,895 "0,90" yazılır. Kubbenin dışında x yoktur, koşul sağlanmaz.
+      conditions:
+        - { quantity: x, op: gte, value: 0.895 }
+      success: >-
+        Isının çoğu suyu ısıtmaya değil, buhara çevirmeye gitti. Kaynama boyunca sıcaklık hiç değişmedi.
+      unlocks: tup
+    - id: kisa-cizgi
+      goal: "Kütlenin en az yarısı buhar olsun, ama özgül hacim 0,200 m³/kg'ı geçmesin."
+      short: "x ≥ 0,50, v ≤ 0,200 m³/kg"
+      hint: "100 kPa'da çizgi bunun için çok uzun. Onu kısaltan kaydırıcıyı bul, sonra yeniden ısıt."
+      # Tablo x için iki, v için üç ondalık yazar.
+      conditions:
+        - { quantity: x, op: gte, value: 0.495 }
+        - { quantity: v, op: lt, value: 0.2005 }
+      success: >-
+        Basınç yükselince yatay çizgi yukarı çıktı ve kısaldı: aynı kütlede buhar daha küçük bir hacme sığdı.
+      unlocks: kazan
+
+formulas:
+  - id: karisim
+    label: Karışımın özgül hacmi
+    latex: "v = v_f + x\\,(v_g - v_f)"
+    note: "vf doymuş sıvının, vg doymuş buharın özgül hacmidir; x buharın kütlece payıdır. Yalnızca doyma kubbesinin içinde geçerlidir."
+  - id: kuruluk
+    label: Kuruluk derecesi
+    latex: "x = \\frac{m_g}{m_f + m_g} = \\frac{h - h_f}{h_g - h_f}"
+    note: "mf suyun, mg buharın kütlesidir; h özgül entalpidir. Sabit basınçta 1 kg suya verilen ısı, h'yi o kadar artırır."
+    depth: true
+  - id: hacim-payi
+    label: Buharın hacim payı
+    latex: "\\frac{V_g}{V} = \\frac{x\\,v_g}{v}"
+    note: "Su ile buhar birlikteyken vg, v'den büyüktür; hacim payı bu yüzden x'ten büyüktür."
+    depth: true
+
+assumptions:
+  - "Silindirde 1 kg saf su vardır; hava, sızıntı ve ısı kaybı yoktur"
+  - "Isıtma yavaştır: her an denge vardır, basınç ve sıcaklık silindirin her yerinde aynıdır"
+  - "Suyun özellikleri IAPWS-IF97 tablosundandır; tablonun düğümleri arasında doğrusal ara değer bulunur"
+  - "v ekseni doğrusaldır: doymuş sıvı sol kenardan bir pikselden az uzaktır; su filmi görünsün diye en az bir piksel kalınlaştırıldı"
+  - "Diyagramlar 240 °C'de ve 1100 kPa'da biter; kubbenin tepesi bu ölçeğin dışındadır"
+
+derivation:
+  - title: Hacimler toplanır
+    latex: "V = m_f v_f + m_g v_g"
+    text: "Su ile buhar aynı kapta ayrı yerler kaplar. f doymuş sıvıyı, g doymuş buharı gösterir."
+  - title: Toplam kütleye böl
+    latex: "v = \\frac{m_f}{m}\\,v_f + \\frac{m_g}{m}\\,v_g = (1 - x)\\,v_f + x\\,v_g"
+    latexNarrow: "\\begin{aligned} v &= \\frac{m_f}{m}\\,v_f + \\frac{m_g}{m}\\,v_g \\\\ &= (1 - x)\\,v_f + x\\,v_g \\end{aligned}"
+    text: "Buharın payı mg/m, kuruluk derecesidir; kalan pay suyundur."
+  - title: Yatay çizgideki yer
+    latex: "x = \\frac{v - v_f}{v_g - v_f}"
+    text: "Nokta, çizginin sol ucundan başlayarak x oranında ilerler. Entalpi de aynı oranda ilerler; bu yüzden x verilen ısıdan da bulunur."
+  - title: Kubbenin tepesi
+    text: "vg/vf oranı 1 MPa'da 172, 10 MPa'da 12, 20 MPa'da 2,9'dur. Kritik noktada 1 olur: iki faz ayırt edilemez ve buharlaşma ısısı sıfıra iner."
+
+# HAKEM: aşırı ısınan sıvı ve tuzlu suyun kaynaması bir kaynakla doğrulanmalı.
+breaks:
+  - condition: Su saf değilse
+    why: >-
+      Tuzlu su kaynadıkça kalan suyun tuzu artar, kaynama sıcaklığı da yükselir. Çizgi artık yatay değildir.
+  - condition: Denge kurulmadıysa
+    why: >-
+      Pürüzsüz kapta karıştırılmadan ısıtılan su, doyma sıcaklığını aşıp sıvı kalabilir, sonra birden kaynar.
+      Diyagram yalnızca denge durumlarını gösterir.
+  - condition: Hacim sabitse
+    why: >-
+      Kapalı, sert bir kapta ısıtınca v değişmez; basınç ile sıcaklık birlikte artar. Yol yatay değil, düşey bir çizgidir.
+  - condition: "Basınç 22,06 MPa'nın üstündeyse"
+    why: >-
+      Kritik basıncın üstünde yatay çizgi yoktur. Su, iki faza ayrılmadan yoğun akışkandan seyrek akışkana geçer.
+
+# HAKEM: düdüklü tencerenin çalışma basıncı, tüpteki karışımın davranışı ve kazan patlaması kaynakla doğrulanmalı.
+applications:
+  - id: duduklu
+    title: Düdüklü tencere
+    verdict: genuine
+    preset: duduklu
+    description: >-
+      Kapak buharı tutar, basınç yükselir ve su 100 °C'nin üstünde kaynar; yemek daha sıcak suda daha çabuk pişer.
+      200 kPa örnek bir değerdir. Model yalnızca su ve buharı bilir; tencerede kalan havayı hesaba katmaz.
+  - id: tup
+    title: Mutfak tüpünde kalan gaz
+    verdict: partial
+    description: >-
+      Tüpte sıvı ile buhar birlikte durur. Sıvı bitene dek basıncı sıcaklık belirler; basınca bakarak ne kadar kaldığı
+      anlaşılmaz, tüp tartılır. İçindeki gaz saf değil karışımdır: tüp boşaldıkça basınç az da olsa değişir.
+  - id: kazan
+    title: Kazan patlaması
+    verdict: genuine
+    description: >-
+      1 MPa'da kaynamak üzere olan su birden 100 kPa'ya açılırsa yaklaşık yedide biri buhara döner; karışım, suyun ilk
+      hacminin 200 katından çok yer ister. Patlamanın gücü buradan gelir. Model son durumu verir, ne kadar hızlı
+      olduğunu vermez.
+  - id: bulut
+    title: Çaydanlığın ağzındaki beyaz bulut
+    verdict: misattributed
+    description: >-
+      Buhar sanılır. Su buharı görünmez; beyaz görünen, havada soğuyup yoğuşmuş küçük su damlalarıdır. Ağzın hemen
+      önündeki saydam boşluk ise buhardır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - boiling-water-gets-hotter
+  - water-boils-at-100
+  - quality-is-volume-fraction
+
+worked:
+  title: "Çözümlü örnek: tankta su mu var, buhar mı?"
+  intro: "Hacmi 0,60 m³ olan kapalı bir tankta 2 kg su var; mutlak basınç 300 kPa. Tablodan: Td = 133,5 °C; vf = 0,001073 m³/kg; vg = 0,6058 m³/kg."
+  steps:
+    - title: Özgül hacim
+      latex: "v = \\frac{V}{m} = \\frac{0{,}60\\ \\text{m}^3}{2\\ \\text{kg}} = 0{,}30\\ \\text{m}^3/\\text{kg}"
+      text: "Kabın hacmi ile suyun kütlesi belliyse v de bellidir."
+    - title: Bölge
+      text: "0,30, vf ile vg arasındadır: durum kubbenin içindedir. Su ile buhar birliktedir ve sıcaklık doyma sıcaklığıdır, 133,5 °C."
+    - title: Kuruluk derecesi
+      latex: "x = \\frac{v - v_f}{v_g - v_f}"
+      text: "(0,30 − 0,001073) / (0,6058 − 0,001073) = 0,494"
+    - title: Kütleler
+      text: "0,494 × 2 kg = 0,99 kg buhar; kalan 1,01 kg sıvı sudur."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Başka bir tankın hacmi 0,51 m³; içinde 500 kPa'da 2,5 kg su var. Tablodan: Td = 151,8 °C; vf = 0,001093 m³/kg;
+      vg = 0,3748 m³/kg. Kuruluk derecesini ve sıcaklığı bul.
+    given: { q: 1700, p: 500, diagram: tv }
+    fields:
+      - id: x
+        label: Kuruluk derecesi x
+        quantity: x
+        hint: "Önce v = V/m. Sonra v'nin, vf ile vg arasındaki yolun ne kadarını aldığına bak."
+      - id: t
+        label: Sıcaklık T
+        unit: "°C"
+        quantity: t
+        tolerance: 0.02
+        hint: "v, vf ile vg arasındaysa sıcaklık doyma sıcaklığıdır."
+
+sources:
+  - title: "Su ve buhar özellikleri: IAPWS-IF97, iapws 1.5.5 paketiyle üretilen tablo"
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel termodinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+**Özgül hacim** (v), 1 kg maddenin hacmidir. Silindirde 1 kg su var ve piston basıncı sabit tutuyor; sıcaklık şu an <Canli id="t" />. Isı verdikçe **sıkıştırılmış sıvı** ısınır, piston neredeyse kıpırdamaz.
+
+Su **doyma sıcaklığında** kaynar; seçtiğin basınçta bu sıcaklık <Canli id="tsat" />. Artık ısı sıcaklığı değil, buharın payını artırır: termometre durur, piston ilerler. T-v diyagramındaki yatay çizgi budur. Sol ucu **doymuş sıvı** (vf), sağ ucu **doymuş buhardır** (vg). Son damla da bitince sıcaklık yeniden yükselir: **kızgın buhar**.
+
+Noktanın çizginin neresinde durduğunu **kuruluk derecesi** (x) söyler. Bu, buharın kütlece payıdır: kütlenin yarısı buharsa nokta çizginin ortasındadır.
+
+Basınç yükselince doyma sıcaklığı yükselir, yatay çizgi kısalır. Bütün basınçların uçlarını birleştiren eğri **doyma kubbesidir**. İki uç **kritik noktada** (22,06 MPa, 374 °C) birleşir; orası bu çizimin çok üstündedir. Şematik çizimlerde kubbe geniş ve simetrik görünür; gerçek ölçekte sıvı kolu sol kenara yapışır.
+
+P-v diyagramında aynı ısıtma baştan sona yataydır, çünkü basınç değişmez. Kubbenin içinde basınç ile sıcaklık birbirine bağlıdır: ikisini bilmek durumu bulmaya yetmez, v ya da x de gerekir.

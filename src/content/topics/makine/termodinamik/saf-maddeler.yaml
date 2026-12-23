@@ -1,0 +1,11 @@
+canonical_id: me.thermodynamics.pure-substances
+course: makine/termodinamik
+title: Saf Maddelerin Özellikleri
+title_en: Properties of Pure Substances
+summary: Basınç, sıcaklık ve özgül hacim birbirine nasıl bağlıdır? Faz değişimi, doyma kubbesi ve buhar tabloları.
+order: 1
+concepts:
+  - canonical_id: me.thermodynamics.pure-substances.pv-tv-diagrams
+    title: P-v ve T-v Diyagramları
+    title_en: P-v and T-v Diagrams
+    tier: A

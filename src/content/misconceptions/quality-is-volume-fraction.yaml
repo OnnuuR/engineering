@@ -1,0 +1,8 @@
+title: Kuruluk derecesi hacmin buhar olan payıdır
+claim: >-
+  Kuruluk derecesi 0,5 ise kabın yarısı suyla, yarısı buharla doludur.
+whyWrong: >-
+  Kuruluk derecesi kütleleri karşılaştırır: buharın kütlesi bölü toplam kütle. Aynı kütlede buhar, sudan daha çok yer
+  tutar; hacimdeki pay bu yüzden kütledekiyle aynı değildir.
+correct: >-
+  Hacim payını ayrıca hesapla: x·vg/v. Su ile buhar birlikteyken bu pay, kuruluk derecesinden her zaman büyüktür.

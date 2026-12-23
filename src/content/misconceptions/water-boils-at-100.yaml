@@ -1,0 +1,8 @@
+title: Su her yerde aynı sıcaklıkta kaynar
+claim: >-
+  Suyun kaynama sıcaklığı 100 °C'dir; nerede ve nasıl ısıttığım fark etmez.
+whyWrong: >-
+  100 °C, yalnızca deniz seviyesindeki hava basıncına yakın basınçta geçerlidir. Kaynama sıcaklığını suyun üstündeki
+  basınç belirler: basınç artınca o da artar.
+correct: >-
+  Su 60 kPa'da 86 °C'de, 200 kPa'da 120 °C'de, 1 MPa'da 180 °C'de kaynar. Kaynama sıcaklığından önce basıncı sor.
