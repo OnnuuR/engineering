@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: scaling
+    text: "Doğal frekans karekökle değişir: yay 4 kat sertleşirse 2 katına çıkar, kütle 4 katına çıkarsa yarıya iner."
+  - id: s2
+    kind: mechanism
+    text: "Geri çağıran kuvvet uzaklıkla orantılıdır (kx). Periyodun formülünde yalnızca m ve k vardır: T = 2π√(m/k)."
+  - id: s3
+    kind: magnitude
+    text: "Cetvel kuralı: fₙ ≈ 15,8/√δ (δ mm). 100 mm statik çökme yaklaşık 1,6 Hz demektir."
+flashcards:
+  - id: f1
+    front: Tek serbestlik dereceli sistem nedir?
+    back: "Konumu tek bir sayıyla anlatılan sistem. Örnek: yalnızca düşey hareket eden kütle-yay; sayı, denge konumundan uzaklıktır (x)."
+  - id: f2
+    front: Bir kütle-yayın doğal frekansı neye bağlıdır?
+    back: "Yalnızca kütleye ve yay katsayısına: fₙ = √(k/m)/2π. Dört kat kütle frekansı yarıya indirir."
+  - id: f3
+    front: Kütleyi üç kat uzağa çekip bırakırsan periyot neden uzamaz?
+    back: "Geri çağıran kuvvet uzaklıkla orantılıdır: yol üç katına çıkarken hız da üç katına çıkar."
+  - id: f4
+    front: Statik çökmeden (δ) doğal frekans nasıl bulunur?
+    back: "fₙ = √(g/δ)/2π; δ mm ise yaklaşık 15,8/√δ Hz."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Yaya asılı bir kütle çok hafif sönümle salınıyor; genliği bir dakikada 40 mm'den 10 mm'ye iniyor. Bu sürede
+      periyodu ne olur?
+    options:
+      - { id: a, label: Dörtte birine iner }
+      - { id: b, label: Değişmeden kalır }
+      - { id: c, label: Yarısına iner }
+    correct: b
+    misconception: bigger-pull-longer-swing
+    explanation: "Periyot 2π√(m/k)'dir; genlik formülde yoktur. Yolla birlikte hız da dörtte birine iner."
+  - id: q2
+    type: choice
+    prompt: >-
+      Lastik takozlar üstündeki bir pompanın doğal frekansı 8 Hz. Takozlar değişmeden kütle iki katına çıkarsa frekans
+      ne olur?
+    options:
+      - { id: a, label: "8 Hz" }
+      - { id: b, label: "4 Hz" }
+      - { id: c, label: "5,7 Hz" }
+    correct: c
+    misconception: double-mass-halves-frequency
+    explanation: "Karekökle azalır: 8/√2 = 5,7. 4 Hz'e inmesi için kütlenin dört katına çıkması gerekirdi."
+  - id: q3
+    type: choice
+    prompt: >-
+      Tavana asılı bir kütle-yay, sürtünmesiz ve yatay bir raya kuruluyor: ağırlık artık yayı uzatmıyor. Doğal frekans
+      ne olur?
+    options:
+      - { id: a, label: Aynı kalır }
+      - { id: b, label: Azalır }
+      - { id: c, label: Yükselir }
+    correct: a
+    misconception: gravity-sets-the-tempo
+    explanation: "Ağırlık yalnızca denge konumunu kaydırıyordu; k ile m, dolayısıyla √(k/m) değişmedi."
+selfExplainPrompt: Doğal frekansı neden kütle ile yay birlikte belirler? Kendi kelimelerinle yaz.

@@ -1,0 +1,15 @@
+canonical_id: me.vibrations.free
+course: makine/mekanik-titresimler
+title: Serbest Titreşim
+title_en: Free Vibration
+summary: Denge konumundan ayrılıp bırakılan tek serbestlik dereceli sistemin kendi hareketi; doğal frekans ve sönüm rejimleri.
+order: 1
+concepts:
+  - canonical_id: me.vibrations.free.natural-frequency
+    title: Tek Serbestlik Dereceli Sistem ve Doğal Frekans
+    title_en: Single-Degree-of-Freedom System and Natural Frequency
+    tier: A
+  - canonical_id: me.vibrations.free.damping-regimes
+    title: Sönüm Rejimleri
+    title_en: Damping Regimes
+    tier: A

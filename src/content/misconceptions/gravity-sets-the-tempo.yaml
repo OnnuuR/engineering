@@ -1,0 +1,9 @@
+title: Yerçekimi salınımın temposunu belirler
+claim: >-
+  Asılı kütleyi aşağı çeken ağırlığıdır; yerçekimi zayıflarsa salınım yavaşlar.
+whyWrong: >-
+  Ağırlık sabit bir kuvvettir: yayı uzatır ve denge konumunu aşağı kaydırır. O konumdan ayrılan kütleyi geri çağıran,
+  yayın uzamasındaki değişimdir.
+correct: >-
+  Kütle-yayda doğal frekansı yalnızca kütle ile yay katsayısı belirler. fₙ = √(g/δ)/2π de bunu söyler: g azalırsa
+  statik çökme de aynı oranda azalır. Sarkaç başkadır, onda geri çağıran kuvvet ağırlığın kendisidir.

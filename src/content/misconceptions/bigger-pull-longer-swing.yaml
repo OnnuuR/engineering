@@ -1,0 +1,8 @@
+title: Çok çekersem salınım daha uzun sürer
+claim: >-
+  Kütleyi daha uzağa çekersem alacağı yol büyür; bir salınım da daha uzun sürer.
+whyWrong: >-
+  Büyüyen yalnızca yol değildir. Geri çağıran kuvvet uzaklıkla orantılı olduğundan hız da yolla aynı oranda büyür.
+correct: >-
+  Doğrusal yayda periyot 2π√(m/k)'dir; formülde genlik yoktur. Geri çağıran kuvveti uzaklıkla orantılı olmayan
+  sistemde, ör. büyük açıyla sallanan sarkaçta, periyot genliğe bağlıdır.

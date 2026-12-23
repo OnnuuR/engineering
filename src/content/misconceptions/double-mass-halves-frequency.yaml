@@ -1,0 +1,9 @@
+title: Kütle iki katına çıkarsa frekans yarıya iner
+claim: >-
+  Frekans kütleyle ters orantılıdır: iki kat kütle, yarı frekans demektir.
+whyWrong: >-
+  İki kat kütle aynı kuvvetle yarı ivme alır, ama belli bir yolu almak iki kat sürmez: süre, ivmenin kareköküyle ters
+  orantılıdır.
+correct: >-
+  Doğal frekans kütlenin karekökü ile ters orantılıdır. İki kat kütlede yaklaşık %29 düşer; yarıya inmesi için dört
+  kat kütle gerekir.
