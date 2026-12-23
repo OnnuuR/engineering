@@ -50,7 +50,7 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
 
   it('kapının tek doğru seçeneği modelden: üç kat frekansta sönüm beş katına çıkınca cihazın genliği', () => {
     const { prompt, options } = concept.data.predict;
-    expect(squash(prompt)).toMatch(/genliği hiç değişmeden, cihazın doğal frekansının üç katı frekansla düşey sarsılıyor\. Yaya ve kütleye dokunmadan sönüm oranını beş katına/u);
+    expect(squash(prompt)).toMatch(/genliği hiç değişmeden, cihazın doğal frekansının üç katı frekansla düşey sarsılıyor\. Yay ve kütle aynı kalıyor, sönüm oranı 0,20 iken beş katına/u);
     expect([defaults, shown]).toEqual([{ r: 3, zeta: 0.2 }, { r: 3, zeta: expect.closeTo(5 * defaults.zeta, 9) }]);
     const [before, after] = [T(3, 0.2), T(3, 1)];
     expect([sim.solve(defaults).trans, sim.solve(shown).trans]).toEqual([expect.closeTo(before, 9), expect.closeTo(after, 9)]);
@@ -100,7 +100,7 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
       ['Altına yaylı ayak koymak ne zaman işe yarar?', sabit],
       ['Bir cihaz yaylı ve sönümleyicili ayaklar üstünde duruyor.', sabit],
       ['Zemin, genliği hiç değişmeden, cihazın doğal frekansının üç katı frekansla düşey sarsılıyor.', () => defaults.r === 3 && shown.r === 3],
-      ['Yaya ve kütleye dokunmadan sönüm oranını beş katına çıkarıyorsun.', () => near(shown.zeta, 5 * defaults.zeta)],
+      ['Yay ve kütle aynı kalıyor, sönüm oranı 0,20 iken beş katına çıkarılıyor.', () => near(defaults.zeta, 0.2) && near(shown.zeta, 5 * defaults.zeta)],
       ['Cihazın titreşiminin genliği ne olur?', sabit],
       ['Zeminin genliğinin 0,19 katından 0,61 katına çıkar: sönümleyici, hızlı oynayan zemini cihaza bağlar.', gate],
       ["Sönüm, frekans oranı √2'nin altındayken genliği küçültür, üstündeyken büyütür.", scissors],
