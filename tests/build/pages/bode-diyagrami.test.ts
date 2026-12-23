@@ -113,7 +113,7 @@ describe('Bode Diyagramı', () => {
       ['Birinci mertebe her sistemde geçerlidir.', steady],
       ['Doğrusal ve kararlı sistem kalıcı rejimde sinüsün frekansını değiştirmez; yalnızca genliğini ve fazını değiştirir.', steady],
       ['Köşede (ωₖ = 1/τ) birinci mertebe sistemin genlik eğrisi 3 dB aşağıdadır, çıkışı 45° geridedir.', (p) => comma(height(p, 1), 0) === '-3' && Math.round(degrees(phaseShift(1, { corner: 1, stages: 1 }))) === -45],
-      ['Köşenin çok üstünde eğri her dekatta 20 dB iner; art arda iki aynı sistemde 40 dB.', (p, q) => slope(p, q) && sums(p, q)],
+      ['Birinci mertebe sistemin eğrisi köşenin çok üstünde her dekatta 20 dB iner; art arda iki tanesininki 40 dB.', (p, q) => slope(p, q) && sums(p, q)],
       ['Komşudan neden en çok bas duyulur?', () => heard(100) > heard(1000)],
       ['Köşeyi ve yokuşu kullanarak yaz.', always],
       ["ω en az 5 rad/s iken eğri −3 dB'nin altına inmesin.", (p, q) => !holds(p, extend) || (q.omega >= 5 && comma(q.drop, 1) <= '3,0')],

@@ -7,7 +7,7 @@ sticky:
     text: "Köşede (ωₖ = 1/τ) birinci mertebe sistemin genlik eğrisi 3 dB aşağıdadır, çıkışı 45° geridedir."
   - id: s3
     kind: scaling
-    text: "Köşenin çok üstünde eğri her dekatta 20 dB iner; art arda iki aynı sistemde 40 dB."
+    text: "Birinci mertebe sistemin eğrisi köşenin çok üstünde her dekatta 20 dB iner; art arda iki tanesininki 40 dB."
 flashcards:
   - id: f1
     front: −6 dB, −20 dB ve −40 dB hangi genlik oranlarıdır?
