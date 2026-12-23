@@ -1,0 +1,9 @@
+title: Dengeleme kritik hızı yükseltir
+claim: >-
+  Rotoru iyi dengelersem kritik hızı yükselir, hatta ortadan kalkar.
+whyWrong: >-
+  Dengeleme yalnızca kaçıklığı küçültür. Kritik hız ise milin rijitliği ile taşıdığı kütleden çıkar; dengeleme
+  ağırlıkları ikisini de neredeyse hiç değiştirmez.
+correct: >-
+  İyi dengelenmiş rotor kritik hızda daha az eğilir, ama en çok yine o hızın yakınında eğilir. Kritik hızı yükselten,
+  kalın mil, kısa yatak aralığı ya da hafif disktir.

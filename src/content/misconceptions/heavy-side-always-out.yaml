@@ -1,0 +1,9 @@
+title: Ağır yan her hızda dışa savrulur
+claim: >-
+  Dönen diskin ağır yanı, mil ne kadar hızlı dönerse dönsün kavisin dış yanındadır.
+whyWrong: >-
+  Bu yalnızca yavaş dönüşte doğrudur. Kavis ağır yanı anında izlemez, gerisinden gelir; devir arttıkça geride kalması
+  büyür.
+correct: >-
+  Ağır yanın yerini kavisle yaptığı açı söyler. Açı kritik hızın çok altında sıfıra yakındır, tam kritik hızda çeyrek
+  turdur; devir arttıkça büyümeyi sürdürür.

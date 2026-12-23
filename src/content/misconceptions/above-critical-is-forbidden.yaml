@@ -1,0 +1,9 @@
+title: Kritik hızın üstünde çalışılamaz
+claim: >-
+  Kritik hız bir üst sınırdır. Mil onu geçerse açılmayı sürdürür ve kırılır.
+whyWrong: >-
+  Eğilme devirle durmadan büyümez; tepesi kritik hızın yakınındadır. Tehlikeli olan kritik hızı geçmek değil, orada
+  oyalanmaktır.
+correct: >-
+  Kritik hızın çok üstünde eğilme küçülür ve kaçıklığa yaklaşır; mil düzgün döner. Böyle çalışan makine, yol alırken ve
+  dururken kritik bölgeden çabuk geçirilir.

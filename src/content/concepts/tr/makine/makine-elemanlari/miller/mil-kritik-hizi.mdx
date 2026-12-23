@@ -1,0 +1,223 @@
+---
+canonical_id: me.machine-design.shafts.critical-speed
+short_id: Mk7hW3rz
+title: "Mil Kritik Hızı"
+seo_title: "Mil Kritik Hızı Nedir? Savrulma, Formül ve Örnek"
+description: >-
+  Dönen mil hangi devirde atlama ipi gibi açılır, onu geçince ne olur? Kritik hız formülü ve savrulma: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Dönen çelik mil, belli bir devirde atlama ipi gibi açılır: kritik hızı budur. Devri daha da artırırsan mile ne olur?
+topic: makine/makine-elemanlari/miller
+tier: A
+level: 2
+requires:
+  - me.vibrations.forced.resonance-and-phase
+
+predict:
+  prompt: >-
+    Milin ortasındaki diskin bir yanı biraz ağır. Mil, kritik hızının üç katında, hafif bir kavisle düzgün dönüyor.
+    Diskin ağır yanı bu kavisin neresindedir?
+  options:
+    - id: dis
+      label: Kavisin dış yanında, eksenden uzakta
+      misconception: heavy-side-always-out
+      feedback: >-
+        Kritik hızın altında öyledir. 4500 d/dk'da ise kavis ağır yanın 176° gerisinde kalır: ağır yan içeri bakar.
+    - id: ic
+      label: Kavisin iç yanında, eksene yakın
+      correct: true
+      feedback: >-
+        4500 d/dk'da kavis ağır yanın 176° gerisindedir, neredeyse yarım tur. Ağır yan içeri bakar, kütle merkezi
+        eksene yaklaşır.
+    - id: yan
+      label: Yan tarafta, kavise dik yönde
+      feedback: >-
+        Bu, tam kritik hızdaki durumdur: 1505 d/dk'da açı 90°'dir. 4500 d/dk'da 176° olur, ağır yan içeri bakar.
+
+sim:
+  component: whirl
+  defaults: { speed: 750, diameter: 30, span: 0.8 }
+  primary: [speed, diameter, span]
+  secondary: []
+  # Gösteri mili kritik hızının içinden geçirir: kavis açılır, sonra kapanır ve turuncu nokta içeri döner.
+  demo: { param: speed, to: 4500, durationMs: 4000 }
+  presets:
+    # Hepsi üç kontrolü de verir; hiçbiri bir görevi tamamlamaz. Ağır yanın yerini açıklama değil çizim söyler.
+    - id: altinda
+      label: Kritiğin altında
+      description: "750 d/dk: hız oranı 0,50, eğilme kaçıklığın 0,33 katı."
+      values: { speed: 750, diameter: 30, span: 0.8 }
+    - id: kritikte
+      label: Kritik hızda
+      description: "1500 d/dk: hız oranı 1,00, eğilme kaçıklığın 4,98 katı."
+      values: { speed: 1500, diameter: 30, span: 0.8 }
+    - id: ustunde
+      label: Kritiğin üstünde
+      description: "3000 d/dk: hız oranı 1,99, eğilme kaçıklığın 1,32 katı."
+      values: { speed: 3000, diameter: 30, span: 0.8 }
+    - id: kalin
+      label: Kalın mil
+      description: "3000 d/dk, çap 40 mm: kritik hız 2676 d/dk olur, eğilme kaçıklığın 3,69 katı."
+      values: { speed: 3000, diameter: 40, span: 0.8 }
+  challenges:
+    - id: rijit
+      goal: "Devir sayısı 1500 d/dk iken eğilmeyi kaçıklıktan küçük yap."
+      short: "1500 d/dk, y/e < 1,00"
+      hint: "Şeritteki kritik hız işaretini devrin çok sağına taşı. Onu mil çapı ile yatak aralığı oynatır."
+      conditions:
+        - { quantity: speed, op: approx, value: 1500, tolerance: 0.01 }
+        - { quantity: bend, op: lt, value: 0.995 }
+      success: >-
+        Rijit mil: kritik hız çalışma hızının üstünde, ağır yan kavisin dışında.
+      unlocks: kardan
+    - id: esnek
+      goal: "Devir sayısı yine 1500 d/dk. Bu kez kritik hızın üstünde çalış, eğilme kaçıklığın 1,50 katını geçmesin."
+      short: "1500 d/dk, q > 1, y/e ≤ 1,50"
+      hint: "Kritik hız işaretini bu kez devrin soluna, uzağa taşı. Hangi mil daha kolay eğilir: kalın mı ince mi, kısa mı uzun mu?"
+      # Tablo iki ondalık yazar: 1,505'in altı "1,50" ve daha küçüktür.
+      conditions:
+        - { quantity: speed, op: approx, value: 1500, tolerance: 0.01 }
+        - { quantity: ratio, op: gt, value: 1 }
+        - { quantity: bend, op: lt, value: 1.505 }
+      success: >-
+        Esnek mil: kritik hız çalışma hızının altında, ağır yan kavisin içinde.
+      unlocks: turbin
+
+formulas:
+  - id: kritik
+    label: Kritik hız
+    latex: "\\omega_{\\text{kr}} = \\sqrt{\\frac{k}{m}}, \\quad k = \\frac{48\\,E\\,I}{L^3}"
+    note: "Devir olarak n_kr = 30·ω_kr/π. m diskin kütlesi, E elastisite modülü, I = πd⁴/64 kesitin atalet momenti, L yatak aralığı, d mil çapı. Disk ortadaysa ve mil diskin yanında hafifse geçerlidir."
+  - id: egilme
+    label: Eğilme ve açı
+    latex: "\\begin{gathered} \\frac{y}{e} = \\frac{q^2}{\\sqrt{(1-q^2)^2 + (2\\zeta q)^2}} \\\\[4pt] \\tan\\varphi = \\frac{2\\zeta q}{1-q^2} \\end{gathered}"
+    depth: true
+    note: "ζ sönüm oranıdır. Eğilme, Rezonans ve Faz sayfasındaki genlik oranının q² katıdır: kaçıklığın kuvveti hızın karesiyle büyür. q > 1 iken payda eksiye döner; açı 90° ile 180° arasındadır."
+  - id: sehim
+    label: Durgun sehimden kritik hız
+    latex: "\\begin{gathered} \\delta = \\frac{m g}{k}, \\quad \\omega_{\\text{kr}} = \\sqrt{\\frac{g}{\\delta}} \\\\[4pt] n_{\\text{kr}} \\approx \\frac{946}{\\sqrt{\\delta}} \\end{gathered}"
+    depth: true
+    note: "δ, mil dururken diskin ağırlığının yaptığı sehimdir. Yaklaşık yazımda δ mm, n_kr d/dk cinsindendir; g = 9,81 m/s²."
+
+# HAKEM: "savrulma" (İngilizcede whirl; kimi kaynakta "mil savrulması"), "kaçıklık" (eksantriklik), "yatak aralığı" (açıklık) ve "durgun sehim" (statik çökme) adları bir Türkçe makine elemanları ya da makine dinamiği kitabıyla doğrulanmalı.
+assumptions:
+  - "Disk 30 kg'dır ve milin tam ortasındadır; milin kendi kütlesi sayılmaz. Bu, kritik hızı gerçeğinden %1 ile %8 arası yüksek gösterir"
+  - "Mil çeliktir (E = 200 GPa); yataklar rijittir ve milin uçları serbestçe eğilir"
+  - "Dönüş düzgündür: devir sabittir, hareketin ilk anları sönmüştür"
+  - "Sönüm oranı her devirde 0,10'dur"
+  - "Diskin ağırlığının yaptığı durgun sehim çizilmez; savrulma onun çevresindedir"
+
+derivation:
+  - title: Milin rijitliği
+    latex: "k = \\frac{48\\,E\\,I}{L^3}"
+    text: "İki ucu serbestçe eğilen kirişin ortasına F kuvveti basarsa orta nokta FL³/(48EI) kadar iner. k, kuvvetin bu sehime oranıdır."
+  - title: Kavis doğrultusunda denge
+    latex: "k\\,y = m\\,\\omega^2\\,(y + e\\cos\\varphi)"
+    text: "Kütle merkezi G, eksenin çevresinde ω ile döner; ivmesi eksene doğrudur. İvmenin kavis doğrultusundaki parçasını milin geri çekmesi verir."
+  - title: Dönüş yönünde denge
+    latex: "c\\,\\omega\\,y = m\\,\\omega^2\\,e\\sin\\varphi"
+    text: "Sönüm, dolanan mili hızına zıt yönde tutar; c sönüm katsayısıdır, ζ = c/(2√(km)). Bu parça sıfırdan büyük olduğu için ağır yan kavisin önündedir."
+  - title: Eğilme ve açı
+    latex: "\\frac{y}{e} = \\frac{q^2}{\\sqrt{(1-q^2)^2 + (2\\zeta q)^2}}"
+    text: "İki denklemi mω_kr² ile böl; q = ω/ω_kr. Kareleri toplanınca eğilme, birbirine bölününce açı çıkar."
+  - title: Kaçıklık sıfırsa
+    latex: "(k - m\\,\\omega^2)\\,y = 0"
+    text: "Sönüm de yoksa denklem yalnızca y'yi taşır. ω² = k/m iken her eğilme dengededir: kritik hız kaçıklığa bağlı değildir."
+
+# HAKEM: jiroskop etkisi, birden çok kritik hız, yatak esnekliğinin yönü ve yağ filminin savurması bir makine dinamiği kitabıyla doğrulanmalı.
+breaks:
+  - condition: Disk milin ortasında değilse
+    why: "Disk dolanırken yana da yatar. Yatan disk jiroskop gibi direnir; kritik hız bu formülün verdiğinden başka çıkar."
+  - condition: Mil ağırsa ya da birden çok disk taşıyorsa
+    why: "Milin birden çok eğilme biçimi, her birinin kendi kritik hızı vardır. Hızlı rotorlar birkaçını geçebilir; bu sayfa yalnızca ilkini anlatır."
+  - condition: Yataklar esniyorsa
+    why: "Rijitlik düşer, kritik hız da düşer. Yatak her yöne eşit esnemiyorsa iki kritik hız çıkar ve mil daire yerine elips çizer."
+  - condition: Mil yağ filmli yatakta çok hızlı dönüyorsa
+    why: "Yağ filmi mili kendiliğinden savurabilir. Bunun nedeni kaçıklık değildir; dengeleme onu gidermez."
+  - condition: Devir çok çabuk değişiyorsa
+    why: "Eğilmenin büyümesi zaman ister. Kritik hızdan çok çabuk geçen mil, düzgün dönüş için hesaplanan kadar açılmaz."
+
+applications:
+  # HAKEM: büyük türbin rotorlarının ilk kritik hızın üstünde çalıştığı ve yol alma duraklarının kritik hızdan uzak seçildiği bir buhar türbini ya da makine dinamiği kaynağıyla doğrulanmalı.
+  - id: turbin
+    title: Yol alan buhar türbini
+    verdict: genuine
+    preset: ustunde
+    description: >-
+      Büyük türbin rotorlarının çoğu ilk kritik hızının üstünde çalışır. Türbin ısınsın diye yol alırken belli devirlerde
+      beklenir; bu duraklar kritik hızdan uzak seçilir, kritik bölge beklemeden geçilir.
+  # HAKEM: uzun kardan milinin kritik hız yüzünden ikiye bölünüp ortadan yataklandığı bir taşıt kaynağıyla doğrulanmalı.
+  - id: kardan
+    title: İki parçalı kardan mili
+    verdict: partial
+    see: me.mechanics-of-materials.torsion.shaft-torsion
+    description: >-
+      Uzun araçlarda kardan mili çoğunlukla ikiye bölünür, araya bir yatak konur: yatak aralığı kısalınca kritik hız
+      yükselir. Ama kardanın ortasında disk yoktur, kütlesi boyuna yayılmıştır; bu sayfanın formülü ona sayı vermez.
+  - id: ip
+    title: Atlama ipinin kendisi
+    verdict: misattributed
+    description: >-
+      Benzerlik görüntüdedir. İpin eğilmeye direnci yoktur, bu yüzden kritik hızı da yoktur: her hızda açılır, biçimini
+      gerilmesi verir. Mil ise kritik hızının yakınında açılır, onu geçince toparlanır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - balancing-moves-critical-speed
+  - above-critical-is-forbidden
+  - heavy-side-always-out
+
+worked:
+  title: "Çözümlü örnek: fan rotoru"
+  intro: "40 mm çaplı çelik milin yatakları arası 0,9 m; ortasındaki fan 50 kg. Fan 1500 d/dk'da çalışacak. Kritik hız uygun mu, değilse ne yapılmalı? E = 200 GPa."
+  steps:
+    - title: Milin rijitliği
+      latex: "k = \\frac{48\\,E\\,I}{L^3}"
+      text: "I = π × (0,04 m)⁴ / 64 = 1,257 × 10⁻⁷ m⁴; k = 48 × 200 × 10⁹ Pa × 1,257 × 10⁻⁷ m⁴ / (0,9 m)³ = 1,655 × 10⁶ N/m, yani 1655 N/mm"
+    - title: Kritik hız
+      latex: "\\omega_{\\text{kr}} = \\sqrt{\\frac{k}{m}}"
+      text: "√(1,655 × 10⁶ / 50) = 181,9 rad/s; n_kr = 181,9 × 30/π = 1737 d/dk"
+    - title: Durgun sehimle sağlama
+      text: "δ = 50 kg × 9,81 m/s² / 1655 N/mm = 0,296 mm; 946/√0,296 = 1739 d/dk. Yuvarlama farkıyla aynı."
+    - title: Hız oranı
+      latex: "q = \\frac{n}{n_{\\text{kr}}}"
+      text: "1500/1737 = 0,86: fan kritik hıza çok yakın çalışırdı."
+    - title: Yatakları yaklaştır
+      text: "Yatak aralığı 0,7 m olursa kritik hız 0,9/0,7 oranının 1,5. kuvvetiyle, 1,46 katına çıkar: 2533 d/dk. Hız oranı 0,59'a iner."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      25 mm çaplı çelik milin yatakları arası 0,6 m, ortasındaki disk 30 kg; E = 200 GPa. Milin kritik hızını ve diskin
+      ağırlığının yaptığı durgun sehimi bul.
+    given: { diameter: 25, span: 0.6 }
+    fields:
+      - id: kritik
+        label: Kritik hız n_kr
+        unit: d/dk
+        quantity: criticalSpeed
+        hint: "I = πd⁴/64 ve k = 48EI/L³; uzunlukları metreyle yaz. √(k/m) rad/s verir, 30/π ile çarp."
+      - id: sehim
+        label: Durgun sehim δ
+        unit: mm
+        quantity: sag
+        hint: "δ = mg/k metre verir; 1000 ile çarp."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel makine elemanları bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+Hiçbir disk kusursuz dengeli değildir: **kütle merkezi** (G), milin merkezinden küçük bir **kaçıklık** (e) kadar uzaktadır. Mil dönünce bu kaçıklık onu eğer. Eğik mil, dönme ekseninin çevresinde atlama ipi gibi dolanır; buna **savrulma** denir. Düzgün dönüşte kavis değişmez, mil ileri geri yaylanmaz.
+
+**Rijitlik** (k, şu an <Canli id="stiffness" />), milin ortasını 1 mm eğen kuvvettir. Rijitlik kavisi kapatmaya, diskin ataleti büyütmeye çalışır; ikisi de eğilmeyle (y) orantılıdır. **Kritik hızda** (n_kr, şu an <Canli id="criticalSpeed" />) birbirini götürürler: eğilmeyi yalnızca sönüm sınırlar, mil en çok o civarda açılır.
+
+Kritik hızı kaçıklık değil, rijitlik ile diskin kütlesi (m) belirler. **Dengeleme**, ağır yanın karşısına ağırlık takarak kaçıklığı küçültür: eğilme azalır, kritik hız yerinde kalır.
+
+Kavis ağır yanın gerisinden gelir. Aradaki açı (φ) devirle büyür: çok yavaş dönüşte sıfıra yakındır, tam kritik hızda 90° olur. Bu, [Rezonans ve Faz](/makine/mekanik-titresimler/zorlanmis-titresim/rezonans-ve-faz/) sayfasındaki faz açısıdır; oradaki frekans oranı r, burada **hız oranıdır**: q = n/n_kr.
+
+Makine kritik hızının yakınında çalıştırılmaz. Altında çalışacaksa mil kalın ve kısa seçilir. Üstünde çalışacaksa yol alırken o bölgeden oyalanmadan geçer.

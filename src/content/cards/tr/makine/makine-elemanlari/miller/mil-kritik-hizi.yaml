@@ -1,0 +1,59 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Kritik hızda milin rijitliği ile diskin ataleti birbirini götürür: mil atlama ipi gibi açılır."
+  - id: s2
+    kind: scaling
+    text: "Disk aynıyken mil çapını iki katına çıkarmak kritik hızı 4 katına, yatak aralığını yarıya indirmek 2,8 katına çıkarır."
+  - id: s3
+    kind: limit
+    text: "Dengeleme eğilmeyi küçültür, kritik hızın yerini değiştirmez. Çalışma hızı kritik hızdan uzak seçilir."
+flashcards:
+  - id: f1
+    front: Bir milin kritik hızını ne belirler?
+    back: "Milin eğilme rijitliği ile taşıdığı kütle: ω_kr = √(k/m). Kaçıklık ve dengeleme onu değiştirmez."
+  - id: f2
+    front: Disk aynı kalırken mil çapı iki katına çıkarsa kritik hız ne olur? Yatak aralığı yarıya inerse?
+    back: "Çap iki katına çıkınca 4 katına, yatak aralığı yarıya inince 2,8 katına çıkar."
+  - id: f3
+    front: Diskin ağır yanı kritik hızın altında ve üstünde kavisin neresindedir?
+    back: "Altında dış yanında, üstünde iç yanında. Tam kritik hızda kavise diktir."
+  - id: f4
+    front: Kritik hızın çok üstünde eğilme neye yaklaşır?
+    back: "Kaçıklığa (e). Kütle merkezi dönme eksenine yaklaşır; rotor kendi kütle merkezinin çevresinde döner."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir pompanın çalışma hızı, milinin kritik hızının hemen altında. Hangisi kritik hızı yükseltir?
+    options:
+      - { id: a, label: "Akma dayanımı yüksek çelik seçmek" }
+      - { id: b, label: "Yatakları birbirine yaklaştırmak" }
+      - { id: c, label: "Diski daha iyi dengelemek" }
+    correct: b
+    misconception: balancing-moves-critical-speed
+    explanation: "Yatak aralığı kısalınca rijitlik artar. Dengeleme yalnızca kaçıklığı küçültür; akma dayanımı yüksek çeliğin E'si ise hemen hemen aynıdır."
+  - id: q2
+    type: choice
+    prompt: >-
+      Hafif sönümlü bir rotorun kritik hızı 2000 d/dk. Hangi hızda sürekli dönerse mil en az eğilir?
+    options:
+      - { id: a, label: "1800 d/dk" }
+      - { id: b, label: "2200 d/dk" }
+      - { id: c, label: "5000 d/dk" }
+    correct: c
+    misconception: above-critical-is-forbidden
+    explanation: "Eğilmenin tepesi kritik hızın yakınındadır. Sönüm oranı 0,10 ise eğilme sırayla kaçıklığın 3,09; 3,98 ve 1,19 katıdır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Kritik hızının çok üstünde dönen rotorda, milin dışa en çok açıldığı yan işaretlendi. Dengelemek için ağırlık nereye
+      takılmalı?
+    options:
+      - { id: a, label: "İşaretin bulunduğu yana" }
+      - { id: b, label: "İşaretin tam karşısına" }
+      - { id: c, label: "İşaretin çeyrek tur gerisine" }
+    correct: a
+    misconception: heavy-side-always-out
+    explanation: "Bu hızda ağır yan kavisin iç yanında, işaretin karşısındadır. Ağırlık da onun karşısına, işaretin bulunduğu yana takılır."
+selfExplainPrompt: Mil kritik hızı geçince neden yeniden toparlanır? Kendi kelimelerinle yaz.
