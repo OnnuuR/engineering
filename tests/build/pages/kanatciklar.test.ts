@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readoutRows } from '@/components/sims/fin/text';
-import { decayLength } from '@/lib/physics/fin';
+import { decayLength, finHeat } from '@/lib/physics/fin';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { finOf, type FinParams, type Material } from '@/lib/sim/fin.sim';
 import type { SimParams } from '@/lib/sim/types';
@@ -352,9 +352,19 @@ describe('Kanatçıklar', () => {
     const card = (id: string) => squash(concept.data.applications.find((entry) => entry.id === id)!.description);
     expect(Math.sqrt(K.bakir / K.celik)).toBeCloseTo(5.16, 2);
     expect(card('sap')).toContain('Aynı sap bakırdan yapılsa sönme boyu yaklaşık beş kat uzar');
-    expect(card('islemci')).toContain("Fan h'yi büyütür; atılan ısı artar, ama sönme boyu kısalır");
-    expect(solve({ ...shown, h: 100 }).heat!).toBeGreaterThan(solve(shown).heat!);
-    expect(solve({ ...shown, h: 100 }).decay!).toBeLessThan(solve(shown).decay!);
+    // Kök sabitse (simülasyon) fan ısıyı artırır, ısı sabitse (işlemci) kökü soğutur; "Nerede bozulur?" da böyle söyler.
+    expect(card('islemci')).toBe(
+      "Tabandan çok sayıda ince ve kısa kanatçık çıkar: metalin her yeri köke yakın, yani sıcak kalır. Fan h'yi büyütür. İşlemci belli bir ısı üretir ve sürekli rejimde hepsi atılır: fan bu ısıyı artırmaz, kökü soğutur. Kökü hep 80 °C olan simülasyonda ise atılan ısı artar. İkisinde de sönme boyu kısalır ve uzun kanatçığın ucu daha erken uyur.",
+    );
+    expect(squash(concept.data.breaks.find(({ condition }) => condition === 'Duvarın sıcaklığı değil, ürettiği ısı sabit')!.why)).toContain('Kanatçık o zaman ısıyı artırmaz, duvarı soğutur.');
+    const opened = config.presets.find(({ id }) => id === concept.data.applications.find((entry) => entry.id === 'islemci')!.preset)!.values as unknown as FinParams;
+    const [calm, fan] = [byHand(opened), byHand({ ...opened, h: 100 })];
+    // Atılan ısı kökün havadan farkıyla orantılıdır: 54,4 W, h iki katına çıkınca 80 yerine 52,7 °C'lik kökten atılır.
+    const cooled = 20 + (60 * calm.heat) / fan.heat;
+    expect([calm.heat, fan.heat, cooled].map((value) => comma(value, 1))).toEqual(['54,4', '100,0', '52,7']);
+    expect(opened.pieces * finHeat(finOf({ ...opened, h: 100 }), cooled - 20)).toBeCloseTo(calm.heat, 9);
+    const windier = states.filter(({ h }) => h < 100).map((state) => [solve(state), solve({ ...state, h: state.h + 10 })] as const);
+    expect(windier.filter(([before, after]) => !(after.heat! > before.heat! && after.decay! < before.decay!))).toEqual([]);
     expect(card('radyator')).toContain('Isı en zor havaya geçer, bu yüzden yüzey orada büyütülür.');
     const twice = byHand({ ...defaults, length: 20 }).heat / byHand(defaults).heat;
     expect(cardText('longer-fin-proportional-heat')).toContain(`1 mm kalın alüminyumda (h = 50 W/(m²·K)) 10 cm'yi 20 cm yapmak ısıyı yalnızca %${Math.round(100 * (twice - 1))} artırır.`);

@@ -37,4 +37,4 @@ Sabitler: kalınlık 1 mm, genişlik 10 cm, kök 80 °C, hava 20 °C. Kesmek top
 
 **Renklerin anlamı.** Pembe (`--c-mark`) sıcaklık, turuncu (`--c-dynamic`) havaya atılan ısı: Isıl Direnç Devreleri sayfasındakiyle aynı. Beyaz (`--text`) sönme boyu cetveli ve çubuğun çerçevesi.
 
-**Bilinen sınırlar.** Boy ölçeği 20 cm için sabit olduğundan geniş ekranın sağ yarısı açılışta boştur. h = 10'da oklar bir pikselden incedir. Kök sıcaklığı sabittir: ürettiği ısı sabit olan bir kaynakta kanatçığın duvarı soğutması yalnızca "Nerede bozulur?" bölümünde anlatılır. Sık dizilen kanatçıkların arasında h'nin düşmesi, temas direnci ve kesiti değişen kanatçık modelde yoktur.
+**Bilinen sınırlar.** Boy ölçeği 20 cm için sabit olduğundan geniş ekranın sağ yarısı açılışta boştur. h = 10'da oklar bir pikselden incedir. Kök sıcaklığı sabittir: ürettiği ısı sabit olan bir kaynakta kanatçığın duvarı, fanın kökü soğutması yalnızca "Nerede bozulur?" bölümünde ve işlemci soğutucusu kartında anlatılır. Sık dizilen kanatçıkların arasında h'nin düşmesi, temas direnci ve kesiti değişen kanatçık modelde yoktur.
