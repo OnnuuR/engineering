@@ -138,9 +138,10 @@
           {/if}
 
           <rect x={PLATE_INSET} y={l.plate.top} width={l.width - 2 * PLATE_INSET} height={l.plate.bottom - l.plate.top} rx="7" class="plate" />
+          <!-- Çizgi yazı satırında kesilir ve toplam çubuğunun kenarına değer; toplam sıfırken çubuğun yerinde yalnızca o kalır. -->
           {#each [scene.lines.right, scene.lines.left] as x, i (i)}
             {#if x !== null}
-              <path d="M{x} {l.right.top}V{l.left.bottom}{locked ? '' : `M${x} ${l.total.top - 8}V${l.total.top}`}" class="line" />
+              <path d="M{x} {l.right.top}V{l.left.bottom}{locked ? '' : `M${x} ${l.total.top - 8}V${scene.total.sign === 0 ? l.total.bottom : l.total.top}`}" class="line" />
             {/if}
           {/each}
           {#each scene.marks as mark (mark.id)}
