@@ -1,5 +1,7 @@
 import { expect, test } from './support/test';
 import { TEMPLATE_FIXTURE } from './support/concepts';
+import { openDoors } from './support/doors';
+import { CORIOLIS } from './support/pages/coriolis-ivmesi';
 
 /**
  * Formül işaretlemesinin tarayıcıdaki karşılığı. Derleme çıktısının kendisi (eski KaTeX sınıf adları,
@@ -26,3 +28,15 @@ import { TEMPLATE_FIXTURE } from './support/concepts';
     expect(unstyled).toEqual([]);
   });
 }
+
+test('KaTeX\'in SVG ile çizdiği işaretler (vektör oku) görünür', async ({ page }) => {
+  // Sitenin genel `svg { max-width: 100% }` kuralı, genişliği sıfır olan kapsayıcıdaki oku siliyordu.
+  await page.goto(CORIOLIS.url);
+  await openDoors(page);
+  // Formülün o genişlikte gizli duran öbür dizilimi (dar ya da geniş) ölçülmez.
+  const widths = await page
+    .locator('.katex svg')
+    .evaluateAll((marks) => marks.filter((mark) => mark.checkVisibility()).map((mark) => mark.getBoundingClientRect().width));
+  expect(widths.length).toBeGreaterThan(0);
+  expect(widths.filter((width) => width < 2)).toEqual([]);
+});

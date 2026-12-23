@@ -166,6 +166,14 @@ canvas {
   max-width: 100%;
 }
 
+/*
+ * KaTeX vektör okunu ve kök işaretini kendi SVG'siyle çizer ve em ile boyutlar. Okun kapsayıcısının genişliği
+ * sıfırdır; yukarıdaki sınır oku yok ediyordu. Sınayan: tests/e2e/site-static.spec.ts.
+ */
+.katex svg {
+  max-width: none;
+}
+
 button,
 input,
 select,
