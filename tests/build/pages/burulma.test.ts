@@ -209,10 +209,10 @@ describe('Burulma', () => {
       ["En büyük kayma gerilmesi 50 MPa'yı aşmasın.", () => taskWide() && taskLight()],
       ["1000 N·m'de en çok 50 MPa", taskWide],
       ['Dış çapı adım adım büyüt, tabloda en büyük kayma gerilmesine bak.', sameRatio],
-      ['k aynıyken en büyük kayma gerilmesi dış çapın küpüyle ters orantılıdır: çapta küçük bir artış yeter.', () => sameRatio() && met('tork', { ...open, torque: 1000, d: 50 })],
+      ['Tork ve k aynıyken en büyük kayma gerilmesi dış çapın küpüyle ters orantılıdır: çapta küçük bir artış yeter.', () => sameRatio() && met('tork', { ...open, torque: 1000, d: 50 })],
       ["En az 600 N·m taşıyan mili 7 kg'ın altına indir.", taskLight],
       ['600 N·m, < 7 kg, ≤ 50 MPa', taskLight],
-      ['Önce dış çapı büyüt: k aynıyken gerilme hızla düşer.', sameRatio],
+      ['Önce dış çapı büyüt: tork ve k aynıyken gerilme hızla düşer.', sameRatio],
       ['Sonra deliği büyüterek kütleyi azalt.', bigger],
       ['Az çelik, ama merkezden uzakta: mil hafif, gerilme sınırın içinde.', taskLight],
     ];

@@ -78,11 +78,11 @@ sim:
         - { quantity: torque, op: gte, value: 1000 }
         - { quantity: tau, op: lte, value: 50 }
       success: >-
-        k aynıyken en büyük kayma gerilmesi dış çapın küpüyle ters orantılıdır: çapta küçük bir artış yeter.
+        Tork ve k aynıyken en büyük kayma gerilmesi dış çapın küpüyle ters orantılıdır: çapta küçük bir artış yeter.
     - id: hafif
       goal: "En az 600 N·m taşıyan mili 7 kg'ın altına indir. En büyük kayma gerilmesi 50 MPa'yı aşmasın."
       short: "600 N·m, < 7 kg, ≤ 50 MPa"
-      hint: "Önce dış çapı büyüt: k aynıyken gerilme hızla düşer. Sonra deliği büyüterek kütleyi azalt."
+      hint: "Önce dış çapı büyüt: tork ve k aynıyken gerilme hızla düşer. Sonra deliği büyüterek kütleyi azalt."
       conditions:
         - { quantity: torque, op: gte, value: 600 }
         - { quantity: mass, op: lt, value: 7 }
