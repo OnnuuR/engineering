@@ -1,0 +1,246 @@
+---
+canonical_id: me.manufacturing.metal-forming.springback
+short_id: Sb7gYk3m
+title: Geri Yaylanma
+seo_title: "Geri Yaylanma Nedir? Sac Bükmede Kalıp Açısı Hesabı"
+description: >-
+  Bükülen sac kalıptan çıkınca neden geri açılır? Geri yaylanma bağıntısı, bükme yarıçapı ve fazla bükme: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Kalıp 90° der, sac kendi açısını söyler: kalıp açılınca biraz geri gelir. Ne kadar geri geleceğini ne belirler?
+topic: makine/imal-usulleri/plastik-sekil-verme
+tier: A
+level: 2
+requires:
+  - me.mechanics-of-materials.stress-and-strain.stress-strain-curve
+
+predict:
+  prompt: >-
+    Aynı kalınlıkta iki sac: biri çelik, öbürü alüminyum. İkisinin de akma dayanımı 280 MPa. Aynı kalıpta düz durumdan 90°
+    bükülüyorlar, sonra kalıp açılıyor. Hangisi daha çok geri açılır?
+  options:
+    - id: celik
+      label: Çelik
+      misconception: stiffer-springs-back-more
+      feedback: >-
+        Çelik 5,7°, alüminyum 16,1° geri açıldı. Çelik daha rijittir: aynı 280 MPa onu alüminyumun yaklaşık üçte biri kadar
+        esnetir, geri dönen de o esnemedir.
+    - id: aluminyum
+      label: Alüminyum
+      correct: true
+      feedback: >-
+        Alüminyum 16,1°, çelik 5,7° geri açıldı. Elastik uzama gerilme bölü E'dir: 280 MPa, E'si 70 GPa olan alüminyumu
+        200 GPa olan çelikten yaklaşık üç kat çok esnetir.
+    - id: esit
+      label: İkisi eşit
+      feedback: >-
+        Alüminyum 16,1°, çelik 5,7° geri açıldı. Akma dayanımları eşit, ama aynı 280 MPa daha az rijit olan alüminyumu daha
+        çok esnetir; geri dönen o esnemedir.
+
+sim:
+  component: springback
+  defaults: { release: 0, radius: 30, die: 90 }
+  primary: [release, radius, die]
+  secondary: []
+  # Gösteri yükün tamamını bırakır: üst üste duran üç sac üç ayrı açıya döner.
+  demo: { param: release, to: 100, durationMs: 3500 }
+  presets:
+    # Üçü de bütün kontrolleri verir ve yükü kaldırır; hiçbiri görev tamamlamaz.
+    - id: dar
+      label: Dar büküm
+      description: "10 mm yarıçap, 90°'lik kalıp: çelik 88,1°, yüksek dayanımlı çelik 86,2°, alüminyum 84,6°. Üç açı birbirine yakın."
+      values: { release: 100, radius: 10, die: 90 }
+    - id: genis
+      label: Geniş büküm
+      description: "40 mm yarıçap, 90°'lik kalıp: çelik 82,4°, yüksek dayanımlı çelik 74,9°, alüminyum 68,6°. Üç açı birbirinden uzak."
+      values: { release: 100, radius: 40, die: 90 }
+    - id: celige-gore
+      label: Çeliğe göre kalıp
+      description: "30 mm yarıçap, 96°'lik kalıp: çelik 90,0°'ye gelir; yüksek dayanımlı çelik 83,9°'de, alüminyum 78,8°'de kalır."
+      values: { release: 100, radius: 30, die: 96 }
+  challenges:
+    - id: duzelt
+      goal: "Kalıbı düzelt: yükün tamamı kalkınca alüminyumun bükme açısı 88° ile 92° arasında olsun."
+      short: "alüminyum 88-92°, yük yok"
+      hint: "Kalıbın açısına önce tablodaki geri yaylanmayı ekle, sonucu oku. Eklediğin açının bir bölümü de geri döner."
+      conditions:
+        - { quantity: release, op: gte, value: 100 }
+        - { quantity: aluminiumAngle, op: gte, value: 87.95 }
+        - { quantity: aluminiumAngle, op: lt, value: 92.05 }
+      success: "Alüminyum kalıpta 90°'den fazla büküldü, geri yaylanınca istenen açıya geldi."
+      unlocks: kaput
+    - id: tek-kalip
+      goal: "Tek kalıp, üç sac: yükün tamamı kalkınca üçünün de bükme açısı 86° ile 94° arasında olsun."
+      short: "üçü de 86-94°, yük yok"
+      hint: "Önce yarıçapla üç açıyı birbirine yaklaştır. Sonra kalıbın açısıyla üçünü birden 90°'ye taşı."
+      conditions:
+        - { quantity: release, op: gte, value: 100 }
+        - { quantity: steelAngle, op: lt, value: 94.05 }
+        - { quantity: aluminiumAngle, op: gte, value: 85.95 }
+      success: "Yarıçap daraldıkça üç sac da daha az geri yaylandı, aralarındaki fark küçüldü."
+      unlocks: tel
+
+# HAKEM: "geri yaylanma" (kimi kaynakta geri esneme), "fazla bükme", "bükme açısı" (düz durumdan ölçülen açı; kimi kitap iç
+# açıyı verir) adları ve Rₖ/Rₛ bağıntısı bir şekil verme kitabıyla doğrulanmalı.
+formulas:
+  - id: pay
+    label: Geri dönen bölüm
+    latex: "\\frac{\\theta_k - \\theta_s}{\\theta_k} \\approx 3\\,\\frac{\\sigma_{\\text{akma}}}{E}\\,\\frac{R_k}{t}"
+    note: >-
+      θₖ kalıpta, θₛ yük kalkınca bükme açısı; Rₖ kalıbın yarıçapı, t sacın kalınlığı. Akınca pekleşmeyen metal içindir;
+      gerçek sac daha çok geri yaylanır.
+  - id: tam
+    label: Tam bağıntı
+    latex: "\\begin{gathered} \\frac{\\theta_s}{\\theta_k} = \\frac{R_k}{R_s} = 1 - 3x + 4x^3 \\\\[4pt] x = \\frac{\\sigma_{\\text{akma}}}{E}\\,\\frac{R_k}{t} \\end{gathered}"
+    depth: true
+    note: >-
+      Rₛ yük kalkınca yarıçaptır. Simülasyon bu bağıntıyı kullanır. x küçükken 4x³ yok sayılır, yaklaşık bağıntı kalır;
+      x = 0,5 olunca hiçbir lif akmaz ve sac düzleşir.
+  - id: kalip
+    label: Gereken kalıp açısı
+    latex: "\\theta_k = \\frac{\\theta_{\\text{istenen}}}{1 - 3x + 4x^3}"
+    depth: true
+    note: "İstenen bükme açısı, geri dönmeyen bölüme bölünür."
+
+assumptions:
+  - "Üç sac da 2 mm kalınlığında, düz ve dar şerittir; aynı kalıpta sırayla bükülür"
+  - "Metal akma dayanımına kadar elastiktir, sonra gerilmesi artmaz: pekleşme yoktur"
+  - "Sac kalıba bütünüyle oturur; bükülen bölümde yarıçap her yerde aynıdır"
+  - "Yarıçap kalınlığın ortasından ölçülür; ortadaki çizginin boyu değişmez"
+  - "Yük kalkarken sac yalnızca elastik davranır"
+  - "Malzemeler temsilîdir: gerilme-şekil değiştirme sayfasındaki alüminyum ve iki çelik"
+  - "Çizimde üç sac, iki kolun uzantıları iletkinin merkezinde kesişecek biçimde hizalanır"
+
+derivation:
+  - title: Akmayan orta tabaka
+    latex: "\\varepsilon = \\frac{y}{R_k}, \\quad y_a = \\frac{\\sigma_{\\text{akma}}}{E}\\,R_k"
+    text: >-
+      y, kalınlığın ortasından uzaklıktır; uzama onunla orantılıdır. Ortaya yₐ'dan yakın lifler elastik kalır, uzaktakiler
+      akar. yₐ bölü t, x'in kendisidir.
+  - title: Kalıptaki moment
+    latex: "M = \\sigma_{\\text{akma}}\\,b\\left(\\frac{t^2}{4} - \\frac{y_a^2}{3}\\right)"
+    text: "b sacın genişliğidir. Akan lifler σ_akma taşır; ortadaki tabakada gerilme sıfırdan σ_akma'ya doğrusal çıkar."
+  - title: Yükün kalkması
+    latex: "\\frac{1}{R_k} - \\frac{1}{R_s} = \\frac{M}{E\\,I}, \\quad I = \\frac{b\\,t^3}{12}"
+    text: >-
+      Yük kalkarken sac elastiktir: eğrilik, momentin EI'ye bölümü kadar azalır. Moment sıfırlanır, gerilmeler
+      sıfırlanmaz: sacın içinde artık gerilme kalır.
+  - title: Yarıçapların oranı
+    latex: "\\frac{R_k}{R_s} = 1 - 3x + 4x^3"
+    text: "İki bağıntı birleşince genişlik düşer, geriye yalnızca x kalır."
+  - title: Yarıçaptan açıya
+    latex: "R_k\\,\\theta_k = R_s\\,\\theta_s"
+    text: "Kalınlığın ortasındaki çizginin boyu değişmez: yarıçap hangi oranda büyürse bükme açısı o oranda küçülür."
+
+# HAKEM: geniş sacın katkısı, ortadaki çizginin içe kayması ve "serbest bükme" adı bir şekil verme kitabıyla doğrulanmalı.
+breaks:
+  - condition: Metal pekleşiyorsa
+    why: >-
+      Akan lifler σ_akma'dan büyük gerilme taşır, elastik payları da büyür. Çekme deneyindeki eğrilerle hesaplanan geri
+      yaylanma bu modelinkinin en az 1,2, en çok 1,8 katıdır; üç sacın sırası değişmez.
+  - condition: Sac genişse
+    why: >-
+      Genişliği kalınlığının birçok katı olan sac yanlara doğru şekil değiştiremez. Akması da esnemesi de zorlaşır; geri
+      yaylanma birkaç yüzde büyür.
+  - condition: Yarıçap çok darsa
+    why: >-
+      Dış yüzün uzaması metalin dayanabildiğini aşarsa sac çatlar. Çatlamasa da incelir ve boyu değişmeyen çizgi ortadan içe
+      kayar; bağıntı yaklaşıklığını yitirir.
+  - condition: Sac kalıba oturmuyorsa
+    why: >-
+      Serbest bükmede sac kalıba yalnızca üç yerden değer. Yarıçapını kalıbın köşesi değil, zımbanın ne kadar indiği
+      belirler.
+
+# HAKEM: alüminyum kaput kalıbının düzeltilmesi, sıcak basılan çeliğin az geri yaylanması ve nikel-titanyumun faz dönüşümüyle
+# geri dönmesi bir imalat ya da malzeme kaynağıyla doğrulanmalı.
+applications:
+  - id: kaput
+    title: Alüminyum motor kaputu
+    verdict: genuine
+    preset: celige-gore
+    description: >-
+      Çeliğe göre düzeltilmiş kalıptan çıkan alüminyum kaput fazla açılır, yerine oturmaz. Kalıbın yüzeyi bu yüzden malzemeye
+      göre yeniden hesaplanır ve parçanın çizimindeki biçimden bilerek farklı işlenir.
+  - id: tel
+    title: Elle bükülen tel
+    verdict: genuine
+    description: >-
+      Telden 90°'lik köşe yapan, teli biraz fazla büküp bırakır: kalıpsız fazla bükmedir. Aynı yarıçapta ince tel kalın telden
+      daha çok geri gelir.
+  - id: sicak
+    title: Akkorken basılan otomobil direği
+    verdict: partial
+    description: >-
+      Yüksek dayanımlı çelik akkorken kalıba basılır, kalıbın içinde soğutulur. Sıcakken akma dayanımı düşüktür, geri yaylanma
+      çok azalır. Ama soğurken metalin iç yapısı da değişir; bu model onu içermez.
+  - id: gozluk
+    title: Eski biçimine dönen gözlük çerçevesi
+    verdict: misattributed
+    description: >-
+      Nikel-titanyum çerçeve, çeliği kalıcı olarak bükecek kadar eğilse de eski biçimine gelir. Geri dönen σ_akma/E kadarlık
+      elastik pay değildir: metalin kristal yapısı yük altında değişir, yük kalkınca eski hâline döner.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - die-angle-is-part-angle
+  - sharper-bend-springs-back-more
+  - stiffer-springs-back-more
+
+worked:
+  title: "Çözümlü örnek: iç açısı verilmiş parça"
+  intro: >-
+    1 mm kalınlığında bakır alaşımı sac 25 mm yarıçaplı kalıpta bükülecek. Çizimde kolların arasındaki iç açı 120°. E = 110
+    GPa, σ_akma = 220 MPa. Kalıbın bükme açısı kaç derece olmalı?
+  steps:
+    - title: İç açıdan bükme açısına
+      text: "Kol düz durumdan 180° − 120° = 60° dönmüştür. Hesap bu açıyla yapılır."
+    - title: Elastik pay
+      latex: "\\frac{\\sigma_{\\text{akma}}}{E} = \\frac{220\\ \\text{MPa}}{110\\,000\\ \\text{MPa}} = 0{,}002"
+      text: "Akmanın başladığı birim uzamadır: %0,20."
+    - title: Geri dönen bölüm
+      latex: "3 \\cdot 0{,}002 \\cdot \\frac{25\\ \\text{mm}}{1\\ \\text{mm}} = 0{,}15"
+      text: "Kalıptaki açının %15'i geri döner, %85'i kalır."
+    - title: Kalıbın açısı
+      latex: "\\theta_k = \\frac{60^\\circ}{0{,}85} \\approx 70{,}6^\\circ"
+      text: "İstenen bükme açısı, kalan bölüme bölünür."
+    - title: Kestirme neden yetmez?
+      text: >-
+        60°'lik kalıptan sac 9° geri gelir. Kalıbı 69° yapmak yetmez: 58,7° çıkar, çünkü eklenen açının da %15'i geri döner.
+  faded:
+    title: Sıra sende
+    prompt: >-
+      2 mm kalınlığında alüminyum sac (E = 70 GPa, σ_akma = 280 MPa), yarıçapı 20 mm ve bükme açısı 90° olan kalıpta bükülüyor.
+      Yük kalkınca sacın bükme açısı kaç derece olur? Sacın 90° kalması için kalıbın açısı kaç derece olmalı?
+    given: { release: 100, radius: 20, die: 90 }
+    fields:
+      - id: aci
+        label: Yük kalkınca bükme açısı
+        unit: "°"
+        quantity: aluminiumAngle
+        tolerance: 0.01
+        hint: "Elastik pay 0,004, Rₖ/t 10. Geri dönen bölümü bul, kalıbın açısının o kadarını çıkar."
+      - id: kalip
+        label: 90° için kalıbın açısı
+        unit: "°"
+        quantity: aluminiumDie
+        tolerance: 0.01
+        hint: "90°'yi kalan bölüme böl; ilk cevabındaki geri yaylanmayı eklemek yetmez."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel şekil verme bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+**Bükme açısı** (θ), sacın kolunun düz durumdan döndüğü açıdır; kolların arasındaki iç açı değildir. Şu an kalıbınki <Canli id="die" />, yüksek dayanımlı çeliğinki <Canli id="strongAngle" />.
+
+Bükülen sacın dış yüzü uzar, iç yüzü kısalır. Yüzler akar, kalıcı olarak şekil değiştirir. Ama akan lifte bile bir **elastik pay** vardır, yaklaşık σ_akma/E kadar. Yük kalkınca kalıcı bölüm kalır, elastik bölüm geri döner: bükme açısı küçülür, yarıçap büyür. Buna **geri yaylanma** denir.
+
+Geri dönen bölümü iki oran belirler:
+
+- **σ_akma/E:** akma dayanımı yükseldikçe ya da elastisite modülü (E) küçüldükçe elastik pay büyür.
+- **Rₖ/t:** kalıbın yarıçapı kalınlığa göre genişledikçe sac daha az zorlanır, uzamanın daha büyük bölümü elastik kalır.
+
+Çare, kalıbı baştan düzeltmektir: sac istenen açıdan fazla bükülür (**fazla bükme**), geri yaylanınca istenen açıya gelir. Her malzemenin ve yarıçapın kalıbı ayrıdır.

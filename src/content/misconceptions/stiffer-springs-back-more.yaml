@@ -1,0 +1,8 @@
+title: Rijit metal yay gibidir, daha çok geri gelir
+claim: >-
+  Rijit malzeme sert bir yaydır. Bükülünce daha çok direnir, bırakılınca da en çok o geri gelir.
+whyWrong: >-
+  Direnmek ile geri dönmek ayrı şeylerdir. Direnen gerilmedir; geri dönen, o gerilmenin yaptığı elastik uzamadır. Uzama
+  gerilme bölü E'dir: rijitlik bölmenin altında durur.
+correct: >-
+  Rijitliğe tek başına bakma, akma dayanımını ona böl: σ_akma/E'si büyük olan metal daha çok geri yaylanır.

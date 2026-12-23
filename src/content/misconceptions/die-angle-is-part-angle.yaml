@@ -1,0 +1,8 @@
+title: Kalıp kaç dereceyse parça da odur
+claim: >-
+  Sac kalıba tam oturuyorsa kalıbın biçimini alır; 90°'lik kalıptan 90°'lik parça çıkar.
+whyWrong: >-
+  Sac kalıpta yük altındadır. Kalıp açılınca uzamanın elastik bölümü geri döner ve kol açılır. Kalıp ne kadar düzgün
+  işlenmiş olursa olsun bu olur.
+correct: >-
+  Kalıbın açısını parçanın açısı diye okuma, ona götüren ayar diye oku. Kalıptan çıkan sacı ölç, kalıbı ona göre düzelt.

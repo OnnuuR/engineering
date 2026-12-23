@@ -1,0 +1,63 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Yük kalkınca sacın yalnızca elastik payı geri döner: bükme açısı küçülür, yarıçap büyür."
+  - id: s2
+    kind: scaling
+    text: "Geri dönen bölüm yaklaşık 3·(σ_akma/E)·(Rₖ/t)'dir: iki orandan biri iki katına çıkarsa o da yaklaşık iki katına çıkar."
+  - id: s3
+    kind: limit
+    text: "Sac istenen açıdan fazla bükülür. Geri yaylanma kadar eklemek yetmez: eklenen açının bir bölümü de geri döner."
+  - id: s4
+    kind: magnitude
+    text: "2 mm'lik sac 30 mm yarıçapla bükülünce, açısının malzemeye göre %6 ile %18 arasında bir bölümü geri döner."
+flashcards:
+  - id: f1
+    front: Geri yaylanma nedir?
+    back: "Kalıp açılınca sacın elastik payının geri dönmesidir: bükme açısı küçülür, bükme yarıçapı büyür."
+  - id: f2
+    front: Bükülen sacın geri dönen bölümü neye bağlıdır?
+    back: "Yaklaşık 3·(σ_akma/E)·(Rₖ/t)'ye. Akma dayanımı yüksek, elastisite modülü düşük, yarıçapı kalınlığına göre geniş sac daha çok geri yaylanır."
+  - id: f3
+    front: "Parçanın bükme açısı 90° olacak. Kalıbın açısı nasıl bulunur?"
+    back: "90°, geri dönmeyen bölüme bölünür: %12'si geri dönüyorsa 90° / 0,88 = 102,3°."
+  - id: f4
+    front: "Bükme açısı 60° olan sacın kolları arasındaki iç açı kaç derecedir?"
+    back: "120°: ikisinin toplamı 180°'dir. Geri yaylanma bükme açısını küçültür, iç açıyı büyütür."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      2 mm'lik çelik sac, 22 mm yarıçaplı kalıpta bükülüyor. Kalıptan çıkınca bükme açısının 60° olması isteniyor. Hangi
+      kalıbı seçersin?
+    options:
+      - { id: a, label: "57°'lik kalıbı" }
+      - { id: b, label: "60°'lik kalıbı" }
+      - { id: c, label: "63°'lik kalıbı" }
+    correct: c
+    misconception: die-angle-is-part-angle
+    explanation: "Kalıp açılınca bükme açısı küçülür; kalıp istenen açıdan büyük olmalıdır. 60°'lik kalıptan yaklaşık 57° çıkardı."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bakır alaşımının elastisite modülü 110 GPa, akma dayanımı 220 MPa; bir çeliğinki 200 GPa ve 400 MPa. Aynı kalınlıkta
+      iki sac aynı kalıpta bükülüyor. Hangisi daha çok geri yaylanır?
+    options:
+      - { id: a, label: "Çelik sac" }
+      - { id: b, label: "İkisi aynı kadar" }
+      - { id: c, label: "Bakır alaşımı sac" }
+    correct: b
+    misconception: stiffer-springs-back-more
+    explanation: "E tek başına belirlemez: σ_akma/E ikisinde de 0,002'dir. Kalınlık ve yarıçap da aynı olduğundan geri dönen bölüm eşittir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Aynı çelikten 1 mm ve 2 mm kalınlıkta iki sac, aynı yarıçapla 90° bükülüyor. Hangisi daha çok geri yaylanır?
+    options:
+      - { id: a, label: "1 mm'lik sac" }
+      - { id: b, label: "2 mm'lik sac" }
+      - { id: c, label: "Fark etmez" }
+    correct: a
+    misconception: sharper-bend-springs-back-more
+    explanation: "İnce sac aynı yarıçapta daha az zorlanır: Rₖ/t iki katıdır, uzamanın daha büyük bölümü elastik kalır. Geri yaylanması yaklaşık iki katıdır."
+selfExplainPrompt: Kalıp açılınca sac neden biraz geri açılır da bütünüyle düzleşmez? Kendi kelimelerinle yaz.

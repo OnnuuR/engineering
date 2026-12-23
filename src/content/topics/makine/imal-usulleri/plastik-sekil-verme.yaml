@@ -1,0 +1,11 @@
+canonical_id: me.manufacturing.metal-forming
+course: makine/imal-usulleri
+title: Plastik Şekil Verme
+title_en: Metal Forming
+summary: Metali akıtarak biçimlendirme; bükme, geri yaylanma ve kalıbın ona göre düzeltilmesi.
+order: 2
+concepts:
+  - canonical_id: me.manufacturing.metal-forming.springback
+    title: Geri Yaylanma
+    title_en: Springback
+    tier: A

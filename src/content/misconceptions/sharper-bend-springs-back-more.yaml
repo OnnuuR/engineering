@@ -1,0 +1,9 @@
+title: Keskin bükülen sac daha çok geri açılır
+claim: >-
+  Dar yarıçap sacı daha çok zorlar; daha çok zorlanan sac bırakılınca daha çok geri gelir.
+whyWrong: >-
+  Zorlama arttıkça büyüyen, kalıcı uzamadır. Elastik pay akma dayanımıyla sınırlıdır: keskin bükümde toplam uzamanın
+  küçük bir parçası olur.
+correct: >-
+  Aynı sac aynı kalıp açısında, yarıçap daraldıkça daha az, genişledikçe daha çok geri yaylanır. Çok geniş bir yarıçapla
+  hafifçe eğilen sac hiç akmaz ve bütünüyle düzleşir.
