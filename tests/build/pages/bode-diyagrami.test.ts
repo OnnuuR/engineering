@@ -172,6 +172,11 @@ describe('Bode Diyagramı', () => {
       // 20 dB'lik inişin yanında genliğe ne olduğu yazmaz.
       for (const sentence of sentencesOf(text)) if (/\d0 dB/u.test(sentence)) expect(sentence).not.toMatch(/oran|küçül|katı/iu);
     }
+    // Quiz de kapının altında açık durur: −20 dB'yi anan sorunun metni ve seçenekleri onun hangi oran olduğunu yazmaz.
+    for (const item of concept.cards.quiz) {
+      const asked = squash([item.prompt, ...(item.type === 'choice' ? item.options.map((option) => option.label) : [])].join(' '));
+      if (/−(?:20|40) dB/u.test(asked)) expect(asked, item.id).not.toMatch(/onda bir|yüzde bir|1\/10|10 katı/iu);
+    }
     expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['phase']);
     const gated = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(gated).toEqual(['db-is-a-plain-number']);
@@ -242,12 +247,12 @@ describe('Bode Diyagramı', () => {
     expect(q2.right).toBe('3 kPa');
     expect(q2.why).toBe("Frekans köşenin bir dekat üstündedir: eğri −20 dB'de, genlik onda birdedir. Köşe dalgayı kesmez, yokuşu başlatır.");
     expect(decibels(amplitudeRatio(5, { corner: 0.5, stages: 1 }))).toBeCloseTo(-20, 1);
-    // q3: iki direnç, 9R ile R: oran R/(9R + R) = 1/10 ve faz 0
-    expect(q3.ask).toContain('her frekansta −20 dB ve 0° faz veriyor');
-    expect(decibels(1 / (9 + 1))).toBeCloseTo(-20, 12);
-    expect(q3.labels).toEqual(['Onda bir genlikte, girişe zıt', 'Onda bir genlikte, girişle birlikte', 'Aynı genlikte, girişe zıt']);
-    expect(q3.right).toBe('Onda bir genlikte, girişle birlikte');
-    expect(q3.why).toBe('Eksi dB yön değil küçüklük bildirir: −20 dB onda birdir. Yönü faz söyler: 0° iken ikisi birlikte yükselir, birlikte alçalır.');
+    // q3: iki eşit direnç: oran R/(R + R) = 1/2 ve faz 0
+    expect(q3.ask).toContain('İki eşit dirençli bir gerilim bölücü her frekansta −6 dB ve 0° faz veriyor.');
+    expect(comma(decibels(1 / (1 + 1)), 0)).toBe('-6');
+    expect(q3.labels).toEqual(['Yarı genlikte, girişe zıt', 'Yarı genlikte, girişle birlikte', 'Aynı genlikte, girişe zıt']);
+    expect(q3.right).toBe('Yarı genlikte, girişle birlikte');
+    expect(q3.why).toBe('Eksi dB yön değil küçüklük bildirir: −6 dB yaklaşık yarısıdır. Yönü faz söyler: 0° iken ikisi birlikte yükselir, birlikte alçalır.');
     expect(quiz.map((item) => item.correct)).toEqual(['c', 'a', 'b']);
     for (const item of quiz) for (const text of [...body, ...concept.cards.sticky.map((entry) => entry.text)]) expect(squash(text), item.id).not.toContain(item.right);
     expect(quiz.map((item) => item.misconception?.id).sort()).toEqual(concept.data.misconceptions.map((entry) => entry.id).sort());

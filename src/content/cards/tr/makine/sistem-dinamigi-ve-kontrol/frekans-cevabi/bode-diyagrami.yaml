@@ -49,12 +49,14 @@ quiz:
   - id: q3
     type: choice
     prompt: >-
-      İki dirençli bir gerilim bölücü her frekansta −20 dB ve 0° faz veriyor. Girişine sinüs verilince çıkışı nasıl olur?
+      İki eşit dirençli bir gerilim bölücü her frekansta −6 dB ve 0° faz veriyor. Girişine sinüs verilince çıkışı nasıl
+      olur?
+    # Quiz kilitli kapının altında da okunur: −20 dB'nin hangi oran olduğu seçeneklerde yazmaz.
     options:
-      - { id: a, label: "Onda bir genlikte, girişe zıt" }
-      - { id: b, label: "Onda bir genlikte, girişle birlikte" }
+      - { id: a, label: "Yarı genlikte, girişe zıt" }
+      - { id: b, label: "Yarı genlikte, girişle birlikte" }
       - { id: c, label: "Aynı genlikte, girişe zıt" }
     correct: b
     misconception: negative-db-means-inverted
-    explanation: "Eksi dB yön değil küçüklük bildirir: −20 dB onda birdir. Yönü faz söyler: 0° iken ikisi birlikte yükselir, birlikte alçalır."
+    explanation: "Eksi dB yön değil küçüklük bildirir: −6 dB yaklaşık yarısıdır. Yönü faz söyler: 0° iken ikisi birlikte yükselir, birlikte alçalır."
 selfExplainPrompt: Komşudan neden en çok bas duyulur? Köşeyi ve yokuşu kullanarak yaz.

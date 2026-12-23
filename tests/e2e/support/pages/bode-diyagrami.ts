@@ -30,9 +30,9 @@ export const BODE: ConceptFixture = {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: '100\u00a0katı', exact: true }).click();
       await quiz.getByRole('button', { name: '3\u202fkPa', exact: true }).click();
-      await quiz.getByRole('button', { name: 'Onda bir genlikte, girişle birlikte', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Yarı genlikte, girişle birlikte', exact: true }).click();
     },
-    wrong: [/^3\skatı$/, /^0\skPa$/, 'Onda bir genlikte, girişe zıt'],
+    wrong: [/^3\skatı$/, /^0\skPa$/, 'Yarı genlikte, girişe zıt'],
   },
   flashcards: 4,
   fadedFields: 3,
