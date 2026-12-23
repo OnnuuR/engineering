@@ -83,7 +83,7 @@
 
     <SimToolbar sim={instantcenterSim} {locked} {status} motion={toggle}>
       {#snippet hint()}
-        Kaydırıcıları oynat, net kalan yeri izle.
+        Kaydırıcıları oynat, tel uçlarının izini izle.
       {/snippet}
     </SimToolbar>
 

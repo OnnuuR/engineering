@@ -8,12 +8,17 @@ import { WEIGHT, fixedLabels, pointLabels, type Label, type Tone } from './label
 import { speedTexts, statusLines } from './text';
 
 /**
- * Yerde duran makinenin tek karesi: yol net, teker pozun anlarında üst üste çizilir. Yavaş giden parça aynı yere
- * yığılır ve net görünür, hızlı giden parça yayılır ve solar. Üstüne C, hıza dik doğrular ve hız okları konur.
- * Kilitliyken teker tek bir anda, bulanıksız ve işaretsizdir.
+ * Yerde duran makinenin tek karesi: yol net, teker pozun anlarında üst üste çizilir. Aynı yere yığılan parça net
+ * görünür, yayılan parça solar. Kendi boyunca kayan tel hızlı gitse de yayılmaz: sürati uçların izi gösterir. Üstüne C,
+ * hıza dik doğrular ve hız okları konur. Kilitliyken teker tek bir anda, bulanıksız ve işaretsizdir.
  */
 export const LEGEND = [
-  { swatch: 'photo', text: tieUnits("Teller ve uçları: 1/50 s'lik pozda taradıkları yer (teker yarıçapı 0,50 m)") },
+  {
+    swatch: 'photo',
+    text: tieUnits(
+      "Teller ve uçları: 1/50 s'lik pozda taradıkları yer (teker yarıçapı 0,50 m). Kendi boyunca kayan tel hızlı gitse de net görünür; süratini ucunun izi gösterir",
+    ),
+  },
   { swatch: 'speed', text: 'Yere göre hız' },
   { swatch: 'profile', text: 'Kesikli: düşey çaptaki okların uçları' },
   { swatch: 'normal', text: 'Hıza dik doğru' },

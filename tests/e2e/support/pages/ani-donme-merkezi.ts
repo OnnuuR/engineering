@@ -58,7 +58,7 @@ export const ANI_DONME: ConceptFixture = {
   lede: { forbidden: ['üst', 'alt', 'tepe', 'yere', 'bulan', 'net ', 'hızlı', 'göbek'], asks: 'varsa nerededir?' },
   units: /\d\u202f(?:rad\/s|m\/s²?|mm|m|s)(?!\p{L})/u,
   legend: [
-    /^Teller ve uçları: 1\/50 s'lik pozda taradıkları yer \(teker yarıçapı 0,50 m\)$/,
+    /^Teller ve uçları: 1\/50 s'lik pozda taradıkları yer \(teker yarıçapı 0,50 m\)\. Kendi boyunca kayan tel hızlı gitse de net görünür; süratini ucunun izi gösterir$/,
     /^Yere göre hız$/,
     /^Kesikli: düşey çaptaki okların uçları$/,
     /^Hıza dik doğru$/,

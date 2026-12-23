@@ -149,6 +149,51 @@ describe('instantcenter fotoğrafı', () => {
     expect(Math.max(...small)).toBeGreaterThanOrEqual(30);
   });
 
+  it('net tel yavaş tel demek değildir: tel kendi boyunca kaydığı yerde, çapı GC olan çemberde yayılmaz; süratini ucunun izi söyler', () => {
+    /** Çizilen her tel: tepeden açısı, göbekten 0,04-0,50 m arasında santim santim yana yayılması ve ucunun izi [px] */
+    const fansOf = (width: number, patch: Patch) => {
+      const { frames, tracks, spokes, hub } = wheelIn(draw(layoutFor(width), patch).shapes);
+      return tracks.map(({ points }, i) => {
+        const [inner, tip] = frames[22]![i]!; // pozun ortası
+        const along = minus(tip, inner);
+        const spread = Array.from({ length: 47 }, (_, k) => {
+          const sides = frames.map((at) => {
+            const [a, b] = at[i]!;
+            return cross(along, minus([a[0] + (k / 46) * (b[0] - a[0]), a[1] + (k / 46) * (b[1] - a[1])], inner)) / size(along);
+          });
+          return Math.max(...sides) - Math.min(...sides);
+        });
+        const mean = spread.reduce((a, b) => a + b) / spread.length;
+        return { angle: Math.atan2(tip[0] - hub[0], hub[1] - tip[1]), spread, mean, trail: pathLength(points), thickness: spokes[0]!.lineWidth };
+      });
+    };
+    for (const width of [260, 330, 840]) {
+      let necks = 0;
+      for (const state of STATES.filter(({ omega }) => omega > 0)) {
+        for (const { angle, spread } of fansOf(width, state)) {
+          // Hızın tele dik bileşeni v·cos φ + ω·ρ'dur: çapı GC (boyu v/ω) olan çemberin üstünde sıfırdır.
+          const expected = (-state.v / state.omega) * Math.cos(angle);
+          if (expected < 0.05 || expected > 0.49) continue;
+          necks += 1;
+          const neck = 0.04 + 0.01 * spread.indexOf(Math.min(...spread));
+          expect(Math.abs(neck - expected), `${width} ${JSON.stringify(state)} ${angle}`).toBeLessThan(0.01);
+        }
+      }
+      expect(necks).toBeGreaterThan(30);
+      // Kilitli teker: yalnızca iki yatay tel kalınlığından az yayılır; uçlarının izi öbürlerininki kadar uzundur.
+      const locked = fansOf(width, { omega: 0 });
+      const sharp = locked.filter(({ spread, thickness }) => Math.max(...spread) < thickness);
+      expect(sharp.map(({ angle }) => Math.round((angle * 180) / Math.PI)).sort((a, b) => a - b), `${width}`).toEqual([-85, 95]);
+      expect(Math.min(...sharp.map(({ trail }) => trail))).toBeCloseTo(Math.max(...locked.map(({ trail }) => trail)), 6);
+      // Frende kayma: en net telin ucu, en yavaş ucun neredeyse iki katı yol alır; en yavaş uç değme noktasının yanındadır.
+      const skid = fansOf(width, { omega: 5 });
+      const [sharpest, slowest] = [skid.reduce((a, b) => (b.mean < a.mean ? b : a)), skid.reduce((a, b) => (b.trail < a.trail ? b : a))];
+      expect(Math.round((Math.abs(slowest.angle) * 180) / Math.PI), `${width}`).toBe(175);
+      expect(sharpest.trail / slowest.trail, `${width}`).toBeGreaterThan(1.9);
+      expect(slowest.mean / sharpest.mean, `${width}`).toBeGreaterThan(4);
+    }
+  });
+
   it('hız okları kendi noktalarından çıkar, yönleri ve boyları yere göre hızdır: 10 m/s tekerin yarıçapı kadar', () => {
     for (const width of WIDTHS) {
       const l = layoutFor(width);
@@ -436,7 +481,7 @@ describe('instantcenter metinleri', () => {
 
   it('lejant sabitleri ve çizimin renklerini söyler', () => {
     expect(LEGEND.map(({ swatch, text }) => [swatch, squash(text)])).toEqual([
-      ['photo', "Teller ve uçları: 1/50 s'lik pozda taradıkları yer (teker yarıçapı 0,50 m)"],
+      ['photo', "Teller ve uçları: 1/50 s'lik pozda taradıkları yer (teker yarıçapı 0,50 m). Kendi boyunca kayan tel hızlı gitse de net görünür; süratini ucunun izi gösterir"],
       ['speed', 'Yere göre hız'],
       ['profile', 'Kesikli: düşey çaptaki okların uçları'],
       ['normal', 'Hıza dik doğru'],

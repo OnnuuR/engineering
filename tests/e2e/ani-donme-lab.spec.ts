@@ -142,6 +142,8 @@ test('kilitli kapıda bulanıklık, C, ok ve değer yok; kapıdan sonra durağan
   expect(new Set(await tableOf(page))).toEqual(new Set(['—']));
   await expect(canvas(page)).toHaveAttribute('aria-label', /tahminden sonra görünür\.$/);
   await expect(page.locator('.toolbar').getByRole('button', { name: HIDE, includeHidden: true })).toHaveCount(0);
+  // Yönerge netliğe değil, boyu sürati söyleyen izlere baktırır: hızlı giden tel de net görünebilir (birim testi).
+  await expect(page.locator('.toolbar p')).toHaveText('Kaydırıcıları oynat, tel uçlarının izini izle.');
 
   await predictOn(page, ANI_DONME);
   await canvas(page).scrollIntoViewIfNeeded();
