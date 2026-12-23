@@ -266,11 +266,13 @@ describe('Perdövites ve kritik hücum açısı', () => {
       ['Perdövites hızı', "\\tfrac{1}{2}\\rho V^2 c\\,c_l = W' \\;\\Rightarrow\\; V = \\sqrt{\\frac{2W'}{\\rho\\,c\\,c_l}}"],
       ['Dönüş', "L'\\cos\\varphi = W' \\;\\Rightarrow\\; L' = nW', \\quad n = \\frac{1}{\\cos\\varphi}"],
     ]);
-    const [, separated, speed, turn] = concept.data.derivation.map(({ text }) => squash(text)) as [string, string, string, string];
+    const [attached, separated, speed, turn] = concept.data.derivation.map(({ text }) => squash(text)) as [string, string, string, string];
+    // 2πα yalnızca simetrik kanatta doğrudur: kamburlu kanat sıfır açıda da taşır.
+    expect(attached).toBe('Simetrik ince kanat sonucu: akış firar kenarına dek yapışıkken taşıma katsayısı küçük açılarda açıyla (radyan) orantılıdır.');
     expect(separated).toBe(`Kirchhoff'un levha çözümü, ayrılma noktasının ardındaki basıncı serbest akımın basıncına eşit sayar. Nokta firar kenarındayken çarpan 1'dir; veterin ${comma(point(15), 2)}'indeyken (15°) ${comma(factor(15), 2)}'e, ${comma(point(18), 2)}'sindeyken (18°) ${comma(factor(18), 2)}'e iner.`);
     expect(speed).toBe(`Düz uçuşta taşıma ağırlığa eşittir. Gereken hız, taşıma katsayısı en büyükken en küçüktür: kritik açıda ${comma(STALL_SPEED, 1)} m/s.`);
     expect(turn).toBe(`Yatan kanatta ağırlığı taşımanın yalnızca düşey bileşeni karşılar. 60° yatışta n = 2'dir: perdövites hızı ${comma(STALL_SPEED, 1)} m/s'den ${comma(STALL_SPEED * Math.SQRT2, 1)} m/s'ye çıkar.`);
-    expect(squash(concept.data.formulas[1]!.note!)).toBe("Kirchhoff bağıntısı; α radyandır. Akış firar kenarına dek yapışıksa parantezin değeri 1'dir. Ayrılma noktası buruna yaklaştıkça küçülür.");
+    expect(squash(concept.data.formulas[1]!.note!)).toBe("Simetrik kanatta Kirchhoff bağıntısı; α radyandır. Akış firar kenarına dek yapışıksa parantezin değeri 1'dir. Ayrılma noktası buruna yaklaştıkça küçülür.");
     expect(squash(concept.data.formulas[2]!.note!)).toBe('φ yatış açısı, n yük katsayısıdır (taşımanın ağırlığa oranı). İrtifanın korunduğu düzgün dönüş içindir.');
   });
 
@@ -279,8 +281,10 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect(assumptions[0]).toBe('Akış iki boyutlu, durağan ve sıkıştırılamaz; ρ = 1,2 kg/m³, veter 1 m, ağırlık açıklığın metresi başına 1000 N');
     expect([solve(shown).weight, solve(shown).lift / (solve(shown).cl * 0.5 * 1.2 * 38 ** 2)]).toEqual([1000, expect.closeTo(1, 9)]);
     expect(assumptions[1]).toContain('bağımsızlığı varsayımdır, sonuç değil');
-    // Kanat sayfasının ideal kanadı 4°'de 258 N/m verir: 258/540 = 0,478
-    expect(assumptions[3]).toBe(`Kanadın kalınlığının taşımaya katkısı yoktur: 4°'de taşıma katsayısı ${comma(coefficient(4), 2)}, Kanat sayfasının ideal kanadında ${comma(258 / 540, 2)}'dir`);
+    // Kanat sayfasının simetrik kanadı 4°'de 258 N/m verir: 258/540 = 0,478. Açılıştaki kamburlu kanadı 0°'de 0,48, 4°'de 0,96 okur.
+    expect(assumptions[3]).toBe(`Kanat simetriktir: hücum açısı sıfırken taşımaz. Kalınlığının taşımaya katkısı yoktur: 4°'de taşıma katsayısı ${comma(coefficient(4), 2)}, Kanat sayfasının simetrik kanadında ${comma(258 / 540, 2)}'dir`);
+    expect(states.filter((p) => (solve(p).lift === 0) !== (p.alpha === 0))).toEqual([]);
+    expect((['symmetric', 'cambered'] as const).map((wing) => [0, 4].map((alpha) => comma(attachedLift(wing, alpha), 2)))).toEqual([['0,00', '0,48'], ['0,48', '0,96']]);
     const why = (condition: string) => squash(concept.data.breaks.find((entry) => entry.condition === condition)!.why);
     expect([30 / 1.5e-5 / 1e6, 50 / 1.5e-5 / 1e6].map((re) => comma(re, 1))).toEqual(['2,0', '3,3']);
     expect(why('Küçük ve yavaş kanat')).toBe('Burada Reynolds sayısı 2,0 ile 3,3 milyon arasındadır. Maket uçakta ya da kuşta çok daha küçüktür: akış daha küçük açıda kopar, en büyük taşıma katsayısı da azalır.');

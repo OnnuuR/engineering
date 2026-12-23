@@ -25,4 +25,4 @@ Perdövites ve Kritik Hücum Açısı sayfasının simülasyonu (2026-12-23): ü
 
 **Kilit.** Kapı kapalıyken açılıştaki kanat ve iplikler çizilir (sorunun verisi budur); taşıma oku, eğri, nokta ve kritik açı çizilmez, okumalar "—" yazar.
 
-**Bilinen sınırlar.** Çırpınma ve kopuk bölgenin biçimi şemadır. Ok her açıda çeyrek veterde durur; kopmuş akışta kuvvetin yeri geriye kayar, model bunu hesaplamaz. Sürükleme, dinamik perdövites, histerezis, burundan kopan ince kanat ve Reynolds sayısının etkisi yoktur. Kanadın kalınlığı taşımaya katılmaz: 4°'de c_l 0,44'tür, `airfoil` 0,48 verir.
+**Bilinen sınırlar.** Çırpınma ve kopuk bölgenin biçimi şemadır. Ok her açıda çeyrek veterde durur; kopmuş akışta kuvvetin yeri geriye kayar, model bunu hesaplamaz. Sürükleme, dinamik perdövites, histerezis, burundan kopan ince kanat ve Reynolds sayısının etkisi yoktur. Kanadın kalınlığı taşımaya katılmaz: 4°'de c_l 0,44'tür, `airfoil`un simetrik kanadı 0,48 verir.

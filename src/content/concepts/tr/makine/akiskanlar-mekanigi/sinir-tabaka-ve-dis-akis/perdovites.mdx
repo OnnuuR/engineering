@@ -98,7 +98,7 @@ formulas:
     label: Ayrılan akışın taşıması
     latex: "c_l = 2\\pi\\alpha\\left(\\frac{1+\\sqrt{x_a/c}}{2}\\right)^{2}"
     depth: true
-    note: "Kirchhoff bağıntısı; α radyandır. Akış firar kenarına dek yapışıksa parantezin değeri 1'dir. Ayrılma noktası buruna yaklaştıkça küçülür."
+    note: "Simetrik kanatta Kirchhoff bağıntısı; α radyandır. Akış firar kenarına dek yapışıksa parantezin değeri 1'dir. Ayrılma noktası buruna yaklaştıkça küçülür."
   - id: donus
     label: Dönüşte perdövites hızı
     latex: "n = \\frac{1}{\\cos\\varphi}, \\qquad V_{s,\\varphi} = V_s\\sqrt{n}"
@@ -109,7 +109,7 @@ assumptions:
   - "Akış iki boyutlu, durağan ve sıkıştırılamaz; ρ = 1,2 kg/m³, veter 1 m, ağırlık açıklığın metresi başına 1000 N"
   - "Ayrılma noktasını yalnızca hücum açısı belirler. Hızdan (Reynolds sayısından) bağımsızlığı varsayımdır, sonuç değil"
   - "Ayrılma noktasının açıyla değişimi temsilîdir, belirli bir kanadın ölçümü değildir"
-  - "Kanadın kalınlığının taşımaya katkısı yoktur: 4°'de taşıma katsayısı 0,44, Kanat sayfasının ideal kanadında 0,48'dir"
+  - "Kanat simetriktir: hücum açısı sıfırken taşımaz. Kalınlığının taşımaya katkısı yoktur: 4°'de taşıma katsayısı 0,44, Kanat sayfasının simetrik kanadında 0,48'dir"
   - "İpliklerin çırpınması ve kopuk bölgenin biçimi şematiktir; taşıma oku her açıda çeyrek veterde çizilir"
   - "Sürükleme hesaplanmaz; kritik açıdan sonra hızla büyür"
 
@@ -117,7 +117,8 @@ derivation:
   - title: Yapışık akış
     latex: "c_l = 2\\pi\\alpha"
     text: >-
-      İnce kanat sonucu: akış firar kenarına dek yapışıkken taşıma katsayısı küçük açılarda açıyla (radyan) orantılıdır.
+      Simetrik ince kanat sonucu: akış firar kenarına dek yapışıkken taşıma katsayısı küçük açılarda açıyla (radyan)
+      orantılıdır.
   - title: Ayrılan akış
     latex: "c_l = 2\\pi\\alpha\\left(\\frac{1+\\sqrt{x_a/c}}{2}\\right)^{2}"
     text: >-
