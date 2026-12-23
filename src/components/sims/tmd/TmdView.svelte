@@ -7,7 +7,7 @@
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
-  import { AT_REST, SCREEN_NATURAL, STILL_ANGLE, computeLayout, curveOf, momentAt, type Layout } from './geometry';
+  import { AT_REST, STILL_ANGLE, advance, computeLayout, curveOf, momentAt, type Layout } from './geometry';
   import { sceneLabels } from './labels';
   import { drawScene, type SceneFrame } from './renderer';
   import { LEGEND, readoutRows, sceneTexts, stageLabel, summaryText } from './text';
@@ -77,7 +77,7 @@
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       if (!layout || !theme || !visible || document.hidden) return;
-      if (animate) angle = (angle + params.r * SCREEN_NATURAL * dt) % (2 * Math.PI);
+      if (animate) angle = advance(angle, params.r, dt);
       if (animate || dirty) {
         const dpr = canvasPixelRatio();
         const w = Math.round(layout.width * dpr);

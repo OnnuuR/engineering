@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARROW_REACH, AT_REST, MAX_TOWER, RATIO_AXIS, STILL_ANGLE, computeLayout, curveOf, momentAt, type Layout, type Moment,
+  ARROW_REACH, AT_REST, MAX_TOWER, RATIO_AXIS, STILL_ANGLE, advance, computeLayout, curveOf, momentAt, type Layout, type Moment,
 } from '@/components/sims/tmd/geometry';
 import { labelBox, sceneLabels } from '@/components/sims/tmd/labels';
 import { drawScene } from '@/components/sims/tmd/renderer';
@@ -157,6 +157,24 @@ describe('sönümleyicili kulenin sahnesi', () => {
     };
     expect([direction(PINK), direction(ORANGE)]).toEqual([1, -1]);
     expect(midX(blockOf(still)[0]!)).toBeLessThan(332 / 2 - 60);
+  });
+
+  it('zaman ileri akar: sağ uca önce rüzgâr oku, çeyrek tur sonra kule, bir çeyrek tur sonra blok varır; hız r ile orantılıdır', () => {
+    const [l, dt, turn] = [layoutFor(332), 0.01, 2];
+    let angle = STILL_ANGLE;
+    const seen = Array.from({ length: turn / dt }, () => {
+      angle = advance(angle, 1, dt);
+      const { shapes } = draw(l, at('free'), { angle });
+      const tip = headOf(shapes, PINK)[0]?.points[0]![0];
+      return [tip === undefined ? 0 : tip - axisAt(shapes, l.force.wind), midX(capOf(shapes)[0]!), midX(blockOf(shapes)[0]!)] as const;
+    });
+    const [wind, tower, block] = ([0, 1, 2] as const).map((i) => dt * seen.reduce((best, row, n) => (row[i] > seen[best]![i] ? n : best), 0)) as [number, number, number];
+    for (const wait of [tower - wind, block - tower].map((gap) => (gap + turn) % turn)) {
+      expect(wait).toBeGreaterThan(0.4);
+      expect(wait).toBeLessThan(0.6);
+    }
+    for (const r of RS) expect(advance(1, r, 0.1) - 1).toBeCloseTo((2 * Math.PI * r * 0.1) / turn, 9);
+    expect(advance(6.2, 1, 0.1)).toBeCloseTo(6.2 + 0.1 * Math.PI - 2 * Math.PI, 9);
   });
 
   it('bantlar tepenin ve bloğun gerçekten süpürdüğü aralıktır; çentik blok kilitliykenki uçtur', () => {

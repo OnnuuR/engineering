@@ -99,8 +99,10 @@ export function curveOf(l: Layout, state: Pick<TmdParams, 'link' | 'f'>): Pixel[
   });
 }
 
-/** Ekranda kulenin doğal açısal frekansı [rad/s]: iki saniyede bir tur. Rüzgâr r katı hızla döner. */
-export const SCREEN_NATURAL = Math.PI;
+/** Ekranda kulenin doğal açısal frekansı [rad/s]: iki saniyede bir tur */
+const SCREEN_NATURAL = Math.PI;
+/** Rüzgârın `dt` saniye sonraki açısı [rad]; r katı hızla ARTAR. Azalsaydı kule rüzgârın, blok kulenin önünde giderdi. */
+export const advance = (angle: number, r: number, dt: number): number => (angle + r * SCREEN_NATURAL * dt) % (2 * Math.PI);
 /** Durağan karenin (hareket azaltılmışken) rüzgâr açısı: rüzgâr sağa doğru, en büyüğünden biraz sonra */
 export const STILL_ANGLE = Math.PI / 6;
 
