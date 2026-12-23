@@ -1,0 +1,59 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "ζ < 1 ise sistem hedefi aşar, ζ küçüldükçe daha çok; ζ ≥ 1 ise aşım yoktur."
+  - id: s2
+    kind: magnitude
+    text: "ωₙ = 2 rad/s iken oturma süresi ζ = 0,2'de 9,8 s, 0,7'de 3,0 s, 1,5'te 5,3 s'dir."
+  - id: s3
+    kind: mechanism
+    text: "Az sönüm salındırır, çok sönüm süründürür: ikisi de oturmayı geciktirir."
+flashcards:
+  - id: f1
+    front: Sönüm oranı 0,3, 0,5 ve 0,7 iken aşım yaklaşık yüzde kaçtır?
+    back: "%37, %16 ve %5."
+  - id: f2
+    front: ζ aynı kalıp ωₙ iki katına çıkarsa aşıma ve oturma süresine ne olur?
+    back: "Aşım değişmez, oturma süresi yarıya iner."
+  - id: f3
+    front: Basamak cevabı hangi sönüm oranlarında hedefi hiç aşmaz?
+    back: "ζ ≥ 1 iken: kritik ve aşırı sönümlü sistemde."
+  - id: f4
+    front: ωₙ sabitken ζ 0,7'den 1,5'e çıkarsa oturma süresine ne olur? Neden?
+    back: "Uzar. Fren ağır basar, sistem hedefe sürünerek yaklaşır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir robot kolunda aşım %16, tepe zamanı 0,6 s. Yeni ayarda aşım yine %16, tepe zamanı 0,3 s. Ne değişti?
+    options:
+      - { id: a, label: "ωₙ iki katına çıktı, ζ aynı kaldı" }
+      - { id: b, label: "ωₙ de ζ de iki katına çıktı" }
+      - { id: c, label: "ζ yarıya indi, ωₙ aynı kaldı" }
+    correct: a
+    misconception: faster-overshoots-more
+    explanation: "Aşım aynıysa ζ de aynıdır: ζ büyüseydi aşım küçülür, küçülseydi büyürdü. Süreyi yarıya indiren ωₙ'dir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir teleskop yeni yıldıza dönerken hedefi aşmıyor, ama sürünüyor: ζ = 1,4. ωₙ sabitse daha çabuk oturması için
+      ζ ne yapılmalı?
+    options:
+      - { id: a, label: "1,8'e çıkarılmalı" }
+      - { id: b, label: "0,8'e indirilmeli" }
+      - { id: c, label: "0,1'e indirilmeli" }
+    correct: b
+    misconception: more-damping-settles-faster
+    explanation: "Fren zaten ağır basıyor: 1,8 daha da süründürür, 0,1 ise uzun süre salındırır. En çabuk 0,8 oturur; aşımı %2'nin altındadır."
+  - id: q3
+    type: choice
+    prompt: >-
+      3 m'de asılı duran drone'a "5 m'ye çık" deniyor. Aşım %16 ise en çok hangi yüksekliği görür?
+    options:
+      - { id: a, label: "5,16 m" }
+      - { id: b, label: "5,80 m" }
+      - { id: c, label: "5,32 m" }
+    correct: c
+    misconception: overshoot-is-share-of-level
+    explanation: "Aşım basamağın yüzdesidir. Basamak 5 − 3 = 2 m, onun %16'sı 0,32 m'dir: 5 + 0,32 = 5,32 m."
+selfExplainPrompt: Az sönüm de çok sönüm de oturmayı neden geciktirir? Kendi kelimelerinle yaz.

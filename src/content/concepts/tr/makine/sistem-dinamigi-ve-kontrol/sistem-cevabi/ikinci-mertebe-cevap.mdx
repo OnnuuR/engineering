@@ -1,0 +1,225 @@
+---
+canonical_id: me.control.response.second-order-step
+short_id: Dr2wZn6k
+title: "İkinci Mertebe Cevap ve Aşım"
+seo_title: "Aşım ve Sönüm Oranı (ζ): İkinci Mertebe Cevap"
+description: >-
+  Bir sistem hedefini neden aşar, ne zaman oturur? Drone ve gergin iple ikinci mertebe cevap: sönüm oranı ζ,
+  doğal açısal frekans ωₙ, etkileşimli grafik ve quiz.
+hook: >-
+  Drone'a "1 m yüksel" dedin. Önce fazla yükseliyor, sonra geri iniyor, birkaç kez salınıp duruyor. Ne kadar fazla
+  yükseleceğini ne belirler?
+topic: makine/sistem-dinamigi-ve-kontrol/sistem-cevabi
+tier: A
+level: 2
+requires:
+  - me.control.response.first-order-time-constant
+
+predict:
+  prompt: >-
+    Drone'a "1 m yüksel" diyorsun. 1,37 m'ye çıkıyor, yani hedefi %37 aşıyor. Kontrolcüyü yeniden ayarladın: hareketin
+    temposu (doğal açısal frekans, ωₙ) iki katına çıktı, sönüm oranı (ζ) değişmedi. Yeni aşım ne olur?
+  options:
+    - id: buyur
+      label: "Büyür: hedefe daha hızlı gelir"
+      misconception: faster-overshoots-more
+      feedback: >-
+        Hedefe gerçekten iki kat hızlı gelir, ama yarı sürede de durur. Tepe yine 1,37 m'dedir; oraya 3,29 s yerine
+        1,65 s'de varır.
+    - id: ayni
+      label: "Aynı kalır: yalnızca tempo artar"
+      correct: true
+      feedback: >-
+        Hedefe iki kat hızlı gelir, ama yarı sürede durur. Tepe yine 1,37 m'dedir; oraya 3,29 s yerine 1,65 s'de varır.
+        Ne kadar aşacağını ζ, ne kadar çabuk olacağını ωₙ söyler.
+    - id: kuculur
+      label: "Küçülür: hareket çabuk söner"
+      feedback: >-
+        Hareket gerçekten iki kat çabuk söner, ama drone hedefe de iki kat hızlı gelir. Tepe yine 1,37 m'dedir.
+
+sim:
+  component: secondorder
+  defaults: { omega: 1, zeta: 0.3 }
+  primary: [omega, zeta]
+  secondary: []
+  # Gösteri yalnızca ωₙ'yi büyütür: iz akordeon gibi sıkışır, tepe aynı yükseklikte kalır.
+  demo: { param: omega, to: 2, durationMs: 4000 }
+  presets:
+    # Üçü de aynı tempodadır; hiçbiri görev tamamlamaz: ωₙ 2,50'nin altındadır, çok sönümlü olan 5,3 s'de oturur.
+    - id: az-sonum
+      label: Az sönüm
+      description: "ωₙ = 2 rad/s, ζ = 0,2: aşım %53, oturma süresi 9,8 s."
+      values: { omega: 2, zeta: 0.2 }
+    - id: orta-sonum
+      label: Orta sönüm
+      description: "ωₙ = 2 rad/s, ζ = 0,7: aşım %5, oturma süresi 3,0 s."
+      values: { omega: 2, zeta: 0.7 }
+    - id: cok-sonum
+      label: Çok sönüm
+      description: "ωₙ = 2 rad/s, ζ = 1,5: aşım yok, oturma süresi 5,3 s."
+      values: { omega: 2, zeta: 1.5 }
+  challenges:
+    - id: ipe-degme
+      goal: "Drone'u hızlandır ama ipe değdirme: ωₙ en az 2,50 rad/s, en yüksek nokta 1,20 m'nin altında olsun."
+      short: "ωₙ ≥ 2,50 ve tepe < 1,20 m"
+      hint: "Önce ωₙ'yi büyüt ve tepenin yüksekliğine bak. Sonra aynı denemeyi ζ ile yap."
+      conditions:
+        - { quantity: omega, op: gte, value: 2.5 }
+        - { quantity: peak, op: lt, value: 1.2 }
+      success: >-
+        Tepeyi ipin altına ζ indirdi. ωₙ yalnızca süreleri kısalttı.
+      unlocks: terazi
+    - id: oturt
+      goal: "ζ en az 1,00 iken drone'u en geç 2,5 s'de oturt."
+      short: "ζ ≥ 1,00 ve oturma ≤ 2,5 s"
+      hint: "Önce ζ'yi 1,50'ye götür ve oturma süresine bak. Sonra geri gel ve ωₙ'yi büyüt."
+      # Oturma süresi bir ondalıkla yazılır: eşik "2,5 s" yazılan en büyük değerdir.
+      conditions:
+        - { quantity: zeta, op: gte, value: 1 }
+        - { quantity: settling, op: lt, value: 2.55 }
+      success: >-
+        Aşım ζ = 1'de biter. Daha büyük sönüm yalnızca geciktirir: ζ = 1,50 iken en büyük ωₙ ile bile 3,6 s sürer.
+      unlocks: firin
+
+formulas:
+  - id: denklem
+    label: İkinci mertebe sistem
+    latex: "\\ddot{y} + 2\\zeta\\omega_n\\dot{y} + \\omega_n^2 y = \\omega_n^2 r"
+    note: "y kalkış yerinden yükseklik, r istenen yükselme, ζ sönüm oranı, ωₙ doğal açısal frekanstır. Motorlar istenen itkiyi verebildikçe geçerlidir."
+  - id: asim
+    label: Aşım
+    latex: "\\frac{y_\\text{tepe} - r}{r} = e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}}"
+    note: "ζ < 1 iken geçerlidir. Formülde ωₙ yoktur: aşımı yalnızca ζ belirler. ζ = 0,3'te %37, 0,5'te %16, 0,7'de %5."
+    depth: true
+  - id: tepe-zamani
+    label: Tepe zamanı
+    latex: "t_p = \\frac{\\pi}{\\omega_d}, \\qquad \\omega_d = \\omega_n\\sqrt{1-\\zeta^2}"
+    note: "ωd sönümlü açısal frekanstır: az sönümlü sistem hedefin çevresinde bu frekansla salınır. ζ sabitken bütün süreler ωₙ ile ters orantılıdır."
+    depth: true
+  - id: oturma
+    label: Oturma süresi (kaba kural)
+    latex: "t_{\\%2} \\approx \\frac{4}{\\zeta\\,\\omega_n}"
+    note: "Yalnızca hafif sönümde iyi bir kestirimdir. ζ = 0,8'de gerçek süreden %33 uzun, ζ = 1,5'te %75 kısa çıkar. Simülasyon süreyi eğriden okur."
+    depth: true
+
+assumptions:
+  - "Tek kütle ve yalnızca düşey hareket; hava direnci ve rüzgâr yoktur"
+  - "Askıdaki itki ağırlığı taşır; motorlar istenen ek itkiyi gecikmeden verir ve sınırına dayanmaz"
+  - "Fren, drone'un ölçülen hızıyla orantılıdır"
+  - "İstenen yükseklik bir kez değişir, sonra sabit kalır; drone sonunda tam orada durur (kazanç 1)"
+  - "İp yalnızca işarettir; drone ona çarpmaz"
+
+derivation:
+  - title: Kuvvetler
+    latex: "m\\ddot{y} = K_p\\,(r - y) - K_d\\,\\dot{y}"
+    text: "Kp kalan farkın, Kd hızın kazancıdır. Askıdaki itki ağırlığı taşır; denklemde yalnızca ek itki vardır."
+  - title: Standart biçim
+    latex: "\\begin{gathered} \\ddot{y} + 2\\zeta\\omega_n\\dot{y} + \\omega_n^2 y = \\omega_n^2 r \\\\ \\omega_n = \\sqrt{\\frac{K_p}{m}}, \\quad \\zeta = \\frac{K_d}{2\\sqrt{K_p m}} \\end{gathered}"
+    text: "İki yan kütleye bölünür. Kp hem ωₙ'yi hem ζ'yi değiştirir: yalnız Kp büyürse ωₙ büyür, ζ küçülür."
+  - title: Az sönümlü çözüm
+    latex: "\\begin{aligned} y &= r\\left(1 - e^{-\\zeta\\omega_n t}\\,s\\right) \\\\ s &= \\cos\\omega_d t + \\frac{\\zeta\\omega_n}{\\omega_d}\\sin\\omega_d t \\end{aligned}"
+    text: "Başta yükseklik de hız da sıfırdır. Zaman yalnızca ωₙt çarpımıyla girer: ωₙ eğriyi yatayda sıkıştırır, biçimini ζ belirler."
+  - title: Tepe
+    latex: "\\begin{gathered} \\dot{y} = 0 \\;\\Rightarrow\\; t_p = \\frac{\\pi}{\\omega_d} \\\\ \\frac{y(t_p) - r}{r} = e^{-\\zeta\\omega_n\\pi/\\omega_d} \\end{gathered}"
+    text: "Hız, e^(−ζωₙt)·sin(ωd·t) ile orantılıdır; ilk kez yarım dönem sonra sıfırlanır. ωd yerine ωₙ√(1 − ζ²) yazınca üstte ωₙ sadeleşir."
+
+breaks:
+  - condition: Motorlar sınırına dayanınca
+    why: >-
+      Kalkışta istenen ivme ωₙ²r'dir: 1 m'lik basamakta ve 3 rad/s'de 9 m/s². Basamak büyür de motorlar bunu
+      veremezse drone daha geç hızlanır; süreler uzar ve aşım basamağın boyuna da bağlı olur.
+  - condition: Fren, hız yerine hatanın değişimine bakarsa
+    why: >-
+      Komut değiştiği an hata sıçrar ve drone'a fazladan bir itme gelir. Aşım, formülün verdiğinden büyük çıkar.
+  - condition: Araya başka bir gecikme girerse
+    why: >-
+      Motorun hızlanması ya da ölçüm gecikirse fren geç kalır ve aşım artar. Gecikme, hareketin temposuna göre çok
+      kısaysa ikinci mertebe model yine iyi bir yaklaşıklıktır.
+
+applications:
+  - id: terazi
+    title: Yaylı terazinin ibresi
+    verdict: genuine
+    preset: az-sonum
+    description: >-
+      Elmaları kefeye birden koyunca ibre gerçek değeri geçer, geri döner ve birkaç salınımdan sonra durur. Yay
+      hedefe iter, sürtünme frenler. Yük ağırlaştıkça tempo yavaşlar.
+  - id: firin
+    title: PID ile ısıtılan fırın
+    verdict: partial
+    see: me.control.feedback.pid-control
+    description: >-
+      Fırının sıcaklığı da hedefi aşıp salınarak oturabilir. I kapalıyken sistem ikinci mertebedendir; ζ ve ωₙ aynı işi
+      görür. I açılınca mertebe üçe çıkar ve aşım yalnızca ζ'den hesaplanamaz.
+  - id: top
+    title: Seken top
+    verdict: misattributed
+    description: >-
+      Tepeler her sekişte alçalır, ama topu bir hedefe iten kuvvet yoktur: havadayken yalnızca ağırlığı etkir, enerji
+      çarpma anlarında kaybolur. Sekişler gittikçe sıklaşır; burada ise salınımın temposu değişmez.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - more-damping-settles-faster
+  - overshoot-is-share-of-level
+  - faster-overshoots-more
+
+worked:
+  title: "Çözümlü örnek: kazançlardan aşıma"
+  intro: >-
+    Kütlesi 2 kg olan bir drone'un kontrolcüsü, hedefe kalan her metre için 4,5 N iter (Kp = 4,5 N/m) ve hızın her
+    1 m/s'si için 3 N frenler (Kd = 3 N·s/m).
+  steps:
+    - title: Doğal açısal frekans
+      latex: "\\omega_n = \\sqrt{K_p/m}"
+      text: "ωₙ = √(4,5 N/m ÷ 2 kg) = 1,50 rad/s"
+    - title: Sönüm oranı
+      latex: "\\zeta = \\frac{K_d}{2\\sqrt{K_p m}}"
+      text: "2√(4,5 N/m × 2 kg) = 6 N·s/m, ζ = 3/6 = 0,50"
+    - title: Aşım ve tepe zamanı
+      text: "√(1 − 0,50²) = 0,87. Aşım e^(−3,14 × 0,50/0,87) = 0,16, yani %16. Tepe zamanı 3,14/(1,50 × 0,87) = 2,4 s."
+    - title: Yalnız Kp iki katına çıkarsa
+      text: "Kp = 9 N/m olur: ωₙ = √(9/2) = 2,12 rad/s, ζ = 3/(2√(9 × 2)) = 0,35. Drone çabuklaşır, aşım da %31'e çıkar. Aşımı büyüten hız değil, küçülen ζ'dir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Sönüm oranı 0,60, doğal açısal frekansı 2,50 rad/s olan bir drone'a "1 m yüksel" deniyor. Tepe zamanını ve aşımı
+      bul.
+    given: { omega: 2.5, zeta: 0.6 }
+    fields:
+      - id: tepe
+        label: Tepe zamanı
+        unit: "s"
+        quantity: peakTime
+        hint: "√(1 − 0,60²) = 0,80 ve ωd = 2,50 × 0,80 rad/s. Tepe zamanı π/ωd'dir."
+      - id: asim
+        label: Aşım
+        unit: "%"
+        quantity: overshoot
+        # Tablo tam sayı yazar (%9); kabul payı modelin değeri olan 9,48'i de tablonun yazdığını da içerir.
+        tolerance: 0.06
+        hint: "Üs −π × 0,60/0,80'dir. Çıkan sayıyı 100 ile çarp."
+
+# HAKEM: Kaynak yazılırken açılamadı ve okunmadı; dersin öbür sayfalarındaki kitabın yalnızca adı verildi. İkinci
+# mertebe sistemlerin geçici cevabı bölümüyle karşılaştırılmalı.
+# HAKEM: "aşım" (üst aşma, maksimum aşım), "tepe zamanı" (doruk zamanı), "oturma süresi" (yerleşme zamanı), "sönüm
+# oranı" (sönümleme oranı), "sönümlü açısal frekans" ve "az / kritik / aşırı sönümlü" adları bir Türkçe kontrol
+# kitabıyla doğrulanmalı. "Sönüm oranı" ve "doğal açısal frekans" Rezonans sayfasındaki adlardır.
+# HAKEM: "drone" yazımı (TDK: "dron") site geneli için kararlaştırılmalı.
+# HAKEM: Drone'un kütlesi ve kazançları varsayılan yuvarlak değerlerdir. Gerçek kontrolcü bu bağıntıyı iç içe
+# döngülerle kurar; tek döngülü modelin yeterliliği alan uzmanınca onaylanmalı.
+sources:
+  - title: "Ogata, K. Modern Control Engineering."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Drone komutu alınca birden 1 m yukarıda olamaz: kütlesi vardır, önce hızlanması, sonra durması gerekir. Kontrolcü onu hedefe kalan farkla orantılı iter, hızıyla orantılı frenler. İtmenin hızı değil ivmeyi belirlediği böyle sisteme **ikinci mertebe sistem**, ani ve kalıcı bir komuta verdiği cevaba **basamak cevabı** denir.
+
+Frenin payını **sönüm oranı** (ζ) söyler. ζ < 1 ise sistem **az sönümlüdür**: drone hedefi geçer, sonra geri döner. Hedefin üstüne çıktığı en büyük miktara, basamağın yüzdesi olarak, **aşım** denir; tepeye vardığı an **tepe zamanıdır**. ζ = 1 (**kritik sönümlü**) ve ζ > 1 (**aşırı sönümlü**) iken aşım yoktur.
+
+Hareketin temposunu **doğal açısal frekans** (ωₙ) söyler: büyüdükçe drone hedefe daha erken yaklaşır.
+
+Drone, hedefin iki yanındaki %2'lik banda girip bir daha çıkmadığında oturmuş sayılır. O ana kadar geçen süre **oturma süresidir**; şu an <Canli id="settling" />. Az sönümde drone uzun süre salınır; çok sönümde salınmaz, ama hedefe sürünerek yaklaşır.

@@ -1,0 +1,8 @@
+title: Daha hızlı sistem hedefi daha çok aşar
+claim: >-
+  Drone'u hedefe daha hızlı gelecek biçimde ayarlarsam hızını alamaz, hedefi daha çok geçer.
+whyWrong: >-
+  Yalnızca geliş hızına bakar. Hareketi çabuklaştıran ayar freni de değiştirir; hedefin ne kadar geçileceğini hız
+  ile fren birlikte belirler.
+correct: >-
+  Tek başına hıza değil, frenin payına bak: adı sönüm oranıdır (ζ).

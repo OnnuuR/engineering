@@ -1,0 +1,8 @@
+title: Sönüm ne kadar büyükse sistem o kadar çabuk oturur
+claim: >-
+  Salınımı sönüm bitirir. Öyleyse sönümü ne kadar artırırsam sistem o kadar çabuk oturur.
+whyWrong: >-
+  Sönüm yalnızca salınımı değil, hedefe gidişi de frenler. ζ ≥ 1 iken aşım zaten yoktur; ek sönüm sistemi yalnızca
+  yavaşlatır.
+correct: >-
+  Oturma süresi orta sönümde kısadır. ωₙ = 2 rad/s iken ζ = 0,2'de 9,8 s, ζ = 0,7'de 3,0 s, ζ = 1,5'te 5,3 s'dir.

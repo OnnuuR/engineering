@@ -1,0 +1,7 @@
+title: Aşım, varılan değerin yüzdesidir
+claim: >-
+  20 °C'den 120 °C'ye ısıtılan fırın en çok 130 °C'yi gördüyse aşım 10/120, yani %8'dir.
+whyWrong: >-
+  Fırın 120 °C'lik değil 100 °C'lik bir basamağa cevap verdi. Isıtmanın başladığı 20 °C, değişimin parçası değildir.
+correct: >-
+  Aşılan miktarı basamağın boyuna böl: 10/100 = %10.
