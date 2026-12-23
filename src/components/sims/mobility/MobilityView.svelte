@@ -104,9 +104,15 @@
       dirty = true;
       wake();
     }, listeners.signal);
+    // Lekenin çevresi gösterinin ortasında gerekir; sayfa boştayken, öğrenci soruyu okurken hesaplanır (`traceOf` saklar).
+    const prepare = () => void traceOf({ ring: 5, brace: false, parallel: false });
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    const idle = hasIdle ? window.requestIdleCallback(prepare, { timeout: 2000 }) : window.setTimeout(prepare, 500);
     wake();
     return () => {
       wake = () => {};
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       cancelAnimationFrame(frame);
       stopResize();
       intersection.disconnect();

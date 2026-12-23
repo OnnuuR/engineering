@@ -159,12 +159,12 @@ export function penMargin([x, y]: Point): number {
   const stretch = LENGTHS.input + half - r;
   if (stretch < 0) return stretch;
   const off = Math.sqrt(half * half - (r * r) / 4) / r;
-  const margins = [off, -off].map((k) => {
-    const A: Point = [x / 2 - k * y, y / 2 + k * x];
-    const d = distance([2 * x - A[0], 2 * y - A[1]], D);
+  // A = P/2 ± off·(−y, x); B = 2P − A. Çevre izlenirken on binlerce kez çağrılır: ara dizi kurulmaz.
+  const marginOf = (k: number): number => {
+    const d = Math.hypot(1.5 * x + k * y - LENGTHS.ground, 1.5 * y - k * x);
     return Math.min(d - REACH.near, REACH.far - d);
-  });
-  return Math.min(stretch, Math.max(...margins));
+  };
+  return Math.min(stretch, Math.max(marginOf(off), marginOf(-off)));
 }
 
 const CELL = 0.1;
@@ -193,6 +193,8 @@ function reachable(): Point[][] {
   const key = (a: readonly [number, number], b: readonly [number, number]) => (a[0] + a[1] < b[0] + b[1] ? `${a}|${b}` : `${b}|${a}`);
   for (let i = 0; i < columns; i++) {
     for (let j = 0; j < rows; j++) {
+      const here = reached[i]![j]!;
+      if (here === reached[i + 1]![j]! && here === reached[i + 1]![j + 1]! && here === reached[i]![j + 1]!) continue;
       const corners = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as const;
       const inside = corners.map(([p, q]) => reached[p]![q]!);
       // Saat yönünün tersine gezilen karede bölgeden çıkılan kenardan, girilen kenara gidilir.
