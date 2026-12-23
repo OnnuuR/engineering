@@ -3,7 +3,7 @@ import { MAX_FLUX, R_AXIS, chainSpans, computeLayout, profile, sectionSpans, tem
 import { labelBox, sceneLabels } from '@/components/sims/thermalwall/labels';
 import { drawScene } from '@/components/sims/thermalwall/renderer';
 import { layerRows, readoutRows, stageLabel, steepest, summaryText } from '@/components/sims/thermalwall/text';
-import { overlaps, type Theme } from '@/components/sims/shared/canvas';
+import { overlaps, withAlpha, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { WALL_RANGES, thermalwallSim, type WallParams } from '@/lib/sim/thermalwall.sim';
@@ -61,6 +61,16 @@ describe('ısıl direnç sahnesi', () => {
       // En uzun zincir eksenin içinde kalır.
       const longest = chainSpans(l, solve({ brick: 40, ins: 5, hout: 10 })).at(-1)!;
       expect(longest.x + longest.w).toBeLessThanOrEqual(width - l.chain.x);
+    }
+  });
+
+  it('her katman kendi rengindedir: içeriden dışarıya film, tuğla, yalıtım, film; kesitte ve zincirde aynı sıra', () => {
+    const order = [THEME.staticColor, THEME.loss, THEME.elevation, THEME.staticColor];
+    for (const width of WIDTHS) {
+      const l = layoutFor(width);
+      const colors = (top: number) => draw(l, { ins: 5 }).shapes.filter((s) => s.kind === 'fillRect' && s.top === top).map((s) => s.color);
+      expect(colors(l.chain.y)).toEqual(order);
+      expect(colors(l.top)).toEqual(order.map((color, i) => withAlpha(color, i === 0 || i === 3 ? 0.16 : 0.34)));
     }
   });
 
