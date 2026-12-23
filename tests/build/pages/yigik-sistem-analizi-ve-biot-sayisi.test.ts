@@ -286,12 +286,15 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
       return sum;
     };
     const lumped = theta(q.ssSurface!);
+    // İkinci bağıntı alt satırdadır: tek satır telefonda kesilir. `latexNarrow` 320 px'ten dar kutuda görünür; 390 px'lik telefonda
+    // kutu 324 px'tir, o yüzden zaman sabitinin iki satırı her genişliktedir.
     const table: ReadonlyArray<[at: string, latex: string, sides: number[], slack?: number]> = [
-      ['formulas[0].latex', raw`\mathrm{Bi} = \frac{L_c/k}{1/h} = \frac{h L_c}{k}, \qquad L_c = \frac{V}{A}`, [q.ssBi!, volume / area / 15 / (1 / 50), (50 * volume) / area / 15, 0.05]],
-      ['formulas[1].latex', raw`\frac{T - T_\text{ortam}}{T_\text{ilk} - T_\text{ortam}} = e^{-\text{süre}/\tau}, \qquad \tau = \frac{\rho c L_c}{h}`, [lumped, Math.exp(-q.seconds! / ((3.6e6 * 0.015) / 50))], 0.01],
-      ['formulas[2].latex', raw`\frac{T - T_\text{ortam}}{T_\text{ilk} - T_\text{ortam}} = \sum_{n=1}^{\infty} C_n\, e^{-\zeta_n^2\,\alpha\,\text{süre}/R^2}\, \frac{\sin(\zeta_n r/R)}{\zeta_n r/R}, \qquad \zeta_n \cot \zeta_n = 1 - \frac{hR}{k}`, [lumped, series()]],
+      ['formulas[0].latex', raw`\begin{gathered} \mathrm{Bi} = \frac{L_c/k}{1/h} = \frac{h L_c}{k} \\[10pt] L_c = \frac{V}{A} \end{gathered}`, [q.ssBi!, volume / area / 15 / (1 / 50), (50 * volume) / area / 15, 0.05]],
+      ['formulas[1].latex', raw`\begin{gathered} \frac{T - T_\text{ortam}}{T_\text{ilk} - T_\text{ortam}} = e^{-\text{süre}/\tau} \\[10pt] \tau = \frac{\rho c L_c}{h} \end{gathered}`, [lumped, Math.exp(-q.seconds! / ((3.6e6 * 0.015) / 50))], 0.01],
+      ['formulas[2].latex', raw`\begin{gathered} \frac{T - T_\text{ortam}}{T_\text{ilk} - T_\text{ortam}} = {} \\[4pt] \sum_{n=1}^{\infty} C_n\, e^{-\zeta_n^2\,\alpha\,\text{süre}/R^2}\, \frac{\sin(\zeta_n r/R)}{\zeta_n r/R} \\[10pt] \zeta_n \cot \zeta_n = 1 - \frac{hR}{k} \end{gathered}`, [lumped, series()]],
       ['derivation[0].latex', raw`\rho c V\,\Delta T = -h A\,(T - T_\text{ortam})\,\Delta\text{süre}`, [1]],
-      ['derivation[1].latex', raw`\frac{\Delta T}{\Delta\text{süre}} = -\frac{T - T_\text{ortam}}{\tau}, \qquad \tau = \frac{\rho c V}{h A} = \frac{\rho c L_c}{h}`, [q.tauSec!, (3.6e6 * volume) / (50 * area), (3.6e6 * 0.015) / 50, 1080]],
+      ['derivation[0].latexNarrow', raw`\begin{gathered} \rho c V\,\Delta T \\ {} = -h A\,(T - T_\text{ortam})\,\Delta\text{süre} \end{gathered}`, [1]],
+      ['derivation[1].latex', raw`\begin{gathered} \frac{\Delta T}{\Delta\text{süre}} = -\frac{T - T_\text{ortam}}{\tau} \\[10pt] \tau = \frac{\rho c V}{h A} = \frac{\rho c L_c}{h} \end{gathered}`, [q.tauSec!, (3.6e6 * volume) / (50 * area), (3.6e6 * 0.015) / 50, 1080]],
       ['derivation[2].latex', raw`\frac{T - T_\text{ortam}}{T_\text{ilk} - T_\text{ortam}} = e^{-\text{süre}/\tau}`, [lumped, Math.exp(-1)], 0.01],
       // Sıra mertebe bildirir; küçük Bi'li kürede çarpan 1,5'tir.
       ['derivation[3].latex', raw`\frac{T_\text{merkez} - T_\text{yüzey}}{T_\text{yüzey} - T_\text{ortam}} \sim \frac{L_c/k}{1/h} = \mathrm{Bi}`, [(q.ssCenter! - q.ssSurface!) / (q.ssSurface! - 20) / 1.5, q.ssBi!], 0.04],

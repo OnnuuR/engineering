@@ -5,6 +5,7 @@ import { readoutRows, stageLabel, summaryText } from '@/components/sims/lumped/t
 import { lumpedSim, type LumpedParams, type Medium } from '@/lib/sim/lumped.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { openDoors } from './support/doors';
 import { LUMPED } from './support/pages/yigik-sistem-analizi-ve-biot-sayisi';
 import { applyWideText } from './support/wide-text';
 
@@ -27,11 +28,22 @@ async function set(page: Page, { time, medium, d }: LumpedParams): Promise<void>
 }
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
-test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çakışmaz, kürelere binmez; değerler tablodakidir', async ({ page }) => {
+test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çakışmaz, kürelere binmez; değerler tablodakidir; formüller sığar', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
   await openGateAfterDemoOf(page, LUMPED);
+  // Kutusuna sığmayan formül yana kayar, ama bunu gösteren bir işaret yoktur: öğrenci kesik formülü tam sanır.
+  await openDoors(page);
+  const formulas = await page.evaluate(async () => {
+    for (const step of document.querySelectorAll<HTMLDetailsElement>('main details')) step.open = true;
+    await document.fonts.ready;
+    return [...document.querySelectorAll('main .katex-display')]
+      .filter((node) => node.checkVisibility())
+      .map((node) => ({ latex: node.querySelector('annotation')?.textContent ?? '', over: node.scrollWidth - node.clientWidth }));
+  });
+  expect(formulas).toHaveLength(10);
+  expect(formulas.filter(({ over }) => over > 0)).toEqual([]);
   for (const spacing of [false, true]) {
     if (spacing) await applyWideText(page);
     for (const state of [{ time: 0.5, medium: 'su', d: 4 }, { time: 1.95, medium: 'hava', d: 9.5 }, { time: 0.05, medium: 'uflenen', d: 1.5 }] satisfies LumpedParams[]) {

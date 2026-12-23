@@ -86,15 +86,15 @@ sim:
 formulas:
   - id: biot
     label: Biot sayısı
-    latex: "\\mathrm{Bi} = \\frac{L_c/k}{1/h} = \\frac{h L_c}{k}, \\qquad L_c = \\frac{V}{A}"
+    latex: "\\begin{gathered} \\mathrm{Bi} = \\frac{L_c/k}{1/h} = \\frac{h L_c}{k} \\\\[10pt] L_c = \\frac{V}{A} \\end{gathered}"
     note: "V hacim, A yüzey alanı, k ısı iletim katsayısı, h yüzeydeki ısı taşınım katsayısıdır; kürede Lc çapın altıda biridir. h bütün yüzeyde aynıyken geçerlidir."
   - id: ustel
     label: Yığık sistemin soğuması
-    latex: "\\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = e^{-\\text{süre}/\\tau}, \\qquad \\tau = \\frac{\\rho c L_c}{h}"
+    latex: "\\begin{gathered} \\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = e^{-\\text{süre}/\\tau} \\\\[10pt] \\tau = \\frac{\\rho c L_c}{h} \\end{gathered}"
     note: "Yalnızca Bi < 0,1 iken geçerlidir. ρ·c hacimce ısı sığasıdır: bir metreküpü 1 °C ısıtan ısı."
   - id: seri
     label: Kürenin kesin çözümü
-    latex: "\\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = \\sum_{n=1}^{\\infty} C_n\\, e^{-\\zeta_n^2\\,\\alpha\\,\\text{süre}/R^2}\\, \\frac{\\sin(\\zeta_n r/R)}{\\zeta_n r/R}, \\qquad \\zeta_n \\cot \\zeta_n = 1 - \\frac{hR}{k}"
+    latex: "\\begin{gathered} \\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = {} \\\\[4pt] \\sum_{n=1}^{\\infty} C_n\\, e^{-\\zeta_n^2\\,\\alpha\\,\\text{süre}/R^2}\\, \\frac{\\sin(\\zeta_n r/R)}{\\zeta_n r/R} \\\\[10pt] \\zeta_n \\cot \\zeta_n = 1 - \\frac{hR}{k} \\end{gathered}"
     note: "Her Bi için geçerlidir; simülasyon bunu toplar. R yarıçap, r merkezden uzaklık, α = k/(ρ·c) ısıl yayınım katsayısı, Cn köklerden hesaplanan katsayılardır."
     depth: true
 
@@ -107,11 +107,12 @@ assumptions:
 derivation:
   - title: Enerji dengesi
     latex: "\\rho c V\\,\\Delta T = -h A\\,(T - T_\\text{ortam})\\,\\Delta\\text{süre}"
+    latexNarrow: "\\begin{gathered} \\rho c V\\,\\Delta T \\\\ {} = -h A\\,(T - T_\\text{ortam})\\,\\Delta\\text{süre} \\end{gathered}"
     text: >-
       Kısa bir sürede cismin kaybettiği ısı, yüzeyinden ortama geçen ısıdır. Tek bir T yazabilmek için cismin içi tek
       sıcaklıkta olmalıdır; yığık sistem varsayımı buradadır.
   - title: Zaman sabiti
-    latex: "\\frac{\\Delta T}{\\Delta\\text{süre}} = -\\frac{T - T_\\text{ortam}}{\\tau}, \\qquad \\tau = \\frac{\\rho c V}{h A} = \\frac{\\rho c L_c}{h}"
+    latex: "\\begin{gathered} \\frac{\\Delta T}{\\Delta\\text{süre}} = -\\frac{T - T_\\text{ortam}}{\\tau} \\\\[10pt] \\tau = \\frac{\\rho c V}{h A} = \\frac{\\rho c L_c}{h} \\end{gathered}"
     text: "V/A oranı Lc'dir. İletim katsayısı dengeye hiç girmedi: içi tek sıcaklıkta saymak, içerideki direnci sıfır saymaktır."
   - title: Üstel sönme
     latex: "\\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = e^{-\\text{süre}/\\tau}"
