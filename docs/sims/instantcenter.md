@@ -8,9 +8,9 @@ Coriolis'in tablasında dönme merkezi sabittir ve dönen cismin üstünde başk
 
 ## Fikir ve görüntü
 
-Bulanıklık hızın kendisidir. Teller pozun 45 anında üst üste çizilir: yavaş parça aynı yere yığılıp netleşir, hızlı parça yayılıp solar. Tel uçlarının izi tek çizgidir; opaklığı, ucun bir yerde geçirdiği süredir. Net bölgenin ortası ani dönme merkezidir (C). C'nin halkası, hıza dik iki doğru ve hız okları fotoğrafın üstüne konur; araç satırındaki düğme onları kaldırıp yalnızca fotoğrafı ve P noktasını bırakır.
+Bulanıklık, pozda taranan yerdir. Teller pozun 45 anında üst üste çizilir: aynı yere yığılan parça netleşir, yayılan parça solar. Sürati tel uçlarının izi gösterir: iz tek çizgidir, boyu ucun pozda aldığı yol, opaklığı ucun bir yerde geçirdiği süredir. Tellerin netliği sürati göstermez: teli yalnızca hızının tele dik bileşeni yayar. Bu bileşen, çapı GC olan çemberin üstünde sıfırdır (v·cos φ + ω·ρ = 0; φ telin tepeden açısı, ρ göbeğe uzaklık). Tellerin net yeri bu yüzden C'nin çevresi değil, göbekten C'ye uzanan bu çemberdir. C'nin halkası, hıza dik iki doğru ve hız okları fotoğrafın üstüne konur; araç satırındaki düğme onları kaldırıp yalnızca fotoğrafı ve P noktasını bırakır.
 
-Gösteri, kilitli ve kayan tekeri (bütün izler eşit) yuvarlanmaya getirir: C yerin çok altından yükselir, net bölge değme noktasında doğar.
+Gösteri, kilitli ve kayan tekeri (bütün izler eşit) yuvarlanmaya getirir: C yerin çok altından yükselir, alttaki uçların izi kısalır, değme noktasındaki uç netleşir.
 
 ## Kapsam ve model
 
@@ -37,8 +37,8 @@ Beyaz: teller ve uçları (fotoğraf). Turuncu: yere göre hız ve P noktası. P
 
 ## Bilinen sınırlar
 
-- Çember kendi üstünde kaydığı yerlerde (tepede ve yerde) net görünür; hızı teller ve uçları gösterir.
-- Kayan kilitli tekerde yatay teller kendi boylarınca kaydığı için ince kalır; bütün uçların izi yine eşittir.
+- Çember kendi üstünde kaydığı yerlerde (tepede ve yerde) net görünür; sürati tel uçlarının izi gösterir.
+- Net tel yavaş tel demek değildir. Kilitli tekerde yatay teller, frende kaymada göbeğin az altına bakan iki yan tel kendi boyunca kayar: uçları göbeğinkine yakın bir süratle gider, teller yine net kalır. İpucu bu yüzden tel uçlarının izine baktırır, nedenini lejant söyler.
 - 1 m/s'lik ok telefonda 10 pikseldir; P noktasının dairesinden az taşar. Değeri yazıda ve tabloda okunur.
 - Yalnızca hızlar: C'nin ve noktaların ivmesi çizilmez, sayfada türetimde ve bir quiz maddesinde geçer.
 - Tekeri kaydıran ya da döndüren kuvvetler ve lastiğin ezilmesi modelde yoktur.
