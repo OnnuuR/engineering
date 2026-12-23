@@ -87,6 +87,16 @@ describe('Chvorinov kuralı: değişmezler', () => {
     expect([solidFraction(4, 4), solidFraction(9, 4), solidFraction(0, 0)]).toEqual([1, 1, 1]);
   });
 
+  it('katı payı gittikçe yavaş artar; silindirin kabuğu ise katı payı 0,6\'yı geçince hızlanır', () => {
+    // x = (D/2)(1 − (1 − √τ)^(1/3)), τ = süre/t_s: türevi (1 − √τ)^(−2/3)/√τ ile orantılıdır ve √τ = 0,6'da en küçüktür.
+    const speed = (of: (f: number) => number, tau: number) => (of(solidFraction(tau + 1e-5, 1)) - of(solidFraction(tau - 1e-5, 1))) / 2e-5;
+    const taus = [0.05, 0.1, 0.2, 0.3, 0.36, 0.45, 0.6, 0.8, 0.95, 0.99];
+    const [solid, shell] = [(f: number) => f, (f: number) => cylinderShell(8, f)].map((of) => taus.map((tau) => speed(of, tau))) as [number[], number[]];
+    expect(solid).toEqual([...solid].sort((a, b) => b - a));
+    expect(taus[shell.indexOf(Math.min(...shell))]).toBe(0.36);
+    expect(shell.at(-1)! / Math.min(...shell)).toBeGreaterThan(5);
+  });
+
   it('boşluğun yeri: oran 1\'in altında parçada, 1-1,2 arasında kesin değil, 1,2 ve üstünde besleyicide', () => {
     const place = [0, 0.99, 1 - 1e-12, 1, 1.19, 1.2 - 1e-12, 1.2, 2].map(cavityPlace);
     expect(place).toEqual(['plate', 'plate', 'unsure', 'unsure', 'unsure', 'riser', 'riser', 'riser']);

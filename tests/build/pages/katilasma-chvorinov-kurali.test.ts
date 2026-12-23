@@ -254,6 +254,19 @@ describe('Katılaşma: Chvorinov kuralı ve besleyici', () => {
       moduller: String.raw`\begin{gathered} M_{\text{levha}} = \frac{a^2 t}{2a^2 + 4at} \\[4pt] M_{\text{besleyici}} = \frac{\pi D^3/4}{3\pi D^2/2} = \frac{D}{6} \end{gathered}`,
       pay: String.raw`f = \sqrt{\frac{\text{geçen süre}}{t_s}}`,
     });
+    // Derinleş formüllerinin notları. Gittikçe yavaşlayan katı payıdır, kabuk değil: besleyicinin kabuğu sona doğru hızlanır.
+    expect(Object.fromEntries(concept.data.formulas.filter((entry) => entry.depth).map((entry) => [entry.id, squash(entry.note ?? '')]))).toEqual({
+      moduller: "a levhanın kenarı (20 cm), t kalınlığı; besleyicinin çapı da boyu da D'dir. Bütün yüzeyler soğur sayılır.",
+      pay: 'f, katılaşan hacmin bütün hacme oranıdır. Katı payı başta hızlı, sonra yavaş artar.',
+    });
+    const speeding = designs.flatMap(({ t, d }) =>
+      (['plateSolid', 'riserSolid'] as const).filter((id) => {
+        const solid = times.map((time) => solve({ t, d, time })[id]).filter((value) => value < 100);
+        const rises = solid.slice(1).map((value, i) => value - solid[i]!);
+        return rises.some((rise, i) => i > 0 && rise >= rises[i - 1]!);
+      }),
+    );
+    expect(speeding).toEqual([]);
     for (const { t, d } of designs) {
       const q = solve({ t, d, time: 1 });
       expect(q.plateModulus).toBeCloseTo((400 * t) / (800 + 80 * t), 8);

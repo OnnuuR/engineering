@@ -38,7 +38,7 @@ export const modulus = ({ volume, surface }: Shape): number => (surface > 0 ? vo
 /** Katılaşma süresi t_s = B·M² [dk] */
 export const solidificationTime = (m: number): number => MOULD * m ** 2;
 
-/** Katı payı: kabuk, geçen sürenin kareköküyle kalınlaşır. Süresi dolan parça bütünüyle katıdır. */
+/** Katı payı, geçen sürenin kareköküyle artar. Süresi dolan parça bütünüyle katıdır. */
 export const solidFraction = (elapsed: number, total: number): number => (elapsed >= total ? 1 : Math.sqrt(elapsed / total));
 
 /** Her yüzeyden içeri aynı kalınlıkta yürüyen kabuk [cm]: levhada (20 − 2x)²(t − 2x) = (1 − f)·20²·t */
