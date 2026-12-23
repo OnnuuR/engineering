@@ -99,6 +99,10 @@ test('ön-önbellekteki her sayfa çevrim dışı açılır ve yazı tiplerini a
   });
   for (const concept of PAGES) expect(pages).toContain(concept.url);
 
+  // Bu test bütün sayfaları tek koşuda gezer; süre sınırı sayfa sayısıyla büyür.
+  // Sabit 30 s, sayfa eklendikçe dolan bir sınırdı.
+  test.setTimeout(30_000 + pages.length * 2_000);
+
   await context.setOffline(true);
   const loaded = new Set<string>();
   for (const url of pages) {
