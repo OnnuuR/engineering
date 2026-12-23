@@ -132,7 +132,7 @@ describe('üç küre sahnesi', () => {
     expect((['hava', 'uflenen', 'su'] as const).map((m) => [blue(m), streaks(m)])).toEqual([[0, 0], [0, 5], [1, 5]]);
   });
 
-  it('yazılar bütün ızgarada birbirine ve kürelere binmez, tuvalden taşmaz; tuvaldeki her değer tablodadır', () => {
+  it('yazılar bütün ızgarada birbirine ve kürelere binmez, tuvalden taşmaz; merkezin değeri kürenin üstünde, yüzeyinki altındadır', () => {
     const failures = new Set<string>();
     for (const width of WIDTHS) {
       const l = layoutFor(width);
@@ -154,8 +154,16 @@ describe('üç küre sahnesi', () => {
       }
       expect(l.font).toBeGreaterThanOrEqual(12);
       const q = solve(WATER);
-      const drawn = draw(l, WATER).recording.texts.map(({ text }) => text.replace(/\s/g, ' ')).join(' | ');
-      for (const row of readoutRows(WATER, q, false).slice(1, 4)) for (const cell of row.cells) expect(drawn, row.id).toContain(cell);
+      // Merkezin adı ve değeri kendi küresinin üstünde, yüzeyinki ve Bi altındadır.
+      const { texts } = draw(l, WATER).recording;
+      const place = (i: number, needle: string) =>
+        texts.filter((t) => Math.abs((t.left + t.right) / 2 - l.centers[i]!.x) < l.width / 6 && t.text.replace(/\s/g, ' ').includes(needle))
+          .map((t) => (t.bottom <= l.y - l.radius ? 'üst' : t.top >= l.y + l.radius ? 'alt' : 'kesit'));
+      const [, biot, center, surface] = readoutRows(WATER, q, false);
+      for (const i of [0, 1, 2]) {
+        expect([place(i, `${center!.cells[i]} °C`), place(i, `${surface!.cells[i]} °C`), place(i, `Bi ${biot!.cells[i]}`)], `${width}, küre ${i}`).toEqual([['üst'], ['alt'], ['alt']]);
+        expect([place(i, 'merkez'), place(i, 'yüzey')]).toEqual([['üst'], ['alt']]);
+      }
     }
     expect([...failures].slice(0, 12)).toEqual([]);
   });

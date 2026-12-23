@@ -119,6 +119,10 @@ describe('üç kürenin tanımı', () => {
       expect([q.tauSec, q.tauMin, q.seconds, q.minutes]).toEqual([tau, tau / 60, tau / 2, tau / 120].map((value) => expect.closeTo(value, 9)));
       expect(q.lc).toBeCloseTo((d * 10) / 6, 9);
     }
+    // Ortam kontrolünün görünen ipucu: h değerleri ve "h büyüdükçe τ kısalır".
+    const medium = lumpedSim.params.find(({ id }) => id === 'medium')!;
+    expect(medium.hint!.replace(/\s/g, ' ')).toBe('Hepsi 20 °C. Yüzeydeki h sırayla 10, 50 ve 1000 W/(m²·K). h büyüdükçe τ, yani zaman sabiti kısalır.');
+    expect(medium.kind === 'choice' && medium.options.map(({ value }) => solve({ medium: value as LumpedParams['medium'] }).tauSec)).toEqual([2400, 480, 24].map((tau) => expect.closeTo(tau, 9)));
     // 3 cm'lik patates durgun havada tam sınırdadır: 0,1'in altında sayılmaz.
     expect(solve({ d: 3 }).poBi).toBe(0.1);
   });

@@ -88,7 +88,7 @@ export const lumpedSim: SimDefinition = {
         { value: 'uflenen', label: 'Üflenen hava' },
         { value: 'su', label: 'Akan su' },
       ],
-      hint: tieUnits(`Hepsi ${AMBIENT} °C. Yüzeydeki h sırayla 10, 50 ve 1000 W/(m²·K).`),
+      hint: tieUnits(`Hepsi ${AMBIENT} °C. Yüzeydeki h sırayla ${Object.values(MEDIA).slice(0, 2).join(', ')} ve ${MEDIA.su} W/(m²·K). h büyüdükçe τ, yani zaman sabiti kısalır.`),
     },
     { id: 'd', kind: 'number', label: 'Kürelerin çapı', symbol: 'D', unit: 'cm', digits: 1 },
   ],
