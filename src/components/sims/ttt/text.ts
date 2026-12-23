@@ -36,12 +36,16 @@ function holdText(p: TttParams): string {
 
 export function stageLabel(p: TttParams, q: SimQuantities, locked: boolean): string {
   if (locked) return 'Logaritmik süre ve sıcaklık eksenleri, altında boş bir mikroyapı çerçevesi. Eğriler, parçanın yolu ve taneler tahminden sonra çizilir.';
-  const { transformed } = structureOf(p);
+  // Soğuk banyoda martenzitin bir bölümü önceden oluşmuştur: 80 °C ve altında, kalan östenitin yarısından azı döner.
+  const change = p.temp < MARTENSITE_START
+    ? 'kalan östenitin bir bölümü daha martenzite döner'
+    // Tabloda %0,0 yazılan östenit suda bir şey değiştirmez.
+    : 1 - structureOf(p).transformed < 0.0005 ? 'yapı değişmez' : 'kalan östenitin çoğu martenzite döner';
   const water = !p.quench
     ? 'Parça hâlâ banyoda.'
     : p.temp <= ROOM_T
       ? 'Banyo zaten suyun sıcaklığında.'
-      : `Sonra ${say(q, 'final')}'lik suya iner; ${transformed > 0.99 ? 'yapı değişmez' : 'kalan östenitin çoğu martenzite döner'}.`;
+      : `Sonra ${say(q, 'final')}'lik suya iner; ${change}.`;
   return (
     'TTT diyagramı: C biçimli başlama eğrisi, sağı dolu, burnu sola bakan bir yüz gibi; altında yatay M_s çizgisi. ' +
     `Parça ${say(q, 'temp')}'lik banyoya bir anda iner, ${say(q, 'time')} bekler: ${holdText(p)}. ${water} Mikroyapı şemasında paylar alanla gösterilir; değerler tabloda.`

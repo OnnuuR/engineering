@@ -380,15 +380,33 @@ describe('TTT görünümü: metinler', () => {
       [state(150, '1000'), 'M_s çizgisinin altında bekler; martenzitin payı beklerken değişmez. Parça hâlâ banyoda.'],
       [state(20, '1', true), 'M_s çizgisinin altında bekler; martenzitin payı beklerken değişmez. Banyo zaten suyun sıcaklığında.'],
       [state(720, '1000', true), 'başlama eğrisine varmaz, östenit kalır. Sonra 20 °C\'lik suya iner; kalan östenitin çoğu martenzite döner.'],
+      [state(25, '10', true), 'martenzitin payı beklerken değişmez. Sonra 20 °C\'lik suya iner; kalan östenitin bir bölümü daha martenzite döner.'],
     ];
     for (const [p, part] of cases) expect(said(p)).toContain(part);
     // Eğrilere göre yer, her durumda payla uyuşur: %1 başlama, %99 bitiş.
     const wrong = STATES.filter((p) => {
       const text = said(p);
       const { transformed } = structureOf(p);
-      const says = /varmaz/.test(text) ? transformed < 0.01 : /bir bölümü/.test(text) ? transformed >= 0.01 && transformed < 0.99 : /bütünüyle/.test(text) ? transformed >= 0.99 : p.temp < 220;
+      const becomes = p.temp >= 550 ? 'perlite döner' : 'beynite döner';
+      const says = /varmaz/.test(text) ? transformed < 0.01 : text.includes(`bir bölümü ${becomes}`) ? transformed >= 0.01 && transformed < 0.99 : text.includes(`bütünüyle ${becomes}`) ? transformed >= 0.99 : p.temp < 220;
       return !says;
     });
     expect(wrong.slice(0, 3)).toEqual([]);
+    // Suyun etkisi, her durumda: kalan östenitin suda dönen payı ve tabloda yazan paylar (25 °C'lik banyoda %5,4'ü, 80 °C'de %48,3'ü döner).
+    const shares = (p: TttParams) => readoutRows(p, solve(p), false).slice(1, 5).map(({ value }) => value).join();
+    const misled = STATES.filter((p) => {
+      const [bath, after] = [structureOf({ ...p, quench: false }), structureOf(p)];
+      const turned = (after.martensite - bath.martensite) / bath.austenite;
+      const claims: ReadonlyArray<readonly [string, boolean]> = [
+        ['Parça hâlâ banyoda.', !p.quench],
+        ['Banyo zaten suyun sıcaklığında.', p.quench && p.temp === 20],
+        ['suya iner; yapı değişmez.', p.quench && shares(p) === shares({ ...p, quench: false })],
+        ['suya iner; kalan östenitin çoğu martenzite döner.', p.quench && turned > 0.5],
+        ['suya iner; kalan östenitin bir bölümü daha martenzite döner.', p.quench && bath.martensite > 0 && turned > 0],
+      ];
+      const made = claims.filter(([sentence]) => said(p).includes(sentence));
+      return made.length !== 1 || !made[0]![1];
+    });
+    expect(misled.slice(0, 3)).toEqual([]);
   });
 });
