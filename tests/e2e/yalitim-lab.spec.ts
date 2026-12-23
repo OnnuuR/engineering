@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './support/test';
 import { computeLayout } from '@/components/sims/isolation/geometry';
 import { LEGEND } from '@/components/sims/isolation/renderer';
-import { readoutRows, summaryText } from '@/components/sims/isolation/text';
+import { readoutRows, stageLabel, summaryText } from '@/components/sims/isolation/text';
 import { isolationSim, type IsolationParams } from '@/lib/sim/isolation.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
@@ -11,7 +11,8 @@ import { applyWideText } from './support/wide-text';
 /**
  * Titreşim yalıtımı görünümünün yalnızca tarayıcıda görülen yanları. Yazıların 1173 durumda eğriye, çubuklara ve
  * oynayan parçalara binmemesi, ölçek, hareketin yönü ve kilit birim testlerindedir (`tests/unit/isolation-view.test.ts`);
- * burada gerçek yazı tipi, iki görev (hareket açık, fare ve klavye) ve kilitli kapı ile durağan gösteri sonu sınanır.
+ * burada gerçek yazı tipi, iki görev (hareket açık, fare ve klavye), hareketin modele bağı ve kilitli kapı ile durağan
+ * gösteri sonu sınanır.
  */
 const zetaSlider = (page: Page) => slider(page, ILETILEBILIRLIK, 0);
 const rSlider = (page: Page) => slider(page, ILETILEBILIRLIK, 1);
@@ -22,6 +23,33 @@ const expected = (state: IsolationParams, locked = false) => readoutRows(solved(
 const taskState = (page: Page, index: number) => page.locator('.challenges li').nth(index).locator('.state');
 const drawn = (frame: Frame) => frame.texts.map(({ text }) => squash(text));
 const sizeOf = (page: Page) => canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
+
+/**
+ * Duran sahte saati 2,5 saniye ilerletir (kare başına 16 ms; makinenin hızına bağlı değildir) ve tabla ile zeminin yerini
+ * her karede çizim kaydından okur: tablanın salınımı bölü zemininki, zeminin bir turunun süresi [s].
+ */
+async function swingOf(page: Page): Promise<{ ratio: number; period: number }> {
+  type Path = Array<[time: number, plate: number, floor: number]>;
+  await page.evaluate(() => {
+    const view = window as unknown as { __frame: Frame; __path: Path };
+    const path: Path = (view.__path = []);
+    const read = (now: number) => {
+      // Bu kadar geniş ve ince iki dikdörtgen vardır: altta zeminin üst yüzü, üstte tabla.
+      const tops = view.__frame.bars.filter((bar) => bar.right - bar.left > 90 && bar.bottom - bar.top < 10).map((bar) => bar.top);
+      path.push([now / 1000, Math.min(...tops), Math.max(...tops)]);
+      if (path.length < 150) requestAnimationFrame(read);
+    };
+    requestAnimationFrame(read);
+  });
+  await page.clock.runFor(2500);
+  const path = await page.evaluate(() => (window as unknown as { __path: Path }).__path);
+  const [plate, floor] = [path.map((row) => row[1]), path.map((row) => row[2])];
+  const span = (tops: number[]) => Math.max(...tops) - Math.min(...tops);
+  // Zemin denge konumundan yarım turda bir geçer.
+  const rest = (Math.max(...floor) + Math.min(...floor)) / 2;
+  const passes = path.flatMap(([time, , y], i) => (i > 0 && (y < rest) !== (path[i - 1]![2] < rest) ? [time] : []));
+  return { ratio: span(plate) / span(floor), period: (2 * (passes.at(-1)! - passes[0]!)) / (passes.length - 1) };
+}
 
 test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıları çakışmaz ve taşmaz; değerler tablodakidir', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -52,8 +80,9 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
   }
 });
 
-test('hareket sürer ve duraklatılır; iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır', async ({ page }) => {
+test('hareket modeldeki oranda ve tempoda sürer, duraklatılır; iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır', async ({ page }) => {
   test.setTimeout(60_000);
+  await recordCanvas(page);
   await openGateAfterDemoOf(page, ILETILEBILIRLIK);
   await canvas(page).scrollIntoViewIfNeeded();
   const size = await sizeOf(page);
@@ -108,6 +137,19 @@ test('hareket sürer ve duraklatılır; iki görev gösteri sonundan fareyle, a�
   for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
   await expect(zetaSlider(page)).toHaveValue('0.55');
   await expect(taskState(page, 1)).toHaveText('✓');
+
+  // Görünümün modele bağı: tabla zeminin T katı oynar; zeminin doğal frekansta iki saniye süren turu r katı hızlanır.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  for (const [r, zeta, trans] of [[3, 1, 0.608], [1, 0.2, 2.693]] as const) {
+    await rSlider(page).fill(String(r));
+    await zetaSlider(page).fill(String(zeta));
+    await canvas(page).scrollIntoViewIfNeeded();
+    await page.clock.runFor(100);
+    const { ratio, period } = await swingOf(page);
+    expect(ratio, `r ${r}, ζ ${zeta}: genlik oranı`).toBeCloseTo(trans, 2);
+    expect(period, `r ${r}: bir tur [s]`).toBeCloseTo(2 / r, 1);
+  }
 });
 
 test('kilitli kapıda cihaz, çubuğu, eğriler ve değer yok; kapıdan sonra gösteri sonu durağan karedir ve cihazın çubuğu üç katıdır', async ({ page }) => {
@@ -142,6 +184,7 @@ test('kilitli kapıda cihaz, çubuğu, eğriler ve değer yok; kapıdan sonra g�
   await expect(zetaSlider(page)).toHaveValue('1');
   await expect.poll(async () => drawn(await recordedFrame(page))).toEqual(expect.arrayContaining(['T = 0,61', 'büyütür', 'yalıtır']));
   expect(await tableOf(page)).toEqual(expected({ r: 3, zeta: 1 }));
+  await expect(canvas(page)).toHaveAttribute('aria-label', stageLabel(solved({ r: 3, zeta: 1 }), false));
   const after = await deviceBar();
   expect(Math.abs(after - 0.6083 * l.unit)).toBeLessThan(2);
   expect(await plate()).toBeGreaterThan(6);
