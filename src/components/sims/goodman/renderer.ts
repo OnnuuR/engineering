@@ -151,9 +151,10 @@ function drawRay(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme:
   if (s.fatigues) line(ctx, theme.bad, 2.5, [near, place(l, s.params)]);
   dot(ctx, theme.elevation, place(l, ceiling), 5);
   if (wall) square(ctx, theme.mark, place(l, wall));
-  // Tavanın figürün tam üstündeki yeri
+  // Tavanın figürün tam üstündeki yeri; figür tavanın içinden geçerken işaret gövdesine binerdi.
   const [x, y] = overhead(l, s.params);
-  shape(ctx, theme.elevation, [[x, y - 3], [x - 5, y - 11], [x + 5, y - 11]]);
+  const figure = figureAt(l, s.params);
+  if (y - 1 < figure.top || y - 13 > figure.top + figure.size) shape(ctx, theme.elevation, [[x, y - 3], [x - 5, y - 11], [x + 5, y - 11]]);
 }
 
 /** Zıplayan çöp adam: başının üstü `top`tadır; altında kalan boşluk zıplamanın izidir. */

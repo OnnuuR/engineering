@@ -183,6 +183,18 @@ describe('Goodman görünümü: çizim modeli söyler', () => {
     }
   });
 
+  it('tavanın yazılan yüksekliği figürün tam üstünde işaretlidir; figür tavanın içinden geçerken işaret çizilmez', () => {
+    const marks = (p: GoodmanParams) => {
+      const d = draw(p);
+      return { l: d.l, found: d.shapes.filter(({ kind, color, points }) => kind === 'fill' && color === THEME.elevation && points.length === 3) };
+    };
+    for (const p of [state(0, 50), state(250, 50), state(100, 250, 150)]) {
+      const { l, found } = marks(p);
+      expect(found.map(({ points }) => points[0])).toEqual([[expect.closeTo(toX(l, p.mean), 6), expect.closeTo(toY(l, p.endurance * (1 - p.mean / 600)) - 3, 6)]]);
+    }
+    for (const p of [state(200, 160), state(250, 120)]) expect(marks(p).found).toEqual([]);
+  });
+
   it('aydınlık yer yalnızca iki sınırın altıdır: köşesi duvarla tavanın buluştuğu yerdedir', () => {
     const { l, shapes } = draw(state(0, 50));
     const room = shapes.find(({ kind, points, color }) => kind === 'fill' && points.length === 4 && color.includes('/'))!;
