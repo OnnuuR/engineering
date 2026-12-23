@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Volan enerji üretmez, saklar: vuruşlar arasında hızlanıp dolar, vuruşta yavaşlayıp verir."
+  - id: s2
+    kind: scaling
+    text: "E = ½Iω²: yalnızca I iki katına çıkarsa enerji iki katına, yalnızca hız iki katına çıkarsa dört katına çıkar."
+  - id: s3
+    kind: magnitude
+    text: "80 kg·m²'lik volan 240 d/dk'da 25 kJ saklar; 2 kJ'lük vuruşta hız dalgalanması yalnızca %3,7'dir."
+flashcards:
+  - id: f1
+    front: Volan ne yapar, ne yapmaz?
+    back: "Vuruşlar arasında hızlanıp enerji saklar, vuruşta yavaşlayıp verir. Enerji üretmez."
+  - id: f2
+    front: Volanda saklanan enerji neye bağlıdır?
+    back: "Atalet momentine ve hızın karesine: E = ½Iω²."
+  - id: f3
+    front: Hız dalgalanması δ nedir, neyle küçülür?
+    back: "En yüksek ve en düşük hızın farkının ortalama hıza oranıdır: δ = ΔE/(I·ω_ort²). Aynı vuruşta büyük I ya da yüksek hız onu küçültür."
+  - id: f4
+    front: Volanı yeterince büyük, kayıpsız bir preste motorun gücü en az ne kadar olmalıdır?
+    back: "Ortalama güç kadar: bir vuruşun işi bölü iki vuruşun başlangıcı arasındaki süre. Vuruşun ne kadar kısa sürdüğü motoru değiştirmez."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir presin ince çember biçimli volanı değişiyor: yenisinin kütlesi eskisinin yarısı, yarıçapı iki katı. Vuruş ve
+      vuruştan önceki hız aynı. Hız dalgalanması ne olur?
+    options:
+      - { id: a, label: Artar }
+      - { id: b, label: Değişmez }
+      - { id: c, label: Azalır }
+    correct: c
+    misconception: flywheel-mass-is-all
+    explanation: "I = mr²: kütle yarıya iner, yarıçapın karesi dört katına çıkar; I iki katı olur. Aynı kova geniş depoyu az indirir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Volanlı bir zımba presinde vuruşun işi ve dakikadaki vuruş sayısı aynı kalıyor, ama vuruş artık yarı sürede
+      bitiyor. Volan yeterince büyük, kayıplar önemsiz. Gereken en küçük motor gücü ne olur?
+    options:
+      - { id: a, label: İki katına çıkar }
+      - { id: b, label: Aynı kalır }
+      - { id: c, label: Yarıya iner }
+    correct: b
+    misconception: motor-sized-by-peak
+    explanation: "Vuruşun gücü iki katına çıkar, ama dakikada harcanan enerji değişmez. Motor onu yerine koyar, kısa vuruşu volan karşılar."
+  - id: q3
+    type: choice
+    prompt: >-
+      Motoru tam gücüyle çalışan bir pres dakikada 60 parça deliyor. Volanın atalet momenti iki katına çıkarılıyor,
+      motor aynı kalıyor. Kayıplar önemsizse pres dakikada en çok kaç parça delebilir?
+    options:
+      - { id: a, label: 60 parça }
+      - { id: b, label: 90 parça }
+      - { id: c, label: 120 parça }
+    correct: a
+    misconception: flywheel-adds-power
+    explanation: "Her parçanın enerjisini sonunda motor koyar. Büyük volan hızı daha az oynatır, enerji eklemez."
+selfExplainPrompt: Volan enerji üretmediği hâlde pres neden ona muhtaçtır? Kendi kelimelerinle yaz.

@@ -1,0 +1,241 @@
+---
+canonical_id: me.theory-of-machines.machine-dynamics.flywheel
+short_id: Fw7kDm2V
+title: "Volan"
+seo_title: "Volan Nedir? Hız Dalgalanması ve Volan Hesabı"
+description: >-
+  Vuruşlu bir makinede volan ne yapar? Atalet momenti, saklanan enerji ve hız dalgalanması: etkileşimli simülasyon,
+  çözümlü örnek ve quiz.
+hook: >-
+  Pres parçayı bir anda deler, motoru ise hiç durmadan döner. İkisinin arasındaki ağır çark ne işe yarar?
+topic: makine/makine-teorisi/makine-dinamigi
+tier: A
+level: 2
+requires:
+  - me.dynamics.work-energy.work-energy-principle
+
+predict:
+  prompt: >-
+    Bir pres bütün gün, saniyede bir kez vuruyor. Her vuruş 0,1 saniye sürüyor ve 2 kJ istiyor: vuruş sırasında 20 kW.
+    Milinde yeterince büyük bir volan var, kayıplar önemsiz. Motorun gücü en az ne kadar olmalı?
+  options:
+    - id: vurus
+      label: "20 kW olmalı"
+      misconception: motor-sized-by-peak
+      feedback: >-
+        Vuruşun gücü 20 kW'tır, ama yalnızca 0,1 saniye sürer. Enerjisinin 1,8 kJ'ünü volan verir; motor bunu saniyenin
+        geri kalanında 2 kW ile yerine koyar.
+    - id: ortalama
+      label: "2 kW olmalı"
+      correct: true
+      feedback: >-
+        Her saniye 2 kJ harcanır; motorun her saniye 2 kJ koyması yeter, bu da 2 kW'tır. Boş geçen sürede volanı
+        doldurur, vuruş 1,8 kJ'ünü oradan alır.
+    - id: onda-bir
+      label: "0,2 kW olmalı"
+      misconception: flywheel-adds-power
+      feedback: >-
+        Bu motor her saniye 0,2 kJ koyar, vuruş ise 2 kJ harcar. Volan farkı bir süre kapatır, ama her vuruştan biraz
+        daha yavaş çıkar ve sonunda pres durur. En az 2 kW gerekir.
+
+sim:
+  component: flywheel
+  defaults: { inertia: 20, speed: 240, work: 2 }
+  primary: [inertia, speed, work]
+  secondary: []
+  # Gösteri volanı büyütür: depo genişler, aynı kova seviyeyi dörtte bir kadar indirir; motorun şeridi yerinde kalır.
+  demo: { param: inertia, to: 80, durationMs: 4000 }
+  presets:
+    # Dördü de üç değeri birden yazar; adları volanı ve vuruşu söyler. Hiçbiri bir görevi tamamlamaz.
+    - id: kucuk
+      label: Küçük volan
+      description: "20 kg·m², 240 d/dk, 2 kJ: hız her vuruşta 202,9 d/dk'ya iner, dalgalanma %16,7."
+      values: { inertia: 20, speed: 240, work: 2 }
+    - id: buyuk
+      label: Büyük volan
+      description: "80 kg·m², 240 d/dk, 2 kJ: aynı vuruşta hız yalnızca 231,3 d/dk'ya iner, dalgalanma %3,7."
+      values: { inertia: 80, speed: 240, work: 2 }
+    - id: hizli
+      label: Küçük ama hızlı volan
+      description: "20 kg·m², 300 d/dk, 2 kJ: aynı vuruşta hız 271,3 d/dk'ya iner, dalgalanma %10,1."
+      values: { inertia: 20, speed: 300, work: 2 }
+    - id: agir
+      label: "Küçük volan, ağır vuruş"
+      description: "20 kg·m², 240 d/dk, 3 kJ: hız her vuruşta 181,6 d/dk'ya iner, dalgalanma %27,7."
+      values: { inertia: 20, speed: 240, work: 3 }
+  challenges:
+    # Tablo dalgalanmayı bir ondalıkla yazar: eşik, "%5,0" yazılan en büyük değerin üstüdür.
+    - id: agir-vurus
+      goal: "3 kJ'lük vuruşta hız dalgalanması %5,0'ı geçmesin."
+      short: "W = 3 kJ ve δ ≤ %5,0"
+      hint: >-
+        Depoyu genişletmek seviyenin inişini kısaltır. Derinleştirmek de işe yarar: yukarıda hız çentikleri seyrektir,
+        aynı iniş hızdan daha az götürür.
+      conditions:
+        - { quantity: work, op: gte, value: 2.95 }
+        - { quantity: fluctuation, op: lt, value: 5.05 }
+      success: >-
+        Kova büyüdü, ama depo ona göre büyük. Motor yine vuruşun gücünün yalnızca onda birini veriyor.
+      unlocks: motor
+    - id: hafif-volan
+      goal: "Volan en çok 50 kg·m², vuruş en az 2 kJ olsun; hız dalgalanması yine %5,0'ı geçmesin."
+      short: "I ≤ 50, W ≥ 2, δ ≤ %5,0"
+      hint: "Volanı büyütemiyorsun. Formülde paydada I'nın yanında başka ne var, üssü kaç?"
+      conditions:
+        - { quantity: inertia, op: lte, value: 50 }
+        - { quantity: work, op: gte, value: 1.95 }
+        - { quantity: fluctuation, op: lt, value: 5.05 }
+      success: >-
+        Hız, eksik atalet momentinin yerini tuttu: 270 d/dk'dan yavaş dönseydi bu volan yetmezdi.
+      unlocks: hizli-mil
+
+formulas:
+  - id: dalgalanma
+    label: Saklanan enerji ve hız dalgalanması
+    latex: "\\begin{aligned} E &= \\tfrac12 I \\omega^2 \\\\ \\delta &= \\frac{\\omega_\\text{max} - \\omega_\\text{min}}{\\omega_\\text{ort}} = \\frac{\\Delta E}{I\\,\\omega_\\text{ort}^2} \\end{aligned}"
+    note: >-
+      ω rad/s'dir, ω_ort iki uç hızın ortalamasıdır. ΔE, vuruşun volandan aldığı enerjidir. Rijit volan ve kayıpsız mil
+      içindir.
+  - id: cember
+    label: Çember ve dolu disk
+    latex: "\\begin{aligned} I_\\text{çember} &= m r^2 \\\\ I_\\text{disk} &= \\tfrac12 m r^2 \\end{aligned}"
+    note: "m kütle, r dış yarıçaptır; çember, yarıçapına göre ince sayılır. Volanın göbeği ve kolları I'ya az katkı verir."
+    depth: true
+  # HAKEM: "moment-açı eğrisi" (döndürme momenti diyagramı) adı bir makine dinamiği kitabıyla doğrulanmalı.
+  - id: alanlar
+    label: Moment-açı eğrisinden ΔE
+    latex: "\\begin{aligned} \\Delta E &= E_\\text{max} - E_\\text{min} \\\\ E(\\theta) &= E_0 + \\int_0^\\theta (M - M_\\text{ort})\\,d\\theta \\end{aligned}"
+    note: >-
+      M milin döndürme momenti, M_ort onun ortalamasıdır. Ortalamanın üstünde ve altında kalan alanlar sırayla +4, −1,
+      +3, −4, +1, −3 kJ ise birikim en çok +6 kJ, en az 0 olur: ΔE = 6 kJ. En büyük tek alan (4 kJ) bunu vermez.
+    depth: true
+
+assumptions:
+  - "Vuruş saniyede bir gelir, 0,1 s sürer; bu sürede gücü sabittir"
+  - "Motorun gücü hep aynıdır. Gücü yerine momenti sabit olsaydı vuruşun sonundaki hız bu aralıkta en çok 0,2 d/dk değişirdi"
+  - "Yatak, kayış ve hava sürtünmesi yoktur"
+  - "Volan rijittir; milin ve öbür dönen parçaların atalet momenti önemsizdir"
+  - "Her dönem bir öncekinin aynısıdır: volan her vuruşa aynı hızla girer"
+  - "Presin resmi ölçekli değildir: volanın dış yarıçapı sabit çizilir, çemberinin kalınlığı I ile artar"
+
+derivation:
+  - title: Vuruşun aldığı enerji
+    latex: "\\Delta E = \\tfrac12 I\\left(\\omega_\\text{max}^2 - \\omega_\\text{min}^2\\right)"
+    text: "Kayıp yoksa volanın yitirdiği kinetik enerji, vuruşun ondan aldığıdır."
+  - title: Çarpanlara ayır
+    latex: "\\Delta E = I\\,\\frac{\\omega_\\text{max} + \\omega_\\text{min}}{2}\\,(\\omega_\\text{max} - \\omega_\\text{min})"
+    latexNarrow: "\\begin{aligned} \\Delta E = I\\,&\\frac{\\omega_\\text{max} + \\omega_\\text{min}}{2} \\\\ &\\times (\\omega_\\text{max} - \\omega_\\text{min}) \\end{aligned}"
+    text: "Kesir ortalama hızdır (ω_ort); parantez, δ'nın tanımından δ·ω_ort eder."
+  - title: Dalgalanma
+    latex: "\\Delta E = I\\,\\omega_\\text{ort}^2\\,\\delta \\;\\Rightarrow\\; \\delta = \\frac{\\Delta E}{I\\,\\omega_\\text{ort}^2}"
+    text: "Hız iki kez çarpan olur: biri ortalamadan, biri farktan gelir."
+  - title: Motorun payı
+    latex: "\\begin{aligned} P\\,T &= W \\\\ \\Delta E &= W - P\\,t_v = W\\left(1 - \\frac{t_v}{T}\\right) \\end{aligned}"
+    text: >-
+      T iki vuruşun başlangıcı arasındaki, t_v bir vuruşun süresidir. Motorun bir dönemde koyduğu enerji harcanana eşit
+      olmalı; az olursa hız dönemden döneme düşer. Burada T = 1 s, t_v = 0,1 s: ΔE = 0,9·W.
+
+# HAKEM: asenkron motorun yavaşladıkça daha çok moment vermesi ve volanlı preslerde kayması büyük motor seçilmesi bir
+# elektrik makineleri ya da pres kaynağıyla doğrulanmalı.
+breaks:
+  - condition: Volan vuruşa yetmiyor
+    why: >-
+      Vuruş, volanda saklı olandan çoğunu isterse makine vuruşun ortasında durur. Kaydırıcıların aralığında bu olmaz:
+      vuruşun sonunda enerjinin en az %38'i kalır.
+  - condition: Motor yavaşladıkça daha çok yüklenir
+    why: >-
+      Asenkron motor yavaşlayınca momentini artırır ve vuruşa kendisi de katılır. Volan işini ancak yavaşlayabildiği
+      ölçüde yapar.
+  - condition: Volan çok hızlı döner
+    why: >-
+      Dönen çemberdeki gerilme de hızın karesiyle büyür. Hızı artırmanın sınırı budur: dayanımını aşan volan parçalanır.
+  - condition: Mil uzun ve ince
+    why: "Mil yay gibi burulur; volan ile pres birbirine göre salınır ve hız bu hesaptan başka türlü oynar."
+
+applications:
+  - id: motor
+    title: Tek silindirli motor
+    verdict: genuine
+    description: >-
+      Dört zamanlı motorda gaz pistonu iki turda yalnızca bir kez iter; öbür üç zamanda pistonu mil yürütür. Volan iten
+      zamanda dolar, ötekilerde boşalır. Presin tersidir: burada enerji bir anda gelir, yük onu sürekli harcar.
+  # HAKEM: preslerde volanın yavaş dönen eksantrik mili yerine hızlı ara mile takılması bir pres kaynağıyla doğrulanmalı.
+  - id: hizli-mil
+    title: Volanı hızlı mile takmak
+    verdict: genuine
+    preset: hizli
+    description: >-
+      Dişli kutulu preste volan, ağır ağır dönen eksantrik mile değil, motora yakın hızlı mile takılır. Üç kat hızlı
+      dönen mile takılan volan, aynı vuruşta aynı dalgalanmayı dokuzda bir atalet momentiyle sağlar.
+  - id: regulator
+    title: Devri ayarlayan regülatör
+    verdict: misattributed
+    description: >-
+      Yük kalıcı olarak artarsa volan hızı geri getirmez, yalnızca düşüşü yavaşlatır. Yakıtı ya da buharı artırıp hızı
+      yerine getiren regülatördür. Volan bir dönemin içindeki oynamayı küçültür, ortalama hızı ayarlamaz.
+  - id: bedava
+    title: Kendini besleyen volanlı jeneratör
+    verdict: misattributed
+    description: >-
+      Videolarda küçük bir motorun çevirdiği ağır volan büyük lambaları yakar, üstelik kendi motorunu da besler. Volan
+      yalnızca önceden konan enerjiyi verir: lambalar bir süre yanar, volan yavaşlar. Sürekli çıkan güç, sürekli giren
+      güçten çok olamaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricilerinin yanılgısı değildir.
+misconceptions:
+  - flywheel-mass-is-all
+  - flywheel-adds-power
+  - motor-sized-by-peak
+
+worked:
+  title: "Çözümlü örnek: sac kesen makineye volan"
+  intro: "Bir makine 2 s'de bir sac kesiyor. Her kesme 0,2 s sürüyor ve 5 kJ istiyor. Mil ortalama 300 d/dk ile dönecek, hız dalgalanması 0,10 olacak. Volanın atalet momenti ne olmalı?"
+  steps:
+    - title: Motorun gücü
+      latex: "P = \\frac{W}{T}"
+      text: "T iki kesmenin başlangıcı arasındaki süredir: 5 kJ / 2 s = 2,5 kW"
+    - title: Volandan alınan enerji
+      latex: "\\Delta E = W - P\\,t_v"
+      text: "t_v kesmenin süresidir; motor o sırada da çalışır: 5 kJ − 2,5 kW × 0,2 s = 4,5 kJ"
+    - title: Atalet momenti
+      latex: "I = \\frac{\\Delta E}{\\delta\\,\\omega_\\text{ort}^2}"
+      text: "300 d/dk = 31,4 rad/s; I = 4500 J / (0,10 × (31,4 rad/s)²) = 45,6 kg·m²"
+    - title: Volanın kütlesi
+      latex: "m = \\frac{I}{r^2}"
+      text: "0,6 m yarıçaplı ince çemberde 45,6 kg·m² / (0,6 m)² = 127 kg. Aynı yarıçapta dolu disk iki katı kütle ister: 253 kg."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Saniyede bir vuran presin volanı 40 kg·m². Her vuruş 0,1 s sürüyor ve 3 kJ istiyor; volan vuruşa 240 d/dk ile
+      giriyor. Vuruşun volandan aldığı enerjiyi ve vuruşun sonundaki hızı bul.
+    given: { inertia: 40, speed: 240, work: 3 }
+    fields:
+      - id: alinan
+        label: Volandan alınan enerji ΔE
+        unit: kJ
+        quantity: taken
+        hint: "Motor saniyede 3 kJ koyar. Vuruş sürerken koyduğu 0,1 saniyelik payı işten düş."
+      - id: son-hiz
+        label: Vuruşun sonundaki hız
+        unit: "d/dk"
+        quantity: slowest
+        tolerance: 0.02
+        hint: "240 d/dk = 25,13 rad/s. ½Iω²'den ΔE'yi düş, kalandan hızı bul; rad/s'yi 60/(2π) = 9,55 ile çarp."
+
+# HAKEM: "hız dalgalanması" adı ve onun "düzgünsüzlük derecesi" karşılığı (öbür adı: düzgünsüzlük katsayısı) derste kullanılan Türkçe makine dinamiği kitabıyla doğrulanmalı.
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı, bu yüzden listeye yazılmadı; bir makine dinamiği ya da makine tasarımı kitabının volan bölümü eklenmeli.
+sources:
+  - title: "Dersin genel makine dinamiği bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+**Volan**, mille birlikte dönen ağır bir çarktır. Enerji üretmez, saklar: vuruşlar arasında motor onu hızlandırır, volan dolar; vuruşta yavaşlar, sakladığını verir.
+
+Dönen volanda $E = \tfrac12 I\omega^2$ kadar enerji vardır. I **atalet momentidir** (şu an <Canli id="inertia" />). Yalnızca kütleye değil, kütlenin eksenden uzaklığının karesine de bağlıdır: ince bir çemberde $I = mr^2$ olur.
+
+Çizimdeki depo bu enerjinin ölçekli resmidir: tabanı I, derinliği hızın karesi, suyu enerjidir. Aynı iş hep aynı kovayı alır. Geniş depoda seviye az iner. Derin depoda seviye aynı kadar iner, hız yine az düşer: yukarıda hız çentikleri seyrektir.
+
+Hızın ne kadar oynadığını **hız dalgalanması** (δ, şu an <Canli id="fluctuation" />) ölçer: en yüksek ve en düşük hızın farkı bölü ikisinin ortalaması. Öbür adı düzgünsüzlük derecesidir. Aynı vuruşta onu küçültmek için atalet momentini ya da hızı büyütürsün; hızı iki katına çıkarmak, atalet momentini dört katına çıkarmaya denktir.

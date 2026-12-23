@@ -1,0 +1,9 @@
+title: Volan makineye güç katar
+claim: >-
+  Makine zorlanıyorsa daha büyük bir volan takarım. Volan motora yardım eder, makine güçlenir.
+whyWrong: >-
+  Volanın verdiği enerjinin tamamını önceden motor koymuştur. Motor, vuruşun volandan aldığını iki vuruş arasında yerine
+  koyamazsa volan her vuruşa bir öncekinden yavaş girer.
+correct: >-
+  Volan enerjinin miktarını değil zamanını değiştirir: yavaş yavaş gelen enerjiyi bir anda verir. Gücü yetmeyen motoru
+  büyük volan kurtarmaz, yalnızca makinenin duruşunu geciktirir.

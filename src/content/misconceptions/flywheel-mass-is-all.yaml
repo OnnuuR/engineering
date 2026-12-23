@@ -1,0 +1,9 @@
+title: Volanda yalnızca kütle önemlidir
+claim: >-
+  Ağır volan iyi volandır. Kütle aynıysa çapı da biçimi de fark etmez.
+whyWrong: >-
+  Enerji, kütlenin ne kadar hızlı gittiğine bağlıdır. Aynı devirde, eksenden iki kat uzaktaki bir kilogram iki kat hızlı
+  gider ve dört kat enerji saklar.
+correct: >-
+  Belirleyici olan atalet momentidir. Aynı kütle ve aynı dış yarıçapta ince çember, dolu diskin iki katı atalet momenti
+  verir; ince çemberin yarıçapı iki katına çıkarsa atalet momenti dört katına çıkar.

@@ -1,0 +1,9 @@
+title: Motor, vuruşun gücüne göre seçilir
+claim: >-
+  Vuruş ne kadar güç istiyorsa motor da en az o kadar güçlü olmalıdır; yoksa pres parçayı delemez.
+whyWrong: >-
+  Volansız makinede bu doğrudur: o anda enerji verebilecek başka bir şey yoktur. Volan varsa vuruşun enerjisinin çoğu,
+  vuruş başlamadan önce saklanmıştır.
+correct: >-
+  İki soruyu ayır. Motor, harcanan enerjiyi bir sonraki vuruşa dek yerine koyabiliyor mu? Volan, vuruş boyunca hızı fazla
+  düşürmeden dayanıyor mu? Vuruşun ne kadar kısa sürdüğü ikinci sorunun konusudur.

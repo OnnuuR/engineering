@@ -1,0 +1,15 @@
+canonical_id: me.theory-of-machines.machine-dynamics
+course: makine/makine-teorisi
+title: Makine Dinamiği
+title_en: Machine Dynamics
+summary: Dönen makinede hızın dalgalanması ve dengesiz kütlelerin doğurduğu kuvvetler; volan, statik ve dinamik dengeleme.
+order: 4
+concepts:
+  - canonical_id: me.theory-of-machines.machine-dynamics.flywheel
+    title: Volan
+    title_en: Flywheel
+    tier: A
+  - canonical_id: me.theory-of-machines.machine-dynamics.balancing
+    title: "Dengeleme: Statik ve Dinamik"
+    title_en: "Balancing: Static and Dynamic"
+    tier: A
