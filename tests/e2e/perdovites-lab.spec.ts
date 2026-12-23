@@ -17,10 +17,18 @@ const angle = (page: Page) => slider(page, PERDOVITES);
 const speed = (page: Page) => slider(page, PERDOVITES, 1);
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 const solve = (state: StallParams) => stallSim.solve({ ...state });
-const rowsOf = (state: StallParams, locked = false) => readoutRows(solve(state), locked).map(({ value }) => squash(value));
 const taskState = (page: Page, index: number) => page.locator('.challenges li').nth(index).locator('.state');
+/** Tablonun satırları: ad, simge (alt simge `_` ile) ve değer. İlki beklenen, ikincisi bileşenin yazdığıdır. */
+const rowsOf = (state: StallParams, locked = false) =>
+  readoutRows(solve(state), locked).map(({ label, symbol, sub, after, value }) => `${squash(`${label} ${symbol}${sub && `_${sub}`}${after}`)}: ${squash(value)}`);
 const tableOf = (page: Page) =>
-  page.locator('.readout tbody td').evaluateAll((cells) => cells.map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim()));
+  page.locator('.readout tbody tr').evaluateAll((rows) =>
+    rows.map((row) => {
+      const copy = row.cloneNode(true) as Element;
+      for (const sub of copy.querySelectorAll('sub')) sub.prepend('_');
+      return [...copy.children].map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim()).join(': ');
+    }),
+  );
 const drawn = async (page: Page) => (await recordedFrame(page)).texts.map(({ text }) => squash(text));
 const sizeOf = (page: Page) => canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
 
@@ -38,8 +46,8 @@ test('iplikli kanat 320 px, gerçek yazı tipiyle ve geniş metin aralığıyla:
       const where = `${JSON.stringify(state)}${spacing ? ', geniş aralık' : ''}`;
       await angle(page).fill(String(state.alpha));
       await speed(page).fill(String(state.v));
-      const cells = rowsOf(state);
-      await expect.poll(() => tableOf(page), { message: where }).toEqual(cells);
+      await expect.poll(() => tableOf(page), { message: where }).toEqual(rowsOf(state));
+      const cells = readoutRows(solve(state), false).map(({ value }) => squash(value));
       await canvas(page).scrollIntoViewIfNeeded();
       const said = [`taşıma ${cells[0]}`, `ağırlık ${cells[1]}`, `hücum açısı ${state.alpha}°`, 'kritik açı 15°', ...(state.alpha >= 15 ? [cells[4]!] : [])];
       await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining(said));

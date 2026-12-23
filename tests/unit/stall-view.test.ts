@@ -20,6 +20,9 @@ const TIMES = Array.from({ length: 16 }, (_, i) => REST_TIME + 0.09 * i);
 const solve = (p: StallParams) => stallSim.solve({ ...p });
 const sceneOf = (p: StallParams, locked = false) => sceneState(p, solve(p), locked);
 const plain = (text: string) => text.replace(/\s/g, ' ');
+/** Tablonun satırları öğrencinin okuduğu gibi: ad, simge (alt simge `_` ile) ve değer */
+const tableOf = (p: StallParams, locked = false) =>
+  readoutRows(solve(p), locked).map(({ label, symbol, sub, after, value }) => `${plain(`${label} ${symbol}${sub && `_${sub}`}${after}`).trim()}: ${plain(value)}`);
 
 /** Ürünün fiziğinden bağımsız ikinci yol: bağıntılar burada elle yazılır. */
 const separation = (a: number) => (a <= 15 ? 1 - 0.3 * Math.exp((a - 15) / 3) : 0.04 + 0.66 * Math.exp((15 - a) / 2.3));
@@ -269,15 +272,21 @@ describe('perdövites görünümü: kilit ve metin', () => {
     expect(said).toEqual(['hava 38 m/s', 'ağırlık 1000 N/m', 'hücum açısı 18°', 'Taşıma katsayısı', '0,5', '1,0', '0°', '5°', '10°', '15°', '20°']);
     expect([arrow.head, arrow.shaft, arrow.base, curve, dot, critical, stall]).toEqual([[], [], [], [], [], [], []]);
     expect(tufts.filter(({ color }) => color === THEME.warn)).toHaveLength(8);
+    expect(tableOf({ alpha: 18, v: 38 }, true)).toEqual([
+      `Taşıma L′: ${HIDDEN}`, 'Ağırlık W′: 1000 N/m', `Taşıma katsayısı c_l: ${HIDDEN}`, `Ayrılma noktası x_a/c: ${HIDDEN}`, `Kanat: ${HIDDEN}`,
+      `Bu açıda ağırlığı taşıyan hız: ${HIDDEN}`, 'Veter, hava yoğunluğu: 1 m; 1,2 kg/m³',
+    ]);
     const q = solve({ alpha: 18, v: 38 });
-    expect(readoutRows(q, true).map(({ value }) => plain(value))).toEqual([HIDDEN, '1000 N/m', HIDDEN, HIDDEN, HIDDEN, HIDDEN, '1 m; 1,2 kg/m³']);
     expect(plain(stageLabel(q, true))).toBe('Yandan görülen simetrik bir kanat kesiti: burun 18° yukarı, hava soldan geliyor. Üst yüzünde firar kenarından başlayarak on iplikten 8 tanesi ayakta. Okumalar tahminden sonra görünür.');
     expect(plain(summaryText(q, true))).toBe('Kanatta burun 18° yukarı, hava 38 m/s.');
   });
 
-  it('tuvaldeki değerler tablodakilerdir; yazılar temsil ettikleri çizimin rengindedir', () => {
+  it('tablo her değeri kendi adı ve simgesiyle yazar; tuvaldeki değerler tablodakilerdir, yazılar temsil ettikleri çizimin rengindedir', () => {
+    expect(tableOf({ alpha: 12, v: 38 })).toEqual([
+      'Taşıma L′: 1076 N/m', 'Ağırlık W′: 1000 N/m', 'Taşıma katsayısı c_l: 1,24', 'Ayrılma noktası x_a/c: 0,89', 'Kanat: kritik açının altında',
+      'Bu açıda ağırlığı taşıyan hız: 36,6 m/s', 'Veter, hava yoğunluğu: 1 m; 1,2 kg/m³',
+    ]);
     const cells = (p: StallParams) => readoutRows(solve(p), false).map(({ value }) => plain(value));
-    expect(cells({ alpha: 12, v: 38 })).toEqual(['1076 N/m', '1000 N/m', '1,24', '0,89', 'kritik açının altında', '36,6 m/s', '1 m; 1,2 kg/m³']);
     expect(cells({ alpha: 18, v: 50 })).toEqual(['1595 N/m', '1000 N/m', '1,06', '0,22', 'perdöviteste', '39,6 m/s', '1 m; 1,2 kg/m³']);
     expect(cells({ alpha: 15, v: 38 }).slice(3, 6)).toEqual(['0,70', 'kritik açıda', '34,7 m/s']);
     expect(cells({ alpha: 0, v: 30 })).toEqual(['0 N/m', '1000 N/m', '0,00', '1,00', 'kritik açının altında', 'yok', '1 m; 1,2 kg/m³']);
