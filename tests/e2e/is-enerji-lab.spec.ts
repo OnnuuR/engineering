@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { LEGEND, forceLine, readoutRows, summaryText } from '@/components/sims/workenergy/text';
+import { LEGEND, forceLine, readoutHeads, readoutRows, summaryText } from '@/components/sims/workenergy/text';
 import { workenergySim, type WorkParams } from '@/lib/sim/workenergy.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
@@ -39,6 +39,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       const where = `${JSON.stringify(state)}${spacing ? ', geniş aralık' : ''}`;
       for (const [i, value] of [[ROAD, state.x], [SPEED, state.v], [GRIP, state.mu]] as const) await slider(page, WORKENERGY, i).fill(String(value));
       await expect.poll(() => tableOf(page), { message: where }).toEqual(rowsOf(state));
+      await expect(page.locator('.readout thead th'), where).toHaveText(['Büyüklük', ...readoutHeads(workenergySim.solve({ ...state }))]);
       const [speeds, , energies] = (await tableOf(page)) as [string[], string[], string[]];
       await canvas(page).scrollIntoViewIfNeeded();
       await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([...speeds, ...energies, '50 ile gelen', `${state.v} ile gelen`, note, 'engel']));
@@ -133,6 +134,7 @@ test('kilitli kapıda enerji ve değer yok; kapıdan sonra gösteri sonu durağa
   await expect(slider(page, WORKENERGY)).toHaveValue('12.3');
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['durdu', '0 kJ', '49 km/h', '111 kJ', 'engelde 49 km/h']));
   expect(await tableOf(page)).toEqual(rowsOf(END));
+  await expect(page.locator('.readout thead th')).toHaveText(['Büyüklük', 'Üstteki: 50 ile gelen', 'Alttaki: 70 ile gelen']);
   await expect(canvas(page)).toHaveAttribute('aria-label', /Üstteki çizgiden 12,3\sm ötede durdu, alttaki çizgiden 12,3\sm ötede 49\skm\/h ile gidiyor\./);
   const [upper, lower] = await energy();
   expect(upper).toBeGreaterThan(80);

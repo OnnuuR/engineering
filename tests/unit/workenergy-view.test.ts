@@ -38,6 +38,8 @@ const rects = (shapes: readonly DrawnShape[], color: string) => shapes.filter((s
 const inBand = (l: Layout, which: 'upper' | 'lower') => (s: DrawnShape) => (which === 'upper' ? s.bottom <= l.upper.base + 0.01 : s.bottom > l.upper.base + l.lane);
 const middle = (s: DrawnShape) => (s.left + s.right) / 2;
 const tall = (s: DrawnShape | undefined) => s!.bottom - s!.top;
+/** Arabaların gövdesi (pencere ve tekerlekler değil), önce üstteki; sağ ucu ön tampondur */
+const bodies = (shapes: readonly DrawnShape[]) => shapes.filter((s) => s.kind === 'fill' && s.color === THEME.muted && s.points.length > 2);
 /** Rampalar: 2 px'lik turuncu iki çizgi, önce üstteki arabanın */
 const ramps = (shapes: readonly DrawnShape[]) => shapes.filter((s) => s.kind === 'stroke' && s.color === THEME.dynamic);
 
@@ -84,6 +86,26 @@ describe('iş-enerji sahnesi', () => {
     }
   });
 
+  it('iki araba da kendi şeridinde yürür: ön tampon çizgiden x kadar ileridedir, duran araba durma yolunda kalır', () => {
+    for (const width of WIDTHS) {
+      const l = layoutFor(width);
+      for (const mu of [0.4, 0.8]) {
+        for (const v of [30, 70, 90]) {
+          for (const x of [0, 5, 12.3, 21, 80]) {
+            const cars = bodies(draw(l, { x, v, mu }).shapes);
+            const where = `${width} μ${mu} v${v} x${x}`;
+            expect(cars, where).toHaveLength(2);
+            for (const [car, band, kmh] of [[cars[0]!, l.upper, 50], [cars[1]!, l.lower, v]] as const) {
+              expect(car.right, where).toBeCloseTo(l.x0 + Math.min(x, stopOf(kmh, mu)) * l.perMetre, 6);
+              expect(car.top, where).toBeGreaterThan(band.base);
+              expect(car.bottom, where).toBeLessThan(band.base + l.lane);
+            }
+          }
+        }
+      }
+    }
+  });
+
   it('gösteri sonu: iki tampon aynı yerde; üsttekinin enerjisi bitmiş, alttakinde 111 kJ kalmıştır', () => {
     for (const width of WIDTHS) {
       const l = layoutFor(width);
@@ -96,8 +118,12 @@ describe('iş-enerji sahnesi', () => {
       expect(Math.round(tall(lowerKept) / l.perKj)).toBe(111);
       // Fren iki arabadan da aynı parçayı almıştır.
       expect(Math.abs(tall(upperTaken) - tall(lowerTaken)) / l.perKj).toBeLessThan(0.11);
-      expect(Math.abs(middle(upperKept!) - middle(lowerKept!))).toBeLessThan(0.1);
-      expect((middle(lowerKept!) - l.x0) / l.perMetre).toBeCloseTo(12.3, 6);
+      const [upperCar, lowerCar] = bodies(shapes);
+      expect(Math.abs(upperCar!.right - lowerCar!.right)).toBeLessThan(0.1);
+      expect((lowerCar!.right - l.x0) / l.perMetre).toBeCloseTo(12.3, 6);
+      // Kalın çubuk arabanın ön tamponundadır.
+      expect(middle(upperKept!)).toBeCloseTo(upperCar!.right, 6);
+      expect(middle(lowerKept!)).toBeCloseTo(lowerCar!.right, 6);
     }
     // Ana etki telefonda: 390 px'te gösteri arabayı 40 px'ten çok yürütür; kalan enerji 45 px'ten uzun, öbüründe sıfırdır.
     const phone = layoutFor(332);
@@ -112,7 +138,7 @@ describe('iş-enerji sahnesi', () => {
     /** Okun ucu ile tamponun arası */
     const arrow = (l: Layout, patch: Partial<WorkParams>) => {
       const { shapes } = draw(l, patch);
-      const fronts = rects(shapes, THEME.dynamic).map(middle);
+      const fronts = bodies(shapes).map((s) => s.right);
       const heads = shapes.filter((s) => s.kind === 'fill' && s.color === THEME.text);
       return fronts.map((front, i) => {
         const head = heads.find((s) => (i === 0 ? s.bottom < l.upper.base + l.lane : s.top > l.lower.base));
@@ -154,7 +180,7 @@ describe('iş-enerji sahnesi', () => {
         for (const s of dashed) for (const [x] of s.points) expect(x).toBeCloseTo(obstacle, 6);
         expect(dashed[1]!.bottom).toBe(l.lower.base + l.lane);
         // Duran arabanın tamponu
-        expect(middle(rects(shapes, THEME.dynamic)[0]!)).toBeCloseTo(obstacle, 6);
+        expect(bodies(shapes)[0]!.right).toBeCloseTo(obstacle, 6);
       }
     }
   });
