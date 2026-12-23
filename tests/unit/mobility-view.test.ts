@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXTENT, computeLayout, type Layout } from '@/components/sims/mobility/geometry';
 import { labelBox, sceneLabels } from '@/components/sims/mobility/labels';
+import { SECONDS_PER_TURN, advance, type Run } from '@/components/sims/mobility/motion';
 import { drawScene } from '@/components/sims/mobility/renderer';
 import { SPECIAL_TEXT, readoutRows, sceneText, stageLabel, summaryText } from '@/components/sims/mobility/text';
 import { overlaps, type Theme } from '@/components/sims/shared/canvas';
@@ -236,6 +237,39 @@ describe('serbestlik sahnesi: sayım', () => {
       expect(bars(drawn), name(c)).toHaveLength(countOf(c).links);
       expect(drawn.shapes.filter((s) => s.color === THEME.mark), name(c)).toHaveLength(1);
     }
+  });
+});
+
+describe('serbestlik sahnesi: hareket', () => {
+  /** Görünüm her karede yeni bir zincir nesnesi verir (gösteri depoya her karede yazar). */
+  const play = (from: Run | null, c: Chain, seconds: number, still = false) => {
+    let run = from;
+    for (let i = 0; i < 50; i++) run = advance(run, { ...c }, seconds / 50, still);
+    return run!;
+  };
+  const turns = (run: Run, from: number) => (run.phase - from) / (2 * Math.PI);
+
+  it('eşit ama yeni bir zincir hareketi kesmez: gösteri sürerken de kalem gezer; bir tur tek motorda 6, iki motorda 9 s', () => {
+    for (const [c, seconds] of [[chain(4), 6], [chain(5, true), 6], [chain(4, true, true), 6], [chain(5), 9]] as const) {
+      const start = advance(null, { ...c }, 0, false);
+      expect(start.phase, name(c)).toBe(restPhase(c));
+      expect(turns(play(start, c, seconds), start.phase), name(c)).toBeCloseTo(1, 9);
+      expect(SECONDS_PER_TURN[actualMobility(c) as 1 | 2]).toBe(seconds);
+      // Durdurulan hareket yerinde kalır; durağan sayfa hep duran karededir.
+      const paused = play(start, c, 2);
+      expect(play(paused, c, 0).phase).toBe(paused.phase);
+      expect(play(paused, c, 2, true).phase).toBe(restPhase(c));
+    }
+  });
+
+  it('tek motorlu iki zincir arasında girişin açısı korunur; öbür değişmelerde hareket duran kareden başlar', () => {
+    const moving = play(null, chain(4), 2);
+    for (const next of [chain(5, true), chain(4, false, true)]) expect(advance(moving, next, 0.02, false).phase, name(next)).toBe(moving.phase);
+    for (const next of [chain(5), chain(4, true), chain(3)]) expect(advance(moving, next, 0.02, false).phase, name(next)).toBe(restPhase(next));
+    expect(advance(play(null, chain(5), 2), chain(4), 0.02, false).phase).toBe(restPhase(chain(4)));
+    // Ara çubuk çıkınca hareket, kilitlendiği konumdan sürer.
+    const locked = play(moving, chain(4, true), 2);
+    expect(poseAt(chain(4), advance(locked, chain(4), 0.02, false).phase).ring).toEqual(poseAt(chain(4, true), locked.phase).ring);
   });
 });
 

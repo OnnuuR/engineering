@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
-  import { actualMobility, countOf, poseAt, restPhase, traceOf } from '@/lib/physics/mobility';
+  import { actualMobility, countOf, poseAt, traceOf } from '@/lib/physics/mobility';
   import { mobilitySim, parseChain } from '@/lib/sim/mobility.sim';
   import { simParams } from '@/lib/sim/store';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -10,19 +10,16 @@
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, type Layout } from './geometry';
   import { sceneLabels } from './labels';
+  import { advance, type Run } from './motion';
   import { LEGEND, drawScene } from './renderer';
   import { SPECIAL_TEXT, readoutRows, sceneText, stageLabel, summaryText } from './text';
   import '../shared/sim-view.css';
 
   /**
    * Serbestlik derecesi: motorlar döner, kalem izinin üstünde gezer. İz hesaptan gelir ve hazır çizilir; duran kare de
-   * okunur. Zincir değişince hareket durağan karenin konumundan başlar. Kilitli mekanizma, hareket azaltılmış sayfa ve
-   * kapalı kapı durağandır. Ekranda olmayan tuval çizilmez.
+   * okunur. Kilitli mekanizma, hareket azaltılmış sayfa ve kapalı kapı durağandır. Ekranda olmayan tuval çizilmez.
    */
   let { locked = false, reducedMotion = false, status, children }: SimViewProps = $props();
-
-  /** Bir çevrimin süresi [s]: tek motor ve iki motor */
-  const SECONDS_PER_TURN = [6, 6, 9] as const;
 
   let container = $state<HTMLDivElement>();
   let canvas = $state<HTMLCanvasElement>();
@@ -44,8 +41,7 @@
     still ? undefined : { paused, pauseLabel: 'Hareketi durdur', resumeLabel: 'Hareketi sürdür', ontoggle: () => (paused = !paused) },
   );
 
-  /** Hareketin yeri ve ait olduğu zincir */
-  let run: { chain: typeof chain; phase: number } | null = null;
+  let run: Run | null = null;
   let dirty = true;
   let visible = true;
   let wake: () => void = () => {};
@@ -70,8 +66,7 @@
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       if (!layout || !theme || !visible || document.hidden) return;
-      if (!run || run.chain !== chain || still) run = { chain, phase: restPhase(chain) };
-      else if (animate) run.phase += (2 * Math.PI * dt) / SECONDS_PER_TURN[motors]!;
+      run = advance(run, chain, animate ? dt : 0, still);
       if (animate || dirty) {
         const dpr = canvasPixelRatio();
         const w = Math.round(layout.width * dpr);

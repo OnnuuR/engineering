@@ -14,7 +14,7 @@ Serbestlik Derecesi: Grübler sayfasının simülasyonu (2026-12-23): gövdeyle 
 
 **İki motorun hareketi örnektir.** Girişin ve biyelin açıları bağımsız iki salınımdır; beşinci çubuk ile çıkış hiçbir anda düz dizilmediği için zincir sıçramadan bölgenin iki yarısını da gezer, ama her noktasına uğramaz. Leke gidilen yolu değil, gidilebilen yerlerin tümünü gösterir. Tek motorda giriş sabit hızla döner (6 s'de bir tur).
 
-**Duran kare.** Tek motorlu zincirler ara çubuğun oturduğu açıda durur: çubuk takılıp çıkınca kare yerinde kalır. Zincir değişince hareket bu konumdan başlar; o anda hareket sürüyorsa çizim oraya atlar.
+**Duran kare.** Tek motorlu zincirler ara çubuğun oturduğu açıda durur: çubuk takılıp çıkınca kare yerinde kalır. Tek motorlu iki zincir arasında girişin açısı korunur; öbür değişmelerde hareket duran kareden başlar, o anda hareket sürüyorsa çizim oraya atlar (`motion.ts`).
 
 **Çizim.** İki ölçek de sabittir: mekanizmanınki bütün zincirlerin gezdiği alandan (13 x 13,15 cm), sayımınki en kalabalık durumdan (15 boncuk) gelir. Açılıştaki dört çubuğun üstünde bu yüzden boşluk kalır. Her hareketli çubuk üç boncuk getirir, her mafsal sıradaki ikisini siler; hangi boncuğun silindiğinin fiziksel anlamı yoktur, bu yüzden boncuklar renksizdir ve çubuğun rengi üstlerindeki şeritte durur. Kalan her boncuğun altında bir motor vardır. Sayım eksiyse son mafsal boş bir yeri siler (kırmızı). Mekanizmadaki motorlar gerçek serbestlik kadardır: `special` durumunda mekanizmada bir motor varken sayımda hiç motor kalmaz.
 
