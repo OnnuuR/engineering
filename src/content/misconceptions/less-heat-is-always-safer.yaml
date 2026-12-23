@@ -1,0 +1,9 @@
+title: Isı girdisi ne kadar azsa kaynak o kadar iyidir
+claim: >-
+  Isı metali bozar. Isı girdisini kısarsam ITAB daralır, kaynak da hep daha güvenli olur.
+whyWrong: >-
+  ITAB gerçekten daralır, ama daha çabuk da soğur. Sertleşebilen çelikte bu, dar şeridin gevrek martenzite dönmesi
+  demektir.
+correct: >-
+  Isı girdisi hem genişliği hem soğuma süresini değiştirir; iyi ayar ikisinin arasındadır. Çok yüksek ısı girdisi de
+  iyi değildir: taneler irileşir, şerit darbeye dayanıksızlaşır.

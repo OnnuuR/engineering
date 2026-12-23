@@ -1,0 +1,11 @@
+canonical_id: me.manufacturing.welding
+course: makine/imal-usulleri
+title: Kaynak
+title_en: Welding
+summary: Metalin yerinde eritilerek birleştirilmesi; dikiş, ısıdan etkilenen bölge, ısı girdisi ve soğuma hızı.
+order: 4
+concepts:
+  - canonical_id: me.manufacturing.welding.heat-affected-zone
+    title: Isıdan Etkilenen Bölge (ITAB)
+    title_en: Heat-Affected Zone (HAZ)
+    tier: A

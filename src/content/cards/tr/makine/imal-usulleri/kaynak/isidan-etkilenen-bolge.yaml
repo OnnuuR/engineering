@@ -1,0 +1,64 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "ITAB erimeyen yerdir: 727 °C'yi geçmiş, erime sıcaklığına varmamış, iç yapısı katı hâlde değişmiştir."
+  - id: s2
+    kind: limit
+    text: "Sertleşebilen çelikte sertliği soğuma süresi belirler: t₈/₅ birkaç saniyeye inince sert ve gevrek martenzit oluşur."
+  - id: s3
+    kind: scaling
+    text: "Isı girdisini artırmak da ön ısıtma da soğumayı yavaşlatır. İkisi de ITAB'ı genişletir."
+  - id: s4
+    kind: magnitude
+    text: "Ön ısıtmasız levhada 1 kJ/mm'lik dikişin iki yanında da yaklaşık 3 mm ITAB kalır."
+flashcards:
+  - id: f1
+    front: ITAB ile dikiş arasındaki fark nedir?
+    back: "Dikiş eriyip katılaşan metaldir. ITAB erimez: 727 °C'yi geçer ve iç yapısı katı hâlde değişir."
+  - id: f2
+    front: "t₈/₅ neyi ölçer? Kısa olursa ne olur?"
+    back: "800 °C'den 500 °C'ye inme süresini. Sertleşebilen çelikte kısa süre, ITAB'da sert ve gevrek martenzit demektir."
+  - id: f3
+    front: Kaynakçı soğumayı hangi iki ayarla yavaşlatır, bedeli nedir?
+    back: "Isı girdisini artırarak ve ön ısıtma yaparak. İkisi de ITAB'ı genişletir."
+  - id: f4
+    front: Aynı dikiş neden kalın levhada daha sert bir ITAB bırakır?
+    back: "Isı aşağıya da kaçar, şerit çabuk soğur: 1 kJ/mm ve 20 °C'de t₈/₅ 10 mm'lik levhada 11,5 s, 30 mm'likte 3,1 s'dir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Kaynaklı bir çeliğin kesiti asitle dağlandı; dikişin kenarında rengi farklı bir şerit göründü. Oradaki metale
+      kaynakta ne oldu?
+    options:
+      - { id: a, label: "Eridi ve yeniden katılaştı" }
+      - { id: b, label: "Isındı, yapısı aynı kaldı" }
+      - { id: c, label: "Katı kaldı, yapısı değişti" }
+    correct: c
+    misconception: haz-is-remelted-metal
+    explanation: "Eriyen metal dikişte kaldı. Şerit 727 °C'yi geçti ama erimedi; yapısı değiştiği için farklı göründü."
+  - id: q2
+    type: choice
+    prompt: >-
+      Sertleşebilen çelikten bir kirişe ark bir an değip söndü. Usta "Isı çok azdı, bir şey olmaz" diyor. İzin çevresinde
+      ne beklersin?
+    options:
+      - { id: a, label: "Dar, sert bir şerit" }
+      - { id: b, label: "Dar, yumuşak bir şerit" }
+      - { id: c, label: "Geniş, yumuşak bir şerit" }
+    correct: a
+    misconception: less-heat-is-always-safer
+    explanation: "Az ısı dar bir yeri ısıtır; orası çok çabuk soğur ve martenzite döner."
+  - id: q3
+    type: choice
+    prompt: >-
+      Aynı çelik, kalınlık ve ayarla iki dikiş: biri düz levhada, öbürü T birleşimin köşesinde. Isı düz levhada iki yana,
+      köşede üç yana yayılır. Hangisinin yanı daha gevrek olur?
+    options:
+      - { id: a, label: "Düz levhadakinin" }
+      - { id: b, label: "Köşedekinin" }
+      - { id: c, label: "İkisininki eşit" }
+    correct: b
+    misconception: thick-plate-swallows-heat
+    explanation: "Yol çoğalınca 800 °C'den 500 °C'ye daha çabuk inilir; kısa süre martenzit demektir."
+selfExplainPrompt: Isı girdisini kısmak ITAB'ı neden hem daraltır hem sertleştirir? Kendi kelimelerinle yaz.
