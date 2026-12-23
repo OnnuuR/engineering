@@ -30,6 +30,6 @@ Kavitasyon ve NPSH sayfasının simülasyonu (2026-12-23): üstte açık bir dep
 **Bilinen sınırlar.**
 
 - Debi tektir. Gerçekte yük kaybı da gerekli NPSH de debiyle değişir; su boruda kaynarken akış da değişirdi.
-- Vadinin derinliği gerekli NPSH alınır. Gerekli NPSH ise basılan yükün %3 düştüğü yerdir: ilk kabarcıklar daha önce başlar. Sayfa bunu "Nerede bozulur?" bölümünde söyler.
+- Vadinin derinliği gerekli NPSH alınır. Gerekli NPSH ise basılan yükün %3 düştüğü yerdir: ilk kabarcıklar daha önce başlar. Sayfa bunu çalışma koşulunun notunda, varsayımlarda ve "Nerede bozulur?" bölümünde söyler.
 - Vadinin genişliği, yamacın biçimi, kabarcıkların sayısı ve boyu temsilîdir.
 - Sabit yoğunluk emme sınırını en çok 0,17 m küçük gösterir (75 °C dolayında). Çözünmüş gaz yoktur.

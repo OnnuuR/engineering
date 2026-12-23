@@ -150,7 +150,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar yük kaybına uğrayınca basıncı düşer.', falls],
       ["Girişteki durma basıncının buhar basıncını kaç metre su aştığı eldeki NPSH'dir (net pozitif emme yükü, NPSHa).", available],
       ['Su çarkın girişinde, çark gözünde hızlanır; basıncı bir vadiye iner.', always],
-      ["Bu vadiyi kaynamadan geçmek için pompanın istediği yük gerekli NPSH'dir (NPSHr); imalatçı ölçer, kataloğa yazar.", required],
+      ["Pompanın bu vadiyi geçmek için istediği yük gerekli NPSH'dir (NPSHr); imalatçı ölçer, kataloğa yazar.", required],
       ['Eldeki, gerekliden küçükse vadide buhar kabarcıkları doğar: kavitasyon.', regions],
       ['Zararı doğmaları değil, çökmeleri verir.', always],
       ['Basıncın yeniden yükseldiği yamaçta buhar bir anda suya döner; boşluğa dolan su metale çarpar, onu oyar.', always],
@@ -159,7 +159,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir.', (s, q) => q.z === s.z],
       ['Simülasyonda hL 1 m.', loss],
       ['Simülasyondaki pompada NPSHr 3 m.', required],
-      ['Aradaki fark paydır; gerçek kurulumda sıfıra indirilmez.', margin],
+      ['Aradaki fark paydır; sıfıra indirilmez, çünkü gerçekte ilk kabarcıklar pay bitmeden başlar.', margin],
       ["20 °C'lik su 2,3 kPa mutlak basınçta, 80 °C'lik su 47,4 kPa'da kaynar.", growth],
       ["Eldeki NPSH, gerekli NPSH'den küçük olmamalı.", regions],
       ['Pompa yükseldikçe ve emme borusunda kayıp arttıkça eldeki azalır.', falls],
@@ -246,10 +246,11 @@ describe('Kavitasyon ve NPSH', () => {
 
   it('formüller, tekrar kartları ve türetim tam metniyle; bağıntılar modelle aynı sayıyı verir', () => {
     const difference = '\\frac{p_\\text{atm} - p_v}{\\rho g}';
-    expect(concept.data.formulas.map(({ id, latex, depth }) => [id, latex, depth])).toEqual([
-      ['eldeki', `\\begin{aligned} \\mathrm{NPSH}_a &= ${difference} \\\\[4pt] &\\quad - z - h_L \\end{aligned}`, false],
-      ['kosul', '\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r', false],
-      ['yukseklik', `\\begin{aligned} z_\\text{en çok} &= ${difference} \\\\[4pt] &\\quad - h_L - \\mathrm{NPSH}_r \\end{aligned}`, true],
+    // Koşulun adı "kavitasyonsuz" demez: ilk kabarcıklar pay bitmeden başlar.
+    expect(concept.data.formulas.map(({ id, label, latex, depth }) => [id, label, latex, depth])).toEqual([
+      ['eldeki', 'Eldeki NPSH', `\\begin{aligned} \\mathrm{NPSH}_a &= ${difference} \\\\[4pt] &\\quad - z - h_L \\end{aligned}`, false],
+      ['kosul', 'Çalışma koşulu', '\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r', false],
+      ['yukseklik', 'Pompanın en büyük yüksekliği', `\\begin{aligned} z_\\text{en çok} &= ${difference} \\\\[4pt] &\\quad - h_L - \\mathrm{NPSH}_r \\end{aligned}`, true],
     ]);
     expect(squash(concept.data.formulas[2]!.note!)).toBe(`Paysız sınırdır. Simülasyondaki pompada 20 °C'lik su için ${comma(limitOf(20) - 1 - 3, 2)} m, 80 °C'lik su için ${comma(limitOf(80) - 1 - 3, 2)} m.`);
     for (const state of states) {
@@ -319,7 +320,7 @@ describe('Kavitasyon ve NPSH', () => {
 
   it('çözümlü örnek ve "Sıra sende" elle hesapla tutar', () => {
     const { worked } = concept.data;
-    expect(squash(worked.intro)).toBe("Deniz seviyesindeki açık bir depoda 70 °C'lik su var. Pompa, su yüzeyinin 2 m üstüne konacak. Emme borusunun yük kaybı 1,5 m, katalogda gerekli NPSH 3 m. Pompa kavitasyonsuz çalışır mı?");
+    expect(squash(worked.intro)).toBe("Deniz seviyesindeki açık bir depoda 70 °C'lik su var. Pompa, su yüzeyinin 2 m üstüne konacak. Emme borusunun yük kaybı 1,5 m, katalogda gerekli NPSH 3 m. Çalışma koşulu sağlanır mı, pay kaç metredir?");
     const [air, vapor] = [101.3, Math.round(vaporOf(70) / 100) / 10];
     const limit = (air - vapor) / G;
     const available = limit - 2 - 1.5;
@@ -327,13 +328,13 @@ describe('Kavitasyon ve NPSH', () => {
       `p_atm = ${comma(air, 1)} kPa ve buhar tablosundan p_v = ${comma(vapor, 1)} kPa; ikisi de mutlak. ρg = 9,81 kN/m³.`,
       `20 °C'lik suda ${comma(limitOf(20), 2)} m olurdu.`,
       `NPSHa = ${comma(limit, 2)} m − 2 m − 1,5 m = ${comma(available, 2)} m`,
-      `${comma(available, 2)} m, gerekli 3 m'den büyük: pompa kavitasyonsuz çalışır, ama pay yalnızca ${comma(available - 3, 2)} m. Pompa 1 m alçaltılırsa ya da daha kalın boruyla kayıp 1 m azaltılırsa pay ${comma(available - 3 + 1, 2)} m olur.`,
+      `${comma(available, 2)} m, gerekli 3 m'den büyük: koşul sağlanır, ama pay yalnızca ${comma(available - 3, 2)} m. Pompa 1 m alçaltılırsa ya da daha kalın boruyla kayıp 1 m azaltılırsa pay ${comma(available - 3 + 1, 2)} m olur.`,
     ]);
     const tex = (value: number, digits: number) => comma(value, digits).replace(',', '{,}');
     expect(worked.steps[1]!.latex).toBe(`\\frac{p_\\text{atm} - p_v}{\\rho g} = \\frac{${tex(air, 1)} - ${tex(vapor, 1)}}{9{,}81} = ${tex(limit, 2)}\\ \\text{m}`);
     const { faded } = worked;
     expect(squash(faded.prompt)).toBe(
-      `Deniz seviyesindeki açık bir depodan 50 °C'lik su (p_v = ${comma(vaporOf(50) / 1000, 1)} kPa), su yüzeyinin 2 m üstündeki bir pompayla basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve kavitasyon başlamadan pompanın su yüzeyinin en çok kaç metre üstüne konabileceğini bul.`,
+      `Deniz seviyesindeki açık bir depodan 50 °C'lik su (p_v = ${comma(vaporOf(50) / 1000, 1)} kPa), su yüzeyinin 2 m üstündeki bir pompayla basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve çalışma koşulu bozulmadan pompanın su yüzeyinin en çok kaç metre üstüne konabileceğini bul.`,
     );
     expect(faded.given).toEqual({ t: 50, z: 2 });
     const answers = Object.fromEntries(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!] as number]));
@@ -349,8 +350,21 @@ describe('Kavitasyon ve NPSH', () => {
 
   it('Derinleş’teki sayılar ve hükümler elle hesapla tutar', () => {
     const { assumptions, breaks, applications } = concept.data;
-    const assumed = assumptions.map(squash);
-    expect(assumed.slice(0, 2)).toEqual(['Bütün basınçlar mutlaktır; depo açıktır ve deniz seviyesindedir', "Debi tektir: emme borusunun yük kaybı hep 1 m, pompanın gerekli NPSH'si hep 3 m"]);
+    expect(assumptions.map(squash)).toEqual([
+      'Bütün basınçlar mutlaktır; depo açıktır ve deniz seviyesindedir',
+      "Debi tektir: emme borusunun yük kaybı hep 1 m, pompanın gerekli NPSH'si hep 3 m",
+      'Simülasyonda kabarcıklar pay eksiye düşünce başlar. Gerçekte ilk kabarcıklar daha önce başlar',
+      'Suyun yoğunluğu 1000 kg/m³ alınır. Sıcak su biraz daha hafif olduğundan gerçek sınır en çok 0,17 m daha yüksektir',
+      'Suda çözünmüş gaz yoktur',
+      'Çizgi girişe kadar hız yükünü de içerir. Vadinin derinliği ölçeklidir ve gerekli NPSH kadardır; genişliği ile yamacı şematiktir',
+    ]);
+    // Simülasyonda kabarcık, su pompaya ulaşıyorken yalnızca tablo payı eksi yazınca vardır; pay 0,00 m iken yoktur.
+    const mismatched = states.filter((state) => {
+      const { sound, starved } = solve(state);
+      return !starved && sound === cell(state, 'margin').startsWith('−');
+    });
+    expect(mismatched).toEqual([]);
+    expect([cell({ t: 80, z: 1.5 }, 'margin'), cell({ t: 80, z: 1.5 }, 'region')]).toEqual(['0,00 m', 'Kavitasyon yok']);
     // Sabit yoğunluğun payı, buhar tablosundaki doymuş suyun özgül hacmiyle: en çok 0,17 m, hep eksik yönde.
     const volumeOf = (t: number) => {
       const i = steam.saturation.findIndex((row) => row[1]! >= t);
@@ -360,7 +374,6 @@ describe('Kavitasyon ve NPSH', () => {
     const gaps = grid('t').map((t) => limitOf(t) * (volumeOf(t) * 1000 - 1));
     expect(Math.min(...gaps)).toBeGreaterThan(0);
     expect(comma(Math.max(...gaps), 2)).toBe('0,17');
-    expect(assumed[2]).toBe('Suyun yoğunluğu 1000 kg/m³ alınır. Sıcak su biraz daha hafif olduğundan gerçek sınır en çok 0,17 m daha yüksektir');
     const why = Object.fromEntries(breaks.map((entry) => [squash(entry.condition), squash(entry.why)]));
     expect(why['Pompa deniz seviyesinde değilse']).toBe(`Hava basıncı azalır: 2000 m yükseklikte eldeki NPSH ${comma((AIR - isa(2).pressure) / (1000 * G), 1)} m küçülür.`);
     expect(why['Eldeki NPSH gerekliye yakınsa']).toBe('Gerekli NPSH, basılan yükün kavitasyon yüzünden %3 düştüğü değerdir. İlk kabarcıklar daha önce başlar; bu yüzden arada pay bırakılır.');

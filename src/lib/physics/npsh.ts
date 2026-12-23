@@ -70,7 +70,7 @@ export interface SuctionResult {
   available: number;
   /** NPSHa − NPSHr [m] */
   margin: number;
-  /** Kavitasyonsuz en büyük yükseklik [m] */
+  /** Çalışma koşulunun (NPSHa ≥ NPSHr) izin verdiği en büyük yükseklik [m] */
   highest: number;
   /** `starved` iken suyun kaynamaya başladığı yer: emme borusunun başından oran (0-1) */
   boilsAt: number | null;

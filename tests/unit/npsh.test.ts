@@ -39,7 +39,7 @@ describe('suyun buhar basıncı', () => {
 });
 
 describe('emme hattı', () => {
-  it('20, 60, 80 ve 90 °C elle: kayıpsız sınır ve kavitasyonsuz en büyük yükseklik', () => {
+  it('20, 60, 80 ve 90 °C elle: kayıpsız sınır ve pompanın en büyük yüksekliği', () => {
     // (101 325 − p_v)/(1000 × 9,81); p_v sırasıyla 2339, 19 946, 47 415 ve 70 182 Pa
     const rows = [20, 60, 80, 90].map((t) => [two(solve(t, 0).limit), two(solve(t, 0).highest)]);
     expect(rows).toEqual([[10.09, 6.09], [8.3, 4.3], [5.5, 1.5], [3.17, -0.83]]);

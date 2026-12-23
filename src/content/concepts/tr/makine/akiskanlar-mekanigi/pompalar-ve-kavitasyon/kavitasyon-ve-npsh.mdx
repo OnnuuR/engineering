@@ -98,9 +98,9 @@ formulas:
     latex: '\begin{aligned} \mathrm{NPSH}_a &= \frac{p_\text{atm} - p_v}{\rho g} \\[4pt] &\quad - z - h_L \end{aligned}'
     note: "İlk terim kayıpsız emme sınırıdır. Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir. Simülasyonda hL 1 m."
   - id: kosul
-    label: Kavitasyonsuz çalışma
+    label: Çalışma koşulu
     latex: '\mathrm{NPSH}_a \ge \mathrm{NPSH}_r'
-    note: "Simülasyondaki pompada NPSHr 3 m. Aradaki fark paydır; gerçek kurulumda sıfıra indirilmez."
+    note: "Simülasyondaki pompada NPSHr 3 m. Aradaki fark paydır; sıfıra indirilmez, çünkü gerçekte ilk kabarcıklar pay bitmeden başlar."
   - id: yukseklik
     label: Pompanın en büyük yüksekliği
     latex: '\begin{aligned} z_\text{en çok} &= \frac{p_\text{atm} - p_v}{\rho g} \\[4pt] &\quad - h_L - \mathrm{NPSH}_r \end{aligned}'
@@ -110,6 +110,7 @@ formulas:
 assumptions:
   - "Bütün basınçlar mutlaktır; depo açıktır ve deniz seviyesindedir"
   - "Debi tektir: emme borusunun yük kaybı hep 1 m, pompanın gerekli NPSH'si hep 3 m"
+  - "Simülasyonda kabarcıklar pay eksiye düşünce başlar. Gerçekte ilk kabarcıklar daha önce başlar"
   - "Suyun yoğunluğu 1000 kg/m³ alınır. Sıcak su biraz daha hafif olduğundan gerçek sınır en çok 0,17 m daha yüksektir"
   - "Suda çözünmüş gaz yoktur"
   - "Çizgi girişe kadar hız yükünü de içerir. Vadinin derinliği ölçeklidir ve gerekli NPSH kadardır; genişliği ile yamacı şematiktir"
@@ -129,8 +130,9 @@ derivation:
     latex: '\mathrm{NPSH}_a = \frac{p_\text{depo} - p_v}{\rho g} - z - h_L'
     text: "Yüzeyde hava basıncı yerine deponun basıncı vardır. Depodaki su kaynama noktasındaysa ilk terim sıfırdır: eldeki NPSH'yi yalnızca pompayı su yüzeyinin altına indirmek sağlar."
 
-# HAKEM: NPSHr'nin "basılan yükün %3 düştüğü değer" tanımı ve ilk kabarcıkların daha büyük bir NPSH'de başladığı bir pompa
-# standardıyla; çözünmüş gazın çökmeyi yumuşattığı bir kavitasyon kitabıyla doğrulanmalı.
+# HAKEM: NPSHr'nin "basılan yükün %3 düştüğü değer" tanımı ve ilk kabarcıkların daha büyük bir NPSH'de başladığı (çalışma
+# koşulunun notu da bunu söyler) bir pompa standardıyla; çözünmüş gazın çökmeyi yumuşattığı bir kavitasyon kitabıyla
+# doğrulanmalı.
 breaks:
   - condition: Eldeki NPSH gerekliye yakınsa
     why: "Gerekli NPSH, basılan yükün kavitasyon yüzünden %3 düştüğü değerdir. İlk kabarcıklar daha önce başlar; bu yüzden arada pay bırakılır."
@@ -187,7 +189,7 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: sıcak su pompası"
-  intro: "Deniz seviyesindeki açık bir depoda 70 °C'lik su var. Pompa, su yüzeyinin 2 m üstüne konacak. Emme borusunun yük kaybı 1,5 m, katalogda gerekli NPSH 3 m. Pompa kavitasyonsuz çalışır mı?"
+  intro: "Deniz seviyesindeki açık bir depoda 70 °C'lik su var. Pompa, su yüzeyinin 2 m üstüne konacak. Emme borusunun yük kaybı 1,5 m, katalogda gerekli NPSH 3 m. Çalışma koşulu sağlanır mı, pay kaç metredir?"
   steps:
     - title: Verilenler
       text: "p_atm = 101,3 kPa ve buhar tablosundan p_v = 31,2 kPa; ikisi de mutlak. ρg = 9,81 kN/m³."
@@ -198,12 +200,12 @@ worked:
     - title: Eldeki NPSH
       text: "NPSHa = 7,15 m − 2 m − 1,5 m = 3,65 m"
     - title: Karşılaştır
-      text: "3,65 m, gerekli 3 m'den büyük: pompa kavitasyonsuz çalışır, ama pay yalnızca 0,65 m. Pompa 1 m alçaltılırsa ya da daha kalın boruyla kayıp 1 m azaltılırsa pay 1,65 m olur."
+      text: "3,65 m, gerekli 3 m'den büyük: koşul sağlanır, ama pay yalnızca 0,65 m. Pompa 1 m alçaltılırsa ya da daha kalın boruyla kayıp 1 m azaltılırsa pay 1,65 m olur."
   faded:
     title: Sıra sende
     prompt: >-
       Deniz seviyesindeki açık bir depodan 50 °C'lik su (p_v = 12,4 kPa), su yüzeyinin 2 m üstündeki bir pompayla
-      basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve kavitasyon başlamadan
+      basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve çalışma koşulu bozulmadan
       pompanın su yüzeyinin en çok kaç metre üstüne konabileceğini bul.
     given: { t: 50, z: 2 }
     fields:
@@ -231,6 +233,6 @@ Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek. Su
 
 Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar **yük kaybına** uğrayınca basıncı düşer. Girişteki durma basıncının buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSHa).
 
-Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Bu vadiyi kaynamadan geçmek için pompanın istediği yük **gerekli NPSH**'dir (NPSHr); imalatçı ölçer, kataloğa yazar.
+Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Pompanın bu vadiyi geçmek için istediği yük **gerekli NPSH**'dir (NPSHr); imalatçı ölçer, kataloğa yazar.
 
 Eldeki, gerekliden küçükse vadide buhar kabarcıkları doğar: **kavitasyon**. Zararı doğmaları değil, çökmeleri verir. Basıncın yeniden yükseldiği yamaçta buhar bir anda suya döner; boşluğa dolan su metale çarpar, onu oyar. Kabarcıklar yolu daraltır, pompanın debisi düşer.
