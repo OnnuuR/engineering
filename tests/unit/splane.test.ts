@@ -194,5 +194,12 @@ describe('s düzlemi tanımı', () => {
     };
     expect([-1, 0, 0.25].map((value) => spoken('sigma', value))).toEqual(['düşey eksenin 1,00 rad/s solunda', 'tam düşey eksende', 'düşey eksenin 0,25 rad/s sağında']);
     expect([-0.5, 0, 0.5].map((value) => spoken('inverse', value))).toEqual(['sıfır düşey eksenin 2,00 rad/s solunda', 'sıfır yok', 'sıfır düşey eksenin 2,00 rad/s sağında']);
+    // Hangi ucun ○'yı hangi yana koyduğunu görünür biçimde yalnızca ipucu söyler: sayıları aralığın uçlarından hesaplanır.
+    const { min, max } = splaneSim.range('inverse', {});
+    const [left, right] = [min, max].map((inverse) => zeroOf(at(-1, 3, inverse))!);
+    expect(zeroOf(at(-1, 3, (min + max) / 2))).toBeNull();
+    expect(splaneSim.params.find(({ id }) => id === 'inverse')!.hint!.replace(/\s/g, ' ')).toBe(
+      `Ortada (${(min + max) / 2}) sıfır yoktur. Uçlarda ○ düşey eksene en yakındır: sol uçta −${-left!}, sağ uçta +${right} rad/s.`,
+    );
   });
 });
