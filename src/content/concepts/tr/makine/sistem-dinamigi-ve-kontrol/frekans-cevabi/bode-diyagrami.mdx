@@ -91,7 +91,7 @@ formulas:
   - id: genlik
     label: Tek duvarın genlik oranı
     latex: "\\begin{gathered} M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\[6pt] \\omega_k = \\frac{1}{\\tau} \\end{gathered}"
-    note: "ω girişin açısal frekansı, τ zaman sabitidir. Birinci mertebe her sistemde geçerlidir."
+    note: "ω girişin açısal frekansı, τ zaman sabitidir. Kazancı 1 olan birinci mertebede geçerlidir."
   - id: faz
     label: Tek duvarın fazı
     latex: "\\varphi = -\\arctan\\frac{\\omega}{\\omega_k}"
@@ -109,7 +109,7 @@ formulas:
     depth: true
 
 assumptions:
-  - "Duvar doğrusaldır: girişin genliği iki katına çıkınca çıkışınki de iki katına çıkar"
+  - "Duvar doğrusaldır ve zamanla değişmez: girişin genliği iki katına çıkınca çıkışınki de iki katına çıkar"
   - "Duvar yalnızca kütlesiyle direnir: bükülmez, rezonansa girmez; ses ona dik gelir"
   - "Kalıcı rejim: geçici cevap sönmüştür"
   - "Çok yavaş dalga olduğu gibi geçer (kazanç 1)"

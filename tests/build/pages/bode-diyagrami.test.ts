@@ -110,7 +110,7 @@ describe('Bode Diyagramı', () => {
       ["Art arda iki duvar birbirini etkilemiyorsa dB'ler toplanır, yokuş iki kat dikleşir.", sums],
       ['M genlik oranıdır; doğrusal ve kararlı sistemin kalıcı rejiminde geçerlidir.', steady],
       ['ω girişin açısal frekansı, τ zaman sabitidir.', corner],
-      ['Birinci mertebe her sistemde geçerlidir.', steady],
+      ['Kazancı 1 olan birinci mertebede geçerlidir.', steady],
       ['Doğrusal ve kararlı sistem kalıcı rejimde sinüsün frekansını değiştirmez; yalnızca genliğini ve fazını değiştirir.', steady],
       ['Köşede (ωₖ = 1/τ) birinci mertebe sistemin genlik eğrisi 3 dB aşağıdadır, çıkışı 45° geridedir.', (p) => comma(height(p, 1), 0) === '-3' && Math.round(degrees(phaseShift(1, { corner: 1, stages: 1 }))) === -45],
       ['Birinci mertebe sistemin eğrisi köşenin çok üstünde dekatta 20 dB iner; art arda, birbirini etkilemeyen iki tanesininki 40 dB.', (p, q) => slope(p, q) && sums(p, q)],
