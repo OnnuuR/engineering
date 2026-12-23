@@ -9,12 +9,14 @@ Eğilme Gerilmesi ve Tarafsız Eksen sayfasının simülasyonu (2026-12-23): eğ
 | Kontrol | Aralık |
 | --- | --- |
 | Gövdenin yüksekliği h | 0-100 mm, adım 1 |
-| Gövdenin kalınlığı b | 10-100 mm, adım 10 |
+| Gövdenin kalınlığı t | 10-100 mm, adım 10 |
 | Eğilme momenti M | 0-1000 N·m, adım 50 |
+
+Kalınlığın simgesi t, koddaki kimliği `b`'dir: sayfadaki W = bH²/6 formülünde b dikdörtgenin genişliğidir.
 
 Yüksekliğin adımı 1 mm'dir: gösteri gövdeyi 0'dan 10 mm'ye büyütür ve `normalize` ara değeri adıma oturtur, 5 mm'lik adımda kanat iki sıçrayışta uzardı.
 
-**Model.** Ağırlık merkezi alan ağırlıklı ortalama, I paralel eksen teoremiyle; σ = M·y/I. Alt yüzü çeken moment artıdır; çekme artı, basma eksidir (Mohr sayfasıyla aynı). Tablo ve metin büyüklüğü yazar, yönü adı söyler. b = 100 iken kesit dikdörtgendir, h = 0 iken yalnız levha. Alt yüz hiçbir durumda üst yüzden daha yakın değildir. Bütün ızgarada en büyük gerilme 217,5 MPa'dır (b = 10, h = 11): 250 MPa'lık çelik akmaz, uyarı ve geçerlilik bildirimi yoktur. Birim testi gerilmenin toplamını (0) ve momentini (M) şeritlerle, I'yı üst kenara göre alıp taşıyarak ikinci yoldan bulur.
+**Model.** Ağırlık merkezi alan ağırlıklı ortalama, I paralel eksen teoremiyle; σ = M·y/I. Alt yüzü çeken moment artıdır; çekme artı, basma eksidir (Mohr sayfasıyla aynı). Tablo ve metin büyüklüğü yazar, yönü adı söyler. t = 100 iken kesit dikdörtgendir, h = 0 iken yalnız levha. Alt yüz hiçbir durumda üst yüzden daha yakın değildir. Bütün ızgarada en büyük gerilme 217,5 MPa'dır (t = 10, h = 11): 250 MPa'lık çelik akmaz, uyarı ve geçerlilik bildirimi yoktur. Birim testi gerilmenin toplamını (0) ve momentini (M) şeritlerle, I'yı üst kenara göre alıp taşıyarak ikinci yoldan bulur.
 
 **Çizim.**
 

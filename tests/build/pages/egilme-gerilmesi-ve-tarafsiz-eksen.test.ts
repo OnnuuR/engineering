@@ -52,6 +52,10 @@ describe('Eğilme gerilmesi ve tarafsız eksen', () => {
   it('çekirdek süresi en çok 420 s; kontroller ve ızgara', () => {
     expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
     expect([...controls].sort()).toEqual(['b', 'h', 'moment']);
+    // Dikdörtgen formülünün b'si (genişlik) ve H'si (yükseklik) hiçbir kaydırıcının harfi değildir.
+    expect(squash(concept.data.formulas.find(({ id }) => id === 'dikdortgen')!.note!)).toContain('b genişlik, H yükseklik.');
+    expect(sim.params.map(({ id, symbol }) => [id, symbol])).toEqual([['h', 'h'], ['b', 't'], ['moment', 'M']]);
+    expect(sim.quantities.b!.symbol).toBe('t');
     expect(states).toHaveLength(101 * 10 * 21);
     const wrong = states.filter((p) => {
       const [q, hand] = [solve(p), byHand(p)];
@@ -153,7 +157,7 @@ describe('Eğilme gerilmesi ve tarafsız eksen', () => {
       ["Aynı alanlı dolu levhada gerilme 75 MPa'nın altına inmezdi.", (q) => !holds(q, light) || rectangle(1000, 100, q.area / 100) >= 75],
       ['Farkı, tarafsız eksenden uzağa yayılan malzeme yaptı.', (q) => !holds(q, light) || q.inertia > (100 * (q.area / 100) ** 3) / 12],
       ['Gövde en az 20 mm kalın olsun; tarafsız ekseni yüksekliğin ortasından en az 15 mm yukarı taşı.', sabit],
-      ['b ≥ 20 mm, ortadan ≥ 15 mm', sabit],
+      ['t ≥ 20 mm, ortadan ≥ 15 mm', sabit],
       ['Tarafsız eksen, alanın çoğuna yakın durur.', centroid],
       // Cevabı, görevin istediği kalınlıkta: ortası daha hızlı iner.
       ['Gövde yükselince yüksekliğin ortası da eksen de aşağı iner; hangisi daha hızlı?', (q) => {

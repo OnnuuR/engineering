@@ -35,14 +35,15 @@ const number = (label: string, symbol: string, unit: string, digits: number) => 
 
 export const flexureSim: SimDefinition = {
   key: 'flexure',
+  // Kalınlığın simgesi t'dir: b, sayfadaki dikdörtgen formülünün (W = bH²/6) genişliğidir.
   params: [
     { id: 'h', ...number('Gövdenin yüksekliği', 'h', 'mm', 0) },
-    { id: 'b', ...number('Gövdenin kalınlığı', 'b', 'mm', 0) },
+    { id: 'b', ...number('Gövdenin kalınlığı', 't', 'mm', 0) },
     { id: 'moment', ...number('Eğilme momenti', 'M', 'N·m', 0) },
   ],
   quantities: {
     h: number('Gövdenin yüksekliği', 'h', 'mm', 0),
-    b: number('Gövdenin kalınlığı', 'b', 'mm', 0),
+    b: number('Gövdenin kalınlığı', 't', 'mm', 0),
     moment: number('Eğilme momenti', 'M', 'N·m', 0),
     tension: number('Alt yüzde çekme', 'σ_alt', 'MPa', 1),
     compression: number('Üst yüzde basma', 'σ_üst', 'MPa', 1),
