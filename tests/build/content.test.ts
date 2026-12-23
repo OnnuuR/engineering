@@ -54,22 +54,6 @@ describe('elle yazılmış metnin biçimi', () => {
     expect(loose).toEqual([]);
   });
 
-  it('MDX gövdesinde değer ile birim, katsayı ve karşılaştırma işleci sıradan boşlukla ayrılmaz', () => {
-    // Gövde ("Ne oluyor?") şemadan geçmez, `tieUnits` onu bağlamaz; derlenmiş sayfanın taraması da
-    // `#aciklama`yı dışarıda bırakır (dist.test.ts, `authoredText`). Gövdeye yeni yazılan "5 kPa" bu
-    // yüzden yalnızca burada yakalanır. Bağ elle yazılır (U+202F dar bölünemez boşluk; işleçte U+00A0).
-    const loose = CONCEPTS.flatMap((concept) =>
-      (bodyProse(concept.body).match(/[^.!?\n]+/g) ?? []).flatMap((sentence) =>
-        [PLAIN_UNIT, PLAIN_MULTIPLE, PLAIN_COMPARISON].flatMap((pattern) =>
-          [...sentence.matchAll(new RegExp(pattern.source, `${pattern.flags}g`))].map(
-            (match) => `${path.basename(concept.file)}: ${squash(sentence)}: ${match[0]}`,
-          ),
-        ),
-      ),
-    );
-    expect(loose).toEqual([]);
-  });
-
   it('şemanın bağladığı metin bağlı birimleri gerçekten taşır', () => {
     // Bağ bozulursa (ör. `tieUnits` boşluğu değiştirmezse) yukarıdaki tarama sıradan boşluğu bulur;
     // burada da bağın kendisi aranır: her sayfanın metninde en az bir bağlı değer-birim çifti vardır.
