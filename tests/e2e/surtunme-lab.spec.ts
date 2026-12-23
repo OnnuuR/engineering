@@ -16,10 +16,10 @@ const taskState = (page: Page, index: number) => page.locator('.challenges li').
 /** Tablonun değerleri: sarım açısı, değen halat, el, bir turun çarpanı, oran, sürtünme, kütle, yük */
 const cells = async (page: Page) => (await page.locator('.readout tbody td').allTextContents()).map(squash);
 /** Çizimdeki yazılar; çarpanlar yükten ele doğru dizilir. */
-const texts = async (page: Page) => {
+const texts = async (page: Page): Promise<{ hand?: string; load?: string; mass?: string; thing?: string; factors: string[] }> => {
   const entries = await svg(page).locator('[data-label]').evaluateAll((nodes) => nodes.map((node) => [node.getAttribute('data-label')!, node.textContent!.replace(/\s+/g, ' ').trim()] as const));
   const factors = entries.filter(([id]) => id.startsWith('factor')).map(([, text]) => text);
-  return { ...(Object.fromEntries(entries.filter(([id]) => !id.startsWith('factor'))) as Record<string, string>), factors };
+  return { ...Object.fromEntries(entries.filter(([id]) => !id.startsWith('factor'))), factors };
 };
 
 /**
