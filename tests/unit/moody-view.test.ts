@@ -122,6 +122,28 @@ describe('Moody görünümü: çizim ve metin', () => {
     }
   });
 
+  it('ok uçları "akış →" yazısı gibi sağa bakar; laminer katmanlarda duvardan uzaklaştıkça öndedir', () => {
+    for (const width of [330, 842])
+      for (const p of [oil(1, 0.045), oil(1, 0.26), water(1, 0.26)]) {
+        const { shapes, texts } = draw(p, width);
+        expect(texts).toContain('akış →');
+        const tips = shapes.filter(({ kind, color }) => kind === 'fill' && color === THEME.staticPale).map(({ points }) => {
+          expect(points).toHaveLength(3);
+          // Üçgenin tek köşesi sağdadır; öbür ikisi onun solunda, üstünde ve altında.
+          const [tip, one, two] = [...points].sort((a, b) => b[0] - a[0]) as [(typeof points)[0], (typeof points)[0], (typeof points)[0]];
+          expect(tip[0] - one[0]).toBeGreaterThan(3);
+          expect(one[0]).toBeCloseTo(two[0], 6);
+          expect((one[1] + two[1]) / 2).toBeCloseTo(tip[1], 6);
+          return tip;
+        });
+        expect(tips.length).toBeGreaterThan(2);
+        if (p.fluid === 'su') continue;
+        // Duvarın dibi yavaş, yukarısı hızlı: her katmanın ucu altındakinden en az 10 piksel ileride.
+        const upward = [...tips].sort((a, b) => b[1] - a[1]).map(([x]) => x);
+        for (const [i, x] of upward.slice(1).entries()) expect(x).toBeGreaterThan(upward[i]! + 10);
+      }
+  });
+
   it('gösteri: çakıllar telefonda 86 piksel büyür, borunun eğrisi yükselir, nokta ve basınç farkı kımıldamaz', () => {
     for (const width of [262, 330, 358]) {
       const [before, after] = [draw(oil(1, 0.045), width), draw(oil(1, 0.26), width)];
