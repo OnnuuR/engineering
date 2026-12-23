@@ -245,7 +245,7 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
     expect(concept.data.formulas.map(({ id, latex, depth }) => [id, latex, depth])).toEqual([
       ['kurallar', "\\begin{gathered} m_A v_A + m_B v_B \\\\ {} = m_A v_A' + m_B v_B' \\\\ e = \\frac{v_B' - v_A'}{v_A - v_B} \\end{gathered}", false],
       ['sonuc', "\\begin{gathered} v_A' = \\frac{m_A - e\\,m_B}{m_A + m_B}\\,v_A \\\\ v_B' = \\frac{(1 + e)\\,m_A}{m_A + m_B}\\,v_A \\end{gathered}", true],
-      ['kayip', '\\begin{gathered} \\Delta E_k = (1 - e^2)\\,E_\\text{göreli} \\\\ E_\\text{göreli} = \\frac{m_A m_B\\,(v_A - v_B)^2}{2\\,(m_A + m_B)} \\end{gathered}', true],
+      ['kayip', "\\begin{gathered} E_k - E_k' = (1 - e^2)\\,E_\\text{göreli} \\\\ E_\\text{göreli} = \\frac{m_A m_B\\,(v_A - v_B)^2}{2\\,(m_A + m_B)} \\end{gathered}", true],
     ]);
     for (const s of [shown, { e: 0.35, mA: 90, mB: 310 }, { e: 1, mA: 400, mB: 20 }]) {
       const { e, mA, mB } = s;
@@ -253,8 +253,13 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
       expect([mA * 50, (b - a) / 50]).toEqual([expect.closeTo(mA * a + mB * b, 6), expect.closeTo(e, 9)]);
       const q = solve(s);
       expect([q.vA2, q.vB2]).toEqual([expect.closeTo(a, 9), expect.closeTo(b, 9)]);
+      // E_k − E_k′: önce eksi sonra. İş-Enerji İlkesi "değişim"i son eksi ilk yazar; "ΔE_k" bu yüzden yazılmaz.
       expect((q.energy as number) - (q.energy2 as number)).toBeCloseTo(((1 - e ** 2) * ((mA * mB) / (mA + mB)) * (50 ** 2 / 2)) / 1000, 9);
     }
+    expect([solve(shown).energy, solve(shown).energy2]).toEqual([expect.closeTo(250, 9), expect.closeTo(235, 9)]);
+    expect(squash(concept.data.formulas.find(({ id }) => id === 'kayip')!.note!)).toBe(
+      'E_k iki cismin çarpışmadan önceki, E_k′ sonraki toplam kinetik enerjisidir; farkları giden enerjidir. Göreli enerji, cisimlerin birbirine göre hareketindeki kinetik enerjidir. Çarpışma en çok onu harcayabilir.',
+    );
     // İki eşik: vuran e > m_A/m_B ise geri seker, vurulan e > m_B/m_A ise vuranın önceki hızını geçer.
     const note = squash(concept.data.formulas.find(({ id }) => id === 'sonuc')!.note!);
     expect(note).toBe('İki kuralın v_B = 0 için çözümüdür. Vuran ancak e > m_A/m_B ise geri seker; vurulan, vuranın önceki hızını ancak e > m_B/m_A ise geçer.');
