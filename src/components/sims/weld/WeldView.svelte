@@ -13,7 +13,7 @@
   import '../shared/sim-view.css';
 
   /**
-   * Kaynağın kuyruğu ve izi: üstte ark ile arkasındaki sıcak kuyruk, altta soğumuş kesit ve soğuma süresinin renk şeridi.
+   * Kaynağın kuyruğu ve izi: üstte ark ile arkasındaki sıcak kuyruk, altta soğumuş kesit ve soğuma süresinin renk ölçeği.
    * Parametreleri yalnızca kaydırıcılar değiştirir. Sahne durağandır: onu etkileyen bir şey değişince bir kez yeniden
    * çizilir. Kapı kilitliyken yalnızca levha ve ark vardır; tablo boştur.
    */
@@ -78,7 +78,7 @@
 
     <SimToolbar sim={weldSim} {locked} {status}>
       {#snippet hint()}
-        Bir kaydırıcıyı oynat: kuyruğun turuncu parçasını ve şeridin rengini izle.
+        Bir kaydırıcıyı oynat: kuyruğun turuncu parçasını ve ITAB'ın rengini izle.
       {/snippet}
     </SimToolbar>
 
@@ -108,6 +108,11 @@
 
 <style>
   /* Ortak kurallar `shared/sim-view.css` içindedir; burada yalnızca bu görünüme özgü olanlar. */
+  /* "t₈/₅" eğik çizgiden sonra satır sonunda bölünmesin. */
+  .symbol {
+    white-space: nowrap;
+  }
+
   .swatch--liquid {
     background: #fffbe8;
   }

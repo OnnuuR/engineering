@@ -1,6 +1,6 @@
 # Kaynak simülasyonu (`weld`)
 
-Isıdan Etkilenen Bölge (ITAB) sayfasının simülasyonu: üstte ilerleyen arkın sıcak kuyruğu ve bıraktığı iz, altta soğumuş kesit ve soğuma süresinin renk şeridi.
+Isıdan Etkilenen Bölge (ITAB) sayfasının simülasyonu: üstte ilerleyen arkın sıcak kuyruğu ve bıraktığı iz, altta soğumuş kesit ve soğuma süresinin renk ölçeği.
 
 ## Neden yeni simülasyon
 
@@ -8,11 +8,11 @@ Isıdan Etkilenen Bölge (ITAB) sayfasının simülasyonu: üstte ilerleyen ark�
 
 ## Görüntü: kuyruklu yıldız ve izi
 
-Kuyruk kısaysa bıraktığı iz serttir. Üstten bakışta 800 ile 500 °C arasındaki parça tek renkle (turuncu) parlar; boyu soğuma süresi × kaynak hızıdır. Kuyruğun arkasından çıkan iz, kesitteki ITAB ve alttaki şeritte işaretin yeri aynı rengi taşır. Gösteri levhayı 10 mm'den 30 mm'ye kalınlaştırır: 390 px telefonda turuncu parça 68 pikselden 19 piksele iner, işaret 136 piksel sola kayar.
+Kuyruk kısaysa bıraktığı iz serttir. Üstten bakışta 800 ile 500 °C arasındaki parça tek renkle (turuncu) parlar; boyu soğuma süresi × kaynak hızıdır. Kuyruğun arkasından çıkan iz, kesitteki ITAB ve alttaki renk ölçeğinde işaretin yeri aynı rengi taşır. Gösteri levhayı 10 mm'den 30 mm'ye kalınlaştırır: 390 px telefonda turuncu parça 68 pikselden 19 piksele iner, işaret 136 piksel sola kayar.
 
 ## Model
 
-- Levhanın üst yüzünde sabit hızla ilerleyen nokta kaynak (Rosenthal çözümü). Üst ve alt yüz yalıtılmıştır: `ΔT = q/(2πk)·Σ e^(−v(x + r_n)/(2a))/r_n`, `r_n² = x² + y² + (z − 2nt)²`; `x` arkın önünde artıdır. Toplam, eklenen eş toplamın 10⁻¹⁰'unun altına inince durur.
+- Levhanın üst yüzünde sabit hızla ilerleyen nokta ısı kaynağı (Rosenthal çözümü). Üst ve alt yüz yalıtılmıştır: `ΔT = q/(2πk)·Σ e^(−v(x + r_n)/(2a))/r_n`, `r_n² = x² + y² + (z − 2nt)²`; `x` arkın önünde artıdır. Toplam, eklenen eş toplamın 10⁻¹⁰'unun altına inince durur.
 - Çelik temsilîdir: k = 41 W/(m·K), ρc = 4,5 MJ/(m³·K). Sitenin öbür sayfaları gibi ısı iletim katsayısı k ile yazılır; kaynak kitapları λ yazar. Kaynak hızı 5 mm/s, sabittir.
 - Soğuma süresi (t₈/₅) dikişin ekseninde ölçülür. ITAB'ın 1000 °C'yi geçen bölümünde fark %12'yi aşmaz; tepesi 800 °C'yi ancak geçen dış kenarda %40'a varır.
 - Dikişin sınırı 1500 °C, ITAB'ın dış sınırı 727 °C'dir (`physics/ironcarbon.ts` içindeki ötektoid). Genişlikler üst yüzde okunur; kesitteki sınırlar her derinlikte ayrı hesaplanır.
@@ -28,12 +28,12 @@ Dikiş hiçbir ayarda alt yüze varmaz; ITAB 10, 12 ve 14 mm'lik levhada ısı �
 
 - Üstten bakışın milimetresi en uzun kuyruğa göre seçilir (254 mm; 10 mm, 1,2 kJ/mm, 150 °C), kesitinki en kalın levhaya göre: 390 px telefonda 1,2 ve 6,7 px. İkisi de durumdan duruma değişmez; kesitin başlığı "büyütülmüş" der. İnce levhada kesitin altı boş kalır.
 - Kor metal: krem 1500 °C'nin, sarı 800 °C'nin üstü; turuncu (`--c-dynamic`) 800-500 °C arası. Gri (`--c-loss`) dikiş.
-- ITAB'ın rengi mavi (`--c-static`, yavaş soğumuş, yumuşak) ile pembe (`--c-mark`, çabuk soğumuş, sert) arasındadır. Şerit sürenin logaritmasına göre bölünür (1,8-37 s): çelikte sertlik de süreyle böyle değişir. Renk bir sertlik değeri değildir; HV sayısı ve "güvenli süre" çizgisi bilerek yoktur, ikisi de çeliğe bağlıdır.
-- Arkın parlak dairesi temsilîdir: nokta kaynak kendi yerinde sınırsız sıcaklık verir.
+- ITAB'ın rengi mavi (`--c-static`, yavaş soğumuş, yumuşak) ile pembe (`--c-mark`, çabuk soğumuş, sert) arasındadır. Ölçek sürenin logaritmasına göre bölünür (1,8-37 s): çelikte sertlik de süreyle böyle değişir. Renk bir sertlik değeri değildir; HV sayısı ve "güvenli süre" çizgisi bilerek yoktur, ikisi de çeliğe bağlıdır.
+- Arkın parlak dairesi temsilîdir: nokta ısı kaynağı kendi yerinde sınırsız sıcaklık verir.
 
 ## Kilit
 
-Kapı kilitliyken yalnızca iki levha ve ark çizilir. Kuyruk, iz, kesitteki sınırlar, şerit ve yazılar yoktur; tablo "—" yazar.
+Kapı kilitliyken yalnızca iki levha ve ark çizilir. Kuyruk, iz, kesitteki sınırlar, renk ölçeği ve yazılar yoktur; tablo "—" yazar.
 
 ## Bilinen sınırlar
 

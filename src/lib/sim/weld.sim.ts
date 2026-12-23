@@ -17,8 +17,8 @@ export interface WeldParams {
 }
 
 /** Ön ısıtmasız levhanın sıcaklığı [°C] */
-export const COLD = 20;
-export const RANGES: Readonly<Record<keyof WeldParams, NumberRange>> = {
+const COLD = 20;
+const RANGES: Readonly<Record<keyof WeldParams, NumberRange>> = {
   t: { min: 10, max: 30, step: 2 },
   heat: { min: 0.6, max: 1.2, step: 0.1 },
   t0: { min: COLD, max: 150, step: 10 },

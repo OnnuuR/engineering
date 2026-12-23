@@ -68,7 +68,7 @@ const channels = (color: string) => (color.match(/\d+/g) ?? []).map(Number) as [
 describe('kaynak görünümü: yerleşim', () => {
   const scenes = GRID.map((p) => ({ p, s: sceneOf(p) }));
 
-  it.each(WIDTHS)('yazılar birbirine, levhalara, ölçü çizgilerine, şeride ve kenara binmez: %i px, 1078 ayar', (width) => {
+  it.each(WIDTHS)('yazılar birbirine, levhalara, ölçü çizgilerine, renk ölçeğine ve kenara binmez: %i px, 1078 ayar', (width) => {
     const found = new Map<string, string>();
     const l = layoutAt(width);
     for (const [m, measure] of [dejavuMeasure, narrowMeasure, wideSpacingMeasure].entries())
@@ -191,7 +191,7 @@ describe('kaynak görünümü: çizim modelin söylediğini söyler', () => {
     }
   });
 
-  it('ITAB\'ın rengi soğuma süresinden gelir: iz, kesit ve şeritte işaretin altı aynı renktir; süre kısaldıkça sert uca kayar', () => {
+  it('ITAB\'ın rengi soğuma süresinden gelir: iz, kesit ve renk ölçeğinde işaretin altı aynı renktir; süre kısaldıkça sert uca kayar', () => {
     for (const p of CASES) {
       const { trail, section, strip, marker } = draw(p);
       const [haz] = section as [DrawnShape];
@@ -200,13 +200,13 @@ describe('kaynak görünümü: çizim modelin söylediğini söyler', () => {
       const gap = channels(under.color).map((value, i) => Math.abs(value - channels(haz.color)[i]!));
       expect(Math.max(...gap), JSON.stringify(p)).toBeLessThanOrEqual(6);
     }
-    // Şeridin sert ucu soldadır ve pembedir (#ff00ff), yumuşak ucu sağdadır ve mavidir (#0000ff); adları da öyle.
+    // Ölçeğin sert ucu soldadır ve pembedir (#ff00ff), yumuşak ucu sağdadır ve mavidir (#0000ff); adları da öyle.
     const { l, strip, find } = draw(OPEN, 840);
     expect(channels(strip[0]!.color)[0]).toBeGreaterThan(245);
     expect(channels(strip.at(-1)!.color)[0]).toBeLessThan(10);
     expect([strip[0]!.left, find(/sert$/u).left, find(/^çabuk soğudu/u).left]).toEqual([l.strip.left, l.strip.left, l.strip.left]);
     expect([find(/yumuşak$/u).right, find(/^yavaş soğudu/u).right]).toEqual([expect.closeTo(l.strip.right, 6), expect.closeTo(l.strip.right, 6)]);
-    // Bütün ayarlarda: süresi kısa olanın işareti daha soldadır, ITAB'ı daha pembedir; iki uç da şeridin içindedir.
+    // Bütün ayarlarda: süresi kısa olanın işareti daha soldadır, ITAB'ı daha pembedir; iki uç da ölçeğin içindedir.
     const rows = GRID.filter(({ t0 }) => t0 % 30 === 20).map((p) => {
       const { marker, section } = draw(p, 840);
       return { t85: solve(p).t85 as number, x: centre(marker), red: channels(section[0]!.color)[0] };
@@ -219,7 +219,7 @@ describe('kaynak görünümü: çizim modelin söylediğini söyler', () => {
 });
 
 describe('kaynak görünümü: kilit ve metin', () => {
-  it('kilitliyken yalnızca levha ve ark vardır: kuyruk, iz, kesitte sınır, şerit ve yazı yoktur', () => {
+  it('kilitliyken yalnızca levha ve ark vardır: kuyruk, iz, kesitte sınır, renk ölçeği ve yazı yoktur', () => {
     const { shapes, texts, plates, arc, strip, section } = draw(OPEN, 330, true);
     expect(texts).toEqual([]);
     expect([plates.length, strip, section]).toEqual([2, [], []]);
@@ -254,17 +254,17 @@ describe('kaynak görünümü: kilit ve metin', () => {
       ['hot', "800 °C'nin üstü"],
       ['band', '800 ile 500 °C arası: boyu, soğuma süresi × kaynak hızı'],
       ['bead', 'Dikiş: eriyip katılaşan metal'],
-      ['haz', 'ITAB: erimeden yapısı değişen şerit. Rengi soğuma süresinden gelir, sertlik değeri değildir'],
+      ['haz', 'ITAB: rengi soğuma süresinden gelir, sertlik değeri değildir'],
     ]);
   });
 
   it('resmin adı ve özet durumu söyler; işaretin yeri sözle de çizimdeki yeridir; özet her kontrolle değişir', () => {
     expect(plain(stageLabel(solve(SHOWN), false))).toBe(
       'Üstten bakış: 30 mm kalınlığında levha; ark sağa ilerliyor, sıcak kuyruğu solunda. 800 ile 500 °C arasındaki parçanın boyu 16 mm. ' +
-        'Kesit: dikişin genişliği 10,4 mm, iki yanında 2,8 mm genişliğinde ITAB. Soğuma süresi 3,1 s; renk şeridinde işaret sert uca yakın.',
+        'Kesit: dikişin genişliği 10,4 mm, iki yanında 2,8 mm genişliğinde ITAB. Soğuma süresi 3,1 s; renk ölçeğinde işaret sert uca yakın.',
     );
     expect(plain(summaryText(solve(OPEN), false))).toBe(
-      "Levha 10 mm, ısı girdisi 1,0 kJ/mm, ön ısıtma sıcaklığı 20 °C: soğuma süresi 11,5 s, ITAB'ın genişliği 3,0 mm. Renk şeridinde işaret yumuşak yarıda.",
+      "Levha 10 mm, ısı girdisi 1,0 kJ/mm, ön ısıtma sıcaklığı 20 °C: soğuma süresi 11,5 s, ITAB'ın genişliği 3,0 mm. Renk ölçeğinde işaret yumuşak yarıda.",
     );
     const seen = new Set<string>();
     for (const p of [...CASES, { t: 10, heat: 0.8, t0: 20 }]) {

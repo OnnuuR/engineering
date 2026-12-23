@@ -143,13 +143,13 @@ test('kaynağın kuyruğu: kilitli kapıda kuyruk, iz, renk ve yazı yok; göste
   // Kuyruk: erimiş metal, 800 °C'nin üstü, 800-500 °C arası; ardından iz. Renkler lejantınkidir.
   const parts = [['liquid', 0.85 * melted], ['hot', (melted + from) / 2], ['band', (from + to) / 2], ['bead', to + 20]] as const;
   for (const [name, behind] of parts) expect(near(await above(behind), await plain(name)), name).toBe(true);
-  // ITAB'ın rengi izde, kesitte ve şeritte işaretin yanında aynıdır.
+  // ITAB'ın rengi izde, kesitte ve renk ölçeğinde işaretin yanında aynıdır.
   const middle = (bead + outer) / 2;
   const haz = await below(middle);
   expect(near(await above(200, middle), haz), 'iz').toBe(true);
-  expect(near(await colorAt(stripX(l, quickness(t85)) + 4, l.strip.top + 5), haz), 'şerit').toBe(true);
+  expect(near(await colorAt(stripX(l, quickness(t85)) + 4, l.strip.top + 5), haz), 'ölçek').toBe(true);
   expect(near(await below(0), await plain('bead')), 'dikiş').toBe(true);
-  // Şeridin iki ucu, lejanttaki geçişin iki ucudur: solda sert, sağda yumuşak.
+  // Ölçeğin iki ucu, lejanttaki geçişin iki ucudur: solda sert, sağda yumuşak.
   const [hard, soft] = rgb(await swatch('haz', 'backgroundImage')) as [Color, Color];
   expect([near(await colorAt(l.strip.left + 1, l.strip.top + 5), hard), near(await colorAt(l.strip.right - 2, l.strip.top + 5), soft)]).toEqual([true, true]);
   expect(near(hard, soft, 60)).toBe(false);

@@ -10,7 +10,7 @@ import type { SceneState } from './labels';
 export const HIDDEN = '—';
 const say = (q: SimQuantities, id: string): string => formatById(weldSim, q, id);
 
-/** İşaretin renk şeridindeki yeri, sözle */
+/** İşaretin renk ölçeğindeki yeri, sözle */
 function placeOf(q: SimQuantities): string {
   const quick = quickness(q.t85 as number);
   if (quick >= 0.75) return 'sert uca yakın';
@@ -23,17 +23,17 @@ export function stageLabel(q: SimQuantities, locked: boolean): string {
   if (locked) return `Üstten bakış: ${plate}, üst yüzünde sağa ilerleyen ark. Altta levhanın kesiti. Kuyruk ve ITAB tahminden sonra çizilir.`;
   return tieUnits(
     `Üstten bakış: ${plate}; ark sağa ilerliyor, sıcak kuyruğu solunda. ${COOLING.from} ile ${COOLING.to} °C arasındaki parçanın boyu ${say(q, 'trail')}. ` +
-      `Kesit: dikişin genişliği ${say(q, 'bead')}, iki yanında ${say(q, 'haz')} genişliğinde ITAB. Soğuma süresi ${say(q, 't85')}; renk şeridinde işaret ${placeOf(q)}.`,
+      `Kesit: dikişin genişliği ${say(q, 'bead')}, iki yanında ${say(q, 'haz')} genişliğinde ITAB. Soğuma süresi ${say(q, 't85')}; renk ölçeğinde işaret ${placeOf(q)}.`,
   );
 }
 
 export function summaryText(q: SimQuantities, locked: boolean): string {
   const settings = `Levha ${say(q, 't')}, ısı girdisi ${say(q, 'heat')}, ön ısıtma sıcaklığı ${say(q, 't0')}`;
   if (locked) return `${settings}.`;
-  return `${settings}: soğuma süresi ${say(q, 't85')}, ITAB'ın genişliği ${say(q, 'haz')}. Renk şeridinde işaret ${placeOf(q)}.`;
+  return `${settings}: soğuma süresi ${say(q, 't85')}, ITAB'ın genişliği ${say(q, 'haz')}. Renk ölçeğinde işaret ${placeOf(q)}.`;
 }
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;

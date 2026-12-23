@@ -70,20 +70,20 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   return placed;
 }
 
-/** Kaynak yönünün oku, ölçü çizgileri ve şeridin işareti: yazıların kaçındığı ince öğeler */
-export function marksOf(l: Layout, s: SceneState): Array<[string, Box]> {
+/** Kaynak yönünün oku, ölçü çizgileri ve renk ölçeğinin işareti: yazıların kaçındığı ince öğeler */
+function marksOf(l: Layout, s: SceneState): Array<[string, Box]> {
   const { axis, scale, surface } = l.section;
   const x = stripX(l, quickness(s.t85));
   return [
     ['yön oku', { left: l.width - PAD - ARROW, right: l.width - PAD, top: l.top.title - 4, bottom: l.top.title + 4 }],
     ['süre ölçüsü', { left: topX(l, -s.behind.to), right: topX(l, -s.behind.from), top: l.top.span - 4, bottom: l.top.span + 4 }],
     ['ITAB ölçüsü', { left: axis + s.bead * scale, right: axis + s.outer * scale, top: surface - 8, bottom: surface }],
-    ['şerit', l.strip],
+    ['renk ölçeği', l.strip],
     ['işaret', { left: x - 6, right: x + 6, top: l.strip.top - 9, bottom: l.strip.bottom }],
   ];
 }
 
-/** Yerleşmiş yazıların birbirine, levhaya, ölçülere, şeride ve kenara binmeleri (test için). */
+/** Yerleşmiş yazıların birbirine, levhaya, ölçülere, renk ölçeğine ve kenara binmeleri (test için). */
 export function collisions(l: Layout, s: SceneState, labels: ReadonlyArray<{ text: string; box: Box }>): string[] {
   const found: string[] = [];
   const { surface, scale } = l.section;

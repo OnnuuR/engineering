@@ -10,7 +10,7 @@ export const LEGEND = [
   { swatch: 'hot', text: tieUnits(`${COOLING.from} °C'nin üstü`) },
   { swatch: 'band', text: tieUnits(`${COOLING.from} ile ${COOLING.to} °C arası: boyu, soğuma süresi × kaynak hızı`) },
   { swatch: 'bead', text: 'Dikiş: eriyip katılaşan metal' },
-  { swatch: 'haz', text: 'ITAB: erimeden yapısı değişen şerit. Rengi soğuma süresinden gelir, sertlik değeri değildir' },
+  { swatch: 'haz', text: 'ITAB: rengi soğuma süresinden gelir, sertlik değeri değildir' },
 ] as const;
 
 /** Çeliğin ve kor metalin renkleri: temanın terim renkleri değildir. */
@@ -18,9 +18,9 @@ export const STEEL = { fill: '#27314b', edge: '#5d6b8c' } as const;
 export const GLOW = { liquid: '#fffbe8', hot: '#ffd84d' } as const;
 
 /** ITAB'ın rengi: 0 yumuşak uç (mavi), 1 sert uç (pembe) */
-export const hardnessColor = (theme: Theme, quick: number): string => mix(parseHex(theme.staticColor), parseHex(theme.mark), quick);
+const hardnessColor = (theme: Theme, quick: number): string => mix(parseHex(theme.staticColor), parseHex(theme.mark), quick);
 
-/** Renk şeridinin basamak sayısı */
+/** Renk ölçeğinin basamak sayısı */
 const STEPS = 48;
 
 function path(ctx: CanvasRenderingContext2D, points: readonly Point[]): void {
@@ -129,11 +129,12 @@ function drawArc(ctx: CanvasRenderingContext2D, l: Layout): void {
   ctx.globalAlpha = 1;
 }
 
-/** Renk şeridi: solda çabuk, sağda yavaş soğuyanın rengi; işaret bu durumdadır. */
+/** Renk ölçeği: solda çabuk, sağda yavaş soğuyanın rengi; işaret bu durumdadır. */
 function drawStrip(ctx: CanvasRenderingContext2D, l: Layout, theme: Theme, quick: number): void {
   const { left, right, top, bottom } = l.strip;
   const step = (right - left) / STEPS;
-  for (let i = 0; i < STEPS; i++) block(ctx, { left: left + i * step, right: left + (i + 1) * step + 0.5, top, bottom }, hardnessColor(theme, 1 - (i + 0.5) / STEPS));
+  // Basamaklar bir piksel bindirilir: aralarından zemin görünmez.
+  for (let i = 0; i < STEPS; i++) block(ctx, { left: left + i * step, right: Math.min(right, left + (i + 1) * step + 1), top, bottom }, hardnessColor(theme, 1 - (i + 0.5) / STEPS));
   const x = stripX(l, quick);
   area(ctx, [[x - 6, top - 9], [x + 6, top - 9], [x, top - 1]], theme.text);
   line(ctx, theme.text, 2, [[x, top], [x, bottom]]);
