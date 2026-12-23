@@ -147,7 +147,7 @@ breaks:
   - condition: Ayrılma noktasının ötesi
     why: >-
       Kopan akış dış akımı da yana iter; basınç gerçekte bu kadar artmaz. Model ilk basınç dağılımını korur ve
-      noktanın ötesi için sayı vermez.
+      noktanın ötesinde hızlar için sayı vermez.
   - condition: Yeniden yapışan tabaka
     why: >-
       Kopan laminer tabaka havada türbülansa geçip yüzeye geri dönebilir. Arada küçük bir ayrılma baloncuğu kalır;
@@ -243,12 +243,12 @@ version: 1
 ---
 Yüzeye değen hava durur (**kaymazlık**). Hız, ince bir tabakanın içinde sıfırdan **dış hıza** çıkar. Bu **sınır tabaka** akış yönünde kalınlaşır; basınç sabitken levhanın sonunda laminerse <Canli id="thickLam" />, türbülanslıysa <Canli id="thickTurb" /> kalınlığındadır.
 
-Dış hız akış yönünde azalıyorsa basınç artar (şu an levhanın sonunda <Canli id="rise" />): bu **ters basınç gradyanıdır**, kısaca basınç yokuşu. Yokuş bütün havayı geri iter, ama dipteki hava zaten yavaştır: önce o durur. Durduğu yer **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar ve arkada çalkantılı bir **iz** kalır.
+Dış hız akış yönünde azalıyorsa basınç artar (şu an levhanın sonunda <Canli id="rise" />): bu **ters basınç gradyanıdır**, kısaca basınç yokuşu. Yokuş bütün havayı geri iter, ama yüzeyin hemen üstü (dip) zaten yavaştır: önce o durur. Durduğu yer **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar ve arkada çalkantılı bir **iz** kalır.
 
 İzde basınç düşük, cismin önünde yüksektir; fark cismi geriye iter (**basınç sürüklemesi**).
 
-Düz levhada basınç akış yönünde artmıyorsa ayrılma olmaz. Yokuşta da laminer ayrılma noktasını hız değil, dış hızın yitirdiği pay belirler.
+Düz levhada basınç artmıyorsa ayrılma olmaz. Yokuşta da laminer ayrılma noktasını hız değil, dış hızın yitirdiği pay belirler.
 
 **Laminer** tabakada katmanlar karışmadan kayar. **Türbülanslı** tabakada çevrintiler hızlı havayı dibe taşır: basınç sabitken, kalınlığın onda birinde hız laminerde dış hızın %16'sı, türbülanslıda %72'sidir.
 
-Türü **Reynolds sayısı** söyler: $\mathrm{Re} = Vx/\nu$; x ön kenardan uzaklık, ν kinematik viskozitedir. Pürüzsüz levhada tabaka yaklaşık $\mathrm{Re} = 5\cdot10^5$'e dek laminer kalır. Borudaki 2300, çapla yazılan sayının sınırıdır.
+Pürüzsüz levhada türü **Reynolds sayısı** söyler: $\mathrm{Re} = Vx/\nu$; x ön kenardan uzaklık, ν kinematik viskozitedir. Tabaka yaklaşık $\mathrm{Re} = 5\cdot10^5$'e dek laminer kalır. Borudaki 2300, çapla yazılan sayının sınırıdır.
