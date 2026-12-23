@@ -240,6 +240,8 @@ test.describe('statik sayfalar', () => {
 
   // Bir test her projede: sayfalar sırayla yüklenir, ihlaller adresiyle toplanır ve sonda denetlenir.
   test('her statik sayfa ihlalsizdir', { tag: MOBIL }, async ({ page }) => {
+    // Bütün statik sayfaları tek koşuda gezer; süre sınırı sayfa sayısıyla büyür.
+    test.setTimeout(30_000 + STATIC.length * 2_000);
     const { found, scan } = collector(page);
     for (const url of STATIC) {
       await page.goto(url);

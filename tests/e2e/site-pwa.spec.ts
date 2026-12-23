@@ -40,6 +40,8 @@ test('manifestteki açılış adresi ve kısayollar çevrim dışı açılır', 
 });
 
 test('sorgu dizgisi ve eğik çizgisiz adres ön-önbellekteki sayfayı gizlemez', async ({ page, context }) => {
+  // Bütün kavram sayfalarını tek koşuda gezer; süre sınırı sayfa sayısıyla büyür.
+  test.setTimeout(30_000 + PAGES.length * 2_000);
   await installServiceWorker(page);
   await context.setOffline(true);
   await page.goto('/tekrar/?kaynak=kisayol');
