@@ -1,4 +1,4 @@
-import water from '@/data/boiling-water.json';
+import water from '@/data/boiling-water.json' with { type: 'json' };
 import { G } from './constants';
 
 /**
