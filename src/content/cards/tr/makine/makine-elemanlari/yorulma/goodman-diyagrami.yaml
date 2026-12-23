@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Yorulma bir çatı katıdır: ortalama gerilme arttıkça tavan alçalır, aynı salınım sığmaz olur."
+  - id: s2
+    kind: magnitude
+    text: "σ_D = 200 MPa, σ_ç = 600 MPa olan çelikte 120 MPa'lık ortalama, tavanı 160 MPa'ya indirir."
+  - id: s3
+    kind: limit
+    text: "Yorulma ve akma ayrı denetlenir; küçük emniyet geçerlidir."
+flashcards:
+  - id: f1
+    front: Goodman doğrusu hangi iki noktayı birleştirir?
+    back: "Ortalama sıfırken dayanma sınırını (σ_D), genlik sıfırken çekme dayanımını (σ_ç)."
+  - id: f2
+    front: En büyük ve en küçük gerilmeden ortalama ile genlik nasıl bulunur?
+    back: "Ortalama, toplamlarının yarısıdır; genlik, farklarının yarısıdır."
+  - id: f3
+    front: Goodman'a göre yorulma emniyeti nasıl hesaplanır?
+    back: "1/S = σ_a/σ_D + σ_m/σ_ç. Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir."
+  - id: f4
+    front: Yorulma emniyeti yetiyorsa parça güvenli midir?
+    back: "Hemen değil: akma da denetlenir, S = σ_akma/(σ_m + σ_a). İki emniyetten küçük olanı geçerlidir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Ortalama gerilme, çekme dayanımının dörtte biri. Goodman'a göre sonsuz ömür için en büyük genlik nedir?
+    options:
+      - { id: a, label: "σ_D'nin tamamı" }
+      - { id: b, label: "σ_D'nin dörtte üçü" }
+      - { id: c, label: "σ_D'nin dörtte biri" }
+    correct: b
+    misconception: mean-stress-is-harmless
+    explanation: "Tavan σ_D'den başlar, σ_ç'de sıfıra iner: yolun dörtte birinde yüksekliğin dörtte biri gitmiştir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir parçanın en büyük gerilmesi aynı kalacak. En küçük gerilmesi yükseltilirse yorulma emniyeti ne olur?
+    options:
+      - { id: a, label: "Değişmez, tepe aynıdır" }
+      - { id: b, label: "Azalır, ortalama büyür" }
+      - { id: c, label: "Artar, genlik küçülür" }
+    correct: c
+    misconception: peak-stress-sets-fatigue
+    explanation: "Genlik ne kadar küçülürse ortalama o kadar büyür. σ_D, σ_ç'den küçük olduğu için genliğin payı ağır basar."
+  - id: q3
+    type: choice
+    prompt: >-
+      Akma emniyeti 1,80 olan bir aks üç yıl sonra kırıldı; yükü hiç artmamıştı. En olası neden?
+    options:
+      - { id: a, label: "Yorulma emniyeti 1'in altındaydı" }
+      - { id: b, label: "Gerilme bir an akmayı aşmıştı" }
+      - { id: c, label: "Akma dayanımı zamanla azalmıştı" }
+    correct: a
+    misconception: below-yield-never-breaks
+    explanation: "Aks akmadı: en büyük gerilme akma dayanımının 0,56 katıydı. Ama çatlak her çevrimde biraz büyüyebilir."
+selfExplainPrompt: Ortalama gerilme artınca aynı salınım neden sığmaz olur? Kendi kelimelerinle yaz.

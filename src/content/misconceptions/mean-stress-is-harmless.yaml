@@ -1,0 +1,9 @@
+title: Ortalama gerilme yorulmayı etkilemez
+claim: >-
+  Ortalama gerilme yerinde durur, parçayı değişen gerilme yorar. Öyleyse yalnızca genliğe bakmak yeter.
+whyWrong: >-
+  Çekme yönündeki ortalama, çatlağı bütün çevrim boyunca daha açık tutar. Aynı genlik o zaman çatlağı daha hızlı
+  büyütür.
+correct: >-
+  Ortalama arttıkça taşınabilen genlik azalır. Goodman doğrusu bu azalmayı, dayanma sınırından çekme dayanımına inen
+  tek bir doğruyla verir.

@@ -1,0 +1,220 @@
+---
+canonical_id: me.machine-design.fatigue.goodman-diagram
+short_id: Gd7mYr4t
+title: "Yorulma Tasarımı: Goodman Diyagramı"
+seo_title: "Goodman Diyagramı Nedir? Ortalama Gerilme, Genlik, Emniyet"
+description: >-
+  Goodman diyagramı nasıl okunur? Ortalama gerilmeyi ve genliği oynat, yorulma ve akma emniyetini gör:
+  etkileşimli simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Çatı katında kenara yürüdükçe tavan alçalır; zıplarsan başını çarparsın. Yükü durmadan değişen çelik parçanın da
+  böyle bir tavanı vardır. O tavanı ne alçaltır?
+topic: makine/makine-elemanlari/yorulma
+tier: A
+level: 2
+requires:
+  - me.mechanics-of-materials.stress-and-strain.stress-strain-curve
+
+# Kapının cevabı σ_D'nin 100-300 MPa aralığının tümünde aynıdır; sayılar açılıştaki σ_D = 200 MPa içindir.
+predict:
+  prompt: >-
+    Aynı çelikten, aynı biçimde iki parça. A'da gerilme −180 ile +180 MPa arasında, B'de +200 ile +300 MPa arasında
+    gidip geliyor. Akma dayanımı 400 MPa. Hangisi yorulup kırılmaya daha yakın?
+  options:
+    - id: a
+      label: "A: daha geniş salınıyor"
+      correct: true
+      feedback: >-
+        A'nın genliği 180 MPa, B'ninki 50 MPa. B'nin tavanı 117 MPa'ya iner, yine de yeter: yorulma emniyeti A'da
+        1,11, B'de 1,50 (σ_D = 200 MPa).
+    - id: b
+      label: "B: daha yükseğe çıkıyor"
+      misconception: peak-stress-sets-fatigue
+      feedback: >-
+        B'nin tepesi yüksek, ama salınımı küçük: genliği 50 MPa, A'nınki 180 MPa. Yorulma emniyeti A'da 1,11, B'de
+        1,50 (σ_D = 200 MPa).
+    - id: esit
+      label: "Eşit: ikisi de akmanın altında"
+      misconception: below-yield-never-breaks
+      feedback: >-
+        Akmanın altında kalmak yorulmayı önlemez. Tavana yakın olan A'dır: yorulma emniyeti A'da 1,11, B'de 1,50
+        (σ_D = 200 MPa).
+
+sim:
+  component: goodman
+  defaults: { mean: 0, amplitude: 50, endurance: 200 }
+  primary: [mean, amplitude, endurance]
+  # Gösteri kapının B parçasını sağa yürütür: tavan 200'den 117 MPa'ya iner, A soluk figür olarak solda kalır.
+  demo: { param: mean, to: 250, durationMs: 3000 }
+  presets:
+    # Üçünde de aynı salınım (160 MPa); hiçbiri bir görevi tamamlamaz.
+    - id: tam-degisken
+      label: Tam değişken
+      description: "Ortalama sıfır, genlik 160 MPa: figür sol duvarın dibinde, yorulma emniyeti 1,25."
+      values: { mean: 0, amplitude: 160, endurance: 200 }
+    - id: puruzlu
+      label: Pürüzlü yüzey
+      description: "Salınım yine 160 MPa, dayanma sınırı 150 MPa: tavan alçaldı, yorulma emniyeti 0,94."
+      values: { mean: 0, amplitude: 160, endurance: 150 }
+    - id: yuksek-ortalama
+      label: Yüksek ortalama
+      description: "Salınım yine 160 MPa, ortalama 200 MPa: tavan 133 MPa, yorulma emniyeti 0,88. En büyük gerilme akmanın altında."
+      values: { mean: 200, amplitude: 160, endurance: 200 }
+  challenges:
+    - id: sigdir
+      goal: "Dayanma sınırı en çok 200 MPa iken genliği en az 130 MPa, geçerli emniyeti en az 1,30 yap."
+      short: "σ_a ≥ 130; S ≥ 1,30"
+      hint: "Tavan, figürün durduğu yerde ne kadar yüksekse o kadar yer var. Figürü yürüten kaydırıcı ortalamadır."
+      conditions:
+        - { quantity: amplitude, op: gte, value: 130 }
+        - { quantity: endurance, op: lte, value: 200 }
+        - { quantity: safety, op: gte, value: 1.295 }
+      success: "Ortalama küçükken tavan yüksektir: bu kadar büyük salınım ancak orada sığar."
+      unlocks: dovme
+    - id: tuzak
+      goal: "Genlik en az 60 MPa, yorulma emniyeti en az 1,00 olsun; ama parça ilk çevrimde aksın."
+      short: "yorulmaz, akar; σ_a ≥ 60"
+      hint: "Tavanı delmeden akma duvarını geçmek gerek: figürü sağa yürüt."
+      conditions:
+        - { quantity: amplitude, op: gte, value: 60 }
+        - { quantity: fatigueSafety, op: gte, value: 0.995 }
+        - { quantity: yields, op: is, value: true }
+      success: "Goodman yalnızca yorulmayı denetler; ışın burada önce akma duvarına çarptı."
+
+formulas:
+  - id: goodman
+    label: Yorulma emniyeti (Goodman)
+    latex: "\\frac{1}{S_{\\text{yorulma}}} = \\frac{\\sigma_a}{\\sigma_D} + \\frac{\\sigma_m}{\\sigma_{\\text{ç}}}"
+    note: "Sonsuz ömür için, ortalama sıfır ya da çekmeyken. σ_D, σ_ç'den küçük olduğu için genlik, aynı büyüklükteki ortalamadan ağır basar."
+  - id: akma
+    label: Akma emniyeti
+    latex: "S_{\\text{akma}} = \\frac{\\sigma_{\\text{akma}}}{\\sigma_m + \\sigma_a}"
+  - id: ayirma
+    label: Ortalama ve genlik
+    latex: "\\begin{aligned} \\sigma_m &= \\frac{\\sigma_{\\text{en büyük}} + \\sigma_{\\text{en küçük}}}{2} \\\\[4pt] \\sigma_a &= \\frac{\\sigma_{\\text{en büyük}} - \\sigma_{\\text{en küçük}}}{2} \\end{aligned}"
+    depth: true
+  # HAKEM: sünek çelikte deney noktalarının Goodman doğrusunun üstünde, Gerber parabolünün yakınında kaldığı bir makine elemanları kitabıyla doğrulanmalı.
+  - id: gerber
+    label: Gerber eğrisi
+    latex: "\\frac{\\sigma_a}{\\sigma_D} + \\left(\\frac{\\sigma_m}{\\sigma_{\\text{ç}}}\\right)^{2} = 1"
+    depth: true
+    note: "Aynı iki uçtan geçen parabol. Sünek çeliklerin deney noktaları çoğunlukla onun yakınında, Goodman doğrusunun üstündedir; doğru bu yüzden güvenli taraftadır."
+
+# HAKEM: "dayanma sınırı" (kimi kitapta sürekli mukavemet sınırı), "gerilme genliği" ve "tam değişken gerilme" adları bir Türkçe makine elemanları kitabıyla doğrulanmalı.
+assumptions:
+  - "Çelik ve sonsuz ömür: σ_D verilidir; yüzey, çentik ve boyut etkisi içindedir"
+  - Gerilme tek eksenlidir; ortalaması ve genliği zamanla değişmez
+  - Ortalama gerilme sıfır ya da çekmedir
+  - Yük artarken ortalama ile genlik aynı oranda büyür
+  - "σ_ç = 600 MPa ve σ_akma = 400 MPa örnek değerlerdir"
+
+derivation:
+  - title: Tavanın iki ucu
+    latex: "\\frac{\\sigma_a}{\\sigma_D} + \\frac{\\sigma_m}{\\sigma_{\\text{ç}}} = 1"
+    text: "Ortalama sıfırken taşınabilen genlik dayanma sınırıdır. Ortalama çekme dayanımına varınca salınıma yer kalmaz. Goodman iki ucu bir doğruyla birleştirir."
+  - title: Tavanın yüksekliği
+    latex: "\\sigma_a = \\sigma_D\\left(1 - \\frac{\\sigma_m}{\\sigma_{\\text{ç}}}\\right)"
+    text: "Aynı doğru, genliğe göre çözülmüş biçimiyle. Tavanın çizimde yazan yüksekliği budur."
+  - title: Yük S katına çıkarsa
+    latex: "S\\,\\frac{\\sigma_a}{\\sigma_D} + S\\,\\frac{\\sigma_m}{\\sigma_{\\text{ç}}} = 1"
+    text: "Yükün bütünü S katına çıkınca ortalama da genlik de S katına çıkar. Başın tavana değdiği S'yi bu eşitlik verir; iki yanı S'ye böl."
+  - title: Akma duvarı
+    latex: "S\\,(\\sigma_m + \\sigma_a) = \\sigma_{\\text{akma}}"
+    text: "En büyük gerilme, ortalama ile genliğin toplamıdır. S katına çıkıp akma dayanımına varınca parça akar."
+
+# HAKEM: basma ortalamasında tasarım kuralı (tavanın σ_D'de bırakılması) bir makine elemanları kitabıyla doğrulanmalı.
+breaks:
+  - condition: Ortalama gerilme basma
+    why: "Basma çatlağı kapalı tutar; parça σ_D'den büyük genliği de taşıyabilir. Tasarımda bu paya güvenilmez, tavan çoğunlukla σ_D'de bırakılır."
+  - condition: Akma dayanımı aşıldı
+    why: "Parça ilk çevrimde kalıcı olarak şekil değiştirir ve gerilmeler yeniden dağılır. Yorulma emniyeti orada tek başına güvenli dedirtmez."
+  - condition: Genlik zamanla değişiyor
+    why: "Tek bir genlik yoktur. Her genliğin ömürden yediği pay ayrı hesaplanır ve toplanır (Miner toplamı)."
+  - condition: Alüminyum parça
+    why: "Alüminyumun dayanma sınırı yoktur: her genlik, yeterince yinelenirse kırar. σ_D yerine istenen ömürdeki yorulma dayanımı konur."
+
+applications:
+  - id: mil
+    title: Eğilen dönen mil
+    verdict: genuine
+    preset: tam-degisken
+    description: >-
+      Mil döndükçe yüzeyindeki nokta yarım turda bir çekmeden basmaya geçer. Ortalama sıfırdır, gerilme tam değişkendir:
+      figür sol duvarın dibinde, tavanın en yüksek yerinde zıplar.
+  - id: civata
+    title: Ön yüklü cıvata
+    verdict: genuine
+    description: >-
+      Cıvatayı sıkmak ortalama gerilmesini büyütür, ama dış yükün cıvatada yarattığı genliği küçültür. Figür sağa yürür
+      ve daha az zıplar. Akma duvarı orada yakındır; sıkmanın sınırını o koyar.
+  # HAKEM: bilyalı dövmenin yüzeyde kalıcı basma gerilmesi bıraktığı bir malzeme ya da makine elemanları kaynağıyla doğrulanmalı.
+  - id: dovme
+    title: Bilyalı dövme
+    verdict: partial
+    description: >-
+      Yüzeye hızla çarpan küçük bilyalar orada kalıcı basma bırakır. Yüzeydeki ortalama küçülür, tavan yükselir; yorulma
+      çatlağı da çoğunlukla yüzeyde başlar. Ortalama basmaya geçerse bu sayfanın doğrusu artık geçerli değildir.
+  - id: raf
+    title: Yıllar içinde sarkan plastik raf
+    verdict: misattributed
+    description: >-
+      Kitapların ağırlığı değişmez: genlik sıfırdır, yorulma yoktur. Rafı sarkıtan sürünmedir; plastik, sabit yük altında
+      da yavaşça şekil değiştirir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - mean-stress-is-harmless
+  - peak-stress-sets-fatigue
+  - below-yield-never-breaks
+
+worked:
+  title: "Çözümlü örnek: bağlantı çubuğu"
+  intro: "Çubukta gerilme 40 MPa ile 200 MPa arasında gidip geliyor. Dayanma sınırı 160 MPa, çekme dayanımı 560 MPa, akma dayanımı 350 MPa. Geçerli emniyet kaçtır?"
+  steps:
+    - title: Ortalama ve genlik
+      latex: "\\sigma_m = \\frac{200\\ \\text{MPa} + 40\\ \\text{MPa}}{2}, \\quad \\sigma_a = \\frac{200\\ \\text{MPa} - 40\\ \\text{MPa}}{2}"
+      latexNarrow: "\\begin{aligned} \\sigma_m &= \\frac{200\\ \\text{MPa} + 40\\ \\text{MPa}}{2} \\\\[4pt] \\sigma_a &= \\frac{200\\ \\text{MPa} - 40\\ \\text{MPa}}{2} \\end{aligned}"
+      text: "Ortalama 120 MPa, genlik 80 MPa."
+    - title: Yorulma emniyeti
+      latex: "\\frac{1}{S_{\\text{yorulma}}} = \\frac{\\sigma_a}{\\sigma_D} + \\frac{\\sigma_m}{\\sigma_{\\text{ç}}}"
+      text: "80/160 + 120/560 = 0,500 + 0,214 = 0,714; S_yorulma = 1/0,714 = 1,40"
+    - title: Akma emniyeti
+      latex: "S_{\\text{akma}} = \\frac{\\sigma_{\\text{akma}}}{\\sigma_m + \\sigma_a}"
+      text: "350 MPa / 200 MPa = 1,75"
+    - title: Karar
+      text: "Küçük olan yorulmanınkidir: S = 1,40. Çubuk sonsuz ömürlüdür; yük 1,40 katına çıkarsa sınıra gelir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Bir parçada gerilme 220 MPa ile 320 MPa arasında gidip geliyor. σ_D = 250 MPa, σ_ç = 600 MPa, σ_akma = 400 MPa. İki
+      emniyeti bul; geçerli olan hangisi?
+    given: { mean: 270, amplitude: 50, endurance: 250 }
+    fields:
+      - id: yorulma
+        label: Yorulma emniyeti
+        quantity: fatigueSafety
+        hint: "Önce ortalama ile genliği bul. İki oranı topla, sonucun tersini al."
+      - id: akma
+        label: Akma emniyeti
+        quantity: yieldSafety
+        hint: "Akma dayanımını en büyük gerilmeye böl. İki emniyetten küçük olanı geçerlidir."
+
+sources:
+  # HAKEM: baskı ve bölüm numarası doğrulanmalı.
+  - title: "Budynas, R. G. ve Nisbett, J. K. Shigley's Mechanical Engineering Design. Değişken yükte yorulma bölümü."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+Gidip gelen gerilmeyi iki sayı anlatır: salınımın ortası **ortalama gerilme** (σ_m, şu an <Canli id="mean" />), ortadan uca uzaklığı **gerilme genliği** (σ_a).
+
+Gerilme akma dayanımının altında kalsa bile her çevrim küçük bir çatlağı büyütüp parçayı sonunda kırabilir. Buna **yorulma** denir. Ortalama sıfırken çeliğin sonsuza dek taşıyabildiği en büyük genlik **dayanma sınırıdır** (σ_D). Pürüzlü yüzey ve çentik onu küçültür.
+
+Ortalama büyüdükçe taşınabilen genlik azalır. **Goodman doğrusu** bunu alçalan bir tavan gibi çizer: ortalama sıfırken yüksekliği σ_D'dir, ortalama çekme dayanımına (σ_ç) varınca sıfırdır. Figür ortalamanın üstünde durur, genlik kadar zıplar. Başı tavanı delmiyorsa parça yorulmaz.
+
+Yük büyürse ortalama ile genlik aynı oranda büyür: figürün başı, köşeden çıkan ışın boyunca uzaklaşır. **Emniyet katsayısı** (S), yük kaç katına çıkınca başın tavana değeceğini söyler.
+
+Tavan yalnızca yorulmayı denetler. En büyük gerilme, σ_m + σ_a (şu an <Canli id="peak" />), akma dayanımını (σ_akma) aşarsa parça ilk çevrimde akar: çizimdeki **akma duvarı** budur. Işın önce hangisine çarparsa geçerli emniyet odur.

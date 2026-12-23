@@ -1,0 +1,9 @@
+title: Yorulmayı en büyük gerilme belirler
+claim: >-
+  Önemli olan, gerilmenin çıktığı tepedir. Tepesi yüksek olan parça önce yorulur.
+whyWrong: >-
+  Tepe, ortalama ile genliğin toplamıdır. Aynı tepeye büyük genlikle de küçük genlikle de varılır; ikisi çatlağı aynı
+  hızla büyütmez.
+correct: >-
+  Ortalama ile genlik ayrı ayrı tartılır: genlik dayanma sınırına, ortalama çekme dayanımına bölünür, iki oran
+  toplanır.

@@ -1,0 +1,11 @@
+canonical_id: me.machine-design.fatigue
+course: makine/makine-elemanlari
+title: Yorulma
+title_en: Fatigue
+summary: Gerilmesi durmadan gidip gelen parçanın boyutlandırılması; ortalama gerilme, genlik ve emniyet.
+order: 1
+concepts:
+  - canonical_id: me.machine-design.fatigue.goodman-diagram
+    title: "Yorulma Tasarımı: Goodman Diyagramı"
+    title_en: "Fatigue Design: The Goodman Diagram"
+    tier: A

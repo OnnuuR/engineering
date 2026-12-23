@@ -1,0 +1,9 @@
+title: Akmanın altındaki gerilme parçayı kırmaz
+claim: >-
+  En büyük gerilme akma dayanımının altındaysa parça elastik kalır; elastik kalan parça da kırılmaz.
+whyWrong: >-
+  Akma dayanımı, bir kez yüklenen parçanın kalıcı olarak şekil değiştirmeye başladığı gerilmedir. Çatlak ondan küçük
+  gerilmede de, her çevrimde biraz büyüyebilir.
+correct: >-
+  Akma ile yorulma iki ayrı denetimdir. Gerilme yineleniyorsa en büyük değerine bakmak yetmez; ortalaması ve genliği de
+  sorulur.
