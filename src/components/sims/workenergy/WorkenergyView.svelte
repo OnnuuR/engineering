@@ -9,7 +9,7 @@
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, type Layout } from './geometry';
   import { drawScene } from './renderer';
-  import { LEGEND, readoutHeads, readoutRows, stageLabel, summaryText } from './text';
+  import { LEGEND, forceLine, readoutHeads, readoutRows, stageLabel, summaryText } from './text';
   import '../shared/sim-view.css';
 
   /**
@@ -112,6 +112,7 @@
         {/each}
       </tbody>
     </table>
+    <p class="small muted">{forceLine(q)}</p>
   </div>
 
   <SettledStatus text={summary} />
@@ -133,6 +134,10 @@
 
   .swatch--obstacle {
     background: var(--bad);
+  }
+
+  .readout p {
+    margin: 0.6rem 0 0;
   }
 
   /* Sütun adı ("Alttaki: 70 ile gelen") dar tabloda iki satıra iner. */

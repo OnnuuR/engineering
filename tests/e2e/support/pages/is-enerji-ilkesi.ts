@@ -57,7 +57,7 @@ export const WORKENERGY: ConceptFixture = {
   lede: { forbidden: ['enerji', 'sürat', 'hız', 'kare', 'eşit', 'aynı', 'yavaş', 'km/h'], asks: 'her metre arabadan ne alır?' },
   units: /\d\u202f(?:km\/h|kJ|m)(?!\p{L})/u,
   legend: [
-    /^Kalan kinetik enerji; her çubuk 1\sm$/,
+    /^Kalan kinetik enerji: her metrede bir çubuk$/,
     /^Frenin aldığı enerji$/,
     /^Sürat: ok; her çentikte 10\skm\/h düşer$/,
     /^Engel: üstteki arabanın durduğu yer$/,

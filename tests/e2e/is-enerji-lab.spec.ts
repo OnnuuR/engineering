@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { LEGEND, readoutRows, summaryText } from '@/components/sims/workenergy/text';
+import { LEGEND, forceLine, readoutRows, summaryText } from '@/components/sims/workenergy/text';
 import { workenergySim, type WorkParams } from '@/lib/sim/workenergy.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
@@ -100,6 +100,7 @@ test('iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır;
   await says({ ...END, x: 18.1, v: 34 });
   await slider(page, WORKENERGY, GRIP).fill('0.4');
   await says({ x: 18.1, v: 34, mu: 0.4 });
+  await expect(page.locator('.readout p')).toHaveText(forceLine(workenergySim.solve({ mu: 0.4 })));
   await slider(page, WORKENERGY, ROAD).fill('5');
   await says({ x: 5, v: 34, mu: 0.4 });
 });

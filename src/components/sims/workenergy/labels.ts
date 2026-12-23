@@ -46,7 +46,7 @@ function readingLabels(l: Layout, id: string, band: Band, { name, speed, energy 
       label(`${id}Name`, name, left, first, l.font, 'left', 'muted', 500),
       label(`${id}Speed`, speed, right, first, l.bigFont, 'right', 'text'),
       label(`${id}EnergyName`, energy && 'kinetik enerjisi', left, second, l.font, 'left', 'energy', 500),
-      label(`${id}Energy`, energy, right, second, 13, 'right', 'energy'),
+      label(`${id}Energy`, energy, right, second, l.font + 1, 'right', 'energy'),
     ];
   }
   const bottom = band.base + l.lane - 10;

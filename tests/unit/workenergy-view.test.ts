@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeLayout, type Layout } from '@/components/sims/workenergy/geometry';
 import { labelBox } from '@/components/sims/workenergy/labels';
 import { drawScene, labelsOf } from '@/components/sims/workenergy/renderer';
-import { readoutHeads, readoutRows, stageLabel, summaryText } from '@/components/sims/workenergy/text';
+import { forceLine, readoutHeads, readoutRows, stageLabel, summaryText } from '@/components/sims/workenergy/text';
 import { overlaps, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
@@ -251,6 +251,11 @@ describe('iş-enerji metinleri', () => {
     expect(table({ v: 35 })).toMatchObject({ speed: ['durdu', 'durdu'], work: ['−116 kJ', '−57 kJ'], stop: ['12,3 m', '6,0 m'], impact: ['0 km/h', 'varmaz'] });
     expect(table({ v: 50 }).impact).toEqual(['0 km/h', '0 km/h']);
     expect(new Set(Object.values(table({}, true)).flat())).toEqual(new Set(['—']));
+    // Formüldeki F: kuvvet (kN) ile metre başına iş (kJ) aynı sayıdır.
+    for (const mu of [0.8, 0.4]) {
+      const force = forceOf(mu).toFixed(2).replace('.', ',');
+      expect(plain(forceLine(solve({ mu })))).toBe(`Fren kuvveti iki arabada da F = μmg = ${force} kN: her metrede ${force} kJ alır.`);
+    }
   });
 
   it('özet her kontrolle değişir; kilitliyken sonucu söylemez', () => {

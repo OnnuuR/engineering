@@ -43,6 +43,9 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   ];
 }
 
+/** Tablonun altındaki satır: formüldeki F. İki arabada aynıdır; kN olarak kuvvet, metre başına kJ olarak iştir. */
+export const forceLine = (q: SimQuantities): string => `Fren kuvveti iki arabada da F = μmg = ${say(q, 'force')}: her metrede ${say(q, 'perMetre')} alır.`;
+
 /** Tuvalde bir arabanın okumaları; kilitliyken yalnızca adı. */
 export interface Reading {
   name: string;
@@ -66,7 +69,7 @@ export function obstacleNote(q: SimQuantities, locked: boolean): string {
 }
 
 export const LEGEND = [
-  { swatch: 'energy', text: tieUnits('Kalan kinetik enerji; her çubuk 1 m') },
+  { swatch: 'energy', text: 'Kalan kinetik enerji: her metrede bir çubuk' },
   { swatch: 'taken', text: 'Frenin aldığı enerji' },
   { swatch: 'speed', text: tieUnits('Sürat: ok; her çentikte 10 km/h düşer') },
   { swatch: 'obstacle', text: 'Engel: üstteki arabanın durduğu yer' },
