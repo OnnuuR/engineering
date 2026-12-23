@@ -261,6 +261,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     });
     const [q1, q2, q3] = quiz as [(typeof quiz)[0], (typeof quiz)[0], (typeof quiz)[0]];
     // q1: şeritte en yüksek sıcaklık 727 ile 1500 °C arasındadır: erimez, ama dönüşür.
+    expect(q1.ask).toBe('Kaynaklı bir çeliğin kesiti asitle dağlandı; dikişin kenarında rengi farklı bir şerit göründü. Oradaki metale kaynakta ne oldu?');
     expect(q1.labels).toEqual(['Eridi ve yeniden katılaştı', 'Isındı, yapısı aynı kaldı', 'Katı kaldı, yapısı değişti']);
     expect(q1.right).toBe('Katı kaldı, yapısı değişti');
     expect(q1.why).toBe("Eriyen metal dikişte kaldı. Şerit 727 °C'yi geçti ama erimedi; yapısı değiştiği için farklı göründü.");
@@ -268,6 +269,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     const heats = axes.heat.map((heat) => solve({ ...shown, heat }));
     expect(heats.map(({ haz }) => haz)).toEqual(heats.map(({ haz }) => haz).sort((a, b) => a - b));
     expect(heats.map(({ t85 }) => t85)).toEqual(heats.map(({ t85 }) => t85).sort((a, b) => a - b));
+    expect(q2.ask).toBe('Sertleşebilen çelikten bir kirişe ark bir an değip söndü. Usta "Isı çok azdı, bir şey olmaz" diyor. Değdiği yerin çevresinde ne beklersin?');
     expect(q2.labels).toEqual(['Dar, sert bir şerit', 'Dar, yumuşak bir şerit', 'Geniş, yumuşak bir şerit']);
     expect(q2.right).toBe('Dar, sert bir şerit');
     expect(q2.why).toBe('Az ısı dar bir yeri ısıtır; orası çok çabuk soğur ve martenzite döner.');

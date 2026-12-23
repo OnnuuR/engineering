@@ -40,8 +40,8 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      Sertleşebilen çelikten bir kirişe ark bir an değip söndü. Usta "Isı çok azdı, bir şey olmaz" diyor. İzin çevresinde
-      ne beklersin?
+      Sertleşebilen çelikten bir kirişe ark bir an değip söndü. Usta "Isı çok azdı, bir şey olmaz" diyor. Değdiği yerin
+      çevresinde ne beklersin?
     options:
       - { id: a, label: "Dar, sert bir şerit" }
       - { id: b, label: "Dar, yumuşak bir şerit" }
