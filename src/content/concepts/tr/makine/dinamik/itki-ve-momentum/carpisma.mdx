@@ -85,8 +85,8 @@ sim:
       conditions:
         - { quantity: lost, op: gte, value: 59.95 }
       success: >-
-        Kinetik enerjinin çoğu gitti, toplam momentum aynı kaldı. Vurulan ne kadar ağırsa en büyük kayıp o kadar
-        yüksektir.
+        Kinetik enerjinin çoğu gitti, toplam momentum aynı kaldı. Vurulan, vurana göre ağırlaştıkça en büyük
+        kayıp artar.
       unlocks: dovme
 
 formulas:
@@ -166,7 +166,7 @@ applications:
     verdict: partial
     description: >-
       Arabanın ön bölmesi ezilirken kinetik enerjiyi harcar ve geri sekmeyi azaltır: e küçülür. Yolcuyu koruyan asıl şey
-      ise süredir. Duran araba momentumunun hepsini yitirir; bu itki daha uzun süreye yayılınca kuvvet küçülür. Bunu e
+      ise süredir. Araba durunca momentumunun hepsini yitirmiş olur; bu itki daha uzun süreye yayılınca kuvvet küçülür. Bunu e
       değil itki söyler.
   - id: sicrama
     title: e nasıl ölçülür?
@@ -227,10 +227,10 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Cisimler değerken birbirini eşit ve zıt kuvvetle iter; bu kuvvetlerin **itkisi** de (kuvvet × süre) eşit ve zıttır. Birinin yitirdiği momentumu öbürü kazanır. Değme çok kısa sürdüğü için elin ve yerçekiminin itkisi ihmal edilir. Bu yüzden **toplam momentum** (şu an <Canli id="total" />) çarpışmada değişmez, cisimler yapışsa bile.
+Cisimler değerken birbirini eşit ve zıt kuvvetle iter; bu kuvvetlerin **itkisi** de (ortalama kuvvet × süre) eşit ve zıttır. Birinin yitirdiği momentumu öbürü kazanır. Değme çok kısa sürdüğü için elin ve yerçekiminin itkisi ihmal edilir. Bu yüzden **toplam momentum** (şu an <Canli id="total" />) çarpışmada değişmez, cisimler yapışsa bile.
 
 **Momentum**, kütle ile hızın çarpımıdır ve hız gibi işaretlidir: sağa artı, sola eksi. Toplamı değişmeyen iki cismin **ortak kütle merkezi** çarpışmayı fark etmez; hep aynı hızla gider (şu an <Canli id="vCm" />).
 
 İki cismin birbirinden ne hızla ayrılacağını **esneklik katsayısı** (e) söyler: ayrılma hızı, yaklaşma hızının e katıdır. e = 1 ise yaklaştıkları hızla ayrılırlar (**tam esnek**). e = 0 ise ayrılmaz, birlikte giderler (**plastik**). Bu iki kural, iki son hızı da belirler.
 
-Kinetik enerji ise her çarpışmada korunmaz. Kütle merkezinin hareketindeki paya çarpışma dokunamaz; yalnızca cisimlerin birbirine göre hareketinin enerjisi harcanabilir. Onun e² kadarı kalır, gerisi ısıya, sese ve kalıcı ezilmeye gider (kinetik enerji kaybı şu an <Canli id="lost" />).
+Kinetik enerji ise yalnızca e = 1 iken korunur. Kütle merkezinin hareketindeki paya çarpışma dokunamaz; yalnızca cisimlerin birbirine göre hareketinin enerjisi harcanabilir. Onun e² kadarı kalır, gerisi ısıya, sese ve kalıcı ezilmeye gider (kinetik enerji kaybı şu an <Canli id="lost" />).

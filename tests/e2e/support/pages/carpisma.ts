@@ -61,7 +61,7 @@ export const IMPACT: ConceptFixture = {
     /^Vurulan \(B\)$/,
     /^Ortak kütle merkezi ve toplam momentum$/,
     /^Aralarındaki açıklık$/,
-    /^Her satır bir flaş, yukarıdan aşağıya 1\sms arayla: satır başına 1\smm kayma 1\sm\/s'dir$/,
+    /^Her satır bir flaş, yukarıdan aşağıya 1\sms arayla: çizgi ne kadar yatıksa cisim o kadar hızlı$/,
   ],
   tableEnd: 'Kinetik enerji',
   unmodeled: [

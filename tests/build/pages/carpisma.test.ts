@@ -134,7 +134,7 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
       ["Sopa 35 m/s'ye yavaşlar; yitirdiği 3 kg·m/s, beşte bir kütledeki topu 75 m/s'ye çıkarır.", gate],
       ['Aradaki fark 40 m/s: yaklaşma hızının 0,8 katı.', gate],
       ['Sopanın bütün momentumunu alsaydı böyle olurdu, ama enerji yetmez: top 1250 J isterdi, sopada 250 J var.', gate],
-      ['Cisimler değerken birbirini eşit ve zıt kuvvetle iter; bu kuvvetlerin itkisi de (kuvvet × süre) eşit ve zıttır.', exchange],
+      ['Cisimler değerken birbirini eşit ve zıt kuvvetle iter; bu kuvvetlerin itkisi de (ortalama kuvvet × süre) eşit ve zıttır.', exchange],
       ['Birinin yitirdiği momentumu öbürü kazanır.', exchange],
       ['Değme çok kısa sürdüğü için elin ve yerçekiminin itkisi ihmal edilir.', always],
       ['Bu yüzden toplam momentum (şu an {total}) çarpışmada değişmez, cisimler yapışsa bile.', momentum],
@@ -144,7 +144,7 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
       ['e = 1 ise yaklaştıkları hızla ayrılırlar (tam esnek).', elastic],
       ['e = 0 ise ayrılmaz, birlikte giderler (plastik).', sticking],
       ['Bu iki kural, iki son hızı da belirler.', both],
-      ['Kinetik enerji ise her çarpışmada korunmaz.', notAlways],
+      ['Kinetik enerji ise yalnızca e = 1 iken korunur.', notAlways],
       ['Kütle merkezinin hareketindeki paya çarpışma dokunamaz; yalnızca cisimlerin birbirine göre hareketinin enerjisi harcanabilir.', energy],
       ['Onun e² kadarı kalır, gerisi ısıya, sese ve kalıcı ezilmeye gider (kinetik enerji kaybı şu an {lost}).', (s, q) => energy(s, q) && near(q.lost as number, of(s).lost)],
       ['Doğrusal, merkezi ve dış itkinin ihmal edilebildiği çarpışmada geçerlidir.', always],
@@ -165,7 +165,7 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
       ['Kaybı en çok yapan e hangisi?', mostAtZero],
       ['O değerde kal, kütleleri oynat ve kinetik enerji kaybını yazan satırı izle.', (_, q) => squash(lossLine(q, false)).startsWith('Kinetik enerji kaybı %')],
       ['Kinetik enerjinin çoğu gitti, toplam momentum aynı kaldı.', drained],
-      ['Vurulan ne kadar ağırsa en büyük kayıp o kadar yüksektir.', heavier],
+      ['Vurulan, vurana göre ağırlaştıkça en büyük kayıp artar.', heavier],
     ];
     const { predict } = concept.data;
     const core = [
@@ -380,7 +380,7 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
       expect(speeds.reduce((sum, v) => sum + v * v, 0)).toBeCloseTo(1, 12);
     }
     expect(card('on-bolme')).toContain('geri sekmeyi azaltır: e küçülür.');
-    expect(card('on-bolme')).toContain('bu itki daha uzun süreye yayılınca kuvvet küçülür. Bunu e değil itki söyler.');
+    expect(card('on-bolme')).toContain('Araba durunca momentumunun hepsini yitirmiş olur; bu itki daha uzun süreye yayılınca kuvvet küçülür. Bunu e değil itki söyler.');
     expect(card('sicrama')).toContain("100 cm'den bırakılıp 49 cm'ye sıçrayan topta e = √0,49 = 0,7'dir.");
     expect(Math.sqrt(49 / 100)).toBeCloseTo(0.7, 12);
 

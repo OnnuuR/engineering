@@ -342,9 +342,9 @@ describe('çarpışma metinleri', () => {
     expect(summaryText(solve(), true)).not.toMatch(/\d/);
   });
 
-  it('lejantın son satırı fotoğrafın ölçeğidir: 1 ms\'de 1 mm, 1 m/s\'dir', () => {
+  it('lejantın son satırı eğimin okunuşudur; ölçek 1 ms\'de 1 mm, yani 1 m/s\'dir', () => {
     expect(LEGEND.map(({ text }) => text)).toEqual(['Vuran (A)', 'Vurulan (B)', 'Ortak kütle merkezi ve toplam momentum', 'Aralarındaki açıklık']);
-    expect(READING).toBe("Her satır bir flaş, yukarıdan aşağıya 1\u202fms arayla: satır başına 1\u202fmm kayma 1\u202fm/s'dir");
+    expect(READING).toBe("Her satır bir flaş, yukarıdan aşağıya 1\u202fms arayla: çizgi ne kadar yatıksa cisim o kadar hızlı");
     const l = layoutFor(332);
     const [first, second] = discs(draw(l).shapes, DISC_A);
     expect((second!.x - first!.x) / l.perMm).toBeCloseTo(50, 6);

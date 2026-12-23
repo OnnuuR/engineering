@@ -24,7 +24,7 @@ export const LEGEND = [
   { swatch: 'gap', text: 'Aralarındaki açıklık' },
 ] as const;
 /** Lejantın renksiz son satırı: fotoğraf nasıl okunur. */
-export const READING = tieUnits("Her satır bir flaş, yukarıdan aşağıya 1 ms arayla: satır başına 1 mm kayma 1 m/s'dir");
+export const READING = tieUnits("Her satır bir flaş, yukarıdan aşağıya 1 ms arayla: çizgi ne kadar yatıksa cisim o kadar hızlı");
 
 interface ReadoutRow {
   id: string;
