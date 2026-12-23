@@ -55,8 +55,8 @@ interface Drawn {
 const arrowsIn = (shapes: Shapes, color: string): Drawn[] =>
   shapes.flatMap((shape, i): Drawn[] => {
     const shaft = shapes[i - 1];
-    if (shape.kind !== 'fill' || shape.points.length !== 3 || shape.color !== color || shaft?.kind !== 'stroke' || shaft.color !== color) return [];
-    const [tip, a, b] = shape.points as [Point, Point, Point];
+    const [tip, a, b, ...rest] = shape.points;
+    if (shape.kind !== 'fill' || !tip || !a || !b || rest.length > 0 || shape.color !== color || shaft?.kind !== 'stroke' || shaft.color !== color) return [];
     return [{ tail: shaft.points[0]!, tip, neck: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }];
   });
 const strokes = (shapes: Shapes, color: string) => shapes.filter((shape) => shape.kind === 'stroke' && shape.color === color);
