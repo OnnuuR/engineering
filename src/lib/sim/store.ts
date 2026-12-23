@@ -1,5 +1,5 @@
 import { atom, computed, map } from 'nanostores';
-import { getSim } from './registry';
+import { simForView, type SimView } from './sim-module';
 import type { ParamValue, SimDefinition, SimParams, SimQuantities } from './types';
 
 /**
@@ -14,6 +14,9 @@ import type { ParamValue, SimDefinition, SimParams, SimQuantities } from './type
  */
 const currentSim = atom<SimDefinition | null>(null);
 const paramsInternal = map<SimParams>({});
+
+/** Başlatılmış simülasyonun tanımı, sayfanın çizim seçenekleriyle; `initSim` çağrılana dek `null`. */
+export const simDefinition = computed(currentSim, (sim) => sim);
 
 /** Salt-okunur parametre görünümü */
 export const simParams = computed(paramsInternal, (p) => p);
@@ -72,14 +75,17 @@ export const simUnlocked = atom<ReadonlyArray<string>>([]);
 let initialDefaults: SimParams = {};
 
 /**
- * Simülasyonu başlatır. Aynı anahtarla tekrar çağrılırsa hiçbir şey yapmaz;
+ * Simülasyonu başlatır. Aynı simülasyonla tekrar çağrılırsa hiçbir şey yapmaz;
  * böylece hangi ada ya da betik önce yüklenirse yüklensin sonuç aynıdır.
+ *
+ * Tanımı çağıran verir: depo hiçbir tanımı içe aktarmaz, yoksa ortak parçası bütün simülasyonları her
+ * sayfaya taşırdı. Tarayıcıda tanımı `page-sim.ts` indirir.
  */
-export function initSim(key: string, overrides: SimParams = {}, view?: Readonly<Record<string, boolean | undefined>>): SimDefinition {
+export function initSim(definition: SimDefinition, overrides: SimParams = {}, view?: SimView): SimDefinition {
   const current = currentSim.get();
-  if (current?.key === key) return current;
+  if (current?.key === definition.key) return current;
 
-  const sim = getSim(key, view);
+  const sim = simForView(definition, view);
   initialDefaults = sim.normalize(overrides);
   paramsInternal.set(initialDefaults);
   currentSim.set(sim);

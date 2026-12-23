@@ -1,11 +1,26 @@
+<script lang="ts" module>
+  import { VIEWS } from '@/components/sims/views';
+  import { afterPageSim, pageSimKey } from '@/lib/sim/page-sim';
+  import ConceptLab from './ConceptLab.svelte';
+
+  /** Ada, sayfanın simülasyon tanımı inmeden kurulmaz: bileşen onu ilk satırında eşzamanlı ister. */
+  export const then = afterPageSim(() => ConceptLab);
+
+  // Görünümün parçası tanımı beklemez, burada istenir: bileşen kurulunca istenseydi çizim bir gidiş dönüş
+  // geç gelirdi. Bileşen aynı parçayı yeniden ister ve inmişini alır; inemediğini de orada söyler.
+  const pageKey = pageSimKey();
+  if (pageKey) VIEWS[pageKey]?.().catch(() => {});
+</script>
+
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
   import { stageVars, type StageBox } from '@/components/sims/stage';
-  import { STAGES, VIEWS } from '@/components/sims/views';
+  import { STAGES } from '@/components/sims/views';
   import { releaseHoldAfterFrames } from '@/lib/layout/hold';
   import { paneFit } from '@/lib/layout/pin';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { startDemo, type DemoRun } from '@/lib/sim/demo';
+  import { loadedSim } from '@/lib/sim/page-sim';
   import { initSim, setParams, simDemoPending, simGateOpen, simUserAction } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import Challenges from './Challenges.svelte';
@@ -63,7 +78,7 @@
 
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
-  const sim = initSim(simKey, defaults, viewOptions);
+  const sim = initSim(loadedSim(simKey), defaults, viewOptions);
   // svelte-ignore state_referenced_locally
   const loadView = VIEWS[simKey];
   // svelte-ignore state_referenced_locally

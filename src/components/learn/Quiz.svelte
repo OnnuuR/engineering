@@ -1,9 +1,18 @@
+<script lang="ts" module>
+  import { afterPageSim } from '@/lib/sim/page-sim';
+  import Quiz from './Quiz.svelte';
+
+  /** Ada, sayfanın simülasyon tanımı inmeden kurulmaz (canlı maddeler onu ilk çizimde ister). */
+  export const then = afterPageSim(() => Quiz);
+</script>
+
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { releaseHoldAfterFrames } from '@/lib/layout/hold';
   import { joinValue, matchesExpected } from '@/lib/format';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { formatById, formatQuantity, liveTokens, tokenize } from '@/lib/sim/display';
+  import { loadedSim } from '@/lib/sim/page-sim';
   import { initSim, simDemoPending, simGateOpen, simQuantities } from '@/lib/sim/store';
   import type { SimParams } from '@/lib/sim/types';
   import AnswerMark from './AnswerMark.svelte';
@@ -45,7 +54,7 @@
   const uid = $props.id();
   // İçerikten gelen prop'lar adanın ömrü boyunca sabittir; ilk değeri yakalamak bilinçlidir.
   // svelte-ignore state_referenced_locally
-  const sim = simKey ? initSim(simKey, simDefaults, simView) : null;
+  const sim = simKey ? initSim(loadedSim(simKey), simDefaults, simView) : null;
 
   // svelte-ignore state_referenced_locally
   let answers = $state<Record<string, Answer>>(

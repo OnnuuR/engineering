@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FrameClock } from '@/lib/sim/demo';
+import { getSim } from '@/lib/sim/registry';
 
 /**
  * Açılış gösterisinin sürücüsü, elle ilerletilen bir kare saatiyle. Depo modül düzeyinde durum
@@ -43,7 +44,7 @@ function manualClock(): FrameClock & { advance(to: number): void; pending(): boo
 describe('startDemo', () => {
   it('kendiliğinden bittiğinde parametre tam hedeftedir: son karenin kayan nokta artığı kalmaz', () => {
     // Hidrostatik sayfanın gösterisi: 2 m²'den 0,2 m²'ye. 2 + (0,2 − 2) × 1 = 0,19999999999999996.
-    store.initSim('hydrostatic', { fluid: 'water', h: 6, a2: 2 });
+    store.initSim(getSim('hydrostatic'), { fluid: 'water', h: 6, a2: 2 });
     expect(2 + (0.2 - 2) * 1).not.toBe(0.2);
     const clock = manualClock();
     const ended = vi.fn();
@@ -60,7 +61,7 @@ describe('startDemo', () => {
   });
 
   it("Bernoulli sayfasının gösterisi bugünkü değerinde biter (50 cm²'den 20 cm²'ye)", () => {
-    store.initSim('venturi', { fluid: 'water', v1: 2, a2: 50, p1: 50_000, loss: false });
+    store.initSim(getSim('venturi'), { fluid: 'water', v1: 2, a2: 50, p1: 50_000, loss: false });
     const clock = manualClock();
     demo.startDemo({ param: 'a2', to: 20, durationMs: 2600 }, clock, () => {});
     clock.advance(2600);
@@ -68,7 +69,7 @@ describe('startDemo', () => {
   });
 
   it('yarıda durdurulunca ara değer kaydırıcı adımına oturur ve kare saati durur', () => {
-    store.initSim('hydrostatic', { fluid: 'water', h: 6, a2: 2 });
+    store.initSim(getSim('hydrostatic'), { fluid: 'water', h: 6, a2: 2 });
     const clock = manualClock();
     const ended = vi.fn();
     const run = demo.startDemo({ param: 'a2', to: 0.2, durationMs: 3000 }, clock, ended);
@@ -85,7 +86,7 @@ describe('startDemo', () => {
   });
 
   it('başlangıç değeri sayı değilse başlamaz', () => {
-    store.initSim('hydrostatic', { fluid: 'water', h: 6, a2: 2 });
+    store.initSim(getSim('hydrostatic'), { fluid: 'water', h: 6, a2: 2 });
     const clock = manualClock();
     expect(demo.startDemo({ param: 'fluid', to: 1, durationMs: 1000 }, clock, () => {})).toBeNull();
     expect(clock.pending()).toBe(false);

@@ -10,7 +10,7 @@
  * kaydırılmaz: okur yuvanın içine bakıyordur, içerik yerinde kalır.
  */
 
-/** Ada hiç hazır olmazsa (parçası inmedi, beklenmeyen bir hata) yuva en geç bu süre sonra bırakılır. */
+/** Ada hiç hazır olmazsa (parçası ya da simülasyonun tanımı inmedi, beklenmeyen bir hata) yuva en geç bu süre sonra bırakılır. */
 export const HOLD_TIMEOUT_MS = 5000;
 
 /** Okurun gördüğü alanın üst kenarı [px]: sayfanın kaydırma payı (yapışkan çubukların altı). */
@@ -121,7 +121,7 @@ export function releaseHoldAfterFrames(node: Element | null | undefined): void {
   );
 }
 
-/** Adası hiç gelmeyecek yuvalar: adanın kendi parçası inemedi. */
+/** Adası hiç gelmeyecek yuvalar: adanın kendi parçası ya da beklediği simülasyon tanımı inemedi. */
 const failed = new WeakSet<Element>();
 
 /**
@@ -142,7 +142,8 @@ function showLoadFailure(slot: Element): void {
  * yerleşmemiş yuvanın sonraki boy değişimi okunan satırı oynatmaz (`followLateGrowth`).
  *
  * Adanın kendi parçası inemezse (Astro bir saniye sonra bir kez daha dener) Astro adadan
- * `astro:hydration-error` yayar (kabarcıklanır): yuva o anda bırakılır, yedek iletisi inemediğini
+ * `astro:hydration-error` yayar (kabarcıklanır); sayfanın simülasyon tanımı inemezse de öyle olur, çünkü
+ * ada modülü onu bekler (`afterPageSim`). Yuva o anda bırakılır, yedek iletisi inemediğini
  * söyler (`showLoadFailure`) ve geç gelen ada beklenmez. Beklenseydi kaydırma sabitlemesi bütün sayfada 60 s kapalı
  * kalırdı. (Görünümün parçası inemezse ada hata iletisini kendisi gösterir ve yuvayı bırakır.)
  *

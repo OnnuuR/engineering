@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getSim } from '@/lib/sim/registry';
 
 /**
  * Paylaşılan simülasyon deposu. Depo modül düzeyinde durum tutar; her test temiz
@@ -11,7 +12,7 @@ let store: Store;
 beforeEach(async () => {
   vi.resetModules();
   store = await import('@/lib/sim/store');
-  store.initSim('venturi', { fluid: 'water', v1: 2, a2: 50, p1: 50_000, loss: false });
+  store.initSim(getSim('venturi'), { fluid: 'water', v1: 2, a2: 50, p1: 50_000, loss: false });
 });
 
 describe('userSetParams: ada dışından gelen kullanıcı değişikliği', () => {
@@ -119,7 +120,7 @@ describe('initSim: sayfanın çizim seçenekleri', () => {
     // tanımını kullanmalı. Ayar giriş hızını vermez: öğrencinin v₁'i (burada 4 m/s) ve farkı yerinde kalır.
     vi.resetModules();
     const meter = await import('@/lib/sim/store');
-    meter.initSim('venturi', { fluid: 'water', v1: 2, a2: 12.5, p1: 200_000, loss: false }, { meter: true });
+    meter.initSim(getSim('venturi'), { fluid: 'water', v1: 2, a2: 12.5, p1: 200_000, loss: false }, { meter: true });
     meter.setParams({ v1: 4 });
     meter.setParams({ fluid: 'water', a2: 12.5, p1: 400_000, loss: false });
     expect(meter.simParams.get()).toMatchObject({ v1: 4, p1: 400_000 });

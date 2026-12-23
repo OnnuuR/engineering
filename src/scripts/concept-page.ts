@@ -1,7 +1,9 @@
 import { releaseHoldsLater, skipLateRestore } from '@/lib/layout/hold';
 import { formatById } from '@/lib/sim/display';
+import { loadPageSim } from '@/lib/sim/page-sim';
 import {
   initSim,
+  simDefinition,
   simDemoPending,
   simGateOpen,
   simHighlight,
@@ -92,10 +94,14 @@ function start(root: HTMLElement): void {
   const toc = root.querySelector<HTMLElement>('.toc ul');
   if (toc) markOverflowEdges(toc);
 
-  const simKey = root.dataset.sim;
-  if (!simKey) return;
+  if (!root.dataset.sim) return;
   const view = root.dataset.simView ? parseJson<Record<string, boolean>>(root.dataset.simView, {}) : undefined;
-  const sim = initSim(simKey, parseJson<SimParams>(root.dataset.simDefaults, {}), view);
+  // Tanım isteği burada başlar, yavaş ağda adaların parçaları daha inerken; adalar aynı isteği bekler. Tanım
+  // inemezse metin derleme anındaki hâliyle kalır; inemediğini adaların yuvaları söyler (`hold.ts`).
+  void loadPageSim().then(
+    (definition) => definition && initSim(definition, parseJson<SimParams>(root.dataset.simDefaults, {}), view),
+    () => {},
+  );
 
   // --- canlı değerler
   const liveNodes = [...document.querySelectorAll<HTMLElement>('[data-live]')];
@@ -107,7 +113,8 @@ function start(root: HTMLElement): void {
    * Önceki ziyarette cevaplanan kapıda simülasyon zaten örnek durumda açılır; metin onu hemen izler.
    */
   const renderLive = (): void => {
-    if (!simGateOpen.get() || simDemoPending.get()) return;
+    const sim = simDefinition.get();
+    if (!sim || !simGateOpen.get() || simDemoPending.get()) return;
     const quantities = simQuantities.get();
     for (const node of liveNodes) {
       const id = node.dataset.live;
