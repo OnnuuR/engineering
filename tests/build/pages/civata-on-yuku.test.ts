@@ -326,6 +326,10 @@ describe('Cıvata Ön Yükü', () => {
     // Yumuşak conta: parçaların rijitliği düşer, cıvatanın payı büyür.
     expect(squash(applications[1]!.description)).toContain('Yumuşak conta parçaların rijitliğini düşürür, cıvatanın payı büyür.');
     expect(joint(at(10, 20, 1)).share).toBeGreaterThan(joint(at(10, 20, 4)).share);
+    // Ön gerilmeli kiriş, elle (30 x 60 cm kesit, 1500 kN eksenel ön germe, alt yüzü çeken 100 kN·m): 8,3 MPa ön basma altta azalır, üstte artar.
+    const [squeeze, bend] = [1500e3 / (300 * 600), 100e6 / ((300 * 600 ** 2) / 6)];
+    expect([squeeze, squeeze - bend, squeeze + bend].map((stress) => comma(stress, 1))).toEqual(['8,3', '2,8', '13,9']);
+    expect(squash(applications[3]!.description)).toBe('Gergin çelik halatlar betonu ezer. İki ucundan desteklenen kirişe yük binince alt yüzde önce bu basma azalır; o bitmeden orada çekme başlamaz. Yük burada eğilmeyle gelir: üst yüzde basma azalmaz, artar.');
     const card = (id: string) => concept.misconceptions.find((entry) => entry.id === id)!.data;
     expect(concept.data.misconceptions.map(({ id }) => id)).toEqual(['loose-bolt-lasts-longer', 'more-preload-smaller-share', 'preload-and-load-add']);
     expect(squash(card('more-preload-smaller-share').correct)).toBe('Ön yük, payı değil ayrılmayı değiştirir: iki katı ön yükle parçalar iki katı dış yükte ayrılır. Payı küçülten, rijit parçalar ya da ince ve uzun bir cıvatadır.');
