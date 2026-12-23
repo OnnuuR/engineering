@@ -1,0 +1,11 @@
+canonical_id: me.machine-design.rolling-bearings
+course: makine/makine-elemanlari
+title: Rulmanlar
+title_en: Rolling Bearings
+summary: Dönen mili bilyeler ya da makaralar üstünde taşıyan yataklar; yük, devir sayısı ve ömür.
+order: 3
+concepts:
+  - canonical_id: me.machine-design.rolling-bearings.l10-life
+    title: "Rulman Ömrü: L₁₀"
+    title_en: "Bearing Life: L10"
+    tier: A

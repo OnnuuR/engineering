@@ -1,0 +1,9 @@
+title: L₁₀ dolunca rulman bozulur
+claim: >-
+  L₁₀ rulmanın ortalama ömrüdür: o süre dolunca rulman bozulur, dolmadan bozulmaz.
+whyWrong: >-
+  Eş rulmanlar aynı yükte ve hızda bile farklı zamanlarda yorulur. L₁₀ anında yorulmuş olması beklenenler yarısı değil,
+  onda biridir. Ortalama ömür de ortanca ömür de L₁₀'dan birkaç kat uzundur.
+correct: >-
+  L₁₀ bir orandır: rulmanların %90'ı bu ömre ulaşır ya da onu geçer, %10'u ona varmadan yorulur. Tek bir rulmanın ne
+  zaman yorulacağını söylemez.

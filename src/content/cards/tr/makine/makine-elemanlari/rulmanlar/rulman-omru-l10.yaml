@@ -1,0 +1,59 @@
+sticky:
+  - id: s1
+    kind: magnitude
+    text: "L₁₀ bir bitiş tarihi değil, bir orandır: 100 eş rulmandan 10'unun yorulmuş olmasının beklendiği an."
+  - id: s2
+    kind: scaling
+    text: "Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: yükü beşte bir azaltmak ömrü yaklaşık iki katına çıkarır."
+  - id: s3
+    kind: mechanism
+    text: "Ömür devirle sayılır: yük aynıyken hız artınca ömür devir olarak değişmez, saat olarak kısalır."
+flashcards:
+  - id: f1
+    front: Rulmanın L₁₀ ömrü neyi söyler?
+    back: "Aynı yükte ve hızda dönen eş rulmanların onda birinin yorulmuş olmasının beklendiği ömrü. %90'ı ona ulaşır ya da onu geçer."
+  - id: f2
+    front: Rulmanın dinamik yük sayısı C nedir?
+    back: "L₁₀ ömrünü tam 1 milyon devir yapan yük. Taşınabilecek en büyük yük değildir."
+  - id: f3
+    front: Bilyalı rulmanda L₁₀ ömrü yükten nasıl bulunur, saate nasıl çevrilir?
+    back: "L₁₀ = (C/P)³, milyon devir olarak. Saat için ömürdeki bütün devirler 60·n'ye bölünür; n dakikadaki devir sayısıdır."
+  - id: f4
+    front: Rulmanın yükü aynı kalıp devir sayısı artarsa ömrü nasıl değişir?
+    back: "Devir olarak değişmez. O kadar devri daha kısa sürede atar: saat olarak kısalır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Aynı yükte, aynı hızda dönen 200 eş rulmanın L₁₀ ömrü 30 bin saat. Bu süre dolunca kaçının yorulmuş olması
+      beklenir?
+    options:
+      - { id: a, label: "20'sinin" }
+      - { id: b, label: "100'ünün" }
+      - { id: c, label: "200'ünün" }
+    correct: a
+    misconception: l10-is-average-life
+    explanation: "L₁₀ anında onda birinin yorulmuş olması beklenir: 200 rulmanda 20. Öbür 180'inin hâlâ sağlam olması beklenir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir mili iki eş bilyalı rulman taşıyor: A'nın yükü B'ninkinin 3 katı. B'nin L₁₀ ömrü A'nınkinin kaç katıdır?
+    options:
+      - { id: a, label: "3 katı" }
+      - { id: b, label: "9 katı" }
+      - { id: c, label: "27 katı" }
+    correct: c
+    misconception: double-load-halves-life
+    explanation: "Ömürlerin oranı, yüklerin oranının küpüdür: 3³ = 27. Tasarımı A belirler."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir bilyalı rulmana C'sinin onda biri kadar yük biniyor. L₁₀ ömrü nedir?
+    options:
+      - { id: a, label: "Sınırsız" }
+      - { id: b, label: "1000 milyon devir" }
+      - { id: c, label: "10 milyon devir" }
+    correct: b
+    misconception: below-rating-lasts-forever
+    explanation: "C bir sınır değil, 1 milyon devirlik ömrün yüküdür. C/P = 10 ise ömür 10³ = 1000 milyon devirdir: uzun, ama sonlu."
+selfExplainPrompt: L₁₀ ömrünü yeni dolduran bir rulmana neden "bozuldu" denmez? Kendi kelimelerinle yaz.

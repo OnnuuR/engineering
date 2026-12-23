@@ -1,0 +1,8 @@
+title: Yük C'nin altındaysa rulman sonsuza dek döner
+claim: >-
+  Dinamik yük sayısı C, rulmanın taşıyabileceği en büyük yüktür. Yük onun altında kaldıkça rulman yorulmaz.
+whyWrong: >-
+  C bir dayanım sınırı değildir. L₁₀ ömrünü tam 1 milyon devir yapan yük olarak tanımlanır; bu, 1440 d/dk ile dönen bir
+  milde yaklaşık 12 saattir.
+correct: >-
+  C bir karşılaştırma yüküdür. Yük onun altına indikçe ömür uzar, ama bu hesapta hiçbir yük ömrü sonsuz yapmaz.

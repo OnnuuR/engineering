@@ -1,0 +1,237 @@
+---
+canonical_id: me.machine-design.rolling-bearings.l10-life
+short_id: Rb7nLw3k
+title: "Rulman Ömrü: L₁₀"
+seo_title: "Rulman Ömrü Hesabı: L₁₀, Dinamik Yük Sayısı ve Devir"
+description: >-
+  L₁₀ ömrü neyi söyler? Yükü ve devir sayısını oynat, 100 rulmandan kaçının yorulduğunu gör: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Aynı gün, aynı işe yüz eş rulman takıldı. Biri bir yılda bitti, öbürü on yıldır dönüyor. Katalog hepsine tek bir
+  ömür yazmıştı. O sayı neyi söyler?
+topic: makine/makine-elemanlari/rulmanlar
+tier: A
+level: 2
+requires:
+  - me.materials.fatigue.sn-curve
+
+# Açıklamalardaki "20 bin saat" açılışın, "2500 saat" gösteri sonunun L₁₀ ömrüdür.
+predict:
+  prompt: >-
+    Bilyalı bir rulmanın taşıdığı yük iki katına çıkarılıyor. Devir sayısı ve yağlaması aynı kalıyor. Katalogdan
+    hesaplanan ömrü ne olur?
+  options:
+    - id: yari
+      label: Yarısına iner
+      misconception: double-load-halves-life
+      feedback: >-
+        Ömür yükle değil, yükün küpüyle ters orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+    - id: dortte
+      label: Dörtte birine iner
+      feedback: >-
+        Ömür yükün karesiyle değil, küpüyle ters orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+    - id: sekizde
+      label: Sekizde birine iner
+      correct: true
+      feedback: >-
+        Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+    - id: ayni
+      label: Değişmez
+      misconception: below-rating-lasts-forever
+      feedback: >-
+        Yük büyüyünce bilyenin yuvaya değdiği yerde gerilme artar, yorulma öne gelir. Ömür yükün küpüyle ters
+        orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+
+sim:
+  component: bearinglife
+  # Açılış tam L₁₀ anıdır: 1728 milyon devir, 20.000 saat, 10 yorulmuş rulman.
+  defaults: { load: 2.5, speed: 1440, elapsed: 20000 }
+  primary: [load, speed, elapsed]
+  # Gösteri saati yerinde tutup yükü iki katına çıkarır: bayrak 2500 saate koşar, panoda 91 rulman söner.
+  demo: { param: load, to: 5, durationMs: 3500 }
+  presets:
+    # Üçünde de imleç bayrağın altındadır ve 10 rulman yorulmuştur; hiçbiri bir görevi tamamlamaz.
+    - id: hafif
+      label: L₁₀ anı, hafif yük
+      description: "Yük 2,5 kN: imleç bayrağın tam altında, 100 rulmandan 10'u yorulmuş."
+      values: { load: 2.5, speed: 1440, elapsed: 20000 }
+    - id: agir
+      label: L₁₀ anı, ağır yük
+      description: "Yük 5 kN: bayrak da imleç de çok daha solda. Yorulmuş rulman yine 10."
+      values: { load: 5, speed: 1440, elapsed: 2500 }
+    - id: hizli
+      label: L₁₀ anı, iki kat hız
+      description: "Devir sayısı 2880 d/dk: ömür devir olarak hafif yüktekiyle aynı, saat olarak yarısı. Yorulmuş rulman yine 10."
+      values: { load: 2.5, speed: 2880, elapsed: 10000 }
+  challenges:
+    - id: yavaslat
+      goal: "Yük en az 5 kN, geçen süre en az 3000 saat iken en çok 10 rulman yorulmuş olsun."
+      short: "P≥5; t≥3000; yorulmuş≤10"
+      hint: "İmleç L₁₀ bayrağını geçmesin. Yükü azaltamazsın; bayrağı sağa itmek için devir sayısını düşür."
+      conditions:
+        - { quantity: load, op: gte, value: 5 }
+        - { quantity: elapsed, op: gte, value: 3000 }
+        - { quantity: failed, op: lte, value: 10 }
+      success: >-
+        Yavaş dönen rulman aynı devri daha uzun sürede atar: bayrak sağa kayar.
+      unlocks: tekerlek
+    - id: hafiflet
+      goal: "Devir sayısı en az 1440 d/dk iken L₁₀ ömrünü en az 25.000 saat yap."
+      short: "n≥1440; L₁₀≥25.000 saat"
+      hint: "Devir sayısını 1440 d/dk'dan yukarı çıkarma, yükü azalt. Ömür yükün küpüyle değişir: açılıştaki 2,5 kN'un biraz altı yeter."
+      conditions:
+        - { quantity: speed, op: gte, value: 1440 }
+        - { quantity: lifeHours, op: gte, value: 25000 }
+      success: >-
+        Yükü 2,5 kN'dan 2,3 kN'a indirmek yüzde 8'lik bir azalmadır; ömrü yüzde 28 uzatır.
+      unlocks: motor
+
+formulas:
+  - id: omur
+    label: L₁₀ ömrü
+    latex: "L_{10} = \\left(\\frac{C}{P}\\right)^{3}"
+    note: "Milyon devir olarak. Bilyalı rulman, değişmeyen yük, temiz ve iyi yağlanan yuva içindir."
+  - id: saat
+    label: Saate çevirme
+    latex: "L_{10\\mathrm{h}} = \\frac{10^6\\,L_{10}}{60\\,n}"
+    note: "n dakikadaki devir sayısıdır. Sondaki h, ömrün saat olarak yazıldığını söyler."
+  - id: saglam
+    label: Sağlam kalan pay
+    latex: "R = 0{,}9^{\\,(t/L_{10\\mathrm{h}})^{1{,}5}}"
+    depth: true
+    note: "R, t saat sonra hâlâ sağlam olması beklenen paydır (güvenilirlik). 1,5 bu sayfanın kabul ettiği dağılım eğimidir."
+  - id: esdeger
+    label: Eşdeğer yük
+    latex: "P = X\\,F_{\\mathrm{r}} + Y\\,F_{\\mathrm{a}}"
+    depth: true
+    note: "Mile dik (radyal) ve mil boyunca (eksenel) kuvvet birlikte biniyorsa ikisi tek bir P'ye çevrilir. X ile Y katalogdan okunur."
+
+# HAKEM: "nominal ömür" (L₁₀), "dinamik yük sayısı" (C), "yük oranı" (C/P), "eşdeğer yük", "yuvarlanma yorulması" ve "bilezik" adları bir Türkçe makine elemanları kitabı ya da üretici kataloğuyla doğrulanmalı.
+# HAKEM: Weibull eğimi 1,5 (kimi kaynakta bilyalı rulman için 10/9) bir rulman standardı ya da makine elemanları kitabıyla doğrulanmalı; L₁₀ dışındaki bütün pano sayıları ona bağlıdır (8 L₁₀'da 91 yerine 65).
+assumptions:
+  - "Yalnızca yuvarlanma yorulması hesaplanır; kir, su, yetersiz yağ ve eğri montaj yoktur"
+  - "Yük ve devir sayısı hiç değişmez"
+  - "Rulman bilyalıdır; C = 30 kN örnek bir değerdir ve yük C'nin yarısını aşmaz"
+  - "Yuvasından ilk pul kopan rulman yorulmuş sayılır ve panoda durur"
+  - "Pano beklenen sayıyı yuvarlayıp gösterir. Dağılım Weibull, eğimi 1,5 kabul edildi: L₁₀ anındaki 10 rulman bu kabule bağlı değildir, öbür sayılar bağlıdır"
+
+derivation:
+  - title: C'nin tanımı
+    latex: "P = C \\;\\Rightarrow\\; L_{10} = 1"
+    text: "Dinamik yük sayısı C, L₁₀ ömrünü tam 1 milyon devir yapan yüktür."
+  - title: Deneyin söylediği
+    latex: "L_{10}\\,P^{3} = \\text{sabit}"
+    text: "Aynı bilyalı rulman farklı yüklerle denenir: ömür, yükün küpüyle ters orantılı çıkar."
+  - title: Sabiti bul
+    latex: "L_{10}\\,P^{3} = 1 \\cdot C^{3}"
+    text: "Sabit, P = C durumundan bulunur. İki yan P'nin küpüne bölününce ana formül çıkar."
+  - title: Devirden saate
+    latex: "L_{10\\mathrm{h}} = \\frac{10^6\\,L_{10}}{60\\,n}"
+    text: "Rulman saatte 60·n devir yapar. Ömürdeki bütün devirler buna bölünür."
+  - title: Ömrü iki katına çıkaran yük
+    latex: "P_2 = \\frac{P_1}{\\sqrt[3]{2}} \\approx 0{,}794\\,P_1"
+    text: "Oranın küpü 2 olsun istenir. Yükü yaklaşık yüzde 21 azaltmak yeter."
+  - title: Başka bir güvenilirlik
+    latex: "0{,}99 = 0{,}9^{\\,k^{1{,}5}} \\;\\Rightarrow\\; k \\approx 0{,}21"
+    text: "Rulmanların %90'ı değil %99'u sağlam varsın istenirse hesaba L₁₀'un k katı girer. Sayı, kabul edilen eğime bağlıdır."
+
+# HAKEM: %99 güvenilirlikteki 0,21 katsayısı (yeni standartta 0,25 olabilir) ve yorulma sınırı yükü bir rulman standardıyla doğrulanmalı.
+breaks:
+  - condition: Yağ kirli, eksik ya da sulu
+    why: "Yuvada ezik ve pas başlar; rulman L₁₀ ömründen çok önce bitebilir. Kataloglar bunu ayrı bir katsayıyla hesaba katar."
+  - condition: Rulman makaralı
+    why: "Makara yuvaya nokta gibi değil çizgi gibi değer; üs 3 yerine 10/3 olur. C/P = 5 iken L₁₀ 125 değil, yaklaşık 214 milyon devirdir."
+  - condition: Yük zamanla değişiyor
+    why: "Tek bir P yoktur. Yüklerin küpleri, her yükle atılan devirlere göre ağırlıklandırılıp tek bir yüke çevrilir. Yüklerin düz ortalaması ömrü olduğundan uzun gösterir."
+  - condition: Yük çok küçük ya da çok büyük
+    why: "Çok hafif yükte bilye yuvarlanmak yerine kayıp yuvayı sıyırabilir. C'nin yarısını aşan yükte değme yerinde kalıcı ezik kalabilir. Formül ikisini de görmez."
+  - condition: Yuva çok temiz, yağ filmi kalın, yük hafif
+    why: "Yeni hesap yöntemleri bir yorulma sınırı yükü tanır; altında ömür hesapta sonsuz çıkabilir. Bu sayfadaki temel formülde böyle bir sınır yoktur."
+
+applications:
+  - id: motor
+    title: Gece gündüz dönen motor
+    verdict: genuine
+    preset: hafif
+    description: >-
+      Bir yılda 8760 saat vardır: durmadan dönen makinede 20 bin saat yaklaşık 2,3 yıl, her gün 8 saat çalışanda
+      yaklaşık 7 yıldır. Tasarımcı önce kaç saat gerektiğine karar verir, sonra C'si ona yeten rulmanı seçer.
+  # HAKEM: araba tekerleği rulmanının ömrünü çoğunlukla sızdırmazlık, su ve darbenin belirlediği bir taşıt ya da rulman kaynağıyla doğrulanmalı.
+  - id: tekerlek
+    title: Araba tekerleğinin rulmanı
+    verdict: partial
+    description: >-
+      Ömür devirle sayıldığı için burada kilometreyle söylenebilir. Çevresi 2 m olan tekerlek kilometrede 500 devir
+      yapar: 100 milyon devir 200 bin kilometre eder, araba hızlı da gitse yavaş da. Viraj yükü değiştirir, çukur
+      ve su yuvayı bozar; bu hesap onları görmez.
+  - id: bant
+    title: On rulmanlı taşıyıcı bant
+    verdict: genuine
+    description: >-
+      Her rulmanın L₁₀ ömrü 20 bin saat olsun. Birbirinden bağımsız yorulurlarsa o ana onunun birden sağlam varma
+      olasılığı 0,9'un onuncu kuvvetidir: yaklaşık yüzde 35. Çok rulmanlı makinede bu yüzden her rulman, makineden
+      istenen süreden çok daha uzun ömürlü seçilir.
+  - id: kaykay
+    title: Kum dolan kaykay rulmanı
+    verdict: misattributed
+    description: >-
+      Gıcırdayan kaykay rulmanı çoğunlukla yorulmuş değildir: yükü C'sinin yanında çok küçüktür. Onu bitiren, yağına
+      karışan kum ve sudur. Bu sayfanın hesabı böyle bir aşınmayı öngörmez.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - l10-is-average-life
+  - double-load-halves-life
+  - below-rating-lasts-forever
+
+worked:
+  title: "Çözümlü örnek: vantilatörün rulmanı"
+  intro: "Bir vantilatörün bilyalı rulmanında C = 35 kN, yük P = 7 kN; mil 1000 d/dk ile dönüyor. L₁₀ ömrü kaç saattir? Makineden 4000 saat istenirse bu rulman yeter mi?"
+  steps:
+    - title: Yük oranı
+      text: "C/P = 35 kN / 7 kN = 5"
+    - title: Devir olarak ömür
+      latex: "L_{10} = \\left(\\frac{C}{P}\\right)^{3}"
+      text: "5 × 5 × 5 = 125: 125 milyon devir."
+    - title: Saat olarak ömür
+      latex: "L_{10\\mathrm{h}} = \\frac{10^6\\,L_{10}}{60\\,n}"
+      text: "Saatte 60 × 1000 = 60 bin devir. 125 milyon / 60 bin = 2083 saat."
+    - title: İstenen devir
+      text: "4000 × 60 bin = 240 milyon devir. Bu rulman 125 milyonda kalır, yetmez."
+    - title: Gereken C
+      latex: "C = P\\,\\sqrt[3]{L_{10}}"
+      text: "240'ın küpkökü 6,21'dir: 7 kN × 6,21 = 43,5 kN. Katalogdan C'si en az bu kadar olan rulman seçilir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      C = 30 kN olan bilyalı bir rulmana 4 kN yük biniyor; mil 750 d/dk ile dönüyor. L₁₀ ömrünü önce devir, sonra
+      saat olarak bul.
+    given: { load: 4, speed: 750, elapsed: 0 }
+    fields:
+      - id: devir
+        label: L₁₀ ömrü (devir)
+        unit: milyon devir
+        quantity: life
+        hint: "C/P oranını bul, küpünü al."
+      - id: saat
+        label: L₁₀ ömrü (saat)
+        unit: saat
+        quantity: lifeHours
+        hint: "Milyonu devre çevir. Saatte 60 × 750 devir var: ona böl."
+
+# HAKEM: ders kitabı ve standart kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Shigley's Mechanical Engineering Design, yuvarlanmalı yataklar bölümü; ISO 281, dinamik yük sayıları ve nominal ömür.
+sources:
+  - title: "Dersin genel makine elemanları bilgisi; ömürler bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+Dönen rulmanda bilyeler, bilezikteki **yuvanın** aynı noktasından defalarca geçer. Yük sabitken bile o noktanın gerilmesi artıp azalır: bir çatlak büyür, sonunda yuvadan pul kopar. Buna **yuvarlanma yorulması** denir.
+
+Eş rulmanlar aynı yükte ve hızda bile aynı anda yorulmaz. **L₁₀ ömrü** bu yüzden bir bitiş tarihi değil, bir orandır: 100 rulmandan 10'unun yorulmuş olmasının beklendiği andır. %90'ı ona ulaşır ya da onu geçer. Pano beklenen sayıyı gösterir; gerçek 100 rulmanda sayı biraz oynar.
+
+Katalog her rulmana bir **dinamik yük sayısı** (C) yazar: L₁₀ ömrünü tam 1 milyon devir yapan yük. Yük (P, şu an <Canli id="load" />) C'nin altına indikçe bilyalı rulmanın ömrü C/P oranının küpüyle uzar. C bir sınır değildir: ondan küçük yük de yorar, yalnızca daha geç.
+
+Ömür devirle sayılır, çünkü çatlağı süre değil, bilyelerin geçiş sayısı büyütür. Saate sonra çevrilir: **devir sayısı** n ise (şu an <Canli id="speed" />) rulman saatte 60·n devir yapar. Yük aynıyken hız artınca ömür devir olarak değişmez, saat olarak kısalır.
