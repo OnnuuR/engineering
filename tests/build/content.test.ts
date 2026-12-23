@@ -17,7 +17,7 @@ import { bodyProse, CONCEPTS, pageFileProblems, presetStates, quantityOf, scanNu
  */
 
 /** Satır sonunda sayısından ayrılmaması gereken birimler (`tieUnits` ile aynı liste). */
-const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|kJ(?:\/K)?|K|°C|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
+const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|kJ(?:\/K)?|K|°C|W|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
 const PLAIN_MULTIPLE = /\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u;
 const PLAIN_COMPARISON = /\S [=≈<>≤≥] \d/;
 
