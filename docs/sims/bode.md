@@ -10,7 +10,7 @@ Rezonans simülasyonu da genlik oranını frekansa göre çizer, ama ekseni doğ
 - Örnek, yalnızca kütlesiyle direnen bir duvardır: `τ = m″/(2ρc)` (dik gelen ses, kütle yasası). Aralıktaki köşeler (1-10 rad/s) metrekaresi 830-83 kg olan duvarlardır. İki duvar aynıdır ve birbirini etkilemez.
 - Kontroller: ω 0,1-100 rad/s, ωₖ 1-10 rad/s, bir ya da iki duvar. 682 durumun hepsinde model geçerlidir; uyarı yoktur.
 - İki frekans kaydırıcısı logaritmiktir, dekat başına on adım. Parametre `logOmega` = log₁₀ω'dır; kaydırıcının durduğu yerlerde frekans iki anlamlı basamaklı yuvarlak sayıdır (1; 1,3; 1,6; 2; …), model de o sayıyla hesaplar: ekrandaki değerlerle elle yapılan hesap tutar. Gösterinin ara değerleri 0,01 dekatlık adımlıdır, yoksa top on sıçrayışta inerdi.
-- Kontrollerin yanındaki görünen değeri ortak `ParamControls` parametreden yazar ("1,0"). `BodeView` onu kendi stilinde frekansla değiştirir (`--omega-text`, `--corner-text`); ekran okuyucu metni tanımdaki `valueText`'tir. Logaritmik ikinci bir simülasyon gelirse bu, `NumberParam` içinde görünen değeri veren bir alana dönüşmelidir.
+- Kontrollerin yanındaki görünen değeri ortak `ParamControls` parametreden yazar ("1,0"). `BodeView` onu kendi stilinde frekansla değiştirir (`--omega-text`, `--corner-text`); ekran okuyucu metni tanımdaki `valueText`'tir. Başka bir simülasyon da logaritmik kaydırıcı isterse bu, `NumberParam` içinde görünen değeri veren bir alana dönüşmelidir.
 
 ## Çizim ve renkler
 
@@ -23,7 +23,7 @@ Rezonans simülasyonu da genlik oranını frekansa göre çizer, ama ekseni doğ
 - İki çubuk tek doğrusal ölçektedir, altlarındaki cetvel 0, −6 ve −20 dB'nin yerini gösterir.
 - Kilitliyken eğri, top, köşe, çıkış dalgası, çıkış çubuğu ve katlar çizilmez: kat yazıları kapının cevabını verirdi. Kare o durumda seçilen frekansı da göstermez.
 
-Ana etki: gösteride top bir basamak iner (390 px'te 58 px, 320 px'te 54 px), çıkış çubuğu onda birine kısalır (390 px'te 23 px'ten 2 px'e, 320 px'te 16 px'ten 1,6 px'e); giriş çubuğu 390 px'te 227 px'tir.
+Ana etki: gösteride top bir basamak iner (390 px'te 57 px, 320 px'te 53 px), çıkış çubuğu onda birine kısalır (390 px'te 23 px'ten 2 px'e, 320 px'te 16 px'ten 1,6 px'e); giriş çubuğu 390 px'te 227 px'tir.
 
 ## Bilinen sınırlar
 
