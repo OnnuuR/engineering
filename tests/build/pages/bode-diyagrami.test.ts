@@ -276,8 +276,8 @@ describe('Bode Diyagramı', () => {
     // Tek duvara ait bağıntılar adlarında bunu söyler: iki duvarda faz da yokuş da iki kattır.
     expect(formulas.map(({ label }) => label)).toEqual(['Desibel', 'Tek duvarın genlik oranı', 'Tek duvarın fazı', 'Tek duvarın köşeli çizimi (asimptotlar)', 'Art arda bağlı sistemler']);
     expect(formulas.map(({ id, latex, depth }) => [id, latex, depth])).toEqual([
-      ['desibel', '\\begin{gathered} M_\\text{dB} = 20\\log_{10} M \\\\ M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}} \\end{gathered}', false],
-      ['genlik', '\\begin{gathered} M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\omega_k = \\frac{1}{\\tau} \\end{gathered}', false],
+      ['desibel', '\\begin{gathered} M_\\text{dB} = 20\\log_{10} M \\\\[4pt] M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}} \\end{gathered}', false],
+      ['genlik', '\\begin{gathered} M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\[6pt] \\omega_k = \\frac{1}{\\tau} \\end{gathered}', false],
       ['faz', '\\varphi = -\\arctan\\frac{\\omega}{\\omega_k}', true],
       ['koseli', '\\begin{aligned} \\omega \\le \\omega_k: \\; & M_\\text{dB} \\approx 0 \\\\ \\omega > \\omega_k: \\; & M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}', true],
       ['art-arda', '\\begin{gathered} M = M_1 M_2 \\\\ M_\\text{dB} = M_{1,\\text{dB}} + M_{2,\\text{dB}} \\end{gathered}', true],
