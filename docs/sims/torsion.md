@@ -35,7 +35,7 @@ Dördüncü satırın kütlesi ilk satırınkiyle tam aynıdır (50²·(1 − 0,
 - Mavi: halkanın dolu milde taşıdığı tork payı, payla orantılı. Delik açılınca halkanın rengi değişmez; göbek kendi soluk halkalarını götürür. Turuncu: kayma gerilmesi (oklar ve alttaki çubuk). Pembe: yüzeye boydan çizilmiş boya çizgisi ve kesitteki ucu. Gri: kütle. Beyaz: tork.
 - Oklar dikey çapın üstünde, kalan halka sınırlarındadır; tepede sola, dipte sağa bakar. Boyları gerilmeyle orantılıdır; en büyük gerilmenin (134,8 MPa) oku 33 mm'ye karşılık gelir.
 - Yandan görünüşte serbest uç sağdadır ve kesite oradan bakılır: bakan yüz kesitte soldadır, tork onu aşağı döndürür. Dönme iki görünüşte de 10 kat büyütülür (en çok 48,3°).
-- Alttaki iki çubuğun %100 çizgisi sabittir: aynı dış çaplı dolu mil.
+- Alttaki iki çubuğun %100 çizgisi sabittir: aynı dış çaplı dolu mil. Turuncu çubuğun boyu gerilmenin kendisi değil, bu dolu mile oranıdır: yalnızca `k`'ye bağlıdır, tork ve çapla değişmez. Gerilmenin kendisini okların boyu ve tablo verir.
 - Kaydırıcılar adım adım gider, çizim arayı 280 ms'de kapatır; yazılar her zaman durumun sayısıdır. Hareket azaltılmışsa kayma yoktur. Sürekli hareket olmadığı için duraklatma düğmesi de yoktur.
 - Gösteri k'yi 0'dan 0,5'e götürür. 390 px'lik telefonda 46 piksellik delik açılır, kütle çubuğu 47 piksel kısalır, gerilme çubuğu 12 piksel uzar; 320 px'te 37, 36 ve 10 piksel.
 - Kilitliyken kesit tek renktir; delik, göbek, halka payları, oklar ve çubuklar çizilmez, tablo "—" yazar.

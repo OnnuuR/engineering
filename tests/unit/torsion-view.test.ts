@@ -349,8 +349,22 @@ describe('burulma görünümü: metin', () => {
     expect(say(OPEN, true)).toBe('1 m boyunda çelik mil: dış çap 40 mm, içi dolu; tork 600 N·m. Gerilme, göbek ve çubuklar tahminden sonra çizilir.');
   });
 
-  it('açıklama listesi: büyütme katı ve %100 çizginin anlamı', () => {
+  it('açıklama listesi: okun boyu gerilmeyle orantılıdır, çubuğunki dolu mile orandır; büyütme katı ve %100 çizginin anlamı', () => {
     expect(LEGEND.map(({ swatch }) => swatch)).toEqual(['rings', 'shear', 'twist', 'mass']);
+    expect(LEGEND[1].text).toBe('Kayma gerilmesi: okun boyu gerilmeyle orantılı; çubuk, aynı dış çaplı dolu mile oranı');
+    // Çizilenden: tork 600'den 1000 N·m'ye çıkınca yüzeydeki ok gerilmeyle birlikte uzar, turuncu çubuk yerinde kalır.
+    const drawn = (state: TorsionParams) => {
+      const { shapes } = draw(layoutAt(332), state);
+      const [{ tail, tip }, bar] = [arrowsIn(shapes, THEME.dynamic).at(-1)!, bars(shapes, THEME.dynamic)[0]!];
+      return { arrow: tip[0] - tail[0], bar: bar.right - bar.left };
+    };
+    const [solid, loaded] = [drawn(OPEN), drawn({ ...OPEN, torque: 1000 })];
+    expect(loaded.arrow / solid.arrow).toBeCloseTo(1000 / 600, 9);
+    expect(loaded.bar).toBeCloseTo(solid.bar, 9);
+    // 50 mm'lik k = 0,6 mil daha az gerilir (28,1 < 47,7 MPa): oku kısa, çubuğu ise 1/(1 − k⁴) katıdır.
+    const wide = drawn({ k: 0.6, torque: 600, d: 50 });
+    expect(wide.arrow / solid.arrow).toBeCloseTo(28.1 / 47.7, 2);
+    expect(wide.bar / solid.bar).toBeCloseTo(1 / (1 - 0.6 ** 4), 9);
     expect(LEGEND[2].text).toBe('Boya çizgisi: tork yokken düz; dönme çizimde 10 kat büyütülür');
     expect(LEGEND[3].text).toBe('Kalan kütle; iki çubukta da %100, aynı dış çaplı dolu mildir');
   });

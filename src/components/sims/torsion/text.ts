@@ -10,7 +10,7 @@ const text = (q: SimQuantities, id: string): string => formatById(torsionSim, q,
 /** Açıklama listesi; `swatch` görünümün stilindeki renk anahtarıdır. */
 export const LEGEND = [
   { swatch: 'rings', text: 'Halkaların mavisi: dolu milde taşıdıkları tork payı, içten dışa %0,4, %5,9, %25,4 ve %68,4' },
-  { swatch: 'shear', text: 'Kayma gerilmesi: okun ve çubuğun boyu gerilmeyle orantılı' },
+  { swatch: 'shear', text: 'Kayma gerilmesi: okun boyu gerilmeyle orantılı; çubuk, aynı dış çaplı dolu mile oranı' },
   { swatch: 'twist', text: `Boya çizgisi: tork yokken düz; dönme çizimde ${TWIST_ZOOM} kat büyütülür` },
   { swatch: 'mass', text: 'Kalan kütle; iki çubukta da %100, aynı dış çaplı dolu mildir' },
 ] as const;

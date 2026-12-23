@@ -55,7 +55,7 @@ export const BURULMA: ConceptFixture = {
   units: /\d\u202f(?:N·m|MPa|GPa|mm|kg|kW)(?!\p{L})/u,
   legend: [
     /^Halkaların mavisi: dolu milde taşıdıkları tork payı, içten dışa %0,4, %5,9, %25,4 ve %68,4$/,
-    /^Kayma gerilmesi: okun ve çubuğun boyu gerilmeyle orantılı$/,
+    /^Kayma gerilmesi: okun boyu gerilmeyle orantılı; çubuk, aynı dış çaplı dolu mile oranı$/,
     /^Boya çizgisi: tork yokken düz; dönme çizimde 10 kat büyütülür$/,
     /^Kalan kütle; iki çubukta da %100, aynı dış çaplı dolu mildir$/,
   ],
