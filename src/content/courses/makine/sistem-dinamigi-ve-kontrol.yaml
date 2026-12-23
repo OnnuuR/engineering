@@ -2,7 +2,7 @@ canonical_id: me.control
 discipline: makine
 title: "Sistem Dinamiği ve Kontrol"
 title_en: "System Dynamics and Control"
-summary: "Sistem cevabı, kararlılık ve geri besleme. PID ile başlar."
+summary: "Sistem cevabı, kararlılık ve geri besleme: birinci mertebe cevaptan PID kontrole."
 order: 10
 status: active
 requires:
