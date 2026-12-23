@@ -63,7 +63,7 @@ sim:
     - id: fren
       goal: "Virajda en az 3,00 m/s² ile frenle, ama toplam ivmeyi 4,00 m/s²'nin üstüne çıkarma."
       short: "v̇ ≤ −3,00; a ≤ 4,00"
-      hint: "Toplam, iki dik parçanın hipotenüsüdür. Fren parçası sabitken öbürünü ne küçültür?"
+      hint: "Oku yola göre böl: toplam, iki dik parçanın hipotenüsüdür. Fren parçası sabitken öbürünü ne küçültür?"
       conditions:
         - { quantity: curve, op: is, value: true }
         - { quantity: at, op: lte, value: -3 }
@@ -136,8 +136,8 @@ applications:
     preset: fren
     description: >-
       Virajda içe doğru 3,2 m/s² ivmelenen araba 2,4 m/s² ile de frenlerse toplam ivmesi 4,0 m/s² olur. Düz yolda
-      yapılan frende normal parça yoktur; sürücü bu yüzden virajdan önce yavaşlar. Lastiğin en çok ne kadar ivme
-      verebileceği ise sürtünmenin konusudur.
+      yapılan frende normal parça yoktur, viraja da düşük süratle girilir; sürücü bu yüzden virajdan önce yavaşlar.
+      Lastiğin en çok ne kadar ivme verebileceği ise sürtünmenin konusudur.
   # HAKEM: izleme hesabının sabit hızlı hedefi dik eksenlerde ele alması bir radar izleme kaynağıyla doğrulanmalı.
   - id: izleme
     title: Radarla uçak izlemek

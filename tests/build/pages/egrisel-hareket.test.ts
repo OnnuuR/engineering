@@ -143,7 +143,7 @@ describe('Eğrisel Hareket', () => {
       ['Sabit süratle viraj dönen arabanın ivmesi neden sıfır değildir?', bendAlways],
       ['Kendi kelimelerinle yaz.', always],
       ["Virajda en az 3,00 m/s² ile frenle, ama toplam ivmeyi 4,00 m/s²'nin üstüne çıkarma.", always],
-      ['Toplam, iki dik parçanın hipotenüsüdür.', oneArrow],
+      ['Oku yola göre böl: toplam, iki dik parçanın hipotenüsüdür.', oneArrow],
       ['Fren parçası sabitken öbürünü ne küçültür?', brakeHint],
       ['Parçalar dik toplanır.', oneArrow],
       ['Sürati düşürmek normal parçayı (v²/ρ) küçültür, fren parçasına dokunmaz.', (state) => normal(onBend({ ...state, v: state.v - 0.5 })) < normal(onBend(state)) && solve({ ...state, v: state.v - 0.5 }).at === state.at],
