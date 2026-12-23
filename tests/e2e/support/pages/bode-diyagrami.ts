@@ -50,7 +50,7 @@ export const BODE: ConceptFixture = {
   units: /\d\u202f(?:rad\/s|dB|s|Hz|kPa)(?!\p{L})/u,
   legend: [
     /^Genlik eğrisi, çıkış dalgası ve çıkış çubuğu$/,
-    /^Giriş dalgası ve giriş çubuğu$/,
+    /^Giriş dalgası, çıkıştaki soluk eşi ve giriş çubuğu$/,
     /^Köşe frekansı ve köşeli yaklaşık çizim \(kesikli\)$/,
     /^Duvar: kalınlığı zaman sabitiyle orantılı$/,
   ],

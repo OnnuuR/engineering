@@ -242,7 +242,7 @@ describe('Bode görünümü: yazılar', () => {
     expect(draw(WIDE, at(1)).texts.filter(({ text }) => text === 'giriş').map(({ color }) => color)).toEqual([THEME.mark, THEME.mark]);
     expect(LEGEND.map(({ swatch, text }) => [swatch, text])).toEqual([
       ['output', 'Genlik eğrisi, çıkış dalgası ve çıkış çubuğu'],
-      ['input', 'Giriş dalgası ve giriş çubuğu'],
+      ['input', 'Giriş dalgası, çıkıştaki soluk eşi ve giriş çubuğu'],
       ['corner', 'Köşe frekansı ve köşeli yaklaşık çizim (kesikli)'],
       ['wall', 'Duvar: kalınlığı zaman sabitiyle orantılı'],
     ]);

@@ -11,7 +11,7 @@ import { BALL, placeLabels, type Placed, type SceneState, type Tone } from './la
  */
 export const LEGEND = [
   { swatch: 'output', text: 'Genlik eğrisi, çıkış dalgası ve çıkış çubuğu' },
-  { swatch: 'input', text: 'Giriş dalgası ve giriş çubuğu' },
+  { swatch: 'input', text: 'Giriş dalgası, çıkıştaki soluk eşi ve giriş çubuğu' },
   { swatch: 'corner', text: 'Köşe frekansı ve köşeli yaklaşık çizim (kesikli)' },
   { swatch: 'wall', text: 'Duvar: kalınlığı zaman sabitiyle orantılı' },
 ] as const;
