@@ -91,6 +91,9 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     const done1 = (check: Check): Check => (q) => !holds({ t: q.t, heat: q.heat, t0: q.t0 }, slow) || check(q);
     const done2 = (check: Check): Check => (q) => !holds({ t: q.t, heat: q.heat, t0: q.t0 }, narrow) || check(q);
     const tenth = (value: number) => Math.round(value * 10) / 10;
+    /** İkinci görevin başarı cümlesinin karşılaştırdığı hazır ayar */
+    const thick = config.presets.find((preset) => preset.id === 'kalin')!;
+    const reference = solve(sim.normalize(thick.values));
     /** `q` ayarının 12 mm'lik levhadaki eşi; ısı girdisi istenirse kısılır. */
     const thinned = (q: Solved, heat = q.heat) => at.get(`12/${heat}/${q.t0}`)!;
     /**
@@ -152,14 +155,15 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['Süreyi ısı girdisi de ön ısıtma da uzatır.', dials(slower)],
       ['İkisini birlikte artır, tablodaki soğuma süresini izle.', done1((q) => q.t85 > solve(shown).t85)],
       ['Soğuma yavaşladı.', done1((q) => q.t85 > solve(shown).t85)],
-      ["Bedeli de göründü: ITAB 3 mm'yi aştı.", done1((q) => tenth(q.haz) > 3)],
+      ["Bedeli: ITAB 3 mm'yi aştı.", done1((q) => tenth(q.haz) > 3)],
       ["En az 12 mm'lik levhada ITAB en çok 2,7 mm, soğuma süresi en az 4 s olsun.", done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
       ['t ≥ 12, ITAB ≤ 2,7 mm; ≥ 4 s', done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
       // İnceltmek şarttır: 16 mm ve üstünde ne ısı girdisi ne ön ısıtma, ITAB 2,7 mm'yi aşmadan süreyi 4 s'ye çıkarır.
       ["Levhayı 12 mm'ye kadar incelt: ısı aşağıya kaçamayınca soğuma yavaşlar.", (q) => q.t <= 12 || (thinned(q).t85 > q.t85 && (q.t < 16 || tenth(q.haz) > 2.7 || tenth(q.t85) < 4))],
       ["Sonra ısı girdisini kısıp ITAB'ı daralt; süre eksik kalırsa biraz ön ısıt.", hinted],
-      // Gösteri sonundaki levhadan hem dar hem yavaş soğuyan ITAB
-      ['Dar ITAB her zaman sert değildir: sertliği genişlik değil, soğuma süresi belirler.', done2((q) => q.haz < solve(shown).haz && q.t85 > solve(shown).t85)],
+      // Fark tabloda da okunur; renk ölçeğinin işareti ITAB daralırken yumuşak uca kayar.
+      [`Bu ITAB, "${thick.label}" ayarındakinden dardır, ama daha yavaş soğudu.`, done2((q) => tenth(q.haz) < tenth(reference.haz) && tenth(q.t85) > tenth(reference.t85))],
+      ['Sertliği genişlik değil, soğuma süresi belirler.', done2((q) => q.haz < reference.haz && quickness(q.t85) < quickness(reference.t85))],
     ];
     const { predict } = concept.data;
     const core = [
@@ -192,6 +196,8 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     expect([...new Set(solutions(slow).map((q) => q.t))]).toEqual([20, 22, 24, 26, 28, 30]);
     expect([[...new Set(solutions(narrow).map((q) => q.t))], [...new Set(solutions(narrow).map((q) => q.heat))].sort()]).toEqual([[12, 14], [0.6, 0.7, 0.8, 0.9]]);
     expect(states.filter((q) => holds(settings(q), slow) && holds(settings(q), narrow))).toEqual([]);
+    // İkinci görevi tamamlayan her ayarda işaret ölçeğin sert yarısındadır: başarı cümlesi "sert değil" diyemez, karşılaştırır.
+    expect(solutions(narrow).every((q) => quickness(q.t85) > 0.5)).toBe(true);
     const touches: SimParams[] = [{}, ...axes.t.map((t) => ({ t })), ...axes.heat.map((heat) => ({ heat })), ...axes.t0.map((t0) => ({ t0 }))];
     for (const start of [defaults, shown])
       for (const patch of touches)
@@ -351,5 +357,11 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['on-isitma', 'genuine', 'on-isitmali'], ['lazer', 'genuine', undefined], ['su-verilmis', 'partial', undefined], ['renkli-serit', 'misattributed', undefined],
     ]);
     expect(config.challenges.map(({ id, unlocks }) => [id, unlocks])).toEqual([['yavaslat', 'on-isitma'], ['dar-ama-yavas', 'lazer']]);
+    // İkinci görevin açtığı kart onun karşıt örneğidir: ısı girdisi az olunca ITAB hem dardır hem çok çabuk soğur.
+    expect(squash(concept.data.applications.find(({ id }) => id === 'lazer')!.description)).toBe(
+      'Lazer ısıyı dar bir çizgiye, yüksek hızla verir: ısı girdisi az, ITAB çok dardır. Sertleşebilen çelikte bu ITAB çok sert olur; nedeni dar oluşu değil, çok çabuk soğumasıdır. Kimi üretimde dikiş bu yüzden hemen ardından yeniden ısıtılır.',
+    );
+    const [least, ...more] = axes.heat.map((heat) => solve({ ...shown, heat }));
+    expect(more.every((q) => q.haz > least!.haz && q.t85 > least!.t85)).toBe(true);
   });
 });

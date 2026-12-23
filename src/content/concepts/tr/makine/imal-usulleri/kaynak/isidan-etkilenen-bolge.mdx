@@ -70,7 +70,7 @@ sim:
         - { quantity: t, op: gte, value: 20 }
         - { quantity: t85, op: gte, value: 5.45 }
       success: >-
-        Soğuma yavaşladı. Bedeli de göründü: ITAB 3 mm'yi aştı.
+        Soğuma yavaşladı. Bedeli: ITAB 3 mm'yi aştı.
       unlocks: on-isitma
     - id: dar-ama-yavas
       goal: "En az 12 mm'lik levhada ITAB en çok 2,7 mm, soğuma süresi en az 4 s olsun."
@@ -81,8 +81,9 @@ sim:
         - { quantity: t, op: gte, value: 12 }
         - { quantity: haz, op: lt, value: 2.75 }
         - { quantity: t85, op: gte, value: 3.95 }
+      # Tamamlayan her ayarda işaret yine ölçeğin sert yarısındadır: cümle "sert değil" demez, hazır ayarla karşılaştırır.
       success: >-
-        Dar ITAB her zaman sert değildir: sertliği genişlik değil, soğuma süresi belirler.
+        Bu ITAB, "Kalın levha" ayarındakinden dardır, ama daha yavaş soğudu. Sertliği genişlik değil, soğuma süresi belirler.
       unlocks: lazer
 
 # HAKEM: "ısıdan etkilenen bölge" (ısı tesiri altındaki bölge, ITAB), "dikiş", "ısı girdisi" ve "soğuma süresi t₈/₅" adları ile iki
@@ -162,8 +163,8 @@ applications:
     title: Lazer kaynağı
     verdict: genuine
     description: >-
-      Lazer ısıyı dar bir çizgiye, yüksek hızla verir: ısı girdisi az, ITAB çok dardır. Sertleşebilen çelikte bu dar şerit çok
-      çabuk soğur ve çok sert olur. Kimi üretimde dikiş bu yüzden hemen ardından yeniden ısıtılır.
+      Lazer ısıyı dar bir çizgiye, yüksek hızla verir: ısı girdisi az, ITAB çok dardır. Sertleşebilen çelikte bu ITAB çok
+      sert olur; nedeni dar oluşu değil, çok çabuk soğumasıdır. Kimi üretimde dikiş bu yüzden hemen ardından yeniden ısıtılır.
   # HAKEM: su verilip menevişlenmiş çelikte ITAB yumuşaması ve ısı girdisi üst sınırı üretici verisiyle doğrulanmalı.
   - id: su-verilmis
     title: Su verilmiş çelikte yumuşayan şerit
