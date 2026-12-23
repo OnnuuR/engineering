@@ -1,0 +1,8 @@
+title: Ne kadar çok sönüm, o kadar çabuk durma
+claim: >-
+  Hareketi bitiren sönümdür. Sönümü ne kadar artırırsam kapı o kadar çabuk durur.
+whyWrong: >-
+  Sönümleyici yalnızca taşmaya karşı koymaz: kapı çerçeveye dönerken de momenti dönüşe terstir.
+correct: >-
+  Kapı uzun uzun sallanıyorsa sönüm eklemek işe yarar. Salınım bitince sönümün önleyeceği bir şey kalmaz; kapıyı
+  çerçeveye döndüren tek etki yayın momentidir ve o, eklenen her sönümü de yenmek zorundadır.

@@ -1,0 +1,8 @@
+title: Sönümleyici varsa salınım olmaz
+claim: >-
+  Kapıda sönümleyici varsa kapı salınmaz; salınıyorsa sönümleyici bozuktur.
+whyWrong: >-
+  Sönümleyici her turda enerjinin bir kısmını alır. Aldığı yetmezse kapı çerçeveye hâlâ hızla varır ve öbür yana geçer.
+correct: >-
+  Salınımı bitiren, sönümün kritik sönüme ulaşmasıdır. Sönüm oranı 1'in altındaysa kapı sönümleyiciye rağmen salınır;
+  tepeleri her turda aynı oranda küçülür.

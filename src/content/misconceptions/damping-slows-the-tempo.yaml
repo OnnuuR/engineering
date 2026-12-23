@@ -1,0 +1,8 @@
+title: Sönüm salınımı gittikçe ağırlaştırır
+claim: >-
+  Sönümleyici kapıyı yavaşlatır; bu yüzden her salınım bir öncekinden uzun sürer.
+whyWrong: >-
+  Tepeler küçüldükçe hız da azalır, ama kapının alacağı yol da aynı oranda kısalır.
+correct: >-
+  Bir salınımın süresi baştan sona aynıdır. Sönüm bu süreyi uzatır, ama az sönümde pek az: ζ = 0,1'de %0,5, ζ = 0,2'de
+  %2. Kuru sürtünmede de tepeler küçülür, süre değişmez.

@@ -1,0 +1,234 @@
+---
+canonical_id: me.vibrations.free.damping-regimes
+short_id: Sr8dKq3v
+title: "Sönüm Rejimleri"
+seo_title: "Kritik Sönüm ve Sönüm Oranı: Az, Kritik ve Aşırı Sönüm"
+description: >-
+  Sönüm oranı (ζ) neyi belirler? İki yana açılan yaylı kapıda az, kritik ve aşırı sönümü yan yana gör; tepelerden
+  sönüm okuma, çözümlü örnek ve quiz.
+hook: >-
+  Lokantanın iki yana açılan kapısını itip geçiyorsun; kapı arkandan birkaç kez ileri geri sallanıyor. Sallanmasın
+  diye sönümleyicisini nasıl ayarlarsın?
+topic: makine/mekanik-titresimler/serbest-titresim
+tier: A
+level: 2
+requires:
+  - me.vibrations.free.natural-frequency
+
+predict:
+  prompt: >-
+    Bu yaylı kapıyı 90° açıp durgun bırakıyorsun. Sönümleyicisi, onu öbür yana geçirmeyen en küçük sönüme ayarlı; kapı
+    2,31 s'de 5°'nin altına iniyor. Sönümü üç katına çıkarırsan bu süre ne olur?
+  options:
+    - id: kisalir
+      label: Kısalır
+      misconception: more-damping-stops-sooner
+      feedback: >-
+        Sönümleyici taşmaya olduğu kadar dönüşe de karşı koyar. Üç kat sönümle kapı 5°'nin altına 2,31 s'de değil,
+        8,51 s'de iner.
+    - id: uzar
+      label: Uzar
+      correct: true
+      feedback: >-
+        Süre 8,51 s olur, yaklaşık 3,7 katına çıkar. Önlenecek taşma kalmamıştı; eklenen sönüm yalnızca kapıyı
+        çerçeveye döndüren yaya karşı koyar.
+    - id: degismez
+      label: Değişmez
+      feedback: >-
+        Yay aynı, ama süreyi tek başına belirlemez: sönümleyici dönüşe de karşı koyar. Süre 2,31 s'den 8,51 s'ye çıkar.
+
+sim:
+  component: doorcloser
+  defaults: { zeta: 0.2, wn: 2 }
+  primary: [zeta, wn]
+  secondary: []
+  # Gösteri üç rejimden de geçer: kapı önce öbür yana geçmeyi bırakır, sonra açık yanda sıkışır.
+  demo: { param: zeta, to: 3, durationMs: 4000 }
+  presets:
+    # Yalnızca ζ'yı değiştirirler; süre ωₙ'ye bağlı olduğundan açıklamada yazılmaz. Hiçbiri görev tamamlamaz: kapanma
+    # hiçbirinde kritik sönümdekinden kısa değildir, tepe oranı ilkinde %53'tür, öbürlerinde tepe yoktur.
+    - id: az
+      label: Az sönümlü
+      description: "Sönüm oranı 0,1: kapı öbür yana 66° taşar, her tepe öncekinin %53'üdür."
+      values: { zeta: 0.1 }
+    - id: kritik
+      label: Kritik sönümlü
+      description: "Sönüm oranı 1: kapıyı öbür yana geçirmeyen en küçük sönüm."
+      values: { zeta: 1 }
+    - id: asiri
+      label: Aşırı sönümlü
+      description: "Sönüm oranı 2: kritik sönümün iki katı."
+      values: { zeta: 2 }
+  challenges:
+    - id: cabuk
+      goal: "Kapıyı, kritik sönümdekinden daha kısa sürede kapat."
+      short: "kritikten kısa sürede kapat"
+      hint: "Kapanmış sayılmak için 5°'den az açık kalmak yeter; kapı bu payı öbür yanda da kullanabilir."
+      conditions:
+        - { quantity: relative, op: lt, value: 1 }
+      success: >-
+        Kapı öbür yana en çok 5° taştı ve kritik sönümdekinden önce kapandı. Hiç taşma istemezsen en çabuğu ζ = 1'dir.
+      unlocks: ibre
+    - id: oran
+      goal: "Açık yandaki her tepeyi öncekinin %10'u ile %20'si arasına getir."
+      short: "tepe oranı %10 ile %20 arası"
+      hint: "Tablodaki \"Art arda tepelerin oranı\" satırına bak: iki kaydırıcıdan yalnızca biri onu değiştirir."
+      # Tablo tam sayı yazar: eşikler "%10" ve "%20" yazılan uç değerlerdir. Açılış %28'dedir, üç adım uzakta.
+      conditions:
+        - { quantity: ratio, op: gte, value: 9.5 }
+        - { quantity: ratio, op: lt, value: 20.5 }
+      success: >-
+        Oranı yalnızca ζ belirler: 0,26 ile 0,34 arasındasın. ωₙ'yi değiştirsen de oran aynı kalır.
+      unlocks: olcum
+
+formulas:
+  - id: oran
+    label: Sönüm oranı
+    latex: "\\begin{aligned} \\zeta &= \\frac{c}{c_\\text{kr}} = \\frac{c}{2\\sqrt{kJ}} \\\\ \\omega_n &= \\sqrt{\\frac{k}{J}} \\end{aligned}"
+    note: "c sönümleyicinin, k yayın katsayısı, J kanadın menteşeye göre kütle atalet momentidir; öteleyen kütlede J yerine m yazılır. Sönüm momenti hızla orantılıysa geçerlidir."
+  - id: tepe
+    label: Aynı yandaki tepelerin oranı
+    latex: "\\frac{\\theta_{i+1}}{\\theta_i} = e^{-2\\pi\\zeta/\\sqrt{1-\\zeta^2}}"
+    note: "θ kapının açıklığıdır. Tepe yalnızca az sönümlü kapıda vardır."
+    depth: true
+  - id: azalma
+    label: Logaritmik azalma
+    latex: "\\ln\\frac{\\theta_i}{\\theta_{i+1}} = \\frac{2\\pi\\zeta}{\\sqrt{1-\\zeta^2}} \\approx 2\\pi\\zeta"
+    note: "Art arda iki tepenin oranının doğal logaritmasıdır; ζ = 0,1'de 0,631'dir. Yaklaşık yazım yalnızca küçük ζ içindir."
+    depth: true
+  - id: tempo
+    label: Sönümlü açısal frekans
+    latex: "\\omega_d = \\omega_n\\sqrt{1-\\zeta^2}"
+    note: "Az sönümlü kapının salındığı tempo. ζ = 0,1'de ωₙ'den %0,5, ζ = 0,5'te %13 küçüktür."
+    depth: true
+  - id: hareket
+    label: Üç rejimde hareket
+    latex: "\\begin{aligned} \\zeta < 1:\\quad & \\theta = \\theta_0\\, e^{-\\zeta\\omega_n t}\\bigl(\\cos\\omega_d t \\\\ & \\qquad + \\tfrac{\\zeta}{\\sqrt{1-\\zeta^2}}\\sin\\omega_d t\\bigr) \\\\ \\zeta = 1:\\quad & \\theta = \\theta_0\\,(1+\\omega_n t)\\, e^{-\\omega_n t} \\\\ \\zeta > 1:\\quad & \\theta = \\theta_0\\,\\frac{\\lambda_2 e^{-\\lambda_1 t} - \\lambda_1 e^{-\\lambda_2 t}}{\\lambda_2 - \\lambda_1} \\end{aligned}"
+    note: "Kapı θ₀ açıklığından durgun bırakılmıştır. λ₁ = ωₙ(ζ − √(ζ² − 1)) ve λ₂ = ωₙ(ζ + √(ζ² − 1))."
+    depth: true
+
+assumptions:
+  - "Kapının yerini tek bir sayı söyler: kapalı konumdan açıklığı θ. Açıldığı yan artıdır"
+  - "Yayın momenti açıklıkla orantılıdır (kθ) ve kapıyı iki yandan da çerçeveye döndürür"
+  - "Sönümleyicinin momenti açısal hızla orantılıdır"
+  - "Kapı durgun bırakılır: ilk hızı sıfırdır"
+  - "Menteşede kuru sürtünme yoktur"
+
+derivation:
+  - title: Hareket denklemi
+    latex: "J\\ddot{\\theta} + c\\,\\dot{\\theta} + k\\theta = 0"
+    text: "Kanadı iki moment döndürür: yayınki (−kθ) kapalı konuma, sönümleyicininki harekete ters."
+  - title: İki sayı yeter
+    latex: "\\ddot{\\theta} + 2\\zeta\\omega_n\\dot{\\theta} + \\omega_n^2\\theta = 0"
+    text: "J'ye bölünce geriye yalnızca ωₙ = √(k/J) ve ζ = c/(2√(kJ)) kalır."
+  - title: Kökler rejimi ayırır
+    latex: "\\theta = e^{-\\lambda t} \\;\\Rightarrow\\; \\lambda = \\omega_n\\left(\\zeta \\pm \\sqrt{\\zeta^2 - 1}\\right)"
+    text: >-
+      ζ 1'den küçükse karekökün içi eksidir: kökler karmaşıktır, hareket salınımdır. ζ = 1'de iki kök birleşir; büyükse
+      iki ayrı gerçek kök vardır ve salınım yoktur.
+  - title: Beklemeyi yavaş kök belirler
+    latex: "\\lambda_1 = \\omega_n\\left(\\zeta - \\sqrt{\\zeta^2 - 1}\\right) \\approx \\frac{\\omega_n}{2\\zeta}"
+    text: "ζ büyüdükçe λ₁ küçülür: bu kökün terimi daha geç söner. Yaklaşık yazım büyük ζ içindir; ζ = 3'te 0,172ωₙ yerine 0,167ωₙ verir."
+  - title: Tepelerin oranı
+    latex: "\\frac{\\theta_{i+1}}{\\theta_i} = e^{-\\zeta\\omega_n \\cdot 2\\pi/\\omega_d} = e^{-2\\pi\\zeta/\\sqrt{1-\\zeta^2}}"
+    text: "Aynı yandaki iki tepe arasında kosinüs ve sinüs bir turunu tamamlar; değişen yalnızca üstel çarpandır, o da her turda aynı oranda küçülür."
+
+breaks:
+  - condition: Kapı itilerek bırakılırsa
+    why: >-
+      Çerçeveye doğru ωₙθ₀'dan hızlı itilen kapı kritik sönümde de bir kez öbür yana geçer. 90°'de ve ωₙ = 2 rad/s iken
+      bu sınır saniyede 180°'dir.
+  - condition: Kuru sürtünme
+    why: >-
+      Menteşe sürtünmesinin momenti hızla büyümez. Tepeler aynı oranda değil, her turda aynı miktarda küçülür; kapı
+      çerçeveye varmadan da durabilir.
+  - condition: Hızın karesiyle büyüyen direnç
+    why: >-
+      Büyük salınım küçüğünden daha çok sönümlenir. Tepelerin oranı sabit kalmaz; tek bir ζ kaydı anlatamaz.
+
+# HAKEM: üç kartın olguları bir titreşim ya da ölçme kaynağıyla doğrulanmalı: ibreli aletlerde ζ'nın 1'in biraz altında
+# seçildiği, köprülerde ζ'nın 0,01 dolayında olduğu, kapı kapatıcısının kısılmış yağ geçişiyle çalıştığı.
+applications:
+  - id: ibre
+    title: Ölçü aletinin ibresi
+    verdict: genuine
+    description: >-
+      Yaylı bir ibrenin sönüm oranı 1'in biraz altında seçilirse ibre küçük bir taşmayla daha çabuk okunur hâle gelir.
+      Sönüm çok azsa salınmasını, çok fazlaysa sürünerek gelmesini beklersin.
+  - id: olcum
+    title: Bir köprünün sönümünü ölçmek
+    verdict: genuine
+    preset: az
+    see: me.vibrations.forced.resonance-and-phase
+    description: >-
+      Köprü çekilip bırakılır, titreşimi kaydedilir; aynı yandaki tepelerin oranı sönüm oranını verir. Köprülerde ζ 0,01
+      dolayındadır: her tepe öncekinin %94'üdür. Aynı ζ, köprünün rezonansta ne kadar büyüyeceğini de söyler.
+  - id: kapatici
+    title: Binanın kapı kapatıcısı
+    verdict: partial
+    preset: kritik
+    description: >-
+      Kapı kapatıcısı da yay ve sönümleyicidir; ayar vidası sönümü değiştirir. Ama direnci, dar deliklerden geçen
+      yağdan gelir: hızla tam orantılı değildir ve açıya göre değişir. Bu model yalnızca ana fikri anlatır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - damped-means-no-swing
+  - damping-slows-the-tempo
+  - more-damping-stops-sooner
+
+worked:
+  title: "Çözümlü örnek: kapının sönümünü kaydından bulmak"
+  intro: >-
+    Kütle atalet momenti 5,4 kg·m² olan yaylı bir kapı 90° açılıp durgun bırakılıyor. Açık yandaki ilk tepe 3,1 s sonra,
+    45°'de.
+  steps:
+    - title: Logaritmik azalma
+      latex: "\\ln\\frac{\\theta_0}{\\theta_1} = \\frac{2\\pi\\zeta}{\\sqrt{1-\\zeta^2}}"
+      text: "ln(90/45) = 0,693"
+    - title: Sönüm oranı
+      latex: "\\zeta = \\frac{0{,}693}{\\sqrt{4\\pi^2 + 0{,}693^2}}"
+      text: "ζ = 0,693/√(39,5 + 0,48) = 0,11"
+    - title: Doğal açısal frekans
+      latex: "\\omega_n = \\frac{\\omega_d}{\\sqrt{1-\\zeta^2}}"
+      text: "Sönümlü tempo 2π/3,1 s = 2,03 rad/s; ωₙ = 2,03/√(1 − 0,11²) = 2,04 rad/s"
+    - title: Kritik sönüme ne kadar var?
+      latex: "c_\\text{kr} = 2\\sqrt{kJ} = 2J\\omega_n"
+      text: "Kritik sönüm 2 × 5,4 kg·m² × 2,04 rad/s = 22,0 N·m·s/rad. Şimdiki sönüm bunun 0,11'i, yani 2,4 N·m·s/rad: kapı öbür yana geçmesin istenirse yaklaşık 9 katına çıkmalıdır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Kütle atalet momenti 2 kg·m² olan bir kapağın yay katsayısı 18 N·m/rad, sönümleyici katsayısı 3,36 N·m·s/rad.
+      Kapak 90° açılıp durgun bırakılıyor. Sönüm oranını ve öbür yana kaç derece taştığını bul.
+    given: { zeta: 0.28, wn: 3 }
+    fields:
+      - id: zeta
+        label: Sönüm oranı ζ
+        quantity: zeta
+        hint: "Önce kritik sönümü bul: 2√(kJ) = 2√36."
+      - id: tasma
+        label: Öbür yana taşma
+        unit: "°"
+        quantity: over
+        hint: "Taşma yarım salınım sonraki tepedir: üstteki 2π yerine π yaz. √(1 − ζ²) = 0,96."
+
+# HAKEM: açılıp okunmadı. Dersin öbür sayfalarında da kullanılan standart ders kitabı; bölüm bu yüzden yazılmadı. "Az
+# sönümlü" (kritik altı), "aşırı sönümlü" (kritik üstü), "logaritmik azalma" (logaritmik dekreman) ve "kütle atalet
+# momenti" (eylemsizlik momenti) terimleri bir Türkçe titreşim kitabıyla doğrulanmalı.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Yay kapıyı çerçeveye döndürür; kapı oraya hızla varırsa durmaz, öbür yana geçer. **Sönümleyici** kapının açıklığına değil hareketine karşı koyar: momenti hızla orantılıdır ve kapı hangi yöne dönerse dönsün ona terstir.
+
+Kapının nasıl duracağını sönümün kendisi değil, **kritik sönüme** oranı belirler: **sönüm oranı** ζ, şu an <Canli id="zeta" />. Kritik sönüm, kapıyı öbür yana geçirmeyen en küçük sönümdür; yay ya da kanat değişirse o da değişir.
+
+ζ 1'den küçükse kapı **az sönümlüdür**: öbür yana geçer, küçülen salınımlarla durur. ζ = 1'de **kritik sönümlü**, 1'den büyükse **aşırı sönümlüdür**; ikisinde de öbür yana hiç geçmez. Kapı, 5°'den az açık kaldığı andan sonra kapanmış sayılır.
+
+Az sönümlü kapıda açık yandaki her tepe öncekinin aynı yüzdesidir: ζ = 0,1'de %53'ü, ζ = 0,2'de %28'i. Sönüm kayıttan böyle okunur. Bir salınımın süresi ise hep aynıdır; ζ = 0,1'de sönümsüzünkinden yalnızca %0,5 uzundur.
+
+Doğal açısal frekans (ωₙ) iki katına çıkarsa hareket aynı biçimde, yarı sürede olur; rejim değişmez.

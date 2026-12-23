@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Sınır ζ = 1'dir: altında kapı öbür yana geçip salınır, 1'de ve üstünde hiç geçmez."
+  - id: s2
+    kind: scaling
+    text: "Aynı yandaki her tepe öncekinin aynı yüzdesidir: ζ = 0,1'de %53'ü, ζ = 0,2'de %28'i."
+  - id: s3
+    kind: mechanism
+    text: "Sönümleyici açıklığa değil harekete karşı koyar. Rejimi kritik sönüme oranı belirler: ζ = c/(2√(kJ))."
+flashcards:
+  - id: f1
+    front: Sönüm oranı ζ nedir?
+    back: "Sönümün kritik sönüme oranı: dönen kapıda c/(2√(kJ)), öteleyen kütlede c/(2√(km))."
+  - id: f2
+    front: Durgun bırakılan bir sistemi öbür yana hiç geçirmeden en çabuk döndüren sönüm hangisidir?
+    back: "Kritik sönüm, ζ = 1. Daha azı öbür yana geçirir, daha çoğu geciktirir."
+  - id: f3
+    front: ζ = 0,1 iken aynı yandaki bir tepe öncekinin yüzde kaçıdır? ζ = 0,2 iken?
+    back: "%53'ü; ζ = 0,2'de %28'i. Oran her turda aynıdır."
+  - id: f4
+    front: ζ = 0,1'lik sönüm bir salınımın süresini ne kadar uzatır?
+    back: "Yalnızca %0,5. Az sönümün işi tepeleri küçültmektir, tempo neredeyse aynı kalır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Kritik sönüme ayarlı bir kapının yayı dört kat sertleştiriliyor; kanat ve sönümleyici aynı. Açılıp bırakılan
+      kapı ne yapar?
+    options:
+      - { id: a, label: "Öbür yana geçmez: sönümleyici yerinde" }
+      - { id: b, label: "Öbür yana geçer: ζ yarıya indi" }
+      - { id: c, label: "Öbür yana geçmez: ζ iki katına çıktı" }
+    correct: b
+    misconception: damped-means-no-swing
+    explanation: "k dört katına çıkınca kritik sönüm 2√(kJ) iki katına çıkar, ζ 1'den 0,5'e iner. 90°'den bırakılan kapı öbür yana yaklaşık 15° geçer."
+  - id: q2
+    type: choice
+    prompt: >-
+      80°'den durgun bırakılan bir kapının açık yandaki ilk tepesi 2 s sonra, 40°'de. İkinci tepe ne zaman, kaç
+      derecede?
+    options:
+      - { id: a, label: "4 s'de, 20°" }
+      - { id: b, label: "4 s'de, 0°" }
+      - { id: c, label: "5 s'de, 20°" }
+    correct: a
+    misconception: damping-slows-the-tempo
+    explanation: "Oran her turda aynıdır: 80'den 40'a inen tepe sonra 20'ye iner. Süre değişmez: küçük salınım yavaştır, ama yolu kısadır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir tartının ibresi ζ = 2,5 ile ağır ağır yerleşiyor. Öbür yana hiç geçmeden en çabuk yerleşsin diye sönümü ne
+      yaparsın?
+    options:
+      - { id: a, label: "Artırırım, ζ 5 olana dek" }
+      - { id: b, label: "Azaltırım, ζ 0,1 olana dek" }
+      - { id: c, label: "Azaltırım, ζ 1 olana dek" }
+    correct: c
+    misconception: more-damping-stops-sooner
+    explanation: "ζ = 2,5'te önlenecek taşma yoktur; fazla sönüm yalnızca dönüşe karşı koyar. ζ = 1'de süre yaklaşık üçte bire iner; 0,1'de ibre salınır."
+selfExplainPrompt: Az sönümlü kapı öbür yana geçer de kritik sönümlü neden geçmez? Kendi kelimelerinle yaz.
