@@ -5,7 +5,7 @@ import { collisions, placeLabels, type SceneState } from '@/components/sims/refr
 import { LEGEND, drawScene } from '@/components/sims/refrigeration/renderer';
 import { stage } from '@/components/sims/refrigeration/stage';
 import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText } from '@/components/sims/refrigeration/text';
-import { BACKDROP, type Measure, type Theme } from '@/components/sims/shared/canvas';
+import { BACKDROP, type Box, type Measure, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { refrigerationSim, type RefrigerationParams } from '@/lib/sim/refrigeration.sim';
 import { recordingCanvas } from './support/recording-canvas';
@@ -66,6 +66,24 @@ function draw(p: RefrigerationParams, width = 330, locked = false, charWidth?: n
   };
 }
 const STATES = [state(-10, 60), state(-10, 35), state(-10, 45, 100), state(0, 30, 100), state(-30, 60), state(-30, 30), state(-2, 52, 85)];
+
+/** Kutuların hepsini saran kutu */
+const around = (boxes: readonly Box[]): Box => ({
+  left: Math.min(...boxes.map(({ left }) => left)), right: Math.max(...boxes.map(({ right }) => right)),
+  top: Math.min(...boxes.map(({ top }) => top)), bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+});
+
+/** Adın, çizilen şeklin hangi yanına yapıştığı: ortası şeklin hizasındadır, arada en çok bir satırlık (17 px) boşluk vardır. */
+function sideOf(name: Box, shape: Box): string {
+  const [x, y] = [(name.left + name.right) / 2, (name.top + name.bottom) / 2];
+  const [over, beside] = [x >= shape.left && x <= shape.right, y >= shape.top && y <= shape.bottom];
+  const near = (gap: number) => gap >= 0 && gap <= 17;
+  if (over && beside) return 'içinde';
+  if (over && near(shape.top - name.bottom)) return 'üstünde';
+  if (over && near(name.top - shape.bottom)) return 'altında';
+  if (beside && near(shape.left - name.right)) return 'solunda';
+  return beside && near(name.left - shape.right) ? 'sağında' : 'uzakta';
+}
 
 describe('soğutma görünümü: yerleşim', () => {
   it.each(WIDTHS)('yazılar birbirine, katlara, duraklara, oklara, boruya ve kenara binmez: %i px', (width) => {
@@ -150,6 +168,42 @@ describe('soğutma görünümü: çizim modeli söyler', () => {
       }
   });
 
+  it('eksenin her sayısı kendi sıcaklığının yüksekliğinde, her ad kendi çiziminin yanındadır', () => {
+    const wrong: string[] = [];
+    for (const width of [262, 330, 700])
+      for (const p of STATES) {
+        const { l, shapes, texts, filled, cold, hot, floors } = draw(p, width);
+        const where = `${width} ${JSON.stringify(p)}`;
+        const numbers = texts.filter(({ text }) => /^−?\d+$/.test(text));
+        const scale = [['−30', -30], ['0', 0], ['30', 30], ['60', 60]] as const;
+        expect(numbers.map(({ text, top, bottom }) => [text, (top + bottom) / 2]), where).toEqual(scale.map(([text, t]) => [text, expect.closeTo(toY(l, t), 6)]));
+
+        /** Adın kutusu. Sığmayan ad ardışık satırlara bölünür; satırları yukarıdan aşağıya okunur. */
+        const boxOf = (name: string): Box | undefined => {
+          const first = texts.findIndex(({ text }) => name.startsWith(text));
+          const rows = [1, 2, 3].map((n) => texts.slice(first, first + n)).find((part) => part.map(({ text }) => text).join(' ') === name);
+          return rows?.every((row, i) => i === 0 || row.top >= rows[i - 1]!.bottom) ? around(rows) : undefined;
+        };
+        const [intake, outlet] = filled(THEME.staticColor, 7).sort((a, b) => a.left - b.left);
+        // Asansör boşluğu gri olmayan tek dolu dikdörtgendir; yeşil ok onun içinde yükselir, adı boşluğun hemen sağındadır.
+        const shaft = shapes.find(({ kind, color }) => kind === 'fillRect' && color !== THEME.muted)!;
+        if (sideOf(filled(THEME.elevation, 7)[0]!, shaft) !== 'içinde') wrong.push(`${where}: yeşil ok boşluğun dışında`);
+        // Vananın simgesi uç uca iki beyaz üçgendir. Isı okunun simgesi boylu okun içinde, kısa okun sağındadır.
+        const places: ReadonlyArray<readonly [name: string, sides: readonly string[], shape: Box]> = [
+          [`kondenser ${celsius(p.ty)}`, ['üstünde'], hot!], [`buharlaştırıcı ${celsius(p.tb)}`, ['altında'], cold!],
+          ['dolabın içi 4 °C', ['üstünde'], floors[0]!], ['mutfak 25 °C', ['altında'], floors[1]!],
+          ['kısılma vanası', ['solunda'], around(filled(THEME.text, 3))], ['kompresör', ['sağında'], shaft], ['W', ['sağında'], shaft],
+          ['QL', ['içinde', 'sağında'], intake!], ['QH', ['içinde', 'sağında'], outlet!],
+        ];
+        for (const [name, sides, shape] of places) {
+          const box = boxOf(name);
+          const side = box ? sideOf(box, shape) : 'yok';
+          if (!sides.includes(side)) wrong.push(`${where}: ${name} ${side}`);
+        }
+      }
+    expect(wrong).toEqual([]);
+  });
+
   it('kalınlık enerjidir: alınan ısı her durumda aynı 100 kJ, mutfağa dökülen okun mavisi o kadar, yeşili iş kadardır', () => {
     for (const width of [262, 330, 700]) {
       const scale = new Set<string>();
@@ -205,10 +259,24 @@ describe('soğutma görünümü: kilit, metin ve renk', () => {
         expect(texts.some(({ text }) => text === `buharlaştırıcı ${celsius(p.tb)}`)).toBe(true);
         expect(texts.some(({ text }) => text === `kondenser ${p.ty} °C`)).toBe(true);
       }
-    expect(table(state(-10, 45))).toEqual({ cop: '2,46', carnot: '4,78', ql: '100 kJ', w: '40,6 kJ', qh: '140,6 kJ', lift: '55 °C', low: '201 kPa', high: '1160 kPa', t2: '66 °C' });
     // Geniş metin aralığında, en dar sahnede simgeler düşer, sayılar kalır.
     const short = placeLabels(layoutAt(262), sceneOf(state(-10, 60)), wideSpacingMeasure).filter(({ id }) => id.startsWith('sum-')).map(({ text }) => plain(text));
     expect(short).toEqual(['100 kJ', '+', '60,3 kJ', '=', '160,3 kJ']);
+  });
+
+  it('tablonun her satırında ad, simge ve değer aynı büyüklüğündür', () => {
+    // −10 / 45 °C, %70. Değerler paketin tablosuz hesabından (`refrigeration.test.ts`): basınçlar 200,6 ve 1159,9 kPa, 1 kg için ısı 128,72, iş 52,30 kJ, çıkış 65,86 °C.
+    expect(readoutRows(solve(state(-10, 45)), false).map(({ id, label, symbol, value }) => [id, label, symbol, plain(value)])).toEqual([
+      ['cop', 'Etkinlik katsayısı', 'COP', '2,46'],
+      ['carnot', 'Carnot sınırı', '', '4,78'],
+      ['ql', 'Dolaptan alınan ısı', 'QL', '100 kJ'],
+      ['w', 'Kompresörün işi', 'W', '40,6 kJ'],
+      ['qh', 'Mutfağa verilen ısı', 'QH', '140,6 kJ'],
+      ['lift', 'Asansörün yolu', 'Ty − Tb', '55 °C'],
+      ['low', 'Buharlaştırıcının basıncı', '', '201 kPa'],
+      ['high', 'Kondenserin basıncı', '', '1160 kPa'],
+      ['t2', 'Kompresör çıkışının sıcaklığı', 'T2', '66 °C'],
+    ]);
   });
 
   it('lejantın renkleri çizimin renkleridir', () => {
