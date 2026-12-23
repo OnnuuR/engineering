@@ -45,7 +45,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     expect([defaults, shown]).toEqual([{ t: 10, heat: 1, t0: 20 }, { t: 30, heat: 1, t0: 20 }]);
     const { prompt, options } = concept.data.predict;
     expect(squash(prompt)).toBe(
-      "Aynı yapı çeliğinden, masada yatan geniş iki levha: biri 10 mm, öbürü 30 mm kalın, ikisi de 20 °C'de. İkisinin de üst yüzüne aynı ayarla (1 kJ/mm) tek bir dikiş çekiliyor. Soğuyunca dikişin hemen yanı hangisinde daha sert ve gevrek olur?",
+      "Aynı yapı çeliğinden, yatık duran geniş iki levha: biri 10 mm, öbürü 30 mm kalın, ikisi de 20 °C'de. İkisinin de üst yüzüne aynı ayarla (1 kJ/mm) tek bir dikiş çekiliyor. Soğuyunca dikişin hemen yanı hangisinde daha sert ve gevrek olur?",
     );
     // Çabuk soğuyan sertleşir: doğru seçenek, süresi kısa olan levhadır.
     const harder = thickOne.t85 < thinOne.t85 ? 'kalin' : thinOne.t85 < thickOne.t85 ? 'ince' : 'ayni';
@@ -96,7 +96,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['Kaynaklı bir parça bazen dikişten değil, dikişin birkaç milimetre yanından çatlar.', (q) => q.haz > 2 && q.haz < 5],
       ['Oysa orası hiç erimemiştir.', between],
       ['Orada ne değişti?', sabit],
-      ["Aynı yapı çeliğinden, masada yatan geniş iki levha: biri 10 mm, öbürü 30 mm kalın, ikisi de 20 °C'de.", once(defaults.t === 10 && shown.t === 30 && defaults.t0 === 20 && shown.t0 === 20)],
+      ["Aynı yapı çeliğinden, yatık duran geniş iki levha: biri 10 mm, öbürü 30 mm kalın, ikisi de 20 °C'de.", once(defaults.t === 10 && shown.t === 30 && defaults.t0 === 20 && shown.t0 === 20)],
       ['İkisinin de üst yüzüne aynı ayarla (1 kJ/mm) tek bir dikiş çekiliyor.', once(defaults.heat === 1 && shown.heat === 1)],
       ['Soğuyunca dikişin hemen yanı hangisinde daha sert ve gevrek olur?', sabit],
       // 10 mm'de 727 °C sınırı alt yüze varır; ince levha bağıntısı süreyi verir.
@@ -245,7 +245,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     expect(concept.data.assumptions.map(squash)).toEqual([
       'Ark, üst yüzde sabit hızla (5 mm/s) ilerleyen nokta ısı kaynağıdır; ısı girdisi yalnızca metale giren ısıyı sayar',
       'Levhanın eni ve boyu sınırsızdır; üst ve alt yüzünden havaya ısı çıkmaz',
-      'Isıl özellikler sıcaklıkla değişmez: k = 41 W/(m·K), ρc = 4,5 MJ/(m³·K). Katılaşma ısısı hesaba girmez',
+      'Isıl özellikler sıcaklıkla değişmez: k = 41 W/(m·K) (kaynak kitaplarında λ), ρc = 4,5 MJ/(m³·K). Katılaşma ısısı hesaba girmez',
       "Dikiş 1500 °C'yi, ITAB 727 °C'yi gören yerde biter; genişlikler üst yüzde ölçülür",
       "Soğuma süresi dikişin ekseninde hesaplanır; ITAB'ın 1000 °C'yi geçen bölümünde fark %12'yi aşmaz",
       'Çelik, sertleşebilen bir yapı çeliğidir ve kaynak tek pasodur',
@@ -275,7 +275,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     expect(q3.ask).toBe('Aynı çelik, kalınlık ve ayarla iki dikiş: biri düz levhada, öbürü T birleşimin köşesinde. Isı düz levhada iki yana, köşede üç yana yayılır. Hangisinin yanı daha gevrek olur?');
     expect(q3.labels).toEqual(['Düz levhadakinin', 'Köşedekinin', 'İkisininki eşit']);
     expect(q3.right).toBe('Köşedekinin');
-    expect(q3.why).toBe("Yol çoğalınca 800 °C'den 500 °C'ye daha çabuk inilir; kısa süre martenzit demektir.");
+    expect(q3.why).toBe("Yol çoğalınca 800 °C'den 500 °C'ye daha çabuk inilir: daha çok martenzit oluşur.");
     expect(quiz.map(({ correct }) => correct)).toEqual(['c', 'a', 'b']);
     for (const item of quiz) {
       const longest = Math.max(...item.options.filter((option) => option.id !== item.correct).map((option) => option.label.length));

@@ -60,5 +60,5 @@ quiz:
       - { id: c, label: "İkisininki eşit" }
     correct: b
     misconception: thick-plate-swallows-heat
-    explanation: "Yol çoğalınca 800 °C'den 500 °C'ye daha çabuk inilir; kısa süre martenzit demektir."
+    explanation: "Yol çoğalınca 800 °C'den 500 °C'ye daha çabuk inilir: daha çok martenzit oluşur."
 selfExplainPrompt: Isı girdisini kısmak ITAB'ı neden hem daraltır hem sertleştirir? Kendi kelimelerinle yaz.

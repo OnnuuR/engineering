@@ -17,9 +17,9 @@ requires:
 
 predict:
   prompt: >-
-    Aynı yapı çeliğinden, masada yatan geniş iki levha: biri 10 mm, öbürü 30 mm kalın, ikisi de 20 °C'de. İkisinin de
-    üst yüzüne aynı ayarla (1 kJ/mm) tek bir dikiş çekiliyor. Soğuyunca dikişin hemen yanı hangisinde daha sert ve
-    gevrek olur?
+    Aynı yapı çeliğinden, yatık duran geniş iki levha: biri 10 mm, öbürü 30 mm kalın, ikisi de 20 °C'de. İkisinin de üst
+    yüzüne aynı ayarla (1 kJ/mm) tek bir dikiş çekiliyor. Soğuyunca dikişin hemen yanı hangisinde daha sert ve gevrek
+    olur?
   options:
     - id: ince
       label: 10 mm'likte
@@ -107,7 +107,7 @@ formulas:
 assumptions:
   - "Ark, üst yüzde sabit hızla (5 mm/s) ilerleyen nokta ısı kaynağıdır; ısı girdisi yalnızca metale giren ısıyı sayar"
   - "Levhanın eni ve boyu sınırsızdır; üst ve alt yüzünden havaya ısı çıkmaz"
-  - "Isıl özellikler sıcaklıkla değişmez: k = 41 W/(m·K), ρc = 4,5 MJ/(m³·K). Katılaşma ısısı hesaba girmez"
+  - "Isıl özellikler sıcaklıkla değişmez: k = 41 W/(m·K) (kaynak kitaplarında λ), ρc = 4,5 MJ/(m³·K). Katılaşma ısısı hesaba girmez"
   - "Dikiş 1500 °C'yi, ITAB 727 °C'yi gören yerde biter; genişlikler üst yüzde ölçülür"
   - "Soğuma süresi dikişin ekseninde hesaplanır; ITAB'ın 1000 °C'yi geçen bölümünde fark %12'yi aşmaz"
   - "Çelik, sertleşebilen bir yapı çeliğidir ve kaynak tek pasodur"
@@ -168,7 +168,7 @@ applications:
     title: Su verilmiş çelikte yumuşayan şerit
     verdict: partial
     description: >-
-      Vinç kolu gibi parçalarda çelik zaten su verilip menevişlenerek sertleştirilmiştir. Kaynak, ITAB'ın bir bölümünü yeniden
+      Vinç kolu gibi parçalarda çelik çoğu kez önceden su verilip menevişlenmiştir. Kaynak, ITAB'ın bir bölümünü yeniden
       menevişler: orası sertleşmez, yumuşar. Böyle çelikte ısı girdisine bir üst sınır da konur.
   # HAKEM: paslanmaz çelikte meneviş renklerinin oksit kalınlığından geldiği ve oluştuğu sıcaklıklar bir kaynakla doğrulanmalı.
   - id: renkli-serit
@@ -176,7 +176,8 @@ applications:
     verdict: misattributed
     description: >-
       Dikişin iki yanındaki sarı ve mavi bant ITAB'ın kendisi değildir. Renk, sıcak yüzeyde büyüyen ince oksit tabakasından
-      gelir ve 727 °C'nin çok altında da oluşur. ITAB'ın sınırı ancak kesit parlatılıp asitle dağlanınca görünür.
+      gelir ve birkaç yüz derecede bile oluşur; bittiği yer, ITAB'ın bittiği yer değildir. İç yapı, parlatılıp asitle
+      dağlanan kesitte görünür.
 
 # İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
 misconceptions:
