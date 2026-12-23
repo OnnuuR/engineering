@@ -1,7 +1,7 @@
 sticky:
   - id: s1
     kind: limit
-    text: "ζ < 1 ise sistem hedefi aşar, ζ küçüldükçe daha çok; ζ ≥ 1 ise aşım yoktur."
+    text: "ζ < 1 ise sistem oturacağı değeri aşar, ζ küçüldükçe daha çok; ζ ≥ 1 ise aşım yoktur."
   - id: s2
     kind: magnitude
     text: "ωₙ = 2 rad/s iken oturma süresi ζ = 0,2'de 9,8 s, 0,7'de 3,0 s, 1,5'te 5,3 s'dir."
@@ -16,7 +16,7 @@ flashcards:
     front: ζ aynı kalıp ωₙ iki katına çıkarsa aşıma ve oturma süresine ne olur?
     back: "Aşım değişmez, oturma süresi yarıya iner."
   - id: f3
-    front: Basamak cevabı hangi sönüm oranlarında hedefi hiç aşmaz?
+    front: Basamak cevabı hangi sönüm oranlarında oturacağı değeri hiç aşmaz?
     back: "ζ ≥ 1 iken: kritik ve aşırı sönümlü sistemde."
   - id: f4
     front: ωₙ sabitken ζ 0,7'den 1,5'e çıkarsa oturma süresine ne olur? Neden?

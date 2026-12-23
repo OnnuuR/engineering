@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readoutRows } from '@/components/sims/secondorder/text';
+import { START_TEMP, STEP, TAU_OVEN, TAU_SENSOR, overshoot as overTarget, respond, steadyError } from '@/lib/physics/pid';
 import { settlingTime, stepAt, stepRateAt, type SecondOrder } from '@/lib/physics/secondorder';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { formatById } from '@/lib/sim/display';
@@ -116,7 +117,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
       ['Hafif sönümde drone uzun süre salınır; aşırı sönümde salınmaz, ama hedefe sürünerek yaklaşır.', (p, q) => swings(p, q) && creeps(p, q)],
       ["y kalkış yerinden yükseklik, r istenen yükselme, ζ sönüm oranı, ωₙ doğal açısal frekanstır.", always],
       ['Motorlar istenen itkiyi verebildikçe geçerlidir.', always],
-      ['ζ < 1 ise sistem hedefi aşar, ζ küçüldükçe daha çok; ζ ≥ 1 ise aşım yoktur.', (p, q) => crosses(p, q) && shrinks(p, q) && none(p, q)],
+      ['ζ < 1 ise sistem oturacağı değeri aşar, ζ küçüldükçe daha çok; ζ ≥ 1 ise aşım yoktur.', (p, q) => crosses(p, q) && shrinks(p, q) && none(p, q)],
       ["ωₙ = 2 rad/s iken oturma süresi ζ = 0,2'de 9,8 s, 0,7'de 3,0 s, 1,5'te 5,3 s'dir.", magnitudes],
       ['ωₙ sabitken hafif sönüm salındırır, aşırı sönüm süründürür: ikisi de oturmayı geciktirir.', (p, q) => swings(p, q) && creeps(p, q)],
       ['Hafif sönüm de aşırı sönüm de oturmayı neden geciktirir?', late],
@@ -264,7 +265,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['Sönüm oranı 0,3; 0,5 ve 0,7 iken aşım yaklaşık yüzde kaçtır?', `${percent(0.3)}, ${percent(0.5)} ve ${percent(0.7)}.`],
       ['ζ aynı kalıp ωₙ iki katına çıkarsa aşıma ve oturma süresine ne olur?', 'Aşım değişmez, oturma süresi yarıya iner.'],
-      ['Basamak cevabı hangi sönüm oranlarında hedefi hiç aşmaz?', 'ζ ≥ 1 iken: kritik ve aşırı sönümlü sistemde.'],
+      ['Basamak cevabı hangi sönüm oranlarında oturacağı değeri hiç aşmaz?', 'ζ ≥ 1 iken: kritik ve aşırı sönümlü sistemde.'],
       ["ωₙ sabitken ζ 0,7'den 1,5'e çıkarsa oturma süresine ne olur? Neden?", 'Uzar. Fren ağır basar, sistem hedefe sürünerek yaklaşır.'],
     ]);
     expect([percent(0.3), percent(0.5), percent(0.7)]).toEqual(['%37', '%16', '%5']);
@@ -372,5 +373,19 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
       ['top', 'misattributed', undefined, undefined],
     ]);
     expect(config.challenges.map(({ id, unlocks }) => [id, unlocks])).toEqual([['ipe-degme', 'terazi'], ['oturt', 'firin']]);
+    // Fırın, bağlandığı PID sayfasının modeliyle. O sayfa aşımı hedefe göre yazar; I kapalıyken ζ'nin verdiği pay ise oturulan değere göredir.
+    expect(squash(concept.data.applications.find(({ id }) => id === 'firin')!.description)).toBe(
+      "Fırının sıcaklığı da hedefi aşıp salınarak oturabilir. I kapalıyken sistem ikinci mertebedendir, ama hedefin altında oturur: ζ'nin verdiği aşım hedefe değil, oturduğu değere göredir. I açılınca mertebe üçe çıkar ve aşım yalnızca ζ'den hesaplanamaz.",
+    );
+    const oven = (kp: number, ki: number) => {
+      const response = respond({ kp, ki, kd: 0 });
+      const settled = STEP - steadyError({ kp, ki, kd: 0 })!;
+      // I kapalıyken kapalı çevrim: τ₁τ₂s² + (τ₁ + τ₂)s + 1 + Kp
+      const zeta = (TAU_OVEN + TAU_SENSOR) / (2 * Math.sqrt(TAU_OVEN * TAU_SENSOR * (1 + kp)));
+      return [settled < STEP, percent(zeta), `%${Math.round(100 * ((Math.max(...response.temp) - START_TEMP) / settled - 1))}`, `%${Math.round(overTarget(response))}`];
+    };
+    expect([oven(4, 0), oven(8, 0)]).toEqual([[true, '%12', '%12', '%0'], [true, '%24', '%24', '%10']]);
+    // I açılınca hedefe oturur, ama aynı ζ'nin verdiği pay artık tutmaz.
+    expect(oven(8, 0.4)).toEqual([false, '%24', '%19', '%19']);
   });
 });
