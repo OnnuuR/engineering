@@ -1,0 +1,9 @@
+title: Yüke yakın olan her çubuk daha çok zorlanır
+claim: >-
+  Yük en çok yanındaki çubukları zorlar; ondan uzaklaştıkça kuvvet dağılır, azalır.
+whyWrong: >-
+  Yüke yakınlık denge denklemlerinin hiçbirinde geçmez. Çubuğun kuvvetini, kesimin bir yanında kalan dış kuvvetlerin
+  toplamı ya da raptiyeye göre momenti belirler.
+correct: >-
+  Çubuğa değil kesime bak: ayrılan parçada hangi dış kuvvetler kaldı, raptiyeye uzaklıkları ne? Karşılaştırmayı bununla
+  yap.

@@ -1,0 +1,9 @@
+title: Eksi çıkan kuvvet hesap hatasıdır
+claim: >-
+  Kuvvet eksi olamaz. Eksi çıktıysa bir işaret yanlış yazılmıştır, hesap baştan yapılmalıdır.
+whyWrong: >-
+  Eksi, varsayılan yönün tersini söyler. Bütün çubuklar çekme varsayıldıysa eksi çıkan çubuk basılıyordur; denklem de
+  büyüklük de doğrudur.
+correct: >-
+  Varsayımı değiştirme, sonucu oku: artı çekme, eksi basma. O kuvveti başka bir denklemde kullanacaksan işaretiyle
+  birlikte yerine koy.

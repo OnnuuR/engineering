@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Köprüyü aradığın çubuktan kes: ayrılan parça da dengededir. Üç denklemi vardır; kesim en çok üç bilinmeyen çubuktan geçsin."
+  - id: s2
+    kind: story
+    text: "Raptiyeyi, aramadığın iki çubuğun kesiştiği noktaya sapla: ikisi de moment denkleminden düşer. Paralelseler onlara dik dengeyi yaz."
+  - id: s3
+    kind: mechanism
+    text: "Kesilen her çubuğu çekme varsay, oku kesimden dışarı çiz. Eksi çıkan çubuk basılıyordur."
+flashcards:
+  - id: f1
+    front: Kesim neden en çok üç bilinmeyen çubuktan geçmeli?
+    back: "Ayrılan parça düzlemde üç denge denklemi verir. Dördüncü bilinmeyen genel olarak çözümsüz kalır."
+  - id: f2
+    front: Kesim yönteminde moment noktasını nasıl seçersin?
+    back: "Aranmayan iki çubuğun doğrularının kesiştiği yer: ikisinin de kolu sıfırdır, tek bilinmeyen kalır. Nokta parçanın dışında da olabilir."
+  - id: f3
+    front: Aranmayan iki çubuk paralelse ne yaparsın?
+    back: "Onlara dik doğrultuda kuvvet dengesi yazarsın. İki başlığı da yatay kafeste düşey denge çaprazı verir."
+  - id: f4
+    front: Bütün çubukları çekme varsaydın, biri eksi çıktı. Ne demektir?
+    back: "O çubuk basılıyordur: ok kesik uca döner. Büyüklük doğrudur."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Köprüyü kestin, alt başlığı arıyorsun; tepkiler belli. Sol parçanın içinde, kuvvetini bilmediğin 14 çubuk daha var.
+      Ne yaparsın?
+    options:
+      - { id: a, label: "Önce o 14 çubuğu sırayla çözerim" }
+      - { id: b, label: "Onları boş verir, momenti yazarım" }
+      - { id: c, label: "Kesimi mesnede doğru kaydırırım" }
+    correct: b
+    misconception: all-joints-first
+    explanation: "Onlar parçanın içinde kalır: iki ucundaki düğümlere uyguladıkları kuvvetler birbirini götürür. Kesimi kaydırırsan aradığın çubuğu artık kesmezsin."
+  - id: q2
+    type: choice
+    prompt: >-
+      Kesilen üç çubuğu da çekme varsaydın; aradığın çubuk −40 kN çıktı. Hangisi doğru?
+    options:
+      - { id: a, label: "40 kN ile basılıyor, ok ters döner" }
+      - { id: b, label: "40 kN ile çekiliyor, eksi önemsiz" }
+      - { id: c, label: "Bir işaret yanlış, hesabı yenilerim" }
+    correct: a
+    misconception: minus-means-mistake
+    explanation: "Eksi yalnızca yönü düzeltir: ok kesimden dışarı değil, kesik uca bakar. 40 kN doğrudur."
+  - id: q3
+    type: choice
+    prompt: >-
+      Başlıkları yatay, ağırlıksız bir köprü iki ucundan mesnetli. İki eşit yük, ortaya eşit uzaklıktaki iki alt düğümden
+      asılı. İki yükün arasındaki çaprazlar ne kadar zorlanır?
+    options:
+      - { id: a, label: "En çok onlar: iki yüke de yakınlar" }
+      - { id: b, label: "Uçtaki çaprazlar kadar: yükler eşit" }
+      - { id: c, label: "Hiç: soldaki düşey toplam sıfır" }
+    correct: c
+    misconception: near-load-bar-works-hardest
+    explanation: "Her tepki bir yük kadardır. İki yükün arasından kesersen sol parçada tepki ile yük birbirini götürür: çaprazın karşılayacağı düşey kuvvet kalmaz."
+selfExplainPrompt: Raptiyeyi nereye, neden sapladığını kendi kelimelerinle yaz.

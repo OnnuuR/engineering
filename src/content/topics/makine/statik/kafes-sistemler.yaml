@@ -1,0 +1,11 @@
+canonical_id: me.statics.structures
+course: makine/statik
+title: Kafes Sistemler
+title_en: Trusses
+summary: Uçlarından mafsallı düz çubuklardan kurulan köprü ve makaslar. Çubukların çekme ve basma kuvvetleri, ayrılan bir parçanın dengesinden.
+order: 3
+concepts:
+  - canonical_id: me.statics.structures.method-of-sections
+    title: "Kafes Sistemler: Kesim Yöntemi"
+    title_en: "Trusses: Method of Sections"
+    tier: A

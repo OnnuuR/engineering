@@ -1,0 +1,235 @@
+---
+canonical_id: me.statics.structures.method-of-sections
+short_id: Kf6cTm4r
+title: "Kafes Sistemler: Kesim Yöntemi"
+seo_title: "Kafes Sistemlerde Kesim Yöntemi ile Çubuk Kuvveti Bulma"
+description: >-
+  Köprüyü aradığın çubuktan kes, momenti raptiyeye göre al: kafes sistemde çubuk kuvveti tek denklemle çıkar. Çekme,
+  basma, çözümlü örnek ve quiz.
+# HAKEM: "kafes sistem", "düğüm", "alt başlık", "üst başlık", "çapraz", "göz", "kesim yöntemi" (öbür adı Ritter yöntemi),
+# "düğüm yöntemi", "çekme" (çeki) ve "basma" (bası) terimleri bir Türkçe statik ders kitabıyla doğrulanmalı.
+hook: >-
+  Demir bir köprüde onlarca çubuk var. Ortadaki tek bir çubuğun ne kadar zorlandığını merak ediyorsun: hepsini sırayla
+  hesaplamak zorunda mısın?
+topic: makine/statik/kafes-sistemler
+tier: A
+level: 2
+requires:
+  - me.statics.equilibrium.free-body-diagram
+  - me.statics.force-systems.moment-and-couple
+
+predict:
+  prompt: >-
+    Eş üçgenlerden kurulu, ağırlıksız bir köprü iki ucundan mesnetli; tam ortasındaki alt düğümden tek bir yük asılı.
+    Sol mesnetten bu yüke doğru giderken eğik çubukların (çaprazların) taşıdığı kuvvetin büyüklüğü nasıl değişir?
+  options:
+    - id: yuke
+      label: Yüke yaklaştıkça büyür
+      misconception: near-load-bar-works-hardest
+      feedback: >-
+        Dört çaprazın dördü de 15 kN taşır. Kesimi yüke doğru kaydırınca solda kalan parçaya yeni bir düşey kuvvet
+        katılmaz: orada hep 12 kN'luk sol tepki vardır.
+    - id: ayni
+      label: Baştan sona aynı kalır
+      correct: true
+      feedback: >-
+        Dört çaprazda da 15 kN. Yüke varana dek solda kalan parçanın tek düşey dış kuvveti 12 kN'luk tepkidir; yatay
+        başlıklar onu karşılayamaz, çapraz karşılar.
+    - id: mesnede
+      label: Mesnede yaklaştıkça büyür
+      feedback: >-
+        Mesnedin yanındaki çapraz da yükün yanındaki de 15 kN taşır: iki yerde de solda kalan parçanın tek düşey dış
+        kuvveti 12 kN'luk tepkidir.
+
+sim:
+  component: truss
+  # Yük ortada, kesim soldan ikinci çaprazda, çapraz aranıyor: R_A = 12 kN, N = +15 kN.
+  defaults: { cut: 2, seek: diagonal, a: 6 }
+  primary: [cut, seek, a]
+  secondary: []
+  # Kesim mesnetten yüke doğru kayar: okun boyu değişmez, yönü her çaprazda döner.
+  demo: { param: cut, to: 4, durationMs: 5000 }
+  presets:
+    # Üçü de bütün kontrolleri verir: bıraktığı kontrol öğrencinin durumundan bir görevi tamamlayabilirdi.
+    - id: capraz
+      label: Yük ortada, çaprazı ara
+      description: "Raptiye yok: çaprazı düşey denge verir. 15 kN, çekme."
+      values: { cut: 2, seek: diagonal, a: 6 }
+    - id: ust
+      label: Yük ortada, üst başlığı ara
+      description: "Raptiye yükün asıldığı düğümde, sol mesnetten 6 m uzakta. 36 kN, basma."
+      values: { cut: 4, seek: top, a: 6 }
+    - id: kenar
+      label: Yük kenarda
+      description: "Yük sol mesnetten 3 m uzakta: sol tepki 18 kN, kesilen çapraz 22,5 kN çekme taşır."
+      values: { cut: 2, seek: diagonal, a: 3 }
+  challenges:
+    - id: disarida
+      goal: "Alt başlığı ara. Kesimi, raptiye sol parçanın dışında kalacak bir yere taşı."
+      short: Raptiye parçanın dışında
+      hint: "Raptiye, üst başlık ile kesilen çaprazın birleştiği düğümdedir. O düğüm kesimin hangi yanında kalıyor?"
+      conditions:
+        - { quantity: seek, op: is, value: bottom }
+        - { quantity: outside, op: is, value: true }
+      success: >-
+        Moment noktası parçanın üstünde olmak zorunda değil. Aranmayan iki kuvvetin doğrusu oradan geçiyor, yine tek
+        bilinmeyen kalıyor.
+      unlocks: kiris
+    - id: basma
+      goal: "Üst başlığı ara. 27 kN ile basıldığı bir kesim ve yük yeri bul."
+      short: Üst başlıkta 27 kN basma
+      hint: "Yükseklik 2 m olduğuna göre raptiyeye göre moment 54 kN·m olmalı. Kesim de yükün yeri de bu momenti değiştirir."
+      conditions:
+        - { quantity: seek, op: is, value: top }
+        - { quantity: n, op: approx, value: -27, tolerance: 0.01 }
+      success: >-
+        54 kN·m'lik momenti, 2 m yukarıdaki üst başlık 27 kN ile karşılıyor. Çekme varsaydığın için sonuç eksi.
+      unlocks: ustbaslik
+
+formulas:
+  - id: denge
+    label: Tek bilinmeyenli denge
+    latex: "\\begin{gathered} \\sum M_O = 0 \\;\\Rightarrow\\; N_{\\text{başlık}} \\\\[4pt] \\sum F_y = 0 \\;\\Rightarrow\\; N_{\\text{çapraz}} \\end{gathered}"
+    note: "O noktası raptiyenin yeridir: aranmayan iki çubuk orada kesişir. İkinci satır, iki başlık da yataysa geçerlidir."
+  - id: paralel
+    label: Yatay başlıklı kafeste çubuk kuvvetleri
+    latex: "\\begin{gathered} N_{\\text{alt}} = \\frac{M}{h}, \\quad N_{\\text{üst}} = -\\frac{M}{h} \\\\[6pt] |N_{\\text{çapraz}}| = \\frac{|V|}{\\sin\\theta} \\end{gathered}"
+    depth: true
+    note: "M, sol parçadaki dış kuvvetlerin raptiyeye göre momentidir; sol tepkininki artı alınır. V aynı kuvvetlerin düşey toplamı, h başlıkların arası, θ çaprazın yatayla açısıdır."
+
+assumptions:
+  - Çubuklar uçlarından sürtünmesiz mafsallıdır; yalnızca boyları yönünde kuvvet taşır
+  - Yük ve tepkiler yalnızca düğümlere etkir
+  - Çubukların kendi ağırlığı yok sayılır
+  - Köprü düzlemdedir; solunda sabit mafsal, sağında kayar mesnet vardır
+  - Köprü az eğilir; denge, eğilmemiş biçimi üzerinde yazılır
+
+derivation:
+  - title: Sol tepki
+    latex: "R_A\\,L - P\\,(L - a) = 0 \\;\\Rightarrow\\; R_A = \\frac{P\\,(L - a)}{L}"
+    latexNarrow: "\\begin{gathered} R_A\\,L - P\\,(L - a) = 0 \\\\[4pt] R_A = \\frac{P\\,(L - a)}{L} \\end{gathered}"
+    text: >-
+      Bütün köprünün sağ mesnede göre momentinden. L açıklık, a yükün sol mesnetten uzaklığıdır. Yatay yük olmadığından
+      mafsalın yatay tepkisi sıfırdır.
+  - title: Alt başlık
+    latex: "N_{\\text{alt}}\\,h - R_A\\,x + P\\,(x - a) = 0"
+    text: >-
+      Raptiye üst başlık ile çaprazın düğümünde, sol mesnetten x uzakta. Saat yönünün tersi artıdır; P'li terim yalnızca
+      yük kesimin solundaysa yazılır.
+  - title: Üst başlık
+    latex: "-N_{\\text{üst}}\\,h - R_A\\,x + P\\,(x - a) = 0"
+    text: >-
+      Raptiye şimdi alt başlık ile çaprazın düğümünde. Çekme varsayılan üst başlık parçayı sol tepkiyle aynı yöne
+      döndürürdü; denge ancak eksi, yani basma ile kurulur.
+  - title: Çapraz
+    latex: "V \\pm N_{\\text{çapraz}}\\sin\\theta = 0"
+    text: >-
+      Yatay başlıkların düşey bileşeni yoktur. Çekilen çapraz sağa doğru yükseliyorsa sol parçayı yukarı (artı),
+      alçalıyorsa aşağı (eksi) çeker. Bu köprüde sin θ = 2/2,5 = 0,8.
+  - title: Nokta neden parçanın dışında olabilir?
+    text: >-
+      Dengedeki parçada kuvvetlerin toplamı da sıfırdır; bu yüzden momentlerin toplamı bir noktaya göre sıfırsa her
+      noktaya göre sıfırdır. Denklem, düzlemin hangi noktası kolaysa ona göre yazılır.
+
+breaks:
+  - condition: Üçten çok bilinmeyen çubuk kesilirse
+    why: >-
+      Üç denge denklemi yetmez. Biri dışında hepsi tek noktada kesişiyorsa o biri yine bulunur; yoksa ikinci bir kesim
+      ya da bir düğümün dengesi gerekir.
+  - condition: Yük iki düğümün arasına, çubuğun üstüne etkirse
+    why: >-
+      O çubuk eğilir: içinde eksenel kuvvetten başka kesme kuvveti ve eğilme momenti de vardır.
+  - condition: Basılan çubuk narinse
+    why: >-
+      Kesim yöntemi çubuktaki kuvveti verir, çubuğun onu taşıyıp taşımadığını söylemez. Narin çubuk akmadan önce
+      burkulabilir.
+
+# HAKEM: çatı makası kartındaki aşık yerleşimi ile üst başlığın alt başlıktan tok yapılması bir çelik yapı kaynağıyla
+# doğrulanmalı.
+applications:
+  - id: kiris
+    title: Dolu kirişin kafes karşılığı
+    verdict: genuine
+    see: me.statics.internal-forces.shear-and-moment-diagrams
+    description: >-
+      Kafes, gövdesi boşaltılmış bir kiriş gibi çalışır: eğilme momentini iki başlık, kesme kuvvetini çaprazlar taşır.
+      Yük boydan boya yayılınca moment açıklığın ortasında, kesme kuvveti mesnetlerin yanında en büyüktür: orada daha
+      tok bir başlık, burada daha tok bir çapraz gerekir.
+  - id: ustbaslik
+    title: Köprünün kalın üst başlığı
+    verdict: partial
+    preset: ust
+    see: me.mechanics-of-materials.buckling.euler-buckling
+    description: >-
+      İki ucundan mesnetli köprüde üst başlık basılır, alt başlık çekilir. Basılan narin çubuk burkulabildiği için üst
+      başlığa çoğu zaman daha tok bir kesit verilir. Kesim yöntemi yalnızca kuvveti söyler; kesiti burkulma hesabı
+      belirler.
+  - id: cati
+    title: Çatı makası
+    verdict: genuine
+    description: >-
+      Çatının ağırlığını makasa aşıklar aktarır. Aşıklar düğümlerin üstüne oturtulursa çubuklar yalnızca çekilir ya da
+      basılır. İki düğümün arasına oturan aşık, altındaki çubuğu ayrıca eğer; bu model o eğilmeyi hesaplamaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - all-joints-first
+  - minus-means-mistake
+  - near-load-bar-works-hardest
+
+worked:
+  title: "Çözümlü örnek: duvara bağlı kafes"
+  intro: >-
+    İki gözlü bir kafes duvardan yatay uzanıyor. Duvarda iki düğümü var: altta C, onun 1,5 m üstünde D. Gözler 2 m
+    genişliğinde, başlıklar yatay. Alttaki ara düğüm E, boştaki alt uç F; F'den 6 kN asılı. Duvarın yanındaki gözde
+    çapraz D'den E'ye iniyor. Bu gözdeki üç çubuğu bulalım.
+  steps:
+    - title: Hangi parça?
+      text: "Bu gözden kes ve duvara bağlı olmayan sağ parçayı al. Ona etkiyen tek dış kuvvet 6 kN'luk yüktür: duvarın tepkilerini bulman gerekmez."
+    - title: Üst başlık
+      latex: "N_{\\text{üst}} = \\frac{6\\ \\text{kN} \\cdot 2\\ \\text{m}}{1{,}5\\ \\text{m}} = 8\\ \\text{kN}"
+      text: "Aranmayan ikisi E'de kesişir: raptiye orada. Yük parçayı saat yönünde, çekilen üst başlık saat yönünün tersine döndürür. Artı: çekme."
+    - title: Alt başlık
+      latex: "N_{\\text{alt}} = -\\frac{6\\ \\text{kN} \\cdot 4\\ \\text{m}}{1{,}5\\ \\text{m}} = -16\\ \\text{kN}"
+      text: "Üst başlık ile çapraz D'de kesişir; yükün D'ye göre kolu 4 m. Çekilen alt başlık yükle aynı yöne döndürürdü. Eksi: basma."
+    - title: Çapraz
+      latex: "N_{\\text{çapraz}} = \\frac{6\\ \\text{kN}}{0{,}6} = 10\\ \\text{kN}"
+      text: "Başlıklar paralel, raptiye yok: düşey denge. Çapraz 1,5-2-2,5 üçgenidir, sin θ = 0,6. Çekme."
+    - title: Sağlama
+      text: "Yatayda üst başlık 8 kN, çapraz 10 kN × 0,8 = 8 kN ile duvara doğru çeker; alt başlık 16 kN ile duvardan uzağa iter. Toplam sıfır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki köprüde 24 kN'luk yük sol mesnetten 9 m uzakta. Açıklık 12 m, gözler 3 m, yükseklik 2 m. Önce sol
+      tepkiyi bul; sonra köprüyü soldan 4. çaprazdan kesip alt başlığın kuvvetini hesapla.
+    given: { cut: 4, seek: bottom, a: 9 }
+    # İki cevap da artıdır: telefonun ondalık tuş takımında eksi tuşu olmayabilir.
+    fields:
+      - id: ra
+        label: Sol tepki
+        unit: kN
+        quantity: ra
+        hint: "Sağ mesnede göre moment al: yükün kolu 3 m, sol tepkininki 12 m."
+      - id: alt
+        label: Alt başlığın kuvveti
+        unit: kN
+        quantity: n
+        hint: "Raptiye, üst başlık ile bu çaprazın düğümündedir: sol mesnetten 4,5 m uzakta, alt başlığın 2 m üstünde."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel statik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Köprüyü aradığın çubuktan kes; kesim şu an soldan <Canli id="cut" />. çaprazdan geçiyor. Solda kalan parça tek bir cisimdir ve dengededir: kesilen çubukların ona uyguladığı kuvvetleri kesik uçlara çiz. İçinde kalan çubuklar hesaba girmez.
+
+Düzlemde bir parçanın üç denge denklemi vardır: **kesim en çok üç bilinmeyen çubuktan geçmelidir**. Mesnet tepkilerini bulduysan öbür düğümleri çözmen gerekmez.
+
+Üçünü birden çözmen de gerekmez. Bir raptiyeyi, aramadığın iki çubuğun kesiştiği noktaya sapla ve momenti ona göre yaz. O iki kuvvet raptiyeden geçer, kolları sıfırdır: denklemde yalnızca aradığın çubuk kalır.
+
+Aramadığın iki çubuk paralelse, buradaki iki başlık gibi, raptiye yoktur. O zaman onlara dik dengeyi yaz: düşey dengeye kesilenlerden yalnızca çapraz girer.
+
+Kesilen her çubuğu **çekme** varsay: oku kesimden dışarı çiz. Sonuç artıysa çubuk gerçekten çekiliyordur. Eksiyse **basılıyordur**: ok kesik uca bakar.
