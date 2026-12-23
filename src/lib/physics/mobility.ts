@@ -86,7 +86,7 @@ export const LOCK_ANGLE = ((): number => {
 
 /**
  * İki motorlu beşlide girişin (θ) ve biyelin (ψ) açıları: birbirinden bağımsız iki salınım. Örnek bir harekettir;
- * hiçbir anda çubuklar düz dizilmez, bu yüzden zincir sıçramadan bölgenin iki yarısını da gezer.
+ * beşinci çubuk ile çıkış hiçbir anda düz dizilmez, bu yüzden zincir sıçramadan bölgenin iki yarısını da gezer.
  */
 function twoMotors(phase: number): { theta: number; psi: number } {
   const theta = (138 + 28 * Math.sin(0.618 * phase + 3)) * Math.cos(phase);

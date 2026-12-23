@@ -12,7 +12,7 @@ Serbestlik Derecesi: Grübler sayfasının simülasyonu (2026-12-23): gövdeyle 
 
 **Leke.** Kalemin iki motorla gidebildiği bölge kapalı biçimde sınanır (`penMargin`): girişin ucu gövde mafsalından ve kalemden 3'er cm uzakta olmalı, biyelin öbür ucu çıkış mafsalından 2-8 cm uzakta kalmalıdır. Çevresi 0,1 cm'lik ağda izlenir, kesim noktaları ikiye bölerek bulunur: zincir tam uzandığında sınır değeri çok dik değişir ve doğrusal ara değer orada görünür bir diş bırakıyordu. Alan 59,5 cm²'dir; çizgiler 14,8, 15,4 ve 18,8 cm'dir. İzler bir kez hesaplanıp saklanır; en pahalısı olan leke, gösteri ona varmadan, öğrenci soruyu okurken boşta hazırlanır.
 
-**İki motorun hareketi örnektir.** Girişin ve biyelin açıları bağımsız iki salınımdır; hiçbir anda çubuklar düz dizilmediği için zincir sıçramadan bölgenin iki yarısını da gezer, ama her noktasına uğramaz. Leke gidilen yolu değil, gidilebilen yerlerin tümünü gösterir. Tek motorda giriş sabit hızla döner (6 s'de bir tur).
+**İki motorun hareketi örnektir.** Girişin ve biyelin açıları bağımsız iki salınımdır; beşinci çubuk ile çıkış hiçbir anda düz dizilmediği için zincir sıçramadan bölgenin iki yarısını da gezer, ama her noktasına uğramaz. Leke gidilen yolu değil, gidilebilen yerlerin tümünü gösterir. Tek motorda giriş sabit hızla döner (6 s'de bir tur).
 
 **Duran kare.** Tek motorlu zincirler ara çubuğun oturduğu açıda durur: çubuk takılıp çıkınca kare yerinde kalır. Zincir değişince hareket bu konumdan başlar; o anda hareket sürüyorsa çizim oraya atlar.
 

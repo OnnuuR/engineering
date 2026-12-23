@@ -46,7 +46,7 @@ describe('Grübler sayımı', () => {
     const wrong: string[] = [];
     for (const c of ALL) {
       for (const phase of phases(c, 5)) {
-        // Paralelkenar 0° ve 180°'de düz dizilir: o ölü konumda bir an fazladan hareket belirir.
+        // Paralelkenar 0° ve 180°'de bütünüyle düz dizilir: bu değişim noktasında bir an fazladan hareket belirir.
         if (c.parallel && Math.abs(Math.sin(phase)) < 1e-9) continue;
         const { links, joints, mobility } = mobilityByRank(pinsOf(poseAt(c, phase)));
         if (links !== countOf(c).links || joints !== countOf(c).joints) wrong.push(`${name(c)}: ${links} uzuv, ${joints} mafsal`);
