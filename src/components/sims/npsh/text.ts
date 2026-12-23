@@ -44,6 +44,9 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   ];
 }
 
+/** "(p_atm − p_v)" yazımındaki alt simgeler: tek sıradaki parçalar alt simgedir. */
+export const symbolParts = (symbol: string): string[] => symbol.split(/_([a-z]+)/);
+
 /** Tuvalin adı: tesisat, basınç çizgisi ve çizginin buhar basıncı düzeyine göre yeri */
 export function stageLabel({ z }: NpshParams, q: SimQuantities, s: SceneState): string {
   const say = (id: string) => npshText(q, id);

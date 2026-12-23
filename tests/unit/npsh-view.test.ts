@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeLayout, sceneOf, type Layout } from '@/components/sims/npsh/geometry';
 import { placeLabels } from '@/components/sims/npsh/labels';
 import { LEGEND, drawScene } from '@/components/sims/npsh/renderer';
-import { CONSTANTS, readoutRows, sceneTexts, stageLabel, summaryText } from '@/components/sims/npsh/text';
+import { CONSTANTS, readoutRows, sceneTexts, stageLabel, summaryText, symbolParts } from '@/components/sims/npsh/text';
 import { overlaps, type Box, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
@@ -313,6 +313,8 @@ describe('emme hattının metinleri', () => {
       'Pay NPSHa − NPSHr: —',
       'Durum: Su pompaya varmadan kaynıyor',
     ]);
+    expect(symbolParts('(p_atm − p_v)/(ρg)')).toEqual(['(p', 'atm', ' − p', 'v', ')/(ρg)']);
+    expect(symbolParts('NPSHa')).toEqual(['NPSHa']);
     expect(new Set(table(20, 4, true).map((row) => row.split(': ')[1]))).toEqual(new Set(['—']));
     expect(plain(CONSTANTS)).toBe('Depo açık ve deniz seviyesinde: hava basıncı 101,3 kPa. Yük kaybı ve gerekli NPSH debiyle değişir; burada debi tektir, ikisi de sabittir.');
   });

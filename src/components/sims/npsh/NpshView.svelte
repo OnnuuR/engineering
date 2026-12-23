@@ -9,7 +9,7 @@
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, sceneOf, type Layout } from './geometry';
   import { LEGEND, drawScene } from './renderer';
-  import { CONSTANTS, readoutRows, sceneTexts, stageLabel, summaryText } from './text';
+  import { CONSTANTS, readoutRows, sceneTexts, stageLabel, summaryText, symbolParts } from './text';
   import '../shared/sim-view.css';
 
   /**
@@ -98,7 +98,10 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label}{#if row.symbol}{' '}<span class="symbol">{row.symbol}</span>{/if}</th>
+            <th scope="row">
+              {row.label}
+              {#if row.symbol}<span class="symbol">{#each symbolParts(row.symbol) as part, i (i)}{#if i % 2 === 1}<sub>{part}</sub>{:else}{part}{/if}{/each}</span>{/if}
+            </th>
             <td>{row.value}</td>
           </tr>
         {/each}
@@ -138,6 +141,12 @@
 
   .readout p {
     margin: 0.5rem 0 0;
+  }
+
+  /* Alt simge satırı yükseltmez. */
+  sub {
+    font-size: 0.75em;
+    line-height: 0;
   }
 
   /* Durum bir sayı değil cümledir: dar tabloda iki satıra kırılır. */
