@@ -98,6 +98,23 @@ describe('TTT görünümü: diyagram', () => {
     expect([at(5000, 210), at(5000, 722)]).toEqual([0, 0]);
   });
 
+  it.each(WIDTHS)('eksen sayıları gösterdikleri yerdedir: sıcaklıklar solda kendi yüksekliğinde, süreler altta kendi hizasında; kesikli çizgi 727 °C\'dedir: %i px', (width) => {
+    for (const locked of [true, false]) {
+      const { l, texts, strokes, X, Y } = draw(state(600, '10'), width, { locked });
+      const [left, right, bottom] = [l.plot.x, l.plot.x + l.plot.w, l.plot.y + l.plot.h];
+      const beside = texts.filter((box) => box.right < left && box.top > l.plot.y - 6);
+      expect(beside.map(({ text }) => text)).toEqual(['727', '600', '500', '400', '300', '200', '100', '0']);
+      expect(beside.map((box) => centre(box)[1])).toEqual(beside.map(({ text }) => expect.closeTo(Y(Number(text)), 9)));
+      // Eksenin hemen altındaki sıra; adı ("süre (s), logaritmik") bir satır aşağıdadır.
+      const below = texts.filter(({ top }) => top > bottom && top < bottom + 15);
+      expect(below.map(({ text }) => text)).toEqual(['0,1', '1', '10', '100', '1000', '10⁴']);
+      expect(below.slice(0, 5).map((box) => centre(box)[0])).toEqual([0.1, 1, 10, 100, 1000].map((time) => expect.closeTo(X(time), 9)));
+      expect([below[5]!.left < X(1e4), below[5]!.right > X(1e4)]).toEqual([true, true]);
+      const dashed = strokes.filter(({ color, dash }) => color === THEME.muted && dash.length > 0);
+      expect(dashed.map((line) => [line.left, line.right, line.top, line.bottom])).toEqual([[left, right, Y(727), Y(727)].map((value) => expect.closeTo(value, 9))]);
+    }
+  });
+
   it('ana etki: 390 px\'te yolun ucu 700 °C\'de yüze 80 px kala durur, 600 °C\'de 45 px içindedir; 320\'de 60 ve 34', () => {
     for (const [width, away, deep] of [[330, 80, 45], [262, 60, 34]] as const) {
       const edge = (p: TttParams) => {
