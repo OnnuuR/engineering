@@ -57,6 +57,8 @@ function hand({ speed, angle, method }: State) {
     single: 50 * size(sum),
     statically: net < 1e-9,
     dynamically: net < 1e-9 && turn < 1e-9,
+    /** |Σ m·x·r|, bir fazlalığın m·r'si cinsinden; x'i kütlenin sol yataktan uzaklığından `place` verir. */
+    moment: (place: (at: number) => number) => size(total(loads, place)),
   };
 }
 
@@ -126,6 +128,8 @@ describe('Dengeleme', () => {
     const balanced: Check = () => hand(defaults).statically && solve(defaults).statically === true;
     const opposite: Check = () => near(end.way, -1) && comma(end.bearing, 1) === '329,0' && end.left[0] > 0;
     const apart: Check = () => end.statically && !end.dynamically && comma(end.couple, 1) === '197,4';
+    // İki toplam: x sol yataktan ölçülünce ikisi birden ancak dinamik dengede sıfırdır.
+    const sums: Check = (s) => near(solve(s).pull as number, 0.05 * 0.1 * ((s.speed * Math.PI) / 30) ** 2, 1e-9) && solve(s).dynamically === (hand(s).statically && hand(s).moment((at) => at) < 1e-9);
     const live: Check = (s) => squash(formatById(sim, solve(s), 'pull')) === `${comma(hand(s).pull, 1)} N`;
     const square: Check = (s) => near(hand({ ...s, speed: 2 * s.speed }).pull, 4 * hand(s).pull, 1e-6) && near(sim.solve({ ...s, speed: 2 * s.speed }).bearing as number, 4 * hand(s).bearing, 1e-6);
     const statics: Check = (s) => solve(s).statically === hand(s).statically;
@@ -163,7 +167,7 @@ describe('Dengeleme', () => {
       ['Bisikletin pedal kolları, döndükleri milin ucundan bakınca karşılıklıdır; ama biri solda, öbürü sağdadır.', sabit],
       ['Rijit rotorda, milin seçtiğin iki yerine (düzeltme düzlemleri) hesaplanan birer dengeleme ağırlığı takmak iki koşulu da sağlar.', twoPlanes],
       ['Tek ağırlık genellikle yalnızca birincisini sağlar.', oneWeight],
-      ["ω rad/s'dir; m fazlalığın kütlesi, r eksenden, x mil boyunca seçilen bir noktadan uzaklığıdır.", (s) => near(solve(s).pull as number, 0.05 * 0.1 * ((s.speed * Math.PI) / 30) ** 2, 1e-9)],
+      ["ω rad/s'dir; m fazlalığın kütlesi, r eksenden, x mil boyunca sol yataktan uzaklığıdır.", sums],
       ['Dinamik denge ikisini birden ister.', dynamics],
       ['Rijit rotor içindir.', sabit],
       ['Statik denge: kütle merkezi dönme eksenindedir.', statics],
@@ -259,8 +263,11 @@ describe('Dengeleme', () => {
       return !near(q.pull as number, pull, 1e-8) || !near(q.bearing as number, bearing, 1e-8) || !near(q.couple as number, couple, 1e-8);
     });
     expect(off).toEqual([]);
+    // Kapının rotorunda x'in başlangıcı sonucu değiştirir: sol yataktan ölçülünce ikinci toplam sıfır değildir; milin
+    // ortasından ölçülen (yönsüz) uzaklık iki fazlalıkta da 200 mm'dir ve rotoru yanlışlıkla dinamik dengede gösterirdi.
+    expect([hand(shown).moment((at) => at), hand(shown).moment((at) => Math.abs(at - 0.3))]).toEqual([expect.closeTo(0.4, 9), expect.closeTo(0, 9)]);
     // Yatağa yakın fazlalık onu daha çok çeker: sol yatağın payı 1 − x/L, x büyüdükçe azalır.
-    expect(squash(concept.data.formulas[1]!.note!)).toBe('x burada sol yataktan ölçülür, L iki yatağın arasıdır. Yatağa yakın fazlalık onu daha çok çeker.');
+    expect(squash(concept.data.formulas[1]!.note!)).toBe('x yine sol yataktan ölçülür, L iki yatağın arasıdır. Yatağa yakın fazlalık onu daha çok çeker.');
     expect([1 - 0.1 / 0.6 > 1 - 0.5 / 0.6, near(1 - 0.1 / 0.6, 5 / 6)]).toEqual([true, true]);
     // İki düzlem: pay formülleri iki koşulu (toplam ve moment) her yerde sağlar; yakın düzleme büyük pay düşer.
     for (const [xa, xb] of [[100, 500], [50, 260]] as const) {
