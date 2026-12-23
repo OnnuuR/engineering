@@ -289,6 +289,8 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect([30 / 1.5e-5 / 1e6, 50 / 1.5e-5 / 1e6].map((re) => comma(re, 1))).toEqual(['2,0', '3,3']);
     expect(why('Küçük ve yavaş kanat')).toBe('Burada Reynolds sayısı 2,0 ile 3,3 milyon arasındadır. Maket uçakta ya da kuşta çok daha küçüktür: akış daha küçük açıda kopar, en büyük taşıma katsayısı da azalır.');
     expect(why('Hızla kalkan burun')).toContain('Açı çabuk büyürse ayrılma geri kalır: kanat kısa bir süre kritik açının ötesinde de taşır, sonra taşıma birden düşer');
+    // Yalnızca burnu küçük yarıçaplı kesit anılır: çok ince ya da sivri burunlu kesitte düşüş yumuşaktır.
+    expect(why('Burnu küçük yarıçaplı kanat')).toBe('Ayrılma firar kenarından yürümek yerine burunda birden başlayabilir; o zaman taşıma ani düşer.');
     expect(why('Geri yapışma')).toBe('Kopmuş akış yüzeye geç dönebilir: aynı açıda taşıma, açı küçülürken açı büyürkenkinden az olabilir (histerezis). Modelde ikisi aynıdır.');
   });
 

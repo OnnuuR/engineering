@@ -134,6 +134,9 @@ derivation:
       Yatan kanatta ağırlığı taşımanın yalnızca düşey bileşeni karşılar. 60° yatışta n = 2'dir: perdövites hızı
       34,7 m/s'den 49,0 m/s'ye çıkar.
 
+# HAKEM: "Burnu küçük yarıçaplı kanat" iddiası (ayrılma burunda birden başlar, taşıma ani düşer; hücum kenarı perdövitesi)
+# kesitlerin perdövites türlerini ayıran bir aerodinamik kaynağıyla doğrulanmalı. Çok ince ya da sivri burunlu kesit bilerek
+# anılmaz: orada akış küçük açıda burunda kopup yeniden yapışır, taşıma yumuşak düşer (ince kanat perdövitesi; aynı kaynakla).
 breaks:
   - condition: Hızla kalkan burun
     why: >-
@@ -143,9 +146,9 @@ breaks:
     why: >-
       Kopmuş akış yüzeye geç dönebilir: aynı açıda taşıma, açı küçülürken açı büyürkenkinden az olabilir (histerezis).
       Modelde ikisi aynıdır.
-  - condition: İnce ya da sivri burun
+  - condition: Burnu küçük yarıçaplı kanat
     why: >-
-      Ayrılma firar kenarından yürümek yerine burunda birden başlayabilir. O zaman taşıma yumuşak değil, ani düşer.
+      Ayrılma firar kenarından yürümek yerine burunda birden başlayabilir; o zaman taşıma ani düşer.
   - condition: Küçük ve yavaş kanat
     why: >-
       Burada Reynolds sayısı 2,0 ile 3,3 milyon arasındadır. Maket uçakta ya da kuşta çok daha küçüktür: akış daha küçük
