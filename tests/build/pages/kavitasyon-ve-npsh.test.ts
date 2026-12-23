@@ -30,7 +30,7 @@ const vaporOf = (celsius: number): number => {
 /** Kayıpsız emme sınırı ve eldeki NPSH [m]; boruda 1 m kayıp, su 1000 kg/m³ */
 const limitOf = (t: number, air = AIR) => (air - vaporOf(t)) / (1000 * G);
 const availableOf = ({ t, z }: State, loss = 1) => limitOf(t) - z - loss;
-/** Pompa girişinde kalacak mutlak basınç [kPa] */
+/** Pompa girişinde kalacak mutlak durma basıncı [kPa] */
 const inletOf = ({ z }: State) => AIR / 1000 - G * (z + 1);
 
 const controls = [...config.primary, ...config.secondary];
@@ -148,7 +148,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['Bu sayfada bütün basınçlar mutlaktır.', (_s, q) => (q.pv as number) > 0 && (q.inlet as number) > 0],
       ['Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter.', always],
       ['Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar yük kaybına uğrayınca basıncı düşer.', falls],
-      ["Girişteki basıncın buhar basıncını kaç metre su aştığı eldeki NPSH'dir (net pozitif emme yükü, NPSHa).", available],
+      ["Girişteki durma basıncının buhar basıncını kaç metre su aştığı eldeki NPSH'dir (net pozitif emme yükü, NPSHa).", available],
       ['Su çarkın girişinde, çark gözünde hızlanır; basıncı bir vadiye iner.', always],
       ["Bu vadiyi kaynamadan geçmek için pompanın istediği yük gerekli NPSH'dir (NPSHr); imalatçı ölçer, kataloğa yazar.", required],
       ['Eldeki, gerekliden küçükse vadide buhar kabarcıkları doğar: kavitasyon.', regions],

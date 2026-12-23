@@ -87,9 +87,9 @@ export const npshSim: SimDefinition = {
     npsha: head('Eldeki NPSH', 'NPSHa'),
     npshr: head('Gerekli NPSH', 'NPSHr'),
     margin: head('Pay', 'NPSHa − NPSHr'),
-    highest: head('Kavitasyonsuz en büyük yükseklik', 'z'),
-    /** Su kaynamasaydı pompa girişinde kalacak toplam basınç (hız payıyla) */
-    inlet: { kind: 'number', label: 'Pompa girişinde mutlak basınç', symbol: 'p₀', unit: 'kPa', digits: 1 },
+    highest: head('Pompanın en büyük yüksekliği', 'z'),
+    /** Su kaynamasaydı pompa girişinde kalacak durma basıncı (hız payıyla) */
+    inlet: { kind: 'number', label: 'Pompa girişinde durma basıncı (mutlak)', symbol: 'p₀', unit: 'kPa', digits: 1 },
     sound: { kind: 'flag', label: 'Kavitasyon yok', symbol: '' },
     cavitating: { kind: 'flag', label: 'Su çark gözünde kaynıyor', symbol: '' },
     starved: { kind: 'flag', label: 'Su pompaya varmadan kaynıyor', symbol: '' },

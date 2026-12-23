@@ -13,7 +13,7 @@ topic: makine/akiskanlar-mekanigi/pompalar-ve-kavitasyon
 tier: A
 level: 2
 requires:
-  - me.fluid-mechanics.fluid-statics.hydrostatic-pressure
+  - me.fluid-mechanics.bernoulli.three-pressures
   - me.fluid-mechanics.bernoulli.torricelli-and-siphon
   - me.fluid-mechanics.pipe-flow.reynolds-moody
 
@@ -229,7 +229,7 @@ version: 1
 
 Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek. Su, mutlak basıncı **buhar basıncına** ($p_v$, şu an <Canli id="pv" />) inince kaynar. Buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa. Bu sayfada bütün basınçlar mutlaktır.
 
-Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar **yük kaybına** uğrayınca basıncı düşer. Girişteki basıncın buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSHa).
+Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar **yük kaybına** uğrayınca basıncı düşer. Girişteki durma basıncının buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSHa).
 
 Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Bu vadiyi kaynamadan geçmek için pompanın istediği yük **gerekli NPSH**'dir (NPSHr); imalatçı ölçer, kataloğa yazar.
 
