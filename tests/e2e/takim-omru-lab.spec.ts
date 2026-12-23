@@ -113,6 +113,7 @@ test('kilitli kapıda parça, eğri ve değer yok; kapıdan sonra gösteri sonu 
   await canvas(page).scrollIntoViewIfNeeded();
   await expect.poll(() => drawn(page)).toEqual(['T = 16,0 dk', 't_d = 4 dk', '48,0 dk', '12,0 dk', '0', '15', '30', '45', '60 dk', ...WAITING]);
   expect(new Set(await tableOf(page))).toEqual(new Set(['—']));
+  await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Hızı oynat: saatin ne kadarı kırmızıya gidiyor, kaç parça çıkıyor?');
   await expect(canvas(page)).toHaveAttribute('aria-label', /Çıkan parça ve eğri tahminden sonra çizilir\.$/);
 
   const l = await layoutOf(page);
