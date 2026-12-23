@@ -63,7 +63,7 @@ sim:
       goal: "Kalıbı düzelt: yükün tamamı kalkınca alüminyumun bükme açısı 88° ile 92° arasında olsun."
       # Aralık tireyle yazılmaz: iki kat yazıda düğmenin içinde tireden bölünürdü.
       short: "alüminyum 90° ± 2°, yük yok"
-      hint: "Kalıbın açısına önce tablodaki geri yaylanmayı ekle, sonucu oku. Eklediğin açının bir bölümü de geri döner."
+      hint: "Yükü kaldır, tablodaki geri yaylanmayı kalıbın açısına ekle, sonucu oku. Eklediğin açının bir bölümü de geri döner."
       conditions:
         - { quantity: release, op: gte, value: 100 }
         - { quantity: aluminiumAngle, op: gte, value: 87.95 }
@@ -140,15 +140,15 @@ breaks:
   - condition: Metal pekleşiyorsa
     why: >-
       Akan lifler σ_akma'dan büyük gerilme taşır, elastik payları da büyür. Çekme deneyindeki eğrilerle hesaplanan geri
-      yaylanma bu modelinkinin en az 1,2, en çok 1,8 katıdır; üç sacın sırası değişmez.
+      yaylanma, simülasyonun yarıçaplarında bu modelinkinin en az 1,2, en çok 1,8 katıdır; üç sacın sırası değişmez.
   - condition: Sac genişse
     why: >-
       Genişliği kalınlığının birçok katı olan sac yanlara doğru şekil değiştiremez. Akması da esnemesi de zorlaşır; geri
-      yaylanma birkaç yüzde büyür.
+      yaylanma yüzde birkaç büyür.
   - condition: Yarıçap çok darsa
     why: >-
       Dış yüzün uzaması metalin dayanabildiğini aşarsa sac çatlar. Çatlamasa da incelir ve boyu değişmeyen çizgi ortadan içe
-      kayar; bağıntı yaklaşıklığını yitirir.
+      kayar; bağıntı yaklaşık olarak bile tutmaz.
   - condition: Sac kalıba oturmuyorsa
     why: >-
       Serbest bükmede sac yalnızca zımbanın ucuna ve kalıp ağzının iki kenarına değer. Bükme açısını zımbanın ne kadar

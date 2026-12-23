@@ -167,7 +167,7 @@ describe('Geri Yaylanma', () => {
       // Görevler
       ['Kalıbı düzelt: yükün tamamı kalkınca alüminyumun bükme açısı 88° ile 92° arasında olsun.', done(single, inRange(['aluminium'], 88, 92))],
       ['alüminyum 90° ± 2°, yük yok', done(single, inRange(['aluminium'], 90 - 2, 90 + 2))],
-      ['Kalıbın açısına önce tablodaki geri yaylanmayı ekle, sonucu oku.', sabit],
+      ['Yükü kaldır, tablodaki geri yaylanmayı kalıbın açısına ekle, sonucu oku.', sabit],
       ['Eklediğin açının bir bölümü de geri döner.', again],
       ["Alüminyum kalıpta 90°'den fazla büküldü, geri yaylanınca istenen açıya geldi.", done(single, (_q, p) => p.die > 90 && Math.abs(free('aluminium', p) - 90) < 2.05)],
       ['Tek kalıp, üç sac: yükün tamamı kalkınca üçünün de bükme açısı 86° ile 94° arasında olsun.', done(common, inRange(SHEETS, 86, 94))],
@@ -287,7 +287,7 @@ describe('Geri Yaylanma', () => {
   it('"Nerede bozulur?": pekleşmenin payı çekme deneyinin eğrisiyle, serbest bükmenin yönleri üç nokta hesabıyla; varsayımlar sabit tutulanı söyler', () => {
     expect(squash(concept.data.assumptions[0]!)).toBe('Üç sac da 2 mm kalınlığında, düz ve dar şerittir; aynı kalıpta sırayla bükülür');
     const hardening = concept.data.breaks[0]!;
-    const [, low, high] = /modelinkinin en az (\d,\d), en çok (\d,\d) katıdır; üç sacın sırası değişmez/u.exec(squash(hardening.why))!;
+    const [, low, high] = /simülasyonun yarıçaplarında bu modelinkinin en az (\d,\d), en çok (\d,\d) katıdır; üç sacın sırası değişmez/u.exec(squash(hardening.why))!;
     const growth = radii.flatMap((radius) => {
       const [steel, strong, aluminium] = SHEETS.map((sheet) => hardenedBack(sheet, radius)) as [number, number, number];
       expect(steel < strong && strong < aluminium, `${radius} mm`).toBe(true);
@@ -296,8 +296,8 @@ describe('Geri Yaylanma', () => {
     expect([comma(Math.min(...growth), 1), comma(Math.max(...growth), 1)]).toEqual([low, high]);
     // Geniş sac: gerilme 2/√3, rijitlik 1/(1 − ν²) katına çıkar; pay yüzde 3-5 büyür.
     for (const poisson of [0.3, 0.33]) expect((2 / Math.sqrt(3)) * (1 - poisson ** 2) - 1).toBeGreaterThan(0.02);
-    expect(squash(concept.data.breaks[1]!.why)).toContain('geri yaylanma birkaç yüzde büyür');
-    expect(squash(concept.data.breaks[2]!.why)).toBe('Dış yüzün uzaması metalin dayanabildiğini aşarsa sac çatlar. Çatlamasa da incelir ve boyu değişmeyen çizgi ortadan içe kayar; bağıntı yaklaşıklığını yitirir.');
+    expect(squash(concept.data.breaks[1]!.why)).toContain('geri yaylanma yüzde birkaç büyür');
+    expect(squash(concept.data.breaks[2]!.why)).toBe('Dış yüzün uzaması metalin dayanabildiğini aşarsa sac çatlar. Çatlamasa da incelir ve boyu değişmeyen çizgi ortadan içe kayar; bağıntı yaklaşık olarak bile tutmaz.');
     // Serbest bükme: moment ağzın kenarında sıfır, zımbanın altında en büyüktür; eğrilik onun 1/n kuvvetiyle değişir (σ = K·εⁿ).
     const airBend = (gap: number, sharpest: number) => {
       const [parts, step] = [1000, gap / 2 / 1000];
