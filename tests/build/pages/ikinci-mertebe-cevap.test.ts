@@ -287,7 +287,9 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     const notes = formulas.map((formula) => squash(formula.note ?? ''));
     expect(notes[1]).toBe(`ζ < 1 iken geçerlidir. Formülde ωₙ yoktur: aşımı yalnızca ζ belirler. ζ = 0,3'te ${percent(0.3)}, 0,5'te ${percent(0.5)}, 0,7'de ${percent(0.7)}.`);
     const rough = (zeta: number) => Math.round(100 * (4 / zeta / settlingTime(at(1, zeta)) - 1));
-    expect(notes[3]).toContain(`ζ = 0,8'de gerçek süreden %${rough(0.8)} uzun, ζ = 1,5'te %${-rough(1.5)} kısa çıkar.`);
+    expect(notes[2]).toBe('ωd sönümlü açısal frekanstır: az sönümlü sistem hedefin çevresinde bu frekansla salınır. ζ sabitken bütün süreler ωₙ ile ters orantılıdır.');
+    for (const zeta of [0.1, 0.5, 0.9]) for (const id of ['peakTime', 'settling'] as const) expect(3 * solve(at(3, zeta))[id], `${id} ${zeta}`).toBeCloseTo(solve(at(1, zeta))[id], 9);
+    expect(notes[3]).toBe(`Yalnızca hafif sönümde iyi bir kestirimdir. ζ = 0,8'de gerçek süreden %${rough(0.8)} uzun, ζ = 1,5'te %${-rough(1.5)} kısa çıkar. Simülasyon süreyi eğriden okur.`);
     // "Hafif sönümde iyi": ζ ≤ 0,2 iken hata %5'i geçmez.
     for (const zeta of [0.1, 0.15, 0.2]) expect(Math.abs(rough(zeta))).toBeLessThanOrEqual(5);
     expect(derivation.map((step) => step.latex)).toEqual([
@@ -296,22 +298,33 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
       '\\begin{aligned} y &= r\\left(1 - e^{-\\zeta\\omega_n t}\\,s\\right) \\\\ s &= \\cos\\omega_d t + \\frac{\\zeta\\omega_n}{\\omega_d}\\sin\\omega_d t \\end{aligned}',
       '\\begin{gathered} \\dot{y} = 0 \\;\\Rightarrow\\; t_p = \\frac{\\pi}{\\omega_d} \\\\ \\frac{y(t_p) - r}{r} = e^{-\\zeta\\omega_n\\pi/\\omega_d} \\end{gathered}',
     ]);
+    expect(derivation.map((step) => [step.title, squash(step.text)])).toEqual([
+      ['Kuvvetler', 'Kp kalan farkın, Kd hızın kazancıdır. Askıdaki itki ağırlığı taşır; denklemde yalnızca ek itki vardır.'],
+      ['Standart biçim', "İki yan kütleye bölünür. Kp hem ωₙ'yi hem ζ'yi değiştirir: yalnız Kp büyürse ωₙ büyür, ζ küçülür."],
+      ['Az sönümlü çözüm', 'Başta yükseklik de hız da sıfırdır. Zaman yalnızca ωₙt çarpımıyla girer: ωₙ eğriyi yatayda sıkıştırır, biçimini ζ belirler.'],
+      ['Tepe', 'Hız, e^(−ζωₙt)·sin(ωd·t) ile orantılıdır; ilk kez yarım dönem sonra sıfırlanır. ωd yerine ωₙ√(1 − ζ²) yazınca üstte ωₙ sadeleşir.'],
+    ]);
     // Üçüncü adımın yazdığı çözüm ile dördüncünün üssü, modelin eğrisidir.
     for (const p of [at(1.5, 0.5), at(2, 0.3), at(3, 0.8)]) {
       const damped = p.omega * Math.sqrt(1 - p.zeta ** 2);
       for (const t of [0.4, 1.7, 3]) {
         const written = 1 - Math.exp(-p.zeta * p.omega * t) * (Math.cos(damped * t) + ((p.zeta * p.omega) / damped) * Math.sin(damped * t));
         expect(stepAt(p, t)).toBeCloseTo(written, 12);
+        expect(stepAt(at(1, p.zeta), p.omega * t)).toBeCloseTo(written, 12);
         // Dördüncü adım: hızın e^(−ζωₙt)·sin(ωd·t)'ye oranı sabittir.
         expect(stepRateAt(p, t) / (Math.exp(-p.zeta * p.omega * t) * Math.sin(damped * t))).toBeCloseTo(p.omega ** 2 / damped, 9);
       }
       expect(flight(p).height - 1).toBeCloseTo(Math.exp((-p.zeta * p.omega * Math.PI) / damped), 5);
       expect(flight(p).top).toBeCloseTo(Math.PI / damped, 2);
     }
-    // Yalnız Kp büyürse ωₙ büyür, ζ küçülür.
-    expect(squash(derivation[1]!.text)).toContain('yalnız Kp büyürse ωₙ büyür, ζ küçülür.');
-    expect(squash(concept.data.breaks[0]!.why)).toContain("1 m'lik basamakta ve 3 rad/s'de 9 m/s².");
+    expect(concept.data.breaks.map(({ condition, why }) => [condition, squash(why)])).toEqual([
+      ['Motorlar sınırına dayanınca', "Kalkışta istenen ivme ωₙ²r'dir: 1 m'lik basamakta ve 3 rad/s'de 9 m/s². Basamak büyür de motorlar bunu veremezse drone daha geç hızlanır; süreler uzar ve aşım basamağın boyuna da bağlı olur."],
+      ['Fren, hız yerine hatanın değişimine bakarsa', "Komut değiştiği an hata sıçrar ve drone'a fazladan bir itme gelir. Aşım, formülün verdiğinden büyük çıkar."],
+      ['Araya başka bir gecikme girerse', 'Motorun hızlanması ya da ölçüm gecikirse fren geç kalır ve aşım artar. Gecikme, hareketin temposuna göre çok kısaysa ikinci mertebe model yine iyi bir yaklaşıklıktır.'],
+    ]);
     expect(stepRateAt(at(3, 0.7), 1e-6) / 1e-6).toBeCloseTo(9, 3);
+    // Fren hatanın değişimine bakınca cevaba (2ζ/ωₙ)·y′ eklenir; tepesi formülün verdiğinden yüksektir.
+    for (const zeta of [0.1, 0.3, 0.5, 0.7, 0.9]) expect(Math.max(...Array.from({ length: 800 }, (_, i) => stepAt(at(1, zeta), i / 100) + 2 * zeta * stepRateAt(at(1, zeta), i / 100)))).toBeGreaterThan(1.01 + share(zeta));
   });
 
   it('çözümlü örnek ve "Sıra sende" elle yapılan hesapla tutar', () => {
@@ -321,6 +334,13 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(squash(worked.intro)).toBe(
       "Kütlesi 2 kg olan bir drone'un kontrolcüsü, hedefe kalan her metre için 4,5 N iter (Kp = 4,5 N/m) ve hızın her 1 m/s'si için 3 N frenler (Kd = 3 N·s/m).",
     );
+    // Öğrenci hesabı bu iki formülle yapar.
+    expect(worked.steps.map(({ title, latex }) => [title, latex])).toEqual([
+      ['Doğal açısal frekans', '\\omega_n = \\sqrt{K_p/m}'],
+      ['Sönüm oranı', '\\zeta = \\frac{K_d}{2\\sqrt{K_p m}}'],
+      ['Aşım ve tepe zamanı', undefined],
+      ['Yalnız Kp iki katına çıkarsa', undefined],
+    ]);
     const steps = worked.steps.map((step) => squash(step.text));
     const [first, second] = [gains(kp), gains(2 * kp)];
     expect([first.omega, first.zeta]).toEqual([1.5, 0.5]);
