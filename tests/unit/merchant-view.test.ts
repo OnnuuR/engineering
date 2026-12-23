@@ -333,6 +333,25 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
     expect(LEGEND).toHaveLength(4);
   });
 
+  it('tablo gösteri sonunda her kuvveti kendi adı, simgesi ve sayısıyla yazar; dairedeki adlar tablonun simgeleridir', () => {
+    // Elle: φ = 45° + 15°/2 − 38,66°/2 = 33,17°; R = τ·t₀·w/sin²φ = 600 N/0,2993 = 2004 N; β − α = 23,66°.
+    // Fc = R cos 23,66°, Ft = R sin 23,66°; Fs = 600 N/sin φ, Fn = R cos φ; F = R sin β, N = R cos β.
+    const rows = readoutRows(merchantSim.solve({ ...END }), false);
+    expect(rows.map(({ label, symbol, value }) => `${label} ${symbol} ${value}`.replace(/\s/g, ' '))).toEqual([
+      'Kesme kuvveti Fc 1836 N',
+      'İtme kuvveti Ft 804 N',
+      'Kayma kuvveti Fs 1097 N',
+      'Kayma düzlemine dik kuvvet Fn 1678 N',
+      'Sürtünme kuvveti F 1252 N',
+      'Takım yüzüne dik kuvvet N 1565 N',
+      'Bileşke (dairenin çapı) R 2004 N',
+      'Kayma açısı φ 33,2°',
+      'Talaş kalınlığı tc 0,87 mm',
+      'Talaş oranı r 0,58',
+    ]);
+    expect(FORCES.map((id) => [id, NAMES[id][0]])).toEqual(FORCES.map((id) => [id, rows.find((row) => row.id === id)!.symbol]));
+  });
+
   it('özet her kontrolle değişir; tuvaldeki değerler tablonunkidir; eksi talaş açısı sözle okunur', () => {
     const said = (p: MerchantParams) => summaryText(merchantSim.solve({ ...p }));
     for (const change of [{ rake: 14 }, { mu: 0.75 }, { depth: 0.45 }, { tau: '300' }] as const) expect(said({ ...END, ...change })).not.toBe(said(END));
