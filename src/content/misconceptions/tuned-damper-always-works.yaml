@@ -1,0 +1,12 @@
+title: Ayarlı blok bir kez takılınca hep işe yarar
+claim: >-
+  Blok ve yay yerinde durdukça kule korunur; rüzgârın temposu ya da kulenin sonradan değişmesi önemli değildir.
+whyWrong: >-
+  Blok yalnızca kendi temposuna yakın bir harekette büyük genlikle salınır. Yay yumuşar ya da kule ağırlaşırsa iki
+  frekansın oranı kayar, çekiş yanlış zamanda gelir.
+correct: >-
+  Blok tek bir frekans için ayarlanır: kulenin doğal frekansı. Bu frekans ya da yay değişince yeniden ayarlanmalıdır;
+  doğal frekansın çok uzağında ise kuleye yardım etmez.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations."
+    lang: en

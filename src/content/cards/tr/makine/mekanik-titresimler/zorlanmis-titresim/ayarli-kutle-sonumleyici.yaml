@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Blok hangi yana açılmışsa kuleyi o yana çeker. Ayar, çekişin zamanını belirler."
+  - id: s2
+    kind: scaling
+    text: "Çekiş, kütle ile genliğin çarpımıyla büyür: yarı kütleli blok, aynı çekiş için iki kat genlikle salınmalıdır."
+  - id: s3
+    kind: magnitude
+    text: "Bütün frekanslar hesaba katılınca en iyi ayar oranı 1/(1 + μ)'dür; μ = 0,02'de 0,98: bloğun kendi frekansı kuleninkinin hemen altındadır."
+flashcards:
+  - id: f1
+    front: Ayarlı kütle sönümleyicinin bloğu kuleyi hangi yana, ne kadar kuvvetle çeker?
+    back: "Bulunduğu yana, m₂ω²X₂ genliğinde bir kuvvetle. Kütlesi küçüktür, genliği büyük."
+  - id: f2
+    front: Kütlesi kulenin %2'si olan blokta, bütün frekanslar hesaba katılınca en iyi ayar oranı kaçtır?
+    back: "f = 1/(1 + μ) = 1/1,02 = 0,98: bloğun kendi frekansı kuleninkinden %2 düşüktür."
+  - id: f3
+    front: Aynı bloğu kuleye kilitlersen kulenin rezonans tepesi ne olur?
+    back: "Alçalmaz, kayar: kule %2 ağırlaşır, doğal frekansı %1 düşer."
+  - id: f4
+    front: Ayarlı blok kulenin genlik eğrisini nasıl değiştirir?
+    back: "Tek yüksek tepenin yerini iki alçak tepe alır. Onları alçak tutan, bağlantının sönümüdür."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Ayarlı blok kulenin hangi katına konursa kuleyi en güçlü çeker?
+    options:
+      - { id: a, label: "En üst kata: ağırlığı kuleyi aşağı bastırır" }
+      - { id: b, label: "Orta kata: kulenin ağırlık merkezine yakındır" }
+      - { id: c, label: "En üst kata: kule bloğu en çok orada sallar" }
+    correct: c
+    misconception: tower-block-holds-by-weight
+    explanation: "Kulenin hareketi tepede en büyüktür, bloğun genliği de. Ağırlık aşağı doğrudur, yana salınıma karşı koymaz."
+  - id: q2
+    type: choice
+    prompt: >-
+      Rüzgâr, tepesinde ayarlı blok olan bir kuleyi tam doğal frekansında itiyor. İtiş sağa doğru en güçlüyken blok
+      nerededir?
+    options:
+      - { id: a, label: "Solda: kuleyi rüzgâra karşı çekiyor" }
+      - { id: b, label: "Ortada: durarak kuleyi dengeliyor" }
+      - { id: c, label: "Sağda: kuleyle birlikte savruluyor" }
+    correct: a
+    misconception: tower-block-should-not-move
+    explanation: "Kule rüzgârın, blok kulenin çeyrek tur gerisindedir; toplamı yarım tur eder. Ortada duran blok kuleyi çekemezdi."
+  - id: q3
+    type: choice
+    prompt: >-
+      Ayarlı bloğun yayı yıllar içinde yumuşadı, katsayısı üçte bir azaldı. Doğal frekansında itilen kulenin salınımına
+      ne olur?
+    options:
+      - { id: a, label: "Değişmez: bloğun kütlesi hâlâ aynı" }
+      - { id: b, label: "Büyür: bloğun kendi frekansı düştü" }
+      - { id: c, label: "Küçülür: blok daha kolay sallanıyor" }
+    correct: b
+    misconception: tuned-damper-always-works
+    explanation: "Frekans yayın kareköküyle değişir: ayar oranı 0,98'den 0,80'e iner. Çekiş zayıflar ve gecikir; M₁ 6,6'dan 15,0'a çıkar."
+selfExplainPrompt: Hafif bir blok koca bir kulenin salınımını nasıl değiştirir? Kendi kelimelerinle yaz.

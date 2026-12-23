@@ -1,0 +1,241 @@
+---
+canonical_id: me.vibrations.forced.tuned-mass-damper
+short_id: Tm9kBw4r
+title: "Ayarlı Kütle Sönümleyici"
+seo_title: "Ayarlı Kütle Sönümleyici Nedir? Kulenin Tepesindeki Blok"
+description: >-
+  Kütlesi kulenin yüzde ikisi olan bir blok kulenin salınımını nasıl değiştirir? Etkileşimli kule ve genlik eğrisi,
+  yay ve sönümleyici hesabı, quiz.
+hook: >-
+  Bazı yüksek kulelerin tepesinde, kulenin yanında küçücük kalan bir blok saklıdır. Rüzgârda kule sallanırken bu blok
+  ne işe yarar?
+topic: makine/mekanik-titresimler/zorlanmis-titresim
+tier: A
+level: 3
+requires:
+  - me.vibrations.forced.resonance-and-phase
+
+predict:
+  prompt: >-
+    Rüzgâr bir kuleyi tam doğal frekansında iki yana itiyor. Tepesine, kütlesi kuleninkinin yüzde ikisi olan bir blok
+    konacak: ya yerine kilitlenecek ya da kulenin temposuna ayarlı yay ve sönümleyiciyle rayda kayacak. Kule
+    hangisiyle daha az sallanır?
+  options:
+    - id: kilitli
+      label: "Kilitli blokla: ağırlığı kuleyi tutar"
+      misconception: tower-block-holds-by-weight
+      feedback: >-
+        Kilitli blok kuleyi yalnızca %2 ağırlaştırır: genlik oranı 22,4 olur, blok hiç yokken 25,0'dır. Kayan blokla
+        6,6'ya iner.
+    - id: kayan
+      label: "Kayan blokla: salınırken kuleyi çeker"
+      correct: true
+      feedback: >-
+        Kulenin genlik oranı 6,6'ya iner; kilitli blokla 22,4, blok hiç yokken 25,0'dır. Blok çok salınır ve kuleyi
+        rüzgârın tersine çeker.
+    - id: fark
+      label: "Fark etmez: blok kuleye göre çok hafif"
+      feedback: >-
+        Blok hafiftir, ama kayınca kuleyi rüzgârın 0,74 katı kuvvetle çeker: kulenin genlik oranı 6,6'ya iner. Kilitli
+        blokla 22,4'tür.
+
+sim:
+  component: tmd
+  defaults: { link: free, f: 0.8, r: 1 }
+  primary: [link, f, r]
+  secondary: []
+  # Gösteri bloğu kulenin temposuna ayarlar: tek yüksek tepe iki alçak tepeye bölünür, kulenin aralığı daralır.
+  demo: { param: f, to: 0.98, durationMs: 4000 }
+  presets:
+    # Açıklama durumu söyler, sonucu değil: kapı kilitliyken de okunabilir. Ayar oranını yalnızca ayarlı blok değiştirir.
+    - id: bloksuz
+      label: Bloksuz
+      description: "Tepede blok yok; rüzgâr kulenin doğal frekansında."
+      values: { link: none, r: 1 }
+    - id: kilitli
+      label: Blok kilitli
+      description: "Blok kuleye sabit; rüzgâr kulenin doğal frekansında."
+      values: { link: locked, r: 1 }
+    - id: ayarli
+      label: Ayarlı blok
+      description: "Serbest blok, ayar oranı 0,98; rüzgâr kulenin doğal frekansında."
+      values: { link: free, f: 0.98, r: 1 }
+  challenges:
+    - id: tepe
+      goal: "Serbest blokta, ayar oranı 0,98 iken kuleyi en çok sallayan frekansı ara: M₁ en az 7,3 olsun."
+      short: "serbest, f = 0,98, M₁ ≥ 7,3"
+      hint: "Ayarlı blokta kulenin eğrisinin iki tepesi var; yüksek olanı ara."
+      # Tablo bir ondalık yazar: eşik, "7,3" yazılan en küçük değerdir. Sağdaki tepe 7,2'de kalır.
+      conditions:
+        - { quantity: link, op: is, value: free }
+        - { quantity: f, op: gt, value: 0.975 }
+        - { quantity: f, op: lt, value: 0.985 }
+        - { quantity: tower, op: gte, value: 7.25 }
+      success: >-
+        En kötü frekansta bile M₁ 7,6; bloksuz kulede tepe 25,0. Tek tepe ikiye bölündü; ikisini de alçak tutan,
+        bağlantının sönümüdür.
+      unlocks: hat
+    - id: zaman
+      goal: "Frekans oranı 1,00 iken bloğun çekişi en az 0,74 kalsın, ama M₁ 10,0'ı geçsin."
+      short: "çekiş ≥ 0,74 ve M₁ > 10,0"
+      hint: "Ayar oranını 0,98'in iki yanında da dene: çekiş yalnızca bir yanda küçülmez."
+      conditions:
+        - { quantity: r, op: gt, value: 0.995 }
+        - { quantity: r, op: lt, value: 1.005 }
+        - { quantity: pull, op: gte, value: 0.735 }
+        - { quantity: tower, op: gt, value: 10.05 }
+      success: >-
+        Blok yine güçlü çekiyor, ama faz açısı 180°'den uzak: çekiş rüzgâra tam zıt gelmiyor. Ayar, çekişin zamanını
+        belirler.
+      unlocks: sarkac
+
+formulas:
+  - id: cekis
+    label: Bloğun çekişi
+    latex: "\\begin{aligned} F_2 &= m_2\\,\\omega^2 X_2 \\\\ \\frac{F_2}{F_0} &= \\mu\\, r^2 M_2 \\end{aligned}"
+    note: "m₂ bloğun kütlesi, X₂ genliği, ω rüzgârın açısal frekansı, F₀ rüzgâr kuvvetinin genliğidir. μ = m₂/m₁ kütle oranıdır. Kalıcı rejimde geçerlidir."
+  - id: ayar
+    label: En iyi ayar
+    latex: "\\begin{aligned} f &= \\frac{\\omega_2}{\\omega_1}, \\quad \\omega_2 = \\sqrt{\\frac{k_2}{m_2}} \\\\ f_\\text{en iyi} &= \\frac{1}{1+\\mu} \\end{aligned}"
+    note: "ω₁ kulenin, ω₂ kendi yayı (k₂) üstündeki bloğun doğal açısal frekansıdır. En iyi ayar, kuleyi en kötü frekansta en az sallayandır; kulenin kendi sönümü yok sayılır."
+    depth: true
+  - id: sonum
+    label: En iyi sönüm
+    latex: "\\zeta_2 = \\frac{c_2}{2 m_2 \\omega_2} = \\sqrt{\\frac{3\\mu}{8(1+\\mu)}}"
+    note: "c₂ bağlantının sönüm katsayısıdır. μ = 0,02 için ζ₂ = 0,086; simülasyondaki değer budur."
+    depth: true
+  - id: net
+    label: Kuleyi sallayan net kuvvet
+    latex: "M_1 = M_\\text{bloksuz}\\,\\frac{|\\vec{F}_0 + \\vec{F}_2|}{F_0}"
+    note: "İki kuvvet, faz açılarıyla (vektör gibi) toplanır. Ayarlı blokta ve r = 1'de net kuvvet rüzgârın 0,262 katıdır: 25,0 × 0,262 = 6,55."
+    depth: true
+
+assumptions:
+  - "Kule tek bir kiple sallanır. m₁ o kipin tepeye indirgenmiş kütlesidir, kulenin toplam kütlesinden küçüktür"
+  - "Yaylar doğrusaldır, sönüm kuvvetleri hızla orantılıdır"
+  - "Rüzgârın kuvveti harmoniktir, yalnızca kuleye etkir ve hareketten etkilenmez"
+  - "Kalıcı rejim: başlangıçtaki geçici hareket sönmüştür"
+  - "Blok yalnızca yatay hareket eder ve rayın ucuna çarpmaz"
+
+derivation:
+  - title: Kuleyi iki kuvvet iter
+    latex: "\\begin{aligned} m_1\\ddot{x}_1 + c_1\\dot{x}_1 + k_1 x_1 &= F_0\\cos\\omega t + P \\\\ P &= c_2(\\dot{x}_2 - \\dot{x}_1) + k_2(x_2 - x_1) \\end{aligned}"
+    latexNarrow: "\\begin{aligned} m_1\\ddot{x}_1 &+ c_1\\dot{x}_1 + k_1 x_1 \\\\ &= F_0\\cos\\omega t + P \\\\ P &= c_2(\\dot{x}_2 - \\dot{x}_1) \\\\ &\\quad + k_2(x_2 - x_1) \\end{aligned}"
+    text: "P bağlantının kuleye uyguladığı kuvvettir. x₁ kulenin, x₂ bloğun denge konumundan yer değiştirmesidir; ikisi de sağa artıdır."
+  - title: Çekiş bloğun bulunduğu yanadır
+    latex: "P = -m_2\\ddot{x}_2 = m_2\\,\\omega^2 x_2"
+    text: >-
+      Bloğu ivmelendiren tek yatay kuvvet bağlantınınkidir; kuleye uygulanan onun tersidir. Kalıcı rejimde bloğun
+      ivmesi −ω²x₂ olduğundan P her an x₂ ile aynı işarettedir; genliği F₂'dir.
+  - title: Kule net kuvvete cevap verir
+    latex: "X_1 = \\frac{F_0 + P}{k_1}\\cdot\\frac{1}{1 - r^2 + 2j\\zeta_1 r}"
+    text: "Genlikler karmaşık sayıdır (j² = −1). Kulenin kendi cevabı aynı kalır, onu iten net kuvvet değişir."
+  - title: Blok kuleyi izler
+    latex: "\\frac{X_2}{X_1} = \\frac{f^2 + 2j\\zeta_2 f r}{f^2 - r^2 + 2j\\zeta_2 f r}"
+    text: "r = f'te blok kulenin 5,9 katı salınır ve onun 80° gerisindedir. ζ₂ küçüldükçe genliği artar, gecikmesi 90°'ye yaklaşır."
+  - title: En iyi ayar
+    latex: "f = \\frac{1}{1+\\mu} \\;\\Rightarrow\\; M_1 = \\sqrt{1 + \\frac{2}{\\mu}}"
+    text: >-
+      ζ₁ = 0 sayılırsa kulenin eğrisi, ζ₂ ne olursa olsun aynı iki noktadan geçer. Bu ayar iki noktayı eşit yüksekliğe
+      getirir: μ = 0,02'de 10,05. En iyi sönüm, tepeleri bu yüksekliğe indirendir.
+
+breaks:
+  - condition: Doğal frekansın uzağında
+    why: >-
+      r 0,93'ün altında ya da 1,07'nin üstündeyken ayarlı blok kuleyi bloksuz hâlinden biraz çok sallar: en çok 1,27
+      katı.
+  - condition: Blok rayın ucuna varırsa
+    why: >-
+      Ayarlı blok doğal frekansta, kuleye göre onun 5,8 katı genlikle gidip gelir. Ray kısaysa tampona vurur; çekişi
+      artık bu formülle bulunmaz.
+  - condition: Kule ya da yay değişirse
+    why: >-
+      Eklenen kat ya da yumuşayan yay iki frekansın oranını kaydırır. Bloğun yeniden ayarlanması gerekir.
+  - condition: Kısa ya da düzensiz sarsıntı
+    why: >-
+      Blok büyük genliğe birçok turda ulaşır. Zorlama kısaysa kalıcı rejim kurulmaz; simülasyon bunu göstermez.
+
+# HAKEM: üç kartın olguları bir titreşim ya da yapı dinamiği kaynağıyla doğrulanmalı: bloğun kulelerde halatlarla da
+# asıldığı, hava hattı tellerine takılan iki ağırlıklı sönümleyicinin bir frekans aralığına göre seçildiği ve depremde
+# kalıcı rejim varsayımının tutmadığı.
+applications:
+  - id: sarkac
+    title: Halatlara asılı blok
+    verdict: genuine
+    preset: ayarli
+    description: >-
+      Blok raya konmak yerine tepeden halatlarla asılabilir. O zaman yayın işini ağırlık görür, ayarı da halatın boyu
+      belirler: bloğun periyodu 5 s olsun istenirse boy yaklaşık 6,2 m olmalıdır.
+  - id: hat
+    title: Yüksek gerilim telindeki halter
+    verdict: partial
+    description: >-
+      Tele, direğe yakın bir yerden iki küçük ağırlık asılır; rüzgâr teli titretince onlar sallanır. Fikir aynıdır, ama
+      telin çok sayıda doğal frekansı vardır: ağırlıklar tek bir frekansa değil, bir aralığa göre seçilir.
+  - id: deprem
+    title: Depremde kule
+    verdict: partial
+    description: >-
+      Blok depremde de kuleyi çeker, ama bu model depremi anlatmaz: sarsıntı kısadır, birçok frekansı birden taşır ve
+      kuleyi tepesinden değil tabanından zorlar.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - tuned-damper-always-works
+  - tower-block-should-not-move
+  - tower-block-holds-by-weight
+
+worked:
+  title: "Çözümlü örnek: 500 tonluk kuleye blok seçmek"
+  intro: "Bir kulenin tepeye indirgenmiş kütlesi 500 ton, doğal frekansı 0,20 Hz. Tepesine 10 tonluk bir blok konacak."
+  steps:
+    - title: Kütle oranı ve ayar
+      latex: "f_\\text{en iyi} = \\frac{1}{1+\\mu}"
+      text: "μ = 10/500 = 0,02; f = 1/1,02 = 0,98"
+    - title: Bloğun açısal frekansı
+      text: "ω₁ = 2π × 0,20 Hz = 1,257 rad/s; ω₂ = 0,98 × 1,257 rad/s = 1,232 rad/s"
+    - title: Yay
+      latex: "k_2 = m_2\\omega_2^2"
+      text: "k₂ = 10.000 kg × (1,232 rad/s)² = 15,2 kN/m"
+    - title: Sönümleyici
+      latex: "c_2 = 2\\zeta_2 m_2 \\omega_2"
+      text: "c₂ = 2 × 0,086 × 10.000 kg × 1,232 rad/s = 2,1 kN·s/m"
+    - title: Blok ne kadar yer ister?
+      text: "Rüzgârın durgun etkisi F₀/k₁ = 5 mm ise doğal frekansta kule 6,6 × 5 mm = 33 mm, blok 36,9 × 5 mm = 185 mm genlikle salınır. Bloksuz kulede bu 25,0 × 5 mm = 125 mm'dir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Kütle oranı 0,02 olan bir kule doğal frekansında itiliyor. Blok hiç yokken kulenin genlik oranı 25,0; blok
+      takılınca bloğunki 37,4. Çekişi rüzgâra tam zıt say: kuleyi ikisinin farkı sallar.
+    given: { link: free, f: 1, r: 1 }
+    fields:
+      - id: cekis
+        label: Bloğun çekişi, rüzgârın katı
+        quantity: pull
+        hint: "F₂/F₀ = μr²M₂; burada r = 1."
+      - id: kule
+        label: Kulenin genlik oranı M₁
+        quantity: tower
+        hint: "Önce 1'den çekişi çıkar, sonra bloksuz genlik oranıyla çarp."
+
+# HAKEM: açılıp okunmadı. Dersin öbür sayfalarında da kullanılan standart ders kitabı; bölüm bu yüzden yazılmadı. En iyi
+# ayar ve sönüm bağıntıları modelden sayısal olarak doğrulandı (tests/unit/tmd.test.ts), kaynakla karşılaştırılmadı.
+# "Ayarlı kütle sönümleyici", "ayar oranı" ve "çekiş" (bağlantının kuleye uyguladığı kuvvet) terimleri bir Türkçe
+# titreşim ya da yapı dinamiği kitabıyla doğrulanmalı.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Rüzgâr, kulenin ardında bıraktığı girdaplarla onu bir sağa bir sola iter. r, bu itişin frekansının kulenin doğal frekansına oranıdır. **Genlik oranı** (kulede M₁, blokta M₂), salınımın genliğinin, aynı büyüklükte durgun bir kuvvetin kuleyi kaydıracağı yola oranıdır.
+
+Rüzgâr bloğa değmez; onu kulenin hareketi sallar. Blok hangi yana açılmışsa bağlantı kuleyi o yana çeker. Bu **çekiş** kütleyle de genlikle de büyür: hafif blok ancak çok salınarak güçlü çeker.
+
+Çekişin zamanını **ayar oranı** belirler (f, şu an <Canli id="f" />): bloğun kendi frekansının kuleninkine oranı. r = 1'de ayarlı blok kulenin, kule de rüzgârın yaklaşık çeyrek tur gerisindedir.
+
+Ayarlı blokla kulenin genlik eğrisindeki tek tepenin yerini iki tepe alır. Yüksekliklerini bağlantının sönümü belirler: sönümleyici olmasa ikisi de 20'yi aşardı.
+
+Kütle oranı 0,02; sönüm oranı kulede 0,02, bağlantıda 0,086'dır. Salınımlar abartılı çizilir.

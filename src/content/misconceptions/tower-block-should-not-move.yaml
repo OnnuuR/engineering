@@ -1,0 +1,11 @@
+title: Tepedeki blok kıpırdamamalı
+claim: >-
+  Fırtınada blok rayında bir uçtan öbürüne gidiyorsa düzenek bozulmuş demektir.
+whyWrong: >-
+  Kuleyi çeken kuvvet m₂ω²X₂'dir: yerinde duran bloğun (X₂ = 0) çekişi sıfırdır. Blok küçük olduğu için çekişi ancak
+  büyük genlikle hissedilir.
+correct: >-
+  Büyük genlik arıza değil, bloğun çalıştığının işaretidir. Tasarımcı bu hareket için yer bırakır.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations."
+    lang: en

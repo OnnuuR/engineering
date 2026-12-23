@@ -1,0 +1,11 @@
+title: Tepedeki blok, ağırlığıyla kuleyi sabit tutar
+claim: >-
+  Tepeye konan kütle kuleyi yukarıdan bastırır; ağır şeyi sallamak zordur.
+whyWrong: >-
+  Blok kulenin yanında çok hafiftir. Ağırlığı da aşağı doğrudur; kulenin yana salınımına karşı koyan yatay bir
+  kuvvet değildir.
+correct: >-
+  Kuleye etkiyen, bloğun ağırlığı değil ataletidir: blok yana ivmelenirken bağlantı kuleyi bloğun bulunduğu yana çeker.
+sources:
+  - title: "Rao, S. S. Mechanical Vibrations."
+    lang: en
