@@ -1,0 +1,232 @@
+---
+canonical_id: me.control.response.poles-and-zeros
+short_id: Kz8sPw4h
+title: "Kutuplar ve Sıfırlar"
+seo_title: "Kutuplar ve Sıfırlar: s Düzlemi Nasıl Okunur?"
+description: >-
+  Kutbun s düzlemindeki yeri cevabın sönüp sönmeyeceğini nasıl söyler, sıfır ne yapar? Sürüklenen kutuplar, basamak
+  cevabı, kararlılık, çözümlü örnek ve quiz.
+hook: >-
+  Kontrol mühendisi bir sistemin nasıl davranacağını, eğrisini hiç çizmeden, birkaç işaretli bir haritadan okur. Peki
+  haritadaki yer neyi söyler?
+topic: makine/sistem-dinamigi-ve-kontrol/sistem-cevabi
+tier: A
+level: 3
+requires:
+  - me.control.response.second-order-step
+
+predict:
+  prompt: >-
+    Bir sistemin haritasında × kutup, ○ sıfırdır. Bir × düşey eksenin sağına geçerse cevap büyüyüp kaçar. İki × da
+    solda: basamak cevabı 0'dan çıkıyor, salınarak 1'e oturuyor. ×'lere dokunmadan tek ○'yı −2'den +2 rad/s'ye, sağ
+    yarıya taşıyorsun. Kazanç, kararlı sistem hep 1'e otursun diye ayarlı. Yeni cevap ne yapar?
+  options:
+    - id: kacar
+      label: "Salınarak büyür, hiç oturmaz"
+      misconception: every-right-half-mark-is-unstable
+      feedback: >-
+        Büyümeyi yalnızca × getirir; iki × da solda kaldı, salınım yine söner. Sağdaki ○ eğriyi önce aşağı, −0,63'e
+        indirir; cevap sonra döner ve 4,7 s'de 1'e oturur.
+    - id: ters
+      label: "Önce aşağı iner, sonra oturur"
+      correct: true
+      feedback: >-
+        Eğri 0,26 s'de −0,63'e iner, sonra döner ve 4,7 s'de 1'e oturur. Bu ilk harekete ters başlangıç denir. Sönüp
+        sönmeyeceğini ×'ler söyler; ○ eğrinin biçimini değiştirir.
+    - id: ayni
+      label: "Hiç değişmez, yine öyle oturur"
+      feedback: >-
+        Son değer ve sönme hızı gerçekten değişmez: ×'ler yerindedir. Ama biçim değişir: eğri önce aşağı, −0,63'e iner,
+        sonra 4,7 s'de 1'e oturur.
+
+sim:
+  component: splane
+  defaults: { sigma: -1, omega: 3, inverse: -0.5 }
+  primary: [sigma, omega, inverse]
+  secondary: []
+  # Gösteri yalnızca ○'yı oynatır: soldan çıkar, sağdan girer; ×'ler kıpırdamaz, eğrinin başı aşağıya döner.
+  demo: { param: inverse, to: 0.5, durationMs: 4000 }
+  presets:
+    # Hepsi sıfırsızdır ve yalnızca kutupları karşılaştırır. Hiçbiri görev tamamlamaz: en çabuğu 2,1 s'de oturur.
+    - id: temel
+      label: "Sıfırsız −1 ± j2"
+      description: "Zarfın zaman sabiti 1,00 s, salınımın periyodu 3,14 s."
+      values: { sigma: -1, omega: 2, inverse: 0 }
+    - id: daha-solda
+      label: "Sıfırsız −2 ± j2"
+      description: "Zarfın zaman sabiti 0,50 s, salınımın periyodu 3,14 s."
+      values: { sigma: -2, omega: 2, inverse: 0 }
+    - id: daha-yukarida
+      label: "Sıfırsız −1 ± j4"
+      description: "Zarfın zaman sabiti 1,00 s, salınımın periyodu 1,57 s."
+      values: { sigma: -1, omega: 4, inverse: 0 }
+    - id: sagda
+      label: "Sıfırsız +0,25 ± j2"
+      description: "Kararsız: zarf 2,8 s'de iki katına çıkar, salınımın periyodu 3,14 s."
+      values: { sigma: 0.25, omega: 2, inverse: 0 }
+  challenges:
+    - id: cabuk-oturt
+      goal: "Cevabı en geç 2,0 s'de oturt."
+      short: "oturma ≤ 2,0 s"
+      hint: "Önce kutbu yukarı taşı ve oturma süresine bak. Sonra aynı denemeyi sola doğru yap."
+      # Oturma süresi bir ondalıkla yazılır: eşik "2,0 s" yazılan en büyük değerdir.
+      conditions:
+        - { quantity: settling, op: lt, value: 2.05 }
+      success: >-
+        Zarfı çabuk daraltan, kutbun düşey eksene uzaklığıdır. Yukarı taşımak salınımı sıklaştırır, zarfın daralma hızını
+        değiştirmez.
+      unlocks: diyapazon
+    - id: tersini-kucult
+      goal: "Kararlı kal, sıfırı sağ yarıda tut ve ilk hareketi en çok 0,20 aşağı yap."
+      short: "○ sağda, ilk hareket ≤ 0,20"
+      hint: "○'yı düşey eksenden uzaklaştır: yakınlık kaydırıcısını sağ uçtan ortaya doğru çek, ama ortayı geçme."
+      # Dip iki ondalıkla yazılır: eşik "0,20" yazılan en büyük değerdir.
+      conditions:
+        - { quantity: unstable, op: is, value: false }
+        - { quantity: inverse, op: gt, value: 0.01 }
+        - { quantity: dip, op: lt, value: 0.205 }
+      success: >-
+        Kutuplar yerindeyken sıfır düşey eksenden uzaklaştıkça ters başlangıç küçülür; çok uzaktaki sıfır yok gibidir.
+      unlocks: ucak
+
+formulas:
+  - id: transfer
+    label: Haritadaki sistemin transfer fonksiyonu
+    latex: "G(s) = \\frac{\\omega_n^2\\,(1 - s/z)}{(s - \\sigma)^2 + \\omega_d^2}"
+    note: "Pay s = z'de, payda s = σ ± jωd'de sıfır olur. Sıfır yoksa 1/z = 0'dır. ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ωd². Doğrusal ve katsayıları sabit sistemde geçerlidir."
+  - id: cevap
+    label: Birim basamak cevabı
+    latex: "\\begin{aligned} y &= 1 - e^{\\sigma t}\\,\\bigl(\\cos\\omega_d t \\\\ &\\qquad\\quad {}+ B\\sin\\omega_d t\\bigr) \\\\ B &= \\frac{\\omega_n^2/z - \\sigma}{\\omega_d} \\end{aligned}"
+    note: "Başta her şey durgundur. z yalnızca B'dedir: eğrinin biçimini değiştirir, e^(σt)'yi ve son değeri değiştirmez."
+    depth: true
+  - id: kopru
+    label: Sönüm oranı ile köprü
+    latex: "\\begin{gathered} \\sigma = -\\zeta\\,\\omega_n \\\\ \\omega_d = \\omega_n\\sqrt{1 - \\zeta^2} \\end{gathered}"
+    note: "Merkezden çıkan bir ışının üstündeki bütün kutupların ζ'si aynıdır. Sıfır yoksa aşımları da aynıdır: −1 ± j2 ve −1,5 ± j3 ikisi de %21 aşar."
+    depth: true
+
+assumptions:
+  - "Sistem doğrusaldır ve katsayıları zamanla değişmez"
+  - "İki kutup birbirinin eşleniğidir; sıfır en çok bir tanedir ve gerçek eksendedir"
+  - "Başta her şey durgundur; giriş t = 0'da birden 0'dan 1'e çıkar"
+  - "Kazanç, kararlı sistemin son değeri 1 olacak biçimde seçilmiştir"
+
+derivation:
+  - title: Kutup neden üstel verir
+    latex: "\\ddot{y} - 2\\sigma\\dot{y} + \\omega_n^2 y = 0"
+    text: "Girişin sustuğu denklemdir; katsayıları G'nin paydasındandır. e^(st) denenince s'ye paydanın kökleri kalır: s = σ ± jωd."
+  - title: Yatay ve düşey yerin işi
+    latex: "e^{(\\sigma + j\\omega_d)t} = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right)"
+    latexNarrow: "\\begin{aligned} &e^{(\\sigma + j\\omega_d)t} \\\\ &\\quad = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right) \\end{aligned}"
+    text: "Boyu e^(σt)'dir, parantez yalnızca döner. Eşlenik çiftin payları toplanınca sanal kısımlar birbirini götürür."
+  - title: Sıfırın payı
+    latex: "y = y_0 - \\frac{1}{z}\\,\\dot{y}_0"
+    text: "y₀ aynı kutupların sıfırsız cevabıdır. s ile çarpmak türev almaktır: sıfır, cevaba y₀'ın eğiminden bir pay katar. Kararlı sistemde eğim sonunda söner, son değer değişmez."
+  - title: Ters başlangıç
+    latex: "\\dot{y}(0) = -\\frac{\\omega_n^2}{z}"
+    text: "y₀'ın eğimi başta sıfırdır ve saniyede ωₙ² kadar artmaya başlar. z > 0 ise pay eksidir, eğri aşağı doğru yola çıkar."
+
+breaks:
+  - condition: Kutupla sıfır neredeyse üst üsteyse
+    why: >-
+      Kutbun cevaptaki payı çok küçülür, eğride görünmez. Sağ yarıdaki kutbu böyle silmeye kalkmak işe yaramaz: katsayıdaki
+      küçük bir hata bile payı sıfırdan farklı yapar ve o pay büyür.
+  - condition: Başka kutuplar da varsa
+    why: >-
+      Her kutup kendi payını katar. En geç sönen pay, düşey eksene en yakın kutbunkidir: baskın kutup. Kutuplar −1 ve
+      −10 rad/s iken oturma süresi 4,02 s'dir; −10 yerine −20 olsa 3,96 s. Süreyi yavaş olan belirler.
+  - condition: Cevap çok büyürse
+    why: >-
+      Sağ yarıdaki kutup modelde sınırsız büyüme demektir. Gerçek sistem bir yerde doyar ya da kırılır; doğrusal denklem
+      orada biter.
+  - condition: Araya ölü zaman girerse
+    why: >-
+      Gecikme, s'li iki çokterimlinin oranı olarak yazılamaz; harita onu ancak yaklaşık gösterir.
+
+applications:
+  - id: diyapazon
+    title: Diyapazonun uzayan sesi
+    verdict: genuine
+    description: >-
+      440 Hz'lik diyapazonun kutupları merkezden yaklaşık 2765 rad/s uzaktadır, ama sesi saniyelerce sürer: kutuplar düşey
+      eksenin hemen solundadır. Ne kadar süreceğini merkeze değil, düşey eksene uzaklık söyler.
+  - id: mikrofon
+    title: Öten mikrofon
+    verdict: genuine
+    preset: sagda
+    description: >-
+      Mikrofon, hoparlörden kendi sesini duyar. Ses açıldıkça bir kutup çifti sağa kayar; düşey ekseni geçince tek bir ton
+      kendiliğinden büyür. Sonsuza gitmez: yükselteç doyar.
+  - id: ucak
+    title: Yükselirken önce çöken uçak
+    verdict: partial
+    description: >-
+      Kuyruktaki irtifa dümeni, burnu kaldırmak için kuyruğu aşağı iter: uçak önce biraz alçalır, kanadın taşıması artınca
+      yükselir. Dümenden yüksekliğe giden transfer fonksiyonunun sıfırı sağ yarıdadır. Ama yükseklik, buradaki gibi bir
+      değere oturmaz; burun kalkık kaldıkça artar.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - pole-far-from-origin-settles-sooner
+  - higher-pole-dies-later
+  - every-right-half-mark-is-unstable
+
+worked:
+  title: "Çözümlü örnek: kesirden haritaya"
+  intro: >-
+    Bir servo motorun açı cevabının transfer fonksiyonu G(s) = 10/(s² + 2s + 10). Motorun birim basamağa nasıl cevap vereceğini eğriyi
+    çizmeden söyle.
+  steps:
+    - title: Sıfır
+      text: "Pay sabit 10'dur; hiçbir s onu sıfır yapmaz. Haritada ○ yoktur."
+    - title: Kutuplar
+      latex: "s = \\frac{-2 \\pm \\sqrt{4 - 40}}{2} = -1 \\pm j3"
+      text: "Paydanın kökleridir; karekökün içi −36, kökü j6'dır."
+    - title: Sönme
+      text: "σ = −1 rad/s eksidir: sistem kararlıdır. Zarfın zaman sabiti 1/1 = 1,00 s'dir; 3 s sonra zarfın %5'i kalır."
+    - title: Salınım
+      text: "ωd = 3 rad/s: periyot 6,28/3 = 2,09 s. Zarf %2'sine 3,9 s'de iner; o ana dek iki salınım bile tamamlanmaz."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Transfer fonksiyonu G(s) = 20/(s² + 4s + 20) olan sistemin zarfının zaman sabitini ve salınımının periyodunu bul.
+    given: { sigma: -2, omega: 4, inverse: 0 }
+    fields:
+      - id: sabit
+        label: Zarfın zaman sabiti
+        unit: "s"
+        quantity: tau
+        hint: "Paydanın kökleri −2 ± √(4 − 20)'dir. Zaman sabiti, yatay yerin büyüklüğünün tersidir."
+      - id: periyot
+        label: Salınımın periyodu
+        unit: "s"
+        quantity: period
+        hint: "√(−16) = j4: kutbun düşey yeri 4 rad/s'dir. Periyot 2π'nin ona bölümüdür."
+
+# HAKEM: Kaynak yazılırken açılamadı ve okunmadı; dersin öbür sayfalarındaki kitabın yalnızca adı verildi. Transfer
+# fonksiyonu, kutup ve sıfır, minimum fazlı olmayan sistem bölümleriyle karşılaştırılmalı.
+# HAKEM: "ters başlangıç" (ters cevap, minimum fazlı olmayan sistemin alt aşması), "zarf", "s düzlemi" (karmaşık düzlem),
+# "baskın kutup" ve "sağ yarı" (sağ yarı düzlem) adları bir Türkçe kontrol kitabıyla doğrulanmalı.
+# HAKEM: σ'nın birimi haritanın iki ekseni aynı ölçekte olsun diye rad/s yazıldı; kimi kaynak 1/s yazar. σ burada gerçek
+# kısmın kendisidir (solda eksi); kimi kaynak −σ yazar.
+# HAKEM: Tam eksendeki kutup çifti burada kararsız sayılır (PID sayfasıyla aynı); kimi kaynak "sınırda kararlı" der.
+# HAKEM: Öten mikrofonun "bir kutup çifti sağa geçer" anlatımı bir akustik geri besleme kaynağıyla doğrulanmalı.
+# HAKEM: Uçağın ilk çökmesi ve sağ yarıdaki sıfırı bir uçuş mekaniği kaynağıyla doğrulanmalı; önden kanatçıklı uçakta
+# beklenmez. Servo motorun katsayıları varsayılan yuvarlak değerlerdir.
+sources:
+  - title: "Ogata, K. Modern Control Engineering."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Doğrusal bir sistemin girişten çıkışa davranışını s'ye bağlı bir kesir özetler: **transfer fonksiyonu**. Paydayı sıfır yapan s değerlerine **kutup** (×), payı sıfır yapanlara **sıfır** (○) denir. s'nin **gerçek kısmını** yatay, **sanal kısmını** düşey eksene koyan harita **s düzlemidir**. Salınan sistemin kutupları çift gelir: biri gerçek eksenin üstünde, eşi altında.
+
+Kutbun yatay yeri σ'dır: düşey eksenin solunda eksi, sağında artı. Salınım, e^(σt) ile değişen bir **zarfın** içinde kalır. Kutup soldaysa zarf daralır: her 1/|σ| sürede %37'sine iner, yani düşey eksenden uzaklaştıkça daha çabuk. Şu anki kutuplarla bu süre <Canli id="tau" />.
+
+Bütün kutupları solda olan sistem **kararlıdır**: cevap bir değere oturur. Bir kutup bile sağa geçerse zarf açılır, cevap kaçar; sistem **kararsızdır**. Haritada düşey eksen bir uçurumun kenarıdır.
+
+Kutbun düşey yeri ωd'dir: salınımın açısal frekansı. Kutup düz yukarı çıktıkça cevap daha sık salınır, ama zarfın daralma hızı değişmez. Şu anki periyot <Canli id="period" />.
+
+Sıfırın ne yaptığını haritada dene.

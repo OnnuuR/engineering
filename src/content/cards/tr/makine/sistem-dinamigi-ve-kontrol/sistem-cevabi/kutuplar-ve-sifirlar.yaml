@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Sınır düşey eksendir: bütün kutuplar solundaysa salınım söner, biri bile sağındaysa büyür."
+  - id: s2
+    kind: scaling
+    text: "Sol yarıda, kutbun düşey eksene uzaklığı iki katına çıkarsa zarf iki kat çabuk daralır."
+  - id: s3
+    kind: magnitude
+    text: "Kutuplar −1 ± j3 iken zarf 1 s'de %37'sine iner, salınımın periyodu 2,1 s'dir."
+flashcards:
+  - id: f1
+    front: Kutup ve sıfır, transfer fonksiyonunun neresinden okunur?
+    back: "Kutup paydayı, sıfır payı sıfır yapan s değeridir."
+  - id: f2
+    front: Kutuplar −2 ± j5 rad/s. Cevap söner mi? Zarfın zaman sabiti ve salınımın açısal frekansı kaçtır?
+    back: "Söner. Zaman sabiti 1/2 = 0,5 s, açısal frekans 5 rad/s."
+  - id: f3
+    front: Sağ yarıdaki sıfır basamak cevabına ne yapar, neyi değiştirmez?
+    back: "Eğriyi önce ters yöne yollar. Kararlılığı ve son değeri değiştirmez."
+  - id: f4
+    front: Kutup düz yukarı taşınırsa cevapta ne değişir, ne aynı kalır?
+    back: "Salınım sıklaşır; zarfın daralma hızı aynı kalır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir robot kolunun kutupları −4 ± j3, bir vincinki −1 ± j9 rad/s. İkisi de durunca hangisinin
+      sallanması daha çabuk biter?
+    options:
+      - { id: a, label: "Robotunki: düşey eksenden uzak" }
+      - { id: b, label: "Vincinki: merkezden daha uzak" }
+      - { id: c, label: "Aynı anda: ikisi de sol yarıda" }
+    correct: a
+    misconception: pole-far-from-origin-settles-sooner
+    explanation: "Zarfı düşey eksene uzaklık daraltır: robotta 4, vinçte 1 rad/s. Vinci merkezden uzaklaştıran düşey yeri yalnızca sık sallandığını söyler."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir makinenin yayı sertleştiriliyor: kutupları −2 ± j5'ten −2 ± j15'e çıkıyor. Salınımın zarfı yarıya eskisine göre
+      ne zaman iner?
+    options:
+      - { id: a, label: "Üç kat geç" }
+      - { id: b, label: "Üç kat erken" }
+      - { id: c, label: "Aynı sürede" }
+    correct: c
+    misconception: higher-pole-dies-later
+    explanation: "Zarf e^(−2t) idi, yine e^(−2t): iki durumda da 0,35 s'de yarıya iner. O sürede yalnızca üç kat çok salınır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Üç sistemin kutupları ve sıfırı veriliyor. Hangisi kararsızdır?
+    options:
+      - { id: a, label: "× −0,1 ± j3 ve ○ +5" }
+      - { id: b, label: "× +0,2 ± j1 ve ○ −4" }
+      - { id: c, label: "× −2 ± j8 ve ○ +1" }
+    correct: b
+    misconception: every-right-half-mark-is-unstable
+    explanation: "Kararlılığı yalnızca ×'ler söyler: sağ yarıda ×'i olan tek sistem budur. ○'nın hangi yanda olduğu buna karışmaz."
+selfExplainPrompt: Kutbun yatay ve düşey yeri cevapta neden ayrı işler görür? Kendi kelimelerinle yaz.

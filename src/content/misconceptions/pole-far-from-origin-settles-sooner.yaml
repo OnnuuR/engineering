@@ -1,0 +1,8 @@
+title: Merkezden uzak kutup daha çabuk söner
+claim: >-
+  Kutup merkezden ne kadar uzaksa sistem o kadar hızlıdır; salınımı da o kadar çabuk söner.
+whyWrong: >-
+  Merkeze uzaklık (ωₙ), yatay ve düşey uzaklığı birlikte sayar. Zarfı yalnızca yatay olanı daraltır.
+correct: >-
+  Düşey eksene uzaklığa bak. −1 ± j4, merkeze −2 ± j2'den uzaktır, ama zarfının zaman sabiti onun iki katıdır: 0,50 s'ye
+  karşı 1,00 s.
