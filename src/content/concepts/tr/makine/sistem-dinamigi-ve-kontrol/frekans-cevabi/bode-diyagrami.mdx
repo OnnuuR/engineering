@@ -1,0 +1,237 @@
+---
+canonical_id: me.control.frequency-response.bode-plot
+short_id: Bd6qLw3n
+title: "Bode Diyagramı"
+seo_title: "Bode Diyagramı: Desibel, Köşe Frekansı ve Faz"
+description: >-
+  Bode diyagramı nasıl okunur? Duvardan geçen dalgayla genlik eğrisi, desibel, köşe frekansı ve faz: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Komşu müziği açınca duvarın bu yanına en çok bas gelir; tizler neredeyse duyulmaz. Aynı duvar hangi sesi ne kadar
+  kısar?
+topic: makine/sistem-dinamigi-ve-kontrol/frekans-cevabi
+tier: A
+level: 2
+requires:
+  - me.control.response.first-order-time-constant
+
+predict:
+  prompt: >-
+    Duvara gelen sesin genliğini değiştirmeden frekansını 10 rad/s'den 100 rad/s'ye çıkarıyorsun. Bode diyagramındaki
+    eğri −20 dB'den −40 dB'ye iniyor. Duvarın arkasına geçen sesin genliğine ne olur?
+  options:
+    - id: yari
+      label: Yarısına iner
+      misconception: db-is-a-plain-number
+      feedback: >-
+        −40, sayı olarak −20'nin iki katıdır; ama dB bir logaritmadır. Her 20 dB'lik inişte genlik onda birine iner.
+    - id: onda
+      label: Onda birine iner
+      correct: true
+      feedback: >-
+        Her 20 dB'lik inişte genlik onda birine iner: çıkış, girişin onda birinden yüzde birine düştü.
+    - id: yirmide
+      label: Yirmide birine iner
+      feedback: >-
+        20 dB, yirmi kat demek değildir; dB bir logaritmadır. Her 20 dB'lik inişte genlik onda birine iner.
+
+sim:
+  component: bode
+  # İki frekans da log₁₀ ile yazılır: −1, 0, 1 ve 2; 0,1, 1, 10 ve 100 rad/s'dir. Öğrenci hep frekansı okur.
+  defaults: { logOmega: 1, logCorner: 0, walls: bir }
+  primary: [logOmega, logCorner, walls]
+  secondary: []
+  # Gösteri yalnızca frekansı on katına çıkarır: top bir basamak iner, çıkış çubuğu onda birine kısalır.
+  demo: { param: logOmega, to: 2, durationMs: 4000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: ilk ikisinde ω 5 rad/s'nin altında ve eğri −20 dB'nin üstünde, üçüncüsünde ω tam 10 rad/s'dir.
+    - id: kosede
+      label: Tam köşede
+      description: "ω = ωₖ = 1 rad/s, bir duvar: −3,0 dB, genlik oranı 0,71, faz −45°."
+      values: { logOmega: 0, logCorner: 0, walls: bir }
+    - id: duzlukte
+      label: Düzlükte
+      description: "ω = 0,1 rad/s, ωₖ = 1 rad/s, bir duvar: 0,0 dB, genlik oranı 1,00, faz −6°."
+      values: { logOmega: -1, logCorner: 0, walls: bir }
+    - id: iki-duvar
+      label: İki duvarla yokuşta
+      description: "ω = 10 rad/s, ωₖ = 1 rad/s, iki duvar: −40,1 dB, genlik oranı 0,0099, faz −169°."
+      values: { logOmega: 1, logCorner: 0, walls: iki }
+  challenges:
+    - id: duzlugu-uzat
+      goal: "ω en az 5 rad/s iken eğri en çok 3 dB insin."
+      short: "ω ≥ 5 ve eğri ≥ −3 dB"
+      hint: "Eğri köşe frekansına kadar neredeyse düzdür. ω'yı 5 ile 10 rad/s arasına getir, sonra köşeyi ona yetiştir."
+      # Tablo dB'yi bir ondalıkla yazar: tam köşede −3,01 dB'dir ve "−3,0 dB" okunur.
+      conditions:
+        - { quantity: omega, op: gte, value: 5 }
+        - { quantity: drop, op: lt, value: 3.05 }
+      success: >-
+        Duvar inceldi, τ kısaldı, köşe sağa kaydı: düzlük bu frekansa uzandı.
+      unlocks: algilayici
+    - id: ikinci-duvar
+      goal: "ω 10 rad/s'nin altındayken eğriyi en az 20 dB indir."
+      short: "ω < 10 ve eğri ≤ −20 dB"
+      hint: "Tek duvarla en alçak köşede bile kaç dB'ye inebildiğine bak. Sonra duvar sayısını değiştir."
+      conditions:
+        - { quantity: omega, op: lt, value: 10 }
+        - { quantity: drop, op: gte, value: 19.95 }
+      success: >-
+        Tek duvar bu frekanslarda −20 dB'ye varamıyordu. İki duvarın dB'leri toplandı, genlik oranları çarpıldı.
+      unlocks: komsu
+
+formulas:
+  - id: desibel
+    label: Desibel
+    latex: "M_\\text{dB} = 20\\log_{10} M, \\qquad M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}}"
+    note: "M genlik oranıdır; doğrusal ve kararlı sistemin kalıcı rejiminde geçerlidir."
+  - id: genlik
+    label: Tek duvarın genlik oranı
+    latex: "M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}}, \\qquad \\omega_k = \\frac{1}{\\tau}"
+    note: "ω girişin açısal frekansı, τ zaman sabitidir. Birinci mertebe her sistemde geçerlidir."
+  - id: faz
+    label: Faz
+    latex: "\\varphi = -\\arctan\\frac{\\omega}{\\omega_k}"
+    note: "Faz eğrisi 0°'den başlar, köşede −45°'den geçer, −90°'ye yaklaşır. Rezonans sayfası aynı gecikmeyi artı işaretle yazar."
+    depth: true
+  - id: koseli
+    label: Köşeli yaklaşık çizim (asimptotlar)
+    latex: "M_\\text{dB} \\approx \\begin{cases} 0 & \\omega \\le \\omega_k \\\\ -20\\log_{10}(\\omega/\\omega_k) & \\omega > \\omega_k \\end{cases}"
+    note: "En büyük hatası köşededir: gerçek eğri tek duvarda 3,0 dB, iki duvarda 6,0 dB aşağıdadır."
+    depth: true
+  - id: art-arda
+    label: Art arda bağlı sistemler
+    latex: "M = M_1 M_2 \\;\\Rightarrow\\; M_\\text{dB} = M_{1,\\text{dB}} + M_{2,\\text{dB}}"
+    note: "İkinci sistem birincinin çıkışını değiştirmiyorsa geçerlidir. Fazlar da toplanır."
+    depth: true
+
+assumptions:
+  - "Duvar doğrusaldır: girişin genliği iki katına çıkınca çıkışınki de iki katına çıkar"
+  - "Duvar yalnızca kütlesiyle direnir: bükülmez, rezonansa girmez; ses ona dik gelir"
+  - "Kalıcı rejim: geçici cevap sönmüştür"
+  - "Çok yavaş dalga olduğu gibi geçer (kazanç 1)"
+  - "Art arda iki duvar aynıdır ve birbirini etkilemez: ikincinin girişi, birincinin çıkışıdır"
+
+derivation:
+  - title: Duvarın hareketi
+    latex: "m''\\dot{v} = (2u - y) - y, \\qquad y = \\rho c\\,v"
+    text: "u duvara gelen, y arkasına geçen ses basıncı, v duvarın hızıdır. m″ metrekare başına kütle, ρc havanın yoğunluğu ile ses hızının çarpımıdır. Öndeki basınç, gelen ile yansıyan dalganın toplamı olan 2u − y'dir."
+  - title: Zaman sabiti
+    latex: "\\tau\\dot{y} + y = u, \\qquad \\tau = \\frac{m''}{2\\rho c}"
+    text: "v yerine y/(ρc) yazılır. Suya daldırılan termometrenin denklemi de budur; ağır duvarın zaman sabiti uzundur."
+  - title: Dik üçgen
+    latex: "A^2 = (MA)^2 + (\\omega\\tau MA)^2"
+    text: "u = A sin ωt ise kalıcı rejimde y = MA sin(ωt + φ) olur. τẏ'nin genliği ωτMA'dır ve y'den çeyrek tur öndedir. Aralarında çeyrek tur olan iki sinüs toplanınca genlikleri Pisagor'la birleşir."
+  - title: Genlik oranı ve faz
+    latex: "M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}}, \\qquad \\tan\\varphi = -\\frac{\\omega}{\\omega_k}"
+    latexNarrow: "\\begin{aligned} M &= \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\tan\\varphi &= -\\frac{\\omega}{\\omega_k} \\end{aligned}"
+    text: "ωₖ = 1/τ'dur. Toplam, yani giriş, y'nin önündedir; çıkış geride kaldığı için φ eksidir."
+  - title: Yokuş
+    latex: "\\omega \\gg \\omega_k: \\quad M \\approx \\frac{\\omega_k}{\\omega} \\;\\Rightarrow\\; M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k}"
+    latexNarrow: "\\begin{aligned} \\omega \\gg \\omega_k: \\quad M &\\approx \\frac{\\omega_k}{\\omega} \\\\ M_\\text{dB} &\\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}"
+    text: "Köşenin çok üstünde frekans on katına çıkınca genlik onda birine, eğri 20 dB aşağı iner."
+
+breaks:
+  - condition: İki duvar birbirine yakınsa
+    why: >-
+      Aradaki hava yay gibi davranır ve duvarları birbirine bağlar. dB'ler artık toplanmaz; bir frekansta rezonans doğar
+      ve ses orada daha kolay geçer.
+  - condition: Sistemin rezonansı varsa
+    why: >-
+      Sönüm oranı 0,71'in altındaki ikinci mertebe sistemde eğri köşeye gelmeden 0 dB'nin üstüne çıkar. Köşeli çizim bu
+      tepeyi göstermez.
+  - condition: Çıkış sinüs olmaktan çıkarsa
+    why: >-
+      Sonuna kadar açılan hoparlör dalganın tepelerini kırpar ve çıkışta, girişte olmayan frekanslar belirir. Sistem artık
+      doğrusal değildir; tek bir genlik oranı ve faz yazılamaz.
+
+applications:
+  # HAKEM: Duvarın yalnızca kütlesiyle direndiği bağıntı (kütle yasası, dik gelen ses) ve onu bozanlar (çakışma, yan
+  # yollar) bir gürültü denetimi kaynağıyla karşılaştırılmalı.
+  - id: komsu
+    title: Komşunun bası
+    verdict: partial
+    description: >-
+      Ağır duvarın köşesi duyulan seslerin çok altındadır: bas da tiz de yokuştadır, tiz daha aşağıda. Model yalnızca bu
+      kısmı anlatır. Gerçek duvarın bükülmesi ve rezonansları, kapı aralığından ve tavandan dolaşan ses yokuşu bozar.
+  - id: algilayici
+    title: Dalgalanan suda termometre
+    verdict: genuine
+    preset: kosede
+    see: me.control.response.first-order-time-constant
+    description: >-
+      Zaman sabiti 5 s olan termometrenin köşe frekansı 0,2 rad/s'dir. Suyun sıcaklığı bu frekansta dalgalanırsa gösterge
+      dalganın 0,71'ini 45° geriden gösterir; daha hızlı dalgalanma göstergede gittikçe silinir.
+  - id: uzaklik
+    title: Hoparlörden uzaklaşmak
+    verdict: misattributed
+    description: >-
+      Açık havada uzaklık iki katına çıkınca ses 6 dB azalır. Birim dB'dir, ama bu bir frekans cevabı değildir: ses
+      yayıldığı için bas da tiz de aynı kadar zayıflar, ortada köşe yoktur. Bode diyagramının yatay ekseni uzaklık değil
+      frekanstır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - corner-cuts-everything
+  - negative-db-means-inverted
+  - db-is-a-plain-number
+
+worked:
+  title: "Çözümlü örnek: komşunun bası ve tizi"
+  intro: >-
+    Komşuyla arandaki duvarın her metrekaresi 200 kg'dır (m″ = 200 kg/m²). Havada ρc = 413 Pa·s/m. Yalnızca kütlesiyle
+    direnen duvarın köşe frekansı 2ρc/m″'dir.
+  steps:
+    - title: Köşe frekansı
+      latex: "\\omega_k = \\frac{2\\rho c}{m''}"
+      text: "2 × 413 Pa·s/m ÷ 200 kg/m² = 4,13 rad/s. Bu 0,66 Hz'dir; kulağın duyduğu sesler 20 Hz'ten başlar, hepsi köşenin üstündedir."
+    - title: Bas
+      latex: "M \\approx \\frac{\\omega_k}{\\omega}"
+      text: "100 Hz'te ω = 2π × 100 = 628 rad/s, köşenin 628/4,13 = 152 katıdır. M ≈ 1/152 = 0,0066."
+    - title: Desibel
+      text: "20 log₁₀(1/152) = −43,6 dB."
+    - title: Tiz
+      text: "1000 Hz bir dekat daha yüksektir: eğri 20 dB daha iner, −63,6 dB. İki ses duvara aynı genlikle gelse de tizin arkadaki genliği basınkinin onda biridir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Zaman sabiti 0,25 s olan bir duvara açısal frekansı 40 rad/s olan bir ses geliyor. Köşe frekansını, genlik oranını ve
+      eğrinin 0 dB'nin kaç dB altında olduğunu bul.
+    # 0,6 → 4 rad/s; 1,6 → 40 rad/s
+    given: { logOmega: 1.6, logCorner: 0.6, walls: bir }
+    fields:
+      - id: kose
+        label: Köşe frekansı
+        unit: "rad/s"
+        quantity: corner
+        hint: "ωₖ = 1/τ"
+      - id: oran
+        label: Genlik oranı M
+        quantity: ratio
+        hint: "Önce ω/ωₖ oranını bul, sonra tek duvarın genlik oranı formülüne koy."
+      - id: inis
+        label: "Eğri 0 dB'nin kaç dB altında?"
+        unit: "dB"
+        quantity: drop
+        hint: "20 log₁₀ M'yi hesapla ve eksi işaretini at."
+
+# HAKEM: Kaynak yazılırken açılamadı ve okunmadı; dersin öbür sayfalarındaki kitabın yalnızca adı verildi. Frekans cevabı
+# bölümüyle karşılaştırılmalı.
+# HAKEM: "köşe frekansı" (kırılma frekansı, kesim frekansı), "genlik oranı" (kazanç), "faz" (faz açısı), "dekat" (onluk),
+# "köşeli çizim" (asimptotik çizim) ve "kalıcı rejim" (sürekli hal) adları bir Türkçe kontrol kitabıyla doğrulanmalı.
+# HAKEM: ρc = 413 Pa·s/m yaklaşık 20 °C'deki havadır; 200 kg/m² varsayılan yuvarlak bir duvar kütlesidir.
+sources:
+  - title: "Ogata, K. Modern Control Engineering."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Duvara tek frekanslı, genliği sabit bir ses gelsin. Geçici cevap sönünce arkada **aynı frekansta** bir dalga kalır; buna **kalıcı rejim** denir. Değişen yalnızca genlik ve gecikmedir. Doğrusal ve kararlı her sistem sinüse böyle cevap verir.
+
+Bu iki değişimin frekansa göre çizimi **frekans cevabıdır**; **Bode diyagramı** onu logaritmik eksende verir. Yatayda eşit aralık eşit kattır: on kat frekans bir **dekattır**.
+
+Genlik eğrisi **genlik oranını** (çıkış / giriş) **desibelle** (dB) yazar. 0 dB aynı genliktir; eksi değer yön değil, daha küçük bir çıkış bildirir. Gecikmeyi **faz** (φ) söyler: eksi faz, çıkış geride demektir.
+
+Tek duvar birinci mertebe bir sistemdir. Eğrisi **köşe frekansına** (ωₖ = 1/τ) kadar neredeyse düzdür; köşenin çok üstünde her dekatta 20 dB iner. Duvar kalınlaştıkça τ uzar, köşe sola kayar; şu an τ = <Canli id="tau" />. Art arda iki duvarda dB'ler toplanır, yokuş iki kat dikleşir.

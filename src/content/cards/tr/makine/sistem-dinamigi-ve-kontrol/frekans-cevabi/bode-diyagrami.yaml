@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Doğrusal ve kararlı sistem kalıcı rejimde sinüsün frekansını değiştirmez; yalnızca genliğini ve fazını değiştirir."
+  - id: s2
+    kind: magnitude
+    text: "Köşede (ωₖ = 1/τ) birinci mertebe sistemin genlik eğrisi 3 dB aşağıdadır, çıkışı 45° geridedir."
+  - id: s3
+    kind: scaling
+    text: "Köşenin çok üstünde eğri her dekatta 20 dB iner; art arda iki aynı sistemde 40 dB."
+flashcards:
+  - id: f1
+    front: −6 dB, −20 dB ve −40 dB hangi genlik oranlarıdır?
+    back: "Yaklaşık 1/2, tam 1/10 ve tam 1/100."
+  - id: f2
+    front: Köşenin çok üstünde frekans bir dekat artarsa birinci mertebe sistemin eğrisine ve çıkışına ne olur?
+    back: "Eğri 20 dB iner, çıkışın genliği onda birine düşer."
+  - id: f3
+    front: Birinci mertebe sistemin köşe frekansı kaçtır? Orada genlik oranı ve faz nedir?
+    back: "ωₖ = 1/τ. Genlik oranı 0,71 (−3 dB), faz −45°'dir."
+  - id: f4
+    front: Art arda bağlı, birbirini etkilemeyen iki sistemin genlik oranı ve dB değeri nasıl bulunur?
+    back: "Genlik oranları çarpılır, dB'ler toplanır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Aynı girişe bağlı iki süzgeçten birinin genlik eğrisi −20 dB'de, öbürününki −60 dB'de. Birincinin çıkış genliği
+      ikincininkinin kaç katıdır?
+    options:
+      - { id: a, label: "3 katı" }
+      - { id: b, label: "40 katı" }
+      - { id: c, label: "100 katı" }
+    correct: c
+    misconception: db-is-a-plain-number
+    explanation: "Aralarında 40 dB, yani iki basamak var; her biri genliği onda birine indirir: 10 × 10 = 100."
+  - id: q2
+    type: choice
+    prompt: >-
+      Köşe frekansı 0,5 rad/s olan birinci mertebe bir basınç ölçer, genliği 30 kPa olan 5 rad/s'lik bir dalgalanmayı
+      ölçüyor. Göstergedeki dalganın genliği yaklaşık kaç olur?
+    options:
+      - { id: a, label: "3 kPa" }
+      - { id: b, label: "0 kPa" }
+      - { id: c, label: "30 kPa" }
+    correct: a
+    misconception: corner-cuts-everything
+    explanation: "Frekans köşenin bir dekat üstündedir: eğri −20 dB'de, genlik onda birdedir. Köşe dalgayı kesmez, yokuşu başlatır."
+  - id: q3
+    type: choice
+    prompt: >-
+      İki dirençli bir gerilim bölücü her frekansta −20 dB ve 0° faz veriyor. Girişine sinüs verilince çıkışı nasıl olur?
+    options:
+      - { id: a, label: "Onda bir genlikte, girişe zıt" }
+      - { id: b, label: "Onda bir genlikte, girişle birlikte" }
+      - { id: c, label: "Aynı genlikte, girişe zıt" }
+    correct: b
+    misconception: negative-db-means-inverted
+    explanation: "Eksi dB yön değil küçüklük bildirir: −20 dB onda birdir. Yönü faz söyler: 0° iken ikisi birlikte yükselir, birlikte alçalır."
+selfExplainPrompt: Komşudan neden en çok bas duyulur? Köşeyi ve yokuşu kullanarak yaz.

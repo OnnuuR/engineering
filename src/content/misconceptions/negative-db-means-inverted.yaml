@@ -1,0 +1,9 @@
+title: Eksi dB, çıkışın ters yönde olduğunu gösterir
+claim: >-
+  Genlik −20 dB ise giriş yukarıyken çıkış aşağıdadır; eksi işaret bunu söyler.
+whyWrong: >-
+  Eksi işaret logaritmadan gelir: 1'den küçük her oranın logaritması eksidir. Genlik oranının kendisi hiçbir zaman eksi
+  olmaz.
+correct: >-
+  Eksi dB'yi "daha küçük" diye oku. Çıkışın ne kadar geride kaldığını faz söyler; ters yönde olması için fazın 180°
+  olması gerekir.

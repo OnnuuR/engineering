@@ -1,0 +1,8 @@
+title: Köşe frekansının üstündeki dalga hiç geçmez
+claim: >-
+  Köşe frekansı bir kapı gibidir: altındaki dalgayı geçirir, üstündekini keser.
+whyWrong: >-
+  Köşede kapanan bir şey yoktur. Birinci mertebe sistemin eğrisi orada yalnızca 3 dB aşağıdadır; sonra da birden düşmez,
+  her dekatta 20 dB iner.
+correct: >-
+  Köşenin üstünde çıkışı sıfır sayma, eğriden oku: frekans arttıkça genlik küçülür, ama sıfır olmaz.

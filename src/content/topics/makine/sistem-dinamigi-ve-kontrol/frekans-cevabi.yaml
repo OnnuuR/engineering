@@ -1,0 +1,11 @@
+canonical_id: me.control.frequency-response
+course: makine/sistem-dinamigi-ve-kontrol
+title: Frekans Cevabı
+title_en: Frequency Response
+summary: Girişi sinüs olan sistemin her frekansta ne kadar küçültüp ne kadar geciktirdiği; desibel, köşe frekansı ve Bode diyagramı.
+order: 2
+concepts:
+  - canonical_id: me.control.frequency-response.bode-plot
+    title: Bode Diyagramı
+    title_en: Bode Plot
+    tier: A
