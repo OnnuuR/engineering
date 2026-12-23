@@ -46,7 +46,7 @@ export const GRUBLER: ConceptFixture = {
       name: 'eksi sayımda',
       async reach(page) {
         await slider(page, GRUBLER).fill('3');
-        await expect(page.getByRole('checkbox', { name: 'Kolları eşit ve paralel yap' })).not.toBeChecked();
+        await page.getByRole('checkbox', { name: 'Ara çubuk tak' }).check();
         await expect(page.locator('.readout tbody td').nth(4)).toHaveText('−1');
       },
     },
