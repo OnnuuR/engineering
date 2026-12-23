@@ -37,8 +37,8 @@ predict:
       label: "Yaklaşık 4300 N"
       correct: true
       feedback: >-
-        İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve aynı katsayıyla
-        çarpar: 4338 N, bir at kadar.
+        İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve aynı çarpanla
+        büyütür: 4338 N, bir at kadar.
 
 sim:
   component: capstan
@@ -121,12 +121,11 @@ derivation:
     latex: "\\int_{T_1}^{T_2} \\frac{dT}{T} = \\mu\\beta \\quad\\Rightarrow\\quad \\ln\\frac{T_2}{T_1} = \\mu\\beta"
     latexNarrow: "\\begin{gathered} \\int_{T_1}^{T_2} \\frac{dT}{T} = \\mu\\beta \\\\ \\ln\\frac{T_2}{T_1} = \\mu\\beta \\end{gathered}"
     text: >-
-      Eşit açılar çekmenin kendisine değil logaritmasına eşit pay ekler. Çekme bu yüzden her turda aynı katsayıyla
-      çarpılır.
+      Eşit açılar çekmenin kendisine değil logaritmasına eşit pay ekler. Çekme bu yüzden her turda aynı çarpanla büyür.
   - title: Çap nereye gitti?
     latex: "\\frac{2T}{D} \\cdot \\frac{D}{2}\\,d\\beta = T\\,d\\beta"
     text: >-
-      İlk çarpan halatın birim boya uyguladığı baskı, ikincisi dilimin boyudur. Kalın babada baskı azalır, boy uzar;
+      2T/D halatın birim boya uyguladığı baskı, (D/2)·dβ dilimin boyudur. Kalın babada baskı azalır, boy uzar;
       çarpımda D kalmaz.
 
 breaks:
@@ -230,8 +229,8 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler. Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi büyütür. Bu yüzden halat kaymak üzereyken eşit açılar çekmeyi aynı **katsayıyla çarpar**. Halatın babayı sardığı açı, **sarım açısı** β, şu an <Canli id="beta" />. Kasnağa sarılan kayış da böyle tutunur.
+Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler. Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi büyütür. Bu yüzden halat kaymak üzereyken eşit açılar çekmeyi aynı **çarpanla büyütür**. Halatın babayı sardığı açı, **sarım açısı** β, şu an <Canli id="beta" />. Kasnağa sarılan kayış da böyle tutunur.
 
-Katsayıda çap yoktur. Aynı turda kalın babaya halat daha uzun değer (şu an <Canli id="contact" />), ama birim boya daha az bastırır; ikisi birbirini götürür. Formül **kaymanın eşiğini**, yani tutabileceğin en büyük yükü verir. Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.
+Çarpanda çap yoktur. Aynı turda kalın babaya halat daha uzun değer (şu an <Canli id="contact" />), ama birim boya daha az bastırır; ikisi birbirini götürür. Formül **kaymanın eşiğini**, yani tutabileceğin en büyük yükü verir. Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.
 
 **Kama** ve **vida** da aynı yarışla çalışır: yük onları geri kaydırmak ister, sürtünme tutar. Eğim açısı **sürtünme açısından** φ (tan φ = μ) küçükse yük kaydıramaz; buna **kendinden kilitlenme** denir. Vida, silindire sarılmış bir eğik düzlemdir.

@@ -2,7 +2,7 @@ sticky:
   - id: s1
     kind: scaling
     # Eşittir işareti satır sonunda kalmasın: iki yanında bölünemez boşluk (\u00A0) var.
-    text: "Kaymanın eşiğinde T₂\u00A0=\u00A0T₁·e^(μβ): eşit sarım açıları çekmeyi aynı katsayıyla çarpar."
+    text: "Kaymanın eşiğinde T₂\u00A0=\u00A0T₁·e^(μβ): eşit sarım açıları çekmeyi aynı çarpanla büyütür."
   - id: s2
     kind: limit
     text: "Bu oranı yalnızca μ ve sarım açısı belirler, çap değil. Halat duruyorsa oran bundan küçük de olabilir."

@@ -48,7 +48,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const again = "659 N'dan başlar ve onu yeniden yaklaşık 6,6 katına çıkarır: 4338 N.";
     expect(adds).toBe(`İkinci tur yalnızca 100 N daha eklemez. İlk turun ulaştığı ${again}`);
     expect(doubles).toBe(`Turlar eşit parçalar eklemez. İkinci tur, ilk turun ulaştığı ${again}`);
-    expect(multiplies).toBe("İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve aynı katsayıyla çarpar: 4338 N, bir at kadar.");
+    expect(multiplies).toBe("İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve aynı çarpanla büyütür: 4338 N, bir at kadar.");
     expect([thingOf(before.mass!).id, thingOf(after.mass!).id]).toEqual(['insan', 'at']);
   });
 
@@ -105,7 +105,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const every = (test: (state: CapstanParams, q: Record<string, number>) => boolean): Check => () => grid.every((state) => test(state, solve(state)));
     /** Aynı sarımda çap değişince */
     const acrossDiameters = (test: (thin: Record<string, number>, thick: Record<string, number>) => boolean): Check => every((state, q) => state.d === 20 || test(solve({ ...state, d: 20 }), q));
-    // Eşit açılar eşit katsayı: her tam ve yarım tur, nereden başlarsa başlasın aynı çarpanı verir.
+    // Eşit açılar, eşit çarpan: eklenen her yarım tur, nereden başlarsa başlasın çekmeyi aynı sayıyla çarpar.
     const equalAngles = every((state, q) => state.turns < 1 || near(q.load! / 100 / ratio(state.mu, state.turns - 0.5), ratio(state.mu, 0.5)));
     const formula = every((state, q) => near(q.load!, 100 * ratio(state.mu, state.turns)) && q.hand === 100);
     const noDiameter = acrossDiameters((thin, thick) => thin.load === thick.load && thin.ratio === thick.ratio);
@@ -142,14 +142,14 @@ describe('Sürtünme: kayış, kama, vida', () => {
       ['Turlar eşit parçalar eklemez.', every((state, q) => state.turns < 1.5 || q.load! - 100 * ratio(state.mu, state.turns - 1) > 1.5 * 100 * (ratio(state.mu, state.turns - 1) - ratio(state.mu, state.turns - 1.5)))],
       ["İkinci tur, ilk turun ulaştığı 659 N'dan başlar ve onu yeniden yaklaşık 6,6 katına çıkarır: 4338 N.", gate],
       ["İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı.", gate],
-      ['İkinci tur oradan başlar ve aynı katsayıyla çarpar: 4338 N, bir at kadar.', () => gate() && thingOf(solve(demoEnd).mass!).id === 'at'],
+      ['İkinci tur oradan başlar ve aynı çarpanla büyütür: 4338 N, bir at kadar.', () => gate() && thingOf(solve(demoEnd).mass!).id === 'at'],
       // "Ne oluyor?"
       ['Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler.', every((state, q) => near(((2 * q.load!) / (state.d / 100)) * (state.d / 200), q.load!))],
       ['Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi büyütür.', equalAngles],
-      ['Bu yüzden halat kaymak üzereyken eşit açılar çekmeyi aynı katsayıyla çarpar.', equalAngles],
+      ['Bu yüzden halat kaymak üzereyken eşit açılar çekmeyi aynı çarpanla büyütür.', equalAngles],
       ['Halatın babayı sardığı açı, sarım açısı β, şu an .', every((state, q) => near(q.beta!, 2 * Math.PI * state.turns))],
       ['Kasnağa sarılan kayış da böyle tutunur.', sabit],
-      ['Katsayıda çap yoktur.', noDiameter],
+      ['Çarpanda çap yoktur.', noDiameter],
       ['Aynı turda kalın babaya halat daha uzun değer (şu an ), ama birim boya daha az bastırır; ikisi birbirini götürür.', () => thinWraps() && noDiameter() && every((state, q) => near(q.contact!, (q.beta! * state.d) / 200))()],
       ['Formül kaymanın eşiğini, yani tutabileceğin en büyük yükü verir.', () => formula() && onlyAsNeeded()],
       ['Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.', onlyAsNeeded],
@@ -160,7 +160,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
       ['T₂ büyük, T₁ küçük çekme; μ sürtünme katsayısı; β radyandır, bir tur 2π.', every((state, q) => q.load! > q.hand! && near(q.beta!, 2 * Math.PI * state.turns))],
       ['Halat duruyorsa oran en çok bu kadardır.', () => formula() && onlyAsNeeded()],
       // "Akılda kalsın"
-      ['Kaymanın eşiğinde T₂ = T₁·e^(μβ): eşit sarım açıları çekmeyi aynı katsayıyla çarpar.', () => formula() && equalAngles()],
+      ['Kaymanın eşiğinde T₂ = T₁·e^(μβ): eşit sarım açıları çekmeyi aynı çarpanla büyütür.', () => formula() && equalAngles()],
       ['Bu oranı yalnızca μ ve sarım açısı belirler, çap değil.', noDiameter],
       ['Halat duruyorsa oran bundan küçük de olabilir.', onlyAsNeeded],
       ['Eğim açısı sürtünme açısından küçükse kama ve vida yükün altında geri kaymaz: kendinden kilitlenir.', locks],
@@ -281,8 +281,8 @@ describe('Sürtünme: kayış, kama, vida', () => {
     expect((2 * 700 * Math.sin(slice / 2)) / (700 * slice)).toBeCloseTo(1, 6);
     expect(Math.log(solve({ turns: 3, mu: 0.4 }).ratio!)).toBeCloseTo(0.4 * 6 * Math.PI, 9);
     expect(squash(derivation[1]!.text)).toContain('Artış, oradaki çekmeyle orantılıdır.');
-    expect(squash(derivation[2]!.text)).toContain('Eşit açılar çekmenin kendisine değil logaritmasına eşit pay ekler.');
-    expect(squash(derivation[3]!.text)).toContain('Kalın babada baskı azalır, boy uzar; çarpımda D kalmaz.');
+    expect(squash(derivation[2]!.text)).toBe('Eşit açılar çekmenin kendisine değil logaritmasına eşit pay ekler. Çekme bu yüzden her turda aynı çarpanla büyür.');
+    expect(squash(derivation[3]!.text)).toBe('2T/D halatın birim boya uyguladığı baskı, (D/2)·dβ dilimin boyudur. Kalın babada baskı azalır, boy uzar; çarpımda D kalmaz.');
   });
 
   /** Kare dişte kuvvet dengesi: yükü yukarı iten (sign +1) ya da indiren (−1) yatay kuvvet çarpı yarıçap */
@@ -331,7 +331,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     expect(faded.fields.map((field) => squash(field.hint))).toEqual(['Bir tur 2π radyandır.', "Önce μβ çarpımını bul; oran, e'nin bu kuvvetidir. Çap bu hesapta geçiyor mu?"]);
   });
 
-  it('gerçek dünya kartları ve sınırlar elle hesapla aynıdır; sayfadaki her sayının kaynağı vardır', () => {
+  it('gerçek dünya kartları ve sınırlar elle hesapla aynıdır; sayfadaki her sayının kaynağı vardır; "katsayı" yalnızca μ için yazılır', () => {
     const card = (id: string) => squash(concept.data.applications.find((entry) => entry.id === id)!.description);
     // Kayış: yarım tur, μ = 0,3; gergin kol 1000 N.
     const slack = Math.ceil(1000 / ratio(0.3, 0.5));
@@ -420,6 +420,9 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const seen = texts.flatMap(({ at, text }) => [...squash(text).matchAll(/\d+(?:,\d+)?/gu)].map((match) => ({ at, number: match[0] })));
     expect(seen.filter(({ number }) => !known.has(number)).map(({ at, number }) => `${at}: ${number}`)).toEqual([]);
     expect([...known.keys()].filter((number) => !seen.some((entry) => entry.number === number))).toEqual([]);
+
+    // e^(μβ)'nın adı metinde de tablodaki gibi "çarpan"dır; "katsayı" sürtünme katsayısından başka bir şeyi anmaz.
+    expect(texts.filter(({ text }) => /(?<!sürtünme )katsayı/iu.test(squash(text))).map(({ at }) => at)).toEqual([]);
   });
 
   it('yanılgı kartlarının yön sözcükleri modelden çıkar', () => {
