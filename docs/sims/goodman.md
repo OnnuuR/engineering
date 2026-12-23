@@ -7,7 +7,7 @@ Var olan simülasyonların hiçbirinde zamanla gidip gelen bir gerilme, dayanma 
 ## Kapsam ve model
 
 - Fizik `src/lib/physics/goodman.ts`, tanım `src/lib/sim/goodman.sim.ts`, görünüm `src/components/sims/goodman/`.
-- Yorulma emniyeti: 1/S = σ_a/σ_D + σ_m/σ_ç. Akma emniyeti: S = σ_akma/(σ_m + σ_a). İkisi de ortalama ile genliğin aynı oranda büyüdüğü yükleme içindir; geçerli olan küçüğüdür.
+- Yorulma emniyeti: 1/S_yorulma = σ_a/σ_D + σ_m/σ_ç. Akma emniyeti: S_akma = σ_akma/(σ_m + σ_a). İkisi de ortalama ile genliğin aynı oranda büyüdüğü yükleme içindir; geçerli olan (S) küçüğüdür.
 - Çelik sabittir ve temsilîdir: σ_ç = 600, σ_akma = 400 MPa. σ_D düzeltilmiş dayanma sınırıdır: yüzey, çentik ve boyut etkisi içindedir.
 - Hüküm yazılan iki basamağa bakar (`holds`): 21 525 durumun 47'sinde emniyet 1'in altında olup "1,00" yazılır; o parçaya "yorulur" denmez.
 - Akan parçada yorulma emniyeti yine yazılır, ama geçerli emniyet 1'in altındadır ve uyarı bunu söyler (`validity.doubtfulWhen`).

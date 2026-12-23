@@ -131,11 +131,11 @@ describe('Goodman Diyagramı', () => {
       ["Goodman doğrusu bunu alçalan bir tavan gibi çizer: ortalama sıfırken yüksekliği σ_D'dir, ortalama çekme dayanımına (σ_ç) varınca sıfırdır.", (q, p) => near(q.ceiling, hand(p.mean, 0, p.endurance).ceiling) && at(0, 50, p.endurance).ceiling === p.endurance && at(q.ultimate, 50, p.endurance).ceiling === 0],
       ['Figür ortalamanın üstünde durur, genlik kadar zıplar.', sabit],
       ['Başı tavanı delmiyorsa parça yorulmaz.', (q, p) => p.amplitude > q.ceiling + 1e-9 || !q.fatigues],
-      ['Yük büyürse ortalama ile genlik aynı oranda büyür: figürün başı, köşeden çıkan ışın boyunca uzaklaşır.', (q, p) => near(at(2 * p.mean, 2 * p.amplitude, p.endurance).fatigueSafety, q.fatigueSafety / 2)],
-      ['Emniyet katsayısı (S), yük kaç katına çıkınca başın tavana değeceğini söyler.', ray],
+      ['Yük büyürse ortalama ile genlik aynı oranda büyür: figürün başı ışın boyunca köşeden uzaklaşır.', (q, p) => near(at(2 * p.mean, 2 * p.amplitude, p.endurance).fatigueSafety, q.fatigueSafety / 2)],
+      ['Yorulma emniyeti (S_yorulma), yük kaç katına çıkınca başın tavana değeceğini söyler.', ray],
       ['Tavan yalnızca yorulmayı denetler.', onlyFatigue],
-      ['En büyük gerilme, σ_m + σ_a (şu an {peak}), akma dayanımını (σ_akma) aşarsa parça ilk çevrimde akar: çizimdeki akma duvarı budur.', (q, p) => q.peak === p.mean + p.amplitude && q.yields === q.peak > q.yield],
-      ['Işın önce hangisine çarparsa geçerli emniyet odur.', smaller],
+      ['En büyük gerilme, σ_m + σ_a (şu an {peak}), akma dayanımını (σ_akma) aşarsa parça ilk çevrimde akar: akma duvarı budur.', (q, p) => q.peak === p.mean + p.amplitude && q.yields === q.peak > q.yield],
+      ['Işın önce hangisine çarparsa geçerli emniyet katsayısı (S) odur.', smaller],
       ['Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir.', (_, p) => p.mean >= 0],
       ["σ_D, σ_ç'den küçük olduğu için genlik, aynı büyüklükteki ortalamadan ağır basar.", (q, p) => p.endurance < q.ultimate],
       ['Yorulma bir çatı katıdır: ortalama gerilme arttıkça tavan alçalır, aynı salınım sığmaz olur.', once(() => grid.filter((_, i) => i % 97 === 0).every((p) => at(599, p.amplitude, p.endurance).fatigues))],
@@ -243,9 +243,16 @@ describe('Goodman Diyagramı', () => {
     expect(concept.data.derivation.map(({ title, latex }) => [title, latex])).toEqual([
       ['Tavanın iki ucu', '\\frac{\\sigma_a}{\\sigma_D} + \\frac{\\sigma_m}{\\sigma_{\\text{ç}}} = 1'],
       ['Tavanın yüksekliği', '\\sigma_a = \\sigma_D\\left(1 - \\frac{\\sigma_m}{\\sigma_{\\text{ç}}}\\right)'],
-      ['Yük S katına çıkarsa', 'S\\,\\frac{\\sigma_a}{\\sigma_D} + S\\,\\frac{\\sigma_m}{\\sigma_{\\text{ç}}} = 1'],
-      ['Akma duvarı', 'S\\,(\\sigma_m + \\sigma_a) = \\sigma_{\\text{akma}}'],
+      ['Yükün bütünü büyürse', 'S_{\\text{yorulma}}\\,\\frac{\\sigma_a}{\\sigma_D} + S_{\\text{yorulma}}\\,\\frac{\\sigma_m}{\\sigma_{\\text{ç}}} = 1'],
+      ['Akma duvarı', 'S_{\\text{akma}}\\,(\\sigma_m + \\sigma_a) = \\sigma_{\\text{akma}}'],
     ]);
+    expect(concept.data.derivation.slice(2).map(({ text }) => squash(text))).toEqual([
+      "Yükün bütünü S_yorulma katına çıkınca ortalama da genlik de aynı oranda büyür ve baş tavana değer. İki yanı S_yorulma'ya böl.",
+      'En büyük gerilme, ortalama ile genliğin toplamıdır. S_akma katına çıkıp akma dayanımına varınca parça akar.',
+    ]);
+    // Yalın S sayfanın her yerinde geçerli, yani küçük emniyettir: kısa görev satırı, çözümlü örneğin kararı, gövdedeki tanım.
+    const all = JSON.stringify([concept.data, concept.cards, concept.body]);
+    expect([...all.matchAll(/(?<![\p{L}_])S(?![\p{L}_])/gu)].map(({ index }) => all.slice(index - 9, index + 1))).toEqual(['σ_a≥130; S', 'ınkidir: S', 'ayısı** (S']);
     // Gerber parabolü iki uçta doğruyla buluşur, arada üstündedir: doğru güvenli taraftadır.
     const gerber = (mean: number, endurance: number) => endurance * (1 - (mean / 600) ** 2);
     for (const endurance of values('endurance')) {
@@ -302,8 +309,8 @@ describe('Goodman Diyagramı', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['Goodman doğrusu hangi iki noktayı birleştirir?', 'Ortalama sıfırken dayanma sınırını (σ_D), genlik sıfırken çekme dayanımını (σ_ç).'],
       ['En büyük ve en küçük gerilmeden ortalama ile genlik nasıl bulunur?', 'Ortalama, toplamlarının yarısıdır; genlik, farklarının yarısıdır.'],
-      ["Goodman'a göre yorulma emniyeti nasıl hesaplanır?", '1/S = σ_a/σ_D + σ_m/σ_ç. Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir.'],
-      ['Yorulma emniyeti yetiyorsa parça güvenli midir?', 'Hemen değil: akma da denetlenir, S = σ_akma/(σ_m + σ_a). İki emniyetten küçük olanı geçerlidir.'],
+      ["Goodman'a göre yorulma emniyeti nasıl hesaplanır?", '1/S_yorulma = σ_a/σ_D + σ_m/σ_ç. Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir.'],
+      ['Yorulma emniyeti yetiyorsa parça güvenli midir?', 'Hemen değil: akma da denetlenir, S_akma = σ_akma/(σ_m + σ_a). İki emniyetten küçük olanı geçerlidir.'],
     ]);
     expect([at(0, 50, 170).ceiling, at(600, 50, 170).ceiling]).toEqual([170, 0]);
     const q = at(150, 100);

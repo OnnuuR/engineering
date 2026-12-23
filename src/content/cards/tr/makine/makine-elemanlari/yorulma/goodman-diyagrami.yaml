@@ -17,10 +17,10 @@ flashcards:
     back: "Ortalama, toplamlarının yarısıdır; genlik, farklarının yarısıdır."
   - id: f3
     front: Goodman'a göre yorulma emniyeti nasıl hesaplanır?
-    back: "1/S = σ_a/σ_D + σ_m/σ_ç. Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir."
+    back: "1/S_yorulma = σ_a/σ_D + σ_m/σ_ç. Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir."
   - id: f4
     front: Yorulma emniyeti yetiyorsa parça güvenli midir?
-    back: "Hemen değil: akma da denetlenir, S = σ_akma/(σ_m + σ_a). İki emniyetten küçük olanı geçerlidir."
+    back: "Hemen değil: akma da denetlenir, S_akma = σ_akma/(σ_m + σ_a). İki emniyetten küçük olanı geçerlidir."
 quiz:
   - id: q1
     type: choice

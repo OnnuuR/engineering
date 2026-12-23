@@ -2,8 +2,8 @@
  * Goodman ölçütü: gerilmesi bir ortalamanın çevresinde sabit genlikle gidip gelen çelik parçanın yorulmaya ve akmaya
  * karşı emniyeti. Saf işlevler; bütün gerilmeler MPa.
  *
- * Yorulma: 1/S = σ_a/σ_D + σ_m/σ_ç. Akma: S = σ_akma/(σ_m + σ_a). İki emniyet de yükün bütününün, yani ortalama ile
- * genliğin birlikte kaç kat büyüyebileceğidir. σ_D düzeltilmiş dayanma sınırıdır: yüzey, çentik ve boyut içindedir.
+ * Yorulma: 1/S_yorulma = σ_a/σ_D + σ_m/σ_ç. Akma: S_akma = σ_akma/(σ_m + σ_a). İki emniyet de yükün bütününün, yani
+ * ortalama ile genliğin birlikte kaç kat büyüyebileceğidir. σ_D düzeltilmiş dayanma sınırıdır: yüzey, çentik ve boyut içindedir.
  * Ölçüt çekme yönündeki ortalama içindir (σ_m ≥ 0).
  */
 interface Steel {
