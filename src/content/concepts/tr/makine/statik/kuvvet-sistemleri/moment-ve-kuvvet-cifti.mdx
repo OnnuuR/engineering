@@ -96,6 +96,8 @@ formulas:
     depth: true
     note: "Kuvveti çizgisine dik yönde x kadar ötelersen, döndürme etkisi aynı kalsın diye bu momentte bir çift eklersin."
 
+# HAKEM: tek cıvatanın dönmeyi önlemesi sıkma kuvvetinin sürtünmesine dayanır; bu basitleştirme bir makine elemanları
+# kaynağıyla karşılaştırılmalı.
 assumptions:
   - Levha rijittir ve ağırlıksızdır
   - Kuvvetler levhanın düzleminde ve düşeydir; ikisi de 50 N
@@ -138,8 +140,9 @@ applications:
     verdict: genuine
     preset: tek-kuvvet
     description: >-
-      İki elin karşılıklı ve eşit iterse mile yalnızca moment gider. Tek elle aynı momenti verebilirsin, ama mil o
-      elin kuvvetini de yana doğru karşılar. Gerçekte iki elin kuvveti tam eşit olmaz: mile küçük bir kuvvet kalır.
+      İki elin direksiyona eşit ve zıt yönde kuvvet uygularsa mile yalnızca moment gider. Tek elle aynı momenti
+      verebilirsin, ama mil o elin kuvvetini de yana doğru karşılar. Gerçekte iki elin kuvveti tam eşit olmaz: mile
+      küçük bir kuvvet kalır.
   - id: bijon
     title: Dört kollu bijon anahtarı
     verdict: genuine
