@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { compile } from 'svelte/compiler';
 import { describe, expect, it } from 'vitest';
 import { cssRules, pageCss, type CssRule } from './support/css';
 import { DIST, distFile, distUrls, ROOT } from './support/dist';
@@ -50,30 +51,44 @@ describe('simülasyon görünümlerinin stili', () => {
   const styled = readdirSync(SIMS, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.svelte') && /^<style/m.test(readFileSync(path.join(SIMS, file), 'utf8')))
     .map((file) => file.split(path.sep).join('/'));
+  /**
+   * Bileşenin stilinin kapsam sınıfı. Derleyici onu dosyanın köke göreli yolundan üretir; burada aynı yolla
+   * yeniden üretilir. Üretim bir gün ayrışırsa sınıf hiçbir parçada bulunmaz ve aşağıdaki test düşer.
+   */
+  const scopeOf = (file: string): string => {
+    const filename = path.join(SIMS, file);
+    const { js } = compile(readFileSync(filename, 'utf8'), { filename, rootDir: ROOT, css: 'injected' });
+    const scope = /\bhash: ['"](svelte-[a-z0-9]+)['"]/.exec(js.code)?.[1];
+    if (!scope) throw new Error(`${file}: kapsam sınıfı bulunamadı`);
+    return scope;
+  };
   /** JavaScript parçasının kendi taşıdığı stillerin kapsam sınıfları. */
   const injected = (source: string): string[] => [...source.matchAll(/hash:[`'"](svelte-[a-z0-9]+)[`'"],code:/g)].map((match) => match[1]!);
   const chunks = readdirSync(path.join(DIST, '_astro')).filter((file) => file.endsWith('.js'));
 
-  it('görünümün kendi parçasındadır; hiçbir sayfa, kullandığı görünümünkini bile, taşımaz', () => {
+  it('görünümün ve ortak parçalarının stili JavaScript parçasındadır; hiçbir sayfa, kullandığını bile, taşımaz', () => {
     // Ayrı CSS olarak çıkan görünüm stili bütün kavram sayfalarına yazılır (astro.config.ts, `simStyles`):
     // her yeni görünüm öbür sayfaların HTML'ini büyütür ve değiştirir.
-    const views = styled.filter((file) => file.endsWith('View.svelte'));
-    expect(views.length).toBeGreaterThan(0);
-    for (const file of views) {
-      const name = path.posix.basename(file, '.svelte');
-      const own = chunks.filter((chunk) => chunk.startsWith(`${name}.`));
-      expect(own, file).toHaveLength(1);
-      expect(injected(distFile(`_astro/${own[0]}`)), `${file}: stil parçada değil`).not.toEqual([]);
+    const scopes = new Map(styled.map((file) => [scopeOf(file), file]));
+    expect(scopes.size).toBe(styled.length);
+    expect(styled.filter((file) => file.endsWith('View.svelte'))).not.toEqual([]);
+    expect(styled.filter((file) => !file.endsWith('View.svelte'))).not.toEqual([]);
+
+    const carried = new Map(chunks.map((chunk) => [chunk, injected(distFile(`_astro/${chunk}`))]));
+    for (const [scope, file] of scopes) {
+      const carriers = chunks.filter((chunk) => carried.get(chunk)!.includes(scope));
+      expect(carriers, `${file}: stil tek bir parçada değil`).toHaveLength(1);
+      // Ortak parçanın stili, kullananların paylaştığı parçada durur; adı derleyicinin seçimidir.
+      if (file.endsWith('View.svelte')) expect(carriers[0], file).toMatch(new RegExp(`^${path.posix.basename(file, '.svelte')}\\.`));
     }
 
-    const scopes = new Set(chunks.flatMap((chunk) => injected(distFile(`_astro/${chunk}`))));
     const classes = new Set(
       styled.flatMap((file) => [...readFileSync(path.join(SIMS, file), 'utf8').matchAll(/^\s*\.(swatch--[\w-]+)/gm)].map((match) => match[1]!)),
     );
     expect(classes.size).toBeGreaterThan(0);
     for (const url of distUrls()) {
       const css = pageCss(url);
-      expect([...new Set(css.match(/svelte-[a-z0-9]+/g))].filter((scope) => scopes.has(scope)), url).toEqual([]);
+      expect([...new Set(css.match(/svelte-[a-z0-9]+/g))].flatMap((scope) => scopes.get(scope) ?? []), url).toEqual([]);
       expect([...new Set(css.match(/swatch--[\w-]+/g))].filter((name) => classes.has(name)), url).toEqual([]);
     }
   });

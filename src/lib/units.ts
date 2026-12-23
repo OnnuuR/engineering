@@ -4,8 +4,9 @@
  * örnek listesine bir satırdır.
  *
  * Her yazım kendi satırındadır (kPa ile MPa, m² ile m³ ayrı) ve satırlar karakter koduna göre sıralıdır
- * (büyük harfler önce, ° en sonda): ayrı dallarda eklenen birimler ayrı yerlere düşer, birleşirken
- * çakışmaz. Sıra eşleşmeyi etkilemez; birim testi sırayı ve yinelenmeyi denetler.
+ * (büyük harfler önce, ° en sonda): ayrı dallarda eklenen birimler çoğunlukla ayrı yerlere düşer ve
+ * birleşirken çakışmaz; bitişik satırlara düşenler yine çakışır. Sıra eşleşmeyi etkilemez; birim testi
+ * sırayı ve yinelenmeyi denetler.
  */
 export const UNITS: readonly string[] = [
   'GPa',
