@@ -1,0 +1,11 @@
+canonical_id: me.heat-transfer.boiling-condensation
+course: makine/isi-transferi
+title: Kaynama ve Yoğuşma
+title_en: Boiling and Condensation
+summary: Faz değiştirerek ısı geçişi. Kaynama biçimleri, kritik ısı akısı ve ısıtılan yüzeyin sınırları.
+order: 2
+concepts:
+  - canonical_id: me.heat-transfer.boiling-condensation.boiling-curve
+    title: Kaynama Eğrisi
+    title_en: Boiling Curve
+    tier: A

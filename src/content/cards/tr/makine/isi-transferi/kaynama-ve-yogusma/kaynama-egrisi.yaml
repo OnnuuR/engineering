@@ -1,0 +1,56 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Kaynamada ısı akısı önce tepeye çıkar, sonra düşer: buhar, suyu yüzeyden uzaklaştırır."
+  - id: s2
+    kind: magnitude
+    text: "Açık kaptaki suda kritik ısı akısı 1 MW/m² mertebesindedir; yüzey o anda 120 °C dolayındadır."
+  - id: s3
+    kind: limit
+    text: "Gücü sen ayarlıyorsan tepeyi aşma: yüzey film koluna sıçrar ve gücü kısmak onu geri getirmeyebilir."
+flashcards:
+  - id: f1
+    front: Sıcaklık fazlası (ΔTe) nedir?
+    back: "Isıtılan yüzeyin sıcaklığı ile suyun doyma sıcaklığı arasındaki fark."
+  - id: f2
+    front: Leidenfrost noktasında ne olur?
+    back: "Yüzeyi kesintisiz bir buhar filmi kaplar; ısı akısı film kolundaki en düşük değerindedir."
+  - id: f3
+    front: Güç kontrollü bir ısıtıcıda kritik ısı akısı aşılırsa ne olur?
+    back: "Çalışma noktası aynı akıda film koluna sıçrar, yüzey sıcaklığı fırlar (yanma). Dönmek için akı en düşük değerin altına inmelidir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      600 °C'deki bakır parça kaynayan suya daldırılıyor. Soğurken suya geçen akı nasıl değişir?
+    options:
+      - { id: a, label: "Parça soğuyana dek sürekli azalır" }
+      - { id: b, label: "Azalır, tepe yapar, yine azalır" }
+      - { id: c, label: "Hep aynı kalır" }
+    correct: b
+    misconception: hotter-surface-boils-faster
+    explanation: "Parça eğriyi sağdan sola geçer: film kolunda akı 19 kW/m²'ye kadar azalır, film çökünce 1261 kW/m²'lik tepeye çıkar, sonra çekirdekli kolda söner."
+  - id: q2
+    type: choice
+    prompt: >-
+      Açık bir tencerede su kaynıyor. Tabandan geçen akıyı 20 kW/m²'den 60 kW/m²'ye çıkarıyorsun. Ne olur?
+    options:
+      - { id: a, label: "Su aynı kalır, taban ısınır" }
+      - { id: b, label: "İkisi de biraz ısınır" }
+      - { id: c, label: "Su ısınır, taban aynı kalır" }
+    correct: a
+    misconception: boiling-water-gets-hotter
+    explanation: "Taban 105 °C'den 108 °C'ye çıkar, su yerinde kalır. Üç kat ısı, üç kat buhar demektir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Isıtıcı 900 kW/m² ile çekirdekli kaynatırken akı kritik değeri aşıyor, sonra 900 kW/m²'ye
+      iniyor. Yüzey şimdi nasıldır?
+    options:
+      - { id: a, label: "Eski sıcaklığında, kabarcıklar altında" }
+      - { id: b, label: "Eskisinden çok sıcak, film altında" }
+      - { id: c, label: "Eskisinden soğuk, film altında" }
+    correct: b
+    misconception: cut-power-restores-boiling
+    explanation: "Aynı akı çekirdekli kolda 119 °C, film kolunda yaklaşık 1700 °C'lik yüzey ister. Film bir kez kurulduktan sonra 19 kW/m²'nin altına inilmeden çökmez."
+selfExplainPrompt: Yüzeyi daha çok ısıtmak neden bazen suya geçen ısıyı azaltır? Kendi kelimelerinle yaz.

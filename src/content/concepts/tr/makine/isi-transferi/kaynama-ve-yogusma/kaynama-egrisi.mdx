@@ -1,0 +1,234 @@
+---
+canonical_id: me.heat-transfer.boiling-condensation.boiling-curve
+short_id: Kb5nL8vz
+title: "Kaynama Eğrisi"
+seo_title: "Kaynama Eğrisi: Kritik Isı Akısı ve Leidenfrost Etkisi"
+description: >-
+  Çekirdekli kaynama, kritik ısı akısı, Leidenfrost noktası ve yanma. Etkileşimli kaynama eğrisinde noktanın
+  film koluna sıçradığını gör; çözümlü örnek ve quiz.
+hook: >-
+  Isıtılan bir metalin üstünde su bazen fokur fokur kaynar, bazen neredeyse sessizdir. Metal ısındıkça suya geçen
+  ısı nasıl değişir?
+topic: makine/isi-transferi/kaynama-ve-yogusma
+tier: A
+level: 2
+requires:
+  - me.heat-transfer.steady-conduction.thermal-resistance
+
+# HAKEM: damlanın ömrü ile havuz kaynamasının eğrisi aynı şey değildir; kapı ikisinin ortak nedenine (yüzeye değen su
+# ile buhar üstünde duran su) dayanır. 150 °C ve 300 °C'nin bir tavadaki damla deneyiyle desteklenmesi istenir.
+predict:
+  prompt: >-
+    Aynı büyüklükte iki su damlası, biri 150 °C'deki, öbürü 300 °C'deki bir tavaya düşüyor. Hangisi daha çabuk
+    buharlaşıp biter?
+  options:
+    - id: sicak
+      label: 300 °C'deki
+      misconception: hotter-surface-boils-faster
+      feedback: >-
+        Bu kadar sıcak yüzeyde damlanın altında bir buhar örtüsü oluşur ve damlayı yüzeyden ayırır. Su havuzunda ısı
+        akısı 150 °C'de 76 kW/m², 300 °C'de 43 kW/m²'dir.
+    - id: ilik
+      label: 150 °C'deki
+      correct: true
+      feedback: >-
+        Daha sıcak yüzeyde damlanın altında bir buhar örtüsü oluşur ve damlayı yüzeyden ayırır. Su havuzunda ısı
+        akısı 150 °C'de 76 kW/m², 300 °C'de 43 kW/m²'dir.
+    - id: ayni
+      label: İkisi aynı anda biter
+      feedback: >-
+        Sıcaklık farkı değil, suyun yüzeye değip değmediği belirler. Su havuzunda ısı akısı 150 °C'de
+        76 kW/m², 300 °C'de 43 kW/m²'dir.
+
+# HAKEM: terimler bir Türkçe ısı geçişi ders kitabıyla doğrulanmalı: "sıcaklık fazlası" (öbür adı: aşırı sıcaklık),
+# "çekirdekli kaynama" (kabarcıklı kaynama), "kritik ısı akısı" (maksimum ısı akısı), "yanma" (burnout), "film kolu".
+# HAKEM: C_sf = 0,013 (su-bakır), Zuber katsayıları 0,149 ve 0,09, Berenson katsayısı 0,425, ışınım payı 3/4 ve yayma
+# oranı 0,8 bir ders kitabıyla karşılaştırılmalı; film kolunun gizli ısı düzeltmesi (0,5·c_p·ΔT_e) kaynaktan kaynağa değişir.
+sim:
+  component: boiling
+  defaults: { mode: sicaklik, dt: 50, q: 100, film: false }
+  primary: [mode, dt, q]
+  secondary: []
+  # Gösteri kapının iki yüzeyini gezer: 150 °C'den 300 °C'ye. Akı dibe iner, sonra biraz artar.
+  demo: { param: dt, to: 200, durationMs: 3500 }
+  presets:
+    # Hiçbiri görev tamamlamaz: ilk ikisinde akı küçük, üçüncüde 300 kW/m²'nin üstündedir.
+    - id: tekil
+      label: Tek tek kabarcıklar
+      description: "Yüzey 105 °C iken ısı akısı 17 kW/m²."
+      values: { mode: sicaklik, dt: 5, q: 100, film: false }
+    - id: dip
+      label: En düşük akı
+      description: "Yüzey 178 °C iken ısı akısı 19 kW/m²."
+      values: { mode: sicaklik, dt: 78, q: 100, film: false }
+    - id: yanma
+      label: Yanma
+      description: "Isıtıcı 1300 kW/m² verirken yüzey film kolundadır: bakırı eritecek kadar sıcak."
+      values: { mode: guc, dt: 50, q: 1300, film: true }
+  challenges:
+    - id: tepe
+      goal: "Yüzeyin sıcaklığını ayarla: ısı akısı en az 500 kW/m² olsun."
+      short: "q ≥ 500 kW/m²"
+      hint: "Eğrinin tepesine bak. Oraya varmak için yüzeyi ısıtman mı gerekir, soğutman mı?"
+      conditions:
+        - { quantity: mode, op: is, value: sicaklik }
+        - { quantity: flux, op: gte, value: 499.5 }
+      success: >-
+        Yüzey 130 °C'nin altında, akı ise 300 °C'deki yüzeyinkinin on katından fazla.
+      unlocks: su-verme
+    - id: histerezis
+      goal: "Isıtıcının gücünü ayarla: akı en çok 300 kW/m² iken yüzey 500 °C'den sıcak olsun."
+      short: "q ≤ 300 kW/m², Ty > 500 °C"
+      hint: "Gücü yavaşça artırmak yetmez. Önce tepeyi aş, sonra gücü kıs."
+      # Tablo sıcaklığı tam sayıyla yazar: "500 °C" yazan durum tamamlamaz.
+      conditions:
+        - { quantity: mode, op: is, value: guc }
+        - { quantity: flux, op: lte, value: 300 }
+        - { quantity: surface, op: gte, value: 500.5 }
+      success: >-
+        Tepe aşılmadan önce bu akı yüzeyi 115 °C'nin altında tutuyordu. Şimdi aynı akı başka bir kolda geçiyor.
+      unlocks: yakit
+
+formulas:
+  - id: cekirdekli
+    label: Çekirdekli kaynamada ısı akısı
+    latex: "q \\approx 140\\,(T_y - T_d)^3"
+    note: "1 atm'de su ve bakır yüzey için, yalnızca çekirdekli kaynamada geçerlidir. Ty yüzeyin, Td suyun doyma sıcaklığıdır; q W/m² çıkar."
+  - id: rohsenow
+    label: "Rohsenow bağıntısı"
+    latex: "q = \\mu_s h_{sb} \\sqrt{\\frac{g(\\rho_s-\\rho_b)}{\\sigma}} \\left(\\frac{c_p\\,\\Delta T_e}{C\\,h_{sb}\\,Pr}\\right)^{3}"
+    note: "Alt simge s sıvı, b buhardır. μ ağdalılık, hsb buharlaşma ısısı, σ yüzey gerilimi, cp sıvının özgül ısısı, Pr sıvının Prandtl sayısıdır. C yüzeye ve sıvıya bağlıdır; burada 0,013."
+    depth: true
+  - id: kritik
+    label: "Kritik ısı akısı"
+    latex: "q_k = 0{,}149\\,h_{sb}\\,\\rho_b \\left[\\frac{\\sigma g(\\rho_s-\\rho_b)}{\\rho_b^2}\\right]^{1/4}"
+    note: "Zuber bağıntısı, büyük ve yatay yüzey için. Yüzeyin malzemesi formülde yoktur."
+    depth: true
+  - id: en-dusuk
+    label: "En düşük akı"
+    latex: "q_m = 0{,}09\\,h_{sb}\\,\\rho_b \\left[\\frac{\\sigma g(\\rho_s-\\rho_b)}{(\\rho_s+\\rho_b)^2}\\right]^{1/4}"
+    note: "Leidenfrost noktasındaki akı, yine Zuber bağıntısıyla."
+    depth: true
+
+assumptions:
+  - "Saf su, 1 atm; suyun tamamı doyma sıcaklığında ve yüzeyin üstünde durgun (havuz kaynaması)"
+  - Büyük, yatay, temiz bir bakır yüzey
+  - "Film kolu Berenson bağıntısı ve yayma oranı 0,8 olan ışınımdır; yüksek sıcaklıklarda kaba bir hesaptır"
+  - "Geçiş bölümü hesap değildir: tepeyi ve en düşük akıyı birleştiren çizgidir"
+  - Kabarcıkların ve filmin çizimdeki boyu ölçekli değildir
+
+derivation:
+  - title: Isıyı buhar taşır
+    latex: "q = \\rho_b\\,h_{sb}\\,v_b"
+    text: "Kaynamada yüzeyden geçen ısı suyu buharlaştırır. vb, yüzeyin bir metrekaresinden bir saniyede kalkan buharın hacmidir, yani buharın ortalama hızıdır."
+  - title: Buharın hızının bir sınırı vardır
+    latex: "v_\\text{sınır} \\sim \\left[\\frac{\\sigma g(\\rho_s-\\rho_b)}{\\rho_b^2}\\right]^{1/4}"
+    text: "Buhar sütunlarla yükselir, su aralarından iner. Buhar hızlanınca sütunların yüzeyi kararsızlaşır ve inen suyu keser."
+  - title: Tepe
+    latex: "q_k = 0{,}149\\,\\rho_b\\,h_{sb}\\,v_\\text{sınır}"
+    text: "Sınır hız akıda yerine konur. Katsayıyı kararsızlığın ayrıntılı çözümü ve deney verir."
+  - title: Su için sayı
+    text: "ρb = 0,598 kg/m³, hsb = 2257 kJ/kg, σ = 0,0589 N/m ve ρs = 958 kg/m³ ile sınır hız 6,3 m/s, kritik ısı akısı yaklaşık 1260 kW/m² çıkar."
+
+breaks:
+  - condition: Yüzeyin üstünden akan su
+    why: "Akış buharı süpürür: kritik ısı akısı yükselir ve suyun debisine, sıcaklığına ve buhar oranına bağlı olur."
+  - condition: "Doyma sıcaklığından soğuk su"
+    why: Kabarcıklar yükselirken yoğuşur; tepe yükselir.
+  - condition: Başka bir basınç
+    why: "Doyma sıcaklığı ve buharın yoğunluğu değişir. Düdüklü tencerede su 100 °C'nin üstünde kaynar."
+  - condition: "Pürüzlü, kirli ya da ince yüzey"
+    why: Rohsenow katsayısı değişir; ince telde kritik ısı akısının katsayısı da başkadır.
+
+# HAKEM: dört kartın hükmü ve "yakıt zarfı" örneğinin anlatımı bir ısı geçişi kaynağıyla doğrulanmalı.
+applications:
+  - id: damla
+    title: Tavada kayan su damlası
+    verdict: genuine
+    preset: dip
+    description: >-
+      Yeterince sıcak tavada damla yayılmaz, kayar ve uzun süre yaşar: altındaki buhar onu taşır. Buna Leidenfrost
+      etkisi denir. Damlanın kaymaya başladığı sıcaklık yüzeyin pürüzüne ve temizliğine bağlıdır; simülasyondaki
+      değer pürüzsüz, geniş bir yüzey içindir.
+  - id: su-verme
+    title: Çeliğe su verme
+    verdict: partial
+    description: >-
+      Kızgın parça suya daldırılınca önce buhar filmi içinde yavaş soğur, film çökünce hızla. Suyu karıştırmak
+      filmi erken bozar. Sıra kaynama eğrisinden okunur; parçanın içindeki sıcaklık farkını ve soğuk suyu bu model
+      hesaplamaz.
+  - id: yakit
+    title: Nükleer yakıt çubuğu
+    verdict: partial
+    preset: yanma
+    description: >-
+      Yakıtta üretilen gücü su almak zorundadır: akı sabittir, sıcaklık değil. Kritik ısı akısı aşılırsa çubuğun
+      zarfı aşırı ısınır, bu yüzden güç ona pay bırakarak sınırlanır. Reaktörde su akar ve basınçlıdır; sayılar
+      buradakinden farklıdır.
+  - id: kor
+    title: Kor üstünde yalınayak yürümek
+    verdict: misattributed
+    description: >-
+      Çoğu kez terin buhar örtüsüyle açıklanır. Asıl neden daha basittir: kor hem az ısı depolar hem de kötü iletir,
+      ayağın değdiği süre de kısadır. Aynı sıcaklıktaki metalde yürünmez.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - boiling-water-gets-hotter
+  - cut-power-restores-boiling
+  - hotter-surface-boils-faster
+
+worked:
+  title: "Çözümlü örnek: ısıtıcı ne kadar zorlanıyor?"
+  intro: "Bakır kaplı düz bir ısıtıcının gücü 1,5 kW, suya değen alanı 50 cm². Su 1 atm'de kaynıyor, kaynama çekirdekli."
+  steps:
+    - title: Isı akısı
+      latex: "q = \\frac{1{,}5\\ \\text{kW}}{0{,}0050\\ \\text{m}^2} = 300\\ \\text{kW/m}^2"
+      text: "50 cm², 0,0050 m²'dir."
+    - title: Yüzey sıcaklığı
+      latex: "\\Delta T_e = \\sqrt[3]{\\frac{300\\,000}{140}} \\approx 12{,}9\\ ^\\circ\\text{C}"
+      text: "Yüzey yaklaşık 113 °C'dir; su 100 °C'de kalır."
+    - title: Tepeye kalan pay
+      text: "Kritik ısı akısı yaklaşık 1260 kW/m²'dir: 1260/300 = 4,2. Isıtıcı tepenin dörtte birinden azıyla çalışıyor."
+    - title: Film kolunda olsaydı
+      text: "Film kolu 300 kW/m²'yi ancak yüzey yaklaşık 1070 °C iken geçirir. Aynı güçte yüzey neredeyse bakırın erime sıcaklığına (1085 °C) varırdı."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Aynı yüzeye 400 kW/m² veriliyor; kaynama çekirdekli ve su 1 atm'de. Sıcaklık fazlasını ve yüzey sıcaklığını bul.
+    given: { mode: guc, dt: 50, q: 400, film: false }
+    fields:
+      - id: fazla
+        label: Sıcaklık fazlası ΔTe
+        unit: "°C"
+        quantity: excess
+        hint: "Akıyı W/m²'ye çevir, 140'a böl, küp kökünü al."
+      - id: yuzey
+        label: Yüzey sıcaklığı Ty
+        unit: "°C"
+        quantity: surface
+        tolerance: 0.02
+        hint: "Suyun doyma sıcaklığına ekle."
+
+# HAKEM: Rohsenow, Zuber ve Berenson bağıntılarının özgün yayınlarına ağ erişimi olmadığı için ulaşılamadı; kaynak
+# listesine bu yüzden yazılmadı. Doğrulandığında eklenmeli.
+sources:
+  - title: "IAPWS-IF97: su ve buharın özellikleri (PyPI iapws paketi, sürüm 1.5.5)."
+    lang: en
+    note: simülasyondaki su ve buhar özellikleri bu paketle üretildi
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Su, basıncın belirlediği **doyma sıcaklığında** kaynar; açık kapta bu yaklaşık 100 °C'dir. Kaynadığı sürece de orada kalır. Isınan, altındaki yüzeydir: şu an <Canli id="surface" />. Yüzeyin doyma sıcaklığını aşan kısmına **sıcaklık fazlası** (ΔTe) denir.
+
+**Kaynama eğrisi**, yüzeyin bir metrekaresinden geçen gücün, yani **ısı akısının** (q) bu fazlayla nasıl değiştiğini gösterir. Önce **çekirdekli kaynama** gelir: kabarcıklar yüzeyde doğar, ısıyı alıp götürür ve suyu karıştırır. Akı çok hızlı artar.
+
+Artış **kritik ısı akısında** biter: <Canli id="critical" />. Buhar, suyun yüzeye dönmesini engeller; **geçiş kaynamasında** akı düşer. **Leidenfrost noktasında** yüzeyi kesintisiz bir buhar filmi kaplar ve akı en aza iner. Sonrası **film kaynamasıdır**: akı yeniden, ama yavaş artar.
+
+Isıtıcının gücünü ayarlıyorsan akıyı sen seçersin, sıcaklığı yüzey bulur. Tepeden büyük akıyı yalnızca eğrinin film kolu geçirebilir. Nokta oraya sıçrar, yüzey bin dereceden çok ısınır. Buna **yanma** denir.
+
+Gücü biraz kısmak filmi bozmaz. Film, akı en düşük değerin altına inince çöker. Gidişle dönüşün ayrı yollardan olmasına **histerezis** denir.
+
+Geçiş bölümünün güvenilir bir formülü yoktur; kesikli çizgi yalnızca iki ucu birleştirir.

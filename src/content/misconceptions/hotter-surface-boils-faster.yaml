@@ -1,0 +1,9 @@
+title: Yüzey ne kadar sıcaksa ısı o kadar hızlı geçer
+claim: >-
+  Isıyı sıcaklık farkı sürer. Yüzey ısındıkça suya geçen ısı da hep artmalıdır.
+whyWrong: >-
+  Fark büyüdükçe akı, ancak su yüzeye değebildiği sürece hızla artar. Yüzeyde biriken buhar suyu uzaklaştırır; buhar
+  ısıyı sudan çok daha kötü iletir.
+correct: >-
+  Kaynamada akı ile sıcaklık fazlası arasındaki ilişki bir tepe ve bir dip taşır. Akıyı bilmek için farkın yanında
+  kaynama biçimini de bilmek gerekir.

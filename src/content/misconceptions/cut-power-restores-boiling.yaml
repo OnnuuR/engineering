@@ -1,0 +1,9 @@
+title: Gücü biraz kısınca eski noktaya dönülür
+claim: >-
+  Yüzey fazla ısındıysa gücü bir önceki değerine almak yeter; sıcaklık da eski değerine iner.
+whyWrong: >-
+  Aynı akıyı iki farklı sıcaklıkta geçirebilen bir yüzeyin hangisinde duracağını geçmişi belirler. Buhar filmi bir kez
+  kurulunca, daha düşük akıda da kendini sürdürür.
+correct: >-
+  Film ancak akı en düşük değerin altına inince çöker. Isıtıcılar bu yüzden kritik ısı akısının epeyce altında
+  çalıştırılır.
