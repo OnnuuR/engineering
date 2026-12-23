@@ -1,0 +1,213 @@
+---
+canonical_id: me.dynamics.particle-kinematics.curvilinear-components
+short_id: Eh5nTr9y
+# Düz metinde θ üstüne nokta yazılmaz (sistem yazı tiplerinde nokta harfin sağına düşer): türevi ω'dır, formüllerde
+# KaTeX kullanılır. Sayfanın görünen metninde n‑t ve r‑θ bölünmez tireyle (U+2011) yazılır: dar ekranda "n-" ile "t" ayrı satıra düşmesin.
+title: "Eğrisel Hareket: n‑t ve r‑θ Bileşenleri"
+seo_title: "Eğrisel Harekette n-t ve r-θ İvme Bileşenleri"
+description: >-
+  Virajı sabit süratle dönen arabanın ivmesi nereye bakar, radar onu neden r̈'den okuyamaz? Etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Arabanın sürat göstergesi içeriden, yol kıyısındaki radar dışarıdan ölçer; ikisi de doğru söyler. Arabanın
+  ivmesini hangisinden okursun?
+topic: makine/dinamik/nokta-kinematigi
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Araba dümdüz yolda sabit 15 m/s (54 km/h) ile gidiyor; ivmesi sıfır. Yol kıyısındaki radar arabanın uzaklığını (r)
+    ölçüyor. Araba radarın tam önünden geçerken r'nin ikinci türevi r̈ nedir?
+  options:
+    - id: sifir
+      label: Sıfır
+      misconception: r-double-dot-is-radial-acceleration
+      feedback: >-
+        r̈ = 11,25 m/s². Arabanın ivmesi gerçekten sıfır, ama onu izleyen radarın baktığı yön dönüyor; r̈'yi bu
+        dönme verir.
+    - id: eksi
+      label: Eksi
+      feedback: >-
+        r̈ artı: 11,25 m/s². r önce azalır, sonra artar; en küçük olduğu yerde ikinci türevi artıdır.
+    - id: arti
+      label: Artı
+      correct: true
+      feedback: >-
+        r̈ = 11,25 m/s². r önce azalır, sonra artar; en küçük olduğu yerde ikinci türevi artıdır. Arabanın ivmesi
+        hâlâ sıfır.
+
+sim:
+  component: curvilinear
+  # Eksen seçimi (axes) kaydırıcı değildir: düğmelerini çizimin altında görünüm verir, hazır ayar onu hep söyler.
+  defaults: { s: 0, v: 15, at: 0, axes: polar }
+  primary: [s, v, at]
+  # Gösteri arabayı radarın önüne getirir: r̈ 1,01'den 11,25'e çıkar, arabanın ivmesi 0 kalır.
+  demo: { param: s, to: 40, durationMs: 4000 }
+  presets:
+    - id: radar
+      label: Radarın önü
+      description: "Düz yol, sabit sürat: arabanın ivmesi 0,00 m/s², radarın r̈ okuması 11,25 m/s²."
+      values: { s: 40, v: 15, at: 0, axes: polar }
+    - id: viraj
+      label: Virajda sabit sürat
+      description: "Sürat göstergesinde v̇ = 0,00 m/s²; normal ivme 5,63 m/s², ok virajın içine bakar."
+      values: { s: 110, v: 15, at: 0, axes: nt }
+    - id: fren
+      label: Virajda fren
+      description: "Normal ivme 3,60 m/s², toplam 5,38 m/s²: ok içe ve geriye bakar."
+      values: { s: 110, v: 12, at: -4, axes: nt }
+  challenges:
+    # a_t = −3 iken v ≤ 10, a_t = −3,5 iken v ≤ 8,5 tamamlar; −4 ile hiçbir sürat yetmez.
+    - id: fren
+      goal: "Virajda en az 3,00 m/s² ile frenle, ama toplam ivmeyi 4,00 m/s²'nin üstüne çıkarma."
+      short: "v̇ ≤ −3,00; a ≤ 4,00"
+      hint: "Toplam, iki dik parçanın hipotenüsüdür. Fren parçası sabitken öbürünü ne küçültür?"
+      conditions:
+        - { quantity: curve, op: is, value: true }
+        - { quantity: at, op: lte, value: -3 }
+        - { quantity: total, op: lt, value: 4.005 }
+      success: >-
+        Parçalar dik toplanır. Sürati düşürmek normal parçayı (v²/ρ) küçültür, fren parçasına dokunmaz.
+      unlocks: viraj-fren
+    # Kapının tersi: orada r̈ büyük, ivme sıfırdı; burada r̈ sıfıra yakın, ivme büyük.
+    - id: sustur
+      goal: "Toplam ivme en az 5,00 m/s² iken radarın r̈ okumasını −0,50 ile 0,50 m/s² arasına getir."
+      short: "a ≥ 5,00; |r̈| ≤ 0,50"
+      hint: "Virajda sabit süratle r̈ eksidir. Onu gaz mı fren mi yukarı çeker?"
+      conditions:
+        - { quantity: total, op: gte, value: 4.995 }
+        # Tablonun yuvarladığı 0,50 ile aynı sınır.
+        - { quantity: rDotDot, op: lt, value: 0.505 }
+        - { quantity: rDotDot, op: gt, value: -0.505 }
+      success: >-
+        Radar neredeyse sıfır okuyor, araba en az 5 m/s² ivmeleniyor: r̈ ivmenin yerini tutmaz.
+      unlocks: izleme
+
+formulas:
+  - id: nt
+    label: "Yola göre: teğetsel ve normal ivme"
+    latex: "a_t = \\dot v, \\qquad a_n = \\frac{v^2}{\\rho}"
+    note: "Düzlemdeki her yolda geçerlidir. Düz yolda ρ sonsuz, normal ivme sıfırdır."
+  - id: polar
+    label: "Gözlemciye göre: radyal ve enine ivme"
+    latex: "\\begin{gathered} a_r = \\ddot r - r\\,\\dot\\theta^2 \\\\ a_\\theta = r\\,\\ddot\\theta + 2\\,\\dot r\\,\\dot\\theta \\end{gathered}"
+    note: "r, gözlemciden uzaklıktır; θ, onun baktığı yönün açısıdır."
+
+assumptions:
+  - Araba bir noktadır ve düzlemde hareket eder
+  - "Yalnızca kinematik: ivmeyi hangi kuvvetin verdiği ve lastiğin tutup tutmadığı sorulmaz"
+  - "Kaydırıcılar tek bir anı kurar: sürat ve teğetsel ivme o anın değerleridir; konum arabayı yalnızca başka yere koyar"
+  - "Virajın başında normal ivme birden başlar; gerçek yolda bunu yumuşatan bir geçiş eğrisi vardır"
+
+# HAKEM: "enine ivme" (öbür adları "açısal bileşen", "transvers bileşen") ve "radyal ivme" bir Türkçe dinamik kitabıyla doğrulanmalı.
+derivation:
+  - title: Hızı yola göre yaz
+    latex: "\\mathbf{v} = v\\,\\mathbf{e}_t"
+    text: "Kalın harfler vektördür. Teğet birim vektör gidiş yönünde, normal birim vektör virajın içine doğrudur."
+  - title: Hızın iki çarpanı da değişir
+    latex: "\\mathbf{a} = \\dot v\\,\\mathbf{e}_t + v\\,\\dot{\\mathbf{e}}_t, \\qquad \\dot{\\mathbf{e}}_t = \\frac{v}{\\rho}\\,\\mathbf{e}_n"
+    latexNarrow: "\\begin{gathered} \\mathbf{a} = \\dot v\\,\\mathbf{e}_t + v\\,\\dot{\\mathbf{e}}_t \\\\ \\dot{\\mathbf{e}}_t = \\frac{v}{\\rho}\\,\\mathbf{e}_n \\end{gathered}"
+    text: "Araba ds kadar gidince yönü ds/ρ kadar döner; saniyede v/ρ. Birim vektörün boyu değişmez, yalnızca ucu içe kayar."
+  - title: Aynı hızı radara göre yaz
+    latex: "\\mathbf{v} = \\dot r\\,\\mathbf{e}_r + r\\,\\omega\\,\\mathbf{e}_\\theta, \\qquad \\omega = \\dot\\theta"
+    text: "Radyal birim vektör radardan dışa, enine birim vektör θ'nın arttığı yöne bakar. Uzaklık ṙ hızıyla değişir, ışının ucu r·ω hızıyla yana gider."
+  - title: Bu eksenler de döner
+    latex: "\\dot{\\mathbf{e}}_r = \\omega\\,\\mathbf{e}_\\theta, \\qquad \\dot{\\mathbf{e}}_\\theta = -\\omega\\,\\mathbf{e}_r"
+    text: "Bütün fark buradadır: eksenler yerinde dursaydı radyal ivme yalnızca r̈ olurdu."
+  - title: Türevleri topla
+    latex: "\\mathbf{a} = (\\ddot r - r\\,\\omega^2)\\,\\mathbf{e}_r + (r\\,\\dot\\omega + 2\\,\\dot r\\,\\omega)\\,\\mathbf{e}_\\theta"
+    latexNarrow: "\\begin{aligned} \\mathbf{a} &= (\\ddot r - r\\,\\omega^2)\\,\\mathbf{e}_r \\\\ &+ (r\\,\\dot\\omega + 2\\,\\dot r\\,\\omega)\\,\\mathbf{e}_\\theta \\end{aligned}"
+    text: "2·ṙ·ω'nın bir yarısı radyal vektörün dönmesinden, öbür yarısı r değişirken r·ω'nın değişmesinden gelir. Dönen tabladaki Coriolis ivmesi bu terimdir."
+
+breaks:
+  - condition: Yol düzlemden çıkıyor
+    why: "Yokuşlu virajda üçüncü bir eksen gerekir: r‑θ'ya yükseklik z eklenir. n ekseni o zaman yolun o anda kıvrıldığı düzlemin içindedir."
+  - condition: Yolda keskin köşe var
+    why: "Köşede ρ sıfırdır; v²/ρ'nun sonlu kalması için arabanın orada durması gerekir."
+  - condition: Araba gözlemcinin tam üstünden geçiyor
+    why: "r = 0'da θ tanımsızdır ve r‑θ formülleri kullanılmaz. n‑t eksenleri yola bağlı olduğu için orada da geçerlidir."
+
+applications:
+  - id: viraj-fren
+    title: Virajdan önce frenlemek
+    verdict: genuine
+    preset: fren
+    description: >-
+      Virajda içe doğru 3,2 m/s² ivmelenen araba 2,4 m/s² ile de frenlerse toplam ivmesi 4,0 m/s² olur. Düz yolda
+      yapılan frende normal parça yoktur; sürücü bu yüzden virajdan önce yavaşlar. Lastiğin en çok ne kadar ivme
+      verebileceği ise sürtünmenin konusudur.
+  # HAKEM: izleme hesabının sabit hızlı hedefi dik eksenlerde ele alması bir radar izleme kaynağıyla doğrulanmalı.
+  - id: izleme
+    title: Radarla uçak izlemek
+    verdict: genuine
+    preset: radar
+    description: >-
+      Sabit süratle dümdüz uçan uçak radarın yanından geçerken r̈ sıfır değildir. İzleme hesabı bunu manevra
+      sanmamalıdır: bakış yönünün dönmesinden gelen r·ω²'yi çıkarır ya da ölçümü yere bağlı dik eksenlere
+      çevirir.
+  - id: tabla
+    title: Dönen tabladaki blok
+    verdict: genuine
+    see: me.dynamics.relative-motion.coriolis-acceleration
+    description: >-
+      Sabit hızla dönen tablanın oluğunda blok sabit hızla dışa kayarken r'nin ve θ'nın ikinci türevleri sıfırdır.
+      Geriye merkeze doğru r·ω² ile yana doğru 2·ṙ·ω kalır: merkezcil ivme ve Coriolis ivmesi.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - constant-speed-no-acceleration
+  - components-are-separate-accelerations
+  - r-double-dot-is-radial-acceleration
+
+worked:
+  title: "Çözümlü örnek: radarın izlediği tekne"
+  intro: "Kıyıdaki radar bir tekneyi izliyor. O anda r = 100 m, ṙ = 8 m/s, r̈ = 3 m/s². Bakış yönünün açısal hızı ω = 0,2 rad/s, açısal ivmesi α = −0,01 rad/s². Teknenin ivmesi ne kadar?"
+  steps:
+    - title: Radyal ivme
+      latex: "a_r = \\ddot r - r\\,\\omega^2"
+      text: "3 m/s² − 100 m × (0,2 rad/s)² = 3 − 4 = −1 m/s². r̈ artı olduğu hâlde ivme radara doğrudur."
+    - title: Enine ivme
+      latex: "a_\\theta = r\\,\\alpha + 2\\,\\dot r\\,\\omega"
+      text: "100 m × (−0,01 rad/s²) + 2 × 8 m/s × 0,2 rad/s = −1 + 3,2 = 2,2 m/s²"
+    - title: Toplam ivme
+      text: "a = √(1² + 2,2²) = 2,42 m/s²"
+    - title: Aynı oku yola göre böl
+      text: >-
+        Hızın parçaları ṙ = 8 m/s ve r·ω = 20 m/s, sürat 21,5 m/s'dir. Teğetsel ivme, ivmenin hız yönündeki payıdır:
+        (−1 × 8 + 2,2 × 20)/21,5 = 1,67 m/s². Normal ivme √(2,42² − 1,67²) = 1,75 m/s².
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Yarıçapı 40 m olan virajda 14 m/s ile giden araba 3 m/s² ile yavaşlıyor. Normal ivmeyi ve toplam ivmenin
+      büyüklüğünü bul.
+    given: { s: 110, v: 14, at: -3, axes: nt }
+    fields:
+      - id: normal
+        label: Normal ivme
+        unit: "m/s²"
+        quantity: an
+        hint: "v²/ρ: süratin karesini yarıçapa böl."
+      - id: toplam
+        label: Toplam ivme
+        unit: "m/s²"
+        quantity: total
+        hint: "İki parça birbirine diktir: karelerinin toplamının karekökünü al."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Hibbeler,
+# Dynamics, noktasal cismin kinematiği bölümü; MIT OCW 16.07 ders notları L5 (kutupsal eksenler) ve L6 (n-t eksenleri).
+sources:
+  - title: "Dersin genel dinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+İvme, hızın ne kadar çabuk değiştiğidir ve tek bir oktur. Hızın büyüklüğü (**sürat**) ya da yönü değişiyorsa ivme vardır. Oku iki dik parçaya bölmek hesabı kolaylaştırır; parçalar seçtiğin eksenlere bağlıdır, ok bağlı değildir.
+
+**Yola göre (n‑t).** t ekseni gidiş yönüne, n ekseni virajın içine bakar. **Teğetsel ivme** $a_t = \dot v$ sürati değiştirir: gaz ve fren. **Normal ivme** $a_n = v^2/\rho$ yönü değiştirir: direksiyon. $\rho$, yolun o noktadaki **eğrilik yarıçapıdır**. Sürat göstergesi yalnızca teğetsel parçayı görür; sabit süratle dönen araba da ivmelenir.
+
+**Gözlemciye göre (r‑θ).** Radar arabanın uzaklığını (r, şu an <Canli id="r" />) ve yönünü (θ) ölçer. r ekseni radardan dışa, θ ekseni açının arttığı yöne bakar; araba ilerledikçe ikisi de döner ($\omega = \dot\theta$, şu an <Canli id="omega" />). Bu yüzden uzaklığın ikinci türevi $\ddot r$ tek başına **radyal ivme** değildir: ondan $r\,\omega^2$ çıkarılır. Işına dik parçaya **enine ivme** denir.
+
+İki bölme de aynı oku verir: ${a_t^2 + a_n^2} = {a_r^2 + a_\theta^2}$. Yolu biliyorsan n‑t, uzaktan izliyorsan r‑θ kolaydır.

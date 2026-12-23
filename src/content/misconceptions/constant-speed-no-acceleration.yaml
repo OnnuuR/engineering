@@ -1,0 +1,8 @@
+title: Sürat sabitse ivme sıfırdır
+claim: >-
+  Sürat göstergesi hep aynı sayıyı gösteriyorsa araba ivmelenmiyordur.
+whyWrong: >-
+  İvme süratin değil hızın değişmesidir. Hızın yönü de vardır; virajda sürat aynı kalırken yön her an değişir.
+correct: >-
+  İvmenin sıfır olması için sürat de yön de sabit olmalıdır. Sabit süratle dönen arabanın ivmesi v²/ρ
+  büyüklüğündedir ve virajın içine bakar.

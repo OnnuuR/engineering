@@ -1,0 +1,64 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Teğetsel ivme sürati, normal ivme yönü değiştirir; normal ivme hep virajın içine bakar."
+  - id: s2
+    kind: scaling
+    text: "Aynı virajda sürat iki katına çıkarsa normal ivme dört katına çıkar."
+  - id: s3
+    kind: magnitude
+    text: "40 m yarıçaplı virajı 15 m/s (54 km/h) ile dönen araba içe 5,6 m/s² ivmelenir."
+  - id: s4
+    kind: limit
+    text: "Radarın r̈'si tek başına ivme değildir; radyal ivme r̈ − r·ω²'dir."
+flashcards:
+  - id: f1
+    front: Sabit süratle viraj dönen arabanın ivmesi nereye bakar, büyüklüğü nedir?
+    back: "Virajın içine bakar; büyüklüğü v²/ρ'dur (ρ: eğrilik yarıçapı)."
+  - id: f2
+    front: Teğetsel ivme hızın neyini, normal ivme neyini değiştirir?
+    back: "Teğetsel ivme (v̇) büyüklüğünü, yani sürati; normal ivme (v²/ρ) yönünü."
+  - id: f3
+    front: Kutupsal (r‑θ) eksenlerde radyal ve enine ivme nasıl yazılır?
+    back: "Radyal: r̈ − r·ω². Enine: r·α + 2·ṙ·ω. Burada ω bakış yönünün açısal hızı, α açısal ivmesidir."
+  - id: f4
+    front: Aynı ivmenin n‑t ve r‑θ parçaları arasında hangi eşitlik vardır?
+    back: "Karelerinin toplamı aynıdır, çünkü iki takım aynı oku böler."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir tramvay 200 m yarıçaplı virajı sabit 10 m/s ile dönüyor; sürat göstergesi kıpırdamıyor. Tramvayın ivmesi
+      ne kadardır?
+    options:
+      - { id: a, label: "0,5 m/s²" }
+      - { id: b, label: "0 m/s²" }
+      - { id: c, label: "0,05 m/s²" }
+    correct: a
+    misconception: constant-speed-no-acceleration
+    explanation: "Sürat sabit, ama hızın yönü değişiyor: v²/ρ = 10²/200 = 0,5 m/s², virajın içine doğru."
+  - id: q2
+    type: choice
+    prompt: >-
+      Virajda hızlanan arabanın teğetsel ivmesi 3 m/s², normal ivmesi 4 m/s². Aynı anda bir kule arabanın radyal
+      ivmesini sıfır buluyor. Kulenin bulduğu enine ivme ne büyüklüktedir?
+    options:
+      - { id: a, label: "7 m/s²" }
+      - { id: b, label: "5 m/s²" }
+      - { id: c, label: "Bu verilerle bulunamaz" }
+    correct: b
+    misconception: components-are-separate-accelerations
+    explanation: "Kule aynı oku böler. Okun boyu √(3² + 4²) = 5 m/s²; radyal parça sıfırsa hepsi enine parçadır."
+  - id: q3
+    type: choice
+    prompt: >-
+      İpin ucundaki top 2 m yarıçaplı çemberde 3 rad/s ile dönüyor; ipin boyu değişmiyor. Merkeze göre topun
+      radyal ivmesi nedir?
+    options:
+      - { id: a, label: "Sıfır, çünkü r değişmiyor" }
+      - { id: b, label: "Dışa doğru 18 m/s²" }
+      - { id: c, label: "Merkeze doğru 18 m/s²" }
+    correct: c
+    misconception: r-double-dot-is-radial-acceleration
+    explanation: "r̈ sıfırdır, ama ip döner: r̈ − r·ω² = 0 − 2 × 3² = −18 m/s². Eksi, merkeze doğru demektir."
+selfExplainPrompt: Sabit süratle viraj dönen arabanın ivmesi neden sıfır değildir? Kendi kelimelerinle yaz.

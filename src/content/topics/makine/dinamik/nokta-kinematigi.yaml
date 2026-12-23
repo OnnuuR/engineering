@@ -1,0 +1,11 @@
+canonical_id: me.dynamics.particle-kinematics
+course: makine/dinamik
+title: Noktasal Cismin Kinematiği
+title_en: Kinematics of Particles
+summary: "Bir noktanın hızını ve ivmesini yola ya da gözlemciye bağlı eksenlerde yazmak; hareketin nedeni olan kuvvet daha sorulmaz."
+order: 1
+concepts:
+  - canonical_id: me.dynamics.particle-kinematics.curvilinear-components
+    title: "Eğrisel Hareket: n‑t ve r‑θ Bileşenleri"
+    title_en: "Curvilinear Motion: n‑t and r‑θ Components"
+    tier: A

@@ -1,0 +1,8 @@
+title: r̈ radyal ivmedir
+claim: >-
+  Radarın ölçtüğü uzaklığın ikinci türevi, arabanın radar doğrultusundaki ivmesidir.
+whyWrong: >-
+  r yalnızca bir uzaklıktır ve onu ölçen doğru, arabayı izlerken döner. Bu dönme r̈'ye karışır; arabanın kendi
+  ivmesiyle ilgisi yoktur.
+correct: >-
+  Radyal ivme r̈ − r·ω²'dir; ω, radarın baktığı yönün açısal hızıdır. r̈ ona ancak bu yön dönmüyorsa eşittir.

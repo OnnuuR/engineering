@@ -1,0 +1,8 @@
+title: n‑t ve r‑θ ivmeleri iki ayrı ivmedir
+claim: >-
+  Arabanın bir teğetsel ve normal, bir de radyal ve enine ivmesi vardır; toplam için dördü de hesaba katılır.
+whyWrong: >-
+  İvme tek bir vektördür. İki takım aynı vektörü iki ayrı dik eksen çiftine böler; dördünü toplamak aynı ivmeyi
+  iki kez saymaktır.
+correct: >-
+  Tek takım yeter. Hangisi seçilirse seçilsin parçaların karelerinin toplamı aynıdır: okun boyunun karesi.
