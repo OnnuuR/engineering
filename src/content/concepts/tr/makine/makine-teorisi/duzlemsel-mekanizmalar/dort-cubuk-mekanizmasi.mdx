@@ -41,17 +41,18 @@ sim:
   # Gösteri çıkış çubuğunu kısaltır: terazi öbür yana yatar, girişin yolu daireden yaya döner.
   demo: { param: c, to: 3, durationMs: 3000 }
   presets:
-    # İlk üçü aynı zincirdir (3, 6, 5, 7 cm; bu sırayla); yalnızca gövdeye bağlanan çubuk değişir.
+    # İlk üçü aynı zincirdir (3, 6, 5, 7 cm; bu sırayla); yalnızca gövdeye bağlanan çubuk değişir. Bunu düğmelerin
+    # adı söyler: açıklama dokunmatik ekranda görünmez.
     - id: krank
-      label: "7 cm sabit: krank-sarkaç"
+      label: "3-6-5-7, sabit 7: krank-sarkaç"
       description: "3,0 cm'lik en kısanın komşusu sabit: giriş tam döner, çıkış 74° salınır."
       values: { a: 3, b: 6, c: 5, d: 7 }
     - id: cift-krank
-      label: "3 cm sabit: çift krank"
+      label: "3-6-5-7, sabit 3: çift krank"
       description: "Aynı dört çubuk, en kısası sabit: giriş de çıkış da tam döner."
       values: { a: 6, b: 5, c: 7, d: 3 }
     - id: cift-sarkac
-      label: "5 cm sabit: çift sarkaç"
+      label: "3-6-5-7, sabit 5: çift sarkaç"
       description: "Aynı dört çubuk, 3,0 cm'lik en kısanın karşısı sabit: giriş 74°, çıkış 89° salınır."
       values: { a: 7, b: 3, c: 6, d: 5 }
     - id: uclu

@@ -249,10 +249,12 @@ describe('Dört Çubuk Mekanizması ve Grashof Koşulu', () => {
       return Math.round(at(x + y) - at(x - y));
     };
     const text = config.presets.map((preset) => [squash(preset.label), squash(preset.description!)]);
+    /** Fikri düğmenin adı taşır (açıklama dokunmatik ekranda görünmez): üçünde de aynı dört boy, sabitlenen başka. */
+    const bond = (index: number) => `${rings[index]!.join('-')}, sabit ${(config.presets[index]!.values as unknown as State).d}`;
     expect(text).toEqual([
-      ['7 cm sabit: krank-sarkaç', `3,0 cm'lik en kısanın komşusu sabit: giriş tam döner, çıkış ${swing(5, 6, 3, 7)}° salınır.`],
-      ['3 cm sabit: çift krank', 'Aynı dört çubuk, en kısası sabit: giriş de çıkış da tam döner.'],
-      ['5 cm sabit: çift sarkaç', `Aynı dört çubuk, 3,0 cm'lik en kısanın karşısı sabit: giriş ${swing(7, 3, 6, 5)}°, çıkış ${swing(6, 3, 7, 5)}° salınır.`],
+      [`${bond(0)}: krank-sarkaç`, `3,0 cm'lik en kısanın komşusu sabit: giriş tam döner, çıkış ${swing(5, 6, 3, 7)}° salınır.`],
+      [`${bond(1)}: çift krank`, 'Aynı dört çubuk, en kısası sabit: giriş de çıkış da tam döner.'],
+      [`${bond(2)}: çift sarkaç`, `Aynı dört çubuk, 3,0 cm'lik en kısanın karşısı sabit: giriş ${swing(7, 3, 6, 5)}°, çıkış ${swing(6, 3, 7, 5)}° salınır.`],
       ['Üçlü sarkaç', `En kısa ile en uzun ${comma(4 + 7.6, 1)} cm, öbür ikisi ${comma(5 + 6, 1)} cm: hiçbir çubuk tam dönemez.`],
     ]);
     for (const preset of config.presets) {

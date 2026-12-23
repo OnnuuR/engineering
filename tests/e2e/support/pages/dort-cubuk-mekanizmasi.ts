@@ -44,7 +44,7 @@ export const FOURBAR: ConceptFixture = {
     {
       name: 'çift krankta',
       async reach(page) {
-        await page.locator('.controls').getByRole('button', { name: /^3\scm sabit: çift krank$/ }).click();
+        await page.locator('.controls').getByRole('button', { name: '3-6-5-7, sabit 3: çift krank', exact: true }).click();
         await expect(page.locator('.readout tbody td').first()).toHaveText('Çift krank');
       },
     },
