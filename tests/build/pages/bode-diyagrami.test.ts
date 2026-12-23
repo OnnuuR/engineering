@@ -385,6 +385,7 @@ describe('Bode Diyagramı', () => {
     expect(squash(card('corner-cuts-everything').correct)).toBe('Köşenin üstünde çıkışı sıfır sayma, eğriden oku: frekans arttıkça genlik küçülür, ama sıfır olmaz.');
     expect(squash(card('negative-db-means-inverted').whyWrong)).toBe("Eksi işaret logaritmadan gelir: 1'den küçük her oranın logaritması eksidir. Genlik oranının kendisi hiçbir zaman eksi olmaz.");
     expect(squash(card('negative-db-means-inverted').correct)).toContain('ters yönde olması için fazın 180° olması gerekir.');
+    expect(squash(card('db-is-a-plain-number').title)).toBe('dB iki katına çıkınca çıkış yarıya iner');
     expect(squash(card('db-is-a-plain-number').claim)).toBe("−40, −20'nin iki katıdır; öyleyse −40 dB'deki çıkışın genliği −20 dB'dekinin yarısıdır.");
     expect(squash(card('db-is-a-plain-number').correct)).toBe("Önce iki dB değerinin farkını al, sonra o farkın hangi genlik oranı olduğunu bul: dB'lerde çıkarmak, genliklerde bölmek demektir.");
     expect(concept.data.applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
