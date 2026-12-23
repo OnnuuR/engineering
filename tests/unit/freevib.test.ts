@@ -43,7 +43,7 @@ describe('serbest titreşim modeli', () => {
     }
   });
 
-  it('√(k/m) ile √(g/δ) bütün aralıkta aynıdır; yerçekimi çökmeyi değiştirir, temposunu değiştirmez', () => {
+  it('√(k/m) ile √(g/δ) bütün aralıkta aynıdır; yerçekimi çökmeyi değiştirir, tempoyu değiştirmez', () => {
     for (const system of SYSTEMS) {
       for (const g of [9.81, 1.62]) expect(Math.sqrt(g / staticDeflection(system, g)) / naturalAngular(system)).toBeCloseTo(1, 12);
     }

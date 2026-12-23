@@ -200,7 +200,6 @@ describe('serbest titreşim sahnesi', () => {
               }
               for (const body of bodies) if (overlaps(box, body, 1)) failures.add(`${where} kütlenin üstünde`);
               for (const shape of strokes) {
-                // Kütleden grafiğe giden noktalı çizgi incedir; δ harfinin solundan başlamaz.
                 for (let n = 1; n < shape.points.length; n++) {
                   if (enters(shape.points[n - 1]!, shape.points[n]!, box, shape.lineWidth / 2)) {
                     failures.add(`${where} bir çizginin üstünde (${shape.color}, ${shape.points.length} nokta)`);

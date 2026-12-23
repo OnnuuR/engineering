@@ -70,9 +70,13 @@ test('kütleler tutulur, birlikte bırakılır ve duraklatılır; iki görev gö
   };
   const size = await sizeOf(page);
   const { scale } = computeLayout(size.width, size.height);
-  // Ayar değişince kütleler yeniden çekilir ve tutulur: ikincisi 59 − 20 = 39 mm daha aşağıdadır.
+  /** İkinci kütlenin birinciden ne kadar aşağıda olduğu [mm] */
+  const gap = async () => { const [one, two] = await heights(); return (two! - one!) / scale; };
+  // Hareket yarım turdayken (ikinci kütle yukarıda) ayar değişir: kütleler hemen yeniden çekilir ve tutulur. Sıradaki
+  // tutma 2 s'den uzaktadır; kısa bekleme süresi, döngünün kendiliğinden başa dönmesini saymaz.
+  await expect.poll(gap, { intervals: [20], timeout: 10_000 }).toBeLessThan(-30);
   await aSlider(page).fill('59');
-  await expect.poll(async () => { const [one, two] = await heights(); return Math.abs((two! - one!) / scale - 39); }).toBeLessThan(0.01);
+  await expect.poll(async () => Math.abs((await gap()) - (59 - 20)), { intervals: [20], timeout: 1000 }).toBeLessThan(0.01);
   const held = await heights();
   await page.waitForTimeout((HOLD_SECONDS * 1000) / 4);
   expect(await heights()).toEqual(held);
