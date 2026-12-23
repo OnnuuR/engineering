@@ -202,7 +202,7 @@ describe('Goodman Diyagramı', () => {
     }
   });
 
-  it('hazır ayarların durumu ve açıklaması modelden; üçünde de salınım aynıdır ve hiçbiri akmaz', () => {
+  it('hazır ayarların durumu ve açıklaması modelden; üçünde de genlik aynıdır ve hiçbiri akmaz', () => {
     expect(config.presets.map(({ id, label, values: v }) => [id, label, v])).toEqual([
       ['tam-degisken', 'Tam değişken', { mean: 0, amplitude: 160, endurance: 200 }],
       ['puruzlu', 'Pürüzlü yüzey', { mean: 0, amplitude: 160, endurance: 150 }],
@@ -214,9 +214,9 @@ describe('Goodman Diyagramı', () => {
       return { ...state!, ...hand(state!.mean, state!.amplitude, state!.endurance), text: squash(preset.description!), q: solve(state!) };
     });
     expect(full!.text).toBe(`Ortalama sıfır, genlik ${full!.amplitude} MPa: figür sol duvarın dibinde, yorulma emniyeti ${comma(full!.fatigue, 2)}.`);
-    expect(rough!.text).toBe(`Salınım yine ${rough!.amplitude} MPa, dayanma sınırı ${rough!.endurance} MPa: tavan ${rough!.ceiling < full!.ceiling ? 'alçaldı' : 'yükseldi'}, yorulma emniyeti ${comma(rough!.fatigue, 2)}.`);
+    expect(rough!.text).toBe(`Genlik yine ${rough!.amplitude} MPa, dayanma sınırı ${rough!.endurance} MPa: tavan ${rough!.ceiling < full!.ceiling ? 'alçaldı' : 'yükseldi'}, yorulma emniyeti ${comma(rough!.fatigue, 2)}.`);
     expect(high!.text).toBe(
-      `Salınım yine ${high!.amplitude} MPa, ortalama ${high!.mean} MPa: tavan ${comma(high!.ceiling, 0)} MPa, yorulma emniyeti ${comma(high!.fatigue, 2)}. En büyük gerilme akmanın ${high!.mean + high!.amplitude < 400 ? 'altında' : 'üstünde'}.`,
+      `Genlik yine ${high!.amplitude} MPa, ortalama ${high!.mean} MPa: tavan ${comma(high!.ceiling, 0)} MPa, yorulma emniyeti ${comma(high!.fatigue, 2)}. En büyük gerilme akmanın ${high!.mean + high!.amplitude < 400 ? 'altında' : 'üstünde'}.`,
     );
     // Geçerlilik: ortalama sıfır ya da çekme, parça akmıyor.
     expect([full!, rough!, high!].map(({ q }) => [q.fatigues, q.yields])).toEqual([[false, false], [true, false], [true, false]]);

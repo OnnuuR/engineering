@@ -47,18 +47,18 @@ sim:
   # Gösteri kapının B parçasını sağa yürütür: tavan 200'den 117 MPa'ya iner, A soluk figür olarak solda kalır.
   demo: { param: mean, to: 250, durationMs: 3000 }
   presets:
-    # Üçünde de aynı salınım (160 MPa); hiçbiri bir görevi tamamlamaz.
+    # Üçünde de aynı genlik (160 MPa); hiçbiri bir görevi tamamlamaz.
     - id: tam-degisken
       label: Tam değişken
       description: "Ortalama sıfır, genlik 160 MPa: figür sol duvarın dibinde, yorulma emniyeti 1,25."
       values: { mean: 0, amplitude: 160, endurance: 200 }
     - id: puruzlu
       label: Pürüzlü yüzey
-      description: "Salınım yine 160 MPa, dayanma sınırı 150 MPa: tavan alçaldı, yorulma emniyeti 0,94."
+      description: "Genlik yine 160 MPa, dayanma sınırı 150 MPa: tavan alçaldı, yorulma emniyeti 0,94."
       values: { mean: 0, amplitude: 160, endurance: 150 }
     - id: yuksek-ortalama
       label: Yüksek ortalama
-      description: "Salınım yine 160 MPa, ortalama 200 MPa: tavan 133 MPa, yorulma emniyeti 0,88. En büyük gerilme akmanın altında."
+      description: "Genlik yine 160 MPa, ortalama 200 MPa: tavan 133 MPa, yorulma emniyeti 0,88. En büyük gerilme akmanın altında."
       values: { mean: 200, amplitude: 160, endurance: 200 }
   challenges:
     - id: sigdir
