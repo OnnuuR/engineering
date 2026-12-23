@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: story
+    text: "Kam, çevresine sarılmış bir grafiktir: grafikte köşe varsa makinede çekiç vardır."
+  - id: s2
+    kind: limit
+    text: "Yola değil ivmeye bak: köşe hızda basamak, ivmede sınırsız iğnedir."
+  - id: s3
+    kind: scaling
+    text: "Aynı kam iki kat hızlı dönerse ivme dört katına çıkar."
+flashcards:
+  - id: f1
+    front: Kamın profili yol eğrisinden nasıl çizilir?
+    back: "İzleyici sivri uçlu, ekseni merkezden geçiyorsa her açıda r = r_b + s(θ): temel daire yarıçapı ile yolun toplamı. Eğri, dönme yönünün tersine sarılır."
+  - id: f2
+    front: Yol eğrisindeki köşe hızda ve ivmede ne yapar?
+    back: "Hızda basamak, ivmede sınırsız iğne. Yukarı iğnede kam izleyiciye vurur; aşağı iğnede izleyici kopar, sonra kama düşer."
+  - id: f3
+    front: Kamın açısal hızı iki katına çıkarsa izleyicinin ivmesi ne olur?
+    back: "Dört katına çıkar: a = ω²·d²s/dθ². Örnek: 90°'de 20 mm kaldıran harmonik kamda tepe 200 d/dk'da 17,5 m/s², 400 d/dk'da 70,2 m/s²'dir."
+  - id: f4
+    front: Harmonik yasa ile sikloid yasanın farkı nedir?
+    back: "Aynı kalkış, açı ve hızda harmoniğin tepe ivmesi daha alçaktır, ama bekleme ile birleştiği yerde ivmesi sıçrar. Sikloidin tepesi %27 yüksektir, ivmesi hiç sıçramaz."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      İzleyici 0,2 m/s ile çıkarken 60°'de hızı bir anda 0,5 m/s oluyor. İki parçada da hız sabit. İvme nasıldır?
+    options:
+      - { id: a, label: "Her açıda sıfırdır" }
+      - { id: b, label: "60°'de sınırsızdır" }
+      - { id: c, label: "60°'den sonra büyüktür" }
+    correct: b
+    misconception: constant-lift-speed-is-smooth
+    explanation: "İki parçada ivme sıfırdır, ama 60°'de hız sıfır sürede değişir: yukarı bir iğne."
+  - id: q2
+    type: choice
+    prompt: >-
+      İki kam aynı hızla dönüyor; yol eğrileri hiçbir açıda 1 mm'den çok ayrılmıyor. Birinin tepe ivmesi öbürünün yirmi
+      katı olabilir mi?
+    options:
+      - { id: a, label: "Evet, izleyicisi ağırsa" }
+      - { id: b, label: "Hayır, yolları çok yakın" }
+      - { id: c, label: "Evet, eğimi ani değişirse" }
+    correct: c
+    misconception: similar-lift-curves-similar-forces
+    explanation: "İvme, eğimin değişme hızıdır. 1 mm'lik farkın içinde küçük bir köşe saklanabilir; ivmede o köşe bir iğnedir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bekleyen izleyici çıkmaya başlıyor. A yasasında ivme bir anda 40 m/s² oluyor; B yasasında sıfırdan kesintisiz
+      artıp 50 m/s²'ye varıyor. Hızlı kamda hangisi daha az titretir?
+    options:
+      - { id: a, label: "B, ivmesi kesintisiz" }
+      - { id: b, label: "A, tepe ivmesi küçük" }
+      - { id: c, label: "Eşit, kalkışları aynı" }
+    correct: a
+    misconception: lowest-peak-acceleration-is-best
+    explanation: "A'da kuvvet bir anda biner, esneyen parçalar titrer. B'nin tepesi yüksektir, ama kuvveti sıfırdan artar."
+selfExplainPrompt: Yolu düzgün görünen bir kam neden izleyiciye vurabilir? Kendi kelimelerinle yaz.

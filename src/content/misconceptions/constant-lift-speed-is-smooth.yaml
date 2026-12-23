@@ -1,0 +1,9 @@
+title: Hız sabitse izleyici sarsılmadan çıkar
+claim: >-
+  Sabit hızda ivme sıfırdır. İzleyici yolun başından sonuna aynı hızla çıkıyorsa onu zorlayan bir şey yoktur.
+whyWrong: >-
+  İvme yalnızca hızın sabit kaldığı aralıkta sıfırdır. İzleyici o hızla doğmaz: duran parçanın o hıza nasıl vardığı ve
+  o hızdan nasıl durduğu da hareketin parçasıdır.
+correct: >-
+  Yol eğrisinin iki ucuna da bak. Eğim orada sıfırdan başlayıp sıfırda bitiyorsa hız sürekli değişir; bitmiyorsa hız
+  sıçrar.

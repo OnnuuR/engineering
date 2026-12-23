@@ -1,0 +1,11 @@
+canonical_id: me.theory-of-machines.cams
+course: makine/makine-teorisi
+title: Kam Mekanizmaları
+title_en: Cam Mechanisms
+summary: Dönen bir profilin izleyiciye yazdırdığı hareket; yol, hız ve ivme eğrileri.
+order: 2
+concepts:
+  - canonical_id: me.theory-of-machines.cams.cam-profiles
+    title: Kam Profilleri
+    title_en: Cam Profiles
+    tier: A

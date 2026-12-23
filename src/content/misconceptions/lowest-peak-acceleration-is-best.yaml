@@ -1,0 +1,9 @@
+title: En iyi yasa, tepe ivmesi en küçük olandır
+claim: >-
+  Tepe ivme küçükse kuvvet de küçüktür; seçilecek yasa, en küçük tepeyi verendir.
+whyWrong: >-
+  Tepe tek ölçüt değildir. İvme bir anda sıçrıyorsa kuvvet de bir anda biner; esneyen parçalar bu ani yükle titreşir ve
+  kuvvet, hesaplanan tepeyi aşar.
+# HAKEM: hızlı kamda ölçütün "ivme bütün turda sürekli olsun" diye verilmesi bir mekanizma tekniği kitabıyla doğrulanmalı.
+correct: >-
+  Hızlı dönen kamda önce ivmesi hiç sıçramayan yasalar ayrılır, tepe ivme onların arasında karşılaştırılır.

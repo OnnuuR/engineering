@@ -1,0 +1,222 @@
+---
+canonical_id: me.theory-of-machines.cams.cam-profiles
+short_id: Km5rHs3c
+title: "Kam Profilleri"
+seo_title: "Kam Profilleri: Sabit Hız, Harmonik ve Sikloid Hareket"
+description: >-
+  Kam, çevresine sarılmış bir yol eğrisidir. Sabit hız, harmonik ve sikloid hareketin hızı ve ivmesi: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Motorda supabı, dikiş makinesinde zikzağı kam yönetir. Dönen bir parçanın biçimine hareket nasıl yazılır?
+topic: makine/makine-teorisi/kam-mekanizmalari
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    300 d/dk ile dönen bir kam, duran izleyiciyi 20 mm kaldırıp yukarıda bekletecek. Tasarımcı, izleyicinin yol boyunca hep
+    aynı hızla çıkmasını istiyor. Kam nasıl çalışır?
+  options:
+    - id: yumusak
+      label: "Yumuşak: sabit hızda ivme yoktur"
+      misconception: constant-lift-speed-is-smooth
+      feedback: >-
+        İvme yalnızca yol boyunca sıfır. Duran izleyici 0,40 m/s hızı başta bir anda alıyor, sonda bir anda
+        bırakıyor: iki uçta darbe olur.
+    - id: darbeli
+      label: "Darbeli: hız iki uçta aniden değişir"
+      correct: true
+      feedback: >-
+        Hız iki uçta sıfır sürede 0,40 m/s değişir: sınırsız ivme. Başta kam izleyiciye vurur, sonda izleyici kamdan
+        kopar ve üstüne düşer.
+    - id: farksiz
+      label: "Her kam gibi: yükseklik ve süre aynı"
+      feedback: >-
+        Hızın nasıl kurulduğu fark eder. Burada 0,40 m/s bir anda başlıyor, bir anda bitiyor: iki uçta darbe olur.
+
+sim:
+  component: cam
+  defaults: { law: constant, speed: 300, theta: 0 }
+  primary: [law, speed, theta]
+  secondary: []
+  # Gösteri kamı 150° döndürür: iki köşe izleyicinin altından geçer, izleyici yukarıda durur.
+  demo: { param: theta, to: 150, durationMs: 4500 }
+  presets:
+    # Üçü de aynı hızda, çıkışın başladığı açıdadır; yalnızca yasa değişir. Hiçbiri bir görevi tamamlamaz.
+    - id: sabit
+      label: "Sabit hız, açı 30°"
+      description: "Kam 300 d/dk, çıkışın başı. İzleyici 0,400 m/s hızla çıkmaya başlıyor."
+      values: { law: constant, speed: 300, theta: 30 }
+    - id: harmonik
+      label: "Harmonik, açı 30°"
+      description: "Kam 300 d/dk, çıkışın başı. Hız sıfır, ama ivme bir anda 39,5 m/s² oldu."
+      values: { law: harmonic, speed: 300, theta: 30 }
+    - id: sikloid
+      label: "Sikloid, açı 30°"
+      description: "Kam 300 d/dk, çıkışın başı. Hız da ivme de sıfırdan başlıyor; ivme 50,3 m/s²'ye varacak."
+      values: { law: cycloidal, speed: 300, theta: 30 }
+  challenges:
+    - id: hizli
+      goal: "Kam en az 360 d/dk dönsün, ivme hiçbir açıda 75 m/s²'yi geçmesin."
+      short: "ω ≥ 360 d/dk, tepe ≤ 75 m/s²"
+      hint: "Tepesi sınırsız olan yasayla olmaz: önce yasayı değiştir. Sonra hızı artır ve ivme şeridinin üstündeki tepeyi izle."
+      conditions:
+        - { quantity: speed, op: gte, value: 359.5 }
+        - { quantity: aMax, op: lte, value: 75.04 }
+      success: >-
+        Aynı hızda harmoniğin tepesi sikloidinkinden alçaktır; ikisi de ω² ile büyür.
+      unlocks: supap
+    - id: sicramasiz
+      goal: "İvmede iğne de basamak da kalmasın, tepesi 40 m/s²'yi geçmesin."
+      short: "sıçrama yok, tepe ≤ 40 m/s²"
+      hint: "Kam açısını 30°'ye getir ve yasaları dene: hangisinde ivme çıkışa sıfırdan başlıyor? Tepe yüksek kalırsa kamı yavaşlat."
+      conditions:
+        - { quantity: smooth, op: is, value: true }
+        - { quantity: aMax, op: lte, value: 40.04 }
+      success: >-
+        Sıçramasızlığın bedeli tepedir: harmonik bu hızda daha alçak kalırdı, ama basamaklıydı.
+      unlocks: kasis
+
+formulas:
+  - id: profil
+    label: Kamın profili
+    latex: "r = r_\\mathrm{b} + s(\\theta)"
+    note: "r merkezden profile uzaklık, r_b temel daire yarıçapıdır. Sivri uçlu, ekseni merkezden geçen izleyicide geçerlidir."
+  - id: ivme
+    label: Hız ve ivme
+    latex: "v = \\omega\\,\\frac{ds}{d\\theta}, \\qquad a = \\omega^2\\,\\frac{d^2 s}{d\\theta^2}"
+    note: "ω kamın açısal hızıdır (rad/s) ve sabittir; θ radyan yazılır."
+  - id: yasalar
+    label: Üç hareket yasası
+    latex: "\\begin{aligned} \\text{sabit hız:}\\quad s &= h\\,x \\\\[4pt] \\text{harmonik:}\\quad s &= \\frac{h}{2}\\,(1 - \\cos \\pi x) \\\\[4pt] \\text{sikloid:}\\quad s &= h\\left(x - \\frac{\\sin 2\\pi x}{2\\pi}\\right) \\end{aligned}"
+    depth: true
+    note: "h kalkış, x yükselme açısı β'nın dönülen payıdır: çıkışın başında 0, sonunda 1. İniş aynı eğrinin aynasıdır."
+  - id: tepeler
+    label: Tepe ivme
+    latex: "\\begin{aligned} \\text{harmonik:}\\quad a_\\text{tepe} &= \\frac{\\pi^2}{2}\\,\\frac{h\\,\\omega^2}{\\beta^2} \\\\[4pt] \\text{sikloid:}\\quad a_\\text{tepe} &= 2\\pi\\,\\frac{h\\,\\omega^2}{\\beta^2} \\end{aligned}"
+    depth: true
+    note: "β radyan yazılır. Sabit hız yasasında tepe yoktur, iki uçta iğne vardır. β/ω çıkışın süresidir."
+
+# HAKEM: "izleyici" (öbür adı "takipçi"), "kalkış", "yükselme açısı", "bekleme" ve yasa adları (sabit hız, basit harmonik, sikloid ya da sikloidal hareket) bir Türkçe mekanizma tekniği kitabıyla doğrulanmalı.
+assumptions:
+  - "Parçalar rijittir: model yasanın istediği hareketi hesaplar, çarpmanın kuvvetini ve kopan izleyicinin nereye düşeceğini hesaplamaz"
+  - "İzleyicinin ucu sivridir, ekseni kamın merkezinden geçer ve çizimde kama hep değer; onu kama bastıran yay çizilmez"
+  - "Kamın açısal hızı değişmez. Kam saat yönünün tersine döner; yol eğrisi bu yüzden kama saat yönünde sarılır"
+  - "Kalkış 20 mm, temel daire yarıçapı 40 mm, çıkış ve iniş 90°'dir; izleyici üstte 60°, altta 120° bekler"
+  - "Basınç açısı (izleyicinin ekseni ile kamın ittiği yön arasındaki açı) en çok 27,4°'dir; alışılmış 30° sınırının altında kalır"
+
+derivation:
+  - title: Zamandan açıya
+    latex: "a = \\frac{d}{dt}\\left(\\omega\\,\\frac{ds}{d\\theta}\\right) = \\omega^2\\,\\frac{d^2 s}{d\\theta^2}"
+    text: "Yol açıya, açı zamana bağlıdır. ω sabitse zamana göre her türev bir ω çarpanı getirir; ikinci türevde ω² çıkar."
+  - title: Köşede
+    latex: "a = \\frac{\\Delta v}{\\Delta t}, \\qquad \\Delta t \\to 0"
+    text: "Yol eğrisinin eğimi köşede bir anda değişir. Hız değişimi Δv sonlu, süresi sıfırdır: bölüm sınırsız büyür."
+  - title: Harmonik
+    latex: "a = \\frac{\\pi^2}{2}\\,\\frac{h\\,\\omega^2}{\\beta^2}\\,\\cos \\pi x"
+    text: "Yol, bir çemberi düzgün dolanan noktanın izdüşümüdür. İki kez türev alınca kosinüs kalır; çıkışın başında 1'dir, yani ivme tepesinden başlar."
+  - title: Sikloid
+    latex: "a = 2\\pi\\,\\frac{h\\,\\omega^2}{\\beta^2}\\,\\sin 2\\pi x"
+    text: "Burada ivmeden başlanır: iki ucunda sıfır olan tam bir sinüs seçilir. İki kez integral alınınca yol çıkar; çarpanı, yolun h'de bitmesi belirler."
+  - title: Köşeyi yuvarlamak
+    latex: "a = \\frac{h\\,\\omega^2}{\\beta^2}\\cdot\\frac{1}{p\\,(1 - p)}"
+    text: "Sabit hızın iki ucuna, yükselme açısının p payı boyunca sabit ivme konur. 300 d/dk'da p = 0,10 için 88,9 m/s², p = 0,01 için 808 m/s² çıkar: yuvarlatma küçüldükçe iğneye dönülür."
+
+# HAKEM: esneyen parçalarda ivme basamağının titreşim doğurması, supabın yüksek devirde kamdan ayrılması ve makaralı izleyicinin adım eğrisi bir mekanizma tekniği kitabıyla doğrulanmalı.
+breaks:
+  - condition: Parçalar esniyorsa
+    why: "Uzun itici, ince mil ve yay esner. İvmedeki basamak onları titretir; izleyicinin gerçek ivmesi hesaplanan tepeyi aşar."
+  - condition: Yay zayıf kalıyorsa
+    why: "Kam yalnızca itebilir. Aşağı doğru ivmeyi yay ve ağırlık verir; yetmezlerse izleyici köşesiz kamdan da kopar."
+  - condition: İzleyicinin ucu makaralıysa
+    why: "Yol, hız ve ivme aynı kalır, ama sarılan eğri artık makara merkezinin yoludur. Kesilecek profil bu eğrinin makara yarıçapı kadar içindedir."
+  - condition: Temel daire çok küçükse
+    why: "Yol eğrisi değişmez, basınç açısı büyür: kam izleyiciyi yana iter ve yatağında sıkıştırabilir."
+
+applications:
+  - id: supap
+    title: Motor supabı
+    verdict: genuine
+    preset: sikloid
+    description: >-
+      Kam supabı iter, yay onu kama bastırır. Motor fazla hızlanırsa gereken ivme hızın karesiyle büyür, yay yetişemez
+      ve supap kamdan ayrılır. Profil bu yüzden yola değil ivmeye bakılarak çizilir.
+  # HAKEM: mekanik zikzak dikişte desenin kam diskinden okunması bir dikiş makinesi kaynağıyla doğrulanmalı.
+  - id: zikzak
+    title: Dikiş makinesinde zikzak
+    verdict: genuine
+    description: >-
+      Mekanik makinede iğneyi sağa sola götüren kolu bir disk iter; dikişin deseni diskin çevresine sarılıdır. Disk
+      değişince makinenin geri kalanı aynı kalır, desen değişir.
+  - id: kasis
+    title: Kasisten geçen teker
+    verdict: partial
+    preset: harmonik
+    description: >-
+      Yol açılmış bir kam, teker izleyicidir: aynı kasisi iki kat hızlı geçmek dört kat ivme ister. Ama lastik ve
+      süspansiyon esner, köşedeki darbeyi yumuşatır; modelin parçaları rijittir.
+  # HAKEM: müzik kutusunda pimlerin tarağın dillerini kaldırıp bırakması bir kaynakla doğrulanmalı.
+  - id: muzik
+    title: Müzik kutusu
+    verdict: misattributed
+    description: >-
+      Dönen silindirin pimleri de bir programdır, ama çelik dili kaldırıp bırakırlar; ses, dilin serbest titremesidir.
+      Dil pimin biçimini izlemez, yumuşak bir yasa da aranmaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - similar-lift-curves-similar-forces
+  - lowest-peak-acceleration-is-best
+  - constant-lift-speed-is-smooth
+
+worked:
+  title: "Çözümlü örnek: şişeyi kaldıran kam"
+  intro: "Dolum makinesinde 200 d/dk ile dönen bir kam, kütlesi 0,5 kg olan izleyiciyi 120° dönerken 30 mm kaldırıyor. Yasa harmonik; izleyici çıkıştan önce ve sonra bekliyor. Onu hızlandırmak için en çok ne kadar kuvvet gerekir?"
+  steps:
+    - title: Çıkışın süresi
+      latex: "t = \\frac{\\beta}{\\omega}"
+      text: "Bir tur 60 s / 200 = 0,30 s sürer; 120° bunun üçte biridir: 0,10 s"
+    - title: Tepe ivme
+      latex: "a_\\text{tepe} = \\frac{\\pi^2}{2}\\cdot\\frac{h}{t^2}"
+      text: "4,935 × 0,030 m / (0,10 s)² = 14,8 m/s²"
+    - title: Kuvvet
+      latex: "F = m\\,a_\\text{tepe}"
+      text: "0,5 kg × 14,8 m/s² = 7,4 N; yayın kuvveti ve ağırlık ayrıca eklenir"
+    - title: Kam iki kat hızlanırsa
+      text: "Çıkış 0,05 s sürer, ivme dört katına çıkar: 59,2 m/s². Kuvvet 29,6 N olur."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Bu sayfadaki kam (h = 20 mm, β = 90°) sikloid yasayla, 240 d/dk ile dönüyor. Tepe hızı ve tepe ivmeyi bul.
+    given: { law: cycloidal, speed: 240 }
+    fields:
+      - id: hiz
+        label: Tepe hız
+        unit: m/s
+        quantity: vMax
+        hint: "Çıkış çeyrek tur sürer: 60 s / 240 / 4 = 0,0625 s. Sikloidde tepe hız ortalama hızın (h/t) iki katıdır."
+      - id: ivme
+        label: Tepe ivme
+        unit: m/s²
+        quantity: aMax
+        hint: "Sikloidde tepe ivme 2π·h/t²'dir. h'yi metre yaz: 0,020 m."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; bu yüzden listeye yazılmadı. Aday: Norton, Design of Machinery, kam tasarımı bölümü.
+sources:
+  - title: "Dersin genel mekanizma bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+**Kam**, dönerken **izleyiciyi** iten profilli bir parçadır. İzleyicinin en alttaki yerinden uzaklığı **yoldur** (s, şu an <Canli id="s" />). Kamın merkezinden profile uzaklık, **temel daire** yarıçapı ile yolun toplamıdır: kam, çevresine sarılmış bir yol eğrisidir.
+
+Önce hareket seçilir, kamın biçimi ondan çıkar. **Hareket yasası**, kam yükselme açısı β kadar dönerken izleyicinin nasıl çıkacağını söyler; sabit hız yasasında yol düz bir çizgidir. Yol eğrisinin eğimi hızı, hız eğrisinin eğimi ivmeyi verir.
+
+Yol eğrisindeki **köşe** hızda **basamak** demektir: hız sıfır sürede değişir, ivme sınırsız bir **iğne** olur. İğne yukarıysa kam izleyiciye vurur; aşağıysa izleyici kamdan kopar, sonra üstüne düşer.
+
+Köşenin olmaması yetmeyebilir. **Harmonik** yasada ivme, bekleme ile çıkışın birleştiği yerde sıçrar; hızlı kamda bu basamak parçaları titretir. **Sikloid** yasada ivme sıfırdan başlar, sıfırda biter ve hiç sıçramaz. Bedeli, aynı hızda harmoniğinkinden %27 yüksek bir tepedir.
+
+Aynı kam iki kat hızlı dönerse ivme her açıda dört katına çıkar; izleyiciyi hızlandıran kuvvet de.

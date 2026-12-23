@@ -1,0 +1,9 @@
+title: Yol eğrileri benziyorsa kuvvetleri de benzer
+claim: >-
+  İki kamın yol eğrileri birbirinden birkaç milimetre ayrılıyorsa izleyiciyi de neredeyse aynı kuvvetle iterler.
+whyWrong: >-
+  İzleyiciyi hızlandıran kuvveti yol değil, yolun ikinci türevi olan ivme belirler. Türev, gözün yolda fark etmediği
+  bir köşeyi sınırsız bir iğneye çevirir.
+correct: >-
+  Karşılaştırmayı ivme eğrisinde yap. Bu sayfada harmonik ile sikloidin yolları en çok 1,2 mm ayrılır; 300 d/dk'da tepe
+  ivmeleri ise 39,5 m/s² ve 50,3 m/s²'dir, üstelik yalnızca birininki sıçrar.
