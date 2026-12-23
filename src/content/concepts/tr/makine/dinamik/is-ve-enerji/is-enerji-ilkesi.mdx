@@ -34,7 +34,7 @@ predict:
       misconception: brake-removes-equal-speed
       feedback: >-
         Bu fark aynı anda doğrudur, aynı noktada değil. 50 ile gelen durduğu anda öbürü 20 km/h ile gider, ama engeli
-        9,8 m geçmiş olur. Engeldeki sürati 49 km/h'dir.
+        9,8 m geçmiştir. Sahne aynı noktayı gösterir: engelde 49 km/h.
     - id: durur
       label: Varmadan durur
       feedback: >-
@@ -65,7 +65,7 @@ sim:
     - id: yari
       goal: "Alttaki arabanın süratinden en çok %50 kalsın, ama araba durmasın."
       short: "süratten kalan ≤ %50"
-      hint: "Yolu (x) artır ve tabloda ikinci sütunu izle: sürat ilk metrelerde az, son metrelerde çok düşer."
+      hint: "Yolu (x) artır ve tabloda alttaki arabanın sütununu izle: sürat ilk metrelerde az, son metrelerde çok düşer."
       conditions:
         - { quantity: shareLower, op: lt, value: 50.5 }
         - { quantity: stoppedLower, op: is, value: false }
@@ -217,7 +217,7 @@ updated: 2026-12-23
 version: 1
 ---
 
-Bir kuvvetin **işi** (U), hareket doğrultusundaki parçası ile yolun çarpımıdır. İleri iten kuvvetin işi artı, geri itenin eksidir. Kuvveti sabit fren arabadan her metrede aynı enerjiyi alır (şu an <Canli id="perMetre" />); araba x metre gidince frenin işi −F·x olur (alttakinde şu an <Canli id="workLower" />).
+Kuvvetin **işi** (U), hareket doğrultusundaki parçası sabitken o parça ile yolun çarpımıdır. İleri iten kuvvetin işi artı, geri itenin eksidir. Kuvveti sabit fren arabadan her metrede aynı enerjiyi alır (şu an <Canli id="perMetre" />); araba durmadan x metre gidince frenin işi −F·x olur (alttakinde şu an <Canli id="workLower" />).
 
 Azalan şey **kinetik enerjidir**: $E_k = \tfrac12 m v^2$. **İş-enerji ilkesi** ikisini bağlar: kuvvetlerin yaptığı toplam iş, kinetik enerjideki değişime eşittir. Zaman ve ivme gerekmez; iki uçtaki sürat ile aradaki yol yeter.
 
