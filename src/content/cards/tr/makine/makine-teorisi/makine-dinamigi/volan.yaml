@@ -7,7 +7,7 @@ sticky:
     text: "E = ½Iω²: yalnızca I iki katına çıkarsa enerji iki katına, yalnızca hız iki katına çıkarsa dört katına çıkar."
   - id: s3
     kind: magnitude
-    text: "80 kg·m²'lik volan 240 d/dk'da 25 kJ saklar; 2 kJ'lük vuruşta hız dalgalanması yalnızca %3,7'dir."
+    text: "80 kg·m²'lik volan 240 d/dk'da 25 kJ saklar; vuruş 1,8 kJ'ünü alınca hız dalgalanması %3,7 olur."
 flashcards:
   - id: f1
     front: Volan ne yapar, ne yapmaz?

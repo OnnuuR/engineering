@@ -114,7 +114,7 @@ describe('Volan', () => {
     // 250 d/dk vuruştan önceki hız da olsa formüldeki ortalama hız da olsa yetmez; 260'ta ortalama sayan öğrenci %4,9 bulurdu.
     const slower: Check = (s) => at(s, { speed: 250 }).delta >= 5.05 && (100_000 * hand(s).taken) / (s.inertia * ((250 * Math.PI) / 30) ** 2) >= 5.05;
     const big = hand(shown);
-    const magnitude: Check = () => shown.inertia === 80 && shown.speed === 240 && shown.work === 2 && Math.round(big.stored) === 25 && comma(big.delta, 1) === '3,7';
+    const magnitude: Check = () => shown.inertia === 80 && shown.speed === 240 && shown.work === 2 && Math.round(big.stored) === 25 && comma(big.taken, 1) === '1,8' && comma(big.delta, 1) === '3,7';
     const table: ReadonlyArray<[string, Check]> = [
       ['Pres parçayı bir anda deler, motoru ise hiç durmadan döner.', refills],
       ['İkisinin arasındaki ağır çark ne işe yarar?', sabit],
@@ -130,7 +130,7 @@ describe('Volan', () => {
       ['Volan farkı bir süre kapatır, ama her vuruştan biraz daha yavaş çıkar ve sonunda pres durur.', tooWeak],
       ['En az 2 kW gerekir.', asked],
       ['Volan, mille birlikte dönen ağır bir çarktır.', sabit],
-      ['Enerji üretmez, saklar: vuruşlar arasında motor onu hızlandırır, volan dolar; vuruşta yavaşlar, sakladığını verir.', refills],
+      ['Enerji üretmez, saklar: vuruşlar arasında motor onu hızlandırır, volan dolar; vuruşta yavaşlar, sakladığından verir.', refills],
       ['Dönen volanda $E = \\tfrac12 I\\omega^2$ kadar enerji vardır.', energy],
       ['I atalet momentidir (şu an {inertia}).', live('inertia', (s) => `${s.inertia} kg·m²`)],
       ['Yalnızca kütleye değil, kütlenin eksenden uzaklığının karesine de bağlıdır: ince bir çemberde $I = mr^2$ olur.', sabit],
@@ -141,12 +141,12 @@ describe('Volan', () => {
       ['Hızın ne kadar oynadığını hız dalgalanması (δ, şu an {fluctuation}) ölçer: en yüksek ve en düşük hızın farkı bölü ikisinin ortalaması.', (s) => definition(s) && live('fluctuation', (state) => `%${comma(hand(state).delta, 1)}`)(s)],
       ['Öbür adı düzgünsüzlük derecesidir.', sabit],
       ['Aynı vuruşta onu küçültmek için atalet momentini ya da hızı büyütürsün; hızı iki katına çıkarmak, atalet momentini dört katına çıkarmaya denktir.', square],
-      ["ω rad/s'dir, ω_ort iki uç hızın ortalamasıdır.", definition],
+      ["ω açısal hızdır (rad/s), ω_ort iki uç hızın ortalamasıdır.", definition],
       ['ΔE, vuruşun volandan aldığı enerjidir.', (s) => near(sim.solve(s).taken as number, hand(s).taken)],
       ['Rijit volan ve kayıpsız mil içindir.', sabit],
       ['Volan enerji üretmez, saklar: vuruşlar arasında hızlanıp dolar, vuruşta yavaşlayıp verir.', refills],
       ['E = ½Iω²: yalnızca I iki katına çıkarsa enerji iki katına, yalnızca hız iki katına çıkarsa dört katına çıkar.', doubles],
-      ["80 kg·m²'lik volan 240 d/dk'da 25 kJ saklar; 2 kJ'lük vuruşta hız dalgalanması yalnızca %3,7'dir.", magnitude],
+      ["80 kg·m²'lik volan 240 d/dk'da 25 kJ saklar; vuruş 1,8 kJ'ünü alınca hız dalgalanması %3,7 olur.", magnitude],
       ['Volan enerji üretmediği hâlde pres neden ona muhtaçtır?', (s) => hand(s).motor < hand(s).peak],
       ['Kendi kelimelerinle yaz.', sabit],
       ["3 kJ'lük vuruşta hız dalgalanması %5,0'ı geçmesin.", sabit],
@@ -327,7 +327,7 @@ describe('Volan', () => {
     expect(steps[2]).toBe(`300 d/dk = ${comma(mean, 1)} rad/s; I = ${1000 * taken} J / (0,10 × (${comma(mean, 1)} rad/s)²) = ${comma(inertia, 1)} kg·m²`);
     expect(comma((1000 * taken) / (0.1 * 31.4 ** 2), 1)).toBe(comma(inertia, 1));
     const mass = 45.6 / 0.6 ** 2;
-    expect(steps[3]).toBe(`0,6 m yarıçaplı ince çemberde 45,6 kg·m² / (0,6 m)² = ${mass.toFixed(0)} kg. Aynı yarıçapta dolu disk iki katı kütle ister: ${(2 * mass).toFixed(0)} kg.`);
+    expect(steps[3]).toBe(`0,6 m yarıçaplı ince çemberde 45,6 kg·m² / (0,6 m)² = ${comma(mass, 1)} kg. Aynı yarıçapta dolu disk iki katı kütle ister: ${(2 * mass).toFixed(0)} kg.`);
 
     const { faded } = worked;
     const given = faded.given as State;
@@ -338,19 +338,26 @@ describe('Volan', () => {
     const answers = faded.fields.map(({ quantity }) => sim.solve(given)[quantity!] as number);
     expect(answers).toEqual([expect.closeTo(2.7, 9), expect.closeTo((Math.sqrt((8 * Math.PI) ** 2 - 135) * 30) / Math.PI, 9)]);
     expect(faded.fields.map(({ quantity }) => squash(formatById(sim, sim.solve(given), quantity!)))).toEqual(['2,70 kJ', '212,8 d/dk']);
-    // Hızı yanlış kuran öğrenci (ortalama hız ya da vuruştan önceki hız) payın dışında kalır.
+    // Yanlış kuran öğrenci payın dışında kalır: ortalama hızı ya da vuruştan önceki hızı yazan, motorun payını unutup ΔE = 3 kJ alan.
     const slack = answers[1]! * faded.fields[1]!.tolerance;
-    expect(Math.min(240 - answers[1]!, (240 + answers[1]!) / 2 - answers[1]!)).toBeGreaterThan(slack);
+    const forgotMotor = (Math.sqrt((8 * Math.PI) ** 2 - 150) * 30) / Math.PI;
+    expect(comma(forgotMotor, 1)).toBe('209,6');
+    expect(Math.min(240 - answers[1]!, (240 + answers[1]!) / 2 - answers[1]!, answers[1]! - forgotMotor)).toBeGreaterThan(slack);
+    // Ara değerleri ipucundaki gibi yuvarlayan öğrenci payın içindedir.
+    expect(Math.abs(Math.sqrt(25.13 ** 2 - 135) * 9.55 - answers[1]!)).toBeLessThan(slack);
     expect(squash(faded.fields[1]!.hint)).toBe(`240 d/dk = ${comma((240 * Math.PI) / 30, 2)} rad/s. ½Iω²'den ΔE'yi düş, kalandan hızı bul; rad/s'yi 60/(2π) = ${comma(30 / Math.PI, 2)} ile çarp.`);
 
     const card = (id: string) => squash(applications.find((entry) => entry.id === id)!.description);
     // Üç kat hızlı mil: aynı ΔE ve δ için I hızın karesiyle azalır.
+    expect(card('hizli-mil')).toContain('ağır ağır dönen eksantrik mile değil, motora yakın hızlı mile takılır.');
     expect(card('hizli-mil')).toContain('Üç kat hızlı dönen mile takılan volan, aynı vuruşta aynı dalgalanmayı dokuzda bir atalet momentiyle sağlar.');
     expect(hand({ inertia: 90, speed: 100, work: 1 }).delta).toBeCloseTo(hand({ inertia: 10, speed: 300, work: 1 }).delta, 9);
     expect(applications.map(({ id, verdict, preset }) => [id, verdict, preset])).toEqual([
       ['motor', 'genuine', undefined], ['hizli-mil', 'genuine', 'hizli'], ['regulator', 'misattributed', undefined], ['bedava', 'misattributed', undefined],
     ]);
     const mistake = (id: string) => Object.fromEntries(Object.entries(concept.misconceptions.find((entry) => entry.id === id)!.data).map(([key, value]) => [key, squash(String(value))]));
+    expect(mistake('motor-sized-by-peak').whyWrong).toBe('Volansız makinede bu doğrudur: o anda enerji verebilecek başka bir şey yoktur. Volan varsa vuruşun enerjisinin çoğu, vuruş başlamadan önce saklanmıştır.');
+    expect(sim.params.flatMap((param) => (param.hint ? [squash(param.hint)] : []))).toEqual(['Volan her vuruşa bu hızla girer.', 'Vuruş saniyede bir gelir ve hep 0,1 s sürer.']);
     // Aynı devirde hız yarıçapla, enerji hızın karesiyle artar; I = mr² ve ½mr².
     expect(mistake('flywheel-mass-is-all').whyWrong).toMatch(/Aynı devirde, eksenden iki kat uzaktaki bir kilogram iki kat hızlı gider ve dört kat enerji saklar\.$/u);
     expect(mistake('flywheel-mass-is-all').correct).toMatch(/Aynı kütle ve aynı dış yarıçapta ince çember, dolu diskin iki katı atalet momenti verir; ince çemberin yarıçapı iki katına çıkarsa atalet momenti dört katına çıkar\.$/u);
