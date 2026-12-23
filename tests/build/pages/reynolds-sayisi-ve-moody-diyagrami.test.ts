@@ -140,7 +140,8 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
       ['Hız tek başına karar vermez.', (_, { v, eps }) => at('su', v, eps).turbulent && !at('yag', v, eps).turbulent],
       ['Hız iki katına çıkınca yük kaybı laminer akışta iki katına çıkar, türbülanslı akışta dört kata yaklaşır.', (q, state) => doubles(q, state) && nearFour(q, state)],
       ['Türbülanslı akışta duvarı ince, sakin bir tabaka örter.', thins],
-      ["Hız arttıkça incelir; dışarı çıkan pürüz f'yi büyütür.", (q, state) => thins(q, state) && rough(q, state)],
+      // f her hız adımında düşer (rough), ama pürüzlü boruda pürüzsüz borudakinden daha az (grows).
+      ["Hız arttıkça incelir; pürüz f'nin düşüşünü yavaşlatır.", (q, state) => thins(q, state) && rough(q, state) && grows(q, state)],
       ['Su hızlandıkça pürüzün etkisi neden büyür?', grows],
       ['Kendi kelimelerinle yaz.', sabit],
       ["Akış 1 m/s'den yavaşken türbülanslı olsun.", slow((q) => q.turbulent && q.v < 1)],

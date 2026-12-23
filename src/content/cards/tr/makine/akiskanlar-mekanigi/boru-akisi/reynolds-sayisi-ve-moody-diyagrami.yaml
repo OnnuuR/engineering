@@ -7,7 +7,7 @@ sticky:
     text: "Hız iki katına çıkınca yük kaybı laminer akışta iki katına çıkar, türbülanslı akışta dört kata yaklaşır."
   - id: s3
     kind: mechanism
-    text: "Türbülanslı akışta duvarı ince, sakin bir tabaka örter. Hız arttıkça incelir; dışarı çıkan pürüz f'yi büyütür."
+    text: "Türbülanslı akışta duvarı ince, sakin bir tabaka örter. Hız arttıkça incelir; pürüz f'nin düşüşünü yavaşlatır."
 flashcards:
   - id: f1
     front: Boruda Reynolds sayısı nasıl yazılır?
