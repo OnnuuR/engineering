@@ -34,4 +34,5 @@ Yüksekliğin adımı 1 mm'dir: gösteri gövdeyi 0'dan 10 mm'ye büyütür ve `
 - Kesme gerilmesi, akma, eğik eğilme, baştan eğri parça ve iki malzemeli kesit modelde yoktur; Derinleş'te anılır.
 - Ölçek en yüksek kesite (120 mm) göredir: gösteri sonunda geniş ekranda kiriş ile kesitin arası ve kesitin altı boş kalır. Boşluk için ölçek değiştirilmez.
 - "yalnız levha" yazısı yalnızca sığdığı yerde çizilir; telefonda işareti açıklama listesi anlatır. 320 px'te geniş harf aralığında "tarafsız eksen" yerine "eksen" yazar.
+- Gövde yokken (h = 0) kalınlık kaydırıcısı hiçbir şeyi değiştirmez.
 - mm⁴ ortak birim listesinde yoktur; sayıyla bağı, başındaki "mm" tanındığı için yine kurulur.

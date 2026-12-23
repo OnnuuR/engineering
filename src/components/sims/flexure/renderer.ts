@@ -12,7 +12,7 @@ export const LEGEND = [
   { swatch: 'compression', text: 'Basma: lif kısalır' },
   { swatch: 'axis', text: 'Tarafsız eksen: gerilme sıfır' },
   { swatch: 'distance', text: 'c: en uzak yüzün uzaklığı' },
-  { swatch: 'plain', text: 'Yalnız levhada (aynı M)' },
+  { swatch: 'plain', text: 'Yalnız levhadaki çekme (aynı M)' },
   { swatch: 'middle', text: 'Yüksekliğin ortası' },
   { swatch: 'moment', text: `Moment; eğrilik ${CURVATURE_SCALE} kat büyütülmüş` },
 ] as const;

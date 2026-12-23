@@ -58,7 +58,7 @@ export const EGILME: ConceptFixture = {
     /^Basma: lif kısalır$/,
     /^Tarafsız eksen: gerilme sıfır$/,
     /^c: en uzak yüzün uzaklığı$/,
-    /^Yalnız levhada \(aynı M\)$/,
+    /^Yalnız levhadaki çekme \(aynı M\)$/,
     /^Yüksekliğin ortası$/,
     /^Moment; eğrilik 30 kat büyütülmüş$/,
   ],

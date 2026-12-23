@@ -170,7 +170,7 @@ describe('eğilme görünümü: çizim', () => {
     expect(marker(OPEN).count).toBe(0);
     // Geniş çizimde adı da yazılır; telefonda açıklama listesi söyler.
     expect([draw(SHOWN, 840), draw(TEE, 840)].map(({ texts }) => texts.includes('yalnız levha'))).toEqual([true, true]);
-    expect(LEGEND.find(({ swatch }) => swatch === 'plain')!.text).toBe('Yalnız levhada (aynı M)');
+    expect(LEGEND.find(({ swatch }) => swatch === 'plain')!.text).toBe('Yalnız levhadaki çekme (aynı M)');
   });
 
   it('kilitliyken kanat, işaret, c ve değer yok; kesit boyanmaz, tablo ve ekran okuyucu metni cevabı taşımaz', () => {
