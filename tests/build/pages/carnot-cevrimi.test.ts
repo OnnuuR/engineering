@@ -54,7 +54,7 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
     // Her seçeneğin anlattığı pay; doğru olan modelin verimine eşit olandır.
     const share: Record<string, number> = { 'onda-dokuz': 1 - cold / hot, yarisi: 1 / 2, tamami: 1 };
     expect(options.map(({ id, label }) => [id, label])).toEqual([
-      ['onda-dokuz', 'Yaklaşık onda dokuzunu'], ['yarisi', 'En çok yarısını'], ['tamami', 'Sürtünme yoksa tamamını'],
+      ['onda-dokuz', 'Yaklaşık onda dokuzunu'], ['yarisi', 'Yaklaşık yarısını'], ['tamami', 'Sürtünme yoksa tamamını'],
     ]);
     expect(share['onda-dokuz']).toBeCloseTo(0.9, 1);
     for (const option of options) expect(Boolean(option.correct), option.id).toBe(Math.abs(share[option.id]! - solve(shown).efficiency / 100) < 1e-9);

@@ -9,7 +9,7 @@ export const CARNOT: ConceptFixture = {
   sim: 'carnot',
   title: 'Carnot Çevrimi ve T-s Diyagramı',
   viewChunk: /\/_astro\/CarnotView\.[^/]+\.js$/,
-  gate: { correct: 'En çok yarısını', wrong: 'Yaklaşık onda dokuzunu', correctId: 'yarisi' },
+  gate: { correct: 'Yaklaşık yarısını', wrong: 'Yaklaşık onda dokuzunu', correctId: 'yarisi' },
   sliders: [/Soğuk kaynağın sıcaklığı/, /Sıcak kaynağın sıcaklığı/, /Bir çevrimde alınan ısı/],
   demo: { value: '300', valueText: /^300\sK$/ },
   liveProbe: 'ds',

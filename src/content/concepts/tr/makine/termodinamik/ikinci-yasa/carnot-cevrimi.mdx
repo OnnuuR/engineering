@@ -26,7 +26,7 @@ predict:
         1 − 27/327 bu sonucu verir, ama oran °C ile alınmaz. Kelvinle 600 K ve 300 K: sınır 1 − 300/600, yani
         yarısı. Kalan 500 kJ atılır.
     - id: yarisi
-      label: En çok yarısını
+      label: Yaklaşık yarısını
       correct: true
       feedback: >-
         Kelvinle 600 K ve 300 K: 1 − 300/600 = 0,5. Alınan 1000 kJ'nin 500 kJ'si iş olur, 500 kJ'si atılır.
@@ -105,7 +105,7 @@ derivation:
     text: "Tersinir bir süreçte ısı, T-s çizgisinin altındaki alandır. Sıcaklık sabitse alan bir dikdörtgendir: Q = T ΔS."
   - title: Çevrim kapanır
     latex: "\\frac{Q_H}{T_H} = \\frac{Q_L}{T_L} = \\Delta S"
-    text: "Gaz başladığı duruma döner, entropisi de. Adyabatik ve tersinir adımlarda entropi değişmez; sıcak kaynaktan alınanın hepsi soğuk kaynağa verilir."
+    text: "Gaz başladığı duruma döner, entropisi de. Adyabatik ve tersinir adımlarda entropi değişmez; sıcak kaynaktan alınan entropinin hepsi soğuk kaynağa verilir; ısının hepsi değil."
   - title: Verim
     latex: "\\eta_C = 1 - \\frac{Q_L}{Q_H} = 1 - \\frac{T_L}{T_H}"
     text: "ΔS sadeleşir: gazın cinsi ve ısının miktarı sonuca girmez."
