@@ -1,5 +1,5 @@
 import { formatNumber, joinValue, tieUnits } from '@/lib/format';
-import { P_ATM } from '@/lib/physics/constants';
+import { G, P_ATM } from '@/lib/physics/constants';
 import type { SuctionRegion } from '@/lib/physics/npsh';
 import { npshText, pumpPlace, regionOf, type NpshParams } from '@/lib/sim/npsh.sim';
 import type { SimQuantities } from '@/lib/sim/types';
@@ -19,7 +19,7 @@ const VERDICTS: Readonly<Record<SuctionRegion, string>> = {
 
 /** Modelin sabit tuttukları; tablonun altında durur. */
 export const CONSTANTS = tieUnits(
-  `Depo açık ve deniz seviyesinde: hava basıncı ${formatNumber(P_ATM / 1000, 1)} kPa. Yük kaybı ve gerekli NPSH debiyle değişir; burada debi tektir, ikisi de sabittir.`,
+  `Depo açık ve deniz seviyesinde: hava basıncı ${formatNumber(P_ATM / 1000, 1)} kPa (${formatNumber(P_ATM / (1000 * G), 2)} m su). Yük kaybı ve gerekli NPSH debiyle değişir; burada debi tektir, ikisi de sabittir.`,
 );
 
 interface ReadoutRow {
@@ -33,7 +33,7 @@ interface ReadoutRow {
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const row = (id: string, label: string, symbol: string, value = npshText(q, id)): ReadoutRow => ({ id, label, symbol, value: locked ? HIDDEN : value });
   return [
-    row('pv', 'Buhar basıncı (mutlak)', 'p_v'),
+    row('pv', 'Buhar basıncı (mutlak)', 'p_v', `${npshText(q, 'pv')} (${npshText(q, 'vaporHead')} su)`),
     row('limit', 'Hava ile buhar basıncının farkı', '(p_atm − p_v)/(ρg)'),
     row('z', 'Pompanın yüksekliği', 'z'),
     row('loss', 'Emme borusunda yük kaybı', 'hL'),

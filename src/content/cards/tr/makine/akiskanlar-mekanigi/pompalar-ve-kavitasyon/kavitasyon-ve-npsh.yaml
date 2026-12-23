@@ -1,7 +1,7 @@
 sticky:
   - id: s1
     kind: magnitude
-    text: "Suyun buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa (mutlak)."
+    text: "20 °C'lik su 2,3 kPa mutlak basınçta, 80 °C'lik su 47,4 kPa'da kaynar."
   - id: s2
     kind: limit
     text: "Eldeki NPSH, gerekli NPSH'den küçük olmamalı. Pompa yükseldikçe ve emme borusunda kayıp arttıkça eldeki azalır."
@@ -20,7 +20,7 @@ flashcards:
     back: "Kabarcıkların çökmesi: basınç yeniden buhar basıncını aşınca buhar bir anda suya döner, dolan su metale çarpar."
   - id: f4
     front: Pompanın debisi neden emme vanasıyla kısılmaz?
-    back: "Kısılan vana emme tarafında yük kaybını büyütür, eldeki NPSH'yi küçültür. Debi basma vanasıyla kısılır."
+    back: "Kısılan vana emme tarafında yük kaybını büyütür, eldeki NPSH'yi küçültür. Debi, pompadan sonraki basma vanasıyla kısılır."
 quiz:
   - id: q1
     type: choice

@@ -274,6 +274,7 @@ describe('emme hattının çizimi', () => {
         expect(inkOf('NPSHr', table.npshr!), where).toBe(THEME.dynamic);
         expect(inkOf('z', table.z!), where).toBe(THEME.elevation);
         expect(inkOf(width < 520 ? 'buhar' : 'buhar basıncı', npshHead(t)), where).toBe(THEME.bad);
+        expect(table.pv, where).toContain(`(${npshHead(t)} su)`);
         expect(texts.map(({ text }) => text), where).toContain(`pay ${table.margin}`);
         expect(strokes(shapes, THEME.text, 3), where).toHaveLength(1);
         expect(strokes(shapes, THEME.dynamic, 3), where).toHaveLength(1);
@@ -293,7 +294,7 @@ describe('emme hattının metinleri', () => {
 
   it('tablo formülün sırasını izler; su pompaya varmadan kaynarsa eldeki NPSH ve pay "—" olur, nedeni yazar', () => {
     expect(table(20, 4)).toEqual([
-      'Buhar basıncı (mutlak) p_v: 2,3 kPa',
+      'Buhar basıncı (mutlak) p_v: 2,3 kPa (0,24 m su)',
       'Hava ile buhar basıncının farkı (p_atm − p_v)/(ρg): 10,09 m',
       'Pompanın yüksekliği z: 4,0 m',
       'Emme borusunda yük kaybı hL: 1,0 m',
@@ -304,7 +305,7 @@ describe('emme hattının metinleri', () => {
     ]);
     expect(table(30, 8).slice(4)).toEqual(['Eldeki NPSH NPSHa: 0,90 m', 'Gerekli NPSH NPSHr: 3,00 m', 'Pay NPSHa − NPSHr: −2,10 m', 'Durum: Çark gözünde kavitasyon']);
     expect(table(90, 4)).toEqual([
-      'Buhar basıncı (mutlak) p_v: 70,2 kPa',
+      'Buhar basıncı (mutlak) p_v: 70,2 kPa (7,15 m su)',
       'Hava ile buhar basıncının farkı (p_atm − p_v)/(ρg): 3,17 m',
       'Pompanın yüksekliği z: 4,0 m',
       'Emme borusunda yük kaybı hL: 1,0 m',
@@ -316,7 +317,7 @@ describe('emme hattının metinleri', () => {
     expect(symbolParts('(p_atm − p_v)/(ρg)')).toEqual(['(p', 'atm', ' − p', 'v', ')/(ρg)']);
     expect(symbolParts('NPSHa')).toEqual(['NPSHa']);
     expect(new Set(table(20, 4, true).map((row) => row.split(': ')[1]))).toEqual(new Set(['—']));
-    expect(plain(CONSTANTS)).toBe('Depo açık ve deniz seviyesinde: hava basıncı 101,3 kPa. Yük kaybı ve gerekli NPSH debiyle değişir; burada debi tektir, ikisi de sabittir.');
+    expect(plain(CONSTANTS)).toBe('Depo açık ve deniz seviyesinde: hava basıncı 101,3 kPa (10,33 m su). Yük kaybı ve gerekli NPSH debiyle değişir; burada debi tektir, ikisi de sabittir.');
   });
 
   it('tuvalin metni üç bölgede ve aralığın uçlarında doğrudur; eksi basınç yükü yazmaz', () => {

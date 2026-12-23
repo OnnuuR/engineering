@@ -83,7 +83,7 @@ describe('Kavitasyon ve NPSH', () => {
     const reason = `Su kaynamasaydı pompa girişinde ${inlet} kPa mutlak basınç kalırdı; oysa 90 °C'lik su ${boiling} kPa'da kaynar.`;
     expect(Object.fromEntries(options.map(({ id, feedback }) => [id, squash(feedback)]))).toEqual({
       sinir: `10 m soğuk suyun sınırıdır. ${reason}`,
-      akici: `Akıcılık kaybı biraz azaltır, ama yetmez. ${reason}`,
+      akici: `Akıcı su borudan daha az kayıpla geçer, ama bu yetmez. ${reason}`,
       guc: `Suyu pompaya motor değil, hava basıncı iter. ${reason}`,
       kaynar: `${reason} Pompaya su yerine buhar gelir.`,
     });
@@ -139,7 +139,7 @@ describe('Kavitasyon ve NPSH', () => {
       ["Depodaki su 90 °C'ye ısıtılırsa aynı pompa suyu yine basar mı?", always],
       ['10 m soğuk suyun sınırıdır.', () => limitOf(20).toFixed(0) === '10' && limitOf(90) < 4],
       ["Su kaynamasaydı pompa girişinde 52,3 kPa mutlak basınç kalırdı; oysa 90 °C'lik su 70,2 kPa'da kaynar.", gate],
-      ['Akıcılık kaybı biraz azaltır, ama yetmez.', () => availableOf(shown, 0) < 0],
+      ['Akıcı su borudan daha az kayıpla geçer, ama bu yetmez.', () => availableOf(shown, 0) < 0],
       ['Suyu pompaya motor değil, hava basıncı iter.', always],
       ['Pompaya su yerine buhar gelir.', gate],
       ['Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek.', growth],
@@ -160,7 +160,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['Simülasyonda hL 1 m.', loss],
       ['Simülasyondaki pompada NPSHr 3 m.', required],
       ['Aradaki fark paydır; gerçek kurulumda sıfıra indirilmez.', margin],
-      ["Suyun buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa (mutlak).", growth],
+      ["20 °C'lik su 2,3 kPa mutlak basınçta, 80 °C'lik su 47,4 kPa'da kaynar.", growth],
       ["Eldeki NPSH, gerekli NPSH'den küçük olmamalı.", regions],
       ['Pompa yükseldikçe ve emme borusunda kayıp arttıkça eldeki azalır.', falls],
       ['Kabarcık basıncın düştüğü yerde doğar, yeniden yükseldiği yerde çöker.', always],
@@ -275,7 +275,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['Su hangi koşulda kaynar?', `Mutlak basıncı, o sıcaklıktaki buhar basıncına inince: 20 °C'de ${comma(vaporOf(20) / 1000, 1)} kPa, 80 °C'de ${comma(vaporOf(80) / 1000, 1)} kPa.`],
       ['Açık depodan emen pompada eldeki NPSH nasıl bulunur?', 'NPSHa = (p_atm − p_v)/(ρg) − z − hL. Basınçlar mutlaktır; pompa su yüzeyinin altındaysa z eksidir.'],
       ['Kavitasyonda metali ne oyar?', 'Kabarcıkların çökmesi: basınç yeniden buhar basıncını aşınca buhar bir anda suya döner, dolan su metale çarpar.'],
-      ['Pompanın debisi neden emme vanasıyla kısılmaz?', "Kısılan vana emme tarafında yük kaybını büyütür, eldeki NPSH'yi küçültür. Debi basma vanasıyla kısılır."],
+      ['Pompanın debisi neden emme vanasıyla kısılmaz?', "Kısılan vana emme tarafında yük kaybını büyütür, eldeki NPSH'yi küçültür. Debi, pompadan sonraki basma vanasıyla kısılır."],
     ]);
   });
 

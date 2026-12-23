@@ -14,7 +14,7 @@ const solve = (temperature: number, height: number, extra: Partial<Parameters<ty
 const two = (value: number) => Number(value.toFixed(2));
 
 describe('suyun buhar basıncı', () => {
-  it('IAPWS-IF97in yayımladığı üç denetim değerini verir', () => {
+  it("IAPWS-IF97'nin yayımladığı üç denetim değerini verir", () => {
     // 300, 500 ve 600 K; MPa
     for (const [kelvin, mpa] of [[300, 0.353658941e-2], [500, 0.263889776e1], [600, 0.123443146e2]] as const) {
       expect(Math.abs(vaporPressure(kelvin - 273.15) / 1e6 / mpa - 1), String(kelvin)).toBeLessThan(1e-8);
