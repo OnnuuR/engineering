@@ -253,7 +253,7 @@ describe('emme hattının çizimi', () => {
         expect([drawn.level, drawn.available, drawn.required, drawn.ghost, drawn.bubbles, drawn.stars], `${width} ${t} ${z}`).toEqual([undefined, null, null, undefined, [], []]);
         expect(recording.shapes.filter((s) => s.color.includes('255 123 123') || s.color === THEME.bad)).toEqual([]);
         const numbers = recording.texts.filter(({ text }) => /\d/.test(text)).map(({ text }) => text.replace(/\s/g, ' ').replace(/^(z|hava basıncı|hava) /, ''));
-        expect(numbers).toEqual([`${t} °C`, `${z},0 m`, '10,33 m', '0: mutlak vakum']);
+        expect(numbers).toEqual([`${t} °C`, `${z},0 m`, '10,33 m su', '0: mutlak vakum']);
       }
     }
   });

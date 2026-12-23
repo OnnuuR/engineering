@@ -83,7 +83,15 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   block(pressurePath(l, s));
   block(pipeAxis(l, s.z), 6);
   for (const y of s.locked ? [chart.zero] : [level, chart.zero]) obstacles.push({ left: 0, right: l.width, top: y - 1, bottom: y + 1 });
-  near(headY(l, s.air) - line / 2 - 3, (y) => [make('air', `${compact ? 'hava' : 'hava basıncı'} ${s.texts.air}`, 4, y, 'left', 'water')]);
+  const span = s.locked ? null : boilingSpan(l, s);
+  const reach = compact ? 9 : 12;
+  if (!s.locked && s.region !== 'starved') {
+    obstacles.push({ left: x.inlet - 5, right: x.inlet + 5, top, bottom: level }, { left: x.eye - 5, right: x.eye + 5, top, bottom });
+    if (span) obstacles.push({ left: span.to - reach, right: span.to + reach, top: level - reach, bottom: level + reach });
+  }
+  // Çizimin birimi (metre su) burada bir kez yazılır; öbür yazılar yalnızca "m" der.
+  const air = (text: string) => (y: number) => [make('air', text, 4, y, 'left', 'water')];
+  near(headY(l, s.air) - line / 2 - 3, air(`${compact ? 'hava' : 'hava basıncı'} ${s.texts.air} su`), air(`hava ${s.texts.air}`), air(s.texts.air));
   const zero = (px: number, align: Placed['align'], text = '0: mutlak vakum') => make('zero', text, px, chart.zero + small / 2 + 5, align, 'muted', 500, small);
   if (s.locked) return [...placed, zero(4, 'left')];
   // Durumun iki satırı hep yazılır; üçüncüsü (pay, tabloda da vardır) boruya değecekse düşer.
@@ -92,7 +100,6 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     if (i < 2 || free(row)) placed.push(row);
   });
 
-  const span = boilingSpan(l, s);
   // Buhar basıncının adı düzeyin altındaki şerittedir; şerit inceyse sıfır çizgisinin altına iner.
   const shallow = chart.zero - level < line + 5;
   near((shallow ? chart.zero : level) + line / 2 + 2, (y) => [make('vapor', `${compact ? 'buhar' : 'buhar basıncı'} ${s.texts.vapor}`, 4, y, 'left', 'vapor')]);
@@ -101,14 +108,9 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     near(level + 2.5 * line, (y) => ['pompaya', 'buhar gelir'].map((text, i) => make(`dry-${i}`, text, (x.inlet + l.width) / 2, y + (i - 0.5) * line, 'center', 'muted', 500)));
     return [...placed, zero(4, 'left')];
   }
-  obstacles.push({ left: x.inlet - 5, right: x.inlet + 5, top, bottom: level }, { left: x.eye - 5, right: x.eye + 5, top, bottom });
   /** Yamacın `y` yüksekliğindeki yeri: sağındaki yazı çizgiye değmez. */
   const slope = (y: number): number => slopeX(l, (bottom - y) / chart.scale);
-  if (span) {
-    const reach = compact ? 9 : 12;
-    obstacles.push({ left: span.to - reach, right: span.to + reach, top: level - reach, bottom: level + reach });
-    near(level - line / 2 - 3, (y) => [make('burst', 'çöker', Math.max(span.to + reach + 4, slope(y - line / 2) + 7), y, 'left', 'warn')]);
-  }
+  if (span) near(level - line / 2 - 3, (y) => [make('burst', 'çöker', Math.max(span.to + reach + 4, slope(y - line / 2) + 7), y, 'left', 'warn')]);
   /** Ad ve değer: iki satırda, sığmıyorsa yan yana */
   const measured = (id: string, title: string, value: string, y: number, align: Placed['align'], tone: Tone, at: (top: number) => number) =>
     near(

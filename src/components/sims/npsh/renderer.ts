@@ -5,12 +5,12 @@ import { placeLabels, type Placed, type Tone } from './labels';
 
 /** Çizim sırası ve renkler; konumlar `geometry.ts` ve `labels.ts` içindeki saf işlevlerden gelir. */
 export const LEGEND = [
-  { swatch: 'line', text: 'Suyun yolu boyunca mutlak basınç yükü (metre su)' },
-  { swatch: 'vapor', text: 'Buhar basıncı düzeyi: basınç buraya inince su kaynar' },
-  { swatch: 'npsha', text: 'NPSHa: pompa girişindeki basıncın bu düzeyi aşan kısmı' },
-  { swatch: 'npshr', text: 'NPSHr: çark gözündeki vadinin derinliği' },
-  { swatch: 'ghost', text: 'Kesik çizgi: su kaynamasaydı basıncın ineceği yer' },
-  { swatch: 'burst', text: 'Kabarcıkların çöktüğü, metalin oyulduğu yer' },
+  { swatch: 'line', text: 'Suyun yolu boyunca mutlak basınç yükü' },
+  { swatch: 'vapor', text: 'Buhar basıncı düzeyi: çizgi buna inince su kaynar' },
+  { swatch: 'npsha', text: 'NPSHa: girişte düzeyi aşan basınç' },
+  { swatch: 'npshr', text: 'NPSHr: vadinin derinliği' },
+  { swatch: 'ghost', text: 'Kesik çizgi: su kaynamasaydı' },
+  { swatch: 'burst', text: 'Çökme: metalin oyulduğu yer' },
 ] as const;
 
 type Ctx = CanvasRenderingContext2D;
