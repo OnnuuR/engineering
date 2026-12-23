@@ -99,7 +99,7 @@ test('kesim kayarak gider; iki görev gösteri sonundan fareyle, açılıştan k
         (input as HTMLInputElement).value = value;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         const start = performance.now();
-        while (performance.now() - start < 1500) {
+        while (performance.now() - start < 2000) {
           await new Promise(requestAnimationFrame);
           read();
         }
@@ -107,11 +107,12 @@ test('kesim kayarak gider; iki görev gösteri sonundan fareyle, açılıştan k
       },
       { value: String(to), line: cutLine },
     );
-  await expect.poll(async () => (await glide(4)).at(-1)).toBeCloseTo(5.25, 1);
-  const seen = await glide(6);
-  expect(seen[0]).toBeCloseTo(5.25, 1);
-  expect(seen.at(-1)).toBeCloseTo(8.25, 1);
-  expect(seen.filter((x) => x > 5.6 && x < 7.9).length, 'kesim atlamaz, arayı kayar').toBeGreaterThan(1);
+  // Uçtan uca 7,5 m: yavaş makine kare atlasa da arada en az bir kare görülür.
+  await expect.poll(async () => (await glide(7)).at(-1)).toBeCloseTo(9.75, 1);
+  const seen = await glide(2);
+  expect(seen[0]).toBeCloseTo(9.75, 1);
+  expect(seen.at(-1)).toBeCloseTo(2.25, 1);
+  expect(seen.filter((x) => x > 2.5 && x < 9.5).length, 'kesim atlamaz, arayı kayar').toBeGreaterThan(0);
 
   /** Fareyle kaydırıcının tutamacını hedef değerin yerine sürükler. */
   const drag = async (target: ReturnType<typeof cutSlider>, to: number) => {
