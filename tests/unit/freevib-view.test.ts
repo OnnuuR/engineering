@@ -63,7 +63,7 @@ function enters([x0, y0]: readonly [number, number], [x1, y1]: readonly [number,
 }
 
 describe('serbest titreşim sahnesi', () => {
-  it('iki eğri denge çizgisini aynı yerlerde keser, beyaz noktalar oradadır; tepeleri genliklerle orantılıdır', () => {
+  it('iki eğri denge çizgisini aynı yerlerde keser, beyaz noktalar oradadır; tepeleri genliklerle orantılı, periyot ölçüsü bir tur boyundadır', () => {
     for (const width of [260, 330, 840]) {
       const l = layoutFor(width);
       for (const params of STATES) {
@@ -87,18 +87,27 @@ describe('serbest titreşim sahnesi', () => {
         expect((second.bottom - eq) / (first.bottom - eq), where).toBeCloseTo(params.a / 20, 6);
         // Bırakma aşağıdandır: iki eğri de denge çizgisinin altında başlar.
         for (const curve of [first, second]) expect(curve.points[0]![1]).toBeCloseTo(curve.bottom, 9);
+        // Periyot ölçüsü, yazı rengindeki tek yatay çizgi, t = 0'dan bir turun sonuna uzanır: T = 2π√(m/k).
+        const measures = shapes.filter((shape) => shape.kind === 'stroke' && shape.color === THEME.text && shape.points.length === 2 && shape.top === shape.bottom);
+        const seconds = measures.map(({ left, right }) => [left, right].map((x) => ((x - start) / (end - start)).toFixed(6)));
+        expect(seconds, where).toEqual([[0, 4 * quarter].map((t) => t.toFixed(6))]);
       }
     }
   });
 
-  it('denge çizgisi sabit durur; boş yayın ucu ile arası mg/k\'dır, çökme büyüdükçe tavan yükselir', () => {
+  it('denge çizgisi sabit durur, eksende artı yön yukarıdadır; boş yayın ucu ile arası mg/k\'dır, çökme büyüdükçe tavan yükselir', () => {
     for (const width of WIDTHS) {
       const l = layoutFor(width);
       const reference = balanceY(draw(l, state(60, 2, 200)).shapes);
       const millimetre = (curveOf(draw(l, state(60, 2, 200)).shapes, ORANGE).bottom - reference) / 60;
       const seen = STATES.filter(({ a }) => a === 60).map((params) => {
-        const { shapes } = draw(l, params);
+        const { shapes, texts } = draw(l, params);
         expect(balanceY(shapes)).toBe(reference);
+        // Eksenin yazıları: "60" denge çizgisinin 60 mm üstünde, "−60" 60 mm altındadır.
+        for (const [name, x] of [['60', 60], ['−60', -60]] as const) {
+          const { top, bottom } = texts.find(({ text }) => text === name)!;
+          expect((reference - (top + bottom) / 2) / millimetre, `${width} ${name}`).toBeCloseTo(x, 6);
+        }
         const ruler = shapes.find((shape) => shape.color === THEME.elevation && shape.left === shape.right)!;
         const sag = (params.m * 9.81 * 1000) / params.k;
         expect((ruler.bottom - ruler.top) / millimetre, `${width} ${JSON.stringify(params)}`).toBeCloseTo(sag, 6);
@@ -112,7 +121,7 @@ describe('serbest titreşim sahnesi', () => {
     }
   });
 
-  it('her anda kütlenin asılma noktası, eğrisinin o andaki noktasıyla aynı yüksekliktedir; ikisi T/4\'te dengededir', () => {
+  it('her anda kütlenin asılma noktası, eğrisinin o andaki noktasıyla aynı yüksekliktedir, rengi de eğrisinindir; ikisi T/4\'te dengededir', () => {
     const l = layoutFor(330);
     for (const params of [state(60, 2, 200), state(45, 1, 400), state(10, 4, 200)]) {
       const T = 2 * Math.PI * Math.sqrt(params.m / params.k);
@@ -127,6 +136,8 @@ describe('serbest titreşim sahnesi', () => {
           const [[x1, y1], [x0, y0]] = [curve.points[index]!, curve.points[Math.max(0, index - 1)]!];
           const y = x1 === x0 ? y1 : y0 + ((y1 - y0) * (at - x0)) / (x1 - x0);
           expect(Math.abs(bodies[i]!.top - y), `${JSON.stringify(params)} t ${t}`).toBeLessThan(0.2);
+          // Soldaki kütlenin çerçevesi birinci eğrinin, sağdakininki ikinci eğrinin rengindedir.
+          expect(bodies[i]!.color).toMatch([BLUE, ORANGE][i]!);
         });
         if (t === T / 4) for (const body of bodies) expect(body.top).toBeCloseTo(balanceY(shapes), 6);
       }
