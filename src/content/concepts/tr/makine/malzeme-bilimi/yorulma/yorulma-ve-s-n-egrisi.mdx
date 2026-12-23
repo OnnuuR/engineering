@@ -124,7 +124,7 @@ derivation:
 breaks:
   - condition: Ortalama gerilme sıfır değilse
     why: >-
-      Çeken bir ortalama gerilme çatlağı açık tutar; aynı genlik daha az çevrimde kırar. Bu durumda eğri düzeltilir.
+      Çeken bir ortalama gerilme çatlağı açık tutar; aynı genlik daha az çevrimde kırar. Bu etkiyi Goodman diyagramı hesaba katar.
   - condition: Yüzey pürüzlü, çentikli ya da paslıysa
     why: >-
       Çatlak böyle yerlerde daha erken başlar ve dayanma sınırı düşer. Paslandıran ortamda düzlük bütünüyle kaybolabilir.
@@ -217,7 +217,7 @@ version: 1
 ---
 Yüklü bir mil dönerken yüzeyindeki her nokta bir çekilir, bir basılır. Gerilmenin sıfırın iki yanındaki bu gidiş gelişine **çevrim**, vardığı en büyük değere **gerilme genliği** (σ_a) denir; şu an <Canli id="amplitude" />.
 
-Genlik akma dayanımının altında olsa bile yeterince yinelenirse yüzeyde küçük bir **çatlak** başlatabilir. Çatlak her çevrimde biraz büyür. Kalan kesit yükü taşıyamayınca parça, eğilip haber vermeden birden kopar. Buna **yorulma** denir.
+Gerilme akma dayanımının altında olsa bile yeterince yinelenirse yüzeyde küçük bir **çatlak** başlatabilir. Çatlak her çevrimde biraz büyür. Kalan kesit yükü taşıyamayınca parça, eğilip haber vermeden birden kopar. Buna **yorulma** denir.
 
 Diyagramda her genlik bir fitildir: yüksekliği genliği, ucu **ömrü** (N), yani parça kırılana dek geçen çevrim sayısını gösterir. Uçlar **S-&#8288;N eğrisini** (Wöhler eğrisi) çizer; adındaki S gerilmedir.
 

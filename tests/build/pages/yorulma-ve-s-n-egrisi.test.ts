@@ -110,7 +110,7 @@ describe('Yorulma ve S-N Eğrisi', () => {
       ["Bu çelikte gerilme %10 azalınca ömür üç katını aşar: 54 dk'dan 188 dk'ya.", answer],
       ['Yüklü bir mil dönerken yüzeyindeki her nokta bir çekilir, bir basılır.', sabit],
       ['Gerilmenin sıfırın iki yanındaki bu gidiş gelişine çevrim, vardığı en büyük değere gerilme genliği (σ_a) denir; şu an {amplitude}.', sabit],
-      ['Genlik akma dayanımının altında olsa bile yeterince yinelenirse yüzeyde küçük bir çatlak başlatabilir.', belowYield],
+      ['Gerilme akma dayanımının altında olsa bile yeterince yinelenirse yüzeyde küçük bir çatlak başlatabilir.', belowYield],
       ['Çatlak her çevrimde biraz büyür.', sabit],
       ['Kalan kesit yükü taşıyamayınca parça, eğilip haber vermeden birden kopar.', belowYield],
       ['Buna yorulma denir.', sabit],
