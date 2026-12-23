@@ -102,7 +102,9 @@ describe('zincirin hareketi', () => {
       return far(on([0, 0], ring[1]!, 1 / 3), on(D, ring[2]!, 4 / 5));
     };
     expect(gap(LOCK_ANGLE)).toBeCloseTo(6.4, 9);
-    // Birkaç derece ötede delikler arası açıklık değişir: çubuk oturmaz.
+    // Girişin bir turunda çubuk iki yere oturur: 99° ve 350°. Birkaç derece ötede delikler arası açıklık değişir.
+    const fits = Array.from({ length: 360 }, (_, i) => i).filter((i) => (gap(i * DEGREE) - 6.4) * (gap((i + 1) * DEGREE) - 6.4) < 0);
+    expect(fits).toEqual([99, 350]);
     expect(Math.abs(gap(LOCK_ANGLE - 5 * DEGREE) - 6.4)).toBeGreaterThan(0.03);
     expect(Math.abs(gap(LOCK_ANGLE + 5 * DEGREE) - 6.4)).toBeGreaterThan(0.03);
     for (const c of [chain(3), chain(3, true), chain(4, true)]) {

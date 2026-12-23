@@ -69,7 +69,7 @@ function meet(p: Point, r: number, q: Point, s: number): Point {
   return [p[0] + along * dx - off * dy, p[1] + along * dy + off * dx];
 }
 
-/** 6,4 cm'lik ara çubuğun dört çubuğa oturduğu giriş açısı: iki deliğin arası orada tam o kadardır. */
+/** 6,4 cm'lik ara çubuğun dört çubuğa oturduğu giriş açısı: iki deliğin arası orada tam o kadardır (öbür yeri 350°'dir). */
 export const LOCK_ANGLE = ((): number => {
   const gap = (theta: number): number => {
     const { A, B } = poseFor(FOUR, theta, 1);
