@@ -11,13 +11,17 @@ const say = (q: SimQuantities, id: string): string => formatById(goodmanSim, q, 
 /** Hüküm, tek sözle: tabloda ve özette aynıdır. */
 const verdict = (q: SimQuantities): string => (q.yields ? 'ilk çevrimde akar' : q.fatigues ? 'yorulur' : 'sonsuz ömür');
 
+/** Kapının karşılaştırması ekranda mı? Yalnızca B'nin genliğinde ve açılıştaki dayanma sınırında: gösteri boyunca. */
+const isCompared = (q: SimQuantities): boolean => q.amplitude === PARTS.B.amplitude && q.endurance === goodmanSim.defaults().endurance;
+
 const place = (q: SimQuantities): string => `Figür ${say(q, 'mean')} ortalamada duruyor ve ${say(q, 'amplitude')} zıplıyor`;
 
 export function stageLabel(q: SimQuantities, locked: boolean): string {
   if (locked) return 'Üstte gidip gelen gerilmenin dalgası, altta boş bir çatı katı ve zeminde zıplayan bir figür. Tavan tahminden sonra çizilir.';
-  const head = q.fatigues ? 'başı tavanı deliyor' : 'başı tavanın altında';
+  const head = q.fatigues ? 'başı tavanı deliyor' : 'başı tavanı delmiyor';
   const first = (q.yieldSafety as number) < (q.fatigueSafety as number) ? 'akma duvarına' : 'tavana';
-  return `Üstte gerilmenin dalgası, altta sağa doğru alçalan bir çatı katı. ${place(q)}; ${head}. Köşeden başına giden ışın önce ${first} çarpıyor. Değerler tabloda.`;
+  const ghost = isCompared(q) ? ` Soluk figür sorudaki A parçası: sıfır ortalamada ${PARTS.A.amplitude}\u202fMPa zıplıyor.` : '';
+  return `Üstte gerilmenin dalgası, altta sağa doğru alçalan bir çatı katı. ${place(q)}; ${head}. Köşeden başına giden ışın önce ${first} çarpıyor.${ghost} Değerler tabloda.`;
 }
 
 export function summaryText(q: SimQuantities, locked: boolean): string {
@@ -31,7 +35,7 @@ export function summaryText(q: SimQuantities, locked: boolean): string {
 /** Tavan delinince ya da duvar aşılınca; kilitliyken yazılmaz. */
 export function warning(q: SimQuantities, locked: boolean): string | null {
   if (locked || !(q.yields || q.fatigues)) return null;
-  if (!q.yields) return `Figür tavanı deldi: parça yorulur. En büyük gerilme ${say(q, 'peak')}, akma dayanımının altında; yetmiyor.`;
+  if (!q.yields) return `Figür tavanı deldi: parça yorulur. En büyük gerilme ${say(q, 'peak')} akma dayanımını aşmıyor, ama bu yetmez.`;
   const first = `İlk çevrimde akar: en büyük gerilme ${say(q, 'peak')}, akma dayanımı ${say(q, 'yield')}.`;
   return `${first} ${q.fatigues ? 'Figür tavanı da deldi.' : `Yorulma emniyeti ${say(q, 'fatigueSafety')} olsa da parça güvenli değil.`}`;
 }
@@ -58,16 +62,14 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
 
 /** Tuvalin durumu; yazılan değerler tablonun metniyle aynıdır. */
 export function sceneState(params: GoodmanParams, q: SimQuantities, locked: boolean): SceneState {
-  const { mean, amplitude, endurance } = params;
-  // Kapının karşılaştırması yalnızca B'nin genliğinde ve açılıştaki dayanma sınırında ekrandadır: gösteri boyunca.
-  const compared = !locked && amplitude === PARTS.B.amplitude && endurance === goodmanSim.defaults().endurance;
+  const compared = !locked && isCompared(q);
   return {
     params,
     safety: { fatigue: q.fatigueSafety as number, yield: q.yieldSafety as number },
     fatigues: q.fatigues as boolean,
     yields: q.yields as boolean,
     ghost: compared,
-    isB: compared && mean === PARTS.B.mean,
+    isB: compared && q.mean === PARTS.B.mean,
     texts: locked
       ? null
       : {

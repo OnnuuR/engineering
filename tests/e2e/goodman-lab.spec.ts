@@ -132,7 +132,7 @@ test('kilitli kapıda tavan, duvar, ışın ve değer yok; açılınca gösteri 
   await expect(slider(page, GOODMAN)).toHaveValue('250');
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['ortalama 250 MPa', 'genlik 50 MPa', 'σ_D 200', 'tavan 117 MPa', 'yorulma 1,50', 'akma 1,33', 'A', 'B']));
   expect(await tableOf(page)).toEqual(rowsOf(END));
-  await expect(canvas(page)).toHaveAttribute('aria-label', /başı tavanın altında\. .* ışın önce akma duvarına çarpıyor\./);
+  await expect(canvas(page)).toHaveAttribute('aria-label', /başı tavanı delmiyor\. .* ışın önce akma duvarına çarpıyor\. Soluk figür sorudaki A parçası/);
   for (const name of ['mean', 'amplitude', 'ceiling', 'wall']) expect(await painted(name), name).toBeGreaterThan(40);
   const still = await digestPixels(page, 0, 0, width, height);
   await page.waitForTimeout(400);

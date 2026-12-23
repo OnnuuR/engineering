@@ -236,7 +236,7 @@ describe('Goodman görünümü: kapının iki parçası ve kilit', () => {
       const q = solve(p);
       expect(readoutRows(q, true).every(({ value }) => value === HIDDEN)).toBe(true);
       expect(warning(q, true)).toBeNull();
-      for (const text of [stageLabel(q, true), summaryText(q, true)]) expect(text).not.toMatch(/alçal|emniyet|yorul|deld|duvar/u);
+      for (const text of [stageLabel(q, true), summaryText(q, true)]) expect(text).not.toMatch(/alçal|emniyet|yorul|del|duvar|parça/u);
     }
   });
 });
@@ -280,14 +280,14 @@ describe('Goodman görünümü: metin ve renk', () => {
     expect(rows(state(0, 180))[2]).toBe('−180 MPa');
     const warn = (p: GoodmanParams) => plain(warning(solve(p), false) ?? '');
     expect(warn(state(250, 50))).toBe('');
-    expect(warn(state(200, 160))).toBe('Figür tavanı deldi: parça yorulur. En büyük gerilme 360 MPa, akma dayanımının altında; yetmiyor.');
+    expect(warn(state(200, 160))).toBe('Figür tavanı deldi: parça yorulur. En büyük gerilme 360 MPa akma dayanımını aşmıyor, ama bu yetmez.');
     expect(warn(state(350, 60))).toBe('İlk çevrimde akar: en büyük gerilme 410 MPa, akma dayanımı 400 MPa. Yorulma emniyeti 1,13 olsa da parça güvenli değil.');
     expect(warn(state(400, 250))).toBe('İlk çevrimde akar: en büyük gerilme 650 MPa, akma dayanımı 400 MPa. Figür tavanı da deldi.');
     const wrong = grid.filter((p) => {
       const q = solve(p);
       const text = warn(p);
-      const below = !/akma dayanımının altında/.test(text) || p.mean + p.amplitude <= 400;
-      return (text !== '') !== (q.fatigues || q.yields) || !below;
+      const [within, over] = [/akma dayanımını aşmıyor/.test(text), /^İlk çevrimde akar/.test(text)];
+      return (text !== '') !== (q.fatigues || q.yields) || (within && p.mean + p.amplitude > 400) || over !== p.mean + p.amplitude > 400;
     });
     expect(wrong).toEqual([]);
   });
@@ -298,8 +298,10 @@ describe('Goodman görünümü: metin ve renk', () => {
     expect(say(base)).toBe('Figür 150 MPa ortalamada duruyor ve 100 MPa zıplıyor. Dayanma sınırı 200 MPa, bu ortalamada tavan 150 MPa. Yorulma emniyeti 1,33, akma emniyeti 1,60. Sonuç: sonsuz ömür.');
     for (const patch of [{ mean: 160 }, { amplitude: 110 }, { endurance: 210 }]) expect(say({ ...base, ...patch })).not.toBe(say(base));
     const name = (p: GoodmanParams) => plain(stageLabel(solve(p), false));
-    expect(name(base)).toContain('Figür 150 MPa ortalamada duruyor ve 100 MPa zıplıyor; başı tavanın altında. Köşeden başına giden ışın önce tavana çarpıyor.');
-    expect(name(state(250, 50))).toContain('ışın önce akma duvarına çarpıyor');
+    expect(name(base)).toContain('Figür 150 MPa ortalamada duruyor ve 100 MPa zıplıyor; başı tavanı delmiyor. Köşeden başına giden ışın önce tavana çarpıyor. Değerler tabloda.');
+    // Soluk figür de sözle söylenir; yalnızca çizildiği durumlarda.
+    expect(name(state(250, 50))).toContain('ışın önce akma duvarına çarpıyor. Soluk figür sorudaki A parçası: sıfır ortalamada 180 MPa zıplıyor.');
+    for (const p of [state(250, 60), state(250, 50, 150)]) expect(name(p)).not.toContain('A parçası');
     expect(name(state(200, 160))).toContain('başı tavanı deliyor');
   });
 });
