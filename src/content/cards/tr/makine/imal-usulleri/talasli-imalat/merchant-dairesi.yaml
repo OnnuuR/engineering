@@ -1,0 +1,56 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Kesme-itme, kayma düzlemi ve takım yüzü çiftleri tek bileşkenin üç ayrışımıdır; dik köşeleri çapı R olan dairededir."
+  - id: s2
+    kind: scaling
+    text: "t₀ iki katına çıkarsa bütün kuvvetler iki katına çıkar; kayma açısı yerinde kalır."
+  - id: s3
+    kind: magnitude
+    text: "α = 0°, μ = 0,80 iken talaş, tabakanın yaklaşık iki katı kalındır."
+flashcards:
+  - id: f1
+    front: Dik kesmede talaş nasıl oluşur?
+    back: "Kaldırılan tabaka, kesici kenardan yüzeye çıkan ince kayma düzleminde kayar. Kayarken kalınlaşır ve talaş olur."
+  - id: f2
+    front: Merchant dairesinin çapı nedir? Çemberinde ne durur?
+    back: "Çapı, takımın talaşa uyguladığı bileşke kuvvettir. Çemberinde üç dik üçgenin köşeleri durur: kesme-itme, kayma düzlemi, takım yüzü."
+  - id: f3
+    front: Kayma açısını ne büyütür? Büyüyünce ne olur?
+    back: "Talaş açısının büyümesi ve sürtünmenin azalması büyütür: φ = 45° + α/2 − β/2. Düzlem kısalır, talaş incelir, kesme kuvveti düşer."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Dinamometre kesme kuvvetini 1200 N, itme kuvvetini 500 N ölçüyor. Takımın talaşa uyguladığı bileşke ne kadardır?
+    options:
+      - { id: a, label: "700 N" }
+      - { id: b, label: "1300 N" }
+      - { id: c, label: "1700 N" }
+    correct: b
+    misconception: cutting-forces-are-separate
+    explanation: "Bunlar, hipotenüsü bileşke olan üçgenin dik kenarlarıdır: hipotenüs 1300 N. Sürtünme eklenmez; o da aynı bileşkenin parçasıdır."
+  - id: q2
+    type: choice
+    prompt: >-
+      0,30 mm kalınlığında bir tabaka, aynı genişlikte ve 0,60 mm kalınlığında talaş oluyor. Talaşın boyu, tabakanın
+      boyuna göre nasıldır?
+    options:
+      - { id: a, label: "Aynı boydadır" }
+      - { id: b, label: "İki katı uzundur" }
+      - { id: c, label: "Yarısı kadardır" }
+    correct: c
+    misconception: chip-splits-ahead
+    explanation: "Tabaka soyulmadı, kayarak kalınlaştı. Metalin hacmi korunur: kalınlık iki katına çıkınca boy yarıya iner."
+  - id: q3
+    type: choice
+    prompt: >-
+      Talaş açısı 10° olan gevrek bir takımın ucu, sert çelikte sık kırılıyor. Hangisi uca yardım eder?
+    options:
+      - { id: a, label: "Talaş açısını 0°'ye indirmek" }
+      - { id: b, label: "Talaş açısını 20°'ye çıkarmak" }
+      - { id: c, label: "Tabakayı kalınlaştırmak" }
+    correct: a
+    misconception: bigger-rake-always-better
+    explanation: "0°'de uç daha kalındır. 20° kesme kuvvetini düşürür ama ucu inceltir; kalın tabaka ise kuvveti büyütür."
+selfExplainPrompt: Takım talaşa tek kuvvet uyguluyorsa altı kuvvet adı nereden geliyor? Daireyi kullanıp kendi kelimelerinle yaz.

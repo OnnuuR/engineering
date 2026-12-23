@@ -4,7 +4,7 @@ title: "İmal Usulleri"
 title_en: "Manufacturing Processes"
 summary: "Döküm, plastik şekil verme, talaşlı imalat ve kaynak."
 order: 12
-status: planned
+status: active
 requires:
   - makine/malzeme-bilimi
 highlights:

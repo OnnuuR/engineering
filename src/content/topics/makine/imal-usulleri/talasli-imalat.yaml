@@ -1,0 +1,11 @@
+canonical_id: me.manufacturing.machining
+course: makine/imal-usulleri
+title: Talaşlı İmalat
+title_en: Machining
+summary: Takımın iş parçasından talaş kaldırması; talaşın oluşumu, kesme kuvvetleri ve takım ömrü.
+order: 3
+concepts:
+  - canonical_id: me.manufacturing.machining.merchant-circle
+    title: Merchant Dairesi ve Talaş Oluşumu
+    title_en: Merchant's Circle and Chip Formation
+    tier: A

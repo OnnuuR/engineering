@@ -1,0 +1,9 @@
+title: Kesme, itme ve sürtünme ayrı ayrı kuvvetlerdir
+claim: >-
+  Takıma bir kesme kuvveti, bir itme kuvveti, bir de sürtünme kuvveti etkir; toplam yük üçünün toplamıdır.
+whyWrong: >-
+  Takım ile talaş arasında tek bir bileşke kuvvet vardır. Kesme ve itme onun bir ayrışımıdır; sürtünme ile takım
+  yüzüne dik kuvvet aynı bileşkenin başka bir ayrışımıdır. Hepsini toplamak aynı kuvveti birkaç kez saymaktır.
+correct: >-
+  Bir çift ölçülür, öbür çiftler ondan hesaplanır. Hangi çifti alırsan al, karelerinin toplamı aynı bileşkenin
+  karesini verir.

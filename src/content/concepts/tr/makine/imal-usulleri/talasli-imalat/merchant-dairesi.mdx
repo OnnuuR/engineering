@@ -1,0 +1,232 @@
+---
+canonical_id: me.manufacturing.machining.merchant-circle
+short_id: Md5tFc7k
+title: "Merchant Dairesi ve Talaş Oluşumu"
+seo_title: "Merchant Dairesi Nedir? Kayma Açısı ve Kesme Kuvveti"
+description: >-
+  Talaş nasıl oluşur, kesme kuvveti nereden gelir? Merchant dairesi, kayma açısı ve üç kuvvet çifti: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Takım talaşa tek bir kuvvet uygular. Onu üç ayrı dik çifte ayırırsın; üçünün de dik köşesi aynı dairede durur.
+  Neden?
+topic: makine/imal-usulleri/talasli-imalat
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Takımın talaşa değen yüzü dikti; 15° geriye yatırıldı (talaş açısı 0°'den 15°'ye çıktı). Malzeme, sürtünme ve
+    kaldırılan 0,50 mm'lik tabaka aynı. Takımı kesme yönünde iten kesme kuvveti ne olur?
+  options:
+    - id: artar
+      label: Artar
+      feedback: >-
+        Kesme kuvveti 2497 N'dan 1836 N'a iner. Artan kayma açısıdır: 25,7°'den 33,2°'ye çıkar.
+    - id: azalir
+      label: Azalır
+      correct: true
+      feedback: >-
+        Kesme kuvveti 2497 N'dan 1836 N'a iner. Kayma açısı 33,2°'ye çıktı: düzlem kısaldı, onu kaydıran kuvvet küçüldü.
+    - id: degismez
+      label: Değişmez
+      misconception: chip-splits-ahead
+      feedback: >-
+        Kesme kuvveti 2497 N'dan 1836 N'a iner. Kaldırılan tabaka aynı, ama kaydığı düzlem kısaldı.
+
+sim:
+  component: merchant
+  defaults: { rake: 0, mu: 0.8, depth: 0.5, tau: "400" }
+  primary: [rake, mu, depth]
+  secondary: [tau]
+  # Gösteri talaş açısını 15°'ye çıkarır: talaş incelir, daire küçülür, köşeler çemberde kalır.
+  demo: { param: rake, to: 15, durationMs: 3500 }
+  presets:
+    # Hiçbiri bir görevi tamamlamaz; hepsi t₀ = 0,50 mm'dedir.
+    - id: kuru
+      label: Kuru kesme
+      description: "Sürtünme katsayısı 0,90: kayma açısı 24,0°, kesme kuvveti 2694 N."
+      values: { rake: 0, mu: 0.9, depth: 0.5, tau: "400" }
+    - id: kaygan
+      label: Az sürtünme
+      description: "Sürtünme katsayısı 0,60: kayma açısı 29,5°, kesme kuvveti 2119 N."
+      values: { rake: 0, mu: 0.6, depth: 0.5, tau: "400" }
+    - id: eksi
+      label: Eksi talaş açısı
+      description: "Takım yüzü 5° öne yatık: kayma açısı 23,2°, kesme kuvveti 2804 N."
+      values: { rake: -5, mu: 0.8, depth: 0.5, tau: "400" }
+  challenges:
+    - id: kuvvet
+      goal: "τ 400 MPa ve t₀ 0,50 mm iken kesme kuvvetini en çok 1770 N yap."
+      short: "Fc ≤ 1770 N; t₀ 0,50 mm"
+      hint: "Kuvveti kayma düzleminin boyu belirler. Düzlemi, kayma açısını büyüterek kısalt; bunu yapan iki kaydırıcı var."
+      conditions:
+        - { quantity: tau, op: is, value: "400" }
+        - { quantity: depth, op: gte, value: 0.495 }
+        - { quantity: cutting, op: lte, value: 1770.5 }
+      success: >-
+        Kayma açısı 34°'nin üstünde: düzlem kısa, kuvvet küçük.
+      unlocks: karbur
+    - id: ince
+      goal: "Uç kalın kalsın: talaş açısı en çok 5° iken talaş oranını en az 0,58 yap."
+      short: "α ≤ 5°; r ≥ 0,58"
+      hint: "Talaş açısı serbest değil. Kayma açısını büyüten öbür etkene bak: takım yüzündeki sürtünme."
+      conditions:
+        - { quantity: rake, op: lte, value: 5 }
+        - { quantity: ratio, op: gte, value: 0.575 }
+      success: >-
+        Sürtünme azalınca kayma açısı büyür, talaş incelir.
+      unlocks: sivi
+
+formulas:
+  - id: merchant
+    label: Merchant bağıntısı
+    latex: "\\varphi = 45^\\circ + \\frac{\\alpha}{2} - \\frac{\\beta}{2}"
+    note: "Keskin takım ve sürekli talaş içindir; eğilimi doğru, sayıyı yaklaşık verir."
+  - id: kayma
+    label: Kayma kuvveti
+    latex: "F_s = \\tau\\,\\frac{t_0\\,w}{\\sin\\varphi}"
+    note: "τ malzemenin kayma dayanımı, w kesme genişliği; kesir, kayma düzleminin alanıdır."
+  - id: bileske
+    label: Bileşke, kesme ve itme kuvveti
+    latex: "\\begin{aligned} R &= \\frac{F_s}{\\cos(\\varphi + \\beta - \\alpha)} \\\\ F_c &= R\\cos(\\beta - \\alpha) \\\\ F_t &= R\\sin(\\beta - \\alpha) \\end{aligned}"
+    depth: true
+    note: "Açılar daireden okunur: R ile Fs arasında φ + β − α, R ile Fc arasında β − α vardır."
+  - id: oran
+    label: Kayma açısı ve talaş oranı
+    latex: "\\tan\\varphi = \\frac{r\\cos\\alpha}{1 - r\\sin\\alpha},\\quad r = \\frac{t_0}{t_c}"
+    depth: true
+    note: "Talaşın kalınlığını ölçmek kayma açısını bulmaya yeter."
+  - id: enerji
+    label: Özgül kesme enerjisi
+    latex: "u = \\frac{F_c}{t_0\\,w}"
+    depth: true
+    note: "Kaldırılan birim hacim başına yapılan iştir; birimi gerilmeninkiyle aynıdır (MPa)."
+
+# HAKEM: "itme kuvveti" (kimi kitapta radyal ya da normal kuvvet), "talaş oranı" (kesme oranı; tersi talaş yığılma katsayısı), "takım yüzü" (talaş yüzeyi) ve "kesilmemiş talaş kalınlığı" adları Türkçe bir talaşlı imalat kitabıyla doğrulanmalı.
+assumptions:
+  - "Dik kesmedir; kesme genişliği 3 mm'dir ve t₀'ın en az altı katıdır, talaş yana yayılmaz"
+  - Takım keskindir; ucun altında ezilme ve iş parçasına sürtünme yoktur
+  - Talaş süreklidir ve kayma tek bir ince düzlemdedir
+  - Kayma dayanımı düzlem boyunca sabittir; hıza ve sıcaklığa bağlı değildir
+  - Kayma, kesme kuvvetini en küçük yapan açıda olur (Merchant'ın varsayımı)
+
+derivation:
+  - title: Talaş dengededir
+    text: "Talaş hızlanmadan akar. Takımdan aldığı R'yi kayma düzleminden iş parçasına geçirir; F ile N'nin bileşkesi, Fs ile Fn'nin bileşkesine eşittir."
+  - title: Köşeler neden dairede
+    text: "Bir çapı gören çevre açısı 90°'dir (Thales). Tersi de doğrudur: R'yi 90° ile gören her köşe, çapı R olan dairenin üstündedir."
+  - title: Kesme kuvveti kayma açısına bağlıdır
+    latex: "F_c = \\frac{\\tau\\,t_0\\,w\\,\\cos(\\beta - \\alpha)}{\\sin\\varphi\\,\\cos(\\varphi + \\beta - \\alpha)}"
+    text: "Kayma kuvveti R'ye, R de kesme kuvvetine çevrilir. Malzeme, t₀, w, α ve β verilince geriye tek bilinmeyen kalır: φ."
+  - title: En az kuvvet isteyen düzlem
+    latex: "\\cos(2\\varphi + \\beta - \\alpha) = 0"
+    text: "Merchant, kaymanın en az kuvvet isteyen düzlemi seçtiğini varsaydı. Paydayı en büyük yapan φ'de türev sıfırdır: 2φ + β − α = 90°."
+  - title: Kesme kuvvetinin kısa biçimi
+    latex: "F_c = 2\\,\\tau\\,t_0\\,w\\,\\cot\\varphi"
+    text: "Bağıntı yerine konunca açılardan yalnızca φ kalır: φ büyürse kesme kuvveti düşer."
+  - title: Talaş oranı
+    latex: "\\frac{t_0}{\\sin\\varphi} = \\frac{t_c}{\\cos(\\varphi - \\alpha)}"
+    text: "Kayma düzlemi hem kaldırılan tabakanın hem talaşın kenarıdır; boyu iki yandan da yazılır. Buradan φ, ölçülen iki kalınlıkla bulunur."
+
+breaks:
+  - condition: Talaş kopuk çıkıyorsa
+    why: "Gevrek malzemede (ör. gri dökme demir) talaş kısa parçalara ayrılır. Sabit bir kayma düzlemi kalmaz, kuvvet dalgalanır."
+  - condition: Takımın ucuna metal yapışıyorsa
+    why: "Yapışan yığın talaş açısını değiştirir, sonra kopup yeniden büyür. Açılar ve kuvvetler sabit kalmaz."
+  - condition: Uç körse ya da t₀ çok küçükse
+    why: "Yuvarlak uç malzemenin bir bölümünü kesmeden ezer. Bu kuvvet kayma düzleminden geçmez, daireye de girmez."
+  - condition: Kesici kenar kesme yönüne dik değilse
+    why: "Eğik kesmede üçüncü bir kuvvet bileşeni çıkar. Tek düzlemde çizilen daire onu göstermez."
+
+applications:
+  - id: sivi
+    title: Kesme sıvısı
+    verdict: genuine
+    preset: kaygan
+    description: >-
+      Yavaş kesmede sıvı, takım yüzündeki sürtünmeyi azaltır: kayma açısı büyür, talaş incelir, kuvvet düşer. Hızlı
+      kesmede sıvı yüze zor ulaşır ve asıl işi soğutmaktır; sıcaklık bu modelde yoktur.
+  - id: karbur
+    title: Eksi talaş açılı karbür uç
+    verdict: genuine
+    preset: eksi
+    description: >-
+      Karbür serttir ama gevrektir. Talaş açısı eksi olunca uç kalınlaşır ve kırılmaya daha iyi dayanır. Bedeli daha
+      büyük kuvvettir; tezgâhın güçlü ve rijit olması gerekir.
+  - id: balta
+    title: Baltayla odun yarmak
+    verdict: misattributed
+    description: >-
+      Balta lifler boyunca bir yarık açar, yarık da ağzın önünden gider. Sünek metalde böyle bir yarık yoktur: tabaka
+      kayma düzleminde kayar. Kayma açısı ve Merchant dairesi odun yarmayı açıklamaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - cutting-forces-are-separate
+  - chip-splits-ahead
+  - bigger-rake-always-better
+
+worked:
+  title: "Çözümlü örnek: ölçülen kuvvetlerden malzemeye"
+  intro: "Talaş açısı 5° olan takım, 2,5 mm genişlikte ve 0,20 mm kalınlıkta bir tabaka kaldırıyor. Talaş 0,40 mm kalınlıkta çıkıyor. Dinamometre kesme kuvvetini 800 N, itme kuvvetini 350 N ölçüyor."
+  steps:
+    - title: Talaş oranı
+      text: "r = 0,20 mm / 0,40 mm = 0,50"
+    - title: Kayma açısı
+      latex: "\\tan\\varphi = \\frac{r\\cos\\alpha}{1 - r\\sin\\alpha}"
+      text: "0,498 / 0,956 = 0,521; φ = 27,5°"
+    - title: Kayma kuvveti
+      latex: "F_s = F_c\\cos\\varphi - F_t\\sin\\varphi"
+      text: "800 N × 0,887 − 350 N × 0,462 = 548 N"
+    - title: Malzemenin kayma dayanımı
+      latex: "\\tau = \\frac{F_s\\sin\\varphi}{t_0\\,w}"
+      text: "548 N × 0,462 / (0,20 mm × 2,5 mm) = 506 MPa"
+    - title: Takım yüzü
+      latex: "\\begin{aligned} F &= F_c\\sin\\alpha + F_t\\cos\\alpha \\\\ N &= F_c\\cos\\alpha - F_t\\sin\\alpha \\end{aligned}"
+      text: "F = 418 N, N = 766 N; μ = F/N = 0,55 ve β = 28,6°"
+    - title: Bağıntı ne derdi?
+      text: "45° + 5°/2 − 28,6°/2 = 33,2°. Talaştan bulunan açı 27,5° idi: bağıntı sayıyı yaklaşık verir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Talaş açısı 10° olan takım, 3 mm genişlikte ve 0,30 mm kalınlıkta bir tabaka kaldırıyor. Takım yüzünde sürtünme
+      katsayısı 0,50; malzemenin kayma dayanımı 300 MPa. Merchant bağıntısıyla kayma açısını, sonra kayma kuvvetini bul.
+    given: { rake: 10, mu: 0.5, depth: 0.3, tau: "300" }
+    fields:
+      - id: aci
+        label: Kayma açısı φ
+        unit: "°"
+        quantity: phi
+        hint: "Önce β'yı bul: tan β = 0,50 ise β = 26,6°."
+      - id: kayma
+        label: Kayma kuvveti Fs
+        unit: N
+        quantity: shear
+        hint: "Kayma düzleminin alanı t₀ × w / sin φ'dir; onu 300 MPa ile çarp."
+
+sources:
+  # HAKEM: özgün makalenin yalnızca arama kaydı (yazar, ad, dergi, yıl, özet) görüldü, tam metni açılamadı. Bağıntı, varsayımları ve "ölçülen açı bağıntıdan sapar" sözü bu makaleden ya da bir talaşlı imalat kitabından doğrulanmalı.
+  - title: "Merchant, M. E. (1945). Mechanics of the Metal Cutting Process. I. Orthogonal Cutting and a Type 2 Chip. Journal of Applied Physics."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+**Dik kesmede** kesici kenar kesme yönüne diktir; takım, t₀ kalınlığında bir tabaka kaldırır. Talaşa değen **takım yüzünün** dikten geriye yatıklığı **talaş açısıdır** (α).
+
+Tabaka takımın önünde yarılmaz, **kayar**: kesici kenardan yüzeye çıkan ince **kayma düzleminde**, iskambil destesi gibi dilim dilim yer değiştirip **talaş** olur. Kayarken kalınlaşır: t₀ bölü talaş kalınlığı, yani **talaş oranı** (şu an <Canli id="ratio" />), 1'den küçüktür.
+
+Düzlemin kesme yönüyle yaptığı açı **kayma açısıdır** (φ, şu an <Canli id="phi" />). φ büyüdükçe düzlem kısalır, talaş incelir.
+
+Takım talaşı tek kuvvetle iter: **bileşke** R. Talaş onu kayma düzleminden iş parçasına aynen geçirir. R üç ayrı dik çifte ayrılır:
+
+- **Kesme** ve **itme kuvveti** (Fc, Ft): kesme yönünde ve ona dik. Dinamometre bunları ölçer.
+- Fs ve Fn: kayma düzlemi boyunca ve ona dik. Tabakayı kaydıran Fs'dir.
+- F ve N: takım yüzü boyunca sürtünme ve yüze dik kuvvet. F/N = μ = tan β; β **sürtünme açısıdır**.
+
+Her çift, hipotenüsü R olan bir dik üçgen kurar. Böyle üçgenlerin dik köşeleri hep çapı R olan dairenin üstündedir: **Merchant dairesi**.
+
+Talaş açısı büyüdükçe takımın ucu incelir, kolay kırılır.
