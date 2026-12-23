@@ -26,8 +26,8 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Bir halat ağaca üç tur sarılı; her tur çekmeyi 3 katına çıkarıyor. 100 N ile en çok 2700 N tutuyorsun. Halatı bir
-      tur çözersen yine 100 N ile en çok ne kadar tutarsın?
+      Bir halat ağaca üç tur sarılı; her tur çekmeyi 3 katına çıkarıyor. 100 N ile en çok 2700 N tutuyorsun. Bir tur
+      çözersen yine 100 N ile en çok ne kadar tutarsın?
     options:
       - { id: a, label: "1800 N" }
       - { id: b, label: "900 N" }

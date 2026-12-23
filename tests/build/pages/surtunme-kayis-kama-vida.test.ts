@@ -42,13 +42,13 @@ describe('Sürtünme: kayış, kama, vida', () => {
     expect([Math.round(100 * ratio(0.3, 1)), Math.round(100 * ratio(0.3, 2)), comma(ratio(0.3, 1), 1)]).toEqual([659, 4338, '6,6']);
     expect(squash(prompt)).toBe(
       "Halatı babaya bir tur sardın. Boştaki ucu 100 N ile çekerek öbür uçta en çok 659 N'luk yükü kaydırmadan tutabiliyorsun. " +
-        'Aynı halatı aynı babaya iki tur sararsan, yine 100 N ile en çok ne kadarını tutarsın?',
+        'Aynı babaya iki tur sararsan, yine 100 N ile en çok ne kadarını tutarsın?',
     );
     const [adds, doubles, multiplies] = options.map((option) => squash(option.feedback));
     const again = "659 N'dan başlar ve onu yeniden yaklaşık 6,6 katına çıkarır: 4338 N.";
     expect(adds).toBe(`İkinci tur yalnızca 100 N daha eklemez. İlk turun ulaştığı ${again}`);
     expect(doubles).toBe(`Turlar eşit parçalar eklemez. İkinci tur, ilk turun ulaştığı ${again}`);
-    expect(multiplies).toBe("İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve yine aynı katsayıyla çarpar: 4338 N, bir atın ağırlığı kadar.");
+    expect(multiplies).toBe("İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve aynı katsayıyla çarpar: 4338 N, bir at kadar.");
     expect([thingOf(before.mass!).id, thingOf(after.mass!).id]).toEqual(['insan', 'at']);
   });
 
@@ -127,18 +127,18 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const thinWraps = acrossDiameters((thin, thick) => thin.contact! < thick.contact!);
 
     const table: Array<[string, Check]> = [
-      ['Rıhtımda tek bir görevli, tonlarca çeken gemiyi bir babaya doladığı halatla elinde tutar.', () => solve({ turns: 3, mu: 0.3 }).mass! > 2000],
+      ['Rıhtımda tek görevli, tonlarca çeken geminin halatını kısa bir direğe (babaya) dolar ve elinde tutar.', () => solve({ turns: 3, mu: 0.3 }).mass! > 2000],
       ['Kolları buna yetmez; peki geri kalanını tutan ne?', every((_state, q) => near(q.friction!, q.load! - 100))],
       // Kapı
       ['Halatı babaya bir tur sardın.', sabit],
       ["Boştaki ucu 100 N ile çekerek öbür uçta en çok 659 N'luk yükü kaydırmadan tutabiliyorsun.", gate],
-      ['Aynı halatı aynı babaya iki tur sararsan, yine 100 N ile en çok ne kadarını tutarsın?', sabit],
+      ['Aynı babaya iki tur sararsan, yine 100 N ile en çok ne kadarını tutarsın?', sabit],
       ['İkinci tur yalnızca 100 N daha eklemez.', gate],
       ["İlk turun ulaştığı 659 N'dan başlar ve onu yeniden yaklaşık 6,6 katına çıkarır: 4338 N.", gate],
       ['Turlar eşit parçalar eklemez.', every((state, q) => state.turns < 1.5 || q.load! - 100 * ratio(state.mu, state.turns - 1) > 1.5 * 100 * (ratio(state.mu, state.turns - 1) - ratio(state.mu, state.turns - 1.5)))],
       ["İkinci tur, ilk turun ulaştığı 659 N'dan başlar ve onu yeniden yaklaşık 6,6 katına çıkarır: 4338 N.", gate],
       ["İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı.", gate],
-      ['İkinci tur oradan başlar ve yine aynı katsayıyla çarpar: 4338 N, bir atın ağırlığı kadar.', () => gate() && thingOf(solve(demoEnd).mass!).id === 'at'],
+      ['İkinci tur oradan başlar ve aynı katsayıyla çarpar: 4338 N, bir at kadar.', () => gate() && thingOf(solve(demoEnd).mass!).id === 'at'],
       // "Ne oluyor?"
       ['Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler.', every((state, q) => near(((2 * q.load!) / (state.d / 100)) * (state.d / 200), q.load!))],
       ['Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi büyütür.', equalAngles],
@@ -150,10 +150,10 @@ describe('Sürtünme: kayış, kama, vida', () => {
       ['Formül kaymanın eşiğini, yani tutabileceğin en büyük yükü verir.', () => formula() && onlyAsNeeded()],
       ['Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.', onlyAsNeeded],
       ['Kama ve vida da aynı yarışla çalışır: yük onları geri kaydırmak ister, sürtünme tutar.', locks],
-      ['Eğim açısı sürtünme açısından φ (tan φ = μ) küçükse kaydıramaz; buna kendinden kilitlenme denir.', locks],
+      ['Eğim açısı sürtünme açısından φ (tan φ = μ) küçükse yük kaydıramaz; buna kendinden kilitlenme denir.', locks],
       ['Vida, silindire sarılmış bir eğik düzlemdir.', inclined],
       // Formülün notu
-      ['T₂ büyük, T₁ küçük çekme; β radyandır, bir tur 2π.', every((state, q) => q.load! > q.hand! && near(q.beta!, 2 * Math.PI * state.turns))],
+      ['T₂ büyük, T₁ küçük çekme; μ sürtünme katsayısı; β radyandır, bir tur 2π.', every((state, q) => q.load! > q.hand! && near(q.beta!, 2 * Math.PI * state.turns))],
       ['Halat duruyorsa oran en çok bu kadardır.', () => formula() && onlyAsNeeded()],
       // "Akılda kalsın"
       ['Kaymanın eşiğinde T₂ = T₁·e^(μβ): eşit sarım açıları çekmeyi aynı katsayıyla çarpar.', () => formula() && equalAngles()],
@@ -215,7 +215,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const right = (item: Item) => squash(item.options.find((option) => option.id === item.correct)!.label);
 
     // Ağaç: her tur 3 kat, üç tur 27 kat. Bir tur çözülünce 9 kat; toplayan üçte ikisini, 100 N çıkaran 2600 N'u seçer.
-    expect(squash(tree.prompt)).toBe('Bir halat ağaca üç tur sarılı; her tur çekmeyi 3 katına çıkarıyor. 100 N ile en çok 2700 N tutuyorsun. Halatı bir tur çözersen yine 100 N ile en çok ne kadar tutarsın?');
+    expect(squash(tree.prompt)).toBe('Bir halat ağaca üç tur sarılı; her tur çekmeyi 3 katına çıkarıyor. 100 N ile en çok 2700 N tutuyorsun. Bir tur çözersen yine 100 N ile en çok ne kadar tutarsın?');
     expect(100 * 3 ** 3).toBe(2700);
     expect(labels(tree)).toEqual([`${(2700 * 2) / 3} N`, `${100 * 3 ** 2} N`, `${2700 - 100} N`]);
     expect(right(tree)).toBe('900 N');
@@ -306,7 +306,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
       'M = W r \\tan(\\varphi + \\lambda) = 10\\,000 \\cdot 0{,}018 \\cdot \\tan 10{,}89^\\circ = 34{,}6\\ \\text{N·m}',
     ]);
     expect(squash(worked.steps[1]!.text)).toBe("Vida kendinden kilitlenir. Yağ μ'yü 0,05'e indirseydi φ = 2,86° olurdu ve yük vidayı geri çevirirdi.");
-    expect(squash(worked.steps[2]!.text)).toBe("İndirirken açılar çıkarılır: 8,8 N·m. Sürtünme olmasaydı kaldırmaya 12,7 N·m yeterdi; verim bu yüzden yaklaşık yüzde 37'dir.");
+    expect(squash(worked.steps[2]!.text)).toBe("İndirirken φ − λ yazılır: 8,8 N·m. Sürtünme olmasaydı kaldırmaya 12,7 N·m yeterdi; verim bu yüzden yaklaşık yüzde 37'dir.");
 
     // Sıra sende: 2,5 tur = 5π = 15,71 rad; μβ = π; 100·e^π = 2314 N. Çap hesaba girmez.
     const { faded } = worked;
@@ -334,7 +334,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     // Kapı takozu: iki yüz de sürtünür. Yatay taban ve α eğimli üst yüz: iki tepki aynı doğrultuya α = 2φ iken gelir.
     const angle = Math.atan(0.2);
     expect([comma(degrees(angle), 1), comma(2 * degrees(angle), 1)]).toEqual(['11,3', '22,6']);
-    expect(card('takoz')).toContain("μ = 0,2 iken sürtünme açısı 11,3°'dir; takozun açısı bunun iki katından, 22,6°'den küçükse kapı onu dışarı itemez.");
+    expect(card('takoz')).toBe('Takoz bir kamadır. İki yüzü de sürtündüğü için sınır tek bir sürtünme açısı değil, iki katıdır: μ = 0,2 iken 2 × 11,3° = 22,6°. Bundan dar bir takozu kapı dışarı itemez.');
     // Kriko: kendinden kilitlenen her vidada verim yarıdan küçüktür.
     for (const mu of [0.05, 0.12, 0.2]) {
       for (const share of [0.2, 0.6, 1]) {
@@ -343,7 +343,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
       }
     }
     expect(card('kriko')).toContain('kendinden kilitlenen bir vida, yükü kaldırırken harcadığın işin yarısından çoğunu sürtünmeye verir.');
-    // "Kalın gemi babası" kartı hazır ayarıyla: çap büyür, yük aynı kalır.
+    // "Kalın halat babası" kartı hazır ayarıyla: çap büyür, yük aynı kalır.
     const thick = concept.data.applications.find((entry) => entry.id === 'kalin')!;
     expect([thick.verdict, thick.preset]).toEqual(['misattributed', 'kalin-baba']);
     expect(solve(sim.normalize(config.presets.find((entry) => entry.id === thick.preset)!.values, demoEnd)).load).toBe(solve(demoEnd).load);

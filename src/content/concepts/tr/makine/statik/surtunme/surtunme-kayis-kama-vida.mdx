@@ -4,13 +4,13 @@ short_id: Kv3sHt7b
 title: "Sürtünme: Kayış, Kama, Vida"
 seo_title: "Kayış, Kama ve Vidada Sürtünme: Sarım Açısı, Kilitlenme"
 description: >-
-  Halatı babaya sar, her turda tutabildiğin yükü izle. Sarım açısı, kasnaktaki kayış, kendinden kilitlenen kama ve
-  vida; çözümlü örnek ve quiz.
+  Halatı rıhtım babasına sar, her turda tutabildiğin yükü izle. Sarım açısı, kasnaktaki kayış, kendinden kilitlenen
+  kama ve vida; çözümlü örnek ve quiz.
 # HAKEM: "halat babası" (kısaca baba), "sarım açısı", "kaymanın eşiği" (öbür adı kayma sınırı), "kendinden kilitlenme"
 # (öbür adı otoblokaj) ve "eğim açısı" (vidada helis açısı) terimleri bir Türkçe statik ders kitabıyla doğrulanmalı.
 hook: >-
-  Rıhtımda tek bir görevli, tonlarca çeken gemiyi bir babaya doladığı halatla elinde tutar. Kolları buna yetmez; peki
-  geri kalanını tutan ne?
+  Rıhtımda tek görevli, tonlarca çeken geminin halatını kısa bir direğe (babaya) dolar ve elinde tutar. Kolları buna
+  yetmez; peki geri kalanını tutan ne?
 topic: makine/statik/surtunme
 tier: A
 level: 2
@@ -20,7 +20,7 @@ requires:
 predict:
   prompt: >-
     Halatı babaya bir tur sardın. Boştaki ucu 100 N ile çekerek öbür uçta en çok 659 N'luk yükü kaydırmadan
-    tutabiliyorsun. Aynı halatı aynı babaya iki tur sararsan, yine 100 N ile en çok ne kadarını tutarsın?
+    tutabiliyorsun. Aynı babaya iki tur sararsan, yine 100 N ile en çok ne kadarını tutarsın?
   options:
     - id: ekle
       label: "Yaklaşık 760 N"
@@ -37,8 +37,8 @@ predict:
       label: "Yaklaşık 4300 N"
       correct: true
       feedback: >-
-        İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve yine aynı
-        katsayıyla çarpar: 4338 N, bir atın ağırlığı kadar.
+        İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı. İkinci tur oradan başlar ve aynı katsayıyla
+        çarpar: 4338 N, bir at kadar.
 
 sim:
   component: capstan
@@ -87,7 +87,7 @@ formulas:
   - id: halat
     label: Kaymanın eşiğinde iki çekme
     latex: "T_2 = T_1\\,e^{\\mu\\beta}"
-    note: "T₂ büyük, T₁ küçük çekme; β radyandır, bir tur 2π. Halat duruyorsa oran en çok bu kadardır."
+    note: "T₂ büyük, T₁ küçük çekme; μ sürtünme katsayısı; β radyandır, bir tur 2π. Halat duruyorsa oran en çok bu kadardır."
   - id: kilit
     label: Sürtünme açısı ve kendinden kilitlenme
     latex: "\\tan\\varphi = \\mu, \\qquad \\lambda < \\varphi"
@@ -140,9 +140,9 @@ breaks:
     why: >-
       Çekmenin bir bölümü kayışı dairesel yolunda tutmaya gider. Kayış kasnağa daha az bastırır ve daha küçük moment
       iletir.
-  - condition: Halat kopabilirse
+  - condition: Yük halatın dayanımını aşarsa
     why: >-
-      Bağıntı halatın dayanımını bilmez. Birkaç turda hesaplanan yük, halatın taşıyabileceğinden büyük çıkabilir.
+      Bağıntı halatın kopacağı çekmeyi bilmez: birkaç turda hesaplanan yük, halatın taşıyabileceğinden büyük çıkabilir.
 
 applications:
   - id: gemi
@@ -153,7 +153,7 @@ applications:
       yeniden çekince durur. Geminin çekişinin neredeyse hepsini babanın sürtünmesi karşılar.
   # HAKEM: babanın neden kalın yapıldığı (dayanım, halatın bükülme yarıçapı) bir liman ya da halat kaynağıyla doğrulanmalı.
   - id: kalin
-    title: Kalın gemi babası
+    title: Kalın halat babası
     verdict: misattributed
     preset: kalin-baba
     description: >-
@@ -170,14 +170,14 @@ applications:
     title: Vidalı kriko
     verdict: genuine
     description: >-
-      Dişin eğimi sürtünme açısından küçük seçilir: kolu bırakınca araba krikoyu geri çeviremez. Bedeli verimdir;
-      kendinden kilitlenen bir vida, yükü kaldırırken harcadığın işin yarısından çoğunu sürtünmeye verir.
+      Dişin eğimi sürtünme açısından küçük seçilir: kolu bırakınca araba krikoyu geri çeviremez. Bedeli düşük
+      verimdir; kendinden kilitlenen bir vida, yükü kaldırırken harcadığın işin yarısından çoğunu sürtünmeye verir.
   - id: takoz
     title: Kapı takozu
     verdict: genuine
     description: >-
-      Takoz bir kamadır ve iki yüzü de sürtünür. μ = 0,2 iken sürtünme açısı 11,3°'dir; takozun açısı bunun iki katından,
-      22,6°'den küçükse kapı onu dışarı itemez.
+      Takoz bir kamadır. İki yüzü de sürtündüğü için sınır tek bir sürtünme açısı değil, iki katıdır: μ = 0,2 iken
+      2 × 11,3° = 22,6°. Bundan dar bir takozu kapı dışarı itemez.
 
 misconceptions:
   - thick-bollard-holds-better
@@ -199,7 +199,7 @@ worked:
     - title: Kaldırma momentini yaz
       latex: "M = W r \\tan(\\varphi + \\lambda) = 10\\,000 \\cdot 0{,}018 \\cdot \\tan 10{,}89^\\circ = 34{,}6\\ \\text{N·m}"
       text: >-
-        İndirirken açılar çıkarılır: 8,8 N·m. Sürtünme olmasaydı kaldırmaya 12,7 N·m yeterdi; verim bu yüzden yaklaşık
+        İndirirken φ − λ yazılır: 8,8 N·m. Sürtünme olmasaydı kaldırmaya 12,7 N·m yeterdi; verim bu yüzden yaklaşık
         yüzde 37'dir.
   faded:
     title: Sıra sende
@@ -232,4 +232,4 @@ Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki 
 
 Katsayıda çap yoktur. Aynı turda kalın babaya halat daha uzun değer (şu an <Canli id="contact" />), ama birim boya daha az bastırır; ikisi birbirini götürür. Formül **kaymanın eşiğini**, yani tutabileceğin en büyük yükü verir. Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.
 
-**Kama** ve **vida** da aynı yarışla çalışır: yük onları geri kaydırmak ister, sürtünme tutar. Eğim açısı **sürtünme açısından** φ (tan φ = μ) küçükse kaydıramaz; buna **kendinden kilitlenme** denir. Vida, silindire sarılmış bir eğik düzlemdir.
+**Kama** ve **vida** da aynı yarışla çalışır: yük onları geri kaydırmak ister, sürtünme tutar. Eğim açısı **sürtünme açısından** φ (tan φ = μ) küçükse yük kaydıramaz; buna **kendinden kilitlenme** denir. Vida, silindire sarılmış bir eğik düzlemdir.

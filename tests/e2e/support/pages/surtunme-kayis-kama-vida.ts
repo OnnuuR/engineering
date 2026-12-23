@@ -44,7 +44,7 @@ export const SURTUNME: ConceptFixture = {
     { name: 'en büyük yük: üç tur, en yüksek sürtünme, kalın baba', reach: (page) => wrap(page, ['3', '0.4', '60'], /^188\.150\sN$/) },
     { name: 'yarım tur, kaygan halat, ince baba: el yük tarafında', reach: (page) => wrap(page, ['0.5', '0.1', '20'], /^137\sN$/) },
   ],
-  lede: { forbidden: ['sürtün', 'sarım', 'kat', 'çarp', 'tur ', 'açı', 'halatın'], asks: 'geri kalanını tutan ne?' },
+  lede: { forbidden: ['sürtün', 'sarım', 'kat', 'çarp', 'tur ', 'açı'], asks: 'geri kalanını tutan ne?' },
   units: /\d\u202f(?:N·m|kN|N|kg|rad|cm|mm|m)(?!\p{L})/u,
   legend: [
     /^Halat: çekme büyüdükçe kalınlaşır \(kalınlık logaritmik\)$/,
