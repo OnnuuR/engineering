@@ -1,7 +1,7 @@
 import {
   CRITICAL_ANGLE, WEIGHT, carryingSpeed, dynamicPressure, liftCoefficient, liftPerSpan, raisedTufts, separationPoint,
 } from '@/lib/physics/stall';
-import { alphaText } from './airfoil.sim';
+import { alphaText } from './alpha-text';
 import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './types';
 
 /**

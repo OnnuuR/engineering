@@ -1,6 +1,7 @@
 import { formatNumber, joinValue } from '@/lib/format';
 import type { ProfileId } from '@/lib/physics/airfoil';
-import { airfoilSim, alphaText } from '@/lib/sim/airfoil.sim';
+import { airfoilSim } from '@/lib/sim/airfoil.sim';
+import { alphaText } from '@/lib/sim/alpha-text';
 import { formatById } from '@/lib/sim/display';
 import type { SimQuantities } from '@/lib/sim/types';
 

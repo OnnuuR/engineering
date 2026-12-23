@@ -24,7 +24,8 @@ import {
   type ProfileId,
   type Smoke,
 } from '@/lib/physics/airfoil';
-import { AIRFOIL_ALPHA_RANGE, alphaText, airfoilSim, parseAirfoilParams } from '@/lib/sim/airfoil.sim';
+import { AIRFOIL_ALPHA_RANGE, airfoilSim, parseAirfoilParams } from '@/lib/sim/airfoil.sim';
+import { alphaText } from '@/lib/sim/alpha-text';
 import { LINE_Y, flowFor } from '@/components/sims/airfoil/geometry';
 import { changedFields } from './support/shared-result';
 

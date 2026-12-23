@@ -1,5 +1,5 @@
 import { CRITICAL_ANGLE } from '@/lib/physics/stall';
-import { alphaText } from '@/lib/sim/airfoil.sim';
+import { alphaText } from '@/lib/sim/alpha-text';
 import { formatById } from '@/lib/sim/display';
 import { stallSim, type StallParams } from '@/lib/sim/stall.sim';
 import type { SimQuantities } from '@/lib/sim/types';
