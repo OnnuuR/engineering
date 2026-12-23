@@ -164,17 +164,17 @@ describe('Jiroskopik Etki', () => {
       ['Aynı kalan, ağırlığın momentidir.', gate],
       ["Çevirdiği açısal momentum ise iki katına çıkar: dolanma 0,63 rad/s'den 0,31 rad/s'ye iner.", gate],
       // "Ne oluyor?"
-      ['Dönen tekerin açısal momentumu H bir oktur: mil boyunca uzanır, boyu kütle atalet momenti çarpı dönme hızıdır (I·ω).', ratio],
+      ['Dönen tekerin açısal momentumu H bir oktur: mil boyunca uzanır, boyu kütle atalet momenti çarpı dönme hızıdır (I·ω; ω şu an ).', () => ratio() && every((state, q) => q.omega === state.omega)()],
       ['Yönünü sağ el kuralı verir: parmakların tekerin döndüğü yönde kıvrılınca başparmağın oku gösterir.', rightHand],
       ['Moment de bir oktur ve H okunun ucunu kendi yönünde iter.', direction],
       ['Ağırlığın mafsala göre momenti (M, şu an ) yataydır ve mile diktir.', () => sideways() && live()],
-      ['Teker dönmüyorsa itiş sıfırdan bir dönme kurar ve teker aşağı devrilir.', falls],
-      ['Teker hızla dönüyorsa uzun bir H oku vardır: aynı itiş onu yana çevirir, mil de onunla döner.', sideways],
+      ['Dönmeyen tekerde itiş sıfırdan bir dönme kurar: teker devrilir.', falls],
+      ['Hızla dönen tekerde H oku uzundur: aynı itiş onu yana çevirir, mil de onunla döner.', sideways],
       ['Teker düşmez, mafsalın çevresinde dolanır (presesyon).', sideways],
       ["Ağırlık yok olmamıştır: 24,5 N'un hepsini mafsal taşır.", support],
       ['Üstten bakışta boyalı dilimin yayı momentin bir saniyelik itişi, yarıçapı H okudur.', wedge],
       ['Açısı ikisinin oranıdır: Ω = M/H.', () => wedge() && ratio()],
-      ['Tersi de geçerlidir: dönen bir parçanın eksenini, ona dik bir eksen çevresinde sen Ω hızıyla çevirirsen yataklar I·ω·Ω kadar jiroskopik moment uygulamak zorundadır; yatay dönüş yapan uçağın motorunda olduğu gibi.', reversed],
+      ['Tersi de geçerlidir: dönen bir parçanın eksenini, ona dik bir eksen çevresinde Ω hızıyla çevirirsen yataklar I·ω·Ω kadar jiroskopik moment uygular; yatay dönüş yapan uçağın motorunda olduğu gibi.', reversed],
       // Formülün notu
       ['Ω dolanma, ω dönme hızı; I kütle atalet momenti; d mafsaldan tekere uzaklık.', sabit],
       ['Teker hızlı dönüyor, mil yatay kalıyorsa geçerlidir.', every(({ omega }, q) => q.rate! / omega < 0.07)],
@@ -215,7 +215,7 @@ describe('Jiroskopik Etki', () => {
     expect([...checks].filter(([, check]) => !check()).map(([sentence]) => sentence)).toEqual([]);
 
     // Kapının cevabı dolanma hızının değişimidir: canlı yazılmaz, kilidin altındaki metin söylemez.
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['moment']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['omega', 'moment']);
     const lockedText = [squash(bodyProse(concept.body)), ...concept.data.formulas.map((entry) => entry.note ?? ''), ...concept.cards.sticky.map((entry) => entry.text), concept.cards.selfExplainPrompt].join(' ');
     expect(lockedText).not.toMatch(/yarıya|yavaş|ters orantı|0,63|0,31|10,0|20,1|dönme hızı (?:art|büyü|iki)|daha az/iu);
     // Kapıya bağlı yanılgı listenin başında (kapalı kapının özetinde) durmaz ve kartı cevabı yazmaz.

@@ -21,8 +21,8 @@ export const JIROSKOP: ConceptFixture = {
   // İlki gösterinin oynattığı dönme hızı.
   sliders: [/Tekerin dönme hızı/, /Mafsaldan tekere uzaklık/],
   demo: { value: '60', valueText: /^60\srad\/s$/ },
-  // Kapının cevabı olan dolanma hızı ve tur canlı yazılmaz; gövdedeki tek canlı değer momenttir.
-  liveProbe: 'moment',
+  // Kapının cevabı olan dolanma hızı ve tur canlı yazılmaz; gövdede tekerin dönme hızı ve moment canlıdır.
+  liveProbe: 'omega',
   quiz: {
     total: 3,
     numeric: false,
