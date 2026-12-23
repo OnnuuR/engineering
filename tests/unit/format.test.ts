@@ -255,6 +255,7 @@ describe('tieUnits', () => {
       s: "3 s'de",
       saat: '24 saat',
       ton: '5,5 ton',
+      tur: "2 tur'da",
       '°C': '20 °C',
       'µm': '25 µm',
       'μm': '25 μm',

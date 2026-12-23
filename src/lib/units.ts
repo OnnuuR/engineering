@@ -69,6 +69,7 @@ export const UNITS: readonly string[] = [
   's',
   'saat',
   'ton',
+  'tur',
   '°C',
   'µm',
   'μm',
