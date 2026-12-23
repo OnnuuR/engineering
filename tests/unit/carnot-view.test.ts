@@ -117,6 +117,33 @@ describe('Carnot görünümü: çizim ve metin', () => {
     expect(dots).toEqual([[Math.round(dx / 2), Math.round(600 * k)], [Math.round(dx), Math.round(450 * k)], [Math.round(dx / 2), Math.round(300 * k)], [0, Math.round(450 * k)]]);
   });
 
+  it('oklar çevrimin ve ısının yönünü gösterir: 1-2 sağa, 2-3 aşağı, 3-4 sola, 4-1 yukarı; ısı 1-2\'de gaza, 3-4\'te kaynağa', () => {
+    /** Dolu üçgenler: ucu ilk köşedir, yön tabanın ortasından uca bakar. */
+    const arrows = (step: Step) => {
+      const { shapes, l } = draw(SHOWN, step + 0.5);
+      const heads = shapes.filter(({ kind, points }) => kind === 'fill' && points.length === 3).map(({ points: [tip, a, b], color }) => {
+        const [dx, dy] = [tip![0] - (a![0] + b![0]) / 2, tip![1] - (a![1] + b![1]) / 2];
+        expect(Math.min(Math.abs(dx), Math.abs(dy))).toBeLessThan(1e-9);
+        return { x: tip![0], y: tip![1], color, way: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'sağ' : 'sol') : dy > 0 ? 'aşağı' : 'yukarı' };
+      });
+      const inPlot = ({ x, y }: { x: number; y: number }) => Math.abs(x - l.cylinder.cx) > l.cylinder.half || y > l.cylinder.base + 10;
+      return { l, edges: heads.filter(inPlot), heat: heads.filter((h) => !inPlot(h)) };
+    };
+    for (const step of STEPS) {
+      const { l, edges } = arrows(step);
+      const [x1, x2] = [l.plot.left, l.plot.left + (1000 / 600) * l.plot.sx];
+      const on = (hit: (e: (typeof edges)[number]) => boolean) => edges.filter(hit).map(({ way }) => way);
+      const flat = (t: number) => on((e) => Math.abs(e.y - tempY(l, t)) < 0.01);
+      const upright = (x: number) => on((e) => Math.abs(e.x - x) < 0.01);
+      expect(edges).toHaveLength(4);
+      expect([flat(600), upright(x2), flat(300), upright(x1)]).toEqual([['sağ'], ['aşağı'], ['sol'], ['yukarı']]);
+    }
+    const heat = STEPS.map((step) => arrows(step).heat.filter(({ color }) => color !== THEME.text).map(({ color, way }) => `${color} ${way}`));
+    expect(heat).toEqual([['#ff8800 yukarı', '#ff8800 yukarı'], [], ['#ddddff aşağı', '#ddddff aşağı'], []]);
+    // Okun koyu/açık çevresi de aynı yöne bakar.
+    for (const step of STEPS) expect(new Set(arrows(step).heat.map(({ way }) => way)).size).toBe(step % 2 === 0 ? 1 : 0);
+  });
+
   it('kilitliyken dikdörtgen, çubuk ve değer yok', () => {
     const { texts, shapes } = draw(SHOWN, 0.5, 330, true);
     expect(texts).toEqual(['T', '0', 'S', 'sıcak kaynak']);
