@@ -96,20 +96,21 @@ export function computeLayout(width: number, height: number): Layout {
 export const toScreen = (l: Layout, [x, y]: Point): Point => [l.table.cx + x * l.table.radius, l.table.cy - y * l.table.radius];
 
 /**
- * Merkez doğrusu t = 0'da aşağı bakar: gösteri sonunda (r = 0,8 m) olukla blok tablanın üstüne gelir ve ana
- * çizim, "iki yarı" çizimiyle aynı yönde okunur (dışarı yukarı, dönme yönü sola).
+ * Merkez doğrusunun t = 0'daki açısı: dışa giderken aşağı, içe giderken (ve dururken) yukarı. Böylece blok r = 0,8 m
+ * dolayında hep tablanın üst yanındadır; ana çizim "iki yarı" çizimiyle aynı yönde okunur (dışarı yukarı, dönme
+ * yönü sola) ve gösteri sonunda v ters çevrilince ekrandaki Coriolis oku da ters döner.
  */
-const START_ANGLE = -Math.PI / 2;
+const startAngle = (v: number): number => (v > 0 ? -Math.PI / 2 : Math.PI / 2);
 
 /** Cisim dışa giderken merkezden, içe giderken en dış uzaklıktan başlar; v = 0 ise olduğu yerde kalır. */
 export function launchOf({ r, v, omega }: CoriolisParams): { launch: Launch; elapsed: number } {
   const r0 = v > 0 ? 0 : v < 0 ? CORIOLIS_R_RANGE.max : r;
-  return { launch: { r0, angle: START_ANGLE, omega, v }, elapsed: v === 0 ? 0 : (r - r0) / v };
+  return { launch: { r0, angle: startAngle(v), omega, v }, elapsed: v === 0 ? 0 : (r - r0) / v };
 }
 
 export interface Pose {
-  /** Tablanın döndüğü açı [rad] ve cismin yeri [m], sabit eksenlerde */
-  turn: number;
+  /** Tablanın işaretli çizgisinin (oluğun) o anki açısı [rad] ve cismin yeri [m], sabit eksenlerde */
+  line: number;
   at: Point;
   /** Merkezden dışa ve dönme yönünde birim vektörler (cismin yerinde) */
   out: Point;
@@ -125,7 +126,6 @@ export function poseOf(params: CoriolisParams): Pose {
   const { launch, elapsed } = launchOf(params);
   const { omega, r, v, guide } = params;
   const place = guide === 'groove' ? guidedPosition : freePosition;
-  const turn = omega * elapsed;
   // v = 0'da yol yoktur; bir tam tur gösterilir.
   const times = Array.from({ length: SAMPLES + 1 }, (_, i) =>
     v === 0 ? (-(SAMPLES - i) / SAMPLES) * ((2 * Math.PI) / omega) : (elapsed * i) / SAMPLES,
@@ -133,7 +133,7 @@ export function poseOf(params: CoriolisParams): Pose {
   const at = place(launch, elapsed);
   const out: Point = [at[0] / r, at[1] / r];
   return {
-    turn,
+    line: launch.angle + omega * elapsed,
     at,
     out,
     along: [-out[1], out[0]],

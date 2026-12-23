@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeLayout, poseOf, type Layout } from '@/components/sims/coriolis/geometry';
+import { accelArrows, arrowLength, computeLayout, halvesOf, poseOf, type Layout } from '@/components/sims/coriolis/geometry';
 import { labelBox } from '@/components/sims/coriolis/labels';
 import { drawScene, sceneLabels } from '@/components/sims/coriolis/renderer';
 import { bandLines, observerLines, readoutRows, stageLabel, summaryText } from '@/components/sims/coriolis/text';
@@ -41,9 +41,9 @@ const near = (l: Layout) => ([x, y]: readonly [number, number]) => Math.hypot(x 
 /** Bloktan, o renkteki en uzak noktaya giden vektör: dışa ve dönme yönünde bileşenleri [px]. */
 function reachOf(l: Layout, patch: Partial<CoriolisParams>, color: string): { out: number; along: number } {
   const { params } = stateOf(patch);
-  // Bloğun yeri elle: dışa giderken merkezden, içe giderken 0,9 m'den; t = 0'da merkez doğrusu aşağı bakar.
+  // Bloğun yeri elle: dışa giderken merkezden, içe giderken 0,9 m'den; t = 0'da merkez doğrusu dışa giderken aşağı, içe giderken yukarı bakar.
   const time = params.v === 0 ? 0 : (params.r - (params.v > 0 ? 0 : 0.9)) / params.v;
-  const angle = -Math.PI / 2 + params.omega * time;
+  const angle = (params.v > 0 ? -1 : 1) * (Math.PI / 2) + params.omega * time;
   const [bx, by] = [l.table.cx + params.r * l.table.radius * Math.cos(angle), l.table.cy - params.r * l.table.radius * Math.sin(angle)];
   let best = { out: 0, along: 0 };
   for (const [x, y] of inkOf(draw(l, patch).shapes, color, near(l))) {
@@ -127,6 +127,29 @@ describe('coriolis sahnesi', () => {
           expect(shape.top).toBeGreaterThanOrEqual(0);
           expect(shape.bottom).toBeLessThanOrEqual(l.height);
         }
+      }
+    }
+  });
+
+  it('yönler ekranda: v ters dönünce iki yarının renkli parçaları da ana çizimin Coriolis oku da sağa döner', () => {
+    for (const width of WIDTHS) {
+      const l = layoutFor(width);
+      for (const v of [0.5, -0.5]) {
+        const { params, q } = stateOf({ r: 0.8, v });
+        const h = halvesOf(l, params);
+        // Dönme yönü sola: dışa giderken parçalar sola (−), içe giderken sağa (+) bakar.
+        const side = v > 0 ? -1 : 1;
+        const pose = poseOf(params);
+        const main = accelArrows(l, pose, { half: q.half as number, centripetal: q.centripetal as number, sign: Math.sign(v) });
+        for (const [name, { from, to }] of Object.entries({ turned: h.turned, grown: h.grown, ana1: main.turning, ana2: main.growing })) {
+          expect(Math.sign(to[0] - from[0]), `${width} ${v} ${name}`).toBe(side);
+        }
+        // Gösteri sonunda da ters çevrilince de blok tablanın üst yanındadır.
+        expect(pose.at[1]).toBeGreaterThan(0.7);
+        // Yeni çevresel hız (dışa: eski boy + büyüyen parça) dışa giderken eskisinden uzun, içe giderken kısadır.
+        const after = h.rimBefore.from[0] - h.grown.to[0];
+        expect(Math.sign(after - arrowLength(h.rimBefore)), `${width} ${v}`).toBe(-side);
+        expect(after).toBeCloseTo(2 * (0.8 + v * 0.3) * l.speed, 6);
       }
     }
   });

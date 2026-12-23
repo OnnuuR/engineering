@@ -152,7 +152,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
   ctx.save();
   ctx.lineJoin = 'round';
   // Oluk cismin altındadır; serbest diskte tablanın işareti aynı açıyla döner.
-  drawTable(ctx, l, -Math.PI / 2 + pose.turn, grooved, theme);
+  drawTable(ctx, l, pose.line, grooved, theme);
   if (!locked) {
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = theme.elevation;
