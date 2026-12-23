@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FORCES, PAIR_FORCES, chipShape, circleGeometry, computeLayout, onScene, planeEnd, sceneArrows, toolShape, type Arrow, type ForceId, type Layout, type Point,
+  FORCES, PAIR_FORCES, arrowHead, chipShape, circleGeometry, computeLayout, onScene, planeEnd, sceneArrows, toolShape,
+  type Arrow, type ForceId, type Layout, type Point,
 } from '@/components/sims/merchant/geometry';
 import { NAMES, WAITING, crosses, onRim, placeLabels, type Placed, type SceneState } from '@/components/sims/merchant/labels';
 import { LEGEND, drawScene } from '@/components/sims/merchant/renderer';
@@ -28,11 +29,26 @@ const states: MerchantParams[] = (['200', '300', '400'] as const).flatMap((tau) 
   steps('rake').flatMap((rake) => steps('mu').flatMap((mu) => steps('depth').map((depth): MerchantParams => ({ rake, mu, depth, tau })))),
 );
 const segments = (points: readonly Point[]): Array<[Point, Point]> => points.map((point, i) => [point, points[(i + 1) % points.length]!]);
+const MEASURES = [dejavuMeasure, narrowMeasure, wideSpacingMeasure];
+const namesOf = (labels: readonly Placed[]) => labels.filter(({ id }) => id.startsWith('name-'));
+/** Parça boyunca en çok 1 px arayla noktalar */
+const along = ([ax, ay]: Point, [bx, by]: Point): Point[] => {
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay));
+  return Array.from({ length: n + 1 }, (_, i): Point => [ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n]);
+};
+/** Okun gövdesi ve dolu ucunun kenarları, nokta nokta */
+const inkOf = (arrow: Arrow) => {
+  const [top, left, right] = arrowHead(arrow);
+  return { id: arrow.id, shaft: along(arrow.from, arrow.to), head: [...along(top, left), ...along(left, right), ...along(right, top)] };
+};
+/** Yazının en yakın noktaya uzaklığı; nokta yazının kutusundaysa 0 */
+const gapOf = ({ left, right, top, bottom }: Placed['box'], points: readonly Point[]) =>
+  points.reduce((least, [x, y]) => Math.min(least, Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom))), Infinity);
 const lengthOf = ({ from, to }: Arrow) => Math.hypot(to[0] - from[0], to[1] - from[1]);
 const direction = ({ from, to }: Arrow) => Math.atan2(to[1] - from[1], to[0] - from[0]);
 
 describe('Merchant görünümü: yerleşim', () => {
-  it.each(WIDTHS)('yazılar birbirine, oklara, takıma, talaşa ve en büyük daireye binmez, tuvalden taşmaz: %i px', (width) => {
+  it.each(WIDTHS)('yazılar birbirine, sahnedeki oklara, takıma, talaşa ve en büyük daireye binmez, tuvalden taşmaz: %i px', (width) => {
     const l = layoutAt(width);
     const found = new Map<string, string>();
     const inScene = new Set(['tool', 'work', 'depth', 'chipName', 'phi', 'chip']);
@@ -51,7 +67,7 @@ describe('Merchant görünümü: yerleşim', () => {
         } else if (!a.id.startsWith('name-') && !a.id.startsWith('waiting') && onRim(a.box, l.center, g.r)) hit(`${a.id} × daire`);
       });
     };
-    for (const [m, measure] of [dejavuMeasure, narrowMeasure, wideSpacingMeasure].entries()) {
+    for (const [m, measure] of MEASURES.entries()) {
       for (let i = (width + m) % 5; i < states.length; i += 5) {
         const state = stateOf(states[i]!);
         check(states[i]!, placeLabels(l, state, measure), state, `${m}`);
@@ -60,6 +76,48 @@ describe('Merchant görünümü: yerleşim', () => {
       check(OPEN, placeLabels(l, stateOf(OPEN, true), measure), stateOf(OPEN, true), `${m} kilitli`);
     }
     expect([...found].slice(0, 12)).toEqual([]);
+  });
+
+  it.each(WIDTHS)('dairede hiçbir ad bir oka binmez, her adın en yakın oku kendi okudur: bütün t₀, α ve μ değerlerinde, %i px', (width) => {
+    const l = layoutAt(width);
+    const wrong: string[] = [];
+    let [written, wanted] = [0, 0];
+    const grid = states.filter(({ tau }) => tau === '400');
+    expect(grid).toHaveLength(26 * 11 * 7);
+    for (const [m, measure] of MEASURES.entries()) {
+      for (const [i, p] of grid.entries()) {
+        // Dar yazı tipi ve geniş aralık ızgarayı üçte bir sıklıkta dolaşır; her t₀ yine sınanır.
+        if (m > 0 && i % 3 !== m) continue;
+        const state = stateOf(p);
+        const g = circleGeometry(l, state);
+        const inks = g.arrows.map(inkOf);
+        const names = namesOf(placeLabels(l, state, measure));
+        for (const { id, text, tone, box } of names) {
+          const own = gapOf(box, inks.find((ink) => id === `name-${ink.id}`)!.shaft);
+          for (const other of inks) {
+            const gap = gapOf(box, other.shaft);
+            const partner = id !== `name-${other.id}` && NAMES[other.id][1] === tone;
+            if (gap === 0 || gapOf(box, other.head) === 0) wrong.push(`${m} ${text}, ${other.id} okunun üstünde: ${JSON.stringify(p)}`);
+            else if (gap < own - 1 || (partner && gap <= own)) wrong.push(`${m} ${text}, ${other.id} okunun adı sanılır: ${JSON.stringify(p)}`);
+          }
+        }
+        // Ad, yalnızca okuna temiz yer kalmayınca düşer: 24 px'ten büyük dairede 18 px'ten uzun okların en az %95'i adlıdır.
+        written += names.length;
+        if (g.r >= 24) wanted += g.arrows.filter((arrow) => lengthOf(arrow) >= 18).length;
+      }
+    }
+    expect(wrong.slice(0, 12)).toEqual([]);
+    expect(written / wanted).toBeGreaterThan(0.95);
+  });
+
+  it('parça kutudan geçiyorsa biner; yandan geçen, kenara değen ya da köşenin dışından geçen binmez', () => {
+    const box = { left: 0, right: 10, top: 0, bottom: 4 };
+    const cases: ReadonlyArray<readonly [Point, Point, boolean]> = [
+      [[-5, 2], [15, 2], true], [[4, 1], [6, 3], true], [[5, -3], [5, 1], true], [[-2, 1], [3, 6], true],
+      [[-5, 6], [15, 6], false], [[-5, 4], [15, 4], false], [[-2, 3], [3, 8], false], [[-6, 2], [-1, 2], false],
+    ];
+    expect(cases.map(([a, b]) => crosses(box, a, b))).toEqual(cases.map(([, , hit]) => hit));
+    expect(cases.map(([a, b]) => crosses(box, b, a))).toEqual(cases.map(([, , hit]) => hit));
   });
 
   it.each(WIDTHS)('oklar sahnenin, daire bölmesinin içinde; açılışta ve gösteri sonunda yedi ad da yazılır, hiçbiri dairedeki bir oka binmez: %i px', (width) => {
@@ -75,14 +133,12 @@ describe('Merchant görünümü: yerleşim', () => {
     }
     expect(wrong.slice(0, 5)).toEqual([]);
     for (const p of [OPEN, END]) {
-      for (const measure of [dejavuMeasure, narrowMeasure, wideSpacingMeasure]) {
-        const names = placeLabels(l, stateOf(p), measure).filter(({ id }) => id.startsWith('name-'));
+      const inks = circleGeometry(l, stateOf(p)).arrows.map(inkOf);
+      for (const measure of MEASURES) {
+        const names = namesOf(placeLabels(l, stateOf(p), measure));
         const where = `${width} ${JSON.stringify(p)}`;
         expect(names.map(({ text }) => text).toSorted(), where).toEqual(['F', 'Fc', 'Fn', 'Fs', 'Ft', 'N', 'R']);
-        const { arrows } = circleGeometry(l, stateOf(p));
-        const covered = names.filter(({ box }) => arrows.some(({ from, to }) => crosses(box, from, to))).map(({ text }) => text);
-        // Geniş metin aralığında en dar telefonun küçük dairesinde bir ad oka değebilir.
-        expect(covered.slice(measure === wideSpacingMeasure ? 1 : 0), where).toEqual([]);
+        expect(names.filter(({ box }) => inks.some(({ shaft, head }) => gapOf(box, [...shaft, ...head]) === 0)).map(({ text }) => text), where).toEqual([]);
       }
     }
   });

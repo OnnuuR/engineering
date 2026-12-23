@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import { circleGeometry, computeLayout } from '@/components/sims/merchant/geometry';
-import { onRim } from '@/components/sims/merchant/labels';
+import { NAMES, crosses, onRim } from '@/components/sims/merchant/labels';
 import { LEGEND } from '@/components/sims/merchant/renderer';
 import { readoutRows, sceneState, summaryText } from '@/components/sims/merchant/text';
 import { merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
@@ -25,11 +25,12 @@ const sizeOf = (page: Page) => canvas(page).evaluate((el) => ({ width: el.client
 const circleOf = ({ width, height }: { width: number; height: number }, state: MerchantParams) =>
   circleGeometry(computeLayout(width, height), sceneState(state, merchantSim.solve({ ...state }), false));
 
-test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çakışmaz, taşmaz, en büyük daireye binmez; değerler tablodakidir', async ({ page }) => {
+test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çakışmaz, taşmaz, dairedeki oklara ve en büyük daireye binmez; değerler tablodakidir', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
   await openGateAfterDemoOf(page, MERCHANT);
+  const names = new Set(Object.values(NAMES).map(([text]) => text));
   for (const spacing of [false, true]) {
     if (spacing) await applyWideText(page);
     // Gösteri sonu, en büyük daire, iki ince tabaka
@@ -50,6 +51,8 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
           if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) found.push(`"${a.text}" ile "${b.text}"`);
         }
         if (/^(?:Fc|R) = /.test(a.text) && onRim(a, l.center, g.r)) found.push(`"${a.text}" dairenin çizgisinde`);
+        const over = names.has(a.text) ? g.arrows.filter(({ from, to }) => crosses(a, from, to)) : [];
+        for (const { id } of over) found.push(`"${a.text}" ${id} okunun üstünde`);
         if (a.left < -0.5 || a.right > size.width + 0.5 || a.top < -0.5 || a.bottom > size.height + 0.5) found.push(`"${a.text}" taşıyor`);
       });
       expect(found, where).toEqual([]);

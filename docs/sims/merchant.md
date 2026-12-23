@@ -27,7 +27,7 @@ Talaş açısı −5° ile 20°, sürtünme katsayısı 0,40-0,90, kesilmemiş k
 - Bileşke, takımın talaşa uyguladığı kuvvettir. Sahnede Fc ile Ft takımın sapında, Fs ile Fn düzlemin ortasında, F ile N takım yüzünde durur. R'nin yüzdeki yeri talaşın dönmemesinden bulunur: doğrusu kayma düzleminin ortasından geçer.
 - Uzunluk ve kuvvet ölçekleri sabittir ve yalnızca kutunun boyundan gelir; en büyük bileşkenin (4464 N) dairesi bölmeyi doldurur. Gösteri 390 px'lik telefonda dairenin çapını yaklaşık 160 pikselden 100 piksele indirir.
 - Talaşın kalınlığı modelin talaş kalınlığıdır. Dilim çizgileri kayma düzlemine paralel doğar ve talaşla taşınır. Kıvrılma yarıçapı ile dilim aralığı yalnızca çizimdir; model onları hesaplamaz.
-- Oklara ad, başka çizgiye en az binen yere yazılır. Yarıçapı 24 pikselden küçük dairede ad yazılmaz; değerler tabloda kalır.
+- Okun adı yanına, orada yer yoksa dairenin dışına yazılır. Ad hiçbir oka binmez ve en yakın oku kendi okudur; böyle bir yer yoksa ad yazılmaz. Yarıçapı 24 pikselden küçük dairede hiç ad yoktur; renk anahtarı ve tablo adları yine söyler.
 - Kapı kilitliyken takım, iş parçası, talaş, kayma düzlemi, t₀ ölçüsü ve kayma açısının yayı açılış durumunda çizilir. Kuvvetler, daire ve değerler çizilmez: kapının cevabı onlardadır.
 
 ## Bilinen sınırlar

@@ -28,6 +28,18 @@ export interface Arrow {
   from: Point;
   to: Point;
 }
+/** Okun dolu ucu: tepe ve iki kanat; kısa okta uç küçülür. */
+export function arrowHead({ from, to }: Arrow): readonly [Point, Point, Point] {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const [ux, uy] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  const h = Math.min(8, length * 0.6);
+  return [to, [to[0] - ux * h - uy * h * 0.5, to[1] - uy * h + ux * h * 0.5], [to[0] - ux * h + uy * h * 0.5, to[1] - uy * h - ux * h * 0.5]];
+}
+/** Çizilen okun çizgileri: gövde ve dolu ucun üç kenarı */
+export function arrowOutline(arrow: Arrow): Array<readonly [Point, Point]> {
+  const [top, left, right] = arrowHead(arrow);
+  return [[arrow.from, arrow.to], [left, right], [top, left], [top, right]];
+}
 /** Bileşenler ve bileşke; ad aynı zamanda büyüklüğün kimliğidir. */
 export const FORCES = ['cutting', 'thrust', 'shear', 'planeNormal', 'friction', 'normal', 'resultant'] as const;
 export type ForceId = (typeof FORCES)[number];

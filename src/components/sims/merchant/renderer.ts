@@ -1,6 +1,6 @@
 import type { PairKind, Vec } from '@/lib/physics/merchant';
 import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
-import { chipShape, circleGeometry, onScene, planeEnd, sceneArrows, toolShape, type Arrow, type ForceId, type Layout, type Point } from './geometry';
+import { arrowHead, chipShape, circleGeometry, onScene, planeEnd, sceneArrows, toolShape, type Arrow, type ForceId, type Layout, type Point } from './geometry';
 import { DEPTH_MARK, NAMES, phiArc, placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
 export { computeLayout, type Layout } from './geometry';
@@ -37,21 +37,16 @@ function area(ctx: CanvasRenderingContext2D, points: readonly Point[], fill: str
   ctx.stroke();
 }
 
-/** Ok: gövde ve dolu uç; kısa okta uç küçülür. */
-function arrow(ctx: CanvasRenderingContext2D, { from, to }: Arrow, color: string, width: number): void {
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  if (length < 0.5) return;
-  const [ux, uy] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
-  const h = Math.min(8, length * 0.6);
+/** Ok: gövde ve dolu uç; gövde, tepeye varmadan ucun içinde biter. */
+function arrow(ctx: CanvasRenderingContext2D, a: Arrow, color: string, width: number): void {
+  if (Math.hypot(a.to[0] - a.from[0], a.to[1] - a.from[1]) < 0.5) return;
+  const head = arrowHead(a);
+  const [[x, y], left, right] = head;
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = width;
-  line(ctx, from, [to[0] - ux * h * 0.8, to[1] - uy * h * 0.8]);
-  path(ctx, [
-    to,
-    [to[0] - ux * h - uy * h * 0.5, to[1] - uy * h + ux * h * 0.5],
-    [to[0] - ux * h + uy * h * 0.5, to[1] - uy * h - ux * h * 0.5],
-  ]);
+  line(ctx, a.from, [x + (left[0] + right[0] - 2 * x) * 0.4, y + (left[1] + right[1] - 2 * y) * 0.4]);
+  path(ctx, head);
   ctx.closePath();
   ctx.fill();
 }

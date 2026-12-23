@@ -1,10 +1,10 @@
 import { overlaps, type Box, type Measure } from '../shared/canvas';
-import { TOOL_TOP, chipShape, circleGeometry, onScene, planeEnd, type Arrow, type Cutting, type ForceId, type Layout, type Point } from './geometry';
+import { TOOL_TOP, arrowOutline, chipShape, circleGeometry, onScene, planeEnd, type Arrow, type Cutting, type ForceId, type Layout, type Point } from './geometry';
 
 /**
  * Tuval yazılarının yerleşimi (saf). Değerler bölmelerin köşelerinde sabittir. Kuvvetlerin adları dairede kendi
- * oklarının yanına, başka çizgiye en az binen yere konur; oku çok kısa olan ya da yer bulamayan ad yazılmaz
- * (renk anahtarı ve tablo onu yine söyler).
+ * oklarının yanına, orada yer yoksa dairenin dışına konur. Ad hiçbir oka binmez ve en yakın olduğu ok kendi okudur;
+ * oku çok kısa olan ya da yer bulamayan ad yazılmaz (renk anahtarı ve tablo onu yine söyler).
  */
 export interface SceneState extends Cutting {
   /** Kapı kapalı: kuvvetler, daire ve bulunan değerler (kapının cevabı) çizilmez. */
@@ -49,33 +49,38 @@ function boxOf(x: number, y: number, align: Placed['align'], width: number, size
   return { left, right: left + width, top: y - size * 0.6, bottom: y + size * 0.6 };
 }
 
-/** Doğru parçası kutudan geçiyor mu: parçanın kutunun içinde kalan bölümü boş değilse geçer. */
-export function crosses(box: Box, [ax, ay]: Point, [bx, by]: Point): boolean {
-  let [from, to] = [0, 1];
-  for (const [start, step, low, high] of [[ax, bx - ax, box.left, box.right], [ay, by - ay, box.top, box.bottom]] as const) {
-    if (step === 0) {
-      if (start <= low || start >= high) return false;
-      continue;
-    }
-    const [enter, leave] = step > 0 ? [(low - start) / step, (high - start) / step] : [(high - start) / step, (low - start) / step];
-    from = Math.max(from, enter);
-    to = Math.min(to, leave);
-  }
-  return from < to;
+/** Doğru parçası kutudan geçiyor mu: kutunun kenarları da parçanın doğrultusu da ikisini ayırmıyorsa geçer. */
+export function crosses({ left, right, top, bottom }: Box, [ax, ay]: Point, [bx, by]: Point): boolean {
+  if (Math.max(ax, bx) <= left || Math.min(ax, bx) >= right || Math.max(ay, by) <= top || Math.min(ay, by) >= bottom) return false;
+  const side = (x: number, y: number): number => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  const sides = [side(left, top), side(right, top), side(left, bottom), side(right, bottom)];
+  return Math.min(...sides) < 0 && Math.max(...sides) > 0;
+}
+
+/** Noktanın kutuya uzaklığı; içerideyse 0 */
+const offBox = (box: Box, [x, y]: Point): number => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
+
+/** Kutunun, içinden geçmeyen okun gövdesine uzaklığı: köşelerin gövdeye, gövdenin uçlarının kutuya uzaklığından en küçüğü */
+function gapTo(box: Box, { from, to }: Arrow): number {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const corner = (x: number, y: number): number => {
+    const t = Math.min(1, Math.max(0, ((x - from[0]) * dx + (y - from[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(x - from[0] - dx * t, y - from[1] - dy * t);
+  };
+  return Math.min(offBox(box, from), offBox(box, to), corner(box.left, box.top), corner(box.right, box.top), corner(box.left, box.bottom), corner(box.right, box.bottom));
 }
 
 /** Kutu, dairenin çizgisine biniyor mu? */
 export function onRim(box: Box, [cx, cy]: Point, r: number): boolean {
-  const near = Math.hypot(Math.max(box.left - cx, 0, cx - box.right), Math.max(box.top - cy, 0, cy - box.bottom));
   const far = Math.hypot(Math.max(cx - box.left, box.right - cx), Math.max(cy - box.top, box.bottom - cy));
-  return near < r && far > r;
+  return offBox(box, [cx, cy]) < r && far > r;
 }
 
 interface Spot {
   x: number;
   y: number;
   box: Box;
-  /** Bindiği okların, dairenin ve ortadan uzaklığın bedeli */
+  /** Çembere binmenin, oktan ve okun ortasından uzaklığın bedeli */
   cost: number;
 }
 
@@ -112,25 +117,46 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   const g = circleGeometry(l, s);
   if (g.r < NAMED_CIRCLE) return placed;
   const values = [...placed];
-  /** Bir adın kendi okunun yanındaki yerleri, en az çizgiye binenden başlayarak */
+  const lines = g.arrows.flatMap(arrowOutline);
+  /** Bir adın yazılabileceği yerler, en ucuzundan başlayarak: okunun iki yanı, sonra dairenin dışı */
   const spotsOf = (arrow: Arrow): Spot[] => {
+    const { id, from, to } = arrow;
+    const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+    const [name, tone] = NAMES[id];
+    const width = measure(name, size, 400);
+    const spots: Spot[] = [];
+    /** Oka binen ya da başka okun adı sanılacak yer eklenmez: en yakın ok kendi oku, aynı renkli eşi ondan belirgin uzak olmalıdır. */
+    const add = (t: number, x: number, y: number, extra: number): void => {
+      const box = boxOf(x, y, 'center', width, size);
+      if (box.left < pane.left + 2 || box.right > pane.right - 2 || box.top < pane.top + 2 || box.bottom > pane.bottom - 2) return;
+      const halo = { ...box, left: box.left - 2, right: box.right + 2 };
+      if (values.some((value) => overlaps(box, value.box, 2, 1)) || lines.some(([a, b]) => crosses(halo, a, b))) return;
+      const own = gapTo(box, arrow);
+      if (g.arrows.some((other) => other.id !== id && gapTo(box, other) < own + (NAMES[other.id][1] === tone ? 2 : -0.5))) return;
+      const tight = onRim(box, l.center, g.r) || values.some((value) => overlaps(box, value.box, 12, 4));
+      spots.push({ x, y, box, cost: extra + (tight ? 6 : 0) + Math.abs(t - 0.5) * 4 });
+    };
+    /** Kutu, birim yöndeki çizgiden 3 px uzak kalsın diye ortasının gideceği yol */
+    const reach = (ux: number, uy: number): number => (Math.abs(ux) * width) / 2 + Math.abs(uy) * size * 0.6 + 3;
     const length = lengthOf(arrow);
-    const width = measure(NAMES[arrow.id][0], size, 400);
-    const [nx, ny] = [-(arrow.to[1] - arrow.from[1]) / length, (arrow.to[0] - arrow.from[0]) / length];
-    const away = (Math.abs(nx) * width) / 2 + Math.abs(ny) * size * 0.6 + 3;
-    const spots = [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78].flatMap((t) =>
-      [away, -away, away + 5, -away - 5].map((offset): Spot => {
-        const x = arrow.from[0] + (arrow.to[0] - arrow.from[0]) * t + nx * offset;
-        const y = arrow.from[1] + (arrow.to[1] - arrow.from[1]) * t + ny * offset;
-        const box = boxOf(x, y, 'center', width, size);
-        const wide = { ...box, left: box.left - 2, right: box.right + 2 };
-        const crossed = g.arrows.filter((other) => crosses(wide, other.from, other.to)).length;
-        const tight = onRim(box, l.center, g.r) || values.some((value) => overlaps(box, value.box, 12, 4));
-        return { x, y, box, cost: 12 * crossed + (tight ? 6 : 0) + (Math.abs(offset) - away) * 0.2 + Math.abs(t - 0.5) * 4 };
-      }),
-    );
-    const inside = ({ box }: Spot) => box.left >= pane.left + 2 && box.right <= pane.right - 2 && box.top >= pane.top + 2 && box.bottom <= pane.bottom - 2;
-    return spots.filter((spot) => inside(spot) && !values.some((value) => overlaps(spot.box, value.box, 2, 1))).toSorted((a, b) => a.cost - b.cost);
+    const [nx, ny] = [-dy / length, dx / length];
+    for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) {
+      for (const side of [1, -1]) {
+        for (const extra of [0, 5]) {
+          const offset = side * (reach(nx, ny) + extra);
+          add(t, from[0] + dx * t + nx * offset, from[1] + dy * t + ny * offset, extra * 0.2);
+        }
+      }
+    }
+    // Oklar dairenin kirişleridir: çemberin dışında hiçbiri yoktur.
+    for (const t of [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95]) {
+      const [x, y] = [from[0] + dx * t - l.center[0], from[1] + dy * t - l.center[1]];
+      const depth = Math.hypot(x, y);
+      if (depth < 1) continue;
+      const out = (g.r + reach(x / depth, y / depth)) / depth;
+      add(t, l.center[0] + x * out, l.center[1] + y * out, 8 + (g.r - depth) * 0.2);
+    }
+    return spots.toSorted((a, b) => a.cost - b.cost);
   };
   const names = g.arrows.flatMap((arrow) => {
     const spots = lengthOf(arrow) < NAMED_FROM ? [] : spotsOf(arrow);
