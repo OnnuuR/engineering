@@ -261,4 +261,16 @@ describe('Sınır İşi', () => {
     expect([Math.min(...ratios), Math.max(...ratios)]).toEqual([expect.closeTo(1 / 3, 9), expect.closeTo(3, 9)]);
     expect(assumptions.join(' ')).toMatch(/üçte birine inebilir ya da üç katına çıkabilir/u);
   });
+
+  it('türetim yolu hacmin işlevi diye anlatmaz: ulaşılabilen her yolda basınç, hacim dururken düşer', () => {
+    // Yavaş süreçte her AN tek bir basınç vardır, her HACİMDE değil: gösteri sonunda hacim 0,10 m³'te dururken basınç 300 kPa'dan 100 kPa'ya iner.
+    const drops = ({ f, v2, p1 }: State) => {
+      const [, top, bottom] = processPath({ f: f / 100, v2, p1 });
+      return top[0] === bottom[0] && top[1] > bottom[1] + 1;
+    };
+    expect(states.filter((state) => !drops(state))).toEqual([]);
+    expect(processPath({ ...shown, f: 0 }).filter(([v]) => v === 0.1).map(([, p]) => Math.round(p))).toEqual([300, 300, 100]);
+    const step = concept.data.derivation.find(({ title }) => title === 'Küçük işlerin toplamı')!;
+    expect(squash(step.text!)).toBe('Süreç yavaşsa gazın her an tek bir basıncı vardır. Yol, gazın geçtiği durumları birleştiren çizgidir; toplam, onun altındaki alandır.');
+  });
 });
