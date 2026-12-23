@@ -99,7 +99,7 @@ formulas:
   - id: ayrilma
     label: Parçaları ayıran dış yük
     latex: "P_\\text{ayr} = \\frac{F_\\text{ön}}{1 - \\Phi}"
-    note: "Basmanın sıfırlandığı dış yüktür. Φ küçükse ön yükten az büyüktür."
+    note: "Basmanın sıfırlandığı dış yüktür. Φ küçükse ön yükten biraz büyüktür."
     depth: true
   # HAKEM: T ≈ 0,2·F_ön·d bağıntısı ve 0,2 değeri (yağsız çelik cıvata için kaba ortalama) bir makine elemanları kitabıyla doğrulanmalı.
   - id: moment
@@ -171,8 +171,8 @@ applications:
     title: Ön gerilmeli beton kiriş
     verdict: genuine
     description: >-
-      Gergin çelik halatlar betonu ezer. Kirişe yük binince önce bu basma azalır; basma bitmeden beton çekilmez. Yük burada
-      eğilmeyle gelir: basma kesitin her yerinde aynı miktarda azalmaz.
+      Gergin çelik halatlar betonu ezer. Kirişe yük binince önce bu basma azalır; o bitmeden betonda çekme başlamaz. Yük
+      burada eğilmeyle gelir: basma kesitin her yerinde aynı miktarda azalmaz.
 
 # İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
 misconceptions:
