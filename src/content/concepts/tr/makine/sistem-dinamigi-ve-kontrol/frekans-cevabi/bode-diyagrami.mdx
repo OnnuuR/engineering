@@ -92,12 +92,12 @@ formulas:
     latex: "\\begin{gathered} M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\omega_k = \\frac{1}{\\tau} \\end{gathered}"
     note: "ω girişin açısal frekansı, τ zaman sabitidir. Birinci mertebe her sistemde geçerlidir."
   - id: faz
-    label: Faz
+    label: Tek duvarın fazı
     latex: "\\varphi = -\\arctan\\frac{\\omega}{\\omega_k}"
     note: "Faz eğrisi 0°'den başlar, köşede −45°'den geçer, −90°'ye yaklaşır. Rezonans sayfası aynı gecikmeyi artı işaretle yazar."
     depth: true
   - id: koseli
-    label: Köşeli yaklaşık çizim (asimptotlar)
+    label: Tek duvarın köşeli çizimi (asimptotlar)
     latex: "\\begin{aligned} \\omega \\le \\omega_k: \\; & M_\\text{dB} \\approx 0 \\\\ \\omega > \\omega_k: \\; & M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}"
     note: "En büyük hatası köşededir: gerçek eğri tek duvarda 3,0 dB, iki duvarda 6,0 dB aşağıdadır."
     depth: true
@@ -165,6 +165,7 @@ applications:
     description: >-
       Zaman sabiti 5 s olan termometrenin köşe frekansı 0,2 rad/s'dir. Suyun sıcaklığı bu frekansta dalgalanırsa gösterge
       dalganın 0,71'ini 45° geriden gösterir; daha hızlı dalgalanma göstergede gittikçe silinir.
+  # HAKEM: 6 dB kuralı küçük bir kaynak ve yansımasız ortam içindir; uzakta tizi havanın soğurması da azaltır.
   - id: uzaklik
     title: Hoparlörden uzaklaşmak
     verdict: misattributed
@@ -237,4 +238,4 @@ Bu iki değişimin frekansa göre çizimi **frekans cevabıdır**; **Bode diyagr
 
 Genlik eğrisi **genlik oranını** (çıkış / giriş) **desibelle** (dB) yazar. 0 dB aynı genliktir; eksi değer yön değil, daha küçük bir çıkış bildirir. Gecikmeyi **faz** (φ) söyler: eksi faz, çıkış geride demektir; şu an <Canli id="phase" />.
 
-Tek duvar birinci mertebe bir sistemdir. Eğrisi **köşe frekansına** (ωₖ = 1/τ) kadar neredeyse düzdür; köşenin çok üstünde her dekatta 20 dB iner. Duvar kalınlaştıkça τ uzar, köşe sola kayar. Art arda iki duvarda dB'ler toplanır, yokuş iki kat dikleşir.
+Yalnızca kütlesiyle direnen tek duvar birinci mertebe bir sistemdir. Eğrisi **köşe frekansına** (ωₖ = 1/τ) kadar neredeyse düzdür; köşenin çok üstünde her dekatta 20 dB iner. Duvar kalınlaştıkça τ uzar, köşe sola kayar. Art arda iki duvarda dB'ler toplanır, yokuş iki kat dikleşir.

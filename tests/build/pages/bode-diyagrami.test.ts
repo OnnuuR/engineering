@@ -104,7 +104,7 @@ describe('Bode Diyagramı', () => {
       ['Genlik eğrisi genlik oranını (çıkış / giriş) desibelle (dB) yazar.', log],
       ['0 dB aynı genliktir; eksi değer yön değil, daha küçük bir çıkış bildirir.', smaller],
       ['Gecikmeyi faz (φ) söyler: eksi faz, çıkış geride demektir; şu an {phase}.', (p, q) => lagging(p, q) && steady(p, q) && live(p, q)],
-      ['Tek duvar birinci mertebe bir sistemdir.', steady],
+      ['Yalnızca kütlesiyle direnen tek duvar birinci mertebe bir sistemdir.', steady],
       ['Eğrisi köşe frekansına (ωₖ = 1/τ) kadar neredeyse düzdür; köşenin çok üstünde her dekatta 20 dB iner.', corner],
       ['Duvar kalınlaştıkça τ uzar, köşe sola kayar.', thicker],
       ["Art arda iki duvarda dB'ler toplanır, yokuş iki kat dikleşir.", sums],
@@ -268,6 +268,8 @@ describe('Bode Diyagramı', () => {
 
   it('formüller ve türetim tam metniyle; bağıntılar modeldekidir', () => {
     const { formulas, derivation } = concept.data;
+    // Tek duvara ait bağıntılar adlarında bunu söyler: iki duvarda faz da yokuş da iki kattır.
+    expect(formulas.map(({ label }) => label)).toEqual(['Desibel', 'Tek duvarın genlik oranı', 'Tek duvarın fazı', 'Tek duvarın köşeli çizimi (asimptotlar)', 'Art arda bağlı sistemler']);
     expect(formulas.map(({ id, latex, depth }) => [id, latex, depth])).toEqual([
       ['desibel', '\\begin{gathered} M_\\text{dB} = 20\\log_{10} M \\\\ M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}} \\end{gathered}', false],
       ['genlik', '\\begin{gathered} M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\omega_k = \\frac{1}{\\tau} \\end{gathered}', false],
