@@ -1,0 +1,9 @@
+title: Yüzey alanı aynıysa atılan ısı aynıdır
+claim: >-
+  Isıyı havaya veren yüzeydir. İki kanatçığın yüzeyi eşitse, aynı duvarda ikisi de aynı ısıyı atar.
+whyWrong: >-
+  Yüzeyin attığı ısı yalnızca alana değil, oradaki sıcaklık farkına da bağlıdır. Kanatçığın yüzeyi her yerde aynı
+  sıcaklıkta değildir: kökten uzaklaştıkça soğur ve metrekaresi daha az ısı atar.
+correct: >-
+  Alanı değil, sıcak alanı say. Aynı yüzeyin ne kadar ısı attığı, her noktasının köke ne kadar uzak olduğuna ve metalin
+  ısıyı ne kadar iyi ilettiğine bağlıdır.

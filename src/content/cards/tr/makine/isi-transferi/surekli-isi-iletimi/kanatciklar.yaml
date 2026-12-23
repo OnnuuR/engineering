@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Isı uca yürürken havaya kaçar: kanatçık kökünde sıcak, ucunda soğuktur. Soğuk uç az ısı atar."
+  - id: s2
+    kind: magnitude
+    text: "Boyu ℓ olan kanatçık sonsuz uzun olanın attığı ısının %76'sını, 2ℓ olan %96'sını atar."
+  - id: s3
+    kind: scaling
+    text: "ℓ = √(kt/2h): öbürleri aynıyken k dört katına çıkarsa iki katına çıkar, h dört katına çıkarsa yarıya iner."
+flashcards:
+  - id: f1
+    front: Sönme boyu (ℓ) neyi söyler, neye bağlıdır?
+    back: "Kanatçığın kökten uca ne kadar çabuk soğuduğunu. ℓ = √(kt/2h): iyi ileten ve kalın kanatçıkta uzar, h büyüdükçe kısalır."
+  - id: f2
+    front: Kanatçık verimi (η) nedir?
+    back: "Atılan ısının, kanatçığın her yeri kök sıcaklığında olsaydı atacağı ısıya oranı: η = tanh(L/ℓ)/(L/ℓ)."
+  - id: f3
+    front: Boyu 2ℓ olan kanatçığı daha da uzatmak ne kazandırır?
+    back: "En çok %4 dolayında ısı: 2ℓ boyundaki kanatçık, sonsuz uzun olanın attığının %96'sını zaten atar."
+  - id: f4
+    front: Kanatçık duvarın hangi yanına takılır?
+    back: "Isı taşınım katsayısı h'nin küçük olduğu yana, çoğunlukla havaya. Isının geçişini orası sınırlar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      20 cm × 5 cm'lik ince alüminyum levhayı kanatçık yapacaksın. Hangi kenarını sıcak duvara bağlarsan daha çok ısı
+      atar?
+    options:
+      - { id: a, label: "Fark etmez, yüzey aynı" }
+      - { id: b, label: "20 cm'lik kenarını" }
+      - { id: c, label: "5 cm'lik kenarını" }
+    correct: b
+    misconception: same-area-same-heat
+    explanation: "Uzun kenar kök olunca her nokta duvara en çok 5 cm uzaktır; öbür türlü uç 20 cm ötede uyur. 1 mm kalınlıkta, h = 50 W/(m²·K) iken oran 3,2'dir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir kanatçığın sönme boyu 3 cm, boyu 6 cm. Boyunu 12 cm yaparsan attığı ısı ne kadar artar?
+    options:
+      - { id: a, label: "Yaklaşık %100" }
+      - { id: b, label: "Yaklaşık %50" }
+      - { id: c, label: "Yaklaşık %4" }
+    correct: c
+    misconception: longer-fin-proportional-heat
+    explanation: "6 cm zaten 2ℓ'dir: atılabilecek ısının %96'sı atılıyor. Ne kadar uzatırsan uzat, yalnızca geri kalanı kazanırsın."
+  - id: q3
+    type: choice
+    prompt: >-
+      İnce borunun içinde yoğuşan buhar (h = 5000 W/(m²·K)), dışında hava (h = 50 W/(m²·K)) var. Yüzeyi 5 katına
+      çıkaran verimli kanatçıkları içeri yerine dışarı takmak geçen ısıyı nasıl değiştirir?
+    options:
+      - { id: a, label: "Yaklaşık 5 katına çıkarır" }
+      - { id: b, label: "Değiştirmez, yüzey aynı" }
+      - { id: c, label: "Yaklaşık yüzde 1 artırır" }
+    correct: a
+    misconception: fin-side-does-not-matter
+    explanation: "Geçişi hava yanı sınırlar: direnci buhar yanınınkinin 100 katıdır. Dışarıdaki kanatçık büyük direnci beşte bire indirir, içerideki zaten küçük olanı."
+selfExplainPrompt: Kanatçığı uzatmak neden bir yerden sonra neredeyse hiç ısı kazandırmaz? Kendi kelimelerinle yaz.

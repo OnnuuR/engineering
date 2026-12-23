@@ -1,0 +1,235 @@
+---
+canonical_id: me.heat-transfer.steady-conduction.fins
+short_id: Kf7tWn2q
+title: "Kanatçıklar"
+seo_title: "Kanatçık Nedir? Kanatçık Verimi ve Isı Transferi"
+description: >-
+  Kanatçık ucuna doğru neden soğur, onu uzatmak ne zaman boşa gider? Kanatçık verimi ve sönme boyu: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Motosiklet silindirinden ve işlemci soğutucusundan ince metal şeritler uzanır: kanatçıklar. Kökten giren ısının ne
+  kadarı uca varır?
+topic: makine/isi-transferi/surekli-isi-iletimi
+listing:
+  after: me.heat-transfer.steady-conduction.thermal-resistance
+  title_en: Fins
+tier: A
+level: 2
+requires:
+  - me.heat-transfer.steady-conduction.thermal-resistance
+
+predict:
+  prompt: >-
+    Sıcak duvardan 10 cm uzanan tek bir alüminyum kanatçık var. Onu ortadan kesip iki 5 cm'lik parçayı da aralıklı
+    olarak duvara takıyorsun. Duvarın sıcaklığı ve çevredeki hava akışı aynı kalıyor. Kanatçıkların havaya verdiği
+    toplam ısı ne olur?
+  options:
+    - id: ayni
+      label: Değişmez
+      misconception: same-area-same-heat
+      feedback: >-
+        Yüzey alanı aynıdır, ama sıcaklığı aynı değildir: uç 32,7 °C'den 55,4 °C'ye çıkar. Atılan ısı 26,2 W'tan
+        43,3 W'a yükselir.
+    - id: artar
+      label: Artar
+      correct: true
+      feedback: >-
+        Soğuk duran uzak yarı duvara taşınır ve ısınır: uç 32,7 °C'den 55,4 °C'ye çıkar. Atılan ısı 26,2 W'tan
+        43,3 W'a yükselir.
+    - id: azalir
+      label: Azalır
+      feedback: >-
+        İş, ısıyı uzağa taşımak değil havaya vermektir. Uç 32,7 °C'den 55,4 °C'ye çıkar, atılan ısı 26,2 W'tan 43,3 W'a
+        yükselir.
+
+# HAKEM: k değerleri tipik ve yuvarlatılmıştır: bakır 400, alüminyum 200, paslanmaz çelik 15 W/(m·K); h = 50 W/(m²·K)
+# hafif bir fan akışı için örnek kabuldür. Bir ısı geçişi kitabının özellik tablosuyla karşılaştırılmalı.
+# HAKEM: "sönme boyu" (ℓ = √(kt/2h)) yaygın bir ders kitabı terimi değildir; kitaplar tersini, m = 1/ℓ'yi yazar. Adı bir
+# Türkçe ısı geçişi kitabıyla karşılaştırılmalı. "Kanatçık" için kimi kitap "kanat" ya da "genişletilmiş yüzey" der;
+# uçağın kanatçığıyla (aileron) ilgisi yoktur. "Kök" için "taban", "dip" adları da kullanılır.
+sim:
+  component: fin
+  defaults: { pieces: 1, length: 10, material: aluminyum, h: 50 }
+  primary: [pieces, length, material]
+  secondary: [h]
+  # Gösteri kapının sorduğu kesmeyi yapar. Parça sayısı tam sayıdır; kayan ve ısınan parçayı görünüm canlandırır.
+  demo: { param: pieces, to: 2, durationMs: 1000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: ilkinde ısı 20 W'ın altında, öbürlerinde toplam boy 8 cm'nin üstünde ve metal alüminyumdur.
+    - id: tek-celik
+      label: Tek çelik kanatçık
+      description: "Sönme boyu 1,2 cm: uç 20,0 °C, hava kadar soğuk. Atılan ısı yalnızca 7,3 W."
+      values: { pieces: 1, length: 10, material: celik, h: 50 }
+    - id: kisa-aluminyum
+      label: Dört kısa alüminyum
+      description: "Her parça 2,5 cm: uçlar 71,7 °C, atılan ısı 54,4 W."
+      values: { pieces: 4, length: 10, material: aluminyum, h: 50 }
+    - id: uzun-aluminyum
+      label: Tek uzun alüminyum
+      description: "Boyu 20 cm: uç 21,4 °C, atılan ısı 26,8 W."
+      values: { pieces: 1, length: 20, material: aluminyum, h: 50 }
+  challenges:
+    - id: az-metal
+      goal: "10 cm'lik tek parçanın attığı 26,2 W'ı toplam en çok 8 cm boyla at."
+      short: "toplam ≤ 8 cm, Q ≥ 26,2 W"
+      hint: "Toplam boyu 8 cm'ye indir ve uca bak. Soğuk kalan yeri duvara yaklaştırmanın yolu parça sayısıdır."
+      # Tablo ısıyı bir ondalıkla yazar: eşik, "26,2" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: length, op: lt, value: 8.5 }
+        - { quantity: heat, op: gte, value: 26.15 }
+      success: >-
+        Aynı ısı, daha az metal. h = 50 iken iki alüminyum parçaya toplam 5 cm bile yeter: 27,2 W.
+      unlocks: islemci
+    - id: celik
+      goal: "h = 50 iken paslanmaz çelikle en az 20,0 W at."
+      short: "çelik, h = 50: Q ≥ 20,0 W"
+      hint: "Cetvele bak: çelikte ℓ çok kısadır, uzayan uç hemen soğur. Isı kökten girer; kaç kök var?"
+      conditions:
+        - { quantity: material, op: is, value: celik }
+        - { quantity: h, op: gt, value: 45 }
+        - { quantity: h, op: lt, value: 55 }
+        - { quantity: heat, op: gte, value: 19.95 }
+      success: >-
+        Tek parça çelik, boyu ne olursa olsun, burada en çok 7,3 W atar. Isıyı yeni kökler artırdı.
+      unlocks: sap
+
+formulas:
+  - id: isi
+    label: Sönme boyu ve atılan ısı
+    latex: "\\begin{aligned} \\ell &= \\sqrt{\\frac{k\\,t}{2h}} \\\\ Q &= n\\,w\\,(T_\\text{kök} - T_\\text{hava}) \\\\ &\\quad\\cdot \\sqrt{2hkt}\\;\\tanh\\frac{L}{\\ell} \\end{aligned}"
+    note: "Sürekli rejimde, ince ve ucu yalıtılmış sayılan n eş kanatçık için. L boy, w genişlik, t kalınlıktır."
+  - id: verim
+    label: Kanatçık verimi
+    latex: "\\begin{aligned} \\eta &= \\frac{Q}{2nhwL\\,(T_\\text{kök} - T_\\text{hava})} \\\\ &= \\frac{\\tanh(L/\\ell)}{L/\\ell} \\end{aligned}"
+    depth: true
+    note: "Payda, kanatçıkların her yeri kök sıcaklığında olsaydı atılacak ısıdır. Boyu ℓ olan kanatçıkta η = 0,76, 2ℓ olanda η = 0,48."
+  - id: sicaklik
+    label: Kanatçık boyunca sıcaklık
+    latex: "\\frac{T(x) - T_\\text{hava}}{T_\\text{kök} - T_\\text{hava}} = \\frac{\\cosh\\frac{L-x}{\\ell}}{\\cosh\\frac{L}{\\ell}}"
+    depth: true
+    note: "x, kökten uzaklıktır. Kitapların çoğu ℓ yerine tersini kullanır ve 1/ℓ'yi m harfiyle gösterir."
+
+assumptions:
+  - "Sürekli rejim: sıcaklıklar zamanla değişmez. Kanatçık ince olduğu için sıcaklık kökten uca değişir, kalınlık boyunca değişmez"
+  - "Her kanatçık 1 mm kalın ve 10 cm geniştir; kökü hep 80 °C, hava 20 °C"
+  - "k tipik değerlerdir ve sıcaklıkla değişmez: bakır 400, alüminyum 200, paslanmaz çelik 15 W/(m·K)"
+  - "Ucun dar yüzünden atılan ısı sayılmaz: bu, Q'yu buradaki hiçbir durumda %5'ten çok küçültmez"
+  - "h her yerde aynıdır ve parça sayısıyla değişmez: kanatçıkların arası havanın rahat akacağı kadar açıktır. Işınım h'nin içindedir"
+  - "Kanatçık duvara tam değer. Q yalnızca kanatçıklarındır; aradaki çıplak duvarın attığı ısı sayılmaz"
+
+derivation:
+  - title: Bir dilimin ısı dengesi
+    latex: "k\\,w\\,t\\,\\frac{d^2T}{dx^2} = 2h\\,w\\,(T - T_\\text{hava})"
+    text: "Küçük bir dilime iletimle giren ısı ile çıkan ısının farkı, iki geniş yüzden havaya kaçar. İki yan da dilimin boyuna bölünmüştür."
+  - title: Tek bir uzunluk kalır
+    latex: "\\frac{d^2\\theta}{dx^2} = \\frac{\\theta}{\\ell^2}, \\qquad \\ell = \\sqrt{\\frac{kt}{2h}}"
+    text: "θ, kanatçığın havadan ne kadar sıcak olduğudur. Genişlik sadeleşir; k, t ve h yalnızca ℓ'nin içinde kalır."
+  - title: Kök ve uç
+    latex: "\\frac{d\\theta}{dx}\\Big|_{x=L} = 0 \\;\\Rightarrow\\; \\theta = \\theta_\\text{kök}\\,\\frac{\\cosh\\frac{L-x}{\\ell}}{\\cosh\\frac{L}{\\ell}}"
+    latexNarrow: "\\begin{gathered} \\frac{d\\theta}{dx}\\Big|_{x=L} = 0 \\\\ \\theta = \\theta_\\text{kök}\\,\\frac{\\cosh\\frac{L-x}{\\ell}}{\\cosh\\frac{L}{\\ell}} \\end{gathered}"
+    text: "Kökün sıcaklığı bellidir. Uçtan ısı çıkmaz sayılır, bu yüzden eğri uçta yataydır."
+  - title: Kökten giren ısı
+    latex: "\\begin{aligned} Q &= -k\\,w\\,t\\,\\frac{dT}{dx}\\Big|_{x=0} \\\\ &= w\\,\\theta_\\text{kök}\\,\\sqrt{2hkt}\\;\\tanh\\frac{L}{\\ell} \\end{aligned}"
+    text: "Sürekli rejimde kökten giren ısının hepsi yüzeyden havaya çıkar; ikisini ayrı ayrı toplamak gerekmez."
+
+breaks:
+  - condition: Kanatçıklar çok sık
+    why: "Aralarındaki hava ısınır ve yavaşlar, h düşer. Bir sıklıktan sonra yeni kanatçık atılan ısıyı artırmaz."
+  - condition: Kök duvara iyi değmiyor
+    why: "Arada kalan hava ek bir dirençtir: kök duvardan soğuk kalır, kanatçığın tamamı daha az ısı atar."
+  - condition: Duvarın sıcaklığı değil, ürettiği ısı sabit
+    why: "Motor ya da işlemci belli bir ısı üretir ve sürekli rejimde hepsi atılmak zorundadır. Kanatçık o zaman ısıyı artırmaz, duvarı soğutur."
+  - condition: Kalın ya da kötü ileten kanatçık
+    why: "ht/(2k) yaklaşık 0,1'i geçerse sıcaklık kalınlık boyunca da değişir; tek boyutlu hesap bozulur."
+  - condition: Uca doğru incelen ya da halka biçimli kanatçık
+    why: "Kesit ya da yüzey yol boyunca değişir. tanh yerine o biçimin kendi verim eğrisi kullanılır."
+
+# HAKEM: dört kartın hükmü bir ısı geçişi kaynağıyla, fil kulağı kartı (ısıyı kan akışının taşıması) ayrıca bir fizyoloji
+# kaynağıyla doğrulanmalı.
+applications:
+  - id: islemci
+    title: İşlemci soğutucusu
+    verdict: genuine
+    preset: kisa-aluminyum
+    description: >-
+      Tabandan çok sayıda ince ve kısa kanatçık çıkar: metalin her yeri köke yakın, yani sıcak kalır. Fan h'yi büyütür;
+      atılan ısı artar, ama sönme boyu kısalır ve uzun kanatçığın ucu daha erken uyur.
+  - id: sap
+    title: Çelik tencerenin sapı
+    verdict: genuine
+    preset: tek-celik
+    description: >-
+      Sap da bir kanatçıktır, ama burada ucun uyuması istenir. Paslanmaz çelikte ısı yolda havaya kaçar ve elin tuttuğu
+      yer serin kalır. Aynı sap bakırdan yapılsa sönme boyu yaklaşık beş kat uzar ve ele çok daha fazla ısı varır.
+  - id: radyator
+    title: Araba radyatörü
+    verdict: genuine
+    description: >-
+      Motorun suyu ince borulardan geçer; kanatçıklar boruların dışında, hava yanındadır. Suyun h'si havanınkinin
+      onlarca katıdır. Isı en zor havaya geçer, bu yüzden yüzey orada büyütülür.
+  - id: fil
+    title: Filin kulağı
+    verdict: partial
+    description: >-
+      Geniş ve ince kulak da yüzeyi büyüterek ısı atar. Ama ısıyı uca doku değil, damarlardaki kan taşır: ucun ne kadar
+      sıcak kalacağını iletim değil kan akışı belirler. Buradaki sönme boyu kulağa uygulanmaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - longer-fin-proportional-heat
+  - fin-side-does-not-matter
+  - same-area-same-heat
+
+worked:
+  title: "Çözümlü örnek: motosiklet silindirinin kanatçığı"
+  intro: "Alüminyum (k = 200 W/(m·K)) bir kanatçık 2 mm kalın, 4 cm boyunda ve 15 cm geniş. Kökü 120 °C, hava 30 °C, h = 40 W/(m²·K). Kaç watt atar, verimi nedir?"
+  steps:
+    - title: Sönme boyu
+      latex: "\\ell = \\sqrt{\\frac{kt}{2h}}"
+      text: "√(200 W/(m·K) × 0,002 m / (2 × 40 W/(m²·K))) = 0,0707 m = 7,1 cm. Kanatçık bundan kısa: ucu uyumuyor."
+    - title: Boy, sönme boyu cinsinden
+      text: "L/ℓ = 4 cm / 7,07 cm = 0,57 ve tanh(L/ℓ) = 0,51"
+    - title: Atılan ısı
+      latex: "Q = w\\,(T_\\text{kök} - T_\\text{hava})\\,\\sqrt{2hkt}\\;\\tanh\\frac{L}{\\ell}"
+      latexNarrow: "\\begin{aligned} Q &= w\\,(T_\\text{kök} - T_\\text{hava}) \\\\ &\\quad\\cdot \\sqrt{2hkt}\\;\\tanh\\frac{L}{\\ell} \\end{aligned}"
+      text: "√(2hkt) = √(2 × 40 W/(m²·K) × 200 W/(m·K) × 0,002 m) = 5,66 W/(m·K). Q = 0,15 m × 90 °C × 5,66 W/(m·K) × 0,512 = 39,1 W"
+    - title: Verim
+      text: "Her yeri 120 °C olsa 2 × 40 W/(m²·K) × 0,15 m × 0,04 m × 90 °C = 43,2 W atardı. η = 39,1/43,2 = 0,91: metalin neredeyse tamamı iş görüyor."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      1 mm kalın, 10 cm geniş ve 12 cm boyunda tek bir bakır kanatçık (k = 400 W/(m·K)) 80 °C'lik duvara takılı. Hava
+      20 °C, h = 40 W/(m²·K). Sönme boyunu ve atılan ısıyı bul.
+    given: { pieces: 1, length: 12, material: bakir, h: 40 }
+    fields:
+      - id: sonme
+        label: Sönme boyu ℓ
+        unit: "cm"
+        quantity: decay
+        hint: "Kalınlığı metreye çevir: t = 0,001 m. Karekökten metre çıkar; santimetre için 100 ile çarp."
+      - id: isi
+        label: Atılan ısı Q
+        unit: "W"
+        quantity: heat
+        hint: "√(2hkt) = 5,66 W/(m·K) ve tanh(1,70) = 0,94. Genişlik 0,1 m, kök ile hava farkı 60 °C."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Incropera ve
+# DeWitt, Fundamentals of Heat and Mass Transfer; Çengel, Isı ve Kütle Transferi; ikisinin de sürekli rejimde bir boyutlu
+# iletim bölümündeki genişletilmiş yüzeyler konusu.
+sources:
+  - title: "Dersin genel ısı geçişi bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+**Kanatçık** yüzeyi büyütür, ama her yeri eşit çalışmaz. Isı **kökten** girer, uca yürürken iki yüzden havaya kaçar. Bu yüzden uca doğru hem sıcaklık hem de yüzeyin attığı ısı azalır.
+
+Ne kadar çabuk azaldığını **sönme boyu** (ℓ) söyler: şu an <Canli id="decay" />. Bir parçanın boyunu (<Canli id="piece" />) onunla ölç. Boyu ℓ olan kanatçık, sonsuz uzun olanın attığı ısının %76'sını, 2ℓ olan %96'sını atar. Boy bunu geçtikçe eklenen uç havanın sıcaklığına yaklaşır ve **uyur**: yüzeyi vardır, işi yoktur.
+
+Isıyı iyi ileten (k büyük) ve kalın kanatçıkta ℓ uzar. **Isı taşınım katsayısı** (h) büyüdükçe ℓ kısalır: hava ısıyı yolda daha çabuk alır.
+
+**Kanatçık verimi** (η), atılan ısının, kanatçığın her yeri kök sıcaklığında olsaydı atacağı ısıya oranıdır. Boy uzadıkça atılan ısı bir sınıra yaklaşır, verim hep düşer.
+
+Kanatçık, ısının en zor geçtiği yüzeye takılır: h'nin küçük olduğu yana. Suyu havadan ayıran duvarda bu, hava yanıdır.

@@ -1,0 +1,9 @@
+title: İki kat uzun kanatçık iki kat ısı atar
+claim: >-
+  Kanatçığın boyunu iki katına çıkarırsam yüzeyi de iki katına çıkar; öyleyse attığı ısı da iki katına çıkar.
+whyWrong: >-
+  Eklenen metal kökün en uzağında, kanatçığın en soğuk yerindedir. Yüzeyi vardır, ama havayla sıcaklık farkı küçüktür;
+  bu yüzden payı küçük kalır.
+correct: >-
+  Boyu sönme boyuyla ölç. ℓ'den çok kısa kanatçıkta ısı gerçekten boyla orantılı artar. Boy 2ℓ'yi geçince eklenen her
+  santimetre neredeyse boşa gider: 1 mm kalın alüminyumda (h = 50 W/(m²·K)) 10 cm'yi 20 cm yapmak ısıyı yalnızca %2 artırır.
