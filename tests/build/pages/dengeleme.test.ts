@@ -160,7 +160,7 @@ describe('Dengeleme', () => {
       ['Dinamik denge bir koşul daha ister: çekişlerin momentleri de birbirini götürmelidir.', dynamics],
       ['Yoksa toplam sıfır olsa da geriye bir kuvvet çifti kalır.', leftover],
       ['Fazlalıkların milin neresinde durduğu önemlidir.', sabit],
-      ['Bisikletin pedal kolları uçtan bakınca karşılıklı, yandan bakınca çaprazdır: biri solda, öbürü sağdadır.', sabit],
+      ['Bisikletin pedal kolları, döndükleri milin ucundan bakınca karşılıklıdır; ama biri solda, öbürü sağdadır.', sabit],
       ['Rijit rotorda, milin seçtiğin iki yerine (düzeltme düzlemleri) hesaplanan birer dengeleme ağırlığı takmak iki koşulu da sağlar.', twoPlanes],
       ['Tek ağırlık genellikle yalnızca birincisini sağlar.', oneWeight],
       ["ω rad/s'dir; m fazlalığın kütlesi, r eksenden, x mil boyunca seçilen bir noktadan uzaklığıdır.", (s) => near(solve(s).pull as number, 0.05 * 0.1 * ((s.speed * Math.PI) / 30) ** 2, 1e-9)],
