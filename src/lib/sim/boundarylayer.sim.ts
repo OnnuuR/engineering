@@ -54,7 +54,8 @@ function readings(kind: LayerKind, flow: PlateFlow) {
 export const boundarylayerSim: SimDefinition = {
   key: 'boundarylayer',
   params: [
-    { id: 'k', kind: 'number', label: 'Basınç yokuşu', symbol: 'k', unit: '%', digits: 0, hint: 'Dış hızın levhanın sonuna dek azalan payı.' },
+    // Yokuşun kendisi (Pa/m) V² ile de büyür; kaydırıcı onun hıza göre dikliğidir. İpucu ikisini ayırır.
+    { id: 'k', kind: 'number', label: 'Basınç yokuşu', symbol: 'k', unit: '%', digits: 0, hint: 'Yokuşun, akışın hızına göre dikliği: dış hız levhanın sonuna dek bu kadar azalır.' },
     { id: 'v', kind: 'number', label: 'Serbest akım hızı', symbol: 'V', unit: 'm/s', digits: 1 },
   ],
   quantities: {

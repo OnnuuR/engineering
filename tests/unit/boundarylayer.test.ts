@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AIR_NU, PLATE_LENGTH, bottomState, edgeSpeed, pressureRise, reverseDepth, reynolds, separationPoint, speedShare, thickness, type LayerKind, type PlateFlow,
 } from '@/lib/physics/boundarylayer';
-import { boundarylayerSim, parseBoundarylayerParams } from '@/lib/sim/boundarylayer.sim';
+import { boundarylayerSim, flowOf, parseBoundarylayerParams } from '@/lib/sim/boundarylayer.sim';
 import { formatById } from '@/lib/sim/display';
 import type { SimParams } from '@/lib/sim/types';
 
@@ -245,6 +245,17 @@ describe('sınır tabaka simülasyonu: tanım', () => {
     expect(ids.slice(2).map((id) => say(10, 7, id))).toEqual(['5,6 Pa', '6 Pa', '%10', '%10', '5,6 Pa', '467.000']);
     expect([say(0, 7, 'thickLam'), say(0, 7, 'thickTurb'), say(0, 4, 'thickLam'), say(0, 4, 'thickTurb')]).toEqual(['7 mm', '27 mm', '10 mm', '30 mm']);
     expect([[10, 7], [20, 7], [50, 7]].map(([k, v]) => [solve(k!, v!).lamSeparates, solve(k!, v!).turbSeparates])).toEqual([[false, false], [true, false], [true, true]]);
+  });
+
+  it('"Basınç yokuşu" kaydırıcısı yokuşun hıza göre dikliğidir: aynı yüzde yavaş havada daha alçak bir tepedir', () => {
+    expect(boundarylayerSim.params.find(({ id }) => id === 'k')!.hint).toBe('Yokuşun, akışın hızına göre dikliği: dış hız levhanın sonuna dek bu kadar azalır.');
+    for (const v of SPEEDS) {
+      const flow = flowOf({ k: 40, v });
+      expect(edgeSpeed(flow, PLATE_LENGTH) / v).toBeCloseTo(0.6, 12);
+      // Elle: ön kenarda dp/dx = ρV²k/L; ρV²'ye bölününce hız sadeleşir.
+      expect(pressureRise(flow, 1e-6) / 1e-6 / (1.2 * v ** 2)).toBeCloseTo(0.4, 5);
+    }
+    expect([say(50, 7, 'rise'), say(50, 4, 'rise')]).toEqual(['22,1 Pa', '7,2 Pa']);
   });
 
   it('pürüzsüz levhada tabaka laminer kalabilir: Re her hızda geçiş değerinin (500 000) altındadır', () => {
