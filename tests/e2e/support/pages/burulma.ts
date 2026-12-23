@@ -60,4 +60,7 @@ export const BURULMA: ConceptFixture = {
     /^Kalan kütle; iki çubukta da %100, aynı dış çaplı dolu mildir$/,
   ],
   tableEnd: 'Kütle',
+  unmodeled: [
+    { at: 'sim.presets[0].description', token: '47,7 MPa', why: "Aynı kütledeki 40 mm'lik dolu milin (açılışın) gerilmesi; ayarın durumunda yazmaz. Derleme testi modelden hesaplar." },
+  ],
 };

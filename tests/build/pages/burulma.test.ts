@@ -93,9 +93,10 @@ describe('Burulma', () => {
     ]);
     const [same, thin, thick] = ['ayni-kutle', 'ince-cidar', 'kalin-mil'].map((id) => presets[id]!.values as unknown as TorsionParams) as [TorsionParams, TorsionParams, TorsionParams];
     const text = (id: string) => squash(presets[id]!.description!);
-    // 50² · (1 − 0,36) = 40²: kütle baştaki dolu milinkiyle tam eşittir.
+    // 50² · (1 − 0,36) = 40²: kütle baştaki dolu milinkiyle tam eşittir. Karşılaştırılan gerilme de baştaki milinkidir,
+    // tablonun "Dolu olsa" sütunundaki (50 mm'lik dolu mil) değil.
     expect(byHand(same).mass).toBeCloseTo(byHand(open).mass, 12);
-    expect(text('ayni-kutle')).toBe(`Dış çap 50 mm, delik ${same.k * same.d} mm. Kütle baştaki dolu milinki kadar, ${comma(byHand(same).mass, 2)} kg; en büyük kayma gerilmesi ${comma(byHand(same).tau, 1)} MPa.`);
+    expect(text('ayni-kutle')).toBe(`Dış çap 50 mm, delik ${same.k * same.d} mm. Kütle baştaki dolu milinki kadar, ${comma(byHand(same).mass, 2)} kg; en büyük kayma gerilmesi ${comma(byHand(open).tau, 1)} MPa yerine ${comma(byHand(same).tau, 1)} MPa.`);
     expect(text('ince-cidar')).toBe(`Delik ${thin.k * thin.d} mm: kütle ${comma(byHand(thin).mass, 2)} kg'a iner, en büyük kayma gerilmesi ${comma(byHand(thin).tau, 1)} MPa olur.`);
     expect(text('kalin-mil')).toBe(`En büyük kayma gerilmesi ${comma(byHand(thick).tau, 1)} MPa, dönme açısı ${comma(byHand(thick).phi, 2)}°; kütle ${comma(byHand(thick).mass, 2)} kg.`);
     for (const preset of config.presets) {
@@ -380,11 +381,11 @@ describe('Burulma', () => {
       ['35', 'örnekte çap [mm]'],
       ['40', 'baştaki dolu milin çapı [mm]'],
       ['45', 'tebeşirin kırık açısı [°]'],
-      ['50', 'gerilme sınırı [MPa]; hazır ayarın dış çapı [mm]'],
+      ['50', 'gerilme sınırı [MPa]; hazır ayarın ve kardan kartındaki borunun dış çapı [mm]'],
       ['60', 'q1 [MPa]; "Sıra sende" dış çap [mm]; dakika; kalın mil [mm]'],
       ['68', 'dıştaki çeyreğin tork payı [%]'],
       ['80', 'kayma modülü [GPa]'],
-      ['100', 'q3 [N·m]'],
+      ['100', "q3 [N·m]; kardan kartında çizimin %100'ü"],
       ['180', 'dereceye çevirme'],
       ['200', 'q3 [N·m]'],
       ['400', 'q3 [N·m]'],
@@ -403,10 +404,11 @@ describe('Burulma', () => {
       ['3,55', 'ince cidar: kütle [kg]'],
       ['9,86', 'baştaki kütle [kg]'],
       ['14,1', 'kalın mil: gerilme [MPa]'],
+      ['15,41', "kardan kartı: 50 mm'lik dolu mil, kütle [kg]"],
       ['17,5', 'örnekte yarıçap [mm]'],
       ['22,20', 'kalın mil: kütle [kg]'],
       ['28,1', 'aynı kütlede gerilme [MPa]'],
-      ['47,7', 'kapı: baştaki gerilme [MPa]'],
+      ['47,7', 'baştaki dolu milin gerilmesi [MPa]: kapı, hazır ayar, kardan kartı'],
       ['50,9', 'kapı: delikten sonraki gerilme [MPa]'],
       ['80,9', 'ince cidar: gerilme [MPa]'],
       ['151,8', 'örnekte açısal hız [rad/s]'],
@@ -430,9 +432,17 @@ describe('Burulma', () => {
     expect(twistOf(bar, 2) / twistOf(bar, 1)).toBeCloseTo(2, 12);
     expect(byHand(open, 2000).tau).toBe(byHand(open, 1000).tau);
     expect(squash(cards['burulma-cubugu']!.description)).toContain('Aynı torkta çubuk uzadıkça ucu daha çok döner, gerilme ise değişmez: L yalnızca dönme açısının formülündedir.');
-    // Kardan kartının ayarı: aynı kütle, daha az gerilme ve daha az dönme.
+    // Kardan kartının ayarı: aynı kütle, daha az gerilme ve daha az dönme. Sahne boruyu yalnızca 50 mm'lik dolu mille karşılaştırır
+    // (%100 ve "Dolu olsa" sütunu); 40 mm'lik dolu mil kartta sayısıyla yazar.
     const shown = config.presets.find((preset) => preset.id === cards.kardan!.preset)!.values as unknown as TorsionParams;
     expect([byHand(shown).mass / byHand(open).mass, byHand(shown).tau < byHand(open).tau, byHand(shown).phi < byHand(open).phi]).toEqual([expect.closeTo(1, 12), true, true]);
+    const hundred = { ...shown, k: 0 };
+    expect(squash(cards.kardan!.description)).toBe(
+      `Göbekteki çelik torkun azını taşır; aynı çelik merkezden uzakta çok daha fazla iş görür. 1 m boyunda, ikisi de ${comma(byHand(open).mass, 2)} kg olan iki mil ${shown.torque} N·m taşısın: ` +
+        `${open.d} mm çaplı dolu milde en büyük kayma gerilmesi ${comma(byHand(open).tau, 1)} MPa, ${shown.d} mm çaplı boruda ${comma(byHand(shown).tau, 1)} MPa'dır. ` +
+        `Çizimdeki %100 ise ${hundred.d} mm çaplı dolu mildir; onun kütlesi ${comma(byHand(hundred).mass, 2)} kg'dır. Geniş boru ayrıca daha yüksek devire dek titreşmeden döner: onu bu sayfanın modeli hesaplamaz.`,
+    );
+    expect([solve(shown).massPercent, solve(shown).tauPercent]).toEqual([expect.closeTo((100 * byHand(shown).mass) / byHand(hundred).mass, 9), expect.closeTo((100 * byHand(shown).tau) / byHand(hundred).tau, 9)]);
     expect(cards.tebesir!.see).toBe('me.mechanics-of-materials.stress-transformation.mohrs-circle');
     expect(conceptOf(cards.tebesir!.see!).data.applications.find((entry) => entry.id === 'tebesir')!.description).toContain('45°');
     const limit = concept.data.breaks.find((entry) => entry.condition === 'Cidar çok inceyse')!;

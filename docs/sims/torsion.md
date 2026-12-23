@@ -42,6 +42,7 @@ Dördüncü satırın kütlesi ilk satırınkiyle tam aynıdır (50²·(1 − 0,
 
 ## Bilinen sınırlar
 
+- Çizim ve tablo yalnızca aynı dış çaplı dolu mille karşılaştırır. "Baştaki kütleyle boşluklu mil" ayarında turuncu çubuk bu yüzden %100'ü geçer; aynı kütledeki 40 mm'lik dolu mil (47,7 MPa) çizilmez, ayarın açıklamasında ve kardan kartında yazılır.
 - Kare ve açık kesit (çarpılma), akmadan sonrası, cidarın buruşması ve kama yuvası ya da kademedeki gerilme yığılması modelde yoktur; sayfa bunları "Nerede bozulur?" altında anar.
 - Kalın ve az yüklü milde oklar birkaç piksele iner; yarım pikselden kısa ok çizilmez. Ölçek bunun için değiştirilmez.
 - Dar ekranda ya da geniş yazı tipinde çizim göbeğin çapını ve gerilmenin MPa değerini yazmaz. Gerilme tablodadır; göbeğin çapı k·d'dir ve ekran okuyucu özetinde de okunur.

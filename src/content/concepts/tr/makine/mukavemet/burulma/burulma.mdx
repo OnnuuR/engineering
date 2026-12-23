@@ -59,7 +59,7 @@ sim:
   presets:
     - id: ayni-kutle
       label: Baştaki kütleyle boşluklu mil
-      description: "Dış çap 50 mm, delik 30 mm. Kütle baştaki dolu milinki kadar, 9,86 kg; en büyük kayma gerilmesi 28,1 MPa."
+      description: "Dış çap 50 mm, delik 30 mm. Kütle baştaki dolu milinki kadar, 9,86 kg; en büyük kayma gerilmesi 47,7 MPa yerine 28,1 MPa."
       values: { k: 0.6, torque: 600, d: 50 }
     - id: ince-cidar
       label: İnce cidar
@@ -161,8 +161,10 @@ applications:
     verdict: genuine
     preset: ayni-kutle
     description: >-
-      Göbekteki çelik torkun azını taşır; aynı çelik merkezden uzakta çok daha fazla iş görür. Geniş boru ayrıca daha
-      yüksek devire dek titreşmeden döner: onu bu sayfanın modeli hesaplamaz.
+      Göbekteki çelik torkun azını taşır; aynı çelik merkezden uzakta çok daha fazla iş görür. 1 m boyunda, ikisi de 9,86
+      kg olan iki mil 600 N·m taşısın: 40 mm çaplı dolu milde en büyük kayma gerilmesi 47,7 MPa, 50 mm çaplı boruda 28,1
+      MPa'dır. Çizimdeki %100 ise 50 mm çaplı dolu mildir; onun kütlesi 15,41 kg'dır. Geniş boru ayrıca daha yüksek
+      devire dek titreşmeden döner: onu bu sayfanın modeli hesaplamaz.
   - id: burulma-cubugu
     title: Yay yerine burulma çubuğu
     verdict: genuine
