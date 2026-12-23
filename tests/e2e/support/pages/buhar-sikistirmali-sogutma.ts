@@ -21,11 +21,11 @@ export const SOGUTMA: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: '560 kJ: ikisininki birlikte', exact: true }).click();
+      await quiz.getByRole('button', { name: '560 kJ: ikisinin toplamı', exact: true }).click();
       await quiz.getByRole('button', { name: 'Olur: 3 kJ zaten içerideydi', exact: true }).click();
       await quiz.getByRole('button', { name: 'Kompresörün çıkışında', exact: true }).click();
     },
-    wrong: ['160 kJ: yalnızca kompresörünki', 'Olamaz: 2 kJ yoktan var olur', 'Kompresörün girişinde'],
+    wrong: ['160 kJ: kompresörün işi kadar', 'Olamaz: 2 kJ yoktan var olur', 'Kompresörün girişinde'],
   },
   flashcards: 4,
   fadedFields: 2,

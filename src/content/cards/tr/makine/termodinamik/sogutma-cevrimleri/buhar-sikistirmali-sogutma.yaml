@@ -28,9 +28,9 @@ quiz:
       Dolaba sıcak bir tencere kondu. Tencere soğuyana dek dolaptan 400 kJ ısı alınıyor, kompresör 160 kJ iş harcıyor.
       Dolap bu sürede mutfağa ne kadar ısı verir?
     options:
-      - { id: a, label: "160 kJ: yalnızca kompresörünki" }
-      - { id: b, label: "400 kJ: yalnızca tencereninki" }
-      - { id: c, label: "560 kJ: ikisininki birlikte" }
+      - { id: a, label: "160 kJ: kompresörün işi kadar" }
+      - { id: b, label: "400 kJ: alınan ısı kadar" }
+      - { id: c, label: "560 kJ: ikisinin toplamı" }
     correct: c
     misconception: fridge-makes-cold
     explanation: "Tencerenin ısısı yok olmaz, mutfağa taşınır; kompresörün işi de ona eklenir: 400 + 160 = 560 kJ."

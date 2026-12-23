@@ -257,7 +257,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
     const [q1, q2, q3] = quiz as [(typeof quiz)[0], (typeof quiz)[0], (typeof quiz)[0]];
     const [heat, work] = [400, 160];
     expect(q1.ask).toBe(`Dolaba sıcak bir tencere kondu. Tencere soğuyana dek dolaptan ${heat} kJ ısı alınıyor, kompresör ${work} kJ iş harcıyor. Dolap bu sürede mutfağa ne kadar ısı verir?`);
-    expect(q1.labels).toEqual({ a: `${work} kJ: yalnızca kompresörünki`, b: `${heat} kJ: yalnızca tencereninki`, c: `${heat + work} kJ: ikisininki birlikte` });
+    expect(q1.labels).toEqual({ a: `${work} kJ: kompresörün işi kadar`, b: `${heat} kJ: alınan ısı kadar`, c: `${heat + work} kJ: ikisinin toplamı` });
     expect(q1.right).toBe(q1.labels.c);
     expect(q1.why).toBe(`Tencerenin ısısı yok olmaz, mutfağa taşınır; kompresörün işi de ona eklenir: ${heat} + ${work} = ${heat + work} kJ.`);
     // Sorudaki COP'ler ulaşılabilen durumlarda vardır: model imkânsız bir dolap anlatmaz.
