@@ -148,7 +148,8 @@ describe('Takım Ömrü: Taylor Denklemi', () => {
       ['Bu hızda uç sık değişir.', (s) => s.speed < 400 || solve(s).life! < 3],
       ['Hızı düşürmeden şeritteki kırmızıyı azalt: uç değiştirme süresini kısalt.', (s) => solve(s).changeTime! < solve(longer(s)).changeTime!],
       ['Uç 3 dk bile dayanmıyor.', (s) => !holds(s, fastTask) || solve(s).life! < 3],
-      ['Hızlı kesmek, uç çabuk değiştiği için kazandırdı.', (s) => !holds(s, fastTask) || (s.change < defaults.change && !holds({ ...s, change: defaults.change }, fastTask))],
+      // Hedefi hız değil kısa değişim tutturur: değişim 3 dk ya da daha uzunsa 400 m/dk ve üstündeki hiçbir hız yetmez.
+      ['Hedefi, uç değişimi kısa sürdüğü için tutturdun.', (s) => !holds(s, fastTask) || s.change < 3],
     ];
     const { predict } = concept.data;
     const core = [
@@ -220,6 +221,9 @@ describe('Takım Ömrü: Taylor Denklemi', () => {
     expect([along('change', defaults, fastTask), along('change', shown, fastTask)]).toEqual([[], [1]]);
     expect(along('speed', { ...shown, change: 1 }, fastTask)).toEqual([400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500]);
     expect(along('speed', { ...shown, change: 2 }, fastTask)).toEqual([400, 410, 420, 430, 440]);
+    // Bu beş hız, aynı değişim süresinde 250 m/dk'dan az parça verir: başarı cümlesi hızlı kesmenin kazandırdığını söyleyemez.
+    expect(states.filter((s) => s.change === 2 && holds(s, fastTask) && partsOf(s) >= partsOf({ ...s, speed: 250 }))).toEqual([]);
+    expect(squash(fastTask.success)).not.toMatch(/kazan/iu);
     const number = (s: State) => Number(row(s, 'parts').replace(',', '.'));
     const mismatched = states.filter((s) => holds(s, slowTask) !== (s.change === 8 && number(s) >= 84) || holds(s, fastTask) !== (s.speed >= 400 && number(s) >= 100));
     expect(mismatched.slice(0, 5)).toEqual([]);
