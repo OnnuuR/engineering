@@ -279,6 +279,54 @@ describe('P-v ve T-v Diyagramları', () => {
     expect(given.t).toBe(f.t);
   });
 
+  it('formüllerin metni aynen; aynı bağıntılar gösteri sonunda modelin v, x ve hacim payını verir', () => {
+    // Silindirde 1 kg su var; 100 kPa'da 20 °C'lik suyun özgül entalpisi 84,01 kJ/kg'dır, verilen ısı ona eklenir.
+    const { x, v, steamMass, steamVolume } = solve(shown);
+    const { vf, vg, hf, hg } = saturation(shown.p);
+    const [m, mg, h] = [1, steamMass / 100, 84.01 + shown.q];
+    const mf = m - mg;
+    const mixed = [v, (mf / m) * vf + (mg / m) * vg, (1 - x) * vf + x * vg];
+    const place = [x, (v - vf) / (vg - vf)];
+    const raw = String.raw;
+    // Alan, metin ve metindeki eşitliğin yanları. Tabloda olmayan formül de, sayfada kalmamış satır da testi düşürür.
+    const table: ReadonlyArray<[at: string, latex: string, sides: number[]]> = [
+      ['formulas[0].latex', raw`v = v_f + x\,(v_g - v_f)`, [v, vf + x * (vg - vf)]],
+      ['formulas[1].latex', raw`x = \frac{m_g}{m_f + m_g} = \frac{h - h_f}{h_g - h_f}`, [x, mg / (mf + mg), (h - hf) / (hg - hf)]],
+      ['formulas[2].latex', raw`\frac{V_g}{V} = \frac{x\,v_g}{v}`, [steamVolume / 100, (x * vg) / v]],
+      ['derivation[0].latex', raw`V = m_f v_f + m_g v_g`, [m * v, mf * vf + mg * vg]],
+      ['derivation[1].latex', raw`v = \frac{m_f}{m}\,v_f + \frac{m_g}{m}\,v_g = (1 - x)\,v_f + x\,v_g`, mixed],
+      ['derivation[1].latexNarrow', raw`\begin{aligned} v &= \frac{m_f}{m}\,v_f + \frac{m_g}{m}\,v_g \\ &= (1 - x)\,v_f + x\,v_g \end{aligned}`, mixed],
+      ['derivation[2].latex', raw`x = \frac{v - v_f}{v_g - v_f}`, place],
+      ['worked.steps[0].latex', raw`v = \frac{V}{m} = \frac{0{,}60\ \text{m}^3}{2\ \text{kg}} = 0{,}30\ \text{m}^3/\text{kg}`, [0.6 / 2, 0.3]],
+      ['worked.steps[2].latex', raw`x = \frac{v - v_f}{v_g - v_f}`, place],
+    ];
+    const written = stringsIn(concept.data).filter(({ at }) => /latex(?:Narrow)?$/u.test(at));
+    expect(Object.fromEntries(written.map(({ at, text }) => [at, text]))).toEqual(Object.fromEntries(table.map(([at, latex]) => [at, latex])));
+    expect(table.filter(([, , sides]) => sides.some((side) => Math.abs(side / sides[0]! - 1) > 1e-9)).map(([at]) => at)).toEqual([]);
+    expect([comma(x, 3), comma(v, 3), comma(steamVolume, 1)]).toEqual(['0,100', '0,171', '99,5']);
+  });
+
+  it('bilgi kartları: ön ve arka yüz aynen; "sol/sağ" ile "yukarı/kısalır" modelin eğiliminden', () => {
+    // v ekseni sağa doğru büyür: özgül hacmi küçük olan uç soldadır.
+    const [left, right] = SATURATION.slice(0, -1).every(({ vf, vg }) => vf < vg) ? ['sıvı (vf)', 'buhar (vg)'] : ['buhar (vg)', 'sıvı (vf)'];
+    const inside = states.map(solve).filter((q) => q.v > q.vf && q.v < q.vg);
+    expect(inside.length).toBeGreaterThan(900);
+    expect(inside.every((q) => q.t === q.tsat && q.steamMass > 0 && q.steamMass < 100)).toBe(true);
+    // Kuruluk derecesi kütle payıdır; hacim payı x·vg/v'dir ve her durumda ondan büyüktür.
+    expect(inside.every((q) => Math.abs(q.steamMass / 100 - q.x) < 1e-9 && Math.abs(q.steamVolume / 100 - (q.x * q.vg) / q.v) < 1e-9)).toBe(true);
+    const isVolumeShare = inside.every((q) => q.steamVolume > q.steamMass) ? 'Hayır' : 'Evet';
+    // Doyma çizgisinin her basınç adımı, 60 kPa'dan kritik noktaya.
+    const steps = SATURATION.slice(1).map((after, i) => [SATURATION[i]!, after] as const);
+    const level = steps.every(([before, after]) => after.t > before.t) ? 'Yukarı çıkar' : 'Aşağı iner';
+    const length = steps.every(([before, after]) => after.vg - after.vf < before.vg - before.vf) ? 'kısalır' : 'uzar';
+    expect(SATURATION.at(-1)!.vg).toBe(SATURATION.at(-1)!.vf);
+    expect(concept.cards.flashcards.map(({ id, front, back }) => [id, squash(front), squash(back)])).toEqual([
+      ['f1', 'T-v diyagramında, kaynayan suyun yatay çizgisinin iki ucu nedir?', `Sol uç doymuş ${left}, sağ uç doymuş ${right}. Aralarında su ile buhar birlikte durur ve sıcaklık doyma sıcaklığıdır.`],
+      ['f2', 'Kuruluk derecesi buharın hacim payı mıdır?', `${isVolumeShare}, kütlece payıdır. Hacim payı ayrıca hesaplanır: x·vg/v.`],
+      ['f3', 'Basınç yükselince T-v diyagramındaki yatay çizgi nasıl değişir?', `${level} ve ${length}. Kritik noktada iki ucu birleşir.`],
+    ]);
+  });
+
   it('Derinleş: türetimin oranları, kartların ve varsayımların sayıları modelden', () => {
     const { derivation, applications, assumptions, breaks } = concept.data;
     const ratio = (p: number) => saturation(p).vg / saturation(p).vf;
