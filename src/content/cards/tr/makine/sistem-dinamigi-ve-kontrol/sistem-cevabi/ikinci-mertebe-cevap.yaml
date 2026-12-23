@@ -10,7 +10,7 @@ sticky:
     text: "ωₙ sabitken az sönüm salındırır, çok sönüm süründürür: ikisi de oturmayı geciktirir."
 flashcards:
   - id: f1
-    front: Sönüm oranı 0,3, 0,5 ve 0,7 iken aşım yaklaşık yüzde kaçtır?
+    front: Sönüm oranı 0,3; 0,5 ve 0,7 iken aşım yaklaşık yüzde kaçtır?
     back: "%37, %16 ve %5."
   - id: f2
     front: ζ aynı kalıp ωₙ iki katına çıkarsa aşıma ve oturma süresine ne olur?

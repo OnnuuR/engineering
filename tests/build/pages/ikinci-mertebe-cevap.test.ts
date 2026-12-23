@@ -255,7 +255,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
 
   it('tekrar kartlarının cevapları tam metniyle ve modelden', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
-      ['Sönüm oranı 0,3, 0,5 ve 0,7 iken aşım yaklaşık yüzde kaçtır?', `${percent(0.3)}, ${percent(0.5)} ve ${percent(0.7)}.`],
+      ['Sönüm oranı 0,3; 0,5 ve 0,7 iken aşım yaklaşık yüzde kaçtır?', `${percent(0.3)}, ${percent(0.5)} ve ${percent(0.7)}.`],
       ['ζ aynı kalıp ωₙ iki katına çıkarsa aşıma ve oturma süresine ne olur?', 'Aşım değişmez, oturma süresi yarıya iner.'],
       ['Basamak cevabı hangi sönüm oranlarında hedefi hiç aşmaz?', 'ζ ≥ 1 iken: kritik ve aşırı sönümlü sistemde.'],
       ["ωₙ sabitken ζ 0,7'den 1,5'e çıkarsa oturma süresine ne olur? Neden?", 'Uzar. Fren ağır basar, sistem hedefe sürünerek yaklaşır.'],
@@ -332,7 +332,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(squash(faded.prompt)).toContain('Sönüm oranı 0,60, doğal açısal frekansı 2,50 rad/s olan');
     expect(faded.fields.map(({ id, unit, quantity }) => [id, unit, quantity])).toEqual([['tepe', 's', 'peakTime'], ['asim', '%', 'overshoot']]);
     expect(squash(faded.fields[0]!.hint)).toBe("√(1 − 0,60²) = 0,80 ve ωd = 2,50 × 0,80 rad/s. Tepe zamanı π/ωd'dir.");
-    expect(squash(faded.fields[1]!.hint)).toBe("Üs −π × 0,60/0,80'dir. Çıkan sayıyı 100 ile çarp.");
+    expect(squash(faded.fields[1]!.hint)).toBe("Aşım e^(−π × 0,60/0,80)'dir; yüzdesi için 100 ile çarp.");
     const key = solve(faded.given);
     // Elle: √(1 − 0,36) = 0,8; ωd = 2 rad/s; π/2 = 1,571 s; 100·e^(−0,75π) = 9,48
     expect(key.peakTime).toBeCloseTo(1.571, 3);
