@@ -3,6 +3,7 @@ import { VERDICTS, answersOf, verdictOf } from '@/lib/content/classify';
 import { formatById } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
+import { UNIT_PATTERN } from '@/lib/units';
 import { PAGES as FIXTURES } from '../e2e/support/concepts';
 import { loadConcepts, type ConceptEntry } from './support/content';
 import { distFile, distPage, distSource, distUrls } from './support/dist';
@@ -142,8 +143,8 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     // İçerik dosyalarında sıradan boşlukla yazılır ("≈ 0,5 kPa"); şema bağlar. Hesaplanan değerler,
     // okuma tabloları ve formüller burada taranmaz: onları biçimlendirici yazar.
     const authored = authoredText(html(), root());
-    expect(authored).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|kJ(?:\/K)?|K|°C|W)(?!\p{L})/u);
-    expect(authored).not.toMatch(/\d (?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|kJ(?:\/K)?|K|°C|W)(?!\p{L})/u);
+    expect(authored).toMatch(new RegExp(`\\d\\u202f${UNIT_PATTERN}`, 'u'));
+    expect(authored).not.toMatch(new RegExp(`\\d ${UNIT_PATTERN}`, 'u'));
     // Katsayı da sayısından ayrılmaz ("4 katına").
     expect(authored).not.toMatch(/\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u);
     // Kısa karşılaştırma ("Ma > 0,3") işleciyle birlikte bağlanır.

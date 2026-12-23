@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatNumber, formatPressure, isWithinTolerance, joinValue, listNumbers, parseUserNumber, tieUnits } from '@/lib/format';
+import { UNITS, UNIT_PATTERN } from '@/lib/units';
 
 describe('formatNumber', () => {
   it('ondalık virgül ve gerçek eksi işareti kullanır', () => {
@@ -160,6 +161,63 @@ describe('tieUnits', () => {
     );
     // Hesaplanan değerlerle aynı yazım: `joinValue` da aynı boşluğu koyar.
     expect(tieUnits('39,5 kPa')).toBe(joinValue({ value: '39,5', unit: 'kPa' }));
+  });
+
+  it('listedeki her birimin burada bir örneği vardır ve örnek bağlanır', () => {
+    // Beklenti listeden türetilmez: listeden düşen birim de, örneği yazılmadan eklenen birim de burada kalır.
+    // Yeni birim `src/lib/units.ts`te ve burada aynı sıradaki yerine birer satırdır.
+    const examples: Record<string, string> = {
+      GPa: '2,2 GPa',
+      K: '268,65 K',
+      L: '100 L',
+      'L/s': '3 L/s',
+      MPa: '11 MPa',
+      N: '60 N',
+      'N/m³': '9810 N/m³',
+      Pa: '60 Pa',
+      W: '600 W',
+      atm: "1 atm'lik",
+      bar: '1,013 bar',
+      cm: '5 cm',
+      'cm²': '50 cm²',
+      'cm³': '20 cm³',
+      'g/m²': "80 g/m²'lik",
+      kJ: "1000 kJ'nin",
+      'kJ/K': '1,67 kJ/K',
+      kN: '19,62 kN',
+      'kN/m³': '9,81 kN/m³',
+      kPa: "2,3 kPa'dan",
+      'kg/m³': '1,2 kg/m³',
+      km: "8,6 km'de",
+      'km²': '4 km²',
+      'km³': '2 km³',
+      litre: "3 litre'lik",
+      m: "10 m'de",
+      'm/s': "20 m/s'ye",
+      'm/s²': '9,81 m/s²',
+      mN: '20 mN',
+      'mN/m³': '7 mN/m³',
+      mm: '760 mm',
+      mmHg: '760 mmHg',
+      'mm²': '12 mm²',
+      'mm³': '8 mm³',
+      ms: "0,4 ms'lik",
+      'm²': '2 m²',
+      'm³': '3 m³',
+      'rad/s': '18 rad/s',
+      ton: '5,5 ton',
+      '°C': '20 °C',
+    };
+    expect(UNITS).toEqual(Object.keys(examples));
+    expect(UNITS).toEqual([...new Set(UNITS)].sort());
+    for (const [unit, text] of Object.entries(examples)) {
+      expect(text).toContain(` ${unit}`);
+      expect(tieUnits(text), text).toBe(text.replace(' ', NARROW));
+      // Uzun yazım önce denenir: "m/s²" içinden yalnızca "m" okunmaz.
+      expect(new RegExp(UNIT_PATTERN, 'u').exec(text)?.[0], text).toBe(unit);
+      // Ardından harf gelen yazım sözcüktür, bağlanmaz (bileşikte baştaki birim yine tanınır: "5 L/dk").
+      if (/^\p{L}+$/u.test(unit)) expect(tieUnits(`5 ${unit}x`), unit).toBe(`5 ${unit}x`);
+    }
   });
 
   it('uzunluk, alan, hacim, kuvvet ve basınç birimlerini de bağlar', () => {

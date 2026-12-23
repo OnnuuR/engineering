@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { isWithinTolerance, parseUserNumber } from '@/lib/format';
 import { formatById } from '@/lib/sim/display';
 import type { SimDefinition } from '@/lib/sim/types';
+import { UNIT_PATTERN } from '@/lib/units';
 import { PAGES as FIXTURES } from '../e2e/support/concepts';
 import { loadMisconceptions, stringsIn } from './support/content';
 import { ROOT } from './support/dist';
@@ -16,8 +17,9 @@ import { bodyProse, CONCEPTS, pageFileProblems, presetStates, quantityOf, scanNu
  * özgü iddialar sayfanın kendi dosyasındadır (`pages/<slug>.test.ts`).
  */
 
-/** Satır sonunda sayısından ayrılmaması gereken birimler (`tieUnits` ile aynı liste). */
-const PLAIN_UNIT = /\d (?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|kJ(?:\/K)?|K|°C|W|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L})/u;
+/** Birimi sayısından sıradan boşlukla ayrılmış ve dar bölünemez boşlukla bağlanmış yazım (liste: `src/lib/units.ts`). */
+const PLAIN_UNIT = new RegExp(`\\d ${UNIT_PATTERN}`, 'u');
+const TIED_UNIT = new RegExp(`\\d\\u202f${UNIT_PATTERN}`, 'u');
 const PLAIN_MULTIPLE = /\d katı(?:na|yla|ndan|dır)?(?!\p{L})/u;
 const PLAIN_COMPARISON = /\S [=≈<>≤≥] \d/;
 
@@ -73,7 +75,7 @@ describe('elle yazılmış metnin biçimi', () => {
     // burada da bağın kendisi aranır: her sayfanın metninde en az bir bağlı değer-birim çifti vardır.
     for (const concept of CONCEPTS) {
       const text = stringsIn(concept.data).concat(stringsIn(concept.cards)).map((entry) => entry.text).join('\n');
-      expect(text, concept.file).toMatch(/\d\u202f(?:[kMG]?Pa|bar|atm|k?N|kg\/m³|m\/s²?|[ckm]?m[²³]?|ton|litre|kJ(?:\/K)?|K|°C)(?!\p{L})/u);
+      expect(text, concept.file).toMatch(TIED_UNIT);
     }
   });
 

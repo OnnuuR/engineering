@@ -1,3 +1,5 @@
+import { UNIT_PATTERN } from './units';
+
 /**
  * Türkçe sayı biçimlendirme. Hem derleme anında (Astro) hem tarayıcıda aynı
  * çıktıyı üretmesi gerekir; bu yüzden yerel ayar sabittir.
@@ -96,14 +98,8 @@ export function joinValue({ value, unit }: FormattedValue): string {
   return unit ? `${value} ${unit}` : value;
 }
 
-/**
- * Sayıdan sonra birim sayılan yazımlar: basınç (Pa, kPa, MPa, GPa, bar, atm, mmHg), kuvvet ve özgül
- * ağırlık (mN, N, kN, N/m³), yoğunluk ve yüzey kütlesi (kg/m³, g/m²), hız ve ivme (m/s, m/s²), açısal frekans (rad/s), uzunluk,
- * alan ve hacim (mm, cm, m, km ile kare ve küpleri), kütle (ton), hacim ve debi (L, L/s, litre), süre (ms),
- * sıcaklık (K, °C), enerji ve entropi (kJ, kJ/K), ısı akımı ve akısı (W, W/m²).
- * Ardından harf gelen yazım birim değil sözcüktür ("5 metre", "2 Newton", "3 tonu") ve bağlanmaz.
- */
-const UNIT = /(\d) (?=(?:[kMG]?Pa|bar|atm|mmHg|[mk]?N(?:\/m³)?|kg\/m³|g\/m²|m\/s²?|rad\/s|kJ(?:\/K)?|K|°C|W|ms|[ckm]?m[²³]?|ton|litre|L(?:\/s)?)(?!\p{L}))/gu;
+/** Sayı ile ardından gelen birim arasındaki sıradan boşluk; birimlerin listesi `units.ts` içindedir. */
+const UNIT = new RegExp(`(\\d) (?=${UNIT_PATTERN})`, 'gu');
 
 /**
  * Sayıdan ayrılınca anlamı kopan katsayı sözcükleri ("4 katına", "2 katıdır"). Satır sonunda
