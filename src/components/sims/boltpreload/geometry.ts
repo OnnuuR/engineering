@@ -37,7 +37,7 @@ const { load, preload, ratio } = BOLT_RANGES;
 export const FORCE_MAX = jointOf({ load: load.max, preload: preload.max, ratio: ratio.min }).bolt;
 export const TICK = 10;
 /** Açık boşluk en az bu kadar çizilir: eşiğin hemen ötesi de görünsün [px] */
-export const MIN_GAP = 3;
+const MIN_GAP = 3;
 
 export function computeLayout(width: number, height: number): Layout {
   const compact = width < COMPACT_STAGE_BELOW;

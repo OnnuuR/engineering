@@ -26,7 +26,7 @@ function statusOf(q: SimQuantities): string {
   return (q.load as number) > 0 ? 'ayrılmak üzere' : 'sıkılmamış';
 }
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;

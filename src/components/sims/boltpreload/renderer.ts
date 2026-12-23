@@ -18,8 +18,8 @@ export const STEEL = '#66728f';
 /** İki rengin de doyduğu kuvvet [kN]: aynı kuvvet cıvatayı ve parçaları aynı oranda boyar */
 const FULL = 40;
 
-export const clampColor = (kn: number, theme: Theme): string => mix(parseHex(PLATE), parseHex(theme.staticColor), kn / FULL);
-export const boltColor = (kn: number, theme: Theme): string => (kn > PROOF_LOAD ? theme.bad : mix(parseHex(STEEL), parseHex(theme.dynamic), kn / FULL));
+const clampColor = (kn: number, theme: Theme): string => mix(parseHex(PLATE), parseHex(theme.staticColor), kn / FULL);
+const boltColor = (kn: number, theme: Theme): string => (kn > PROOF_LOAD ? theme.bad : mix(parseHex(STEEL), parseHex(theme.dynamic), kn / FULL));
 
 type Point = readonly [number, number];
 function trace(ctx: CanvasRenderingContext2D, points: readonly Point[]): void {
@@ -132,7 +132,7 @@ function drawBars(ctx: CanvasRenderingContext2D, l: Layout, p: BoltParams, q: Si
   ctx.setLineDash([]);
 }
 
-export interface Scene {
+interface Scene {
   params: BoltParams;
   q: SimQuantities;
   texts: Texts;

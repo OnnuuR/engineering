@@ -4,7 +4,7 @@
  * yüzeylerden biner: ikisinin boyunu aynı Δ kadar uzatır, çekme k_c·Δ artar, basma k_p·Δ azalır. Basma bitince parçalar
  * ayrılır ve dış yükün tamamı cıvatada kalır. Kuvvetler hangi birimde verilirse o birimde çıkar (sitede kN).
  */
-export interface Joint {
+interface Joint {
   /** Sıkmanın verdiği ön yük */
   preload: number;
   /** Parçaları ayırmaya çalışan dış yük */
