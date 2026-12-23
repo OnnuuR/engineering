@@ -17,10 +17,10 @@ Rezonans simülasyonu da genlik oranını frekansa göre çizer, ama ekseni doğ
 
 - Merdiven: genlik ekseni iki ray ve 20 dB aralıklı beş basamaktır. Solda dB, sağda aynı yüksekliğin katı (1, 1/10, 1/100, …) ve aralarında "÷10" yazar; yatay eksende dekatların arasında "×10" yazar (sığmazsa üçü birden yazılmaz).
 - Beyaz: sistemin çıkışı. Genlik eğrisi ve top, çıkış dalgası, çıkış çubuğu.
-- Pembe: giriş (dersin öbür sayfalarında da giriş ya da hedef pembedir). Çıkış panelindeki soluk pembe dalga girişin aynı açı eksenindeki eşidir; iki tepenin arası gecikmedir ve ok girişten çıkışa, sonraya bakar.
+- Pembe: giriş (dersin öbür sayfalarında da giriş ya da hedef pembedir). Çıkış panelindeki soluk pembe dalga girişin aynı zaman eksenindeki eşidir; iki tepenin arası gecikmedir ve ok girişten çıkışa, sonraya bakar.
 - Turuncu: zaman sabitinden gelen köşe ve köşeli yaklaşık çizim (birinci mertebe sayfasında τ bayrağı da turuncudur).
 - Gri tuğla: duvar; kalınlığı τ ile orantılıdır, sıfırı sıfırdır. İki duvarın arası ölçekle çizilmez: aradaki çizgiyi kesen iki eğik çentik (`//`) duvarların uzak olduğunu söyler.
-- Dalgaların yatay ekseni zaman değil açıdır, frekans ne olursa olsun iki tur gösterilir: üç dekatlık aralıkta gerçek zaman ölçeği tek ekrana sığmaz. Frekans artınca dalga sıklaşmadığı için altında "her frekansta 2 tur" yazar, eksende her tam tur işaretlidir.
+- Dalgaların yatay ekseni zamandır, sağ sonrasıdır; altında "zaman →" yazar. Adı şarttır: ortadaki duvar yüzünden resim uzayda sağa giden dalga diye okunursa, geride kalan tepenin solda olması beklenir ve ok "geride" yazısıyla çelişir. Ölçek frekansla değişir, her frekansta iki tur gösterilir: üç dekatlık aralıkta tek bir zaman ölçeği ekrana sığmaz. Frekans artınca dalga sıklaşmadığı için yazı "her frekansta 2 tur" diye sürer (dar telefonda "2 tur"), eksende her tam tur işaretlidir.
 - İki çubuk tek doğrusal ölçektedir, altlarındaki cetvel 0, −6 ve −20 dB'nin yerini gösterir.
 - Kilitliyken eğri, top, köşe, çıkış dalgası, çıkış çubuğu ve katlar çizilmez: kat yazıları kapının cevabını verirdi. Kare o durumda seçilen frekansı da göstermez.
 

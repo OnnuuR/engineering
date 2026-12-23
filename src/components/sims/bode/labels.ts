@@ -74,10 +74,11 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   const caption = (panel: Layout['input']): number => panel.y + panel.h + 7 + size / 2;
   const above = l.input.y - 7 - size / 2;
   put('input', 'giriş', l.input.x, above, 'left', 'input', 700);
-  // Frekans artınca dalga sıklaşmaz: ekseni açıdır. Yazı bunu söyler; sağdaki en uzun gecikme yazısına değecekse kısalır.
-  const turns = [`her frekansta ${TURNS} tur`, `${TURNS} tur`];
+  // Yatay eksen zamandır: geride kalan tepe bu yüzden sağdadır. Frekans artınca dalga sıklaşmaz, hep iki tur görünür.
+  // Yazı ikisini de söyler; sağdaki en uzun gecikme yazısına değecekse kısalır, eksenin adı kalır.
+  const time = [`zaman →, her frekansta ${TURNS} tur`, `zaman →, ${TURNS} tur`, 'zaman →'];
   const roomEnd = Math.min(l.output.x, l.output.x + l.output.w - measure('179° geride', size, 500)) - 8;
-  put('turns', turns.find((text) => l.input.x + measure(text, size, 500) <= roomEnd) ?? turns.at(-1)!, l.input.x, caption(l.input), 'left', 'muted');
+  put('time', time.find((text) => l.input.x + measure(text, size, 500) <= roomEnd) ?? time.at(-1)!, l.input.x, caption(l.input), 'left', 'muted');
   put('wall', s.system.stages === 2 ? '2 duvar' : 'duvar', l.wall.center, above, 'center', 'muted');
   const middle = (y: number): number => y + l.bars.h / 2;
   put('input-bar', 'giriş', l.bars.x - GAP, middle(l.bars.input), 'right', 'input', 700);

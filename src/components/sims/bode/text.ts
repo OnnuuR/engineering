@@ -37,13 +37,13 @@ const result = (q: SimQuantities): string => `genlik eğrisi ${say(q, 'db')}, ç
 export function stageLabel(p: BodeParams, q: SimQuantities, locked: boolean): string {
   if (locked) {
     return (
-      'Boş bir Bode diyagramı: solda 0 ile −80 dB arasında eşit aralıklı basamaklar, altta frekans. Altında duvara gelen dalga ve giriş çubuğu. ' +
+      'Boş bir Bode diyagramı: solda 0 ile −80 dB arasında eşit aralıklı basamaklar, altta frekans. Altında duvara gelen dalganın zaman grafiği ve giriş çubuğu. ' +
       'Eğri, çıkış dalgası ve okumalar tahminden sonra görünür.'
     );
   }
   return (
     'Bode diyagramının genlik eğrisi, merdiven biçiminde bir ölçeğin üstünde: köşe frekansına kadar neredeyse düz, sonra yokuş aşağı. ' +
-    'Top, girişin frekansında eğrinin üstündedir. Altında duvara gelen ve duvardan çıkan dalga ile iki genlik çubuğu vardır. ' +
+    'Top, girişin frekansında eğrinin üstündedir. Altında duvara gelen ve duvardan çıkan dalganın zaman grafiği ile iki genlik çubuğu vardır. ' +
     `${settings(p, q)}: ${result(q)}.`
   );
 }

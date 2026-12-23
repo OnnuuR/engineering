@@ -183,11 +183,13 @@ describe('Bode görünümü: çubuklar, dalgalar ve duvar', () => {
         expect(tip[0], where).toBeCloseTo(output.left + (0.25 - phase / 360) * turn, 6);
         expect(drawn.texts.map(({ text }) => text), where).toContain(`${Math.round(-phase)}° geride`);
       }
+    // Eksenin adı tuvaldedir ve zaman sağa akar: ortadaki duvar yüzünden dalga uzayda ilerliyor diye okunursa, geride
+    // kalan tepenin sağda olması "geride" yazısıyla çelişirdi. Dar telefonda yazı kısalır, ad kalır.
+    expect([260, PHONE, WIDE].map((w) => textsOf(draw(w, at(1))).filter((text) => /zaman|tur/u.test(text)))).toEqual([['zaman →, 2 tur'], ['zaman →, her frekansta 2 tur'], ['zaman →, her frekansta 2 tur']]);
     // Dalgalar her frekansta aynı sıklıktadır: giriş hiç değişmez, yazı ve eksendeki tur işaretleri bunu söyler.
     for (const w of [PHONE, WIDE]) {
       const [low, high] = [draw(w, at(-1)), draw(w, at(2))];
       expect(waveOf(low, THEME.mark).points).toEqual(waveOf(high, THEME.mark).points);
-      expect(textsOf(high)).toContain('her frekansta 2 tur');
       const { input } = high.layout;
       const ticks = strokes(high, THEME.muted, 1.5).filter((s) => s.left === s.right && s.right <= input.x + input.w + 1e-9 && s.top > input.y && s.bottom < input.y + input.h);
       expect(ticks.map((s) => (s.left - input.x) / input.w)).toEqual([0, 0.5, 1].map((share) => expect.closeTo(share, 9)));
@@ -241,7 +243,7 @@ describe('Bode görünümü: kilit', () => {
     for (const w of [PHONE, WIDE]) {
       const locked = draw(w, at(1), true);
       expect(textsOf(locked).filter((text) => text !== '×10')).toEqual([
-        'dB', '0', '−20', '−40', '−60', '−80', 'ω', '0,1', '1', '10', '100\u202frad/s', 'giriş', 'her frekansta 2 tur', 'duvar', 'giriş', '1', 'çıkış', 'çıkış',
+        'dB', '0', '−20', '−40', '−60', '−80', 'ω', '0,1', '1', '10', '100\u202frad/s', 'giriş', 'zaman →, her frekansta 2 tur', 'duvar', 'giriş', '1', 'çıkış', 'çıkış',
       ]);
       expect(locked.shapes.filter((s) => s.color === THEME.text || s.color === THEME.dynamic)).toEqual([]);
       expect(strokes(locked, THEME.mark, 2.5)).toHaveLength(1);
@@ -315,6 +317,7 @@ describe('Bode görünümü: yazılar', () => {
         const where = `${w} ${name} ${JSON.stringify(p)}`;
         for (const hit of collisions(l, s, labels)) found.push(`${where}: ${hit}`);
         for (const id of ['db', 'output-value', 'lag', 'corner', 'fold0', 'fold-80']) if (!labels.some((label) => label.id === id)) missing.push(`${where}: ${id}`);
+        if (!labels.some((label) => label.text.startsWith('zaman →'))) missing.push(`${where}: zaman ekseninin adı`);
       }
       for (const walls of ['bir', 'iki'] as const) {
         const s = sceneOf(at(1, 0, walls), true);

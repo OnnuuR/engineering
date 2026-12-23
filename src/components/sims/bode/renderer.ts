@@ -92,7 +92,7 @@ function drawCurve(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, them
   disc(ctx, theme.text, ball, BALL);
 }
 
-/** Bir panelin açı ekseni; her tam turda bir işaret */
+/** Bir panelin zaman ekseni; her tam turda bir işaret */
 function drawAxis(ctx: CanvasRenderingContext2D, panel: Rect, theme: Theme): void {
   const y = panel.y + panel.h / 2;
   line(ctx, withAlpha(theme.muted, 0.6), 1, [], [[panel.x, y], [panel.x + panel.w, y]]);
@@ -105,7 +105,7 @@ function drawWaves(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, them
   drawAxis(ctx, output, theme);
   line(ctx, theme.mark, 2.5, [], waveOf(input, 1, 0));
   if (s.texts) {
-    // Girişin soluk eşi aynı açı ekseninde: iki tepenin arası gecikmedir.
+    // Girişin soluk eşi aynı zaman ekseninde: iki tepenin arası gecikmedir.
     line(ctx, withAlpha(theme.mark, 0.4), 1.5, [], waveOf(output, 1, 0));
     line(ctx, theme.text, 2.5, [], waveOf(output, s.ratio, s.phase));
     const from = crestOf(output, 1, 0);

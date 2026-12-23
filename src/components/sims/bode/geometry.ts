@@ -3,8 +3,8 @@ import { COMPACT_STAGE_BELOW } from '../stage';
 
 /**
  * Sahnenin saf yerleşimi. Merdiven: genlik eğrisinin alanı, solda dB, sağda onun söylediği kat; iki ekseni de sabittir.
- * Dalgalar: girişin ve çıkışın aynı açı aralığındaki (iki tur) iki paneli, aralarında duvar. Çubuklar: iki genlik, tek
- * DOĞRUSAL ölçekte; girişin çubuğu ölçeğin bütünüdür.
+ * Dalgalar: girişin ve çıkışın aynı zaman aralığındaki (iki tur) iki paneli, aralarında duvar. Çubuklar: iki genlik,
+ * tek DOĞRUSAL ölçekte; girişin çubuğu ölçeğin bütünüdür.
  */
 export interface Rect {
   x: number;
@@ -32,7 +32,7 @@ export interface Layout {
 /** Genlik ekseninin basamakları [dB] */
 export const RUNGS = [0, -20, -40, -60, -80] as const;
 export const OMEGA_TICKS = [0.1, 1, 10, 100] as const;
-/** Dalga panellerinin yatay ekseni zaman değil açıdır; frekanstan bağımsız hep iki tur gösterilir. */
+/** Dalga panellerinin yatay ekseni zamandır, sağ sonrası; ölçeği frekansla değişir ve hep iki tur gösterilir. */
 export const TURNS = 2;
 /** Çubukların altındaki cetvelin işaretleri: genlik oranı ve dB karşılığı */
 export const RULER = [
