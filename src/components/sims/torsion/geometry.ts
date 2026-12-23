@@ -12,7 +12,7 @@ export type Point = readonly [number, number];
 /** Sayfanın sınırladığı en büyük dış yarıçap ve en büyük göbeğin yarıçapı [mm] */
 const RIM = RANGES.d.max / 2;
 const CORE = RIM * RANGES.k.max;
-/** En büyük gerilmenin okunun boyu [mm]: en ince ve en dolu milde bile ok kesitin karesi içinde kalır. */
+/** Izgaradaki en büyük gerilmenin (ince cidarlı 40 mm, 1000 N·m) okunun boyu [mm]: ok, en kalın milin karesinin içinde kalır. */
 const LONGEST = 33;
 const FULL_SHEAR = maxShear(shaftOf({ k: RANGES.k.max, torque: RANGES.torque.max, d: RANGES.d.min }));
 /** En uzun gerilme çubuğu, dolu milinkinin katı olarak */
@@ -118,7 +118,7 @@ export const RINGS = [0.25, 0.5, 0.75, 1] as const;
 /** Halkaların dolu milde taşıdığı tork payı, içten dışa */
 export const RING_SHARES = RINGS.map((outer, i) => torqueWithin(outer) - torqueWithin(RINGS[i - 1] ?? 0));
 
-export interface ShearArrow {
+interface ShearArrow {
   /** Merkezden uzaklığı, dış yarıçapın katı */
   at: number;
   from: Point;
@@ -147,7 +147,7 @@ export function shearProfile(l: Layout, shaft: Shaft, side: -1 | 1): [inner: Poi
 }
 
 /** Serbest ucun çizimdeki dönmesi [rad] */
-export const drawnTwist = (shaft: Shaft): number => TWIST_ZOOM * twistOf(shaft);
+const drawnTwist = (shaft: Shaft): number => TWIST_ZOOM * twistOf(shaft);
 
 /**
  * Yüzeye boydan boya çizilmiş çizginin yandan görünüşü. `start` çizginin duvardaki yeri: 0 bakan yüzün ortası, artı

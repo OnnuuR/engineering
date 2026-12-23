@@ -48,7 +48,7 @@ export function sceneTexts(q: SimQuantities, locked: boolean): SceneTexts {
   };
 }
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;

@@ -7,7 +7,7 @@ import type { Label } from './labels';
  * Burulan milin çizimi. Mavi: halkanın dolu milde taşıdığı tork payı; turuncu: kayma gerilmesi; pembe: boya çizgisi
  * ve dönme; gri: kütle; beyaz: tork. Kilitliyken kesit tek renktir; oklar, delik, göbek ve çubuklar çizilmez.
  */
-export interface SceneFrame {
+interface SceneFrame {
   shaft: Shaft;
   labels: readonly Label[];
   locked: boolean;

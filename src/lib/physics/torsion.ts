@@ -4,12 +4,12 @@
  */
 
 /** Milin boyu [m] */
-export const LENGTH = 1;
+const LENGTH = 1;
 /** Çeliğin kayma modülü [Pa] ve yoğunluğu [kg/m³] */
 export const SHEAR_MODULUS = 80e9;
-export const DENSITY = 7850;
+const DENSITY = 7850;
 
-export interface Section {
+interface Section {
   /** Dış çap [m] */
   d: number;
   /** İç çapın dış çapa oranı (0-1); 0 dolu mildir */
