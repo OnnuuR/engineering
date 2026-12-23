@@ -12,8 +12,8 @@ import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './typ
  * kontrol değildir: merkezden uzaklık (r) kaydırıcısı hareketin kendisidir, çizim o ana kadar geçen süreyi
  * ve dönmeyi r ile v'den bulur (`sims/coriolis/geometry.ts`).
  *
- * İvme büyüklükleri her zaman oluktaki blok içindir; oluk kaldırılınca (`guide: free`) diske etkiyen yatay
- * kuvvet ve diskin ivmesi sıfırdır.
+ * İvmeler cismin sabit eksenlerdeki ivmesinin parçalarıdır. Oluk kaldırılınca (`guide: free`) diske yatay
+ * kuvvet etkimez ve bu parçaların hepsi sıfırdır.
  */
 const R_RANGE: NumberRange = { min: 0.1, max: 0.9, step: 0.01 };
 const V_RANGE: NumberRange = { min: -0.8, max: 0.8, step: 0.1 };
@@ -101,7 +101,7 @@ export const coriolisSim: SimDefinition = {
     v: { kind: 'number', label: 'Merkez doğrusundaki hız', symbol: 'v', unit: 'm/s', digits: 1 },
     omega: { kind: 'number', label: 'Tablanın açısal hızı', symbol: 'ω', unit: 'rad/s', digits: 2 },
     mass: { kind: 'number', label: 'Kütle', symbol: 'm', unit: 'kg', digits: 1 },
-    /** Büyüklük; yönü `along` ve `against` söyler */
+    /** Büyüklük (serbest diskte 0, merkezcil de öyle); yönü `along` ve `against` söyler */
     coriolis: { kind: 'number', label: 'Coriolis ivmesi', symbol: '2ωv', unit: 'm/s²', digits: 2 },
     half: { kind: 'number', label: 'Coriolis ivmesinin bir yarısı', symbol: 'ωv', unit: 'm/s²', digits: 2 },
     centripetal: { kind: 'number', label: 'Merkezcil ivme', symbol: 'ω²r', unit: 'm/s²', digits: 2 },
@@ -133,13 +133,13 @@ export const coriolisSim: SimDefinition = {
       v,
       omega,
       mass,
-      coriolis: Math.abs(coriolisAcceleration(omega, v)),
-      half: Math.abs(coriolisHalves(omega, v).turning),
-      centripetal: centripetalAcceleration(omega, r),
+      coriolis: grooved ? Math.abs(coriolisAcceleration(omega, v)) : 0,
+      half: grooved ? Math.abs(coriolisHalves(omega, v).turning) : 0,
+      centripetal: grooved ? centripetalAcceleration(omega, r) : 0,
       sideForce: grooved ? Math.abs(wallForce(mass, omega, v)) : 0,
       relativeSpeed: grooved ? Math.abs(v) : freeRelativeSpeed(omega, v, r),
-      along: v > 0,
-      against: v < 0,
+      along: grooved && v > 0,
+      against: grooved && v < 0,
       grooved,
     };
   },

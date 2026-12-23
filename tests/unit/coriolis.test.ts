@@ -97,9 +97,11 @@ describe('coriolis simülasyonu', () => {
     for (const bad of [{ omega: 0 }, { r: -1 }, { v: 'a' }, { guide: 'x' }, { mass: 0 }] as SimParams[]) expect(() => coriolisSim.solve(bad)).toThrow(TypeError);
   });
 
-  it('serbest diskte yan kuvvet sıfırdır, hız kaydırıcısı yönü sözle okur', () => {
+  it('serbest diskte yan kuvvet ve ivme sıfırdır, hız kaydırıcısı yönü sözle okur', () => {
     const q = coriolisSim.solve({ r: 0.8, v: 0.5, omega: 2, guide: 'free' });
     expect(q.sideForce).toBe(0);
+    // Sabit eksenlerde düz ve sabit hızlı yol: ivmenin hiçbir parçası yoktur.
+    expect([q.coriolis, q.half, q.centripetal, q.along, q.against]).toEqual([0, 0, 0, false, false]);
     expect(q.relativeSpeed).toBeCloseTo(Math.sqrt(0.25 + 2.56), 12);
     const meta = coriolisSim.params.find((param) => param.id === 'v')!;
     const say = meta.kind === 'number' ? meta.valueText! : () => '';

@@ -86,13 +86,15 @@ describe('Coriolis İvmesi', () => {
     const inGroove = (s: State): State => ({ ...s, guide: 'groove' });
     const force: Check = (s) => near(solve(inGroove(s)).sideForce as number, 0.2 * Math.abs(cor(s)));
     const gate: Check = () => row(defaults, 'sideForce') === '0,40 N' && row(shown, 'sideForce') === '0,40 N';
-    const radial: Check = (s) => near(solve(s).centripetal as number, cen(s)) && cen(s) > 0;
-    const sideways: Check = (s) => near(solve(s).coriolis as number, Math.abs(cor(s))) && (solve(s).coriolis === 0) === (s.v === 0);
-    const halves: Check = (s) => near(solve(s).half as number, Math.abs(s.omega * s.v)) && near(2 * (solve(s).half as number), Math.abs(cor(s)));
+    // Canlı değerler ekrandaki cisim içindir: serbest diskin sabit eksenlerde ivmesi yoktur, hepsi 0 yazar.
+    const live = (s: State, id: string, expected: number) => near(solve(s)[id] as number, s.guide === 'free' ? 0 : expected);
+    const radial: Check = (s) => live(s, 'centripetal', cen(s)) && cen(s) > 0;
+    const sideways: Check = (s) => live(s, 'coriolis', Math.abs(cor(s))) && (solve(inGroove(s)).coriolis === 0) === (s.v === 0);
+    const halves: Check = (s) => live(s, 'half', Math.abs(s.omega * s.v)) && near(2 * (solve(s).half as number), solve(s).coriolis as number);
     const free: Check = (s) => solve({ ...s, guide: 'free' }).sideForce === 0;
     // Tablaya göre disk, merkez doğrusundaki hızından başka yana da kayar: yolu eğridir.
     const curved: Check = (s) => free(s) && near(solve({ ...s, guide: 'free' }).relativeSpeed as number, Math.hypot(s.v, s.omega * s.r)) && s.omega * s.r > 0;
-    const direction: Check = (s) => solve(s).along === cor(s) > 0 && solve(s).against === cor(s) < 0;
+    const direction: Check = (s) => solve(inGroove(s)).along === cor(s) > 0 && solve(inGroove(s)).against === cor(s) < 0;
     const doubles: Check = (s) => near(cor({ ...s, omega: 2 * s.omega }), 2 * cor(s)) && near(solve({ ...s, v: 2 * s.v }).coriolis as number, 2 * (solve(s).coriolis as number));
     const table: ReadonlyArray<[string, Check]> = [
       ['Dönen bir atlıkarıncada merkezden kenara dümdüz yürümeye çalış: zemin ayaklarını yana iter.', always],
