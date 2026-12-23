@@ -1,0 +1,11 @@
+title: Akışkanı soğutan kompresördür
+claim: >-
+  Dolabı çalıştıran parça kompresördür; demek ki akışkanı soğutan da odur.
+whyWrong: >-
+  Sıkıştırılan buhar ısınır, soğumaz. Yoğuşma 45 °C, buharlaşma −10 °C ve kompresör verimi %70 iken buhar
+  kompresörden 66 °C'de çıkar.
+correct: >-
+  Akışkanın sıcaklığını kısılma vanası düşürür, dolabın ısısını buharlaştırıcıda kaynayan akışkan alır. Kompresör
+  akışkanı mutfaktan daha sıcak yapar; ısı ancak böyle mutfağa akabilir.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

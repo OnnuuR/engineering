@@ -1,0 +1,12 @@
+title: COP 1'den büyük olamaz
+claim: >-
+  COP, alınanın harcanana oranıdır. 1'den büyük çıkması, harcanandan çok enerji elde etmek demektir; enerjinin
+  korunumu buna izin vermez.
+whyWrong: >-
+  Dolaptan alınan ısı elektrikten üretilmez, zaten dolabın içindedir; yalnızca yeri değişir. Kompresörün işi bu
+  taşımanın bedelidir, ısının kaynağı değildir.
+correct: >-
+  Enerji dengesi her durumda tutar: dışarı verilen ısı, alınan ısı ile işin toplamıdır. COP bir verim değildir; üst
+  sınırını 1 değil, iki sıcaklık koyar.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

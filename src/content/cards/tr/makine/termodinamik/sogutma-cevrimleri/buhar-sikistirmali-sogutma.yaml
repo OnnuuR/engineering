@@ -1,0 +1,59 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Isı asansörü: akışkan altta dolaptan soğuktur, ısıyı yükler; üstte mutfaktan sıcaktır, ısıyı boşaltır. Onu yukarı kompresör çeker."
+  - id: s2
+    kind: scaling
+    text: "Aynı kompresörle, buharlaşma ve yoğuşma sıcaklığı birbirine yaklaştıkça iş azalır, COP büyür."
+  - id: s3
+    kind: limit
+    text: "COP 1'i aşabilir, ama iki sıcaklığın koyduğu Carnot sınırını aşamaz."
+flashcards:
+  - id: f1
+    front: Buhar sıkıştırmalı soğutmanın dört elemanı akışkana sırayla ne yapar?
+    back: "Buharlaştırıcı kaynatır (ısı girer), kompresör sıkıştırıp ısıtır (iş girer), kondenser yoğuşturur (ısı çıkar), kısılma vanası basıncını ve sıcaklığını düşürür."
+  - id: f2
+    front: Soğutmada etkinlik katsayısı (COP) nedir?
+    back: "Dolaptan alınan ısının kompresörün işine oranı: COP = QL/W."
+  - id: f3
+    front: Buzdolabının mutfağa verdiği ısı neye eşittir?
+    back: "Dolaptan alınan ısı ile kompresörün işinin toplamına: QH = QL + W."
+  - id: f4
+    front: Soğutucu akışkan neden buharlaştırıcıda dolaptan soğuk, kondenserde mutfaktan sıcak olmalıdır?
+    back: "Isı kendiliğinden yalnızca sıcaktan soğuğa akar: içeride akışkana girebilmesi, dışarıda ondan çıkabilmesi için."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Dolaba sıcak bir tencere kondu. Tencere soğuyana dek dolaptan 400 kJ ısı alınıyor, kompresör 160 kJ iş harcıyor.
+      Dolap bu sürede mutfağa ne kadar ısı verir?
+    options:
+      - { id: a, label: "160 kJ: yalnızca kompresörünki" }
+      - { id: b, label: "400 kJ: yalnızca tencereninki" }
+      - { id: c, label: "560 kJ: ikisininki birlikte" }
+    correct: c
+    misconception: fridge-makes-cold
+    explanation: "Tencerenin ısısı yok olmaz, mutfağa taşınır; kompresörün işi de ona eklenir: 400 + 160 = 560 kJ."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir dolap 1 kJ elektrikle içeriden 3 kJ ısı alıyor. Enerjinin korunumu buna ne der?
+    options:
+      - { id: a, label: "Olamaz: 2 kJ yoktan var olur" }
+      - { id: b, label: "Olur: 3 kJ zaten içerideydi" }
+      - { id: c, label: "Olur: 2 kJ mutfaktan gelir" }
+    correct: b
+    misconception: cop-above-one-impossible
+    explanation: "Isı üretilmiyor, yer değiştiriyor. Denge tutar: 3 kJ dolaptan, 1 kJ elektrikten gelir, 4 kJ mutfağa verilir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Buharlaşma −10 °C, yoğuşma 45 °C, kompresör verimi %70. Akışkan çevrimin neresinde en sıcaktır?
+    options:
+      - { id: a, label: "Kompresörün çıkışında" }
+      - { id: b, label: "Kompresörün girişinde" }
+      - { id: c, label: "Kondenserin çıkışında" }
+    correct: a
+    misconception: compressor-cools
+    explanation: "Kompresöre −10 °C'de giren buhar sıkıştırılınca ısınır, 66 °C'de çıkar. Kondenserde önce 45 °C'ye soğur, sonra o sıcaklıkta yoğuşur."
+selfExplainPrompt: Buzdolabı ısıyı soğuk yerden sıcak yere taşırken ısı neden hiçbir adımda soğuktan sıcağa akmaz? Kendi kelimelerinle yaz.

@@ -1,0 +1,242 @@
+---
+canonical_id: me.thermodynamics.refrigeration-cycles.vapor-compression
+short_id: Bs5kR3qw
+title: "Buhar Sıkıştırmalı Soğutma"
+seo_title: "Buhar Sıkıştırmalı Soğutma: Buzdolabı Nasıl Çalışır, COP Nedir?"
+description: >-
+  Buzdolabı ısıyı nasıl taşır? Buharlaştırıcı, kompresör, kondenser, kısılma vanası ve COP: etkileşimli ısı
+  asansörü, çözümlü örnek ve quiz.
+hook: >-
+  Isı kendiliğinden hep sıcaktan soğuğa akar. Buzdolabı ise içerideki ısıyı daha sıcak olan mutfağa taşıyor. Bunu
+  nasıl başarıyor?
+topic: makine/termodinamik/sogutma-cevrimleri
+tier: A
+level: 2
+requires:
+  - me.thermodynamics.second-law.carnot-cycle
+
+# Kapının cevabı enerji dengesidir: mutfağa net giren enerji W'dir ve her durumda sıfırdan büyüktür. Sayılar gösterinin
+# bittiği duruma aittir; kapı açıkken buharlaşma sıcaklığı değişir, dengenin yönü değişmez.
+predict:
+  prompt: >-
+    Mutfak kapalı, dışarıyla ısı alışverişi yok. Buzdolabının kapısını açık bırakıp dolabı saatlerce çalıştırıyorsun.
+    Mutfağın ortalama sıcaklığı ne olur?
+  options:
+    - id: duser
+      label: Düşer
+      misconception: fridge-makes-cold
+      feedback: >-
+        Dolap soğuk üretmez, ısı taşır. İçeriden aldığı ısıyı arkasından geri verir; kompresörün harcadığı elektrik de
+        ısıya dönüşür. Örneğin 100 kJ alırken 130,7 kJ verir: mutfak ısınır.
+    - id: yukselir
+      label: Yükselir
+      correct: true
+      feedback: >-
+        Dolap içeriden aldığı ısıyı arkasından geri verir; kompresörün harcadığı elektrik de ısıya dönüşür. Örneğin
+        100 kJ alırken 130,7 kJ verir: fark mutfakta kalır.
+    - id: degismez
+      label: Değişmez
+      feedback: >-
+        Alınan ısı geri verilir, ama yalnız değildir: kompresörün harcadığı elektrik de ısıya dönüşür. Örneğin dolap
+        100 kJ alırken 130,7 kJ verir: mutfak ısınır.
+
+# HAKEM: ev tipi dolapta buharlaşma (−10 ile −30 °C) ve yoğuşma (35 ile 60 °C) sıcaklıkları bir soğutma tekniği
+# kaynağıyla doğrulanmalı.
+sim:
+  component: refrigeration
+  defaults: { ty: 60, tb: -10, eta: 70 }
+  primary: [ty, tb, eta]
+  secondary: []
+  # Gösteri kondenseri 60'tan 35 °C'ye indirir: asansörün yolu kısalır, yeşil ok incelir (iş 60'tan 31 kJ'ye).
+  demo: { param: ty, to: 35, durationMs: 3500 }
+  presets:
+    # Hiçbiri görev tamamlamaz: iş 30 kJ'nin üstündedir, buharlaşması −25 °C'den soğuk olanın COP'si 1,48'dir.
+    - id: havadar
+      label: Havadar arka yüz
+      description: "Kondenser 35 °C'de ısı atabiliyor: iş 30,7 kJ, COP 3,25."
+      values: { ty: 35, tb: -10, eta: 70 }
+    - id: tozlu
+      label: Tozlu, dar yer
+      description: "Kondenser ancak 60 °C'de ısı atabiliyor: iş 60,3 kJ, COP 1,66."
+      values: { ty: 60, tb: -10, eta: 70 }
+    - id: dondurucu
+      label: Dondurucu bölmeli dolap
+      description: "Aynı buharlaştırıcı dondurucu bölmesini de soğutur, çok daha soğuk olmalıdır: iş 67,4 kJ, COP 1,48."
+      values: { ty: 45, tb: -30, eta: 70 }
+  challenges:
+    - id: az-is
+      goal: "Dolaptan alınan 100 kJ ısıyı en çok 20 kJ işle taşı."
+      short: "W ≤ 20 kJ"
+      hint: "Asansörün yolunu iki ucundan kısalt: üst durak insin, alt durak yükselsin. Daha verimli kompresör de işi azaltır."
+      # Tablo bir ondalık yazar: 20,05'in altı "20,0" yazılır.
+      conditions:
+        - { quantity: w, op: lt, value: 20.05 }
+      success: "Asansörün yolu 45 °C'nin altına indi: aynı ısı, en çok beşte biri kadar işle taşındı."
+      unlocks: isi-pompasi
+    - id: derin-soguk
+      goal: "Buharlaşma −25 °C'de ya da daha soğukta iken COP'yi en az 2,50 yap."
+      short: "Tb ≤ −25 °C, COP ≥ 2,50"
+      hint: "Bu soğukta kondenseri 30 °C'ye indirmek tek başına yetmez. Kompresörün verimi neyi değiştiriyor?"
+      conditions:
+        - { quantity: tb, op: lte, value: -25 }
+        - { quantity: cop, op: gte, value: 2.495 }
+      success: "Alt durak soğudukça asansörün yolu uzar; farkı daha verimli bir kompresör kapattı."
+      unlocks: tozlu
+
+# HAKEM: "etkinlik katsayısı" yerine "soğutma tesir katsayısı" (STK) da yaygındır; "kısılma vanası" için "genleşme
+# valfi" de kullanılır, ev tipi dolapta bu işi kılcal boru görür. Adlar bir Türkçe termodinamik kitabıyla doğrulanmalı.
+formulas:
+  - id: cop
+    label: Etkinlik katsayısı
+    latex: "\\text{COP} = \\frac{Q_L}{W}"
+    note: "Soğutma içindir: QL dolaptan alınan ısı, W kompresörün işidir."
+  - id: denge
+    label: Enerji dengesi
+    latex: "Q_H = Q_L + W"
+    note: "Tamamlanan her turda geçerlidir. QH mutfağa verilen ısıdır."
+  - id: kilogram
+    label: Akışkanın birim kütlesi için
+    latex: "\\begin{aligned} q_L &= h_1 - h_3 \\\\[4pt] w &= \\frac{h_{2s} - h_1}{\\eta_k} \\\\[4pt] q_H &= q_L + w \\end{aligned}"
+    note: "h özgül entalpi, ηk kompresörün izentropik verimidir. 1 buharlaştırıcının, 2 kompresörün, 3 kondenserin çıkışı; h2s, tersinir ve adyabatik sıkıştırmanın vardığı entalpidir."
+    depth: true
+  - id: carnot
+    label: Carnot sınırı
+    latex: "\\text{COP} \\le \\frac{T_b}{T_y - T_b}"
+    note: "Tb buharlaşma, Ty yoğuşma sıcaklığıdır; ikisi de kelvindir."
+    depth: true
+
+# HAKEM: yeni ev tipi buzdolaplarının çoğunun izobütan (R-600a) kullandığı bir kaynakla doğrulanmalı.
+assumptions:
+  - "Dolabın içi 4 °C'de, mutfak 25 °C'de sabittir"
+  - "Buharlaştırıcıdan doymuş buhar, kondenserden doymuş sıvı çıkar"
+  - Borularda basınç kaybı, kompresörde ve vanada ısı kaybı yoktur
+  - "Akışkan R-134a'dır; yeni ev tipi dolapların çoğu izobütan kullanır, çevrim aynıdır"
+  - "Çizimde dolaptan hep 100 kJ ısı alınır; okların kalınlığı enerjiyle orantılıdır"
+  - "Çizimdeki üst durak yoğuşma sıcaklığıdır; kompresörden çıkan buhar ondan da sıcaktır (sıcaklığı tabloda yazar)"
+
+derivation:
+  - title: Her elemanda enerji dengesi
+    latex: "q + w = h_{\\text{çıkış}} - h_{\\text{giriş}}"
+    text: "Sürekli akışta, kinetik ve potansiyel enerji önemsizse. Burada q akışkana giren ısı, w akışkana yapılan iştir. Buharlaştırıcı ve kondenserde iş, kompresörde ısı yoktur. Kondenserde ısı çıkar: q orada eksidir, qH büyüklüğüdür."
+  - title: Kısılma vanası
+    latex: "h_4 = h_3"
+    text: "Vanada ne ısı ne iş vardır. Basınç düşünce sıvının bir bölümü buharlaşır; gereken ısıyı akışkanın kendisi verir ve soğur. 45 °C'den −10 °C'ye inen akışkanın %38'i vanadan buhar olarak çıkar."
+  - title: Kompresör
+    latex: "w = h_2 - h_1 = \\frac{h_{2s} - h_1}{\\eta_k}"
+    text: "Aynı basınca tersinir ve adyabatik sıkıştırma en az işi ister. Gerçek kompresörün işi, bu işin verime bölümüdür."
+  - title: Üç denge birleşir
+    # Tek satırı telefonda kesilirdi: üç satırlık yazım her genişlikte görünür.
+    latex: "\\begin{aligned} q_H &= h_2 - h_3 \\\\ &= (h_1 - h_3) + (h_2 - h_1) \\\\ &= q_L + w \\end{aligned}"
+    text: "Akışkan tur sonunda başladığı duruma döner: h1 yine h1'dir. Kütleyle çarpınca QH = QL + W olur; oran kütleye bağlı değildir, COP = qL/w."
+  - title: Aynı çevrim basınç-entalpi (p-h) diyagramında
+    text: "Soğutmacılar çevrimi bu diyagramda okur. Buharlaştırıcı ve kondenser yatay çizgidir, çünkü basınç sabittir; vana düşey çizgidir, çünkü entalpi sabittir. Yatay uzunluklar doğrudan qL, w ve qH'dir."
+
+breaks:
+  # HAKEM: kompresöre damla girmesinin zararı ve kızdırma payı (birkaç °C) bir soğutma tekniği kaynağıyla doğrulanmalı.
+  - condition: Kompresöre sıvı damlası girerse
+    why: >-
+      Damla sıkışmaz, kompresöre zarar verir. Gerçek dolapta buhar bu yüzden buharlaştırıcıdan birkaç derece
+      kızdırılmış çıkar; modelde tam doymuştur.
+  - condition: Borularda basınç düşüyorsa
+    why: >-
+      Kompresör daha alçak bir basınçtan daha yüksek bir basınca çıkmak zorunda kalır; gerçek COP, modelin
+      yazdığından küçük olur.
+  - condition: Oda 25 °C'den sıcaksa
+    why: >-
+      Kondenser odadan sıcak kalmak zorundadır: yoğuşma sıcaklığı da artar, COP küçülür.
+  - condition: Dolap yeni çalıştırıldıysa
+    why: >-
+      Model sıcaklıkların oturduğu sürekli çalışmayı anlatır. İlk saatlerde dolabın gövdesi ve içindekiler de
+      soğutulur, sıcaklıklar durmadan değişir.
+
+applications:
+  # HAKEM: tozlu ya da havasız kondenserin yoğuşma sıcaklığını ne kadar yükselttiği ölçülmüş bir kaynakla doğrulanmalı.
+  - id: tozlu
+    title: Arkası tozlanmış buzdolabı
+    verdict: genuine
+    preset: tozlu
+    description: >-
+      Toz ve dar yer ısının kondenserden çıkmasını zorlaştırır; akışkan aynı ısıyı ancak daha sıcakken verebilir.
+      Yoğuşma 35 °C'den 60 °C'ye çıkarsa aynı ısı için gereken iş iki katına yaklaşır: 30,7 kJ yerine 60,3 kJ.
+  - id: isi-pompasi
+    title: Isı pompası
+    verdict: genuine
+    description: >-
+      Aynı çevrimin öbür ucu kullanılır: istenen, eve verilen QH'dir. Isıtma COP'si QH/W'dir, yani aynı çevrimin
+      soğutma COP'sinden 1 fazladır. Yerden ısıtma ılık suyla yetinir: yoğuşma sıcaklığı düşük kalır,
+      COP büyür.
+  - id: klima
+    title: Klima
+    verdict: genuine
+    description: >-
+      Buharlaştırıcı odadadır, kondenser dışarıda. Odadan alınan ısı da kompresörün işi de dışarı atılır; oda bu
+      yüzden soğur.
+  - id: testi
+    title: Toprak testide serin kalan su
+    verdict: partial
+    description: >-
+      Gözeneklerden sızan su buharlaşır ve gereken ısıyı testideki sudan alır; buharlaştırıcıda olan da budur. Ama
+      buhar havaya karışır: kompresör, kondenser ve geri dönen akışkan yoktur.
+  - id: vantilator
+    title: Vantilatörün serinliği
+    verdict: misattributed
+    description: >-
+      Vantilatör ısıyı soğuk yerden sıcak yere taşımaz, havayı da soğutmaz. Hava tenden serinken, hızlanan akım tenin
+      ısısını ve teri daha çabuk alır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - compressor-cools
+  - cop-above-one-impossible
+  - fridge-makes-cold
+
+worked:
+  title: "Çözümlü örnek: bir dolabın günlük işi"
+  intro: "Bir dolapta R-134a −20 °C'de buharlaşıyor, 40 °C'de yoğuşuyor; kompresör verimi %80. Tablodan: h1 = 386,55 kJ/kg; h2s = 429,03 kJ/kg; h3 = 256,41 kJ/kg. Dolabın içine günde 3 MJ ısı sızıyorsa kompresör günde ne kadar iş harcar?"
+  steps:
+    - title: Alınan ısı
+      latex: "q_L = h_1 - h_3"
+      text: "386,55 − 256,41 = 130,14 kJ/kg"
+    - title: Kompresörün işi
+      latex: "w = \\frac{h_{2s} - h_1}{\\eta_k}"
+      text: "(429,03 − 386,55) / 0,80 = 42,48 / 0,80 = 53,10 kJ/kg"
+    - title: Etkinlik katsayısı
+      latex: "\\text{COP} = \\frac{q_L}{w}"
+      text: "130,14 / 53,10 = 2,45"
+    - title: Bir günün işi
+      text: "Sıcaklıkların sabit kalması için sızan 3 MJ geri alınmalıdır: W = 3 MJ / 2,45 = 1,22 MJ. Mutfağa verilen ısı 3 + 1,22 = 4,22 MJ."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      R-134a −15 °C'de buharlaşıyor, 50 °C'de yoğuşuyor; kompresör verimi %75. h1 = 389,63 kJ/kg; h2s = 433,20 kJ/kg;
+      h3 = 271,62 kJ/kg. COP'yi ve dolaptan alınan her 100 kJ için mutfağa verilen ısıyı bul.
+    given: { ty: 50, tb: -15, eta: 75 }
+    fields:
+      - id: cop
+        label: Etkinlik katsayısı COP
+        quantity: cop
+        hint: "Önce qL = h1 − h3 ve w = (h2s − h1)/0,75."
+      - id: qh
+        label: Mutfağa verilen ısı QH
+        unit: kJ
+        quantity: qh
+        hint: "100 kJ için iş 100/COP kadardır; onu alınan ısıya ekle."
+
+sources:
+  - title: "R-134a özellikleri: Tillner-Roth hâl denklemi (1994), CoolProp 8.1.0 paketiyle üretilen tablo"
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel termodinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Dolabın içi 4 °C, mutfak 25 °C'dir. Isı kendiliğinden yalnızca sıcaktan soğuğa aktığı için aralarında dolaşan **soğutucu akışkan** içeride dolaptan soğuk, dışarıda mutfaktan sıcak olmak zorundadır. Bir asansör gibidir: ısıyı altta yükler, üstte boşaltır.
+
+**Buharlaştırıcıda** akışkan düşük basınçta, <Canli id="tb" /> sıcaklıkta kaynar ve dolaptan ısı alır. **Kompresör** buharı sıkıştırır; basıncı da sıcaklığı da artar. **Kondenserde** akışkan soğur, <Canli id="ty" /> sıcaklıkta yoğuşur ve mutfağa ısı verir. **Kısılma vanasında** basıncı birden düşer; sıvının bir bölümü buharlaşır, akışkan soğur ve tur yeniden başlar.
+
+Mutfağa verilen ısı (QH), dolaptan alınan ısı (QL) ile kompresörün işinin (W) toplamıdır.
+
+**Etkinlik katsayısı** (COP), kompresörün 1 kJ işi karşılığında dolaptan kaç kJ ısı alındığını söyler. Verim değildir: iş ısının kaynağı değil, taşınmasının bedelidir. Bu yüzden 1'den büyük olabilir; çizimdeki her durumda öyledir.
+
+Asansörün yolu, yoğuşma ile buharlaşma sıcaklığının farkıdır. Aynı kompresörle bu yol kısaldıkça iş azalır, COP büyür. Tozlanan kondenser ısıyı ancak daha sıcakken atabilir: yol uzar.

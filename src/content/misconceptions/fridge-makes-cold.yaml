@@ -1,0 +1,10 @@
+title: Buzdolabı soğuk üretir
+claim: >-
+  Buzdolabı bir soğuk kaynağıdır: elektriği soğuğa çevirir ve dolabın içine yayar.
+whyWrong: >-
+  Soğuk, üretilip yayılan bir şey değildir; bir yerden ısı alınırsa orası soğur. Dolabın içinden alınan ısı da yok
+  olmaz: dolabın arkasındaki kondenserden mutfağa verilir. Çalışan bir dolabın arkası bu yüzden ılıktır.
+correct: >-
+  Buzdolabı ısıyı içeriden dışarı taşır. Dışarı verilen ısı, içeriden alınan ısı ile kompresörün işinin toplamıdır.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

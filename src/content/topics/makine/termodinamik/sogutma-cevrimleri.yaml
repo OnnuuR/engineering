@@ -1,0 +1,11 @@
+canonical_id: me.thermodynamics.refrigeration-cycles
+course: makine/termodinamik
+title: Soğutma Çevrimleri
+title_en: Refrigeration Cycles
+summary: Isıyı iş harcayarak soğuk yerden sıcak yere taşıyan makineler. Buzdolabı, klima ve ısı pompasının ortak çevrimi.
+order: 5
+concepts:
+  - canonical_id: me.thermodynamics.refrigeration-cycles.vapor-compression
+    title: Buhar Sıkıştırmalı Soğutma
+    title_en: Vapor-Compression Refrigeration
+    tier: A
