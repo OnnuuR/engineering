@@ -65,7 +65,7 @@ sim:
     - id: yarida-kes
       goal: "Suya at: parçada en az %20 perlit ve en az %20 martenzit olsun."
       short: "perlit ve martenzit ≥ %20"
-      hint: "Perlit yarı yoldayken suya at. Önce suyu kapat; perlitin %100 olmadığı bir sıcaklık ve süre bul."
+      hint: "Perlit yarı yoldayken suya at. Önce suyu kapat; perlitin %20 ile %75 arasında olduğu bir sıcaklık ve süre bul."
       # Tablo bir ondalık yazar: eşik "20,0" yazılan uç değerdir.
       conditions:
         - { quantity: pearlite, op: gte, value: 19.95 }
@@ -135,7 +135,7 @@ breaks:
   # HAKEM: alaşım elementlerinin burnu sağa ittiği ve karbonun M_s'yi düşürdüğü bir malzeme kitabıyla doğrulanmalı.
   - condition: Alaşım elementi varsa
     why: >-
-      Krom, molibden, nikel ve mangan burnu sağa iter. Böyle bir çelik yağda, bazıları havada bile martenzit olur.
+      Krom, molibden, nikel ve manganez burnu sağa iter. Böyle bir çelik yağda, bazıları havada bile martenzit olur.
   - condition: Karbon yüzdesi başkaysa
     why: >-
       Karbon arttıkça M_s düşer ve artık östenit çoğalır. Karbonu az çelikte burun solda kalır, martenzit de daha

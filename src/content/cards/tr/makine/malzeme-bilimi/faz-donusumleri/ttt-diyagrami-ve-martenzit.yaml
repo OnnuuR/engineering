@@ -25,8 +25,8 @@ quiz:
       Yapısı bütünüyle perlit olan ince bir çelik 650 °C'ye ısıtılıp suya atılıyor. Yapısına ne olur?
     options:
       - { id: a, label: "Martenzite döner" }
-      - { id: b, label: "Yarısı martenzite döner" }
-      - { id: c, label: "Olduğu gibi kalır" }
+      - { id: b, label: "Östenite döner" }
+      - { id: c, label: "Değişmeden kalır" }
     correct: c
     misconception: quenching-hardens-any-steel
     explanation: "Martenzit yalnızca östenitten oluşur. Parça 727 °C'yi geçmediği için östenit olmadı."
