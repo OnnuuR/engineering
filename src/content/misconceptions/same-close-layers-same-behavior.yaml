@@ -1,0 +1,11 @@
+title: Aynı sıkı katlardan kurulan metaller aynı davranır
+claim: >-
+  Alüminyum da magnezyum da aynı sıkı katlardan kurulur. Öyleyse ikisi de aynı kolaylıkla şekil almalıdır.
+whyWrong: >-
+  İkisi de sıkı katlarını kaydırarak şekil değiştirir; önemli olan bu katların kaç ayrı yönde durduğudur. ABAB dizisinde
+  yalnızca üst üste konan katlar sıkıdır. ABCABC dizisinde onlara eğik üç kat ailesi daha sıkı kattır.
+correct: >-
+  Her sıkı kat üç doğrultuda kayar. YMK'de dört yön, 12 kayma sistemi vardır; SPH'de tek yön, 3 kayma sistemi.
+  Alüminyum bu yüzden kolay bükülür, magnezyum oda sıcaklığında çabuk çatlar.
+sources:
+  - title: "Dersin genel malzeme bilgisi; sayılar bilye modelinden hesaplandı"

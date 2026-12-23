@@ -1,0 +1,11 @@
+canonical_id: me.materials.crystal-structure
+course: makine/malzeme-bilimi
+title: Kristal Yapı
+title_en: Crystal Structure
+summary: Metal atomlarının üst üste dizilişi. Komşu sayısı, doluluk oranı ve katların sırası, metalin nasıl şekil aldığını belirler.
+order: 0
+concepts:
+  - canonical_id: me.materials.crystal-structure.bcc-fcc-hcp
+    title: "Kristal Yapılar: HMK, YMK ve SPH"
+    title_en: "Crystal Structures: BCC, FCC and HCP"
+    tier: A

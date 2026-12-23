@@ -1,0 +1,11 @@
+title: İçinden ışık geçen yığın daha boştur
+claim: >-
+  Bir bilye yığınından ışık geçiyorsa boşluğu çoktur; geçmiyorsa bilyeler sıkışık durur.
+whyWrong: >-
+  Işık ancak bütün katlarda üst üste gelen bir açıklıktan geçer. Boşluklar kattan kata yana kayıyorsa ışık kesilir;
+  boşluklar yerinde durur.
+correct: >-
+  Boşluğu hacim hesabı söyler: bilyelerin hacmi bölü yığının hacmi. Işık yalnızca katların hangi sırayla dizildiğini
+  ele verir.
+sources:
+  - title: "Dersin genel malzeme bilgisi; sayılar bilye modelinden hesaplandı"

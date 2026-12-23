@@ -1,0 +1,12 @@
+title: Ortasında da atom olan HMK en sıkı yapıdır
+claim: >-
+  HMK'nin küpünde köşelerden başka ortada da bir atom vardır. Boşluğa bir atom daha konduğuna göre en sıkı dizilim
+  odur.
+whyWrong: >-
+  Ortadaki atom köşedekileri birbirinden ayırır. Küpün kenarı 2,31R'dir, oysa değen iki atomun merkezleri 2R
+  uzaklıktadır: komşu köşeler değmez. Ortadakine yalnızca sekiz köşe değer; en sıkı dizilimde 12 komşu değer.
+correct: >-
+  HMK'nin doluluk oranı 0,68'dir, en sıkı dizilimde 0,74. Sıkılığı küpte kaç atom olduğu değil, atomların hacminin
+  küpün hacmine oranı söyler.
+sources:
+  - title: "Dersin genel malzeme bilgisi; sayılar bilye modelinden hesaplandı"

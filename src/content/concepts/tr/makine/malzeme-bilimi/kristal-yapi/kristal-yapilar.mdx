@@ -1,0 +1,223 @@
+---
+canonical_id: me.materials.crystal-structure.bcc-fcc-hcp
+short_id: Hm8Ym4Sp
+title: "Kristal Yapılar: HMK, YMK ve SPH"
+seo_title: "Kristal Yapılar: HMK, YMK ve SPH Farkı, Atomik Dolgu Faktörü"
+description: >-
+  HMK, YMK ve SPH yapılarını ışık masasında kat kat kur: komşu sayısı, doluluk oranı, kat dizisi, sıkı kat yönleri.
+  Etkileşimli bilye modeli, çözümlü örnek ve quiz.
+hook: >-
+  Alüminyum folyo buruşur ama çatlamaz; magnezyum levha oda sıcaklığında keskin bükülürse çatlar. Atomları aynı sıkı
+  katlara dizilidir. Huylarını ayıran nedir?
+topic: makine/malzeme-bilimi/kristal-yapi
+tier: A
+level: 1
+
+# HAKEM: "hacim merkezli kübik (HMK)", "yüzey merkezli kübik (YMK)" ve "sıkı paket hegzagonal (SPH)" adları ders kitaplarında
+# yaygındır; bazı kaynaklar SPH yerine SDH (sıkı düzenli hegzagonal) yazar. "Doluluk oranı" için "atomik dolgu faktörü",
+# "kat dizisi" için "istif sırası", "komşu sayısı" için "koordinasyon sayısı" da kullanılır; bir malzeme bilimi kitabıyla doğrulanmalı.
+predict:
+  prompt: >-
+    Aynı bilyelerden iki büyük yığın var. İkisinde de her kat en sıkı biçimde dizili ve alttakinin çukurlarına
+    oturuyor. Katlara dik ışık tutunca birinden ışık noktaları geçiyor, öbüründen geçmiyor. Hangisinde daha çok boşluk
+    var?
+  options:
+    - id: gecen
+      label: Işık noktaları geçen yığında
+      misconception: see-through-stack-is-emptier
+      feedback: >-
+        Işık, her katta üst üste gelen açıklıktan geçer. Öbür yığında açıklıklar yana kayar, yok olmaz: iki yığının da
+        doluluk oranı 0,74.
+    - id: gecmeyen
+      label: Işık geçmeyen yığında
+      feedback: >-
+        Işığı kesen, üçüncü katın yeridir; boşluğun miktarı değişmez. İki yığının da doluluk oranı 0,74.
+    - id: esit
+      label: İkisinde eşit miktarda
+      correct: true
+      feedback: >-
+        Katlar da aralıkları da aynı: iki yığının da doluluk oranı 0,74. Işık yalnızca üçüncü katın nereye oturduğunu ele
+        verir.
+
+sim:
+  component: crystal
+  defaults: { structure: sph, layers: 2, cell: false }
+  primary: [layers, structure, cell]
+  secondary: []
+  # Gösteri SPH yığınını 6 kata çıkarır: ışık noktaları kapanmaz.
+  demo: { param: layers, to: 6, durationMs: 3500 }
+  presets:
+    # Üç metal, ikişer kat: alüminyum ile magnezyum burada ayırt edilemez, üçüncü katı öğrenci koyar. Birim hücre anahtarına dokunmazlar.
+    - id: demir
+      label: "Demir: HMK, 2 kat"
+      description: "Oda sıcaklığındaki demir: doluluk oranı 0,68."
+      values: { structure: hmk, layers: 2 }
+    - id: aluminyum
+      label: "Alüminyum: YMK, 2 kat"
+      description: "İki kat, magnezyumunkiyle aynı görünür; farkı üçüncü kat gösterir."
+      values: { structure: ymk, layers: 2 }
+    - id: magnezyum
+      label: "Magnezyum: SPH, 2 kat"
+      description: "İki kat, alüminyumunkiyle aynı görünür; farkı üçüncü kat gösterir."
+      values: { structure: sph, layers: 2 }
+  challenges:
+    # İki görev de az sayıda durumda tamamlanır (yapı ve kat sayısı ayrık seçimlerdir); hedef ekranda görünür.
+    - id: isigi-kes
+      goal: "En çok 3 kat kullanarak ışığı bütünüyle kes."
+      short: "en çok 3 kat, ışık yok"
+      hint: "Tek kat iki çeşit çukur bırakır, ikinci kat birini kapatır. Üçüncü katın öbürüne oturması gerekir."
+      conditions:
+        - { quantity: layers, op: lte, value: 3 }
+        - { quantity: open, op: lt, value: 0.05 }
+      success: >-
+        Üçüncü kat, ilk iki katın da açık bıraktığı çukurlara oturdu: ABC, yani YMK.
+      unlocks: magnezyum-parca
+    - id: gevsek-yapi
+      goal: "3, 4 ya da 5 katla, doluluk oranı 0,70'in altındayken ışık geçir."
+      short: "3-5 kat, doluluk < 0,70"
+      hint: "Doluluk oranı kat sayısına değil, yapıya bağlıdır; tablodan izle."
+      conditions:
+        - { quantity: layers, op: gte, value: 3 }
+        - { quantity: layers, op: lte, value: 5 }
+        - { quantity: packing, op: lt, value: 0.7 }
+        - { quantity: open, op: gt, value: 0.05 }
+      success: >-
+        HMK: aynı kattaki bilyeler değmiyor, doluluk oranı 0,68'de kalıyor.
+      unlocks: kor-celik
+
+formulas:
+  - id: doluluk
+    label: Doluluk oranı (atomik dolgu faktörü)
+    latex: "\\text{doluluk oranı} = \\frac{n \\cdot \\frac{4}{3}\\pi R^3}{V}"
+    note: "n hücreye düşen atom, R atom yarıçapı, V hücrenin hacmi. Atomlar eş ve sert bilyedir."
+  - id: kenar
+    label: Kafes kenarı
+    latex: "\\begin{aligned} \\text{HMK:}\\quad a &= \\frac{4R}{\\sqrt{3}} \\\\ \\text{YMK:}\\quad a &= 2\\sqrt{2}\\,R \\end{aligned}"
+    note: "Atomlar HMK'de küpün hacim köşegeninde, YMK'de yüz köşegeninde değer."
+    depth: true
+  - id: yogunluk
+    label: Yoğunluk
+    latex: "\\rho = \\frac{n\\,M}{V\\,N_A}"
+    note: "M mol kütlesi, NA Avogadro sayısıdır (1 mol başına 6,022 × 10²³). Kusursuz kristal içindir."
+    depth: true
+
+assumptions:
+  - "Atomlar eş ve sert bilyelerdir; değen iki atomun merkezleri arası 2R'dir"
+  - "SPH'de altıgen prizmanın yüksekliği kenarının 1,633 katıdır: her bilyeye 12 komşu tam değer"
+  - "Komşu sayısı ve doluluk oranı büyük bir kristalin içi içindir; birkaç katlık yığının dış yüzeyi sayılmaz"
+  - "HMK yığını küpün tabanına paralel katlarla kurulur; bu katlar sıkı kat değildir"
+  - "Kristal kusursuzdur: eksik atom, dislokasyon ve tane sınırı yoktur"
+  # HAKEM: atom yarıçapları (demir 0,124 nm, alüminyum 0,143 nm, magnezyum 0,160 nm) ders kitaplarında yaygın değerlerdir; bir tabloyla doğrulanmalı.
+  - "Örnek metallerin atom yarıçapları ders kitaplarında yaygın değerlerdir"
+
+derivation:
+  - title: HMK'nin küpü
+    latex: "4R = a\\sqrt{3}"
+    text: "Köşe, orta ve karşı köşe hacim köşegeninde değer: köşegen dört yarıçaptır. Buradan a = 2,31R çıkar; 2R'den büyük olduğu için komşu köşeler değmez."
+  - title: HMK'de küpe düşen atom
+    latex: "n = 8 \\cdot \\tfrac{1}{8} + 1 = 2"
+    text: "Her köşe atomunu sekiz küp paylaşır, ortadaki küpün kendisinindir. Doluluk oranı 2 × (4/3)πR³ / a³ = 0,68."
+  - title: YMK'nin küpü
+    latex: "4R = a\\sqrt{2}, \\quad n = 8 \\cdot \\tfrac{1}{8} + 6 \\cdot \\tfrac{1}{2} = 4"
+    latexNarrow: "\\begin{aligned} 4R &= a\\sqrt{2} \\\\ n &= 8 \\cdot \\tfrac{1}{8} + 6 \\cdot \\tfrac{1}{2} = 4 \\end{aligned}"
+    text: "Atomlar yüz köşegeninde değer, yüzdeki atomu iki küp paylaşır. a = 2,83R olunca doluluk oranı 4 × (4/3)πR³ / a³ = 0,74."
+  - title: Aynı hesap, katlarla
+    latex: "V_1 = 2\\sqrt{3}\\,R^2 \\cdot 2R\\sqrt{\\tfrac{2}{3}} = 4\\sqrt{2}\\,R^3"
+    latexNarrow: "\\begin{aligned} V_1 &= 2\\sqrt{3}\\,R^2 \\cdot 2R\\sqrt{\\tfrac{2}{3}} \\\\ &= 4\\sqrt{2}\\,R^3 \\end{aligned}"
+    text: "V1 bir atoma düşen hacimdir: sıkı kattaki payı çarpı katların aralığı (1,63R). (4/3)πR³ / V1 yine 0,74 verir. Hesaba yalnızca komşu iki kat girer."
+
+breaks:
+  # HAKEM: magnezyumun 1,62 ve çinkonun 1,86 olan yükseklik/kenar oranı bir malzeme kitabıyla doğrulanmalı.
+  - condition: SPH'nin hücresi ideal orandan saparsa
+    why: "Altıgen prizmanın yüksekliği magnezyumda kenarının 1,62 katıdır; modele yakındır. Çinkoda 1,86 katıdır: katların arası açılır, aynı kattaki 6 komşu öbür 6'dan daha yakın kalır."
+  - condition: Sıkı katlardan başka düzlemler de kayarsa
+    why: "Sıkı kat yönünü saymak metalin huyunu her zaman vermez. HMK'de sıkı kat hiç yoktur, demir yine de şekil alır: en dolu düzlemlerinde kayar. Titanyum da SPH'dir, başka düzlemlerde de kayar."
+  - condition: Katlara dik bakılmazsa
+    why: "Kararma yalnızca katlara dik bakışta olur. Bilye sıraları boyunca bakınca YMK yığınından da çok ince ışık noktaları geçer."
+
+applications:
+  # HAKEM: magnezyum levhanın ısıtılarak (yaklaşık 200-300 °C) şekillendirildiği ve kasa ile iskelet parçalarının dökümle yapıldığı bir imalat kaynağıyla doğrulanmalı.
+  - id: magnezyum-parca
+    title: Magnezyum kasa ve iskeletler
+    verdict: genuine
+    preset: magnezyum
+    description: >-
+      Dizüstü bilgisayar kasası ya da direksiyon iskeleti gibi magnezyum parçalar çoğunlukla dökülür; levhadan
+      yapılacaksa levha önce ısıtılır. Soğukken kayacak sıkı katlar tek yöndedir, ısınınca başka düzlemler de kaymaya
+      başlar.
+  - id: kor-celik
+    title: Kor çelikte karbon
+    verdict: genuine
+    see: me.materials.phase-diagrams.iron-carbon-lever-rule
+    description: >-
+      YMK olan östenit, HMK olan ferritten daha doludur; yine de çok daha fazla karbon çözer. Boşluğu daha azdır ama
+      çukurları daha büyüktür: en büyüğüne yarıçapı 0,41R olan bir bilye sığar, HMK'ninkine 0,29R.
+  # HAKEM: titanyumun oda sıcaklığında prizma düzlemlerinde kolay kaydığı ve magnezyumdan daha iyi şekil aldığı doğrulanmalı.
+  - id: titanyum
+    title: Titanyum
+    verdict: partial
+    description: >-
+      SPH'dir, ama oda sıcaklığında magnezyumdan çok daha iyi şekil alır: üst üste duran sıkı katlarından başka
+      düzlemleri de kayar. Sıkı kat yönünü saymak iyi bir ilk tahmindir, tek başına yetmez.
+  - id: kar-tanesi
+    title: Kar tanesinin altı kolu
+    verdict: misattributed
+    description: >-
+      Buzun altıgen biçimi sıkı paketten gelmez. Buzda her su molekülüne on iki değil dört komşu bağlanır ve
+      moleküllerin arası açık kalır; buz bu yüzden suda yüzer.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - bcc-centre-atom-densest
+  - same-close-layers-same-behavior
+  - see-through-stack-is-emptier
+
+worked:
+  title: "Çözümlü örnek: alüminyumun yoğunluğu"
+  intro: "Alüminyum YMK'dir. Atom yarıçapı R = 0,143 nm, mol kütlesi M = 26,98 g/mol. Yoğunluğunu bul."
+  steps:
+    - title: Kafes kenarı
+      latex: "a = 2\\sqrt{2}\\,R"
+      text: "2,828 × 0,143 nm = 0,4044 nm. Atomlar yüz köşegeninde değer."
+    - title: Hücrenin hacmi
+      text: "(0,4044 nm)³ = 0,06614 nm³ = 6,614 × 10⁻²³ cm³"
+    - title: Hücredeki atomların kütlesi
+      text: "YMK'nin küpüne 4 atom düşer: 4 × 26,98 g / (6,022 × 10²³) = 1,792 × 10⁻²² g"
+    - title: Yoğunluk
+      latex: "\\rho = \\frac{n\\,M}{V\\,N_A}"
+      text: "1,792 × 10⁻²² g / (6,614 × 10⁻²³ cm³) = 2,71 g/cm³. Ölçülen değer 2,70 g/cm³'tür."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Demir oda sıcaklığında HMK'dir. Atom yarıçapı 0,124 nm, mol kütlesi 55,85 g/mol. Kafes kenarını ve yoğunluğunu
+      bul.
+    given: { structure: hmk }
+    fields:
+      - id: kenar
+        label: Kafes kenarı a
+        unit: nm
+        quantity: edge
+        hint: "HMK'de atomlar hacim köşegeninde değer: 4R'yi 1,732'ye böl."
+      - id: yogunluk
+        label: Yoğunluk ρ
+        unit: g/cm³
+        quantity: density
+        hint: "HMK'nin küpüne 2 atom düşer. 1 nm³ = 10⁻²¹ cm³."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel malzeme bilgisi; sayılar bu sayfanın bilye modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Metal atomlarını eş, sert bilyeler say. En sıkı dizilen katta her bilyeye altı **komşu** değer: **sıkı kat**. Üstteki kat alttakinin çukurlarına oturur; üstten üç, alttan üç komşu daha gelir. 12 komşuyla bilyeler hacmin %74'ünü kaplar: **doluluk oranı** 0,74. Eş bilyelerle daha sıkısı yoktur.
+
+Üçüncü kat iki yere oturabilir. Birincinin tam üstüne oturursa katlar ABAB dizilir: **sıkı paket hegzagonal** (SPH). İki katın da açık bıraktığı çukurlara oturursa ABCABC dizilir: **yüzey merkezli kübik** (YMK). İki kata bakıp ikisini ayıramazsın; masada şu an <Canli id="layers" /> kat var.
+
+**Hacim merkezli kübik** (HMK) yapıda sıkı kat yoktur: aynı kattaki bilyeler birbirine değmez. Her bilyeye üstte dört, altta dört komşu değer; doluluk oranı 0,68'dir. Oda sıcaklığındaki demir böyledir.
+
+YMK ve SPH metaller çoğunlukla sıkı katlarını kaydırarak şekil değiştirir. Sıkı katlar YMK'de dört yönde durur, SPH'de tek yönde. Bu yüzden alüminyum ve bakır kolay bükülür, magnezyum oda sıcaklığında çabuk çatlar.
+
+Adlar **birim hücreden** gelir: tekrarlanınca bütün kristali kuran küçük kutu. HMK küpünün ortasında, YMK küpünün yüzlerinde de atom vardır. Çizim bir bilye modelidir; kararma yalnızca katlara dik bakışta olur.

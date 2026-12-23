@@ -1,0 +1,62 @@
+sticky:
+  - id: s1
+    kind: magnitude
+    text: "HMK: 8 komşu, doluluk oranı 0,68. En sıkı dizilim: 12 komşu, 0,74."
+  - id: s2
+    kind: mechanism
+    text: "Farkı üçüncü kat yaratır: birincinin tam üstündeyse SPH (ABAB), iki katın da açık bıraktığı çukurlardaysa YMK (ABCABC)."
+  - id: s3
+    kind: story
+    text: "Sıkı katlar YMK'de dört yönde, SPH'de tek yönde durur: soğukken alüminyum bükülür, magnezyum çatlar."
+flashcards:
+  - id: f1
+    front: HMK'de ve en sıkı dizilimde bir atomun komşu (koordinasyon) sayısı kaçtır?
+    back: "HMK'de 8: üstte 4, altta 4. En sıkı dizilimde 12: aynı katta 6, üstte 3, altta 3."
+  - id: f2
+    front: YMK ile SPH'nin kat dizisi (istif sırası) nerede ayrılır?
+    back: "Üçüncü katta. SPH'de birinci katın tam üstüne oturur: ABAB. YMK'de iki katın da açık bıraktığı çukurlara oturur: ABCABC."
+  - id: f3
+    front: HMK'nin ve en sıkı dizilimin doluluk oranı (atomik dolgu faktörü) kaçtır?
+    back: "HMK'de 0,68; en sıkı dizilimde 0,74."
+  - id: f4
+    front: Alüminyum kolay bükülürken magnezyum oda sıcaklığında neden çabuk çatlar?
+    back: "İkisi de sıkı katlarını kaydırarak şekil değiştirir. Bu katlar YMK alüminyumda dört yönde, SPH magnezyumda tek yönde durur."
+quiz:
+  # HAKEM: 912 °C'deki atom yarıçapları (HMK 0,12584 nm, YMK 0,12894 nm) ve %1,2'lik hacim küçülmesi bir malzeme kitabıyla doğrulanmalı.
+  - id: q1
+    type: choice
+    prompt: >-
+      Demir ısıtılırken 912 °C'de HMK'den YMK'ye geçer. Bir demir telin boyu tam bu geçişte nasıl değişir?
+    options:
+      - { id: a, label: "Uzar" }
+      - { id: b, label: "Aynı kalır" }
+      - { id: c, label: "Kısalır" }
+    correct: c
+    misconception: bcc-centre-atom-densest
+    explanation: "YMK daha dolu dizilir: aynı atomlar daha az yer kaplar. Atom yarıçapı da biraz büyüdüğü için kısalma küçüktür: 1 m telde yaklaşık 4 mm."
+  - id: q2
+    type: choice
+    prompt: >-
+      İki çubuk da tek parça kristal; birinin katları ABAB, öbürününki ABCABC dizili. İkisi de katlarına dik
+      çekiliyor; dik çekilen kat kaymaz. Hangisi yine de sıkı kat kaydırarak uzayabilir?
+    options:
+      - { id: a, label: "ABCABC dizili olan" }
+      - { id: b, label: "ABAB dizili olan" }
+      - { id: c, label: "İkisi de uzayamaz" }
+    correct: a
+    misconception: same-close-layers-same-behavior
+    explanation: "YMK'de sıkı katlar üç yönde daha durur ve çekmeye eğiktir; onlar kayar. SPH'de sıkı katların başka yönü yoktur."
+  # HAKEM: gelişigüzel dökülmüş eş bilyelerin doluluk oranının yaklaşık 0,60 (boşluk %40) olduğu bir toz ya da taneli malzeme kaynağıyla doğrulanmalı.
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir kovaya eş cam bilyeleri gelişigüzel doldurdun. Alttan tuttuğun ışık üstten hiç görünmüyor. Kovanın ne kadarı
+      boştur?
+    options:
+      - { id: a, label: "Yaklaşık %5" }
+      - { id: b, label: "Yaklaşık %40" }
+      - { id: c, label: "Yaklaşık %15" }
+    correct: b
+    misconception: see-through-stack-is-emptier
+    explanation: "En sıkı dizilimde bile hacmin %26'sı boştur; gelişigüzel dökülende boşluk daha çoktur. Işığın kesilmesi, düz bir yol kalmadığını söyler."
+selfExplainPrompt: Üçüncü katın yeri YMK ile SPH'yi nasıl ayırır? Harflerle yaz.
