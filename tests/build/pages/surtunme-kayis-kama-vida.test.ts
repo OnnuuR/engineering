@@ -123,6 +123,10 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const inclined: Check = () => near(Math.tan(Math.atan(8 / (Math.PI * 36))) * Math.PI * 36, 8);
     const gate: Check = () => Math.round(solve(open).load!) === 659 && Math.round(solve(demoEnd).load!) === 4338 && comma(solve(open).perTurn!, 1) === '6,6';
     const slippery: Check = () => grid.filter((state) => met('kaygan', state)).every((state) => state.mu <= 0.25 && solve(state).load! >= 4000 && state.turns > demoEnd.turns && state.mu < demoEnd.mu);
+    /** İpucunun sorusunun tek cevabı tur sayısıdır: açı turla büyür, μ ve çapla değişmez. */
+    const onlyTurnsWiden = every((state, q) => solve({ ...open, turns: state.turns }).beta === q.beta && (state.turns < 1 || solve({ ...state, turns: state.turns - 0.5 }).beta! < q.beta!));
+    /** En çok üç tur sarılır; üç turda görev μ 0,20 ve 0,25 iken biter, 0,10 ("Kaygan halat") ve 0,15 iken bitmez. */
+    const tooSlippery: Check = () => Math.max(...values('turns')) === 3 && values('mu').filter((mu) => met('kaygan', { ...open, turns: 3, mu })).join() === '0.2,0.25' && [0.1, 0.15].every((mu) => 100 * ratio(mu, 3) < 4000);
     const short: Check = () => grid.filter((state) => met('kisa', state)).every((state) => solve(state).contact! <= 1 && solve(state).load! >= 1500 && state.d === 20);
     const thinWraps = acrossDiameters((thin, thick) => thin.contact! < thick.contact!);
 
@@ -165,8 +169,9 @@ describe('Sürtünme: kayış, kama, vida', () => {
       ['Daha kaygan bir halat kullan: μ en çok 0,25 olsun.', slippery],
       ['Yine en az 4000 N tut.', () => slippery() && solve(demoEnd).load! >= 4000],
       ['μ ≤ 0,25, T₂ ≥ 4000 N', slippery],
-      ['Oranı iki çarpan birlikte belirler.', formula],
-      ['Biri küçülünce öbürünü ne büyütür?', sabit],
+      ['Oranı μ ile sarım açısı birlikte belirler.', formula],
+      ['Açıyı ne büyütür?', onlyTurnsWiden],
+      ['μ çok küçülürse üç tur da yetmez.', tooSlippery],
       ["Sürtünmeden kaybettiğini sarımla geri aldın: yükü μ ile β'nın çarpımı belirler.", () => slippery() && formula()],
       ["Halatın kısa: babaya en çok 1 m'si değebilir.", short],
       ['Yine de en az 1500 N tut.', short],

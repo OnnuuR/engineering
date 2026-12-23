@@ -65,7 +65,7 @@ sim:
     - id: kaygan
       goal: "Daha kaygan bir halat kullan: μ en çok 0,25 olsun. Yine en az 4000 N tut."
       short: "μ ≤ 0,25, T₂ ≥ 4000 N"
-      hint: "Oranı iki çarpan birlikte belirler. Biri küçülünce öbürünü ne büyütür?"
+      hint: "Oranı μ ile sarım açısı birlikte belirler. Açıyı ne büyütür? μ çok küçülürse üç tur da yetmez."
       conditions:
         - { quantity: mu, op: lte, value: 0.25 }
         - { quantity: load, op: gte, value: 4000 }
