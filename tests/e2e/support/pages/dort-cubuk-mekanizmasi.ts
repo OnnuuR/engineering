@@ -50,7 +50,7 @@ export const FOURBAR: ConceptFixture = {
     },
   ],
   // Kapının seçenekleri (döner, dönemez, salınır) ve cevabın gerekçesi; cümle hangi çubuğun dönebildiğini sorar.
-  lede: { forbidden: ['salın', 'döner', 'dönem', 'kısa', 'uzun', 'sarkaç', 'toplam', 'giriş'], asks: 'Hangi çubuk tam tur atabilir?' },
+  lede: { forbidden: ['salın', 'döner', 'dönem', 'kısa', 'uzun', 'sarkaç', 'toplam', 'giriş'], asks: 'hangi çubuk tam tur atabilir?' },
   units: /\d\u202f(?:mm|cm)(?!\p{L})/u,
   legend: [/^Giriş çubuğu \(motor\)$/, /^Biyel$/, /^Çıkış çubuğu$/, /^Sabit çubuk$/, /^Ucun yolu: daire tam tur, çentikli yay salınım$/],
   tableEnd: 'Öbür ikisinin toplamı p + q',
