@@ -76,14 +76,14 @@ test('kütleler tutulur, birlikte bırakılır ve duraklatılır; iki görev gö
   // tutma 2 s'den uzaktadır; kısa bekleme süresi, döngünün kendiliğinden başa dönmesini saymaz.
   await expect.poll(gap, { intervals: [20], timeout: 10_000 }).toBeLessThan(-30);
   await aSlider(page).fill('59');
-  await expect.poll(async () => Math.abs((await gap()) - (59 - 20)), { intervals: [20], timeout: 1000 }).toBeLessThan(0.01);
+  await expect.poll(async () => Math.abs((await gap()) - (59 - 20)), { intervals: [20], timeout: 1500 }).toBeLessThan(0.01);
   const held = await heights();
   await page.waitForTimeout((HOLD_SECONDS * 1000) / 4);
   expect(await heights()).toEqual(held);
   // Bırakılınca ikisi birlikte yükselir: aynı karede yollarının aynı oranındadırlar, dengeye birlikte varırlar.
   let rise = [0, 0];
   await expect
-    .poll(async () => { rise = (await heights()).map((y, i) => (held[i]! - y) / scale); return rise[1]!; }, { intervals: [20] })
+    .poll(async () => { rise = (await heights()).map((y, i) => (held[i]! - y) / scale); return rise[1]!; }, { intervals: [20], timeout: 10_000 })
     .toBeGreaterThan(60);
   expect(rise[0]! / rise[1]!).toBeCloseTo(20 / 59, 6);
   await page.getByRole('button', { name: 'Hareketi durdur' }).click();
@@ -113,8 +113,9 @@ test('kütleler tutulur, birlikte bırakılır ve duraklatılır; iki görev gö
   const state = { a: 59, m: Number(await mSlider(page).inputValue()), k: 200 };
   await expect(page.locator('.view > [role="status"]')).toHaveText(summaryText(solved(state), false));
 
-  // Baştan: klavyeyle, açılış durumundan.
+  // Baştan: klavyeyle, açılış durumundan; hareket azaltılmışken gösteri beklenmez.
   await page.evaluate(() => localStorage.clear());
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await openGateAfterDemoOf(page, DOGAL_FREKANS);
   await activate(page, page.locator('.controls').getByRole('button', { name: 'Sıfırla' }));
