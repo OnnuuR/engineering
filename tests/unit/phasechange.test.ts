@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { SATURATION, heated, saturation, type Phase } from '@/lib/physics/phasechange';
+import { P_RANGE, Q_RANGE, parsePhasechangeParams, phasechangeSim } from '@/lib/sim/phasechange.sim';
+import type { SimParams } from '@/lib/sim/types';
 
-const HEATS = Array.from({ length: 141 }, (_, i) => 20 * i);
-const PRESSURES = Array.from({ length: 10 }, (_, i) => 100 * (i + 1));
+const range = ({ min, max, step }: { min: number; max: number; step: number }) => Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => min + i * step);
+const [HEATS, PRESSURES] = [range(Q_RANGE), range(P_RANGE)];
 
 describe('sabit basınçta ısıtılan su', () => {
   it('doyma değerleri buhar tablolarının yayımlanmış değerleridir', () => {
@@ -126,5 +128,45 @@ describe('sabit basınçta ısıtılan su', () => {
     expect(() => heated(100, 5000)).toThrow(RangeError);
     expect(() => heated(100, -1)).toThrow(RangeError);
     expect(() => saturation(101)).toThrow('101 kPa tabloda yok');
+  });
+});
+
+describe('phasechange tanımı', () => {
+  const solve = (params: SimParams) => phasechangeSim.solve(params) as Record<string, number>;
+
+  it('sayfanın dayandığı sayılar: 100 ve 1000 kPa', () => {
+    const [low, high] = [solve({ p: 100 }), solve({ p: 1000 })] as const;
+    expect([low.tsat, low.vf, low.vg, low.ratio].map((value) => Number(value!.toPrecision(4)))).toEqual([99.61, 0.001043, 1.694, 1624]);
+    expect([high.tsat, high.vf, high.vg, high.ratio].map((value) => Number(value!.toPrecision(4)))).toEqual([179.9, 0.001127, 0.1943, 172.4]);
+    // Kaynama 100 kPa'da 333 kJ/kg'da başlar, 2591'de biter.
+    const boiling = HEATS.filter((q) => Number.isFinite(solve({ p: 100, q }).x));
+    expect([boiling[0], boiling.at(-1)]).toEqual([340, 2580]);
+    // Izgaranın uçları çizimin ölçeğinin içindedir: 224 °C ve 2,19 m³/kg.
+    const all = PRESSURES.flatMap((p) => HEATS.map((q) => solve({ p, q })));
+    expect(Math.round(Math.max(...all.map(({ t }) => t!)))).toBe(224);
+    expect(Math.max(...all.map(({ v }) => v!))).toBeCloseTo(2.193, 3);
+  });
+
+  it('kapının durumu: kütlenin onda biri buharken hacmin payı basınca bağlıdır', () => {
+    const shown = solve({ p: 100, q: 560 });
+    expect([shown.x!.toFixed(2), shown.steamMass!.toFixed(1), shown.steamVolume!.toFixed(1)]).toEqual(['0.10', '10.0', '99.5']);
+    // Elle: x = 0,1 iken pay x·vg/(x·vg + (1 − x)·vf)
+    const share = (p: number) => { const { vf, vg } = saturation(p); return (0.1 * vg) / (0.1 * vg + 0.9 * vf); };
+    expect([100, 200, 1000].map((p) => (100 * share(p)).toFixed(1))).toEqual(['99.4', '98.9', '95.0']);
+  });
+
+  it('kuruluk derecesi kubbenin dışında yoktur; diyagram seçimi hiçbir büyüklüğü değiştirmez', () => {
+    expect(solve({ p: 100, q: 200 }).x).toBeNaN();
+    expect(solve({ p: 100, q: 2700 }).x).toBeNaN();
+    for (const q of [200, 560, 2700]) expect(solve({ p: 300, q, diagram: 'pv' })).toEqual(solve({ p: 300, q, diagram: 'tv' }));
+  });
+
+  it('normalize aralığa ve adıma oturtur, bozuk değeri onarır; solve kırpmaz, anlamsız değeri reddeder', () => {
+    expect(phasechangeSim.normalize({ q: 9999, p: 149, diagram: 'ts' })).toEqual({ q: 2800, p: 100, diagram: 'tv' });
+    const before = phasechangeSim.normalize({ q: 560, p: 300, diagram: 'pv' });
+    expect(phasechangeSim.normalize({ q: NaN, p: 351 }, before)).toEqual({ q: 560, p: 400, diagram: 'pv' });
+    expect(parsePhasechangeParams({ q: 1677 }).q).toBe(1677);
+    for (const params of [{ q: -20 }, { q: '5' }, { p: 0 }, { diagram: 'ts' }] as SimParams[]) expect(() => phasechangeSim.solve(params)).toThrow(TypeError);
+    expect(() => phasechangeSim.range('diagram', before)).toThrow('sayısal bir parametre değil');
   });
 });
