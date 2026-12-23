@@ -33,9 +33,11 @@ function firstCrossing({ m, k }: MassSpring, amplitude: number, g = 9.81): { t: 
 }
 
 describe('serbest titreşim modeli', () => {
-  it('hareket denkleminin sayısal çözümü: ilk geçiş her genlikte T/4, oradaki hız A·ωₙ', () => {
+  it('hareket denkleminin sayısal çözümü: ilk geçiş kaydırıcının her genliğinde T/4, oradaki hız A·ωₙ', () => {
+    const amplitudes = steps(FREEVIB_RANGES.a).map((mm) => mm / 1000);
+    expect(amplitudes).toHaveLength(51);
     for (const system of [{ m: 2, k: 200 }, { m: 1, k: 400 }, { m: 4, k: 200 }]) {
-      for (const amplitude of [0.01, 0.02, 0.035, 0.06]) {
+      for (const amplitude of amplitudes) {
         const found = firstCrossing(system, amplitude);
         expect(found.t, JSON.stringify({ ...system, amplitude })).toBeCloseTo(period(system) / 4, 6);
         expect(found.v).toBeCloseTo(peakSpeed(system, amplitude), 4);
