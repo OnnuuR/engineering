@@ -1,0 +1,9 @@
+title: Her metalin hiç kırılmayacağı bir gerilmesi vardır
+claim: >-
+  Gerilme yeterince küçükse hiçbir metal yorulmaz. İş, o gerilmeyi bulup altında kalmaktır.
+whyWrong: >-
+  S-N eğrisi çelikte yatar, alüminyumda ise inmeyi sürdürür. Küçük gerilme alüminyumun ömrünü uzatır, sonsuz yapmaz.
+correct: >-
+  Alüminyumda sınır yerine ömür seçilir: önce parçanın kaç çevrim göreceği hesaplanır, sonra gerilme o ömre göre belirlenir.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

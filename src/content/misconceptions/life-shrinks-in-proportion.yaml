@@ -1,0 +1,11 @@
+title: Gerilme ne kadar azalırsa ömür de o kadar uzar
+claim: >-
+  Gerilme ile ömür orantılıdır. Gerilmeyi onda bir azaltırsam ömür de onda bir uzar.
+whyWrong: >-
+  S-N eğrisinin eğik bölümü bir doğru orantı değil, üssü büyük bir üs yasasıdır. Genlikteki küçük bir değişme ömrü kat
+  kat değiştirir.
+correct: >-
+  Ömrü eğriden ya da formülden oku, orantıyla tahmin etme. Aynı nedenle yükte küçük görünen bir fazlalık, hesaplanan
+  ömrün büyük bölümünü götürebilir.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

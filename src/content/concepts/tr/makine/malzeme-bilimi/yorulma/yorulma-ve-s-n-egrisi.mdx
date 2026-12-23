@@ -1,0 +1,230 @@
+---
+canonical_id: me.materials.fatigue.sn-curve
+short_id: Yr8sNk4w
+title: "Yorulma ve S-N Eğrisi"
+seo_title: "Yorulma ve S-N (Wöhler) Eğrisi: Dayanma Sınırı ve Ömür"
+description: >-
+  Akmanın altındaki gerilme neden kırar? S-N eğrisini, gerilme genliğini ve dayanma sınırını etkileşimli
+  diyagramda oku; çelikle alüminyumu karşılaştır.
+hook: >-
+  Bir mil, rahatça taşıdığı bir yükün altında günlerce döner; sonra bir gün birden ikiye ayrılır. Kaç tur
+  döneceğini ne belirler?
+topic: makine/malzeme-bilimi/yorulma
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Cilalı bir çelik mil dakikada 3000 tur dönüyor. Yüzeyindeki gerilme her turda +350 ile −350 MPa arasında gidip
+    geliyor. Çeliğin akma dayanımı 400 MPa, ama mil yaklaşık 54 dk sonra kırılıyor. Gerilmeyi %10 azaltıp 315 MPa'ya
+    indirirsen mil ne kadar dayanır?
+  options:
+    - id: ayni
+      label: Yaklaşık 54 dk
+      feedback: >-
+        İki gerilme de akma dayanımının altında, ama yorulma akmayı beklemez. Gerilme küçülünce çatlak daha yavaş
+        büyür: mil yaklaşık 188 dk dayanır.
+    - id: orantili
+      label: Yaklaşık 60 dk
+      misconception: life-shrinks-in-proportion
+      feedback: >-
+        Ömür gerilmeyle orantılı değişmez, ona çok daha duyarlıdır. Gerilme %10 azalınca mil yaklaşık 188 dk dayanır.
+    - id: uc-kati
+      label: Yaklaşık 188 dk
+      correct: true
+      feedback: >-
+        Ömür gerilmeye çok duyarlıdır. Bu çelikte gerilme %10 azalınca ömür üç katını aşar: 54 dk'dan 188 dk'ya.
+
+sim:
+  component: fatigue
+  # Açılış kapının milidir: 350 MPa, 163 bin çevrim. Çizimdeki ilk fitil de budur.
+  defaults: { material: steel, amplitude: 350 }
+  primary: [amplitude, material]
+  secondary: []
+  # Gösteri genliği %10 indirir: logaritmik eksende küçük bir adım, doğrusal şeritte üç katından uzun bir fitil.
+  demo: { param: amplitude, to: 315, durationMs: 3500 }
+  presets:
+    # Hiçbiri görev tamamlamaz: 250 MPa birinci görevin eşiğinin altındadır, 140 MPa'da ömür 100 milyona varmaz.
+    - id: agir
+      label: Çelik, ağır yük
+      description: "Genlik 390 MPa, akmanın hemen altında: fitil 46 bin çevrimde biter, 3000 d/dk'da 15 dk sürer."
+      values: { material: steel, amplitude: 390 }
+    - id: hafif
+      label: Çelik, hafif yük
+      description: "Genlik 250 MPa, dayanma sınırının altında: fitil bitmez."
+      values: { material: steel, amplitude: 250 }
+    - id: aluminyum
+      label: Alüminyum, hafif yük
+      description: "Genlik 140 MPa: çelikte fitil bitmezdi, alüminyumda 5,2 milyon çevrimde biter."
+      values: { material: aluminium, amplitude: 140 }
+  challenges:
+    - id: bitmeyen
+      goal: "Çelikte, fitili bitmeyen en az 280 MPa'lık bir genlik bul."
+      short: "σ_a ≥ 280 MPa, fitil bitmez"
+      hint: "Fitilin ucu eğriyi izler. Çeliğin eğrisi hangi yükseklikte yatıyor? Genliği oraya getir."
+      conditions:
+        - { quantity: endless, op: is, value: true }
+        - { quantity: amplitude, op: gte, value: 280 }
+      success: >-
+        Genlik dayanma sınırını aşmıyor. Fitil sağ kenardan çıkıyor: bu mil yorulmayla kırılmaz.
+      unlocks: vagon
+    - id: yuz-milyon
+      goal: "Alüminyum parçayı en az 100 milyon çevrim dayandır."
+      short: "Alüminyum, N ≥ 100 milyon"
+      hint: "Alüminyumun eğrisi hep iner: genlik küçüldükçe fitil uzar. 100 milyon, çevrim ekseninde 10⁸'dir."
+      # `life` bin çevrim cinsindendir.
+      conditions:
+        - { quantity: material, op: is, value: aluminium }
+        - { quantity: life, op: gte, value: 100000 }
+      success: >-
+        Bu genlik çeliğin dayanma sınırının yarısından küçük. Yine de fitilin bir sonu var.
+      unlocks: ucak
+
+formulas:
+  - id: egik
+    label: Eğik bölümde ömür
+    latex: "N = 10^6 \\left(\\frac{\\sigma_D}{\\sigma_a}\\right)^{11{,}75}"
+    note: "Bu sayfadaki çelik (σ_D = 300 MPa) için, yalnızca genlik dayanma sınırından büyükken geçerlidir."
+  - id: aluminyum
+    label: Alüminyumda ömür
+    latex: "N = 5 \\cdot 10^8 \\left(\\frac{97\\ \\text{MPa}}{\\sigma_a}\\right)^{12{,}42}"
+    note: "97 MPa bir sınır değildir: eğrinin 500 milyon çevrimdeki yüksekliğidir. Eğri ondan sonra da iner."
+    depth: true
+  - id: miner
+    label: Miner toplamı
+    latex: "\\frac{n_1}{N_1} + \\frac{n_2}{N_2} + \\dots = 1"
+    note: "Genlik zamanla değişiyorsa: n o genlikte geçen çevrim, N o genliğin ömrüdür. Toplam 1 olunca parçanın kırılması beklenir; kaba bir kuraldır."
+    depth: true
+
+assumptions:
+  - "Gerilme, ortalaması sıfır olacak biçimde ve sabit genlikle gidip gelir"
+  - "Numune cilalı ve çentiksizdir; oda sıcaklığında, kuru havada denenir"
+  - "Eğri ortancadır: aynı genlikteki numunelerin yarısı daha önce kırılır"
+  # HAKEM: iki malzemenin değerleri (çelik 600 ve 400 MPa; alüminyum 6061-T6 benzeri 310 ve 276 MPa, 5·10⁸ çevrimde 97 MPa), 0,9·σ_ç ve 0,5·σ_ç kabulleri ile 0,5 oranının çok dayanımlı çeliklerde (yaklaşık 1400 MPa üstü) düşmesi bir makine elemanları kitabıyla doğrulanmalı.
+  - "Eğik bölüm bir üs yasasıdır ve bin çevrimde çekme dayanımının onda dokuzundan geçer"
+  - "Çeliğin eğrisi bir milyon çevrimde yatar ve düzlük hiç bitmez; dayanma sınırı çekme dayanımının yarısıdır (çok dayanımlı çeliklerde oran daha küçüktür)"
+
+derivation:
+  - title: Üs yasası
+    latex: "N = C\\,\\sigma_a^{-k}"
+    text: "İki eksen de logaritmik çizilince eğik bölüm doğruya yakın çıkar. Böyle bir doğru, üs yasası demektir."
+  - title: Doğrunun iki noktası
+    latex: "\\sigma_a(10^3) = 0{,}9\\,\\sigma_{\\text{ç}} \\quad \\sigma_a(10^6) = \\sigma_D"
+    latexNarrow: "\\begin{aligned} \\sigma_a(10^3) &= 0{,}9\\,\\sigma_{\\text{ç}} \\\\ \\sigma_a(10^6) &= \\sigma_D \\end{aligned}"
+    text: "Çekme dayanımı 600 MPa olan cilalı çelikte bu iki yükseklik 540 ve 300 MPa'dır."
+  - title: Üs
+    latex: "k = \\frac{\\log(10^6/10^3)}{\\log(540/300)} = \\frac{3}{0{,}2553} \\approx 11{,}75"
+    text: "Genlik 540 MPa'dan 300 MPa'ya inerken ömür bin çevrimden bir milyona çıkar."
+  - title: Ömürlerin oranı
+    latex: "\\frac{N_2}{N_1} = \\left(\\frac{\\sigma_1}{\\sigma_2}\\right)^{k}"
+    text: "C sadeleşir: oran yalnızca genliklerin oranına bağlıdır. Genlik beşte bir artarsa ömür 1,2 üzeri 11,75, yani yaklaşık 8,5 kat kısalır."
+
+# HAKEM: çok yüksek çevrimli yorulmada (10⁸ üstü) yüksek dayanımlı çeliklerin düzlüğünün kaybolması ve paslı ortamda sınırın yok olması bir yorulma kaynağıyla doğrulanmalı.
+breaks:
+  - condition: Ortalama gerilme sıfır değilse
+    why: >-
+      Çeken bir ortalama gerilme çatlağı açık tutar; aynı genlik daha az çevrimde kırar. Bu durumda eğri düzeltilir.
+  - condition: Yüzey pürüzlü, çentikli ya da paslıysa
+    why: >-
+      Çatlak böyle yerlerde daha erken başlar ve dayanma sınırı düşer. Paslandıran ortamda düzlük bütünüyle kaybolabilir.
+  - condition: Genlik akma dayanımını aşarsa
+    why: >-
+      Parça her çevrimde kalıcı şekil değiştirir ve az sayıda çevrimde kırılır. O bölgede gerilme yerine şekil
+      değiştirme ölçülür.
+  - condition: Ömür yüz milyonlarca çevrimi aşarsa
+    why: >-
+      Çok dayanımlı çeliklerde çatlak yüzeyin altından da başlayabilir ve düzlüğün altında kırılma görülebilir. Model
+      düzlüğü sonsuza dek sürdürür.
+
+applications:
+  # HAKEM: Wöhler'in dönen aks deneylerinin tarihi (1850'ler-1860'lar) bir kaynakla doğrulanmalı.
+  - id: vagon
+    title: Vagon aksı
+    verdict: genuine
+    description: >-
+      Demiryolunun ilk yıllarında akslar, yükleri hafif sayılırken yolda kırılıyordu. August Wöhler dönen çubuklarla
+      ömrün, yinelenen gerilmenin genliğine bağlı olduğunu gösterdi. Aks her turda bir çevrim yaşar.
+  # HAKEM: gövdenin uçuş sayısıyla sınırlanması bir havacılık kaynağıyla doğrulanmalı.
+  - id: ucak
+    title: Uçak gövdesi
+    verdict: partial
+    preset: aluminyum
+    description: >-
+      Kabin her uçuşta bir kez basınçlanır: bir uçuş, bir çevrim. Alüminyum gövdenin ömrü bu yüzden uçuş sayısıyla da
+      sınırlanır. Gerilme burada sıfırla en büyük değer arasında gider gelir, perçin delikleri de birer çentiktir;
+      sayılar bu sayfanın eğrisinden okunmaz.
+  - id: istiridye
+    title: Kırıktaki istiridye kabuğu izleri
+    verdict: genuine
+    description: >-
+      Yorulma kırığında iki bölge görülür: çatlağın yavaş yavaş büyüdüğü, iç içe kavisli izler taşıyan düzgün bölge ve
+      son anda kopan pürüzlü bölge. İzler, çatlağın başladığı noktayı çevreler.
+  - id: atas
+    title: Büke büke koparılan ataş
+    verdict: partial
+    description: >-
+      Bu da yorulmadır, ama tel her bükmede akar ve eğri kalır; bu yüzden az sayıda bükmede kopar. Bu sayfanın eğrisi
+      akmanın altını ve bin çevrimin üstünü anlatır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - fatigue-gives-warning
+  - every-metal-has-endurance-limit
+  - life-shrinks-in-proportion
+
+worked:
+  title: "Çözümlü örnek: yükü değişen mil"
+  intro: "Bu sayfadaki çelikten cilalı bir mil 370 MPa genlikle 40 bin çevrim döndü. Sonra yük azaltıldı, genlik 320 MPa oldu. Kaç çevrim daha dayanması beklenir?"
+  steps:
+    - title: İlk genliğin ömrü
+      latex: "N_1 = 10^6 \\left(\\tfrac{300}{370}\\right)^{11{,}75} \\approx 85\\,000"
+      text: "Genlik dayanma sınırından büyük, formül geçerli."
+    - title: Harcanan pay
+      latex: "\\frac{n_1}{N_1} = \\frac{40\\,000}{85\\,000} \\approx 0{,}47"
+      text: "Miner kuralında her genlik, ömrün n/N kadarını harcar. Fitilin %47'si yandı, %53'ü duruyor."
+    - title: Yeni genliğin ömrü
+      latex: "N_2 = 10^6 \\left(\\tfrac{300}{320}\\right)^{11{,}75} \\approx 468\\,000"
+      text: "Mil baştan bu genlikle dönseydi bu kadar dayanırdı."
+    - title: Kalan çevrim
+      latex: "n_2 \\approx 0{,}53 \\cdot 468\\,000 \\approx 248\\,000"
+      text: "3000 d/dk'da yaklaşık 83 dk eder. Kural yüklerin sırasına bakmaz; sonuç bir tahmindir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Aynı çelikten bir mil 330 MPa genlikle dönüyor, hızı 3000 d/dk. Ömrünü ve ne kadar sürede kırılacağını bul.
+    given: { material: steel, amplitude: 330 }
+    fields:
+      - id: omur
+        label: Ömür N
+        unit: bin çevrim
+        quantity: life
+        hint: "300/330 oranının 11,75'inci kuvvetini al. Bir milyonla çarpıp bine bölersen cevap bin çevrim çıkar."
+      - id: sure
+        label: Süre t
+        unit: dk
+        quantity: minutes
+        hint: "Mil her turda bir çevrim yapar: dakikada 3000 çevrim."
+
+# HAKEM: "dayanma sınırı" (öbür adı: sürekli mukavemet sınırı), "gerilme genliği" ve "çevrim" (öbür adı: yük tekrarı) bir Türkçe makine elemanları kitabıyla karşılaştırılmalı.
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel malzeme bilgisi; ömürler bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Yüklü bir mil dönerken yüzeyindeki her nokta bir çekilir, bir basılır. Gerilmenin sıfırın iki yanındaki bu gidiş gelişine **çevrim**, vardığı en büyük değere **gerilme genliği** (σ_a) denir; şu an <Canli id="amplitude" />.
+
+Genlik akma dayanımının altında olsa bile yeterince yinelenirse yüzeyde küçük bir **çatlak** başlatabilir. Çatlak her çevrimde biraz büyür. Kalan kesit yükü taşıyamayınca parça, eğilip haber vermeden birden kopar. Buna **yorulma** denir.
+
+Diyagramda her genlik bir fitildir: yüksekliği genliği, ucu **ömrü** (N), yani parça kırılana dek geçen çevrim sayısını gösterir. Uçlar **S-&#8288;N eğrisini** (Wöhler eğrisi) çizer; adındaki S gerilmedir.
+
+Ömür genliğe çok duyarlıdır. Bu yüzden diyagramın çevrim ekseni **logaritmiktir**: her eşit adımda çevrim sayısı 10 katına çıkar. Alttaki şerit aynı ömürleri doğrusal ölçekte gösterir.
+
+Çelikte eğri yaklaşık bir milyon çevrimde yatar. Bu düzlüğün gerilmesi **dayanma sınırıdır** (σ_D): genlik onu aşmazsa fitil bitmez. Cilalı, sıradan bir çelikte σ_D, çekme dayanımının yarısı dolayındadır.
+
+Alüminyumun eğrisinde düzlük yoktur. Genlik küçüldükçe fitil uzar, ama hepsi biter. Alüminyum parça bu yüzden belli bir ömür için tasarlanır.
+
+Eğri ortanca ömrü verir: aynı genlikteki iki parçanın ömrü birbirinin birkaç katı olabilir. Pürüz ve çentik ömrü kısaltır.
