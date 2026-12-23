@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MEMBERS, heldTrain, inputOf, outputOf, solveTrain, speedRatio, trainTeeth, type Member, type Teeth, type Turns } from '@/lib/physics/planetary';
+import type { SimParams } from '@/lib/sim/types';
+import { PLANETARY_RANGES, RING_TEETH, parsePlanetaryParams, planetarySim } from '@/lib/sim/planetary.sim';
 
 /** Güneşin kaydırıcıdaki bütün diş sayıları: 18, 20, … 54 */
 const SUNS = Array.from({ length: 19 }, (_, i) => 18 + 2 * i);
@@ -41,7 +43,7 @@ describe('planet dişli dizisi', () => {
 
   it('19 diş sayısı ve üç hâlde iki değme noktasında da kayma yoktur; planet güneş ile çembere tam oturur', () => {
     for (const sun of SUNS) {
-      const teeth = trainTeeth(sun, 90);
+      const teeth = trainTeeth(sun, RING_TEETH);
       expect(Number.isInteger(teeth.planet), String(sun)).toBe(true);
       expect(teeth.sun + 2 * teeth.planet).toBe(teeth.ring);
       for (const held of MEMBERS) {
@@ -54,7 +56,7 @@ describe('planet dişli dizisi', () => {
 
   it('kola göre oran hangi üyenin tutulduğuna bağlı değildir: güneş ile çemberde hep −zç/zg', () => {
     for (const sun of SUNS) {
-      const teeth = trainTeeth(sun, 90);
+      const teeth = trainTeeth(sun, RING_TEETH);
       for (const held of MEMBERS) {
         const { sun: g, arm: k, ring: c, planet: p } = heldTrain(teeth, held, 2);
         expect((g - k) / (c - k), `${held} ${sun}`).toBeCloseTo(-90 / sun, 9);
@@ -82,5 +84,35 @@ describe('planet dişli dizisi', () => {
   it('giriş ve çıkış: güneş tutuluyken kol girer; çember tutuluyken kol çıkar', () => {
     const jobs = MEMBERS.map((held: Member) => [held, inputOf(held), outputOf(held)]);
     expect(jobs).toEqual([['ring', 'sun', 'arm'], ['arm', 'sun', 'ring'], ['sun', 'arm', 'ring']]);
+  });
+});
+
+describe('planet dişli simülasyonu', () => {
+  it('gösteri sonu: güneş tutulu, kol 1 tur; planet 2, çember 1,33 tur', () => {
+    const q = planetarySim.solve({ held: 'sun', turns: 1, zs: 30 });
+    expect(q).toMatchObject({ zs: 30, zp: 30, zr: 90, sun: 0, arm: 1, planet: 2, ratio: 0.75, reversed: false });
+    expect(q.ring).toBeCloseTo(1.3333, 4);
+  });
+
+  it('çevrim oranı dönme miktarına bağlı değildir ve planetin dişinden hesaplanmaz; yalnızca kol tutuluyken eksidir', () => {
+    for (const zs of SUNS) {
+      const expected = { ring: 1 + 90 / zs, arm: -90 / zs, sun: 90 / (zs + 90) };
+      for (const held of MEMBERS) {
+        for (const turns of [0, 0.01, 1.37, 4]) {
+          const q = planetarySim.solve({ held, turns, zs });
+          expect(q.ratio, `${held} ${zs} ${turns}`).toBeCloseTo(expected[held], 12);
+          expect(q.reversed).toBe(held === 'arm');
+        }
+      }
+    }
+  });
+
+  it('normalize aralığa ve adıma oturtur, bozuk değeri önceki değerle onarır; solve kırpmaz, anlamsız değerde hata verir', () => {
+    expect(PLANETARY_RANGES).toEqual({ turns: { min: 0, max: 4, step: 0.01 }, zs: { min: 18, max: 54, step: 2 } });
+    expect(planetarySim.normalize({ turns: 9, zs: 7 })).toEqual({ held: 'sun', turns: 4, zs: 18 });
+    expect(planetarySim.normalize({ turns: 0.333, zs: 31.2, held: 'ring' })).toEqual({ held: 'ring', turns: 0.33, zs: 32 });
+    expect(planetarySim.normalize({ held: 'ay', zs: 'x', turns: 2 }, { held: 'arm', turns: 1, zs: 40 })).toEqual({ held: 'arm', turns: 2, zs: 40 });
+    expect(parsePlanetaryParams({ turns: 700 }).turns).toBe(700);
+    for (const bad of [{ held: 'ay' }, { turns: Infinity }, { zs: 31 }, { zs: 90 }, { zs: 'x' }] as SimParams[]) expect(() => planetarySim.solve(bad)).toThrow(TypeError);
   });
 });
