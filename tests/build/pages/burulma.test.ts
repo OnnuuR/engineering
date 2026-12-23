@@ -258,6 +258,15 @@ describe('Burulma', () => {
     const own = predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(own).toEqual(['torsion-shear-is-uniform']);
     expect(concept.data.misconceptions.map((ref) => ref.id)).toEqual(['double-diameter-halves-stress', 'hollow-shaft-is-weaker', own[0]]);
+    // "Aynı kütlede bu oran boşluklu milde daha küçüktür": eşit kesit alanında dış yarıçap / J, k büyüdükçe iner.
+    const ratioAt = (k: number) => {
+      const d = 40 / Math.sqrt(1 - k ** 2);
+      return d / 2 / byHand({ k, torque: 1, d }).j;
+    };
+    expect(squash(concept.misconceptions.find((entry) => entry.id === 'hollow-shaft-is-weaker')!.data.correct)).toContain(
+      'Sonra dış yarıçapın J\'ye oranını hesapla; en büyük kayma gerilmesini o belirler. Aynı kütlede bu oran boşluklu milde daha küçüktür.',
+    );
+    expect([0.2, 0.4, 0.6, 0.8].every((k) => ratioAt(k) < ratioAt(k - 0.2))).toBe(true);
     const card = concept.misconceptions.find((entry) => entry.id === own[0])!.data;
     expect(`${card.title} ${card.claim} ${card.whyWrong} ${card.correct}`).not.toMatch(/%|1\/16|çok az|biraz|artar|azalır/iu);
     expect(concept.time.core.seconds, 'çekirdek süresi en çok 420 s').toBeLessThanOrEqual(420);

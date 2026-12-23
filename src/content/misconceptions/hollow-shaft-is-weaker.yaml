@@ -5,5 +5,5 @@ whyWrong: >-
   "Her zaman" demek için neyin eşit tutulduğunu söylemek gerekir. Kütleler eşitse boşluklu milin dış çapı daha büyüktür;
   çeliği merkezden uzakta, torkun asıl taşındığı yerdedir.
 correct: >-
-  İki mili karşılaştırırken önce eşit olanı yaz: dış çap mı, kütle mi? Sonra J'lerini hesapla. Aynı kütlede daha büyük J
-  dışarıdaki çeliğindir.
+  İki mili karşılaştırırken önce eşit olanı yaz: dış çap mı, kütle mi? Sonra dış yarıçapın J'ye oranını hesapla; en
+  büyük kayma gerilmesini o belirler. Aynı kütlede bu oran boşluklu milde daha küçüktür.
