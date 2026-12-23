@@ -212,9 +212,13 @@ test('kilitli kapıda çarpı, bayrak, imleç ve okuma yok; gösteri sonu durağ
   expect(await digest()).toBe(still);
   await expect(page.getByRole('button', { name: /durdur/i })).toHaveCount(0);
 
-  // Yük geri alınınca bayrak imlecin üstüne, pano 10 çarpıya döner.
+  // Yük geri alınınca bayrak imlecin üstüne, pano 10 çarpıya döner; süre geri alınınca imleç gider, bayrak kalır.
   await slider(page, BEARING).fill('2.5');
   await expect.poll(() => drawn(page)).toContain('yorulmuş 10');
   expect(await crossed()).toEqual(FAILURE_ORDER.slice(0, 10).sort((a, b) => a - b));
   expect(await ruler(20_000)).toEqual([true, true, true]);
+  await slider(page, BEARING, ELAPSED).fill('10000');
+  await expect.poll(() => drawn(page)).toContain('şimdi: 10.000 saat');
+  expect(await ruler(10_000)).toEqual([false, true, true]);
+  expect(await ruler(20_000)).toEqual([true, false, false]);
 });
