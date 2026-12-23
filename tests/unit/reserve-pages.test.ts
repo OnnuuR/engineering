@@ -28,9 +28,15 @@ describe('`pnpm reserve` hangi sayfaları ölçer', () => {
     for (const flag of ['--all', '--check']) expect(ids([flag], ['me.a.mohr'])).toEqual(PAGES.map(([id]) => id));
   });
 
+  it('--check --page yalnızca o sayfayı denetler; ölçüm dosyası yazılmaz', () => {
+    expect(modeOf(['--check', '--page', 'mohr-dairesi']).mode).toBe('check');
+    expect(ids(['--check', '--page', 'mohr-dairesi'], ['me.a.mohr'])).toEqual(['me.a.mohr']);
+    expect(() => ids(['--check', '--page', 'yok'], [])).toThrow('"yok" adlı kavram sayfası yok');
+  });
+
   it('birlikte verilen, bilinmeyen ya da değersiz bayrak hatadır', () => {
     expect(() => modeOf(['--all', '--check'])).toThrow('birlikte verilemez');
-    expect(() => modeOf(['--page', 'mohr-dairesi', '--check'])).toThrow('birlikte verilemez');
+    expect(() => modeOf(['--all', '--page', 'mohr-dairesi'])).toThrow('birlikte verilemez');
     expect(() => modeOf(['--chekc'])).toThrow();
     expect(() => modeOf(['--page'])).toThrow();
   });

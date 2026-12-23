@@ -6,7 +6,8 @@ import { parseArgs } from 'node:util';
 export class MeasureError extends Error {}
 
 /**
- * Komut satırının işi: `missing` (bayraksız), `page` (bir sayfa), `all` ya da `check`. Bayraklar birlikte verilemez.
+ * Komut satırının işi: `missing` (bayraksız), `page` (bir sayfa), `all` ya da `check`. `--check` tek başına bütün
+ * sayfaları, `--page` ile yalnızca o sayfayı denetler; başka bayraklar birlikte verilemez.
  * @param {string[]} args
  * @returns {{ mode: 'missing' | 'page' | 'all' | 'check', page?: string }}
  */
@@ -18,10 +19,8 @@ export function modeOf(args) {
     throw new MeasureError(error instanceof Error ? error.message : String(error));
   }
   const { page, all, check } = values;
-  if ([page !== undefined, all, check].filter(Boolean).length > 1) {
-    throw new MeasureError('--page, --all ve --check birlikte verilemez.');
-  }
-  if (page !== undefined) return { mode: 'page', page };
+  if (all && (check || page !== undefined)) throw new MeasureError('--all, --page ya da --check ile birlikte verilemez.');
+  if (page !== undefined) return { mode: check ? 'check' : 'page', page };
   return { mode: all ? 'all' : check ? 'check' : 'missing' };
 }
 
@@ -38,7 +37,7 @@ const slugOf = (path) => path.split('/').filter(Boolean).at(-1);
  */
 export function pagesToMeasure({ mode, page }, pages, stored) {
   if (mode === 'missing') return pages.filter(([id]) => !stored.includes(id));
-  if (mode !== 'page') return pages;
+  if (page === undefined) return pages;
   const found = pages.filter(([id, path]) => id === page || slugOf(path) === page);
   if (found.length === 1) return found;
   throw new MeasureError(

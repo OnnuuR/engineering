@@ -3,7 +3,7 @@
 // Çalıştırma: pnpm build && pnpm reserve   (yalnızca dosyası olmayan sayfaları ölçer; çıktı depoya eklenir; CI'da çalışmaz)
 // Bir sayfayı yeniden ölçmek: pnpm reserve --page <sayfanın adresindeki son ad ya da kavram kimliği>
 // Hepsini yeniden ölçmek: pnpm reserve --all   (merdiven değişince; sayfası kalmamış dosyaları da siler)
-// Yalnızca denetim: pnpm reserve --check   (hiçbir şey yazmaz; sözleşme dışı genişlik varsa tablo basıp hata verir)
+// Yalnızca denetim: pnpm reserve --check [--page <ad>]   (hiçbir şey yazmaz; sözleşme dışı genişlik varsa tablo basıp hata verir)
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -313,7 +313,7 @@ async function main() {
         report(found);
         throw new MeasureError(check ? '' : 'Dosya yazıldı, ama sözleşme dışı genişlikler var: merdivene kademe ekle.');
       }
-      console.log(`Tüm ölçümler sözleşmenin içinde (${SWEEP.length} genişlik, iki yazı tipi).`);
+      console.log(`Tüm ölçümler sözleşmenin içinde (${pages.length} sayfa, ${SWEEP.length} genişlik, iki yazı tipi).`);
     } finally {
       await browser.close();
     }

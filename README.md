@@ -52,7 +52,7 @@ Geliştirme sunucusu `http://localhost:4321` adresinde açılır. Servis çalı�
 | `pnpm reserve` | Adalar için ayrılan yüksekliği, ölçüm dosyası olmayan kavram sayfalarında ölçer ve `src/data/island-reserve/<kavram kimliği>.json` dosyasına yazar; var olan dosyalara dokunmaz (önce `pnpm build`; çıktı depoya eklenir) |
 | `pnpm reserve --page <kavram>` | Tek sayfayı yeniden ölçer; ad, adresin son parçası ya da kavram kimliğidir |
 | `pnpm reserve --all` | Bütün sayfaları yeniden ölçer (merdiven değişince) ve sayfası kalmamış dosyaları siler |
-| `pnpm reserve --check` | Hiçbir şey yazmadan bütün sayfaları denetler |
+| `pnpm reserve --check` | Hiçbir şey yazmadan bütün sayfaları denetler; `--page <slug>` eklenirse yalnızca o sayfayı |
 
 Uçtan uca testler için tarayıcı bir kez kurulur:
 

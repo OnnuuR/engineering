@@ -340,7 +340,7 @@ Kurallarda geçen öbür terimler:
 
 **10.4 "Geçiyor" deme, koş ve çıktıyı yaz.**
 - Neden: Sifon'un ilk turunda "derleme geçiyor" dendi, altı derleme testi kırıktı.
-- Sıra: yeni sayfada önce `pnpm build && pnpm reserve`, laboratuvarın veya quizin boyu değiştiyse `pnpm build && pnpm reserve --page <slug>`; ayrılan yer kaydı olmayan sayfada `pnpm test` düşer (12.9). Sonra `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist`, `pnpm test:budget` (beşini bu sırayla `pnpm verify` koşar), `pnpm reserve --check` ve uçtan uca testler. `pnpm verify` içindeki derleme atlanmaz: ölçülen değerler sayfaya onunla girer.
+- Sıra: yeni sayfada önce `pnpm build && pnpm reserve`, laboratuvarın veya quizin boyu değiştiyse `pnpm build && pnpm reserve --page <slug>`; ayrılan yer kaydı olmayan sayfada `pnpm test` düşer (12.9). Sonra `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist`, `pnpm test:budget` (beşini bu sırayla `pnpm verify` koşar), `pnpm reserve --check --page <slug>` ve sayfanın uçtan uca testleri. Bütün sayfaları açan `pnpm reserve --check`, yalnızca ortak kod ya da şablon değiştiyse gerekir; uçtan uca testlerin tamamını CI koşar. `pnpm verify` içindeki derleme atlanmaz: ölçülen değerler sayfaya onunla girer.
 
 **10.5 Karar belgesindeki ve rapordaki sayıyı da modele karşı sına.**
 - Neden: Kanat'ın kararı yol oranını 1,0157 yazıyordu, model 1,0155 verdi. Sifon'un tasarım raporunda da iki yanlış vardı; sayfa onlardan kopyalansaydı hata yayımlanırdı.
@@ -350,7 +350,7 @@ Kurallarda geçen öbür terimler:
 
 **10.7 Laboratuvarın ya da quizin boyu değişince ayrılan yeri yeniden ölç; yalnızca kendi sayfanı.**
 - Neden: Ayrılan yer ölçülmüş veridir; madde değişince eskiyebilir. Kanat'ın yeni maddeleri quiz satırının yeniden ölçülmesini gerektirdi. Bütün sayfaları yük altında yeniden ölçmek ise öbür sayfaların değerlerini nedensiz oynatıyordu; üç dalda elle geri alındı.
-- Nasıl korunur: `pnpm reserve` yalnızca dosyası olmayan sayfayı, `pnpm reserve --page <slug>` yalnızca o sayfayı ölçer; öbür dosyalara dokunmaz. Sonra `pnpm reserve --check`. `--all` yalnızca merdiven ya da şablonun boyu değişince koşulur.
+- Nasıl korunur: `pnpm reserve` yalnızca dosyası olmayan sayfayı, `pnpm reserve --page <slug>` yalnızca o sayfayı ölçer; öbür dosyalara dokunmaz. Sonra `pnpm reserve --check --page <slug>`. `--all` yalnızca merdiven ya da şablonun boyu değişince koşulur.
 
 ## 11. Site düzeyinde kabul edilmiş sınırlar
 
