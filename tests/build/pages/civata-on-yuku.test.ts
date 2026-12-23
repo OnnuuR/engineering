@@ -269,7 +269,7 @@ describe('Cıvata Ön Yükü', () => {
     expect(concept.data.formulas.map(({ id, depth }) => [id, depth])).toEqual([['kuvvetler', false], ['pay', false], ['ayrilma', true], ['moment', true]]);
     // Moment notundaki örnek: 0,2 × 20 kN × 12 mm = 48 N·m. Ayrılma notu: Φ küçükken sınır ön yükten biraz büyüktür.
     expect(squash(concept.data.formulas[3]!.note!)).toBe('T anahtarın momenti, d cıvatanın anma çapıdır. M12 cıvatada 20 kN için yaklaşık 48 N·m eder. 0,2 kaba bir değerdir; yağ ve kaplama onu değiştirir.');
-    expect(squash(concept.data.formulas[2]!.note!)).toBe('Basmanın sıfırlandığı dış yüktür. Φ küçükse ön yükten biraz büyüktür.');
+    expect(squash(concept.data.formulas[2]!.note!)).toBe('Basmanın (kitaplarda sıkma kuvveti) sıfırlandığı dış yüktür. Φ küçükse ön yükten biraz büyüktür.');
     expect([joint(at(0, 20, 9)).separation / 20 < 1.12, joint(at(0, 20, 1)).separation / 20]).toEqual([true, 2]);
   });
 

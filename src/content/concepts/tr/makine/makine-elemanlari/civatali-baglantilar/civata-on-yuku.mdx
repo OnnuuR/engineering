@@ -99,7 +99,7 @@ formulas:
   - id: ayrilma
     label: Parçaları ayıran dış yük
     latex: "P_\\text{ayr} = \\frac{F_\\text{ön}}{1 - \\Phi}"
-    note: "Basmanın sıfırlandığı dış yüktür. Φ küçükse ön yükten biraz büyüktür."
+    note: "Basmanın (kitaplarda sıkma kuvveti) sıfırlandığı dış yüktür. Φ küçükse ön yükten biraz büyüktür."
     depth: true
   # HAKEM: T ≈ 0,2·F_ön·d bağıntısı ve 0,2 değeri (yağsız çelik cıvata için kaba ortalama) bir makine elemanları kitabıyla doğrulanmalı.
   - id: moment
@@ -108,7 +108,7 @@ formulas:
     note: "T anahtarın momenti, d cıvatanın anma çapıdır. M12 cıvatada 20 kN için yaklaşık 48 N·m eder. 0,2 kaba bir değerdir; yağ ve kaplama onu değiştirir."
     depth: true
 
-# HAKEM: "ön yük" (öbür adı: ön gerilme kuvveti), "yük payı" (öbür adları: yük faktörü, kuvvet oranı) ve "kalıcı uzama sınırı" (öbür adı: deneme yükü) bir Türkçe makine elemanları kitabıyla karşılaştırılmalı.
+# HAKEM: "ön yük" (öbür adı: ön gerilme kuvveti), "parçalardaki basma" (öbür adı: sıkma kuvveti), "yük payı" (öbür adları: yük faktörü, kuvvet oranı) ve "kalıcı uzama sınırı" (öbür adı: deneme yükü) bir Türkçe makine elemanları kitabıyla karşılaştırılmalı.
 assumptions:
   - Cıvata ile parçalar doğrusal yaydır; rijitlikleri yükle değişmez
   - Dış yük cıvatanın eksenindedir; başın ve somunun oturduğu yüzeylerden biner
