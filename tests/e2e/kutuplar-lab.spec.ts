@@ -1,6 +1,5 @@
 import { expect, test, type Page } from './support/test';
 import { curveOf, computeLayout, dipOf, mapX, mapY, responseY, timeX, type Layout, type Pixel } from '@/components/sims/splane/geometry';
-import { LEGEND } from '@/components/sims/splane/renderer';
 import { readoutRows, summaryText } from '@/components/sims/splane/text';
 import { bareResponseAt, responseAt, type PoleZero } from '@/lib/physics/splane';
 import { splaneSim } from '@/lib/sim/splane.sim';
@@ -114,12 +113,12 @@ test('kilitli kapıda harita var, cevap yok; açılınca gösteri sonu durağan 
   expect(await canvas(page).getAttribute('aria-label')).not.toMatch(/aşağı|oturur/);
   const l = await layoutOf(page);
   const shown = at(-1, 3, 0.5);
-  const colorOf = async (name: string) =>
-    (await page.locator(`.legend .swatch--${name}`).evaluate((el) => getComputedStyle(el).backgroundColor)).match(/\d+/g)!.slice(0, 3).map(Number);
+  const token = async (name: string) =>
+    (await page.evaluate((id) => getComputedStyle(document.documentElement).getPropertyValue(id), name)).match(/[\da-f]{2}/gi)!.map((hex) => Number.parseInt(hex, 16));
   /** Modelin verdiği yerdeki pikselin bir renge uzaklığı: 3 × 3 px içindeki en yakını */
   const away = async (color: readonly number[], [x, y]: Pixel) =>
     Math.min(...(await readPixels(page, x - 1, y - 1, 3, 3)).map((p) => Math.hypot(p[0] - color[0]!, p[1] - color[1]!, p[2] - color[2]!)));
-  const [orange, blue, white, pink] = [await colorOf('pole'), await colorOf('zero'), await colorOf('curve'), await colorOf('final')];
+  const [orange, blue, white, pink] = [await token('--c-dynamic'), await token('--c-static'), await token('--text'), await token('--c-mark')];
   const ringAt = (zero: number): Pixel => [mapX(l, zero), mapY(l, 0) - 6];
   // Eğrinin üstünde üç yer: dibe inerken, tepede ve oturunca
   const onCurve = [0.12, 1.31, 5.5].map((t): Pixel => [timeX(l, t), responseY(l, responseAt(shown, t))]);
@@ -143,7 +142,19 @@ test('kilitli kapıda harita var, cevap yok; açılınca gösteri sonu durağan 
   const filled = (await readPixels(page, between[0], between[1], 1, 1))[0]!;
   expect(filled[2] - empty[2]).toBeGreaterThan(30);
   expect(filled[2]).toBeGreaterThan(filled[0] + 30);
-  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
+  // Rengin anlamını yalnızca lejant söyler: her satırın yazısı ile rengi aynı <li>'den okunur, eşleme elle yazılıdır.
+  const key = await page
+    .locator('.legend[data-sim-key] li')
+    .evaluateAll((items) => items.map((item) => ({ text: item.textContent ?? '', color: getComputedStyle(item.querySelector('.swatch')!).backgroundColor })));
+  const rgb = (color: readonly number[]) => `rgb(${color.join(', ')})`;
+  expect(key.map(({ text, color }) => [squash(text), color])).toEqual([
+    ['Kutuplar (×), zarf (kesikli) ve oturma süresi', rgb(orange)],
+    ['Sıfır (○) ve cevaba katkısı', rgb(blue)],
+    ['Basamak cevabı', rgb(white)],
+    // Aynı beyazın yarı saydamı
+    ['Aynı kutuplar, sıfır yok', expect.stringMatching(/[ ,]0\.5\)$/)],
+    ['Kararlı sistemin son değeri: 1', rgb(pink)],
+  ]);
   const still = await digestPixels(page, 0, 0, l.width, l.height);
   await page.waitForTimeout(400);
   expect(await digestPixels(page, 0, 0, l.width, l.height)).toBe(still);
