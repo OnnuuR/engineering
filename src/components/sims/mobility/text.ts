@@ -11,13 +11,13 @@ const MOTORS = ['kilitli', 'tek motor', 'iki motor'] as const;
 const actualOf = (q: SimQuantities): 0 | 1 | 2 => q.actual as 0 | 1 | 2;
 
 /** İz ve ölçüsü: çizginin uzunluğu cm, lekenin alanı cm² */
-export function traceText(q: SimQuantities): string {
+function traceText(q: SimQuantities): string {
   const shape = SHAPES[actualOf(q)];
   if (shape === 'çizgi') return `${shape}, ${text(q, 'traceLength')}`;
   return shape === 'leke' ? `${shape}, ${text(q, 'traceArea')}` : shape;
 }
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: 'links' | 'joints' | 'brought' | 'taken' | 'mobility' | 'trace';
   label: string;
   symbol: string;

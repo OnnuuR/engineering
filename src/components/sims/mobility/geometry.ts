@@ -7,7 +7,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  */
 export type Point = readonly [x: number, y: number];
 
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;
@@ -72,10 +72,8 @@ export function computeLayout(width: number, height: number): Layout {
   return { width, height, compact, font, linkage, scale, board: boardAt(x, (height - tall) / 2, pitch), motorRadius };
 }
 
-export type Project = (point: Point) => Point;
-
 /** Gezilen alanın ortası kutunun ortasındadır; gövde her durumda aynı yerdedir. */
-export function projectOf({ linkage: { x, y, w, h }, scale }: Layout): Project {
+export function projectOf({ linkage: { x, y, w, h }, scale }: Layout): (point: Point) => Point {
   const x0 = x + w / 2 - (scale * (EXTENT.left + EXTENT.right)) / 2;
   const y0 = y + h / 2 + (scale * (EXTENT.top + EXTENT.bottom)) / 2;
   return ([px, py]) => [x0 + scale * px, y0 - scale * py];
@@ -84,7 +82,7 @@ export function projectOf({ linkage: { x, y, w, h }, scale }: Layout): Project {
 /** Dört Çubuk sayfasındaki roller ve sonradan eklenenler (halkanın beşinci çubuğu, ara çubuk) */
 export type Role = 'input' | 'coupler' | 'output' | 'added' | 'ground';
 
-export interface Bar {
+interface Bar {
   role: Role;
   from: Point;
   to: Point;
@@ -106,7 +104,7 @@ export function movingBars({ ring, brace }: Pose): Bar[] {
  * Sayım satırı. Her hareketli çubuk üç boncuk getirir, her mafsal sıradaki ikisini siler. `rest`: silinmeyen boncuklar.
  * Mafsallar getirilenden çok alıyorsa son çizginin altında boncuk yoktur (`empty`).
  */
-export function tallyOf({ links, joints, brought, taken }: Pick<Count, 'links' | 'joints' | 'brought' | 'taken'>) {
+export function tallyOf({ links, joints, brought, taken }: Count) {
   return {
     groups: Array.from({ length: links - 1 }, (_, i) => [3 * i, 3 * i + 2] as const),
     beads: Array.from({ length: brought }, (_, i) => i),

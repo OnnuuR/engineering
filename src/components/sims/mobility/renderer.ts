@@ -20,7 +20,7 @@ export const LEGEND = [
   { swatch: 'motor', text: 'Motor' },
 ] as const;
 
-export interface SceneFrame {
+interface SceneFrame {
   pose: Pose;
   trace: Trace;
   count: Count;
