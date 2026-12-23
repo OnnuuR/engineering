@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { amplitudeRatio, decibels, phaseShift, straightLine, type LowPass } from '@/lib/physics/bode';
 import { amplitudeRatio as resonanceRatio, phaseAngle } from '@/lib/physics/resonance';
 import { bodeSim, frequencyAt, parseBodeParams, systemOf, type BodeParams } from '@/lib/sim/bode.sim';
+import type { SimParams } from '@/lib/sim/types';
 
 const degrees = (rad: number) => (rad * 180) / Math.PI;
 const system = (corner: number, stages: number): LowPass => ({ corner, stages });
@@ -167,7 +168,7 @@ describe('Bode simülasyonunun tanımı', () => {
 
   it('hesap yolu eksik parametreyi tamamlar, bozuk olanı reddeder', () => {
     expect(parseBodeParams({ logCorner: 0.6 })).toEqual({ logOmega: 1, logCorner: 0.6, walls: 'bir' });
-    for (const bad of [{ logOmega: '1' }, { logCorner: Number.NaN }, { walls: 'üç' }, { walls: 2 }]) expect(() => bodeSim.solve(bad)).toThrow(TypeError);
+    for (const bad of [{ logOmega: '1' }, { logCorner: Number.NaN }, { walls: 'üç' }, { walls: 2 }] as SimParams[]) expect(() => bodeSim.solve(bad)).toThrow(TypeError);
     expect(() => bodeSim.range('walls', {})).toThrow(/sayısal bir parametre değil/);
   });
 });
