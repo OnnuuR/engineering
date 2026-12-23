@@ -110,7 +110,7 @@ describe('Kutuplar ve Sıfırlar', () => {
       ["Kutbun düşey yeri ωd'dir: salınımın açısal frekansı.", denser],
       ['Kutup düz yukarı çıktıkça cevap daha sık salınır, ama zarfın daralma hızı değişmez.', denser],
       ['Şu anki periyot {period}.', live('period')],
-      ["Sıfırın düşey eksene yakınlığı 1/z'dir, şu an {inverse}; 0 ise sıfır yoktur.", closeness],
+      ["Sıfırın düşey eksene yakınlığı 1/z'dir, şu an {inverse}; 0 ise ○ yoktur.", closeness],
       ['Ne yaptığını haritada dene.', always],
       ["Pay s = z'de, payda s = σ ± jωd'de sıfır olur.", roots],
       ['ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ωd².', distance],

@@ -67,7 +67,7 @@ export const splaneSim: SimDefinition = {
       id: 'inverse',
       ...number('Sıfırın yakınlığı', '1/z', 's', 2),
       valueText: zeroText,
-      hint: tieUnits('Ortada (0) sıfır yoktur. Uçlarda ○ düşey eksene en yakındır: sol uçta −2, sağ uçta +2 rad/s.'),
+      hint: tieUnits('Ortada (0) ○ yoktur. Uçlarda ○ düşey eksene en yakındır: sol uçta −2, sağ uçta +2 rad/s.'),
     },
   ],
   quantities: {

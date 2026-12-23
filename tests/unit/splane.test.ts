@@ -199,7 +199,7 @@ describe('s düzlemi tanımı', () => {
     const [left, right] = [min, max].map((inverse) => zeroOf(at(-1, 3, inverse))!);
     expect(zeroOf(at(-1, 3, (min + max) / 2))).toBeNull();
     expect(splaneSim.params.find(({ id }) => id === 'inverse')!.hint!.replace(/\s/g, ' ')).toBe(
-      `Ortada (${(min + max) / 2}) sıfır yoktur. Uçlarda ○ düşey eksene en yakındır: sol uçta −${-left!}, sağ uçta +${right} rad/s.`,
+      `Ortada (${(min + max) / 2}) ○ yoktur. Uçlarda ○ düşey eksene en yakındır: sol uçta −${-left!}, sağ uçta +${right} rad/s.`,
     );
   });
 });
