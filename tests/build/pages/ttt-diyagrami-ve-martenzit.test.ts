@@ -37,6 +37,10 @@ const start = (t: number) => {
 };
 const X = (t: number, time: number) => (t < 220 ? 0 : 1 - 0.99 ** ((time / start(t)) ** 3));
 const M = (t: number) => (t >= 220 ? 0 : 1 - Math.exp(-0.011 * (220 - t)));
+/** Bekleme, başlama eğrisine değmeden biter (M_s'nin altında eğri yoktur). */
+const untouched = ({ temp, hold }: State) => temp < 220 || Number(hold) < start(temp);
+/** Dört süre de aynı martenziti verir. */
+const holdFree = (state: State) => new Set(HOLDS.map((hold) => solve({ ...state, hold }).martensite)).size === 1;
 
 type Challenge = (typeof config.challenges)[number];
 const [cut, wait] = config.challenges as [Challenge, Challenge];
@@ -93,9 +97,14 @@ describe('TTT Diyagramı ve Martenzit', () => {
     const cShape: Check = (q) => q.temp < 225 || (q.temp > 550 ? start(q.temp) > start(q.temp - 5) : q.temp === 550 || start(q.temp) > start(q.temp + 5));
     const incubates: Check = (q) => q.temp < 220 || (start(q.temp) >= 1 && near(q.start, start(q.temp), 1e-6 * q.start));
     const kinds: Check = (q) => (q.temp >= 220 || product(q) === 0) && (q.pearlite === 0 || q.temp >= 550) && (q.bainite === 0 || q.temp < 550);
-    const escapes: Check = (q) => q.temp >= 220 || product(q) === 0;
+    // 550 °C'nin altındaki banyoya burnun önünden inilir. M_s'nin altına inende, eğriye değmediyse (ve yalnızca o zaman) %1'i bile dönüşmemiştir.
+    const escapes: Check = (q, s) => q.temp >= 550 || q.final >= 220 || untouched(s) === (product(q) < 0.01);
     const below: Check = (q) => (q.final < 220 ? product(q) > 1 - 1e-9 || q.martensite > 0 : q.martensite === 0);
     const lowest: Check = (q) => near(q.martensite / 100, (1 - X(q.temp, q.time)) * M(q.final));
+    // M_s'ye varan östenit martenzit olur; burnun önünden geçip M_s'nin üstünde kalanda martenzit yoktur.
+    const hardens: Check = (q, s) => q.temp >= 550 || (q.final < 220 ? lowest(q, s) : q.martensite === 0);
+    // M_s'nin altındaki banyoda pay yalnızca son sıcaklıktan çıkar.
+    const coldHold: Check = (q, s) => q.temp >= 220 || (holdFree(s) && near(q.martensite / 100, M(q.final)));
     const onlyRest: Check = (q, s) => {
       const bath = solve({ ...s, quench: false });
       return near(product(q), product(bath)) && near(q.martensite + q.austenite, bath.martensite + bath.austenite, 1e-9);
@@ -131,20 +140,20 @@ describe('TTT Diyagramı ve Martenzit', () => {
       ['Dönüşüm en çabuk ikisinin arasında, burunda başlar.', cShape],
       ['Burnun üstünde perlit, burun ile yaklaşık 220 °C arasında beynit oluşur.', kinds],
       ['İkisi de karbonun yayılmasını bekler.', sabit],
-      ['Burnun önünden geçen parçada karbon yayılmaya vakit bulamaz.', escapes],
-      ['220 °C dolayının (M_s) altında kristal birden kayar ve karbonu içinde hapseder: martenzit.', below],
-      ['Çok serttir, ama gevrektir; bu yüzden sonra biraz ısıtılır, yani menevişlenir.', sabit],
-      ['Martenzitin payını süre değil, inilen en düşük sıcaklık belirler.', lowest],
+      ['Burnun önünden, eğriye değmeden 220 °C dolayının (M_s) altına inen parçada karbon yayılmaya vakit bulamaz.', escapes],
+      ['Kristal birden kayar ve karbonu içinde hapseder: martenzit.', below],
+      ['Çok serttir, ama gevrektir; bu yüzden sonra biraz ısıtılarak menevişlenir.', sabit],
+      ["M_s'nin altında beklemek martenziti artırmaz; payını inilen en düşük sıcaklık belirler.", coldHold],
       ['Yalnızca kalan östenit martenzite döner; oluşmuş perlit suda da perlit kalır.', onlyRest],
       ["Sertleştirilecek çelik bu yüzden önce 727 °C'nin üstüne ısıtılır.", sabit],
-      ['Suda bile dönüşmeyen östenite artık östenit denir.', retained],
-      ['Eğriler sabit sıcaklıkta bekletme ve %0,76 karbonlu çelik içindir.', sabit],
-      ['Sürekli soğumada dönüşüm daha geç ve daha soğukta başlar: onu CCT diyagramı gösterir, TTT kaba bir tahmin verir.', continuous],
+      ['Suda dönüşmeyen östenite artık östenit denir.', retained],
+      ['Eğriler sabit sıcaklık ve %0,76 karbonlu çelik içindir.', sabit],
+      ['Sürekli soğumada dönüşüm daha geç ve daha soğukta başlar: onu CCT diyagramı gösterir, TTT kaba bir tahmindir.', continuous],
       ["Wγ, M_s'ye dönüşmeden varan östenitin payı; T_son, inilen en düşük sıcaklıktır (°C).", lowest],
       ["Yalnızca M_s'nin altında geçerlidir.", below],
-      ['Formülde süre yoktur.', lowest],
-      ['Burnun önünden geçen östenit perlite dönüşemez; karbonu içinde hapseder ve martenzit olur: çok sert, ama gevrek.', escapes],
-      ["Ötektoid çelikte martenzit yaklaşık 220 °C'nin (M_s) altında oluşur; payını süre değil, kalan östenit ve inilen en düşük sıcaklık belirler.", (q, s) => below(q, s) && lowest(q, s)],
+      ['Formülde süre yoktur.', coldHold],
+      ["Burnun önünden geçip M_s'nin altına inen östenit karbonu hapseder ve martenzit olur: çok sert, ama gevrek.", hardens],
+      ["Ötektoid çelikte martenzit yaklaşık 220 °C'nin (M_s) altında oluşur; payını orada geçen süre değil, kalan östenit ve inilen en düşük sıcaklık belirler.", (q, s) => below(q, s) && coldHold(q, s) && lowest(q, s)],
       ['TTT eğrisi sabit sıcaklıkta bekletme içindir; sürekli soğumada dönüşüm daha geç ve daha soğukta başlar.', continuous],
       ['Burnun önünden geçmek ne demektir ve çeliği neden sertleştirir?', sabit],
       ['Kendi kelimelerinle yaz.', sabit],
@@ -179,6 +188,19 @@ describe('TTT Diyagramı ve Martenzit', () => {
       for (const [sentence, check] of table) if ((check.length > 0 || i === 0) && !check(q, state)) wrong.push(`${JSON.stringify(state)}: ${sentence}`);
     }
     expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
+  it('çekirdeğin koşulları gereklidir: burnun önünden geçip M_s\'nin üstünde kalan martenzit olmaz; M_s\'nin üstündeki bekleme payı değiştirir', () => {
+    // 220-545 °C'lik 66 banyo: hepsine burnun önünden inilir.
+    const passing = states.filter(({ temp }) => temp >= 220 && temp < 550);
+    const bath = passing.filter(({ quench }) => !quench);
+    const quenched = passing.filter((state) => state.quench && untouched(state));
+    expect([bath.length, quenched.length]).toEqual([264, 119]);
+    expect(bath.filter((state) => solve(state).martensite > 0)).toEqual([]);
+    expect(quenched.filter((state) => solve(state).martensite < 88)).toEqual([]);
+    // "Beynit olana dek beklet" ayarı ve ikinci görevde 350 °C'yi seçen öğrenci
+    expect([row({ temp: 300, hold: '1000', quench: false }, 'bainite'), row({ temp: 350, hold: '100', quench: true }, 'bainite')]).toEqual(['%100,0', '%76,7']);
+    expect(HOLDS.map((hold) => row({ temp: 630, hold, quench: true }, 'martensite'))).toEqual(['%88,9', '%49,5', '%0,0', '%0,0']);
   });
 
   it('görevler: çözümler, tabloyla aynı koşul; açılış, gösteri sonu, tek dokunuş ve hazır ayarlar tamamlamaz', () => {
@@ -251,10 +273,12 @@ describe('TTT Diyagramı ve Martenzit', () => {
   it('tekrar kartları tam metniyle; söyledikleri modelden', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['TTT diyagramındaki başlama eğrisi neden C biçimindedir?', "727 °C'ye yakınken itici güç azdır, soğukta atomlar yavaştır. Dönüşüm en çabuk ikisinin arasında, burunda başlar."],
-      ['Martenzitin payını ne belirler?', "M_s'ye dönüşmeden varan östenit ve inilen en düşük sıcaklık. Bekleme süresi belirlemez."],
+      ['Martenzitin payını ne belirler?', "M_s'ye dönüşmeden varan östenit ve inilen en düşük sıcaklık. M_s'nin altında beklemek payı değiştirmez."],
       ['Yarısı perlite dönmüş östenit suya atılınca ne olur?', 'Perlit perlit kalır. Kalan östenitin çoğu martenzite döner, biraz artık östenit de kalır.'],
     ]);
     expect([start(720) > start(550), start(250) > start(550), M(20) > 0.5, M(20) < 1]).toEqual([true, true, true, true]);
+    const cold = states.filter(({ temp }) => temp < 220);
+    expect([cold.length, cold.filter((state) => !holdFree(state))]).toEqual([40 * 4 * 2, []]);
     const half = { temp: 630, hold: '10' };
     expect(solve({ ...half, quench: true }).pearlite).toBe(solve({ ...half, quench: false }).pearlite);
   });
@@ -349,7 +373,8 @@ describe('TTT Diyagramı ve Martenzit', () => {
     expect(squash(card('kesintili').description)).toContain("M_s'nin hemen üstündeki bir banyoda, içi ile yüzeyi aynı sıcaklığa gelene dek bekletilir; beynit başlamadan çıkarılıp soğutulur.");
     expect(start(250) / 60).toBeGreaterThan(13);
     expect(row({ temp: 250, hold: '100', quench: true }, 'martensite')).toBe('%88,9');
-    // "Sürekli soğumada paylar bu diyagramdan okunmaz" uyarısı kılıç kartında durur.
+    // Sürekli soğuyan parçanın yapısı bu diyagramdan okunmaz: kılıç ve kalın mil kartları bunu söyler.
     expect(squash(card('kilic').description)).toContain('Soğuma süreklidir: paylar bu diyagramdan okunmaz.');
+    expect(squash(card('kalin').description)).toBe('Suya atılan kalın milin yüzeyi martenzit, içi perlit olabilir. Hangi soğumada hangi yapının çıkacağını sürekli soğuma (CCT) diyagramı, içinin ne kadar geç soğuduğunu ise ısı iletimi söyler.');
   });
 });

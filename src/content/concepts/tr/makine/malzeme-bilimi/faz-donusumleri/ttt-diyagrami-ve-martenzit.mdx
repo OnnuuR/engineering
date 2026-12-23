@@ -169,8 +169,8 @@ applications:
     verdict: partial
     see: me.heat-transfer.transient-conduction.lumped-capacitance
     description: >-
-      Suya atılan kalın milin yüzeyi martenzit, içi perlit olabilir. Yapıyı bu diyagram, içinin ne kadar geç
-      soğuduğunu ise ısı iletimi söyler.
+      Suya atılan kalın milin yüzeyi martenzit, içi perlit olabilir. Hangi soğumada hangi yapının çıkacağını sürekli
+      soğuma (CCT) diyagramı, içinin ne kadar geç soğuduğunu ise ısı iletimi söyler.
   - id: tel
     title: Büküldükçe sertleşen tel
     verdict: misattributed
@@ -231,8 +231,8 @@ version: 1
 
 **Başlama eğrisi** C biçimindedir, sola bakan bir yüz gibidir. 727 °C'ye yakınken dönüşümün **itici gücü** azdır; soğukta güç çoktur, ama atomlar yavaştır. Dönüşüm en çabuk ikisinin arasında, **burunda** başlar. Burnun üstünde **perlit**, burun ile yaklaşık 220 °C arasında **beynit** oluşur. İkisi de karbonun yayılmasını bekler.
 
-Burnun önünden geçen parçada karbon yayılmaya vakit bulamaz. 220 °C dolayının (**M_s**) altında kristal birden kayar ve karbonu içinde hapseder: **martenzit**. Çok serttir, ama gevrektir; bu yüzden sonra biraz ısıtılır, yani **menevişlenir**.
+Burnun önünden, eğriye değmeden 220 °C dolayının (**M_s**) altına inen parçada karbon yayılmaya vakit bulamaz. Kristal birden kayar ve karbonu içinde hapseder: **martenzit**. Çok serttir, ama gevrektir; bu yüzden sonra biraz ısıtılarak **menevişlenir**.
 
-Martenzitin payını süre değil, inilen en düşük sıcaklık belirler. Yalnızca **kalan** östenit martenzite döner; oluşmuş perlit suda da perlit kalır. Sertleştirilecek çelik bu yüzden önce 727 °C'nin üstüne ısıtılır. Suda bile dönüşmeyen östenite **artık östenit** denir.
+M_s'nin altında beklemek martenziti artırmaz; payını inilen en düşük sıcaklık belirler. Yalnızca **kalan** östenit martenzite döner; oluşmuş perlit suda da perlit kalır. Sertleştirilecek çelik bu yüzden önce 727 °C'nin üstüne ısıtılır. Suda dönüşmeyen östenite **artık östenit** denir.
 
-Eğriler **sabit sıcaklıkta** bekletme ve %0,76 karbonlu çelik içindir. Sürekli soğumada dönüşüm daha geç ve daha soğukta başlar: onu **CCT** diyagramı gösterir, TTT kaba bir tahmin verir.
+Eğriler **sabit sıcaklık** ve %0,76 karbonlu çelik içindir. Sürekli soğumada dönüşüm daha geç ve daha soğukta başlar: onu **CCT** diyagramı gösterir, TTT kaba bir tahmindir.

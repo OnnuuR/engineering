@@ -1,10 +1,10 @@
 sticky:
   - id: s1
     kind: mechanism
-    text: "Burnun önünden geçen östenit perlite dönüşemez; karbonu içinde hapseder ve martenzit olur: çok sert, ama gevrek."
+    text: "Burnun önünden geçip M_s'nin altına inen östenit karbonu hapseder ve martenzit olur: çok sert, ama gevrek."
   - id: s2
     kind: magnitude
-    text: "Ötektoid çelikte martenzit yaklaşık 220 °C'nin (M_s) altında oluşur; payını süre değil, kalan östenit ve inilen en düşük sıcaklık belirler."
+    text: "Ötektoid çelikte martenzit yaklaşık 220 °C'nin (M_s) altında oluşur; payını orada geçen süre değil, kalan östenit ve inilen en düşük sıcaklık belirler."
   - id: s3
     kind: limit
     text: "TTT eğrisi sabit sıcaklıkta bekletme içindir; sürekli soğumada dönüşüm daha geç ve daha soğukta başlar."
@@ -14,7 +14,7 @@ flashcards:
     back: "727 °C'ye yakınken itici güç azdır, soğukta atomlar yavaştır. Dönüşüm en çabuk ikisinin arasında, burunda başlar."
   - id: f2
     front: Martenzitin payını ne belirler?
-    back: "M_s'ye dönüşmeden varan östenit ve inilen en düşük sıcaklık. Bekleme süresi belirlemez."
+    back: "M_s'ye dönüşmeden varan östenit ve inilen en düşük sıcaklık. M_s'nin altında beklemek payı değiştirmez."
   - id: f3
     front: Yarısı perlite dönmüş östenit suya atılınca ne olur?
     back: "Perlit perlit kalır. Kalan östenitin çoğu martenzite döner, biraz artık östenit de kalır."
