@@ -10,6 +10,9 @@ export default defineConfig({
     },
   },
   test: {
+    // Görünüm testleri bütün durum ızgarasını tarar: boş makinede bir saniye süren test, yüklü makinede
+    // varsayılan 5 saniyeyi aşıyordu. Takılan test yine yakalanır.
+    testTimeout: 30_000,
     environment: 'node',
     include: ['tests/unit/**/*.test.ts'],
   },
