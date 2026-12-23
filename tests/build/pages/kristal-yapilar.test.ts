@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readoutRows, sequenceText } from '@/components/sims/crystal/text';
-import { closePlanes, layerGap, neighbours, openShare, openingsIn, packing, type Structure } from '@/lib/physics/crystal';
+import { ballsIn, closePlanes, layerGap, letterAt, neighbours, openShare, openingsIn, packing, type Structure } from '@/lib/physics/crystal';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { crystalSim, parseCrystalParams, type CrystalParams } from '@/lib/sim/crystal.sim';
 import { formatById } from '@/lib/sim/display';
@@ -34,6 +34,22 @@ const row = (p: CrystalParams, id: string) => squash(readoutRows(p, sim.solve({ 
 /** Elle hesaplanan doluluk oranları: HMK 2 atom, a = 4R/√3; YMK 4 atom, a = 2√2R */
 const BCC = (2 * BALL) / (4 / ROOT3) ** 3;
 const FCC = (4 * BALL) / (2 * Math.SQRT2) ** 3;
+
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+/**
+ * Dikten `tilt` derece `azimuth` yönüne eğilen ışık yığından geçiyor mu: her kat, yüksekliği çarpı tan(eğim) kadar kayar;
+ * ışına 1R'den yakın bilye onu keser.
+ */
+function lit(structure: Structure, layers: number, tilt: number, azimuth: number): boolean {
+  const [u, v] = [Math.sin(radians(tilt)) * Math.cos(radians(azimuth)), Math.sin(radians(tilt)) * Math.sin(radians(azimuth))];
+  const discs = Array.from({ length: layers }, (_, k) => {
+    const [x0, y0] = [u, v].map((lean) => (k * layerGap(structure) * lean) / Math.cos(radians(tilt))) as [number, number];
+    return ballsIn(structure, letterAt(structure, k), { left: x0 - 0.5, right: x0 + 4, top: y0 - 0.5, bottom: y0 + 2.9 }).map(([x, y]) => [x - x0, y - y0] as const);
+  }).flat();
+  for (let x = 0; x < 3.5; x += 0.03)
+    for (let y = 0; y < 2.4; y += 0.03) if (!discs.some(([p, q]) => (x - p) ** 2 + (y - q) ** 2 - ((x - p) * u + (y - q) * v) ** 2 < 1)) return true;
+  return false;
+}
 
 type Challenge = (typeof config.challenges)[number];
 const [dark, loose] = config.challenges as [Challenge, Challenge];
@@ -125,7 +141,7 @@ describe('Kristal Yapılar', () => {
       ['Bu yüzden alüminyum ve bakır kolay bükülür, magnezyum oda sıcaklığında çabuk çatlar.', sabit],
       ['Adlar birim hücreden gelir: tekrarlanınca bütün kristali kuran küçük kutu.', sabit],
       ['HMK küpünün ortasında, YMK küpünün yüzlerinde de atom vardır.', sabit],
-      ['Çizim bir bilye modelidir; kararma yalnızca katlara dik bakışta olur.', sabit],
+      ['Çizim bir bilye modelidir; ışık yalnızca katlara dik tutulur.', (p) => lit(p.structure, p.layers, 0, 0) === (row(p, 'open') !== '%0,0')],
       ['n hücreye düşen atom, R atom yarıçapı, V hücrenin hacmi.', sabit],
       ['Atomlar eş ve sert bilyedir.', sabit],
       ['HMK: 8 komşu, doluluk oranı 0,68.', (p) => loosePacked(p) && neighbours('hmk').length === 8],
@@ -308,10 +324,28 @@ describe('Kristal Yapılar', () => {
     // Modelin oranı 1,633: magnezyum yüzde birin içindedir (hazır ayar geçerlilik koşulunu sağlar), çinko yüzde ondan çok sapar.
     const off = (ratio: number) => Math.abs(ratio / layerGap('sph') - 1);
     expect([off(1.62) < 0.01, off(1.86) > 0.1]).toEqual([true, true]);
-    // Çinkoda öbür kattaki komşular (kenar a = 1): √(1/3 + (1,86/2)²) > 1; bilye sıraları boyunca bakışta açıklık 0,06R'dir.
+    // Çinkoda öbür kattaki komşular (kenar a = 1): √(1/3 + (1,86/2)²) > 1.
     expect(Math.hypot(1 / ROOT3, 1.86 / 2)).toBeGreaterThan(1.05);
-    const channel = (ROOT3 * ROOT3 * 2) / (4 * ((ROOT3 * layerGap('ymk')) / 2)) - 1;
-    expect(channel > 0 && channel < 0.1).toBe(true);
-    expect(squash(breaks[2]!.why)).toContain("YMK yığınından da çok ince ışık noktaları geçer");
+  });
+
+  it('"Nerede bozulur?": eğik bakışta SPH de kararır, YMK\'den yalnızca bilye sıraları boyunca ışık geçer', () => {
+    const around = Array.from({ length: 24 }, (_, i) => 15 * i);
+    /** Altı katlı SPH'yi hangi yana eğilirse eğilsin karartan en küçük tam derece */
+    const limit = [1, 2, 3, 4, 5, 6, 7, 8].find((tilt) => !around.some((azimuth) => lit('sph', 6, tilt, azimuth)));
+    const leans = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+    const through = leans.flatMap((tilt) => around.filter((azimuth) => lit('ymk', 6, tilt, azimuth)));
+    expect(through.length).toBeLessThan(0.05 * leans.length * around.length);
+    // Bilye sırası: bir bilyeden üsttekine giden doğru. YMK'de düz sürer, SPH'de kırılır.
+    const along = (structure: Structure) =>
+      neighbours(structure).filter(([, , z]) => z > 0.1).map(([x, y, z]) => lit(structure, 6, (Math.atan2(Math.hypot(x, y), z) * 180) / Math.PI, (Math.atan2(y, x) * 180) / Math.PI));
+    expect([along('ymk'), along('sph')]).toEqual([[true, true, true], [false, false, false]]);
+    // "Çok ince": üç sıranın arasına yarıçapı 0,06R olan bir ışın sığar (masadaki noktaya 0,15R).
+    expect((ROOT3 * ROOT3 * 2) / (4 * ((ROOT3 * layerGap('ymk')) / 2)) - 1).toBeCloseTo(0.06, 2);
+    const { condition, why } = concept.data.breaks[2]!;
+    expect([condition, squash(why)]).toEqual([
+      'Katlara dik bakılmazsa',
+      `Işık noktaları katlara dik bakışa bağlıdır: altı katlı SPH yığını ${limit}° eğilince kararır. Aynı yükseklikteki YMK hemen her yönden karanlıktır; ` +
+        'yalnızca bilye sıraları boyunca bakınca çok ince ışık noktaları geçirir.',
+    ]);
   });
 });

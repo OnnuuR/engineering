@@ -32,7 +32,8 @@ Kat sayısı 1-6, üç yapı, birim hücre anahtarı: 36 durum. Model hepsinde g
 
 ## Bilinen sınırlar
 
-- Kararma yalnızca katlara dik bakışta olur: YMK yığını da bilye sıraları boyunca bakılınca ışık geçirir (açıklığın iç yarıçapı 0,06R). Yandan görünüşte bu aralıklar bir pikselden küçüktür.
+- Işık yalnızca katlara dik tutulur; eğik bakış çizilmez. Yığın eğilince her kat, yüksekliği çarpı tan(eğim) kadar yana kayar. Işık noktaları bu yüzden dik bakışa bağlıdır: altı katlı SPH 4° eğilince hangi yana eğilirse eğilsin kararır (3°'de henüz kararmaz, iki katlı yığın 4°'de de geçirir).
+- YMK'nin karanlığı ise dik bakışa bağlı değildir: altı katlı yığın hemen her yönden karanlıktır. Yalnızca bilye sıraları boyunca, dikten 35,3° eğik bakınca alanının %1,7'si açılır (açıklığın iç yarıçapı 0,06R). HMK de hacim köşegeni boyunca, dikten 54,7° eğik bakınca %3,0 geçirir. Yandan görünüşte bu aralıklar bir pikselden küçüktür.
 - SPH'de yükseklik/kenar oranı ideal alınır (1,633). Magnezyum buna yakındır, çinko (1,86) değildir.
 - Kayma çizilmez: çizgiler yalnızca kaymanın olabileceği katları gösterir. HMK'nin kayma düzlemleri, ikizlenme ve titanyum gibi SPH metallerin başka düzlemlerde kayması modelde yoktur.
 - Atom yarıçapı yapıya göre değişmez. Demirin 912 °C'deki dönüşümünde yarıçap büyür; quiz açıklaması bunu söyler, sayısını derleme testi ölçülen yarıçaplardan bulur.

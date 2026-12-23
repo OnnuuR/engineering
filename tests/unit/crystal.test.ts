@@ -107,14 +107,25 @@ describe('kristal yığını: geometri', () => {
 });
 
 describe('kristal yığını: ışık', () => {
-  /** Hiçbir bilyenin örtmediği alanın payı, iki hücrelik pencerede nokta sayarak */
-  function sampled(structure: Structure, layers: number): number {
-    const [w, h] = structure === 'hmk' ? [4 / ROOT3, 4 / ROOT3] : [2 * ROOT3, 2];
-    // Yalnızca pencereye değen bilyeler sayılır.
-    const discs = [...new Set(letters(structure, layers))].flatMap((letter) => sites(structure, letter)).filter(([x, y]) => x > -1 && x < w + 1 && y > -1 && y < h + 1);
-    const n = 300;
+  /**
+   * Hiçbir bilyenin örtmediği alanın payı, iki hücrelik pencerede nokta sayarak. Işık dikten `tilt` derece `azimuth` yönüne
+   * eğilirse her kat, yüksekliği çarpı tan(eğim) kadar kayar; ışına 1R'den yakın bilye onu keser.
+   */
+  function sampled(structure: Structure, layers: number, tilt = 0, azimuth = 0, n = 300): number {
+    const [w, h, gap] = structure === 'hmk' ? [4 / ROOT3, 4 / ROOT3, 2 / ROOT3] : [2 * ROOT3, 2, Math.sqrt(8 / 3)];
+    const [lean, side] = [(tilt * Math.PI) / 180, (azimuth * Math.PI) / 180];
+    const [u, v, reach] = [Math.sin(lean) * Math.cos(side), Math.sin(lean) * Math.sin(side), 1 / Math.cos(lean)];
+    // Yalnızca pencereye değen bilyeler sayılır; üst üste binen izler birdir.
+    const discs = letters(structure, layers)
+      .flatMap((letter, k) => sites(structure, letter, 8).map(([x, y]): Plane => [x - k * gap * u * reach, y - k * gap * v * reach]))
+      .filter(([x, y]) => x > -reach && x < w + reach && y > -reach && y < h + reach);
+    const distinct = [...new Map(discs.map((disc) => [disc.map((c) => c.toFixed(6)).join(), disc])).values()];
     let open = 0;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!discs.some(([x, y]) => (x - ((i + 0.5) / n) * w) ** 2 + (y - ((j + 0.5) / n) * h) ** 2 < 1)) open++;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const [px, py] = [((i + 0.5) / n) * w, ((j + 0.5) / n) * h];
+        if (!distinct.some(([x, y]) => (x - px) ** 2 + (y - py) ** 2 - ((x - px) * u + (y - py) * v) ** 2 < 1)) open++;
+      }
     return open / n ** 2;
   }
 
@@ -125,6 +136,26 @@ describe('kristal yığını: ışık', () => {
     expect(shown('hmk')).toEqual([41.1, 3.8, 3.8, 3.8, 3.8, 3.8]);
     for (const structure of STRUCTURES) for (const n of [1, 2, 3]) expect(openShare(structure, n), `${structure} ${n}`).toBeCloseTo(sampled(structure, n), 2.7);
     expect(sampled('ymk', 3)).toBe(0);
+  });
+
+  it('eğik bakış: altı katlı SPH hangi yana olursa olsun 4° eğilince kararır; YMK hemen her yönden karanlıktır, yalnızca bilye sıraları boyunca %1,7 açılır', () => {
+    const around = Array.from({ length: 24 }, (_, i) => 15 * i);
+    const dark = (tilt: number) => around.every((azimuth) => sampled('sph', 6, tilt, azimuth, 90) === 0);
+    expect([1, 2, 3, 4, 5, 6].map(dark)).toEqual([false, false, false, true, true, true]);
+    // İki kat ince kalır: aynı eğimde ışık hâlâ geçer.
+    for (const azimuth of around) expect(sampled('sph', 2, 4, azimuth, 60), `${azimuth}`).toBeGreaterThan(0.01);
+    const leans = [2, 5, 10, 15, 20, 25, 30, 40, 45, 50];
+    const lit = leans.flatMap((tilt) => around.filter((azimuth) => sampled('ymk', 6, tilt, azimuth, 60) > 0).map((azimuth) => `${tilt} ${azimuth}`));
+    expect(lit.length, lit.join('; ')).toBeLessThan(0.03 * leans.length * around.length);
+    // Bir bilyeden üsttekine giden doğru: YMK'de altı katın bilyelerinden geçer, SPH'de üçüncü katta kırılır. HMK'nin bilye sırası küpün hacim köşegenidir.
+    const [row, diagonal] = [Math.atan(1 / Math.SQRT2), Math.atan(Math.SQRT2)].map((angle) => (angle * 180) / Math.PI) as [number, number];
+    expect([row, diagonal].map((angle) => angle.toFixed(1))).toEqual(['35.3', '54.7']);
+    // Sıra boyunca bakınca izler bir örgüdür; payın kapalı biçimi daire örtüşmelerinden gelir.
+    const [fcc, bcc] = [1 - (Math.PI / 3 + ROOT3) / (2 * Math.SQRT2), 1 - (Math.PI - 6 * Math.asin(1 / 3) + (4 * Math.SQRT2) / 3) / ((16 * ROOT3) / 9)];
+    expect([fcc, bcc].map((share) => (100 * share).toFixed(1))).toEqual(['1.7', '3.0']);
+    for (const azimuth of [60, 180, 300]) expect(sampled('ymk', 6, row, azimuth), `${azimuth}`).toBeCloseTo(fcc, 3);
+    expect([60, 180, 300].map((azimuth) => sampled('sph', 6, row, azimuth))).toEqual([0, 0, 0]);
+    expect(sampled('hmk', 6, diagonal, 45)).toBeCloseTo(bcc, 2.7);
   });
 
   it('açık yolların merkezleri gerçekten açıktır ve hepsi bulunur; YMK\'de üçüncü katla yol kalmaz', () => {
