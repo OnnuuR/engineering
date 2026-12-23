@@ -33,7 +33,7 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      Bir karpuz akan suda soğuyor; Bi = 8. Suyu hızlandırıp h'yi iki katına çıkarırsan göbeğin soğuma süresi ne olur?
+      Bir karpuz durgun suda soğuyor; Bi = 8. Suyu karıştırıp h'yi iki katına çıkarırsan göbeğin soğuma süresi ne olur?
     options:
       - { id: a, label: "Yarıya iner" }
       - { id: b, label: "Hiç değişmez" }

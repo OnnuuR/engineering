@@ -241,7 +241,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     expect(q1.correct).toBe(fan < alloy - 0.1 ? 'b' : alloy < fan - 0.1 ? 'a' : 'c');
     expect(q1.why).toBe(`Film direnci içeridekinin ${1 / 0.001} katıdır. Fan h'yi büyütür, süre neredeyse aynı oranda kısalır. Alaşım zaten küçük olan direnci küçültür.`);
     // q2: Bi = 8 iken h iki katına çıkıyor.
-    expect(q2.ask).toBe("Bir karpuz akan suda soğuyor; Bi = 8. Suyu hızlandırıp h'yi iki katına çıkarırsan göbeğin soğuma süresi ne olur?");
+    expect(q2.ask).toBe("Bir karpuz durgun suda soğuyor; Bi = 8. Suyu karıştırıp h'yi iki katına çıkarırsan göbeğin soğuma süresi ne olur?");
     const left = twiceH(8);
     expect(q2.right).toBe(left < 0.6 ? 'Yarıya iner' : left > 0.995 ? 'Hiç değişmez' : 'Az kısalır');
     expect(q2.why).toContain(`yalnızca %${Math.round(100 * (1 - left))} kadar kısalır`);
