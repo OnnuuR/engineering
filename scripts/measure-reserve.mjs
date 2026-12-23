@@ -112,11 +112,15 @@ async function assertFonts(browser) {
 }
 
 
-/** Adaların ilk ziyaretteki (kapı kilitli) yüksekliği [px]. */
-async function measure(browser, url, width, family) {
+/**
+ * Adaların ilk ziyaretteki (kapı kilitli) yükseklikleri [px], `widths` içindeki her genişlikte. Sayfa bir kez
+ * yüklenir, sonra pencere yeniden boyutlandırılır: her genişlikte baştan yüklemek sayfa başına 168 yükleme ve
+ * iki dakika tutuyordu. Yerleşim yalnızca o anki genişliğe bağlıdır (CSS ve boyut gözlemcileri), geldiği yola değil.
+ */
+async function measure(browser, url, widths, family) {
   // Boş depolama: kapı ilk ziyaretteki gibi kilitlidir. Servis çalışanı ölçümü etkilemez, yalnızca yavaşlatır.
   const context = await browser.newContext({
-    viewport: { width, height: 800 },
+    viewport: { width: widths[0], height: 800 },
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
   });
@@ -129,24 +133,33 @@ async function measure(browser, url, width, family) {
     // Simülasyonsuz sayfada laboratuvarın yerinde sınıflandırma durur (`data-case`, ClassifyLab.svelte).
     await page.locator('.lab :is([data-sim-stage], [data-case])').waitFor({ state: 'attached' });
     await page.locator('.quiz').waitFor({ state: 'visible' });
-    return await page.evaluate(async () => {
-      const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const read = () =>
-        ['.lab', '.quiz'].map((selector) => document.querySelector(selector)?.getBoundingClientRect().height ?? 0);
-      await document.fonts.ready;
-      // Çizim kendi yüksekliğini ilk yerleşimden sonra belirler: iki kare arayla aynı okunana dek beklenir.
-      let [lab, quiz] = [0, 0];
-      for (let attempt = 0; attempt < 30; attempt++) {
-        await frames();
-        const [nextLab, nextQuiz] = read();
-        if (nextLab > 0 && nextQuiz > 0 && nextLab === lab && nextQuiz === quiz) return { lab, quiz };
-        [lab, quiz] = [nextLab, nextQuiz];
-      }
-      return null;
-    });
+    const heights = [];
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
+      heights.push(await page.evaluate(settledHeights, width));
+    }
+    return heights;
   } finally {
     await context.close();
   }
+}
+
+/** Tarayıcıda koşar: pencere `width` genişliğine gelip yükseklikler art arda üç okumada aynı kalınca döner. */
+async function settledHeights(width) {
+  const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const read = () => ['.lab', '.quiz'].map((selector) => document.querySelector(selector)?.getBoundingClientRect().height ?? 0);
+  await document.fonts.ready;
+  // Çizim kendi yüksekliğini yerleşimden sonra belirler: iki kare arayla aynı okunana dek beklenir.
+  let [lab, quiz] = [0, 0];
+  let same = 0;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    await frames();
+    const [nextLab, nextQuiz] = read();
+    same = window.innerWidth === width && nextLab > 0 && nextQuiz > 0 && nextLab === lab && nextQuiz === quiz ? same + 1 : 0;
+    if (same === 2) return { lab, quiz };
+    [lab, quiz] = [nextLab, nextQuiz];
+  }
+  return null;
 }
 
 /** `jobs` içindeki işleri en çok `WORKERS` tanesi aynı anda çalışacak biçimde yürütür; sonuçlar sırayı korur. */
@@ -169,22 +182,15 @@ async function inParallel(jobs) {
  * @returns {Promise<Map<string, {lab: number, quiz: number}>>} "kimlik|genişlik|yazı tipi" -> yükseklikler
  */
 async function measureAll(browser, origin, pages) {
-  const keys = [];
-  const jobs = [];
-  for (const [id, path] of pages) {
-    for (const width of SWEEP) {
-      for (const [name, family] of Object.entries(FONTS)) {
-        keys.push(`${id}|${width}|${name}`);
-        jobs.push(async () => {
-          const heights = await measure(browser, origin + path, width, family);
-          if (!heights) throw new MeasureError(`${id}, ${width} px, ${family}: adaların yüksekliği durulmadı; dosya yazılmadı.`);
-          return heights;
-        });
-      }
-    }
-  }
-  const results = await inParallel(jobs);
-  return new Map(keys.map((key, index) => [key, results[index]]));
+  const jobs = pages.flatMap(([id, path]) =>
+    Object.entries(FONTS).map(([name, family]) => async () => {
+      const heights = await measure(browser, origin + path, SWEEP, family);
+      const unsettled = heights.findIndex((height) => !height);
+      if (unsettled >= 0) throw new MeasureError(`${id}, ${SWEEP[unsettled]} px, ${family}: adaların yüksekliği durulmadı; dosya yazılmadı.`);
+      return heights.map((height, index) => [`${id}|${SWEEP[index]}|${name}`, height]);
+    }),
+  );
+  return new Map((await inParallel(jobs)).flat());
 }
 
 const reserveOf = (narrow, wide) => Math.floor((((narrow + wide) / 2) * SHRINK) / REM);
