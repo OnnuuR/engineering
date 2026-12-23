@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { amplitudeRatio, decibels, phaseShift, straightLine, type LowPass } from '@/lib/physics/bode';
 import { amplitudeRatio as resonanceRatio, phaseAngle } from '@/lib/physics/resonance';
+import { bodeSim, frequencyAt, parseBodeParams, systemOf, type BodeParams } from '@/lib/sim/bode.sim';
 
 const degrees = (rad: number) => (rad * 180) / Math.PI;
 const system = (corner: number, stages: number): LowPass => ({ corner, stages });
@@ -113,5 +114,60 @@ describe('birinci mertebe sistemin frekans cevabı', () => {
       expect(() => amplitudeRatio(omega, system(corner, stages))).toThrow(RangeError);
       expect(() => phaseShift(omega, system(corner, stages))).toThrow(RangeError);
     }
+  });
+});
+
+describe('Bode simülasyonunun tanımı', () => {
+  const steps = (id: 'logOmega' | 'logCorner') => {
+    const { min, max, step } = bodeSim.range(id, {});
+    return Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => Math.round(10 * (min + i * step)) / 10);
+  };
+  const valueText = (id: string, value: number) => {
+    const param = bodeSim.params.find((entry) => entry.id === id);
+    return param?.kind === 'number' ? param.valueText?.(value).replace('\u202f', ' ') : undefined;
+  };
+
+  it('kaydırıcı dekat başına on eşit adımdır; durduğu yerlerde frekans iki anlamlı basamaklı yuvarlak sayıdır', () => {
+    const decade = [1, 1.3, 1.6, 2, 2.5, 3.2, 4, 5, 6.3, 7.9];
+    expect(steps('logCorner').map(frequencyAt)).toEqual([...decade, 10]);
+    expect(steps('logOmega').map(frequencyAt)).toEqual([0.1, 0.13, 0.16, 0.2, 0.25, 0.32, 0.4, 0.5, 0.63, 0.79, ...decade, ...decade.map((value) => 10 * value), 100]);
+    // Yuvarlama eğride göz ucuyla görülmeyecek kadardır: 0,014 dekat.
+    for (const exponent of steps('logOmega')) expect(Math.abs(Math.log10(frequencyAt(exponent)) - exponent)).toBeLessThan(0.015);
+    // Arası yalnızca gösteride: 10ˣ
+    expect(frequencyAt(1.25)).toBeCloseTo(17.783, 3);
+    expect(frequencyAt(0.999)).toBeCloseTo(9.977, 3);
+    expect([valueText('logOmega', 1), valueText('logOmega', -0.9), valueText('logCorner', 0.1), valueText('logOmega', 2)]).toEqual(['10 rad/s', '0,13 rad/s', '1,3 rad/s', '100 rad/s']);
+    // İki komşu adım hiçbir yerde aynı yazıyı göstermez.
+    expect(new Set(steps('logOmega').map((exponent) => valueText('logOmega', exponent))).size).toBe(31);
+  });
+
+  it('682 durumun hepsinde çözüm sonludur; τ köşenin tersi, iniş dB değerinin eksisidir', () => {
+    const states: BodeParams[] = steps('logOmega').flatMap((logOmega) => steps('logCorner').flatMap((logCorner) => (['bir', 'iki'] as const).map((walls) => ({ logOmega, logCorner, walls }))));
+    expect(states).toHaveLength(682);
+    const wrong = states.filter((state) => {
+      const q = bodeSim.solve({ ...state }) as Record<string, number>;
+      const x = q.omega! / q.corner!;
+      const ratio = 1 / Math.sqrt(1 + x * x) ** (state.walls === 'iki' ? 2 : 1);
+      return !(
+        Object.values(q).every(Number.isFinite) && Math.abs(q.tau! * q.corner! - 1) < 1e-12 && q.drop === -q.db! && q.relative === x &&
+        Math.abs(q.ratio! / ratio - 1) < 1e-12 && Math.abs(10 ** (q.db! / 20) / ratio - 1) < 1e-12 && q.phase! < 0 && q.drop! > 0 && q.drop! < 80.01
+      );
+    });
+    expect(wrong).toEqual([]);
+    expect(systemOf({ logOmega: 1, logCorner: 0.6, walls: 'iki' })).toEqual({ corner: 4, stages: 2 });
+  });
+
+  it('etkileşim değeri aralığa ve adıma oturur; gösterinin oynattığı frekans ara adımda durabilir', () => {
+    expect(bodeSim.normalize({})).toEqual({ logOmega: 1, logCorner: 0, walls: 'bir' });
+    expect(bodeSim.normalize({ logOmega: 9, logCorner: -3, walls: 'iki' })).toEqual({ logOmega: 2, logCorner: 0, walls: 'iki' });
+    expect(bodeSim.normalize({ logOmega: 1.4567, logCorner: 0.4567 })).toEqual({ logOmega: 1.46, logCorner: 0.5, walls: 'bir' });
+    expect(bodeSim.normalize({ logOmega: Number.NaN, walls: 'üç' }, { logOmega: 0.3, logCorner: 0.7, walls: 'iki' })).toEqual({ logOmega: 0.3, logCorner: 0.7, walls: 'iki' });
+    for (const exponent of steps('logOmega')) expect(bodeSim.normalize({ logOmega: exponent }).logOmega).toBe(exponent);
+  });
+
+  it('hesap yolu eksik parametreyi tamamlar, bozuk olanı reddeder', () => {
+    expect(parseBodeParams({ logCorner: 0.6 })).toEqual({ logOmega: 1, logCorner: 0.6, walls: 'bir' });
+    for (const bad of [{ logOmega: '1' }, { logCorner: Number.NaN }, { walls: 'üç' }, { walls: 2 }]) expect(() => bodeSim.solve(bad)).toThrow(TypeError);
+    expect(() => bodeSim.range('walls', {})).toThrow(/sayısal bir parametre değil/);
   });
 });
