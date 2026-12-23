@@ -221,8 +221,8 @@ describe('Birinci Mertebe Cevap ve Zaman Sabiti', () => {
     });
     type Item = (typeof quiz)[number];
     const [q1, q2, q3] = quiz as [Item, Item, Item];
-    // q1: 20 s = τ; yol 10'dan 110'a
-    expect(q1.ask).toContain("τ = 20 s yazan bir algılayıcı 10 °C'lik odadan 110 °C'lik fırına konuyor. 20 s sonra");
+    // q1: 20 s = τ; yol 10'dan 110'a. τ ortama bağlıdır: soru onu gireceği ortam için verir.
+    expect(q1.ask).toContain("Fırının havasında zaman sabiti 20 s olan bir algılayıcı 10 °C'lik odadan 110 °C'lik fırına konuyor. 20 s sonra");
     const way = Math.round((110 - 10) * share(20 / 20));
     expect(q1.right).toBe(`${10 + way} °C`);
     expect(q1.why).toContain(`100 °C'lik yolun %${way}'ü alınır: 10 + ${way} = ${10 + way} °C.`);

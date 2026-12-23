@@ -25,8 +25,8 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Kataloğunda τ = 20 s yazan bir algılayıcı 10 °C'lik odadan 110 °C'lik fırına konuyor. 20 s sonra yaklaşık
-      hangi sıcaklığı gösterir?
+      Fırının havasında zaman sabiti 20 s olan bir algılayıcı 10 °C'lik odadan 110 °C'lik fırına konuyor. 20 s sonra
+      yaklaşık hangi sıcaklığı gösterir?
     options:
       - { id: a, label: "110 °C" }
       - { id: b, label: "73 °C" }
