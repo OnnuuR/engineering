@@ -7,10 +7,10 @@ sticky:
     text: "Hacim değişmiyorsa sınır işi sıfırdır; basıncın yüksek olması bunu değiştirmez."
   - id: s3
     kind: magnitude
-    text: "100 kPa basınçta 0,1 m³ genişleyen gaz 10 kJ iş yapar: bir karo."
+    text: "100 kPa'da 0,1 m³ genişleyen gaz 10 kJ iş yapar: bir karo."
   - id: s4
     kind: mechanism
-    text: "Genişleyen gaz iş yapar, sıkışan gaza iş yapılır. Bir çevrimin net işi, içinde kalan alandır."
+    text: "Genişleyen gaz iş yapar, sıkışan gaza iş yapılır. Çevrimin net işi, içinde kalan alandır."
 flashcards:
   - id: f1
     front: Aynı iki durum arasında hangi yol gaza daha çok iş yaptırır?

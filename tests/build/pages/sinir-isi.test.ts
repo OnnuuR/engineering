@@ -79,7 +79,7 @@ describe('Sınır İşi', () => {
   it('kilitli kapının altındaki metin cevabı vermez', () => {
     const locked = [...body, ...concept.data.formulas.map((entry) => entry.note ?? ''), ...concept.cards.sticky.map((entry) => entry.text), concept.cards.selfExplainPrompt].map(squash);
     for (const text of locked) expect(text).not.toMatch(/yola bağlı|yol fonksiyonu|eşit|farklı|aynı (?:iki|durum|uç)|önce (?:genişle|soğu)|daha (?:çok|az)|yüksek tut|60 kJ|20 kJ/iu);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['p1', 'p2']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['p1', 'p2', 'f']);
     const gate = new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])));
     expect([...gate]).toEqual(['same-ends-same-work']);
     expect(gate.has(concept.data.misconceptions[0]!.id)).toBe(false);
@@ -117,10 +117,11 @@ describe('Sınır İşi', () => {
       ['Birincisi 300 kPa ile iter: 60 kJ.', gate],
       ['İkincisi 100 kPa ile iter: 20 kJ.', gate],
       ['Gaz pistonu iterken sınır işi yapar: enerji, gazın pistona değen sınırından dışarı geçer.', sign],
-      ['Piston biraz ilerleyince bu iş, gazın basıncı ile hacmindeki artışın çarpımıdır.', area],
-      ['Genişleme boyunca bu küçük işlerin toplamı, P-V diyagramında gazın geçtiği yolun altında kalan alandır.', area],
+      ['Piston biraz ilerleyince iş, gazın basıncı ile hacmindeki artışın çarpımıdır.', area],
+      ['Genişleme boyunca bu işlerin toplamı, P-V diyagramında gazın geçtiği yolun altında kalan alandır.', area],
       ['İki çivi başlangıç ve bitiş durumudur: şu an {p1} ve {p2}.', (q) => near(q.p1 * q.v1, q.p2 * q.v2) && q.p2 < q.p1],
-      ["Yolun altını 10 kJ'lik karolarla (100 kPa × 0,1 m³) sayabilirsin.", tile],
+      ['Yüksek basınçta genişleme payı ({f}) yalnızca aradaki yolu değiştirir.', path],
+      ["Alanı 10 kJ'lik karolarla say.", tile],
       ['Hacim değişmiyorsa yol dikey bir çizgidir ve altında alan yoktur.', zero],
       ['Basınç ne olursa olsun sınır işi sıfırdır.', zero],
       ['Genişleyen gaz iş yapar: W artıdır.', sign],
@@ -132,9 +133,9 @@ describe('Sınır İşi', () => {
       ['Süreç yavaştır: basınç gazın her yerinde aynıdır.', sabit],
       ['Sınır işi, P-V diyagramında gazın geçtiği yolun altında kalan alandır.', area],
       ['Hacim değişmiyorsa sınır işi sıfırdır; basıncın yüksek olması bunu değiştirmez.', zero],
-      ['100 kPa basınçta 0,1 m³ genişleyen gaz 10 kJ iş yapar: bir karo.', tile],
+      ["100 kPa'da 0,1 m³ genişleyen gaz 10 kJ iş yapar: bir karo.", tile],
       ['Genişleyen gaz iş yapar, sıkışan gaza iş yapılır.', sign],
-      ['Bir çevrimin net işi, içinde kalan alandır.', loop],
+      ['Çevrimin net işi, içinde kalan alandır.', loop],
       ['Kilitli pistona basan gaz neden sınır işi yapmaz?', zero],
       ['Alanı kullanarak kendi kelimelerinle yaz.', sabit],
       ["Gazı yalnızca 0,20 m³'e dek genişleterek en az 50 kJ iş al.", sabit],

@@ -12,7 +12,7 @@ export const SINIR_ISI: ConceptFixture = {
   gate: { correct: 'Önce genişleyen silindir', wrong: 'İkisi eşit iş yapar', correctId: 'once-genisleyen' },
   sliders: [/Yüksek basınçta genişleme payı/, /Bitiş hacmi/, /Başlangıç basıncı/],
   demo: { value: '0', valueText: /^%0$/ },
-  liveProbe: 'p2',
+  liveProbe: 'f',
   quiz: {
     total: 3,
     numeric: false,
