@@ -310,7 +310,8 @@ describe('Yorulma ve S-N Eğrisi', () => {
 
   it('yanılgı kartları modelin söylediğini söyler: çelikte düzlük var, alüminyumda yok; ömür orantılı değil', () => {
     const says = Object.fromEntries(concept.misconceptions.map(({ id, data }) => [id, [data.whyWrong, data.correct].map(squash)]));
-    expect(says['fatigue-gives-warning']![0]).toContain('Yorulmada gerilme onun altındadır: parça biçimini korur');
+    // Yorulma yalnızca akmanın altında olmaz (ataş kartı): kartın hükmü koşuluyla yazılır.
+    expect(says['fatigue-gives-warning']![0]).toBe('Bir parçanın eğilip öyle kalması için gerilmenin akma dayanımını aşması gerekir. Akmanın altında çalışan parçada gerilme bu değere varmaz: parça biçimini korur, yalnızca çatlağın ucundaki küçük bölge zorlanır.');
     expect(says['every-metal-has-endurance-limit']![0]).toBe('S-N eğrisi çelikte yatar, alüminyumda ise inmeyi sürdürür. Küçük gerilme alüminyumun ömrünü uzatır, sonsuz yapmaz.');
     expect([amplitudeAt('steel', 1e9) === amplitudeAt('steel', 1e7), amplitudeAt('aluminium', 1e9) < amplitudeAt('aluminium', 1e7)]).toEqual([true, true]);
     expect(says['life-shrinks-in-proportion']![0]).toBe('S-N eğrisinin eğik bölümü bir doğru orantı değil, üssü büyük bir üs yasasıdır. Genlikteki küçük bir değişme ömrü kat kat değiştirir.');

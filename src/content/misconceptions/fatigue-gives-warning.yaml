@@ -2,8 +2,8 @@ title: Yorulan parça kırılmadan önce eğilir
 claim: >-
   Metal sünektir. Kırılacak olsa önce gözle görülür biçimde eğilir ya da uzar; biz de zamanında fark ederiz.
 whyWrong: >-
-  Bir parçanın eğilip öyle kalması için gerilmenin akma dayanımını aşması gerekir. Yorulmada gerilme onun altındadır:
-  parça biçimini korur, yalnızca çatlağın ucundaki küçük bölge zorlanır.
+  Bir parçanın eğilip öyle kalması için gerilmenin akma dayanımını aşması gerekir. Akmanın altında çalışan parçada
+  gerilme bu değere varmaz: parça biçimini korur, yalnızca çatlağın ucundaki küçük bölge zorlanır.
 correct: >-
   Çatlak binlerce çevrim boyunca sessizce büyür. Kalan kesit yetmeyince kopma tek bir çevrimde olur.
 sources:
