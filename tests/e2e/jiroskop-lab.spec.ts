@@ -243,7 +243,7 @@ test('kilitli kapıda H oku, kuvvet ve değer yok; kapıdan sonra durağan kared
   const locked = await probe(open);
   for (const distance of locked.slice(0, 5)) expect(distance, `kilitli: ${locked}`).toBeGreaterThan(60);
   expect(await cells(page)).toEqual(['—', '—', '—', '—', '—']);
-  await expect(canvas(page)).toHaveAttribute('aria-label', /Oklar ve değerler tahminden sonra görünür\.$/);
+  await expect(canvas(page)).toHaveAttribute('aria-label', /öbür oklar ve değerler tahminden sonra görünür\.$/);
 
   await predictOn(page, JIROSKOP);
   await canvas(page).scrollIntoViewIfNeeded();

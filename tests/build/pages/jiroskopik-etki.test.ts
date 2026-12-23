@@ -307,9 +307,10 @@ describe('Jiroskopik Etki', () => {
     // Kütle sadeleşir; yön: x × (−z) = y.
     expect((9.81 * 0.15) / (0.28 ** 2 * 30)).toBeCloseTo(rate(30, 0.15), 12);
     expect(cross([1, 0, 0], [0, 0, -1])).toEqual([-0, 1, 0]);
+    expect(squash(derivation[0]!.text)).toBe('Teker kendi ekseni çevresinde döner; açısal momentumu mil boyuncadır. k atalet yarıçapıdır; bu tekerde çemberin yarıçapı, 0,28 m.');
     expect(squash(derivation[3]!.text)).toBe('Kütle sadeleşir: yarıçapı, mafsala uzaklığı ve dönme hızı aynıysa ağır teker de hafif teker de aynı hızla dolanır.');
     expect(squash(derivation[4]!.text)).toBe(
-      'Üstten bakışta x sağa, y yukarı, z göze doğrudur. Teker sağdayken ağırlık W, −z yönünde çeker; momentin oku y yönündedir. ' +
+      'Üstten bakışta x sağa, y yukarı, z göze doğrudur; r mafsaldan tekere uzanır. Teker sağdayken ağırlık W, −z yönünde çeker; momentin oku y yönündedir. ' +
         'Sağa bakan H okunun ucu o yana gider: mil saat yönünün tersine dolanır.',
     );
     // Sabitler, geçerlilik sınırı ve çizimin yanındaki açıklama aynı tekeri anlatır.

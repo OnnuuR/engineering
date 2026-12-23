@@ -445,7 +445,7 @@ describe('jiroskop metinleri', () => {
     expect(say({ spin: 'in' })).toContain('saat yönünde dolanıyor');
     expect(say({}, true)).toBe('Teker 30 rad/s ile dönüyor, mafsala uzaklığı 0,15 m, H oku tekere doğru bakıyor.');
     const label = (patch: Partial<GyroscopeParams>, locked = false) => squash(stageLabel(stateOf(patch).q, locked));
-    expect(label({}, true)).toMatch(/Oklar ve değerler tahminden sonra görünür\.$/);
+    expect(label({}, true)).toMatch(/Bir ok tekerin dönme yönünü gösteriyor; öbür oklar ve değerler tahminden sonra görünür\.$/);
     expect(label({}, true)).not.toMatch(/\d|saat yönü/);
     expect(label({})).toContain('oku tekere doğru bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede 35,8° dönüyor, mil saat yönünün tersine dolanıyor.');
     expect(label({ omega: 20, d: 0.2, spin: 'in' })).toContain('oku tekerin tersine bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede 71,7° dönüyor, mil saat yönünde dolanıyor.');

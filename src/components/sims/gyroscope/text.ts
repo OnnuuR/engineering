@@ -72,7 +72,7 @@ export function stageLabel(q: SimQuantities, locked: boolean): string {
   const scene =
     'İki bakış. Yandan: bir direğin tepesindeki mafsala tek ucundan oturan yatay mil ve milin üstünde dönen teker; ' +
     'milin öbür ucu boşta. Üstten: aynı mil ve teker.';
-  if (locked) return `${scene} Oklar ve değerler tahminden sonra görünür.`;
+  if (locked) return `${scene} Bir ok tekerin dönme yönünü gösteriyor; öbür oklar ve değerler tahminden sonra görünür.`;
   return (
     `${scene} Açısal momentum oku ${arrowSide(q)} bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede ` +
     `${text(q, 'sweep')} dönüyor, mil ${directionOf(q)} dolanıyor. Çentikler ok ucunun her saniye vardığı yeri gösterir.`
