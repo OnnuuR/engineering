@@ -139,7 +139,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
       ['Açı aynıyken taşıma dinamik basınçla orantılıdır: $\\tfrac{1}{2}\\rho V^2$, şu an {q}.', scales],
       ['Hız akışın hangi açıda koptuğunu değiştirmez; bu modelin varsayımıdır, gerçek kanatta da etkisi küçüktür.', speedless],
       ['Düz uçuşta yavaşlayan uçak, ağırlığını taşımak için hücum açısını büyütür.', slower],
-      ['Açının kritik değere vardığı hız perdövites hızıdır ($V_s$; Pitot sayfasındaki tutunma hızı): bu kanatta 34,7 m/s.', limit],
+      ['Açının kritik değere vardığı hız perdövites hızıdır ($V_s$; Pitot sayfasındaki tutunma hızı): bu ağırlıkta 34,7 m/s.', limit],
       ['Dönüşte ya da dalıştan çıkarken taşıma ağırlıktan büyük olmalıdır; kanat kritik açıya daha yüksek hızda varır.', loaded],
       // Formülün notu
       ['L′ ve W′ açıklığın metresi başına taşıma ve ağırlık, c veterdir.', sabit],
