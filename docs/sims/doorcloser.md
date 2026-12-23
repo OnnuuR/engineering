@@ -10,7 +10,7 @@ Sönüm Rejimleri sayfasının simülasyonu (2026-12-23): üstten görünen, iki
 
 **"Kritik sönüm en çabuktur" koşulludur.** Öbür yana hiç geçmeyenlerin en çabuğu ζ = 1'dir. ±5°'nin içinde kalmaya en çabuk giren ise ζ = 0,68'dir (kritiğin %60'ı kadar sürede; taşması 4,9°). Bant 5° olduğu için 0,66'da taşma bandı aşar ve süre birden uzar; birinci görev bu aralığı (0,68-0,98) buldurur. Sayfa her yerde "öbür yana geçmeden" koşulunu yazar.
 
-**Aralıkların gerekçesi.** ζ = 0'da kapı hiç durmaz, kaydırıcı 0,1'de başlar. ζ'nın adımı 0,02'dir: gösteri (0,2'den 3'e) sıçramadan akar, 0,68 ve 1 kaydırıcıda vardır. ωₙ rejimi değiştirmez, yalnızca zamanı ölçekler; kaydırıcının ipucu, yay sertleşirken sönümleyicinin de ayarlandığını söyler. 3066 durumun hepsinde model geçerlidir; uyarı yoktur.
+**Aralıkların gerekçesi.** ζ = 0'da kapı hiç durmaz, kaydırıcı 0,1'de başlar. ζ'nın adımı 0,02'dir: gösteri (0,2'den 3'e) sıçramadan akar, 0,68 ve 1 kaydırıcıda vardır. ζ aynıyken ωₙ rejimi değiştirmez, yalnızca zamanı ölçekler; kaydırıcının ipucu, yay sertleşirken sönümleyicinin de ayarlandığını söyler. 3066 durumun hepsinde model geçerlidir; uyarı yoktur.
 
 **Çizim.** Kapalı kanat menteşeden sağa uzanır, açıldığı yan yukarıdadır; grafikte de artı açı yukarıdadır. Telefonda grafik yelpazenin altında, geniş ekranda yanındadır: orada 90°, 0° ve −90° çizgileri kanadın ucuyla aynı yüksekliktedir. Süre ekseni 10 s, açı ekseni −90° ile 90° arasıdır; ikisi de durumla değişmez. Tam saniyelerin çizgisi ve noktası kalındır, yer oldukça ucunda saniyesi yazar.
 

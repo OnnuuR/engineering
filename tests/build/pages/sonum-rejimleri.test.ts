@@ -121,10 +121,13 @@ describe('Sönüm Rejimleri', () => {
     };
     const settled: Check = ({ zeta, wn }) => Math.abs(solved({ zeta, wn }).closing! * wn - CLOSING(zeta)) < 1e-6;
     const live: Check = ({ zeta, wn }) => solved({ zeta, wn }).zeta === zeta && sim.quantities.zeta!.digits === 2;
+    // "ζ aynıyken" gereklidir: yalnız yay 4 kat sertleşirse ωₙ yine iki katına çıkar, ama ζ yarıya iner (`byRatio`) ve hareket değişir.
     const scaled: Check = ({ zeta, wn }) => {
-      const [slow, fast] = [solved({ zeta, wn }), solved({ zeta, wn: 2 * wn })];
-      return near(fast.closing! * 2, slow.closing!, 1e-6) && fast.over === slow.over && row({ zeta, wn }, 'regime') === row({ zeta, wn: 2 * wn }, 'regime');
+      const [slow, fast, springOnly] = [solved({ zeta, wn }), solved({ zeta, wn: 2 * wn }), solved({ zeta: zeta / 2, wn: 2 * wn })];
+      const same = near(fast.closing! * 2, slow.closing!, 1e-6) && fast.over === slow.over && row({ zeta, wn }, 'regime') === row({ zeta, wn: 2 * wn }, 'regime');
+      return same && !(near(springOnly.closing!, fast.closing!, 1e-6) && springOnly.over === fast.over);
     };
+    const keepsZeta: Check = ({ zeta, wn }) => grid('wn').every((other) => (sim.normalize({ wn: other }, { zeta, wn }) as State).zeta === zeta);
     const readsBack: Check = ({ zeta }) => {
       if (zeta >= 0.98) return true;
       const decrement = -Math.log(RATIO(zeta));
@@ -156,7 +159,10 @@ describe('Sönüm Rejimleri', () => {
       ["Az sönümlü kapıda açık yandaki her tepe öncekinin aynı yüzdesidir: ζ = 0,1'de %53'ü, ζ = 0,2'de %28'i.", (s) => constantRatio(s) && percentages(s)],
       ['Sönüm kayıttan böyle okunur.', readsBack],
       ["Bir salınımın süresi ise her turda aynıdır; ζ = 0,1'de sönümsüzünkinden yalnızca %0,5 uzundur.", (s) => constantRatio(s) && comma(100 * (1 / Math.sqrt(1 - 0.01) - 1), 1) === '0,5'],
-      ['Doğal açısal frekans (ωₙ) iki katına çıkarsa hareket aynı biçimde, yarı sürede olur; rejim değişmez.', scaled],
+      ['ζ aynıyken doğal açısal frekans (ωₙ) iki katına çıkarsa hareket aynı biçimde, yarı sürede olur.', (s) => byRatio(s) && scaled(s)],
+      // Kaydırıcıların altındaki ipuçları; ikincisi aynı koşulu söyler: ωₙ kaydırıcısı ζ'ya dokunmaz, çünkü sönümleyici de ayarlanır.
+      ['Sönümün kritik sönüme oranı.', byRatio],
+      ['Yay sertleşince büyür; sönümleyici de ζ aynı kalacak biçimde ayarlanır.', (s) => byRatio(s) && keepsZeta(s)],
       ['c sönümleyicinin, k yayın katsayısı, J kanadın menteşeye göre kütle atalet momentidir; öteleyen kütlede J yerine m yazılır.', byRatio],
       ['Sönüm momenti hızla orantılıysa geçerlidir.', always],
       ["Sınır ζ = 1'dir: altında kapı öbür yana geçip salınır, 1'de ve üstünde hiç geçmez.", (s) => crossing(s) && passes(s)],
@@ -179,7 +185,7 @@ describe('Sönüm Rejimleri', () => {
     const { predict } = concept.data;
     const core = [
       ...sentencesOf(concept.data.hook), ...sentencesOf(predict.prompt), ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
-      ...body.flatMap(sentencesOf),
+      ...body.flatMap(sentencesOf), ...sim.params.flatMap((param) => sentencesOf(param.hint ?? '')),
       ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)), ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((c) => [c.goal, c.short ?? '', c.hint, c.success].flatMap(sentencesOf)),
