@@ -52,7 +52,7 @@ describe('Moody diyagramının fiziği', () => {
     expect(frictionFactor(2299, 0.005)).toBe(64 / 2299);
     expect(frictionFactor(4001, 0)).toBeCloseTo(0.0399, 3);
     for (const re of [2300, 3000, 4000]) expect(() => frictionFactor(re, 0.001)).toThrow('geçiş bölgesinde');
-    for (const bad of [[0, 0], [NaN, 0], [500, -0.1], [500, NaN]] as const) expect(() => frictionFactor(...bad)).toThrow(RangeError);
+    for (const [re, k] of [[0, 0], [NaN, 0], [500, -0.1], [500, NaN]] as const) expect(() => frictionFactor(re, k)).toThrow(RangeError);
     const [oils, waters] = [SPEEDS.map((v) => oil(v, 0)), SPEEDS.map((v) => water(v, 0))];
     expect([Math.min(...oils.map(({ re }) => re)), Math.max(...oils.map(({ re }) => re))].map(Math.round)).toEqual([250, 2000]);
     expect([Math.min(...waters.map(({ re }) => re)), Math.max(...waters.map(({ re }) => re))].map(Math.round)).toEqual([25_000, 200_000]);

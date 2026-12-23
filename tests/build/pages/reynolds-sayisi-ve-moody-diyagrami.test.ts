@@ -121,7 +121,7 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
       ['Ağdalı yağ büyük bir fark ister, ama pas onu büyütmez: düzgün katmanlarda çevrinti yoktur.', (q, state) => gate(q, state) && solve(shown).dp > 3 * wet.dp],
       ['Laminer akışta komşu katmanlar karışmadan birbirinin üstünden kayar.', sabit],
       ['Türbülanslı akışta çevrintiler hızlı ve yavaş akışkanı durmadan karıştırır.', sabit],
-      ['Hangisi olacağını Reynolds sayısı söyler: $\\mathrm{Re} = VD/\\nu$ (şu an {re}).', (q, { fluid, v }) => near(q.re, (v * 0.05) / (fluid === 'su' ? 1e-6 : 1e-4))],
+      ['Akışın türünü Reynolds sayısı söyler: $\\mathrm{Re} = VD/\\nu$ (şu an {re}).', (q, { fluid, v }) => near(q.re, (v * 0.05) / (fluid === 'su' ? 1e-6 : 1e-4))],
       ['V kesitteki ortalama hız, D iç çap, ν kinematik viskozitedir.', sabit],
       ["Boruda Re yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır.", limits],
       ['Arası geçiş bölgesidir: akış iki tür arasında gidip gelir.', between],
@@ -230,7 +230,7 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
     const top = sizes.at(-1)! / 50;
     const needed = [1000, 100_000].map((re) => frictionFactor(re, 0) !== frictionFactor(re, top));
     expect(needed).toEqual([false, true]);
-    expect(q2.ask).toContain('önce Re 1000 ile yağ, sonra Re 100.000 ile su akıyor');
+    expect(q2.ask).toContain('önce Re = 1000 ile yağ, sonra Re = 100.000 ile su akıyor');
     expect(q2.right).toBe(needed[0] ? (needed[1] ? 'İkisinde de' : 'Yalnızca yağda') : 'Yalnızca suda');
     expect(q2.why).toBe(
       `Re 1000'de f = 64/Re = ${comma(frictionFactor(1000, top), 3)}. Re 100.000'de f, simülasyondaki pürüzlere göre ${comma(frictionFactor(1e5, 0), 3)} ile ${comma(frictionFactor(1e5, top), 3)} arasında değişir.`,

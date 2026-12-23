@@ -111,7 +111,7 @@ assumptions:
   - "Akış tam gelişmiştir: 10 m'lik parça uzun bir hattın içinden alınmış sayılır, giriş ve yerel kayıp yoktur"
   - "Yoğunluk ve viskozite sabittir"
   - "Pürüz, boyu ε olan ve duvarı sıkıca kaplayan kum taneleri gibi düşünülür"
-  - "Viskoz alt tabakanın kalınlığı bir anma değeridir (5ν/u*, u* = V√(f/8)); gerçek tabaka durmadan incelip kalınlaşır"
+  - "Viskoz alt tabakanın kalınlığı 5ν/u* alınır; u* = V√(f/8) sürtünme hızıdır. Bu bir anma değeridir, gerçek tabaka durmadan incelip kalınlaşır"
   - Çevrintilerin çizimdeki yeri ve boyu şematiktir
 
 derivation:
@@ -148,11 +148,11 @@ applications:
       Musluk az açıkken su cam gibi akar, çok açılınca pürüzlenir. Çap ve su aynı kaldığı için Re'yi burada yalnızca hız
       büyütür. Ucunda havalandırıcı olan muslukta beyazlık ise türbülanstan değil, karışan hava kabarcıklarındandır.
   - id: cap
-    title: Kalın boru kendini neden öder?
+    title: Kalın boru kendini nasıl öder?
     verdict: genuine
     description: >-
       Aynı debide çapı iki katına çıkarmak yük kaybını laminer akışta 1/16'ya indirir. Simülasyondaki çelik boruda
-      2 m/s ile akan suda kayıp yaklaşık 1/31'e iner: pompanın elektriği yıllarca ucuzlar.
+      2 m/s ile akan suda kayıp yaklaşık 1/31'e iner; pompanın elektrik faturası yıllarca düşük kalır.
   - id: eski-boru
     title: Yıllanmış döküm su borusu
     verdict: partial
@@ -226,7 +226,7 @@ version: 1
 
 **Laminer** akışta komşu katmanlar karışmadan birbirinin üstünden kayar. **Türbülanslı** akışta çevrintiler hızlı ve yavaş akışkanı durmadan karıştırır.
 
-Hangisi olacağını **Reynolds sayısı** söyler: $\mathrm{Re} = VD/\nu$ (şu an <Canli id="re" />). V kesitteki ortalama hız, D iç çap, ν **kinematik viskozitedir**. Boruda Re yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır. Arası **geçiş bölgesidir**: akış iki tür arasında gidip gelir.
+Akışın türünü **Reynolds sayısı** söyler: $\mathrm{Re} = VD/\nu$ (şu an <Canli id="re" />). V kesitteki ortalama hız, D iç çap, ν **kinematik viskozitedir**. Boruda Re yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır. Arası **geçiş bölgesidir**: akış iki tür arasında gidip gelir.
 
 Akış için gereken basınç farkını **yük kaybı** $h_L$ belirler. O da **sürtünme katsayısı** f ile hızın karesinin çarpımıyla büyür. **Moody diyagramı** f'yi okutur: Re'den yukarı çık, borunun çizgisine varınca sola dön. Eksenleri logaritmiktir, eşit aralık eşit kat demektir.
 
