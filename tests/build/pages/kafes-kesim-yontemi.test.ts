@@ -173,8 +173,7 @@ describe('Kafes Sistemler: Kesim Yöntemi', () => {
       ['Alt başlığı ara.', done(outside, (p) => p.seek === 'bottom')],
       ['Kesimi, raptiye sol parçanın dışında kalacak bir yere taşı.', (p) => holds(p, outside) === (p.seek === 'bottom' && off(p))],
       ['Raptiye parçanın dışında', done(outside, off)],
-      // İpucu alt başlık aranırken okunur: raptiye, kesilen çaprazın üst ucundadır.
-      ['Raptiye, üst başlık ile kesilen çaprazın birleştiği düğümdedir.', (p) => p.seek !== 'bottom' || (own(p).pin![1] === 2 && [own(p).three.diagonal.from, own(p).three.diagonal.to].some((node) => node.join() === own(p).pin!.join()))],
+      ['Alt başlığı ararken raptiye, üst başlık ile kesilen çaprazın birleştiği düğümdedir.', (p) => p.seek !== 'bottom' || (own(p).pin![1] === 2 && [own(p).three.diagonal.from, own(p).three.diagonal.to].some((node) => node.join() === own(p).pin!.join()))],
       ['O düğüm kesimin hangi yanında kalıyor?', always],
       ['Moment noktası parçanın üstünde olmak zorunda değil.', done(outside, (p) => off(p) && pinned(p))],
       ['Aranmayan iki kuvvetin doğrusu oradan geçiyor, yine tek bilinmeyen kalıyor.', done(outside, pinned)],
@@ -182,7 +181,7 @@ describe('Kafes Sistemler: Kesim Yöntemi', () => {
       ['27 kN ile basıldığı bir kesim ve yük yeri bul.', (p) => holds(p, squeezed) === (p.seek === 'top' && own(p).force === -27)],
       ['Üst başlıkta 27 kN basma', done(squeezed, (p) => own(p).three.top.force === -27)],
       ['Yükseklik 2 m olduğuna göre raptiyeye göre moment 54 kN·m olmalı.', (p) => p.seek !== 'top' || (own(p).force === -27) === (own(p).moment === 54)],
-      ['Kesim de yükün yeri de bu momenti değiştirir.', (p) => p.seek !== 'top' || (new Set(cuts.map((cut) => own({ ...p, cut }).moment)).size > 1 && new Set(places.map((a) => own({ ...p, a }).moment)).size > 1)],
+      ['Kesim de yükün yeri de bu momenti değiştirebilir.', (p) => p.seek !== 'top' || (new Set(cuts.map((cut) => own({ ...p, cut }).moment)).size > 1 && new Set(places.map((a) => own({ ...p, a }).moment)).size > 1)],
       ["54 kN·m'lik momenti, 2 m yukarıdaki üst başlık 27 kN ile karşılıyor.", done(squeezed, (p) => own(p).moment === 54 && own(p).pin![1] === 0 && 27 * 2 === 54)],
       ['Çekme varsaydığın için sonuç eksi.', done(squeezed, (p) => solve(p).n! < 0)],
     ];
@@ -245,7 +244,7 @@ describe('Kafes Sistemler: Kesim Yöntemi', () => {
       'M, sol parçadaki dış kuvvetlerin raptiyeye göre momentidir; sol tepkininki artı alınır. V aynı kuvvetlerin düşey toplamı, h başlıkların arası, θ çaprazın yatayla açısıdır.',
     );
     expect(concept.data.derivation.map(({ title, latex }) => [title, latex])).toEqual([
-      ['Sol tepki', 'R_A\\,L - P\\,(L - a) = 0 \\;\\Rightarrow\\; R_A = \\frac{P\\,(L - a)}{L}'],
+      ['Sol tepki', 'P\\,(L - a) - R_A\\,L = 0 \\;\\Rightarrow\\; R_A = \\frac{P\\,(L - a)}{L}'],
       ['Alt başlık', 'N_{\\text{alt}}\\,h - R_A\\,x + P\\,(x - a) = 0'],
       ['Üst başlık', '-N_{\\text{üst}}\\,h - R_A\\,x + P\\,(x - a) = 0'],
       ['Çapraz', 'V \\pm N_{\\text{çapraz}}\\sin\\theta = 0'],
@@ -265,7 +264,8 @@ describe('Kafes Sistemler: Kesim Yöntemi', () => {
       // Tuvaldeki denklem türetimdeki denklemin sayılı hâlidir.
       expect(squash(sceneTexts(sim.solve({ ...p }), p.seek).equation[0])).toBe(`${p.seek === 'bottom' ? '' : '−'}N × 2 − ${say(left)} × ${say(pin[0])}${loaded && pin[0] > p.a ? ` + 24 × ${say(pin[0] - p.a)}` : ''} = 0`);
     }
-    expect(squash(concept.data.derivation[1]!.text)).toBe("Raptiye üst başlık ile çaprazın düğümünde, sol mesnetten x uzakta. Saat yönünün tersi artıdır; P'li terim yalnızca yük kesimin solundaysa yazılır.");
+    expect(squash(concept.data.derivation[0]!.text)).toContain('Bütün köprünün sağ mesnede göre momentinden; saat yönünün tersi artıdır.');
+    expect(squash(concept.data.derivation[1]!.text)).toBe("Raptiye üst başlık ile çaprazın düğümünde, sol mesnetten x uzakta. P'li terim yalnızca yük kesimin solundaysa yazılır.");
     expect(squash(concept.data.derivation[3]!.text)).toBe(
       `Yatay başlıkların düşey bileşeni yoktur. Çekilen çapraz sağa doğru yükseliyorsa sol parçayı yukarı (artı), alçalıyorsa aşağı (eksi) çeker. Bu köprüde sin θ = 2/${say(Math.hypot(1.5, 2))} = ${say(2 / Math.hypot(1.5, 2))}.`,
     );

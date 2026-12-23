@@ -2,8 +2,8 @@ title: Bir çubuk için bütün düğümleri çözmek gerekir
 claim: >-
   Kuvvet köprüye mesnetten girer. Ortadaki bir çubuğa varmak için düğümleri mesnetten başlayıp sırayla çözmek gerekir.
 whyWrong: >-
-  O yol da doğru sonuca varır, ama yirmi düğümden geçer ve her adımın yuvarlama hatasını sonrakine taşır. Ayrılan parça
-  bir bütün olarak da dengededir; içinde kalan çubuklar onun iç kuvvetidir.
+  O yol da doğru sonuca varır, ama aradaki bütün düğümlerden geçer ve her adımın yuvarlama hatasını sonrakine taşır.
+  Ayrılan parça bir bütün olarak da dengededir; içinde kalan çubuklar onun iç kuvvetidir.
 correct: >-
   Tek bir çubuk isteniyorsa tepkileri bul ve köprüyü o çubuktan kes. Bütün çubuklar isteniyorsa düğüm yöntemi yine iyi
   bir seçimdir.

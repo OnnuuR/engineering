@@ -4,8 +4,8 @@ short_id: Kf6cTm4r
 title: "Kafes Sistemler: Kesim Yöntemi"
 seo_title: "Kafes Sistemlerde Kesim Yöntemi ile Çubuk Kuvveti Bulma"
 description: >-
-  Köprüyü aradığın çubuktan kes, momenti raptiyeye göre al: kafes sistemde çubuk kuvveti tek denklemle çıkar. Çekme,
-  basma, çözümlü örnek ve quiz.
+  Köprüyü aradığın çubuktan kes, momenti öbür iki çubuğun kesiştiği noktaya göre al: çubuk kuvveti tek denklemle çıkar.
+  Çekme, basma, çözümlü örnek ve quiz.
 # HAKEM: "kafes sistem", "düğüm", "alt başlık", "üst başlık", "çapraz", "göz", "kesim yöntemi" (öbür adı Ritter yöntemi),
 # "düğüm yöntemi", "çekme" (çeki) ve "basma" (bası) terimleri bir Türkçe statik ders kitabıyla doğrulanmalı.
 hook: >-
@@ -67,7 +67,7 @@ sim:
     - id: disarida
       goal: "Alt başlığı ara. Kesimi, raptiye sol parçanın dışında kalacak bir yere taşı."
       short: Raptiye parçanın dışında
-      hint: "Raptiye, üst başlık ile kesilen çaprazın birleştiği düğümdedir. O düğüm kesimin hangi yanında kalıyor?"
+      hint: "Alt başlığı ararken raptiye, üst başlık ile kesilen çaprazın birleştiği düğümdedir. O düğüm kesimin hangi yanında kalıyor?"
       conditions:
         - { quantity: seek, op: is, value: bottom }
         - { quantity: outside, op: is, value: true }
@@ -78,7 +78,7 @@ sim:
     - id: basma
       goal: "Üst başlığı ara. 27 kN ile basıldığı bir kesim ve yük yeri bul."
       short: Üst başlıkta 27 kN basma
-      hint: "Yükseklik 2 m olduğuna göre raptiyeye göre moment 54 kN·m olmalı. Kesim de yükün yeri de bu momenti değiştirir."
+      hint: "Yükseklik 2 m olduğuna göre raptiyeye göre moment 54 kN·m olmalı. Kesim de yükün yeri de bu momenti değiştirebilir."
       conditions:
         - { quantity: seek, op: is, value: top }
         - { quantity: n, op: approx, value: -27, tolerance: 0.01 }
@@ -106,16 +106,16 @@ assumptions:
 
 derivation:
   - title: Sol tepki
-    latex: "R_A\\,L - P\\,(L - a) = 0 \\;\\Rightarrow\\; R_A = \\frac{P\\,(L - a)}{L}"
-    latexNarrow: "\\begin{gathered} R_A\\,L - P\\,(L - a) = 0 \\\\[4pt] R_A = \\frac{P\\,(L - a)}{L} \\end{gathered}"
+    latex: "P\\,(L - a) - R_A\\,L = 0 \\;\\Rightarrow\\; R_A = \\frac{P\\,(L - a)}{L}"
+    latexNarrow: "\\begin{gathered} P\\,(L - a) - R_A\\,L = 0 \\\\[4pt] R_A = \\frac{P\\,(L - a)}{L} \\end{gathered}"
     text: >-
-      Bütün köprünün sağ mesnede göre momentinden. L açıklık, a yükün sol mesnetten uzaklığıdır. Yatay yük olmadığından
-      mafsalın yatay tepkisi sıfırdır.
+      Bütün köprünün sağ mesnede göre momentinden; saat yönünün tersi artıdır. L açıklık, a yükün sol mesnetten
+      uzaklığıdır. Yatay yük olmadığından mafsalın yatay tepkisi sıfırdır.
   - title: Alt başlık
     latex: "N_{\\text{alt}}\\,h - R_A\\,x + P\\,(x - a) = 0"
     text: >-
-      Raptiye üst başlık ile çaprazın düğümünde, sol mesnetten x uzakta. Saat yönünün tersi artıdır; P'li terim yalnızca
-      yük kesimin solundaysa yazılır.
+      Raptiye üst başlık ile çaprazın düğümünde, sol mesnetten x uzakta. P'li terim yalnızca yük kesimin solundaysa
+      yazılır.
   - title: Üst başlık
     latex: "-N_{\\text{üst}}\\,h - R_A\\,x + P\\,(x - a) = 0"
     text: >-
@@ -152,7 +152,7 @@ applications:
     verdict: genuine
     see: me.statics.internal-forces.shear-and-moment-diagrams
     description: >-
-      Kafes, gövdesi boşaltılmış bir kiriş gibi çalışır: eğilme momentini iki başlık, kesme kuvvetini çaprazlar taşır.
+      Yatay başlıklı kafes, gövdesi boşaltılmış bir kiriş gibi çalışır: eğilme momentini iki başlık, kesme kuvvetini çaprazlar taşır.
       Yük boydan boya yayılınca moment açıklığın ortasında, kesme kuvveti mesnetlerin yanında en büyüktür: orada daha
       tok bir başlık, burada daha tok bir çapraz gerekir.
   - id: ustbaslik
