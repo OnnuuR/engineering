@@ -7,7 +7,7 @@ sticky:
     text: "Akışı düz levhadan ancak akış yönünde artan basınç koparır; hız tek başına koparmaz."
   - id: s3
     kind: magnitude
-    text: "Ön kenardan 1 m sonra, 7 m/s'lik havada ve basınç sabitken, tabaka laminerse 7 mm, türbülanslıysa 27 mm kalındır."
+    text: "Ön kenardan 1 m sonra, 7 m/s'lik havada, basınç sabitken tabaka laminerse 7 mm, türbülanslıysa 27 mm kalındır."
 flashcards:
   - id: f1
     front: Sınır tabaka nedir?
@@ -25,7 +25,7 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Aynı levha iki tünelde deneniyor. A'da hava 3 m/s, basınç akış yönünde artıyor. B'de hava 30 m/s, basınç akış
+      Aynı levha iki tünelde. A'da hava 3 m/s, basınç akış yönünde artıyor. B'de hava 30 m/s, basınç akış
       yönünde azalıyor. Akış levhadan hangisinde ayrılabilir?
     options:
       - { id: a, label: "Yalnızca A tünelinde" }

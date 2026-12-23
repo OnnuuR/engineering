@@ -51,7 +51,7 @@ sim:
   primary: [k, v]
   secondary: []
   # Yokuş dikleşir: iki ayrılma noktası levhanın sonundan içeri yürür, laminerinki önde. Hiçbir görevin hedefinde bitmez.
-  demo: { param: k, to: 50, durationMs: 3500 }
+  demo: { param: k, to: 50, durationMs: 3000 }
   presets:
     # Hiçbiri görev tamamlamaz: %10'da kimse ayrılmaz, %40'ta ikisi de ayrılır ama tepe 7 Pa'dan yüksektir (V = 7 m/s).
     - id: duz
@@ -68,7 +68,7 @@ sim:
       values: { k: 40, v: 7 }
   challenges:
     - id: yalniz-laminer
-      goal: "Laminer tabaka ayrılsın, türbülanslı tabaka levhanın sonuna dek yapışık kalsın."
+      goal: "Laminer tabaka ayrılsın, türbülanslısı levhanın sonuna dek yapışık kalsın."
       short: Yalnız laminer ayrılsın
       hint: "Yokuşu ayarla: geri akış bölgesi alt şeritte olmasın, üst şeritte olsun."
       conditions:
@@ -243,7 +243,7 @@ version: 1
 ---
 Yüzeye değen hava durur (**kaymazlık**). Hız, ince bir tabakanın içinde sıfırdan **dış hıza** çıkar. Bu **sınır tabaka** akış yönünde kalınlaşır; basınç sabitken levhanın sonunda laminerse <Canli id="thickLam" />, türbülanslıysa <Canli id="thickTurb" /> kalınlığındadır.
 
-Dış hız akış yönünde azalıyorsa basınç artar: bu **ters basınç gradyanıdır**, kısaca basınç yokuşu. Yokuş bütün havayı geri iter, ama dipteki hava zaten yavaştır: önce o durur. Durduğu yer **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar ve arkada çalkantılı bir **iz** kalır.
+Dış hız akış yönünde azalıyorsa basınç artar (şu an levhanın sonunda <Canli id="rise" />): bu **ters basınç gradyanıdır**, kısaca basınç yokuşu. Yokuş bütün havayı geri iter, ama dipteki hava zaten yavaştır: önce o durur. Durduğu yer **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar ve arkada çalkantılı bir **iz** kalır.
 
 İzde basınç düşük, cismin önünde yüksektir; fark cismi geriye iter (**basınç sürüklemesi**).
 

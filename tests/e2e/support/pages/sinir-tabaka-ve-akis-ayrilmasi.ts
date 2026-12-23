@@ -12,7 +12,7 @@ export const SINIR_TABAKA: ConceptFixture = {
   gate: { correct: 'Düzgün akanda', wrong: 'Karışık akanda', correctId: 'duzgun' },
   sliders: [/Basınç yokuşu/, /Serbest akım hızı/],
   demo: { value: '50', valueText: /^%50$/ },
-  liveProbe: 'thickTurb',
+  liveProbe: 'rise',
   quiz: {
     total: 3,
     numeric: false,

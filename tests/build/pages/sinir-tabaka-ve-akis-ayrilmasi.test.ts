@@ -87,7 +87,7 @@ describe('Sınır tabaka ve akış ayrılması', () => {
     ].flatMap(sentencesOf);
     for (const text of locked) if (/türbülans|karış|çevrinti/iu.test(text)) expect(text).not.toMatch(/ayrıl|kopar|yapış|dayan|erken|geç|bırak/u);
     expect(locked.join(' ')).not.toMatch(/zımpara|pürüzlü|gecik|daha (?:geç|erken|önde|ileri)/u);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['thickLam', 'thickTurb']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['thickLam', 'thickTurb', 'rise']);
     const gate = new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])));
     expect([...gate]).toEqual(['turbulent-separates-sooner']);
     expect(gate.has(concept.data.misconceptions[0]!.id)).toBe(false);
@@ -142,7 +142,7 @@ describe('Sınır tabaka ve akış ayrılması', () => {
       ['Yüzeye değen hava durur (kaymazlık).', (_q, p) => everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 0), 0)))],
       ['Hız, ince bir tabakanın içinde sıfırdan dış hıza çıkar.', (_q, p) => everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 1), 1)))],
       ['Bu sınır tabaka akış yönünde kalınlaşır; basınç sabitken levhanın sonunda laminerse {thickLam}, türbülanslıysa {thickTurb} kalınlığındadır.', thickness],
-      ['Dış hız akış yönünde azalıyorsa basınç artar: bu ters basınç gradyanıdır, kısaca basınç yokuşu.', slows],
+      ['Dış hız akış yönünde azalıyorsa basınç artar (şu an levhanın sonunda {rise}): bu ters basınç gradyanıdır, kısaca basınç yokuşu.', (q, p) => slows(q, p) && bernoulli(q, p)],
       ['Yokuş bütün havayı geri iter, ama dipteki hava zaten yavaştır: önce o durur.', bottomFirst],
       ['Durduğu yer ayrılma noktasıdır ($x_a$).', stops],
       ['Ötesinde dipte geri akış başlar, akış yüzeyden kopar ve arkada çalkantılı bir iz kalır.', returns],
@@ -160,11 +160,11 @@ describe('Sınır tabaka ve akış ayrılması', () => {
       // "Akılda kalsın"
       ['Basınç yokuşunu önce dipteki yavaş akışkan bırakır; o geri dönünce akış yüzeyden kopar.', (q, p) => bottomFirst(q, p) && returns(q, p)],
       ['Akışı düz levhadan ancak akış yönünde artan basınç koparır; hız tek başına koparmaz.', flat],
-      ["Ön kenardan 1 m sonra, 7 m/s'lik havada ve basınç sabitken, tabaka laminerse 7 mm, türbülanslıysa 27 mm kalındır.", () => Math.round(thick(7).lam) === 7 && Math.round(thick(7).turb) === 27],
+      ["Ön kenardan 1 m sonra, 7 m/s'lik havada, basınç sabitken tabaka laminerse 7 mm, türbülanslıysa 27 mm kalındır.", () => Math.round(thick(7).lam) === 7 && Math.round(thick(7).turb) === 27],
       ['Basınç artarken neden önce yüzeyin dibindeki hava geri döner?', bottomFirst],
       ['Kendi kelimelerinle yaz.', sabit],
       // Görevler
-      ['Laminer tabaka ayrılsın, türbülanslı tabaka levhanın sonuna dek yapışık kalsın.', done1((_q, p) => own(p).lam <= 1 && own(p).turb === Infinity)],
+      ['Laminer tabaka ayrılsın, türbülanslısı levhanın sonuna dek yapışık kalsın.', done1((_q, p) => own(p).lam <= 1 && own(p).turb === Infinity)],
       ['Yalnız laminer ayrılsın', done1((_q, p) => own(p).lam <= 1 && own(p).turb === Infinity)],
       ['Yokuşu ayarla: geri akış bölgesi alt şeritte olmasın, üst şeritte olsun.', done1((_q, p) => bottomState('turbulent', flow(p), 1) > 0 && bottomState('laminar', flow(p), 1) < 0)],
       ['Aynı yokuşu karışan tabaka sonuna dek tırmandı, karışmayan tırmanamadı.', done1((q, p) => near(q.climbTurb, risen(p, 1)) && q.climbLam < risen(p, 1))],
@@ -236,7 +236,7 @@ describe('Sınır tabaka ve akış ayrılması', () => {
     });
     const [q1, q2, q3] = quiz as [(typeof quiz)[0], (typeof quiz)[0], (typeof quiz)[0]];
     // q1: ayrılma basınç artışı ister; yanılgının cevabı (hızlı olan) seçeneklerdedir.
-    expect(q1.ask).toBe("Aynı levha iki tünelde deneniyor. A'da hava 3 m/s, basınç akış yönünde artıyor. B'de hava 30 m/s, basınç akış yönünde azalıyor. Akış levhadan hangisinde ayrılabilir?");
+    expect(q1.ask).toBe("Aynı levha iki tünelde. A'da hava 3 m/s, basınç akış yönünde artıyor. B'de hava 30 m/s, basınç akış yönünde azalıyor. Akış levhadan hangisinde ayrılabilir?");
     expect([q1.right, ...q1.options.map(({ label }) => squash(label))]).toEqual(['Yalnızca A tünelinde', 'Yalnızca A tünelinde', 'Yalnızca B tünelinde', 'İki tünelde de']);
     expect(q1.why).toBe("Havayı geri iten basınç artışı yalnızca A'dadır; B'de basınç onu ileri iter.");
     // q2: Re = Vx/ν, x = 1 m
