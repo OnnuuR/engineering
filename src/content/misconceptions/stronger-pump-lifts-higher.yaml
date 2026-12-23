@@ -1,0 +1,9 @@
+title: Daha güçlü pompa daha yüksekten emer
+claim: >-
+  Pompa suyu kendine çeker; çekemiyorsa motoru güçsüzdür.
+whyWrong: >-
+  Pompa girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Girişteki basınç en çok buhar basıncına kadar
+  düşebildiği için bu itme sınırlıdır; motorun gücü onu büyütmez.
+correct: >-
+  Güç, suyun pompadan sonra ne kadar yükseğe basılacağını belirler. Emme tarafında işe yarayan, pompayı alçaltmak ya da
+  emme borusundaki yük kaybını azaltmaktır.

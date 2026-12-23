@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: magnitude
+    text: "Suyun buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa (mutlak)."
+  - id: s2
+    kind: limit
+    text: "Eldeki NPSH, gerekli NPSH'den küçük olmamalı. Pompa yükseldikçe ve emme borusunda kayıp arttıkça eldeki azalır."
+  - id: s3
+    kind: mechanism
+    text: "Kabarcık basıncın düştüğü yerde doğar, yeniden yükseldiği yerde çöker. Metali oyan çökmedir."
+flashcards:
+  - id: f1
+    front: Su hangi koşulda kaynar?
+    back: "Mutlak basıncı, o sıcaklıktaki buhar basıncına inince: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa."
+  - id: f2
+    front: Açık depodan emen pompada eldeki NPSH nasıl bulunur?
+    back: "NPSHa = (p_atm − p_v)/(ρg) − z − hL. Basınçlar mutlaktır; pompa su yüzeyinin altındaysa z eksidir."
+  - id: f3
+    front: Kavitasyonda metali ne oyar?
+    back: "Kabarcıkların çökmesi: basınç yeniden buhar basıncını aşınca buhar bir anda suya döner, dolan su metale çarpar."
+  - id: f4
+    front: Pompanın debisi neden emme vanasıyla kısılmaz?
+    back: "Kısılan vana emme tarafında yük kaybını büyütür, eldeki NPSH'yi küçültür. Debi basma vanasıyla kısılır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Yarı kapalı bir vananın dar aralığında basınç buhar basıncına iniyor, vananın çıkışında yeniden yükseliyor. Metal
+      en çok nerede oyulur?
+    options:
+      - { id: a, label: "Vananın girişinde" }
+      - { id: b, label: "Dar aralıkta" }
+      - { id: c, label: "Vananın çıkışında" }
+    correct: c
+    misconception: bubbles-gouge-where-born
+    explanation: "Kabarcıklar dar aralıkta doğar, çıkışta basınç yükselince çöker. Oyan, çökmeleridir."
+  - id: q2
+    type: choice
+    prompt: >-
+      Deniz seviyesinde 20 °C'lik suyun kayıpsız emme sınırı 10,1 m'dir. 2000 m yükseklikteki bir yaylada aynı suyun
+      sınırı ne olur?
+    options:
+      - { id: a, label: "Küçülür" }
+      - { id: b, label: "Aynı kalır" }
+      - { id: c, label: "Büyür" }
+    correct: a
+    misconception: suction-limit-always-ten
+    explanation: "Suyu iten hava basıncıdır: yaylada 101,3 kPa yerine 79,5 kPa. Sınır 7,9 m'ye iner."
+  - id: q3
+    type: choice
+    prompt: >-
+      Kavitasyon yapan bir pompanın yeri de debisi de değiştirilemiyor. Hangisi kavitasyonu azaltır?
+    options:
+      - { id: a, label: "Motorunu daha güçlüsüyle değiştirmek" }
+      - { id: b, label: "Emme borusunu daha kalınıyla değiştirmek" }
+      - { id: c, label: "Emme borusuna yarı kapalı bir vana koymak" }
+    correct: b
+    misconception: stronger-pump-lifts-higher
+    explanation: "Kalın boruda yük kaybı küçülür, eldeki NPSH artar. Motorun gücü ona girmez; vana kaybı büyütür."
+selfExplainPrompt: Kabarcık neden doğduğu yeri değil, biraz ilerisini oyar? Kendi kelimelerinle yaz.

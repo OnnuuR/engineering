@@ -1,0 +1,11 @@
+canonical_id: me.fluid-mechanics.pumps
+course: makine/akiskanlar-mekanigi
+title: Pompalar ve Kavitasyon
+title_en: Pumps and Cavitation
+summary: Pompa suyu nereye kadar emebilir ve basınç çok düşünce çarkında ne olur?
+order: 6
+concepts:
+  - canonical_id: me.fluid-mechanics.pumps.cavitation-npsh
+    title: Kavitasyon ve NPSH
+    title_en: Cavitation and NPSH
+    tier: A

@@ -1,0 +1,9 @@
+title: Emme sınırı her suda 10 m'dir
+claim: >-
+  Pompa su yüzeyinin 10 metre üstünden alçaktaysa suyu emer; suyun sıcaklığı da pompanın nerede kurulduğu da fark etmez.
+whyWrong: >-
+  10 m, deniz seviyesinde soğuk suyun kayıpsız sınırıdır. Sınırı hava basıncı ile buhar basıncının farkı belirler; hava
+  basıncı yükseklere çıktıkça azalır, buhar basıncı sıcaklıkla artar.
+correct: >-
+  Kayıpsız sınır deniz seviyesinde 20 °C'lik suda 10,1 m, 80 °C'lik suda 5,5 m'dir. Borudaki yük kaybı ile pompanın
+  gerekli NPSH'si bundan ayrıca düşülür.
