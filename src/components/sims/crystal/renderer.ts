@@ -9,7 +9,7 @@ export const LEGEND = [
   { swatch: 'a', text: 'A katı' },
   { swatch: 'b', text: 'B katı' },
   { swatch: 'c', text: 'C katı (yalnızca YMK)' },
-  { swatch: 'line', text: 'Düz çizgi: yandan görünen sıkı kat, kayma yolu' },
+  { swatch: 'line', text: "Düz çizgi: yandan görünen sıkı kat (YMK'de dört yönün en çok ikisi), kayma yolu" },
   { swatch: 'zigzag', text: 'Zikzak: sıkı kat değil' },
 ] as const;
 

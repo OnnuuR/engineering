@@ -66,7 +66,7 @@ export const KRISTAL: ConceptFixture = {
     /^A katı$/,
     /^B katı$/,
     /^C katı \(yalnızca YMK\)$/,
-    /^Düz çizgi: yandan görünen sıkı kat, kayma yolu$/,
+    /^Düz çizgi: yandan görünen sıkı kat \(YMK'de dört yönün en çok ikisi\), kayma yolu$/,
     /^Zikzak: sıkı kat değil$/,
   ],
   tableEnd: 'Sıkı kat yönü',

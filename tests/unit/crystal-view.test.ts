@@ -7,7 +7,7 @@ import { HIDDEN, readoutRows, sceneState, sequenceText, stageLabel, summaryText 
 import { withAlpha, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
-import type { Structure } from '@/lib/physics/crystal';
+import { closePlanes, type Structure } from '@/lib/physics/crystal';
 import { crystalSim, type CrystalParams } from '@/lib/sim/crystal.sim';
 import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
@@ -228,6 +228,19 @@ describe('kristal görünümü: yandan', () => {
     }
   });
 
+  it('düz çizgi sayısı, bakışa koşut duran sıkı kat yönlerini aşmaz: YMK\'de dörtte iki, SPH\'de birde bir; açıklama listesi bunu yazar', () => {
+    // Yandan görünüş bilye sırası (y) boyuncadır: bir düzlem, normali y'ye dikse çizgi görünür.
+    const edgeOn = (structure: Structure) => closePlanes(structure).filter(([, y]) => Math.abs(y) < 1e-9).length;
+    expect([closePlanes('ymk').length, edgeOn('ymk'), closePlanes('sph').length, edgeOn('sph')]).toEqual([4, 2, 1, 1]);
+    for (const structure of ['ymk', 'sph'] as const) {
+      const straight = [1, 2, 3, 4, 5, 6].map((layers) => draw(at(structure, layers)).guides.filter(({ points }) => points.length === 2).length);
+      expect(straight, structure).toEqual(structure === 'ymk' ? [1, 1, 2, 2, 2, 2] : [1, 1, 1, 1, 1, 1]);
+      expect(Math.max(...straight), structure).toBe(edgeOn(structure));
+    }
+    const words = ['sıfır', 'bir', 'iki', 'üç', 'dört'];
+    expect(LEGEND.find(({ swatch }) => swatch === 'line')!.text).toContain(`sıkı kat (YMK'de ${words[closePlanes('ymk').length]} yönün en çok ${words[edgeOn('ymk')]}si)`);
+  });
+
   it('iki kata dek YMK ile SPH aynı resimdir; üçüncü kat ayırır', () => {
     const picture = (p: CrystalParams, width: number) => {
       const { shapes, texts } = draw(p, width);
@@ -280,6 +293,10 @@ describe('kristal görünümü: birim hücre, kilit ve metin', () => {
       };
       onLine(triangles[0]!, 'B');
       onLine(triangles[1]!, 'C');
+      // Üçgenler koşut iki kattır: C'nin her kenarı, B'nin bir kenarına koşuttur. Eğik çizimde iki ayrı yön gibi durduğu için ipucu söyler.
+      const slopes = ({ points }: DrawnShape) => [0, 1, 2].map((i) => [points[i + 1]![0] - points[i]![0], points[i + 1]![1] - points[i]![1]] as const);
+      const [b, c] = [slopes(triangles[0]!), slopes(triangles[1]!)];
+      expect(c.map(([x, y]) => b.filter(([u, v]) => Math.abs(x * v - y * u) < 1e-6).length), `${width}`).toEqual([1, 1, 1]);
       for (const structure of STRUCTURES) expect(cellOf(at(structure, 6), width), structure).toEqual({ balls: [], triangles: [], said: false, scale: undefined });
     }
   });
@@ -319,8 +336,9 @@ describe('kristal görünümü: birim hücre, kilit ve metin', () => {
   it('açıklama listesi: adlar ve renkler çizimdekilerdir', () => {
     expect(LEGEND.map(({ swatch, text }) => [swatch, text])).toEqual([
       ['light', 'Işık noktası: alttan üste açık kalan yol'], ['a', 'A katı'], ['b', 'B katı'], ['c', 'C katı (yalnızca YMK)'],
-      ['line', 'Düz çizgi: yandan görünen sıkı kat, kayma yolu'], ['zigzag', 'Zikzak: sıkı kat değil'],
+      ['line', "Düz çizgi: yandan görünen sıkı kat (YMK'de dört yönün en çok ikisi), kayma yolu"], ['zigzag', 'Zikzak: sıkı kat değil'],
     ]);
+    expect(crystalSim.params.find(({ id }) => id === 'cell')!.hint).toBe('YMK küpündeki renkli üçgenler, eğik duran B ve C katlarıdır; ikisi aynı yöndedir.');
     // Örneğin rengi stil dosyasında, çizimin rengi temadadır; ikisi aynı değişkeni okur (`readTheme`).
     const style = readFileSync(new URL('../../src/components/sims/crystal/CrystalView.svelte', import.meta.url), 'utf8');
     const rule = (name: string) => new RegExp(`\\.swatch--${name} \\{[^}]*?background: ([^;]+);`).exec(style)?.[1];

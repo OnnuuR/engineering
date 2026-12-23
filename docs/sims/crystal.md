@@ -23,9 +23,9 @@ Kat sayısı 1-6, üç yapı, birim hücre anahtarı: 36 durum. Model hepsinde g
 - Üstte ışık masası tepeden, altta aynı yığın yandan, bir bilye sırası boyunca. İki görünüşün yatay ekseni aynı yöndür. Yandaki ışınlar tepedeki ışık noktalarının hizasındadır.
 - Işık noktası ayrıca çizilmez: cam bütünüyle parlaktır, bilyeler örter, açık kalan yer görünür. Birim testi açık kalan payı çizilen dairelerden ölçüp tablodaki yüzdeyle karşılaştırır. Çevresindeki parıltı yalnızca vurgudur.
 - Gri A, yeşil B, pembe C katı; renk ve harf iki görünüşte aynıdır. Mavi ve turuncu bilerek yoktur: malzeme sayfalarında ferritin ve östenitin renkleridir. Tepeden görünüşte katlar loştur ki ışık öne çıksın.
-- Beyaz düz çizgi yandan görünen sıkı kattır: en alttaki kat ve YMK'nin 70,5° yatan eğik sırası. SPH'de aynı sıra zikzak yapar. HMK'de çizgi yoktur. YMK'nin öbür iki sıkı kat ailesi bu bakışta çizgi gibi görünmez.
+- Beyaz düz çizgi yandan görünen sıkı kattır: en alttaki kat ve YMK'nin 70,5° yatan eğik sırası. SPH'de aynı sıra zikzak yapar. HMK'de çizgi yoktur. YMK'nin dört sıkı kat yönünden öbür ikisi bu bakışta çizgi gibi görünmez; çizgi sayısı tablodaki yön sayısıyla karışmasın diye açıklama listesi bunu yazar.
 - İki kata dek YMK ile SPH piksel piksel aynı çizilir; sütun sayısı bu yüzden iki yapıda ortaktır.
-- Birim hücre eğik çizimdir, ölçeği üç yapıda aynıdır, bilyeler arası görünsün diye yarıçapları küçüktür. YMK'nin B ve C katları küpün içinde üçgen olarak görünür: sıkı katlar hacim köşegenine diktir.
+- Birim hücre eğik çizimdir, ölçeği üç yapıda aynıdır, bilyeler arası görünsün diye yarıçapları küçüktür. YMK'nin B ve C katları küpün içinde üçgen olarak görünür: sıkı katlar hacim köşegenine diktir. İki üçgen birbirine koşuttur, tek yöndür; eğik çizimde iki yön gibi durduğu için anahtarın altındaki ipucu bunu söyler.
 - Ölçekler yapıya ve kat sayısına bağlı değildir. Geniş ekranda birim hücre açılınca yandan görünüş küçülüp ona yer açar; telefonda yalnızca sütun sayısı azalır.
 - Telefonda (390 px) bilyenin yarıçapı 29 piksel, ışık noktası 9 pikseldir. Gösteri yığını 90 pikselden çok yükseltir; altı katta YMK'nin tepesi 40 piksel yana kayar, SPH'ninki 8.
 - Kapı kilitliyken iki katlı açılış yığını durur. Üçüncü kat, birim hücre, hükümler ve değerler çizilmez.

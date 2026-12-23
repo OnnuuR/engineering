@@ -66,7 +66,13 @@ export const crystalSim: SimDefinition = {
       options: STRUCTURES.map((value) => ({ value, label: NAME[value] })),
       hint: 'HMK: hacim merkezli kübik. YMK: yüzey merkezli kübik. SPH: sıkı paket hegzagonal.',
     },
-    { id: 'cell', kind: 'toggle', label: 'Birim hücreyi göster', symbol: '' },
+    {
+      id: 'cell',
+      kind: 'toggle',
+      label: 'Birim hücreyi göster',
+      symbol: '',
+      hint: 'YMK küpündeki renkli üçgenler, eğik duran B ve C katlarıdır; ikisi aynı yöndedir.',
+    },
   ],
   quantities: {
     layers: { kind: 'number', label: 'Kat sayısı', symbol: '', digits: 0 },
