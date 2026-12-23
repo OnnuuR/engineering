@@ -1,0 +1,9 @@
+title: Hızlı akış türbülanslıdır
+claim: >-
+  Yavaş akan akışkan düzgün, hızlı akan çevrintili akar; akışın türünü hızına bakarak söyleyebilirim.
+whyWrong: >-
+  Çevrintinin büyüyüp büyümeyeceğini hız ile viskozitenin yarışı belirler; borunun çapı da işe karışır. Ağdalı akışkan
+  hızlıyken de çevrintileri söndürür.
+correct: >-
+  Tür, Reynolds sayısından okunur: Re = VD/ν. 50 mm'lik boruda yağ 4 m/s ile laminer (Re 2000), su 0,5 m/s ile
+  türbülanslı (Re 25.000) akar.

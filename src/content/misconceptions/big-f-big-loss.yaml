@@ -1,0 +1,8 @@
+title: f büyükse kayıp da büyüktür
+claim: >-
+  Sürtünme katsayısı adı üstünde sürtünmeyi söyler; f'si küçük olan akış daha az basınç farkı ister.
+whyWrong: >-
+  f tek başına kayıp değildir: hızın karesiyle ve borunun boyunun çapına oranıyla çarpılır. Aynı boruda hız artınca f
+  küçülür, hızın karesi ise çok daha hızlı büyür.
+correct: >-
+  50 mm'lik boruda yağın hızı 1 m/s'den 4 m/s'ye çıkınca f dörtte bire iner, yük kaybı 4 katına çıkar.

@@ -1,0 +1,9 @@
+title: Pürüzlü boru her akışta daha çok kaybettirir
+claim: >-
+  Pürüz sürtünme demektir. Boru paslandıysa içinden ne akarsa aksın pompa daha çok zorlanır.
+whyWrong: >-
+  Pürüz borunun, sürtünme katsayısı ise akışın özelliğidir. Aynı duvar bir akışta çevrinti koparır, başka bir akışta
+  koparmaz.
+correct: >-
+  Pürüzün bedelini söylemeden önce Reynolds sayısını hesapla, noktayı diyagramda bul. Bedeli noktanın durduğu çizgi
+  söyler.

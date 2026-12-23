@@ -1,0 +1,11 @@
+canonical_id: me.fluid-mechanics.pipe-flow
+course: makine/akiskanlar-mekanigi
+title: Boru Akışı
+title_en: Pipe Flow
+summary: Dolu borudaki akış ne zaman düzgün, ne zaman çevrintilidir ve onu sürdürmek ne kadar basınç ister?
+order: 4
+concepts:
+  - canonical_id: me.fluid-mechanics.pipe-flow.reynolds-moody
+    title: Reynolds Sayısı ve Moody Diyagramı
+    title_en: Reynolds Number and the Moody Chart
+    tier: A

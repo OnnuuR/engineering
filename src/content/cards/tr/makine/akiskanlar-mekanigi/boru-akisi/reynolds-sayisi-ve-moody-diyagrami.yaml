@@ -1,0 +1,59 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Boruda Re = VD/ν yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır. Hız tek başına karar vermez."
+  - id: s2
+    kind: scaling
+    text: "Hız iki katına çıkınca yük kaybı laminer akışta iki katına çıkar, türbülanslı akışta dört kata yaklaşır."
+  - id: s3
+    kind: mechanism
+    text: "Türbülanslı akışta duvarı ince, sakin bir tabaka örter. Hız arttıkça incelir; dışarı çıkan pürüz f'yi büyütür."
+flashcards:
+  - id: f1
+    front: Boruda Reynolds sayısı nasıl yazılır?
+    back: "Re = V·D/ν: V kesitteki ortalama hız, D iç çap, ν kinematik viskozite."
+  - id: f2
+    front: Boruda akış hangi Re değerlerinde laminer, hangilerinde türbülanslıdır?
+    back: "Yaklaşık 2300'ün altında laminer, 4000'in üstünde türbülanslı. Arası geçiş bölgesidir."
+  - id: f3
+    front: Dolu bir boruda yük kaybı nasıl hesaplanır?
+    back: "hL = f·(L/D)·V²/(2g). f Darcy sürtünme katsayısıdır; yatay boruda basınç farkı Δp = ρ·g·hL."
+  - id: f4
+    front: Viskoz alt tabaka nedir, hız artınca ne olur?
+    back: "Türbülanslı akışta duvarın dibinde kalan çevrintisiz, ince tabaka. Hız artınca incelir ve pürüzler dışarı çıkar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Koyu bir şurup (ν = 1,0·10⁻³ m²/s) 40 mm'lik borudan 2 m/s ile akıyor. Hız 4 m/s'ye çıkarılırsa akış ne olur?
+    options:
+      - { id: a, label: "Türbülanslı olur" }
+      - { id: b, label: "Geçiş bölgesine girer" }
+      - { id: c, label: "Laminer kalır" }
+    correct: c
+    misconception: fast-means-turbulent
+    explanation: "Re 80'den 160'a çıkar; laminer akışın sınırı yaklaşık 2300'dür."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir borudan önce Re 1000 ile yağ, sonra Re 100.000 ile su akıyor. f'yi diyagramdan okumak için borunun pürüzünü
+      hangisinde bilmen gerekir?
+    options:
+      - { id: a, label: "Yalnızca yağda" }
+      - { id: b, label: "Yalnızca suda" }
+      - { id: c, label: "İkisinde de" }
+    correct: b
+    misconception: rough-pipe-always-costs
+    explanation: "Re 1000'de f = 64/Re = 0,064. Re 100.000'de f, simülasyondaki pürüzlere göre 0,018 ile 0,033 arasında değişir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir borudaki suyun hızı 1 m/s'den 3 m/s'ye çıkıyor, f 0,024'ten 0,021'e iniyor. Yük kaybı ne olur?
+    options:
+      - { id: a, label: "Yaklaşık 8 katına çıkar" }
+      - { id: b, label: "Yaklaşık 3 katına çıkar" }
+      - { id: c, label: "Biraz azalır" }
+    correct: a
+    misconception: big-f-big-loss
+    explanation: "Kayıp f·V² ile büyür: hızın karesi 9 katına çıkar, f sekizde bir azalır; 9 × 0,021/0,024 ≈ 7,9."
+selfExplainPrompt: Su hızlandıkça pürüzün etkisi neden büyür? Kendi kelimelerinle yaz.
