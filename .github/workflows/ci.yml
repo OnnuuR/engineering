@@ -56,11 +56,13 @@ jobs:
       - name: Uçtan uca test bütçesi
         run: pnpm test:budget
 
-  # Uçtan uca testler iki grupta, on altı parçada koşar; parçalar birbirinden ve yukarıdaki işten bağımsızdır,
+  # Uçtan uca testler üç grupta, on altı parçada koşar; parçalar birbirinden ve yukarıdaki işten bağımsızdır,
   # biri kırılınca öbürleri kesilmez. Parçalar testleri sayıca eşit ve liste sırasıyla dağıtır (`fullyParallel`).
-  # Erişilebilirlik yürüyüşleri (a11y-axe.spec.ts) sayfa başına yaklaşık 17 s sürer ve listede yan yanadır:
-  # tek grupta hepsi ilk parçaya düşüyor, parça eklemek onu kısaltmıyordu (34 sayfada 356 s). Bu yüzden ayrı
-  # gruptalar. İki grup aynı kalıbı seçer ve dışlar; hiçbir testin dışarıda kalmadığını tests/unit/ci-parts.test.ts sınar.
+  # Sayfa başına yaklaşık 17 s süren iki test ailesi vardır ve ikisi de listede yan yanadır: erişilebilirlik yürüyüşleri
+  # (a11y-axe.spec.ts) ve ayrılan yerin süpürmesi (layout-robustness.spec.ts, "adalar için ayrılan yer"). Ortak grupta
+  # bir iki parçaya yığılıyorlardı ve parça eklemek onları kısaltmıyordu (66 sayfada iki parça 5,0 ve 6,7 dakika,
+  # öbürleri 1,2-2,3). Bu yüzden ayrı gruptalar. Üçüncü grup ikisinin kalıbını dışlar; hiçbir testin dışarıda
+  # kalmadığını ve iki kez koşmadığını tests/unit/ci-parts.test.ts sınar.
   # Kural: bir parçanın "Uçtan uca testler" adımı yaklaşık 240 saniyeyi geçince o gruba parça eklenir (grubun bütün
   # satırlarındaki payda değişir). Her parça kurulum için yaklaşık bir dakikalık sabit bedel öder; alışkanlıkla
   # artırılmaz. Eski ölçümler, bütçe ve gerekçe: docs/adr/0004-test-butcesi.md.
@@ -74,22 +76,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { parca: axe 1/4, secim: --grep a11y-axe --shard=1/4 }
-          - { parca: axe 2/4, secim: --grep a11y-axe --shard=2/4 }
-          - { parca: axe 3/4, secim: --grep a11y-axe --shard=3/4 }
-          - { parca: axe 4/4, secim: --grep a11y-axe --shard=4/4 }
-          - { parca: 1/12, secim: --grep-invert a11y-axe --shard=1/12 }
-          - { parca: 2/12, secim: --grep-invert a11y-axe --shard=2/12 }
-          - { parca: 3/12, secim: --grep-invert a11y-axe --shard=3/12 }
-          - { parca: 4/12, secim: --grep-invert a11y-axe --shard=4/12 }
-          - { parca: 5/12, secim: --grep-invert a11y-axe --shard=5/12 }
-          - { parca: 6/12, secim: --grep-invert a11y-axe --shard=6/12 }
-          - { parca: 7/12, secim: --grep-invert a11y-axe --shard=7/12 }
-          - { parca: 8/12, secim: --grep-invert a11y-axe --shard=8/12 }
-          - { parca: 9/12, secim: --grep-invert a11y-axe --shard=9/12 }
-          - { parca: 10/12, secim: --grep-invert a11y-axe --shard=10/12 }
-          - { parca: 11/12, secim: --grep-invert a11y-axe --shard=11/12 }
-          - { parca: 12/12, secim: --grep-invert a11y-axe --shard=12/12 }
+          - { parca: axe 1/5, secim: --grep a11y-axe --shard=1/5 }
+          - { parca: axe 2/5, secim: --grep a11y-axe --shard=2/5 }
+          - { parca: axe 3/5, secim: --grep a11y-axe --shard=3/5 }
+          - { parca: axe 4/5, secim: --grep a11y-axe --shard=4/5 }
+          - { parca: axe 5/5, secim: --grep a11y-axe --shard=5/5 }
+          - { parca: yer 1/4, secim: --grep ayrılan.yer --shard=1/4 }
+          - { parca: yer 2/4, secim: --grep ayrılan.yer --shard=2/4 }
+          - { parca: yer 3/4, secim: --grep ayrılan.yer --shard=3/4 }
+          - { parca: yer 4/4, secim: --grep ayrılan.yer --shard=4/4 }
+          - { parca: 1/7, secim: --grep-invert 'a11y-axe|ayrılan.yer' --shard=1/7 }
+          - { parca: 2/7, secim: --grep-invert 'a11y-axe|ayrılan.yer' --shard=2/7 }
+          - { parca: 3/7, secim: --grep-invert 'a11y-axe|ayrılan.yer' --shard=3/7 }
+          - { parca: 4/7, secim: --grep-invert 'a11y-axe|ayrılan.yer' --shard=4/7 }
+          - { parca: 5/7, secim: --grep-invert 'a11y-axe|ayrılan.yer' --shard=5/7 }
+          - { parca: 6/7, secim: --grep-invert 'a11y-axe|ayrılan.yer' --shard=6/7 }
+          - { parca: 7/7, secim: --grep-invert 'a11y-axe|ayrılan.yer' --shard=7/7 }
     steps:
       - uses: actions/checkout@v7
 
