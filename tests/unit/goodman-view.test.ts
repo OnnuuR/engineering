@@ -157,17 +157,20 @@ describe('Goodman görünümü: çizim modeli söyler', () => {
   it('figürün başının üstü genlikte, ayaklarının yeri ortalamadadır; dalganın orta çizgisi onun tam üstüne düşer', () => {
     for (const width of [262, 330, 700])
       for (const p of STATES) {
-        const { l, head, strokes } = draw(p, width);
+        const { l, head, strokes, shapes } = draw(p, width);
         expect([head!.x, head!.top]).toEqual([expect.closeTo(toX(l, p.mean), 6), expect.closeTo(toY(l, p.amplitude), 6)]);
         const middle = strokes(THEME.staticColor, 2)[0]!;
         expect([middle.left, middle.right]).toEqual([head!.x, head!.x]);
         const [curve] = strokes(THEME.text, 2).filter(({ points }) => points.length > 20);
         expect([curve!.left, curve!.right]).toEqual([expect.closeTo(toX(l, p.mean - p.amplitude), 6), expect.closeTo(toX(l, p.mean + p.amplitude), 6)]);
         expect([curve!.top, curve!.bottom]).toEqual([l.strip.top, l.strip.bottom]);
-        // Turuncu ok iki yerde aynı genliktir: dalgada ortadan uca, çatı katında zeminden başa.
-        const tips = draw(p, width).shapes.filter(({ kind, color, points }) => kind === 'fill' && color === THEME.dynamic && points.length === 3).map(({ points }) => points[0]!);
-        expect(tips[0]![0]).toBeCloseTo(toX(l, p.mean + p.amplitude), 6);
-        expect(tips[1]![1]).toBeCloseTo(toY(l, p.amplitude), 6);
+        // Turuncu ok iki yerde aynı genliktir: dalgada ortadan uca (dipten tepeye değil), çatı katında zeminden başa.
+        const tips = shapes.filter(({ kind, color, points }) => kind === 'fill' && color === THEME.dynamic && points.length === 3).map(({ points }) => points[0]!);
+        const [across, up, ...others] = strokes(THEME.dynamic, 2.5).map(({ points }, i) => ({ from: points[0]!, to: tips[i]! }));
+        expect(others).toEqual([]);
+        expect([across!.from[0], across!.to[0]]).toEqual([expect.closeTo(toX(l, p.mean), 6), expect.closeTo(toX(l, p.mean + p.amplitude), 6)]);
+        expect([up!.from[1], up!.to[1]]).toEqual([expect.closeTo(toY(l, 0), 6), expect.closeTo(toY(l, p.amplitude), 6)]);
+        expect([across!.from[1], up!.from[0]]).toEqual([across!.to[1], up!.to[0]]);
       }
   });
 
