@@ -109,6 +109,13 @@ describe('ilerleyen ark: değişmezler', () => {
     expect(pierced).toEqual([]);
   });
 
+  it('kaydırıcının çok ötesinde de çözülür: 5 mm levha, 8 kJ/mm; sınır, ince levhanın elle yazılmış en yüksek sıcaklığındadır', () => {
+    // İnce levhada en yüksek sıcaklık farkı √(2/πe)·(q/v)/(2ρc·t·y): 727 °C sınırı 122 mm'dedir.
+    const y = (Math.sqrt(2 / (Math.PI * Math.E)) * 8000) / (2 * 0.0045 * 5 * 707);
+    expect(y).toBeCloseTo(121.7, 1);
+    expect(halfWidth(plate(5, 8, 20), HAZ_T) / y).toBeCloseTo(1, 1);
+  });
+
   it('yüzeydeki eş sıcaklık eğrisi kapalıdır ve üstündeki her nokta o sıcaklıktadır', () => {
     for (const weld of cases)
       for (const t of [MELTING_T, 800, 500]) {

@@ -95,7 +95,8 @@ const GOLDEN = (Math.sqrt(5) - 1) / 2;
 /** Ark geçerken bir noktanın gördüğü en büyük toplam ve o andaki yeri: toplam x boyunca tek tepelidir (altın oran araması). */
 function peakOf(thickness: number, y: number, z: number, steps = 34): { sum: number; x: number } {
   const at = (u: number) => spread(thickness, -Math.exp(u), y, z);
-  let [low, high] = [Math.log(1e-4), Math.log(400)];
+  // Isı `y` uzaklığına varana dek ark, uzaklığın karesiyle artan bir yol alır.
+  let [low, high] = [Math.log(1e-4), Math.log(100 + 4 * DECAY * (y * y + z * z))];
   let [a, b] = [high - GOLDEN * (high - low), low + GOLDEN * (high - low)];
   let [atA, atB] = [at(a), at(b)];
   for (let i = 0; i < steps; i++) {
@@ -115,15 +116,14 @@ function peakOf(thickness: number, y: number, z: number, steps = 34): { sum: num
 /** Noktanın bütün kaynak boyunca gördüğü en yüksek sıcaklık [°C] */
 export const peakTemperature = (weld: Weld, y: number, z: number): number => weld.start + gain(weld) * peakOf(weld.thickness, y, z).sum;
 
-/** Hiçbir durumda ısınan bölge bundan geniş değildir [mm]. */
-const WIDEST = 60;
-
 /** `z` derinliğinde en yüksek sıcaklığı `t` olan yerin eksene uzaklığı [mm]; oraya hiç varılmıyorsa 0 */
 export function halfWidth(weld: Weld, t: number, z = 0, within = 1e-7): number {
   const level = levelOf(weld, t);
   const peak = (y: number) => peakOf(weld.thickness, y, z, within < 1e-4 ? 34 : 20).sum;
   if (z > 0 && peak(0) <= level) return 0;
-  return crossing(peak, level, 1e-6, WIDEST, within);
+  let far = 4;
+  while (peak(far) > level) far *= 2;
+  return crossing(peak, level, 1e-6, far, within);
 }
 
 /** Yüzeydeki eş sıcaklık eğrisinin en geniş yeri arkın bu kadar arkasındadır [mm, eksi]. */
