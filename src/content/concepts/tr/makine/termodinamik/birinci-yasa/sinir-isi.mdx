@@ -1,0 +1,216 @@
+---
+canonical_id: me.thermodynamics.first-law.boundary-work
+short_id: Bw6kPv3d
+title: "Sınır İşi"
+seo_title: "Sınır İşi: P-V Diyagramında Yolun Altındaki Alan"
+description: >-
+  Gazın pistona yaptığı iş neden P-V diyagramında bir alandır? Etkileşimli diyagramda yolu değiştir, 10 kJ'lik
+  karoları say; çözümlü örnek ve quiz.
+hook: >-
+  Isınan gaz pistonu iter, piston da bir yükü kaldırır. Gazın başlangıçtaki ve sondaki basıncını ve hacmini bilen
+  biri, yapılan işi hesaplayabilir mi?
+topic: makine/termodinamik/birinci-yasa
+tier: A
+level: 1
+requires: []
+
+predict:
+  prompt: >-
+    İki silindirde aynı gaz, 300 kPa ve 0,1 m³'ten yavaşça 100 kPa ve 0,3 m³'e gidiyor. Birincisi önce sabit basınçta
+    genişliyor, sonra sabit hacimde soğuyor. İkincisi önce sabit hacimde soğuyor, sonra sabit basınçta genişliyor.
+    Hangisi pistona daha çok iş yapar?
+  options:
+    - id: once-genisleyen
+      label: Önce genişleyen silindir
+      correct: true
+      feedback: >-
+        İş yola bağlıdır. Bu gaz genişlerken 300 kPa'da kalır: 60 kJ. Öbürü aynı hacmi 100 kPa ile kazanır: 20 kJ.
+    - id: once-soguyan
+      label: Önce soğuyan silindir
+      feedback: >-
+        Soğuyunca basıncı 100 kPa'ya düşer, pistonu bununla iter: 20 kJ. Öbürü 300 kPa ile iter: 60 kJ. İş yola bağlıdır.
+    - id: esit
+      label: İkisi eşit iş yapar
+      misconception: same-ends-same-work
+      feedback: >-
+        Uçlar aynı, yollar değil: iş yola bağlıdır. Birincisi 300 kPa ile iter: 60 kJ. İkincisi 100 kPa ile iter: 20 kJ.
+
+sim:
+  component: boundarywork
+  defaults: { f: 100, v2: 0.3, p1: 300 }
+  primary: [f, v2, p1]
+  secondary: []
+  # Gösteri yolu en üstten en alta indirir: çiviler yerinde kalır, 6 karodan 2 karo kalır, üst yol kesikli izdir.
+  demo: { param: f, to: 0, durationMs: 3500 }
+  presets:
+    # Hiçbiri görev tamamlamaz: ya bitiş hacmi 0,20 m³ değildir ya iş 50 kJ'nin altındadır; hiçbiri 600 kPa'dan başlamaz.
+    - id: once-genisle
+      label: Önce genişle
+      description: "300 kPa'da 0,30 m³'e genişler, sonra 100 kPa'ya soğur: 60 kJ."
+      values: { f: 100, v2: 0.3, p1: 300 }
+    - id: once-sogut
+      label: Önce soğut
+      description: "Önce 100 kPa'ya soğur, sonra 0,30 m³'e genişler: 20 kJ."
+      values: { f: 0, v2: 0.3, p1: 300 }
+    - id: kisa-kurs
+      label: Kısa kurs
+      description: "400 kPa'dan 0,20 m³'e genişler; genişlemenin yarısı yüksek basınçtadır: 30 kJ."
+      values: { f: 50, v2: 0.2, p1: 400 }
+  challenges:
+    - id: az-genisleme
+      goal: "Gazı yalnızca 0,20 m³'e dek genişleterek en az 50 kJ iş al."
+      short: "V2 = 0,20 m³, W ≥ 50 kJ"
+      hint: "0,10'dan 0,20 m³'e tek bir karo sütunu sığar. 50 kJ için kaç karo üst üste gelmeli, basınç kaçta kalmalı?"
+      # Tablo bir ondalık yazar: eşik, "50,0" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: v2, op: gt, value: 0.195 }
+        - { quantity: v2, op: lt, value: 0.205 }
+        - { quantity: w, op: gte, value: 49.95 }
+      success: >-
+        Hacim az arttı; işi, genişlemenin büyük bölümünde yüksek kalan basınç verdi.
+      unlocks: motor
+    - id: yuksek-basinc-az-is
+      goal: "Başlangıç basıncı 600 kPa iken işi en çok 30 kJ'de tut."
+      short: "P1 = 600 kPa, W ≤ 30 kJ"
+      hint: "Karoları azaltmanın iki yolu var: basıncı genişlemeden önce düşürmek ya da pistonu az ilerletmek."
+      conditions:
+        - { quantity: p1, op: gt, value: 595 }
+        - { quantity: w, op: lt, value: 30.05 }
+      success: >-
+        Başlangıç basıncı yüksek, iş az: gaz 600 kPa'dayken en çok 0,05 m³ genişledi.
+      unlocks: duduklu
+
+formulas:
+  - id: sinir-isi
+    label: Sınır işi
+    latex: "W = \\int_{V_1}^{V_2} P\\,dV"
+    note: "W iş (kJ), P gazın basıncı (kPa), V hacmidir (m³). Süreç yavaştır: basınç gazın her yerinde aynıdır."
+  - id: ozel-yollar
+    label: Üç özel yol
+    latex: "\\begin{aligned} W &= P\\,(V_2 - V_1) \\\\ W &= 0 \\\\ W &= P_1 V_1 \\ln\\frac{V_2}{V_1} \\end{aligned}"
+    note: "Sırasıyla sabit basınçta, sabit hacimde ve sabit sıcaklıkta süreç; üçüncüsü yalnızca ideal gaz içindir. V toplam hacimdir; 1 kg için v, işi için w yazılır."
+    depth: true
+
+assumptions:
+  # HAKEM: "sanki dengeli süreç" (öbür adları: yarı dengeli, kuazistatik) derste kullanılan Türkçe kitapla doğrulanmalı.
+  - "Süreç yavaştır: gazın basıncı her an, her yerinde aynıdır (sanki dengeli süreç)"
+  - Silindirden gaz kaçmaz, piston sürtünmesizdir
+  - "Alan kuralı her madde içindir; ideal gaz yalnızca bitiş basıncını ve sabit sıcaklık eğrisini belirler"
+  - "Bitiş basıncı, gazın başlangıçtaki sıcaklığına döndüğü basınçtır: P2 = P1·V1/V2"
+  - "Yolda sıcaklık, başlangıçtakinin üçte birine inebilir ya da üç katına çıkabilir; gazın yoğuşmadığı varsayılır"
+
+derivation:
+  - title: Kuvvetten basınca
+    latex: "\\delta W = F\\,dx = P A\\,dx = P\\,dV"
+    text: "Gaz, alanı A olan pistona P·A kuvvetiyle basar. Piston dx kadar ilerleyince hacim A·dx kadar büyür."
+  - title: Küçük işlerin toplamı
+    latex: "W = \\int_{V_1}^{V_2} P\\,dV"
+    text: "Süreç yavaşsa her hacimde tek bir basınç vardır. Yol bir P(V) eğrisidir; toplam, onun altındaki alandır."
+  - title: Üç parçalı yol
+    latex: "W = \\left[P_2 + f\\,(P_1 - P_2)\\right](V_2 - V_1)"
+    text: "f, genişlemenin P1'de yapılan payıdır. Basıncın düştüğü parçada hacim değişmez; o parçanın işi sıfırdır."
+  - title: Sabit sıcaklık
+    latex: "W = \\int_{V_1}^{V_2} \\frac{P_1 V_1}{V}\\,dV = P_1 V_1 \\ln\\frac{V_2}{V_1}"
+    latexNarrow: "\\begin{aligned} W &= \\int_{V_1}^{V_2} \\frac{P_1 V_1}{V}\\,dV \\\\ &= P_1 V_1 \\ln\\frac{V_2}{V_1} \\end{aligned}"
+    text: "İdeal gazın sıcaklığı değişmezse P·V çarpımı da değişmez. Bu eğri en üst yol ile en alt yolun arasından geçer."
+  - title: Isı da yola bağlıdır
+    latex: "Q = \\Delta U + W"
+    text: "İki çivi aynı sıcaklıktadır. İdeal gazın iç enerjisi yalnızca sıcaklığa bağlı olduğundan ΔU = 0 ve Q = W: çok iş veren yol, çok ısı alan yoldur."
+
+breaks:
+  - condition: Piston hızlı ilerliyorsa
+    why: >-
+      Basınç gazın her yerinde aynı kalmaz, diyagramda tek bir yol çizilemez. Pistonun yüzündeki basınç genişlerken
+      ortalamadan düşük, sıkışırken yüksektir.
+  - condition: Gaz boş bir hacme serbestçe yayılıyorsa
+    why: >-
+      Hacim artar, ama gaz hiçbir şeyi itmez: iş sıfırdır. Süreç dengeli olmadığından ∫P·dV burada iş değildir.
+  - condition: Gaz sınırdan akıp geçiyorsa
+    why: >-
+      Türbin ve pompa gibi sürekli akışlı makinelerin mil işi ∫P·dV ile değil ∫v·dP ile bulunur. Rankine çevriminin
+      pompa işi böyle hesaplanır.
+
+applications:
+  # HAKEM: silindir içi basınçtan çizilen "indikatör (gösterge) diyagramı" adı bir içten yanmalı motor kitabıyla doğrulanmalı.
+  - id: motor
+    title: Otomobil motoru
+    verdict: genuine
+    description: >-
+      Yanma basıncı yükseltir, gaz pistonu yüksek basınçla iterek genişler. Yeni dolgunun sıkıştırılması daha alçak bir
+      yoldan yapılır. Net iş, iki yolun arasında kalan alandır; silindirin içindeki basınç ölçülerek bulunur.
+  # HAKEM: buhar makinesinde dolgu (cut-off) ayarının anlatımı bir buhar makinesi kaynağıyla doğrulanmalı.
+  - id: buhar-makinesi
+    title: Buhar makinesi
+    verdict: partial
+    preset: kisa-kurs
+    description: >-
+      Makinist, kursun ne kadarında kazandan buhar verileceğini ayarlar; pay büyüyünce kurs başına iş artar, buhar
+      tüketimi de. Vana kapanınca basınç bir anda değil, buhar genişledikçe düşer; silindir de kapalı bir sistem değildir.
+  - id: bisiklet-pompasi
+    title: Bisiklet pompası
+    verdict: genuine
+    description: >-
+      Kolu ittiğinde havaya iş yaparsın: W eksidir. Yavaş itersen hava ısısını gövdeye verir ve basıncı daha az yükselir;
+      aynı hacme daha az işle sıkışır. Hızlı itersen ısınır, basıncı da istediği iş de artar.
+  - id: duduklu
+    title: Kapağı kilitli düdüklü tencere
+    verdict: misattributed
+    description: >-
+      Yükselen basınç, buharın kapağa iş yaptığını düşündürür. Kapak kilitliyken hacim değişmez ve sınır işi sıfırdır;
+      ocağın verdiği ısı, suyun ve buharın iç enerjisini artırır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - pressure-means-work
+  - gas-contains-work
+  - same-ends-same-work
+
+worked:
+  title: "Çözümlü örnek: sabit sıcaklıkta genişleme"
+  intro: "Silindirdeki ideal gaz 450 kPa ve 0,10 m³'ten 0,25 m³'e, sıcaklığı sabit tutularak yavaşça genişliyor. Ne kadar iş yapar?"
+  steps:
+    - title: Bitiş basıncı
+      latex: "P_2 = \\frac{P_1 V_1}{V_2}"
+      text: "450 kPa × 0,10 m³ / 0,25 m³ = 180 kPa"
+    - title: Önce sınırla
+      text: "En üst yolun işi 450 kPa × 0,15 m³ = 67,5 kJ, en alt yolun işi 180 kPa × 0,15 m³ = 27 kJ. Cevap ikisinin arasında olmalı."
+    - title: Sabit sıcaklıkta iş
+      latex: "W = P_1 V_1 \\ln\\frac{V_2}{V_1}"
+      text: "450 kPa × 0,10 m³ = 45 kJ ve ln(2,5) = 0,9163; W = 45 kJ × 0,9163 = 41,2 kJ"
+    - title: Isı
+      text: "İdeal gazın sıcaklığı değişmediği için iç enerjisi de değişmez (ΔU = 0). Aldığı ısı, yaptığı iş kadardır: 41,2 kJ."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Başka bir silindirde ideal gaz 500 kPa ve 0,10 m³'ten 0,20 m³'e, sıcaklığı sabit tutularak yavaşça genişliyor.
+      Bitiş basıncını ve yaptığı işi bul.
+    given: { p1: 500, v2: 0.2 }
+    fields:
+      - id: p2
+        label: Bitiş basıncı P2
+        unit: kPa
+        quantity: p2
+        hint: "Sıcaklık sabitse P·V çarpımı değişmez."
+      - id: w
+        label: Yaptığı iş W
+        unit: kJ
+        quantity: wIso
+        hint: "Önce P1·V1 çarpımını kJ olarak bul, sonra ln(2) = 0,693 ile çarp."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel termodinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Gaz pistonu iterken **sınır işi** yapar: enerji, gazın pistona değen sınırından dışarı geçer. Piston biraz ilerleyince bu iş, gazın basıncı ile hacmindeki artışın çarpımıdır.
+
+Genişleme boyunca bu küçük işlerin toplamı, **P-V diyagramında** gazın geçtiği yolun altında kalan alandır. İki çivi başlangıç ve bitiş durumudur: şu an <Canli id="p1" /> ve <Canli id="p2" />. Yolun altını 10 kJ'lik karolarla (100 kPa × 0,1 m³) sayabilirsin.
+
+Hacim değişmiyorsa yol dikey bir çizgidir ve altında alan yoktur. Basınç ne olursa olsun sınır işi sıfırdır.
+
+Genişleyen gaz iş yapar: W artıdır. Sıkışan gaza iş yapılır: W eksidir. Gaz başladığı duruma başka bir yoldan dönerse net iş, iki yolun arasında kalan alandır; motorlar bununla çalışır.
+
+İş gazın içinde durmaz. Gazın basıncı, hacmi, sıcaklığı ve iç enerjisi vardır; iş yalnızca sınırdan geçerken görünür.

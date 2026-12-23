@@ -1,0 +1,12 @@
+title: Başlangıç ve bitiş aynıysa iş de aynıdır
+claim: >-
+  Gaz aynı durumdan çıkıp aynı duruma vardıysa yaptığı iş de aynıdır. Arada ne olduğu sonucu değiştirmez.
+whyWrong: >-
+  Basınç, hacim, sıcaklık ve iç enerji için bu doğrudur: onlar yalnızca o anki duruma bağlıdır. Sınır işi ise iki ucun
+  değil, uçları birleştiren yolun altındaki alandır; aynı iki uçtan geçen yolların altında farklı alanlar kalabilir.
+# HAKEM: "yol fonksiyonu" ve "durum (hâl) fonksiyonu" karşılıkları derste kullanılan Türkçe kitapla karşılaştırılmalı.
+correct: >-
+  İş bir yol fonksiyonudur: hesaplamak için gazın genişlerken hangi basınçlardan geçtiğini bilmek gerekir. İç enerji
+  ise bir durum fonksiyonudur; değişimi yalnızca iki uca bakar.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

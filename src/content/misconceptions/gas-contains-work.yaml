@@ -1,0 +1,11 @@
+title: Gazın içinde iş vardır
+claim: >-
+  Basınçlı hava tüpünün içinde depolanmış iş vardır. Vana açılınca bu iş dışarı çıkar.
+whyWrong: >-
+  Tüpte depolanan iş değil, iç enerjidir. Tüpe bakıp "içinde şu kadar iş var" denemez: gaz boş bir hacme serbestçe
+  yayılırsa hiç iş yapmaz, bir pistonu iterek genişlerse yapar.
+correct: >-
+  İş, enerjinin sınırdan geçme yollarından biridir; öbürü ısıdır. Geçiş bitince iş de biter: geriye gazda iç enerji,
+  dışarıda kaldırılmış bir yük kalır.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

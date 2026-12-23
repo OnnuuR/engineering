@@ -1,0 +1,11 @@
+title: Basınç varsa iş de vardır
+claim: >-
+  Basınçlı gaz bulunduğu kabın duvarlarını sürekli iter. Basınç ne kadar yüksekse o kadar çok iş yapıyordur.
+whyWrong: >-
+  İş için itmek yetmez, itilen yerin de ilerlemesi gerekir. Kapalı ve sert bir kapta duvarlar yerinden oynamaz:
+  hacim değişmez, P-V diyagramında gazın yolu altında alan olmayan dikey bir çizgidir.
+correct: >-
+  Sınır işi ancak hacim değişirken yapılır. Sert bir kapta ısıtılan gazın basıncı artar, ama sınır işi sıfırdır;
+  verilen ısı gazın iç enerjisini artırır.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

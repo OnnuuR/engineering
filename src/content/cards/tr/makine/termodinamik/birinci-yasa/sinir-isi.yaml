@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Sınır işi, P-V diyagramında gazın geçtiği yolun altında kalan alandır."
+  - id: s2
+    kind: limit
+    text: "Hacim değişmiyorsa sınır işi sıfırdır; basıncın yüksek olması bunu değiştirmez."
+  - id: s3
+    kind: magnitude
+    text: "100 kPa basınçta 0,1 m³ genişleyen gaz 10 kJ iş yapar: bir karo."
+  - id: s4
+    kind: mechanism
+    text: "Genişleyen gaz iş yapar, sıkışan gaza iş yapılır. Bir çevrimin net işi, içinde kalan alandır."
+flashcards:
+  - id: f1
+    front: Aynı iki durum arasında hangi yol gaza daha çok iş yaptırır?
+    back: "Genişlerken basıncı yüksek tutan yol. İş uçlara değil, yolun altındaki alana bağlıdır."
+  - id: f2
+    front: Kapalı ve sert bir kaptaki gazın basıncı iki katına çıkarsa sınır işi ne olur?
+    back: "Sıfır kalır. Hacim değişmez; P-V diyagramında dikey çizginin altında alan yoktur."
+  - id: f3
+    front: Bir çevrimin net işi P-V diyagramında nerede görünür?
+    back: "Çevrimin içinde kalan alandadır. Genişleme yolu sıkışma yolunun üstündeyse gaz net iş yapar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      A silindirinde gaz 500 kPa'da, piston kilitli. B silindirinde gaz 100 kPa'da kalarak 0,2 m³'ten 0,3 m³'e
+      genişliyor. Hangisi daha çok sınır işi yapar?
+    options:
+      - { id: a, label: "A: basıncı B'ninkinin beş katı" }
+      - { id: b, label: "Sıcaklıklar bilinmeden söylenemez" }
+      - { id: c, label: "B: yalnızca onun pistonu ilerliyor" }
+    correct: c
+    misconception: pressure-means-work
+    explanation: "A'nın hacmi değişmez, işi 0 kJ'dir. B'nin işi 100 kPa × 0,1 m³ = 10 kJ'dir; sıcaklık hesaba girmez."
+  - id: q2
+    type: choice
+    prompt: >-
+      Gaz 200 kPa'da 0,1 m³'ten 0,4 m³'e genişliyor, basıncı sabit hacimde 100 kPa'ya iniyor, bu basınçta 0,1 m³'e
+      sıkışıyor ve sabit hacimde ısınıp başladığı duruma dönüyor. Net iş kaç kJ'dir?
+    options:
+      - { id: a, label: "0 kJ" }
+      - { id: b, label: "30 kJ" }
+      - { id: c, label: "90 kJ" }
+    correct: b
+    misconception: same-ends-same-work
+    explanation: "Giderken 200 kPa × 0,3 m³ = 60 kJ yapar, dönerken 100 kPa × 0,3 m³ = 30 kJ alır; net iş 30 kJ'dir. Başa dönmek işi sıfırlamaz."
+  - id: q3
+    type: choice
+    prompt: >-
+      Gaz yavaşça genişleyip pistonun üstündeki yükü kaldırırken 5 kJ iş yaptı, sonra piston kilitlendi. Bu 5 kJ şimdi
+      nerede?
+    options:
+      - { id: a, label: "Yükte ve itilen havada: dışarı geçti" }
+      - { id: b, label: "Gazın içinde: iş olarak depolandı" }
+      - { id: c, label: "Hiçbir yerde: hareket bitince yok oldu" }
+    correct: a
+    misconception: gas-contains-work
+    explanation: "İş, sınırdan geçen enerjidir: yükü yükseltti ve havayı itti. Gazda kalan, iş değil iç enerjidir."
+selfExplainPrompt: Kilitli pistona basan gaz neden sınır işi yapmaz? Alanı kullanarak kendi kelimelerinle yaz.

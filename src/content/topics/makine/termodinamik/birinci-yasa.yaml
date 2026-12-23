@@ -1,0 +1,11 @@
+canonical_id: me.thermodynamics.first-law
+course: makine/termodinamik
+title: Birinci Yasa ve Enerji
+title_en: First Law and Energy
+summary: Enerjinin korunumu, ısı ve iş; kapalı bir sistemin sınırından geçen iş ve basınç-hacim (P-V) diyagramı.
+order: 2
+concepts:
+  - canonical_id: me.thermodynamics.first-law.boundary-work
+    title: Sınır İşi
+    title_en: Boundary Work
+    tier: A
