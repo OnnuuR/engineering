@@ -131,11 +131,6 @@ test('mil saat yönünün tersine ve yüz kat yavaş döner, durdurulunca kavis 
   // Sahte saat: 1500 d/dk ekranda dört saniyede bir turdur; dönmeye başlayan mil kavis yukarıdayken yola çıkar.
   const palette = await paletteOf(page);
   await canvas(page).scrollIntoViewIfNeeded();
-  await page.clock.install();
-  await page.clock.pauseAt(Date.now() + 60_000);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.getByRole('button', { name: 'Dönüşü durdur' }).click();
-  await page.clock.runFor(100);
   const l = await layoutOf(page);
   const shaftAt = (angle: number) => onEnd(l, poseIn(PEAK, angle).shaft);
   /** Mil merkezinin mavi noktası dört yönden hangisinde? */
@@ -146,9 +141,19 @@ test('mil saat yönünün tersine ve yüz kat yavaş döner, durdurulunca kavis 
     }
     return found;
   };
-  expect(await heading()).toEqual(['yukarıda']);
-  await page.clock.runFor(1500);
-  expect(await heading()).toEqual(['yukarıda']);
+  const stop = page.getByRole('button', { name: 'Dönüşü durdur' });
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(stop).toBeVisible();
+  await page.clock.runFor(2000);
+  expect(await heading()).toEqual(['aşağıda']);
+  // Düğmeye kavis aşağıdayken basılır; duran karede kavis yine yukarıdadır ve öyle kalır: iki hız ancak aynı duruşta karşılaştırılır.
+  await stop.click();
+  for (const wait of [100, 1500]) {
+    await page.clock.runFor(wait);
+    expect(await heading()).toEqual(['yukarıda']);
+  }
   await page.getByRole('button', { name: 'Mili döndür' }).click();
   const seen: string[][] = [];
   for (let quarter = 0; quarter < 4; quarter++) {
@@ -160,7 +165,7 @@ test('mil saat yönünün tersine ve yüz kat yavaş döner, durdurulunca kavis 
   await speed.fill('0');
   await expect(page.getByRole('button', { name: /Mili döndür|Dönüşü durdur/ })).toHaveCount(0);
   await speed.fill('50');
-  await expect(page.getByRole('button', { name: 'Dönüşü durdur' })).toBeVisible();
+  await expect(stop).toBeVisible();
 });
 
 test('kilitli kapıda ağır yan ve değerleri yok; gösteri sonu durağan karedir: işaret diskin alt kenarında, G eksenin üstünde; açılışta üst kenarda', async ({ page }) => {
