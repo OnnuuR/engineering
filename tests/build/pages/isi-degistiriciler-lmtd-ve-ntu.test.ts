@@ -147,7 +147,7 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
       ['Ters akışta karşılıklı uçlardan girerler, fark yola daha eşit dağılır.', evener],
       ['Aynı duvardan daha çok ısı geçer: şu an {heatCtr}, aynı yönlüde {heatPar}.', (s) => more(s) && live('heatCtr', 'ctr')(s) && live('heatPar', 'par')(s)],
       ['Hesaba tek bir fark girer: uçlardaki iki farkın logaritmik ortalaması ($\\Delta T_{lm}$, LMTD).', lm],
-      ['Fark büyükken hızlı, küçülünce yavaş kapanır; bu yüzden $\\Delta T_{lm}$ yarı toplamı aşmaz.', lm],
+      ['Kapanan fark küçüldükçe daha yavaş kapanır; bu yüzden $\\Delta T_{lm}$ yarı toplamı aşmaz.', lm],
       ['Çıkışlar biliniyorsa gereken alanı LMTD verir, bilinmiyorsa ε-NTU kullanılır.', lm],
       ["Bir akımı 1 °C ısıtan güce ısı sığası debisi denir (C = ṁ·c: debi çarpı özgül ısı); küçüğü $C_\\text{min}$'dir.", rate],
       ['NTU (geçiş birimi sayısı) duvarın bu akıma göre büyüklüğü, etkenlik (ε) geçen ısının geçebilecek en çok ısıya oranıdır.', (s) => rate(s) && share(s)],
@@ -311,7 +311,7 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
     // "Yolun çoğu": üstel azalan farkın yarı toplama indiği yer, yolun yarısından öncedir.
     expect(Math.log(far / ((far + close) / 2)) / Math.log(far / close)).toBeLessThan(0.5);
     // Üçüncü madde: ε = 0,50, C'ler eşit → NTU = 1; duvar iki kat → NTU = 2.
-    expect(squash(q3.prompt)).toBe("Ters akışlı bir değiştiricide C'ler eşit, ε = 0,50. Duvar iki katına uzatılıyor, girişler ve U aynı. Geçen ısı ne olur?");
+    expect(squash(q3.prompt)).toBe("Ters akışlı bir değiştiricide C'ler eşit, ε = 0,50. Duvar iki katına uzatılıyor, girişler, debiler, U aynı. Geçen ısı ne olur?");
     const [one, two] = [0.418, 0.836].map((area) => own('ctr', { area, cold: 0.1 }).eff) as [number, number];
     expect([one, two]).toEqual([expect.closeTo(0.5, 12), expect.closeTo(2 / 3, 12)]);
     expect(q3.labels).toEqual(['İki katına çıkar', 'Üçte bir artar', 'Hiç değişmez']);
@@ -388,7 +388,7 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
     // Az su daha çok ısınır; eşit C'de aynı yönlü akış yarıyı geçemez, ters akış geçer.
     expect(app('kombi')).toContain('musluğu kısarsan su daha sıcak akar: az su, aynı duvarda daha çok ısınır');
     expect(own('ctr', { area: 0.4, cold: 0.05 }).coldOut).toBeGreaterThan(own('ctr', { area: 0.4, cold: 0.1 }).coldOut);
-    expect(app('geri-kazanim')).toContain('aynı yönlü akış, geçebilecek ısının en çok yarısını kurtarırdı. Ters akış yarıyı aşabilir.');
+    expect(app('geri-kazanim')).toContain('aynı yönlü akış, geçebilecek ısının en çok yaklaşık yarısını kurtarırdı. Ters akış yarıyı aşabilir.');
     expect([own('par', { area: 50, cold: 0.1 }).eff <= 0.5 + 1e-12, own('ctr', { area: 1.6, cold: 0.1 }).eff > 0.5]).toEqual([true, true]);
     // Faz değiştiren akım: C_r = 0'da iki düzenin formülü aynıdır.
     const boiling = squash(concept.data.breaks.find(({ condition }) => condition.startsWith('Kaynayan'))!.why);

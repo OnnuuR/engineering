@@ -164,7 +164,7 @@ applications:
     preset: esit
     description: >-
       Dışarı atılan ılık hava, içeri alınan soğuk havayı ince bir duvarın ardından ısıtır; iki hava karışmaz. Debiler yakındır:
-      aynı yönlü akış, geçebilecek ısının en çok yarısını kurtarırdı. Ters akış yarıyı aşabilir. Atılan havanın nemi yoğuşursa
+      aynı yönlü akış, geçebilecek ısının en çok yaklaşık yarısını kurtarırdı. Ters akış yarıyı aşabilir. Atılan havanın nemi yoğuşursa
       bu model yetmez.
   - id: ordek
     title: Karda duran ördeğin bacağı
@@ -232,7 +232,7 @@ version: 1
 
 **Aynı yönlü akışta** akımlar aynı uçtan girer. Fark hızla kapanır; uzun duvarın sonu neredeyse ısı geçirmez. **Ters akışta** karşılıklı uçlardan girerler, fark yola daha eşit dağılır. Aynı duvardan daha çok ısı geçer: şu an <Canli id="heatCtr" />, aynı yönlüde <Canli id="heatPar" />.
 
-Hesaba tek bir fark girer: uçlardaki iki farkın **logaritmik ortalaması** ($\Delta T_{lm}$, LMTD). Fark büyükken hızlı, küçülünce yavaş kapanır; bu yüzden $\Delta T_{lm}$ yarı toplamı aşmaz.
+Hesaba tek bir fark girer: uçlardaki iki farkın **logaritmik ortalaması** ($\Delta T_{lm}$, LMTD). Kapanan fark küçüldükçe daha yavaş kapanır; bu yüzden $\Delta T_{lm}$ yarı toplamı aşmaz.
 
 Çıkışlar biliniyorsa gereken alanı LMTD verir, bilinmiyorsa **ε-NTU** kullanılır. Bir akımı 1 °C ısıtan güce **ısı sığası debisi** denir (C = ṁ·c: debi çarpı özgül ısı); küçüğü $C_\text{min}$'dir. **NTU** (geçiş birimi sayısı) duvarın bu akıma göre büyüklüğü, **etkenlik** (ε) geçen ısının geçebilecek en çok ısıya oranıdır.
 

@@ -50,7 +50,7 @@ quiz:
   - id: q3
     type: choice
     prompt: >-
-      Ters akışlı bir değiştiricide C'ler eşit, ε = 0,50. Duvar iki katına uzatılıyor, girişler ve U aynı. Geçen ısı ne
+      Ters akışlı bir değiştiricide C'ler eşit, ε = 0,50. Duvar iki katına uzatılıyor, girişler, debiler, U aynı. Geçen ısı ne
       olur?
     options:
       - { id: a, label: "İki katına çıkar" }
