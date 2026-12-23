@@ -71,6 +71,9 @@ async function sliderHints(key: string | undefined): Promise<{ label: string; hi
   return (sim?.params ?? []).filter((param) => param.kind === 'number');
 }
 
+/** Adı kapıdan etkilenmeyen çizimler: kilitliyken de aynı sahneyi anlatırlar, saklanan bir değeri anmazlar. */
+const SAME_NAME: ReadonlySet<string> = new Set(['HydrostaticView', 'VenturiView', 'ContinuityView', 'SiphonView', 'FreebodyView']);
+
 for (const { view: sim, concept } of SIMS) {
   // Görünüm sözleşmesi (`SimViewProps`): yeni bir görünümün ödeyeceği ve sessizce unutulacak borçlar.
   // Çizim alanı tuval olmak zorunda değildir; sözleşme yalnızca `data-sim-stage`i ister.
@@ -84,7 +87,15 @@ for (const { view: sim, concept } of SIMS) {
     await expect(view).toHaveCount(1);
     // `locked`: kapı cevaplanana dek sürükleme tutamacı yoktur.
     await expect(view.locator('.handle')).toHaveCount(0);
+    // Çizimin ekran okuyucudaki adı kapı açılınca değişir: çizim güncellenip adı kilitli metinde kalırsa bunu gören
+    // öğrenci fark etmez, dinleyen öğrenci ise değerleri hiç duymaz.
+    const drawing = view.locator('[data-sim-stage] [role="img"], [data-sim-stage] canvas[aria-label]').first();
+    const lockedName = (await drawing.getAttribute('aria-label')) ?? '';
+    expect(lockedName).toMatch(/\S/);
     await predictOn(page, concept);
+    if (!SAME_NAME.has(sim)) await expect(drawing).not.toHaveAttribute('aria-label', lockedName);
+    await expect(drawing).toHaveAttribute('aria-label', /\S/);
+    await expect(drawing).not.toHaveAttribute('aria-label', /tahmin/iu);
     // `children`: kontroller görünümün içinde, çizimin hemen altında çizilir (yedek konumda değil).
     for (const name of concept.sliders) await expect(view.getByRole('slider', { name })).toHaveCount(1);
     // Tanımdaki ipucu (`hint`) öğrenciye ulaşır: kaydırıcının altında yazar ve onu açıklar.
