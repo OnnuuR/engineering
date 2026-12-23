@@ -192,6 +192,8 @@ describe('kafes görünümü: çizim modelin söylediğini söyler (54 durum, d�
           expect(arms).toEqual([]);
           continue;
         }
+        // Tablonun "saat yönünde" dediği moment, saat yönünün tersini artı alan denklemde eksiyle durur.
+        expect(leftSide(equation, 0), `${equation} ${nameOf(p, width)}`).toBeCloseTo(-(solve(p).m as number), 9);
         const [pin] = meeting(p);
         const loaded = p.a < cutPlace(p.cut) && pin > p.a;
         expect(arms, nameOf(p, width)).toEqual([...(loaded ? [[p.a, pin]] : []), [0, pin]]);
@@ -329,8 +331,11 @@ describe('kafes görünümü: kayma, kilit ve metin', () => {
       let moment = 'raptiye yok';
       if (p.seek !== 'diagonal') {
         const [pin] = meeting(p);
-        moment = `${comma(left * pin - (loaded ? 24 * (pin - p.a) : 0))} kN·m`;
-        how = `Raptiye sol mesnetten ${comma(pin)} m uzakta, sol parçanın ${pin > cutPlace(p.cut) ? 'dışında' : 'üstünde'}. Sol parçadaki dış kuvvetlerin ona göre momenti ${moment}.`;
+        // Saat yönünün tersi artı: raptiyenin solundaki sol tepki eksi, yük artı döndürür. Toplam hep eksidir: saat yönünde.
+        const turn = -left * pin + (loaded ? 24 * (pin - p.a) : 0);
+        expect(turn, nameOf(p)).toBeLessThan(0);
+        moment = `${comma(turn)} kN·m`;
+        how = `Raptiye sol mesnetten ${comma(pin)} m uzakta, sol parçanın ${pin > cutPlace(p.cut) ? 'dışında' : 'üstünde'}. Sol parçadaki dış kuvvetlerin ona göre momenti saat yönünde ${moment}.`;
       }
       expect(plain(summaryText(p, q, false))).toBe(`${place} ${how} ${result}`);
       expect(plain(stageLabel(p, q, false))).toBe(`İki ucundan mesnetli, dört gözlü kafes köprü. Gözler 3 m, yükseklik 2 m. ${place} ${how} ${result}`);
@@ -340,7 +345,7 @@ describe('kafes görünümü: kayma, kilit ve metin', () => {
 
   it('özet her kontrolle değişir; tablo ve lejant neyi gösterdiğini adıyla söyler', () => {
     expect(readoutRows(solve(START), false).map(({ label, symbol, sub }) => `${label} ${symbol}${sub}`.trim())).toEqual([
-      'Sol tepki RA', 'Solda düşey dış kuvvet toplamı V', 'Raptiyeye göre momentleri M', 'Aranan çubuğun kuvveti N', 'Çekme mi, basma mı?',
+      'Sol tepki RA', 'Solda düşey dış kuvvet toplamı V', 'Raptiyeye göre momentleri, saat yönünde M', 'Aranan çubuğun kuvveti N', 'Çekme mi, basma mı?',
     ]);
     const said = (p: TrussParams) => summaryText(p, solve(p), false);
     for (const change of [{ cut: 3 }, { seek: 'top' }, { a: 9 }] as const) expect(said({ ...START, ...change }), JSON.stringify(change)).not.toBe(said(START));

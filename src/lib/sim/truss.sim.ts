@@ -87,7 +87,7 @@ export const trussSim: SimDefinition = {
     v: number('Sol parçadaki dış kuvvetlerin düşey toplamı', 'V', 'kN'),
     /** Çapraz aranırken raptiye yoktur: yeri ve ona göre moment `NaN` */
     pin: number('Raptiyenin sol mesnetten uzaklığı', '', 'm'),
-    m: number('Sol parçadaki dış kuvvetlerin raptiyeye göre momenti', 'M', 'kN·m'),
+    m: number('Sol parçadaki dış kuvvetlerin raptiyeye göre momenti, saat yönünde', 'M', 'kN·m'),
     n: number('Aranan çubuğun kuvveti', 'N', 'kN'),
     size: number('Aranan çubuğun kuvvetinin büyüklüğü', '', 'kN'),
     tension: flag('Aranan çubuk çekmeye çalışıyor'),

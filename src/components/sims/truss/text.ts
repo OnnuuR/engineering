@@ -87,7 +87,8 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   return [
     row('ra', 'Sol tepki', 'R', 'A'),
     row('v', 'Solda düşey dış kuvvet toplamı', 'V'),
-    row('m', 'Raptiyeye göre momentleri', 'M', '', Number.isFinite(q.m) ? say(q, 'm') : 'raptiye yok'),
+    // Tuval denklemi saat yönünün tersini artı alır, M orada eksiyle yazar. Yön 36 başlık durumunda da saat yönüdür.
+    row('m', 'Raptiyeye göre momentleri, saat yönünde', 'M', '', Number.isFinite(q.m) ? say(q, 'm') : 'raptiye yok'),
     row('n', 'Aranan çubuğun kuvveti', 'N'),
     row('state', 'Çekme mi, basma mı?', '', '', word(q)),
   ];
@@ -106,7 +107,7 @@ function resultText({ seek }: TrussParams, q: SimQuantities): string {
     return `İki başlık paralel olduğu için raptiye yok. Sol parçadaki dış kuvvetlerin düşey toplamı ${bare(Math.abs(v))}\u202fkN, ${v > 0 ? 'yukarı' : 'aşağı'}. ${found}`;
   }
   const side = q.outside === true ? 'sol parçanın dışında' : 'sol parçanın üstünde';
-  return `Raptiye sol mesnetten ${say(q, 'pin')} uzakta, ${side}. Sol parçadaki dış kuvvetlerin ona göre momenti ${say(q, 'm')}. ${found}`;
+  return `Raptiye sol mesnetten ${say(q, 'pin')} uzakta, ${side}. Sol parçadaki dış kuvvetlerin ona göre momenti saat yönünde ${say(q, 'm')}. ${found}`;
 }
 
 export function stageLabel(p: TrussParams, q: SimQuantities, locked: boolean): string {
