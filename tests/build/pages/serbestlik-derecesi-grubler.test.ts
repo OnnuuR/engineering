@@ -388,6 +388,13 @@ describe('Serbestlik Derecesi: Grübler', () => {
     const equal = hand({ ring: 4, brace: true, parallel: true });
     expect(equal.motors - equal.F).toBe(1);
     expect(squash(concept.data.derivation[4]!.text)).toBe('Eşit ve paralel kollara takılan ara çubuğun dört denkleminden biri öbür denklemlerin sonucudur. Gerçek serbestlik bu yüzden sayımdan bir fazladır.');
+    // Fazladan hareket ölü konumda (yalnızca biyel ile çıkış düz) değil, zincirin tümü düz dizilince belirir.
+    const loop = (points: readonly P[]) => mobilityByRank(points.map((at, i): Pin => ({ at, links: [i, (i + 1) % points.length] }))).mobility;
+    expect([loop([[0, 0], [1, 2], [4, 1], [7, 0]]), loop([[0, 0], [3, 0], [10, 0], [7, 0]])]).toEqual([1, 2]);
+    expect([concept.data.breaks[1]!.condition, concept.data.breaks[1]!.why].map(squash)).toEqual([
+      'Bütün çubuklar aynı doğruya gelince',
+      'Eşit ve paralel kollar yatınca zincir düz dizilir: o an fazladan bir hareket belirir, mekanizma iki yoldan birine sapabilir. Sayım konuma bakmadığı için bunu göstermez.',
+    ]);
     // Uzayda 7 döner mafsallı halka tek serbestliklidir: 6·6 − 5·7 = 1.
     expect(6 * (7 - 1) - 5 * 7).toBe(1);
     expect(squash(concept.data.breaks[2]!.why)).toBe('Uzayda her uzuv altı hareket getirir, her döner mafsal beşini alır: sayım 6(n − 1) − 5j olur.');

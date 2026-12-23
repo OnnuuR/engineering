@@ -132,8 +132,8 @@ derivation:
 breaks:
   - condition: Boylar özelse
     why: "Eşit ve paralel kollarda bir çubuk yeni kısıt getirmeyebilir: sayım gerçek serbestlikten küçük çıkar."
-  - condition: Mekanizma ölü konumdaysa
-    why: "Çubuklar bir an aynı doğruya dizilince o an için fazladan bir hareket belirir. Sayım konuma bakmadığı için bunu göstermez."
+  - condition: Bütün çubuklar aynı doğruya gelince
+    why: "Eşit ve paralel kollar yatınca zincir düz dizilir: o an fazladan bir hareket belirir, mekanizma iki yoldan birine sapabilir. Sayım konuma bakmadığı için bunu göstermez."
   - condition: Mafsal eksenleri paralel değilse
     why: "Uzayda her uzuv altı hareket getirir, her döner mafsal beşini alır: sayım 6(n − 1) − 5j olur."
   - condition: Mafsalda boşluk varsa
@@ -145,7 +145,7 @@ applications:
     title: Kafes kiriş
     verdict: genuine
     description: >-
-      Köprü ve çatı kirişleri üçgenlerden kurulur. Pimli bir üçgende F = 0'dır; dörtgen bir göz çaprazsız kalırsa F = 1
+      Köprülerdeki ve çatılardaki kafes kirişler üçgenlerden kurulur. Pimli bir üçgende F = 0'dır; dörtgen bir göz çaprazsız kalırsa F = 1
       olur ve yana yatar. Gerçek kirişte düğümler çoğu zaman pim değildir; sayım bu basit model içindir.
   # HAKEM: lokomotifin bağlama kolu anlatımı bir kaynakla doğrulanmalı.
   - id: lokomotif
@@ -159,8 +159,8 @@ applications:
     title: Robot kolu
     verdict: genuine
     description: >-
-      Omzu ve dirseği olan düz bir kolda gövde dahil üç uzuv, iki mafsal vardır: F = 2. Elin bir bölgenin her yerine
-      ulaşması için iki motor gerekir. Çubuklar halka kurmasa da sayım aynıdır.
+      Tek düzlemde çalışan, omzu ve dirseği olan bir kolda gövde dahil üç uzuv, iki mafsal vardır: F = 2. Elin bir
+      bölgenin her yerine ulaşması için iki motor gerekir. Çubuklar halka kurmasa da sayım aynıdır.
   - id: piston
     title: Motordaki krank ve piston
     verdict: genuine
