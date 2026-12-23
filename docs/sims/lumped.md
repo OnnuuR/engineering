@@ -20,7 +20,7 @@ Sıcaklıklar kürenin kesin seri çözümüdür (`src/lib/physics/lumped.ts`). 
 
 Biot sayısı karakteristik uzunlukla yazılır: Bi = h·Lc/k, Lc = V/A = D/6. Serideki hR/k bunun üç katıdır.
 
-**Süre neden τ'nun katı.** Aynı kaydırıcı durgun havadaki 200 dakikaya da akan sudaki 12 saniyeye de yeter. Saatin kendisi çizimde ve özette dakika (hava) ya da saniye (su) yazar.
+**Süre neden τ'nun katı.** Aynı kaydırıcı durgun havadaki 200 dakikaya da akan sudaki 12 saniyeye de yeter. Saatin kendisi çizimde ve özette dakika (hava) ya da saniye (su) yazar. Tablodaki yarıya inme süresi ise her ortamda dakikadır: ortam değişince satırın üç sayısı doğrudan karşılaştırılır.
 
 **Aralıkların gerekçesi.** Çapın adımı 0,5 cm'dir: ilk görev (patateste Bi < 0,1) açılıştan ve gösteri sonundan dört kaydırıcı değeriyle tamamlanır, 1 cm'lik adımda iki değer kalırdı. 3 cm'lik patates durgun havada tam sınırdadır (Bi = 0,1) ve yığık sayılmaz.
 

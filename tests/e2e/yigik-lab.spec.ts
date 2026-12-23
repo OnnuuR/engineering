@@ -17,7 +17,7 @@ const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 const taskState = (page: Page, index: number) => page.locator('.challenges li').nth(index).locator('.state');
 const radio = (page: Page, medium: Medium) => page.getByRole('radio', { name: MEDIUM[medium] });
 const tableOf = (page: Page) => page.locator('.readout tbody tr').evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' ').trim())));
-const expected = (p: LumpedParams, locked = false) => readoutRows(p, lumpedSim.solve({ ...p }), locked).map((row) => [row.label, ...row.cells].map(squash));
+const expected = (p: LumpedParams, locked = false) => readoutRows(lumpedSim.solve({ ...p }), locked).map((row) => [row.label, ...row.cells].map(squash));
 const drawn = async (page: Page) => (await recordedFrame(page)).texts.map(({ text }) => squash(text));
 const sizeOf = (page: Page) => canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
 async function set(page: Page, { time, medium, d }: LumpedParams): Promise<void> {

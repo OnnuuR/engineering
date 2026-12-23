@@ -159,10 +159,9 @@ describe('üç küre sahnesi', () => {
         }
       }
       expect(l.font).toBeGreaterThanOrEqual(12);
-      const q = solve(WATER);
       // Kürenin adı, merkezin adı ve değeri kendi küresinin üstünde, yüzeyinki ve Bi altındadır.
       const { place } = draw(l, WATER);
-      const [, biot, center, surface] = readoutRows(WATER, q, false);
+      const [, biot, center, surface] = readoutRows(solve(WATER), false);
       for (const i of [0, 1, 2]) {
         expect(place(i, NAMES[i]!), `${width}, ${NAMES[i]}`).toEqual(['üst']);
         expect([place(i, `${center!.cells[i]} °C`), place(i, `${surface!.cells[i]} °C`), place(i, `Bi ${biot!.cells[i]}`)], `${width}, küre ${i}`).toEqual([['üst'], ['alt'], ['alt']]);
@@ -192,14 +191,15 @@ describe('üç küre sahnesi', () => {
 describe('üç küre metinleri', () => {
   const squash = (text: string) => text.replace(/\s/g, ' ');
 
-  it('tablo: değerler elle hesaplananlardır, birim ortamla değişir; kilitliyken yalnızca k yazar', () => {
-    const rows = (p: LumpedParams, locked = false) => readoutRows(p, solve(p), locked).map((row) => [row.label, ...row.cells]);
+  it('tablo: değerler elle hesaplananlardır; ortam değişince birim aynı kalır, süreler doğrudan karşılaştırılır; kilitliyken yalnızca k yazar', () => {
+    const rows = (p: LumpedParams, locked = false) => readoutRows(solve(p), locked).map((row) => [row.label, ...row.cells]);
     expect(rows(WATER)).toEqual([
       ['k (W/(m·K))', '400', '15', '0,5'],
       ['Bi', '0,01667', '0,444', '13,33'],
       ['Merkez (°C)', '57,1', '73,1', '80,0'],
       ['Yüzey (°C)', '56,2', '51,1', '31,4'],
-      ['Merkezin ortamla farkı yarıya iner (s)', '17', '31', '420'],
+      // 17,2 s, 30,8 s ve 419,5 s
+      ['Merkezin ortamla farkı yarıya iner (dk)', '0,3', '0,5', '7,0'],
     ]);
     expect(rows({ ...START, time: 0.7 }).slice(1)).toEqual([
       ['Bi', '0,00017', '0,004', '0,13'],
@@ -207,6 +207,15 @@ describe('üç küre metinleri', () => {
       ['Yüzey (°C)', '49,8', '49,8', '49,0'],
       ['Merkezin ortamla farkı yarıya iner (dk)', '27,7', '28,0', '34,8'],
     ]);
+    // h büyüdükçe satırdaki üç sayı da her çapta küçülür: hızlanan küre tabloda yavaşlamış görünmez.
+    const slower: string[] = [];
+    for (const d of grid(LUMPED_RANGES.d)) {
+      const [air, blown, water] = (['hava', 'uflenen', 'su'] as const).map((medium) => rows({ ...START, medium, d }).at(-1)!);
+      expect([blown![0], water![0]]).toEqual([air![0], air![0]]);
+      const minutes = (cell: string) => Number(cell.replace(',', '.'));
+      for (const i of [1, 2, 3]) if (!(minutes(air![i]!) > minutes(blown![i]!) && minutes(blown![i]!) > minutes(water![i]!))) slower.push(`${d} cm: ${air![i]}, ${blown![i]}, ${water![i]}`);
+    }
+    expect(slower).toEqual([]);
     const locked = rows(WATER, true);
     expect(locked[0]).toEqual(['k (W/(m·K))', '400', '15', '0,5']);
     expect(new Set(locked.slice(1).flatMap((row) => row.slice(1)))).toEqual(new Set(['—']));

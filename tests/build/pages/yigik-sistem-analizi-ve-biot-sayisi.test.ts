@@ -40,7 +40,7 @@ const solve = (s: LumpedParams): Solved => {
   return { s, q, tau: tauOf(H[s.medium], s.d), balls: BALLS.map((id) => ({ id, bi: biotOf(H[s.medium], s.d, K[id]), center: q[`${id}Center`]!, surface: q[`${id}Surface`]! })) };
 };
 const solved = states.map(solve);
-const cells = (p: LumpedParams, row: string) => readoutRows(p, sim.solve({ ...p }), false).find(({ id }) => id === row)!.cells;
+const cells = (p: LumpedParams, row: string) => readoutRows(sim.solve({ ...p }), false).find(({ id }) => id === row)!.cells;
 
 type Challenge = (typeof config.challenges)[number];
 const [lumpedTask, waitTask] = config.challenges as [Challenge, Challenge];
@@ -69,7 +69,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
   it('kapının tek doğru seçeneği modelden: iki bilyenin farkı neredeyse aynı anda yarıya iner', () => {
     expect([defaults, shown]).toEqual([{ time: 0, medium: 'hava', d: 4 }, { time: 0.7, medium: 'hava', d: 4 }]);
     const q = solve(defaults).q;
-    const ratio = q.cuHalfSec! / q.ssHalfSec!;
+    const ratio = q.cuHalfMin! / q.ssHalfMin!;
     const answer = ratio > 0.9 ? 'ayni' : ratio > 0.3 ? 'yari' : 'onlarca';
     const { options, prompt } = concept.data.predict;
     expect(options.filter((option) => option.correct).map(({ id, label }) => [id, label])).toEqual([[answer, 'İkisi, neredeyse aynı anda']]);
@@ -83,7 +83,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     // Gösteri sonu tam o andır: iki merkezin de farkı 60 °C'den 30 °C'ye inmiştir.
     expect([solve(shown).q.cuCenter!, solve(shown).q.ssCenter!].map((t) => Math.abs(t - 50) < 0.3)).toEqual([true, true]);
     // Durgun havada her çapta iki süre en çok %2,1 ayrılır.
-    const gaps = grid('d').map((d) => solve({ ...defaults, d }).q).map((at) => at.ssHalfSec! / at.cuHalfSec! - 1);
+    const gaps = grid('d').map((d) => solve({ ...defaults, d }).q).map((at) => at.ssHalfMin! / at.cuHalfMin! - 1);
     expect([Math.min(...gaps) > 0, Math.max(...gaps) < 0.021]).toEqual([true, true]);
   });
 

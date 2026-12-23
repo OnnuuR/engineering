@@ -63,18 +63,20 @@ export interface ReadoutRow {
   cells: string[];
 }
 
-/** Okuma tablosu: üç küre üç sütun; birimler satır başlığındadır. */
-export function readoutRows(p: LumpedParams, q: SimQuantities, locked: boolean): ReadoutRow[] {
+/**
+ * Okuma tablosu: üç küre üç sütun; birimler satır başlığındadır ve ortamla değişmez. Yarıya inme süresi bu yüzden suda da
+ * dakikadır: saniyeye dönseydi, hızlanan çelik 28,0'dan 31'e yavaşlamış görünürdü.
+ */
+export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const row = (id: ReadoutRow['id'], label: string, cell: (sphere: string) => string): ReadoutRow => ({
     id, label, cells: SPHERES.map((sphere) => (locked ? HIDDEN : cell(sphere.id))),
   });
-  const [unit, half] = p.medium === 'su' ? ['s', 'HalfSec'] : ['dk', 'HalfMin'];
   return [
     { id: 'k', label: 'k (W/(m·K))', cells: SPHERES.map(({ k }) => formatNumber(k, 1, true)) },
     row('biot', 'Bi', (id) => say(q, `${id}Bi`)),
     row('center', 'Merkez (°C)', (id) => bare(q, `${id}Center`)),
     row('surface', 'Yüzey (°C)', (id) => bare(q, `${id}Surface`)),
-    row('half', `Merkezin ortamla farkı yarıya iner (${unit})`, (id) => bare(q, `${id}${half}`)),
+    row('half', 'Merkezin ortamla farkı yarıya iner (dk)', (id) => bare(q, `${id}HalfMin`)),
   ];
 }
 

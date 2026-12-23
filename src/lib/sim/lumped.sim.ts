@@ -105,17 +105,14 @@ export const lumpedSim: SimDefinition = {
     cuCenter: number('Bakırın merkez sıcaklığı', '', '°C', 1),
     cuSurface: number('Bakırın yüzey sıcaklığı', '', '°C', 1),
     cuHalfMin: number('Bakırın merkezindeki farkın yarıya inme süresi', '', 'dk', 1),
-    cuHalfSec: number('Bakırın merkezindeki farkın yarıya inme süresi', '', 's', 0),
     ssBi: number('Çeliğin Biot sayısı', 'Bi', undefined, 3),
     ssCenter: number('Çeliğin merkez sıcaklığı', '', '°C', 1),
     ssSurface: number('Çeliğin yüzey sıcaklığı', '', '°C', 1),
     ssHalfMin: number('Çeliğin merkezindeki farkın yarıya inme süresi', '', 'dk', 1),
-    ssHalfSec: number('Çeliğin merkezindeki farkın yarıya inme süresi', '', 's', 0),
     poBi: number('Patatesin Biot sayısı', 'Bi', undefined, 2),
     poCenter: number('Patatesin merkez sıcaklığı', '', '°C', 1),
     poSurface: number('Patatesin yüzey sıcaklığı', '', '°C', 1),
     poHalfMin: number('Patatesin merkezindeki farkın yarıya inme süresi', '', 'dk', 1),
-    poHalfSec: number('Patatesin merkezindeki farkın yarıya inme süresi', '', 's', 0),
   },
   highlights: [],
   defaults: () => ({ ...DEFAULTS }),
@@ -135,8 +132,7 @@ export const lumpedSim: SimDefinition = {
     const tau = timeConstant(HEAT_CAPACITY, length, h);
     const spheres = SPHERES.flatMap(({ id, k }): Array<[string, number]> => {
       const at = temperatureOf(p, k);
-      const half = halfTime(biotOf(p, k)) * tau;
-      return [[`${id}Bi`, biotOf(p, k)], [`${id}Center`, at(0)], [`${id}Surface`, at(1)], [`${id}HalfMin`, half / 60], [`${id}HalfSec`, half]];
+      return [[`${id}Bi`, biotOf(p, k)], [`${id}Center`, at(0)], [`${id}Surface`, at(1)], [`${id}HalfMin`, (halfTime(biotOf(p, k)) * tau) / 60]];
     });
     return {
       time: p.time, d: p.d, h, lc: length * 1000,

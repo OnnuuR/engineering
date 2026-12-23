@@ -151,9 +151,11 @@ describe('üç kürenin tanımı', () => {
 
   it('merkezin farkının yarıya inme süresi: havada dakikalar yakın, suda bakır hızlanır, patates hızlanmaz', () => {
     const [air, water] = [solve(), solve({ medium: 'su' })];
-    expect([air.cuHalfMin, air.ssHalfMin, air.poHalfMin].map((v) => v!.toFixed(1))).toEqual(['27.7', '28.0', '34.8']);
-    expect([water.cuHalfSec, water.ssHalfSec, water.poHalfSec].map((v) => v!.toFixed(0))).toEqual(['17', '31', '420']);
+    const half = (q: Record<string, number>) => ['cu', 'ss', 'po'].map((id) => q[`${id}HalfMin`]!);
+    expect(half(air).map((v) => v.toFixed(1))).toEqual(['27.7', '28.0', '34.8']);
+    // Suda, saniye olarak
+    expect(half(water).map((v) => (60 * v).toFixed(0))).toEqual(['17', '31', '420']);
     // h 100 katına çıkınca
-    expect(['cu', 'ss', 'po'].map((id) => Math.round(air[`${id}HalfSec`]! / water[`${id}HalfSec`]!))).toEqual([97, 54, 5]);
+    expect(half(air).map((v, i) => Math.round(v / half(water)[i]!))).toEqual([97, 54, 5]);
   });
 });

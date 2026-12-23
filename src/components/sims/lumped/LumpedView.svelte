@@ -30,7 +30,7 @@
   const scene = $derived(sceneState(params, q, locked));
   const label = $derived(stageLabel(params, q, locked));
   const summary = $derived(summaryText(params, q, locked));
-  const rows = $derived(readoutRows(params, q, locked));
+  const rows = $derived(readoutRows(q, locked));
 
   // Tek çizim yolu: bağımlılıklardan biri değişince kare eşzamanlı olarak yeniden çizilir.
   $effect(() => {
