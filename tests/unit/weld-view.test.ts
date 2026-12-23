@@ -9,6 +9,7 @@ import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText } from '@/comp
 import { weldSim, type WeldParams } from '@/lib/sim/weld.sim';
 import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
+import { ownWeld as own } from './support/weld-own';
 
 /** 260: 320 px telefon; 330: 390 px; 519/520: dar düzenin eşiği; 840: 1280 px'lik ekran */
 const WIDTHS = [260, 288, 300, 330, 358, 370, 420, 519, 520, 584, 640, 700, 760, 840, 872];
@@ -26,32 +27,6 @@ const plain = (text: string) => text.replace(/\s/g, ' ');
 const comma = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');
 
 const THEME = { text: '#ffffff', muted: '#aaaaaa', dynamic: '#ff8800', loss: '#888899', staticColor: '#0000ff', mark: '#ff00ff' } as Theme;
-
-/** Ürünün fiziğinden bağımsız ikinci yol: ±24 ayna eşi ve düz arama; uzunluk mm, süre s. */
-function own({ t, heat, t0 }: WeldParams) {
-  const at = (x: number, y: number, z: number): number => {
-    let sum = 0;
-    for (let m = -24; m <= 24; m++) {
-      const r = Math.hypot(x, y, z - 2 * m * t);
-      sum += Math.exp((-5 * 0.0045 * (x + r)) / (2 * 0.041)) / r;
-    }
-    return t0 + ((5000 * heat) / (2 * Math.PI * 0.041)) * sum;
-  };
-  const falling = (f: (value: number) => number, low: number, high: number): number => {
-    let [near, far] = [low, high];
-    for (let i = 0; i < 45; i++) [near, far] = f((near + far) / 2) > 0 ? [(near + far) / 2, far] : [near, (near + far) / 2];
-    return near;
-  };
-  const peak = (y: number, z: number): number => {
-    let [best, from] = [-Infinity, 0];
-    for (let x = 0; x < 45; x += 0.5) if (at(-x, y, z) > best) [best, from] = [at(-x, y, z), x];
-    for (let step = 0.25; step > 0.01; step /= 2) for (const x of [from - step, from + step]) if (at(-x, y, z) > best) [best, from] = [at(-x, y, z), x];
-    return best;
-  };
-  const tail = (temperature: number) => falling((behind) => at(-behind, 0, 0) - temperature, 0.5, 400);
-  const half = (temperature: number, z = 0) => falling((y) => peak(y, z) - temperature, 0.01, 25);
-  return { tail, half, t85: (tail(500) - tail(800)) / 5 };
-}
 
 function draw(p: WeldParams, width = 330, locked = false) {
   const l = layoutAt(width);

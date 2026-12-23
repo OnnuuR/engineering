@@ -6,17 +6,13 @@ import {
 } from '@/lib/physics/weld';
 import type { SimParams } from '@/lib/sim/types';
 import { parseWeldParams, weldSim, type WeldParams } from '@/lib/sim/weld.sim';
+import { thickPlate as thick, thinPlate as thin } from './support/weld-own';
 
 const THICKNESSES = Array.from({ length: 11 }, (_, i) => 10 + 2 * i);
 const HEATS = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2];
 const STARTS = Array.from({ length: 14 }, (_, i) => 20 + 10 * i);
 const GRID: WeldParams[] = THICKNESSES.flatMap((t) => HEATS.flatMap((heat) => STARTS.map((t0) => ({ t, heat, t0 }))));
 const plate = (thickness: number, heat: number, start: number): Weld => ({ thickness, input: 1000 * heat, start });
-
-/** İkinci yol, elle: k = 0,041 W/(mm·K), ρc = 0,0045 J/(mm³·K); ısı girdisi J/mm */
-const thick = (heat: number, t0: number) => ((1000 * heat) / (2 * Math.PI * 0.041)) * (1 / (500 - t0) - 1 / (800 - t0));
-const thin = (t: number, heat: number, t0: number) =>
-  ((1000 * heat) ** 2 / (4 * Math.PI * 0.041 * 0.0045 * t * t)) * (1 / (500 - t0) ** 2 - 1 / (800 - t0) ** 2);
 
 describe('ilerleyen ark: elle hesaplanmış değerler', () => {
   it('sabitler; ITAB, östenitin oluşmaya başladığı 727 °C\'de biter', () => {
