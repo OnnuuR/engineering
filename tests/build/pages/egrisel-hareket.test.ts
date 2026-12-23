@@ -253,6 +253,33 @@ describe('Eğrisel Hareket', () => {
     expect(quiz.map((item) => item.misconception?.id)).toEqual(concept.data.misconceptions.map((entry) => entry.id));
   });
 
+  it('bağıntılar harfi harfine: r·ω² formülde, türetimde, çözümlü örnekte, kartta ve yanılgıda r̈ değerinden çıkarılır', () => {
+    // İşaretleri sayısal türevle birim testi doğrular (`tests/unit/curvilinear.test.ts`); burada sayfanın yazdığı ifade okunur.
+    const { formulas, derivation, worked } = concept.data;
+    expect(formulas.map(({ id, latex }) => [id, latex])).toEqual([
+      ['nt', String.raw`a_t = \dot v, \qquad a_n = \frac{v^2}{\rho}`],
+      ['polar', String.raw`\begin{gathered} a_r = \ddot r - r\,\dot\theta^2 \\ a_\theta = r\,\ddot\theta + 2\,\dot r\,\dot\theta \end{gathered}`],
+    ]);
+    expect(derivation.map(({ latex, latexNarrow }) => [latex, latexNarrow])).toEqual([
+      [String.raw`\mathbf{v} = v\,\mathbf{e}_t`, undefined],
+      [
+        String.raw`\mathbf{a} = \dot v\,\mathbf{e}_t + v\,\dot{\mathbf{e}}_t, \qquad \dot{\mathbf{e}}_t = \frac{v}{\rho}\,\mathbf{e}_n`,
+        String.raw`\begin{gathered} \mathbf{a} = \dot v\,\mathbf{e}_t + v\,\dot{\mathbf{e}}_t \\ \dot{\mathbf{e}}_t = \frac{v}{\rho}\,\mathbf{e}_n \end{gathered}`,
+      ],
+      [String.raw`\mathbf{v} = \dot r\,\mathbf{e}_r + r\,\omega\,\mathbf{e}_\theta, \qquad \omega = \dot\theta`, undefined],
+      // Eksinin kaynağı: enine birim vektör dönerken ucu radara doğru kayar.
+      [String.raw`\dot{\mathbf{e}}_r = \omega\,\mathbf{e}_\theta, \qquad \dot{\mathbf{e}}_\theta = -\omega\,\mathbf{e}_r`, undefined],
+      [
+        String.raw`\mathbf{a} = (\ddot r - r\,\omega^2)\,\mathbf{e}_r + (r\,\dot\omega + 2\,\dot r\,\omega)\,\mathbf{e}_\theta`,
+        String.raw`\begin{aligned} \mathbf{a} &= (\ddot r - r\,\omega^2)\,\mathbf{e}_r \\ &+ (r\,\dot\omega + 2\,\dot r\,\omega)\,\mathbf{e}_\theta \end{aligned}`,
+      ],
+    ]);
+    expect(worked.steps.map(({ latex }) => latex)).toEqual([String.raw`a_r = \ddot r - r\,\omega^2`, String.raw`a_\theta = r\,\alpha + 2\,\dot r\,\omega`, undefined, undefined]);
+    expect(squash(concept.cards.flashcards.find(({ id }) => id === 'f3')!.back)).toContain('Radyal: r̈ − r·ω². Enine: r·α + 2·ṙ·ω.');
+    const radarOnly = concept.misconceptions.find(({ id }) => id === 'r-double-dot-is-radial-acceleration')!;
+    expect(squash(radarOnly.data.correct)).toContain("Radyal ivme r̈ − r·ω²'dir");
+  });
+
   it('çözümlü örnek, "Sıra sende" ve gerçek dünya kartlarının sayıları elle hesapla tutar', () => {
     const { worked, applications } = concept.data;
     const minus = (value: number, digits: number) => comma(value, digits).replace('-', '−');
