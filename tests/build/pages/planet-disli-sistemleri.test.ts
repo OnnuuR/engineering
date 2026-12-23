@@ -362,7 +362,7 @@ describe('Planet Dişli Sistemleri', () => {
     const [left, right] = [480, 520];
     expect((20 * left + 20 * right) / (20 + 20)).toBe((left + right) / 2);
     expect(card('diferansiyel')).toContain('Tekerlek hızlarının ortalaması hep kolun hızıdır; virajda biri ne kadar hızlanırsa öbürü o kadar yavaşlar.');
-    expect(squash(concept.data.applications.find((entry) => entry.id === 'gun')!.title)).toBe(`Bir yıl: 365 gün, ${365 + 1} tur`);
+    expect(squash(concept.data.applications.find((entry) => entry.id === 'gun')!.title)).toBe('Dünya yılda bir tur fazla döner');
     expect(card('gun')).toContain(`Dünya bu kola göre yılda 365 kez döner: günler. Dolanma aynı yönde bir tur daha ekler; uzak yıldızlara göre ${365 + 1} tur atarız.`);
     expect(concept.data.applications.map(({ id, verdict, preset }) => [id, verdict, preset])).toEqual([
       ['matkap', 'genuine', 'yavaslat'],
