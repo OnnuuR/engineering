@@ -11,7 +11,7 @@ export const HIDDEN = '—';
 /** Açıklama listesi; `swatch` görünümün stilindeki renk anahtarıdır. */
 export const LEGEND: ReadonlyArray<{ swatch: string; text: string }> = [
   { swatch: 'rope', text: 'Halat: çekme büyüdükçe kalınlaşır (kalınlık logaritmik)' },
-  { swatch: 'factor', text: 'Sarımın yanındaki sayı: o turun çekmeyi kaç katına çıkardığı' },
+  { swatch: 'factor', text: 'Sarımın yanındaki sayı: çekmeyi kaç katına çıkardığı' },
   { swatch: 'load', text: 'Yük: halat kaymadan tutulan en büyük ağırlık' },
 ];
 
@@ -57,22 +57,11 @@ export interface ReadoutRow {
 
 /** Kilitliyken kapının sorduğu artışı ele veren okumalar gizlidir; bir turun yükünü soru zaten söyler. */
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
-  const row = (id: string, name: string, gated = false): ReadoutRow => ({
-    id,
-    name,
-    symbol: capstanSim.quantities[id]!.symbol,
-    value: gated && locked ? HIDDEN : formatById(capstanSim, q, id),
+  const gated = new Set(['perTurn', 'ratio', 'friction']);
+  return ['beta', 'contact', 'hand', 'perTurn', 'ratio', 'friction', 'mass', 'load'].map((id) => {
+    const { label, symbol } = capstanSim.quantities[id]!;
+    return { id, name: label, symbol, value: gated.has(id) && locked ? HIDDEN : formatById(capstanSim, q, id) };
   });
-  return [
-    row('beta', 'Sarım açısı'),
-    row('contact', 'Babaya değen halat'),
-    row('hand', 'Elin çekmesi'),
-    row('perTurn', 'Bir turun çarpanı', true),
-    row('ratio', 'Çekmelerin oranı', true),
-    row('friction', 'En büyük sürtünme', true),
-    row('mass', 'Yükün kütle karşılığı'),
-    row('load', 'En büyük yük'),
-  ];
 }
 
 const turnsText = (turns: number): string => (turns === 0.5 ? 'yarım tur' : `${formatNumber(turns, 1, true)} tur`);

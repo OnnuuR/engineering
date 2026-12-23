@@ -48,7 +48,7 @@ export const SURTUNME: ConceptFixture = {
   units: /\d\u202f(?:N·m|kN|N|kg|rad|cm|mm|m)(?!\p{L})/u,
   legend: [
     /^Halat: çekme büyüdükçe kalınlaşır \(kalınlık logaritmik\)$/,
-    /^Sarımın yanındaki sayı: o turun çekmeyi kaç katına çıkardığı$/,
+    /^Sarımın yanındaki sayı: çekmeyi kaç katına çıkardığı$/,
     /^Yük: halat kaymadan tutulan en büyük ağırlık$/,
   ],
   tableEnd: 'En büyük yük T₂',

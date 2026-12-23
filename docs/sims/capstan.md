@@ -19,7 +19,7 @@ Serbest cisim diyagramının (`freebody`) ve levhanın (`couple`) sahnesinde sü
 - Baba yandan ve biraz yukarıdan görülür (derinlik 0,3 kat yassı). Sarımlar gerçekte olduğu gibi yan yanadır; bir turun çizimdeki boyu sabittir. Tam turda el yükün karşı yanında, yarım turda yükle aynı yandadır ve babanın arkasından çeker: halatın dönüş açısı neyse odur. Tur değişince el babanın çevresini dolanır.
 - Halatın kalınlığı çekmenin logaritmasıyla doğrusal artar (telefonda 100 N'da 3, ızgaranın en büyük yükünde 14 px): eşit çarpan, eşit kalınlaşma. Ölçek durumla değişmez.
 - Yüke giden halat babanın ön yüzünden çıkar ve ön yüz bütün çaplarda aynı yerdedir. Çap değişince yalnızca baba genişler; sarımların yüksekliği, kalınlığı, el ve yük kıpırdamaz.
-- Her sarımın yanında o turun çarpanı yazar (yarım kalan turda yarım turunki). Geniş çizimde, sığıyorsa, sarımların arasında halatın oradaki çekmesi de yazar.
+- Her sarımın yanında çekmeyi kaç katına çıkardığı yazar (yarım kalan turda yarım turunki). Geniş çizimde, sığıyorsa, sarımların arasında halatın oradaki çekmesi de yazar.
 - Yükün resmi kütleye en yakın gündelik şeydir: bavul, insan, piyano, at, otomobil, kamyonet, kamyon (`things.ts`). Resimler ölçekli değildir; büyüklüğü sayı söyler.
 - Turuncu: halat ve çekmeler (derste kuvvetlerin rengi). Açık gri: yük. Beyaz: turların çarpanı.
 - Telefonda gösteri bir sarım ekler (33 px), yük tarafındaki halatı 5,8'den 8,5 piksele, yük resminin enini 26'dan 74 piksele çıkarır; 320 px'te 31 px, 4,5'ten 6,7'ye ve 21'den 58'e.
