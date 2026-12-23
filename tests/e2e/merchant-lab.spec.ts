@@ -135,7 +135,7 @@ test('kilitli kapıda kuvvet, daire ve değer yok; kapıdan sonra gösteri sonu 
   const [now, before] = [circleOf(size, END).r, circleOf(size, OPEN).r];
   const bright = async (y: number) => (await readPixels(page, Math.round(l.center[0]) - 1, Math.round(y) - 2, 3, 4)).some((p) => p[0] > 120 && p[1] > 120 && p[2] > 120);
   expect([await bright(l.center[1] + now), await bright(l.center[1] + before)]).toEqual([true, false]);
-  expect(2 * (before - now)).toBeGreaterThan(55);
+  expect(2 * (before - now)).toBeGreaterThan(60);
   const still = await digestPixels(page, 0, 0, size.width, size.height);
   await page.waitForTimeout(400);
   expect(await digestPixels(page, 0, 0, size.width, size.height)).toBe(still);

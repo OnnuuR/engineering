@@ -102,7 +102,7 @@ describe('Merchant görünümü: yerleşim', () => {
       }
     }
     const diameter = (width: number, p: MerchantParams) => 2 * circleGeometry(layoutAt(width), stateOf(p)).r;
-    expect(diameter(330, OPEN) - diameter(330, END)).toBeGreaterThan(55);
+    expect(diameter(330, OPEN) - diameter(330, END)).toBeGreaterThan(60);
     expect(diameter(262, OPEN) - diameter(262, END)).toBeGreaterThan(48);
     expect(diameter(330, END)).toBeGreaterThan(95);
   });

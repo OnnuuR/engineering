@@ -37,8 +37,9 @@ const DESIGN = { width: 306, height: 203, mm: 60 };
 /** Sahnedeki okların N başına boyu [mm]: en büyük kuvvetin oku sahneye sığar. */
 const FORCE_MM = 1 / 3400;
 const PEAK = cutOf(LARGEST).resultant;
-/** Daire bölmesinin üstündeki değer satırı [px]: en büyük daire bu satırın altında kalır. */
+/** Daire bölmesinin üstündeki değer satırı ve altındaki boşluk [px]: en büyük daire ikisinin arasını doldurur. */
 const VALUE_ROW = 26;
+const FOOT = 6;
 
 export function computeLayout(width: number, height: number): Layout {
   const compact = width < COMPACT_STAGE_BELOW;
@@ -47,11 +48,11 @@ export function computeLayout(width: number, height: number): Layout {
   const pane: Box = compact ? { left: 0, right: width, top: split, bottom: height } : { left: split, right: width, top: 0, bottom: height };
   const [w, h] = [scene.right - scene.left, scene.bottom - scene.top];
   const mm = DESIGN.mm * Math.min(w / DESIGN.width, h / DESIGN.height);
-  const room = Math.min(pane.right - pane.left - 20, pane.bottom - pane.top - VALUE_ROW - 8);
+  const room = Math.min(pane.right - pane.left - 20, pane.bottom - pane.top - VALUE_ROW - FOOT);
   return {
     width, height, compact, scene, pane, mm,
     tip: [w - 1.96 * mm, h * 0.62],
-    center: [(pane.left + pane.right) / 2, (pane.top + VALUE_ROW + pane.bottom - 8) / 2],
+    center: [(pane.left + pane.right) / 2, (pane.top + VALUE_ROW + pane.bottom - FOOT) / 2],
     force: room / PEAK,
   };
 }
