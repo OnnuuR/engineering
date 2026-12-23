@@ -46,6 +46,8 @@ function draw(p: BeamParams, width = 330, locked = false) {
     pen: shapes.filter(({ kind, color, points }) => kind === 'fill' && color === THEME.text && points.length === 2).map(({ left, right, top, bottom }) => [(left + right) / 2, (top + bottom) / 2] as const)[0],
     rollers: strokes.filter(({ lineWidth }) => lineWidth === 7),
     cut: strokes.filter(({ color, dash }) => color === THEME.warn && dash.length > 0),
+    /** V'nin sıfırını M'nin tepesine bağlayan noktalı çizgi; kesim çizgisinin kesikliği başkadır */
+    link: strokes.filter(({ dash }) => dash.join() === '2,4'),
     /** Kuvvet okları (yük, tepkiler, yüzdeki V): kuyruktan uca boy [px], aşağı artı. Ucun üçgeni gövdeden hemen önce çizilir. */
     forces: shapes.flatMap(({ kind, lineWidth, points, color, alpha }, i) =>
       kind === 'stroke' && lineWidth === 3 && points.length === 2 && points[0]![0] === points[1]![0] ? [{ color, alpha, down: shapes[i - 1]!.points[0]![1] - points[0]![1] }] : [],
@@ -118,9 +120,10 @@ describe('kiriş görünümü: çizim modelin söylediğini söyler', () => {
     expect(wrong.slice(0, 5)).toEqual([]);
   });
 
-  it('M eğrisi V artıyken yükselen mavi, eksiyken inen pembe parçalardan oluşur; tepe renklerin buluştuğu yerdedir', () => {
+  it('M eğrisi V artıyken yükselen mavi, eksiyken inen pembe parçalardan oluşur; tepe renklerin buluştuğu yerdedir, noktalı çizgi V = 0\'ı ona bağlar', () => {
     for (const load of loads) {
-      const { curves, isPlus, l } = draw({ ...load, x: 6 });
+      const { curves, isPlus, link, l } = draw({ ...load, x: 6 });
+      const peakAt = solve({ ...load, x: 6 }).peakAt as number;
       for (const curve of curves) {
         const ys = curve.points.map(([, y]) => y);
         const way = ys.slice(1).every((y, i) => (isPlus(curve) ? y <= ys[i]! + 1e-6 : y >= ys[i]! - 1e-6));
@@ -129,8 +132,13 @@ describe('kiriş görünümü: çizim modelin söylediğini söyler', () => {
       const last = curves.filter(isPlus).at(-1)!;
       const first = curves.find((curve) => !isPlus(curve))!;
       expect(last.points.at(-1)).toEqual([expect.closeTo(first.points[0]![0], 6), expect.closeTo(first.points[0]![1], 6)]);
-      expect((last.points.at(-1)![0] - l.left) / l.metre).toBeCloseTo(solve({ ...load, x: 6 }).peakAt as number, 6);
+      expect((last.points.at(-1)![0] - l.left) / l.metre).toBeCloseTo(peakAt, 6);
       expect(Math.min(...curves.map((curve) => curve.top))).toBeCloseTo(last.points.at(-1)![1], 6);
+      const [at, top] = last.points.at(-1)!.map((value) => expect.closeTo(value, 6));
+      expect(link.map(({ points }) => points), JSON.stringify(load)).toEqual([[[at, expect.closeTo(l.shearAxis, 6)], [at, top]]]);
+      // Kesim tepeye varmadan ve kapı kilitliyken bu çizgi yoktur: kapının cevabını o söyler.
+      expect(CUTS.filter((x) => draw({ ...load, x }).link.length > 0), JSON.stringify(load)).toEqual(CUTS.filter((x) => x >= peakAt));
+      expect(draw({ ...load, x: 6 }, 330, true).link).toEqual([]);
     }
   });
 
