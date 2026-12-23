@@ -7,7 +7,7 @@ import type { SimDefinition } from '@/lib/sim/types';
 import { PAGES as FIXTURES } from '../e2e/support/concepts';
 import { loadMisconceptions, stringsIn } from './support/content';
 import { ROOT } from './support/dist';
-import { bodyProse, CONCEPTS, presetStates, quantityOf, scanNumbers, simOf, squash } from './support/page';
+import { bodyProse, CONCEPTS, pageFileProblems, presetStates, quantityOf, scanNumbers, simOf, squash } from './support/page';
 
 /**
  * Gerçek içeriğin, şemanın tek tek alanlara bakarak göremediği kuralları: elle yazılmış metnin
@@ -140,8 +140,23 @@ describe('elle yazılmış metnin biçimi', () => {
 it('her kavramın kendi derleme testi vardır', () => {
   // Ortak kurallar bir sayfanın iddialarının doğruluğunu göremez (tahmin kapısının doğru seçeneği, hazır ayarlar,
   // görevler): dosyası yazılmamış ya da silinmiş sayfa burada görünür. Boş dosyayı koşucunun kendisi düşürür.
-  const own = readdirSync(path.join(ROOT, 'tests/build/pages')).sort();
-  expect(own).toEqual(CONCEPTS.map((concept) => `${path.basename(concept.file, '.mdx')}.test.ts`).sort());
+  const directory = path.join(ROOT, 'tests/build/pages');
+  const own = readdirSync(directory).map((name) => ({ name, source: readFileSync(path.join(directory, name), 'utf8') }));
+  expect(own.length).toBeGreaterThan(0);
+  expect(pageFileProblems(CONCEPTS, FIXTURES.map((fixture) => fixture.id), own)).toEqual([]);
+});
+
+it('taslağın fikstürü ve derleme testi istenmez; yayımlanan sayfada ikisi de istenir ve test kendi sayfasınındır', () => {
+  const page = (status: string) => [{ file: 'a/b/kaldirma.mdx', data: { canonical_id: 'me.x.y.buoyancy', status } }];
+  const own = (id: string, name = 'kaldirma') => [{ name: `${name}.test.ts`, source: `const SAYFA = '${id}';` }];
+  const ID = 'me.x.y.buoyancy';
+  expect(pageFileProblems(page('draft'), [], [])).toEqual([]);
+  expect(pageFileProblems(page('draft'), [], own(ID))).toEqual([]);
+  expect(pageFileProblems(page('review'), [ID], own(ID))).toEqual([]);
+  expect(pageFileProblems(page('draft'), [ID], [])).toEqual([expect.stringContaining('taslağın fikstürü olmaz')]);
+  expect(pageFileProblems(page('review'), [], [])).toEqual([expect.stringContaining('fikstürü yok'), expect.stringContaining('derleme testi yok')]);
+  expect(pageFileProblems(page('review'), [ID], own('me.x.y.buoyancy-2'))).toEqual([expect.stringContaining('kimliğini anmıyor')]);
+  expect(pageFileProblems([], [], own(ID, 'silinmis'))).toEqual([expect.stringContaining('sayfası olmayan')]);
 });
 
 /*
@@ -158,7 +173,8 @@ describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s',
     );
     expect(stems.length).toBeGreaterThan(0);
     for (const stem of stems) expect(lede, stem).not.toContain(stem);
-    // Fikstürü olmayan sayfa sessizce geçmez.
+    // Taslağın fikstürü yoktur: sayfaya özgü sözcükler yayımlanınca sınanır. Fikstürü olmayan öbür sayfa sessizce geçmez.
+    if (concept.data.status === 'draft') return;
     const own = FIXTURES.find((fixture) => fixture.id === concept.data.canonical_id)?.lede;
     if (!own) throw new Error(`${concept.data.canonical_id}: fikstürü yok`);
     expect(own.forbidden.length).toBeGreaterThan(0);

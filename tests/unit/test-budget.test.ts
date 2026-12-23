@@ -223,6 +223,13 @@ describe('test bütçesi', () => {
     expect(fixtures.frozen).toEqual(['bernoulli', 'hidrostatik']);
   });
 
+  it('fikstür dosyaları listeyi (`concepts`) içe aktarmaz: liste onları yükler, dönen içe aktarma yüklemeyi kilitler', () => {
+    // Kilitlenen yükleme çıktı vermeden biter; bekçinin gördüğü tek şey boş bir JSON olurdu.
+    const directory = path.resolve('tests/e2e/support/pages');
+    const looping = readdirSync(directory).filter((file) => /from '[^']*\/concepts(?:\.ts)?'/.test(readFileSync(path.join(directory, file), 'utf8')));
+    expect(looping).toEqual([]);
+  });
+
   it('sayfa başına: dondurulmamış sayfanın başlığında kısa adı geçen testler, describe başlığı dahil', () => {
     const spec = (title: string, projects = ['masaustu']) => ({
       file: 'x.spec.ts',

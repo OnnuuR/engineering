@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { getSim } from '@/lib/sim/registry';
 import type { SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
 import { CONCEPTS as SIM_FIXTURES } from '../../e2e/support/concepts';
@@ -14,6 +15,30 @@ export const conceptOf = (canonicalId: string): ConceptEntry => {
   if (!concept) throw new Error(`${canonicalId}: içerik dosyası yok`);
   return concept;
 };
+/**
+ * Sayfanın yanında durması gereken test dosyalarının eksikleri ve fazlaları. Yayımlanan her sayfanın fikstürü ve
+ * kendi kimliğini anan derleme testi vardır. Taslak derlemede yoktur: fikstürü olamaz, derleme testi isteğe bağlıdır.
+ */
+export function pageFileProblems(
+  concepts: ReadonlyArray<{ file: string; data: { canonical_id: string; status: string } }>,
+  fixtureIds: readonly string[],
+  tests: ReadonlyArray<{ name: string; source: string }>,
+): string[] {
+  const testName = (file: string) => `${path.basename(file, '.mdx')}.test.ts`;
+  const problems = concepts.flatMap(({ file, data: { canonical_id: id, status } }) => {
+    const own = tests.find(({ name }) => name === testName(file));
+    const draft = status === 'draft';
+    return [
+      ...(draft && fixtureIds.includes(id) ? [`${file}: taslağın fikstürü olmaz; fikstür \`status: review\` ile birlikte eklenir`] : []),
+      ...(!draft && !fixtureIds.includes(id) ? [`${file}: fikstürü yok`] : []),
+      ...(!draft && !own ? [`${file}: derleme testi yok`] : []),
+      // Başka sayfanınkinden kopyalanıp kimliği değiştirilmeyen dosya bu sayfada hiçbir şey sınamaz.
+      ...(own && !own.source.includes(`'${id}'`) ? [`${file}: derleme testi sayfanın kimliğini anmıyor`] : []),
+    ];
+  });
+  const known = new Set(concepts.map(({ file }) => testName(file)));
+  return [...problems, ...tests.filter(({ name }) => !known.has(name)).map(({ name }) => `${name}: sayfası olmayan derleme testi`)];
+}
 // Sayfanın kendi tanımı: çizim seçeneği bir aralığı yalnızca o sayfada değiştirebilir (fark göstergesinde p₁).
 export const simOf = (concept: ConceptEntry): SimDefinition => getSim(concept.data.sim?.component ?? '', concept.data.sim?.view);
 
