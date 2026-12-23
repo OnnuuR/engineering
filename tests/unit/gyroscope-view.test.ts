@@ -55,6 +55,10 @@ const lengthOf = (points: readonly P[]) => points.slice(1).reduce((sum, [x, y], 
 /** Kadrandaki noktanın mafsala göre kutupsal yeri: açı üstten bakınca saat yönünün tersine [rad], boy [px] */
 const polar = (l: Layout, [x, y]: P) => ({ angle: Math.atan2(l.dial.y - y, x - l.dial.x), radius: Math.hypot(x - l.dial.x, y - l.dial.y) });
 const turnBetween = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+/** Kadranda tekerin kendisi: kalın soluk çubuk */
+const wheelBar = (l: Layout, { shapes }: Recording) =>
+  shapes.find((shape) => shape.kind === 'stroke' && shape.color.startsWith('rgb(163 176 203') && shape.lineWidth >= 5 && inDial(l)(shape))!.points as [P, P];
+const middleOf = ([a, b]: readonly [P, P]): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 describe('jiroskop sahnesi', () => {
   it('teker iki kat hızlanınca çizilen H oku iki kat uzar, ucunun itildiği yay aynı boyda kalır, dilim yarıya iner', () => {
@@ -85,7 +89,7 @@ describe('jiroskop sahnesi', () => {
     expect(grows(boxOf(262))).toBeGreaterThanOrEqual(48);
   });
 
-  it('kadranda yönler: teker sağdayken ağırlık ok ucunu hep yukarı iter; dışa bakan ok saat yönünün tersine, mafsala bakan ok saat yönünde döner', () => {
+  it('kadranda yönler: teker sağdayken ağırlık ok ucunu hep yukarı iter; tekere doğru bakan ok saat yönünün tersine, tersine bakan ok saat yönünde döner; sözler çizilen oku anlatır', () => {
     for (const l of LAYOUTS) {
       for (const [spin, side, sense] of [['out', 1, 1], ['in', -1, -1]] as const) {
         const recording = draw(l, { spin });
@@ -101,6 +105,14 @@ describe('jiroskop sahnesi', () => {
         expect(Math.sign(turnBetween(polar(l, push[0]!).angle, polar(l, push.at(-1)!).angle)), where).toBe(sense);
         // İtiş baştan sona ok ucunun çemberi üstündedir.
         for (const point of push) expect(Math.abs(polar(l, point).radius - lengthOf(hand)), where).toBeLessThan(1);
+        // Kontrolün adı, özet ve tuvalin sözü: çizilen ok tekerin olduğu yana mı, öbür yana mı uzanıyor?
+        const toWheel = Math.sign(hand.at(-1)![0] - l.dial.x) === Math.sign(middleOf(wheelBar(l, recording))[0] - l.dial.x);
+        const { q } = stateOf({ spin });
+        const control = gyroscopeSim.params.find(({ id }) => id === 'spin')!;
+        const name = control.kind === 'choice' ? control.options.find(({ value }) => value === spin)!.label : '';
+        for (const said of [name, summaryText(q, false), summaryText(q, true), stageLabel(q, false)]) {
+          expect([said.includes('tekere doğru'), said.includes('tekerin tersine')], `${where}: ${said}`).toEqual([toWheel, !toWheel]);
+        }
       }
     }
   });
@@ -119,7 +131,7 @@ describe('jiroskop sahnesi', () => {
         expect(weight[0]![0], where).toBeGreaterThan(l.side.x);
         expect(Math.sign(momentum.at(-1)![0] - l.side.x), where).toBe(side);
         expect(momentum.at(-1)![1], where).toBeCloseTo(l.side.y, 9);
-        // Göz tekerin dış yüzünü görür: dışa (göze doğru) bakan okta teker saat yönünün tersine döner.
+        // Göz tekerin boştaki uca bakan yüzünü görür: ok tekere doğruysa (göze yaklaşıyorsa) teker saat yönünün tersine döner.
         const hub = weight[0]!;
         const angles = turning.map(([x, y]) => Math.atan2(hub[1] - y, x - hub[0]));
         expect(Math.sign(turnBetween(angles[0]!, angles.at(-1)!)), where).toBe(side);
@@ -132,7 +144,8 @@ describe('jiroskop sahnesi', () => {
     for (const l of LAYOUTS) {
       for (const d of [0.05, 0.15, 0.2]) {
         for (const turn of [0, 1.2, 2.9, 4.4]) {
-          const { shapes } = draw(l, { d }, { turn, spin: 0 });
+          const recording = draw(l, { d }, { turn, spin: 0 });
+          const { shapes } = recording;
           const where = `${l.width}x${l.height} d${d} ${turn}`;
           // Yandan: çemberin parçaları (kalın gri çizgi). Ortası mafsal yüksekliğinde, boyu iki yarıçaptır.
           const rim = shapes.filter((shape) => shape.kind === 'stroke' && shape.color === THEME.muted && !inDial(l)(shape)).flatMap((shape) => shape.points);
@@ -143,9 +156,8 @@ describe('jiroskop sahnesi', () => {
           expect((right - left) / (bottom - top), where).toBeCloseTo(Math.abs(Math.sin(turn - view)), 1);
           expect(bottom, `${where} tekerin altı boş`).toBeLessThan(l.side.floor);
           // Üstten: kalın soluk çubuk
-          const bar = shapes.find((shape) => shape.kind === 'stroke' && shape.color.startsWith('rgb(163 176 203') && shape.lineWidth >= 5 && inDial(l)(shape))!;
-          const [a, b] = [bar.points[0]!, bar.points[1]!];
-          const middle = polar(l, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+          const [a, b] = wheelBar(l, recording);
+          const middle = polar(l, middleOf([a, b]));
           expect(middle.radius, where).toBeCloseTo(d * l.length, 6);
           expect(turnBetween(turn, middle.angle), where).toBeCloseTo(0, 6);
           expect(Math.hypot(b[0] - a[0], b[1] - a[1]), where).toBeCloseTo(2 * 0.28 * l.length, 6);
@@ -364,18 +376,18 @@ describe('jiroskop metinleri', () => {
   it('özet her kontrolle değişir; kilitliyken dolanmanın değeri söylenmez; açıklama tekerin sabitlerini yazar', () => {
     const say = (patch: Partial<GyroscopeParams>, locked = false) => squash(summaryText(stateOf(patch).q, locked));
     expect(say({})).toBe(
-      'Teker 30 rad/s ile dönüyor, mafsala uzaklığı 0,15 m, H oku dışa bakıyor. Ağırlığın momenti 3,68 N·m. ' +
+      'Teker 30 rad/s ile dönüyor, mafsala uzaklığı 0,15 m, H oku tekere doğru bakıyor. Ağırlığın momenti 3,68 N·m. ' +
         'Mil üstten bakınca saat yönünün tersine dolanıyor: bir saniyede 35,8°, bir tur 10,0 s.',
     );
     for (const patch of [{ omega: 31 }, { d: 0.16 }, { spin: 'in' }] as const) expect(say(patch)).not.toBe(say({}));
-    expect(say({ spin: 'in' })).toContain('H oku mafsala bakıyor');
+    expect(say({ spin: 'in' })).toContain('H oku tekerin tersine bakıyor');
     expect(say({ spin: 'in' })).toContain('saat yönünde dolanıyor');
-    expect(say({}, true)).toBe('Teker 30 rad/s ile dönüyor, mafsala uzaklığı 0,15 m, H oku dışa bakıyor.');
+    expect(say({}, true)).toBe('Teker 30 rad/s ile dönüyor, mafsala uzaklığı 0,15 m, H oku tekere doğru bakıyor.');
     const label = (patch: Partial<GyroscopeParams>, locked = false) => squash(stageLabel(stateOf(patch).q, locked));
     expect(label({}, true)).toMatch(/Oklar ve değerler tahminden sonra görünür\.$/);
     expect(label({}, true)).not.toMatch(/\d|saat yönü/);
-    expect(label({})).toContain('oku dışa bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede 35,8° dönüyor, mil saat yönünün tersine dolanıyor.');
-    expect(label({ omega: 20, d: 0.2, spin: 'in' })).toContain('oku mafsala bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede 71,7° dönüyor, mil saat yönünde dolanıyor.');
+    expect(label({})).toContain('oku tekere doğru bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede 35,8° dönüyor, mil saat yönünün tersine dolanıyor.');
+    expect(label({ omega: 20, d: 0.2, spin: 'in' })).toContain('oku tekerin tersine bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede 71,7° dönüyor, mil saat yönünde dolanıyor.');
     expect(squash(LEGEND.map(({ text }) => text).join(' '))).toContain('Teker: 2,5 kg, yarıçapı 0,28 m');
     expect(LEGEND.map(({ swatch }) => swatch)).toEqual(['spin', 'momentum', 'push', 'support', 'tick']);
   });

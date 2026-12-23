@@ -19,8 +19,8 @@ export const WHEEL_INERTIA = WHEEL_MASS * WHEEL_RADIUS ** 2;
 export const WHEEL_WEIGHT = WHEEL_MASS * G;
 
 /**
- * Açısal momentum okunun mil üstündeki yönü: `out` mafsaldan dışa, `in` dıştan mafsala. Sağ el kuralıyla dışa
- * bakan okta teker, milin boştaki ucundan bakınca saat yönünün tersine döner.
+ * Açısal momentumun mil üstündeki yönü: `out` mafsaldan tekere doğru, `in` tekerin tersine. Sağ el kuralıyla tekere
+ * doğru bakan okta teker, milin boştaki ucundan bakınca saat yönünün tersine döner.
  */
 export type Spin = 'out' | 'in';
 

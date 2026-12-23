@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { quizOf, slider, type ConceptFixture } from '../fixture';
 
 /** Üç kontrolü ayarlar ve tablonun dördüncü satırındaki turu bekler. */
-export async function setWheel(page: Page, [omega, d, spin]: readonly [string, string, 'H oku dışa' | 'H oku mafsala'], turn: string | RegExp): Promise<void> {
+export async function setWheel(page: Page, [omega, d, spin]: readonly [string, string, 'H oku tekere doğru' | 'H oku tekerin tersine'], turn: string | RegExp): Promise<void> {
   await slider(page, JIROSKOP, 0).fill(omega);
   await slider(page, JIROSKOP, 1).fill(d);
   await page.locator('.controls').getByRole('radio', { name: spin, exact: true }).check({ force: true });
@@ -43,8 +43,8 @@ export const JIROSKOP: ConceptFixture = {
   presets: { calm: 'Ters yönde dönen teker', alert: null },
   advanced: false,
   states: [
-    { name: 'en uzun ok, en dar dilim: hızlı teker mafsala yakın', reach: (page) => setWheel(page, ['60', '0.05', 'H oku mafsala'], /^60,3\ss$/) },
-    { name: 'en kısa ok, en geniş dilim: yavaş teker mafsaldan uzak', reach: (page) => setWheel(page, ['20', '0.2', 'H oku dışa'], /^5,0\ss$/) },
+    { name: 'en uzun ok, en dar dilim: hızlı teker mafsala yakın', reach: (page) => setWheel(page, ['60', '0.05', 'H oku tekerin tersine'], /^60,3\ss$/) },
+    { name: 'en kısa ok, en geniş dilim: yavaş teker mafsaldan uzak', reach: (page) => setWheel(page, ['20', '0.2', 'H oku tekere doğru'], /^5,0\ss$/) },
   ],
   lede: { forbidden: ['yarı', 'iki kat', 'yavaş', 'aynı kal', 'azal', 'artar', 'moment'], asks: 'tekeri neden indiremiyor?' },
   units: /\d\u202f(?:N·m|N|rad\/s|kg|m|s)(?!\p{L})/u,

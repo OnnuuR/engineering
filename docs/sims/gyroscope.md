@@ -10,7 +10,7 @@ Var olan simülasyonların hepsi düzlemdedir. Burada üç doğrultu birden gere
 
 - Direğin tepesindeki mafsala milinin tek ucundan oturan, hızla dönen teker. Teker sabittir: 2,5 kg, kütlesi 0,28 m yarıçaplı çemberinde, I = m·k² = 0,196 kg·m², ağırlık 24,5 N.
 - `M = m·g·d`, `H = I·ω`, `Ω = M/H = g·d/(k²·ω)`: kütle sadeleşir. Mil yatay kalırken düzgün presesyonda bağıntı kesindir (birim testi simetrik cismin tam denklemiyle doğrular).
-- Yönler elle seçilmez. `M = r × W`, dolanmanın işareti `(H × M)_z / H²`den çıkar: H oku dışa bakıyorsa mil üstten bakınca saat yönünün tersine, mafsala bakıyorsa saat yönünde dolanır.
+- Yönler elle seçilmez. `M = r × W`, dolanmanın işareti `(H × M)_z / H²`den çıkar: H oku tekere doğru bakıyorsa mil üstten bakınca saat yönünün tersine, tekerin tersine bakıyorsa saat yönünde dolanır. Yön, çizilen oka göre adlandırılır: ok iki durumda da mafsaldan başlar.
 - Birim testi aynı dolanmayı ikinci bir yoldan bulur: `dH/dt = r × W` adım adım toplanır; okun boyu değişmez, 1 s sonunda döndüğü açı Ω'dır. Sağ el kuralı da çemberin tek tek kütlelerinden (Σ r × m·v) sınanır.
 - Aralıklar: ω 20-60 rad/s (1 adım), d 0,05-0,20 m (0,01 adım), iki dönme yönü: 1312 durum. M 1,23-4,91 N·m, Ω 0,10-1,25 rad/s, bir tur 5,0-60,3 s.
 - Gösteri ω'yı 30'dan 60 rad/s'ye çıkarır (d = 0,15 m): M 3,68 N·m kalır, Ω 0,63'ten 0,31 rad/s'ye, bir saniyelik dilim 35,8°'den 17,9°'ye iner, bir tur 10,0 s'den 20,1 s'ye çıkar.

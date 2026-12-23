@@ -61,7 +61,8 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   ];
 }
 
-const arrowSide = (q: SimQuantities): string => (q.clockwise ? 'mafsala' : 'dışa');
+/** H okunun yönü, çizildiği yere göre: ok hep mafsaldan başlar. Tanımdaki seçeneklerin adlarıyla aynı söz. */
+const arrowSide = (q: SimQuantities): string => (q.clockwise ? 'tekerin tersine' : 'tekere doğru');
 
 /** Tuvalin sözle karşılığı. */
 export function stageLabel(q: SimQuantities, locked: boolean): string {

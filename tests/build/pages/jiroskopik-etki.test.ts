@@ -83,8 +83,10 @@ describe('Jiroskopik Etki', () => {
     expect(config.presets.map((preset) => squash(preset.description!))).toEqual([
       `Moment ${m(0.05)} N·m, teker 60 rad/s: bir tur ${comma(turn(60, 0.05), 1)} s, saatin saniye ibresi kadar.`,
       `Moment ${m(0.2)} N·m, teker 20 rad/s: bir tur ${comma(turn(20, 0.2), 1)} s.`,
-      `Açılıştaki teker, ters yönde döner. H oku mafsala bakar; bir tur yine ${comma(turn(30, 0.15), 1)} s, ama saat yönünde.`,
+      `Açılıştaki teker, ters yönde döner. H oku tekerin tersine bakar; bir tur yine ${comma(turn(30, 0.15), 1)} s, ama saat yönünde.`,
     ]);
+    // "tekerin tersine": teker +x'te, ters dönen tekerin oku −x'e bakar.
+    expect(spinAt(30, reverse.spin as string)[0]).toBeLessThan(0);
     // "saniye ibresi kadar": bir turu bir dakikadır.
     expect(turn(60, 0.05) / 60).toBeCloseTo(1, 2);
     expect([shown(reverse, 'turn'), shown(reverse, 'direction'), shown(open, 'direction')]).toEqual([shown(open, 'turn'), 'saat yönünde', 'saat yönünün tersine']);
@@ -278,7 +280,7 @@ describe('Jiroskopik Etki', () => {
     expect((2.5 * 9.81 * 0.15) / (INERTIA * 30)).toBeCloseTo(solve(open).rate!, 12);
     expect([moment.id, moment.latex, moment.depth]).toEqual(['jiroskopik-moment', '\\vec{M} = \\vec{\\Omega} \\times \\vec{H}, \\qquad M = I\\,\\omega\\,\\Omega', true]);
     expect(squash(moment.note!)).toBe('Ω, dönme eksenini çevirdiğin hızdır. İkinci yazım, çevirme ekseni dönme eksenine dikken geçerlidir.');
-    // Ω × H = M, iki dönme yönünde de: dışa bakan okta Ω yukarı, mafsala bakanda aşağıdır.
+    // Ω × H = M, iki dönme yönünde de: tekere doğru bakan okta Ω yukarı, tekerin tersine bakanda aşağıdır.
     for (const spin of ['out', 'in'] as const) {
       const signed = (spin === 'out' ? 1 : -1) * rate(30, 0.15);
       cross([0, 0, signed], spinAt(30, spin)).forEach((value, i) => expect(value).toBeCloseTo(momentAt(0.15)[i]!, 12));

@@ -14,7 +14,7 @@ import { applyWideText } from './support/wide-text';
  */
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 const taskState = (page: Page, index: number) => page.locator('.challenges li').nth(index).locator('.state');
-const spinOption = (page: Page, name: 'H oku dışa' | 'H oku mafsala') => page.locator('.controls').getByRole('radio', { name, exact: true });
+const spinOption = (page: Page, name: 'H oku tekere doğru' | 'H oku tekerin tersine') => page.locator('.controls').getByRole('radio', { name, exact: true });
 /** Tablonun değerleri: moment, dolanma hızı, bir saniyelik açı, tur, yön */
 const cells = async (page: Page) => (await page.locator('.readout tbody td').allTextContents()).map(squash);
 const drawn = async (page: Page) => (await recordedFrame(page)).texts.map(({ text }) => squash(text));
@@ -66,11 +66,11 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
   await openGateAfterDemoOf(page, JIROSKOP);
   const [out, into] = ['saat yönünün tersine', 'saat yönünde'];
   const states: Array<[Parameters<typeof setWheel>[1], string[]]> = [
-    [['60', '0.15', 'H oku dışa'], ['3,68 N·m', '0,31 rad/s', '17,9°', '20,1 s', out!]],
-    [['60', '0.05', 'H oku mafsala'], ['1,23 N·m', '0,10 rad/s', '6,0°', '60,3 s', into!]],
-    [['20', '0.2', 'H oku dışa'], ['4,91 N·m', '1,25 rad/s', '71,7°', '5,0 s', out!]],
-    [['20', '0.05', 'H oku mafsala'], ['1,23 N·m', '0,31 rad/s', '17,9°', '20,1 s', into!]],
-    [['25', '0.15', 'H oku dışa'], ['3,68 N·m', '0,75 rad/s', '43,0°', '8,4 s', out!]],
+    [['60', '0.15', 'H oku tekere doğru'], ['3,68 N·m', '0,31 rad/s', '17,9°', '20,1 s', out!]],
+    [['60', '0.05', 'H oku tekerin tersine'], ['1,23 N·m', '0,10 rad/s', '6,0°', '60,3 s', into!]],
+    [['20', '0.2', 'H oku tekere doğru'], ['4,91 N·m', '1,25 rad/s', '71,7°', '5,0 s', out!]],
+    [['20', '0.05', 'H oku tekerin tersine'], ['1,23 N·m', '0,31 rad/s', '17,9°', '20,1 s', into!]],
+    [['25', '0.15', 'H oku tekere doğru'], ['3,68 N·m', '0,75 rad/s', '43,0°', '8,4 s', out!]],
   ];
   for (const spacing of [false, true]) {
     if (spacing) await applyWideText(page);
@@ -129,9 +129,9 @@ test('mil dolanır, yönü H okuyla döner ve durdurulur; iki görev gösteri so
       return Math.atan2(Math.sin(to - from), Math.cos(to - from));
     };
   };
-  // Dışa bakan ok saat yönünün tersine (açı artar), mafsala bakan ok saat yönünde dolanır.
+  // Tekere doğru bakan ok saat yönünün tersine (açı artar), tekerin tersine bakan ok saat yönünde dolanır.
   await expect.poll(await turned()).toBeGreaterThan(0.1);
-  await spinOption(page, 'H oku mafsala').check({ force: true });
+  await spinOption(page, 'H oku tekerin tersine').check({ force: true });
   await expect(page.locator('.readout tbody td').last()).toHaveText('saat yönünde');
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect.poll(await turned()).toBeLessThan(-0.1);
@@ -174,9 +174,9 @@ test('mil dolanır, yönü H okuyla döner ve durdurulur; iki görev gösteri so
   await activate(page, page.locator('.controls').getByRole('button', { name: 'Sıfırla' }));
   const [omega, d] = [slider(page, JIROSKOP, 0), slider(page, JIROSKOP, 1)];
   await expect(omega).toHaveValue('30');
-  await spinOption(page, 'H oku dışa').focus();
+  await spinOption(page, 'H oku tekere doğru').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(spinOption(page, 'H oku mafsala')).toBeChecked();
+  await expect(spinOption(page, 'H oku tekerin tersine')).toBeChecked();
   await expect(taskState(page, 0)).not.toHaveText('✓');
   await d.focus();
   await page.keyboard.press('Home');
@@ -196,7 +196,7 @@ test('mil dolanır, yönü H okuyla döner ve durdurulur; iki görev gösteri so
   await says({ omega: 40, d: 0.2, spin: 'in' });
   await d.fill('0.1');
   await says({ omega: 40, d: 0.1, spin: 'in' });
-  await spinOption(page, 'H oku dışa').check({ force: true });
+  await spinOption(page, 'H oku tekere doğru').check({ force: true });
   await says({ omega: 40, d: 0.1, spin: 'out' });
 });
 
@@ -243,7 +243,7 @@ test('kilitli kapıda H oku, kuvvet ve değer yok; kapıdan sonra durağan kared
   await expect(page.getByRole('button', { name: /durdur/i })).toHaveCount(0);
 
   // Dönme yönü terslenince H oku iki bakışta da öbür yana geçer; itiş yine yukarıdır, ağırlık ile tepki kıpırdamaz.
-  await spinOption(page, 'H oku mafsala').check({ force: true });
+  await spinOption(page, 'H oku tekerin tersine').check({ force: true });
   await expect.poll(digest).not.toBe(still);
   const flipped = await probe({ ...open, omega: 60, spin: 'in' });
   for (const distance of flipped) expect(distance, `ters yön: ${flipped}`).toBeLessThan(12);

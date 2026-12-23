@@ -37,7 +37,7 @@ describe('jiroskop modeli', () => {
     }
   });
 
-  it('yönler elle: teker sağdayken ağırlığın momenti ileri bakar; H dışa ise saat yönünün tersine, mafsala ise saat yönünde dolanır', () => {
+  it('yönler elle: teker sağdayken ağırlığın momenti ileri bakar; H tekere doğruysa saat yönünün tersine, tekerin tersineyse saat yönünde dolanır', () => {
     // r = +x, F = −z: x × (−z) = +y. Üstten bakışta y yukarıdır.
     near(weightMoment([1, 0, 0], 0.15), [0, 0.15 * weight, 0]);
     // Okun ucu +y'ye itilir: +x'e bakan ok saat yönünün tersine, −x'e bakan ok saat yönünde döner.
@@ -54,7 +54,7 @@ describe('jiroskop modeli', () => {
     }
   });
 
-  it('sağ el kuralı çemberin noktalarından: boştaki uçtan saat yönünün tersine dönen çemberin açısal momentumu dışa bakar ve I·ω kadardır', () => {
+  it('sağ el kuralı çemberin noktalarından: boştaki uçtan saat yönünün tersine dönen çemberin açısal momentumu mafsaldan tekere doğru bakar ve I·ω kadardır', () => {
     // Boştaki uçtan (+x'ten) mafsala bakan göze +y sağda, +z yukarıdadır; saat yönünün tersine dönen nokta y'den z'ye gider.
     const count = 24;
     const total: [number, number, number] = [0, 0, 0];
@@ -151,5 +151,19 @@ describe('jiroskop tanımı', () => {
     const wrong: SimParams[] = [{ omega: 0 }, { omega: '30' }, { d: -0.1 }, { d: 0 }, { spin: 'yan' }];
     for (const bad of wrong) expect(() => gyroscopeSim.solve(bad)).toThrow(/geçersiz/);
     expect(() => gyroscopeSim.range('spin', {})).toThrow();
+  });
+
+  it('dönme yönü kontrolü: adlar H okunun tekere göre yönünü söyler', () => {
+    const spin = gyroscopeSim.params.find(({ id }) => id === 'spin')!;
+    if (spin.kind !== 'choice') throw new Error('dönme yönü bir seçim olmalı');
+    expect(spin.options.map(({ value, label }) => [value, label])).toEqual([
+      ['out', 'H oku tekere doğru'],
+      ['in', 'H oku tekerin tersine'],
+    ]);
+    // Teker +x'teyken: H · r artı ise ok tekere doğru, eksi ise tersine bakar.
+    for (const { value, label } of spin.options) {
+      const h = angularMomentum([1, 0, 0], 30, value as 'out' | 'in');
+      expect(label.endsWith(h[0] > 0 ? 'tekere doğru' : 'tekerin tersine'), value).toBe(true);
+    }
   });
 });

@@ -65,8 +65,8 @@ export const gyroscopeSim: SimDefinition = {
       label: 'Tekerin dönme yönü',
       symbol: '',
       options: [
-        { value: 'out', label: 'H oku dışa' },
-        { value: 'in', label: 'H oku mafsala' },
+        { value: 'out', label: 'H oku tekere doğru' },
+        { value: 'in', label: 'H oku tekerin tersine' },
       ],
       hint: 'Sağ elinin parmaklarını tekerin döndüğü yönde kıvır: başparmağın H okunu gösterir.',
     },
