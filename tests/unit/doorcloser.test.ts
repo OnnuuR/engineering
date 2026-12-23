@@ -107,7 +107,7 @@ describe('sönümlü kapı modeli', () => {
         if (zeta < 1) expect(swingTime({ zeta, wn })! * wn).toBeCloseTo(swingTime({ zeta, wn: 1 })!, 9);
       }
     }
-    // Az sönüm tempoyu neredeyse değiştirmez: ζ = 0,1'de %0,5.
+    // Hafif sönüm tempoyu neredeyse değiştirmez: ζ = 0,1'de %0,5.
     expect(100 * (1 - dampedAngular({ zeta: 0.1, wn: 2 })! / 2)).toBeCloseTo(0.501, 3);
     expect([dampedAngular({ zeta: 1, wn: 2 }), swingTime({ zeta: 2, wn: 2 }), peakRatio(1)]).toEqual([null, null, null]);
   });

@@ -20,7 +20,7 @@ flashcards:
     back: "%53'ü; ζ = 0,2'de %28'i. Oran her turda aynıdır."
   - id: f4
     front: ζ = 0,1'lik sönüm bir salınımın süresini ne kadar uzatır?
-    back: "Yalnızca %0,5. Az sönümün işi tepeleri küçültmektir, tempo neredeyse aynı kalır."
+    back: "Yalnızca %0,5. Hafif sönümün işi tepeleri küçültmektir; tempo neredeyse aynı kalır."
 quiz:
   - id: q1
     type: choice

@@ -379,12 +379,13 @@ describe('Sönüm Rejimleri', () => {
       ['Sönüm oranı ζ nedir?', 'Sönümün kritik sönüme oranı: dönen kapıda c/(2√(kJ)), öteleyen kütlede c/(2√(km)).'],
       ['Durgun bırakılan bir sistemi öbür yana hiç geçirmeden en çabuk döndüren sönüm hangisidir?', 'Kritik sönüm, ζ = 1. Daha azı öbür yana geçirir, daha çoğu geciktirir.'],
       ['ζ = 0,1 iken aynı yandaki bir tepe öncekinin yüzde kaçıdır? ζ = 0,2 iken?', `${percent(0.1)}'ü; ζ = 0,2'de ${percent(0.2)}'i. Oran her turda aynıdır.`],
-      ["ζ = 0,1'lik sönüm bir salınımın süresini ne kadar uzatır?", 'Yalnızca %0,5. Az sönümün işi tepeleri küçültmektir, tempo neredeyse aynı kalır.'],
+      ["ζ = 0,1'lik sönüm bir salınımın süresini ne kadar uzatır?", 'Yalnızca %0,5. Hafif sönümün işi tepeleri küçültmektir; tempo neredeyse aynı kalır.'],
     ]);
     const longer = (zeta: number) => 100 * (1 / Math.sqrt(1 - zeta ** 2) - 1);
     const card = (id: string) => concept.misconceptions.find((entry) => entry.id === id)!.data;
     expect(comma(longer(0.1), 1)).toBe('0,5');
-    expect(squash(card('damping-slows-the-tempo').correct)).toContain(`ζ = 0,1'de %${comma(longer(0.1), 1)}, ζ = 0,2'de %${longer(0.2).toFixed(0)}.`);
+    // Küçük ζ'nın adı "hafif sönüm"dür. "Az sönümlü" ζ < 1'in tamamıdır: orada süre çok da uzayabilir (ζ = 0,7'de %40).
+    expect(squash(card('damping-slows-the-tempo').correct)).toContain(`Sönüm bu süreyi uzatır, ama hafif sönümde pek az: ζ = 0,1'de %${comma(longer(0.1), 1)}, ζ = 0,2'de %${longer(0.2).toFixed(0)}.`);
     expect(squash(card('damped-means-no-swing').correct)).toContain("Sönüm oranı 1'in altındaysa kapı sönümleyiciye rağmen salınır; tepeleri her turda aynı oranda küçülür.");
     // "Uzun uzun sallanıyorsa sönüm eklemek işe yarar": açılıştan 0,42'ye dek her adım kapanmayı öne alır.
     const swinging = grid('zeta').filter((zeta) => zeta <= 0.42);
