@@ -65,10 +65,11 @@ sim:
       label: Pompa çok yukarıda
       description: "Su 30 °C, pompa 8 m yukarıda: eldeki NPSH 0,90 m. Kabarcıklar çark gözünde doğar."
       values: { t: 30, z: 8 }
+    # Kazan kartının düğmesi de bunu açar: kartın anlattığı yerleşim, pompa su yüzeyinin altında.
     - id: alcakta
-      label: "Sıcak su, alçak pompa"
-      description: "Su 80 °C, pompa su yüzeyi düzeyinde: eldeki NPSH 4,50 m."
-      values: { t: 80, z: 0 }
+      label: "Sıcak su, pompa yüzeyin altında"
+      description: "Su 85 °C, pompa su yüzeyinin 3 m altında: eldeki NPSH 6,43 m, pay 3,43 m."
+      values: { t: 85, z: -3 }
   challenges:
     - id: sicak
       goal: "Su en az 90 °C iken pompayı kavitasyonsuz çalıştır."
@@ -155,7 +156,7 @@ applications:
     description: >-
       Santralde kazana basılacak su, önce kaynama noktasında tutulan kapalı bir depoda gazından arıtılır. Orada
       yüzeydeki basınç buhar basıncına eşittir; eldeki NPSH yalnızca su sütunundan gelir. Depo bu yüzden pompanın
-      metrelerce üstüne konur.
+      metrelerce üstüne konur. Simülasyondaki depo açıktır; orada eldeki NPSH'ye hava basıncının katkısı da eklenir.
   - id: vana
     title: Debi neden basma vanasıyla kısılır?
     verdict: genuine

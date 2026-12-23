@@ -228,13 +228,13 @@ describe('Kavitasyon ve NPSH', () => {
     expect(config.presets.map(({ id, label, values }) => [id, label, values])).toEqual([
       ['sinirda', 'Pay çok az', { t: 60, z: 4 }],
       ['yukarida', 'Pompa çok yukarıda', { t: 30, z: 8 }],
-      ['alcakta', 'Sıcak su, alçak pompa', { t: 80, z: 0 }],
+      ['alcakta', 'Sıcak su, pompa yüzeyin altında', { t: 85, z: -3 }],
     ]);
     const [edge, high, low] = config.presets.map(({ values }) => availableOf(values as unknown as State)) as [number, number, number];
     expect(config.presets.map((preset) => squash(preset.description!))).toEqual([
       `Su 60 °C, pompa 4 m yukarıda: eldeki NPSH ${comma(edge, 2)} m, pay ${comma(edge - 3, 2)} m.`,
       `Su 30 °C, pompa 8 m yukarıda: eldeki NPSH ${comma(high, 2)} m. Kabarcıklar çark gözünde doğar.`,
-      `Su 80 °C, pompa su yüzeyi düzeyinde: eldeki NPSH ${comma(low, 2)} m.`,
+      `Su 85 °C, pompa su yüzeyinin 3 m altında: eldeki NPSH ${comma(low, 2)} m, pay ${comma(low - 3, 2)} m.`,
     ]);
     expect(config.presets.map(({ values }) => cell(values, 'region'))).toEqual(['Kavitasyon yok', 'Çark gözünde kavitasyon', 'Kavitasyon yok']);
     for (const preset of config.presets) {
@@ -386,8 +386,15 @@ describe('Kavitasyon ve NPSH', () => {
       ['caydanlik', 'partial', undefined, undefined],
     ]);
     const card = (id: string) => squash(applications.find((entry) => entry.id === id)!.description);
-    // Kapalı depoda yüzeydeki basınç buhar basıncıysa ilk terim sıfırdır: NPSHa = −z − hL, yalnızca z eksiyken artı.
-    expect(card('kazan')).toContain('Orada yüzeydeki basınç buhar basıncına eşittir; eldeki NPSH yalnızca su sütunundan gelir.');
+    expect(card('kazan')).toBe(
+      "Santralde kazana basılacak su, önce kaynama noktasında tutulan kapalı bir depoda gazından arıtılır. Orada yüzeydeki basınç buhar basıncına eşittir; eldeki NPSH yalnızca su sütunundan gelir. Depo bu yüzden pompanın metrelerce üstüne konur. Simülasyondaki depo açıktır; orada eldeki NPSH'ye hava basıncının katkısı da eklenir.",
+    );
+    // Kartın düğmesi kartın yerleşimini açar: pompa yüzeyin altında. Kaynayan kapalı depoda ilk terim sıfırdır, geriye
+    // su sütunu kalır (−z − hL) ve o da artıdır; açık depoda buna hava basıncının katkısı eklenir.
+    const boiler = config.presets.find((preset) => preset.id === applications[0]!.preset)!.values as unknown as State;
+    const column = -boiler.z - 1;
+    expect(column).toBeGreaterThan(0);
+    expect((solve(boiler).npsha as number) - column).toBeCloseTo(limitOf(boiler.t), 2);
     expect(card('vana')).toBe('Emme vanası kısılınca pompaya gelen suyun yük kaybı büyür, eldeki NPSH küçülür. Basma vanası ise pompadan sonradır: debiyi azaltır, girişteki basıncı düşürmez.');
     expect(card('caydanlik')).toContain('kabarcığı basıncın düşmesi değil ısı doğurur. Buna kavitasyon denmez.');
 
