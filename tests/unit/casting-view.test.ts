@@ -39,7 +39,8 @@ function draw(p: CastingParams, width = 330, locked = false) {
   const { ctx, recording } = recordingCanvas();
   drawScene(ctx, l, sceneOf(p, locked), THEME);
   const { shapes, texts } = recording;
-  const inMould = (entry: DrawnShape) => entry.bottom <= l.floor + 1e-6;
+  /** Kesit kumun içindedir; çubuklar altında, geniş tuvalde yanındadır. */
+  const inMould = (entry: DrawnShape) => entry.bottom <= l.floor + 1e-6 && entry.right <= l.mould.right + 1e-6;
   const fills = (color: string) => shapes.filter((entry) => entry.kind === 'fill' && entry.color === color && inMould(entry));
   const bars = (color: string) => shapes.filter((entry) => entry.kind === 'fillRect' && entry.color === color && !inMould(entry) && entry.top >= l.bars.riser.top - 1);
   /** Pürüzlü kapalı eğriler: kesitteki ve çubukların ucundaki boşluklar */
@@ -49,6 +50,7 @@ function draw(p: CastingParams, width = 330, locked = false) {
     shapes,
     texts,
     said: texts.map(({ text }) => plain(text)),
+    find: (name: RegExp) => texts.find(({ text }) => name.test(plain(text))),
     solid: fills(SOLID),
     liquid: fills(LIQUID),
     hollows: rims.filter(inMould),
@@ -231,6 +233,60 @@ describe('döküm görünümü: çizim modelin söylediğini söyler', () => {
       for (const { left, right } of cursor) expect([at(left), at(right)]).toEqual([expect.closeTo(p.time, 6), expect.closeTo(p.time, 6)]);
       expect(cursor.length).toBe(p.d === 0 ? 1 : 2);
     }
+  });
+
+  /** Boşluk besleyicide (iki durum), levhada, kesin değil; henüz sıvı varken; besleyici yokken; hepsi bütün genişliklerde. */
+  const shots = () =>
+    [{ t: 2, d: 8, time: 5.5 }, { t: 5, d: 12, time: 12 }, { t: 4, d: 8, time: 6.5 }, { t: 2, d: 5.5, time: 6 }, { t: 3, d: 10, time: 1 }, { t: 3, d: 0, time: 4.5 }].flatMap((p) =>
+      WIDTHS.map((width) => ({ p, where: `${width} px ${JSON.stringify(p)}`, ...draw(p, width) })),
+    );
+  /** Yazı, gösterdiğinin hemen yanındadır: arada en çok 8 px. Yerler ürünün yerleşiminden değil, çizilenden okunur. */
+  const beside = (gap: number) => gap > -1 && gap <= 8;
+
+  it('kesitteki adlar: "Levha" tam genişlikteki parçanın hemen altında, "Besleyici" üstteki parçanın hemen üstünde; boşluğun adı boşlukta, "kesim" çizginin ucunda', () => {
+    const wrong: string[] = [];
+    for (const { p, where, solid, hollows, cut, find } of shots()) {
+      const check = (fact: boolean, what: string) => void (fact || wrong.push(`${where}: ${what}`));
+      const { plate, riser } = piecesOf(solid[0]!.points);
+      const [plateName, riserName, cutName] = [find(/^Levha$/u), find(/^Besleyici$/u), find(/^kesim$/u)];
+      check(!!plateName && beside(plateName.top - plate.bottom) && plateName.left >= plate.left && plateName.right <= plate.right, '"Levha" levhanın altında değil');
+      if (riser) check(!!riserName && beside(riser.top - riserName.bottom) && Math.abs(middle(riserName)[0] - middle(riser)[0]) < 1, '"Besleyici" besleyicinin üstünde değil');
+      else check(!riserName, 'besleyici yokken adı yazıyor');
+      for (const hollow of hollows) {
+        const inPlate = within(plate, middle(hollow));
+        const name = find(own(p).place !== 'unsure' ? /^boşluk$/u : inPlate ? /^boşluk\?$/u : /^\?$/u);
+        // Levhadaki boşluğun adı levhanın altında, boşluğun hizasındadır; besleyicideki, boşluğun içindedir.
+        const target = inPlate && name ? { ...hollow, top: plate.bottom, bottom: plate.bottom + 20 } : hollow;
+        check(!!name && within(target, middle(name)), 'boşluğun adı yerinde değil');
+      }
+      if (cutName) check(cut.length === 1 && Math.abs(middle(cutName)[1] - cut[0]!.top) < 1 && beside(cutName.left - cut[0]!.right), '"kesim" çizginin ucunda değil');
+    }
+    expect(wrong.slice(0, 12)).toEqual([]);
+  });
+
+  it('süre çubukları: başlık kendi süresinin çubuğunun üstündedir, sayılar kendi çentiklerinin altında; 12 dk\'lık çubuk "12 dk" çentiğinde biter', () => {
+    const wrong: string[] = [];
+    for (const { p, where, shapes, texts, bars, find } of shots()) {
+      const check = (fact: boolean, what: string) => void (fact || wrong.push(`${where}: ${what}`));
+      // Eksen, düz çizilen tek yatay çizgidir; çentikler ondan aşağı iner.
+      const lines = shapes.filter(({ kind, points, dash }) => kind === 'stroke' && points.length === 2 && dash.length === 0);
+      const axis = lines.find(({ top, bottom }) => top === bottom)!;
+      const ticks = lines.filter(({ left, right, top }) => left === right && top === axis.top);
+      const numbers = ticks.map(({ left: x, bottom }) => texts.filter((text) => beside(text.top - bottom) && text.left <= x && text.right >= x).map(({ text }) => plain(text)).join());
+      check(numbers.join(' | ') === '0 | 3 | 6 | 9 | 12 dk', `çentiklerin sayıları ${numbers.join(' | ')}`);
+      const [zero, twelve] = [ticks[0]!.left, ticks.at(-1)!.left];
+      const xOf = (minutes: number) => zero + ((twelve - zero) * minutes) / 12;
+      check(ticks.every(({ left }, i) => Math.abs(left - xOf(3 * i)) < 1e-6) && Math.abs(axis.left - zero) < 1e-6 && Math.abs(axis.right - twelve) < 1e-6, 'çentikler ekseni eşit bölmüyor');
+      for (const [name, piece] of [['Besleyici', 'riser'], ['Levha', 'plate']] as const) {
+        const minutes = own(p).minutes[piece];
+        // Başlık süreyi de söyler; besleyici yoksa altında çubuk yoktur.
+        const caption = find(new RegExp(minutes > 0 ? `^${name}: .*süre ${minutes.toFixed(1).replace('.', ',')} dk$` : `^${name} yok$`, 'u'));
+        const row = [...bars.solid, ...bars.liquid].filter(({ top }) => caption && beside(top - caption.bottom));
+        const end = Math.max(zero, ...row.map(({ right }) => right));
+        check(!!caption && Math.abs(end - xOf(minutes)) < 1e-6, `"${name}" başlığının altındaki çubuk ${((12 * (end - zero)) / (twelve - zero)).toFixed(1)} dk`);
+      }
+    }
+    expect(wrong.slice(0, 12)).toEqual([]);
   });
 });
 
