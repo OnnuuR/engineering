@@ -266,11 +266,11 @@ describe('Bode Diyagramı', () => {
   it('formüller ve türetim tam metniyle; bağıntılar modeldekidir', () => {
     const { formulas, derivation } = concept.data;
     expect(formulas.map(({ id, latex, depth }) => [id, latex, depth])).toEqual([
-      ['desibel', 'M_\\text{dB} = 20\\log_{10} M, \\qquad M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}}', false],
-      ['genlik', 'M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}}, \\qquad \\omega_k = \\frac{1}{\\tau}', false],
+      ['desibel', '\\begin{gathered} M_\\text{dB} = 20\\log_{10} M \\\\ M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}} \\end{gathered}', false],
+      ['genlik', '\\begin{gathered} M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\omega_k = \\frac{1}{\\tau} \\end{gathered}', false],
       ['faz', '\\varphi = -\\arctan\\frac{\\omega}{\\omega_k}', true],
-      ['koseli', 'M_\\text{dB} \\approx \\begin{cases} 0 & \\omega \\le \\omega_k \\\\ -20\\log_{10}(\\omega/\\omega_k) & \\omega > \\omega_k \\end{cases}', true],
-      ['art-arda', 'M = M_1 M_2 \\;\\Rightarrow\\; M_\\text{dB} = M_{1,\\text{dB}} + M_{2,\\text{dB}}', true],
+      ['koseli', '\\begin{aligned} \\omega \\le \\omega_k: \\; & M_\\text{dB} \\approx 0 \\\\ \\omega > \\omega_k: \\; & M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}', true],
+      ['art-arda', '\\begin{gathered} M = M_1 M_2 \\\\ M_\\text{dB} = M_{1,\\text{dB}} + M_{2,\\text{dB}} \\end{gathered}', true],
     ]);
     const notes = formulas.map((formula) => squash(formula.note ?? ''));
     expect(notes[2]).toBe("Faz eğrisi 0°'den başlar, köşede −45°'den geçer, −90°'ye yaklaşır. Rezonans sayfası aynı gecikmeyi artı işaretle yazar.");
@@ -290,7 +290,15 @@ describe('Bode Diyagramı', () => {
       ['Zaman sabiti', "\\tau\\dot{y} + y = u, \\qquad \\tau = \\frac{m''}{2\\rho c}"],
       ['Dik üçgen', 'A^2 = (MA)^2 + (\\omega\\tau MA)^2'],
       ['Genlik oranı ve faz', 'M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}}, \\qquad \\tan\\varphi = -\\frac{\\omega}{\\omega_k}'],
-      ['Yokuş', '\\omega \\gg \\omega_k: \\quad M \\approx \\frac{\\omega_k}{\\omega} \\;\\Rightarrow\\; M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k}'],
+      ['Yokuş', 'M \\approx \\frac{\\omega_k}{\\omega} \\;\\Rightarrow\\; M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k}'],
+    ]);
+    // Telefonun gördüğü iki satırlık yazımlar aynı bağıntılardır.
+    expect(derivation.map((step) => step.latexNarrow)).toEqual([
+      "\\begin{gathered} m''\\dot{v} = (2u - y) - y \\\\ y = \\rho c\\,v \\end{gathered}",
+      undefined,
+      undefined,
+      '\\begin{aligned} M &= \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\tan\\varphi &= -\\frac{\\omega}{\\omega_k} \\end{aligned}',
+      '\\begin{aligned} M &\\approx \\frac{\\omega_k}{\\omega} \\\\ M_\\text{dB} &\\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}',
     ]);
     expect(derivation.map((step) => squash(step.text))).toEqual([
       "u duvara gelen, y arkasına geçen ses basıncı, v duvarın hızıdır. m″ metrekare başına kütle, ρc havanın yoğunluğu ile ses hızının çarpımıdır. Öndeki basınç, gelen ile yansıyan dalganın toplamı olan 2u − y'dir.",

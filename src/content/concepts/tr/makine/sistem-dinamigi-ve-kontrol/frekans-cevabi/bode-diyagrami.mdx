@@ -83,11 +83,11 @@ sim:
 formulas:
   - id: desibel
     label: Desibel
-    latex: "M_\\text{dB} = 20\\log_{10} M, \\qquad M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}}"
+    latex: "\\begin{gathered} M_\\text{dB} = 20\\log_{10} M \\\\ M = \\frac{\\text{çıkışın genliği}}{\\text{girişin genliği}} \\end{gathered}"
     note: "M genlik oranıdır; doğrusal ve kararlı sistemin kalıcı rejiminde geçerlidir."
   - id: genlik
     label: Tek duvarın genlik oranı
-    latex: "M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}}, \\qquad \\omega_k = \\frac{1}{\\tau}"
+    latex: "\\begin{gathered} M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\omega_k = \\frac{1}{\\tau} \\end{gathered}"
     note: "ω girişin açısal frekansı, τ zaman sabitidir. Birinci mertebe her sistemde geçerlidir."
   - id: faz
     label: Faz
@@ -96,12 +96,12 @@ formulas:
     depth: true
   - id: koseli
     label: Köşeli yaklaşık çizim (asimptotlar)
-    latex: "M_\\text{dB} \\approx \\begin{cases} 0 & \\omega \\le \\omega_k \\\\ -20\\log_{10}(\\omega/\\omega_k) & \\omega > \\omega_k \\end{cases}"
+    latex: "\\begin{aligned} \\omega \\le \\omega_k: \\; & M_\\text{dB} \\approx 0 \\\\ \\omega > \\omega_k: \\; & M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}"
     note: "En büyük hatası köşededir: gerçek eğri tek duvarda 3,0 dB, iki duvarda 6,0 dB aşağıdadır."
     depth: true
   - id: art-arda
     label: Art arda bağlı sistemler
-    latex: "M = M_1 M_2 \\;\\Rightarrow\\; M_\\text{dB} = M_{1,\\text{dB}} + M_{2,\\text{dB}}"
+    latex: "\\begin{gathered} M = M_1 M_2 \\\\ M_\\text{dB} = M_{1,\\text{dB}} + M_{2,\\text{dB}} \\end{gathered}"
     note: "İkinci sistem birincinin çıkışını değiştirmiyorsa geçerlidir. Fazlar da toplanır."
     depth: true
 
@@ -115,6 +115,7 @@ assumptions:
 derivation:
   - title: Duvarın hareketi
     latex: "m''\\dot{v} = (2u - y) - y, \\qquad y = \\rho c\\,v"
+    latexNarrow: "\\begin{gathered} m''\\dot{v} = (2u - y) - y \\\\ y = \\rho c\\,v \\end{gathered}"
     text: "u duvara gelen, y arkasına geçen ses basıncı, v duvarın hızıdır. m″ metrekare başına kütle, ρc havanın yoğunluğu ile ses hızının çarpımıdır. Öndeki basınç, gelen ile yansıyan dalganın toplamı olan 2u − y'dir."
   - title: Zaman sabiti
     latex: "\\tau\\dot{y} + y = u, \\qquad \\tau = \\frac{m''}{2\\rho c}"
@@ -127,8 +128,8 @@ derivation:
     latexNarrow: "\\begin{aligned} M &= \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\tan\\varphi &= -\\frac{\\omega}{\\omega_k} \\end{aligned}"
     text: "ωₖ = 1/τ'dur. Toplam, yani giriş, y'nin önündedir; çıkış geride kaldığı için φ eksidir."
   - title: Yokuş
-    latex: "\\omega \\gg \\omega_k: \\quad M \\approx \\frac{\\omega_k}{\\omega} \\;\\Rightarrow\\; M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k}"
-    latexNarrow: "\\begin{aligned} \\omega \\gg \\omega_k: \\quad M &\\approx \\frac{\\omega_k}{\\omega} \\\\ M_\\text{dB} &\\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}"
+    latex: "M \\approx \\frac{\\omega_k}{\\omega} \\;\\Rightarrow\\; M_\\text{dB} \\approx -20\\log_{10}\\frac{\\omega}{\\omega_k}"
+    latexNarrow: "\\begin{aligned} M &\\approx \\frac{\\omega_k}{\\omega} \\\\ M_\\text{dB} &\\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}"
     text: "Köşenin çok üstünde frekans on katına çıkınca genlik onda birine, eğri 20 dB aşağı iner."
 
 breaks:
