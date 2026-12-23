@@ -228,8 +228,8 @@ describe('Takım Ömrü: Taylor Denklemi', () => {
   it('hazır ayarlar: durum ve açıklamadaki sayılar elle; "tepe" kaydırıcının en çok parça veren basamağıdır; hiçbiri görev tamamlamaz', () => {
     expect(config.presets.map(({ id, label, values }) => [id, label, values])).toEqual([
       ['yavas', 'Yavaş kesim', { speed: 100, change: 4 }],
-      ['uzun', 'Uzun uç değişiminde tepe', { speed: 210, change: 10 }],
-      ['cabuk', 'Çabuk uç değişiminde tepe', { speed: 380, change: 1 }],
+      ['uzun', 'Uzun süren değişimde tepe', { speed: 210, change: 10 }],
+      ['cabuk', 'Kısa süren değişimde tepe', { speed: 380, change: 1 }],
     ]);
     const [slow, long, quick] = config.presets.map((preset) => ({ text: squash(preset.description!), s: preset.values as unknown as State })) as Array<{ text: string; s: State }>;
     expect(slow!.text).toBe(`Hız 100 m/dk: uç ${lifeOf(100)} dk dayanır. Saatin ${comma(cutOf(slow!.s), 1)} dk'sı kesmedir, ama yalnızca ${comma(partsOf(slow!.s), 1)} parça çıkar.`);
