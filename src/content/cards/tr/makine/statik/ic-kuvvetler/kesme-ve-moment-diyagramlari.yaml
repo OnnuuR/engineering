@@ -1,0 +1,63 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Kirişi kes: sol parçayı dengede tutan düşey iç kuvvet V, iç moment M'dir. Diyagram bunu her kesitte yineler."
+  - id: s2
+    kind: scaling
+    text: "V, M'nin eğimidir; basit mesnetten kesime kadar V'nin altında biriken alan M'yi verir."
+  - id: s3
+    kind: mechanism
+    text: "Tekil yük V'yi sıçratır, M'yi yalnızca kırar."
+  - id: s4
+    kind: magnitude
+    text: "Aynı toplam yükü ortada tek noktaya toplamak en büyük momenti iki katına çıkarır: wL²/8 yerine PL/4."
+flashcards:
+  - id: f1
+    front: V ve M hangi dengeden çıkar?
+    back: "Kesimin solundaki parçanın dengesinden: düşey denge V'yi, kesite göre moment M'yi verir. Sağdaki parça da aynı sonucu verir."
+  - id: f2
+    front: V diyagramından M nasıl okunur?
+    back: "V, M'nin eğimidir. Basit mesnetten başlayan M, V'nin altında o kesite kadar biriken alandır; sıfırın altındaki alan eksidir."
+  - id: f3
+    front: Basit mesnetli kirişte en büyük momenti nerede ararsın?
+    back: "V'nin artıdan eksiye geçtiği kesitte. Bu yer tekil yükün altında olabilir, ama olmak zorunda değildir."
+  - id: f4
+    front: "Tekil yük ve yayılı yük V ile M'de nasıl iz bırakır?"
+    back: "Tekil yük V'yi sıçratır, M'yi kırar. Yayılı yük V'yi eğik bir doğru, M'yi parabol yapar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      8 m'lik basit mesnetli kirişte yayılı yük ve soldan 2 m'de bir tekil yük var. V, onun altında 15 kN'dan
+      3 kN'a iniyor, soldan 3 m'de sıfırdan geçiyor. En büyük moment nerededir?
+    options:
+      - { id: a, label: "Soldan 2 m'de" }
+      - { id: b, label: "Soldan 3 m'de" }
+      - { id: c, label: "Soldan 4 m'de" }
+    correct: b
+    misconception: max-moment-under-point-load
+    explanation: "V tekil yükün altında hâlâ artıdır; M 3 m'ye kadar, 36 kN·m'den 37,5 kN·m'ye yükselir. Sonra V eksiye geçer, M iner."
+  - id: q2
+    type: choice
+    prompt: >-
+      Yayılı yüklü, basit mesnetli kirişi sol mesnedin hemen yanından kesiyorsun. V orada en büyük değerine yakın.
+      M nasıldır?
+    options:
+      - { id: a, label: "Sıfıra yakındır: henüz az alan birikti" }
+      - { id: b, label: "En büyük değerine yakındır: V'yi izler" }
+      - { id: c, label: "Yarı değerindedir: yük onu azalttı" }
+    correct: a
+    misconception: moment-follows-shear
+    explanation: "M burada en hızlı artar, ama yola yeni çıkmıştır: eğim, yükseklik değildir."
+  - id: q3
+    type: choice
+    prompt: >-
+      8 kN'luk tekil yükün hemen solunda M = 20 kN·m. Hemen sağında M kaçtır?
+    options:
+      - { id: a, label: "12 kN·m" }
+      - { id: b, label: "28 kN·m" }
+      - { id: c, label: "20 kN·m" }
+    correct: c
+    misconception: point-load-jumps-moment
+    explanation: "İki kesitin arasında alan yoktur. 8 kN'luk düşüş V'dedir; M'nin yalnızca eğimi azalır."
+selfExplainPrompt: Yalnızca V diyagramı verilse M'yi nasıl çizersin? Kendi kelimelerinle yaz.

@@ -1,0 +1,243 @@
+---
+canonical_id: me.statics.internal-forces.shear-and-moment-diagrams
+short_id: Km3vT9dq
+title: "Kesme Kuvveti ve Eğilme Momenti Diyagramları"
+seo_title: "Kesme Kuvveti ve Eğilme Momenti Diyagramı Nasıl Çizilir?"
+description: >-
+  Kirişi kes, kesimi kaydır: kesme kuvvetinin altında biriken alan eğilme momentini çizer. Yayılı yük, tekil yük,
+  çözümlü örnek ve quiz.
+hook: >-
+  Kitap dizili raf eğilir ama kopmaz: içinde onu bir arada tutan kuvvetler vardır. Raf en çok neresinden
+  zorlanır, kesmeden nasıl bilirsin?
+topic: makine/statik/ic-kuvvetler
+tier: A
+level: 2
+requires:
+  - me.statics.equilibrium.free-body-diagram
+
+# HAKEM: "kesme kuvveti", "eğilme momenti", "basit mesnetli kiriş", "tekil yük", "yayılı yük", "sabit mafsal" ve "kayar mesnet"
+# terimleri bir Türkçe statik ders kitabıyla doğrulanmalı.
+# HAKEM: artı moment burada yukarı çizilir ki V, eğrinin eğimi olarak okunsun. İnşaat kaynakları artı momenti çoğunlukla
+# aşağı, çekilen yana çizer; varsayımlardaki cümle bir yapı statiği kitabıyla karşılaştırılmalı.
+predict:
+  prompt: >-
+    Basit mesnetli bir kirişe yalnızca düzgün yayılı yük bastırıyor. Kesme kuvveti bir kesitin iki yanını birbirine göre
+    kaydırmaya, eğilme momenti kirişi bükmeye çalışır. Kesme kuvvetinin sıfır olduğu kesitte eğilme momenti ne kadardır?
+  options:
+    - id: sifir
+      label: O da sıfırdır
+      misconception: moment-follows-shear
+      feedback: >-
+        Kesim oraya gelene dek moment hep birikti. Simülasyonda V = 0 iken M = 9 kN·m: kirişteki en büyük değer.
+    - id: yari
+      label: En büyük değerinin yarısı kadardır
+      misconception: moment-follows-shear
+      feedback: >-
+        Yarısı değil, bütünü: V sıfıra inene dek M artar. Simülasyonda orada 9 kN·m'ye varır, sonra iner.
+    - id: tepe
+      label: En büyük değerindedir
+      correct: true
+      feedback: >-
+        V artıyken M yükselir, eksiyken iner; dönüm yeri V'nin sıfırdan geçtiği kesittir. Simülasyonda orada 9 kN·m.
+
+sim:
+  component: beam
+  defaults: { x: 0, load: spread, a: 2 }
+  primary: [x, load, a]
+  secondary: []
+  # Kesim soldan sağa bütün kirişi tarar: V'nin altı boyanır, M çizilir.
+  demo: { param: x, to: 6, durationMs: 4500 }
+  presets:
+    # İlk ikisi kesimi yerinde bırakır: yalnızca yükün dağılımı değişir. Hiçbiri görev tamamlamaz.
+    - id: yayili
+      label: Yayılı yük
+      description: "Yük boydan boya yayılmış: en büyük moment 9 kN·m."
+      values: { load: spread }
+    - id: ortada
+      label: Tekil yük ortada
+      description: "Aynı toplam yük tek noktada: en büyük moment 18 kN·m."
+      values: { load: point, a: 3 }
+    - id: kenarda
+      label: İkisi, yük kenarda
+      description: "Kesim tekil yükün altında: V 14 kN'dan 2 kN'a iner."
+      values: { x: 1, load: both, a: 1 }
+  challenges:
+    - id: yirmi
+      goal: "İki yükü birlikte uygula. Kesimi, M'nin en az 20 kN·m olduğu bir yere götür."
+      short: "İki yük, M ≥ 20 kN·m"
+      hint: "Kesimi soldan sağa kaydır, boyanın renk değiştirdiği yere bak. Tekil yükün yeri de sonucu değiştirir."
+      # M hiçbir durumda 19,95 ile 20 arasında değildir: tablo "20,0" yazınca görev de tamamlanır.
+      conditions:
+        - { quantity: moment, op: gte, value: 20 }
+      success: >-
+        Moment, V'nin artıdan eksiye geçtiği kesitte en büyüktür: eğilme kirişi en çok orada zorlar.
+      unlocks: betonarme
+    - id: ayir
+      goal: "İki yük birlikteyken en büyük momenti tekil yükün altından uzaklaştır ve kesimi ona götür."
+      short: Tepeyi yükün altından ayır
+      hint: "Tekil yükü bir mesnede yaklaştır. Yükün altında boya renk değiştirmiyorsa tepe başka yerdedir."
+      conditions:
+        - { quantity: peakAway, op: is, value: true }
+        - { quantity: atPeak, op: is, value: true }
+      success: >-
+        Tekil yük V'yi sıçrattı ama işaretini değiştirmedi. V sıfırdan yayılı yükün altında geçti, tepe de orada.
+      unlocks: kafes
+
+formulas:
+  - id: egim
+    label: Kesme kuvveti, momentin eğimidir
+    latex: "\\begin{gathered} V = \\frac{dM}{dx} \\\\[4pt] M(x) = \\int_0^x V\\,dx \\end{gathered}"
+    note: "Alan biçimi, mesnedinde moment olmayan kirişte geçerlidir."
+  - id: kesit
+    label: Bu kirişin V'si ve M'si
+    latex: "\\begin{gathered} V = R_A - w x - P \\\\ M = R_A x - \\frac{w x^2}{2} - P(x - a) \\end{gathered}"
+    depth: true
+    note: "P'li terimler yalnızca kesim tekil yükün sağındayken yazılır (x > a)."
+  - id: tepki
+    label: Sol tepki
+    latex: "R_A = \\frac{P(L-a)}{L} + \\frac{wL}{2}"
+    depth: true
+    note: "L kirişin boyu, a tekil yükün sol mesnetten uzaklığı, w metre başına düşen yayılı yük."
+  - id: yuk
+    label: Yayılı yük, kesme kuvvetinin eğimidir
+    latex: "\\frac{dV}{dx} = -w"
+    depth: true
+    note: "w aşağı doğru artı alınır: V her metrede w kadar azalır."
+  - id: tepe
+    label: En büyük moment
+    latex: "\\begin{gathered} M_{\\text{tekil}} = \\frac{PL}{4} \\\\[4pt] M_{\\text{yayılı}} = \\frac{wL^2}{8} \\end{gathered}"
+    depth: true
+    note: "İlki ortadaki tekil yük, ikincisi boydan boya yayılı yük için. Toplam yük aynıysa (P = wL) ilki ikincisinin iki katıdır."
+
+assumptions:
+  - Kiriş doğru ve yatay; solunda sabit mafsal, sağında kayar mesnet var
+  - Yükler düşey ve aşağı; tekil yük bir noktaya, yayılı yük kirişin bütün boyuna etkir
+  - Kirişin kendi ağırlığı yok sayılır
+  - Kiriş az eğilir; denge, eğilmemiş biçimi üzerinde yazılır
+  - "Artı M yukarı çizilir. İnşaat kaynakları onu çoğunlukla aşağı, çekilen yana çizer; sayılar aynıdır"
+
+derivation:
+  - title: Sol parçanın düşey dengesi
+    latex: "R_A - w x - V = 0"
+    text: >-
+      Kesim tekil yükün solunda olsun. Yukarı artıdır: tepki yukarı, yayılı yük ve artı V aşağı bakar.
+  - title: Kesite göre moment
+    latex: "M + w x \\cdot \\frac{x}{2} - R_A x = 0"
+    text: >-
+      Saat yönünün tersi artıdır. Yayılı yükün bileşkesi parçanın ortasından geçer. V kesitten geçer, momenti yoktur.
+  - title: İnce bir dilim
+    latex: "(M + dM) - M - V\\,dx + \\frac{w\\,dx^2}{2} = 0"
+    latexNarrow: "\\begin{gathered} (M + dM) - M - V\\,dx \\\\ {} + \\frac{w\\,dx^2}{2} = 0 \\end{gathered}"
+    text: >-
+      dx genişliğinde bir dilimin sağ yüzüne göre moment. dx sıfıra giderken dx²'li terim öbürlerinin yanında yok olur;
+      geriye dM = V dx kalır.
+  - title: Dilimin düşey dengesi
+    latex: "V - (V + dV) - w\\,dx = 0"
+    text: >-
+      dV = −w dx çıkar. Dilimin içinde tekil yük varsa V bir anda P kadar düşer; V dx yine sıfıra gittiği için M değişmez.
+  - title: Mesnetten topla
+    latex: "\\begin{gathered} M(x) = M(0) + \\int_0^x V\\,dx \\\\ M(0) = 0 \\end{gathered}"
+    text: >-
+      Mafsal dönmeye karşı koymaz, bu yüzden mesnette M sıfırdır. Alan, kesimden kesime toplanarak bütün diyagramı çizer.
+
+breaks:
+  - condition: Ankastre uç
+    why: >-
+      Ankastre dönmeye karşı koyar: M orada sıfır değildir. Alan yine M'nin değişimini verir, ama uçtaki değere eklenir.
+  - condition: Kirişe etkiyen kuvvet çifti
+    why: M, çiftin momenti kadar sıçrar; V'de o kesitte hiçbir iz görünmez.
+  - condition: Üç ya da daha çok mesnet
+    why: >-
+      Tepkiler yalnızca dengeden bulunamaz, kirişin eğilmesi de hesaba katılır. Tepkiler bilinince diyagram aynı yolla çizilir.
+
+# HAKEM: betonarme kartındaki donatı yerleşimi ve kafes kartındaki M/h bağıntısı bir betonarme ve bir statik kitabıyla doğrulanmalı.
+applications:
+  - id: raf
+    title: Kitap rafı
+    verdict: genuine
+    preset: ortada
+    description: >-
+      Kitapları ortaya yığarsan en büyük moment, aynı ağırlığı boydan boya dizmenin iki katına yaklaşır. Ağır kitaplar
+      raf pimlerine yakın durunca raf daha az zorlanır.
+  - id: cetvel
+    title: Dizde kırılan cetvel
+    verdict: genuine
+    description: >-
+      Cetveli iki ucundan tutup dizine bastırırsın: ellerin iki mesnet, dizin tekil yüktür. Moment dizinin değdiği
+      yerde en büyüktür, cetvel oradan kırılır.
+  - id: betonarme
+    title: Betonarme kirişin donatısı
+    verdict: partial
+    description: >-
+      Basit mesnetli kirişte alt donatı açıklığın ortasında, etriyeler kesme kuvvetinin büyük olduğu mesnet yanında
+      çoğalır. Binalarda kiriş kolona bağlıdır: mesnette moment sıfır değildir ve üst donatı da gerekir. Bu model onu
+      göstermez.
+  - id: kafes
+    title: Kafes köprü
+    verdict: genuine
+    description: >-
+      Alt ve üst başlığı paralel kafeste başlıklar eğilme momentini, çaprazlar kesme kuvvetini taşır. Başlıktaki kuvvet
+      M/h'dir; h kafesin yüksekliğidir. Kafes yükseldikçe bu kuvvet küçülür.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - max-moment-under-point-load
+  - point-load-jumps-moment
+  - moment-follows-shear
+
+worked:
+  title: "Çözümlü örnek: diyagramı alanla çiz"
+  intro: >-
+    4 m'lik basit mesnetli kirişte metrede 4 kN yayılı yük ve sol mesnetten 1 m uzakta 8 kN'luk tekil yük var. En büyük
+    moment kaçtır, nerededir?
+  steps:
+    - title: Tepkiler
+      latex: "R_A = \\frac{8 \\cdot 3}{4} + \\frac{4 \\cdot 4}{2} = 14\\ \\text{kN}"
+      text: "Sağ mesnede göre moment sol tepkiyi verir. Toplam yük 24 kN olduğundan sağ tepki 10 kN'dur."
+    - title: V diyagramı
+      text: >-
+        V, 14 kN ile başlar ve metrede 4 kN azalır. Tekil yükün solunda 10 kN, sağında 2 kN'dur. Yayılı yük kalan
+        2 kN'u yarım metrede bitirir: V, 1,5 m'de sıfırdır.
+    - title: M, alandan
+      latex: "M = \\frac{14 + 10}{2} \\cdot 1 + \\frac{2 \\cdot 0{,}5}{2} = 12{,}5\\ \\text{kN·m}"
+      latexNarrow: "\\begin{aligned} M &= \\frac{14 + 10}{2} \\cdot 1 + \\frac{2 \\cdot 0{,}5}{2} \\\\ &= 12{,}5\\ \\text{kN·m} \\end{aligned}"
+      text: "Yükün altına kadar bir yamuk (12 kN·m), sonra bir üçgen (0,5 kN·m). Tepe yükün altında değil, yarım metre sağındadır."
+    - title: Sağlama
+      text: >-
+        Tepeden sağ mesnede kadar V sıfırdan −10 kN'a iner: üçgenin alanı 10 kN × 2,5 m / 2 = 12,5 kN·m. M mesnette yine
+        sıfırdır; diyagram kapanır.
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki 6 m'lik kirişte yalnızca 12 kN'luk tekil yük var, sol mesnetten 4 m uzakta. Sol tepkiyi ve kirişteki
+      en büyük momenti bul.
+    given: { x: 4, load: point, a: 4 }
+    fields:
+      - id: ra
+        label: Sol tepki
+        unit: kN
+        quantity: ra
+        hint: "Sağ mesnede göre moment al: yükün kolu 2 m, tepkininki 6 m."
+      - id: m
+        label: En büyük moment
+        unit: "kN·m"
+        quantity: peak
+        hint: "V, yüke kadar sabittir: altındaki dikdörtgenin alanını bul."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel statik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Kirişi sol mesnetten x kadar uzakta kes (şu an <Canli id="x" />) ve yalnızca sol parçaya bak. Mesnet onu yukarı iter, üstündeki yük aşağı bastırır. Parça yine de dengededir, çünkü sağ parça ona kesitte bir düşey kuvvet ve bir moment uygular: **kesme kuvveti** (V) ve **eğilme momenti** (M). Kesmeden önce ikisi de iç kuvvetti; kesince diyagrama girdiler.
+
+Kesimi kaydırıp her x'te ikisini yazarsan iki diyagram çıkar. V, sol tepkiyle başlar. Yayılı yük onu her metrede 2 kN azaltır, tekil yük bir anda 12 kN düşürür.
+
+Kesim biraz sağa gidince M, V ile gidilen yolun çarpımı kadar değişir: **V, M'nin eğimidir**. Uçlardaki mafsal ve kayar mesnet dönmeye karşı koymaz: orada M sıfırdır. Bu yüzden mesnetten kesime kadar V'nin altında biriken alan M'nin kendisidir. Sıfırın altındaki alan eksi sayılır.
+
+Tek bir kesitte alan birikmez. Tekil yük bu yüzden V'yi sıçratır, M'yi yalnızca kırar.
+
+İşaretler: V, sol parçanın yüzünde aşağı doğruysa artıdır. M, kirişin altını çekiyorsa artıdır ve yukarı çizilir.

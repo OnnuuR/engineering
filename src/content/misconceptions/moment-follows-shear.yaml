@@ -1,0 +1,8 @@
+title: Kesme kuvveti nerede büyükse moment de orada büyüktür
+claim: >-
+  Kesme kuvveti de moment de kesiti zorlar; biri küçükse öbürü de küçük, biri büyükse öbürü de büyüktür.
+whyWrong: >-
+  V, M'nin kendisi değil eğimidir. Bir yolun dikliği, bulunduğun yüksekliği söylemez: dik bir yokuşun başında da
+  sonunda da olabilirsin.
+correct: >-
+  M'yi V'nin o kesitteki değerinden değil, mesnetten oraya kadar altında biriken alandan oku.

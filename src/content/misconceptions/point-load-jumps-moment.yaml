@@ -1,0 +1,8 @@
+title: Tekil yük moment diyagramını da sıçratır
+claim: >-
+  Tekil yükün altında kesme kuvveti bir anda düşüyor; moment de orada aynı biçimde düşmelidir.
+whyWrong: >-
+  M'yi değiştiren, V'nin altındaki alandır. Tek bir kesitin genişliği yoktur; V ne kadar düşerse düşsün o anda alan
+  birikmez.
+correct: >-
+  Tekil yük M'nin eğimini değiştirir: eğri kırılır, kopmaz. M'yi sıçratan, kirişe etkiyen bir kuvvet çiftidir.

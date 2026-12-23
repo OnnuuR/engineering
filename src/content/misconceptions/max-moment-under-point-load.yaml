@@ -1,0 +1,9 @@
+title: En büyük moment her zaman tekil yükün altındadır
+claim: >-
+  Kirişi en çok tekil yük zorlar; en büyük moment de o nereye konmuşsa oradadır.
+whyWrong: >-
+  Kirişte yalnızca o varsa öyledir. Yanında yayılı yük de varsa moment, tekil yükü geçtikten sonra da artmayı
+  sürdürebilir.
+correct: >-
+  İki yük birlikteyken tepenin yeri ikisinin payına bağlıdır. Tekil yük mesnede yakınsa tepe onun yanından açıklığın
+  içine kayar.

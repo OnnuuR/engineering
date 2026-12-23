@@ -1,0 +1,11 @@
+canonical_id: me.statics.internal-forces
+course: makine/statik
+title: Kirişlerde İç Kuvvetler
+title_en: Internal Forces in Beams
+summary: Yüklü bir kirişi kesip içini görmek. Her kesitteki kesme kuvveti ve eğilme momenti, diyagramları ve aralarındaki bağ.
+order: 4
+concepts:
+  - canonical_id: me.statics.internal-forces.shear-and-moment-diagrams
+    title: Kesme Kuvveti ve Eğilme Momenti Diyagramları
+    title_en: Shear and Moment Diagrams
+    tier: A
