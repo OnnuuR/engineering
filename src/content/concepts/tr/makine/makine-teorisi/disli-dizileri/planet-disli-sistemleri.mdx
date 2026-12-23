@@ -1,0 +1,238 @@
+---
+canonical_id: me.theory-of-machines.gear-trains.planetary-gears
+short_id: Pg7wKr4n
+title: "Planet Dişli Sistemleri"
+seo_title: "Planet Dişli Sistemi Nedir? Güneş, Çember, Kol ve Oran"
+description: >-
+  Güneş, planet, çember ve kol: hangisini tutarsan oran da yön de değişir. Etkileşimli simülasyon, çevrim oranı
+  formülleri, çözümlü örnek ve quiz.
+hook: >-
+  Akülü matkapta, otomatik viteste ve bisiklet göbeğinde aynı dört parça var; biri öbürünün çevresinde dolanır.
+  Dolanan dişlinin turunu nasıl sayarsın?
+topic: makine/makine-teorisi/disli-dizileri
+tier: A
+level: 2
+requires: []
+
+# Soru ve açıklamalar rakamsızdır: taramanın tanıdığı bir birim ya da oran taşımazlar.
+predict:
+  prompt: >-
+    Masada diş sayıları eşit iki çark var. Biri sabit; öbürü, dişleri hiç ayrılmadan onun çevresinde bir kez dolanıp
+    başladığı yere geliyor. Üstüne çizili ok, masanın başında duran sana göre kaç tur döner?
+  options:
+    - id: yarim
+      label: Yarım tur
+      feedback: >-
+        Ok yarım dolanmada bile bir tam turu bitirir: yarısı dolanmadan, yarısı yuvarlanmadan gelir. Dolanma bitince
+        toplam iki turdur.
+    - id: bir
+      label: Bir tur
+      misconception: tooth-ratio-alone-sets-turns
+      feedback: >-
+        Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür. Dolanmanın kendisi bir tur daha ekler: toplam
+        iki.
+    - id: iki
+      label: İki tur
+      correct: true
+      feedback: >-
+        Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler. Sahnede sabit çark
+        güneş, dolanan çark planettir.
+    - id: uc
+      label: Üç tur
+      feedback: >-
+        Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler. Üçüncüsü yoktur:
+        toplam iki.
+
+sim:
+  component: planetary
+  defaults: { held: sun, turns: 0, zs: 30 }
+  primary: [held, turns, zs]
+  secondary: []
+  # Gösteri kolu bir tur döndürür: planet güneşin çevresinde dolanır, her çeyrekte bir iz bırakır.
+  demo: { param: turns, to: 1, durationMs: 4000 }
+  presets:
+    # Üçü de aynı dişlilerdir (30, 30, 90 diş); yalnızca tutulan üye değişir. Hiçbiri bir görevi tamamlamaz.
+    - id: yavaslat
+      label: "Çemberi tut: yavaşlatır"
+      description: "Çevrim oranı 4,00: güneş dört tur atar, kol bir. Planet ters yöne iki tur döner."
+      values: { held: ring, turns: 4, zs: 30 }
+    - id: ters
+      label: "Kolu tut: ters çevirir"
+      description: "Güneş üç tur atar, çember ters yöne bir. Planet dolanmaz, olduğu yerde döner."
+      values: { held: arm, turns: 3, zs: 30 }
+    - id: hizlandir
+      label: "Güneşi tut: hızlandırır"
+      description: "Çevrim oranı 0,75: kol bir tur atar, çember ondan üçte bir tur fazla."
+      values: { held: sun, turns: 1, zs: 30 }
+  challenges:
+    - id: yavas
+      goal: "Güneşten kola en az 4,5 kat yavaşlatan bir takım kur."
+      short: "güneşten kola i ≥ 4,50"
+      hint: "Çıkışın kol olması için hangi üye durmalı? Sonra diş sayısıyla i = 1 + zç/zg oranını büyüt."
+      conditions:
+        - { quantity: held, op: is, value: ring }
+        - { quantity: ratio, op: gte, value: 4.5 }
+      success: >-
+        Güneş küçüldükçe zç/zg büyür, kol daha yavaş döner.
+      unlocks: matkap
+    - id: geri
+      goal: "Çıkışı ters döndüren, ama en çok 2 kat yavaşlatan bir takım kur."
+      short: "ters yön, i ≥ −2,00"
+      hint: "Yönü, hangi üyenin durduğu belirler. Oranın büyüklüğünü küçültmek için güneşin dişini artır."
+      conditions:
+        - { quantity: held, op: is, value: arm }
+        - { quantity: ratio, op: gte, value: -2 }
+      success: >-
+        Planet burada yalnızca yönü çevirir; oranı güneş ile çemberin dişleri belirler.
+      unlocks: vites
+
+formulas:
+  - id: kola-gore
+    label: Kola göre bağıntı
+    latex: "\\frac{\\omega_\\mathrm{g} - \\omega_\\mathrm{k}}{\\omega_\\text{ç} - \\omega_\\mathrm{k}} = -\\frac{z_\\text{ç}}{z_\\mathrm{g}}"
+    note: "ω açısal hız, z diş sayısıdır; g güneş, ç çember, k kol. Dişler kaymadıkça hep geçerlidir."
+  - id: oranlar
+    label: Tutulan üyeye göre çevrim oranı
+    latex: "\\begin{aligned} \\text{çember:}\\quad i &= 1 + \\frac{z_\\text{ç}}{z_\\mathrm{g}} \\\\[4pt] \\text{kol:}\\quad i &= -\\frac{z_\\text{ç}}{z_\\mathrm{g}} \\\\[4pt] \\text{güneş:}\\quad i &= \\frac{z_\\text{ç}}{z_\\mathrm{g} + z_\\text{ç}} \\end{aligned}"
+    note: "Giriş güneştir; güneş tutuluyken koldur. Planetin dişi orana girmez."
+  - id: planet
+    label: Planetin hızı
+    latex: "\\omega_\\mathrm{p} = \\omega_\\mathrm{k} - (\\omega_\\mathrm{g} - \\omega_\\mathrm{k})\\,\\frac{z_\\mathrm{g}}{z_\\mathrm{p}}"
+    depth: true
+    note: "p planettir. Kolun hızına planetin kola göre hızı eklenir; eksi işareti, dıştan değen iki dişlinin ters dönmesinden gelir."
+  - id: serbestlik
+    label: Serbestlik derecesi (Grübler)
+    latex: "\\begin{aligned} F &= 3(n - 1) - 2j - d \\\\ &= 3 \\cdot 4 - 2 \\cdot 4 - 2 = 2 \\end{aligned}"
+    depth: true
+    note: "n uzuv sayısı (gövde dahil 5), j mafsal sayısı (4), d diş değmesi sayısıdır (2). Bir üye tutulunca F = 1 kalır."
+
+# HAKEM: "güneş dişli", "planet dişli" (öbür adı "gezegen dişli" ya da "uydu dişli"), "çember" (iç dişli, halka dişli, "ring") ve "kol" (taşıyıcı, planet taşıyıcı) adları bir Türkçe mekanizma tekniği ya da makine elemanları kitabıyla doğrulanmalı.
+assumptions:
+  - "Dişliler rijittir, dişler kaymaz ve boşluksuzdur: hız oranları kesindir, kayıp hesaplanmaz"
+  - "Çember hep 90 dişlidir ve modül ortaktır; planetin dişi bu yüzden güneşinkiyle farkın yarısıdır"
+  - "Tek planet çizilir; öbürleri eklense hiçbir hız değişmez"
+  - "Çizimde dişlerin sayısı kesin, biçimi şematiktir"
+  - "Saat yönünün tersine dönme artı sayılır"
+
+derivation:
+  - title: Kolun üstüne otur
+    latex: "\\omega_\\mathrm{g} - \\omega_\\mathrm{k}, \\quad \\omega_\\mathrm{p} - \\omega_\\mathrm{k}, \\quad \\omega_\\text{ç} - \\omega_\\mathrm{k}"
+    text: "Her hızdan kolun hızını çıkar. Bu gözle kol durur; üç dişli, milleri yerinde duran sıradan bir dizi olur."
+  - title: Güneş ile planet
+    latex: "(\\omega_\\mathrm{g} - \\omega_\\mathrm{k})\\,z_\\mathrm{g} = -(\\omega_\\mathrm{p} - \\omega_\\mathrm{k})\\,z_\\mathrm{p}"
+    text: "Dişler kaymaz: değme noktasından iki dişlinin eşit sayıda dişi geçer. Dıştan değen dişliler ters yönlere döner."
+  - title: Planet ile çember
+    latex: "(\\omega_\\mathrm{p} - \\omega_\\mathrm{k})\\,z_\\mathrm{p} = (\\omega_\\text{ç} - \\omega_\\mathrm{k})\\,z_\\text{ç}"
+    text: "Çemberin dişleri içtedir; içten değen dişliler aynı yöne döner."
+  - title: Planet aradan çıkar
+    latex: "(\\omega_\\mathrm{g} - \\omega_\\mathrm{k})\\,z_\\mathrm{g} = -(\\omega_\\text{ç} - \\omega_\\mathrm{k})\\,z_\\text{ç}"
+    text: "İki eşitlikte planetin terimi aynıdır. Planetin dişi orana girmez, planet yalnızca yönü çevirir."
+  - title: Kolun hızı
+    latex: "\\omega_\\mathrm{k} = \\frac{z_\\mathrm{g}\\,\\omega_\\mathrm{g} + z_\\text{ç}\\,\\omega_\\text{ç}}{z_\\mathrm{g} + z_\\text{ç}}"
+    text: "Aynı bağıntının düzenlenmiş biçimi: kolun hızı, güneş ile çemberin hızlarının diş sayılarıyla ağırlıklı ortalamasıdır."
+
+breaks:
+  - condition: Hiçbir üye tutulmuyor
+    why: "İki serbestlik kalır, tek bir çevrim oranı yoktur. İki üyenin hızı bilinmelidir; üçüncüsünü kola göre bağıntı verir."
+  - condition: Planetin milinde iki ayrı dişli var
+    why: "Biri güneşe, öbürü çembere değerse planetin diş sayıları aradan çıkmaz ve orana girer."
+  - condition: Planetler eşit aralıkla takılacak
+    why: "Hız bağıntısı bunu söylemez: güneş ile çemberin diş toplamı planet sayısına tam bölünmezse dişler yerine oturmaz."
+  - condition: Moment hesaplanacak
+    why: "Hız oranını dişler belirler, sürtünme onu değiştirmez. Çıkış momenti ise kayıp yüzünden bu oranla bulunandan küçüktür."
+
+applications:
+  - id: matkap
+    title: Akülü matkap
+    verdict: genuine
+    preset: yavaslat
+    description: >-
+      Motor güneşi döndürür, çember gövdeye tutturulmuştur, çıkış koldur. Takım motorun yüksek hızını düşürür,
+      momentini büyütür. Tek takım yetmezse birinin kolu öbürünün güneşini döndürür ve oranlar çarpılır.
+  - id: vites
+    title: Otomatik vites
+    verdict: genuine
+    preset: ters
+    description: >-
+      Dişler birbirinden hiç ayrılmaz. Frenler ve kavramalar yalnızca hangi üyenin tutulacağını, hangisinin motora
+      bağlanacağını seçer: yavaşlatma, hızlandırma ve geri vites böyle çıkar. Gerçek kutuda birkaç takım birlikte
+      çalışır.
+  # HAKEM: üç vitesli klasik göbeğin diş sayıları (güneş 20, planet 20, çember 60) ve %75, %100, %133 oranları üretici belgesiyle doğrulanmalı.
+  - id: gobek
+    title: Üç vitesli bisiklet göbeği
+    verdict: genuine
+    preset: hizlandir
+    description: >-
+      Güneş mile sabittir. Hızlı viteste zincir kolu, çember tekerleği döndürür: güneş 20, çember 60 dişliyse tekerlek,
+      zincir dişlisinden 1,33 kat hızlı döner. Yavaş viteste giriş ile çıkış yer değiştirir.
+  - id: diferansiyel
+    title: Otomobil diferansiyeli
+    verdict: genuine
+    description: >-
+      Hiçbir üye tutulmaz: motor kolu döndürür, iki yandaki eşit dişliler tekerleklere gider. Tekerlek hızlarının
+      ortalaması hep kolun hızıdır; virajda biri ne kadar hızlanırsa öbürü o kadar yavaşlar.
+  - id: gun
+    title: "Bir yıl: 365 gün, 366 tur"
+    verdict: partial
+    description: >-
+      Güneş ile Dünya'yı birleştiren doğruyu kol say. Dünya bu kola göre yılda 365 kez döner: günler. Dolanma aynı yönde
+      bir tur daha ekler; uzak yıldızlara göre 366 tur atarız. Hesap aynıdır, ama arada dişli ve diş oranı yoktur.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - train-ratio-is-fixed
+  - more-planets-change-ratio
+  - tooth-ratio-alone-sets-turns
+
+worked:
+  title: "Çözümlü örnek: motor redüktörü"
+  intro: "Güneşi 24, çemberi 66 dişli bir redüktörde çember gövdeye tutturulmuş. Motor güneşi 1500 d/dk ile döndürüyor, çıkış kol. Kol ve planet hangi hızla döner?"
+  steps:
+    - title: Çevrim oranı
+      latex: "i = 1 + \\frac{z_\\text{ç}}{z_\\mathrm{g}}"
+      text: "i = 1 + 66/24 = 3,75"
+    - title: Kolun hızı
+      text: "1500 d/dk / 3,75 = 400 d/dk, motorla aynı yönde."
+    - title: Planetin dişi
+      text: "Çemberin içine güneş ile iki yanında birer planet sığar: (66 − 24)/2 = 21 diş."
+    - title: Planetin hızı
+      latex: "\\omega_\\mathrm{p} = \\omega_\\mathrm{k} - (\\omega_\\mathrm{g} - \\omega_\\mathrm{k})\\,\\frac{z_\\mathrm{g}}{z_\\mathrm{p}}"
+      text: "Kola göre 1100 d/dk × 24/21 = 1257 d/dk, ters yönde. Dışarıdan: 400 d/dk − 1257 d/dk = −857 d/dk."
+    - title: Çember de dönerse
+      latex: "\\omega_\\mathrm{k} = \\frac{z_\\mathrm{g}\\,\\omega_\\mathrm{g} + z_\\text{ç}\\,\\omega_\\text{ç}}{z_\\mathrm{g} + z_\\text{ç}}"
+      text: "Çember serbest bırakılıp güneşle aynı yönde 150 d/dk ile döndürülürse: (24 × 1500 d/dk + 66 × 150 d/dk)/90 = 510 d/dk. İkinci bir motor kolun hızını böyle ayarlar."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Güneşi 36, çemberi 90 dişli bir takımda çember tutulu, çıkış kol. Güneş 700 tur atıyor. Çevrim oranını ve kolun
+      kaç tur attığını bul.
+    given: { held: ring, turns: 700, zs: 36 }
+    fields:
+      - id: oran
+        label: Çevrim oranı i
+        quantity: ratio
+        hint: "Çember tutuluyken i = 1 + zç/zg."
+      - id: kol
+        label: Kolun turu
+        unit: tur
+        quantity: arm
+        hint: "i, girişin turunun çıkışınkine oranıdır: güneşin turunu i'ye böl."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Norton, Design of Machinery, dişli dizileri bölümü; Shigley's Mechanical Engineering Design, dişliler bölümündeki planet dişli dizileri.
+sources:
+  - title: "Dersin genel mekanizma bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+Ortadaki **güneş**, çevresindeki **planet** ve dıştaki içten dişli **çember** birbirine geçer; **kol**, planetin milini taşır. Gerçek kutuda yükü birkaç planet paylaşır, burada biri çizilidir.
+
+Planetin turu iki parçadır: kolla dolanırken attığı tur ve kola göre, kendi milinde attığı tur. Dışarıdan gördüğün, ikisinin toplamıdır.
+
+Diş oranı yalnızca **kola göre** geçerlidir. Kolun üstüne otursan kol durur; güneş ile çember ters yönlere döner, dişi az olan daha hızlı. Kola göre bağıntı bu yüzden her hızdan kolunkini çıkarır.
+
+Güneş, çember ve kol dışarıya bağlanan üç **üyedir**. İkisinin hızı verilmeden üçüncüsü belli olmaz: **serbestlik derecesi** 2'dir. Birini gövdeye tutturursan tek motor yeter.
+
+**Çevrim oranı** i, girişin hızının çıkışınkine oranıdır (şu an <Canli id="ratio" />); eksiyse çıkış ters döner. Dişler aynı kalsa da tuttuğun üye oranı da yönü de değiştirir. Güneş girişken çemberi tutunca çıkış yavaşlar, kolu tutunca ters döner; güneşi tutup kolu döndürünce hızlanır.

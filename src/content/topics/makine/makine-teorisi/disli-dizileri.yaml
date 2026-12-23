@@ -1,0 +1,11 @@
+canonical_id: me.theory-of-machines.gear-trains
+course: makine/makine-teorisi
+title: Dişli Dizileri
+title_en: Gear Trains
+summary: Birbirine geçen dişlilerin hız oranları; mili yerinde duran dişliler ve mili de dolanan planetler.
+order: 3
+concepts:
+  - canonical_id: me.theory-of-machines.gear-trains.planetary-gears
+    title: Planet Dişli Sistemleri
+    title_en: Planetary Gear Trains
+    tier: A

@@ -1,0 +1,9 @@
+title: Çevrim oranı dişli takımının değişmez özelliğidir
+claim: >-
+  Dişlilerin diş sayısı değişmedikçe takımın oranı da değişmez.
+whyWrong: >-
+  Dişler yalnızca kola göre oranı sabitler. Dışarıdan ölçülen oran, hangi üyenin tutulduğuna ve hangisinin giriş
+  olduğuna da bağlıdır.
+correct: >-
+  Güneşi 30, çemberi 90 dişli takım çember tutulunca 4,00, kol tutulunca −3,00, güneş tutulup kol döndürülünce 0,75
+  verir.

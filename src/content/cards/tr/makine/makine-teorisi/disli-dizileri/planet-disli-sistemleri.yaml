@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Dışarıdan gördüğün tur, kolun turu ile kola göre turun toplamıdır."
+  - id: s2
+    kind: limit
+    text: "Diş oranı yalnızca kola göre geçerlidir: önce kolun hızını çıkar."
+  - id: s3
+    kind: magnitude
+    text: "Güneş 30, çember 90 diş: çemberi tut 4,00; kolu tut −3,00; güneşi tut, kolu döndür 0,75."
+flashcards:
+  - id: f1
+    front: Planetin dışarıdan görülen turu nasıl bulunur?
+    back: "Kolun turuna, planetin kola göre turu işaretiyle eklenir. Diş oranı yalnızca kola göre turu verir."
+  - id: f2
+    front: Güneş 30, çember 90 dişli. Çember, kol ve güneş sırayla tutulunca çevrim oranı ne olur?
+    back: "Çember tutulu: 1 + 90/30 = 4,00. Kol tutulu: −90/30 = −3,00. Güneş tutulu, giriş kol: 90/(30 + 90) = 0,75."
+  - id: f3
+    front: Kutuya planet eklemek neyi değiştirir, neyi değiştirmez?
+    back: "Yük daha çok dişe paylaşılır. Çevrim oranı değişmez; oranda planetin diş sayısı da yoktur."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Güneşin 40, planetin 20 dişi var. Önce kol tutulup güneş bir tur, sonra güneş tutulup kol bir tur döndürülüyor.
+      Planet, yerden bakana göre hangisinde daha çok döner?
+    options:
+      - { id: a, label: "Kol tutulunca" }
+      - { id: b, label: "Güneş tutulunca" }
+      - { id: c, label: "İkisinde eşit" }
+    correct: b
+    misconception: tooth-ratio-alone-sets-turns
+    explanation: "Kola göre ikisinde de 40/20 = 2 tur döner. Kol da dönünce onun turu eklenir: 3 tur."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir kutuda çember tutulu, giriş güneş, çıkış kol: çevrim oranı 5,00. Aynı kutuda kol tutulup çıkış çemberden
+      alınırsa oran ne olur?
+    options:
+      - { id: a, label: "−4,00" }
+      - { id: b, label: "5,00" }
+      - { id: c, label: "−5,00" }
+    correct: a
+    misconception: train-ratio-is-fixed
+    explanation: "Çember tutuluyken 1 + zç/zg = 5, yani zç/zg = 4. Kol tutulunca i = −zç/zg = −4: çember ters yöne, dört kat yavaş döner."
+  - id: q3
+    type: choice
+    prompt: >-
+      Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten
+      iki tane daha takılınca kol kaç d/dk ile döner?
+    options:
+      - { id: a, label: "180 d/dk" }
+      - { id: b, label: "500 d/dk" }
+      - { id: c, label: "300 d/dk" }
+    correct: c
+    misconception: more-planets-change-ratio
+    explanation: "Oranı güneş ile çemberin dişleri verir, onlar değişmedi. Yeni planetler yalnızca yükü paylaşır."
+selfExplainPrompt: Aynı dişliler neden üç ayrı çevrim oranı verir? Kendi kelimelerinle yaz.

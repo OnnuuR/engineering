@@ -1,0 +1,7 @@
+title: Planet sayısı çevrim oranını değiştirir
+claim: >-
+  Araya ne kadar çok dişli girerse hareket o kadar bölünür; planet ekleyince çıkış yavaşlar.
+whyWrong: >-
+  Planetler arka arkaya değil yan yana çalışır: hepsi aynı güneşe ve aynı çembere değer, hepsi aynı hızla döner.
+correct: >-
+  Planet eklemek yükü daha çok dişe paylaştırır, oranı değiştirmez. Oranda planetin diş sayısı bile yoktur.

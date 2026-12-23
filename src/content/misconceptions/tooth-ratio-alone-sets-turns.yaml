@@ -1,0 +1,9 @@
+title: Kaç tur döneceğini yalnızca diş oranı belirler
+claim: >-
+  Dişlinin kaç tur atacağı, eşinin dişlerine bakılarak bulunur; milinin yerinde durup durmadığı fark etmez.
+whyWrong: >-
+  Diş oranı, iki dişlinin millerini taşıyan kola göre turlarını bağlar. Kol da dönüyorsa dışarıdan bakan, kolun turunu da
+  görür.
+correct: >-
+  Önce kola göre turu diş oranından bul, sonra kolun turunu ekle. Milleri yerinde duran dişlilerde eklenecek tur
+  sıfırdır; diş oranı orada bu yüzden tek başına yeter.
