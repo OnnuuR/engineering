@@ -129,6 +129,7 @@ derivation:
     latex: "\\frac{t_0}{\\sin\\varphi} = \\frac{t_c}{\\cos(\\varphi - \\alpha)}"
     text: "Kayma düzlemi hem kaldırılan tabakanın hem talaşın kenarıdır; boyu iki yandan da yazılır. Buradan φ, ölçülen iki kalınlıkla bulunur."
 
+# HAKEM: kopuk talaş, uca yapışan metal ve kör uç için yazılanlar bir talaşlı imalat kitabıyla doğrulanmalı.
 breaks:
   - condition: Talaş kopuk çıkıyorsa
     why: "Gevrek malzemede (ör. gri dökme demir) talaş kısa parçalara ayrılır. Sabit bir kayma düzlemi kalmaz, kuvvet dalgalanır."
@@ -139,6 +140,7 @@ breaks:
   - condition: Kesici kenar kesme yönüne dik değilse
     why: "Eğik kesmede üçüncü bir kuvvet bileşeni çıkar. Tek düzlemde çizilen daire onu göstermez."
 
+# HAKEM: kesme sıvısının yavaş ve hızlı kesmedeki işi, karbürün gevrekliği ve eksi açının ucu güçlendirmesi bir talaşlı imalat kitabıyla doğrulanmalı.
 applications:
   - id: sivi
     title: Kesme sıvısı

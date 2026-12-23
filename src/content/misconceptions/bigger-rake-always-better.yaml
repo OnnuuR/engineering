@@ -3,6 +3,7 @@ claim: >-
   Büyük talaş açılı takım kolay keser; açıyı olabildiğince büyütmek gerekir.
 whyWrong: >-
   Talaş açısı büyüdükçe takımın ucu incelir. İnce uç daha kolay kırılır ve ısıyı uzağa daha zor taşır.
+# HAKEM: malzemeye ve takıma göre açı seçimi bir talaşlı imalat kitabıyla doğrulanmalı.
 correct: >-
   Açı, malzemeye ve takıma göre seçilir: yumuşak malzemede büyük, sert malzemede ve gevrek takımda küçük, hatta
   eksi olur.
