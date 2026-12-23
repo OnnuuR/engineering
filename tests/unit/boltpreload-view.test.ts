@@ -328,11 +328,11 @@ describe('bağlantının metinleri', () => {
     const swatch = (name: string) => new RegExp(`\\.swatch--${name} \\{\\s*background: ([^;]+);`).exec(style)?.[1];
     expect(LEGEND.map(({ swatch: name, text }) => [swatch(name), squash(text)])).toEqual([
       ['var(--c-dynamic)', 'Cıvatadaki çekme F_c'],
-      ['var(--c-static)', 'Parçalardaki basma F_p: yastığın rengi ve şişkinliği; kesikli kenar dış yükten önceki yastıktır'],
-      ['var(--c-mark)', 'Dış yük P: ön yük çizgisinin solundaki parçası basmayı azaltır, sağındaki cıvataya eklenir'],
+      ['var(--c-static)', 'Parçalardaki basma F_p: yastık (kesikli: dış yükten önce)'],
+      ['var(--c-mark)', 'Dış yük P: ön yükün solu basmayı azaltır, sağı cıvataya eklenir'],
       ['var(--bad)', 'Kalıcı uzama sınırı: 48,9 kN (M12, 8.8 kalite)'],
       [LIGHT, 'Işık: parçalar ayrıldı'],
     ]);
-    expect(EXAGGERATED).toBe('Esneme ve boşluk abartılı çizilir');
+    expect(EXAGGERATED).toBe('Esneme abartılı çizilir');
   });
 });

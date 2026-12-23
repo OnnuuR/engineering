@@ -31,7 +31,7 @@ Her durumda F_c = F_p + P. Birim testi aynı kuvvetleri Φ'yi ve ayrılma formü
 - **Esneme.** Ezilme (F_p/k_p) ve boşluk ((P − P_ayr)/k_c) aynı abartılı ölçekle çizilir; lejant bunu söyler. Eşiğin hemen ötesindeki boşluk en az 3 px çizilir. Somunun diş üstünde ilerlemesi çizilmez.
 - **Işık.** Parçalar ayrılınca aradaki boşluk parlar.
 - **Kuvvet çubukları.** Üstteki F_c, alttaki F_p ve ardından P: iki çubuk aynı yerde biter, bu denge denklemidir. Kesikli ön yük çizgisi P'yi ikiye böler: solunda basmadan eksilen (1 − Φ)·P, sağında cıvataya eklenen Φ·P. Ayrılınca da doğrudur: solunda F_ön, sağında P − F_ön kalır.
-- **Telefonda ana etki.** 390 px'te (çizim 330 px, 5,1 px/kN) gösteri sonunda P 51 px'tir: 41 px'i çizginin solunda, 10 px'i sağında. 320 px'te 39 px'in 31'i soldadır. 10 kN'luk ok 390 px'te 21 px, 1280 px'te 22 px'tir.
+- **Telefonda ana etki.** 390 px'te (çizim 330 px, 5,1 px/kN) gösteri sonunda P 51 px'tir: 41 px'i çizginin solunda, 10 px'i sağında. 320 px'te 39 px'in 31'i soldadır. 10 kN'luk ok 390 ve 1280 px'te 21 px'tir.
 - **Renkler.** Turuncu (`--c-dynamic`) çekme, mavi (`--c-static`) basma, pembe (`--c-mark`) dış yük, kırmızı (`--bad`) kalıcı uzama sınırı.
 
 Kapı kilitliyken kesit açılıştaki hâliyle çizilir (dış yük yok), çubuklar boştur, tabloda değer yazmaz.
@@ -40,7 +40,8 @@ Kapı kilitliyken kesit açılıştaki hâliyle çizilir (dış yük yok), çubu
 
 - Not, geniş ekranda yan yana bir düzen öneriyordu. Kesit ile çubuklar her genişlikte alt alta kaldı: kuvvet ekseni bütün genişliği alınca 1 kN 1280 px'te 13 px oluyor ve ince dilim görünüyor.
 - Kapının çeldiricisi "10 kN" yerine "28 kN" (ters pay): dört seçenek böylece hiçbiri, küçük kısmı, büyük kısmı ve tamamı diye sıralanır, doğru seçenek biçimiyle ayrılmaz.
-- Gövdedeki tek canlı değer parçaları ayıran dış yüktür. Φ canlı yazılmaz: kapı kilitliyken cevabı bir çarpmaya indirirdi.
+- Gövdedeki canlı değerler dış yük ile parçaları ayıran dış yüktür. Φ canlı yazılmaz: kapı kilitliyken cevabı bir çarpmaya indirirdi.
+- Lejant kısadır: 1024x768'de açıklama çizimle birlikte sığmazsa sol bölme yapışmaz ve klavyeyle gezerken çizimin üstü örtülür.
 
 ## Bilinen sınırlar
 

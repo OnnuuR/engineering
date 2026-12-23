@@ -9,15 +9,16 @@ const HIDDEN = '—';
 const say = (q: SimQuantities, id: string): string => formatById(boltpreloadSim, q, id);
 const LIMIT_TEXT = `${formatNumber(PROOF_LOAD, 1)}\u202fkN`;
 
+/** Kısa tutulur: 1024x768'de açıklama çizimle birlikte ekrana sığmazsa çizim yapışmaz, klavyeyle gezerken örtülür. */
 export const LEGEND = [
   { swatch: 'bolt', text: 'Cıvatadaki çekme F_c' },
-  { swatch: 'clamp', text: 'Parçalardaki basma F_p: yastığın rengi ve şişkinliği; kesikli kenar dış yükten önceki yastıktır' },
-  { swatch: 'load', text: 'Dış yük P: ön yük çizgisinin solundaki parçası basmayı azaltır, sağındaki cıvataya eklenir' },
+  { swatch: 'clamp', text: 'Parçalardaki basma F_p: yastık (kesikli: dış yükten önce)' },
+  { swatch: 'load', text: 'Dış yük P: ön yükün solu basmayı azaltır, sağı cıvataya eklenir' },
   { swatch: 'limit', text: `Kalıcı uzama sınırı: ${LIMIT_TEXT} (M12, 8.8 kalite)` },
   { swatch: 'light', text: 'Işık: parçalar ayrıldı' },
 ] as const;
 /** Lejantın renksiz son satırı */
-export const EXAGGERATED = 'Esneme ve boşluk abartılı çizilir';
+export const EXAGGERATED = 'Esneme abartılı çizilir';
 
 /** Parçaların durumu, tek sözle: tabloda ve özette aynıdır. */
 function statusOf(q: SimQuantities): string {
