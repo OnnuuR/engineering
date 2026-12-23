@@ -70,7 +70,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['sinir', "Basar: emme sınırı yine yaklaşık 10 m'dir"],
       ['akici', 'Basar, daha da kolay: sıcak su daha akıcıdır'],
       ['guc', 'Basmaz: motorun gücü sıcak suya yetmez'],
-      ['kaynar', 'Basmaz: su daha emme borusundayken kaynar'],
+      ['kaynar', 'Basmaz: su daha emme borusunda kaynar'],
     ]);
     // Doğru seçenek modelin bölgesinden çıkar: su boruda kaynıyorsa pompa basamaz, nedeni kaynamadır.
     const verdict = solve(shown).starved ? ['kaynar'] : ['sinir', 'akici'];
@@ -104,7 +104,7 @@ describe('Kavitasyon ve NPSH', () => {
     expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['pv']);
     const gated = [...new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])))];
     expect(gated).not.toContain(concept.data.misconceptions[0]!.id);
-    for (const id of gated) expect(cardText(id), id).not.toMatch(/90 °C|basamaz|boruda kayna|borusunda kayna|borusundayken|varmadan|kaynar/iu);
+    for (const id of gated) expect(cardText(id), id).not.toMatch(/90 °C|basamaz|boruda kayna|borusunda kayna|varmadan|kaynar/iu);
   });
 
   it('çekirdeğin her cümlesi ulaşılabilen her durumda doğrudur; tabloda olmayan cümle yoktur', () => {
