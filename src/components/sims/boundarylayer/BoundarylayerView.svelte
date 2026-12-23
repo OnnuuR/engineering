@@ -128,6 +128,7 @@
   }
 
   .swatch--edge {
+    width: 1.5em;
     height: 0;
     border-top: 2px dashed var(--text);
     border-radius: 0;
