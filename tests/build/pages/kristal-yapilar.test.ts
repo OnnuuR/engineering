@@ -68,8 +68,8 @@ describe('Kristal Yapılar', () => {
   it('kapının tek doğru seçeneği modelden: ışık geçen yığın SPH, geçmeyen YMK, boşlukları eşit', () => {
     const { prompt, options } = concept.data.predict;
     expect(squash(prompt)).toBe(
-      'Aynı bilyelerden iki büyük yığın var. İkisinde de her kat en sıkı biçimde dizili ve alttakinin çukurlarına oturuyor. ' +
-        'Katlara dik ışık tutunca birinden ışık noktaları geçiyor, öbüründen geçmiyor. Hangisinde daha çok boşluk var?',
+      'Aynı sayıda eş bilyeden iki büyük yığın var. İkisinde de her kat en sıkı biçimde dizili ve alttakinin çukurlarına oturuyor. ' +
+        'Katlara dik tutulan ışık birinden geçiyor, öbüründen geçmiyor. Hangisinde daha çok boşluk var?',
     );
     // Sorudaki koşulu sağlayan yapılar: katı sıkı kat olanlar; büyük yığında ışık geçiren ve geçirmeyen.
     const close = (['hmk', 'ymk', 'sph'] as const).filter((structure) => neighbours(structure).filter(([, , z]) => Math.abs(z) < 1e-9).length === 6);
@@ -114,9 +114,9 @@ describe('Kristal Yapılar', () => {
       ['Alüminyum folyo buruşur ama çatlamaz; magnezyum levha oda sıcaklığında keskin bükülürse çatlar.', sabit],
       ['Atomları aynı sıkı katlara dizilidir.', () => row({ ...shown, structure: 'ymk' }, 'structure').includes('alüminyum') && row(shown, 'structure').includes('magnezyum') && count('ymk') === count('sph')],
       ['Huylarını ayıran nedir?', sabit],
-      ['Aynı bilyelerden iki büyük yığın var.', sabit],
+      ['Aynı sayıda eş bilyeden iki büyük yığın var.', sabit],
       ['İkisinde de her kat en sıkı biçimde dizili ve alttakinin çukurlarına oturuyor.', sabit],
-      ['Katlara dik ışık tutunca birinden ışık noktaları geçiyor, öbüründen geçmiyor.', apart],
+      ['Katlara dik tutulan ışık birinden geçiyor, öbüründen geçmiyor.', apart],
       ['Hangisinde daha çok boşluk var?', sabit],
       ['Işık, her katta üst üste gelen açıklıktan geçer.', apart],
       ['Öbür yığında açıklıklar yana kayar, yok olmaz: iki yığının da doluluk oranı 0,74.', same],
@@ -133,7 +133,7 @@ describe('Kristal Yapılar', () => {
       ['Birincinin tam üstüne oturursa katlar ABAB dizilir: sıkı paket hegzagonal (SPH).', third],
       ['İki katın da açık bıraktığı çukurlara oturursa ABCABC dizilir: yüzey merkezli kübik (YMK).', third],
       ['İki kata bakıp ikisini ayıramazsın; masada şu an {layers} kat var.', (p) => p.layers > 2 || p.structure === 'hmk' || order(p) === order({ ...p, structure: p.structure === 'ymk' ? 'sph' : 'ymk' })],
-      ['Hacim merkezli kübik (HMK) yapıda sıkı kat yoktur: aynı kattaki bilyeler birbirine değmez.', (p) => noRow(p) && (p.structure !== 'hmk' || row(p, 'planes') === 'yok')],
+      ['Hacim merkezli kübik (HMK) yapıda sıkı kat yoktur: masadaki katlarında bilyeler birbirine değmez.', (p) => noRow(p) && (p.structure !== 'hmk' || row(p, 'planes') === 'yok')],
       ["Her bilyeye üstte dört, altta dört komşu değer; doluluk oranı 0,68'dir.", (p) => loosePacked(p) && count('hmk') === '4,0,4'],
       ['Oda sıcaklığındaki demir böyledir.', () => row({ ...shown, structure: 'hmk' }, 'structure') === 'HMK (ör. demir)'],
       ['YMK ve SPH metaller çoğunlukla sıkı katlarını kaydırarak şekil değiştirir.', () => closePlanes('ymk').length > 0 && closePlanes('sph').length > 0],
