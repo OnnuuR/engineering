@@ -34,7 +34,7 @@ export const DISLOKASYON: ConceptFixture = {
   unlock: { task: 'az-agac', card: 'kangal' },
   taskAsk: false,
   // Model bütün aralıkta geçerlidir: hiçbir durumda uyarı yoktur.
-  presets: { calm: 'Yarı sert bakır, ip durur', alert: null },
+  presets: { calm: 'Az dövülmüş bakır, ip durur', alert: null },
   advanced: false,
   states: [
     {
@@ -63,7 +63,7 @@ export const DISLOKASYON: ConceptFixture = {
   lede: { forbidden: ['yumuşa', 'sertleş', 'ısı', 'tavla', 'dislokasyon', 'dayanım'], asks: 'o bir parmaklık yere ne oldu?' },
   units: /\d\u202f(?:GPa|MPa|km|km\/mm³|mm³|nm|µm)(?!\p{L})/u,
   legend: [
-    /^İp: yürüyen dislokasyon; aşağıdan yukarı ilerler$/,
+    /^İp: yürüyen dislokasyon; çizimin altından üstüne ilerler$/,
     /^Boyalı yer: kaymış bölge; üstteki kat burada bir atom adımı ileride$/,
     /^Ağaç: düzlemi delip geçen öbür dislokasyonlar$/,
     /^İnce çizgi ve ok: geçen ipin izi$/,

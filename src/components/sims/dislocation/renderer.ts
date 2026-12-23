@@ -5,7 +5,7 @@ import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
 /** Çizim sırası ve renkler; bütün konumlar `geometry.ts` ve `labels.ts` içindeki saf işlevlerden gelir. */
 export const LEGEND = [
-  { swatch: 'rope', text: 'İp: yürüyen dislokasyon; aşağıdan yukarı ilerler' },
+  { swatch: 'rope', text: 'İp: yürüyen dislokasyon; çizimin altından üstüne ilerler' },
   { swatch: 'slip', text: 'Boyalı yer: kaymış bölge; üstteki kat burada bir atom adımı ileride' },
   { swatch: 'tree', text: 'Ağaç: düzlemi delip geçen öbür dislokasyonlar' },
   { swatch: 'trace', text: 'İnce çizgi ve ok: geçen ipin izi' },

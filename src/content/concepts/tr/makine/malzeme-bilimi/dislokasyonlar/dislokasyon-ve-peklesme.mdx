@@ -54,9 +54,9 @@ sim:
       label: "Yumuşak bakır, ip geçer"
       description: "1 mm³'te 1 km dislokasyon: akma dayanımı 35,8 MPa, uygulanan gerilme 100 MPa."
       values: { density: 1, stress: 100 }
-    - id: yari-sert
-      label: "Yarı sert bakır, ip durur"
-      description: "1 mm³'te 100 km dislokasyon: akma dayanımı 133,1 MPa, uygulanan gerilme yine 100 MPa."
+    - id: az-dovulmus
+      label: "Az dövülmüş bakır, ip durur"
+      description: "1 mm³'te 100 km dislokasyon: akma dayanımı 133,1 MPa, uygulanan gerilme 100 MPa."
       values: { density: 100, stress: 100 }
     - id: sert
       label: "Sert bakır, ip durur"
@@ -160,7 +160,7 @@ applications:
     verdict: genuine
     see: me.materials.crystal-structure.bcc-fcc-hcp
     description: >-
-      Kıl inceliğinde büyütülen kristallerin içinde neredeyse hiç dislokasyon bulunmayabilir. Böyle bir bakır kristali,
+      Saç telinden çok daha ince büyütülen kristallerin içinde neredeyse hiç dislokasyon bulunmayabilir. Böyle bir bakır kristali,
       sıradan bakır telin on katını aşan gerilmeye dayanır. Kristal kalınlaştıkça içinde dislokasyon bulunur ve bu
       üstünlük kaybolur.
   # HAKEM: saf kurşunun oda sıcaklığında yeniden kristalleştiği ve belirgin biçimde pekleşmediği bir malzeme bilimi kitabıyla doğrulanmalı.
@@ -219,7 +219,7 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Metal akarken atom katları birbirinin üstünde kayar, ama bir bütün hâlinde değil. Katın bir bölümü bir atom adımı kaymıştır, gerisi daha yerindedir; ikisini ayıran çizgi **dislokasyondur**. Bir halıyı bütünüyle çekmek yerine kırışığını itmeye benzer. Yumuşak bakır bu yüzden, kusursuz kristal için hesaplanan gerilmenin yüzde birinden azında akar.
+Metal akarken atom katları birbirinin üstünde kayar, ama bir bütün hâlinde değil. Katın bir bölümü bir atom adımı kaymıştır, gerisi hâlâ yerindedir; ikisini ayıran çizgi **dislokasyondur**. Bir halıyı bütünüyle çekmek yerine kırışığını itmeye benzer. Yumuşak bakır bu yüzden, kusursuz kristal için hesaplanan gerilmenin yüzde birinden azında akar.
 
 Çizimde **kayma düzlemine**, yani bir sıkı kata tepeden bakıyorsun. İp yürüyen dislokasyondur, geçtiği yer boyanır. Ağaçlar, düzlemi delip geçen öbür dislokasyonlardır; ortalama aralıkları şu an <Canli id="spacing" />. Uygulanan gerilme (σ) büyüdükçe ip ağaçların arasında yay gibi şişer. Gerilme **akma dayanımını** (σ_akma) aşınca ip ağaçlardan kopar, düzlemi baştan başa geçer: metal akar.
 

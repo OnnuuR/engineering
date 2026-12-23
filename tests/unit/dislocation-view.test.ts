@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { computeLayout } from '@/components/sims/dislocation/geometry';
+import { computeLayout, movingRope } from '@/components/sims/dislocation/geometry';
 import { WAITING, placeLabels } from '@/components/sims/dislocation/labels';
 import { drawScene } from '@/components/sims/dislocation/renderer';
 import { stage } from '@/components/sims/dislocation/stage';
 import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText } from '@/components/sims/dislocation/text';
 import type { Box, Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
+import { forest } from '@/lib/physics/dislocation';
 import { dislocationSim, type DislocationParams } from '@/lib/sim/dislocation.sim';
 import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
@@ -195,6 +196,19 @@ describe('dislokasyon görünümü: orman ve ip', () => {
       expect(draw(p, { sweep: 0.5 }).traces).toHaveLength(2);
     }
     expect([draw(OPEN).arrows, draw(OPEN).traces]).toEqual([[], []]);
+  });
+
+  it('geçen ip üstünden geçtiği ağaca kısa süre takılır: ipin en geride kalan yeri ağacın üstündedir', () => {
+    const l = layoutAt(330);
+    const trees = forest(100, l.span);
+    for (const [x, y] of trees.filter(([, height]) => height > 0.1 && height < 0.9)) {
+      // Ağaçların aralığı 100 nm; ip ağacı 8 nm geçmiş.
+      const front = y + 0.008;
+      const dip = movingRope(l, trees, 100, front).reduce((low, point) => (point[1] < low[1] ? point : low));
+      const [held] = trees.filter(([, height]) => height < front && height > front - 0.012).sort((a, b) => a[1] - b[1]);
+      expect([dip[0], dip[1]], `${x}, ${y}`).toEqual([expect.closeTo(held![0] % l.span, 6), expect.closeTo(held![1], 6)]);
+      expect(front - dip[1]).toBeGreaterThan(0.007);
+    }
   });
 
   it('gösteri: 390 ve 320 px ekranda boyalı yer pencerenin yirmide birinden tamamına, dayanım çubuğu en az 200 piksel kısalır', () => {

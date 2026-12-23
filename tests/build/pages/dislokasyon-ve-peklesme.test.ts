@@ -116,7 +116,7 @@ describe('Dislokasyon ve Pekleşme', () => {
       ['Su, ısıtmanın yaptığını geri alamaz.', always],
       ["Kızgın bakırda dislokasyonu az yeni taneler büyüdü: akma dayanımı 367 MPa'dan 36 MPa'ya indi.", gate],
       ['Metal akarken atom katları birbirinin üstünde kayar, ama bir bütün hâlinde değil.', always],
-      ['Katın bir bölümü bir atom adımı kaymıştır, gerisi daha yerindedir; ikisini ayıran çizgi dislokasyondur.', always],
+      ['Katın bir bölümü bir atom adımı kaymıştır, gerisi hâlâ yerindedir; ikisini ayıran çizgi dislokasyondur.', always],
       ['Bir halıyı bütünüyle çekmek yerine kırışığını itmeye benzer.', always],
       ['Yumuşak bakır bu yüzden, kusursuz kristal için hesaplanan gerilmenin yüzde birinden azında akar.', () => solve(soft).share! < 1 && near(solve(soft).share!, (100 * strengthOf(1)) / M / PERFECT, 1e-3)],
       ['Çizimde kayma düzlemine, yani bir sıkı kata tepeden bakıyorsun.', always],
@@ -225,14 +225,14 @@ describe('Dislokasyon ve Pekleşme', () => {
   it('hazır ayarlar: durum ve açıklamadaki sayılar elle; hiçbiri görev tamamlamaz', () => {
     expect(config.presets.map(({ id, label, values }) => [id, label, values])).toEqual([
       ['yumusak', 'Yumuşak bakır, ip geçer', { density: 1, stress: 100 }],
-      ['yari-sert', 'Yarı sert bakır, ip durur', { density: 100, stress: 100 }],
+      ['az-dovulmus', 'Az dövülmüş bakır, ip durur', { density: 100, stress: 100 }],
       ['sert', 'Sert bakır, ip durur', { density: 1000, stress: 300 }],
     ]);
     for (const preset of config.presets) {
       const { density, stress } = preset.values as unknown as State;
       const strength = strengthOf(density);
       expect(preset.label).toMatch(stress > strength ? /, ip geçer$/ : /, ip durur$/);
-      expect(squash(preset.description!)).toBe(`1 mm³'te ${density} km dislokasyon: akma dayanımı ${comma(strength, 1)} MPa, uygulanan gerilme ${preset.id === 'yari-sert' ? 'yine ' : ''}${stress} MPa.`);
+      expect(squash(preset.description!)).toBe(`1 mm³'te ${density} km dislokasyon: akma dayanımı ${comma(strength, 1)} MPa, uygulanan gerilme ${stress} MPa.`);
     }
     const solved = config.presets.flatMap((preset) => {
       const after = sim.normalize(preset.values, { ...defaults });

@@ -5,7 +5,7 @@ whyWrong: >-
   Öyle olsaydı kattaki bütün bağların birlikte yenilmesi gerekirdi. Bakırda bu, kayma düzleminde yaklaşık 1500 MPa ister;
   yumuşak bakır ise aynı düzlemde yaklaşık 12 MPa ile akar.
 correct: >-
-  Kayma bir çizgi boyunca ilerler. Çizginin arkasındaki atomlar bir adım kaymış, önündekiler daha yerindedir; bağlar
+  Kayma bir çizgi boyunca ilerler. Çizginin arkasındaki atomlar bir adım kaymış, önündekiler hâlâ yerindedir; bağlar
   yalnızca çizgide kopup yeniden kurulur.
 sources:
   - title: "Dersin genel malzeme bilgisi; sayılar pekleşme modelinden hesaplandı"
