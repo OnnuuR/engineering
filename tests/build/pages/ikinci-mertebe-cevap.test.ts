@@ -356,6 +356,13 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(squash(damping.correct)).toBe(
       `Oturma süresi orta sönümde kısadır. ωₙ = 2 rad/s iken ${[[0.2, "0,2'de"], [0.7, "0,7'de"], [1.5, "1,5'te"]].map(([zeta, text]) => `ζ = ${text} ${comma(settlingTime(at(2, Number(zeta))), 1)} s`).join(', ')}'dir.`,
     );
+    // Kart, hareketi çabuklaştıran ayarın freni de değiştirdiğini söylemez: çözümlü örnekte yalnız Kp büyür, Kd aynı kalır.
+    const faster = card('faster-overshoots-more');
+    expect([faster.claim, faster.whyWrong, faster.correct].map(squash)).toEqual([
+      "Drone'u hedefe daha hızlı gelecek biçimde ayarlarsam hızını alamaz, hedefi daha çok geçer.",
+      'Yalnızca geliş hızına bakar. Hedefin ne kadar geçileceğini hız ile fren birlikte belirler.',
+      'Tek başına hıza değil, frenin payına bak: adı sönüm oranıdır (ζ).',
+    ]);
     const level = card('overshoot-is-share-of-level');
     expect(squash(level.claim)).toContain(`20 °C'den 120 °C'ye ısıtılan fırın en çok 130 °C'yi gördüyse aşım 10/120, yani %${Math.round((100 * 10) / 120)}'dir.`);
     expect(squash(level.correct)).toBe(`Aşılan miktarı basamağın boyuna böl: 10/${120 - 20} = %${(100 * 10) / (120 - 20)}.`);
