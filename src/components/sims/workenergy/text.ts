@@ -1,0 +1,94 @@
+import { formatNumber, tieUnits } from '@/lib/format';
+import { formatById } from '@/lib/sim/display';
+import type { SimQuantities } from '@/lib/sim/types';
+import { workenergySim } from '@/lib/sim/workenergy.sim';
+
+/** Görünümün metinleri (saf). Kapı kilitliyken modelin hiçbir sonucu yazılmaz; yalnızca iki geliş sürati açıktır. */
+const HIDDEN = '—';
+const say = (q: SimQuantities, id: string): string => formatById(workenergySim, q, id);
+
+/** Arabaların adı geldikleri sürattir; tuvalde ve tabloda aynıdır. */
+const nameOf = (q: SimQuantities, id: 'reference' | 'v'): string => `${formatNumber(q[id] as number, 0)} ile gelen`;
+
+const speedText = (q: SimQuantities, car: 'Upper' | 'Lower'): string => (q[`stopped${car}`] ? 'durdu' : say(q, `speed${car}`));
+
+/** Alttakinin engeldeki sürati; 50 km/h'den yavaş gelen araba oraya varmadan durur. */
+const impactText = (q: SimQuantities): string => (q.reaches || q.v === q.reference ? say(q, 'impact') : 'varmaz');
+
+interface ReadoutRow {
+  id: string;
+  label: string;
+  symbol: string;
+  upper: string;
+  lower: string;
+}
+
+export const readoutHeads = (q: SimQuantities): [upper: string, lower: string] => [`Üstteki: ${nameOf(q, 'reference')}`, `Alttaki: ${nameOf(q, 'v')}`];
+
+export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
+  const row = (id: string, label: string, symbol: string, upper = say(q, `${id}Upper`), lower = say(q, `${id}Lower`)): ReadoutRow => ({
+    id,
+    label,
+    symbol,
+    upper: locked ? HIDDEN : upper,
+    lower: locked ? HIDDEN : lower,
+  });
+  return [
+    row('speed', 'Sürat', 'v', speedText(q, 'Upper'), speedText(q, 'Lower')),
+    row('share', 'Süratten kalan', ''),
+    row('energy', 'Kinetik enerji', '½mv²'),
+    row('work', 'Frenin işi', 'U'),
+    row('stop', 'Durma yolu', 'd'),
+    row('impact', 'Engeldeki sürat', '', say({ ...q, impact: 0 }, 'impact'), impactText(q)),
+  ];
+}
+
+/** Tuvalde bir arabanın okumaları; kilitliyken yalnızca adı. */
+export interface Reading {
+  name: string;
+  speed: string;
+  energy: string;
+}
+export function readings(q: SimQuantities, locked: boolean): { upper: Reading; lower: Reading } {
+  const of = (id: 'reference' | 'v', car: 'Upper' | 'Lower'): Reading => ({
+    name: nameOf(q, id),
+    speed: locked ? '' : speedText(q, car),
+    energy: locked ? '' : say(q, `energy${car}`),
+  });
+  return { upper: of('reference', 'Upper'), lower: of('v', 'Lower') };
+}
+
+/** Ortak yol engele vardıktan sonra, alttakinin engeldeki hâli. */
+export function obstacleNote(q: SimQuantities, locked: boolean): string {
+  if (locked || !q.passed) return '';
+  if (q.reaches) return `engelde ${say(q, 'impact')}`;
+  return q.v === q.reference ? 'engelde durdu' : 'varmadan durdu';
+}
+
+export const LEGEND = [
+  { swatch: 'energy', text: tieUnits('Kalan kinetik enerji; her çubuk 1 m') },
+  { swatch: 'taken', text: 'Frenin aldığı enerji' },
+  { swatch: 'speed', text: tieUnits('Sürat: ok; her çentikte 10 km/h düşer') },
+  { swatch: 'obstacle', text: 'Engel: üstteki arabanın durduğu yer' },
+] as const;
+
+const going = (q: SimQuantities, car: 'Upper' | 'Lower'): string => (q[`stopped${car}`] ? 'durdu' : `${say(q, `speed${car}`)} ile gidiyor`);
+
+export function stageLabel(q: SimQuantities, locked: boolean): string {
+  const cars = `Alt alta iki yolda iki özdeş araba; üstteki ${say(q, 'reference')}, alttaki ${say(q, 'v')} ile fren çizgisine geldi.`;
+  if (locked) return `${cars} Engel, üstteki arabanın duracağı yerde. Enerji çubukları ve değerler tahminden sonra çizilir.`;
+  return (
+    `${cars} Çizgiden ${say(q, 'x')} ötede üstteki ${going(q, 'Upper')}, alttaki ${going(q, 'Lower')}. ` +
+    'Her metredeki çubuğun alt parçası kalan kinetik enerji, üst parçası frenin aldığıdır; iki arabada da çubuklar metre başına aynı miktar kısalır. ' +
+    'Engel, üstteki arabanın durduğu yerde. Değerler tabloda.'
+  );
+}
+
+export function summaryText(q: SimQuantities, locked: boolean): string {
+  const head = `Yol ${say(q, 'x')}, sürtünme katsayısı ${say(q, 'mu')}`;
+  if (locked) return `${head}; alttaki araba ${say(q, 'v')} ile geliyor.`;
+  return (
+    `${head}: ${say(q, 'reference')} ile gelen ${going(q, 'Upper')}; alttaki ${say(q, 'v')} ile geldi, ${going(q, 'Lower')}, ` +
+    `kinetik enerjisi ${say(q, 'energyLower')}. Durma yolları ${say(q, 'stopUpper')} ve ${say(q, 'stopLower')}.`
+  );
+}
