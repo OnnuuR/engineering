@@ -90,7 +90,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
   it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...concept.data.formulas.filter(({ depth }) => !depth).map((entry) => entry.note ?? '')];
     for (const text of locked) expect(plain(text)).not.toMatch(/bilye|bakır|çelik|aynı anda|onlarca|yarı süre|27|28/iu);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['poBi']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['poBi', 'poCenter', 'poSurface']);
     const gated = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(gated).toEqual(['good-conductor-cools-faster']);
     expect(gated).not.toContain(concept.data.misconceptions[0]!.id);
@@ -130,7 +130,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     /** Büyük Bi: h iki katına çıkınca süre en çok %20 kısalır; çap yarıya inince (Bi/2, τ/2) yarıdan aza iner. */
     const shrink: Check = (state) => large(state).every(({ bi }) => twiceH(bi) > 0.8 && halfTime(bi / 2) / 2 / halfTime(bi) < 0.5);
     const table: ReadonlyArray<[string, Check]> = [
-      ['Fırından çıkan bir cismin ısısı iki adımda gider: önce içeriden yüzeye, sonra yüzeyden havaya.', outward],
+      ['Fırından çıkan cismin ısısı önce içeriden yüzeye, sonra yüzeyden havaya geçer.', outward],
       ['Onu hangi adım bekletir?', always],
       ['Bakır ısıyı paslanmaz çelikten yaklaşık 27 kat iyi iletir.', () => Math.round(400 / 15) === 27],
       ["Aynı sıcaklıktaki 4 cm'lik iki bilye, biri bakır, biri çelik, durgun havada soğuyor; hacimce ısı sığaları ve yüzeydeki h eşit.", (state) => common(state) && defaults.d === 4 && defaults.medium === 'hava' && solve(defaults).q.cuCenter === solve(defaults).q.ssCenter],
@@ -138,12 +138,13 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
       ['Fark bakırda 27,7 dk, çelikte 28,0 dk sonra yarıya iner.', gate],
       ['İletkenlik yalnızca içerideki yolu kolaylaştırır; ısı ise yüzeyde bekler.', gate],
       ['İkisinde de ısı yüzeydeki hava filminde bekler; film ikisinde aynıdır.', gate],
-      ['Soğuyan cismin ısısı art arda iki dirençten geçer: içeride iletim (Lc/k), yüzeyde film (1/h).', (state) => outward(state) && ratio(state)],
+      ['Soğurken ısı art arda iki dirençten geçer: içeride iletim (Lc/k), yüzeyde film (1/h).', (state) => outward(state) && ratio(state)],
       ['Karakteristik uzunluk (Lc), hacmin yüzey alanına bölümüdür.', ({ s, q }) => Math.abs(q.lc! - (10 * ((Math.PI * s.d ** 3) / 6)) / (Math.PI * s.d ** 2)) < 1e-9],
       ['İlkinin ikincisine oranı Biot sayısıdır (Bi); patatesinki şu an {poBi}.', (state) => ratio(state) && Math.abs(state.q.poBi! / state.balls[2]!.bi - 1) < 1e-9],
       ['Bi < 0,1 ise ısı kapıda bekler, içerisi neredeyse tek sıcaklıktadır: yığık sistem.', uniform],
       ['Bi büyükse ısı içeride, yolda bekler.', inside],
-      ["Kesitte her halka 10 °C'lik bir düşüştür: halkasız küre misket gibidir, halkaları çoğalan soğana döner.", rings],
+      ["Kesitte her halka 10 °C'lik düşüştür: halkasız küre misket, çok halkalısı soğan gibidir.", rings],
+      ['Patatesin merkezi şu an {poCenter}, yüzeyi {poSurface}.', ({ q, balls }) => q.poCenter === balls[2]!.center && q.poSurface === balls[2]!.surface && q.poCenter! >= q.poSurface! - 1e-9],
       ["Yığık sistem üstel soğur: ortamla farkı her zaman sabitinde (τ) yaklaşık %37'sine iner, 3τ'da yaklaşık %5'i kalır.", (state) => exponential(state) && decay(state)],
       ["τ'yu ısı sığası, Lc ve h belirler; k belirlemez.", common],
       ['Soğumayı hızlandırmak için dar boğazı genişlet.', always],

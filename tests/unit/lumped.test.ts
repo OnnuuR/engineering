@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { biot, halfTime, sphereLength, sphereProfile, timeConstant } from '@/lib/physics/lumped';
 import { HEAT_CAPACITY, LUMPED_RANGES, MEDIA, SPHERES, lumpedSim, parseLumpedParams, type LumpedParams } from '@/lib/sim/lumped.sim';
+import type { SimParams } from '@/lib/sim/types';
 
 /**
  * İkinci yol: kürenin ısı denklemi `n` kabukta sonlu hacimle ve örtük adımlarla çözülür; seriyi, köklerini ve katsayılarını
@@ -102,7 +103,8 @@ describe('üç kürenin tanımı', () => {
     expect(lumpedSim.normalize({ time: 0.71, d: 99, medium: 'yag' }, { medium: 'su' })).toEqual({ time: 0.7, medium: 'su', d: 10 });
     expect(lumpedSim.normalize({ d: 'x' }, { ...START, d: 2.5 })).toEqual({ ...START, d: 2.5 });
     expect(parseLumpedParams({ d: 40, time: 5 })).toEqual({ time: 5, medium: 'hava', d: 40 });
-    for (const bad of [{ d: 0 }, { time: -1 }, { time: 'x' }, { medium: 'yag' }]) expect(() => parseLumpedParams(bad)).toThrow(TypeError);
+    const wrong: SimParams[] = [{ d: 0 }, { time: -1 }, { time: 'x' }, { medium: 'yag' }];
+    for (const bad of wrong) expect(() => parseLumpedParams(bad)).toThrow(TypeError);
   });
 
   it('Bi ve τ elle hesapla: Bi = h·D/(6k), τ = ρ·c·D/(6h)', () => {

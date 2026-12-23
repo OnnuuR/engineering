@@ -13,7 +13,7 @@ export const LUMPED: ConceptFixture = {
   sliders: [/Geçen süre/, /Kürelerin çapı/],
   // Gösteri 0,70 zaman sabitine gelir: durgun havada 28 dk, iki bilyenin farkı yarıya inmiştir.
   demo: { value: '0.7', valueText: /^0,70 zaman sabiti$/ },
-  // Gövdedeki tek canlı değer patatesin Bi'sidir; kapının cevabı (iki bilyenin süreleri) canlı yazılmaz.
+  // Gövdedeki canlı değerler patatesindir (Bi, merkez, yüzey); kapının sorduğu iki bilye canlı yazılmaz.
   liveProbe: 'poBi',
   quiz: {
     total: 3,
