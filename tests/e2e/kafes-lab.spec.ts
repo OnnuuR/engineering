@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './support/test';
 import type { Measure } from '@/components/sims/shared/canvas';
-import { barArrow, computeLayout, onBar, place, zoomFrame, type Layout, type Px } from '@/components/sims/truss/geometry';
+import { barArrow, computeLayout, place, reactionArrow, zoomFrame, type Layout, type Px } from '@/components/sims/truss/geometry';
 import { LEGEND, readoutRows, summaryText } from '@/components/sims/truss/text';
 import { cutAt, findForce, type BarKind } from '@/lib/physics/truss';
 import { trussSim, type TrussParams } from '@/lib/sim/truss.sim';
@@ -174,7 +174,7 @@ test('kilitli kapıda köprü bütündür, kuvvet yazmaz; açılınca gösteri s
   await expect(canvas(page)).toHaveAttribute('aria-label', /^İki ucundan mesnetli.*Kesim ve çubuk kuvvetleri tahminden sonra çizilir\.$/);
 
   const l = await layoutOf(page);
-  const [orange, blue, pink, yellow] = [await keyColor(page, 'tension'), await keyColor(page, 'compression'), await keyColor(page, 'pin'), await keyColor(page, 'cut')];
+  const [orange, blue, pink, yellow, white] = [await keyColor(page, 'tension'), await keyColor(page, 'compression'), await keyColor(page, 'pin'), await keyColor(page, 'cut'), await keyColor(page, 'external')];
   const end: TrussParams = { cut: 4, seek: 'diagonal', a: 6 };
   /** Gösteri sonundaki çapraz okunun gövdesi ve kesim çizgisinin üstteki köprünün üstünde kalan ucu */
   const arrow = () => near(page, alongPull(l, end, 0.35), orange);
@@ -188,6 +188,9 @@ test('kilitli kapıda köprü bütündür, kuvvet yazmaz; açılınca gösteri s
   expect(await readings(page)).toEqual(expected(end));
   expect(await arrow()).toBeGreaterThan(8);
   expect(await line()).toBeGreaterThanOrEqual(4);
+  // Sol tepkinin oku: 12 kN, mesnedin altında yukarı bakar; ucu üstte geniştir.
+  const reaction = reactionArrow(l.over, 0, 12);
+  expect(await near(page, [reaction.tip[0], reaction.tip[1] + 7], white)).toBeGreaterThan(8);
   expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => text));
   const still = await digestPixels(page, 0, 0, l.width, l.height);
   await page.waitForTimeout(400);
@@ -204,10 +207,10 @@ test('kilitli kapıda köprü bütündür, kuvvet yazmaz; açılınca gösteri s
   expect(await near(page, [headX, y - 4], blue), 'ok ucu kesimin yanında').toBeGreaterThan(0);
   expect(await near(page, [tailX, y - 5.5], blue), 'uzak uçta yalnızca gövde').toBe(0);
   const x = cutAt(4);
-  const pin = findForce(x, 6, 'top').pin!;
-  const [pinX, pinY] = place(zoomFrame(l, x), pin);
-  expect(onBar(findForce(x, 6, 'bottom').bar, pin.x)).toEqual(pin);
+  // Raptiye, alt başlık ile kesilen çaprazın düğümünde: sol mesnetten 6 m uzakta, altta. Başının kenarından okunur.
+  const [pinX, pinY] = place(zoomFrame(l, x), { x: 6, y: 0 });
   expect(await near(page, [pinX + 6, pinY + 1], pink)).toBeGreaterThan(4);
+  expect(await near(page, [pinX - 12, pinY - 12], pink)).toBe(0);
   // Hazır gelen durum görevi bitirmez.
   await expect(page.locator('.challenges .state', { hasText: '✓' })).toHaveCount(0);
 });

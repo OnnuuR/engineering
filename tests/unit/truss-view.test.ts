@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stage } from '@/components/sims/truss/stage';
 import { HIDDEN, LEGEND, readoutRows, stageLabel, summaryText } from '@/components/sims/truss/text';
 import { trussSim, type TrussParams } from '@/lib/sim/truss.sim';
 import type { DrawnShape } from './support/recording-canvas';
@@ -66,14 +67,18 @@ function leftSide(equation: string, n: number): number {
 }
 
 describe('kafes görünümü: yerleşim', () => {
-  it.each(WIDTHS)('yazılar birbirine, çubuklara, oklara, raptiyeye, ölçü çizgilerine ve kenara binmez: %i px', (width) => {
-    const found = new Map<string, string>();
-    for (const [name, measure] of Object.entries({ dejavuMeasure, narrowMeasure, wideSpacingMeasure }))
-      for (const p of STATES)
-        for (const locked of p.cut === 2 && p.seek === 'diagonal' ? [false, true] : [false])
-          for (const hit of clashesOf(drawTruss(p, { width, locked, measure }))) found.set(`${name} ${hit}`, `${nameOf(p)}${locked ? ' kilitli' : ''}`);
-    expect([...found].slice(0, 12)).toEqual([]);
-  });
+  // Geniş ekranda pencere alçaksa kutu en küçük boyuna (400 px) iner: 1280x800'de çizim 424-442 px'tir.
+  it.each([...WIDTHS.map((width) => [width, undefined] as const), ...[520, 640, 760, 842].map((width) => [width, stage.min] as const)])(
+    'yazılar birbirine, çubuklara, oklara, raptiyeye, ölçü çizgilerine ve kenara binmez: %i px',
+    (width, height) => {
+      const found = new Map<string, string>();
+      for (const [name, measure] of Object.entries({ dejavuMeasure, narrowMeasure, wideSpacingMeasure }))
+        for (const p of STATES)
+          for (const locked of p.cut === 2 && p.seek === 'diagonal' ? [false, true] : [false])
+            for (const hit of clashesOf(drawTruss(p, { width, height, locked, measure }))) found.set(`${name} ${hit}`, `${nameOf(p)}${locked ? ' kilitli' : ''}`);
+      expect([...found].slice(0, 12)).toEqual([]);
+    },
+  );
 
   it('oklar tuvalin içinde kalır, çapraz oku başlıkların arasında; ölçek durumdan duruma değişmez', () => {
     for (const width of WIDTHS) {
@@ -294,14 +299,16 @@ describe('kafes görünümü: kayma, kilit ve metin', () => {
     expect(right(0.5)).toBeCloseTo(right(1) / 2, 6);
   });
 
-  it('kilitliyken köprü bütündür: kesim, raptiye, renkli çubuk, çubuk kuvveti ve denklem yoktur', () => {
-    const d = drawTruss(START, { locked: true });
-    expect([...d.said].sort()).toEqual(['A', 'B', '12 kN', '12 kN', '24 kN', '3 m', '3 m', '3 m', '3 m', '2 m'].sort());
+  it('kilitliyken köprü bütündür: kesim, raptiye, renkli çubuk, çubuk kuvveti ve denklem yoktur; aranan çubuk da belli olmaz', () => {
     const hidden = [INK.tension, INK.compression, INK.pin, INK.cut] as string[];
-    expect(d.shapes.filter(({ color }) => hidden.includes(color) || color.includes('255 0 170'))).toEqual([]);
-    expect(d.zoom).toEqual([]);
-    // Soluk parça da yoktur: kesimin yeri belli olmaz.
-    expect(d.shapes.filter(({ alpha }) => alpha !== 1)).toEqual([]);
+    for (const seek of KINDS) {
+      const d = drawTruss({ ...START, seek }, { locked: true });
+      expect([...d.said].sort(), seek).toEqual(['A', 'B', '12 kN', '12 kN', '24 kN', '3 m', '3 m', '3 m', '3 m', '2 m'].sort());
+      expect(d.shapes.filter(({ color }) => hidden.includes(color) || color.includes('255 0 170')), seek).toEqual([]);
+      expect(d.zoom).toEqual([]);
+      // Soluk parça da yoktur: kesimin yeri belli olmaz.
+      expect(d.shapes.filter(({ alpha }) => alpha !== 1)).toEqual([]);
+    }
     const q = solve(START);
     expect(readoutRows(q, true).map(({ value }) => plain(value))).toEqual(['12 kN', HIDDEN, HIDDEN, HIDDEN, HIDDEN]);
     for (const text of [stageLabel(START, q, true), summaryText(START, q, true)]) expect(plain(text)).not.toMatch(/15|çeki|bası|çekme|basma|raptiye/iu);
