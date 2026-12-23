@@ -8,7 +8,7 @@ import { ICON, sceneLabels, type Label, type SceneState, type Tone } from './lab
  */
 export const LEGEND = [
   { swatch: 'shaft', text: 'Mil; y, ortasının eksenden uzaklığı' },
-  { swatch: 'heavy', text: 'Ağır yan ve kütle merkezi G; φ, kavisle ağır yanın arasındaki açı' },
+  { swatch: 'heavy', text: 'Ağır yan (arkadaysa halka) ve kütle merkezi G; φ, kavisle ağır yanın arasındaki açı' },
   { swatch: 'whirl', text: 'Kavisin dönerken taradığı yer' },
   { swatch: 'axis', text: 'Dönme ekseni O' },
   { swatch: 'critical', text: 'Kritik hız; soluk bant ona çok yakın devirler' },

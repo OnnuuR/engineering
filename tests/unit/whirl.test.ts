@@ -145,7 +145,7 @@ describe('whirl tanımı', () => {
 
   it('kaydırıcıların altındaki notlar modelin sabitlerini söyler', () => {
     const hint = (id: string) => whirlSim.params.find((param) => param.id === id)!.hint?.replace(/\s/g, ' ');
-    expect(hint('speed')).toBe('Dönüş 100 kat yavaş, eğilme çok büyütülmüş çizilir. Sönüm oranı 0,10.');
+    expect(hint('speed')).toBe('Dönüş 100 kat yavaş; eğilme ve kaçıklık çok büyütülmüş çizilir. Sönüm oranı 0,10.');
     expect(hint('diameter')).toBe(`Mil çelik, E = ${STEEL_MODULUS / 1e9} GPa. Ortasındaki disk ${DISC_MASS} kg.`);
     expect(hint('span')).toBeUndefined();
   });
@@ -173,7 +173,8 @@ describe('whirl tanımı', () => {
         // Rayleigh: ortasından yüklü eğride milin kütlesinin 17/35'i diske eklenir.
         const shaft = ((rho * Math.PI * (d / 1000) ** 2) / 4) * L;
         excess.push(Math.sqrt((DISC_MASS + (17 / 35) * shaft) / DISC_MASS) - 1);
-        // Çıplak milin iki yarım dalgalı biçimi: disk düğümde durur.
+        // Çıplak milin iki yarım dalgalı biçimi. Disk düğümdedir, yalnızca yatar; dönüşle eş zamanlı savrulmada ince diskin
+        // jiroskop etkisi yatmayı sertleştirir (kutupsal atalet momenti çapsalın iki katı), yani bu bir alt sınırdır.
         second.push(toRpm(((2 * Math.PI) / L) ** 2 * Math.sqrt(E / rho) * (d / 4000)));
       }
     }

@@ -16,7 +16,7 @@ Mil Kritik Hızı sayfasının simülasyonu: iki yatak arasında, ortasında bir
 
 ## Aralıklar
 
-Devir sayısı 0-6000 d/dk (adım 50), mil çapı 20-40 mm (adım 1), yatak aralığı 0,5-1,0 m (adım 0,05): 27951 durum. Kritik hız 479 ile 5416 d/dk arasındadır. Milin kütlesini yok saymak kritik hızı %1,0 ile %7,7 fazla gösterir (Rayleigh: mil kütlesinin 17/35'i diske eklenir). En yumuşak milin ikinci kritik hızı 9500 d/dk'nın üstündedir. Model her durumda geçerlidir; geçerlilik bildirimi yoktur.
+Devir sayısı 0-6000 d/dk (adım 50), mil çapı 20-40 mm (adım 1), yatak aralığı 0,5-1,0 m (adım 0,05): 27951 durum. Kritik hız 479 ile 5416 d/dk arasındadır. Milin kütlesini yok saymak kritik hızı %1,0 ile %7,7 fazla gösterir (Rayleigh: mil kütlesinin 17/35'i diske eklenir). En yumuşak milin ikinci kritik hızı 9500 d/dk'nın üstündedir: iki yarım dalgalı biçimde disk düğümdedir ve yalnızca yatar. Dönmeyen milde bu yatma biçimi 3000-5000 d/dk'ya düşerdi, ama dönüşle eş zamanlı savrulmada ince diskin jiroskop etkisi yatmayı sertleştirir (kutupsal atalet momenti çapsalın iki katıdır); alt sınır çıplak milinkidir. Model her durumda geçerlidir; geçerlilik bildirimi yoktur.
 
 Hız oranı 0,80 ile 1,20 arasındayken tasarım uyarısı çıkar. Uyarı tablonun yazdığı orana bakar. %20'lik pay hakem onayı bekler.
 

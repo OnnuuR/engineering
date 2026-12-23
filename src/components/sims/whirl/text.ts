@@ -51,7 +51,7 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   return [...OPEN_ROWS.map((id) => row(id, false)), ...GATED_ROWS.map((id) => row(id, locked))];
 }
 
-export const NEAR_TEXT = 'Kritik hıza çok yakın: mil geniş bir kavisle dolanıyor, yataklar zorlanıyor. Makine hız oranı 0,80 ile 1,20 arasındayken çalıştırılmaz.';
+export const NEAR_TEXT = 'Kritik hıza çok yakın: mil geniş bir kavisle dolanıyor, yataklar zorlanıyor. Makine, hız oranı 0,80 ile 1,20 arasındayken çalıştırılmaz.';
 
 /** Eğilme ve ağır yanın yeri, tek cümlede */
 function motionOf(q: SimQuantities): string {

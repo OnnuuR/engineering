@@ -159,13 +159,13 @@ describe('Mil Kritik Hızı', () => {
       ['1500 d/dk, y/e < 1,00', always],
       ['Şeritteki kritik hız işaretini devrin çok sağına taşı.', (s) => !holds(s, stiffTask) || critical(s) > 1.35 * s.speed],
       ['Onu mil çapı ile yatak aralığı oynatır.', (s) => critical(s) === critical(faster(s))],
-      ['Rijit mil: kritik hız çalışma hızının üstünde, ağır yan kavisin dışında.', (s) => !holds(s, stiffTask) || (critical(s) > s.speed && rotor(s).lead < 45)],
+      ['Rijit mil: kritik hız çalışma hızının üstünde, ağır yan kavisin dış yanında.', (s) => !holds(s, stiffTask) || (critical(s) > s.speed && rotor(s).lead < 45)],
       ['Devir sayısı yine 1500 d/dk.', always],
       ['Bu kez kritik hızın üstünde çalış, eğilme kaçıklığın 1,50 katını geçmesin.', always],
       ['1500 d/dk, q > 1, y/e ≤ 1,50', always],
       ['Kritik hız işaretini bu kez devrin soluna, uzağa taşı.', (s) => !holds(s, softTask) || critical(s) < 0.6 * s.speed],
       ['Hangi mil daha kolay eğilir: kalın mı ince mi, kısa mı uzun mu?', always],
-      ['Esnek mil: kritik hız çalışma hızının altında, ağır yan kavisin içinde.', (s) => !holds(s, softTask) || (critical(s) < s.speed && rotor(s).lead > 150)],
+      ['Esnek mil: kritik hız çalışma hızının altında, ağır yan kavisin iç yanında.', (s) => !holds(s, softTask) || (critical(s) < s.speed && rotor(s).lead > 150)],
     ];
     const { predict } = concept.data;
     const core = [
@@ -260,10 +260,10 @@ describe('Mil Kritik Hızı', () => {
       ['altinda', 'Kritiğin altında', { speed: 750, diameter: 30, span: 0.8 }],
       ['kritikte', 'Kritik hızda', { speed: 1500, diameter: 30, span: 0.8 }],
       ['ustunde', 'Kritiğin üstünde', { speed: 3000, diameter: 30, span: 0.8 }],
-      ['kalin', 'Kalın mil', { speed: 3000, diameter: 40, span: 0.8 }],
+      ['kalin', 'Kalın mil, yüksek devir', { speed: 3000, diameter: 40, span: 0.8 }],
     ]);
     const [below, at, above, thick] = config.presets.map((preset) => ({ text: squash(preset.description!), s: preset.values as unknown as State, r: rotor(preset.values as unknown as State) })) as Array<{ text: string; s: State; r: ReturnType<typeof rotor> }>;
-    for (const { text, s, r } of [below!, at!, above!]) expect(text).toBe(`${s.speed} d/dk: hız oranı ${comma(r.q, 2)}, eğilme kaçıklığın ${comma(r.bend, 2)} katı.`);
+    for (const { text, s, r } of [below!, at!, above!]) expect(text).toBe(`${s.speed} d/dk${r.q < 1 && r.q > 0.99 ? ', kritik hızın hemen altı' : ''}: hız oranı ${comma(r.q, 2)}, eğilme kaçıklığın ${comma(r.bend, 2)} katı.`);
     expect([below!.r.q < 0.8, Math.abs(at!.r.q - 1) < 0.005, above!.r.q > 1.2]).toEqual([true, true, true]);
     // Aynı devirde kalın mil: kritik hız devre yaklaşır, eğilme büyür.
     expect(thick!.text).toBe(`3000 d/dk, çap 40 mm: kritik hız ${Math.round(criticalOf(40, 0.8))} d/dk olur, eğilme kaçıklığın ${comma(thick!.r.bend, 2)} katı.`);
@@ -358,7 +358,7 @@ describe('Mil Kritik Hızı', () => {
     // Milin kütlesi (Rayleigh: 17/35'i ortaya eklenir) kritik hızı ne kadar oynatır?
     const excess = grid('diameter').flatMap((d) => grid('span').map((L) => Math.sqrt(1 + ((17 / 35) * ((7850 * Math.PI * (d / 1000) ** 2) / 4) * L) / MASS) - 1));
     expect(squash(assumptions[0]!)).toBe(`Disk ${MASS} kg'dır ve milin tam ortasındadır; milin kendi kütlesi sayılmaz. Bu, kritik hızı gerçeğinden %${Math.round(100 * Math.min(...excess))} ile %${Math.round(100 * Math.max(...excess))} arası yüksek gösterir`);
-    expect(squash(assumptions[1]!)).toContain('E = 200 GPa');
+    expect(squash(assumptions[1]!)).toBe('Mil çeliktir (E = 200 GPa); yataklar rijittir ve milin uçları mafsallıdır');
     expect(squash(assumptions[3]!)).toBe("Sönüm oranı her devirde 0,10'dur");
     const card = (id: string) => applications.find((entry) => entry.id === id)!;
     expect(applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
@@ -379,6 +379,9 @@ describe('Mil Kritik Hızı', () => {
     expect(rotorAt(3).bend < rotorAt(1).bend && rotorAt(10).bend - 1 < rotorAt(3).bend - 1).toBe(true);
     expect(claim('balancing-moves-critical-speed')).toContain('Kritik hızı yükselten, kalın mil, kısa yatak aralığı ya da hafif disktir.');
     expect([criticalOf(31, 0.8), criticalOf(30, 0.75), criticalOf(30, 0.8, 25)].every((value) => value > criticalOf(30, 0.8))).toBe(true);
+    const wrong = (id: string) => squash(concept.misconceptions.find((entry) => entry.id === id)!.data.whyWrong);
+    expect(wrong('heavy-side-always-out')).toBe('Bu yalnızca yavaş dönüşte doğrudur. Kavis ağır yanı anında izlemez, gerisinden gelir; devir arttıkça geride kalması büyür.');
+    expect(wrong('above-critical-is-forbidden')).toBe('Eğilme devirle durmadan büyümez; tepesi kritik hızın yakınındadır. Tehlikeli olan kritik hızı geçmek değil, orada oyalanmaktır.');
     expect(claim('heavy-side-always-out')).toContain('Açı kritik hızın çok altında sıfıra yakındır, tam kritik hızda çeyrek turdur; devir arttıkça büyümeyi sürdürür.');
   });
 });

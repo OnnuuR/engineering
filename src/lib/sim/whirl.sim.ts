@@ -7,7 +7,8 @@ import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './typ
  * Öğrenci devir sayısını, mil çapını ve yatak aralığını seçer; diskin kütlesi, malzeme ve sönüm oranı sabittir.
  *
  * Kaçıklığın kendisi verilmez: eğilme ve uzaklıklar onun katı olarak okunur, çünkü hepsi onunla doğru orantılıdır.
- * 121 × 21 × 11 = 27951 durumun hepsinde model geçerlidir: ikinci kritik hız en yumuşak milde de 6000 d/dk'nın üstündedir.
+ * 121 × 21 × 11 = 27951 durumun hepsinde model geçerlidir: ikinci kritik hız en yumuşak milde de 6000 d/dk'nın üstündedir
+ * (iki yarım dalgalı biçimde disk yalnızca yatar, ince diskin jiroskop etkisi de bu yatmayı sertleştirir).
  */
 const RANGES = {
   speed: { min: 0, max: 6000, step: 50 },
@@ -65,7 +66,7 @@ export const whirlSim: SimDefinition = {
       symbol: 'n',
       unit: 'd/dk',
       digits: 0,
-      hint: 'Dönüş 100 kat yavaş, eğilme çok büyütülmüş çizilir. Sönüm oranı 0,10.',
+      hint: 'Dönüş 100 kat yavaş; eğilme ve kaçıklık çok büyütülmüş çizilir. Sönüm oranı 0,10.',
     },
     { id: 'diameter', kind: 'number', label: 'Mil çapı', symbol: 'd', unit: 'mm', digits: 0, hint: tieUnits('Mil çelik, E = 200 GPa. Ortasındaki disk 30 kg.') },
     { id: 'span', kind: 'number', label: 'Yatak aralığı', symbol: 'L', unit: 'm', digits: 2 },

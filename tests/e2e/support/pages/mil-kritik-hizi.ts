@@ -60,7 +60,7 @@ export const WHIRL: ConceptFixture = {
   units: /\d\u202f(?:d\/dk|mm|kg)(?!\p{L})/u,
   legend: [
     /^Mil; y, ortasının eksenden uzaklığı$/,
-    /^Ağır yan ve kütle merkezi G; φ, kavisle ağır yanın arasındaki açı$/,
+    /^Ağır yan \(arkadaysa halka\) ve kütle merkezi G; φ, kavisle ağır yanın arasındaki açı$/,
     /^Kavisin dönerken taradığı yer$/,
     /^Dönme ekseni O$/,
     /^Kritik hız; soluk bant ona çok yakın devirler$/,

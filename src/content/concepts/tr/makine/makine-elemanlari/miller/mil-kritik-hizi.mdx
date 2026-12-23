@@ -50,14 +50,14 @@ sim:
       values: { speed: 750, diameter: 30, span: 0.8 }
     - id: kritikte
       label: Kritik hızda
-      description: "1500 d/dk: hız oranı 1,00, eğilme kaçıklığın 4,98 katı."
+      description: "1500 d/dk, kritik hızın hemen altı: hız oranı 1,00, eğilme kaçıklığın 4,98 katı."
       values: { speed: 1500, diameter: 30, span: 0.8 }
     - id: ustunde
       label: Kritiğin üstünde
       description: "3000 d/dk: hız oranı 1,99, eğilme kaçıklığın 1,32 katı."
       values: { speed: 3000, diameter: 30, span: 0.8 }
     - id: kalin
-      label: Kalın mil
+      label: Kalın mil, yüksek devir
       description: "3000 d/dk, çap 40 mm: kritik hız 2676 d/dk olur, eğilme kaçıklığın 3,69 katı."
       values: { speed: 3000, diameter: 40, span: 0.8 }
   challenges:
@@ -69,7 +69,7 @@ sim:
         - { quantity: speed, op: approx, value: 1500, tolerance: 0.01 }
         - { quantity: bend, op: lt, value: 0.995 }
       success: >-
-        Rijit mil: kritik hız çalışma hızının üstünde, ağır yan kavisin dışında.
+        Rijit mil: kritik hız çalışma hızının üstünde, ağır yan kavisin dış yanında.
       unlocks: kardan
     - id: esnek
       goal: "Devir sayısı yine 1500 d/dk. Bu kez kritik hızın üstünde çalış, eğilme kaçıklığın 1,50 katını geçmesin."
@@ -81,7 +81,7 @@ sim:
         - { quantity: ratio, op: gt, value: 1 }
         - { quantity: bend, op: lt, value: 1.505 }
       success: >-
-        Esnek mil: kritik hız çalışma hızının altında, ağır yan kavisin içinde.
+        Esnek mil: kritik hız çalışma hızının altında, ağır yan kavisin iç yanında.
       unlocks: turbin
 
 formulas:
@@ -103,7 +103,7 @@ formulas:
 # HAKEM: "savrulma" (İngilizcede whirl; kimi kaynakta "mil savrulması"), "kaçıklık" (eksantriklik), "yatak aralığı" (açıklık) ve "durgun sehim" (statik çökme) adları bir Türkçe makine elemanları ya da makine dinamiği kitabıyla doğrulanmalı.
 assumptions:
   - "Disk 30 kg'dır ve milin tam ortasındadır; milin kendi kütlesi sayılmaz. Bu, kritik hızı gerçeğinden %1 ile %8 arası yüksek gösterir"
-  - "Mil çeliktir (E = 200 GPa); yataklar rijittir ve milin uçları serbestçe eğilir"
+  - "Mil çeliktir (E = 200 GPa); yataklar rijittir ve milin uçları mafsallıdır"
   - "Dönüş düzgündür: devir sabittir, hareketin ilk anları sönmüştür"
   - "Sönüm oranı her devirde 0,10'dur"
   - "Diskin ağırlığının yaptığı durgun sehim çizilmez; savrulma onun çevresindedir"
@@ -111,7 +111,7 @@ assumptions:
 derivation:
   - title: Milin rijitliği
     latex: "k = \\frac{48\\,E\\,I}{L^3}"
-    text: "İki ucu serbestçe eğilen kirişin ortasına F kuvveti basarsa orta nokta FL³/(48EI) kadar iner. k, kuvvetin bu sehime oranıdır."
+    text: "İki ucu mafsallı kirişin ortasına F kuvveti basarsa orta nokta FL³/(48EI) kadar iner. k, kuvvetin bu sehime oranıdır."
   - title: Kavis doğrultusunda denge
     latex: "k\\,y = m\\,\\omega^2\\,(y + e\\cos\\varphi)"
     text: "Kütle merkezi G, eksenin çevresinde ω ile döner; ivmesi eksene doğrudur. İvmenin kavis doğrultusundaki parçasını milin geri çekmesi verir."
