@@ -8,9 +8,9 @@ import { JIROSKOP, setWheel } from './support/pages/jiroskopik-etki';
 import { applyWideText } from './support/wide-text';
 
 /**
- * Dönen tekerin görünümünün yalnızca tarayıcıda görülen yanları. Okların boyu ve yönü, çentikler, hareketin hızı ve
- * yazıların bütün ızgarada çakışmaması birim testlerindedir (`gyroscope-view.test.ts`); burada gerçek yazı tipiyle
- * yazılar ve tablo, dolanmanın yönü, görevler, kilit ve renklerin yeri sınanır. Beklenen değerler elle yazılmıştır.
+ * Dönen tekerin görünümünün yalnızca tarayıcıda görülen yanları. Okların boyu ve yönü, çentikler ve yazıların bütün
+ * ızgarada çakışmaması birim testlerindedir (`gyroscope-view.test.ts`); burada gerçek yazı tipiyle yazılar ve tablo,
+ * milin ekrandaki dolanma hızı ve yönü, görevler, kilit ve renklerin yeri sınanır. Beklenen değerler elle yazılmıştır.
  */
 const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 const taskState = (page: Page, index: number) => page.locator('.challenges li').nth(index).locator('.state');
@@ -95,46 +95,63 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
   }
 });
 
-test('mil dolanır, yönü H okuyla döner ve durdurulur; iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır; özet her kontrolü izler', async ({ page }) => {
+test('mil modelin hızıyla dolanır, yönü H okuyla döner ve durdurulur; iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır; özet her kontrolü izler', async ({ page }) => {
   test.setTimeout(60_000);
   await openGateAfterDemoOf(page, JIROSKOP);
   await canvas(page).scrollIntoViewIfNeeded();
   const size = await sizeOf(page);
   const l = computeLayout(size.width, size.height);
-  /** H okunun açısı [rad]: mafsalın çevresinde, okun boyundan kısa bir halkadaki opak mavi piksellerin ortası. Halkada yazı yoktur. */
+  /**
+   * H okunun açısı [rad]: okun gövdesini kesen dört halkadaki opak mavi piksellerin ortası. Halkalar okun ucundan uzaktır:
+   * gövde ile ucun birleştiği yerde pikseller yarı saydamdır, orada okunan açı okun yönüne göre kayar ya da hiç çıkmaz.
+   */
   const angle = (omega: number) =>
     canvas(page).evaluate(
-      (el, { x, y, r }) => {
+      (el, { x, y, length }) => {
         const surface = el as HTMLCanvasElement;
         const k = surface.width / surface.clientWidth;
         // Tuval bir kez okunur: her piksel için ayrı okuma yavaştır.
         const { data, width } = surface.getContext('2d')!.getImageData(0, 0, surface.width, surface.height);
         let [sx, sy] = [0, 0];
-        for (let i = 0; i < 720; i++) {
-          const at = (i * Math.PI) / 360;
-          const pixel = 4 * (Math.round((y - r * Math.sin(at)) * k) * width + Math.round((x + r * Math.cos(at)) * k));
-          const [red, green, blue, alpha] = data.subarray(pixel, pixel + 4);
-          if (alpha! > 240 && Math.hypot(red! - 106, green! - 168, blue! - 255) < 12) [sx, sy] = [sx + Math.cos(at), sy + Math.sin(at)];
+        for (const share of [0.35, 0.45, 0.55, 0.65]) {
+          for (let i = 0; i < 720; i++) {
+            const [dx, dy] = [Math.cos((i * Math.PI) / 360), Math.sin((i * Math.PI) / 360)];
+            const pixel = 4 * (Math.floor((y - share * length * dy) * k) * width + Math.floor((x + share * length * dx) * k));
+            const [red, green, blue, alpha] = data.subarray(pixel, pixel + 4);
+            if (alpha! > 240 && Math.hypot(red! - 106, green! - 168, blue! - 255) < 12) [sx, sy] = [sx + dx, sy + dy];
+          }
         }
-        if (sx === 0 && sy === 0) throw new Error('halkada H oku yok');
+        if (sx === 0 && sy === 0) throw new Error('halkalarda H oku yok');
         return Math.atan2(sy, sx);
       },
-      { x: l.dial.x, y: l.dial.y, r: 0.8 * 0.196 * omega * l.arrow },
+      { x: l.dial.x, y: l.dial.y, length: 0.196 * omega * l.arrow },
     );
-  /** Bakmaya başlanan andan beri dönülen açı [rad]; yarım turdan önce okunur (60 rad/s'de yarım tur 10 s'dir). */
-  const turned = async () => {
-    const from = await angle(60);
-    return async () => {
-      const to = await angle(60);
-      return Math.atan2(Math.sin(to - from), Math.cos(to - from));
-    };
-  };
-  // Tekere doğru bakan ok saat yönünün tersine (açı artar), tekerin tersine bakan ok saat yönünde dolanır.
-  await expect.poll(await turned()).toBeGreaterThan(0.1);
-  await spinOption(page, 'H oku tekerin tersine').check({ force: true });
-  await expect(page.locator('.readout tbody td').last()).toHaveText('saat yönünde');
-  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-  await expect.poll(await turned()).toBeLessThan(-0.1);
+  /**
+   * İki saniyede dönülen açı [rad], elle: 2·M/H = 2 × 24,525·d / (0,196·ω). Tekere doğru bakan ok saat yönünün tersine
+   * (artı), tekerin tersine bakan ok saat yönünde dolanır. Saat durdurulur: kareleri yalnızca `runFor` ilerletir, açı
+   * makinenin yüküne bağlı değildir. Hepsi yarım turdan kısadır.
+   */
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 60_000);
+  for (const [omega, d, name, expected] of [
+    [60, 0.15, 'H oku tekere doğru', 0.626],
+    [30, 0.15, 'H oku tekere doğru', 1.251],
+    [20, 0.2, 'H oku tekere doğru', 2.503],
+    [30, 0.15, 'H oku tekerin tersine', -1.251],
+    [60, 0.15, 'H oku tekerin tersine', -0.626],
+  ] as const) {
+    await slider(page, JIROSKOP, 0).fill(String(omega));
+    await slider(page, JIROSKOP, 1).fill(String(d));
+    await spinOption(page, name).check({ force: true });
+    await expect(page.locator('.readout tbody td').last()).toHaveText(expected > 0 ? 'saat yönünün tersine' : 'saat yönünde');
+    await page.clock.runFor(100);
+    const from = await angle(omega);
+    await page.clock.runFor(2000);
+    const to = await angle(omega);
+    const turned = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+    expect(Math.abs(turned - expected), `${omega} rad/s, ${d} m, ${name}: ${turned.toFixed(3)} rad`).toBeLessThan(0.04);
+  }
+  await page.clock.resume();
   await page.getByRole('button', { name: 'Hareketi durdur' }).click();
   const digest = () => digestPixels(page, 0, 0, size.width, size.height);
   await expect

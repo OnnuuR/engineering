@@ -153,7 +153,7 @@ describe('jiroskop tanımı', () => {
     expect(() => gyroscopeSim.range('spin', {})).toThrow();
   });
 
-  it('dönme yönü kontrolü: adlar H okunun tekere göre yönünü söyler', () => {
+  it('dönme yönü kontrolü: adlar H okunun tekere göre yönünü söyler; altındaki sağ el kuralı tam metniyle', () => {
     const spin = gyroscopeSim.params.find(({ id }) => id === 'spin')!;
     if (spin.kind !== 'choice') throw new Error('dönme yönü bir seçim olmalı');
     expect(spin.options.map(({ value, label }) => [value, label])).toEqual([
@@ -165,5 +165,9 @@ describe('jiroskop tanımı', () => {
       const h = angularMomentum([1, 0, 0], 30, value as 'out' | 'in');
       expect(label.endsWith(h[0] > 0 ? 'tekere doğru' : 'tekerin tersine'), value).toBe(true);
     }
+    // Kural sağ el içindir: parmaklar x'ten y'ye kıvrılınca başparmak x × y = +z'yi gösterir (yukarıda çemberin noktalarından).
+    expect(cross([1, 0, 0], [0, 1, 0])).toEqual([0, 0, 1]);
+    expect(spin.hint).toBe('Sağ elinin parmaklarını tekerin döndüğü yönde kıvır: başparmağın H okunu gösterir.');
+    for (const param of gyroscopeSim.params) if (param.kind === 'number') expect(param.hint, param.id).toBeUndefined();
   });
 });
