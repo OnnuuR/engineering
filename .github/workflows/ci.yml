@@ -56,16 +56,16 @@ jobs:
       - name: Uçtan uca test bütçesi
         run: pnpm test:budget
 
-  # Uçtan uca testler on altı parçaya bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda
-  # koşar. Parçalar testleri sayıca eşit dağıtır (`fullyParallel`); biri kırılınca öbürleri kesilmez,
-  # hepsinin sonucu görünür. Her parça kurulum, derleme ve tarayıcı kurulumu için yaklaşık bir dakikalık
-  # sabit bedel öder; bu yüzden parça sayısı test süresine göre seçilir, alışkanlıkla artırılmaz.
-  # Kural: bir parçanın "Uçtan uca testler" adımı yaklaşık 240 saniyeyi geçince bir parça eklenir
-  # (aşağıdaki `shard` listesi ve iki yerdeki `/16`). Uzun testler listede yan yana durduğu için yük parçalara
-  # eşit düşmez: 33 sayfada sekiz parçanın çoğu 2-3 dakika, ikisi 282 ve 330 s sürdü. Sırada 32 sayfa daha olduğu
-  # için sayı ikiye katlandı. Eski ölçümler, bütçe ve gerekçe: docs/adr/0004-test-butcesi.md.
+  # Uçtan uca testler iki grupta, on altı parçada koşar; parçalar birbirinden ve yukarıdaki işten bağımsızdır,
+  # biri kırılınca öbürleri kesilmez. Parçalar testleri sayıca eşit ve liste sırasıyla dağıtır (`fullyParallel`).
+  # Erişilebilirlik yürüyüşleri (a11y-axe.spec.ts) sayfa başına yaklaşık 17 s sürer ve listede yan yanadır:
+  # tek grupta hepsi ilk parçaya düşüyor, parça eklemek onu kısaltmıyordu (34 sayfada 356 s). Bu yüzden ayrı
+  # gruptalar. İki grup aynı kalıbı seçer ve dışlar; hiçbir testin dışarıda kalmadığını tests/unit/ci-parts.test.ts sınar.
+  # Kural: bir parçanın "Uçtan uca testler" adımı yaklaşık 240 saniyeyi geçince o gruba parça eklenir (grubun bütün
+  # satırlarındaki payda değişir). Her parça kurulum için yaklaşık bir dakikalık sabit bedel öder; alışkanlıkla
+  # artırılmaz. Eski ölçümler, bütçe ve gerekçe: docs/adr/0004-test-butcesi.md.
   e2e:
-    name: Uçtan uca testler (${{ matrix.shard }}/16)
+    name: Uçtan uca testler (${{ matrix.parca }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     # İş sınırı kurulumu da kapsar. Takılan testi, test adımının kendi sınırı yakalar.
@@ -73,7 +73,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        include:
+          - { parca: axe 1/4, secim: --grep a11y-axe --shard=1/4 }
+          - { parca: axe 2/4, secim: --grep a11y-axe --shard=2/4 }
+          - { parca: axe 3/4, secim: --grep a11y-axe --shard=3/4 }
+          - { parca: axe 4/4, secim: --grep a11y-axe --shard=4/4 }
+          - { parca: 1/12, secim: --grep-invert a11y-axe --shard=1/12 }
+          - { parca: 2/12, secim: --grep-invert a11y-axe --shard=2/12 }
+          - { parca: 3/12, secim: --grep-invert a11y-axe --shard=3/12 }
+          - { parca: 4/12, secim: --grep-invert a11y-axe --shard=4/12 }
+          - { parca: 5/12, secim: --grep-invert a11y-axe --shard=5/12 }
+          - { parca: 6/12, secim: --grep-invert a11y-axe --shard=6/12 }
+          - { parca: 7/12, secim: --grep-invert a11y-axe --shard=7/12 }
+          - { parca: 8/12, secim: --grep-invert a11y-axe --shard=8/12 }
+          - { parca: 9/12, secim: --grep-invert a11y-axe --shard=9/12 }
+          - { parca: 10/12, secim: --grep-invert a11y-axe --shard=10/12 }
+          - { parca: 11/12, secim: --grep-invert a11y-axe --shard=11/12 }
+          - { parca: 12/12, secim: --grep-invert a11y-axe --shard=12/12 }
     steps:
       - uses: actions/checkout@v7
 
@@ -99,7 +115,7 @@ jobs:
 
       - name: Uçtan uca testler
         timeout-minutes: 8
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/16
+        run: pnpm test:e2e ${{ matrix.secim }}
 
       # Başarısız denemenin ekran görüntüsü ve yeniden denemenin izi (playwright.config.ts).
       # İptal edilmeyen her koşuda çalışır; testler çıktı bırakmadıysa (hepsi ilk denemede
@@ -109,7 +125,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-sonuclari-${{ matrix.shard }}
+          name: playwright-sonuclari-${{ strategy.job-index }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
