@@ -1,0 +1,9 @@
+title: Çap iki katına çıkarsa gerilme yarıya iner
+claim: >-
+  Mili iki kat kalın yaparsam aynı torkta gerilme de yarısına düşer.
+whyWrong: >-
+  Kalın milde hem kuvvetin yayıldığı alan hem de kuvvetin merkeze uzaklığı büyür. Alan çapın karesiyle, uzaklık çapla
+  artar; ikisi birlikte küp verir.
+correct: >-
+  Dolu milde aynı torkta en büyük kayma gerilmesi çapın küpüyle, dönme açısı dördüncü kuvvetiyle ters orantılıdır. İki kat
+  çapta gerilme sekizde bire iner; boşluklu milde de iç çapın dış çapa oranı aynı kalırsa böyledir.

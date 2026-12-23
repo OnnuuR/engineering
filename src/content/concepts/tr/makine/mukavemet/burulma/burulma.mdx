@@ -1,0 +1,240 @@
+---
+canonical_id: me.mechanics-of-materials.torsion.shaft-torsion
+short_id: Br5mT8kQ
+title: "Burulma: Milin İçindeki Kayma"
+seo_title: "Burulma: Kayma Gerilmesi ve Dönme Açısı Formülü"
+description: >-
+  Burulan milde kayma gerilmesi nerede en büyüktür? Dolu ve boşluklu mili karşılaştır; kutupsal atalet momenti,
+  dönme açısı, çözümlü örnek ve quiz.
+# HAKEM: "tork" (burulma momenti), "boşluklu mil" (öbür adı içi boş mil), "kutupsal atalet momenti" ve "göbek" (milin ortası)
+# terimleri derste kullanılan Türkçe mukavemet kitabıyla karşılaştırılmalı.
+# HAKEM: kardan milinin çoğunlukla boru olduğu bir taşıt ya da makine elemanları kaynağıyla doğrulanmalı.
+hook: >-
+  Arkadan itişli otomobilde kardan mili, torku vites kutusundan arka tekerleklere taşır. Çoğunlukla dolu çubuk değil,
+  içi boş borudur. Dolu olsaydı ne değişirdi?
+topic: makine/mukavemet/burulma
+tier: A
+level: 2
+requires:
+  - me.statics.force-systems.moment-and-couple
+
+predict:
+  prompt: >-
+    40 mm çaplı dolu çelik mil 600 N·m tork taşıyor. Ortasına boydan boya 20 mm'lik delik açılıyor; dış çap ve tork aynı
+    kalıyor, mil dörtte bir hafifliyor. Elastik kalan milde en büyük kayma gerilmesi ne olur?
+  options:
+    - id: azalir
+      label: Dörtte bir azalır
+      feedback: >-
+        Azalan kütledir, tork değil. Göbeğin taşıdığı pay da kalan halkaya geçer: gerilme 47,7 MPa'dan 50,9 MPa'ya
+        çıkar, yaklaşık %7 artar.
+    # Tam oran 16/15'tir.
+    - id: on-beste-bir
+      label: On beşte bir artar
+      correct: true
+      feedback: >-
+        Çıkan göbek kütlenin dörtte biriydi, ama torkun yalnızca 1/16'sını taşıyordu. Kalan 15/16 artık tamamını taşır:
+        gerilme 47,7 MPa'dan 50,9 MPa'ya çıkar.
+    - id: ucte-bir
+      label: Üçte bir artar
+      misconception: torsion-shear-is-uniform
+      feedback: >-
+        Gerilme kesite eşit yayılsaydı öyle olurdu. Oysa göbek torkun yalnızca 1/16'sını taşıyordu: gerilme 47,7
+        MPa'dan 50,9 MPa'ya çıkar, yaklaşık %7 artar.
+    - id: yari
+      label: Yarı yarıya artar
+      feedback: >-
+        Delik çapın yarısı, ama merkezde: oradaki çelik torkun yalnızca 1/16'sını taşıyordu. Gerilme 47,7 MPa'dan 50,9
+        MPa'ya çıkar, yaklaşık %7 artar.
+
+sim:
+  component: torsion
+  # Kapının dolu mili: 47,7 MPa, 1,71°, 9,86 kg.
+  defaults: { k: 0, torque: 600, d: 40 }
+  primary: [k, torque, d]
+  secondary: []
+  # Kapının deliği, 20 mm: 50,9 MPa, 7,40 kg. İki görev de buradan en az iki kaydırıcı ister.
+  demo: { param: k, to: 0.5, durationMs: 3600 }
+  # Hepsi bütün kontrolleri 600 N·m'de verir: torku öğrencide bıraksaydı ilk görev kendiliğinden tamamlanabilirdi.
+  presets:
+    - id: ayni-kutle
+      label: Baştaki kütleyle boşluklu mil
+      description: "Dış çap 50 mm, delik 30 mm. Kütle baştaki dolu milinki kadar, 9,86 kg; en büyük kayma gerilmesi 28,1 MPa."
+      values: { k: 0.6, torque: 600, d: 50 }
+    - id: ince-cidar
+      label: İnce cidar
+      description: "Delik 32 mm: kütle 3,55 kg'a iner, en büyük kayma gerilmesi 80,9 MPa olur."
+      values: { k: 0.8, torque: 600, d: 40 }
+    - id: kalin-mil
+      label: Kalın dolu mil
+      description: "En büyük kayma gerilmesi 14,1 MPa, dönme açısı 0,34°; kütle 22,20 kg."
+      values: { k: 0, torque: 600, d: 60 }
+  challenges:
+    - id: tork
+      goal: "Torku 1000 N·m yap. En büyük kayma gerilmesi 50 MPa'yı aşmasın."
+      short: "1000 N·m'de en çok 50 MPa"
+      hint: "Dış çapı adım adım büyüt, tabloda en büyük kayma gerilmesine bak."
+      conditions:
+        - { quantity: torque, op: gte, value: 1000 }
+        - { quantity: tau, op: lte, value: 50 }
+      success: >-
+        k aynıyken en büyük kayma gerilmesi dış çapın küpüyle ters orantılıdır: çapta küçük bir artış yeter.
+    - id: hafif
+      goal: "En az 600 N·m taşıyan mili 7 kg'ın altına indir. En büyük kayma gerilmesi 50 MPa'yı aşmasın."
+      short: "600 N·m, < 7 kg, ≤ 50 MPa"
+      hint: "Önce dış çapı büyüt: k aynıyken gerilme hızla düşer. Sonra deliği büyüterek kütleyi azalt."
+      conditions:
+        - { quantity: torque, op: gte, value: 600 }
+        - { quantity: mass, op: lt, value: 7 }
+        - { quantity: tau, op: lte, value: 50 }
+      success: "Az çelik, ama merkezden uzakta: mil hafif, gerilme sınırın içinde."
+      unlocks: kardan
+
+formulas:
+  - id: gerilme
+    label: Kayma gerilmesi
+    latex: "\\begin{gathered} \\tau = \\frac{T\\,r}{J} \\\\ J = \\frac{\\pi d^4}{32}\\,(1 - k^4) \\end{gathered}"
+    note: "T tork (burulma momenti), r merkezden uzaklık, J kutupsal atalet momenti; k iç çapın dış çap d'ye oranı. Mil elastik kalmalıdır."
+  - id: donme
+    label: Dönme açısı
+    latex: "\\varphi = \\frac{T\\,L}{G\\,J}"
+    note: "L milin boyu, G kayma modülü; açı radyan çıkar."
+  - id: en-buyuk
+    label: En büyük kayma gerilmesi
+    latex: "\\tau_{\\text{en büyük}} = \\frac{16\\,T}{\\pi d^3\\,(1 - k^4)}"
+    depth: true
+    note: "İlk formüle r = d/2 yazınca çıkar. Dolu milde k = 0'dır."
+  - id: guc
+    label: Güç ve tork
+    latex: "P = T\\,\\omega"
+    depth: true
+    note: "ω açısal hız, rad/s. Aynı güç düşük devirde daha büyük tork ister."
+
+# HAKEM: çeliğin kayma modülü (80 GPa) ve yoğunluğu (7850 kg/m³) yuvarlak ders değerleridir.
+assumptions:
+  - Mil düz, kesiti boydan boya aynı daire ya da halka
+  - "Malzeme elastik ve her yönde aynı: çelik, G = 80 GPa, yoğunluk 7850 kg/m³"
+  - Yalnızca tork etkiyor; eğilme ve eksen boyunca kuvvet yok
+  - Mil 1 m boyunda; bakılan kesit uçlardan uzak
+  - Kesite dışarıdan bakınca saat yönünün tersine döndüren tork artıdır; sayfa gerilmenin büyüklüğünü yazar
+
+derivation:
+  - title: Kesitler döner
+    latex: "\\gamma = \\frac{r\\,\\varphi}{L}"
+    text: >-
+      Daire kesit düz kalır, yarıçapları da düz kalır. Uçtaki kesit φ kadar dönünce merkezden r uzaktaki lif r·φ kadar
+      kayar. Bu yolun boya oranı kayma açısı γ'dır.
+  - title: Gerilme kaymayla orantılı
+    latex: "\\tau = G\\,\\gamma = \\frac{G\\,\\varphi}{L}\\,r"
+    text: "Malzeme elastiktir. Merkezde r = 0 olduğu için gerilme de sıfırdır."
+  - title: Halkaları topla
+    latex: "T = \\int \\tau\\,r\\,dA = \\frac{G\\,\\varphi}{L} \\int r^2\\,dA = \\frac{G\\,\\varphi\\,J}{L}"
+    latexNarrow: "\\begin{aligned} T &= \\int \\tau\\,r\\,dA \\\\ &= \\frac{G\\,\\varphi}{L} \\int r^2\\,dA = \\frac{G\\,\\varphi\\,J}{L} \\end{aligned}"
+    text: >-
+      İnce bir halka, gerilme çarpı kuvvet kolu çarpı alan kadar tork taşır. Buradan φ = T·L/(G·J) çıkar; önceki adıma
+      yazınca τ = T·r/J olur.
+  - title: Dairenin J'si
+    latex: "J = \\int_{kd/2}^{d/2} r^2\\,(2\\pi r)\\,dr = \\frac{\\pi d^4}{32}\\,(1 - k^4)"
+    latexNarrow: "\\begin{aligned} J &= \\int_{kd/2}^{d/2} r^2\\,(2\\pi r)\\,dr \\\\ &= \\frac{\\pi d^4}{32}\\,(1 - k^4) \\end{aligned}"
+    text: >-
+      Toplanan r³, sonuç dördüncü kuvvettir. Delik, dolu milin kütlesinden k² payını, J'sinden ise k⁴ payını götürür.
+
+breaks:
+  - condition: Kesit daire değilse
+    why: >-
+      Kare milde kesit düz kalmaz, çarpılır; gerilme en çok kenarın ortasındadır. Boydan yarılmış boruda da bu J
+      geçmez.
+  - condition: Yüzey aktıysa
+    why: >-
+      Akma yüzeyde başlar. Akan kabukta gerilme artık yarıçapla orantılı büyümez, mil de bu formülün söylediğinden çok
+      döner.
+  - condition: Cidar çok inceyse
+    why: "İnce cidar burulurken buruşabilir. Sayfada k bu yüzden 0,8'de biter."
+  - condition: Kama yuvası, kademe ve uçlar
+    why: "Oralarda gerilme yerel olarak yükselir. Formül, uçlardan ve biçim değişikliklerinden uzak kesit içindir."
+
+# HAKEM: borunun daha yüksek devire dek titreşimsiz döndüğü (kritik hız) bir makine dinamiği kaynağıyla doğrulanmalı.
+# HAKEM: tebeşirin yaklaşık 45° kırılması için bir malzeme mekaniği kaynağı gösterilmeli (Mohr Dairesi'nde de aynı not var).
+applications:
+  - id: kardan
+    title: Boru biçimli kardan mili
+    verdict: genuine
+    preset: ayni-kutle
+    description: >-
+      Göbekteki çelik torkun azını taşır; aynı çelik merkezden uzakta çok daha fazla iş görür. Geniş boru ayrıca daha
+      yüksek devire dek titreşmeden döner: onu bu sayfanın modeli hesaplamaz.
+  - id: burulma-cubugu
+    title: Yay yerine burulma çubuğu
+    verdict: genuine
+    description: >-
+      Bazı araçların süspansiyonunda yay, burulan uzun bir çelik çubuktur. Aynı torkta çubuk uzadıkça ucu daha çok döner,
+      gerilme ise değişmez: L yalnızca dönme açısının formülündedir.
+  - id: tebesir
+    title: Sarmal kırılan tebeşir
+    verdict: partial
+    see: me.mechanics-of-materials.stress-transformation.mohrs-circle
+    description: >-
+      Tebeşiri iki ucundan burarsan eksenine yaklaşık 45° eğik, sarmal bir yüzeyden kırılır. Bu sayfa kesitteki kayma
+      gerilmesini verir; kırığın yönünü eğik düzlemlerdeki gerilme açıklar.
+  - id: yarik-boru
+    title: Boydan kesilmiş karton boru
+    verdict: partial
+    description: >-
+      Karton bir boruyu boydan boya kes ve bur: kesilmemiş borudan çok daha kolay döner. Karton aynı kartondur; ama halka
+      kapalı değilse bu sayfanın J'si geçmez.
+
+# İlki kapalı kapının özetinde görünür: tahmin kapısının çeldiricisi değildir.
+misconceptions:
+  - double-diameter-halves-stress
+  - hollow-shaft-is-weaker
+  - torsion-shear-is-uniform
+
+worked:
+  title: "Çözümlü örnek: güç ileten mil"
+  intro: >-
+    35 mm çaplı, dolu bir çelik mil 1450 d/dk'da 30 kW güç iletiyor. En büyük kayma gerilmesini ve milin 0,5 m'lik
+    parçasının dönme açısını bulalım; G = 80 GPa.
+  steps:
+    - title: Güçten torka
+      latex: "T = \\frac{P}{\\omega} = \\frac{30\\,000}{151{,}8} = 198\\ \\text{N·m}"
+      text: "Açısal hız ω = 2π·1450/60 = 151,8 rad/s."
+    - title: Kutupsal atalet momenti
+      latex: "J = \\frac{\\pi \\cdot 35^4}{32} = 147\\,300\\ \\text{mm}^4"
+      text: "Mil dolu: k = 0."
+    - title: En büyük kayma gerilmesi
+      latex: "\\tau = \\frac{198\\,000 \\cdot 17{,}5}{147\\,300} = 23{,}5\\ \\text{MPa}"
+      text: "Yüzeyde r = 17,5 mm. Torku N·mm, uzunlukları mm yazınca sonuç N/mm², yani MPa çıkar."
+    - title: Dönme açısı
+      latex: "\\varphi = \\frac{198\\,000 \\cdot 500}{80\\,000 \\cdot 147\\,300} = 0{,}0084\\ \\text{rad}"
+      text: "Derece olarak 0,0084 · 180/π = 0,48°."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      1 m boyunda bir çelik milin dış çapı 60 mm, iç çapı 30 mm. Mil 900 N·m tork taşıyor; G = 80 GPa. En büyük kayma
+      gerilmesini ve dönme açısını bul.
+    given: { k: 0.5, torque: 900, d: 60 }
+    fields:
+      - id: gerilme
+        label: En büyük kayma gerilmesi
+        unit: MPa
+        quantity: tau
+        hint: "Önce J'yi mm⁴ olarak bul; k = 30/60. Sonra r = 30 mm ve T = 900 000 N·mm yaz."
+      - id: aci
+        label: Dönme açısı
+        unit: "°"
+        quantity: phi
+        hint: "φ = T·L/(G·J) radyan verir; dereceye çevirmek için 180/π ile çarp."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel mukavemet bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Tork taşıyan mil burulur: her kesit komşusuna göre biraz döner. Merkezdeki lif yerinde kalır, yüzeydeki lif en çok kayar. Elastik milde **kayma gerilmesi** bu yüzden merkezde sıfırdır, yarıçapla doğru orantılı büyür, yüzeyde en büyüktür.
+
+Taşınan tork daha da hızlı birikir: dışarı gittikçe gerilme, kuvvet kolu ve eşit kalınlıktaki halkanın alanı birlikte büyür. Dolu milde merkezden r uzaklığına kadar taşınan tork bu yüzden r'nin dördüncü kuvvetiyle artar. İşi kabuk yapar, göbek neredeyse seyreder.
+
+Çap bu yüzden çok etkilidir. Dolu milde çap iki katına çıkarsa aynı torkta en büyük kayma gerilmesi sekizde bire, **dönme açısı** on altıda bire iner. Dönme açısı şu an <Canli id="phi" />; çizim onu on kat büyütür.

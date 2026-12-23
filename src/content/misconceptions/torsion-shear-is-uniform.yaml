@@ -1,0 +1,9 @@
+title: Kayma gerilmesi burulan kesite eşit yayılır
+claim: >-
+  Çekmede kuvveti alana böldüğüm gibi, burulmada da gerilme kesitin her noktasında aynıdır.
+whyWrong: >-
+  Kesitler birbirine göre döner. Merkezdeki nokta yerinde kalır, yüzeydeki nokta en çok yol alır: kayma her yerde aynı
+  olamaz. Elastik milde gerilme de kaymayla orantılıdır.
+correct: >-
+  Gerilme merkezde sıfırdan başlar ve yarıçapla doğru orantılı büyür. Milden malzeme çıkarınca sonucu yalnızca ne kadar
+  çıktığı değil, merkeze ne kadar yakın olduğu da belirler.

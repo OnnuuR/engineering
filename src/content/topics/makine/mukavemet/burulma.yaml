@@ -1,0 +1,11 @@
+canonical_id: me.mechanics-of-materials.torsion
+course: makine/mukavemet
+title: Burulma
+title_en: Torsion
+summary: Tork taşıyan milde kayma gerilmesinin merkezden yüzeye nasıl büyüdüğü, milin ne kadar döndüğü ve göbeğin neden az iş yaptığı.
+order: -1
+concepts:
+  - canonical_id: me.mechanics-of-materials.torsion.shaft-torsion
+    title: "Burulma: Milin İçindeki Kayma"
+    title_en: Torsion of Circular Shafts
+    tier: A

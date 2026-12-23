@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Burulan elastik milde kayma gerilmesi merkezde sıfırdır, yarıçapla doğru orantılı büyür, yüzeyde en büyüktür."
+  - id: s2
+    kind: scaling
+    text: "Dolu milin çapı iki katına çıkarsa aynı torkta en büyük kayma gerilmesi sekizde bire, dönme açısı on altıda bire iner."
+  - id: s3
+    kind: magnitude
+    text: "Dolu milde yarıçapın dıştaki çeyreği torkun %68'ini taşır: işi kabuk yapar."
+flashcards:
+  - id: f1
+    front: Burulan elastik dolu milde kayma gerilmesi nerede sıfır, nerede en büyüktür?
+    back: "Merkezde sıfır, yüzeyde en büyük; arada yarıçapla doğru orantılı: τ = T·r/J."
+  - id: f2
+    front: Dolu milin çapı iki katına çıkarsa aynı torkta en büyük kayma gerilmesi ve dönme açısı ne olur?
+    back: "Gerilme 8'de bire (d³), dönme açısı 16'da bire (d⁴) iner."
+  - id: f3
+    front: Dolu milin yarı çaplı göbeği kütlenin ve torkun ne kadarını taşır?
+    back: "Kütlenin 1/4'ünü, torkun yalnızca 1/16'sını."
+  - id: f4
+    front: Milin dönme açısı hangi büyüklüklere bağlıdır?
+    back: "φ = T·L/(G·J): tork ve boyla artar; kayma modülü ve kutupsal atalet momentiyle azalır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Elastik kalan dolu bir milin yüzeyinde kayma gerilmesi 60 MPa. Merkez ile yüzeyin tam ortasındaki noktada kaç
+      MPa'dır?
+    options:
+      - { id: a, label: "60 MPa" }
+      - { id: b, label: "30 MPa" }
+      - { id: c, label: "15 MPa" }
+    correct: b
+    misconception: torsion-shear-is-uniform
+    explanation: "Gerilme yarıçapla doğru orantılıdır: yarı uzaklıkta yarısı kadardır. Eşit yayılsaydı iki noktada aynı olurdu."
+  - id: q2
+    type: choice
+    prompt: >-
+      Aynı çelikten, aynı boyda ve kütlede iki mil aynı torku taşıyor. Biri dolu; öbürü boşluklu ama daha geniş. Hangisinin
+      ucu daha az döner?
+    options:
+      - { id: a, label: "Boşluklu milin" }
+      - { id: b, label: "Dolu milin" }
+      - { id: c, label: "İkisi eşit döner" }
+    correct: a
+    misconception: hollow-shaft-is-weaker
+    explanation: "Kütle eşit, ama boşluklu milin çeliği merkezden uzaktadır: J daha büyük, φ = T·L/(G·J) daha küçüktür."
+  - id: q3
+    type: choice
+    prompt: >-
+      Dolu bir mil izin verilen gerilmeye 100 N·m torkta ulaşıyor. Aynı çelikten, iki kat çaplı dolu mil aynı gerilmeye hangi
+      torkta ulaşır?
+    options:
+      - { id: a, label: "200 N·m" }
+      - { id: b, label: "400 N·m" }
+      - { id: c, label: "800 N·m" }
+    correct: c
+    misconception: double-diameter-halves-stress
+    explanation: "Dolu milde en büyük kayma gerilmesi T/d³ ile orantılıdır. Çap iki kat, d³ sekiz kat: aynı gerilme için tork da sekiz kat."
+selfExplainPrompt: Kardan mili neden boru olabilir? Kabuğun ve göbeğin payıyla, kendi kelimelerinle anlat.
