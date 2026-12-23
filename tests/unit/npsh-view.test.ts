@@ -295,7 +295,7 @@ describe('emme hattının metinleri', () => {
   it('tablo formülün sırasını izler; su pompaya varmadan kaynarsa eldeki NPSH ve pay "—" olur, nedeni yazar', () => {
     expect(table(20, 4)).toEqual([
       'Buhar basıncı (mutlak) p_v: 2,3 kPa (0,24 m su)',
-      'Hava ile buhar basıncının farkı (p_atm − p_v)/(ρg): 10,09 m',
+      'Kayıpsız emme sınırı (p_atm − p_v)/(ρg): 10,09 m',
       'Pompanın yüksekliği z: 4,0 m',
       'Emme borusunda yük kaybı hL: 1,0 m',
       'Eldeki NPSH NPSHa: 5,09 m',
@@ -306,7 +306,7 @@ describe('emme hattının metinleri', () => {
     expect(table(30, 8).slice(4)).toEqual(['Eldeki NPSH NPSHa: 0,90 m', 'Gerekli NPSH NPSHr: 3,00 m', 'Pay NPSHa − NPSHr: −2,10 m', 'Durum: Çark gözünde kavitasyon']);
     expect(table(90, 4)).toEqual([
       'Buhar basıncı (mutlak) p_v: 70,2 kPa (7,15 m su)',
-      'Hava ile buhar basıncının farkı (p_atm − p_v)/(ρg): 3,17 m',
+      'Kayıpsız emme sınırı (p_atm − p_v)/(ρg): 3,17 m',
       'Pompanın yüksekliği z: 4,0 m',
       'Emme borusunda yük kaybı hL: 1,0 m',
       'Eldeki NPSH NPSHa: —',

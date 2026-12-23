@@ -129,7 +129,7 @@ export function between(path: readonly Pixel[], from: number, to: number): Pixel
   return [at(from), ...path.filter(([x]) => x > from && x < to), at(to)];
 }
 
-export interface Bubble {
+interface Bubble {
   x: number;
   y: number;
   r: number;

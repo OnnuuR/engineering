@@ -29,12 +29,12 @@ interface ReadoutRow {
   value: string;
 }
 
-/** Satırlar formülün sırasındadır: farktan yükseklik ve kayıp çıkarılınca eldeki NPSH kalır. */
+/** Satırlar formülün sırasındadır: sınırdan yükseklik ve kayıp çıkarılınca eldeki NPSH kalır. */
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const row = (id: string, label: string, symbol: string, value = npshText(q, id)): ReadoutRow => ({ id, label, symbol, value: locked ? HIDDEN : value });
   return [
     row('pv', 'Buhar basıncı (mutlak)', 'p_v', `${npshText(q, 'pv')} (${npshText(q, 'vaporHead')} su)`),
-    row('limit', 'Hava ile buhar basıncının farkı', '(p_atm − p_v)/(ρg)'),
+    row('limit', 'Kayıpsız emme sınırı', '(p_atm − p_v)/(ρg)'),
     row('z', 'Pompanın yüksekliği', 'z'),
     row('loss', 'Emme borusunda yük kaybı', 'hL'),
     row('npsha', 'Eldeki NPSH', 'NPSHa'),
