@@ -25,10 +25,10 @@ Talaş açısı −5° ile 20°, sürtünme katsayısı 0,40-0,90, kesilmemiş k
 - Solda ya da telefonda üstte kesme sahnesi, sağda ya da altta daire. İki yerde de takım sola keser; aynı kuvvet iki yerde aynı yöne bakar ve aynı renktedir.
 - Beyaz: bileşke. Mavi: kesme ve itme. Turuncu: kayma düzlemi ve oradaki çift. Yeşil: takım yüzündeki çift. Pembe: kayma açısı.
 - Bileşke, takımın talaşa uyguladığı kuvvettir. Sahnede Fc ile Ft takımın sapında, Fs ile Fn düzlemin ortasında, F ile N takım yüzünde durur. R'nin yüzdeki yeri talaşın dönmemesinden bulunur: doğrusu kayma düzleminin ortasından geçer.
-- Uzunluk ve kuvvet ölçekleri sabittir ve yalnızca kutunun boyundan gelir; en büyük bileşkenin (4464 N) dairesi bölmeyi doldurur. Gösteri 390 px'lik telefonda dairenin çapını 160 pikselden 100 piksele indirir.
+- Uzunluk ve kuvvet ölçekleri sabittir ve yalnızca kutunun boyundan gelir; en büyük bileşkenin (4464 N) dairesi bölmeyi doldurur. Gösteri 390 px'lik telefonda dairenin çapını yaklaşık 160 pikselden 100 piksele indirir.
 - Talaşın kalınlığı modelin talaş kalınlığıdır. Dilim çizgileri kayma düzlemine paralel doğar ve talaşla taşınır. Kıvrılma yarıçapı ile dilim aralığı yalnızca çizimdir; model onları hesaplamaz.
 - Oklara ad, başka çizgiye en az binen yere yazılır. Yarıçapı 24 pikselden küçük dairede ad yazılmaz; değerler tabloda kalır.
-- Kapı kilitliyken yalnızca takım, iş parçası, talaş ve kayma düzlemi çizilir: kuvvetler, daire ve değerler kapının cevabıdır.
+- Kapı kilitliyken takım, iş parçası, talaş, kayma düzlemi, t₀ ölçüsü ve kayma açısının yayı açılış durumunda çizilir. Kuvvetler, daire ve değerler çizilmez: kapının cevabı onlardadır.
 
 ## Bilinen sınırlar
 
