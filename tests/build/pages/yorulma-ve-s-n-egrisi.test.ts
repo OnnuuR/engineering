@@ -218,8 +218,9 @@ describe('Yorulma ve S-N Eğrisi', () => {
     const [q1, q2, q3] = quiz as [(typeof quiz)[0], (typeof quiz)[0], (typeof quiz)[0]];
     expect(quiz.map((item) => item.correct)).toEqual(['b', 'a', 'c']);
     expect(q1.ask).toMatch(/^Akma dayanımının altında çalışan/);
-    expect(q1.labels).toEqual(['Aksın eğilip eğilmediğini ölçmek', 'Aksın yüzeyinde çatlak aramak', 'Aksın uzayıp uzamadığını ölçmek']);
-    expect(q1.why).toBe('Gerilme akmanın altındaysa aks biçimini korur: eğilmez, uzamaz. Büyüyen yalnızca yüzeydeki çatlaktır.');
+    // 1: akmanın altında aks yük altında esner, yük kalkınca geri döner; olmayan, kalıcı eğilme ve uzamadır.
+    expect(q1.labels).toEqual(['Kalıcı eğilme aramak', 'Yüzeyde çatlak aramak', 'Kalıcı uzama aramak']);
+    expect(q1.why).toBe('Gerilme akmanın altındaysa yük kalkınca aks eski biçimine döner. Büyüyen yalnızca yüzeydeki çatlaktır.');
     // 2: aynı genlik çeliğin sınırının altındadır; alüminyumun ömrü 10 milyondan çok uzundur, ama sonludur.
     const alloy = 5e8 * (97 / 90) ** 12.42;
     expect(q2.ask).toContain('90 MPa genlikle 10 milyon tur döndü');

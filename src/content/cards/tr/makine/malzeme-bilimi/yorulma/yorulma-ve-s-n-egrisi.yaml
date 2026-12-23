@@ -30,12 +30,12 @@ quiz:
     prompt: >-
       Akma dayanımının altında çalışan bir vagon aksında, yaklaşan yorulma kırılmasını hangi denetim yakalar?
     options:
-      - { id: a, label: "Aksın eğilip eğilmediğini ölçmek" }
-      - { id: b, label: "Aksın yüzeyinde çatlak aramak" }
-      - { id: c, label: "Aksın uzayıp uzamadığını ölçmek" }
+      - { id: a, label: "Kalıcı eğilme aramak" }
+      - { id: b, label: "Yüzeyde çatlak aramak" }
+      - { id: c, label: "Kalıcı uzama aramak" }
     correct: b
     misconception: fatigue-gives-warning
-    explanation: "Gerilme akmanın altındaysa aks biçimini korur: eğilmez, uzamaz. Büyüyen yalnızca yüzeydeki çatlaktır."
+    explanation: "Gerilme akmanın altındaysa yük kalkınca aks eski biçimine döner. Büyüyen yalnızca yüzeydeki çatlaktır."
   - id: q2
     type: choice
     prompt: >-

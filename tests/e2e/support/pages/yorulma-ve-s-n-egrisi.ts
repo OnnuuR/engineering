@@ -18,11 +18,11 @@ export const YORULMA: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: 'Aksın yüzeyinde çatlak aramak', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Yüzeyde çatlak aramak', exact: true }).click();
       await quiz.getByRole('button', { name: 'Yalnızca çelik mil', exact: true }).click();
       await quiz.getByRole('button', { name: 'Beşte dördüne', exact: true }).click();
     },
-    wrong: ['Aksın eğilip eğilmediğini ölçmek', 'İkisi de', 'Onda birine'],
+    wrong: ['Kalıcı eğilme aramak', 'İkisi de', 'Onda birine'],
   },
   flashcards: 4,
   fadedFields: 2,
