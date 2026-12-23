@@ -148,8 +148,9 @@ export interface Hollow {
 }
 
 /**
- * Çekme boşluğu: bütün metal katılaşınca, son sıvının kaldığı parçanın ortasında. Yeri modeldendir, biçimi temsilîdir; boyu,
- * elipsoit sayılınca eksilen hacmi verir (levhada yalnızca levhanınki, besleyicide ikisininki).
+ * Çekme boşluğu: bütün metal katılaşınca, son sıvının kaldığı parçanın ortasında. Hangi parçada olduğu modeldendir; boyu ve
+ * biçimi temsilîdir. Boy, elipsoit sayılınca eksilen hacmin tamamını verir (levhada yalnızca levhanınki, besleyicide
+ * ikisininki): yetersiz besleyicinin katılaşana kadar levhaya verdiği sıvı düşülmez.
  */
 export function hollowsOf(l: Layout, { t, d, place, done }: { t: number; d: number; place: Cavity; done: boolean }): Hollow[] {
   if (!done) return [];

@@ -6,7 +6,7 @@ import { MINUTES, placeLabels, type Placed, type SceneState, type Tone } from '.
 export const LEGEND = [
   { swatch: 'liquid', text: 'Sıvı metal' },
   { swatch: 'solid', text: 'Katılaşan metal' },
-  { swatch: 'hollow', text: 'Çekme boşluğu: yeri modelden, biçimi temsilîdir' },
+  { swatch: 'hollow', text: 'Çekme boşluğu: hangi parçada olduğu modelden; boyu ve biçimi temsilîdir' },
   { swatch: 'unsure', text: 'Kesik kenarlı boşluk: modül oranı 1 ile 1,2 arasında, yeri kesin değil' },
   { swatch: 'time', text: 'Geçen süre' },
 ] as const;

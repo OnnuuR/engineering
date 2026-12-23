@@ -279,6 +279,27 @@ describe('Katılaşma: Chvorinov kuralı ve besleyici', () => {
     expect(squash(concept.data.derivation[4]!.text)).toContain(`1000 cm³ çelik, küre olarak ${minutes(ball.ts)}'da, küp olarak ${minutes(cube(10).ts)}'da, 2,5 cm kalınlığında levha olarak ${minutes(slab(2.5).ts)}'da katılaşır.`);
   });
 
+  it('varsayımlar: boşluğun yeri modelden, boyu temsilî; yetersiz besleyici de levhayı besler, gerçek boşluk çizilenden küçüktür', () => {
+    expect(concept.data.assumptions.slice(-2).map(squash)).toEqual([
+      'Yalnızca en son katılaşan yerdeki boşluk çizilir; önce katılaşan besleyicinin içinde kalan boşluk gösterilmez',
+      'Boşluğun hangi parçada olduğu modelden gelir, boyu ve biçimi temsilîdir. Yetersiz besleyici de katılaşana kadar levhayı besler; levhadaki gerçek boşluk çizilenden küçüktür',
+    ]);
+    /** Besleyici katılaştığı anda levhada kalan sıvının küçülmesi: onu besleyen yoktur. */
+    const unfed = ({ t, d }: { t: number; d: number }) => 0.03 * (1 - Math.sqrt(round(d).ts / slab(t).ts)) * slab(t).V;
+    expect(unfed({ t: 4, d: 8 })).toBeCloseTo(3.2, 1);
+    const l = computeLayout(330, 412);
+    const short = designs.filter((design) => design.d > 0 && placeOf(design) === 'plate');
+    expect(short).toHaveLength(102);
+    for (const design of short) {
+      const found = hollowsOf(l, { ...design, place: 'plate', done: true });
+      expect(found.map(({ piece }) => piece)).toEqual(['plate']);
+      const { rx, ry } = found[0]!;
+      const drawn = ((4 / 3) * Math.PI * rx * rx * ry) / l.scale ** 3;
+      expect(unfed(design), JSON.stringify(design)).toBeGreaterThan(0);
+      expect(unfed(design), JSON.stringify(design)).toBeLessThan(drawn);
+    }
+  });
+
   it('quiz: doğru seçenek elle hesaptan; seçenekler benzer uzunlukta, doğru harf değişir', () => {
     const quiz = concept.cards.quiz.map((item) => {
       if (item.type !== 'choice') throw new Error(`${item.id} seçmeli olmalı`);

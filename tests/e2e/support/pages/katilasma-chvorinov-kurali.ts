@@ -71,7 +71,7 @@ export const KATILASMA: ConceptFixture = {
   legend: [
     /^Sıvı metal$/,
     /^Katılaşan metal$/,
-    /^Çekme boşluğu: yeri modelden, biçimi temsilîdir$/,
+    /^Çekme boşluğu: hangi parçada olduğu modelden; boyu ve biçimi temsilîdir$/,
     /^Kesik kenarlı boşluk: modül oranı 1 ile 1,2 arasında, yeri kesin değil$/,
     /^Geçen süre$/,
   ],
