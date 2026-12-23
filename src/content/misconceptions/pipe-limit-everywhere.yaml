@@ -1,0 +1,9 @@
+title: 2300 her akışın sınırıdır
+claim: >-
+  Reynolds sayısı 2300'ü geçen her akış türbülanslıdır.
+whyWrong: >-
+  Reynolds sayısının içinde bir uzunluk vardır ve her geometride başka bir uzunluk seçilir. 2300, uzunluk olarak boru
+  çapı alınınca geçerlidir. Levhada uzunluk ön kenardan uzaklıktır; pürüzsüz levhada geçiş yaklaşık 500 000'dedir.
+correct: >-
+  Bir sınırı kullanmadan önce hangi cisimde ve hangi uzunlukla ölçüldüğüne bak. 7 m/s'lik havada levhanın ilk
+  santimetresinin sonunda Re yaklaşık 4700'dür, tabaka yine de laminerdir.

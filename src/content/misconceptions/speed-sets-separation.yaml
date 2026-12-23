@@ -1,0 +1,9 @@
+title: Akışı yüzeyden koparan hızdır
+claim: >-
+  Hava yavaşken yüzeyi izler, hızlanınca kopar. Ayrılmayı önlemek için hızı düşürmek yeter.
+whyWrong: >-
+  Düz levhada havayı geri iten, basıncın akış yönünde artmasıdır. Hız büyüyünce hem bu itiş hem dipteki havanın ona
+  dayanma gücü aynı oranda büyür: laminer ayrılma noktası yerinde kalır.
+correct: >-
+  Ayrılma için önce basınç yokuşu gerekir. Yerini yokuşun biçimi belirler: dış hız levha boyunca ne kadar çabuk
+  azalırsa tabaka o kadar erken ayrılır. Türbülanslı tabakada hız noktayı yalnızca biraz oynatır.

@@ -1,0 +1,9 @@
+title: Türbülanslı akış yüzeyden daha çabuk kopar
+claim: >-
+  Türbülans düzensizliktir. Karışık akan hava yüzeye tutunamaz, düzgün akandan önce kopar.
+whyWrong: >-
+  Yokuşa dayanan, akışın düzeni değil dipteki havanın hızıdır. Çevrintiler tabakayı karıştırırken hızlı havayı
+  yüzeyin dibine de taşır.
+correct: >-
+  İki tabakayı diplerindeki hızla karşılaştır: basınç sabitken, kalınlığın onda birinde hız laminerde dış hızın
+  %16'sı, türbülanslıda %72'sidir. Karışma bedelsiz değildir, yüzeydeki sürtünmeyi büyütür.

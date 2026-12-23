@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Basınç yokuşunu önce dipteki yavaş akışkan bırakır; o geri dönünce akış yüzeyden kopar."
+  - id: s2
+    kind: limit
+    text: "Akışı düz levhadan ancak akış yönünde artan basınç koparır; hız tek başına koparmaz."
+  - id: s3
+    kind: magnitude
+    text: "Ön kenardan 1 m sonra, 7 m/s'lik havada ve basınç sabitken, tabaka laminerse 7 mm, türbülanslıysa 27 mm kalındır."
+flashcards:
+  - id: f1
+    front: Sınır tabaka nedir?
+    back: "Hızın yüzeyde sıfırdan dış hıza çıktığı ince tabaka. Akış yönünde kalınlaşır."
+  - id: f2
+    front: Akış yüzeyden ne zaman ayrılır?
+    back: "Basınç akış yönünde artarken, yüzeyin dibindeki akışkan durduğunda. Ayrılma noktasında hızın duvardaki eğimi sıfırdır; ötesinde dipte geri akış vardır."
+  - id: f3
+    front: Aynı basınç yokuşunda türbülanslı tabaka neden daha geç ayrılır?
+    back: "Çevrintiler hızlı akışkanı dibe taşır; daha hızlı olan dip, artan basınca daha uzun dayanır."
+  - id: f4
+    front: Levhada Reynolds sayısı nasıl yazılır, tabaka ne zaman türbülansa geçer?
+    back: "Re = V·x/ν; V serbest akım hızı, x ön kenardan uzaklık, ν kinematik viskozite. Pürüzsüz levhada geçiş yaklaşık 5·10⁵'tedir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Aynı levha iki tünelde deneniyor. A'da hava 3 m/s, basınç akış yönünde artıyor. B'de hava 30 m/s, basınç akış
+      yönünde azalıyor. Akış levhadan hangisinde ayrılabilir?
+    options:
+      - { id: a, label: "Yalnızca A tünelinde" }
+      - { id: b, label: "Yalnızca B tünelinde" }
+      - { id: c, label: "İki tünelde de" }
+    correct: a
+    misconception: speed-sets-separation
+    explanation: "Havayı geri iten basınç artışı yalnızca A'dadır; B'de basınç onu ileri iter."
+  - id: q2
+    type: choice
+    prompt: >-
+      Hava (ν = 1,5·10⁻⁵ m²/s) pürüzsüz bir levhaya 3 m/s ile geliyor, basınç sabit. Ön kenardan 1 m sonra tabaka
+      nasıldır?
+    options:
+      - { id: a, label: "Türbülanslı: Re 2300'ün çok üstünde" }
+      - { id: b, label: "Belirsiz: boru çapı verilmemiş" }
+      - { id: c, label: "Laminer: Re geçiş değerinin altında" }
+    correct: c
+    misconception: pipe-limit-everywhere
+    explanation: "Re = 3 × 1/(1,5·10⁻⁵) = 200 000; levhada geçiş yaklaşık 500 000'dedir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Küçük bir araba modelinin tabakası laminer, gerçek arabanınki türbülanslı. Basınç ikisinde de aynı biçimde
+      değişiyor. Modelde akış tavanın arkasında nerede ayrılır?
+    options:
+      - { id: a, label: "Gerçeğinden daha arkada" }
+      - { id: b, label: "Gerçeğinden daha önde" }
+      - { id: c, label: "Gerçeğiyle aynı yerde" }
+    correct: b
+    misconception: turbulent-separates-sooner
+    explanation: "Laminer tabakanın dibi yavaştır, yokuşu erken bırakır. Modellerin önüne bu yüzden zımpara şeridi yapıştırılır."
+selfExplainPrompt: Basınç artarken neden önce yüzeyin dibindeki hava geri döner? Kendi kelimelerinle yaz.
