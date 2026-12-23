@@ -94,6 +94,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   near(headY(l, s.air) - line / 2 - 3, air(`${compact ? 'hava' : 'hava basıncı'} ${s.texts.air} su`), air(`hava ${s.texts.air}`), air(s.texts.air));
   const zero = (px: number, align: Placed['align'], text = '0: mutlak vakum') => make('zero', text, px, chart.zero + small / 2 + 5, align, 'muted', 500, small);
   if (s.locked) return [...placed, zero(4, 'left')];
+  const zeros = [zero(4, 'left'), zero(l.width - 4, 'right'), zero(l.width - 4, 'right', '0')];
   // Durumun iki satırı hep yazılır; üçüncüsü (pay, tabloda da vardır) boruya değecekse düşer.
   s.texts.verdict.forEach((text, i) => {
     const row = make(`verdict-${i}`, text, 4, 5 + line * (i + 0.5), 'left', s.region === 'sound' ? 'text' : 'warn');
@@ -106,7 +107,9 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   if (s.region === 'starved') {
     placed.push(make('boils', 'burada kaynar', span!.from + 5, level - line / 2 - 3, 'left', 'warn'));
     near(level + 2.5 * line, (y) => ['pompaya', 'buhar gelir'].map((text, i) => make(`dry-${i}`, text, (x.inlet + l.width) / 2, y + (i - 0.5) * line, 'center', 'muted', 500)));
-    return [...placed, zero(4, 'left')];
+    // Şerit inceyken (8 m'de 52 ve 53 °C) buhar basıncının adı da sıfır çizgisinin altındadır: sıfırın adı sağa geçer.
+    fit(...zeros);
+    return placed;
   }
   /** Yamacın `y` yüksekliğindeki yeri: sağındaki yazı çizgiye değmez. */
   const slope = (y: number): number => slopeX(l, (bottom - y) / chart.scale);
@@ -120,6 +123,6 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     );
   measured('npshr', 'NPSHr', s.texts.npshr, (top + bottom) / 2, 'left', 'npshr', (y) => slope(y) + 9);
   measured('npsha', 'NPSHa', s.texts.npsha, (top + level) / 2, 'right', 'text', () => x.inlet - 10);
-  fit(zero(4, 'left'), zero(l.width - 4, 'right'), zero(l.width - 4, 'right', '0'));
+  fit(...zeros);
   return placed;
 }

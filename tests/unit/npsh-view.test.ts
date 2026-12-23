@@ -18,7 +18,7 @@ const THEME: Theme = {
   staticPale: '#cfe1ff', dynamic: '#ff9d4d', elevation: '#5fd38d', loss: '#8e9bb5', mark: '#f472b6', warn: '#fbbf24', bad: '#ff7b7b',
 };
 /** Buhar tablosundan: sıcaklık [°C] ve buhar basıncı [Pa] */
-const PV = new Map([[10, 1228.2], [20, 2339.2], [30, 4246.7], [45, 9595], [60, 19945.8], [64, 23942], [70, 31200.6], [75, 38595], [80, 47414.7], [82, 51387], [85, 57867], [90, 70182.4], [95, 84608.9]]);
+const PV = new Map([[10, 1228.2], [20, 2339.2], [30, 4246.7], [45, 9595], [52, 13631], [53, 14312], [60, 19945.8], [64, 23942], [70, 31200.6], [75, 38595], [80, 47414.7], [82, 51387], [85, 57867], [90, 70182.4], [95, 84608.9]]);
 const TEMPS = [...PV.keys()];
 const HEIGHTS = Array.from({ length: 25 }, (_, i) => -4 + i / 2);
 /** Elle: metre su. Hava 101 325 Pa, boruda 1 m kayıp, pompa 3 m ister. */
@@ -218,8 +218,10 @@ describe('emme hattının çizimi', () => {
     };
     for (const width of WIDTHS) {
       const l = layoutFor(width);
-      // En dar ve en geniş sahnede bütün yükseklikler; aradaki genişliklerde uçlar ve bölge sınırlarının dolayı.
-      for (const t of [10, 20, 45, 64, 75, 82, 85, 95]) for (const z of width === 262 || width === 842 ? HEIGHTS : [-4, -0.5, 1.5, 4, 6.5, 8]) {
+      // En dar ve en geniş sahnede bütün yükseklikler; aradaki genişliklerde uçlar ve bölge sınırlarının dolayı. 52 ve
+      // 53 °C yalnızca 8 m'de: su boruda kaynarken buhar basıncı şeridi en incedir, iki düzeyin adı da onun altına iner.
+      const heights = (t: number) => (t === 52 || t === 53 ? [8] : width === 262 || width === 842 ? HEIGHTS : [-4, -0.5, 1.5, 4, 6.5, 8]);
+      for (const t of [10, 20, 45, 52, 53, 64, 75, 82, 85, 95]) for (const z of heights(t)) {
         for (const locked of t === 20 ? [false, true] : [false]) {
           const { scene } = stateOf(t, z, locked);
           const { region } = hand(t, z);
@@ -230,7 +232,7 @@ describe('emme hattının çizimi', () => {
           for (const [name, measure] of measures) {
             const labels = placeLabels(l, scene, measure);
             const where = `${width} ${name} ${t} ${z}${locked ? ' kilitli' : ''}`;
-            const needed = locked ? ['temperature', 'z', 'air'] : ['temperature', 'z', 'air', 'verdict-0', 'verdict-1', 'vapor', ...(region === 'starved' ? ['boils'] : ['npsha', 'npshr']), ...(region === 'cavitating' ? ['burst'] : [])];
+            const needed = locked ? ['temperature', 'z', 'air'] : ['temperature', 'z', 'air', 'verdict-0', 'verdict-1', 'vapor', ...(region === 'starved' ? ['boils', 'zero'] : ['npsha', 'npshr']), ...(region === 'cavitating' ? ['burst'] : [])];
             for (const id of needed) if (!labels.some((label) => label.id === id)) failures.add(`${where}: ${id} yok`);
             labels.forEach((label, i) => {
               const { box } = label;
