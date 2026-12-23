@@ -28,7 +28,7 @@ export const PLANETARY: ConceptFixture = {
       await quiz.getByRole('button', { name: '−4,00', exact: true }).click();
       await quiz.getByRole('button', { name: /^300\sd\/dk$/ }).click();
     },
-    wrong: ['İkisinde eşit', /^5,00$/, /^180\sd\/dk$/],
+    wrong: ['İkisinde eşit', /^5,00$/, /^225\sd\/dk$/],
   },
   flashcards: 3,
   fadedFields: 2,

@@ -307,11 +307,19 @@ describe('Planet Dişli Sistemleri', () => {
     expect(held.right).toBe(`−${comma(teethRatio, 2)}`);
     expect(held.why).toBe(`Çember tutuluyken 1 + zç/zg = 5, yani zç/zg = ${teethRatio}. Kol tutulunca i = −zç/zg = −${teethRatio}: çember ters yöne, dört kat yavaş döner.`);
 
-    expect(more.ask).toBe('Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten iki tane daha takılınca kol kaç d/dk döner?');
+    expect(more.ask).toBe('Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten bir tane daha takılınca kol kaç d/dk döner?');
+    // Kutu kurulabilir: 24, 36 ve 96 diş sorunun oranını verir; üç planet de dört planet de eşit aralıkla oturur. Komşu
+    // planetlerin merkezleri arasındaki uzaklık, diş uçlarının çapından büyüktür (ikisi de modül cinsinden).
+    const box = { sun: 24, planet: 36, ring: 96 };
+    expect([1 + box.ring / box.sun, box.sun + 2 * box.planet]).toEqual([1500 / 300, box.ring]);
+    for (const count of [3, 3 + 1]) {
+      expect((box.sun + box.ring) % count, `${count} planet`).toBe(0);
+      expect((box.sun + box.planet) * Math.sin(Math.PI / count), `${count} planet`).toBeGreaterThan(box.planet + 2);
+    }
     // Çeldiriciler: hızı planet sayısıyla ters ya da doğru orantılı sanan.
-    expect(more.labels).toEqual([`${(300 * 3) / 5} d/dk`, `${(300 * 5) / 3} d/dk`, '300 d/dk']);
+    expect(more.labels).toEqual([`${(300 * 3) / 4} d/dk`, `${(300 * 4) / 3} d/dk`, '300 d/dk']);
     expect(more.right).toBe('300 d/dk');
-    expect(more.why).toBe('Oranı güneş ile çemberin dişleri verir, onlar değişmedi. Yeni planetler yalnızca yükü paylaşır.');
+    expect(more.why).toBe('Oranı güneş ile çemberin dişleri verir, onlar değişmedi. Yeni planet yalnızca yükü paylaşır.');
 
     const core = [...body, ...concept.cards.sticky.map((entry) => entry.text)].map(squash);
     for (const item of quiz) {

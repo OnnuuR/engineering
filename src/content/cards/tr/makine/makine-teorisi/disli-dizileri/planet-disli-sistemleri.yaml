@@ -47,12 +47,12 @@ quiz:
     type: choice
     prompt: >-
       Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten
-      iki tane daha takılınca kol kaç d/dk döner?
+      bir tane daha takılınca kol kaç d/dk döner?
     options:
-      - { id: a, label: "180 d/dk" }
-      - { id: b, label: "500 d/dk" }
+      - { id: a, label: "225 d/dk" }
+      - { id: b, label: "400 d/dk" }
       - { id: c, label: "300 d/dk" }
     correct: c
     misconception: more-planets-change-ratio
-    explanation: "Oranı güneş ile çemberin dişleri verir, onlar değişmedi. Yeni planetler yalnızca yükü paylaşır."
+    explanation: "Oranı güneş ile çemberin dişleri verir, onlar değişmedi. Yeni planet yalnızca yükü paylaşır."
 selfExplainPrompt: Aynı dişliler neden üç ayrı çevrim oranı verir? Kendi kelimelerinle yaz.
