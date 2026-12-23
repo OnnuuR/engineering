@@ -64,7 +64,8 @@ const ISARET = 'data-onizleme-surumu';
 const ARAMA =
   'Türkçe, etkileşimli bir mühendislik ders sitesinin önizlemesi. Her kavram sayfasında önce bir tahmin yapılır, ' +
   'sonra kaydırıcılarla canlı bir simülasyon oynatılır, kısa bir quiz çözülür ve kartlar aralıklı tekrar kuyruğuna eklenir. ' +
-  'Konular akışkanlar mekaniğinden: hidrostatik basınç, süreklilik, Bernoulli, venturi, pitot tüpü, sifon ve kanat taşıması. ' +
+  'Konular makine mühendisliğinin on iki dersinden: statik, termodinamik, malzeme, dinamik, mukavemet, akışkanlar, makine teorisi, ' +
+  'makine elemanları, ısı transferi, kontrol, titreşim ve imal usulleri. ' +
   'Koyu lacivert zeminde mavi ve turuncu çizimler, formüller ve kartlar vardır; ana sayfada sürüm ve son güncellemeler yazar.';
 if (ARAMA.length >= 600) dur('arama metni 600 karakterden kısa olmalı');
 
