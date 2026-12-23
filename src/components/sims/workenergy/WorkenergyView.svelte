@@ -9,7 +9,7 @@
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { computeLayout, type Layout } from './geometry';
   import { drawScene } from './renderer';
-  import { LEGEND, forceLine, readoutHeads, readoutRows, stageLabel, summaryText } from './text';
+  import { LEGEND, SAME_POINT, forceLine, readoutHeads, readoutRows, stageLabel, summaryText } from './text';
   import '../shared/sim-view.css';
 
   /**
@@ -88,6 +88,7 @@
       {#each LEGEND as item (item.text)}
         <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
       {/each}
+      <li>{SAME_POINT}</li>
     </ul>
   </div>
 

@@ -6,7 +6,7 @@
 
 **Karar.** Fizik `src/lib/physics/workenergy.ts`, tanım `src/lib/sim/workenergy.sim.ts`, görünüm `src/components/sims/workenergy/`. Üç kontrol de birincildir: fren çizgisinden sonraki yol x (0-80 m, adım 0,1), alttaki arabanın geliş sürati v₁ (30-90 km/h, adım 1), sürtünme katsayısı μ (0,40-0,90, adım 0,05). Üstteki araba hep 50 km/h ile gelir. "Gelişmiş" bölümü yoktur.
 
-**Zaman kontrol değildir.** x iki araba için ortaktır: karşılaştırma aynı anda değil aynı noktada yapılır. Kapının yaygın yanlışı (70 − 50 = 20 km/h) aynı an için doğrudur; 50 ile gelen durduğu anda öbürü 20 km/h ile gider, ama engeli 9,8 m geçmiştir. Duran arabanın yeri x değil kendi durma yoludur; tuvalin ekran okuyucu metni de onu söyler. Sahne kendiliğinden oynamaz, duraklatma düğmesi yoktur.
+**Zaman kontrol değildir.** x iki araba için ortaktır: karşılaştırma aynı anda değil aynı noktada yapılır. Kapının yaygın yanlışı (70 − 50 = 20 km/h) aynı an için doğrudur; 50 ile gelen durduğu anda öbürü 20 km/h ile gider, ama engeli 9,8 m geçmiştir. Gösteri iki arabayı yan yana yürüttüğü için sahne bir yarış gibi okunabilir; lejantın son satırı bunu önler ("aynı anda değil, aynı noktada"). Duran arabanın yeri x değil kendi durma yoludur; tuvalin ekran okuyucu metni de onu söyler. Sahne kendiliğinden oynamaz, duraklatma düğmesi yoktur.
 
 **Engel.** Üstteki arabanın durduğu yerdedir ve μ ile birlikte yer değiştirir. Alttaki arabanın oradaki sürati √(v₁² − 50²) olduğu için μ onu değiştirmez; birim testi bütün aralıkta aynı değeri ister. Çizimde engel yalnızca yeri gösterir, alttaki araba ona çarpmadan sürer (sayfanın varsayımlarında yazar).
 

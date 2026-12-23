@@ -74,6 +74,8 @@ export const LEGEND = [
   { swatch: 'speed', text: tieUnits('Sürat: ok; her çentikte 10 km/h düşer') },
   { swatch: 'obstacle', text: 'Engel: üstteki arabanın durduğu yer' },
 ] as const;
+/** Lejantın renksiz son satırı: sahne bir yarış değildir, yol (x) iki araba için ortaktır. */
+export const SAME_POINT = 'İki araba aynı anda değil, aynı noktada çizilir; duran araba yerinde kalır';
 
 const going = (q: SimQuantities, car: 'Upper' | 'Lower'): string => (q[`stopped${car}`] ? 'durdu' : `${say(q, `speed${car}`)} ile gidiyor`);
 /** Duran araba kendi durma yolundadır; ortak yol (x) yalnızca giden arabanın yeridir. */

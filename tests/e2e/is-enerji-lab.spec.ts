@@ -145,7 +145,7 @@ test('kilitli kapıda enerji ve değer yok; kapıdan sonra gösteri sonu durağa
   expect(['0 kJ', '111 kJ'].map(colorOf)).toEqual([orange, orange]);
   expect(colorOf('engel')).toBe(red);
   const key = await page
-    .locator('.legend[data-sim-key] li')
+    .locator('.legend[data-sim-key] li:has(.swatch)')
     .evaluateAll((items) => items.map((item) => [item.textContent ?? '', getComputedStyle(item.querySelector('.swatch')!).backgroundColor] as const));
   expect(key.map(([text, color]) => [squash(text), color])).toEqual(LEGEND.map(({ text }, i) => [squash(text), `rgb(${rgb([orange, grey, white, red][i]!).join(', ')})`]));
 

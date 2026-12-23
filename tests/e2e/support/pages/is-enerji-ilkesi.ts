@@ -61,6 +61,7 @@ export const WORKENERGY: ConceptFixture = {
     /^Frenin aldığı enerji$/,
     /^Sürat: ok; her çentikte 10\skm\/h düşer$/,
     /^Engel: üstteki arabanın durduğu yer$/,
+    /^İki araba aynı anda değil, aynı noktada çizilir; duran araba yerinde kalır$/,
   ],
   tableEnd: 'Engeldeki sürat',
   unmodeled: [
