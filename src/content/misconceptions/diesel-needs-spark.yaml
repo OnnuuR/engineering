@@ -1,0 +1,11 @@
+title: Dizelde yakıtı buji ateşler
+claim: >-
+  Motorda yanmayı bir kıvılcım başlatır; dizel motorda da bu işi buji yapar.
+whyWrong: >-
+  Dizel motor yakıtı değil, yalnızca havayı sıkıştırır. Sıkıştırma oranı 18 iken ideal modelde hava 680 °C'ye ısınır;
+  sonradan giren yakıt bu sıcaklıkta kendiliğinden tutuşur.
+correct: >-
+  Kıvılcım benzinli motorun işidir. Dizelde ateşleme bujisi yoktur; tutuşmayı sıkışan havanın sıcaklığı sağlar.
+# HAKEM: kaynak yazarken açılıp okunmadı; motor ya da termodinamik ders kitabı eklenecekse bölümü hakem doğrulasın.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

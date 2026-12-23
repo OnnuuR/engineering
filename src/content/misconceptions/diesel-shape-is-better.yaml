@@ -1,0 +1,11 @@
+title: Diesel çevrimi doğası gereği daha verimlidir
+claim: >-
+  Dizel araçlar daha az yakıt yakıyor; demek ki ısıyı sabit basınçta almak, sabit hacimde almaktan iyidir.
+whyWrong: >-
+  Dizel ile benzinli motor karşılaştırılırken iki şey birden değişir: ısının alınış biçimi ve sıkıştırma oranı. Dizel
+  motorlar havayı çok daha fazla sıkıştırır; az yakmalarını biçime bağlamak bu ikinci farkı gözden kaçırır.
+correct: >-
+  Dizel motorun üstünlüğü yüksek sıkıştırma oranından gelir. Biçimin etkisini görmek için oranı ve ısıyı eşit tutmak
+  gerekir.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

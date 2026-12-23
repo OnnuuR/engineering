@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Otto ısıyı sabit hacimde alır: dik bir duvar. Diesel sabit basınçta alır: düz bir çatı. Öbür üç adım aynı türdendir."
+  - id: s2
+    kind: scaling
+    text: "İdeal Otto'nun verimi 1 − 1/r^0,4 kadardır: r = 8'de %56,5, r = 12'de %63,0. Alınan ısı bu hesaba girmez."
+  # Kapının ardından okunsun diye burada: gövde dizelin üstünlüğünden söz etmez.
+  - id: s3
+    kind: limit
+    text: "Dizel motorun üstünlüğü çatının biçiminden değil, yüksek sıkıştırma oranından gelir; benzinli motoru vuruntu durdurur."
+flashcards:
+  - id: f1
+    front: Otto ve Diesel çevrimlerinin tek farkı nedir?
+    back: "Isının alındığı adım. Otto'da hacim sabittir (dik duvar), Diesel'de basınç sabittir (düz çatı)."
+  - id: f2
+    front: Sıkıştırma oranı nedir?
+    back: "En büyük hacmin en küçük hacme bölümü. r = 10 ise hava, hacminin onda birine sıkışır."
+  - id: f3
+    front: İdeal Otto çevriminde alınan ısı iki katına çıkarsa net iş ve verim ne olur?
+    back: "Net iş de iki katına çıkar, verim değişmez. Verim 1 − 1/r^(γ−1) kadardır; ısı bu formülde yoktur."
+  - id: f4
+    front: Benzinli motorun sıkıştırma oranını ne sınırlar? Dizel motor neden bu sınıra takılmaz?
+    back: "Vuruntu: sıkışan yakıt-hava karışımı kıvılcımı beklemeden tutuşur. Dizel motor yalnızca havayı sıkıştırır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Sürücü gaza basıyor: her çevrimde yanan yakıt 1,5 katına çıkıyor. İdeal Otto çevrimine göre 1 litre
+      yakıttan alınan iş ne olur?
+    options:
+      - { id: a, label: "Daha çok olur" }
+      - { id: b, label: "Aynı kalır" }
+      - { id: c, label: "Daha az olur" }
+    correct: b
+    misconception: more-fuel-more-efficiency
+    explanation: "İş 1,5 katına çıkar, ama yakıt da öyle. Litre başına iş verimle orantılıdır; ideal Otto'da ısının miktarı onu değiştirmez."
+  - id: q2
+    type: choice
+    prompt: >-
+      Aynı noktadan başlayan iki ideal Diesel çevriminden A'nın çatısı yüksekte ve kısa, B'ninki alçakta ve uzun.
+      Hangisinin verimi yüksektir?
+    options:
+      - { id: a, label: "A'nınki" }
+      - { id: b, label: "B'ninki" }
+      - { id: c, label: "Eşittir" }
+    correct: a
+    misconception: diesel-shape-is-better
+    explanation: "Çatı ne kadar yüksekteyse hava o kadar çok sıkışmıştır. Verimi çevrimin adı değil, sıkıştırma oranı ve çatının uzunluğu belirler."
+  - id: q3
+    type: choice
+    prompt: >-
+      Dizel motorda yanmanın başlayacağı anı hangisi belirler?
+    options:
+      - { id: a, label: "Bujinin kıvılcım verdiği an" }
+      - { id: b, label: "Emme supabının kapandığı an" }
+      - { id: c, label: "Yakıtın püskürtüldüğü an" }
+    correct: c
+    misconception: diesel-needs-spark
+    explanation: "Dizelde ateşleme bujisi yoktur. Sıkışan hava yakıtı tutuşturacak kadar sıcaktır (r = 18'de 680 °C); yanma, yakıt girince başlar."
+selfExplainPrompt: Dizel motor neden daha yüksek bir sıkıştırma oranıyla çalışabilir? Neyi sıkıştırdığından başlayarak kendi kelimelerinle yaz.

@@ -1,0 +1,229 @@
+---
+canonical_id: me.thermodynamics.power-cycles.otto-diesel-cycles
+short_id: Od8rV3kn
+title: "Otto ve Diesel Çevrimleri"
+seo_title: "Otto ve Diesel Çevrimleri: P-v Diyagramı ve Sıkıştırma Oranı"
+description: >-
+  Otto ısıyı dik bir duvar gibi alır, Diesel düz bir çatı gibi. Etkileşimli P-v diyagramında sıkıştırma oranının
+  verime etkisini gör; çözümlü örnek ve quiz.
+hook: >-
+  Benzinli motorda yakıtı kıvılcım tutuşturur, dizel motorda ise sıkışmış sıcak hava. Isıyı farklı biçimde almak verimi
+  değiştirir mi?
+topic: makine/termodinamik/guc-cevrimleri
+listing:
+  after: me.thermodynamics.power-cycles.rankine-cycle
+  title_en: Otto and Diesel Cycles
+tier: A
+level: 2
+requires:
+  - me.thermodynamics.second-law.carnot-cycle
+
+predict:
+  prompt: >-
+    İdeal Otto ile ideal Diesel çevriminin ikisinde de sıkıştırma oranı 10, alınan ısı 800 kJ/kg. Hangisinin verimi
+    yüksektir?
+  options:
+    - id: diesel
+      label: "Diesel"
+      misconception: diesel-shape-is-better
+      feedback: >-
+        Dizel motorun ünü yüksek sıkıştırma oranından gelir; burada oranlar eşit. Aynı ısıdan Otto 482 kJ/kg, Diesel
+        424 kJ/kg iş çıkarır: %60,2 ve %53,1.
+    - id: otto
+      label: "Otto"
+      correct: true
+      feedback: >-
+        Aynı ısıdan Otto 482 kJ/kg, Diesel 424 kJ/kg iş çıkarır: %60,2 ve %53,1. Diesel ısıyı hacim büyürken alır; son
+        gelen ısı daha az genişler.
+    - id: esit
+      label: "İkisi eşit"
+      feedback: >-
+        Diesel ısıyı hacim büyürken alır; son gelen ısı daha az genişler. Otto 482 kJ/kg, Diesel 424 kJ/kg iş çıkarır:
+        %60,2 ve %53,1.
+
+# HAKEM: tipik sıkıştırma oranları (benzinli 8-12, dizel 14-22) bir motor kaynağıyla doğrulanmalı.
+sim:
+  component: ottodiesel
+  defaults: { ro: 10, rd: 16, q: 800 }
+  primary: [ro, rd, q]
+  secondary: []
+  # Gösteri Diesel'i Otto'nun oranına indirir: çatı ortak eğriden aşağı kayar, verim çubuğu Otto'nunkinin gerisine düşer.
+  demo: { param: rd, to: 10, durationMs: 3500 }
+  presets:
+    # Üçü de tipik oranları (10 ve 18) kurar, yalnızca ısıları ayrıdır. Hiçbiri görev tamamlamaz: Otto'nun oranı 10'dur.
+    - id: orta-isi
+      label: Tipik oranlar, orta ısı
+      description: "Otto 10, Diesel 18; ısı 800 kJ/kg: verimler %60,2 ve %63,9."
+      values: { ro: 10, rd: 18, q: 800 }
+    - id: az-isi
+      label: Tipik oranlar, az ısı
+      description: "Otto 10, Diesel 18; ısı 400 kJ/kg: verimler %60,2 ve %66,1."
+      values: { ro: 10, rd: 18, q: 400 }
+    - id: cok-isi
+      label: Tipik oranlar, çok ısı
+      description: "Otto 10, Diesel 18; ısı 1200 kJ/kg: verimler %60,2 ve %62,0."
+      values: { ro: 10, rd: 18, q: 1200 }
+  challenges:
+    - id: az-sikisma
+      goal: "Otto'nun sıkıştırma oranı en çok 8 iken net işini en az 500 kJ/kg yap."
+      short: "Otto r ≤ 8, wnet ≥ 500 kJ/kg"
+      hint: "Oran düşünce Otto'nun verimi de işi de azalır. Hangisini ısıyla geri alabilirsin?"
+      # Tablo tam kJ/kg yazar: eşik, "500" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: ro, op: lte, value: 8 }
+        - { quantity: wO, op: gte, value: 499.5 }
+      success: >-
+        İş geri geldi, verim gelmedi: ideal Otto'nun verimini yalnızca sıkıştırma oranı belirler.
+      unlocks: benzinli
+    - id: one-gec
+      goal: "Otto'yu en yüksek oranına, 12'ye çıkar; Diesel'in verimi yine de onunkini geçsin."
+      short: "Otto r = 12, Diesel önde"
+      hint: "Otto burada durur: benzinli motorda daha yükseği vuruntu yapar. Dizel motor yalnızca havayı sıkıştırır, onun oranı yükselebilir."
+      # "ahead" tablonun yazdığı iki verimi karşılaştırır: ikisi de "%63,0" ise Diesel önde sayılmaz.
+      conditions:
+        - { quantity: ro, op: gte, value: 12 }
+        - { quantity: ahead, op: is, value: true }
+      success: >-
+        Diesel öne geçti, çünkü havayı daha çok sıkıştırıyor. Üstünlüğü veren çatı değil, orandır.
+      unlocks: dizel
+
+# HAKEM: γ yerine k yazan kitaplar yaygındır; "kesme oranı" yerine "ön genişleme oranı" da kullanılır. Dersin kitabıyla
+# karşılaştırılmalı. γ, Carnot sayfasıyla aynı simgedir ve rk'nin alt simgesiyle karışmaz.
+formulas:
+  - id: otto
+    label: Otto verimi
+    latex: "\\eta_{\\text{Otto}} = \\frac{w_{\\text{net}}}{q_g} = 1 - \\frac{1}{r^{\\gamma-1}}"
+    note: "İdeal çevrim içindir. r sıkıştırma oranı, γ ısı sığaları oranıdır: soğuk havada 1,4 (bazı kitaplarda k). wnet net iş, qg alınan ısıdır."
+  - id: diesel
+    label: Diesel verimi
+    latex: "\\eta_{\\text{Diesel}} = 1 - \\frac{1}{r^{\\gamma-1}} \\cdot \\frac{r_k^{\\gamma}-1}{\\gamma\\,(r_k-1)}"
+    note: "rk kesme oranıdır: çatının sonundaki hacmin başındakine oranı. Oran r aynıyken alınan ısı arttıkça rk büyür, verim düşer."
+    depth: true
+
+assumptions:
+  - "Soğuk hava standardı: gaz havadır, ideal gazdır, özgül ısıları sabittir (cv = 0,718, cp = 1,005 kJ/kg·K)"
+  - "Yanmanın yerini dışarıdan verilen ısı, egzozun yerini atılan ısı alır; silindirdeki hava hiç değişmez"
+  - "Sıkıştırma ve genişleme izentropiktir: adyabatik ve tersinir"
+  - "İki çevrim de 27 °C ve 100 kPa'da başlar; ısı ve iş 1 kg hava içindir"
+  - "Vuruntu modelde yoktur; Otto'nun oranı bu yüzden 12'de kesilir"
+  - "Basınç ekseni doğrusaldır: ısının atıldığı iniş birkaç pikseldir, görünsün diye kalın çizildi"
+
+derivation:
+  - title: Tersinir adyabatik sıkıştırma
+    latex: "T\\,v^{\\gamma-1} = \\text{sabit} \\;\\Rightarrow\\; \\frac{T_2}{T_1} = r^{\\gamma-1}"
+    text: "1 sıkıştırmanın başı, 2 sonu, 3 ısı almanın sonu, 4 genişlemenin sonudur. Sıcaklıklar kelvindir."
+  - title: Otto'nun ısıları
+    latex: "q_g = c_v (T_3 - T_2), \\qquad q_{\\text{ç}} = c_v (T_4 - T_1)"
+    latexNarrow: "\\begin{aligned} q_g &= c_v (T_3 - T_2) \\\\ q_{\\text{ç}} &= c_v (T_4 - T_1) \\end{aligned}"
+    text: "Hacim değişmezken iş yapılmaz; ısının hepsi havanın sıcaklığını değiştirir. cv sabit hacimdeki özgül ısıdır."
+  - title: Isı sadeleşir
+    latex: "\\frac{T_3}{T_4} = \\frac{T_2}{T_1} = r^{\\gamma-1} \\;\\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{T_2} = \\frac{1}{r^{\\gamma-1}}"
+    latexNarrow: "\\begin{gathered} \\frac{T_3}{T_4} = \\frac{T_2}{T_1} = r^{\\gamma-1} \\\\ \\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{T_2} = \\frac{1}{r^{\\gamma-1}} \\end{gathered}"
+    text: "Otto'da genişleme, sıkıştırmayla aynı hacim oranındadır. Atılan pay ısının miktarına bağlı değildir; verim, 1'den bu payın çıkarılmasıdır."
+  - title: Diesel'in çatısı
+    latex: "q_g = c_p (T_3 - T_2), \\qquad r_k = \\frac{v_3}{v_2} = \\frac{T_3}{T_2}"
+    latexNarrow: "\\begin{aligned} q_g &= c_p (T_3 - T_2) \\\\ r_k &= \\frac{v_3}{v_2} = \\frac{T_3}{T_2} \\end{aligned}"
+    text: "Basınç sabitken hacim mutlak sıcaklıkla orantılı büyür. cp = γ cv, sabit basınçtaki özgül ısıdır."
+  - title: Diesel'de atılan pay
+    latex: "\\frac{T_4}{T_1} = r_k^{\\gamma} \\;\\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{\\gamma\\,T_2} \\cdot \\frac{r_k^{\\gamma}-1}{r_k-1}"
+    latexNarrow: "\\begin{gathered} \\frac{T_4}{T_1} = r_k^{\\gamma} \\\\ \\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{\\gamma\\,T_2} \\cdot \\frac{r_k^{\\gamma}-1}{r_k-1} \\end{gathered}"
+    text: "Genişleme r değil, r/rk oranındadır; hava bu yüzden T1'e daha uzak bir sıcaklıkta kalır. T1/T2 yerine 1/r üssü γ − 1 yazılınca Diesel formülü çıkar."
+
+# HAKEM: vuruntunun etkisi, sıcaklıkla değişen özgül ısı ve karma çevrimin Türkçe adı (Sabathé, dual) kaynakla doğrulanmalı.
+breaks:
+  - condition: Karışım kıvılcımdan önce tutuşursa
+    why: >-
+      Vuruntudur: benzinli motorda oran çok yükselince karışım kendiliğinden yanar. Formül daha yüksek verim söyler,
+      motor ise zarar görebilir.
+  - condition: Hava çok ısınırsa
+    why: >-
+      Özgül ısı sıcaklıkla artar, γ küçülür. Sabit γ ile hesaplanan verim olması gerekenden yüksektir.
+  - condition: Isı ne tam sabit hacimde ne tam sabit basınçta alınıyorsa
+    why: >-
+      Hızlı dizel motorlarda yakıtın bir bölümü çabuk, kalanı püskürtme sürerken yanar. Karma çevrim iki biçimi art arda
+      koyar.
+  - condition: Motor gerçekse
+    why: >-
+      Isı silindir duvarına kaçar, piston sürtünür, gaz her çevrimde yenilenir. Ölçülen verim ideal değerin altındadır.
+
+# HAKEM: oktan sayısı, kızdırma bujisi ve dizel yanmasının biçimi bir motor kaynağıyla doğrulanmalı.
+applications:
+  - id: benzinli
+    title: Benzinli otomobil motoru
+    verdict: genuine
+    description: >-
+      Karışım, piston üst ölü noktanın yakınındayken kıvılcımla ve çabuk yanar; hacim o sırada az değişir. Otto çevrimi
+      bunun idealidir. Isı kaçağını, sürtünmeyi ve yanma süresini bilmez.
+  - id: dizel
+    title: Dizel kamyon motoru
+    verdict: genuine
+    preset: orta-isi
+    description: >-
+      Yalnızca hava sıkışır, yakıt sonra püskürtülür; sıkıştırma oranı bu yüzden yüksek tutulabilir. Yanma gerçekte tam
+      sabit basınçta değildir: Diesel çevrimi iyi bir ilk modeldir, daha fazlası değil.
+  - id: oktan
+    title: Yüksek oktanlı benzin
+    verdict: partial
+    description: >-
+      Oktan sayısı yakıtın enerjisini değil, vuruntuya direncini söyler. Daha yüksek sıkıştırma oranlı bir motora izin
+      verir. Oranı aynı kalan motorda bu modele göre verimi değiştirmez.
+  - id: kizdirma
+    title: Dizeldeki kızdırma bujisi
+    verdict: misattributed
+    description: >-
+      Adı bujidir, ama kıvılcım çıkarmaz. Soğuk motorda yanma odasını ısıtır; yakıtı yine sıkışan hava tutuşturur.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - diesel-needs-spark
+  - more-fuel-more-efficiency
+  - diesel-shape-is-better
+
+worked:
+  title: "Çözümlü örnek: sıkıştırma oranı 16 olan Diesel çevrimi"
+  intro: "İdeal Diesel çevrimi 300 K ve 100 kPa'da başlıyor, 1 kg hava 1000 kJ ısı alıyor. cv = 0,718 kJ/kg·K; cp = 1,005 kJ/kg·K; γ = 1,4."
+  steps:
+    - title: Sıkıştırmanın sonu
+      latex: "T_2 = T_1\\, r^{\\gamma-1}"
+      text: "300 K × 16^0,4 = 300 K × 3,031 = 909 K"
+    - title: Isı alma ve kesme oranı
+      latex: "T_3 = T_2 + \\frac{q_g}{c_p}, \\qquad r_k = \\frac{T_3}{T_2}"
+      text: "1000/1,005 = 995 olduğundan T3 = 909 + 995 = 1904 K; rk = 1904/909 = 2,095"
+    - title: Genişlemenin sonu
+      latex: "T_4 = T_1\\, r_k^{\\gamma}"
+      text: "300 K × 2,095^1,4 = 300 K × 2,816 = 845 K"
+    - title: Atılan ısı ve verim
+      latex: "\\eta = 1 - \\frac{c_v (T_4 - T_1)}{q_g}"
+      text: "qç = 0,718 × (845 − 300) = 391 kJ/kg; net iş 1000 − 391 = 609 kJ/kg. Verim 0,609, yani %60,9."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Yine 300 K ve 100 kPa'da başlayan ideal Diesel çevrimi, sıkıştırma oranı 14, alınan ısı 1200 kJ/kg. Kesme oranını
+      ve verimi bul.
+    given: { ro: 10, rd: 14, q: 1200 }
+    fields:
+      - id: rk
+        label: Kesme oranı rk
+        quantity: cutoff
+        hint: "Önce T2 = 300 × 14^0,4; sonra T3 = T2 + qg/cp. Aradığın T3/T2'dir."
+      - id: eta
+        label: Diesel verimi
+        unit: "%"
+        quantity: etaD
+        hint: "T4 = 300 × rk^1,4. Atılan ısı cv × (T4 − 300); kalanı iştir."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel termodinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+İki çevrim de havayı sıkıştırır, ısıtır, genişletir ve ısıyı atar; P-v diyagramında çevrimin içinde kalan alan **net iştir**. Tek fark ısıtmadadır. Benzinli motorun ideali olan **Otto** ısıyı sabit hacimde alır: piston dururken basınç fırlar, çizgi dik bir duvardır. Dizel motorun ideali olan **Diesel** sabit basınçta alır: ısınan hava pistonu iter, çizgi düz bir çatıdır.
+
+**Sıkıştırma oranı** (r), silindirdeki en büyük hacmin en küçük hacme bölümüdür. Diyagramın altındaki cetvel en büyük hacmi r eşit dilime böler: piston **alt ölü noktadan** **üst ölü noktaya** çıkınca hava ilk dilime sıkışır. Sıkışan hava ısınır: Diesel'de şu an <Canli id="t2D" />.
+
+Alınan ısı aynıyken r büyüdükçe iki çevrimin de verimi artar. İdeal Otto'da verimi yalnızca r belirler: daha çok ısı duvarı yükseltir, işi artırır, verimi değiştirmez. İdeal Diesel'de r aynıyken ısı arttıkça çatı uzar; sonunda gelen ısı daha az genişler, verim düşer.
+
+Benzinli motorda r istendiği kadar artırılamaz: yakıt havayla birlikte sıkışır, karışım fazla ısınırsa kıvılcımı beklemeden tutuşur. Buna **vuruntu** denir. Dizel motor yalnızca havayı sıkıştırır, yakıtı en sonda püskürtür; ideal modelde r = 18 iken 680 °C'ye ısınan hava yakıtı tutuşturur. Gerçek motorların verimi daha düşüktür.
