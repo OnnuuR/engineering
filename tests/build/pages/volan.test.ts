@@ -133,7 +133,7 @@ describe('Volan', () => {
       ['Çizimdeki depo bu enerjinin ölçekli resmidir: tabanı I, derinliği hızın karesi, suyu enerjidir.', energy],
       ['Aynı iş hep aynı kovayı alır.', sameBucket],
       ['Geniş depoda seviye az iner.', wide],
-      ['Derin depoda seviye aynı kadar iner, hız yine az düşer: yukarıda hız çentikleri seyrektir.', deep],
+      ['Derin depoda seviye sığdaki kadar iner, hız daha az düşer: yukarıda hız çentikleri seyrektir.', deep],
       ['Hızın ne kadar oynadığını hız dalgalanması (δ, şu an {fluctuation}) ölçer: en yüksek ve en düşük hızın farkı bölü ikisinin ortalaması.', (s) => definition(s) && live('fluctuation', (state) => `%${comma(hand(state).delta, 1)}`)(s)],
       ['Öbür adı düzgünsüzlük derecesidir.', sabit],
       ['Aynı vuruşta onu küçültmek için atalet momentini ya da hızı büyütürsün; hızı iki katına çıkarmak, atalet momentini dört katına çıkarmaya denktir.', square],
