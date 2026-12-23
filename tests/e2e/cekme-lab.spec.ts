@@ -132,4 +132,9 @@ test('kilitli kapıda iniş yolu, kalıcı pay ve değer yok; açılınca göste
   const still = await digest();
   await page.waitForTimeout(400);
   expect(await digest()).toBe(still);
+
+  // Kapının sorduğu yeniden çekme denenebilir: yolu ekranda yazar, izlenince aynı çubuk bırakıldığı gerilmede akar.
+  await expect(page.locator('.controls').getByText('Aynı çubuğu yeniden çekmek için yükün bırakılan payını azalt.')).toBeVisible();
+  await release(page).fill('0');
+  await expect.poll(async () => (await tableOf(page)).filter((_, i) => [0, 1, 4, 6].includes(i))).toEqual(['akıyor', '337 MPa', '%1,02', '337 MPa']);
 });

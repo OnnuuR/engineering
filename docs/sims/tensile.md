@@ -26,7 +26,8 @@ Var olan simülasyonların hiçbirinde akan bir malzeme, yük bırakılınca kal
 - **Çekme**: çubuğun yük altında vardığı en büyük uzama. Akma yakınında 0-2 (adım 0,02), bütün eğride 0-26 (adım 0,5). Yakındaki adım, üç malzemenin akma uzamasını da kaydırıcının üstüne düşürür.
 - **Yükün bırakılan payı**: 0-100, adım 1. Geri alınması yeniden çekmedir: nokta aynı doğrudan çıkar.
 - **Bakış** değişince deney %1,5 uzamadan, yük üstündeyken baştan başlar; bu değer iki ölçeğin de adımındadır.
-- Durum yalnızca bu iki sayıdan çıkar, geçmiş tutulmaz. Çekmeyi azaltmak bu yüzden "geri dönmek" değil, daha az çekilmiş yeni bir çubuktur; bakışın altındaki ipucu bunu söyler.
+- Durum yalnızca bu iki sayıdan çıkar, geçmiş tutulmaz. Çekmeyi azaltmak bu yüzden "geri dönmek" değil, daha az çekilmiş yeni bir çubuktur. Yük bırakılmışken çekmeyi artırmak, çubuğu o uzamaya çekip yeniden bırakmaktır: nokta eksende kayar, eğriye çıkmaz.
+- Yeniden çekmenin yolunu ve yeni çubuğun ne zaman başladığını bakışın altındaki ipucu söyler. Payın kendi `hint` alanına yazılamaz: ortak kontroller (`ParamControls.svelte`) kaydırıcının altında ipucu göstermez.
 
 ## Çizim ve renkler
 

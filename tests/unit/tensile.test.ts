@@ -151,6 +151,20 @@ describe('tensile tanımı', () => {
     for (const view of ['near', 'whole'] as const) expect(range(PULL_RANGES[view])).toContain(1.5);
   });
 
+  it('yeniden çekmenin yolu görünen bir ipucunda yazar ve modele uyar: aynı çubuk, bıraktığı gerilmeye çıkar', () => {
+    const climb = [100, 60, 20, 0].map((release) => solve({ release }));
+    expect(climb.map(({ stress }) => Math.round(stress!))).toEqual([0, 135, 270, 337]);
+    expect(climb.map(({ permanent }) => permanent!.toFixed(2))).toEqual(['1.02', '1.02', '1.02', '1.02']);
+    // Kalıcı uzama küçülmez: daha az çekilmiş çubuk başka bir çubuktur.
+    expect(solve({ pull: 1 }).permanent).toBeLessThan(climb[0]!.permanent!);
+    const way = climb[1]!.stress! > climb[0]!.stress! ? 'azalt' : 'artır';
+    expect(tensileSim.params.find(({ id }) => id === 'view')?.hint).toBe(
+      `Aynı çubuğu yeniden çekmek için yükün bırakılan payını ${way}. Bakışı değiştirmek ya da çekmeyi azaltmak, yeni bir çubukla başlamaktır.`,
+    );
+    // Kaydırıcının altında ipucu gösterilmez (`ParamControls`): oraya yazılan metin ekrana çıkmazdı.
+    for (const param of tensileSim.params) if (param.kind === 'number') expect(param.hint, param.id).toBeUndefined();
+  });
+
   it('normalize aralığa ve adıma oturtur, bozuk değeri onarır; anlamsız girdi çözülmez', () => {
     const broken = { view: 'yok', pull: 9, release: -4, material: 7 } as unknown as SimParams;
     expect(tensileSim.normalize(broken)).toEqual({ view: 'near', pull: 2, release: 0, material: 'aluminium' });

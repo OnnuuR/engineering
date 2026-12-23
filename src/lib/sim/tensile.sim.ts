@@ -62,7 +62,8 @@ export const tensileSim: SimDefinition = {
         { value: 'near', label: 'Akma yakını' },
         { value: 'whole', label: 'Bütün eğri' },
       ],
-      hint: 'Bakışı değiştirmek ya da çekmeyi azaltmak, yeni bir çubukla başlamaktır.',
+      // Kaydırıcının altında ipucu gösterilmez (`ParamControls`): yeniden çekmenin yolu da burada, ikisinin altında yazar.
+      hint: 'Aynı çubuğu yeniden çekmek için yükün bırakılan payını azalt. Bakışı değiştirmek ya da çekmeyi azaltmak, yeni bir çubukla başlamaktır.',
     },
     {
       id: 'material',
