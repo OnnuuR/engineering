@@ -1,0 +1,228 @@
+---
+canonical_id: me.materials.dislocations.strain-hardening
+short_id: Ds7Pk3Ng
+title: Dislokasyon ve Pekleşme
+seo_title: "Dislokasyon ve Pekleşme: Soğuk Şekil Verme Metali Neden Sertleştirir"
+description: >-
+  Dislokasyon nedir, pekleşme neden olur? Ormana takılan ipi izle, ağaçları seyrelt, gerilmeyi artır ve akma
+  dayanımını oku. Çözümlü örnek ve quiz.
+hook: >-
+  Bir bakır teli büküp düzeltmeye çalış: büktüğün yer tam düzelmez, hemen yanı kıvrılır. O bir parmaklık yere ne oldu?
+topic: makine/malzeme-bilimi/dislokasyonlar
+tier: A
+level: 2
+requires:
+  - me.materials.crystal-structure.bcc-fcc-hcp
+  - me.mechanics-of-materials.stress-and-strain.stress-strain-curve
+
+# HAKEM: kızarana kadar (yaklaşık 600 °C) birkaç dakika ısıtılan soğuk işlenmiş saf bakırın bütünüyle yeniden kristalleştiği ve
+# suda soğutmanın sonucu değiştirmediği bir malzeme bilimi ya da bakır işleme kaynağıyla doğrulanmalı.
+predict:
+  prompt: >-
+    Saf bakır bir çubuk soğukken dövüle dövüle sertleşti; artık elle bükülmüyor. Çubuğu kızarana kadar ısıtıp birkaç
+    dakika öyle tutuyor, sonra hemen soğuk suya daldırıyorsun. Soğuyan çubuk nasıl olur?
+  options:
+    - id: sert
+      label: Daha da sertleşir, bükülmez
+      misconception: quenching-hardens-every-metal
+      feedback: >-
+        Su çeliği, kristal yapısı değişirken karbonu içinde hapsettiği için sertleştirir; saf bakırda böyle bir değişim
+        yoktur. Isıtma dislokasyonları azalttı: akma dayanımı 367 MPa'dan 36 MPa'ya indi.
+    - id: yumusak
+      label: Yumuşar, elle bükülür
+      correct: true
+      feedback: >-
+        Kızgın bakırda dislokasyonu az yeni taneler büyüdü: 1 mm³'te 1000 km yerine 1 km. Akma dayanımı 367 MPa'dan
+        36 MPa'ya indi. Saf bakırda soğutmanın hızı bunu değiştirmez.
+    - id: ayni
+      label: Sertliği değişmez, bükülmez
+      feedback: >-
+        Su, ısıtmanın yaptığını geri alamaz. Kızgın bakırda dislokasyonu az yeni taneler büyüdü: akma dayanımı
+        367 MPa'dan 36 MPa'ya indi.
+
+sim:
+  component: dislocation
+  # Soğuk işlenmiş bakır: ip 150 MPa'da takılıdır.
+  defaults: { density: 1000, stress: 150 }
+  primary: [density, stress]
+  secondary: []
+  # Gösteri ormanı seyreltir: ip 133,7 km/mm³'ün altında kurtulur.
+  demo: { param: density, to: 1, durationMs: 4000 }
+  presets:
+    # Hepsi iki kontrolü de verir: atlanan kontrol, öğrencinin değerinde bir görevi kendiliğinden tamamlayabilirdi.
+    - id: yumusak
+      label: "Yumuşak bakır, ip geçer"
+      description: "1 mm³'te 1 km dislokasyon: akma dayanımı 35,8 MPa, uygulanan gerilme 100 MPa."
+      values: { density: 1, stress: 100 }
+    - id: yari-sert
+      label: "Yarı sert bakır, ip durur"
+      description: "1 mm³'te 100 km dislokasyon: akma dayanımı 133,1 MPa, uygulanan gerilme yine 100 MPa."
+      values: { density: 100, stress: 100 }
+    - id: sert
+      label: "Sert bakır, ip durur"
+      description: "1 mm³'te 1000 km dislokasyon: akma dayanımı 366,9 MPa, uygulanan gerilme 300 MPa."
+      values: { density: 1000, stress: 300 }
+  challenges:
+    - id: az-agac
+      goal: "Gerilme en az 200 MPa iken ipi durdur; dislokasyon yoğunluğu 350 km/mm³'ü geçmesin."
+      short: "σ ≥ 200, ρ_d ≤ 350, ip durur"
+      hint: "Önce gerilmeyi ayarla. Sonra ormanı, akma dayanımı çubuğu gerilme çubuğundan kısa kalmayacak kadar sıklaştır."
+      conditions:
+        - { quantity: stress, op: gte, value: 200 }
+        - { quantity: density, op: lte, value: 350 }
+        - { quantity: passes, op: is, value: false }
+      success: >-
+        Ağaç sayısı en sık ormandakinin yarısından az, dayanım ise yarısından çok: ormanın katkısı ağaç sayısının
+        kareköküyle artar.
+      unlocks: kangal
+    - id: sert-bakir
+      goal: "Akma dayanımı en az 250 MPa olan bakırda ipi yine de geçir."
+      short: "σ_akma ≥ 250 MPa, ip geçer"
+      hint: "Önce ormanı sıklaştır: akma dayanımı 250 MPa'yı bulsun. Sonra gerilmeyi onun üstüne çıkar."
+      conditions:
+        - { quantity: strength, op: gte, value: 250 }
+        - { quantity: passes, op: is, value: true }
+      success: >-
+        Sert bakır da akar, yalnızca daha büyük gerilme ister. Pekleşme akmayı önlemez, eşiğini yükseltir.
+      unlocks: ara-tavlama
+
+formulas:
+  - id: taylor
+    label: Akma dayanımı (Taylor bağıntısı)
+    latex: "\\sigma_{\\text{akma}} = \\sigma_0 + 0{,}3\\,M G b\\,\\sqrt{\\rho_d}"
+    note: "ρ_d dislokasyon yoğunluğu: 1 mm³'teki toplam boy. σ₀ orman olmasa da gereken gerilme, M Taylor çarpanı, G kayma modülü, b bir atom adımı (Burgers vektörü). Oda sıcaklığındaki saf metal içindir."
+  # HAKEM: kusursuz kristalin kayma dayanımı için G/30 (basit hesap G/2π verir) bir malzeme bilimi kitabıyla doğrulanmalı.
+  - id: kusursuz
+    label: Kusursuz kristalin kayma dayanımı
+    latex: "\\tau_{\\text{kusursuz}} \\approx \\frac{G}{30}"
+    note: "Bakırda yaklaşık 1533 MPa. Yumuşak bakır aynı düzlemde 11,7 MPa ile akar: 35,8 MPa'nın Taylor çarpanına bölümü."
+    depth: true
+  # HAKEM: bakırın Hall-Petch sabiti (0,11 MPa·√m) bir malzeme bilimi kitabıyla doğrulanmalı.
+  - id: hall-petch
+    label: Tane sınırının katkısı (Hall-Petch)
+    latex: "\\sigma_{\\text{akma}} = \\sigma_0 + \\frac{k}{\\sqrt{d}}"
+    note: "d tane çapıdır; dislokasyonu az, ince taneli metal içindir. Bakırda k = 0,11 MPa·√m: tane 50 µm'den 1 µm'ye inince katkı 16 MPa'dan 110 MPa'ya çıkar."
+    depth: true
+
+# HAKEM: sabitler (σ₀ = 25 MPa, M = 3,06, G = 46 GPa, b = 0,256 nm, çarpan 0,3) ile tavlı ve ağır soğuk işlenmiş bakırın dislokasyon
+# yoğunluğu (yaklaşık 10¹² ve 10¹⁵ m⁻²) bir malzeme bilimi kitabıyla doğrulanmalı.
+assumptions:
+  - "Bakır saf ve iri tanelidir, sıcaklık oda sıcaklığıdır: σ₀ = 25 MPa, M = 3,06, G = 46 GPa, b = 0,256 nm"
+  - "Ormanın bütün dislokasyonları kayma düzlemini dik keser ve eşit engellerdir: 1 km/mm³, 1 µm²'ye bir ağaç düşürür"
+  - "İpin geçip geçmeyeceğini formül söyler; çizim, ipin o gerilmede alacağı biçimi gösterir"
+  - "Ağaçların sayısı ve aralığı ölçeklidir; yerleri temsilîdir, noktaların boyu ölçekli değildir"
+  - "Çizimde tek ip vardır; akan metalde aynı düzlemden art arda çok sayıda dislokasyon geçer"
+
+derivation:
+  - title: Yoğunluktan aralığa
+    latex: "\\ell = \\frac{1}{\\sqrt{\\rho_d}}"
+    text: "Dislokasyonlar düzleme dikse 1 m³'teki toplam boy (m), 1 m²'lik düzlemi delip geçenlerin sayısıyla aynıdır. Her ağaca 1/ρ_d kadar alan düşer; aralık bu alanın kareköküdür."
+  - title: Şişen ipin yarıçapı
+    latex: "r = \\frac{G b}{2\\tau}"
+    text: "Dislokasyon gergin bir tel gibidir, düz kalmak ister; gerginliği yaklaşık G·b²/2'dir. Gerilmenin σ₀'ı aşan bölümü kayma düzleminde τ kadardır ve ipi birim boyda τ·b kuvvetiyle iter. İkisi bu yarıçapta dengelenir: gerilme büyüdükçe ip daha çok şişer."
+  - title: Ağaçtan kopuş
+    latex: "\\tau_{\\text{orman}} = 0{,}3\\,\\frac{G b}{\\ell} = 0{,}3\\,G b \\sqrt{\\rho_d}"
+    text: "Ağaçlar aşılmaz çivi olsaydı ip yarım çember olana dek dururdu (r = ℓ/2) ve çarpan 1 çıkardı. Ölçümlerden bulunan 0,3, ipin daha sığ bir yayda, r = 1,7·ℓ iken koptuğunu söyler."
+  - title: Düzlemden çubuğa
+    latex: "\\sigma_{\\text{akma}} = \\sigma_0 + M\\,\\tau_{\\text{orman}}"
+    text: "Taneler gelişigüzel yönlüdür: çekme gerilmesi kayma düzlemindekinin ortalama M katı olmalıdır. Saf bakırda ρ_d km/mm³ ile yazılırsa σ_akma = 25 + 10,8·√ρ_d MPa olur."
+
+breaks:
+  - condition: Metal sıcaksa
+    why: "Dislokasyonlar engelin çevresinden dolaşır ve birbirini siler. Yeterince sıcakta yeni taneler büyür; sıcak dövülen metal bu yüzden pekleşmez."
+  - condition: Metal alaşımsa
+    why: "Yabancı atomlar ve ince çökeltiler de ipi tutar. Onların payı bu formülde yoktur."
+  - condition: Taneler inceyse
+    why: "Tane sınırı da dislokasyonu durdurur; katkısı Hall-Petch bağıntısıyla hesaplanır."
+  - condition: Soğuk şekil verme çok ilerlerse
+    why: "Sıklaşan dislokasyonlar birbirini de siler ve yoğunluk bir yerde doyar. Metalin uzama payı daha önce tükenip parça çatlayabilir."
+
+applications:
+  # HAKEM: kangal (tavlı, yumuşak) ve düz (soğuk çekilmiş, sert) bakır boru ayrımı bir tesisat standardıyla doğrulanmalı.
+  - id: kangal
+    title: Kangal boru ile düz boru
+    verdict: genuine
+    preset: yumusak
+    description: >-
+      Tesisatçı yumuşak boruyu kangaldan açıp elle büker, düz satılan sert boruyu ise dirsekle birleştirir. İkisi aynı
+      bakırdır. Sert boru soğuk çekildiği gibi bırakılmış, kangal ise sonradan tavlanmıştır: ısıtılıp yumuşatılmıştır.
+  # HAKEM: tel çekmede ara tavlama bir imalat kaynağıyla doğrulanmalı.
+  - id: ara-tavlama
+    title: Tel çekerken ara tavlama
+    verdict: genuine
+    see: me.mechanics-of-materials.stress-and-strain.stress-strain-curve
+    description: >-
+      Soğuk çekilen tel her geçişte pekleşir ve kopmaya yaklaşır. Bu yüzden arada tavlanır: ısınan telde dislokasyonu az
+      yeni taneler büyür (yeniden kristalleşme), tel yumuşar ve inceltme sürer.
+  # HAKEM: kılcal (whisker) bakır kristallerinin dayanımı ve kalınlıkla düşmesi bir malzeme bilimi kitabıyla doğrulanmalı.
+  - id: kilcal
+    title: Kılcal bakır kristalleri
+    verdict: genuine
+    see: me.materials.crystal-structure.bcc-fcc-hcp
+    description: >-
+      Kıl inceliğinde büyütülen kristallerin içinde neredeyse hiç dislokasyon bulunmayabilir. Böyle bir bakır kristali,
+      sıradan bakır telin on katını aşan gerilmeye dayanır. Kristal kalınlaştıkça içinde dislokasyon bulunur ve bu
+      üstünlük kaybolur.
+  # HAKEM: saf kurşunun oda sıcaklığında yeniden kristalleştiği ve belirgin biçimde pekleşmediği bir malzeme bilimi kitabıyla doğrulanmalı.
+  - id: kursun
+    title: Dövülen kurşun
+    verdict: partial
+    description: >-
+      Saf kurşun oda sıcaklığında ne kadar dövülürse dövülsün belirgin biçimde sertleşmez. Dislokasyonları yine çoğalır,
+      ama kurşun için oda sıcaklığı bile sıcaktır: yeni taneler kendiliğinden büyür ve ormanı siler.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - defects-always-weaken
+  - atom-planes-slip-as-a-block
+  - quenching-hardens-every-metal
+
+worked:
+  title: "Çözümlü örnek: dayanımdan ormana"
+  intro: "Soğuk çekilmiş saf bakır bir telin akma dayanımı 160 MPa ölçüldü. Dislokasyon yoğunluğunu ve ağaç aralığını bul. (σ₀ = 25 MPa, M = 3,06, G = 46 GPa, b = 0,256 nm)"
+  steps:
+    - title: Ormanın payı
+      text: "160 MPa − 25 MPa = 135 MPa. Kalan 25 MPa orman olmasa da gerekirdi."
+    - title: Çarpan
+      latex: "0{,}3\\,M G b"
+      text: "0,3 × 3,06 × 46 GPa × 0,256 nm = 10,8 N/m"
+    - title: Yoğunluk
+      latex: "\\sqrt{\\rho_d} = \\frac{135\\ \\text{MPa}}{10{,}8\\ \\text{N/m}}"
+      text: "1,25 × 10⁷ m⁻¹ çıkar. Karesi 1,56 × 10¹⁴ m⁻², yani 156 km/mm³'tür: 1 mm³ telde 156 km dislokasyon."
+    - title: Ağaç aralığı
+      latex: "\\ell = \\frac{1}{\\sqrt{\\rho_d}}"
+      text: "1 / (1,25 × 10⁷ m⁻¹) = 80 nm. Bu, yaklaşık 310 atom adımıdır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Aynı tel çekilmeyi sürdürdü ve dislokasyon yoğunluğu 400 km/mm³ oldu. Ağaç aralığını ve akma dayanımını bul.
+    given: { density: 400, stress: 0 }
+    fields:
+      - id: aralik
+        label: Ağaç aralığı ℓ
+        unit: nm
+        quantity: spacing
+        hint: "1 µm²'ye 400 ağaç düşer: 1 µm'lik kenarda 20 ağaç sıralanır."
+      - id: dayanim
+        label: Akma dayanımı σ_akma
+        unit: MPa
+        quantity: strength
+        hint: "√ρ_d = 2 × 10⁷ m⁻¹. 10,8 N/m ile çarp, σ₀'ı ekle."
+
+# HAKEM: "pekleşme" (öbür adı: deformasyon sertleşmesi), "soğuk şekil verme" (öbür adı: soğuk işlem) ve "orman" (forest) adları
+# bir Türkçe malzeme bilimi kitabıyla karşılaştırılmalı.
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel malzeme bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Metal akarken atom katları birbirinin üstünde kayar, ama bir bütün hâlinde değil. Katın bir bölümü bir atom adımı kaymıştır, gerisi daha yerindedir; ikisini ayıran çizgi **dislokasyondur**. Bir halıyı bütünüyle çekmek yerine kırışığını itmeye benzer. Yumuşak bakır bu yüzden, kusursuz kristal için hesaplanan gerilmenin yüzde birinden azında akar.
+
+Çizimde **kayma düzlemine**, yani bir sıkı kata tepeden bakıyorsun. İp yürüyen dislokasyondur, geçtiği yer boyanır. Ağaçlar, düzlemi delip geçen öbür dislokasyonlardır; ortalama aralıkları şu an <Canli id="spacing" />. Uygulanan gerilme (σ) büyüdükçe ip ağaçların arasında yay gibi şişer. Gerilme **akma dayanımını** (σ_akma) aşınca ip ağaçlardan kopar, düzlemi baştan başa geçer: metal akar.
+
+**Soğuk şekil verme**, yani oda sıcaklığında dövmek, çekmek ya da bükmek, dislokasyonları çoğaltır. 1 mm³ bakırdaki toplam boyları yaklaşık 1 km'den 1000 km'ye çıkar. Orman sıklaşınca ip daha zor geçer; saf bakırın akma dayanımı yaklaşık 10 katına yükselir. Buna **pekleşme** denir.
+
+Dayanımı artırmanın yolu dislokasyonu durdurmaktır: öbür dislokasyonlarla, tane sınırlarıyla ya da yabancı atomlarla.

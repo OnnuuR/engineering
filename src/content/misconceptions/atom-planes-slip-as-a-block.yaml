@@ -1,0 +1,11 @@
+title: Metal akarken atom katları bir bütün hâlinde kayar
+claim: >-
+  Kayan kat, destedeki bir iskambil kâğıdı gibidir: üstündeki bütün atomlar aynı anda ilerler.
+whyWrong: >-
+  Öyle olsaydı kattaki bütün bağların birlikte yenilmesi gerekirdi. Bakırda bu, kayma düzleminde yaklaşık 1500 MPa ister;
+  yumuşak bakır ise aynı düzlemde yaklaşık 12 MPa ile akar.
+correct: >-
+  Kayma bir çizgi boyunca ilerler. Çizginin arkasındaki atomlar bir adım kaymış, önündekiler daha yerindedir; bağlar
+  yalnızca çizgide kopup yeniden kurulur.
+sources:
+  - title: "Dersin genel malzeme bilgisi; sayılar pekleşme modelinden hesaplandı"

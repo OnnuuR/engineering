@@ -1,0 +1,12 @@
+title: Su verme her metali sertleştirir
+claim: >-
+  Kızgın metal suya daldırılınca sertleşir. Demirciler bıçağı böyle sertleştirir; öbür metallerde de aynısı olur.
+# HAKEM: çelikte su vermenin anlatımı (karbonun hapsolması, martenzit) bir malzeme bilimi kitabıyla doğrulanmalı.
+whyWrong: >-
+  Çelik soğurken kristal yapısını değiştirir. Su, karbonun ayrılmasına vakit bırakmaz ve karbonu yeni yapının içinde
+  hapseder (martenzit). Sertlik hızlı soğumanın kendisinden değil, bu yapıdan gelir.
+correct: >-
+  Soğuma hızı ancak soğurken içinde değişecek bir şey olan alaşımda iş görür. Saf bakır erime noktasına dek aynı kristal
+  yapıda kalır: suyun hapsedeceği bir şey yoktur.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

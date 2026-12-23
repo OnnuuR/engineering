@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Metal akarken atom katı bir bütün hâlinde kaymaz; bir kırışık, yani dislokasyon yürür."
+  - id: s2
+    kind: magnitude
+    text: "Soğuk şekil verme 1 mm³ bakırdaki dislokasyonu 1 km'den 1000 km'ye, akma dayanımını yaklaşık 10 katına çıkarır."
+  - id: s3
+    kind: story
+    text: "Dislokasyonun azı yol açar, çoğu yol keser."
+flashcards:
+  - id: f1
+    front: Dislokasyon nedir?
+    back: "Kayma düzleminde, kaymış bölgeyi kaymamış bölgeden ayıran çizgi. Metal akarken yürüyen odur."
+  - id: f2
+    front: Pekleşme nedir, nedeni nedir?
+    back: "Soğuk şekil verilen metalin akma dayanımının yükselmesi. Çoğalan dislokasyonlar birbirinin yolunu keser."
+  - id: f3
+    front: Dislokasyon yoğunluğu 100 katına çıkarsa ormanın dayanıma katkısı kaç katına çıkar?
+    back: "10 katına: katkı √ρ_d ile artar. Saf bakırda yoğunluk 1'den 100 km/mm³'e çıkınca 10,8 MPa'dan 108 MPa'ya."
+  - id: f4
+    front: Bir metalin dayanımı hangi üç engelle artırılır, ortak yanları nedir?
+    back: "Öbür dislokasyonlar (pekleşme), tane sınırları (ince tane) ve yabancı atomlar (alaşım). Üçü de dislokasyonu durdurur."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Eş kalınlıkta üç saf bakır tel: birinde hiç dislokasyon yok, birinde az, birinde çok. En kolay akandan en zor
+      akana sırala.
+    options:
+      - { id: a, label: "Çok, az, hiç" }
+      - { id: b, label: "Hiç, az, çok" }
+      - { id: c, label: "Az, çok, hiç" }
+    correct: c
+    misconception: defects-always-weaken
+    explanation: "Az dislokasyonun önü açıktır, çoğu birbirini durdurur. Hiç yoksa yürüyecek çizgi de yoktur: atom katının bir bütün hâlinde kayması gerekir, en zoru budur."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir kristalin üst parçası, kayma düzleminin yalnızca sol yarısında bir atom adımı kaydı ve durdu. Üstteki atomlar
+      alttakilere nerede tam oturmaz?
+    options:
+      - { id: a, label: "Kaymış yarı boyunca" }
+      - { id: b, label: "İki yarının sınırında" }
+      - { id: c, label: "Kaymamış yarı boyunca" }
+    correct: b
+    misconception: atom-planes-slip-as-a-block
+    explanation: "Tam bir adım kayan atom yeni yerine oturur, kaymayan zaten yerindedir. Uyumsuzluk yalnızca sınırdadır: dislokasyon orasıdır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Yumuşak, saf bakır bir çubuğu sertleştirmek istiyorsun. Hangisi işe yarar?
+    options:
+      - { id: a, label: "Soğukken dövmek" }
+      - { id: b, label: "Kızdırıp suya atmak" }
+      - { id: c, label: "Kızgınken dövmek" }
+    correct: a
+    misconception: quenching-hardens-every-metal
+    explanation: "Soğukken dövmek dislokasyonları çoğaltır. Kızgın bakırda dislokasyonu az yeni taneler büyür: orada dövmek de suya atmak da sertleştirmez."
+selfExplainPrompt: Dislokasyonun azı bakırı yumuşatırken çoğu neden sertleştirir? Kendi kelimelerinle yaz.

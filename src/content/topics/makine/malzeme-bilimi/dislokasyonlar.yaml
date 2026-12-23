@@ -1,0 +1,11 @@
+canonical_id: me.materials.dislocations
+course: makine/malzeme-bilimi
+title: Dislokasyonlar ve Dayanım
+title_en: Dislocations and Strength
+summary: Metal, kristalindeki çizgi biçimli kusurlar yürüdüğü için akar. Onları durduran her şey metali güçlendirir.
+order: 1
+concepts:
+  - canonical_id: me.materials.dislocations.strain-hardening
+    title: Dislokasyon ve Pekleşme
+    title_en: Dislocations and Strain Hardening
+    tier: A

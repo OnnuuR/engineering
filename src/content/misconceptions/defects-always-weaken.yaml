@@ -1,0 +1,11 @@
+title: Kusur metali hep zayıflatır
+claim: >-
+  Kristaldeki her kusur zayıf bir noktadır. Öyleyse dislokasyonu en çok olan metal en zayıfıdır.
+whyWrong: >-
+  Dislokasyon hem yürüyüp metali akıtan çizgidir hem de öbür dislokasyonların önündeki engeldir. Azken önü açıktır;
+  çoğalınca birbirini durdururlar.
+correct: >-
+  Saf bakırda 1 mm³'teki toplam boy 1 km'den 1000 km'ye çıkınca akma dayanımı 36 MPa'dan 367 MPa'ya yükselir. Hiç
+  dislokasyonu olmayan kristal ise ikisinden de dayanıklıdır: yürüyecek bir şey yoktur.
+sources:
+  - title: "Dersin genel malzeme bilgisi; sayılar pekleşme modelinden hesaplandı"
