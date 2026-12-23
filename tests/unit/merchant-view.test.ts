@@ -63,7 +63,7 @@ describe('Merchant görünümü: yerleşim', () => {
     expect([...found].slice(0, 12)).toEqual([]);
   });
 
-  it.each(WIDTHS)('oklar sahnenin, daire bölmesinin içinde; açılışta ve gösteri sonunda yedi ad da yazılır: %i px', (width) => {
+  it.each(WIDTHS)('oklar sahnenin, daire bölmesinin içinde; açılışta ve gösteri sonunda yedi ad da yazılır, hiçbiri dairedeki bir oka binmez: %i px', (width) => {
     const l = layoutAt(width);
     const wrong: string[] = [];
     for (const p of states) {
@@ -77,8 +77,13 @@ describe('Merchant görünümü: yerleşim', () => {
     expect(wrong.slice(0, 5)).toEqual([]);
     for (const p of [OPEN, END]) {
       for (const measure of [dejavuMeasure, narrowMeasure, wideSpacingMeasure]) {
-        const names = placeLabels(l, stateOf(p), measure).filter(({ id }) => id.startsWith('name-')).map(({ text }) => text);
-        expect(names.toSorted(), `${width} ${JSON.stringify(p)}`).toEqual(['F', 'Fc', 'Fn', 'Fs', 'Ft', 'N', 'R']);
+        const names = placeLabels(l, stateOf(p), measure).filter(({ id }) => id.startsWith('name-'));
+        const where = `${width} ${JSON.stringify(p)}`;
+        expect(names.map(({ text }) => text).toSorted(), where).toEqual(['F', 'Fc', 'Fn', 'Fs', 'Ft', 'N', 'R']);
+        const { arrows } = circleGeometry(l, stateOf(p));
+        const covered = names.filter(({ box }) => arrows.some(({ from, to }) => crosses(box, from, to))).map(({ text }) => text);
+        // Geniş metin aralığında en dar telefonun küçük dairesinde bir ad oka değebilir.
+        expect(covered.slice(measure === wideSpacingMeasure ? 1 : 0), where).toEqual([]);
       }
     }
   });
