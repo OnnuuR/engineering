@@ -33,7 +33,7 @@ quiz:
       - { id: c, label: "120 °C'nin üstüne çıkar" }
     correct: b
     misconception: boiling-water-gets-hotter
-    explanation: "Kaynamanın tersi olur: nokta aynı yatay çizgide sola gider. Su ile buhar birlikteyken ısı alıp vermek sıcaklığı değil, buharın payını değiştirir."
+    explanation: "Kaynamanın tersi olur: nokta aynı yatay çizgide sola gider. Basınç sabitken su ile buhar birlikteyse, ısı alıp vermek sıcaklığı değil buharın payını değiştirir."
   - id: q2
     type: choice
     prompt: >-

@@ -226,7 +226,10 @@ describe('P-v ve T-v Diyagramları', () => {
     expect(q1.ask).toBe("Silindirde 200 kPa'da doymuş buhar var. Piston basıncı sabit tutarken buhardan ısı çekiliyor ve yarısı suya dönüyor. Sıcaklık ne olur?");
     expect(q1.labels).toEqual(["120 °C'nin altına düşer", "120 °C'dedir, orada kalır", "120 °C'nin üstüne çıkar"]);
     expect(q1.right).toBe(q1.labels[1]);
-    expect(q1.why).toContain('nokta aynı yatay çizgide sola gider');
+    // "Basınç sabitken" gereklidir: sert kapta (0,30 m³/kg) ısı alan karışımın basıncı 300 kPa'dan 400 kPa'ya çıkar, sıcaklığı da artar.
+    const rigid = [300, 400].map(saturation).filter((s) => s.vf < 0.3 && s.vg > 0.3).map((s) => s.t);
+    expect([rigid.length, rigid[1]! > rigid[0]!]).toEqual([2, true]);
+    expect(q1.why).toBe('Kaynamanın tersi olur: nokta aynı yatay çizgide sola gider. Basınç sabitken su ile buhar birlikteyse, ısı alıp vermek sıcaklığı değil buharın payını değiştirir.');
     // 2: 70 kPa'nın doyma sıcaklığı; iki tablo aynı değeri verir.
     const mountain = saturation(70).t;
     expect(steamTable(70).t).toBeCloseTo(mountain, 2);
