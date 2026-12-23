@@ -56,7 +56,7 @@ export const PERDOVITES: ConceptFixture = {
     /^Kalkan iplik: akış kopuk \(biçimi şematik\)$/,
     /^Ayrılma noktası$/,
     /^Taşıma: ok ve katsayı eğrisi$/,
-    /^Ağırlık: okun yetişmesi gereken çizgi$/,
+    /^Ağırlık: taşıma okunun yetişeceği çizgi$/,
     /^Gelen hava, hızı V$/,
   ],
   tableEnd: 'Veter, hava yoğunluğu',

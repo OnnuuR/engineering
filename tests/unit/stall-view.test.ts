@@ -300,7 +300,7 @@ describe('perdövites görünümü: kilit ve metin', () => {
       ['raised', 'Kalkan iplik: akış kopuk (biçimi şematik)'],
       ['point', 'Ayrılma noktası'],
       ['lift', 'Taşıma: ok ve katsayı eğrisi'],
-      ['weight', 'Ağırlık: okun yetişmesi gereken çizgi'],
+      ['weight', 'Ağırlık: taşıma okunun yetişeceği çizgi'],
       ['wind', 'Gelen hava, hızı V'],
     ]);
   });

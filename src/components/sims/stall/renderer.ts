@@ -10,7 +10,7 @@ export const LEGEND = [
   { swatch: 'raised', text: 'Kalkan iplik: akış kopuk (biçimi şematik)' },
   { swatch: 'point', text: 'Ayrılma noktası' },
   { swatch: 'lift', text: 'Taşıma: ok ve katsayı eğrisi' },
-  { swatch: 'weight', text: 'Ağırlık: okun yetişmesi gereken çizgi' },
+  { swatch: 'weight', text: 'Ağırlık: taşıma okunun yetişeceği çizgi' },
   { swatch: 'wind', text: 'Gelen hava, hızı V' },
 ] as const;
 
