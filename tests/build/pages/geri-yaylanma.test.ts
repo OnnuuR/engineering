@@ -371,6 +371,53 @@ describe('Geri Yaylanma', () => {
     expect(springbackSim.solve({ release: 100, radius: 800, die: 5 }).steelAngle).toBe(0);
   });
 
+  it('yanılgı ve gerçek dünya kartları tam metinleriyle; yön sözcükleri elle hesaptan', () => {
+    type Pair = readonly [one: number, other: number];
+    /** Geri dönen bölümü `one` olan, `other` olana göre; çiftler ayrı yön söylerse sözcük de bozulur. */
+    const amount = (...pairs: Pair[]) => [...new Set(pairs.map(([one, other]) => (one > other ? 'daha çok' : one < other ? 'daha az' : 'aynı kadar')))].join(' ya da ');
+    const back = (sheet: Sheet, radius: number) => 1 - kept(sheet, radius);
+    const steps = radii.slice(1).map((wide, i) => [radii[i]!, wide] as const);
+    const narrower = amount(...SHEETS.flatMap((sheet) => steps.map(([narrow, wide]): Pair => [back(sheet, narrow), back(sheet, wide)])));
+    const wider = amount(...SHEETS.flatMap((sheet) => steps.map(([narrow, wide]): Pair => [back(sheet, wide), back(sheet, narrow)])));
+    const share = (sheet: Sheet) => METALS[sheet][1] / METALS[sheet][0];
+    const larger = amount(...SHEETS.flatMap((one) => SHEETS.filter((other) => share(one) > share(other)).flatMap((other) => radii.map((radius): Pair => [back(one, radius), back(other, radius)]))));
+    // Dış yüzün uzaması t/(2Rₖ): yarıçap daralınca toplam ve kalıcı uzama büyür, elastik pay aynı kalır.
+    const permanent = (sheet: Sheet, radius: number) => 1 / radius - share(sheet);
+    expect(SHEETS.every((sheet) => permanent(sheet, 10) > permanent(sheet, 40) && share(sheet) * 10 < 0.05)).toBe(true);
+    expect(tools.every((tool) => SHEETS.every((sheet) => free(sheet, tool) < tool.die))).toBe(true);
+    expect(concept.misconceptions.map(({ id, data }) => [id, squash(data.whyWrong), squash(data.correct)])).toEqual([
+      [
+        'die-angle-is-part-angle',
+        'Sac kalıpta yük altındadır. Kalıp açılınca uzamanın elastik bölümü geri döner ve kol açılır. Kalıp ne kadar düzgün işlenmiş olursa olsun bu olur.',
+        'Kalıbın açısını parçanın açısı diye okuma, ona götüren ayar diye oku. Kalıptan çıkan sacı ölç, kalıbı ona göre düzelt.',
+      ],
+      [
+        'sharper-bend-springs-back-more',
+        'Zorlama arttıkça büyüyen, kalıcı uzamadır. Elastik pay akma dayanımıyla sınırlıdır: keskin bükümde toplam uzamanın küçük bir parçası olur.',
+        `Aynı sac aynı kalıp açısında, yarıçap daraldıkça ${narrower}, genişledikçe ${wider} geri yaylanır. Çok geniş bir yarıçapla hafifçe eğilen sac hiç akmaz ve bütünüyle düzleşir.`,
+      ],
+      [
+        'stiffer-springs-back-more',
+        "Direnmek ile geri dönmek ayrı şeylerdir. Direnen gerilmedir; geri dönen, o gerilmenin yaptığı elastik uzamadır. Uzama gerilme bölü E'dir: rijitlik bölmenin altında durur.",
+        `Rijitliğe tek başına bakma, akma dayanımını ona böl: σ_akma/E'si büyük olan metal ${larger} geri yaylanır.`,
+      ],
+    ]);
+    // Kaput: çeliği 90°'ye getiren kalıptan alüminyum çok daha küçük açıyla çıkar.
+    const tuned = { radius: 30, die: 96 };
+    expect([degrees(free('steel', tuned)), degrees(free('aluminium', tuned))]).toEqual(['90,0°', '78,8°']);
+    // Tel: çap iki katına çıkınca Rₖ/t yarıya iner. Yuvarlak kesitte 3'ün yerine 3,4 geçer, yön değişmez.
+    const thin = amount(...radii.map((radius): Pair => [1 - keptOf(200_000, 280, radius, 1), 1 - keptOf(200_000, 280, radius, 2)]));
+    // Sıcak basma: akma dayanımı beşte birine inerse, E yarıya düşse bile geri dönen bölüm yarıdan aza iner.
+    const [hot, cold] = [1 - keptOf(200_000 / 2, 560 / 5, 30), back('strong', 30)];
+    const change = hot < cold / 2 ? 'çok azalır' : hot > cold ? 'artar' : 'az değişir';
+    expect(concept.data.applications.map(({ id, verdict, description }) => [id, verdict, squash(description)])).toEqual([
+      ['kaput', 'genuine', 'Çeliğe göre düzeltilmiş kalıptan çıkan alüminyum kaput fazla açılır, yerine oturmaz. Kalıbın yüzeyi bu yüzden malzemeye göre yeniden hesaplanır ve parçanın çizimindeki biçimden bilerek farklı işlenir.'],
+      ['tel', 'genuine', `Telden 90°'lik köşe yapan, teli biraz fazla büküp bırakır: kalıpsız fazla bükmedir. Aynı yarıçapta ince tel kalın telden ${thin} geri gelir.`],
+      ['sicak', 'partial', `Yüksek dayanımlı çelik akkorken kalıba basılır, kalıbın içinde soğutulur. Sıcakken akma dayanımı düşüktür, geri yaylanma ${change}. Ama soğurken metalin iç yapısı da değişir; bu model onu içermez.`],
+      ['gozluk', 'misattributed', 'Nikel-titanyum çerçeve, çeliği kalıcı olarak bükecek kadar eğilse de eski biçimine gelir. Geri dönen σ_akma/E kadarlık elastik pay değildir: metalin kristal yapısı yük altında değişir, yük kalkınca eski hâline döner.'],
+    ]);
+  });
+
   it('çözümlü örneğin sayıları elle hesaptan, "Sıra sende"nin cevapları modelden', () => {
     const { worked } = concept.data;
     const text = (i: number) => squash(worked.steps[i]!.text);
