@@ -75,7 +75,7 @@ describe('Planet Dişli Sistemleri', () => {
     expect(Object.fromEntries(options.map(({ id, feedback }) => [id, squash(feedback)]))).toEqual({
       yarim: 'Ok yarım dolanmada bile bir tam turu bitirir: yarısı dolanmadan, yarısı yuvarlanmadan gelir. Dolanma bitince toplam iki turdur.',
       bir: 'Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür. Dolanmanın kendisi bir tur daha ekler: toplam iki.',
-      iki: 'Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler. Sahnede sabit çark güneş, dolanan çark planettir.',
+      iki: 'Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler. Sahnede sabit çark güneş, dolanan planettir.',
       uc: 'Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler. Üçüncüsü yoktur: toplam iki.',
     });
   });
@@ -83,8 +83,8 @@ describe('Planet Dişli Sistemleri', () => {
   it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...concept.data.formulas.filter((formula) => !formula.depth).map((formula) => formula.note ?? '')];
     for (const text of locked) expect(squash(text)).not.toMatch(/iki tur|2 tur|2,00|eşit diş|diş sayıları eşit|bir kez dolan|bir tur daha|masa/iu);
-    // Canlı değer çevrim oranıdır; planetin turu canlı yazılmaz.
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['ratio']);
+    // Canlı değerler kolun turu (kapının verdiği) ve çevrim oranıdır; planetin turu canlı yazılmaz.
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['arm', 'ratio']);
     const gated = [...new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])))];
     expect(gated).toEqual(['tooth-ratio-alone-sets-turns']);
     expect(gated).not.toContain(concept.data.misconceptions[0]!.id);
@@ -101,6 +101,7 @@ describe('Planet Dişli Sistemleri', () => {
     const always: Check = () => true;
     const gate: Check = () => near(solve(shown).planet as number, 2) && near(solve({ ...shown, turns: 0.5 }).planet as number, 1);
     const [sunOf, armOf, ringOf, planetOf] = (['sun', 'arm', 'ring', 'planet'] as const).map((id) => (q: Quantities) => q[id] as number) as [(q: Quantities) => number, (q: Quantities) => number, (q: Quantities) => number, (q: Quantities) => number];
+    const armTurn: Check = (s, q) => near(armOf(q), turnsOf(s).arm);
     /** Dışarıdan görülen tur = kolun turu + diş oranının kola göre verdiği tur; dört üyede de */
     const sum: Check = (s, q) => {
       const hand = turnsOf(s);
@@ -131,7 +132,7 @@ describe('Planet Dişli Sistemleri', () => {
     const smaller: Check = (s) =>
       s.zs === 54 || (['ring', 'arm'] as const).every((held) => Math.abs(solve({ ...s, held }).ratio as number) > Math.abs(solve({ ...s, held, zs: s.zs + 2 }).ratio as number));
     const table: ReadonlyArray<[string, Check]> = [
-      ['Akülü matkapta, otomatik viteste ve bisiklet göbeğinde aynı dört parça var; biri öbürünün çevresinde dolanır.', always],
+      ['Akülü matkapta, otomatik viteste, bisiklet göbeğinde aynı dört parça var; biri öbürünün çevresinde dolanır.', always],
       ['Dolanan dişlinin turunu nasıl sayarsın?', always],
       ['Masada diş sayıları eşit iki çark var.', always],
       ['Biri sabit; öbürü, dişleri hiç ayrılmadan onun çevresinde bir kez dolanıp başladığı yere geliyor.', always],
@@ -141,9 +142,9 @@ describe('Planet Dişli Sistemleri', () => {
       ['Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür.', gate],
       ['Dolanmanın kendisi bir tur daha ekler: toplam iki.', gate],
       ['Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler.', gate],
-      ['Sahnede sabit çark güneş, dolanan çark planettir.', gate],
+      ['Sahnede sabit çark güneş, dolanan planettir.', gate],
       ['Üçüncüsü yoktur: toplam iki.', gate],
-      ['Ortadaki güneş, çevresindeki planet ve dıştaki içten dişli çember birbirine geçer; kol, planetin milini taşır.', always],
+      ['Ortadaki güneş, çevresindeki planet ve dıştaki içten dişli çember birbirine geçer; kol, planetin milini taşır (şu an {arm} attı).', armTurn],
       ['Gerçek kutuda yükü birkaç planet paylaşır, burada biri çizilidir.', always],
       ['Planetin turu iki parçadır: kolla dolanırken attığı tur ve kola göre, kendi milinde attığı tur.', sum],
       ['Dışarıdan gördüğün, ikisinin toplamıdır.', sum],
@@ -306,7 +307,7 @@ describe('Planet Dişli Sistemleri', () => {
     expect(held.right).toBe(`−${comma(teethRatio, 2)}`);
     expect(held.why).toBe(`Çember tutuluyken 1 + zç/zg = 5, yani zç/zg = ${teethRatio}. Kol tutulunca i = −zç/zg = −${teethRatio}: çember ters yöne, dört kat yavaş döner.`);
 
-    expect(more.ask).toBe('Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten iki tane daha takılınca kol kaç d/dk ile döner?');
+    expect(more.ask).toBe('Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten iki tane daha takılınca kol kaç d/dk döner?');
     // Çeldiriciler: hızı planet sayısıyla ters ya da doğru orantılı sanan.
     expect(more.labels).toEqual([`${(300 * 3) / 5} d/dk`, `${(300 * 5) / 3} d/dk`, '300 d/dk']);
     expect(more.right).toBe('300 d/dk');

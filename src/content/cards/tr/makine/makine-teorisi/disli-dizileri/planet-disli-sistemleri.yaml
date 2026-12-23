@@ -47,7 +47,7 @@ quiz:
     type: choice
     prompt: >-
       Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten
-      iki tane daha takılınca kol kaç d/dk ile döner?
+      iki tane daha takılınca kol kaç d/dk döner?
     options:
       - { id: a, label: "180 d/dk" }
       - { id: b, label: "500 d/dk" }
