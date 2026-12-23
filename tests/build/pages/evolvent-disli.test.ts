@@ -85,7 +85,7 @@ describe('Evolvent Dişli ve Kavrama Hattı', () => {
     expect(feedback).toEqual({
       buyur: `Çevrim oranı 2,00'de kalır. Büyüyen kavrama açısıdır: ${comma(before.angle, 1)}°'den ${comma(after.angle, 1)}°'ye çıkar.`,
       kuculur: `Çevrim oranı 2,00'de kalır. Küçülen kavrama oranıdır: ${down(after.contact)}'ya iner.`,
-      degismez: `Çevrim oranı 2,00'de kalır, çünkü temel daireler değişmedi: ip yalnızca daha eğik gerildi. Kavrama açısı ${comma(after.angle, 1)}° oldu.`,
+      degismez: `Çevrim oranı 2,00'de kalır, çünkü temel daireler değişmedi: ip daha eğik gerildi. Kavrama açısı ${comma(after.angle, 1)}° oldu.`,
       dalgalanir: "Çevrim oranı 2,00'de kalır. Yeni hat da dönerken yerinden oynamaz.",
     });
     expect(row(shown, 'ratio')).toBe('2,00');
@@ -130,11 +130,11 @@ describe('Evolvent Dişli ve Kavrama Hattı', () => {
       ["Çevrim oranı 2,00'de kalır.", shownRow],
       ["Büyüyen kavrama açısıdır: 20,0°'den 22,4°'ye çıkar.", shownRow],
       ["Küçülen kavrama oranıdır: 1,16'ya iner.", shownRow],
-      ["Çevrim oranı 2,00'de kalır, çünkü temel daireler değişmedi: ip yalnızca daha eğik gerildi.", shownRow],
+      ["Çevrim oranı 2,00'de kalır, çünkü temel daireler değişmedi: ip daha eğik gerildi.", shownRow],
       ['Kavrama açısı 22,4° oldu.', shownRow],
       ['Yeni hat da dönerken yerinden oynamaz.', always],
       ['Temel daireye sarılı bir ipi gergin tutarak çöz: ucu evolvent denen eğriyi çizer.', always],
-      ['Dişin yan yüzü işte bu eğridir, daire yayı değildir.', always],
+      ['Dişin yan yüzü bu eğridir, daire yayı değildir.', always],
       ['İpin öbür ucunu ikinci dişlinin temel dairesine sar.', always],
       ['İpteki bir düğüm, dönen her çarkın üstünde birer evolvent çizer; iki eğri hep o düğümde değer.', always],
       ['Bu yüzden dişlerin değdiği nokta, iki temel dairenin ortak teğeti olan kavrama hattında ilerler.', always],
@@ -146,9 +146,9 @@ describe('Evolvent Dişli ve Kavrama Hattı', () => {
       ['Düğümlerin aralığı temel hatvedir: komşu iki dişin hat üstündeki uzaklığı.', (s) => near(solve(s).basePitch as number, gears(s).pitch)],
       ['Kavrama oranı (şu an {contactRatio}), aynı anda değen çift sayısının ortalamasıdır.', mean],
       ["1'in altına inerse bir çift, sonraki değmeden ayrılır ve dişler arada boşta kalır.", gap],
-      ['ω açısal hız, r_b temel daire yarıçapı, z diş sayısıdır.', always],
+      ['Sırayla: açısal hızlar, temel daire yarıçapları, diş sayıları.', always],
       ["Kavrama oranı 1'in altına inmedikçe geçerlidir.", ratio],
-      ['Değme yolu, hattın dişlerin değdiği parçasıdır; p_b temel hatvedir.', mean],
+      ['Değme yolu, hattın dişlerin değdiği parçasıdır; bölen temel hatvedir.', mean],
       ['Dişler, iki temel daireye gerilmiş ipin üstünde değer; birbirini de bu doğru boyunca iter.', always],
       ['Çevrim oranı diş sayılarının oranıdır: küçük çarkın diş sayısı yarıya inerse oran iki katına çıkar.', halves],
       ["20 ve 40 dişli, 20° takımla kesilmiş çiftte kavrama oranı 1,63'tür: çoğu zaman iki çift birden değer.", () => down(gears(defaults).contact) === '1,63' && gears(defaults).contact - 1 > 0.5],
@@ -267,7 +267,7 @@ describe('Evolvent Dişli ve Kavrama Hattı', () => {
       `i = ${comma(g.b2, 2)} mm / ${comma(g.b1, 2)} mm = 54/18 = 3,00`,
       `${comma(g.b1 + g.b2, 2)} mm / 109 mm = ${comma(Math.cos(g.angle * RAD), 4)}; α′ = ${comma(g.angle, 1)}°`,
       `Baş daireleri 30 mm ve 84 mm: ${comma(g.reach1, 2)} mm + ${comma(g.reach2, 2)} mm − ${comma(g.reach1 + g.reach2 - g.way, 2)} mm = ${comma(g.way, 2)} mm`,
-      `Temel hatve p_b = π × 3 mm × cos 20° = ${comma(g.pitch, 2)} mm; ε = ${comma(g.way, 2)} mm / ${comma(g.pitch, 2)} mm = ${comma(g.contact, 2)}. Çift hâlâ kesintisiz kavrar.`,
+      `Temel hatve = π × 3 mm × cos 20° = ${comma(g.pitch, 2)} mm; ε = ${comma(g.way, 2)} mm / ${comma(g.pitch, 2)} mm = ${comma(g.contact, 2)}. Çift hâlâ kesintisiz kavrar.`,
     ]);
     expect(squash(worked.faded.prompt)).toContain('24 ve 36 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 120 mm; miller 121 mm aralıkla takılmış.');
     expect(worked.faded.given).toEqual({ shift: 1, z1: 24, z2: 36, view: 'teeth', alpha: '20' });

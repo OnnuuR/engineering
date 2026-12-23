@@ -33,7 +33,7 @@ predict:
       label: Değişmez
       correct: true
       feedback: >-
-        Çevrim oranı 2,00'de kalır, çünkü temel daireler değişmedi: ip yalnızca daha eğik gerildi. Kavrama açısı 22,4°
+        Çevrim oranı 2,00'de kalır, çünkü temel daireler değişmedi: ip daha eğik gerildi. Kavrama açısı 22,4°
         oldu.
     - id: dalgalanir
       label: Dönerken dalgalanır
@@ -92,16 +92,16 @@ formulas:
   - id: oran
     label: Çevrim oranı
     latex: "i = \\frac{\\omega_1}{\\omega_2} = \\frac{r_{b2}}{r_{b1}} = \\frac{z_2}{z_1}"
-    note: "ω açısal hız, r_b temel daire yarıçapı, z diş sayısıdır. Kavrama oranı 1'in altına inmedikçe geçerlidir."
+    note: "Sırayla: açısal hızlar, temel daire yarıçapları, diş sayıları. Kavrama oranı 1'in altına inmedikçe geçerlidir."
   - id: kavrama
     label: Kavrama oranı
     latex: "\\varepsilon = \\frac{\\text{değme yolu}}{p_b}"
-    note: "Değme yolu, hattın dişlerin değdiği parçasıdır; p_b temel hatvedir."
+    note: "Değme yolu, hattın dişlerin değdiği parçasıdır; bölen temel hatvedir."
   - id: aci
     label: Çalışma kavrama açısı
     latex: "\\cos\\alpha' = \\frac{r_{b1} + r_{b2}}{a'}"
     depth: true
-    note: "a′ çalışırkenki eksen aralığıdır. Temel daireler kesilirken belli olur: r_b = r cos α; r = mz/2 bölüm dairesinin yarıçapı, m modül, α takımın kavrama açısıdır."
+    note: "a′ çalışırkenki eksen aralığıdır. Temel daireler kesilirken belli olur: yarıçapları r cos α'dır; r = mz/2 bölüm dairesinin yarıçapı, m modül, α takımın kavrama açısıdır."
 
 # HAKEM: "kavrama hattı" (kimi kitapta kavrama doğrusu), "kavrama açısı" (basınç açısı), "çevrim oranı" ve "temel hatve" adları bir Türkçe makine elemanları kitabıyla doğrulanmalı.
 assumptions:
@@ -124,7 +124,7 @@ derivation:
   - title: Değme yolunun uzunluğu
     latex: "\\varepsilon\\,p_b = \\sqrt{r_{a1}^2 - r_{b1}^2} + \\sqrt{r_{a2}^2 - r_{b2}^2} - a'\\sin\\alpha'"
     latexNarrow: "\\begin{aligned} \\varepsilon\\,p_b &= \\sqrt{r_{a1}^2 - r_{b1}^2} \\\\ &+ \\sqrt{r_{a2}^2 - r_{b2}^2} \\\\ &- a'\\sin\\alpha' \\end{aligned}"
-    text: "Değme, büyük çarkın baş dairesi hattı kesince başlar, küçük çarkınki kesince biter. r_a = r + m baş dairesinin yarıçapıdır."
+    text: "Değme, büyük çarkın baş dairesi hattı kesince başlar, küçük çarkınki kesince biter. Baş dairesinin yarıçapı r + m'dir; r bölüm dairesinin yarıçapı, m modüldür."
 
 breaks:
   - condition: Diş sayısı çok az
@@ -181,7 +181,7 @@ worked:
       latexNarrow: "\\begin{aligned} &\\sqrt{r_{a1}^2 - r_{b1}^2} \\\\ &+ \\sqrt{r_{a2}^2 - r_{b2}^2} \\\\ &- a'\\sin\\alpha' \\end{aligned}"
       text: "Baş daireleri 30 mm ve 84 mm: 16,01 mm + 35,53 mm − 39,77 mm = 11,77 mm"
     - title: Kavrama oranı
-      text: "Temel hatve p_b = π × 3 mm × cos 20° = 8,86 mm; ε = 11,77 mm / 8,86 mm = 1,33. Çift hâlâ kesintisiz kavrar."
+      text: "Temel hatve = π × 3 mm × cos 20° = 8,86 mm; ε = 11,77 mm / 8,86 mm = 1,33. Çift hâlâ kesintisiz kavrar."
   faded:
     title: Sıra sende
     prompt: >-
@@ -209,7 +209,7 @@ updated: 2026-12-23
 version: 1
 ---
 
-**Temel daireye** sarılı bir ipi gergin tutarak çöz: ucu **evolvent** denen eğriyi çizer. Dişin yan yüzü işte bu eğridir, daire yayı değildir.
+**Temel daireye** sarılı bir ipi gergin tutarak çöz: ucu **evolvent** denen eğriyi çizer. Dişin yan yüzü bu eğridir, daire yayı değildir.
 
 İpin öbür ucunu ikinci dişlinin temel dairesine sar. İpteki bir düğüm, dönen her çarkın üstünde birer evolvent çizer; iki eğri hep o düğümde değer. Bu yüzden dişlerin değdiği nokta, iki temel dairenin ortak teğeti olan **kavrama hattında** ilerler.
 

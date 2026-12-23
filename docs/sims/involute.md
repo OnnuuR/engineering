@@ -15,7 +15,7 @@ Var olan simülasyonların hiçbirinde birbirini iten iki dönen cisim, diş pro
 
 ## Aralıklar
 
-z₁ 18-27, z₂ 28-45, sapma 0-4 mm (0,2 mm adım), takım 20° ya da 25°. 20° takımla alt kesme sınırı 17 diş olduğundan ızgaranın hiçbir durumunda alt kesme girişimi yoktur; 14,5° takım bu diş sayılarında girişime düştüğü için seçenek değildir. Sapmanın üst ucunda kavrama oranı her çiftte 1'in altındadır.
+z₁ 18-27, z₂ 28-45, sapma 0-4 mm (0,2 mm adım), takım 20° ya da 25°. 20° takımla alt kesme sınırı 17 diş olduğundan ızgaranın hiçbir durumunda alt kesme girişimi yoktur; 14,5° takım bu aralıktaki birçok çiftte (ör. 20 ve 40 diş) girişime düştüğü için seçenek değildir. Sapmanın üst ucunda kavrama oranı her çiftte 1'in altındadır.
 
 ## Çizim ve renkler
 
