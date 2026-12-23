@@ -132,7 +132,7 @@
 
     <SimToolbar sim={mobilitySim} {locked} {status} {motion}>
       {#snippet hint()}
-        Halkaya çubuk ekle ya da ara çubuk tak, sonra kalemin izine bak.
+        Çubuk ekle, sonra kalemin izine bak.
       {/snippet}
     </SimToolbar>
 
@@ -213,7 +213,7 @@
     place-items: center;
     width: 1.15em;
     height: 1.15em;
-    vertical-align: -0.2em;
+    vertical-align: baseline;
   }
 
   .swatch--motor::after {
