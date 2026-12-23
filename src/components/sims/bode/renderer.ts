@@ -1,6 +1,6 @@
 import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
 import {
-  OMEGA_TICKS, RULER, RUNGS, TURNS, angleX, crestOf, curveOf, dbY, omegaX, straightOf, wallsOf, waveOf,
+  OMEGA_TICKS, RULER, RUNGS, TURNS, angleX, breakOf, crestOf, curveOf, dbY, omegaX, straightOf, wallsOf, waveOf,
   type Layout, type Pixel, type Rect,
 } from './geometry';
 import { BALL, placeLabels, type Placed, type SceneState, type Tone } from './labels';
@@ -119,6 +119,7 @@ function drawWaves(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, them
     disc(ctx, theme.text, to, 3.5);
   }
   for (const wall of wallsOf(l, s.system)) drawWall(ctx, wall, theme);
+  for (const part of breakOf(l, s.system)) line(ctx, theme.muted, 1.5, [], part);
 }
 
 /** Tuğla örgüsü; ince duvarda yalnızca gövde */

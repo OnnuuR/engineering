@@ -85,6 +85,30 @@ describe('birinci mertebe sistemin frekans cevabı', () => {
     }
   });
 
+  /**
+   * Toplama kuralının koşulu, ikinci yoldan: aralarında `gap` metre hava olan iki duvar, dik gelen düzlem dalga. Ses iki
+   * duvarın arasında gidip gelir; her turdan geriye r²·e^(−2jkd) kadarı, onun da `echo` payı kalır. r² = −x²/(1 + jx)²,
+   * x = ω/ωₖ ile |T| = |t|² / |1 − echo·r²·e^(−2jkd)|.
+   */
+  it("iki duvarın dB'leri yalnızca arada yankı yokken toplanır: yakında hava yay olur, uzakta yankı kuralı bozar", () => {
+    const single = (omega: number) => decibels(amplitudeRatio(omega, system(1, 1)));
+    const both = (omega: number, gap: number, echo: number) => {
+      const back = (echo * omega ** 2) / (1 + omega ** 2);
+      return 2 * single(omega) - 10 * Math.log10(1 + back ** 2 + 2 * back * Math.cos(2 * Math.atan(omega) + (2 * omega * gap) / 343));
+    };
+    for (const omega of [0.1, 3.2, 10, 100]) for (const gap of [0.1, 30, 300]) expect(both(omega, gap, 0)).toBeCloseTo(decibels(amplitudeRatio(omega, system(1, 2))), 10);
+    // 10 cm aralık, transfer matrisiyle hesaplanan değerler: "İki duvarla yokuşta" ayarında −40,1 yerine −25,8 dB
+    expect(both(10, 0.1, 1)).toBeCloseTo(-25.8, 1);
+    expect(both(100, 0.1, 1)).toBeCloseTo(-51.7, 1);
+    // Rezonansta (√(2ρc²/(m″d)) = √(cωₖ/d), ωₖ = 1 rad/s) iki duvar, tek duvardan çok geçirir.
+    const omegas = Array.from({ length: 7000 }, (_, i) => 30 + i / 100);
+    const peak = omegas.reduce((best, omega) => (both(omega, 0.1, 1) > both(best, 0.1, 1) ? omega : best));
+    expect(peak / Math.sqrt(343 / 0.1)).toBeCloseTo(1, 2);
+    expect(both(peak, 0.1, 1)).toBeGreaterThan(single(peak) + 30);
+    // Uzaklık tek başına yetmez: 30 m'de yankı sürüyorsa 3,2 rad/s'de −21,0 yerine −0,9 dB
+    expect([both(3.2, 30, 1), both(3.2, 30, 0)].map((db) => Math.round(10 * db) / 10)).toEqual([-0.9, -21]);
+  });
+
   it('frekans arttıkça genlik küçülür, gecikme büyür; köşenin çok üstünde her dekatta n basamak iner', () => {
     const omegas = Array.from({ length: 301 }, (_, i) => 10 ** (-1 + i / 100));
     for (const stages of [1, 2]) {
@@ -164,6 +188,10 @@ describe('Bode simülasyonunun tanımı', () => {
     expect(bodeSim.normalize({ logOmega: 1.4567, logCorner: 0.4567 })).toEqual({ logOmega: 1.46, logCorner: 0.5, walls: 'bir' });
     expect(bodeSim.normalize({ logOmega: Number.NaN, walls: 'üç' }, { logOmega: 0.3, logCorner: 0.7, walls: 'iki' })).toEqual({ logOmega: 0.3, logCorner: 0.7, walls: 'iki' });
     for (const exponent of steps('logOmega')) expect(bodeSim.normalize({ logOmega: exponent }).logOmega).toBe(exponent);
+  });
+
+  it('duvar sayısının ipucu toplama kuralının koşulunu söyler: uzak ve yankısız', () => {
+    expect(bodeSim.params.find(({ id }) => id === 'walls')?.hint).toBe('İki duvar birbirinden uzaktır, aralarında yankı yoktur: ikincinin girişi, birincinin çıkışıdır.');
   });
 
   it('hesap yolu eksik parametreyi tamamlar, bozuk olanı reddeder', () => {

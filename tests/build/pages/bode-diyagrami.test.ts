@@ -107,13 +107,13 @@ describe('Bode Diyagramı', () => {
       ['Yalnızca kütlesiyle direnen tek duvar birinci mertebe bir sistemdir.', steady],
       ['Eğrisi köşe frekansına (ωₖ = 1/τ) kadar neredeyse düzdür; köşenin çok üstünde her dekatta 20 dB iner.', corner],
       ['Duvar kalınlaştıkça τ uzar, köşe sola kayar.', thicker],
-      ["Art arda iki duvarda dB'ler toplanır, yokuş iki kat dikleşir.", sums],
+      ["Art arda iki duvar birbirini etkilemiyorsa dB'ler toplanır, yokuş iki kat dikleşir.", sums],
       ['M genlik oranıdır; doğrusal ve kararlı sistemin kalıcı rejiminde geçerlidir.', steady],
       ['ω girişin açısal frekansı, τ zaman sabitidir.', corner],
       ['Birinci mertebe her sistemde geçerlidir.', steady],
       ['Doğrusal ve kararlı sistem kalıcı rejimde sinüsün frekansını değiştirmez; yalnızca genliğini ve fazını değiştirir.', steady],
       ['Köşede (ωₖ = 1/τ) birinci mertebe sistemin genlik eğrisi 3 dB aşağıdadır, çıkışı 45° geridedir.', (p) => comma(height(p, 1), 0) === '-3' && Math.round(degrees(phaseShift(1, { corner: 1, stages: 1 }))) === -45],
-      ['Birinci mertebe sistemin eğrisi köşenin çok üstünde her dekatta 20 dB iner; art arda iki tanesininki 40 dB.', (p, q) => slope(p, q) && sums(p, q)],
+      ['Birinci mertebe sistemin eğrisi köşenin çok üstünde dekatta 20 dB iner; art arda, birbirini etkilemeyen iki tanesininki 40 dB.', (p, q) => slope(p, q) && sums(p, q)],
       ['Komşudan neden en çok bas duyulur?', () => heard(100) > heard(1000)],
       ['Köşeyi ve yokuşu kullanarak yaz.', always],
       ["ω'yı en az 5 rad/s yap; top −3 dB'nin altına inmesin.", (p, q) => !holds(p, extend) || (q.omega >= 5 && comma(q.drop, 1) <= '3,0')],
@@ -336,6 +336,8 @@ describe('Bode Diyagramı', () => {
 
   it('"Nerede bozulur?" ve varsayımlar: rezonans eşiği modelden', () => {
     expect(concept.data.breaks.map(({ condition }) => condition)).toEqual(['İki duvar birbirine yakınsa', 'Sistemin rezonansı varsa', 'Çıkış sinüs olmaktan çıkarsa']);
+    // Toplama kuralının koşulu; hesabı `tests/unit/bode.test.ts` içinde, yankının kendisiyle.
+    expect(squash(concept.data.breaks[0]!.why)).toBe("Aradaki hava yay gibi davranır ve duvarları birbirine bağlar. dB'ler artık toplanmaz; bir frekansta rezonans doğar ve ses orada daha kolay geçer.");
     expect(squash(concept.data.breaks[1]!.why)).toBe("Sönüm oranı 0,71'in altındaki ikinci mertebe sistemde eğri köşeye gelmeden 0 dB'nin üstüne çıkar. Köşeli çizim bu tepeyi göstermez.");
     expect(amplitudePeak(0.71)).toBeNull();
     for (const zeta of [0.1, 0.4, 0.7]) {

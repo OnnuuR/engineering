@@ -84,6 +84,8 @@ export const bodeSim: SimDefinition = {
         { value: 'bir', label: 'Bir duvar' },
         { value: 'iki', label: 'İki duvar' },
       ],
+      // Uzaklık tek başına yetmez: arada yankı sürerse dB'ler uzakta da toplanmaz (`tests/unit/bode.test.ts`).
+      hint: tieUnits('İki duvar birbirinden uzaktır, aralarında yankı yoktur: ikincinin girişi, birincinin çıkışıdır.'),
     },
   ],
   quantities: {

@@ -23,7 +23,7 @@ export interface Layout {
   plot: Rect;
   input: Rect;
   output: Rect;
-  /** Duvarların durduğu aralığın ortası ve 1 s'lik zaman sabitinin kalınlığı [px] */
+  /** Duvarların durduğu yerin ortası, 1 s'lik zaman sabitinin kalınlığı ve iki duvarın arası [px] */
   wall: { center: number; perSecond: number; gap: number };
   /** İki genlik çubuğu; `w` girişin boyudur */
   bars: { x: number; w: number; h: number; input: number; output: number };
@@ -57,7 +57,7 @@ export function computeLayout(width: number, height: number): Layout {
   const [left, right] = [3.4 * font, 5.6 * font];
   const head = row + 9;
   const roomy = width >= 700;
-  const [perSecond, gap] = [roomy ? 32 : 22, roomy ? 8 : 6];
+  const [perSecond, gap] = [roomy ? 32 : 22, roomy ? 26 : 20];
   const between = 2 * perSecond + gap + (roomy ? 24 : 14);
   const waves = (from: number, y: number, tallest: number) => {
     const w = (width - edge - from - between) / 2;
@@ -120,4 +120,15 @@ export function wallsOf(l: Layout, system: LowPass): Rect[] {
   const w = perSecond / system.corner;
   const from = center - (system.stages * w + (system.stages - 1) * gap) / 2;
   return Array.from({ length: system.stages }, (_, i) => ({ x: from + i * (w + gap), y: l.input.y - 2, w, h: l.input.h + 4 }));
+}
+
+/** İki duvar birbirinden uzaktır, araları ölçekle çizilmez: aradaki yatay çizgiyi iki eğik çentik keser. Tek duvarda yoktur. */
+export function breakOf(l: Layout, system: LowPass): Pixel[][] {
+  const [first, second] = wallsOf(l, system);
+  if (!first || !second) return [];
+  const y = l.input.y + l.input.h / 2;
+  const [from, to] = [first.x + first.w, second.x];
+  const [left, right] = [(from + to) / 2 - 3, (from + to) / 2 + 3];
+  const notch = (x: number): Pixel[] => [[x - 2.5, y + 7], [x + 2.5, y - 7]];
+  return [[[from, y], [left, y]], notch(left), notch(right), [[right, y], [to, y]]];
 }

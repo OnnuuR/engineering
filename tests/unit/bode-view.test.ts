@@ -52,6 +52,7 @@ const crestTurn = (wave: DrawnShape): number => {
   return (2 * (x - wave.left)) / width(wave);
 };
 const textsOf = (drawn: Drawn) => drawn.texts.map(({ text }) => text);
+type Notch = Record<'x' | 'y' | 'lean', number>;
 
 describe('Bode görünümü: merdiven, eğri ve top', () => {
   it('basamaklar eşit aralıklıdır ve ölçek durumdan bağımsızdır; solda dB, sağda her basamakta onda bire inen kat yazar', () => {
@@ -213,6 +214,26 @@ describe('Bode görünümü: çubuklar, dalgalar ve duvar', () => {
         expect(thickness[0]! / thickness[2]!).toBeCloseTo(10, 9);
       }
   });
+
+  it('iki duvarın arası uzak çizilir: açıktır ve aradaki çizgiyi iki eğik çentik keser; tek duvarda bu işaret yoktur', () => {
+    /** İki dalganın arasındaki gri çizgiler; panellerin kenarındaki tur işaretleri sayılmaz */
+    const marks = (drawn: Drawn) => strokes(drawn, THEME.muted, 1.5).filter((s) => s.left > waveOf(drawn, THEME.mark).right + 1 && s.right < waveOf(drawn, THEME.text).left - 1);
+    for (const w of [260, PHONE, WIDE])
+      for (const logCorner of [0, 0.3, 1]) {
+        const where = `${w} ${logCorner}`;
+        expect(marks(draw(w, at(1, logCorner))), where).toEqual([]);
+        const drawn = draw(w, at(1, logCorner, 'iki'));
+        const [first, second] = drawn.shapes.filter((s) => s.kind === 'fillRect' && s.color === THEME.loss) as [DrawnShape, DrawnShape];
+        expect(second.left - first.right, where).toBeGreaterThanOrEqual(20);
+        const [notches, rest] = [marks(drawn).filter((s) => s.top !== s.bottom), marks(drawn).filter((s) => s.top === s.bottom)];
+        expect([notches.length, rest.length], where).toEqual([2, 2]);
+        // Çentikler aynı yöne yatık, aralarında boşluk var; çizgi iki duvardan çıkar ve o boşlukta kesiktir.
+        const [a, b] = notches.map((s) => ({ x: (s.left + s.right) / 2, y: (s.top + s.bottom) / 2, lean: (s.points[1]![0] - s.points[0]![0]) / (s.points[1]![1] - s.points[0]![1]) })) as [Notch, Notch];
+        expect(a.lean, where).toBeCloseTo(b.lean, 9);
+        expect(b.x - a.x, where).toBeGreaterThanOrEqual(5);
+        expect(rest.map((s) => [s.left, s.right, s.top]), where).toEqual([[first.right, a.x, a.y], [b.x, second.left, b.y]].map((line) => line.map((value) => expect.closeTo(value, 9))));
+      }
+  });
 });
 
 describe('Bode görünümü: kilit', () => {
@@ -275,7 +296,7 @@ describe('Bode görünümü: yazılar', () => {
   it('ekran okuyucu metni her kontrolü söyler ve aralığın uçlarında da doğrudur', () => {
     const read = (p: BodeParams) => summaryText(p, solve(p), false).replaceAll('\u202f', ' ');
     expect(read(at(1))).toBe('Girişin açısal frekansı 10 rad/s, köşe frekansı 1 rad/s, bir duvar: genlik eğrisi −20,0 dB, çıkışın genliği girişin 0,10 katı, çıkış 84° geride.');
-    expect(read(at(2, 0, 'iki'))).toBe('Girişin açısal frekansı 100 rad/s, köşe frekansı 1 rad/s, art arda iki duvar: genlik eğrisi −80,0 dB, çıkışın genliği girişin 0,00010 katı, çıkış 179° geride.');
+    expect(read(at(2, 0, 'iki'))).toBe('Girişin açısal frekansı 100 rad/s, köşe frekansı 1 rad/s, art arda ve birbirinden uzak iki duvar: genlik eğrisi −80,0 dB, çıkışın genliği girişin 0,00010 katı, çıkış 179° geride.');
     expect(read(at(-1, 1))).toBe('Girişin açısal frekansı 0,1 rad/s, köşe frekansı 10 rad/s, bir duvar: genlik eğrisi 0,0 dB, çıkışın genliği girişin 1,00 katı, çıkış 1° geride.');
     expect(new Set([at(1), at(1.1), at(1, 0.1), at(1, 0, 'iki')].map(read)).size).toBe(4);
     for (const p of [at(1), at(-1, 1), at(2, 0, 'iki')]) expect(stageLabel(p, solve(p), false).replaceAll('\u202f', ' ')).toContain(read(p));

@@ -15,7 +15,7 @@ export function ratioText(ratio: number): string {
 }
 /** Gecikme, artı işaretle: yönü yanındaki "geride" söyler. */
 const lagText = (q: SimQuantities): string => `${formatNumber(-(q.phase as number), 0)}°`;
-const wallsText = (p: BodeParams): string => (p.walls === 'iki' ? 'art arda iki duvar' : 'bir duvar');
+const wallsText = (p: BodeParams): string => (p.walls === 'iki' ? 'art arda ve birbirinden uzak iki duvar' : 'bir duvar');
 
 interface ReadoutRow {
   id: string;
