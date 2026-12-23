@@ -1,0 +1,9 @@
+title: Sıcaklık duvar boyunca düzgün düşer
+claim: >-
+  İç ve dış sıcaklık arasında tek bir düz çizgi vardır; duvarın tam ortasında sıcaklık da ortadadır.
+whyWrong: >-
+  Bu yalnızca tek malzemeli bir katmanın içinde doğrudur. Katmanlardan aynı akı geçer, ama her birinin direnci
+  başkadır; aynı akıyı geçirmek için büyük direnç büyük sıcaklık farkı ister.
+correct: >-
+  Her katmandaki düşüş, o katmanın direncinin toplam dirençteki payıdır. Çizgi katman sınırlarında kırılır;
+  duvarın içinde en dik yeri en kötü iletken katmandır.

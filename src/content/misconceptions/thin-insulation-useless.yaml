@@ -1,0 +1,9 @@
+title: İnce yalıtım işe yaramaz
+claim: >-
+  Kalın bir tuğla duvarın yanında birkaç santimetrelik köpük hissedilmez; önemli olan duvarın kalınlığıdır.
+whyWrong: >-
+  Direnç yalnızca kalınlıktan gelmez: kalınlığın ısı iletim katsayısına bölümüdür. Köpüğün katsayısı tuğlanınkinin
+  onlarca kat altında olabilir.
+correct: >-
+  Katmanları santimetreyle değil dirençleriyle karşılaştır. İnce ama kötü iletken bir katman zincirin en uzun
+  parçası olabilir.

@@ -1,0 +1,9 @@
+title: Kalınlık iki katına çıkarsa kayıp yarıya iner
+claim: >-
+  İletim direnci kalınlıkla orantılıdır; duvarı iki kat kalın yaparsam ısı kaybı da yarısına düşer.
+whyWrong: >-
+  Orantı yalnızca o katmanın kendi direnci içindir. Isı aynı yolda yüzey filmlerinden ve öbür katmanlardan da
+  geçer; onların direnci bu katmanın kalınlığına bağlı değildir.
+correct: >-
+  Önce bütün dirençleri topla, sonra eski ve yeni toplamı karşılaştır. Hava sıcaklıkları aynı kalıyorsa akı,
+  toplam dirençle ters orantılıdır; tek bir katmanın kalınlığıyla değil.

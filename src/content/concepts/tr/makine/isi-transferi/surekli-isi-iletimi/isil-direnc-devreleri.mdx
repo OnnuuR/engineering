@@ -1,0 +1,219 @@
+---
+canonical_id: me.heat-transfer.steady-conduction.thermal-resistance
+short_id: Td4wRq8n
+title: "Isıl Direnç Devreleri"
+seo_title: "Duvardan Isı Kaybı: Isıl Direnç Devreleri ve U Değeri"
+description: >-
+  Duvardan ısı kaybı nasıl hesaplanır, yalıtım neden bu kadar etkilidir? Etkileşimli duvar kesiti ve direnç
+  zinciri, çözümlü örnek ve quiz.
+hook: >-
+  Kışın evin ısısı duvardan durmadan dışarı akar. Bu akışı en çok duvarın hangi kısmı yavaşlatır?
+topic: makine/isi-transferi/surekli-isi-iletimi
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    20 cm kalınlığında, yalıtımsız bir tuğla duvarın kalınlığını iki katına çıkarıyorsun. İç ve dış hava
+    sıcaklıkları aynı kalıyor. Duvardan ısı kaybı ne olur?
+  options:
+    - id: yarim
+      label: Yarıya iner
+      misconception: double-thickness-halves-loss
+      feedback: >-
+        Tuğlanın direnci iki katına çıkar, ama iki yüzdeki hava filmlerinin direnci yerinde kalır. Isı akısı
+        55 W/m²'den 34 W/m²'ye iner: eskisinin yaklaşık yüzde 61'i.
+    - id: azalir
+      label: Azalır, ama yarıya inmez
+      correct: true
+      feedback: >-
+        Yalnızca tuğlanın direnci iki katına çıkar; hava filmlerininki yerinde kalır. Isı akısı 55 W/m²'den
+        34 W/m²'ye iner: eskisinin yaklaşık yüzde 61'i.
+    - id: ayni
+      label: Değişmez
+      feedback: >-
+        Kalın tuğla daha büyük dirençtir: ısı akısı 55 W/m²'den 34 W/m²'ye iner. Hava filmlerinin direnci
+        yerinde kaldığı için yarıya inmez.
+
+# HAKEM: sabitler tipik değer diye yuvarlatıldı ve bir yapı fiziği kaynağıyla doğrulanmalı: iç film 8 W/(m²·K),
+# dış film 25 W/(m²·K), tuğla 0,7 W/(m·K), yalıtım köpüğü 0,035 W/(m·K).
+# HAKEM: "ısıl direnç" ve "yüzey filmi" terimleri (öbür adları: ısı geçiş direnci, sınır tabaka/yüzey direnci)
+# bir Türkçe ısı geçişi ders kitabıyla doğrulanmalı.
+sim:
+  component: thermalwall
+  defaults: { brick: 20, ins: 0, tout: -5, hout: 25 }
+  primary: [brick, ins, tout]
+  secondary: [hout]
+  # Gösteri kapının sorduğu değişikliği yapar: tuğla 20 cm'den 40 cm'ye; filmlerin zincirdeki parçaları oynamaz.
+  demo: { param: brick, to: 40, durationMs: 3000 }
+  presets:
+    # Hiçbiri bir görevi tamamlamaz: ilk ikisinde akı 20 W/m²'nin üstünde, üçüncüde dış sıcaklık görevinkinden başka.
+    - id: ince
+      label: İnce yalıtım
+      description: "1,0 cm yalıtımla ısı akısı 33,9 W/m²: tuğlayı iki katına çıkarmak kadar etkili."
+      values: { brick: 20, ins: 1, tout: -5, hout: 25 }
+    - id: ruzgar
+      label: Rüzgârlı gün
+      description: "Yalıtımsız duvarda rüzgâr dış filmi inceltir: ısı akısı 57,4 W/m²."
+      values: { brick: 20, ins: 0, tout: -5, hout: 40 }
+    - id: ilik
+      label: Yalıtımlı duvar, ılık gün
+      description: "5,0 cm yalıtım, dışarısı 5 °C: ısı akısı 8,0 W/m², iç yüzey 19,0 °C."
+      values: { brick: 20, ins: 5, tout: 5, hout: 25 }
+  challenges:
+    - id: kayip
+      goal: "Dışarısı −5 °C iken ısı akısını en çok 20,0 W/m² yap."
+      short: "−5 °C'de q ≤ 20,0 W/m²"
+      hint: "Hangi katmanın 1 cm'si zincire daha uzun bir parça ekliyor? Onu kalınlaştır."
+      # Tablo bir ondalık yazar: eşik, "20,0" yazılan en büyük değerin üst sınırıdır.
+      conditions:
+        - { quantity: tout, op: gt, value: -5.5 }
+        - { quantity: tout, op: lt, value: -4.5 }
+        - { quantity: flux, op: lt, value: 20.05 }
+      success: >-
+        Kaybı düşüren, zincire eklenen uzun parça oldu: birkaç santimetre yalıtım en az tuğlanın tamamı kadar
+        direniyor.
+      unlocks: cift-cam
+    - id: yuzey
+      goal: "Dışarısı −15 °C iken iç yüzeyi en az 17,0 °C yap."
+      short: "−15 °C'de iç yüzey ≥ 17,0 °C"
+      hint: "İç filmdeki sıcaklık düşüşü akıyla orantılıdır. Akıyı küçült."
+      conditions:
+        - { quantity: tout, op: lt, value: -14.5 }
+        - { quantity: surface, op: gte, value: 16.95 }
+      success: >-
+        Akı küçük olunca iç filmdeki düşüş de küçük kalır: iç yüzey oda sıcaklığına yakındır.
+      unlocks: terleme
+
+formulas:
+  - id: zincir
+    label: Isı akısı
+    latex: "q = \\frac{T_\\text{iç} - T_\\text{dış}}{\\Sigma R}"
+    note: "Sürekli rejimde ve ısı tek doğrultuda akarken geçerlidir. ΣR, yol üstündeki bütün dirençlerin toplamıdır."
+  - id: direncler
+    label: Tek bir direnç
+    latex: "R_\\text{iletim} = \\frac{L}{k}, \\qquad R_\\text{film} = \\frac{1}{h}"
+    note: "L katmanın kalınlığı, k ısı iletim katsayısı, h yüzeydeki ısı taşınım katsayısıdır. Dirençler 1 m² duvar içindir."
+  - id: alan
+    label: Duvarın tamamı ve U değeri
+    latex: "Q = U A\\,(T_\\text{iç} - T_\\text{dış}), \\qquad U = \\frac{1}{\\Sigma R}"
+    note: "A duvarın alanıdır. U, toplam ısı geçiş katsayısıdır: küçük U iyi yalıtılmış duvar demektir."
+    depth: true
+
+assumptions:
+  - "Sürekli rejim: sıcaklıklar zamanla değişmez, duvarda ısı birikmez"
+  - Isı yalnızca duvara dik doğrultuda akar
+  - Isı iletim katsayıları sıcaklıkla değişmez
+  - Işınım, film katsayılarının içinde sayılır
+  - "Katmanlar birbirine tam değer: temas direnci yok"
+
+derivation:
+  - title: Tek katmanda iletim
+    latex: "q = k\\,\\frac{\\Delta T}{L} \\;\\Rightarrow\\; \\Delta T = q\\,\\frac{L}{k}"
+    text: "Fourier yasası: akı, sıcaklığın metre başına düşüşüyle orantılıdır. Düşüşü akıya bölen büyüklüğe direnç denir: R = L/k."
+  - title: Yüzeyde taşınım
+    latex: "q = h\\,\\Delta T \\;\\Rightarrow\\; \\Delta T = q\\,\\frac{1}{h}"
+    text: "Hava ile yüzey arasındaki düşüş de akıyla orantılıdır: R = 1/h."
+  - title: Seri zincir
+    latex: "T_\\text{iç} - T_\\text{dış} = q R_1 + q R_2 + \\dots = q\\,\\Sigma R"
+    text: >-
+      Sürekli rejimde katmanlarda ısı birikmez, q hepsinde aynıdır. Düşüşler toplanınca q ortak çarpan olur;
+      katmanların sırası toplamı değiştirmez.
+  - title: Bir katmanın payı
+    latex: "\\frac{\\Delta T_i}{T_\\text{iç} - T_\\text{dış}} = \\frac{R_i}{\\Sigma R}"
+    text: Bir katmandaki düşüşün toplam farka oranı, direncinin toplama oranıdır.
+
+breaks:
+  - condition: Isıl köprü
+    why: >-
+      Yalıtımın içinden geçen kolon ya da çelik bağlantı ısıya paralel bir yol açar. Paralel yollarda dirençlerin
+      kendisi değil tersleri toplanır.
+  - condition: Boru gibi silindirik katman
+    why: >-
+      Isının geçtiği alan yarıçapla büyür; uzunluğu ℓ olan borunun katmanında direnç ln(r₂/r₁)/(2πkℓ) olur.
+  - condition: Kötü temas eden katmanlar
+    why: İki katı yüzeyin arasında kalan hava, sınırda sıcaklığı birden düşüren ek bir dirençtir.
+  - condition: Isınmakta ya da soğumakta olan duvar
+    why: Duvar ısı biriktirir ya da verir; akı katmandan katmana değişir. Direnç zinciri o anı anlatmaz.
+
+applications:
+  - id: cift-cam
+    title: Çift camlı pencere
+    verdict: partial
+    description: >-
+      Camın kendi direnci çok küçüktür; işi iki camın arasındaki durgun hava ya da gaz katmanı yapar. Zincir
+      mantığı aynıdır, ama boşluktan ısının bir kısmı ışınımla ve hava dolaşımıyla da geçer. Boşluğun direnci bu
+      yüzden yalnızca kalınlıkla iletim katsayısından bulunmaz.
+  - id: terleme
+    title: Duvarın iç yüzünde terleme ve küf
+    verdict: partial
+    preset: ruzgar
+    description: >-
+      Odadaki nem, yüzey yeterince soğuksa üstünde yoğuşur. İç yüzey sıcaklığını direnç zinciri verir: yalıtım onu
+      yükseltir. Köşeler ve kolonlar bu tek boyutlu hesaptan daha soğuktur; küf çoğu kez orada başlar.
+  - id: soguk-girer
+    title: "Yalıtım soğuğu içeri sokmaz"
+    verdict: misattributed
+    preset: ilik
+    description: >-
+      Duvardan içeri giren bir "soğuk" yoktur; ısı sıcak taraftan soğuk tarafa çıkar. Yalıtım bu çıkışı
+      yavaşlatır, durdurmaz. Aynı katman yazın dışarıdan gelen ısıyı da yavaşlatır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - wall-temperature-uniform-drop
+  - double-thickness-halves-loss
+  - thin-insulation-useless
+
+worked:
+  title: "Çözümlü örnek: iki katmanlı fırın duvarı"
+  intro: "Fırının iç yüzeyi 380 °C, ortam 20 °C. Duvar 10 cm ateş tuğlası (k = 1 W/(m·K)) ve dışında 5 cm yalıtımdan (k = 0,05 W/(m·K)) oluşuyor. Dış yüzeyde h = 10 W/(m²·K)."
+  steps:
+    - title: Dirençler
+      text: "Tuğla: 0,10/1 = 0,1; yalıtım: 0,05/0,05 = 1; dış film: 1/10 = 0,1. Toplam: 1,2 m²·K/W. İç yüzeyin sıcaklığı verildiği için iç film zincire girmez."
+    - title: Isı akısı
+      latex: "q = \\frac{380 - 20}{1{,}2} = 300\\ \\text{W/m}^2"
+      text: "Bu akı üç dirençten de geçer."
+    - title: Sıcaklıklar
+      text: "Tuğlada düşüş 300 × 0,1 = 30 °C, yalıtımda 300 × 1 = 300 °C, filmde 30 °C. Sırayla: 380, 350, 50 ve 20 °C."
+    - title: Denetim
+      text: "Yalıtımın payı 1/1,2, yani altıda beş; düşüşün de altıda beşi (360 °C'nin 300 °C'si) oradadır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      30 cm tuğla ve 4 cm yalıtımdan oluşan duvarda dışarısı 0 °C, içerisi 20 °C. Simülasyondaki katsayılar
+      geçerli: tuğla 0,7 ve yalıtım 0,035 W/(m·K); iç film 8, dış film 25 W/(m²·K). Toplam direnci ve ısı akısını bul.
+    given: { brick: 30, ins: 4, tout: 0, hout: 25 }
+    fields:
+      - id: toplam
+        label: Toplam direnç ΣR
+        unit: "m²·K/W"
+        quantity: total
+        hint: "Kalınlıkları metreye çevir: 0,30/0,7 + 0,04/0,035. İki filmi de ekle."
+      - id: aki
+        label: Isı akısı q
+        unit: "W/m²"
+        quantity: flux
+        hint: "Sıcaklık farkını toplam dirence böl."
+
+# HAKEM: sayfanın adresi ağ erişimi olmadığı için doğrudan açılamadı; içeriği yalnızca arama sonucunun özetinden
+# görüldü (bileşik levha, seri devre, akının her yerde aynı olması). Adres ve başlık açılarak doğrulanmalı.
+sources:
+  - title: "MIT 16.Unified termodinamik ders notları: bileşik levhada ısıl direnç devresi."
+    url: https://web.mit.edu/16.unified/OldFiles/www/FALL/thermodynamics/notes/node118.html
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Bir metrekare duvardan her saniye geçen ısıya **ısı akısı** (q) denir. Sıcaklıklar zamanla değişmiyorsa, yani **sürekli rejimde**, hiçbir katmanda ısı birikmez. Bu yüzden akı her katmanda aynıdır; seri dirençlerden geçen akım gibi.
+
+Her katman akıya kendi **ısıl direnciyle** (R) karşı koyar. Direnç, kalınlığın **ısı iletim katsayısına** (k) bölümüdür. Tuğlanın direnci şu an <Canli id="rBrick" />. Yalıtım köpüğü 20 kat kötü iletkendir; 1 cm'si 20 cm tuğla kadar direnir.
+
+Duvarın iki yüzüne değen ince hava tabakaları, yani **yüzey filmleri** de birer dirençtir. Filmin direnci duvarın kalınlığına değil, havanın hareketine bağlıdır.
+
+Akı aynı olduğundan sıcaklık, her dirençte onun toplamdaki payı kadar düşer. Duvarın içinde sıcaklık çizgisi en kötü iletken katmanda en diktir. Toplamı da en büyük direnç yönetir: zincirin en uzun parçası.
+
+Isı hep sıcaktan soğuğa akar. Yalıtım onu durdurmaz, yavaşlatır.

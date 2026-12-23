@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Isı, seri dirençlerden geçen akım gibidir: akı her katmanda aynıdır, sıcaklık en çok en büyük dirençte düşer."
+  - id: s2
+    kind: magnitude
+    text: "1 cm yalıtım köpüğü, 20 cm tuğla kadar direnir."
+  - id: s3
+    kind: scaling
+    text: "Bir katmanın direnci kalınlığıyla orantılıdır; akı ise toplam dirençle ters orantılıdır."
+flashcards:
+  - id: f1
+    front: Birim alan için iletim direnci ve yüzey filminin direnci nasıl yazılır?
+    back: "İletim: L/k. Film: 1/h. İkisinin birimi de m²·K/W'tır."
+  - id: f2
+    front: Katmanlı bir duvarda bir katmandaki sıcaklık düşüşünü ne belirler?
+    back: "O katmanın direncinin toplam dirençteki payı. Akı her katmanda aynıdır."
+  - id: f3
+    front: U değeri nedir, büyük mü küçük mü olması istenir?
+    back: "Toplam ısı geçiş katsayısı, 1/ΣR. Isı kaybı az olsun isteniyorsa küçük olmalıdır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir duvarın dış yüzeyi 0 °C, iç yüzeyi 20 °C. İçeride köpük, dışarıda beton var; kalınlıkları eşit. Köpüğün
+      ısı iletim katsayısı betonunkinin dokuzda biri. İki katmanın birleştiği yer kaç derecedir?
+    options:
+      - { id: a, label: "2 °C" }
+      - { id: b, label: "10 °C" }
+      - { id: c, label: "18 °C" }
+    correct: a
+    misconception: wall-temperature-uniform-drop
+    explanation: "Köpüğün direnci betonunkinin 9 katı, yani toplamın onda dokuzu. 20 °C'lik farkın 18 °C'si köpükte düşer; betona 2 °C kalır."
+  - id: q2
+    type: choice
+    prompt: >-
+      Tek camlı bir pencerede camın direnci 0,005, iki yüzey filminin toplamı 0,165 m²·K/W. Camı iki kat kalın
+      yaparsan ısı kaybı ne kadar azalır?
+    options:
+      - { id: a, label: "Yaklaşık yüzde 50" }
+      - { id: b, label: "Yaklaşık yüzde 25" }
+      - { id: c, label: "Yaklaşık yüzde 3" }
+    correct: c
+    misconception: double-thickness-halves-loss
+    explanation: "Toplam direnç 0,170'ten 0,175'e çıkar; akı 0,170/0,175 ≈ 0,97 katına iner. Pencereyi cam değil, filmler yönetir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir soğuk hava deposunda 3 cm köpük (k = 0,03 W/(m·K)) kullanılmış. Aynı direnci betonla (k = 1,5 W/(m·K))
+      elde etmek isteseydin beton ne kadar kalın olurdu?
+    options:
+      - { id: a, label: "3 cm" }
+      - { id: b, label: "15 cm" }
+      - { id: c, label: "150 cm" }
+    correct: c
+    misconception: thin-insulation-useless
+    explanation: "Köpüğün direnci 0,03/0,03 = 1 m²·K/W. Betonda L/1,5 = 1 olması için L = 1,5 m gerekir: köpüğün 50 katı."
+selfExplainPrompt: Bir duvarda sıcaklık neden en çok yalıtımda düşer? Kendi kelimelerinle yaz.

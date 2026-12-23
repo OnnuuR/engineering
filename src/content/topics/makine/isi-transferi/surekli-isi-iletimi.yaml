@@ -1,0 +1,11 @@
+canonical_id: me.heat-transfer.steady-conduction
+course: makine/isi-transferi
+title: Sürekli Isı İletimi
+title_en: Steady Heat Conduction
+summary: Sıcaklıkların zamanla değişmediği katmanlı duvarlarda ısı akısı, ısıl dirençler ve sıcaklık dağılımı.
+order: 1
+concepts:
+  - canonical_id: me.heat-transfer.steady-conduction.thermal-resistance
+    title: Isıl Direnç Devreleri
+    title_en: Thermal Resistance Networks
+    tier: A
