@@ -59,6 +59,9 @@ test('sınır tabaka: iki görev gösteri sonundan tamamlanır, yokuş fareyle, 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openGateAfterDemoOf(page, SINIR_TABAKA);
   await expect.poll(async () => tableOf(page)).toEqual(['0,25 m', '≈ 0,56 m', '6,8 Pa', '≈ 14 Pa', '%12', '≈ %28', '22,1 Pa', '467.000']);
+  // Sütunlar kendi tabakasının adını taşır; tuvalin adı kapı açılınca kilitli metinden çıkar.
+  expect((await page.locator('.readout thead th').allTextContents()).map(squash)).toEqual(['Büyüklük', 'Laminer', 'Türbülanslı']);
+  await expect(canvas(page)).toHaveAttribute('aria-label', /Laminer tabaka 0,25\sm sonra ayrılıyor.*oklar geriye bakar/);
 
   // Yokuş yatışınca türbülanslı ayrılma noktası levhanın sonundan çıkar, laminerinki kalır.
   await slope(page).scrollIntoViewIfNeeded();
