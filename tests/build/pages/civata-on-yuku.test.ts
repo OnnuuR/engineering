@@ -130,7 +130,7 @@ describe('Cıvata Ön Yükü', () => {
       ['Ayrılmadan önce dış yükün cıvataya eklenen kesri yük payıdır (Φ); yalnızca rijitliklere bağlıdır.', (state) => share(state) && onlyStiffness(state)],
       ['Parçalar cıvatadan ne kadar rijitse pay o kadar küçüktür; kalanı parçaları gevşetir.', (state) => onlyStiffness(state) && near(state.added + state.relief, state.p.load)],
       ['Basma bitince parçalar ayrılır (bu ayarda {separation} dış yükte): arada boşluk açılır, dış yükün tamamı cıvataya biner.', (state) => apart(state) && near(sim.solve({ ...state.p }).separation as number, state.separation)],
-      ['Ön yük payı değiştirmez, ayrılmayı geciktirir.', (state) => onlyStiffness(state) && delays(state)],
+      ['Ön yük, payı değiştirmez; ayrılmayı geciktirir.', (state) => onlyStiffness(state) && delays(state)],
       ['Yorulmayı en çok, çekmenin dalgalanması besler: dış yük gidip gelirken ön yüksüz cıvatada P, sıkılı cıvatada Φ·P kadardır.', swing],
       ['Fazla sıkmak da zararlıdır: sınırını aşan cıvata kalıcı uzar.', limit],
       ['Parçalar ayrılmadıkça geçerlidir; ayrılınca basma sıfır, çekme P olur.', (state) => share(state) && apart(state)],
@@ -328,7 +328,7 @@ describe('Cıvata Ön Yükü', () => {
     expect(joint(at(10, 20, 1)).share).toBeGreaterThan(joint(at(10, 20, 4)).share);
     const card = (id: string) => concept.misconceptions.find((entry) => entry.id === id)!.data;
     expect(concept.data.misconceptions.map(({ id }) => id)).toEqual(['loose-bolt-lasts-longer', 'more-preload-smaller-share', 'preload-and-load-add']);
-    expect(squash(card('more-preload-smaller-share').correct)).toBe('Ön yük payı değil, ayrılmayı değiştirir: iki katı ön yükle parçalar iki katı dış yükte ayrılır. Payı küçülten, rijit parçalar ya da ince ve uzun bir cıvatadır.');
+    expect(squash(card('more-preload-smaller-share').correct)).toBe('Ön yük, payı değil ayrılmayı değiştirir: iki katı ön yükle parçalar iki katı dış yükte ayrılır. Payı küçülten, rijit parçalar ya da ince ve uzun bir cıvatadır.');
     expect(joints.filter(({ p, separation }) => Math.abs(joint({ ...p, preload: 2 * p.preload }).separation - 2 * separation) > 1e-9)).toEqual([]);
     expect(squash(card('preload-and-load-add').correct)).toBe("Parçalar sıkılı kaldıkça cıvataya dış yükün yalnızca Φ kadarı eklenir. Ayrıldıktan sonra da toplam yoktur: cıvatadaki çekme dış yükün kendisidir.");
     expect(squash(card('loose-bolt-lasts-longer').correct)).toBe('İyi sıkılmış cıvatada çekme büyüktür ama az dalgalanır. Üst sınırı cıvatanın dayanımı koyar: ön yük ile cıvataya eklenen çekmenin toplamı kalıcı uzama sınırının altında kalmalıdır.');
