@@ -63,7 +63,7 @@ sim:
   challenges:
     - id: sigdir
       goal: "Dayanma sınırı en çok 200 MPa iken genliği en az 130 MPa, geçerli emniyeti en az 1,30 yap."
-      short: "σ_a ≥ 130; S ≥ 1,30"
+      short: "σ_D≤200; σ_a≥130; S≥1,30"
       hint: "Tavan, figürün durduğu yerde ne kadar yüksekse o kadar yer var. Figürü yürüten kaydırıcı ortalamadır."
       conditions:
         - { quantity: amplitude, op: gte, value: 130 }

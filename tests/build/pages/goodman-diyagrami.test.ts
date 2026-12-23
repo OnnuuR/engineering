@@ -144,7 +144,7 @@ describe('Goodman Diyagramı', () => {
       ['Ortalama gerilme artınca aynı salınım neden sığmaz olur?', falls],
       ['Kendi kelimelerinle yaz.', sabit],
       ['Dayanma sınırı en çok 200 MPa iken genliği en az 130 MPa, geçerli emniyeti en az 1,30 yap.', sabit],
-      ['σ_a ≥ 130; S ≥ 1,30', sabit],
+      ['σ_D≤200; σ_a≥130; S≥1,30', sabit],
       ['Tavan, figürün durduğu yerde ne kadar yüksekse o kadar yer var.', sabit],
       ['Figürü yürüten kaydırıcı ortalamadır.', sabit],
       ['Ortalama küçükken tavan yüksektir: bu kadar büyük salınım ancak orada sığar.', (q, p) => !holds(p, fit, q) || (p.mean <= 70 && q.ceiling >= 0.88 * p.endurance)],
@@ -178,6 +178,15 @@ describe('Goodman Diyagramı', () => {
       return holds(q, fit, q) !== first || holds(q, trap, q) !== second;
     });
     expect(mismatched).toEqual([]);
+    // Telefonda kaydırıcının yanında görünen tek hedef kısa satırdır: onu sağlayan her durum görevi tamamlar, başkası tamamlamaz.
+    const bounds = [...fit.short!.matchAll(/(σ_D|σ_a|S)([≤≥])([\d,]+)/gu)].map(([, name, sign, value]) => ({ name: name!, sign, value: Number(value!.replace(',', '.')) }));
+    expect(bounds.map(({ name }) => name)).toEqual(['σ_D', 'σ_a', 'S']);
+    const misread = solved.filter(({ state, q }) => {
+      const now: Record<string, number> = { σ_D: state.endurance, σ_a: state.amplitude, S: printed(q, 'safety') };
+      const [first, second] = [bounds.every(({ name, sign, value }) => (sign === '≤' ? now[name]! <= value : now[name]! >= value)), !q.fatigues && q.yields && state.amplitude >= 60];
+      return holds(state, fit, q) !== first || holds(state, trap, q) !== second;
+    });
+    expect(misread).toEqual([]);
     const done = (challenge: Challenge, state: State) => solved.filter(({ state: s, q }) => s.endurance === state.endurance && s.amplitude === state.amplitude && holds(s, challenge, q)).map(({ state: s }) => s.mean);
     // Genlik ayarlandıktan sonra ortalamanın tamamlayan değerleri, açılıştaki dayanma sınırında.
     expect(done(fit, { ...shown, amplitude: 130 })).toEqual([0, 10, 20, 30, 40, 50, 60, 70]);
