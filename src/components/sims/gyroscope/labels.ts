@@ -10,7 +10,7 @@ import type { SceneTexts } from './text';
  */
 export type Tone = 'momentum' | 'push' | 'support' | 'text' | 'muted';
 
-export interface Label {
+interface Label {
   id: string;
   text: string;
   x: number;

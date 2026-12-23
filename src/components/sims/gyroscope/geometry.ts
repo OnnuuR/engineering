@@ -15,7 +15,7 @@ export interface Arrow {
   to: Point;
 }
 
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;

@@ -127,6 +127,42 @@ describe('jiroskop sahnesi', () => {
     }
   });
 
+  it('teker kendi çizgilerinden: iki bakışta da mafsaldan d kadar uzakta ve mile diktir, yarıçapı 0,28 m; mil yatay, direk mafsalın altındadır', () => {
+    const view = (22 * Math.PI) / 180;
+    for (const l of LAYOUTS) {
+      for (const d of [0.05, 0.15, 0.2]) {
+        for (const turn of [0, 1.2, 2.9, 4.4]) {
+          const { shapes } = draw(l, { d }, { turn, spin: 0 });
+          const where = `${l.width}x${l.height} d${d} ${turn}`;
+          // Yandan: çemberin parçaları (kalın gri çizgi). Ortası mafsal yüksekliğinde, boyu iki yarıçaptır.
+          const rim = shapes.filter((shape) => shape.kind === 'stroke' && shape.color === THEME.muted && !inDial(l)(shape)).flatMap((shape) => shape.points);
+          const [left, right] = [Math.min(...rim.map(([x]) => x)), Math.max(...rim.map(([x]) => x))];
+          const [top, bottom] = [Math.min(...rim.map(([, y]) => y)), Math.max(...rim.map(([, y]) => y))];
+          expect((left + right) / 2 - l.side.x, where).toBeCloseTo(d * l.length * Math.cos(turn - view), 6);
+          expect([(top + bottom) / 2 - l.side.y, bottom - top], where).toEqual([expect.closeTo(0, 6), expect.closeTo(2 * 0.28 * l.length, 6)]);
+          expect((right - left) / (bottom - top), where).toBeCloseTo(Math.abs(Math.sin(turn - view)), 1);
+          expect(bottom, `${where} tekerin altı boş`).toBeLessThan(l.side.floor);
+          // Üstten: kalın soluk çubuk
+          const bar = shapes.find((shape) => shape.kind === 'stroke' && shape.color.startsWith('rgb(163 176 203') && shape.lineWidth >= 5 && inDial(l)(shape))!;
+          const [a, b] = bar.points as [P, P];
+          const middle = polar(l, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+          expect(middle.radius, where).toBeCloseTo(d * l.length, 6);
+          expect(turnBetween(turn, middle.angle), where).toBeCloseTo(0, 6);
+          expect(Math.hypot(b[0] - a[0], b[1] - a[1]), where).toBeCloseTo(2 * 0.28 * l.length, 6);
+          expect((b[0] - a[0]) * Math.cos(turn) - (b[1] - a[1]) * Math.sin(turn), where).toBeCloseTo(0, 6);
+          // Mil mafsaldan başlar, yandan bakışta yatay kalır ve tekeri geçer.
+          const axle = shapes.filter((shape) => shape.kind === 'stroke' && shape.color === THEME.loss);
+          expect(axle, where).toHaveLength(2);
+          expect(axle.map((shape) => shape.points[0]), where).toEqual([[l.side.x, l.side.y], [l.dial.x, l.dial.y]]);
+          expect(axle[0]!.points[1]![1], where).toBeCloseTo(l.side.y, 9);
+          expect(lengthOf(axle[1]!.points), where).toBeGreaterThan(d * l.length);
+          const post = shapes.find((shape) => shape.kind === 'fillRect' && shape.color === THEME.border)!;
+          expect([(post.left + post.right) / 2, post.top], where).toEqual([l.side.x, l.side.y]);
+        }
+      }
+    }
+  });
+
   it('hareket: mil gerçek hızıyla dolanır, iki bakış aynı anı gösterir, teller dönme yayının yönünde ve 10 kat yavaş döner', () => {
     const l = PHONE;
     for (const [spin, sense] of [['out', 1], ['in', -1]] as const) {
@@ -177,10 +213,30 @@ describe('jiroskop sahnesi', () => {
         const step = ((params.spin === 'out' ? 1 : -1) * (q.sweep as number) * Math.PI) / 180;
         ticks.forEach((tick, i) => {
           const [inner, outer] = tick.points.map((point) => polar(l, point)) as [ReturnType<typeof polar>, ReturnType<typeof polar>];
-          expect(turnBetween((params.spin === 'out' ? 0 : Math.PI) + step * (i + 2), outer.angle), where).toBeCloseTo(0, 6);
+          for (const end of [inner, outer]) expect(turnBetween((params.spin === 'out' ? 0 : Math.PI) + step * (i + 2), end.angle), where).toBeCloseTo(0, 6);
           expect((inner.radius + outer.radius) / 2, where).toBeCloseTo(0.196 * params.omega * l.arrow, 6);
         });
       }
+    }
+  });
+
+  it('yazıların rengi anlattığı okun rengidir: H ve dilimin açısı mavi, M ve ağırlık turuncu, mafsal yeşil', () => {
+    for (const l of LAYOUTS) {
+      const colors = draw(l, {}).texts.map(({ text, color }) => [text.replace('\u202f', ' '), color]);
+      expect(colors).toEqual([
+        ['yandan', THEME.muted],
+        ['üstten', THEME.muted],
+        ['mafsal', GREEN],
+        ['24,5 N', GREEN],
+        ['ağırlık', ORANGE],
+        ['24,5 N', ORANGE],
+        ['1 saniyede', BLUE],
+        ['35,8°', BLUE],
+        ['bir tur', WHITE],
+        ['10,0 s', WHITE],
+        ['H', BLUE],
+        ['M', ORANGE],
+      ]);
     }
   });
 
@@ -273,7 +329,7 @@ describe('jiroskop metinleri', () => {
       'Ağırlığın momenti M',
       'Dolanma hızı Ω',
       'Bir saniyede dolandığı açı',
-      'Bir tur dolanma',
+      'Bir turun süresi',
       'Dolanma yönü, üstten',
     ]);
     expect(values({})).toEqual(['3,68 N·m', '0,63 rad/s', '35,8°', '10,0 s', 'saat yönünün tersine']);

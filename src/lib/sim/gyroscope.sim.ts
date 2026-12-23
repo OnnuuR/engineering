@@ -79,7 +79,7 @@ export const gyroscopeSim: SimDefinition = {
     /** Büyüklük; yönü `clockwise` söyler */
     rate: { kind: 'number', label: 'Dolanma hızı', symbol: 'Ω', unit: 'rad/s', digits: 2 },
     sweep: { kind: 'number', label: 'Bir saniyede dolandığı açı', symbol: '', unit: '°', digits: 1 },
-    turn: { kind: 'number', label: 'Bir tur dolanma', symbol: '', unit: 's', digits: 1 },
+    turn: { kind: 'number', label: 'Bir turun süresi', symbol: '', unit: 's', digits: 1 },
     clockwise: { kind: 'flag', label: 'Üstten bakınca saat yönünde dolanıyor', symbol: '' },
   },
   highlights: [],

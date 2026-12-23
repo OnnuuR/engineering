@@ -11,12 +11,9 @@ import { sceneTexts, type SwatchId } from './text';
  * Kapı kilitliyken yalnızca direk, mil ve dönen teker çizilir; H oku, dilim, kuvvetler ve değerler yoktur.
  */
 
-/** Açıklama listesindeki anahtarların rengi; görünümün stilindeki renk anahtarları da bunlardır. */
-export const swatchColor = (swatch: SwatchId, t: Theme): string =>
-  ({ spin: t.mark, momentum: t.staticColor, push: t.dynamic, support: t.elevation, tick: t.text })[swatch];
-
-const toneColor = (tone: Tone, t: Theme): string =>
-  tone === 'text' ? t.text : tone === 'muted' ? t.muted : swatchColor(tone, t);
+/** Oklarla yazıların ortak rengi: açıklama listesindeki anahtarlar (`.swatch--…`) ve değer yazılarının tonları. */
+const inkOf = (id: SwatchId | Tone, t: Theme): string =>
+  ({ spin: t.mark, momentum: t.staticColor, push: t.dynamic, support: t.elevation, tick: t.text, text: t.text, muted: t.muted })[id];
 
 function trace(ctx: CanvasRenderingContext2D, points: readonly Point[]): void {
   ctx.beginPath();
@@ -67,7 +64,7 @@ function arrow(ctx: CanvasRenderingContext2D, points: readonly Point[], color: s
 
 const straight = ({ from, to }: Arrow): Point[] => [from, to];
 
-export interface Scene {
+interface Scene {
   params: GyroscopeParams;
   q: SimQuantities;
   phase: Phase;
@@ -96,11 +93,11 @@ function drawSide(ctx: CanvasRenderingContext2D, l: Layout, { params, phase, loc
   ctx.arc(x, y, 4.5 * wide, 0, 2 * Math.PI);
   ctx.fill();
   wheel('front');
-  arrow(ctx, s.spin, t.mark, 3 * wide);
+  arrow(ctx, s.spin, inkOf('spin', t), 3 * wide);
   if (locked) return;
-  arrow(ctx, straight(s.support), t.elevation, 3.4 * wide);
-  arrow(ctx, straight(s.weight), t.dynamic, 3.4 * wide);
-  arrow(ctx, straight(s.momentum), t.staticColor, 4 * wide);
+  arrow(ctx, straight(s.support), inkOf('support', t), 3.4 * wide);
+  arrow(ctx, straight(s.weight), inkOf('push', t), 3.4 * wide);
+  arrow(ctx, straight(s.momentum), inkOf('momentum', t), 4 * wide);
 }
 
 function drawDial(ctx: CanvasRenderingContext2D, l: Layout, { params, phase, locked }: Scene, t: Theme): void {
@@ -110,14 +107,14 @@ function drawDial(ctx: CanvasRenderingContext2D, l: Layout, { params, phase, loc
   if (!locked) {
     trace(ctx, d.wedge);
     ctx.closePath();
-    ctx.fillStyle = withAlpha(t.staticColor, 0.24);
+    ctx.fillStyle = withAlpha(inkOf('momentum', t), 0.24);
     ctx.fill();
     ctx.strokeStyle = withAlpha(t.muted, 0.4);
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(x, y, d.radius, 0, 2 * Math.PI);
     ctx.stroke();
-    for (const tick of d.ticks) line(ctx, straight(tick), t.text, 1.6 * wide);
+    for (const tick of d.ticks) line(ctx, straight(tick), inkOf('tick', t), 1.6 * wide);
   }
   // Üstten teker ince bir çubuktur; H okunun altında kalır.
   line(ctx, straight(d.axle), t.loss, 4 * wide);
@@ -126,9 +123,9 @@ function drawDial(ctx: CanvasRenderingContext2D, l: Layout, { params, phase, loc
   line(ctx, straight(d.wheel), withAlpha(t.muted, 0.5), 5 * wide);
   ctx.restore();
   if (!locked) {
-    for (const edge of d.edges) line(ctx, straight(edge), withAlpha(t.staticColor, 0.7), 1.5 * wide);
-    arrow(ctx, d.push, t.dynamic, 4 * wide);
-    arrow(ctx, straight(d.hand), t.staticColor, 4 * wide);
+    for (const edge of d.edges) line(ctx, straight(edge), withAlpha(inkOf('momentum', t), 0.7), 1.5 * wide);
+    arrow(ctx, d.push, inkOf('push', t), 4 * wide);
+    arrow(ctx, straight(d.hand), inkOf('momentum', t), 4 * wide);
   }
   ctx.fillStyle = t.text;
   ctx.beginPath();
@@ -149,7 +146,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
   for (const item of sceneLabels(l, scene.params, sceneTexts(scene.q), scene.locked)) {
     ctx.font = `${item.weight} ${item.size}px ${FONT}`;
     ctx.textAlign = item.align;
-    ctx.fillStyle = toneColor(item.tone, theme);
+    ctx.fillStyle = inkOf(item.tone, theme);
     haloText(ctx, item.text, item.x, item.y);
   }
   ctx.restore();

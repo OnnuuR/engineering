@@ -15,7 +15,7 @@
 
   /**
    * Tek ucundan mafsala oturan dönen teker, yandan ve üstten. Mil gerçek hızıyla dolanır; kontrol değişince olduğu
-   * yerden sürer, kadranın dilimi ve çentikleri hemen yenilenir. Hareket azaltılmışsa ya da kapı kilitliyse mil sağa
+   * yerden sürer, üstten bakışın dilimi ve çentikleri hemen yenilenir. Hareket azaltılmışsa ya da kapı kilitliyse mil sağa
    * bakar ve durur. Ekranda olmayan tuval çizilmez.
    */
   let { locked = false, reducedMotion = false, status, children }: SimViewProps = $props();
@@ -125,7 +125,7 @@
 
     <SimToolbar sim={gyroscopeSim} {locked} {status} {motion}>
       {#snippet hint()}
-        Kaydırıcıları oynat, kadrandaki dilime bak.
+        Kaydırıcıları oynat, üstten bakıştaki dilimi izle.
       {/snippet}
     </SimToolbar>
 

@@ -11,7 +11,7 @@ export const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2
 export const scale = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
 
 /** Tekerin kütlesi [kg] ve kütlesinin toplandığı çemberin yarıçapı [m] (atalet yarıçapı) */
-export const WHEEL_MASS = 2.5;
+const WHEEL_MASS = 2.5;
 export const WHEEL_RADIUS = 0.28;
 /** Tekerin kendi ekseni çevresindeki kütle atalet momenti [kg·m²]: I = m·k² */
 export const WHEEL_INERTIA = WHEEL_MASS * WHEEL_RADIUS ** 2;
