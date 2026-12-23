@@ -1,0 +1,8 @@
+title: Dengesizliğin çekişi hızla doğru orantılıdır
+claim: >-
+  Hız iki katına çıkınca fazlalığın yataklara verdiği yük de iki katına çıkar.
+whyWrong: >-
+  Fazlalık iki kat hızlı gider, yönü de iki kat çabuk değişir. Merkeze doğru ivmesi bu ikisinin çarpımıdır; o da, onu
+  sağlayan kuvvet de dört katına çıkar.
+correct: >-
+  Çekiş hızın karesiyle büyür: F = m·r·ω². Yavaş dönerken fark edilmeyen fazlalık yüksek hızda makineyi sarsar.

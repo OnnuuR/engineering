@@ -1,0 +1,9 @@
+title: "Dururken dengeli olan, dönerken de dengelidir"
+claim: >-
+  Rotor raylarda her konumda duruyorsa hiçbir yanı ağır değildir. Dönerken de yataklarını sarsmaz.
+whyWrong: >-
+  Raylardaki deneme yalnızca toplamı görür: fazlalıklar birbirini götürüyor mu? Her birinin milin neresinde durduğunu
+  göstermez.
+correct: >-
+  Dönen rotorda çekişlerin momentleri de hesaba girer. Fazlalıklar aynı düzlemdeyse durarak bakmak yeter; milin boyunca
+  dağılmışsa rotoru döndürerek ölçmek gerekir.

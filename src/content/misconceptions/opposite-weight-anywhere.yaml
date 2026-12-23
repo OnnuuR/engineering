@@ -1,0 +1,9 @@
+title: "Tam karşıya aynı ağırlığı takmak hep yeter"
+claim: >-
+  Ağır yanı bulurum, tam karşısına aynı ağırlığı takarım. Milin neresine taktığım fark etmez.
+whyWrong: >-
+  Ağırlık fazlalıkla aynı düzlemde değilse iki çekiş ayrı çizgilerde etkir. Toplamları sıfırlanır, momentleri
+  sıfırlanmaz: yeni bir kuvvet çifti doğar.
+correct: >-
+  Tek fazlalığı tek ağırlık karşılar, ama ancak onunla aynı düzleme takılınca. Oraya takılamıyorsa ya da fazlalıklar
+  dağınıksa iki düzleme birer ağırlık gerekir.

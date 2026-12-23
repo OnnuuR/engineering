@@ -1,0 +1,63 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Statik denge: kütle merkezi dönme eksenindedir. Dinamik denge: çekişlerin momentleri de birbirini götürür."
+  - id: s2
+    kind: magnitude
+    text: "Eksenden 100 mm uzaktaki 50 g, 3000 d/dk'da 493 N, yani 50 kg'lık bir yük gibi çeker. Çekiş hızın karesiyle büyür."
+  - id: s3
+    kind: limit
+    text: "Rijit rotoru bütünüyle dengelemeye, iki ayrı düzleme takılan birer ağırlık yeter."
+flashcards:
+  - id: f1
+    front: Statik denge nedir, nasıl anlaşılır?
+    back: "Kütle merkezinin dönme ekseninde olmasıdır. Rotor düz raylarda hangi konumda bırakılırsa orada kalır."
+  - id: f2
+    front: Dinamik denge için statik dengeye ek olarak ne gerekir?
+    back: "Fazlalıkların çekişlerinin momentleri toplamı da sıfır olmalıdır; yoksa geriye bir kuvvet çifti kalır."
+  - id: f3
+    front: Dönen bir fazlalığın çekişi neye bağlıdır?
+    back: "Kütlesine, eksenden uzaklığına ve hızın karesine: F = m·r·ω²."
+  - id: f4
+    front: Rijit bir rotoru bütünüyle dengelemeye kaç ağırlık yeter?
+    back: "İki: milin seçilen iki ayrı düzlemine birer tane."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Dengesiz bir fan 1000 d/dk ile dönerken her yatağını 40 N ile çekiyor. 3000 d/dk ile dönerken kaç N ile çeker?
+    options:
+      - { id: a, label: "120 N" }
+      - { id: b, label: "360 N" }
+      - { id: c, label: "1080 N" }
+    correct: b
+    misconception: unbalance-pull-linear
+    explanation: "Hız 3 katına çıkıyor, çekiş hızın karesiyle büyüyor: 40 N × 3² = 360 N."
+  - id: q2
+    type: choice
+    prompt: >-
+      İnce bir testere diski ile uzun bir silindir, düz raylarda hangi konumda bırakılırsa orada kalıyor. Hızla dönünce
+      hangisi yataklarını yine de sarsabilir?
+    options:
+      - { id: a, label: "Yalnızca uzun silindir" }
+      - { id: b, label: "Yalnızca ince disk" }
+      - { id: c, label: "Hiçbiri, ikisi de dengeli" }
+    correct: a
+    misconception: static-balance-is-enough
+    explanation: >-
+      Raylar yalnızca toplamın sıfır olduğunu gösterir. İnce diskte fazlalıklar hemen hemen aynı düzlemdedir; uzun
+      silindirde ayrı uçlarda olabilir, geriye kuvvet çifti kalır.
+  - id: q3
+    type: choice
+    prompt: >-
+      Uzun bir silindirin yalnızca sol ucunda 40 g fazlalık var. Onu bütünüyle dengeleyecek 40 g'lık ağırlık, aynı
+      yarıçapta nereye takılmalı?
+    options:
+      - { id: a, label: "Karşı yana, sağ uca" }
+      - { id: b, label: "Karşı yana, ortaya" }
+      - { id: c, label: "Karşı yana, sol uca" }
+    correct: c
+    misconception: opposite-weight-anywhere
+    explanation: >-
+      Üçü de toplamı sıfırlar. Momentleri de yalnızca sol uç sıfırlar: iki çekiş orada aynı çizgidedir.
+selfExplainPrompt: Statik denge ile dinamik denge arasındaki farkı kendi kelimelerinle anlat.

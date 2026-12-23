@@ -1,0 +1,237 @@
+---
+canonical_id: me.theory-of-machines.machine-dynamics.balancing
+short_id: Dg6sBn4r
+# HAKEM: "dengeleme" (öbür adı balans), "statik denge", "dinamik denge", "düzeltme düzlemi" ve "fazlalık" (öbür adları
+# dengesizlik, balanssızlık) adları derste kullanılan bir Türkçe makine dinamiği kitabıyla doğrulanmalı.
+title: "Dengeleme: Statik ve Dinamik"
+seo_title: "Statik ve Dinamik Dengeleme (Balans) Nedir?"
+description: >-
+  Dönen bir rotor nasıl dengelenir? Statik ve dinamik denge, m·r·ω² ve iki düzlemde dengeleme: etkileşimli simülasyon,
+  çözümlü örnek ve quiz.
+hook: >-
+  Rotoru düz raylara koydun, nasıl bırakırsan öyle duruyor. Hızla dönmesi için bu kadarı yeter mi?
+topic: makine/makine-teorisi/makine-dinamigi
+tier: A
+level: 2
+requires:
+  - me.statics.force-systems.moment-and-couple
+  - me.dynamics.particle-kinematics.curvilinear-components
+
+predict:
+  prompt: >-
+    Rijit bir rotor: iki yatakta dönen mil, her yatağın yanında bir disk. Soldaki diskin bir yanında, sağdakinin tam karşı
+    yanında 50 g'lık birer fazlalık var, eksenden eşit uzakta. Rotor dururken hangi konumda bırakılırsa orada kalıyor.
+    3000 d/dk ile dönerken iki fazlalık yatakları nasıl çeker?
+  options:
+    - id: hic
+      label: "Çekmez, birbirlerini götürürler"
+      misconception: static-balance-is-enough
+      feedback: >-
+        Dururken öyledir. Dönerken her biri kendi diskini 493,5 N ile dışa çeker; toplamları sıfırdır, ama ikisi milin
+        ayrı yerlerindedir. Sol yatak bir yana, sağ yatak tam karşı yana 329,0 N ile çekilir.
+    - id: ayni
+      label: "İkisini aynı yöne çeker"
+      feedback: >-
+        Fazlalıklar aynı yanda olsaydı öyle olurdu. Burada soldaki yukarı çekerken sağdaki aşağı çeker: her yatak
+        329,0 N ile, yakınındaki fazlalığın yanına çekilir.
+    - id: zit
+      label: "İkisini zıt yönlere çeker"
+      correct: true
+      feedback: >-
+        Çekişlerin toplamı sıfırdır, ama ikisi milin ayrı yerlerindedir: geriye 197,4 N·m'lik bir kuvvet çifti kalır.
+        Her yatak 329,0 N ile, yakınındaki fazlalığın yanına çekilir.
+
+sim:
+  component: balancing
+  defaults: { speed: 0, angle: 180, method: none }
+  primary: [speed, angle, method]
+  secondary: []
+  # Gösteri duran rotoru hızlandırır: uçtan bakış dengeli kalır, yandan bakışta yatakların okları uzar.
+  demo: { param: speed, to: 3000, durationMs: 4000 }
+  presets:
+    # Üçü de üç kontrolü birden yazar; hiçbiri bir görevi tamamlamaz.
+    - id: ayni-yan
+      label: "Aynı yanda, ağırlıksız"
+      description: "0°, 3000 d/dk: her yatakta 493,5 N."
+      values: { speed: 3000, angle: 0, method: none }
+    - id: dik-tek
+      label: "Dik açıda, tek ağırlık"
+      description: "90°, 3000 d/dk, ortada 71 g: her yatakta yine 232,6 N kalır."
+      values: { speed: 3000, angle: 90, method: one }
+    - id: dik-iki
+      label: "Dik açıda, iki ağırlık"
+      description: "90°, 3000 d/dk, her diskte 50 g'lık bir ağırlık: yataklarda 0,0 N."
+      values: { speed: 3000, angle: 90, method: two }
+  challenges:
+    - id: tek-agirlik
+      goal: "Tek ağırlıkla, en az 2500 d/dk dönerken her yataktaki çekişi 50 N'un altına indir."
+      short: "tek, ω ≥ 2500, R < 50 N"
+      hint: "Ağırlık tek bir yana takılır. Fazlalıklar birbirine göre nerede durursa ikisini birden karşılayabilir?"
+      conditions:
+        - { quantity: method, op: is, value: one }
+        - { quantity: speed, op: gte, value: 2500 }
+        - { quantity: bearing, op: lt, value: 49.95 }
+      success: >-
+        Fazlalıklar aynı yana yaklaştıkça geriye kalan kuvvet çifti küçülür; aynı yandayken tek ağırlık yeter.
+      unlocks: vantilator
+    - id: hiz
+      goal: "Ağırlık yok, fazlalıklar aynı yanda (0°): en az 1000 d/dk dönerken her yataktaki çekiş 120 N'u geçmesin."
+      short: "0°, ω ≥ 1000, R ≤ 120 N"
+      hint: "3000 d/dk'da çekiş 493,5 N'dur. Formülde hızın üssü kaç? Hız yarıya inince çekiş kaçta kaçına iner?"
+      conditions:
+        - { quantity: method, op: is, value: none }
+        - { quantity: angle, op: lt, value: 7.5 }
+        - { quantity: speed, op: gte, value: 1000 }
+        - { quantity: bearing, op: lt, value: 120.05 }
+      success: >-
+        Hız yarıya inince çekiş dörtte birine iner: 3000 d/dk'da 493,5 N, 1500 d/dk'da 123,4 N.
+      unlocks: jant
+
+formulas:
+  - id: denge
+    label: Fazlalığın çekişi, iki denge koşulu
+    latex: "\\begin{aligned} & F = m\\,r\\,\\omega^2 \\\\ \\text{statik:} & \\textstyle\\sum m_i \\vec r_i = 0 \\\\ \\text{dinamik:} & \\textstyle\\sum m_i x_i \\vec r_i = 0 \\end{aligned}"
+    note: >-
+      ω rad/s'dir; m fazlalığın kütlesi, r eksenden, x mil boyunca seçilen bir noktadan uzaklığıdır. Dinamik denge ikisini
+      birden ister. Rijit rotor içindir.
+  - id: yatak
+    label: Çekişlerin iki yatağa paylaşılması
+    latex: "\\begin{aligned} \\vec R_\\text{sağ} &= \\sum \\vec F_i\\,\\frac{x_i}{L} \\\\[0.5em] \\vec R_\\text{sol} &= \\sum \\vec F_i\\left(1 - \\frac{x_i}{L}\\right) \\end{aligned}"
+    note: "x burada sol yataktan ölçülür, L iki yatağın arasıdır. Yatağa yakın fazlalık onu daha çok çeker."
+    depth: true
+  - id: iki-duzlem
+    label: Tek fazlalığı iki düzlemde karşılamak
+    latex: "\\begin{aligned} m_A &= m\\,\\frac{x_B - x}{x_B - x_A} \\\\[0.5em] m_B &= m\\,\\frac{x - x_A}{x_B - x_A} \\end{aligned}"
+    note: >-
+      A ve B düzeltme düzlemleridir, fazlalık ikisinin arasındadır. Ağırlıklar aynı yarıçapta, tam karşı yana takılır.
+      Yakın düzleme büyük pay düşer.
+    depth: true
+
+assumptions:
+  - "Mil, diskler ve yataklar rijittir; hız milin kritik hızının çok altındadır"
+  - "Disklerin fazlalık dışındaki kısmı kusursuz dengelidir; her fazlalık 50 g'dır ve eksenden 100 mm uzaktadır"
+  - "Yatak arası 600 mm'dir; diskler sol yataktan 100 mm ve 500 mm uzaktadır"
+  - "Rotor milin ortasına göre bakışıktır; iki yatağın çekişi bu yüzden hep eşit büyüklüktedir"
+  - "M, çekişler milin ortasına taşınınca geriye kalan kuvvet çiftidir"
+  - "Hız sabittir"
+  - "Rotorun kendi ağırlığı sayılmaz: yataklara biner, ama yönü değişmez ve makineyi sarsmaz"
+  - "Çizimde işaretlerin boyu ve kütle merkezinin kaçıklığı ölçekli değildir; duran rotorun dönüşü temsilidir"
+
+derivation:
+  - title: Bir fazlalığın çekişi
+    latex: "F = m\\,r\\,\\omega^2"
+    text: >-
+      Çemberde dönen kütlenin ivmesi merkeze doğru r·ω²'dir; bu kuvveti ona mil uygular. Kütle de mili aynı büyüklükte,
+      dışa, kendi bulunduğu yana çeker.
+  - title: Kuvvet dengesi
+    latex: "\\vec R_\\text{sol} + \\vec R_\\text{sağ} = \\sum \\vec F_i"
+    text: "Mil rijittir ve ekseni yer değiştirmez: çekişlerin toplamı bütünüyle yataklara geçer."
+  - title: Moment dengesi
+    latex: "\\vec R_\\text{sağ}\\,L = \\sum x_i\\,\\vec F_i"
+    text: "Sol yatağa göre moment alındı: x sol yataktan uzaklıktır, L iki yatağın arasıdır."
+  - title: Yataklar hiç çekilmesin
+    latex: "\\sum m_i \\vec r_i = 0, \\;\\; \\sum m_i x_i \\vec r_i = 0"
+    text: >-
+      İki çekiş de sıfırsa iki toplam da sıfırdır. ω² her terimde ortaktır ve sadeleşir: bir hızda dengelenen rijit rotor
+      her hızda dengededir.
+  - title: Yalnızca ilki sağlanırsa
+    latex: "\\vec R_\\text{sol} = -\\vec R_\\text{sağ}, \\quad R = \\frac{M}{L}"
+    text: >-
+      Geriye M momentli bir kuvvet çifti kalır; onu iki yatak eşit ve zıt çekişle karşılar. Tek ağırlık tek kuvvet verir
+      ve bir çifti karşılayamaz.
+
+breaks:
+  - condition: Mil esniyorsa
+    why: >-
+      Kritik hızına yaklaşan mil yay gibi eğilir ve yeni bir kaçıklık doğurur. Bu kaçıklığın büyüklüğü dönme hızına
+      bağlıdır: iki düzlemde kurulan denge başka bir hızda bozulur.
+  - condition: Rotor ince bir diskse
+    why: "Bütün fazlalıklar hemen hemen aynı düzlemdedir. Statik denge çoğu zaman yeter, tek ağırlık da onu sağlar."
+  - condition: Hız değişiyorsa
+    why: "Hızlanan ya da yavaşlayan rotorda fazlalıklar mili dönme yönü boyunca da zorlar. Bu hesap sabit hız içindir."
+  - condition: Fazlalık yer değiştiriyorsa
+    why: "Kir tutan kanat, aşınan taş ya da gevşeyen parça dengeyi yeniden bozar. Dengeleme, yapıldığı andaki rotor içindir."
+
+applications:
+  # HAKEM: statik dengesizliğin tekerleği zıplatması, kuvvet çiftinin yalpalatması bir taşıt tekniği kaynağıyla doğrulanmalı.
+  - id: jant
+    title: Jantın iki kenarındaki ağırlıklar
+    verdict: genuine
+    preset: dik-tek
+    description: >-
+      Lastikçideki balans makinesi tekerleği döndürür ve jantın iç ile dış kenarına ayrı ayrı ağırlık ister: iki kenar iki
+      düzeltme düzlemidir. Tek kenara takılan ağırlık tekerleğin zıplamasını giderse de geriye onu yalpalatan bir kuvvet
+      çifti bırakabilir. Çekiş hızın karesiyle büyüdüğü için titreme şehir içinde değil, otoyolda duyulur.
+  - id: vantilator
+    title: Tavan vantilatörüne tek ağırlık
+    verdict: genuine
+    description: >-
+      Yalpalayan vantilatörde bir kanada küçük bir ağırlık yapıştırmak çoğu zaman yeter. Kanatlar hemen hemen aynı
+      düzlemdedir: ağırlık fazlalığı kendi düzleminde karşılar, geriye belirgin bir kuvvet çifti kalmaz.
+  # HAKEM: eksen kaçıklığının titreşimi (kaplin ayarsızlığı) bir makine bakımı ya da titreşim kaynağıyla doğrulanmalı.
+  - id: kaplin
+    title: Eksenleri kaçık bağlanan motor ve pompa
+    verdict: misattributed
+    description: >-
+      Dengelenmiş pompa yine titriyorsa neden, motorla pompanın millerinin aynı doğruda olmaması olabilir. O zaman kaplin
+      milleri her turda zorlar; yük bir fazlalıktan gelmez. Ağırlık takmak değil, eksenleri hizalamak gerekir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - unbalance-pull-linear
+  - opposite-weight-anywhere
+  - static-balance-is-enough
+
+worked:
+  title: "Çözümlü örnek: iki düzlemde dengeleme"
+  intro: >-
+    Bir tamburda, sol yataktan 200 mm uzakta 60 g'lık bir fazlalık var. Ağırlık yalnızca tamburun iki ucuna, sol yataktan
+    100 mm (A) ve 500 mm (B) uzağa, fazlalıkla aynı yarıçapta takılabiliyor. İki uca kaçar gram takılmalı?
+  steps:
+    - title: Hangi yana?
+      text: "İkisi de fazlalığın tam karşı yanına takılır. Yarıçap ve hız ortak olduğundan kütleleri karşılaştırmak yeter."
+    - title: Momentler
+      latex: "m_B\\,(x_B - x_A) = m\\,(x - x_A)"
+      text: "A'ya göre moment alınır: m_B × 400 mm = 60 g × 100 mm, buradan m_B = 15 g."
+    - title: Toplam
+      latex: "m_A + m_B = m"
+      text: "m_A = 60 g − 15 g = 45 g. Büyük ağırlık fazlalığa yakın uca düşer."
+    - title: Sağlama
+      latex: "m_A\\,x_A + m_B\\,x_B = m\\,x"
+      text: "Sol yatağa göre: 45 g × 100 mm + 15 g × 500 mm = 12.000 g·mm. 60 g × 200 mm de aynıdır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki rotorda fazlalıklar karşılıklı (180°), ağırlık takılı değil: her biri 50 g, eksenden 100 mm uzakta.
+      Disklerin arası 400 mm, yatakların arası 600 mm. Rotor 1800 d/dk ile dönerken bir fazlalığın çekişini ve her
+      yataktaki çekişi bul.
+    given: { speed: 1800, angle: 180, method: none }
+    fields:
+      - id: cekis
+        label: Bir fazlalığın çekişi F
+        unit: N
+        quantity: pull
+        hint: "1800 d/dk = 188,5 rad/s. m·r·ω²'de kütle kilogram, uzaklık metre olmalı."
+      - id: yatak
+        label: Her yataktaki çekiş R
+        unit: N
+        quantity: bearing
+        hint: "İki çekişin çifti F × 0,4 m'dir. İki yatak onu 0,6 m arayla karşılar."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı, bu yüzden listeye yazılmadı; bir makine dinamiği kitabının dönen
+# kütlelerin dengelenmesi bölümü eklenmeli.
+sources:
+  - title: "Dersin genel makine dinamiği bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+Rotorun bir yanında **fazlalık** varsa mil onu çemberde tutmak için içe çeker; fazlalık da mili dışa, kendi yanına çeker: $F = mr\omega^2$ (şu an <Canli id="pull" />). Hız iki katına çıkınca çekiş dört katına çıkar. Çekişin yönü rotorla birlikte döner; makineyi sarsan budur.
+
+**Statik denge**, kütle merkezinin dönme ekseninde olmasıdır. Dururken anlaşılır: rotor düz raylarda hangi konumda bırakılırsa orada kalır. Denge yoksa ağır yanı alta döner.
+
+**Dinamik denge** bir koşul daha ister: çekişlerin momentleri de birbirini götürmelidir. Yoksa toplam sıfır olsa da geriye bir [kuvvet çifti](/makine/statik/kuvvet-sistemleri/moment-ve-kuvvet-cifti/) kalır. Fazlalıkların milin neresinde durduğu önemlidir. Bisikletin pedal kolları uçtan bakınca karşılıklı, yandan bakınca çaprazdır: biri solda, öbürü sağdadır.
+
+Rijit rotorda, milin seçtiğin iki yerine (**düzeltme düzlemleri**) hesaplanan birer **dengeleme ağırlığı** takmak iki koşulu da sağlar. Tek ağırlık genellikle yalnızca birincisini sağlar.
