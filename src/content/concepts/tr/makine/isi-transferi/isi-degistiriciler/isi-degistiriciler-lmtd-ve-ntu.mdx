@@ -1,0 +1,239 @@
+---
+canonical_id: me.heat-transfer.heat-exchangers.lmtd-ntu
+short_id: Hx7cLm2t
+title: "Isı Değiştiriciler: LMTD ve ε-NTU"
+seo_title: "Isı Değiştirici Hesabı: LMTD ve ε-NTU Yöntemi"
+description: >-
+  Aynı yönlü ve ters akış, logaritmik ortalama fark (LMTD), NTU ve etkenlik. Aynı duvarda iki düzeni yan yana izle;
+  çözümlü örnek ve quiz.
+hook: >-
+  Kombide çeşme suyu, kalorifer suyuna karışmadan ısınır. Aradaki duvardan geçen ısıyı ne belirler?
+topic: makine/isi-transferi/isi-degistiriciler
+tier: A
+level: 2
+requires:
+  - me.heat-transfer.steady-conduction.thermal-resistance
+
+predict:
+  prompt: >-
+    80 °C'lik su ile 20 °C'lik su, ince bir duvarın iki yanında akıyor. Debileri eşit, dışarıya ısı kaçmıyor; duvarı
+    istediğin kadar uzatabilirsin. Soğuk giren su, sıcak giren suyun çıkış sıcaklığından daha sıcak çıkabilir mi?
+  options:
+    - id: hayir
+      label: Hayır, en fazla eşitlenirler
+      misconception: cold-outlet-below-hot-outlet
+      feedback: >-
+        İki su aynı uçtan çıksaydı öyle olurdu. Zıt yönde akarlarsa ayrı uçlardan çıkarlar: 1,2 m² duvarda soğuk su
+        64,5 °C'de, sıcak su 35,5 °C'de.
+    - id: zit
+      label: Evet, zıt yönde akarlarsa
+      correct: true
+      feedback: >-
+        Ayrı uçlardan çıkarlar: 1,2 m² duvarda soğuk su 64,5 °C'de, sıcak su 35,5 °C'de. Isı yine her noktada sıcak sudan
+        karşısındaki soğuk suya geçer.
+    - id: ayni
+      label: Evet, aynı yönde akarlarsa
+      feedback: >-
+        1,2 m² duvarda, aynı uçtan 50,1 °C ve 49,9 °C'de çıkarlar: sıcak olan yine sıcaktır. Zıt yönde soğuk su 64,5 °C'de,
+        sıcak su 35,5 °C'de çıkar.
+
+# HAKEM: terimler bir Türkçe ısı geçişi ders kitabıyla doğrulanmalı: "ısı değiştirici" (öbür adları: eşanjör, ısı
+# değiştiricisi), "aynı yönlü akış" (paralel akış), "ters akış" (karşıt akış), "etkenlik" (etkinlik), "geçiş birimi sayısı"
+# (transfer birimi sayısı), "ısı sığası debisi" (ısıl kapasite debisi).
+# HAKEM: U = 1000 W/(m²·K), sudan suya değiştirici için tipik değer diye yuvarlatıldı; bir ısı geçişi kaynağıyla doğrulanmalı.
+sim:
+  component: exchanger
+  defaults: { area: 0.4, cold: 0.1 }
+  primary: [area, cold]
+  secondary: []
+  # Gösteri duvarı üç katına uzatır: aynı yönlü akışta fark kapanır, ters akışta soğuk çıkış sıcak çıkışı geçer.
+  demo: { param: area, to: 1.2, durationMs: 3000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: aynı yönlü akışta ısı 14 kW'ın, ters akışta soğuk çıkış 70 °C'nin altında kalır.
+    - id: esit
+      label: En büyük alan, eşit debi
+      description: "Alan 1,6 m²: aynı yönlü akışta 12,5 kW, ters akışta 19,9 kW geçer."
+      values: { area: 1.6, cold: 0.1 }
+    - id: az-soguk
+      label: Küçük alan, az soğuk su
+      description: "0,4 m² ve 0,05 kg/s: aynı yönlü akışta 7,9 kW, ters akışta 9,6 kW geçer."
+      values: { area: 0.4, cold: 0.05 }
+    - id: bol-soguk
+      label: Küçük alan, bol soğuk su
+      description: "0,4 m² ve 0,20 kg/s: aynı yönlü akışta 12,7 kW, ters akışta 13,8 kW geçer."
+      values: { area: 0.4, cold: 0.2 }
+  challenges:
+    - id: acik-fark
+      goal: "Aynı yönlü akışta en az 14,0 kW ısı geçir."
+      short: "aynı yönlü: Q ≥ 14,0 kW"
+      hint: "Şeritler birbirine yapışınca eklenen alan neredeyse hiç ısı geçirmez. Farkı daha uzun yol açık tutacak ayar hangisi?"
+      # Tablo bir ondalık yazar: eşik, "14,0" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: heatPar, op: gte, value: 13.95 }
+      success: >-
+        Bol su az ısındı, farkı açık tuttu. Eşit debide bu düzen yaklaşık 12,5 kW'ı geçemez.
+      unlocks: geri-kazanim
+    - id: sicak-cikis
+      goal: "Ters akışta soğuk suyu en az 70,0 °C'de çıkar."
+      short: "ters akış: soğuk ≥ 70,0 °C"
+      hint: "Aynı ısı, az suyu çok suya göre daha çok ısıtır. Duvar da yeterince uzun olmalı."
+      conditions:
+        - { quantity: coldOutCtr, op: gte, value: 69.95 }
+      success: >-
+        Az su çok ısındı, ama aynı duvardan eşit debidekinden az ısı geçiyor.
+      unlocks: kombi
+
+formulas:
+  - id: lmtd
+    label: "Geçen ısı: LMTD"
+    latex: "\\begin{gathered} Q = U A\\,\\Delta T_{lm} \\\\[10pt] \\Delta T_{lm} = \\frac{\\Delta T_1 - \\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)} \\end{gathered}"
+    note: "ΔT₁ ve ΔT₂ uçlardaki sıcak eksi soğuk farklardır; eşitlerse ΔTlm odur. U sabitken ve dışarıya ısı kaçmazken geçerlidir."
+  - id: ntu
+    label: ε-NTU
+    latex: "\\begin{gathered} \\mathrm{NTU} = \\frac{U A}{C_\\text{min}}, \\quad \\varepsilon = \\frac{Q}{Q_\\text{maks}} \\\\[10pt] Q_\\text{maks} = C_\\text{min}\\,\\Delta T_\\text{giriş} \\end{gathered}"
+    note: "ΔTgiriş, giriş sıcaklıklarının farkıdır. ε'yi NTU, C'lerin oranı ve akış düzeni belirler."
+  - id: etkenlik-ayni
+    label: Aynı yönlü akışın etkenliği
+    latex: "\\varepsilon = \\frac{1 - e^{-\\mathrm{NTU}(1 + C_r)}}{1 + C_r}"
+    note: "Cr = Cmin/Cmaks. Duvar ne kadar uzarsa uzasın ε, 1/(1 + Cr) değerini geçemez."
+    depth: true
+  - id: etkenlik-ters
+    label: Ters akışın etkenliği
+    latex: "\\varepsilon = \\frac{1 - e^{-\\mathrm{NTU}(1 - C_r)}}{1 - C_r\\,e^{-\\mathrm{NTU}(1 - C_r)}}"
+    note: "Cr = 1 iken kesir 0/0 olur; o zaman ε = NTU/(1 + NTU)."
+    depth: true
+
+assumptions:
+  - "Sürekli rejim: sıcaklıklar zamanla değişmez; dışarıya ısı kaçmaz"
+  - "İki akım da su, c = 4180 J/(kg·K); sıcak suyun debisi 0,10 kg/s; girişler 80 °C ve 20 °C"
+  - "U = 1000 W/(m²·K), duvar boyunca ve her debide aynı"
+  - "Hiçbir akım kaynamaz ya da yoğuşmaz"
+  - "Akımın her kesitinde tek bir sıcaklık vardır; akış yönündeki iletim sayılmaz"
+
+derivation:
+  - title: Küçük bir duvar parçası
+    latex: "dQ = U\\,\\Delta T\\,dA"
+    text: "dA duvarın küçük bir parçası, dQ ondan saniyede geçen ısı, ΔT o noktadaki sıcak eksi soğuk farktır."
+  - title: Akımların sıcaklığı
+    latex: "\\begin{aligned} dT_\\text{sıcak} &= -\\frac{dQ}{C_\\text{sıcak}} \\\\[6pt] dT_\\text{soğuk} &= \\pm\\frac{dQ}{C_\\text{soğuk}} \\end{aligned}"
+    text: >-
+      Duvar boyunca sıcak akımın gittiği yönde ilerle. Aynı yönlü akışta soğuk akım ısınır (+). Ters akışta onu girişine doğru
+      izlersin: sıcaklığı azalır (−).
+  - title: Farkın değişimi
+    latex: "\\begin{gathered} \\frac{d(\\Delta T)}{\\Delta T} = -U P\\,dA \\\\[8pt] P = \\frac{1}{C_\\text{sıcak}} \\pm \\frac{1}{C_\\text{soğuk}} \\end{gathered}"
+    text: >-
+      İki satır birbirinden çıkarıldı. Fark kendisiyle orantılı değişir, yani üsteldir. Artı aynı yönlü, eksi ters akış içindir;
+      C'ler eşitse ters akışta P = 0 olur ve fark değişmez.
+  - title: Logaritmik ortalama
+    latex: "\\begin{gathered} \\ln\\frac{\\Delta T_1}{\\Delta T_2} = U A P \\\\[6pt] \\Delta T_1 - \\Delta T_2 = Q P \\end{gathered}"
+    text: "Logaritma önceki adımın, ΔT₁ − ΔT₂ ise enerji dengesinin duvar boyunca toplamıdır. ΔT₁ − ΔT₂'yi logaritmaya bölünce P gider, Q = U·A·ΔTlm kalır."
+  - title: Etkenlik
+    latex: "\\varepsilon = \\frac{Q}{C_\\text{min}\\,\\Delta T_1} = \\frac{1 - e^{-U A P}}{C_\\text{min} P}"
+    text: >-
+      Aynı yönlü akışta ΔT₁ girişlerin farkıdır; ΔT₂ = ΔT₁·e^(−U·A·P) yerine konunca bu çıkar. Cmin·P = 1 + Cr ve U·A·P =
+      NTU·(1 + Cr) olur. Ters akışta aynı iki denklem öbür formülü verir.
+
+breaks:
+  - condition: "U'nun değiştiği durum"
+    why: >-
+      Debi artınca akım duvarı daha iyi yıkar ve U büyür. Zamanla biriken kireç ise ek bir ısıl dirençtir, U'yu küçültür.
+  - condition: Kaynayan ya da yoğuşan akım
+    why: >-
+      Faz değiştiren akımın sıcaklığı sabit kalır; C'si sonsuzmuş gibi davranır. O zaman Cr = 0 olur ve iki düzen aynı ısıyı
+      geçirir.
+  - condition: Çapraz akış ya da gövde-boru tipi
+    why: >-
+      Fark tek bir doğrultuda değişmez. Ters akış için bulunan ΔTlm bir düzeltme çarpanıyla küçültülür ya da düzenin kendi ε-NTU
+      bağıntısı kullanılır.
+  - condition: Yalıtımsız dış gövde
+    why: "Sıcak akımın verdiği ısının bir kısmı dışarı kaçar; soğuk akım hepsini almaz ve enerji dengesi bu iki akımla kapanmaz."
+
+# HAKEM: kartların hükmü, plakalı kombi değiştiricisinde akımların zıt yönde aktığı, ördek bacağı anlatımı ve soğutma
+# kulesinde ısının çoğunu buharlaşmanın götürdüğü kaynakla doğrulanmalı; yazarken açılıp okunan bir kaynak yok.
+applications:
+  - id: kombi
+    title: Kombinin plakalı değiştiricisi
+    verdict: genuine
+    preset: az-soguk
+    description: >-
+      Kalorifer suyu ile çeşme suyu, üst üste dizilmiş ince plakaların iki yanından zıt yönde akar. Kalorifer suyunun debisi ve
+      sıcaklığı aynıyken musluğu kısarsan su daha sıcak akar: az su, aynı duvarda daha çok ısınır.
+  - id: geri-kazanim
+    title: Isı geri kazanımlı havalandırma
+    verdict: genuine
+    preset: esit
+    description: >-
+      Dışarı atılan ılık hava, içeri alınan soğuk havayı ince bir duvarın ardından ısıtır; iki hava karışmaz. Debiler yakındır:
+      aynı yönlü akış, geçebilecek ısının en çok yarısını kurtarırdı. Ters akış yarıyı aşabilir. Atılan havanın nemi yoğuşursa
+      bu model yetmez.
+  - id: ordek
+    title: Karda duran ördeğin bacağı
+    verdict: partial
+    description: >-
+      Gövdeden inen ılık kan, ayaktan dönen soğuk kanı ısıtır. İki damar yan yana ve zıt yönde aktığı için ısının bir bölümü
+      ayağa varmadan gövdeye döner. İlke aynıdır; ama damarların debisi değişir ve bacak çevreye de ısı verir, sayıyı bu model
+      vermez.
+  - id: kule
+    title: Santralin soğutma kulesi
+    verdict: misattributed
+    description: >-
+      Suyu havayla soğutan dev bir radyatör sanılır. Oysa su havaya doğrudan değer, arada duvar yoktur; ısının çoğunu
+      buharlaşan küçük bir pay götürür. Su bu yüzden, kuru bir günde havadan bile soğuk çıkabilir. LMTD bu hesapta işe yaramaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - mean-difference-is-half-sum
+  - double-area-doubles-heat
+  - cold-outlet-below-hot-outlet
+
+worked:
+  title: "Çözümlü örnek: yağ soğutucuya ne kadar duvar gerekir?"
+  intro: "Yağ 90 °C'de girip 50 °C'de çıkacak; debisi 0,50 kg/s, özgül ısısı 2000 J/(kg·K). Soğutma suyu 20 °C'den 40 °C'ye ısınıyor. U = 250 W/(m²·K)."
+  steps:
+    - title: Geçecek ısı
+      latex: "Q = \\dot{m} c\\,(T_\\text{giriş} - T_\\text{çıkış})"
+      text: "Yağdan: 0,50 kg/s × 2000 J/(kg·K) × 40 °C = 40 kW."
+    - title: Ters akışta ortalama fark
+      latex: "\\Delta T_{lm} = \\frac{50 - 30}{\\ln(50/30)} = 39{,}2\\ ^\\circ\\text{C}"
+      text: "Yağın girdiği uçta fark 90 − 40 = 50 °C, çıktığı uçta 50 − 20 = 30 °C."
+    - title: Gereken alan
+      latex: "A = \\frac{Q}{U\\,\\Delta T_{lm}} = \\frac{40\\,000}{250 \\times 39{,}2} = 4{,}1\\ \\text{m}^2"
+      latexNarrow: "\\begin{aligned} A &= \\frac{Q}{U\\,\\Delta T_{lm}} \\\\[6pt] &= \\frac{40\\,000}{250 \\times 39{,}2} = 4{,}1\\ \\text{m}^2 \\end{aligned}"
+      text: "Bütün sıcaklıklar bilindiği için LMTD yeter; ε-NTU gerekmez."
+    - title: Aynı yönlü olsaydı
+      text: "Uçlarda fark 90 − 20 = 70 °C ve 50 − 40 = 10 °C: ΔTlm = 60/ln 7 = 30,8 °C ve A = 5,2 m². Yarı toplam iki düzende de 40 °C'dir; aradaki 1,1 m²'yi göremezdi."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Ters akışlı bir değiştiricide iki akım da su: debileri 0,10 kg/s, c = 4180 J/(kg·K). Girişler 80 °C ve 20 °C, U =
+      1000 W/(m²·K), alan 0,8 m². Çıkış sıcaklıkları bilinmiyor. NTU'yu ve geçen ısıyı bul.
+    given: { area: 0.8, cold: 0.1 }
+    fields:
+      - id: ntu
+        label: Geçiş birimi sayısı NTU
+        quantity: ntu
+        hint: "İki akımda da C = 0,10 × 4180 = 418 W/K. U·A'yı buna böl."
+      - id: isi
+        label: Geçen ısı Q
+        unit: "kW"
+        quantity: heatCtr
+        hint: "C'ler eşitken ters akışta ε = NTU/(1 + NTU). Geçebilecek en çok ısı 418 W/K × 60 °C'dir."
+
+# HAKEM: yazarken açılıp okunan bir kaynak yok (ağ erişimi yoktu); LMTD, ε-NTU bağıntıları ve düzeltme çarpanı için bir ısı
+# geçişi kitabının bölümü hakemce doğrulanıp eklenmeli.
+sources:
+  - title: "Dersin genel ısı geçişi bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+**Isı değiştirici**, iki akımı karıştırmadan aralarındaki duvardan ısı geçirir. Her noktada ısı akısı, oradaki sıcaklık farkının U katıdır; U toplam ısı geçiş katsayısıdır. Akımlar soğuyup ısındıkça fark da değişebilir.
+
+**Aynı yönlü akışta** akımlar aynı uçtan girer. Fark hızla kapanır; uzun duvarın sonu neredeyse ısı geçirmez. **Ters akışta** karşılıklı uçlardan girerler, fark yola daha eşit dağılır. Aynı duvardan daha çok ısı geçer: şu an <Canli id="heatCtr" />, aynı yönlüde <Canli id="heatPar" />.
+
+Hesaba tek bir fark girer: uçlardaki iki farkın **logaritmik ortalaması** ($\Delta T_{lm}$, LMTD). Fark büyükken hızlı, küçülünce yavaş kapanır; bu yüzden $\Delta T_{lm}$ yarı toplamı aşmaz.
+
+Çıkışlar biliniyorsa gereken alanı LMTD verir, bilinmiyorsa **ε-NTU** kullanılır. Bir akımı 1 °C ısıtan güce **ısı sığası debisi** denir (C = ṁ·c: debi çarpı özgül ısı); küçüğü $C_\text{min}$'dir. **NTU** (geçiş birimi sayısı) duvarın bu akıma göre büyüklüğü, **etkenlik** (ε) geçen ısının geçebilecek en çok ısıya oranıdır.
+
+Duvar uzadıkça ε artar, ama eklenen her metrekare öncekinden az kazandırır: fark küçülmüştür.

@@ -1,0 +1,62 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Isıyı her noktada oradaki fark geçirir. Aynı yönlü akışta fark hızla kapanır, ters akışta yola daha eşit dağılır."
+  - id: s2
+    kind: limit
+    text: "Aynı yönlü akışta C'ler eşitse ε, duvar ne kadar uzarsa uzasın 0,50'yi geçemez."
+  - id: s3
+    kind: magnitude
+    text: "Ters akışta C'ler eşitken NTU 3 ise geçebilecek ısının dörtte üçü geçer (ε = 0,75)."
+flashcards:
+  - id: f1
+    front: Logaritmik ortalama sıcaklık farkı (ΔTlm) nasıl hesaplanır?
+    back: "İki uçtaki farktan: ΔTlm = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂). Geçen ısı Q = U·A·ΔTlm."
+  - id: f2
+    front: Geçiş birimi sayısı (NTU) nedir?
+    back: "NTU = U·A/Cmin: duvarın, küçük ısı sığası debisine göre ne kadar büyük olduğu."
+  - id: f3
+    front: Etkenlik (ε) nedir?
+    back: "Geçen ısının geçebilecek en çok ısıya oranı: ε = Q/Qmaks. Qmaks = Cmin·ΔTgiriş; ΔTgiriş iki akımın giriş sıcaklıklarının farkıdır."
+  - id: f4
+    front: Isı değiştirici hesabında ne zaman LMTD, ne zaman ε-NTU kullanılır?
+    back: "Giriş ve çıkış sıcaklıkları biliniyorsa LMTD gereken alanı verir. Alan bilinip çıkışlar bilinmiyorsa ε-NTU geçen ısıyı ve çıkışları verir."
+  - id: f5
+    front: "Girişler, debiler ve alan aynıyken hangi akış düzeni daha çok ısı geçirir, neden?"
+    back: "Ters akış. Sıcaklık farkı yol boyunca daha eşit dağılır; aynı yönlü akışta fark girişte toplanır ve hızla kapanır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Ters akışta sıcak su 90 °C'de girip 50 °C'de çıkıyor. Soğuk suyun çıkışı hangi sıcaklığı aşamaz?
+    options:
+      - { id: a, label: "50 °C" }
+      - { id: b, label: "70 °C" }
+      - { id: c, label: "90 °C" }
+    correct: c
+    misconception: cold-outlet-below-hot-outlet
+    explanation: "Soğuk su, sıcak suyun girdiği uçtan çıkar; karşısında 90 °C'lik su akar. 50 °C'lik su öbür uçtadır."
+  - id: q2
+    type: choice
+    prompt: >-
+      İki akımın farkı bir uçta 40 °C, öbür uçta 10 °C. Q = U·A·ΔTlm hesabına hangi fark girer?
+    options:
+      - { id: a, label: "21,6 °C" }
+      - { id: b, label: "25,0 °C" }
+      - { id: c, label: "30,0 °C" }
+    correct: a
+    misconception: mean-difference-is-half-sum
+    explanation: "(40 − 10)/ln(40/10) = 21,6 °C. Yolun çoğu, yarı toplamdan (25,0 °C) küçük farkla geçilir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Ters akışlı bir değiştiricide C'ler eşit, ε = 0,50. Duvar iki katına uzatılıyor, girişler ve U aynı. Geçen ısı ne
+      olur?
+    options:
+      - { id: a, label: "İki katına çıkar" }
+      - { id: b, label: "Üçte bir artar" }
+      - { id: c, label: "Hiç değişmez" }
+    correct: b
+    misconception: double-area-doubles-heat
+    explanation: "Burada ε = NTU/(1 + NTU): NTU 1'den 2'ye, ε 0,50'den 0,67'ye çıkar. Fark küçülür."
+selfExplainPrompt: Ters akış neden daha çok ısı geçirir? Kendi kelimelerinle yaz.

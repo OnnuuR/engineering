@@ -1,0 +1,9 @@
+title: Soğuk akım, sıcak akımın çıkış sıcaklığını aşamaz
+claim: >-
+  Isı sıcaktan soğuğa geçer. İki akım en fazla aynı sıcaklığa gelir ve orada durur; soğuk akım öbüründen sıcak çıkamaz.
+whyWrong: >-
+  Isı, duvarın iki yanında karşılıklı duran akımlar arasında geçer. İki çıkışın sıcaklığı birbirine ancak aynı uçtalarsa sınır
+  koyar.
+correct: >-
+  Önce hangi akımın nereden girip nereden çıktığını çiz. Bir akımın sıcaklığına sınırı, o noktada duvarın öbür yanındaki akım
+  koyar.

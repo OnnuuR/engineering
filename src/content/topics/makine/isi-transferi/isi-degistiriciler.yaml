@@ -1,0 +1,11 @@
+canonical_id: me.heat-transfer.heat-exchangers
+course: makine/isi-transferi
+title: Isı Değiştiriciler
+title_en: Heat Exchangers
+summary: İki akım arasında, karışmadan ısı geçişi. Akış düzenleri, ortalama sıcaklık farkı ve bir değiştiricinin geçirebileceği ısı.
+order: 4
+concepts:
+  - canonical_id: me.heat-transfer.heat-exchangers.lmtd-ntu
+    title: "Isı Değiştiriciler: LMTD ve ε-NTU"
+    title_en: "Heat Exchangers: LMTD and ε-NTU"
+    tier: A

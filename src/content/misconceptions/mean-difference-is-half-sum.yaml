@@ -1,0 +1,9 @@
+title: Ortalama fark, uçlardaki iki farkın yarı toplamıdır
+claim: >-
+  Bir uçta fark 60 °C, öbür uçta 10 °C ise ortalama fark 35 °C'dir; geçen ısıyı bununla hesaplarım.
+whyWrong: >-
+  Fark yol boyunca düzgün azalmaz: büyükken hızlı, küçülünce yavaş kapanır. Yolun çoğu küçük farkla geçilir. Yarı toplam
+  bu yüzden geçen ısıyı olduğundan büyük, gereken alanı olduğundan küçük gösterir.
+correct: >-
+  Logaritmik ortalama al: aynı uçlarla (60 − 10)/ln 6 = 27,9 °C. Yarı toplam ancak iki uçtaki fark birbirine yakınsa iyi bir
+  yaklaşımdır.
