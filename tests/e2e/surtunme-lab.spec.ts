@@ -42,9 +42,10 @@ const scene = (page: Page) =>
     const tail = ropes('tail')[0]!;
     const lead = ropes('lead')[0]!;
     const middle = ({ x, width: w }: { x: number; width: number }) => x + w / 2;
-    const frame = el.getBoundingClientRect();
+    /** Yumruğun ve kolluğun çizimdeki yeri: kolluk babadan uzaktaysa kol halatı babadan uzağa çeker. */
+    const place = (selector: string) => middle(el.querySelector(`[data-hand] ${selector}`)!.getBoundingClientRect()) - el.getBoundingClientRect().x;
+    const [fist, cuff] = [place('.hand'), place('.cuff')];
     const hand = el.querySelector('[data-hand]')!;
-    const handBox = hand.getBoundingClientRect();
     const swatch = (name: string) => getComputedStyle(document.querySelector(`.legend .swatch--${name}`)!).backgroundColor;
     const thing = el.querySelector('[data-thing]')!;
     return {
@@ -52,7 +53,8 @@ const scene = (page: Page) =>
       free: thickness(tail, middle(tail.getBBox())),
       loaded: thickness(lead, axis + width),
       drum: width,
-      side: middle({ x: handBox.x - frame.x, width: handBox.width }) < left ? 'solda' : middle({ x: handBox.x - frame.x, width: handBox.width }) > left + width ? 'sağda' : 'önünde',
+      side: fist < left ? 'solda' : fist > left + width ? 'sağda' : 'önünde',
+      pulls: Math.abs(cuff - axis) > Math.abs(fist - axis) ? 'babadan uzağa' : 'babaya doğru',
       behind: Boolean(hand.compareDocumentPosition(drum) & Node.DOCUMENT_POSITION_FOLLOWING),
       thing: thing.getAttribute('data-thing'),
       ropeColor: [...ropes('front'), tail, lead].every((path) => getComputedStyle(path).fill === swatch('rope')),
@@ -128,9 +130,9 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       expect(drawn.thing, where).toContain(thing);
       await expect.poll(() => textProblems(page), { message: where }).toEqual([]);
 
-      const { passes, free, loaded, side, behind, thing: hung, ropeColor, loadColor } = await scene(page);
+      const { passes, free, loaded, side, pulls, behind, thing: hung, ropeColor, loadColor } = await scene(page);
       const whole = !state[0].endsWith('.5');
-      expect({ passes, side, behind, hung, ropeColor, loadColor }, where).toEqual({ passes: factors.length, side: whole ? 'solda' : 'sağda', behind: !whole, hung: thing, ropeColor: true, loadColor: true });
+      expect({ passes, side, pulls, behind, hung, ropeColor, loadColor }, where).toEqual({ passes: factors.length, side: whole ? 'solda' : 'sağda', pulls: 'babadan uzağa', behind: !whole, hung: thing, ropeColor: true, loadColor: true });
       // Yük tarafı kalındır; fark, tablodaki oranın logaritmasıyla orantılıdır.
       expect(loaded, where).toBeGreaterThan(free);
       slopes.push((loaded - free) / Math.log(Number(ratio.replace(',', '.'))));
