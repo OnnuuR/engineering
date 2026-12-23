@@ -61,8 +61,10 @@ describe('dört çubuk sahnesi', () => {
     expect(failures).toEqual([]);
   });
 
-  it('her çizim kendi kutusunda kalır; iki ölçek hiçbir boyla değişmez', () => {
+  it('her çizim kendi kutusunda, her çubuk kendi rengindedir; iki ölçek hiçbir boyla değişmez', () => {
     const failures: string[] = [];
+    /** Sabit, çıkış, biyel, giriş: lejantın renkleri (`dort-cubuk-lab.spec.ts` onları sayfada okur) */
+    const colors = [THEME.loss, THEME.elevation, THEME.dynamic, THEME.staticColor];
     for (const width of WIDTHS) {
       const l = layoutFor(width);
       for (const q of ALL) {
@@ -72,6 +74,7 @@ describe('dört çubuk sahnesi', () => {
           // Biyelin boyu her anda ölçekle orantılıdır.
           const drawn = linkage.map((s) => length(s.points) / l.scale);
           [q.d, q.c, q.b, q.a].forEach((want, i) => Math.abs(drawn[i]! - want) > 1e-6 && failures.push(`${width} ${JSON.stringify(q)}: çubuk ${i}`));
+          linkage.forEach((s, i) => s.color !== colors[i] && failures.push(`${width}: çubuk ${i} rengi`));
           const total = arms.reduce((sum, s) => sum + length(s.points), 0) / l.armScale;
           if (Math.abs(total - (q.a + q.b + q.c + q.d)) > 1e-6) failures.push(`${width}: terazi boyu`);
           for (const [rect, parts] of [[l.linkage, [...linkage, ...strokes(shapes, 2), ...strokes(shapes, 3)]], [l.balance, arms]] as const) {

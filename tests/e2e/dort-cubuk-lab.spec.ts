@@ -1,7 +1,8 @@
 import { expect, test, type Page } from './support/test';
+import { restMotion } from '@/components/sims/fourbar/geometry';
 import { LEGEND } from '@/components/sims/fourbar/renderer';
 import { readoutRows, summaryText } from '@/components/sims/fourbar/text';
-import type { Linkage } from '@/lib/physics/fourbar';
+import { poseAt, type Linkage } from '@/lib/physics/fourbar';
 import { fourbarSim } from '@/lib/sim/fourbar.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { activate, openAdvanced, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
@@ -19,6 +20,12 @@ const tableOf = (page: Page) =>
 const END: Linkage = { a: 3, b: 6, c: 3, d: 7 };
 const rowsOf = (state: Linkage) => readoutRows(fourbarSim.solve({ ...state }), false).map((row) => squash(row.value));
 const drawn = async (page: Page) => (await recordedFrame(page)).texts.map(({ text }) => squash(text));
+/** Durağan karenin açı yazısı: biyel ile çıkış çubuğunun doğrultuları arasındaki dar açı, uçların yerinden */
+const angleText = (link: Linkage): string => {
+  const { A, B } = poseAt(link, restMotion(link));
+  const along = (A[0] - B[0]) * (link.d - B[0]) - (A[1] - B[1]) * B[1];
+  return `aktarma açısı ${Math.round((Math.acos(Math.abs(along) / (link.b * link.c)) * 180) / Math.PI)}°`;
+};
 /** Fikstürdeki sırayla: çıkış, giriş, sabit */
 const OUTPUT = 0;
 const INPUT = 1;
@@ -29,6 +36,8 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
   await openGateAfterDemoOf(page, FOURBAR);
+  // Aşağıdaki üçüncü durumda biyel ile çıkış arasındaki açı 111°'dir: yazı onu değil dar açıyı söyler.
+  expect(angleText({ ...END, a: 7.6, c: 7.6, d: 7.6 })).toBe('aktarma açısı 69°');
   for (const spacing of [false, true]) {
     if (spacing) await applyWideText(page);
     for (const state of [END, { ...END, a: 6, c: 7, d: 3 }, { ...END, a: 7.6, c: 7.6, d: 7.6 }, { ...END, c: 4 }]) {
@@ -37,7 +46,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       const rows = rowsOf(state);
       await expect.poll(() => tableOf(page), { message: where }).toEqual(rows);
       await canvas(page).scrollIntoViewIfNeeded();
-      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining(['giriş', 'çıkış', rows[0], rows[4], rows[5], expect.stringMatching(/^aktarma açısı \d+°/)]));
+      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining(['giriş', 'çıkış', rows[0], rows[4], rows[5], angleText(state)]));
       const { texts, width } = await recordedFrame(page);
       const found: string[] = [];
       texts.forEach((a, i) => {
@@ -122,7 +131,7 @@ test('kilitli kapıda sınır, açı ve değer yok; kapıdan sonra gösteri sonu
   await expect.poll(() => drawn(page)).toEqual(['giriş', 'çıkış']);
   const probe = async (name: string) =>
     (await page.evaluate((id) => getComputedStyle(document.documentElement).getPropertyValue(id).trim(), name)).replace('#', '').match(/../g)!.map((hex) => Number.parseInt(hex, 16)) as [number, number, number];
-  const [blue, orange] = [await probe('--c-static'), await probe('--c-dynamic')];
+  const [blue, orange, green, grey] = [await probe('--c-static'), await probe('--c-dynamic'), await probe('--c-elevation'), await probe('--c-loss')];
   const near = (p: ArrayLike<number>, color: readonly number[]) => p[3]! > 200 && Math.hypot(p[0]! - color[0]!, p[1]! - color[1]!, p[2]! - color[2]!) < 30;
   /** Terazinin sağ kolundaki biyelin (turuncu) ve sol uçtaki girişin (mavi) orta yüksekliği: tuvalin alt yarısı */
   const heights = async () => {
@@ -138,6 +147,8 @@ test('kilitli kapıda sınır, açı ve değer yok; kapıdan sonra gösteri sonu
   expect(Math.abs(lockedLeft - lockedRight)).toBeLessThan(1.5);
   expect(await tableOf(page)).toEqual(['—', '—', '—', '—', '—', '—']);
   await expect(canvas(page)).toHaveAttribute('aria-label', /Hareket ve değerler tahminden sonra görünür\.$/);
+  // Çizimdeki giriş kendiliğinden geri döner: bunun hangi motorla olduğunu çizimin yanındaki ipucu söyler.
+  await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Boyları değiştir. Salınan girişi, sınırda yön değiştiren bir motor sürer.');
 
   await predictOn(page, FOURBAR);
   await canvas(page).scrollIntoViewIfNeeded();
@@ -146,7 +157,13 @@ test('kilitli kapıda sınır, açı ve değer yok; kapıdan sonra gösteri sonu
   expect(await tableOf(page)).toEqual(rowsOf(END));
   const [left, right] = await heights();
   expect(left - right).toBeGreaterThan(15);
-  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
+  const key = await page
+    .locator('.legend[data-sim-key] li')
+    .evaluateAll((items) => items.map((item) => ({ text: item.textContent ?? '', color: getComputedStyle(item.querySelector('.swatch')!).backgroundColor })));
+  expect(key.map(({ text }) => squash(text))).toEqual(LEGEND.map(({ text }) => squash(text)));
+  // Biyel ile sabit çubuğun adı çizimde yazmaz: onları yalnızca lejantın rengi tanıtır.
+  const named = [['Giriş çubuğu (motor)', blue], ['Biyel', orange], ['Çıkış çubuğu', green], ['Sabit çubuk', grey]] as const;
+  expect(key.slice(0, 4).map(({ text, color }) => [squash(text), color])).toEqual(named.map(([text, color]) => [text, `rgb(${color.join(', ')})`]));
   const still = await digestPixels(page, 0, 0, size.width, size.height);
   await page.waitForTimeout(400);
   expect(await digestPixels(page, 0, 0, size.width, size.height)).toBe(still);
