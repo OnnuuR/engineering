@@ -87,7 +87,7 @@ describe('Bode Diyagramı', () => {
     const table: ReadonlyArray<[string, Check]> = [
       ['Komşu müziği açınca duvarın bu yanına en çok bas gelir; tizler neredeyse duyulmaz.', () => near(heard(100), 10 * heard(1000))],
       ['Aynı duvar hangi sesi ne kadar kısar?', always],
-      ["Duvara gelen sesin genliğini değiştirmeden frekansını 10 rad/s'den 100 rad/s'ye çıkarıyorsun.", () => before.omega === 10 && after.omega === 100 && before.corner === after.corner && defaults.walls === shown.walls],
+      ['Duvara gelen sesin genliğini değiştirmeden frekansını yükseltiyorsun.', () => before.omega === 10 && after.omega === 100 && before.corner === after.corner && defaults.walls === shown.walls],
       ["Bode diyagramındaki eğri −20 dB'den −40 dB'ye iniyor.", tenth],
       ['Duvarın arkasına geçen sesin genliğine ne olur?', always],
       ["−40, sayı olarak −20'nin iki katıdır; ama dB bir logaritmadır.", log],
@@ -154,7 +154,9 @@ describe('Bode Diyagramı', () => {
     const { prompt, options } = concept.data.predict;
     expect([defaults, shown]).toEqual([at(1), at(2)]);
     const [before, after] = [solve(defaults), solve(shown)];
-    expect(squash(prompt)).toContain(`frekansını ${before.omega} rad/s'den ${after.omega} rad/s'ye çıkarıyorsun`);
+    // Sorunun kendisi frekansın katını söylemez: "on katına" görenin "onda birine" demesi tahmin olmazdı.
+    expect(after.omega / before.omega).toBe(10);
+    expect(squash(prompt)).not.toMatch(/10|on kat|rad\/s/iu);
     expect(squash(prompt)).toContain(`${minus(comma(before.db, 0))} dB'den ${minus(comma(after.db, 0))} dB'ye iniyor`);
     const times = Math.round(before.ratio / after.ratio);
     const claims = { yari: 2, onda: 10, yirmide: 20 } as Record<string, number>;

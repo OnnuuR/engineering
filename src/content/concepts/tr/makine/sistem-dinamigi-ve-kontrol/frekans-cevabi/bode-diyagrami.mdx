@@ -16,9 +16,10 @@ requires:
   - me.control.response.first-order-time-constant
 
 predict:
+  # Frekansın kaç katına çıktığı yazılmaz: "on katına" ile "onda birine" eşleşir, kapı yanlış nedenle doğru bilinirdi.
   prompt: >-
-    Duvara gelen sesin genliğini değiştirmeden frekansını 10 rad/s'den 100 rad/s'ye çıkarıyorsun. Bode diyagramındaki
-    eğri −20 dB'den −40 dB'ye iniyor. Duvarın arkasına geçen sesin genliğine ne olur?
+    Duvara gelen sesin genliğini değiştirmeden frekansını yükseltiyorsun. Bode diyagramındaki eğri −20 dB'den −40 dB'ye
+    iniyor. Duvarın arkasına geçen sesin genliğine ne olur?
   options:
     - id: yari
       label: Yarısına iner
