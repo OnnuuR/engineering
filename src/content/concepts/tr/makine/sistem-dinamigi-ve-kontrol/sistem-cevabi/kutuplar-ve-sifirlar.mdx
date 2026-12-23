@@ -93,7 +93,7 @@ formulas:
   - id: transfer
     label: Haritadaki sistemin transfer fonksiyonu
     latex: "G(s) = \\frac{\\omega_n^2\\,(1 - s/z)}{(s - \\sigma)^2 + \\omega_d^2}"
-    note: "Pay s = z'de, payda s = σ ± jωd'de sıfır olur. Sıfır yoksa 1/z = 0'dır. ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ωd². Doğrusal ve katsayıları sabit sistemde geçerlidir."
+    note: "Pay s = z'de, payda s = σ ± jωd'de sıfır olur. ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ωd². Doğrusal ve katsayıları sabit sistemde geçerlidir."
   - id: cevap
     label: Birim basamak cevabı
     latex: "\\begin{aligned} y &= 1 - e^{\\sigma t}\\,\\bigl(\\cos\\omega_d t \\\\ &\\qquad\\quad {}+ B\\sin\\omega_d t\\bigr) \\\\ B &= \\frac{\\omega_n^2/z - \\sigma}{\\omega_d} \\end{aligned}"
@@ -225,8 +225,8 @@ Doğrusal bir sistemin girişten çıkışa davranışını s'ye bağlı bir kes
 
 Kutbun yatay yeri σ'dır: düşey eksenin solunda eksi, sağında artı. Salınım, e^(σt) ile değişen bir **zarfın** içinde kalır. Kutup soldaysa zarf daralır: her 1/|σ| sürede %37'sine iner, yani düşey eksenden uzaklaştıkça daha çabuk. Şu anki kutuplarla bu süre <Canli id="tau" />.
 
-Bütün kutupları solda olan sistem **kararlıdır**: cevap bir değere oturur. Bir kutup bile sağa geçerse zarf açılır, cevap kaçar; sistem **kararsızdır**. Haritada düşey eksen bir uçurumun kenarıdır.
+Bütün kutupları solda olan sistem **kararlıdır**: cevap bir değere oturur. Bir kutup bile sağa geçerse zarf açılır, cevap kaçar; sistem **kararsızdır**.
 
 Kutbun düşey yeri ωd'dir: salınımın açısal frekansı. Kutup düz yukarı çıktıkça cevap daha sık salınır, ama zarfın daralma hızı değişmez. Şu anki periyot <Canli id="period" />.
 
-Sıfırın ne yaptığını haritada dene.
+Sıfırın düşey eksene yakınlığı 1/z'dir, şu an <Canli id="inverse" />; 0 ise sıfır yoktur. Ne yaptığını haritada dene.

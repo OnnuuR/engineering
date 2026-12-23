@@ -71,6 +71,7 @@ describe('Kutuplar ve Sıfırlar', () => {
     // G'nin payı 1 − s/z, paydası (s − σ)² + ωd²; karmaşık sayılarla elle: s = σ + jωd, (jωd)² = −ωd²
     const roots: Check = (p, q) => (p.inverse === 0 ? Number.isNaN(q.zero) : near(1 - q.zero * p.inverse, 0)) && -p.omega * p.omega + p.omega ** 2 === 0;
     const none: Check = (p, q) => (p.inverse === 0) === (row(p, 'zero') === 'sıfır yok') && roots(p, q);
+    const closeness: Check = (p, q) => none(p, q) && squash(formatById(sim, sim.solve({ ...p }), 'inverse')) === `${signed(p.inverse)} s` && (p.inverse === 0 || near(Math.abs(q.zero * p.inverse), 1));
     const distance: Check = (p) => near(p.sigma ** 2 + p.omega ** 2, Math.hypot(p.sigma, p.omega) ** 2);
     const quicker: Check = (p, q) => !holds(p, settle) || (q.tau < solve(defaults).tau && denser(p, q) && [1.5, 2.25, 3, 4].every((omega) => solve({ ...p, omega }).tau === q.tau));
     const upFirst: Check = () => [3, 3.25, 3.5, 3.75, 4].every((omega) => [defaults, shown].every((from) => solve({ ...from, omega }).settling > 3.5)) && [defaults, shown].every((from) => solve({ ...from, sigma: -2.5 }).settling < 2.05);
@@ -102,16 +103,15 @@ describe('Kutuplar ve Sıfırlar', () => {
       ['Şu anki kutuplarla bu süre {tau}.', live('tau')],
       ['Bütün kutupları solda olan sistem kararlıdır: cevap bir değere oturur.', edge],
       ['Bir kutup bile sağa geçerse zarf açılır, cevap kaçar; sistem kararsızdır.', (p, q) => escapes(p, q) && edge(p, q)],
-      ['Haritada düşey eksen bir uçurumun kenarıdır.', edge],
       ["Kutbun düşey yeri ωd'dir: salınımın açısal frekansı.", denser],
       ['Kutup düz yukarı çıktıkça cevap daha sık salınır, ama zarfın daralma hızı değişmez.', denser],
       ['Şu anki periyot {period}.', live('period')],
-      ['Sıfırın ne yaptığını haritada dene.', always],
+      ["Sıfırın düşey eksene yakınlığı 1/z'dir, şu an {inverse}; 0 ise sıfır yoktur.", closeness],
+      ['Ne yaptığını haritada dene.', always],
       ["Pay s = z'de, payda s = σ ± jωd'de sıfır olur.", roots],
-      ["Sıfır yoksa 1/z = 0'dır.", none],
       ['ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ωd².', distance],
       ['Doğrusal ve katsayıları sabit sistemde geçerlidir.', always],
-      ['Sınır düşey eksendir: bütün kutuplar solundaysa salınım söner, biri bile sağındaysa büyür.', edge],
+      ['Düşey eksen uçurumun kenarıdır: bütün kutuplar solundaysa salınım söner, biri bile sağındaysa büyür.', edge],
       ['Sol yarıda, kutbun düşey eksene uzaklığı iki katına çıkarsa zarf iki kat çabuk daralır.', twice],
       ["Kutuplar −1 ± j3 iken zarf 1 s'de %37'sine iner, salınımın periyodu 2,1 s'dir.", magnitudes],
       ['Kutbun yatay ve düşey yeri cevapta neden ayrı işler görür?', (p, q) => fate(p, q) && denser(p, q)],
@@ -178,8 +178,8 @@ describe('Kutuplar ve Sıfırlar', () => {
       // Sıfırın cevaba ne yaptığı hiçbir cümlede söylenmez: ○ ya da "sıfır" ile cevabın sonucu yan yana gelmez.
       for (const sentence of sentencesOf(text)) if (/○|sıfır[ıi]n|Sıfır /u.test(sentence)) expect(sentence).not.toMatch(/kararl|kararsız|söner|büyür|kaçar|oturur|son değer|eğri|salın/iu);
     }
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['tau', 'period']);
-    // Canlı değerleri gösteri oynatmaz: kilitliyken de açılınca da aynıdır.
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['tau', 'period', 'inverse']);
+    // Gösterinin oynattığı tek canlı değer sıfırın yerinin kendisidir; kapının sorusu onu zaten söyler.
     for (const id of ['tau', 'period'] as const) expect(solve(defaults)[id]).toBe(solve(shown)[id]);
     const gated = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(gated).toEqual(['every-right-half-mark-is-unstable']);

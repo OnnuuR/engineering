@@ -22,8 +22,8 @@ export const SPLANE: ConceptFixture = {
   sliders: [/Sıfırın yakınlığı/, /Kutbun yatay yeri/, /Kutbun düşey yeri/],
   // Gösteri yalnızca sıfırı oynatır: −2'den, haritanın dışından dolaşarak, +2'ye.
   demo: { value: '0.5', valueText: /^sıfır düşey eksenin 2,00\srad\/s sağında$/ },
-  // Gövdedeki canlı değerler kutuplara bağlıdır; gösteri onları değiştirmez, kapının cevabını söylemezler.
-  liveProbe: 'tau',
+  // Gösterinin oynattığı tek canlı değer: sıfırın yeri (1/z). Öbür ikisi (zaman sabiti, periyot) kutuplara bağlıdır.
+  liveProbe: 'inverse',
   quiz: {
     total: 3,
     numeric: false,

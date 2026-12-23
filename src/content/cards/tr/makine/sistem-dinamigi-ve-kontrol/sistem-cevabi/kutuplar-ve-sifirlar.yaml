@@ -1,7 +1,7 @@
 sticky:
   - id: s1
     kind: limit
-    text: "Sınır düşey eksendir: bütün kutuplar solundaysa salınım söner, biri bile sağındaysa büyür."
+    text: "Düşey eksen uçurumun kenarıdır: bütün kutuplar solundaysa salınım söner, biri bile sağındaysa büyür."
   - id: s2
     kind: scaling
     text: "Sol yarıda, kutbun düşey eksene uzaklığı iki katına çıkarsa zarf iki kat çabuk daralır."
