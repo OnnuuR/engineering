@@ -255,7 +255,12 @@ describe('Sürtünme: kayış, kama, vida', () => {
     expect(solve({ turns: 2, mu: 0.3 }).load).toBeCloseTo(100 * Math.E ** (0.3 * 4 * Math.PI), 6);
     expect(formulas.kilit!.latex).toBe('\\tan\\varphi = \\mu, \\qquad \\lambda < \\varphi');
     expect(formulas.vida!.latex).toBe('\\begin{gathered} M_{\\text{kaldırma}} = W r \\tan(\\varphi + \\lambda) \\\\ M_{\\text{indirme}} = W r \\tan(\\varphi - \\lambda) \\end{gathered}');
-    expect(squash(formulas.kilit!.note!)).toBe('λ eğim açısıdır; vidada tanjantı, adımın ortalama çevreye oranıdır. Koşul sağlanınca yük vidayı geri çeviremez.');
+    expect(squash(formulas.kilit!.note!)).toBe('λ eğim açısıdır; tek ağızlı vidada tanjantı, adımın ortalama çevreye oranıdır. Koşul sağlanınca yük vidayı geri çeviremez.');
+    // "tek ağızlı" neden yazılır: iki ağızlı vida bir turda iki adım ilerler. Çözümlü örnekteki sayılarla (8 mm, 36 mm,
+    // μ = 0,12) tek ağızlı vida kilitlenir, iki ağızlı olanı yük geri çevirir (indirme momenti eksi).
+    const byStarts = [1, 2].map((starts) => Math.atan((starts * 8) / (Math.PI * 36)));
+    expect([...byStarts, Math.atan(0.12)].map((angle) => comma(degrees(angle), 2))).toEqual(['4,05', '8,05', '6,84']);
+    expect(byStarts.map((lead) => Math.sign(screwTorque(10_000, 0.018, lead, 0.12, -1)))).toEqual([1, -1]);
     expect(squash(formulas.vida!.note!)).toBe('W taşınan yük, r dişin ortalama yarıçapıdır. Kare diş içindir; üçgen dişte sürtünme daha büyüktür.');
     // Üçgen dişte normal kuvvet 1/cos(yarım açı) katıdır (metrik diş, 30°).
     expect(1 / Math.cos(Math.PI / 6)).toBeGreaterThan(1);
