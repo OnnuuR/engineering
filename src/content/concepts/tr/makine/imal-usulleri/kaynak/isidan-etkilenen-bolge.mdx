@@ -75,7 +75,8 @@ sim:
     - id: dar-ama-yavas
       goal: "En az 12 mm'lik levhada ITAB en çok 2,7 mm, soğuma süresi en az 4 s olsun."
       short: "t ≥ 12, ITAB ≤ 2,7 mm; ≥ 4 s"
-      hint: "Isı girdisini kısmak ITAB'ı daraltır, ama soğumayı da çabuklaştırır. Kaybettiğin süreyi levhanın kalınlığıyla ya da ön ısıtmayla geri kazan."
+      # Çözüm yalnızca 12 ve 14 mm'lik levhadadır: 16 mm ve üstünde ITAB 2,7 mm'yi aşmadan 4 s'ye varılmaz.
+      hint: "Levhayı 12 mm'ye kadar incelt: ısı aşağıya kaçamayınca soğuma yavaşlar. Sonra ısı girdisini kısıp ITAB'ı daralt; süre eksik kalırsa biraz ön ısıt."
       conditions:
         - { quantity: t, op: gte, value: 12 }
         - { quantity: haz, op: lt, value: 2.75 }

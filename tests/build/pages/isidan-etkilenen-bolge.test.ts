@@ -91,6 +91,21 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     const done1 = (check: Check): Check => (q) => !holds({ t: q.t, heat: q.heat, t0: q.t0 }, slow) || check(q);
     const done2 = (check: Check): Check => (q) => !holds({ t: q.t, heat: q.heat, t0: q.t0 }, narrow) || check(q);
     const tenth = (value: number) => Math.round(value * 10) / 10;
+    /** `q` ayarının 12 mm'lik levhadaki eşi; ısı girdisi istenirse kısılır. */
+    const thinned = (q: Solved, heat = q.heat) => at.get(`12/${heat}/${q.t0}`)!;
+    /**
+     * İkinci görevin ipucu `q` ayarından izlenir: 12 mm'de ısı girdisi ITAB 2,7 mm'ye inene dek ya da daha çok kısılır; süre
+     * 4 s'ye varmadıysa ön ısıtma artar. Hangi ısı girdisinde durulursa durulsun ITAB yeniden 2,7 mm'yi aşmadan 4 s'ye varılır.
+     */
+    const hinted: Check = (q) => {
+      const narrowed = axes.heat.filter((heat) => heat <= q.heat).map((heat) => thinned(q, heat)).filter((p) => tenth(p.haz) <= 2.7);
+      const reached = narrowed.map((start) => {
+        let p: Solved | undefined = start;
+        while (p && tenth(p.t85) < 4) p = next(p, { t0: 10 });
+        return p !== undefined && tenth(p.haz) <= 2.7;
+      });
+      return reached.length > 0 && !reached.includes(false);
+    };
 
     const table: ReadonlyArray<[string, Check]> = [
       ['Kaynaklı bir parça bazen dikişten değil, dikişin birkaç milimetre yanından çatlar.', (q) => q.haz > 2 && q.haz < 5],
@@ -140,8 +155,9 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ["Bedeli de göründü: ITAB 3 mm'yi aştı.", done1((q) => tenth(q.haz) > 3)],
       ["En az 12 mm'lik levhada ITAB en çok 2,7 mm, soğuma süresi en az 4 s olsun.", done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
       ['t ≥ 12, ITAB ≤ 2,7 mm; ≥ 4 s', done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
-      ["Isı girdisini kısmak ITAB'ı daraltır, ama soğumayı da çabuklaştırır.", (q) => [next(q, { heat: -0.1 })].every((less) => !less || (less.haz < q.haz && less.t85 < q.t85))],
-      ['Kaybettiğin süreyi levhanın kalınlığıyla ya da ön ısıtmayla geri kazan.', (q) => [next(q, { t: -2 }), next(q, { t0: 10 })].every((other) => !other || other.t85 > q.t85 - 1e-6)],
+      // İnceltmek şarttır: 16 mm ve üstünde ne ısı girdisi ne ön ısıtma, ITAB 2,7 mm'yi aşmadan süreyi 4 s'ye çıkarır.
+      ["Levhayı 12 mm'ye kadar incelt: ısı aşağıya kaçamayınca soğuma yavaşlar.", (q) => q.t <= 12 || (thinned(q).t85 > q.t85 && (q.t < 16 || tenth(q.haz) > 2.7 || tenth(q.t85) < 4))],
+      ["Sonra ısı girdisini kısıp ITAB'ı daralt; süre eksik kalırsa biraz ön ısıt.", hinted],
       // Gösteri sonundaki levhadan hem dar hem yavaş soğuyan ITAB
       ['Dar ITAB her zaman sert değildir: sertliği genişlik değil, soğuma süresi belirler.', done2((q) => q.haz < solve(shown).haz && q.t85 > solve(shown).t85)],
     ];
