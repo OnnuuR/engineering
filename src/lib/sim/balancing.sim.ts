@@ -149,7 +149,7 @@ export const balancingSim: SimDefinition = {
         { value: 'one', label: 'Tek ağırlık, ortada' },
         { value: 'two', label: 'İki ağırlık, disklerde' },
       ],
-      hint: tieUnits('Kütlesini ve takılacağı yanı simülasyon hesaplar; o da eksenden 100 mm uzaktadır.'),
+      hint: tieUnits('Kütlesini ve takılacağı yanı simülasyon hesaplar; o da eksenden 100 mm uzaktadır. Tek ağırlık kütle merkezini eksene getirir; zaten oradaysa 0 g çıkar.'),
     },
   ],
   quantities: {

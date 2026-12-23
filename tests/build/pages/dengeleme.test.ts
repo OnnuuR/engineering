@@ -142,7 +142,7 @@ describe('Dengeleme', () => {
     const halves: Check = () => comma(alone.bearing, 1) === '493,5' && comma(hand({ ...shown, angle: 0, speed: 1500 }).bearing, 1) === '123,4';
     const magnitude: Check = () => Math.round(end.pull) === 493 && Math.round(end.pull / 9.81) === 50;
     const table: ReadonlyArray<[string, Check]> = [
-      ['Rotoru düz raylara koydun, nasıl bırakırsan öyle duruyor.', balanced],
+      ['Rotoru yatay raylara koydun, nasıl bırakırsan öyle duruyor.', balanced],
       ['Hızla dönmesi için bu kadarı yeter mi?', sabit],
       ['Rijit bir rotor: iki yatakta dönen mil, her yatağın yanında bir disk.', sabit],
       ["Soldaki diskin bir yanında, sağdakinin tam karşı yanında 50 g'lık birer fazlalık var, eksenden eşit uzakta.", sabit],
@@ -159,7 +159,7 @@ describe('Dengeleme', () => {
       ['Hız iki katına çıkınca çekiş dört katına çıkar.', square],
       ['Çekişin yönü rotorla birlikte döner; makineyi sarsan budur.', sabit],
       ['Statik denge, kütle merkezinin dönme ekseninde olmasıdır.', statics],
-      ['Dururken anlaşılır: rotor düz raylarda hangi konumda bırakılırsa orada kalır.', sabit],
+      ['Dururken anlaşılır: rotor yatay raylarda hangi konumda bırakılırsa orada kalır.', sabit],
       ['Denge yoksa ağır yanı alta döner.', sabit],
       ['Dinamik denge bir koşul daha ister: çekişlerin momentleri de birbirini götürmelidir.', dynamics],
       ['Yoksa toplam sıfır olsa da geriye bir kuvvet çifti kalır.', leftover],
@@ -293,7 +293,7 @@ describe('Dengeleme', () => {
 
   it('tekrar kartları tam metniyle', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
-      ['Statik denge nedir, nasıl anlaşılır?', 'Kütle merkezinin dönme ekseninde olmasıdır. Rotor düz raylarda hangi konumda bırakılırsa orada kalır.'],
+      ['Statik denge nedir, nasıl anlaşılır?', 'Kütle merkezinin dönme ekseninde olmasıdır. Rotor yatay raylarda hangi konumda bırakılırsa orada kalır.'],
       ['Dinamik denge için statik dengeye ek olarak ne gerekir?', 'Fazlalıkların çekişlerinin momentleri toplamı da sıfır olmalıdır; yoksa geriye bir kuvvet çifti kalır.'],
       ['Dönen bir fazlalığın çekişi neye bağlıdır?', 'Kütlesine, eksenden uzaklığına ve hızın karesine: F = m·r·ω².'],
       ['Rijit bir rotoru bütünüyle dengelemeye kaç ağırlık yeter?', 'İki: milin seçilen iki ayrı düzlemine birer tane.'],
@@ -316,7 +316,7 @@ describe('Dengeleme', () => {
     // İkinci madde: toplamı sıfır iki fazlalık; aynı düzlemdeyse çift yok, ayrı uçlardaysa var.
     const couple = (first: number, second: number) => Math.abs(1 * first - 1 * second);
     expect([couple(0.3, 0.3), couple(0.1, 0.5) > 0]).toEqual([0, true]);
-    expect(q2.ask).toBe('İnce bir testere diski ile uzun bir silindir, düz raylarda hangi konumda bırakılırsa orada kalıyor. Hızla dönünce hangisi yataklarını yine de sarsabilir?');
+    expect(q2.ask).toBe('İnce bir testere diski ile uzun bir silindir, yatay raylarda hangi konumda bırakılırsa orada kalıyor. Hızla dönünce hangisi yataklarını yine de sarsabilir?');
     expect(q2.labels).toEqual(['Yalnızca uzun silindir', 'Yalnızca ince disk', 'Hiçbiri, ikisi de dengeli']);
     expect(q2.right).toBe('Yalnızca uzun silindir');
     expect(q2.why).toBe('Raylar yalnızca toplamın sıfır olduğunu gösterir. İnce diskte fazlalıklar hemen hemen aynı düzlemdedir; uzun silindirde ayrı uçlarda olabilir, geriye kuvvet çifti kalır.');
@@ -357,7 +357,7 @@ describe('Dengeleme', () => {
     const given = faded.given as unknown as State;
     expect(given).toEqual({ speed: 1800, angle: 180, method: 'none' });
     expect(squash(faded.prompt)).toBe(
-      'Simülasyondaki rotorda fazlalıklar karşılıklı (180°), ağırlık takılı değil: her biri 50 g, eksenden 100 mm uzakta. Disklerin arası 400 mm, yatakların arası 600 mm. Rotor 1800 d/dk ile dönerken bir fazlalığın çekişini ve her yataktaki çekişi bul.',
+      'Simülasyondaki rotorda fazlalıklar karşılıklı (180°); her biri 50 g, eksenden 100 mm uzakta. Dengeleme ağırlığı takılı değil. Disklerin arası 400 mm, yatakların arası 600 mm. Rotor 1800 d/dk ile dönerken bir fazlalığın çekişini ve her yataktaki çekişi bul.',
     );
     // Cevap anahtarı, elle: ω = 60π rad/s; F = 0,005 × (60π)² = 18π²; R = F × 0,4 / 0,6 = 12π². İkisi de artıdır.
     expect(faded.fields.map(({ quantity }) => quantity)).toEqual(['pull', 'bearing']);
@@ -406,6 +406,6 @@ describe('Dengeleme', () => {
     expect(mistake('unbalance-pull-linear').correct).toMatch(/^Çekiş hızın karesiyle büyür: F = m·r·ω²\./u);
     expect(mistake('opposite-weight-anywhere').whyWrong).toMatch(/Toplamları sıfırlanır, momentleri sıfırlanmaz: yeni bir kuvvet çifti doğar\.$/u);
     expect(mistake('opposite-weight-anywhere').correct).toMatch(/^Tek fazlalığı tek ağırlık karşılar, ama ancak onunla aynı düzleme takılınca\. Oraya takılamıyorsa ya da fazlalıklar dağınıksa iki düzleme birer ağırlık gerekir\.$/u);
-    expect(mistake('static-balance-is-enough').correct).toMatch(/Fazlalıklar aynı düzlemdeyse durarak bakmak yeter; milin boyunca dağılmışsa rotoru döndürerek ölçmek gerekir\.$/u);
+    expect(mistake('static-balance-is-enough').correct).toMatch(/Fazlalıklar aynı düzlemdeyse rotor dururken bakmak yeter; milin boyunca dağılmışsa rotoru döndürerek ölçmek gerekir\.$/u);
   });
 });

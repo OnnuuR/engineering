@@ -5,5 +5,5 @@ whyWrong: >-
   Raylardaki deneme yalnızca toplamı görür: fazlalıklar birbirini götürüyor mu? Her birinin milin neresinde durduğunu
   göstermez.
 correct: >-
-  Dönen rotorda çekişlerin momentleri de hesaba girer. Fazlalıklar aynı düzlemdeyse durarak bakmak yeter; milin boyunca
+  Dönen rotorda çekişlerin momentleri de hesaba girer. Fazlalıklar aynı düzlemdeyse rotor dururken bakmak yeter; milin boyunca
   dağılmışsa rotoru döndürerek ölçmek gerekir.

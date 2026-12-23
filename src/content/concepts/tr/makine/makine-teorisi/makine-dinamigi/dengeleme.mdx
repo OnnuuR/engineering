@@ -9,7 +9,7 @@ description: >-
   Dönen bir rotor nasıl dengelenir? Statik ve dinamik denge, m·r·ω² ve iki düzlemde dengeleme: etkileşimli simülasyon,
   çözümlü örnek ve quiz.
 hook: >-
-  Rotoru düz raylara koydun, nasıl bırakırsan öyle duruyor. Hızla dönmesi için bu kadarı yeter mi?
+  Rotoru yatay raylara koydun, nasıl bırakırsan öyle duruyor. Hızla dönmesi için bu kadarı yeter mi?
 topic: makine/makine-teorisi/makine-dinamigi
 tier: A
 level: 2
@@ -203,7 +203,7 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Simülasyondaki rotorda fazlalıklar karşılıklı (180°), ağırlık takılı değil: her biri 50 g, eksenden 100 mm uzakta.
+      Simülasyondaki rotorda fazlalıklar karşılıklı (180°); her biri 50 g, eksenden 100 mm uzakta. Dengeleme ağırlığı takılı değil.
       Disklerin arası 400 mm, yatakların arası 600 mm. Rotor 1800 d/dk ile dönerken bir fazlalığın çekişini ve her
       yataktaki çekişi bul.
     given: { speed: 1800, angle: 180, method: none }
@@ -231,7 +231,7 @@ version: 1
 
 Rotorun bir yanında **fazlalık** varsa mil onu çemberde tutmak için içe çeker; fazlalık da mili dışa, kendi yanına çeker: $F = mr\omega^2$ (şu an <Canli id="pull" />). Hız iki katına çıkınca çekiş dört katına çıkar. Çekişin yönü rotorla birlikte döner; makineyi sarsan budur.
 
-**Statik denge**, kütle merkezinin dönme ekseninde olmasıdır. Dururken anlaşılır: rotor düz raylarda hangi konumda bırakılırsa orada kalır. Denge yoksa ağır yanı alta döner.
+**Statik denge**, kütle merkezinin dönme ekseninde olmasıdır. Dururken anlaşılır: rotor yatay raylarda hangi konumda bırakılırsa orada kalır. Denge yoksa ağır yanı alta döner.
 
 **Dinamik denge** bir koşul daha ister: çekişlerin momentleri de birbirini götürmelidir. Yoksa toplam sıfır olsa da geriye bir [kuvvet çifti](/makine/statik/kuvvet-sistemleri/moment-ve-kuvvet-cifti/) kalır. Fazlalıkların milin neresinde durduğu önemlidir. Bisikletin pedal kolları, döndükleri milin ucundan bakınca karşılıklıdır; ama biri solda, öbürü sağdadır.
 

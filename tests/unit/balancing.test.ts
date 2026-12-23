@@ -198,7 +198,7 @@ describe('dengeleme tanımı', () => {
     expect(balancingSim.params.map((param) => param.hint?.replace(/\s/g, ' '))).toEqual([
       "0 d/dk'da rotor durur: ağır bir yanı varsa o yan alta döner.",
       '0°: ikisi aynı yanda. 180°: tam karşılıklı.',
-      'Kütlesini ve takılacağı yanı simülasyon hesaplar; o da eksenden 100 mm uzaktadır.',
+      'Kütlesini ve takılacağı yanı simülasyon hesaplar; o da eksenden 100 mm uzaktadır. Tek ağırlık kütle merkezini eksene getirir; zaten oradaysa 0 g çıkar.',
     ]);
   });
 });

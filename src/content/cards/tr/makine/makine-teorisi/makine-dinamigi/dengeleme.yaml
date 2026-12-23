@@ -11,7 +11,7 @@ sticky:
 flashcards:
   - id: f1
     front: Statik denge nedir, nasıl anlaşılır?
-    back: "Kütle merkezinin dönme ekseninde olmasıdır. Rotor düz raylarda hangi konumda bırakılırsa orada kalır."
+    back: "Kütle merkezinin dönme ekseninde olmasıdır. Rotor yatay raylarda hangi konumda bırakılırsa orada kalır."
   - id: f2
     front: Dinamik denge için statik dengeye ek olarak ne gerekir?
     back: "Fazlalıkların çekişlerinin momentleri toplamı da sıfır olmalıdır; yoksa geriye bir kuvvet çifti kalır."
@@ -36,7 +36,7 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      İnce bir testere diski ile uzun bir silindir, düz raylarda hangi konumda bırakılırsa orada kalıyor. Hızla dönünce
+      İnce bir testere diski ile uzun bir silindir, yatay raylarda hangi konumda bırakılırsa orada kalıyor. Hızla dönünce
       hangisi yataklarını yine de sarsabilir?
     options:
       - { id: a, label: "Yalnızca uzun silindir" }
