@@ -129,7 +129,7 @@ describe('Sınır İşi', () => {
       ['Gaz başladığı duruma başka bir yoldan dönerse net iş, iki yolun arasında kalan alandır; motorlar bununla çalışır.', loop],
       ['İş gazın içinde durmaz.', sabit],
       ['Gazın basıncı, hacmi, sıcaklığı ve iç enerjisi vardır; iş yalnızca sınırdan geçerken görünür.', sabit],
-      ['W iş (kJ), P gazın basıncı (kPa), V hacmidir (m³).', area],
+      ['W iş (kJ), P gazın mutlak basıncı (kPa), V hacmidir (m³).', area],
       ['Süreç yavaştır: basınç gazın her yerinde aynıdır.', sabit],
       ['Sınır işi, P-V diyagramında gazın geçtiği yolun altında kalan alandır.', area],
       ['Hacim değişmiyorsa sınır işi sıfırdır; basıncın yüksek olması bunu değiştirmez.', zero],

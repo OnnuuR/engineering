@@ -84,7 +84,7 @@ formulas:
   - id: sinir-isi
     label: Sınır işi
     latex: "W = \\int_{V_1}^{V_2} P\\,dV"
-    note: "W iş (kJ), P gazın basıncı (kPa), V hacmidir (m³). Süreç yavaştır: basınç gazın her yerinde aynıdır."
+    note: "W iş (kJ), P gazın mutlak basıncı (kPa), V hacmidir (m³). Süreç yavaştır: basınç gazın her yerinde aynıdır."
   - id: ozel-yollar
     label: Üç özel yol
     latex: "\\begin{aligned} W &= P\\,(V_2 - V_1) \\\\ W &= 0 \\\\ W &= P_1 V_1 \\ln\\frac{V_2}{V_1} \\end{aligned}"
@@ -97,6 +97,7 @@ assumptions:
   - Silindirden gaz kaçmaz, piston sürtünmesizdir
   - "Alan kuralı her madde içindir; ideal gaz yalnızca bitiş basıncını ve sabit sıcaklık eğrisini belirler"
   - "Bitiş basıncı, gazın başlangıçtaki sıcaklığına döndüğü basınçtır: P2 = P1·V1/V2"
+  - "Kaydırıcıların kurduğu yollar P1 ile P2 arasında kalır; en üst yol bunların en üstüdür, daha yüksek basınçtan geçen yollar da vardır"
   - "Yolda sıcaklık, başlangıçtakinin üçte birine inebilir ya da üç katına çıkabilir; gazın yoğuşmadığı varsayılır"
 
 derivation:
@@ -128,7 +129,7 @@ breaks:
       Hacim artar, ama gaz hiçbir şeyi itmez: iş sıfırdır. Süreç dengeli olmadığından ∫P·dV burada iş değildir.
   - condition: Gaz sınırdan akıp geçiyorsa
     why: >-
-      Türbin ve pompa gibi sürekli akışlı makinelerin mil işi ∫P·dV ile değil ∫v·dP ile bulunur. Rankine çevriminin
+      Türbin ve pompa gibi sürekli akışlı makinelerin mil işinin büyüklüğü ∫P·dV ile değil ∫v·dP ile bulunur. Rankine çevriminin
       pompa işi böyle hesaplanır.
 
 applications:
@@ -137,7 +138,7 @@ applications:
     title: Otomobil motoru
     verdict: genuine
     description: >-
-      Yanma basıncı yükseltir, gaz pistonu yüksek basınçla iterek genişler. Yeni dolgunun sıkıştırılması daha alçak bir
+      Yanma, basıncı yükseltir; gaz, pistonu yüksek basınçla iterek genişler. Yeni dolgunun sıkıştırılması daha alçak bir
       yoldan yapılır. Net iş, iki yolun arasında kalan alandır; silindirin içindeki basınç ölçülerek bulunur.
   # HAKEM: buhar makinesinde dolgu (cut-off) ayarının anlatımı bir buhar makinesi kaynağıyla doğrulanmalı.
   - id: buhar-makinesi

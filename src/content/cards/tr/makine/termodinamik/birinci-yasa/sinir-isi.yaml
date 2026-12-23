@@ -14,7 +14,7 @@ sticky:
 flashcards:
   - id: f1
     front: Aynı iki durum arasında hangi yol gaza daha çok iş yaptırır?
-    back: "Genişlerken basıncı yüksek tutan yol. İş uçlara değil, yolun altındaki alana bağlıdır."
+    back: "Genişlerken basıncı yüksek tutan yol. İş yalnızca uçlara bağlı değildir: yolun altındaki alandır."
   - id: f2
     front: Kapalı ve sert bir kaptaki gazın basıncı iki katına çıkarsa sınır işi ne olur?
     back: "Sıfır kalır. Hacim değişmez; P-V diyagramında dikey çizginin altında alan yoktur."
