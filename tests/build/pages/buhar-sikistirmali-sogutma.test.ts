@@ -135,7 +135,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
       ['Tozlanan kondenser ısıyı ancak daha sıcakken atabilir: yol uzar.', (q, p) => p.ty === 60 || (solve({ ...p, ty: p.ty + 1 }).lift === q.lift + 1 && solve({ ...p, ty: p.ty + 1 }).w > q.w)],
       ['Soğutma içindir: QL dolaptan alınan ısı, W kompresörün işidir.', (q) => near(q.cop, q.ql / q.w)],
       ['Tamamlanan her turda geçerlidir.', sabit],
-      ['QH mutfağa verilen ısıdır.', sum],
+      ['QH mutfağa verilen ısıdır; H sıcak, L soğuk taraftır.', sum],
       ['Isı asansörü: akışkan altta dolaptan soğuktur, ısıyı yükler; üstte mutfaktan sıcaktır, ısıyı boşaltır.', levels],
       ['Onu yukarı kompresör çeker.', sabit],
       ['Aynı kompresörle, buharlaşma ve yoğuşma sıcaklığı birbirine yaklaştıkça iş azalır, COP büyür.', shorter],
