@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stage } from '@/components/sims/truss/stage';
-import { HIDDEN, LEGEND, readoutRows, stageLabel, summaryText } from '@/components/sims/truss/text';
+import { HIDDEN, LEGEND, readoutRows, sceneTexts, stageLabel, summaryText } from '@/components/sims/truss/text';
 import { trussSim, type TrussParams } from '@/lib/sim/truss.sim';
 import type { DrawnShape } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
@@ -337,6 +337,8 @@ describe('kafes görünümü: kayma, kilit ve metin', () => {
         moment = `${comma(turn)} kN·m`;
         how = `Raptiye sol mesnetten ${comma(pin)} m uzakta, sol parçanın ${pin > cutPlace(p.cut) ? 'dışında' : 'üstünde'}. Sol parçadaki dış kuvvetlerin ona göre momenti saat yönünde ${moment}.`;
       }
+      // Yer darsa denklemin kısası çizilir; en kısasında M'nin kendisi yazar. Hepsi aynı dengedir.
+      for (const equation of sceneTexts(q, p.seek).equation) expect(leftSide(plain(equation), force), `${equation} ${nameOf(p)}`).toBeCloseTo(0, 9);
       expect(plain(summaryText(p, q, false))).toBe(`${place} ${how} ${result}`);
       expect(plain(stageLabel(p, q, false))).toBe(`İki ucundan mesnetli, dört gözlü kafes köprü. Gözler 3 m, yükseklik 2 m. ${place} ${how} ${result}`);
       expect(readoutRows(q, false).map(({ value }) => plain(value)), nameOf(p)).toEqual([`${left} kN`, `${signed(v)} kN`, moment, `${signed(force)} kN`, force > 0 ? 'çekme' : 'basma']);
