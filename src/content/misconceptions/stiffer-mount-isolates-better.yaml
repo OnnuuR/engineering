@@ -5,5 +5,5 @@ whyWrong: >-
   Sert ayak cihazı zemine bağlar. Doğal frekans yükselir, frekans oranı küçülür ve cihaz zeminin hareketini izler. Çok
   sert ayakta iletilebilirlik 1'e yaklaşır: sarsıntı olduğu gibi geçer.
 correct: >-
-  Yalıtım için doğal frekans düşürülür: yumuşak yay ya da ağır kaide. Bedeli, cihazın yayı daha çok çökertmesi ve kolay
-  sallanmasıdır.
+  Yalıtım için doğal frekans düşürülür: yumuşak yay ya da ağır kaide. Bedeli, yayın daha çok çökmesidir; yumuşak yayda
+  cihaz ayrıca kolay sallanır.

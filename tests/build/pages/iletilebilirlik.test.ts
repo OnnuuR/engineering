@@ -90,11 +90,11 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
     const falls: Check = ({ r, zeta }) => r <= 1 || T(r + 0.05, zeta) < T(r, zeta);
     const limit: Check = ({ zeta }) => near(T(Math.SQRT2, zeta), 1) && T(1.41, zeta) > 1 && T(1.42, zeta) < 1 && comma(Math.SQRT2, 2) === '1,41';
     // Zeminin frekansı sabitken r = ω·√(m/k); çökme δ = m·g/k. Yumuşak yay ve ağır kaide ikisini de büyütür.
-    const softer: Check = () => {
-      const at = (m: number, k: number) => ({ r: 10 * Math.sqrt(m / k), sag: (m * 9.81) / k });
-      const [now, soft, heavy] = [at(2, 200), at(2, 100), at(4, 200)];
-      return soft.r > now.r && heavy.r > now.r && soft.sag > now.sag && heavy.sag > now.sag;
-    };
+    const mount = (m: number, k: number) => ({ r: 10 * Math.sqrt(m / k), sag: (m * 9.81) / k, push: 1 / k, knock: 1 / Math.sqrt(k * m) });
+    const [now, soft, heavy] = [mount(2, 200), mount(2, 100), mount(4, 200)];
+    const softer: Check = () => soft.r > now.r && heavy.r > now.r && soft.sag > now.sag && heavy.sag > now.sag;
+    // Aynı itme cihazı F/k, aynı darbe J/√(km) kadar oynatır: kolay sallanmak yumuşak yayın bedelidir, ağır kaidenin değil.
+    const sways: Check = (s) => softer(s) && soft.push > now.push && soft.knock > now.knock && heavy.push === now.push && heavy.knock < now.knock;
     const table: ReadonlyArray<[string, Check]> = [
       ['Yandaki makine zemini titretince duyarlı bir mikroskobun görüntüsü bulanır.', sabit],
       ['Altına yaylı ayak koymak ne zaman işe yarar?', sabit],
@@ -120,7 +120,7 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
       ['Titreşim yalıtımı burada başlar; sınır sönüme bağlı değildir.', limit],
       ['Zeminin frekansını çoğu zaman seçemezsin.', sabit],
       ["r'yi büyütmek için doğal frekansı düşürürsün: yumuşak yay ya da ağır kaide.", softer],
-      ['Bedeli, yayın daha çok çökmesi ve cihazın kolay sallanmasıdır.', softer],
+      ['Bedeli, yayın daha çok çökmesidir.', softer],
       ['X cihazın, Y zeminin genliğidir; s sönüm terimidir.', sabit],
       ['r = √2 iken (1 − r²)² = 1 olur: s ne olursa olsun T = 1 çıkar.', limit],
       ['Harmonik sarsıntı, doğrusal yay ve kalıcı rejim içindir.', sabit],
@@ -141,6 +141,9 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
       ["İkisinin arasını bul; r'yi büyütmek de işe yarar.", ({ r, zeta }) => r === 3.5 || T(3.5, zeta) < T(r, zeta)],
       ['Yandaki makine hızlanırken sarsıntı rezonanstan geçer: tepeyi sönüm alçalttı.', (s) => !holds(s, balance) || peakOf(s.zeta) < peakOf(0.2) - 1],
       ['Fazlası yalıtımı bozardı.', ({ r }) => T(r, 1) > 0.455],
+      // "Sert ayak daha iyi yalıtır" kartının düzeltmesi, çekirdeğin son cümlesinin uzun biçimidir.
+      ['Yalıtım için doğal frekans düşürülür: yumuşak yay ya da ağır kaide.', softer],
+      ['Bedeli, yayın daha çok çökmesidir; yumuşak yayda cihaz ayrıca kolay sallanır.', sways],
     ];
     const { predict } = concept.data;
     const core = [
@@ -149,6 +152,7 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
       ...concept.data.formulas.filter((entry) => !entry.depth).flatMap((entry) => sentencesOf(entry.note ?? '')),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)), ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((challenge) => [challenge.goal, challenge.short ?? '', challenge.hint, challenge.success].flatMap(sentencesOf)),
+      ...concept.misconceptions.filter(({ id }) => id === 'stiffer-mount-isolates-better').flatMap(({ data }) => sentencesOf(data.correct)),
     ];
     const checks = new Map(table);
     expect(core.filter((sentence) => !checks.has(sentence))).toEqual([]);
