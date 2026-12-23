@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readoutRows } from '@/components/sims/fin/text';
+import { isWithinTolerance, parseUserNumber } from '@/lib/format';
 import { decayLength, finHeat } from '@/lib/physics/fin';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { finOf, type FinParams, type Material } from '@/lib/sim/fin.sim';
@@ -337,15 +338,23 @@ describe('Kanatçıklar', () => {
       `Her yeri 120 °C olsa 2 × 40 W/(m²·K) × 0,15 m × 0,04 m × 90 °C = ${comma(ideal, 1)} W atardı. η = ${comma(heat, 1)}/${comma(ideal, 1)} = ${comma(heat / ideal, 2)}: metalin neredeyse tamamı iş görüyor.`,
     ]);
     const { faded } = worked;
-    expect(squash(faded.prompt)).toBe("1 mm kalın, 10 cm geniş ve 12 cm boyunda tek bir bakır kanatçık (k = 400 W/(m·K)) 80 °C'lik duvara takılı. Hava 20 °C, h = 40 W/(m²·K). Sönme boyunu ve atılan ısıyı bul.");
-    expect(faded.given).toEqual({ pieces: 1, length: 12, material: 'bakir', h: 40 });
+    expect(squash(faded.prompt)).toBe("1 mm kalın, 10 cm geniş ve 12 cm boyunda tek bir bakır kanatçık (k = 400 W/(m·K)) 80 °C'lik duvara takılı. Hava 20 °C, h = 10 W/(m²·K). Sönme boyunu ve atılan ısıyı bul.");
+    expect(faded.given).toEqual({ pieces: 1, length: 12, material: 'bakir', h: 10 });
     const answers = Object.fromEntries(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!]!]));
-    // ℓ = √(0,4/80) = 0,0707 m; Q = 0,1 × 60 × 5,657 × tanh(1,697)
-    expect([comma(answers.sonme!, 2), comma(answers.isi!, 1)]).toEqual(['7,07', '31,7']);
+    // ℓ = √(0,4/20) = 0,1414 m; Q = 0,1 × 60 × 2,828 × tanh(0,849)
+    expect([comma(answers.sonme!, 2), comma(answers.isi!, 1)]).toEqual(['14,14', '11,7']);
     const hint = squash(faded.fields[1]!.hint);
-    expect(hint).toBe(`√(2hkt) = ${comma(Math.sqrt(2 * 40 * 400 * 0.001), 2)} W/(m·K) ve tanh(${comma(12 / answers.sonme!, 2)}) = ${comma(Math.tanh(1.7), 2)}. Genişlik 0,1 m, kök ile hava farkı 60 °C.`);
-    expect(0.1 * 60 * 5.66 * 0.94).toBeGreaterThan(0.95 * answers.isi!);
-    expect(0.1 * 60 * 5.66 * 0.94).toBeLessThan(1.05 * answers.isi!);
+    expect(hint).toBe(`√(2hkt) = ${comma(Math.sqrt(2 * 10 * 400 * 0.001), 2)} W/(m·K) ve tanh(${comma(12 / answers.sonme!, 2)}) = ${comma(Math.tanh(0.85), 2)}. Genişlik 0,1 m, kök ile hava farkı 60 °C.`);
+    const accepted = (id: string, value: number) => isWithinTolerance(value, answers[id]!, faded.fields.find((field) => field.id === id)!.tolerance);
+    expect(accepted('isi', 0.1 * 60 * 2.83 * 0.69)).toBe(true);
+    // Üstteki örnekte yazan hiçbir sayı cevap diye kabul edilmez; √(2hkt) de oradakinden ayrıdır.
+    const example = [worked.intro, ...worked.steps.map((step) => step.text)].flatMap((text) => (text.match(/\d+(?:,\d+)?/gu) ?? []).map((raw) => parseUserNumber(raw)!));
+    expect(example).toEqual(expect.arrayContaining([7.1, 7.07, 5.66, 39.1]));
+    for (const { id } of faded.fields) expect(example.filter((value) => accepted(id, value)), id).toEqual([]);
+    expect(accepted('isi', 0.1 * 60 * root * Math.tanh(12 / answers.sonme!))).toBe(false);
+    // Kanatçığın iki yüzünü ya da tanh'ı unutan hesap da kabul edilmez.
+    expect(accepted('sonme', 100 * Math.sqrt((400 * 0.001) / 10))).toBe(false);
+    expect(accepted('isi', 0.1 * 60 * Math.sqrt(2 * 10 * 400 * 0.001))).toBe(false);
   });
 
   it('gerçek dünya ve yanılgı kartlarının sayıları elle hesapla tutar', () => {

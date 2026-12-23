@@ -200,8 +200,9 @@ worked:
     title: Sıra sende
     prompt: >-
       1 mm kalın, 10 cm geniş ve 12 cm boyunda tek bir bakır kanatçık (k = 400 W/(m·K)) 80 °C'lik duvara takılı. Hava
-      20 °C, h = 40 W/(m²·K). Sönme boyunu ve atılan ısıyı bul.
-    given: { pieces: 1, length: 12, material: bakir, h: 40 }
+      20 °C, h = 10 W/(m²·K). Sönme boyunu ve atılan ısıyı bul.
+    # h, çözümlü örnektekinden ayrıdır: kt iki soruda da 0,4 W/K olduğu için aynı h aynı ℓ'yi verirdi.
+    given: { pieces: 1, length: 12, material: bakir, h: 10 }
     fields:
       - id: sonme
         label: Sönme boyu ℓ
@@ -212,7 +213,7 @@ worked:
         label: Atılan ısı Q
         unit: "W"
         quantity: heat
-        hint: "√(2hkt) = 5,66 W/(m·K) ve tanh(1,70) = 0,94. Genişlik 0,1 m, kök ile hava farkı 60 °C."
+        hint: "√(2hkt) = 2,83 W/(m·K) ve tanh(0,85) = 0,69. Genişlik 0,1 m, kök ile hava farkı 60 °C."
 
 # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Incropera ve
 # DeWitt, Fundamentals of Heat and Mass Transfer; Çengel, Isı ve Kütle Transferi; ikisinin de sürekli rejimde bir boyutlu
