@@ -1,0 +1,228 @@
+---
+canonical_id: me.dynamics.work-energy.work-energy-principle
+short_id: We6fKn3d
+title: "İş-Enerji İlkesi"
+seo_title: "İş-Enerji İlkesi Nedir? Kinetik Enerji ve Durma Yolu"
+description: >-
+  50 ile gelen arabanın durduğu yerden 70 ile gelen hangi süratle geçer? İş, kinetik enerji ve durma yolu:
+  etkileşimli simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Önünde engel var, frene bastın; araba hâlâ gidiyor. Geçtiğin her metre arabadan ne alır?
+topic: makine/dinamik/is-ve-enerji
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    İki özdeş araba aynı çizgide, aynı kuvvetle frene basıyor: biri 50 km/h, öbürü 70 km/h ile. 50 ile gelen tam
+    engelin önünde duruyor. Öbürü engele yaklaşık hangi süratle varır?
+  options:
+    - id: enerji
+      label: "49 km/h ile varır"
+      correct: true
+      feedback: >-
+        Fren ikisinden de 116 kJ alır. 50 ile gelenin enerjisi bu kadardı; 70 ile gelende 227 kJ vardı, 111 kJ
+        kaldı: 49 km/h.
+    - id: pay
+      label: "34 km/h ile varır"
+      feedback: >-
+        Engelde enerjisinin %49'u kalır, süratinin değil. Enerji süratin karesiyle değişir: süratin %70'i, yani
+        49 km/h kalır.
+    - id: fark
+      label: "20 km/h ile varır"
+      misconception: brake-removes-equal-speed
+      feedback: >-
+        Bu fark aynı anda doğrudur, aynı noktada değil. 50 ile gelen durduğu anda öbürü 20 km/h ile gider, ama engeli
+        9,8 m geçmiş olur. Engeldeki sürati 49 km/h'dir.
+    - id: durur
+      label: Varmadan durur
+      feedback: >-
+        Fren kuvveti aynıdır, ama 70 ile gelenin enerjisi neredeyse iki kattır: 227 kJ. Engelde 111 kJ kalır, sürati
+        49 km/h'dir.
+
+sim:
+  component: workenergy
+  defaults: { x: 0, v: 70, mu: 0.8 }
+  primary: [x, v, mu]
+  # Gösteri iki arabayı birlikte yürütür: üstteki engelin önünde durur, alttaki aynı yerden 49 km/h ile geçer.
+  demo: { param: x, to: 12.3, durationMs: 4000 }
+  presets:
+    # Üçü de üstteki arabanın tam durduğu ana götürür; x bu yüzden verilir. Hiçbiri bir görevi tamamlamaz.
+    - id: kuru
+      label: 70 ile kuru yolda
+      description: "μ = 0,80: üstteki 12,3 m'de durdu, alttaki aynı yerden 49 km/h ile geçiyor."
+      values: { x: 12.3, v: 70, mu: 0.8 }
+    - id: islak
+      label: 70 ile ıslak yolda
+      description: "μ = 0,40: üstteki ancak 24,6 m'de durdu, alttaki o yerden yine 49 km/h ile geçiyor."
+      values: { x: 24.6, v: 70, mu: 0.4 }
+    - id: hizli
+      label: 90 ile kuru yolda
+      description: "μ = 0,80: üstteki 12,3 m'de durdu, alttaki aynı yerden 75 km/h ile geçiyor."
+      values: { x: 12.3, v: 90, mu: 0.8 }
+  challenges:
+    - id: yari
+      goal: "Alttaki arabanın süratinden en çok %50 kalsın, ama araba durmasın."
+      short: "süratten kalan ≤ %50"
+      hint: "Yolu (x) artır ve ikinci sütunu izle: sürat başta yavaş, durmaya yakın hızlı düşer."
+      conditions:
+        - { quantity: shareLower, op: lt, value: 50.5 }
+        - { quantity: stoppedLower, op: is, value: false }
+      success: >-
+        Süratin yarısı, durma yolunun ancak dörtte üçünde gitti; kalan yarısı son çeyrekte gider.
+      unlocks: tepki
+    - id: kare
+      goal: "Alttaki arabanın durma yolunu üsttekinin yarısından kısa yap."
+      short: "durma yolu yarıdan kısa"
+      hint: "μ iki durma yolunu da aynı oranda değiştirir. Aralarındaki oranı yalnızca geliş sürati belirler."
+      conditions:
+        - { quantity: ratio, op: lt, value: 0.5 }
+      success: >-
+        Geliş sürati üsttekinin yarısından çok, durma yolu ise yarısından kısa: enerji süratin karesiyle değişir.
+      unlocks: kacis
+
+formulas:
+  - id: ilke
+    label: Frende iş-enerji ilkesi
+    latex: "\\begin{gathered} \\tfrac12 m v_1^2 - F x = \\tfrac12 m v_2^2 \\\\ v_2 = 0:\\quad d = \\frac{v_1^2}{2\\mu g} \\end{gathered}"
+    note: "Düz yolda, fren kuvveti sabitken geçerlidir; ikinci satırda F = μmg'dir. x iki sürat arasındaki yol, d durma yoludur."
+  - id: genel
+    label: İşin genel tanımı
+    latex: "U = \\int_{s_1}^{s_2} F\\cos\\theta\\,ds"
+    depth: true
+    note: "θ, kuvvet ile hareket yönü arasındaki açıdır: 90°'de iş sıfır, 180°'de eksidir."
+  - id: korunumlu
+    label: Ağırlığın ve yayın işi
+    latex: "\\begin{aligned} U_\\text{ağırlık} &= -mg\\,(h_2 - h_1) \\\\ U_\\text{yay} &= \\tfrac12 k\\delta_1^2 - \\tfrac12 k\\delta_2^2 \\end{aligned}"
+    depth: true
+    note: "h yükseklik, k yay katsayısı, δ yayın uzamasıdır. İki iş de yola değil yalnızca iki uca bağlıdır: korunumlu kuvvet. Bu işler potansiyel enerji olarak yazılırsa mekanik enerjinin korunumu çıkar. Fren korunumlu değildir."
+  - id: guc
+    label: Güç
+    latex: "P = F v"
+    depth: true
+    note: "İşin yapılma hızıdır. Sabit kuvvetli fren en çok gücü en başta, sürat en büyükken alır."
+
+assumptions:
+  - "Yol düz ve yataydır; iş yapan tek kuvvet, yol boyunca sabit kalan frendir"
+  - "Lastikler hep tutunma sınırındadır: F = μmg. Kuru yolda 0,80 ve ıslak yolda 0,40 örnek kabuldür, ölçüm değildir"
+  - "İki araba da 1200 kg'dır; kütle yalnızca kJ değerlerini belirler"
+  - "Tepki süresi ve hava direnci yoktur: iki araba da aynı çizgide frene basmış sayılır"
+  - "Engel hep üstteki arabanın durduğu yerde çizilir ve yalnızca yeri gösterir; alttaki araba ona çarpmadan sürer"
+
+derivation:
+  - title: Yol doğrultusunda Newton
+    latex: "\\sum F_t = m\\,a_t"
+    text: "Yalnızca hareket doğrultusundaki parçalar sürati değiştirir. Dik parçalar yönü belirler ve bu denklemde yoktur."
+  - title: Zaman gider, yol gelir
+    latex: "a_t = \\frac{dv}{dt} = \\frac{dv}{ds}\\,\\frac{ds}{dt} = v\\,\\frac{dv}{ds}"
+    text: "ds küçük bir yol parçası, v sürattir. Zaman denklemden böyle çıkar."
+  - title: Yol boyunca topla
+    latex: "\\int_{s_1}^{s_2} \\sum F_t\\,ds = \\int_{v_1}^{v_2} m\\,v\\,dv"
+    text: "Sol yan bütün kuvvetlerin işidir, sağ yan süratin karesini verir."
+  - title: İlke
+    latex: "U_\\text{toplam} = \\tfrac12 m v_2^2 - \\tfrac12 m v_1^2"
+    text: "Kimi kitap kinetik enerjiyi T ile yazar: T₁ + ΣU = T₂."
+  - title: Durma yolu
+    latex: "-\\mu m g\\,d = 0 - \\tfrac12 m v_1^2 \\;\\Rightarrow\\; d = \\frac{v_1^2}{2\\mu g}"
+    text: "Kütle iki yanda da çarpandır ve sadeleşir."
+
+breaks:
+  - condition: Kuvvet yol boyunca değişiyor
+    why: "F·x yerine kuvvet-yol eğrisinin altındaki alan alınır. Fren diski kızınca kuvvet düşer ve yol uzar; ilkenin kendisi değişmez."
+  - condition: Yol eğimli
+    why: "Ağırlık da iş yapar: inişte artı, yokuşta eksi. Aynı fren inişte daha uzun yolda durdurur."
+  - condition: Hava direnci küçük değil
+    why: "Direnç de eksi iş yapar ve süratle büyür. Çok hızlı gelen araba buradaki hesaptan biraz daha kısa yolda durur."
+  - condition: Cismin parçaları dönüyor
+    why: "Tekerlek ve volan gibi dönen parçaların da kinetik enerjisi vardır; toplam enerji yalnızca ½mv² değildir."
+
+applications:
+  - id: tepki
+    title: Tepki süresi
+    verdict: partial
+    description: >-
+      Gerçek duruşun ilk parçasında fren yoktur. Sürücü 1 s sonra frene basarsa araba o arada 50 km/h ile 13,9 m,
+      70 km/h ile 19,4 m gider. Bu yol süratle, fren yolu ise süratin karesiyle uzar; ilke yalnızca ikincisini
+      açıklar.
+  - id: yagmur
+    title: Islak yolda fren
+    verdict: genuine
+    preset: islak
+    description: >-
+      Sürtünme katsayısı yarıya inince iki arabanın da durma yolu iki katına çıkar. Yine de 70 ile gelen, 50 ile
+      gelenin durduğu yerden 49 km/h ile geçer: bu sürati yol değil, yalnızca iki geliş sürati belirler.
+  - id: kacis
+    title: Kaçış rampası
+    verdict: genuine
+    description: >-
+      Freni tutmayan kamyon, çakıl dolu ve yukarı eğimli bir rampaya girer. Çakılın direnci ile ağırlık eksi iş yapar.
+      Bu ikisi yol boyunca sabit sayılırsa iki kat süratle giren kamyon dört kat uzun rampa ister.
+  - id: canta
+    title: Çantayı düz yolda taşımak
+    verdict: misattributed
+    description: >-
+      Kol yorulur, ama çantayı yukarıda tutan kuvvet harekete diktir: düz yolda sabit süratle yürürken çantaya iş
+      yapmaz. Yorgunluk, çantaya verilen enerjiden değil kasların içinde harcanandan gelir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - every-force-does-work
+  - heavier-car-stops-later
+  - brake-removes-equal-speed
+
+worked:
+  title: "Çözümlü örnek: depoda kayan koli"
+  intro: "20 kg'lık koli yatay zeminde 5 m/s ile itilip bırakılıyor. Zeminle arasındaki sürtünme katsayısı 0,30. Koli 3 m sonra hangi süratle kayar, nerede durur?"
+  steps:
+    - title: Baştaki kinetik enerji
+      latex: "E_{k,1} = \\tfrac12 m v_1^2"
+      text: "½ × 20 kg × (5 m/s)² = 250 J"
+    - title: Sürtünme kuvveti
+      latex: "F = \\mu m g"
+      text: "0,30 × 20 kg × 9,81 m/s² = 58,9 N, harekete ters. Ağırlık ile normal kuvvet harekete diktir: işleri sıfırdır."
+    - title: Sürtünmenin işi
+      text: "U = −58,9 N × 3 m = −177 J"
+    - title: Kalan enerji ve sürat
+      latex: "v_2 = \\sqrt{\\frac{2\\,E_{k,2}}{m}}"
+      text: "250 J − 177 J = 73 J; v₂ = √(2 × 73 J / 20 kg) = 2,7 m/s"
+    - title: Durma yolu
+      text: "250 J / 58,9 N = 4,2 m. Yolun %71'inde süratin hâlâ %54'ü duruyordu."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      60 km/h ile gelen araba, sürtünme katsayısı 0,60 olan yolda tutunma sınırında frene basıyor. 15 m sonraki
+      süratini ve durma yolunu bul.
+    given: { x: 15, v: 60, mu: 0.6 }
+    fields:
+      - id: surat
+        label: 15 m sonraki sürat
+        unit: "km/h"
+        quantity: speedLower
+        hint: "Kütle sadeleşir: v₂² = v₁² − 2μg·x. Önce m/s'ye çevir, sonucu 3,6 ile çarp."
+      - id: durma
+        label: Durma yolu
+        unit: "m"
+        quantity: stopLower
+        hint: "Son sürati sıfır yaz: d = v₁²/(2μg), v₁ m/s olmalı."
+
+# HAKEM: "sürat" (speed, büyüklük) ile "hız" (velocity, vektör) ayrımı ders içinde tek biçimde kullanılmalı; Coriolis İvmesi sayfası büyüklük için de "hız" yazar.
+# HAKEM: "durma yolu" (öbür adları "fren mesafesi", "duruş mesafesi") ve "kaçış rampası" bir Türkçe dinamik kitabı ya da trafik kaynağıyla doğrulanmalı.
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Hibbeler, Dynamics, noktasal cismin kinetiği: iş ve enerji bölümü; Beer ve Johnston, Dynamics, enerji yöntemleri bölümü.
+sources:
+  - title: "Dersin genel dinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+Bir kuvvetin **işi** (U), hareket doğrultusundaki parçası ile yolun çarpımıdır. İleri iten kuvvetin işi artı, geri itenin eksidir. Kuvveti sabit fren arabadan her metrede aynı enerjiyi alır (şu an <Canli id="perMetre" />); araba x metre gidince frenin işi −F·x olur (alttakinde şu an <Canli id="workLower" />).
+
+Azalan şey **kinetik enerjidir**: $E_k = \tfrac12 m v^2$. **İş-enerji ilkesi** ikisini bağlar: kuvvetlerin yaptığı toplam iş, kinetik enerjideki değişime eşittir. Zaman ve ivme gerekmez; iki uçtaki sürat ile aradaki yol yeter.
+
+Enerji süratin karesiyle değişir. Bu yüzden her metrede aynı enerji giderken sürat başta yavaş düşer, durmaya yakın çöker. Fren kuvveti aynıysa sürat iki katına çıkınca enerji de **durma yolu** da dört katına çıkar.
+
+Lastik tutunma sınırındayken fren kuvveti $F = \mu m g$ olur; μ **sürtünme katsayısıdır** (kuru yolda 0,80 ve ıslak yolda 0,40 örnek kabuldür). Kütle hem enerjide hem frende çarpandır; sadeleşir ve durma yoluna girmez.
+
+Harekete dik kuvvet iş yapmaz. Yolun **normal kuvveti** arabayı taşır, virajda içe iten kuvvet yönünü çevirir; ikisi de süratini değiştirmez.

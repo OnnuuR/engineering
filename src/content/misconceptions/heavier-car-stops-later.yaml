@@ -1,0 +1,9 @@
+title: Ağır araba daha uzun yolda durur
+claim: >-
+  Ağır arabanın kinetik enerjisi daha çoktur; öyleyse aynı süratten durması daha uzun yol ister.
+whyWrong: >-
+  Enerjisi gerçekten daha çoktur, ama onu yola bastıran ağırlık da artar. Lastik tutunma sınırındaysa fren kuvveti
+  μmg'dir: kütle enerjiyi de bu kuvveti de aynı oranda büyütür.
+correct: >-
+  Sürtünme katsayısı aynıysa ve lastikler tutunma sınırındaysa durma yolu kütleye bağlı değildir. Freni lastiği bu sınıra
+  getiremeyen aşırı yüklü araç ise gerçekten daha uzun yolda durur.

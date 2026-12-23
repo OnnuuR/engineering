@@ -1,0 +1,10 @@
+title: Fren her metrede süratten aynı miktarı alır
+claim: >-
+  Fren kuvveti sabitse araba her metrede aynı sürati yitirir: 50 km/h'den 40'a inmek ile 20'den 10'a inmek aynı
+  yolu ister.
+whyWrong: >-
+  Sabit kuvvet süratten her saniyede aynı miktarı alır, her metrede değil. Hızlı araba bir metreyi daha kısa sürede
+  geçtiği için o metrede süratinden daha az yitirir.
+correct: >-
+  Sabit kuvvetin her metrede aldığı şey enerjidir. Enerji süratin karesiyle değişir: aynı frenle 50 km/h'den 40'a
+  inmek, 20'den 10'a inmenin üç katı yol ister.

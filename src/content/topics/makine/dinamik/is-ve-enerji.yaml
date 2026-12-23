@@ -1,0 +1,11 @@
+canonical_id: me.dynamics.work-energy
+course: makine/dinamik
+title: İş ve Enerji
+title_en: Work and Energy
+summary: "Hareketi zamana göre değil yola göre izlemek: kuvvetin işi, kinetik enerji ve ikisini bağlayan ilke."
+order: 2
+concepts:
+  - canonical_id: me.dynamics.work-energy.work-energy-principle
+    title: İş-Enerji İlkesi
+    title_en: Work-Energy Principle
+    tier: A

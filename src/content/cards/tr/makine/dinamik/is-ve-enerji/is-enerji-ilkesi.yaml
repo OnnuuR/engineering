@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Sabit kuvvetli fren sürati değil enerjiyi keser: her metrede aynı dilim gider, sürat en sonda çöker."
+  - id: s2
+    kind: scaling
+    text: "Sürat iki katına çıkarsa aynı fren kuvvetiyle durma yolu dört katına çıkar."
+  - id: s3
+    kind: limit
+    text: "Harekete dik kuvvet iş yapmaz: yönü çevirebilir, sürati değiştiremez."
+flashcards:
+  - id: f1
+    front: İş-enerji ilkesi ne söyler?
+    back: "Kuvvetlerin yaptığı toplam iş, kinetik enerjideki değişime eşittir: U = ½mv₂² − ½mv₁²."
+  - id: f2
+    front: Fren kuvveti aynıysa sürat iki katına çıkınca durma yolu kaç katına çıkar, neden?
+    back: "Dört katına: kinetik enerji süratin karesiyle artar, fren ise her metrede aynı enerjiyi alır."
+  - id: f3
+    front: Cisme etkidiği hâlde iş yapmayan kuvvet hangisidir?
+    back: "Harekete dik olan. Hızın yönünü çevirebilir, süratini değiştiremez."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Buzda kayan disk pürüzlü bir şeride 17 m/s ile girip 15 m/s ile çıkıyor. Aynı şeride 10 m/s ile girerse kaç m/s
+      ile çıkar?
+    options:
+      - { id: a, label: "8 m/s" }
+      - { id: b, label: "6 m/s" }
+      - { id: c, label: "5 m/s" }
+    correct: b
+    misconception: brake-removes-equal-speed
+    explanation: "Şerit iki geçişte de aynı işi yapar, yani süratin karesinden aynı miktarı alır: 17² − 15² = 64. 10² − 64 = 36, çıkış sürati 6 m/s."
+  - id: q2
+    type: choice
+    prompt: >-
+      Sürtünmesiz masada ipe bağlı disk sabit süratle çember çiziyor. İp diski 20 N ile merkeze çekiyor, bir tur 3 m.
+      İpin bir turda yaptığı iş ne kadardır?
+    options:
+      - { id: a, label: "60 J" }
+      - { id: b, label: "−60 J" }
+      - { id: c, label: "0 J" }
+    correct: c
+    misconception: every-force-does-work
+    explanation: "İp her an harekete dik çeker; yol doğrultusunda parçası yoktur. Diskin yönü değişir, sürati ve kinetik enerjisi değişmez."
+  - id: q3
+    type: choice
+    prompt: >-
+      Boş kamyonet 40 km/h ile kaymaya başlayıp 8 m'de duruyor. Yüklenip iki kat ağırlaşıyor, aynı yolda 80 km/h ile
+      kaymaya başlıyor. Kaç metrede durur?
+    options:
+      - { id: a, label: "32 m" }
+      - { id: b, label: "64 m" }
+      - { id: c, label: "16 m" }
+    correct: a
+    misconception: heavier-car-stops-later
+    explanation: "Kütle hem enerjiyi hem sürtünme kuvvetini iki katına çıkarır ve sadeleşir. Sürat iki katıysa yol dört katıdır: 4 × 8 m = 32 m."
+selfExplainPrompt: Fren her metrede aynı enerjiyi alırken sürat neden sonda çöker? Kendi kelimelerinle yaz.

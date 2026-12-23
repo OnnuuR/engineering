@@ -1,0 +1,9 @@
+title: Etkiyen her kuvvet iş yapar
+claim: >-
+  Cisme kuvvet etkiyorsa ve cisim yol alıyorsa o kuvvet iş yapar; iş, kuvvet ile yolun çarpımıdır.
+whyWrong: >-
+  Çarpıma kuvvetin tamamı değil, yalnızca hareket doğrultusundaki parçası girer. Harekete dik kuvvette bu parça
+  sıfırdır.
+correct: >-
+  Arabayı taşıyan normal kuvvet de virajda onu içe iten kuvvet de iş yapmaz. İkincisi hızın yönünü çevirir, büyüklüğünü,
+  yani sürati değiştirmez.
