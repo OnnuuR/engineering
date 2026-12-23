@@ -124,23 +124,31 @@ describe('yorulma görünümü: çizim', () => {
     }
   });
 
-  it('çelikte dayanma sınırını aşmayan fitil sağ kenardan okla çıkar, aşan kıvılcımla biter; alüminyumda hepsi biter', () => {
+  it('sonu ölçeğin dışında kalan fitil sağ kenardan okla çıkar, içinde kalan ucundaki kıvılcımla biter: diyagramda ve şeritte', () => {
     for (const p of grid) {
-      const { heads, sparks, axes, now } = draw(p);
-      const endless = p.material === 'steel' && p.amplitude <= 300;
-      const plotHeads = heads(THEME.dynamic).filter((head) => head.bottom < axes.bottom);
-      const plotSparks = sparks(THEME.dynamic).filter(([, y]) => y! < axes.bottom);
-      expect([plotHeads.length, plotSparks.length], JSON.stringify(p)).toEqual(endless ? [1, 0] : [0, 1]);
-      if (endless) {
-        // Okun ucu eksenin sağındadır ve sağa bakar.
-        const [tip, ...base] = plotHeads[0]!.points;
-        expect(tip![0]).toBeGreaterThan(axes.right);
-        for (const [x] of base) expect(tip![0]).toBeGreaterThan(x);
-      } else expect(plotSparks[0]![0]).toBeCloseTo(now[0]!.right, 6);
+      const { heads, sparks, axes, strip, now } = draw(p);
+      const inPlot = (y: number) => y < axes.bottom;
+      // Diyagramdan yalnızca çelikte dayanma sınırını aşmayan genlik çıkar; şeritten 600 bin çevrimi aşan her ömür.
+      const scales = [
+        { name: 'diyagram', leaves: p.material === 'steel' && p.amplitude <= 300, holds: inPlot, right: axes.right, fuse: now[0]! },
+        { name: 'şerit', leaves: cyclesToFailure(p.material, p.amplitude) > 600_000, holds: (y: number) => !inPlot(y), right: strip.right, fuse: now[1]! },
+      ];
+      for (const { name, leaves, holds, right, fuse } of scales) {
+        const where = `${name} ${JSON.stringify(p)}`;
+        const arrows = heads(THEME.dynamic).filter((head) => holds(head.top));
+        const ends = sparks(THEME.dynamic).filter(([, y]) => holds(y!));
+        expect([arrows.length, ends.length], where).toEqual(leaves ? [1, 0] : [0, 1]);
+        if (leaves) {
+          // Okun ucu eksenin sağındadır ve sağa bakar.
+          const [tip, ...base] = arrows[0]!.points;
+          expect(tip![0], where).toBeGreaterThan(right);
+          for (const [x] of base) expect(tip![0], where).toBeGreaterThan(x);
+        } else expect(ends[0], where).toEqual([expect.closeTo(fuse.right, 6), expect.closeTo(fuse.top, 6)]);
+      }
     }
   });
 
-  it('S-N eğrisi fitillerin uçlarından geçer; çelikte bir milyon çevrimde yatar, alüminyumda hep iner', () => {
+  it('S-N eğrisi fitillerin uçlarından geçer; çelikte bir milyon çevrimde yatar, alüminyumda hep iner; noktalı eğri öbür malzemenindir', () => {
     for (const material of ['steel', 'aluminium'] as const) {
       const { curve, faint, axes, other } = draw({ material, amplitude: material === 'steel' ? 350 : 140 });
       const points = curve!.points;
@@ -157,8 +165,9 @@ describe('yorulma görünümü: çizim', () => {
         expect(end[0]).toBeCloseTo(axes.right, 6);
       } else for (const [i, [, y]] of points.entries()) if (i > 0) expect(y).toBeGreaterThan(points[i - 1]![1]);
       expect(points.at(-1)![0]).toBeCloseTo(axes.right, 6);
-      // Öbür malzemenin eğrisi de vardır, ama kesik ve soluk çizilir.
+      // Öbür malzemenin eğrisi de vardır, ama kesik ve soluk çizilir: o malzeme seçilince çizilen eğrinin aynısıdır.
       expect(other!.dash.length).toBeGreaterThan(0);
+      expect(other!.points).toEqual(draw(material === 'steel' ? aluminium(140) : steel(350)).curve!.points);
     }
     // İnce fitiller: çelikte 300 MPa'nın altındakiler sağ kenara varır, alüminyumda hiçbiri varmaz.
     const reach = (p: FatigueParams) => draw(p).faint.filter((s, _, all) => s.right >= Math.max(...all.map((entry) => entry.right)) - 1e-6 && s.right > 300).length;
@@ -174,12 +183,15 @@ describe('yorulma görünümü: çizim', () => {
     }
   });
 
-  it('ilk fitil malzemeyle ve genlikle değişmez; renkler: ilk mavi, şimdiki turuncu, eğri beyaz', () => {
+  it('ilk fitil malzemeyle ve genlikle değişmez; renkler: ilk mavi, şimdiki turuncu, eğri beyaz; noktalı eğride öbür malzemenin adı yazar', () => {
     const start = draw(START).first.map(({ points }) => points);
     expect(start).toHaveLength(2);
     for (const p of [steel(200), aluminium(140)]) expect(draw(p).first.map(({ points }) => points)).toEqual(start);
     const { texts } = draw(steel(315));
     expect(texts).toEqual(expect.arrayContaining([['564 bin', THEME.dynamic], ['ilk, 350 MPa: 54 dk', THEME.staticColor], ['şimdi, 315 MPa: 188 dk', THEME.dynamic], ['σ_D 300 MPa', THEME.text], ['alüminyum', THEME.muted]]));
+    // Malzeme adı yalnızca noktalı eğrinin yanında yazar ve öbür malzemenindir.
+    const names = (p: FatigueParams) => draw(p).texts.filter(([text]) => ['çelik', 'alüminyum'].includes(text));
+    expect([names(steel(315)), names(aluminium(140))]).toEqual([[['alüminyum', THEME.muted]], [['çelik', THEME.muted]]]);
   });
 
   it('kilitliyken yalnızca ilk fitil: eğri, sınırlar, şimdiki fitil ve değerleri yok', () => {
