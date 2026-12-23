@@ -1,0 +1,11 @@
+title: Yakındaki kol o fazın payıdır
+claim: >-
+  Bağ çizgisinde bir fazın ucuna uzanan kol ne kadar uzunsa o fazdan o kadar çok vardır.
+whyWrong: >-
+  Alaşımın bileşimi bir faza yaklaştıkça o faza uzanan kol kısalır. Kol payın kendisi olsaydı, alaşım bir fazın
+  bileşimine tam vardığında o fazdan hiç kalmaması gerekirdi; oysa artık hepsi odur.
+correct: >-
+  Bir fazın payı, karşı uca uzanan kolun bütün çizgiye oranıdır. Tahterevallide ağır olan dayanağa yakın oturur:
+  kısa kolun ucunda çok, uzun kolun ucunda az faz vardır.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

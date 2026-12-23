@@ -1,0 +1,11 @@
+title: Karbon yüzdesi sementit yüzdesidir
+claim: >-
+  Karbonun hepsi sementitte toplanıyorsa, %1 karbonlu çelikte %1 sementit vardır.
+whyWrong: >-
+  Sementit saf karbon değildir: Fe3C'nin ağırlıkça yalnızca %6,70'i karbondur, kalanı demirdir. Her birim karbon,
+  yanına aldığı demirle birlikte yaklaşık 15 birim sementit yapar.
+correct: >-
+  Sementitin payı kaldıraç kuralından gelir. 727 °C'nin altında ferrit neredeyse hiç karbon çözmez; pay kabaca
+  karbon yüzdesinin 6,70'e oranıdır. %1 karbonda bu yaklaşık %15 eder.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

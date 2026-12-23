@@ -1,0 +1,11 @@
+canonical_id: me.materials.phase-diagrams
+course: makine/malzeme-bilimi
+title: Faz Diyagramları
+title_en: Phase Diagrams
+summary: Bileşim ve sıcaklığa göre hangi fazların, hangi miktarda bulunduğunu gösteren haritalar.
+order: 2
+concepts:
+  - canonical_id: me.materials.phase-diagrams.iron-carbon-lever-rule
+    title: Demir-Karbon Diyagramı ve Kaldıraç Kuralı
+    title_en: Iron-Carbon Diagram and the Lever Rule
+    tier: A

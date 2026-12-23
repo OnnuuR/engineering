@@ -1,0 +1,11 @@
+title: Perlit bir fazdır
+claim: >-
+  Perlitin kendi adı ve mikroskopta kendi görünüşü var; öyleyse ferrit ve sementit gibi üçüncü bir fazdır.
+whyWrong: >-
+  Bir fazın her yerinde yapı ve bileşim aynıdır. Perlitin içinde ise iki ayrı katman sıralanır: biri neredeyse
+  karbonsuz, öbürü %6,70 karbonludur. Diyagramda perlit adlı bir bölge bu yüzden yoktur.
+correct: >-
+  Perlit bir mikroyapının adıdır: ferrit ile sementitin, östenitin ayrışmasıyla oluşan katmanlı dizilişi. Bağ
+  çizgisinin uçlarında perlit değil bu iki faz durur.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

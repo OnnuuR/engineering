@@ -1,0 +1,227 @@
+---
+canonical_id: me.materials.phase-diagrams.iron-carbon-lever-rule
+short_id: Fe3cLv07
+title: "Demir-Karbon Diyagramı ve Kaldıraç Kuralı"
+seo_title: "Demir-Karbon Diyagramı: Kaldıraç Kuralı, Perlit, Ötektoid"
+description: >-
+  Çeliğin faz diyagramını oku: bağ çizgisi, kaldıraç kuralı, ötektoid dönüşüm ve perlit. Etkileşimli diyagram ve
+  mikroyapı şeması, çözümlü örnek ve quiz.
+hook: >-
+  Çoğu çelikte karbon yüzde birin altındadır; yine de soğuyan çeliğin içinde neyin ne kadar oluşacağını o belirler.
+  Bu miktarlar bir diyagramdan nasıl okunur?
+topic: makine/malzeme-bilimi/faz-diyagramlari
+tier: A
+level: 1
+
+predict:
+  prompt: >-
+    Perlit, soğuyan çelikte iki fazın ince katmanlar hâlinde dizildiği yapıdır. %0,4 karbonlu bir çelik kor hâlden
+    700 °C'ye yavaşça soğutuldu. Yapısının ne kadarı perlittir?
+  options:
+    - id: hic
+      label: Hiç yok
+      feedback: >-
+        Perlit var: 727 °C'ye inildiğinde kalan östenit perlite dönüşür. Kaldıraç kuralı bu payı %51,2 verir.
+    - id: yirmide-bir
+      label: Yaklaşık yirmide biri
+      misconception: pearlite-is-a-phase
+      feedback: >-
+        Bu, sementit fazının 700 °C'deki payıdır: %5,7. Perlit ise sementiti ferritle birlikte içerir; payı %51,2'dir.
+    - id: yarisi
+      label: Yaklaşık yarısı
+      correct: true
+      feedback: >-
+        727 °C'ye inildiğinde çeliğin %48,8 kadarı ferrit olarak ayrılmıştır. Kalan %51,2 östenittir ve perlite dönüşür.
+    - id: tamami
+      label: Neredeyse tamamı
+      feedback: >-
+        Bunun için karbonun %0,76 dolayında olması gerekirdi. Burada 727 °C'ye varmadan ferrit ayrılır; perlitin payı %51,2'de kalır.
+
+sim:
+  component: ironcarbon
+  defaults: { t: 920, c: 0.4 }
+  primary: [t, c]
+  secondary: []
+  # Gösteri çeliği soğutur: ferrit ayrılır, 727 °C'de kalan östenit perlite döner. Payı artık değişmez.
+  demo: { param: t, to: 700, durationMs: 4500 }
+  presets:
+    # Üç çelik, 727 °C'nin hemen üstünde ve altında. Hiçbiri görev tamamlamaz.
+    - id: alti-sicak
+      label: "%0,40 C, 728 °C"
+      description: "Ötektoid altı çelik 728 °C'de, dönüşümden hemen önce: ferrit %48,5, östenit %51,5."
+      values: { t: 728, c: 0.4 }
+    - id: alti-soguk
+      label: "%0,40 C, 726 °C"
+      description: "Ötektoid altı çelik 726 °C'de, dönüşümden hemen sonra: önce ayrılan ferrit %48,8, perlit %51,2."
+      values: { t: 726, c: 0.4 }
+    - id: otektoid-sicak
+      label: "%0,76 C, 728 °C"
+      description: "Ötektoid çelik 728 °C'de, dönüşümden hemen önce: östenit %100,0."
+      values: { t: 728, c: 0.76 }
+    - id: otektoid-soguk
+      label: "%0,76 C, 726 °C"
+      description: "Ötektoid çelik 726 °C'de, dönüşümden hemen sonra: perlit %100,0; içinde ferrit %88,9, sementit %11,1."
+      values: { t: 726, c: 0.76 }
+    - id: ustu-sicak
+      label: "%1,20 C, 728 °C"
+      description: "Ötektoid üstü çelik 728 °C'de, dönüşümden hemen önce: östenit %92,6, sementit %7,4."
+      values: { t: 728, c: 1.2 }
+    - id: ustu-soguk
+      label: "%1,20 C, 726 °C"
+      description: "Ötektoid üstü çelik 726 °C'de, dönüşümden hemen sonra: önce ayrılan sementit %7,4, perlit %92,6."
+      values: { t: 726, c: 1.2 }
+  challenges:
+    - id: agir-ferrit
+      goal: "740 °C ya da üstünde, östenitle dengede duran ferritin payını %60 ile %80 arasına getir."
+      short: "T ≥ 740 °C, ferrit %60-%80"
+      hint: "Önce α+γ bölgesine gir. Ferritin payını hangi kol verir? Dayanağı kaydıran, karbon kaydırıcısıdır."
+      # Tablo bir ondalık yazar: eşikler "60,0" ve "80,0" yazılan uç değerlerdir.
+      conditions:
+        - { quantity: t, op: gte, value: 740 }
+        - { quantity: ferrite, op: gte, value: 59.95 }
+        - { quantity: ferrite, op: lt, value: 80.05 }
+      success: >-
+        Dayanak ferritin ucuna yakın duruyor. Ferritin payı, karşı uca uzanan uzun kolun payıdır.
+      unlocks: yapi-celigi
+    - id: sementit-agi
+      goal: "727 °C'nin üstünde sementitin payını en az %15 yap."
+      short: "T > 727 °C, sementit ≥ %15"
+      hint: "Sementitin payı, östenitin ucuna uzanan koldur. Soğudukça o uç hangi yana kayar?"
+      conditions:
+        - { quantity: t, op: gt, value: 727 }
+        - { quantity: cementite, op: gte, value: 14.95 }
+      success: >-
+        Karbon %2,14'ü geçmezken sementit %15'i buldu: ağırlığının yalnızca %6,70'i karbondur.
+      unlocks: dokme-demir
+
+formulas:
+  - id: kaldirac
+    label: Kaldıraç kuralı
+    latex: "\\begin{aligned} W_1 &= \\frac{C_2 - C_0}{C_2 - C_1} \\\\ W_2 &= \\frac{C_0 - C_1}{C_2 - C_1} \\end{aligned}"
+    note: "C0 alaşımın, C1 ve C2 iki fazın karbonudur; W1 ve W2 fazların ağırlıkça payıdır. Yalnızca dengede geçerlidir."
+  - id: perlit
+    label: Ötektoid altı çelikte perlitin payı
+    latex: "W_P = \\frac{C_0 - 0{,}022}{0{,}76 - 0{,}022}"
+    note: "727 °C'ye inildiğinde kalan östenitin payıdır. C0, 0,022 ile 0,76 arasında olmalıdır."
+    depth: true
+
+assumptions:
+  - "Soğuma, her sıcaklıkta dengeye varılacak kadar yavaştır"
+  # HAKEM: dönüşüm noktaları (912 °C, 727 °C, %0,022, %0,76, 1147 °C, %2,14, %6,70) açılmış bir kaynakla doğrulanmalı; bazı kitaplar %0,77, %0,80 ve %2,11 yazar.
+  - "Dönüşüm noktaları ders kitaplarında yaygın değerlerdir; kitaptan kitaba biraz değişir"
+  - "Sınır eğrileri bu noktalar arasında doğru parçasıdır"
+  - "Çelikte demir ile karbondan başka element yoktur"
+  - "727 °C'nin altında ferritten ayrılan çok az sementit, perlitin ve önce ayrılan fazın payından düşülmez"
+  - "Mikroyapı bir şemadır: taneler eş altıgendir, yalnızca alan oranları modeldendir"
+
+derivation:
+  - title: Kütle iki faza bölünür
+    latex: "W_1 + W_2 = 1"
+    text: "Alaşımın bütün ağırlığı iki fazdadır. W1 ve W2 ağırlıkça paylardır."
+  - title: Karbon da bölünür
+    latex: "W_1 C_1 + W_2 C_2 = C_0"
+    text: "Her fazın taşıdığı karbon, payı ile bileşiminin çarpımıdır; ikisinin toplamı alaşımın karbonudur."
+  - title: Tahterevalli dengesi
+    latex: "W_1 (C_0 - C_1) = W_2 (C_2 - C_0)"
+    text: "İlk eşitlik C0 ile çarpılıp ikinciden çıkarılınca kalır. Ağırlık çarpı kol iki yanda eşittir: dayanağın dengesi budur."
+  - title: Pay karşı koldur
+    latex: "W_1 = \\frac{C_2 - C_0}{C_2 - C_1}"
+    text: "W2 yerine 1 − W1 yazılır. Paydada bütün çizgi, payda öbür faza uzanan kol durur."
+
+breaks:
+  - condition: Çelik hızlı soğutulursa
+    why: >-
+      Karbon yayılmaya vakit bulamaz; perlit incelir ya da hiç oluşmaz, yerine martenzit gibi diyagramda olmayan
+      yapılar çıkar. Hızlı soğuma başka bir sayfanın konusudur.
+  - condition: Alaşım elementleri varsa
+    why: >-
+      Krom, nikel ve manganez gibi elementler ötektoid noktayı ve sınırları kaydırır. Paslanmaz çelik bu diyagramla
+      okunmaz.
+  - condition: Karbon grafit olarak ayrılırsa
+    why: >-
+      Sementit tam kararlı değildir. Karbonu ve silisyumu çok olan dökme demirde karbon grafite dönüşebilir; çizginin
+      sağ ucu o zaman saf karbondur.
+
+applications:
+  # HAKEM: yapı çeliğinin tipik karbon yüzdesi (yaklaşık %0,2) bir standartla ya da malzeme kitabıyla doğrulanmalı.
+  - id: yapi-celigi
+    title: Yapı çeliği
+    verdict: genuine
+    description: >-
+      Karbonu azdır, yaklaşık %0,2. Yavaş soğuyunca büyük bölümü yumuşak ferrit, kabaca dörtte biri perlit olur; bu
+      yüzden kolay bükülür ve kaynak edilir.
+  # HAKEM: ray çeliğinin karbon aralığı ve perlitli yapısı bir standartla doğrulanmalı.
+  - id: ray
+    title: Demiryolu rayı
+    verdict: genuine
+    preset: otektoid-soguk
+    description: >-
+      Birçok ray çeliğinin karbonu ötektoid değere yakındır ve yapısı neredeyse bütünüyle perlittir. Sert sementit
+      katmanları aşınmaya direnir. Raylar gerçekte dengeden hızlı soğutulur; katmanlar bu yüzden daha incedir.
+  - id: dokme-demir
+    title: Dökme demir
+    verdict: partial
+    description: >-
+      Karbonu %2,14'ün üstündedir, yani bu diyagramın çizilmeyen sağ yanındadır. Kaldıraç kuralı orada da geçerlidir;
+      ama karbon çoğu türde sementit değil grafit olur ve sağ uç değişir.
+  - id: su-verme
+    title: Su verilmiş bıçak
+    verdict: misattributed
+    description: >-
+      Sertliği bu diyagramdan okunmaz. Kızgın çelik suya ya da yağa daldırılınca karbon yerinden kıpırdayamaz ve denge
+      fazları oluşamaz. Diyagram yalnızca çeliğin hangi sıcaklıkta östenit olacağını söyler.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - near-arm-is-the-share
+  - carbon-percent-is-cementite-percent
+  - pearlite-is-a-phase
+
+worked:
+  title: "Çözümlü örnek: %0,20 karbonlu çelik"
+  intro: "Çelik yavaşça 727 °C'nin hemen altına soğutuldu. Ferritin karbonu %0,022, sementitinki %6,70'tir. Perlitin payını ve fazların toplam payını bul."
+  steps:
+    - title: Dönüşümden hemen önce ayrılmış ferrit
+      latex: "W_{\\text{ferrit}} = \\frac{0{,}76 - C_0}{0{,}76 - 0{,}022}"
+      text: "(0,76 − 0,20) / 0,738 = 0,759. Bu ferrit östenitten önce ayrılmıştır."
+    - title: Perlit
+      text: "Kalan östenit perlite dönüşür: 1 − 0,759 = 0,241, yani yapının %24,1 kadarı."
+    - title: Toplam ferrit ve sementit
+      latex: "W_{\\text{ferrit}} = \\frac{6{,}70 - C_0}{6{,}70 - 0{,}022}"
+      text: "(6,70 − 0,20) / 6,678 = 0,973. Sementit 1 − 0,973 = 0,027'dir."
+    - title: Denetim
+      text: "Perlitin içindeki ferrit 0,973 − 0,759 = 0,214'tür. Perlitin 0,214 / 0,241 = 0,89'u ferrittir; %0,76 karbonda kaldıraç da 0,89 verir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      %0,60 karbonlu çelik 727 °C'nin hemen altına yavaşça soğutuldu. Perlitin payını ve sementitin toplam payını bul.
+    given: { t: 726, c: 0.6 }
+    fields:
+      - id: perlit
+        label: Perlitin payı
+        unit: "%"
+        quantity: pearlite
+        hint: "Uçlar 0,022 ve 0,76'dır; perlitin payı ferritin ucuna uzanan koldur."
+      - id: sementit
+        label: Sementitin payı
+        unit: "%"
+        quantity: cementite
+        hint: "Uçlar bu kez 0,022 ve 6,70'tir."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel malzeme bilgisi; paylar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Faz diyagramı, verilen karbon yüzdesinde ve sıcaklıkta **dengede** hangi fazların bulunduğunu söyler. **Faz**, yapısı ve bileşimi her yerinde aynı olan bölümdür. Çelikte üç faz göreceksin: neredeyse saf demir olan **ferrit** (α), sıcakta kararlı olan ve daha çok karbon çözen **östenit** (γ), ağırlıkça %6,70'i karbon olan **sementit** (Fe₃C).
+
+Şu an nokta <Canli id="c" /> karbonda ve <Canli id="t" /> sıcaklıkta. İki fazlı bölgede noktadan yatay bir çizgi çek: **bağ çizgisi**. Uçları iki fazın bileşimini, kolları miktarlarını söyler. Bir fazın payı, **karşı** kolun bütün çizgiye oranıdır. Tahterevalli gibi düşün: ağır olan, dayanağa yakın oturur.
+
+**Ötektoid** nokta %0,76 karbon ve 727 °C'dir. Yavaşça soğuyan östenit orada ferrit ve sementite ayrışır; iki faz ince katmanlar hâlinde dizilir. Bu yapının adı **perlittir**. Perlit bir faz değildir.
+
+Karbonu %0,76'dan az olan **ötektoid altı** çelikte önce ferrit, çok olan **ötektoid üstü** çelikte önce sementit ayrılır. Kalan östenitin karbonu 727 °C'de %0,76'ya varır ve perlite dönüşür. Dönüşümden hemen önceki östenitin payı bu yüzden, hemen sonraki perlitin payıdır.
+
+Çizimdeki sınırlar, ders kitaplarının verdiği noktalar arasına çekilmiş doğrulardır; gerçek sınırlar biraz eğridir. Mikroyapı çizimi bir şemadır, gerçek fotoğraf değil; yalnızca alan oranları modeldendir. Diyagram yavaş soğumayı anlatır; hızlı soğuma başka sayfanın konusudur.

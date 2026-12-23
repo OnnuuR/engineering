@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: scaling
+    text: "Bağ çizgisinin uçları fazların bileşimidir; bir fazın payı karşı kolun bütün çizgiye oranıdır."
+  - id: s2
+    kind: magnitude
+    text: "Ötektoid nokta: 727 °C ve %0,76 karbon."
+  - id: s3
+    kind: mechanism
+    text: "Perlit, östenitin ayrışmasıyla oluşan ferrit ve sementit katmanlarıdır; bir faz değil, bir yapıdır."
+flashcards:
+  - id: f1
+    front: Bağ çizgisinin uçları ve kolları neyi söyler?
+    back: "Uçlar iki fazın bileşimini, kollar paylarını söyler. Bir fazın payı karşı kolun bütün çizgiye oranıdır."
+  - id: f2
+    front: Ötektoid noktada yavaşça soğuyan östenite ne olur?
+    back: "727 °C'de, %0,76 karbonla, ferrit ve sementite ayrışır; iki faz perlit denen katmanlı yapıyı kurar."
+  - id: f3
+    front: Ötektoid altı ve ötektoid üstü çelikte östenitten önce hangi faz ayrılır?
+    back: "Ötektoid altında ferrit, ötektoid üstünde sementit. Kalan östenit 727 °C'de perlite dönüşür."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      A ve B fazlarının bulunduğu bölgede, bağ çizgisinde dayanaktan A'nın ucuna uzanan kol 1 cm, B'nin ucuna uzanan
+      kol 3 cm. A fazının payı nedir?
+    options:
+      - { id: a, label: "%25" }
+      - { id: b, label: "%33" }
+      - { id: c, label: "%75" }
+    correct: c
+    misconception: near-arm-is-the-share
+    explanation: "Bütün çizgi 4 cm'dir. A'nın payı karşı koldur: 3/4. Alaşım A'nın bileşimine yakındır; çoğu A'dır."
+  - id: q2
+    type: choice
+    prompt: >-
+      %0,80 karbonlu çelik oda sıcaklığına yavaşça soğutuldu. Ferritin orada neredeyse hiç karbon çözmediğini varsay.
+      Çeliğin ağırlıkça ne kadarı sementittir?
+    options:
+      - { id: a, label: "Yaklaşık %12" }
+      - { id: b, label: "Yaklaşık %0,8" }
+      - { id: c, label: "Yaklaşık %6,7" }
+    correct: a
+    misconception: carbon-percent-is-cementite-percent
+    explanation: "Sol uç sıfır, sağ uç 6,70'tir. Sementitin payı 0,80 / 6,70 = 0,119. Karbonun hepsi sementittedir, ama sementitin çoğu demirdir."
+  - id: q3
+    type: choice
+    prompt: >-
+      Yapısı bütünüyle perlit olan bir çelik 600 °C'de dengede tutuluyor. Bu sıcaklıkta çizilen bağ çizgisinin uçlarında
+      ne okunur?
+    options:
+      - { id: a, label: "İki uçta da %0,76: perlitin karbonu" }
+      - { id: b, label: "Ferritin ve sementitin karbonu" }
+      - { id: c, label: "Ferritin ve perlitin karbonu" }
+    correct: b
+    misconception: pearlite-is-a-phase
+    explanation: "Uçlarda fazlar durur. Solda yaklaşık %0,02 karbonlu ferrit, sağda %6,70 karbonlu sementit vardır; %0,76 dayanağın yeridir."
+selfExplainPrompt: Bir fazın payı neden karşı uca uzanan kolla ölçülür? Tahterevalliyi kullanarak yaz.
