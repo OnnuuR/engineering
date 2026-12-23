@@ -63,8 +63,8 @@ sim:
   challenges:
     - id: yavaslat
       goal: "Levha en az 20 mm kalın olsun; soğuma süresini en az 5,5 s'ye çıkar."
-      short: "t ≥ 20 mm, t₈/₅ ≥ 5,5 s"
-      hint: "Süreyi ısı girdisi de ön ısıtma da uzatır. İkisini birlikte artır, turuncu parçayı izle."
+      short: "t ≥ 20 mm, süre ≥ 5,5 s"
+      hint: "Süreyi ısı girdisi de ön ısıtma da uzatır. İkisini birlikte artır, tablodaki soğuma süresini izle."
       # Tablo bir ondalık yazar: eşik "5,5" yazılan en küçük değerdir.
       conditions:
         - { quantity: t, op: gte, value: 20 }
@@ -130,9 +130,9 @@ derivation:
     text: >-
       Isı artık yalnızca yanlara gider. Fark süreyle değil, sürenin kareköküyle ters orantılıdır: soğuma yavaşlar. Aynı iki
       adım ince levhanın bağıntısını verir.
-  - title: Turuncu parçanın boyu
+  - title: Kuyruktaki parçanın boyu
     latex: "\\ell = v\\,t_{8/5}"
-    text: "Eksendeki bir nokta 800 °C'den 500 °C'ye inerken ark bu kadar yol alır. Bu yüzden parçanın boyu, sürenin kaynak hızı katıdır."
+    text: "Eksendeki bir nokta 800 °C'den 500 °C'ye inerken ark bu kadar yol alır. Kuyrukta bu iki sıcaklığın arasında kalan parçanın boyu da budur."
 
 # HAKEM: çok pasoda menevişleme, kısa puntanın çabuk soğuması ve alüminyum ile östenitli paslanmaz çelikte ITAB'ın yumuşaması ya da korozyonu
 # bir kaynak metalurjisi kitabıyla doğrulanmalı.
@@ -144,7 +144,7 @@ breaks:
   - condition: Metal sertleşmiyorsa
     why: "Alüminyumda ve östenitli paslanmaz çelikte martenzit oluşmaz. ITAB yine vardır, ama sorunu sertleşme değil, yumuşama ya da korozyondur."
   - condition: Arkın tam altında
-    why: "Nokta kaynak orada sınırsız bir sıcaklık verir. Model eriyiğin içini anlatmaz, yalnızca bıraktığı ısıyı izler."
+    why: "Nokta ısı kaynağı orada sınırsız bir sıcaklık verir. Model eriyiğin içini anlatmaz, yalnızca bıraktığı ısıyı izler."
 
 applications:
   # HAKEM: ön ısıtma sıcaklığının mertebesi ve hidrojene bağlı çatlama bir kaynak standardıyla doğrulanmalı.
@@ -211,28 +211,28 @@ worked:
     given: { t: 30, heat: 1.2, t0: 100 }
     fields:
       - id: sure
-        label: Soğuma süresi t₈/₅
+        label: Soğuma süresi
         unit: s
         quantity: t85
-        hint: "Isı girdisini 1200 J/mm yaz. Parantezin içi 1/400 − 1/700'dür."
+        hint: "Levha, ana formülün geçerli olacağı kadar kalındır. Isı girdisini 1200 J/mm yaz; parantezin içi 1/400 − 1/700'dür."
       - id: yol
         label: Arkın aldığı yol
         unit: mm
         quantity: trail
-        hint: "Yol, kaynak hızı çarpı süredir; turuncu parçanın boyu da budur."
+        hint: "Yol, kaynak hızı ile soğuma süresinin çarpımıdır."
 
 sources:
   # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı ya da standart eklenecekse bölümünü hakem doğrulasın.
-  - title: "Dersin genel kaynak bilgisi; süreler ve genişlikler bu sayfanın modelinden hesaplandı"
+  - title: "Dersin genel kaynak tekniği bilgisi; süreler ve genişlikler bu sayfanın modelinden hesaplandı"
 status: review
 reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Ark ilerlerken altındaki metali eritir; katılaşan metal **dikiştir**. Dikişin hemen dışı erimez, ama 727 °C'yi geçer: çeliğin iç yapısı katı hâldeyken **östenite** dönmeye başlar, soğurken yeniden dönüşür. Erimeden yapısı değişen bu şerit **ısıdan etkilenen bölgedir** (ITAB; ısı tesiri altındaki bölge de denir).
+Ark ilerlerken altındaki metali eritir; katılaşan metal **dikiştir**. Dikişin hemen dışı erimez, ama 727 °C'yi geçer: çeliğin iç yapısı katı hâldeyken **östenite** dönmeye başlar, soğurken yeniden dönüşür. Erimeden yapısı değişen bu şerit **ısıdan etkilenen bölgedir** (ITAB; ısı tesiri altındaki bölge de denir). Genişliği şu an <Canli id="haz" />.
 
-Östenitin neye döneceğini ne çabuk soğuduğu belirler. Ölçüsü, 800 °C'den 500 °C'ye inme süresidir: **t₈/₅**. Süre uzunsa karbon yayılır, yumuşak ferrit ile perlit oluşur. Kısaysa karbon demirin içinde sıkışır: sert ve gevrek **martenzit** oluşur. Kaynak hızı sabitken, arkın kuyruğunda 800 ile 500 °C arasındaki parça kısaldıkça ardında kalan iz sertleşir.
+Östenitin neye döneceğini ne çabuk soğuduğu belirler. Ölçüsü, 800 °C'den 500 °C'ye inme süresidir: $t_{8/5}$. Süre uzunsa karbon yayılır, yumuşak ferrit ile perlit oluşur. Kısaysa karbon demirin içinde sıkışır: sert ve gevrek **martenzit** oluşur. Kaynak hızı sabitken, arkın kuyruğunda 800 ile 500 °C arasındaki parça kısaldıkça ardında kalan iz sertleşir.
 
-**Isı girdisi** (q/v), bir milimetre dikişe giren ısıdır: metale giren güç bölü kaynak hızı (şu an <Canli id="heat" />). Kaynakçı soğumayı iki ayarla yavaşlatır: ısı girdisini artırır ya da parçayı önceden ısıtır (**ön ısıtma**). İkisinin de bedeli aynıdır: ITAB genişler.
+**Isı girdisi** (q/v), bir milimetre dikişe giren ısıdır: metale giren güç bölü kaynak hızı. Kaynakçı soğumayı iki ayarla yavaşlatır: ısı girdisini artırır ya da parçayı önceden ısıtır (**ön ısıtma**). İkisinin de bedeli aynıdır: ITAB genişler.
 
 Karbonu az olan çelik, çabuk soğusa da az sertleşir.

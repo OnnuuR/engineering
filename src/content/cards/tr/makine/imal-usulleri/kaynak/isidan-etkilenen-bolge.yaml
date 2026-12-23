@@ -4,7 +4,7 @@ sticky:
     text: "ITAB erimeyen yerdir: 727 °C'yi geçmiş, erime sıcaklığına varmamış, iç yapısı katı hâlde değişmiştir."
   - id: s2
     kind: limit
-    text: "Sertleşebilen çelikte sertliği soğuma süresi belirler: t₈/₅ birkaç saniyeye inince sert ve gevrek martenzit oluşur."
+    text: "Sertleşebilen çelikte sertliği soğuma süresi belirler: süre birkaç saniyeye inince sert ve gevrek martenzit oluşur."
   - id: s3
     kind: scaling
     text: "Isı girdisini artırmak da ön ısıtma da soğumayı yavaşlatır. İkisi de ITAB'ı genişletir."

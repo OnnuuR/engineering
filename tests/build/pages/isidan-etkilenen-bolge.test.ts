@@ -64,7 +64,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ...concept.data.formulas.filter((entry) => !entry.depth).flatMap((entry) => [entry.label, entry.note ?? '']), ...concept.cards.sticky.map((entry) => entry.text),
     ].map(squash);
     for (const text of locked) expect(text).not.toMatch(/(?<!\p{L})(?:kalın|ince)|(?:10|30) mm/iu);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['heat']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['haz']);
     const gate = new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])));
     expect([...gate]).toEqual(['thick-plate-swallows-heat']);
     expect(gate.has(concept.data.misconceptions[0]!.id)).toBe(false);
@@ -111,11 +111,12 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ["Dikişin hemen dışı erimez, ama 727 °C'yi geçer: çeliğin iç yapısı katı hâldeyken östenite dönmeye başlar, soğurken yeniden dönüşür.", between],
       ['Erimeden yapısı değişen bu şerit ısıdan etkilenen bölgedir (ITAB; ısı tesiri altındaki bölge de denir).', between],
       ['Östenitin neye döneceğini ne çabuk soğuduğu belirler.', softer],
-      ["Ölçüsü, 800 °C'den 500 °C'ye inme süresidir: t₈/₅.", (q) => Math.abs(q.trail - 5 * q.t85) < 1e-9],
+      ['Genişliği şu an {haz}.', (q) => q.haz > 0],
+      ["Ölçüsü, 800 °C'den 500 °C'ye inme süresidir: $t_{8/5}$.", (q) => Math.abs(q.trail - 5 * q.t85) < 1e-9],
       ['Süre uzunsa karbon yayılır, yumuşak ferrit ile perlit oluşur.', softer],
       ['Kısaysa karbon demirin içinde sıkışır: sert ve gevrek martenzit oluşur.', softer],
       ['Kaynak hızı sabitken, arkın kuyruğunda 800 ile 500 °C arasındaki parça kısaldıkça ardında kalan iz sertleşir.', softer],
-      ['Isı girdisi (q/v), bir milimetre dikişe giren ısıdır: metale giren güç bölü kaynak hızı (şu an {heat}).', (q) => weldOf(q).input === 1000 * q.heat],
+      ['Isı girdisi (q/v), bir milimetre dikişe giren ısıdır: metale giren güç bölü kaynak hızı.', (q) => weldOf(q).input === 1000 * q.heat],
       ['Kaynakçı soğumayı iki ayarla yavaşlatır: ısı girdisini artırır ya da parçayı önceden ısıtır (ön ısıtma).', dials(slower)],
       ['İkisinin de bedeli aynıdır: ITAB genişler.', dials((more, q) => more.haz > q.haz)],
       ['Karbonu az olan çelik, çabuk soğusa da az sertleşir.', sabit],
@@ -124,7 +125,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['Isı metalin içine her yönde yayılabiliyorsa geçerlidir.', (q) => q.t < 30 || Math.abs(q.t85 / thickPlate(q.heat, q.t0) - 1) < 0.006],
       // "Akılda kalsın"
       ["ITAB erimeyen yerdir: 727 °C'yi geçmiş, erime sıcaklığına varmamış, iç yapısı katı hâlde değişmiştir.", between],
-      ['Sertleşebilen çelikte sertliği soğuma süresi belirler: t₈/₅ birkaç saniyeye inince sert ve gevrek martenzit oluşur.', softer],
+      ['Sertleşebilen çelikte sertliği soğuma süresi belirler: süre birkaç saniyeye inince sert ve gevrek martenzit oluşur.', softer],
       ['Isı girdisini artırmak da ön ısıtma da soğumayı yavaşlatır.', dials(slower)],
       ["İkisi de ITAB'ı genişletir.", dials((more, q) => more.haz > q.haz)],
       ["Ön ısıtmasız levhada 1 kJ/mm'lik dikişin iki yanında da yaklaşık 3 mm ITAB kalır.", once(cold.length === 11 && cold.every((q) => Math.round(q.haz) === 3))],
@@ -132,9 +133,9 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['Kendi kelimelerinle yaz.', sabit],
       // Görevler
       ["Levha en az 20 mm kalın olsun; soğuma süresini en az 5,5 s'ye çıkar.", done1((q) => q.t >= 20 && tenth(q.t85) >= 5.5)],
-      ['t ≥ 20 mm, t₈/₅ ≥ 5,5 s', done1((q) => q.t >= 20 && tenth(q.t85) >= 5.5)],
+      ['t ≥ 20 mm, süre ≥ 5,5 s', done1((q) => q.t >= 20 && tenth(q.t85) >= 5.5)],
       ['Süreyi ısı girdisi de ön ısıtma da uzatır.', dials(slower)],
-      ['İkisini birlikte artır, turuncu parçayı izle.', done1((q) => q.trail > solve(shown).trail)],
+      ['İkisini birlikte artır, tablodaki soğuma süresini izle.', done1((q) => q.t85 > solve(shown).t85)],
       ['Soğuma yavaşladı.', done1((q) => q.t85 > solve(shown).t85)],
       ["Bedeli de göründü: ITAB 3 mm'yi aştı.", done1((q) => tenth(q.haz) > 3)],
       ["En az 12 mm'lik levhada ITAB en çok 2,7 mm, soğuma süresi en az 4 s olsun.", done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
@@ -324,7 +325,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
     // Elle bulunan cevap, modelden gelen cevabın kabul payının (%5) çok içindedir.
     expect(Math.abs(solve(given).t85 / byHand - 1)).toBeLessThan(0.006);
     expect(solve(given).trail / (5 * byHand)).toBeCloseTo(1, 2);
-    expect(fields.map(({ hint }) => squash(hint))).toEqual(["Isı girdisini 1200 J/mm yaz. Parantezin içi 1/400 − 1/700'dür.", 'Yol, kaynak hızı çarpı süredir; turuncu parçanın boyu da budur.']);
+    expect(fields.map(({ hint }) => squash(hint))).toEqual(["Levha, ana formülün geçerli olacağı kadar kalındır. Isı girdisini 1200 J/mm yaz; parantezin içi 1/400 − 1/700'dür.", 'Yol, kaynak hızı ile soğuma süresinin çarpımıdır.']);
   });
 
   it('gerçek dünya kartları: hükümler ve açtıkları hazır ayar', () => {

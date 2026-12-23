@@ -17,7 +17,7 @@ export const ITAB: ConceptFixture = {
   gate: { correct: "30\u202fmm'likte", wrong: "10\u202fmm'likte", correctId: 'kalin' },
   sliders: [/Levhanın kalınlığı/, /Isı girdisi/, /Ön ısıtma sıcaklığı/],
   demo: { value: '30', valueText: /^30\smm$/ },
-  liveProbe: 'heat',
+  liveProbe: 'haz',
   quiz: {
     total: 3,
     numeric: false,
@@ -37,7 +37,7 @@ export const ITAB: ConceptFixture = {
   advanced: false,
   states: [
     {
-      // En uzun kuyruk: turuncu parça tuvalin sol kenarına yakındır, işaret şeridin yumuşak ucundadır.
+      // En uzun kuyruk: turuncu parça tuvalin sol kenarına yakındır, işaret renk ölçeğinin yumuşak ucundadır.
       name: 'en yavaş soğumada',
       async reach(page) {
         await slider(page, ITAB).fill('10');
@@ -64,7 +64,7 @@ export const ITAB: ConceptFixture = {
     /^800\s°C'nin üstü$/,
     /^800 ile 500\s°C arası: boyu, soğuma süresi × kaynak hızı$/,
     /^Dikiş: eriyip katılaşan metal$/,
-    /^ITAB: erimeden yapısı değişen şerit\. Rengi soğuma süresinden gelir, sertlik değeri değildir$/,
+    /^ITAB: rengi soğuma süresinden gelir, sertlik değeri değildir$/,
   ],
   tableEnd: 'Dikişin genişliği',
   unmodeled: [0, 1, 2].flatMap((option) =>

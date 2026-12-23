@@ -4,6 +4,7 @@ claim: >-
 whyWrong: >-
   ITAB gerçekten daralır, ama daha çabuk da soğur. Sertleşebilen çelikte bu, dar şeridin gevrek martenzite dönmesi
   demektir.
+# HAKEM: çok yüksek ısı girdisinde tanelerin irileşmesi ve tokluğun düşmesi bir kaynak metalurjisi kitabıyla doğrulanmalı.
 correct: >-
   Isı girdisi hem genişliği hem soğuma süresini değiştirir; iyi ayar ikisinin arasındadır. Çok yüksek ısı girdisi de
   iyi değildir: taneler irileşir, şerit darbeye dayanıksızlaşır.
