@@ -114,11 +114,9 @@ describe('Burulma', () => {
     const wide = done('tork');
     expect(wide.every(({ torque }) => torque === 1000)).toBe(true);
     expect([40, 45, 50, 55, 60, 65, 70].map((d) => wide.filter((state) => state.d === d).length)).toEqual([0, 0, 14, 16, 17, 17, 17]);
-    // İkinci görev: 600 N·m'de beş mil, daha büyük torkta on dört durum daha.
+    // İkinci görev: hedefin söylediği 600 N·m'de beş mil, başka torkta hiçbiri.
     const light = done('hafif');
-    expect(light.filter(({ torque }) => torque === 600).map(({ d, k }) => [d, k]).sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!)).toEqual([[45, 0.7], [45, 0.75], [50, 0.75], [50, 0.8], [55, 0.8]]);
-    expect(light).toHaveLength(5 + 14);
-    expect(light.every(({ torque }) => torque >= 600)).toBe(true);
+    expect(light.map(({ torque, d, k }) => [torque, d, k]).sort((a, b) => a[1]! - b[1]! || a[2]! - b[2]!)).toEqual([[600, 45, 0.7], [600, 45, 0.75], [600, 50, 0.75], [600, 50, 0.8], [600, 55, 0.8]]);
     for (const start of [open, demoEnd]) {
       for (const task of config.challenges) {
         expect(met(task.id, start), task.id).toBe(false);
@@ -130,9 +128,28 @@ describe('Burulma', () => {
     const shown = (state: TorsionParams, id: string) => Number(table(state, id).replace(/ (?:MPa|kg)$/u, '').replace(',', '.'));
     const disagree = grid.filter((state) => {
       const [tau, mass] = [shown(state, 'tau'), shown(state, 'mass')];
-      return met('tork', state) !== (state.torque >= 1000 && tau <= 50) || met('hafif', state) !== (state.torque >= 600 && mass < 7 && tau <= 50);
+      return met('tork', state) !== (state.torque >= 1000 && tau <= 50) || met('hafif', state) !== (state.torque === 600 && mass < 7 && tau <= 50);
     });
     expect(disagree).toEqual([]);
+  });
+
+  it("ikinci görev, ilk görevin bittiği her durumdan hedefin ve ipucunun adımlarıyla tamamlanır; 1000 N·m'de hiçbir mil iki sınırı birden tutmaz", () => {
+    const within = (state: TorsionParams) => byHand(state).mass < 7 && byHand(state).tau <= 50;
+    expect(grid.filter((state) => state.torque === 1000 && within(state))).toEqual([]);
+    /** Hedef: tork 600. İpucu: dış çap `d`ye büyümüştür; delik kütle 7 kg'ın altına inene dek büyür, yetmezse çap adım adım küçülür. */
+    const follow = (start: TorsionParams, d: number): TorsionParams => {
+      const state = { ...start, torque: 600, d };
+      const heavy = () => byHand(state).mass >= 7;
+      for (const k of values('k')) if (k > state.k && heavy()) state.k = k;
+      for (const narrower of values('d').reverse()) if (narrower < state.d && heavy()) state.d = narrower;
+      return state;
+    };
+    // İlk görevin bittiği 81 durumda gerilme zaten sınırın içindedir: çap olduğu gibi kalabilir ya da büyüyebilir. Açılıştan ve
+    // gösteri sonundan çap en az bir adım büyür.
+    const ends = grid.filter((state) => met('tork', state));
+    expect(ends).toHaveLength(81);
+    const paths = [...ends.flatMap((start) => values('d').filter((d) => d >= start.d).map((d) => ({ start, d }))), ...[open, demoEnd].flatMap((start) => values('d').filter((d) => d > start.d).map((d) => ({ start, d })))];
+    expect(paths.filter(({ start, d }) => !met('hafif', follow(start, d)))).toEqual([]);
   });
 
   it('çekirdeğin her cümlesi ulaşılabilen her durumda doğrudur; kilitli metin kapının cevabını söylemez', () => {
@@ -166,8 +183,8 @@ describe('Burulma', () => {
     const gate: Check = () => comma(solve(open).tau!, 1) === '47,7' && comma(solve(demoEnd).tau!, 1) === '50,9' && Math.round(100 * (solve(demoEnd).tau! / solve(open).tau! - 1)) === 7;
     const share: Check = () => gate() && near(demoEnd.k ** 4, 1 / 16) && near(demoEnd.k ** 2, 1 / 4);
     const taskWide: Check = () => grid.filter((state) => met('tork', state)).every((state) => state.torque === 1000 && solve(state).tau! <= 50);
-    const taskLight: Check = () => grid.filter((state) => met('hafif', state)).every((state) => state.torque >= 600 && solve(state).mass! < 7 && solve(state).tau! <= 50 && state.k >= 0.7 && solve(state).mass! < solve(open).mass!);
-    const bigger: Check = () => every((state, q) => state.k === 0 || q.mass! < solve({ ...state, k: 0 }).mass!)();
+    const taskLight: Check = () => grid.filter((state) => met('hafif', state)).every((state) => state.torque === 600 && solve(state).mass! < 7 && solve(state).tau! <= 50 && state.k >= 0.7 && solve(state).mass! < solve(open).mass!);
+    const lighter: Check = every((state, q) => (state.k === 0 || q.mass! < solve({ ...state, k: state.k - 0.05 }).mass!) && (state.d === 40 || q.mass! > solve({ ...state, d: state.d - 5 }).mass!));
 
     const checks: Array<[string, Check]> = [
       ['Arkadan itişli otomobilde kardan mili, torku vites kutusundan arka tekerleklere taşır.', sabit],
@@ -211,10 +228,10 @@ describe('Burulma', () => {
       ["1000 N·m'de en çok 50 MPa", taskWide],
       ['Dış çapı adım adım büyüt, tabloda en büyük kayma gerilmesine bak.', sameRatio],
       ['Tork ve k aynıyken en büyük kayma gerilmesi dış çapın küpüyle ters orantılıdır: çapta küçük bir artış yeter.', () => sameRatio() && met('tork', { ...open, torque: 1000, d: 50 })],
-      ["En az 600 N·m taşıyan mili 7 kg'ın altına indir.", taskLight],
+      ["Torku 600 N·m yap, mili 7 kg'ın altına indir.", taskLight],
       ['600 N·m, < 7 kg, ≤ 50 MPa', taskLight],
       ['Önce dış çapı büyüt: tork ve k aynıyken gerilme hızla düşer.', sameRatio],
-      ['Sonra deliği büyüterek kütleyi azalt.', bigger],
+      ['Sonra deliği büyüterek kütleyi azalt; yetmezse çapı adım adım küçült.', lighter],
       ['Az çelik, ama merkezden uzakta: mil hafif, gerilme sınırın içinde.', taskLight],
     ];
     const { predict } = concept.data;

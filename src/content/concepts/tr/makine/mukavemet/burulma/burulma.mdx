@@ -80,11 +80,13 @@ sim:
       success: >-
         Tork ve k aynıyken en büyük kayma gerilmesi dış çapın küpüyle ters orantılıdır: çapta küçük bir artış yeter.
     - id: hafif
-      goal: "En az 600 N·m taşıyan mili 7 kg'ın altına indir. En büyük kayma gerilmesi 50 MPa'yı aşmasın."
+      # İlk görev torku 1000 N·m'de bırakır; orada iki sınırı birden tutan mil yoktur. Hedef bu yüzden torku da söyler.
+      goal: "Torku 600 N·m yap, mili 7 kg'ın altına indir. En büyük kayma gerilmesi 50 MPa'yı aşmasın."
       short: "600 N·m, < 7 kg, ≤ 50 MPa"
-      hint: "Önce dış çapı büyüt: tork ve k aynıyken gerilme hızla düşer. Sonra deliği büyüterek kütleyi azalt."
+      hint: "Önce dış çapı büyüt: tork ve k aynıyken gerilme hızla düşer. Sonra deliği büyüterek kütleyi azalt; yetmezse çapı adım adım küçült."
       conditions:
         - { quantity: torque, op: gte, value: 600 }
+        - { quantity: torque, op: lte, value: 600 }
         - { quantity: mass, op: lt, value: 7 }
         - { quantity: tau, op: lte, value: 50 }
       success: "Az çelik, ama merkezden uzakta: mil hafif, gerilme sınırın içinde."
