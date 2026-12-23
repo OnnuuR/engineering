@@ -91,7 +91,8 @@ const topics = defineCollection({
     /**
      * Konunun tüm kavramları, öğrenme sırasıyla. Planlanan ama henüz yazılmamış
      * kavramlar da burada durur; bir kavram MDX dosyası aynı canonical_id ile
-     * bunlardan birini "yayımlar".
+     * bunlardan birini "yayımlar". Burada olmayan kavramın sayfası yerini kendisi
+     * bildirir (`listing`); bu dosya değişmez.
      */
     concepts: z
       .array(
@@ -271,6 +272,11 @@ const concepts = defineCollection({
      */
     hook: z.string().max(220),
     topic: reference('topics'),
+    /**
+     * Yalnızca konunun yaml listesinde olmayan kavramda: `after` ile verilen kavramın ardındaki
+     * satırı. Türkçe ad ve katman sayfanın kendi alanlarındandır.
+     */
+    listing: z.strictObject({ after: canonicalId(4), title_en: z.string() }).optional(),
     tier,
     level: z.number().int().min(1).max(4),
     /** Ön koşul kavramların canonical_id'leri (planlanan kavramlar da olabilir) */

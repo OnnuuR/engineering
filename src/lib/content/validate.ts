@@ -28,6 +28,7 @@ type QuizItem =
 
 export interface ConceptForValidation {
   canonical_id: string;
+  listing?: { after: string };
   tier: 'A' | 'B' | 'C';
   status: 'draft' | 'review' | 'published';
   reviewedBy: string[];
@@ -557,8 +558,15 @@ export function validateConcept(
   if (ctx.topicIdDeclared !== ctx.topicIdFromPath) {
     errors.push(`topic: "${ctx.topicIdDeclared}" dosya konumuyla ("${ctx.topicIdFromPath}") uyuşmuyor`);
   }
-  if (!ctx.topicConceptIds.includes(concept.canonical_id)) {
-    errors.push(`canonical_id "${concept.canonical_id}" konusunun kavram listesinde (topics/*.yaml) yok`);
+  const listed = ctx.topicConceptIds.includes(concept.canonical_id);
+  if (!concept.listing && !listed) {
+    errors.push(`canonical_id "${concept.canonical_id}" konusunun kavram listesinde (topics/*.yaml) yok; yeni kavramsa yerini \`listing\` ile bildir`);
+  }
+  if (concept.listing && listed) {
+    errors.push(`listing: "${concept.canonical_id}" konusunun kavram listesinde (topics/*.yaml) zaten var; alanı kaldır`);
+  }
+  if (concept.listing && !listed && !ctx.knownConceptIds.has(concept.canonical_id)) {
+    errors.push(`listing.after: "${concept.listing.after}" bu konunun kavramlarından biri değil`);
   }
   for (const id of concept.requires) {
     if (id === concept.canonical_id) errors.push('requires: kavram kendisini ön koşul gösteremez');

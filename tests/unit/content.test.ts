@@ -162,6 +162,13 @@ describe('validateConcept', () => {
     expect(errorsOf(concept(), cards(), { ...ctx, topicConceptIds: [] })).toEqual([
       expect.stringContaining('kavram listesinde'),
     ]);
+    // Listede olmayan kavram yerini kendisi bildirir; yeri bulunan kavram dizinde (`knownConceptIds`) vardır.
+    const placed = concept({ listing: { after: 'me.fluid-mechanics.bernoulli.baska' } });
+    expect(errorsOf(placed, cards(), { ...ctx, topicConceptIds: [] })).toEqual([]);
+    expect(errorsOf(placed)).toEqual([expect.stringContaining('zaten var')]);
+    expect(errorsOf(placed, cards(), { ...ctx, topicConceptIds: [], knownConceptIds: new Set(placed.requires) })).toEqual([
+      expect.stringContaining('listing.after'),
+    ]);
     expect(errorsOf(concept({ requires: ['me.yok.yok.yok'] }))).toEqual([expect.stringContaining('taksonomide tanımlı değil')]);
     expect(errorsOf(concept({ requires: [ID] }))).toEqual([expect.stringContaining('kendisini ön koşul')]);
   });

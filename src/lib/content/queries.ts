@@ -3,6 +3,7 @@ import { START_CONCEPT } from '@/config/site';
 import { CLASSIFY_FIGURES } from '@/components/learn/classify-figures';
 import { GATE_FIGURES } from '@/components/learn/gate-figures';
 import { findCycle, topologicalOrder } from './graph';
+import { placeInList } from './listing';
 import { DEFAULT_LOCALE, conceptUrl, parseConceptId, taxonomyUrl, topicIdOf } from './paths';
 import { checkBudget, readingTime, type ReadingTime } from './reading-time';
 import { validateConcept, validateTaxonomy } from './validate';
@@ -180,7 +181,7 @@ function computeConceptTime(
   });
 }
 
-/** Bir konunun kavram listesi: taksonomideki sıra + yayımlanma durumu. */
+/** Bir konunun kavram listesi: taksonomideki sıra (sayfaların bildirdiği yerlerle) + yayımlanma durumu. */
 export async function getConceptListings(topic: Topic): Promise<ConceptListing[]> {
   const [concepts, allCards, misconceptions] = await Promise.all([
     getVisibleConcepts(),
@@ -190,7 +191,10 @@ export async function getConceptListings(topic: Topic): Promise<ConceptListing[]
   const published = new Map(concepts.map((c) => [c.data.canonical_id, c]));
   const cardsById = new Map(allCards.map((c) => [c.id, c]));
   const misconceptionsById = new Map(misconceptions.map((m) => [m.id, m]));
-  return topic.data.concepts.map((stub) => {
+  const placed = concepts.flatMap(({ data: { canonical_id, title, tier, topic: own, listing } }) =>
+    listing && own.id === topic.id ? [{ canonical_id, title, tier, ...listing }] : [],
+  );
+  return placeInList(topic.data.concepts, placed).map((stub) => {
     const entry = published.get(stub.canonical_id);
     const cards = entry ? cardsById.get(entry.id) : undefined;
     return {
