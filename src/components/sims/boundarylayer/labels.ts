@@ -38,7 +38,8 @@ export const DOT = 4.5;
 const TAG_LIFT = 20;
 const TAG_STEP = 4;
 
-const heightAt = (line: readonly Point[], x: number): number => {
+/** Kırık çizginin x'teki y'si */
+const curveAt = (line: readonly Point[], x: number): number => {
   const i = Math.max(1, line.findIndex(([px]) => px >= x));
   const [a, b] = [line[i - 1]!, line[i]!];
   return a[1] + ((b[1] - a[1]) * (Math.min(x, b[0]) - a[0])) / (b[0] - a[0] || 1);
@@ -46,11 +47,8 @@ const heightAt = (line: readonly Point[], x: number): number => {
 
 export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[] {
   const placed: Placed[] = [];
-  const put = (id: string, text: string, x: number, y: number, align: Placed['align'], tone: Tone, weight = 400): Placed => {
-    const label = { id, text, x, y, align, size: l.font, weight, tone, box: textBox(x, y, measure(text, l.font, weight), l.font, align, 'middle') };
-    placed.push(label);
-    return label;
-  };
+  const put = (id: string, text: string, x: number, y: number, align: Placed['align'], tone: Tone, weight = 400) =>
+    placed.push({ id, text, x, y, align, size: l.font, weight, tone, box: textBox(x, y, measure(text, l.font, weight), l.font, align, 'middle') });
   const edge = l.width - 4;
   for (const kind of KINDS) {
     const { header } = l.strips[kind];
@@ -71,7 +69,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     const text = s.texts.climbs[kind];
     const half = measure(text, l.font, 700) / 2;
     const x = Math.min(edge - half, dot[0]);
-    const clear = heightAt(curve, Math.min(l.right, x + half)) - l.font / 2 - 4;
+    const clear = curveAt(curve, Math.min(l.right, x + half)) - l.font / 2 - 4;
     let y = Math.min(dot[1] - TAG_LIFT, clear);
     const hits = (at: number) => placed.some(({ box }) => overlaps(textBox(x, at, 2 * half, l.font, 'center', 'middle'), box, 1));
     while (hits(y) && y > l.hill.top) y -= TAG_STEP;

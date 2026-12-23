@@ -17,8 +17,8 @@ const RISE_FULL = 25;
 /** Taraklar: ilk tarağın yeri ve aralıkları [m]; dişlerin yüzeyden uzaklığı, tabakanın kalınlığına oranla */
 const FIRST = 0.1;
 const PITCH = 0.18;
-export const STATIONS = Array.from({ length: 5 }, (_, i) => FIRST + PITCH * i);
-export const TEETH = [0.1, 0.325, 0.55, 0.775, 1];
+const STATIONS = Array.from({ length: 5 }, (_, i) => FIRST + PITCH * i);
+const TEETH = [0.1, 0.325, 0.55, 0.775, 1];
 /** Ok ucu ile sonraki tarak arasında kalan boşluk [px] */
 const GAP = 6;
 
@@ -29,7 +29,7 @@ const LIFT = 2;
 /** Zımpara şeridinin levha boyunca uzunluğu [m] */
 export const GRIT = 0.05;
 
-export interface Strip {
+interface Strip {
   /** Başlık satırının ortası */
   header: number;
   /** Levhanın üst yüzü */
@@ -90,7 +90,7 @@ export const atX = (l: Layout, x: number): number => l.left + x * l.metre;
 export const atRise = (l: Layout, pascal: number): number => l.hill.base - pascal * l.hill.pascal;
 
 /** Tabakanın x'teki boyu [px]: kendi kalınlık yasasıyla orantılı, levhanın sonunda `tall`. */
-export const layerHeight = (l: Layout, kind: LayerKind, x: number): number =>
+const layerHeight = (l: Layout, kind: LayerKind, x: number): number =>
   x <= 0 ? 0 : (l.strips[kind].tall * thickness(kind, SPEED_FULL, x)) / thickness(kind, SPEED_FULL, PLATE_LENGTH);
 /** x'te, tabakanın `eta` yüksekliğinin y'si */
 const atEta = (l: Layout, kind: LayerKind, x: number, eta: number): number => l.strips[kind].plate - LIFT - eta * layerHeight(l, kind, x);
@@ -100,7 +100,7 @@ interface Tooth {
   /** Okun boyu [px]; eksiyse geri akar */
   length: number;
 }
-export interface Comb {
+interface Comb {
   x: number;
   /** Alttan üste; ilki yüzeyin dibi */
   teeth: Tooth[];
