@@ -68,7 +68,7 @@ describe('Rulman Ömrü: L₁₀', () => {
       yari: `Ömür yükle değil, yükün küpüyle ters orantılıdır: 2³ = 8. ${scene}`,
       dortte: `Ömür yükün karesiyle değil, küpüyle ters orantılıdır: 2³ = 8. ${scene}`,
       sekizde: `Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: 2³ = 8. ${scene}`,
-      ayni: `Yük büyüyünce bilyenin yuvaya değdiği yerde gerilme artar, yorulma öne gelir. Ömür yükün küpüyle ters orantılıdır: 2³ = 8. ${scene}`,
+      ayni: `Yük büyüyünce bilyenin bileziğe değdiği yerde gerilme artar, yorulma öne gelir. Ömür yükün küpüyle ters orantılıdır: 2³ = 8. ${scene}`,
     });
   });
 
@@ -130,11 +130,11 @@ describe('Rulman Ömrü: L₁₀', () => {
       ['Ömür yükle değil, yükün küpüyle ters orantılıdır: 2³ = 8.', gate],
       ['Ömür yükün karesiyle değil, küpüyle ters orantılıdır: 2³ = 8.', gate],
       ['Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: 2³ = 8.', gate],
-      ['Yük büyüyünce bilyenin yuvaya değdiği yerde gerilme artar, yorulma öne gelir.', cube],
+      ['Yük büyüyünce bilyenin bileziğe değdiği yerde gerilme artar, yorulma öne gelir.', cube],
       ['Ömür yükün küpüyle ters orantılıdır: 2³ = 8.', gate],
       ['Sahnede L₁₀ ömrü 20 bin saat yerine 2500 saat olur.', gate],
-      ['Dönen rulmanda bilyeler, bilezikteki yuvanın aynı noktasından defalarca geçer.', always],
-      ['Yük sabitken bile o noktanın gerilmesi artıp azalır: bir çatlak büyür, sonunda yuvadan pul kopar.', always],
+      ['Dönen rulmanda bilyeler, bilezikteki yuvarlanma yolunun aynı noktasından defalarca geçer.', always],
+      ['Yük sabitken bile o noktanın gerilmesi artıp azalır: bir çatlak büyür, sonunda yoldan pul kopar.', always],
       ['Buna yuvarlanma yorulması denir.', always],
       ['Eş rulmanlar aynı yükte ve hızda bile aynı anda yorulmaz.', spread],
       ["L₁₀ ömrü bu yüzden bir bitiş tarihi değildir: 100 rulmandan 10'unun yorulmuş olmasının beklendiği andır.", tenth],
@@ -147,7 +147,7 @@ describe('Rulman Ömrü: L₁₀', () => {
       ['Saate sonra çevrilir: devir sayısı n ise (şu an {speed}) rulman saatte 60·n devir yapar.', convert],
       ['Yük aynıyken hız artınca ömür devir olarak değişmez, saat olarak kısalır.', faster],
       ['Milyon devir olarak.', rating],
-      ['Bilyalı rulman, değişmeyen yük, temiz ve iyi yağlanan yuva içindir.', always],
+      ['Değişmeyen yükle çalışan, temiz ve iyi yağlanan bilyalı rulman içindir.', always],
       ['n dakikadaki devir sayısıdır.', convert],
       ['Sondaki h, ömrün saat olarak yazıldığını söyler.', convert],
       ["L₁₀ bir bitiş tarihi değildir: 100 eş rulmandan 10'unun yorulmuş olmasının beklendiği andır.", tenth],
@@ -265,7 +265,7 @@ describe('Rulman Ömrü: L₁₀', () => {
       'Aynı bilyalı rulman farklı yüklerle denenir: ömür, yükün küpüyle ters orantılı çıkar.',
       "Sabit, P = C durumundan bulunur. İki yan P'nin küpüne bölününce ana formül çıkar.",
       'Rulman saatte 60·n devir yapar. Ömürdeki bütün devirler buna bölünür.',
-      `Oranın küpü 2 olsun istenir. Yükü yaklaşık yüzde ${Math.round((1 - 1 / Math.cbrt(2)) * 100)} azaltmak yeter.`,
+      `P₁/P₂ oranının küpü 2 olsun istenir. Yükü yaklaşık yüzde ${Math.round((1 - 1 / Math.cbrt(2)) * 100)} azaltmak yeter.`,
       "Rulmanların %90'ı değil %99'u sağlam varsın istenirse hesaba L₁₀'un k katı girer. Sayı, kabul edilen eğime bağlıdır.",
     ]);
     expect(concept.data.formulas.filter((formula) => formula.depth).map((formula) => squash(formula.note!))).toEqual([
@@ -377,10 +377,10 @@ describe('Rulman Ömrü: L₁₀', () => {
     const mean = (slope: number, gamma: number) => gamma / (-Math.log(0.9)) ** (1 / slope);
     expect([median(1.5), mean(1.5, 0.9027), median(10 / 9), mean(10 / 9, 0.9618)].map((value) => comma(value, 1))).toEqual(['3,5', '4,0', '5,4', '7,3']);
     expect(cardText('l10-is-average-life')).toContain("L₁₀ anında yorulmuş olması beklenenler yarısı değil, onda biridir. Ortalama ömür de ortanca ömür de L₁₀'dan birkaç kat uzundur.");
-    expect(cardText('double-load-halves-life')).toContain(`Yük yüzde 20 artınca ömür yüzde 20 değil, yaklaşık yüzde ${Math.round(100 * (1 - 1 / (1.2 * 1.2 * 1.2)))} azalır.`);
+    expect(cardText('double-load-halves-life')).toContain(`Yük yüzde 20 artınca ömür yaklaşık yüzde ${Math.round(100 * (1 - 1 / (1.2 * 1.2 * 1.2)))} azalır.`);
     expect(Object.fromEntries(concept.misconceptions.map(({ id, data }) => [id, squash(data.correct)]))).toEqual({
       'l10-is-average-life': "L₁₀ tek bir rulmanın değil, bir topluluğun ömrüdür: eş rulmanların %90'ı bu ömre ulaşır ya da onu geçer, %10'u ona varmadan yorulur. Tek bir rulmanın ne zaman yorulacağını söylemez.",
-      'double-load-halves-life': 'Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır. Yük yüzde 20 artınca ömür yüzde 20 değil, yaklaşık yüzde 42 azalır.',
+      'double-load-halves-life': 'Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır. Yük yüzde 20 artınca ömür yaklaşık yüzde 42 azalır.',
       'below-rating-lasts-forever': 'C bir karşılaştırma yüküdür. Yük onun altına indikçe ömür uzar, ama bu hesapta hiçbir yük ömrü sonsuz yapmaz.',
     });
     expect(cardText('below-rating-lasts-forever')).toContain(`1440 d/dk ile dönen bir milde yaklaşık ${Math.round(1e6 / (60 * 1440))} saattir.`);

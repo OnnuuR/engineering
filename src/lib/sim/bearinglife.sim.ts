@@ -71,7 +71,7 @@ export const bearinglifeSim: SimDefinition = {
     /** Aynı ömür iki birimde: önce devir hesaplanır, saate sonra çevrilir. */
     life: number('L₁₀ ömrü', '(devir)', 'milyon devir', 0),
     lifeHours: number('L₁₀ ömrü', '(saat)', 'saat', 0),
-    turned: number('Şimdiye dek dönülen', '', 'milyon devir', 0),
+    turned: number('Milin attığı devir', '', 'milyon devir', 0),
     /** Beklenen sayılar, en yakın tam sayıya yuvarlanmış */
     failed: number('Yorulmuş rulman', '(beklenen)', undefined, 0),
     running: number('Çalışan rulman', '(beklenen)', undefined, 0),

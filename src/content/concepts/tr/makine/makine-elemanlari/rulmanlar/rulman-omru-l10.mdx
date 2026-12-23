@@ -41,7 +41,7 @@ predict:
       label: Değişmez
       misconception: below-rating-lasts-forever
       feedback: >-
-        Yük büyüyünce bilyenin yuvaya değdiği yerde gerilme artar, yorulma öne gelir. Ömür yükün küpüyle ters
+        Yük büyüyünce bilyenin bileziğe değdiği yerde gerilme artar, yorulma öne gelir. Ömür yükün küpüyle ters
         orantılıdır: 2³ = 8. Sahnede L₁₀ ömrü 20 bin saat yerine 2500 saat olur.
 
 sim:
@@ -92,7 +92,7 @@ formulas:
   - id: omur
     label: L₁₀ ömrü
     latex: "L_{10} = \\left(\\frac{C}{P}\\right)^{3}"
-    note: "Milyon devir olarak. Bilyalı rulman, değişmeyen yük, temiz ve iyi yağlanan yuva içindir."
+    note: "Milyon devir olarak. Değişmeyen yükle çalışan, temiz ve iyi yağlanan bilyalı rulman içindir."
   - id: saat
     label: Saate çevirme
     latex: "L_{10\\mathrm{h}} = \\frac{10^6\\,L_{10}}{60\\,n}"
@@ -108,13 +108,13 @@ formulas:
     depth: true
     note: "Mile dik (radyal) ve mil boyunca (eksenel) kuvvet birlikte biniyorsa ikisi tek bir P'ye çevrilir. X ile Y katalogdan okunur."
 
-# HAKEM: "nominal ömür" (L₁₀), "dinamik yük sayısı" (C), "yük oranı" (C/P), "eşdeğer yük", "yuvarlanma yorulması" ve "bilezik" adları bir Türkçe makine elemanları kitabı ya da üretici kataloğuyla doğrulanmalı.
+# HAKEM: "nominal ömür" (L₁₀), "dinamik yük sayısı" (C), "yük oranı" (C/P), "eşdeğer yük", "yuvarlanma yorulması", "yuvarlanma yolu" ve "bilezik" adları bir Türkçe makine elemanları kitabı ya da üretici kataloğuyla doğrulanmalı.
 # HAKEM: Weibull eğimi 1,5 (kimi kaynakta bilyalı rulman için 10/9) bir rulman standardı ya da makine elemanları kitabıyla doğrulanmalı; L₁₀ dışındaki bütün pano sayıları ona bağlıdır (8 L₁₀'da 91 yerine 65).
 assumptions:
   - "Yalnızca yuvarlanma yorulması hesaplanır; kir, su, yetersiz yağ ve eğri montaj yoktur"
   - "Yük ve devir sayısı hiç değişmez"
   - "Rulman bilyalıdır; C = 30 kN örnek bir değerdir ve yük C'nin yarısını aşmaz"
-  - "Yuvasından ilk pul kopan rulman yorulmuş sayılır ve panoda durur"
+  - "Yuvarlanma yolundan ilk pul kopan rulman yorulmuş sayılır ve panoda durur"
   - "Pano beklenen sayıyı yuvarlayıp gösterir. Dağılım Weibull, eğimi 1,5 kabul edildi: L₁₀ anındaki 10 rulman bu kabule bağlı değildir, öbür sayılar bağlıdır"
 
 derivation:
@@ -132,7 +132,7 @@ derivation:
     text: "Rulman saatte 60·n devir yapar. Ömürdeki bütün devirler buna bölünür."
   - title: Ömrü iki katına çıkaran yük
     latex: "P_2 = \\frac{P_1}{\\sqrt[3]{2}} \\approx 0{,}794\\,P_1"
-    text: "Oranın küpü 2 olsun istenir. Yükü yaklaşık yüzde 21 azaltmak yeter."
+    text: "P₁/P₂ oranının küpü 2 olsun istenir. Yükü yaklaşık yüzde 21 azaltmak yeter."
   - title: Başka bir güvenilirlik
     latex: "0{,}99 = 0{,}9^{\\,k^{1{,}5}} \\;\\Rightarrow\\; k \\approx 0{,}21"
     text: "Rulmanların %90'ı değil %99'u sağlam varsın istenirse hesaba L₁₀'un k katı girer. Sayı, kabul edilen eğime bağlıdır."
@@ -140,14 +140,14 @@ derivation:
 # HAKEM: %99 güvenilirlikteki 0,21 katsayısı (yeni standartta 0,25 olabilir) ve yorulma sınırı yükü bir rulman standardıyla doğrulanmalı.
 breaks:
   - condition: Yağ kirli, eksik ya da sulu
-    why: "Yuvada ezik ve pas başlar; rulman L₁₀ ömründen çok önce bitebilir. Kataloglar bunu ayrı bir katsayıyla hesaba katar."
+    why: "Yuvarlanma yolunda ezik ve pas başlar; rulman L₁₀ ömründen çok önce bitebilir. Kataloglar bunu ayrı bir katsayıyla hesaba katar."
   - condition: Rulman makaralı
-    why: "Makara yuvaya nokta gibi değil çizgi gibi değer; üs 3 yerine 10/3 olur. C/P = 5 iken L₁₀ 125 değil, yaklaşık 214 milyon devirdir."
+    why: "Makara bileziğe nokta gibi değil çizgi gibi değer; üs 3 yerine 10/3 olur. C/P = 5 iken L₁₀ 125 değil, yaklaşık 214 milyon devirdir."
   - condition: Yük zamanla değişiyor
     why: "Tek bir P yoktur. Yüklerin küpleri, her yükle atılan devirlere göre ağırlıklandırılıp tek bir yüke çevrilir. Yüklerin düz ortalaması ömrü olduğundan uzun gösterir."
   - condition: Yük çok küçük ya da çok büyük
-    why: "Çok hafif yükte bilye yuvarlanmak yerine kayıp yuvayı sıyırabilir. C'nin yarısını aşan yükte değme yerinde kalıcı ezik kalabilir. Formül ikisini de görmez."
-  - condition: Yuva çok temiz, yağ filmi kalın, yük hafif
+    why: "Çok hafif yükte bilye yuvarlanmak yerine kayıp bileziği sıyırabilir. C'nin yarısını aşan yükte değme yerinde kalıcı ezik kalabilir. Formül ikisini de görmez."
+  - condition: Rulman çok temiz, yağ filmi kalın, yük hafif
     why: "Yeni hesap yöntemleri bir yorulma sınırı yükü tanır; altında ömür hesapta sonsuz çıkabilir. Bu sayfadaki temel formülde böyle bir sınır yoktur."
 
 applications:
@@ -165,7 +165,7 @@ applications:
     description: >-
       Ömür devirle sayıldığı için burada kilometreyle söylenebilir. Çevresi 2 m olan tekerlek kilometrede 500 devir
       yapar: 100 milyon devir 200 bin kilometre eder, araba hızlı da gitse yavaş da. Viraj yükü değiştirir, çukur
-      ve su yuvayı bozar; bu hesap onları görmez.
+      ve su yuvarlanma yolunu bozar; bu hesap onları görmez.
   - id: bant
     title: On rulmanlı taşıyıcı bant
     verdict: genuine
@@ -230,7 +230,7 @@ updated: 2026-12-23
 version: 1
 ---
 
-Dönen rulmanda bilyeler, bilezikteki **yuvanın** aynı noktasından defalarca geçer. Yük sabitken bile o noktanın gerilmesi artıp azalır: bir çatlak büyür, sonunda yuvadan pul kopar. Buna **yuvarlanma yorulması** denir.
+Dönen rulmanda bilyeler, bilezikteki **yuvarlanma yolunun** aynı noktasından defalarca geçer. Yük sabitken bile o noktanın gerilmesi artıp azalır: bir çatlak büyür, sonunda yoldan pul kopar. Buna **yuvarlanma yorulması** denir.
 
 Eş rulmanlar aynı yükte ve hızda bile aynı anda yorulmaz. **L₁₀ ömrü** bu yüzden bir bitiş tarihi değildir: 100 rulmandan 10'unun yorulmuş olmasının beklendiği andır. %90'ı ona ulaşır ya da onu geçer. Pano beklenen sayıyı gösterir; gerçek 100 rulmanda sayı biraz oynar.
 

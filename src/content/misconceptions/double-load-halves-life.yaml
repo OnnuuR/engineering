@@ -2,8 +2,8 @@ title: Yük iki katına çıkarsa ömür yarıya iner
 claim: >-
   Rulmanın ömrü yüküyle ters orantılıdır: yük ne kadar büyürse ömür o kadar kısalır.
 whyWrong: >-
-  Bilye ile yuva çok küçük bir alanda değer. Yük büyüdükçe oradaki gerilme de büyür; yorulma ömrü ise gerilmeye çok
+  Bilye ile bilezik çok küçük bir alanda değer. Yük büyüdükçe oradaki gerilme de büyür; yorulma ömrü ise gerilmeye çok
   duyarlıdır. Küçük bir yük artışı bile ömrü kendinden çok daha büyük oranda kısaltır.
 correct: >-
-  Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır. Yük yüzde 20 artınca ömür yüzde 20 değil, yaklaşık yüzde 42
+  Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır. Yük yüzde 20 artınca ömür yaklaşık yüzde 42
   azalır.

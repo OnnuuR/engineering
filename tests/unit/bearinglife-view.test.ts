@@ -264,7 +264,7 @@ describe('yazılar, renkler ve kilit', () => {
       ['Yük oranı', 'C/P', '6,0'],
       ['L₁₀ ömrü', '(devir)', '216 milyon devir'],
       ['L₁₀ ömrü', '(saat)', '2500 saat'],
-      ['Şimdiye dek dönülen', '', '1728 milyon devir'],
+      ['Milin attığı devir', '', '1728 milyon devir'],
       ['Yorulmuş rulman', '(beklenen)', '91'],
     ]);
     const { working, crosses } = panelOf(drawing);
