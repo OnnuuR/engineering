@@ -13,7 +13,7 @@ export const ISIL: ConceptFixture = {
   sliders: [/Tuğla kalınlığı/, /Yalıtım kalınlığı/, /Dış sıcaklık/],
   // Gösteri kapının sorduğu değişikliği yapar: tuğla iki katına çıkar.
   demo: { value: '40', valueText: /^40\scm$/ },
-  // Gövdedeki tek canlı değer tuğlanın direncidir; kapının cevabı (akı) canlı yazılmaz.
+  // Gövdedeki canlı değerler tuğlanın kalınlığı ve direncidir; kapının cevabı (akı) canlı yazılmaz.
   liveProbe: 'rBrick',
   quiz: {
     total: 3,

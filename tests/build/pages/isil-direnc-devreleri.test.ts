@@ -13,7 +13,7 @@ const concept = conceptOf('me.heat-transfer.steady-conduction.thermal-resistance
 const config = concept.data.sim!;
 const sim = simOf(concept);
 const number = (text: string) => Number(text.replace(',', '.').replace('−', '-'));
-const sentencesOf = (text: string) => squash(text).split(/(?<=[.!?])\s+(?=[\p{Lu}])/u).filter(Boolean);
+const sentencesOf = (text: string) => squash(text).split(/(?<=[.!?])\s+(?=[\p{Lu}{])/u).filter(Boolean);
 
 const controls = new Set([...config.primary, ...config.secondary]);
 const defaults = sim.normalize(config.defaults);
@@ -104,7 +104,13 @@ describe('Isıl Direnç Devreleri', () => {
       ['Bu yüzden akı her katmanda aynıdır; seri dirençlerden geçen akım gibi.', always],
       ['Her katman akıya kendi ısıl direnciyle (R) karşı koyar.', ({ r }) => r.brick > 0 && r.in > 0 && r.out > 0],
       ['Direnç, kalınlığın ısı iletim katsayısına (k) bölümüdür.', centimetre],
-      ['Tuğlanın direnci şu an {rBrick}.', ({ s, r }) => Math.abs((sim.solve({ ...s }).rBrick as number) - r.brick) < 1e-12],
+      [
+        '{brick} tuğlanın direnci {rBrick}.',
+        ({ s, r }) => {
+          const m = sim.solve({ ...s });
+          return m.brick === s.brick && Math.abs((m.rBrick as number) - r.brick) < 1e-12;
+        },
+      ],
       ["Yalıtım köpüğü 20 kat kötü iletkendir; 1 cm'si 20 cm tuğla kadar direnir.", centimetre],
       ['Duvarın iki yüzüne değen ince hava tabakaları, yani yüzey filmleri de birer dirençtir.', ({ r }) => r.in > 0 && r.out > 0],
       ['Filmin direnci duvarın kalınlığına değil, havanın hareketine bağlıdır.', twice],
@@ -167,7 +173,7 @@ describe('Isıl Direnç Devreleri', () => {
   it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...concept.data.formulas.map((formula) => formula.note ?? '')];
     for (const text of locked) expect(squash(text)).not.toMatch(/yarı(?:ya|sı)|iki kat|yüzde \d|61|34|azal/iu);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['rBrick']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['brick', 'rBrick']);
     const gated = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(gated).toEqual(['double-thickness-halves-loss']);
     expect(gated).not.toContain(concept.data.misconceptions[0]!.id);
