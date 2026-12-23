@@ -155,11 +155,17 @@ describe('birinci mertebe sahnesi', () => {
     }
   });
 
-  it('termometre eğrideki noktayla aynı yüksekliktedir; soluk eğri 40 °C’lik suyundur ve 40 °C’de çizilmez', () => {
+  it('eğrideki nokta geçen sürededir, termometre onunla aynı yüksekliktedir; soluk eğri 40 °C’lik suyundur ve 40 °C’de çizilmez', () => {
     const l = layoutFor(332);
     for (const p of [at(80, 5, 5), at(80, 10, 30), at(33, 7, 2)]) {
       const { shapes } = draw(l, p);
-      const y = heightAt(curve(shapes), timeX(l, p.time));
+      const x = timeX(l, p.time);
+      const y = heightAt(curve(shapes), x);
+      // Zaman imleci: son beyaz dolgu eğrideki noktadır, noktalı çizgi ondan termometrenin yanına yatay gider.
+      const dot = colored(shapes, THEME.text, 'fill').at(-1)!;
+      const guide = shapes.find((shape) => shape.dash.join() === '2,4')!.points;
+      const drawn = [[middle(dot), (dot.top + dot.bottom) / 2], ...guide].flat();
+      [x, y, x, y, l.tube.x - l.tube.half, y].forEach((value, i) => expect(drawn[i], `${JSON.stringify(p)} ${i}`).toBeCloseTo(value, 6));
       const level = colored(shapes, THEME.text, 'fillRect')[0]!;
       expect([level.top, level.bottom].map(Math.round)).toEqual([y, tempY(l, 20)].map(Math.round));
       const gap = colored(shapes, THEME.mark, 'fillRect')[0]!;
