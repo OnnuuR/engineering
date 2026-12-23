@@ -97,7 +97,7 @@
 
 {#snippet turn(at: { x: number; y: number }, r: number, sign: 1 | -1, head: number, tone: string)}
   {@const shape = turnArc(at, r, sign, head)}
-  <g class="turn {tone}" data-turn={sign}>
+  <g class="turn {tone}">
     <path d={shape.arc} />
     <polygon points={pointsOf(shape.head)} />
   </g>

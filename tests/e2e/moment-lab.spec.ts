@@ -6,8 +6,9 @@ import { applyWideText } from './support/wide-text';
 
 /**
  * Moment ve kuvvet çifti görünümünün yalnızca tarayıcıda görülen yanları. Şeritlerin alanı, yönler ve yazıların bütün
- * ızgarada çakışmaması birim testlerindedir (`couple-view.test.ts`); burada gerçek yazı tipiyle yazılar ve tablo, iki
- * görev fareyle ve klavyeyle, kilitli kapı ile gösteri sonunun durağan karesi sınanır. Beklenen sayılar elle yazılmıştır.
+ * ızgarada çakışmaması birim testlerindedir (`couple-view.test.ts`); burada gerçek yazı tipiyle yazılar ve tablo, çizilen
+ * okların, yayların ve şeritlerin yönü, iki görev fareyle ve klavyeyle, kilitli kapı ile gösteri sonunun durağan karesi
+ * sınanır. Beklenen sayılar ve yönler elle yazılmıştır.
  */
 /** Çizimin kendisi; tutamacın simgesi de bir SVG'dir ama daha içeridedir. */
 const svg = (page: Page) => page.locator('[data-sim-stage] > svg');
@@ -38,6 +39,45 @@ const shapes = async (page: Page): Promise<Record<string, Shape>> =>
 /** Etki çizgilerinin yeri [px]: sağdaki, varsa soldaki */
 const lines = (page: Page) => svg(page).locator('path.line').evaluateAll((nodes) => nodes.map((node) => Number(/^M([\d.]+)/.exec(node.getAttribute('d')!)![1])));
 
+/**
+ * Çizilen yönler ve renkler, sırasıyla. İşlevlerin girdisinden değil çizilenden okunur: ok çizginin iki ucundan, yay yolun
+ * üstündeki noktalardan ve ok ucundan, şerit dolgusundan. Renk, açıklama listesinde o renkle duran maddenin adıdır.
+ */
+const ways = (page: Page) =>
+  svg(page).evaluate((el) => {
+    const key = ['load', 'plus', 'minus', 'reaction'].map((name) => {
+      const { backgroundColor, backgroundImage } = getComputedStyle(document.querySelector(`.legend .swatch--${name}`)!);
+      return { name, paint: `${backgroundColor} ${backgroundImage}` };
+    });
+    const tone = (...colors: string[]) => key.filter(({ paint }) => colors.every((color) => paint.includes(color))).map(({ name }) => name).join(' ');
+    const read = (node: Element, name: string) => Number(node.getAttribute(name));
+    const [right, left] = [...el.querySelectorAll('path.line')].map((node) => Number(/^M([\d.]+)/.exec(node.getAttribute('d')!)![1]));
+    const places = Object.entries({ sağ: right, sol: left, cıvata: read(el.querySelector('.socket')!, 'cx') });
+    const arrows = [...el.querySelectorAll('g.load > line, g.reaction > line')].map((node) => {
+      const place = places.find(([, x]) => x !== undefined && Math.abs(x - read(node, 'x1')) < 0.5)?.[0];
+      return `${place} ${read(node, 'y2') < read(node, 'y1') ? 'yukarı' : 'aşağı'} ${tone(getComputedStyle(node).stroke)}`;
+    });
+    const turns = [...el.querySelectorAll('.turn')].map((node) => {
+      const [path, head] = [node.querySelector('path')!, node.querySelector('polygon')!];
+      const at = (part: number) => path.getPointAtLength(part * path.getTotalLength());
+      const points = Array.from({ length: 9 }, (_, i) => at(i / 8));
+      // Ekranda y aşağıdır: yolun çevrelediği işaretli alan saat yönünde artıdır.
+      const area = points.reduce((sum, a, i) => sum + a.x * points[(i + 1) % 9]!.y - points[(i + 1) % 9]!.x * a.y, 0);
+      const [before, end] = [at(0.97), at(1)];
+      const corners = Array.from(head.points);
+      const mean = (axis: 'x' | 'y') => corners.reduce((sum, corner) => sum + corner[axis] / corners.length, 0);
+      const ahead = (mean('x') - end.x) * (end.x - before.x) + (mean('y') - end.y) * (end.y - before.y) > 0;
+      const row = node.classList.contains('reaction') ? 'cıvata' : node.nextElementSibling!.getAttribute('data-label');
+      return `${row} ${area > 0 ? '↻' : '↺'}${ahead ? '' : ' ucu ters'} ${tone(getComputedStyle(path).stroke, getComputedStyle(head).fill)}`;
+    });
+    const strips = [...el.querySelectorAll('[data-strip]')].filter((node) => read(node, 'width') > 0.5).map((node) => {
+      const { fill, stroke } = getComputedStyle(node);
+      const hatch = fill.startsWith('url') ? document.getElementById(/#([^")]+)/.exec(fill)![1]!)?.querySelector('line') : null;
+      return `${node.getAttribute('data-strip')} ${hatch ? 'taralı' : 'düz'} ${tone(stroke, hatch ? getComputedStyle(hatch).stroke : fill)}`;
+    });
+    return { arrows, turns, strips };
+  });
+
 /** Birbirine binen, çizimden taşan ya da 12 px'ten küçük yazılar; satırların dönme yayları da sayılır. */
 const textProblems = (page: Page) =>
   svg(page).evaluate((el) => {
@@ -67,7 +107,7 @@ async function openAfterDemo(page: Page): Promise<void> {
   await expect(boltSlider(page)).toHaveValue(MOMENT.demo.value);
 }
 
-test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çakışmaz ve taşmaz; çizimdeki değerler ve alanlar tablodakidir', async ({ page }) => {
+test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çakışmaz ve taşmaz; çizimdeki değerler, alanlar ve yönler tablodakidir', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openAfterDemo(page);
@@ -108,6 +148,14 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       expect(area(drawing.right!), where).toBeCloseTo(unit * value(right), 1);
       if (pair) expect(area(drawing.left!), where).toBeCloseTo(unit * value(left), 1);
       expect(drawing.total!.sign, where).toBe(total.startsWith('−') ? '-1' : '1');
+
+      // Sağdaki ok yukarı, soldaki aşağı bakar; tek kuvvette cıvata levhayı aşağı iter. Eksi momentin yayı saat yönünde
+      // döner ve şeridi taralıdır; cıvatanın yayı toplamınkinin tersidir.
+      const look = await ways(page);
+      const signs = Object.entries({ right, left, total }).filter(([, text]) => !['0', '—'].includes(text)).map(([id, text]) => [id, text.startsWith('−')] as const);
+      expect(look.arrows, where).toEqual(['sağ yukarı load', pair ? 'sol aşağı load' : 'cıvata aşağı reaction']);
+      expect(look.turns, where).toEqual([`cıvata ${total.startsWith('−') ? '↺' : '↻'} reaction`, ...signs.map(([id, minus]) => `${id} ${minus ? '↻ minus' : '↺ plus'}`)]);
+      expect(look.strips.filter((strip) => !strip.startsWith('cancelled')), where).toEqual(signs.map(([id, minus]) => `${id} ${minus ? 'taralı minus' : 'düz plus'}`));
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), where).toBe(0);
     }
   }
@@ -181,8 +229,12 @@ test('kilitli kapıda şerit, moment ve tutamaç yok; gösteri sonu durağan bir
   expect([end.total!.left, end.total!.left + end.total!.width].map((value) => Math.round(value * 10))).toEqual([left, right].map((value) => Math.round(value * 10)));
   expect([end.right!.sign, end.left!.sign, end.total!.sign]).toEqual(['-1', '1', '1']);
   expect([end.cancelled!.left, end.cancelled!.width]).toEqual([end.right!.left, end.right!.width]);
-  // Yaylar: iki satır ve toplam kuvvetlerin yönünü, cıvatadaki karşı momentinkini gösterir.
-  expect(await svg(page).locator('.turn').evaluateAll((nodes) => nodes.map((node) => `${node.classList.contains('reaction') ? 'cıvata' : 'satır'} ${node.getAttribute('data-turn')}`))).toEqual(['cıvata -1', 'satır -1', 'satır 1', 'satır 1']);
+  // Yaylar: iki satır ve toplam kuvvetlerin yönünü, cıvatadaki karşı momentinkini gösterir. Eksi şerit ve düşülen parça taralıdır.
+  expect(await ways(page)).toEqual({
+    arrows: ['sağ yukarı load', 'sol aşağı load'],
+    turns: ['cıvata ↻ reaction', 'right ↻ minus', 'left ↺ plus', 'total ↺ plus'],
+    strips: ['right taralı minus', 'left düz plus', 'cancelled taralı minus', 'total düz plus'],
+  });
   expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
   const still = await svg(page).innerHTML();
   await page.waitForTimeout(400);
