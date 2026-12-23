@@ -80,7 +80,7 @@ describe('Cıvata Ön Yükü', () => {
   it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...concept.data.formulas.filter(({ depth }) => !depth).map((entry) => entry.note ?? '')];
     for (const text of locked) expect(plain(text)).not.toMatch(/dört kat|4 kat|beşte bir|\b(?:10|20|22|28|30) kN|0,20/iu);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['separation']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['load', 'separation']);
     const gated = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(gated).toEqual(['preload-and-load-add']);
     expect(gated).not.toContain(concept.data.misconceptions[0]!.id);
@@ -123,11 +123,11 @@ describe('Cıvata Ön Yükü', () => {
       ['Paylar ters: rijit parçaların basması 8 kN azalır, cıvataya 2 kN eklenir.', () => near(gate.relief, 8) && near(gate.added, 2) && shown.ratio > 1],
       ["Dış yük basmayı da azaltır: 8 kN'u oraya gider, cıvataya 2 kN eklenir.", () => near(gate.relief, 8) && near(gate.added, 2)],
       ['Somunu sıkınca cıvata yay gibi uzar, parçalar yastık gibi ezilir.', equal],
-      ['Dış yük yokken cıvatadaki çekme (F_c) ile parçalardaki basma (F_p) eşittir; bu kuvvete ön yük (F_ön) denir.', equal],
-      ['Dış yük (P) parçaları ayırmaya çalışır.', always],
+      ['Dış yük yokken cıvatadaki çekme (F_c) ile parçalardaki basma (F_p) eşittir; bu kuvvet ön yüktür (F_ön).', equal],
+      ['Dış yük (P, şu an {load}) parçaları ayırmaya çalışır.', ({ p }) => sim.solve({ ...p }).load === p.load],
       ['Parçalar sıkılı kaldıkça cıvata ne kadar uzarsa yastık da o kadar kabarır: çekme artar, basma azalır.', (state) => together(state) && trend(state)],
       ['Aynı uzamada rijit olanın kuvveti daha çok değişir.', stiffer],
-      ['Ayrılmadan önce dış yükün cıvataya eklenen kesri yük payıdır (Φ); yalnızca iki rijitliğe bağlıdır.', (state) => share(state) && onlyStiffness(state)],
+      ['Ayrılmadan önce dış yükün cıvataya eklenen kesri yük payıdır (Φ); yalnızca rijitliklere bağlıdır.', (state) => share(state) && onlyStiffness(state)],
       ['Parçalar cıvatadan ne kadar rijitse pay o kadar küçüktür; kalanı parçaları gevşetir.', (state) => onlyStiffness(state) && near(state.added + state.relief, state.p.load)],
       ['Basma bitince parçalar ayrılır (bu ayarda {separation} dış yükte): arada boşluk açılır, dış yükün tamamı cıvataya biner.', (state) => apart(state) && near(sim.solve({ ...state.p }).separation as number, state.separation)],
       ['Ön yük payı değiştirmez, ayrılmayı geciktirir.', (state) => onlyStiffness(state) && delays(state)],

@@ -13,8 +13,8 @@ export const CIVATA: ConceptFixture = {
   sliders: [/Dış yük/, /Ön yük/, /Rijitlik oranı/],
   // Gösteri kapının dış yükünü bindirir: ön yük 20 kN, parçalar dört kat rijit, dış yük 0'dan 10 kN'a.
   demo: { value: '10', valueText: /^10\skN$/ },
-  // Gövdedeki tek canlı değer parçaları ayıran dış yüktür; kapının sorduğu çekme ve yük payı canlı yazılmaz.
-  liveProbe: 'separation',
+  // Gövdedeki canlı değerler dış yük ile parçaları ayıran dış yüktür; kapının sorduğu çekme ve yük payı canlı yazılmaz.
+  liveProbe: 'load',
   quiz: {
     total: 3,
     numeric: false,
@@ -58,11 +58,11 @@ export const CIVATA: ConceptFixture = {
   units: /\d\u202f(?:kN|mm)(?!\p{L})/u,
   legend: [
     /^Cıvatadaki çekme F_c$/,
-    /^Parçalardaki basma F_p: yastığın rengi ve şişkinliği; kesikli kenar dış yükten önceki yastıktır$/,
-    /^Dış yük P: ön yük çizgisinin solundaki parçası basmayı azaltır, sağındaki cıvataya eklenir$/,
+    /^Parçalardaki basma F_p: yastık \(kesikli: dış yükten önce\)$/,
+    /^Dış yük P: ön yükün solu basmayı azaltır, sağı cıvataya eklenir$/,
     /^Kalıcı uzama sınırı: 48,9\skN \(M12, 8\.8 kalite\)$/,
     /^Işık: parçalar ayrıldı$/,
-    /^Esneme ve boşluk abartılı çizilir$/,
+    /^Esneme abartılı çizilir$/,
   ],
   tableEnd: 'Parçaları ayıran dış yük',
   unmodeled: [
