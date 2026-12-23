@@ -10,7 +10,7 @@ sticky:
     text: "1 m çaplı teker 5 m/s (18 km/h) ile kaymadan yuvarlanırken 10 rad/s ile döner: sürat = ω × yarıçap."
   - id: s4
     kind: limit
-    text: "C o ana aittir: yeri değişir, cismin dışında olabilir, ivme hesabında merkez olmaz."
+    text: "C o ana aittir: genellikle yeri değişir, ivme hesabında da merkez olmaz; cismin dışında olabilir."
 flashcards:
   - id: f1
     front: Ani dönme merkezi (C) nedir?
@@ -19,7 +19,7 @@ flashcards:
     front: İki noktanın hız doğrultusu biliniyor. C nasıl bulunur?
     back: "Her noktadan hızına dik bir doğru çizilir; kesiştikleri yer C'dir. Doğrular ayrı ve paralelse cisim o an yalnızca ötelenir, C yoktur."
   - id: f3
-    front: Göbeği v ile giden, ω ile dönen, r yarıçaplı tekerde C nerededir?
+    front: Göbeği v ile giden, gittiği yöne doğru ω ile dönen, r yarıçaplı tekerde C nerededir?
     back: "Göbekten v/ω uzakta, yere doğru. Kaymadan yuvarlanmada (v = ω·r) değme noktasındadır; patinajda tekerin içinde, frende kaymada yolun altındadır."
   - id: f4
     front: Sabit v süratiyle kaymadan yuvarlanan, r yarıçaplı tekerin değme noktası o an durur. İvmesi nedir?
@@ -52,7 +52,7 @@ quiz:
   - id: q3
     type: choice
     prompt: >-
-      Kayan bir çubuğun ani dönme merkezi (C) bulundu, hızlar ondan doğru çıktı. P'nin ivmesi de C'ye doğru
+      Kayan bir çubuğun ani dönme merkezi (C) bulundu, hızlar onunla doğru hesaplandı. P'nin ivmesi de C'ye doğru
       ω²·|CP| diye yazılabilir mi?
     options:
       - { id: a, label: "Hayır: C'deki noktanın da ivmesi vardır" }

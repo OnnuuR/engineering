@@ -71,7 +71,7 @@ export function stageLabel(p: InstantcenterParams, q: SimQuantities, locked: boo
   const blur = turning(p) ? 'En uzun iz tepedeki tel uçlarında.' : 'Bütün tel uçlarının izi aynı uzunlukta.';
   const marks = !marked
     ? 'C ve hız okları gizli.'
-    : `${statusLines(p, q)[1]}. ${turning(p) ? "Hız okları C'ye çizilen doğrulara dik." : 'Hız okları eşit ve paralel; onlara dik doğrular kesişmiyor.'}`;
+    : `${statusLines(p, q)[1]}. ${turning(p) ? "Hız okları C'ye çizilen doğrulara dik." : 'Hız okları eşit ve paralel; onlara dik doğrular da birbirine paralel.'}`;
   return `${SCENE}${turning(p) ? ', saat yönünde dönüyor' : ''}. Durum: ${regime(p)}. ${blur} ${marks} Değerler tabloda.`;
 }
 

@@ -475,7 +475,7 @@ describe('instantcenter metinleri', () => {
     expect(label({}, true)).toBe(`${still}. Tellerin bulanıklığı, hız okları ve ani dönme merkezi tahminden sonra görünür.`);
     expect(label({})).toBe(`${scene} Durum: kaymadan yuvarlanma. En uzun iz tepedeki tel uçlarında. C: göbeğin 0,50 m altında. Hız okları C'ye çizilen doğrulara dik. Değerler tabloda.`);
     expect(label({ omega: 1, v: 6 })).toContain('Durum: frende kayma. En uzun iz tepedeki tel uçlarında. C: göbeğin 6,00 m altında.');
-    expect(label({ omega: 0 })).toBe(`${still}. Durum: kilitli teker. Bütün tel uçlarının izi aynı uzunlukta. C yok: teker dönmüyor. Hız okları eşit ve paralel; onlara dik doğrular kesişmiyor. Değerler tabloda.`);
+    expect(label({ omega: 0 })).toBe(`${still}. Durum: kilitli teker. Bütün tel uçlarının izi aynı uzunlukta. C yok: teker dönmüyor. Hız okları eşit ve paralel; onlara dik doğrular da birbirine paralel. Değerler tabloda.`);
     expect(label({}, false, false)).toBe(`${scene} Durum: kaymadan yuvarlanma. En uzun iz tepedeki tel uçlarında. C ve hız okları gizli. Değerler tabloda.`);
   });
 

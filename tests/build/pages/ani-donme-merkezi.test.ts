@@ -166,7 +166,7 @@ describe('Ani Dönme Merkezi', () => {
       ["Öbür hızlar C'ye çizilen doğruya diktir.", aboutC],
       ["C'den iki kat uzaktaki nokta iki kat hızlıdır: sürat = ω·|CP|.", (state, q) => twice(state, q) && aboutC(state, q)],
       ['1 m çaplı teker 5 m/s (18 km/h) ile kaymadan yuvarlanırken 10 rad/s ile döner: sürat = ω × yarıçap.', once(5 * 3.6 === 18 && 10 * R === 5)],
-      ['C o ana aittir: yeri değişir, cismin dışında olabilir, ivme hesabında merkez olmaz.', accelerates],
+      ['C o ana aittir: genellikle yeri değişir, ivme hesabında da merkez olmaz; cismin dışında olabilir.', accelerates],
       ["Bir noktanın süratini neden göbeğe değil C'ye uzaklığı belirler?", aboutC],
       ['Kendi kelimelerinle yaz.', always],
       ["C'yi göbeğe yaklaştır: aralarında en çok 0,25 m kalsın.", always],
@@ -265,7 +265,7 @@ describe('Ani Dönme Merkezi', () => {
     expect(disc.right).toBe(reach > 0.13 ? 'Frizbinin dışında' : 'başka');
     expect(disc.why).toBe(`|CG| = v/ω = 6/20 = ${comma(reach, 2)} m; yarıçap yalnızca 0,13 m. C merkezde olsaydı frizbi ilerlemezdi.`);
 
-    expect(rod.ask).toBe("Kayan bir çubuğun ani dönme merkezi (C) bulundu, hızlar ondan doğru çıktı. P'nin ivmesi de C'ye doğru ω²·|CP| diye yazılabilir mi?");
+    expect(rod.ask).toBe("Kayan bir çubuğun ani dönme merkezi (C) bulundu, hızlar onunla doğru hesaplandı. P'nin ivmesi de C'ye doğru ω²·|CP| diye yazılabilir mi?");
     expect(rod.labels).toEqual(["Hayır: C'deki noktanın da ivmesi vardır", 'Evet: C o an çubuğun duran merkezidir', "Hayır: çubuğun C'ye göre ω'sı başkadır"]);
     expect(rod.why).toBe("C'deki nokta o an durur, ama bir an sonra hareket eder; onun ivmesi P'ninkine eklenir. ω bütün cisimde aynıdır.");
     // Aynı iddia sayıyla: yuvarlanan tekerde öndeki noktanın ivmesi C'ye doğru ω²·|CP| değildir (göbeğe doğru ω²r'dir).
