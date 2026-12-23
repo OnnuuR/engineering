@@ -116,6 +116,15 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
     const threeQuarters: Check = () => near(own('ctr', { area: 1.254, cold: 0.1 }).eff, 0.75);
     const stuck: Check = (s) => own('par', { ...s, area: 1.6 }).heat - own('par', { ...s, area: 1.5 }).heat < 0.05;
     const longer: Check = (s) => s.cold === 0.2 || own('par', { ...s, cold: s.cold + 0.01 }).ends[1] > own('par', s).ends[1];
+    /**
+     * Birinci görevi tamamlayan durumda soğuk su, aynı duvarda eşit debidekinden az ısınmıştır; fark duvarın ortasında da
+     * sonunda da eşit debidekinden büyüktür. Yine de kapanır: sonda girişteki 60 °C'nin sekizde biri bile kalmaz. İki su aynı
+     * uçtan girdiği için duvarın ortasındaki fark, yarı uzunluktaki duvarın çıkışındaki farktır.
+     */
+    const slowed: Check = (s) => {
+      const gap = (area: number, cold: number) => own('par', { area, cold }).ends[1];
+      return !holds(s, open) || (own('par', s).coldOut < own('par', { ...s, cold: 0.1 }).coldOut && [s.area / 2, s.area].every((area) => gap(area, s.cold) > gap(area, 0.1)) && gap(s.area, s.cold) < 60 / 8);
+    };
     const ceiling: Check = () => comma(own('par', { area: 50, cold: 0.1 }).heat, 1) === '12,5';
     const warmer: Check = (s) => s.cold === 0.05 || own('ctr', { ...s, cold: s.cold - 0.01 }).coldOut > own('ctr', s).coldOut;
     const table: ReadonlyArray<[string, Check]> = [
@@ -157,8 +166,7 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
       ['aynı yönlü: Q ≥ 14,0 kW', sabit],
       ['Şeritler birbirine yapışınca eklenen alan neredeyse hiç ısı geçirmez.', stuck],
       ['Farkı daha uzun yol açık tutacak ayar hangisi?', longer],
-      // Görevi tamamlayan her durumda soğuk su, aynı duvarda eşit debidekinden az ısınmış ve çıkıştaki fark büyümüştür.
-      ['Bol su az ısındı, farkı açık tuttu.', (s) => !holds(s, open) || (own('par', s).coldOut < own('par', { ...s, cold: 0.1 }).coldOut && own('par', s).ends[1] > own('par', { ...s, cold: 0.1 }).ends[1])],
+      ['Bol su az ısındı, farkın kapanması yavaşladı.', slowed],
       ["Eşit debide bu düzen yaklaşık 12,5 kW'ı geçemez.", ceiling],
       ["Ters akışta soğuk suyu en az 70,0 °C'de çıkar.", sabit],
       ['ters akış: soğuk ≥ 70,0 °C', sabit],
