@@ -40,9 +40,19 @@ export interface Drawing {
 
 const plain = (text: string) => text.replace(/\s/g, ' ');
 
-/** `x`: kesimin ara yeri [m]; verilmezse kesim durduğu yerdedir. Yazılar o yerin kestiği çaprazınkidir. */
-export function drawTruss(p: TrussParams, { width = 330, locked = false, measure, x = cutPlace(p.cut), open = locked ? 0 : 1 }: { width?: number; locked?: boolean; measure?: Measure; x?: number; open?: number } = {}): Drawing {
-  const l = layoutAt(width);
+interface Options {
+  width?: number;
+  /** Tarayıcının ölçtüğü tuval boyu; verilmezse CSS'in o genişlikte verdiği */
+  height?: number;
+  locked?: boolean;
+  measure?: Measure;
+  /** Kesimin ara yeri [m]; verilmezse kesim durduğu yerdedir. Yazılar o yerin kestiği çaprazınkidir. */
+  x?: number;
+  open?: number;
+}
+
+export function drawTruss(p: TrussParams, { width = 330, height, locked = false, measure, x = cutPlace(p.cut), open = locked ? 0 : 1 }: Options = {}): Drawing {
+  const l = height === undefined ? layoutAt(width) : computeLayout(width, height);
   const { ctx, recording } = recordingCanvas();
   if (measure) {
     ctx.measureText = (text: string) => {

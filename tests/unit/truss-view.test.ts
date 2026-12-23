@@ -331,7 +331,10 @@ describe('kafes görünümü: kayma, kilit ve metin', () => {
     }
   });
 
-  it('özet her kontrolle değişir; lejant okların ve raptiyenin anlamını söyler', () => {
+  it('özet her kontrolle değişir; tablo ve lejant neyi gösterdiğini adıyla söyler', () => {
+    expect(readoutRows(solve(START), false).map(({ label, symbol, sub }) => `${label} ${symbol}${sub}`.trim())).toEqual([
+      'Sol tepki RA', 'Solda düşey dış kuvvet toplamı V', 'Raptiyeye göre momentleri M', 'Aranan çubuğun kuvveti N', 'Çekme mi, basma mı?',
+    ]);
     const said = (p: TrussParams) => summaryText(p, solve(p), false);
     for (const change of [{ cut: 3 }, { seek: 'top' }, { a: 9 }] as const) expect(said({ ...START, ...change }), JSON.stringify(change)).not.toBe(said(START));
     expect(Object.fromEntries(LEGEND.map(({ swatch, text }) => [swatch, text]))).toEqual({

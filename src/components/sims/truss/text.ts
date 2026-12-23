@@ -86,7 +86,7 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const row = (id: string, label: string, symbol = '', sub = '', value = say(q, id)): ReadoutRow => ({ id, label, symbol, sub, value: locked && id !== 'ra' ? HIDDEN : value });
   return [
     row('ra', 'Sol tepki', 'R', 'A'),
-    row('v', 'Dış kuvvetlerin düşey toplamı', 'V'),
+    row('v', 'Solda düşey dış kuvvet toplamı', 'V'),
     row('m', 'Raptiyeye göre momentleri', 'M', '', Number.isFinite(q.m) ? say(q, 'm') : 'raptiye yok'),
     row('n', 'Aranan çubuğun kuvveti', 'N'),
     row('state', 'Çekme mi, basma mı?', '', '', word(q)),
