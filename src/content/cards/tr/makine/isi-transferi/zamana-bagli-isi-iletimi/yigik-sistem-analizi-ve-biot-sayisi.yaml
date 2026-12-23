@@ -1,0 +1,56 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Biot sayısı, ısının içeride mi yüzeyde mi beklediğini söyler: iletim direncinin film direncine oranıdır."
+  - id: s2
+    kind: limit
+    text: "Bi < 0,1 ise cismin içi neredeyse tek sıcaklıktadır: yığık sistem."
+  - id: s3
+    kind: scaling
+    text: "Yığık sistemin ortamla farkı her τ'da yaklaşık %37'sine iner; 3τ'da yaklaşık %5'i kalır."
+flashcards:
+  - id: f1
+    front: Biot sayısı hangi iki direncin oranıdır?
+    back: "İçerideki iletim direncinin (Lc/k) yüzeydeki film direncine (1/h) oranıdır: Bi = h·Lc/k."
+  - id: f2
+    front: Bir cisim ne zaman yığık sistem sayılır?
+    back: "Bi < 0,1 iken. İçi neredeyse tek sıcaklıktadır; tek bir T ile anlatılır."
+  - id: f3
+    front: Yığık sistemin zaman sabiti nedir, ne anlatır?
+    back: "τ = ρ·c·Lc/h. Ortamla fark her τ'da yaklaşık %37'sine iner; 3τ sonra yaklaşık %5'i kalır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      İnce bir alüminyum levha durgun havada soğuyor; Bi = 0,001. Hangisi süreyi daha çok kısaltır?
+    options:
+      - { id: a, label: "Isıyı iki kat iyi ileten alaşım" }
+      - { id: b, label: "Yüzeye hava üfleyen bir fan" }
+      - { id: c, label: "İkisi de aynı ölçüde" }
+    correct: b
+    misconception: good-conductor-cools-faster
+    explanation: "Film direnci içeridekinin 1000 katıdır. Fan h'yi büyütür, süre neredeyse aynı oranda kısalır. Alaşım zaten küçük olan direnci küçültür."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir karpuz akan suda soğuyor; Bi = 8. Suyu hızlandırıp h'yi iki katına çıkarırsan göbeğin soğuma süresi ne olur?
+    options:
+      - { id: a, label: "Yarıya iner" }
+      - { id: b, label: "Hiç değişmez" }
+      - { id: c, label: "Az kısalır" }
+    correct: c
+    misconception: stronger-cooling-helps-equally
+    explanation: "Isı içeride bekler: göbeğin farkının yarıya inme süresi yalnızca %4 kadar kısalır. Karpuzu dilimlemek daha çok işe yarar."
+  - id: q3
+    type: choice
+    prompt: >-
+      3 mm'lik çelik bilye ile 8 cm'lik bakır küre aynı h ile soğuyor; hacimce ısı sığaları ve Bi sayıları (yaklaşık
+      0,0003) eşit. Hangisi daha çabuk soğur?
+    options:
+      - { id: a, label: "Çelik bilye" }
+      - { id: b, label: "Bakır küre" }
+      - { id: c, label: "İkisi birlikte" }
+    correct: a
+    misconception: small-biot-means-fast
+    explanation: "İkisi de yığık sistemdir; hızı τ belirler. Bakır kürenin çapı, dolayısıyla τ'su yaklaşık 27 katıdır. Eşit Bi, eşit hız demek değildir."
+selfExplainPrompt: Bir cismi suya daldırmak neden bazen yalnızca kabuğunu soğutur? Kendi kelimelerinle yaz.

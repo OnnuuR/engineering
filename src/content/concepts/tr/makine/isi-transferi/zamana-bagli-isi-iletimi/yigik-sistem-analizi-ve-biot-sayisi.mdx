@@ -1,0 +1,227 @@
+---
+canonical_id: me.heat-transfer.transient-conduction.lumped-capacitance
+short_id: Yb3sTn6q
+title: "Yığık Sistem Analizi ve Biot Sayısı"
+seo_title: "Yığık Sistem ve Biot Sayısı: Sıcak Cisim Nasıl Soğur?"
+description: >-
+  Biot sayısı, yığık sistem ve zaman sabiti. Yan yana soğuyan bakır, çelik ve patates kürelerin kesitinde sıcaklık
+  halkalarını say; çözümlü örnek ve quiz.
+hook: >-
+  Fırından çıkan bir cismin ısısı iki adımda gider: önce içeriden yüzeye, sonra yüzeyden havaya. Onu hangi adım
+  bekletir?
+topic: makine/isi-transferi/zamana-bagli-isi-iletimi
+tier: A
+level: 2
+requires:
+  - me.heat-transfer.steady-conduction.thermal-resistance
+
+predict:
+  prompt: >-
+    Bakır ısıyı paslanmaz çelikten yaklaşık 27 kat iyi iletir. Aynı sıcaklıktaki 4 cm'lik iki bilye, biri bakır, biri
+    çelik, durgun havada soğuyor; hacimce ısı sığaları ve yüzeydeki h eşit. Hangisinin merkezi ile hava arasındaki fark
+    önce yarıya iner?
+  options:
+    - id: onlarca
+      label: Bakırınki, onlarca kat çabuk
+      misconception: good-conductor-cools-faster
+      feedback: >-
+        Fark bakırda 27,7 dk, çelikte 28,0 dk sonra yarıya iner. İletkenlik yalnızca içerideki yolu kolaylaştırır; ısı ise
+        yüzeyde bekler.
+    - id: yari
+      label: Bakırınki, kabaca yarı sürede
+      feedback: >-
+        Fark bakırda 27,7 dk, çelikte 28,0 dk sonra yarıya iner. İkisinde de ısı yüzeydeki hava filminde bekler; film
+        ikisinde aynıdır.
+    - id: ayni
+      label: İkisi, neredeyse aynı anda
+      correct: true
+      feedback: >-
+        Fark bakırda 27,7 dk, çelikte 28,0 dk sonra yarıya iner. İkisinde de ısı yüzeydeki hava filminde bekler; film
+        ikisinde aynıdır.
+
+# HAKEM: sabitler tipik değer diye yuvarlatıldı ve bir özellik tablosuyla doğrulanmalı: k bakır 400, paslanmaz çelik 15,
+# patates 0,5 W/(m·K); h durgun hava 10, üflenen hava 50, akan su 1000 W/(m²·K). Üç kürede ρ·c = 3,6 MJ/(m³·K) alındı;
+# tipik değerler bakırda 3,44, çelikte 3,77, patateste 3,84'tür (en çok %7 sapma).
+# HAKEM: terimler bir Türkçe ısı geçişi ders kitabıyla doğrulanmalı: "yığık sistem" (öbür adları: yığık kütle, toplu
+# kütle), "karakteristik uzunluk", "hacimce ısı sığası" (hacimsel ısı kapasitesi), "zaman sabiti".
+sim:
+  component: lumped
+  defaults: { time: 0, medium: hava, d: 4 }
+  primary: [time, medium, d]
+  secondary: []
+  # Gösteri kapının anına gelir: 0,70 zaman sabiti = 28 dk, iki bilyenin farkı da yarıya inmiştir.
+  demo: { param: time, to: 0.7, durationMs: 3000 }
+  presets:
+    # İkisi yalnızca ortamda ayrılır. Hiçbiri görev tamamlamaz: patatesin Bi'si 0,1'in üstünde, bakır 40 °C'den sıcaktır.
+    - id: havada
+      label: Durgun havada yarım τ
+      description: "20 dk sonra merkezler: bakır 56,4 °C, çelik 56,6 °C, patates 62,2 °C. Hiçbirinde halka yok."
+      values: { time: 0.5, medium: hava, d: 4 }
+    - id: suda
+      label: Akan suda yarım τ
+      description: "12 s sonra merkezler: bakır 57,1 °C, çelik 73,1 °C, patates 80,0 °C. Bakırda halka yok, çelikte iki, patateste dört."
+      values: { time: 0.5, medium: su, d: 4 }
+  challenges:
+    - id: yigik-patates
+      goal: "Patatesi yığık sistem yap: Bi'si 0,1'in altına insin."
+      short: "Patateste Bi < 0,1"
+      hint: "Bi = h·Lc/k. Patatesin k'si değişmez; ortamı ve çapı sen seçiyorsun."
+      # Tablo iki ondalık yazar; 0,10 yazan durum (3 cm, tam 0,1) tamamlamaz.
+      conditions:
+        - { quantity: poBi, op: lt, value: 0.095 }
+      success: >-
+        Küçük patates durgun havada yığık sistemdir: içindeki fark 7 °C'yi hiç geçmez.
+      unlocks: kup
+    - id: bekleyen-isi
+      goal: "Bakırın merkezi 40 °C'nin altındayken patatesinki 75 °C'nin üstünde olsun."
+      short: "Bakır < 40, patates > 75 °C"
+      hint: "Yüzeydeki direnci küçültürsen hangisinin içi ayak uydurur? Önce ortamı değiştir, sonra süreyi ilerlet."
+      # Eşikler tablonun yuvarlamasına oturur: "40,0" ve "75,0" yazan durum tamamlamaz.
+      conditions:
+        - { quantity: cuCenter, op: lt, value: 39.95 }
+        - { quantity: poCenter, op: gt, value: 75.05 }
+      success: >-
+        Aynı sürede bakırın ısısı yüzeye yetişti, patatesinki içeride kaldı.
+      unlocks: su-verme
+
+formulas:
+  - id: biot
+    label: Biot sayısı
+    latex: "\\mathrm{Bi} = \\frac{L_c/k}{1/h} = \\frac{h L_c}{k}, \\qquad L_c = \\frac{V}{A}"
+    note: "V hacim, A yüzey alanı, k ısı iletim katsayısı, h yüzeydeki ısı taşınım katsayısıdır; kürede Lc çapın altıda biridir. h bütün yüzeyde aynıyken geçerlidir."
+  - id: ustel
+    label: Yığık sistemin soğuması
+    latex: "\\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = e^{-\\text{süre}/\\tau}, \\qquad \\tau = \\frac{\\rho c L_c}{h}"
+    note: "Yalnızca Bi < 0,1 iken geçerlidir. ρ·c hacimce ısı sığasıdır: bir metreküpü 1 °C ısıtan ısı."
+  - id: seri
+    label: Kürenin kesin çözümü
+    latex: "\\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = \\sum_{n=1}^{\\infty} C_n\\, e^{-\\zeta_n^2\\,\\alpha\\,\\text{süre}/R^2}\\, \\frac{\\sin(\\zeta_n r/R)}{\\zeta_n r/R}, \\qquad \\zeta_n \\cot \\zeta_n = 1 - \\frac{hR}{k}"
+    note: "Her Bi için geçerlidir; simülasyon bunu toplar. R yarıçap, r merkezden uzaklık, α = k/(ρ·c) ısıl yayınım katsayısı, Cn köklerden hesaplanan katsayılardır."
+    depth: true
+
+assumptions:
+  - Cisim başta her yerinde aynı sıcaklıktadır; ortamın sıcaklığı değişmez
+  - "h bütün yüzeyde aynıdır ve zamanla değişmez; ışınım h'nin içinde sayılır"
+  - "k ve ρ·c sıcaklıkla değişmez; üç kürede de ρ·c = 3,6 MJ/(m³·K) alınır"
+  - Patates kabukludur; su kaybetmez, buharlaşma yoktur
+
+derivation:
+  - title: Enerji dengesi
+    latex: "\\rho c V\\,\\Delta T = -h A\\,(T - T_\\text{ortam})\\,\\Delta\\text{süre}"
+    text: >-
+      Kısa bir sürede cismin kaybettiği ısı, yüzeyinden ortama geçen ısıdır. Tek bir T yazabilmek için cismin içi tek
+      sıcaklıkta olmalıdır; yığık sistem varsayımı buradadır.
+  - title: Zaman sabiti
+    latex: "\\frac{\\Delta T}{\\Delta\\text{süre}} = -\\frac{T - T_\\text{ortam}}{\\tau}, \\qquad \\tau = \\frac{\\rho c V}{h A} = \\frac{\\rho c L_c}{h}"
+    text: "V/A oranı Lc'dir. İletim katsayısı dengeye hiç girmedi: içi tek sıcaklıkta saymak, içerideki direnci sıfır saymaktır."
+  - title: Üstel sönme
+    latex: "\\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = e^{-\\text{süre}/\\tau}"
+    text: "Kendi büyüklüğüyle orantılı azalan fark üstel söner. Bir τ sonra farkın %36,8'i, iki τ sonra %13,5'i, üç τ sonra %5,0'ı kalır."
+  - title: Bi içerideki farkı ölçer
+    latex: "\\frac{T_\\text{merkez} - T_\\text{yüzey}}{T_\\text{yüzey} - T_\\text{ortam}} \\sim \\frac{L_c/k}{1/h} = \\mathrm{Bi}"
+    text: >-
+      Yüzeye içeriden gelen ısı ile yüzeyden çıkan ısı eşittir; aynı ısı büyük dirençte büyük fark ister. Oran Bi
+      mertebesindedir: küçük Bi'li kürede yaklaşık 1,5·Bi'dir.
+
+breaks:
+  - condition: "Bi 0,1'den büyükse"
+    why: >-
+      İçerideki fark artık küçük değildir ve tek bir T yetmez. Kesin çözüm ya da sayısal hesap gerekir.
+  - condition: Yüzeyde kaynama ya da buharlaşma varsa
+    why: >-
+      h sabit kalmaz, yüzey sıcaklığıyla kat kat değişir. Soğuma üstel olmaz.
+  - condition: Cismin içi sıvıysa
+    why: >-
+      Sıvı kendi içinde dolaşır ve ısıyı iletimden hızlı taşır. İçerideki direnç Lc/k ile bulunmaz.
+  - condition: İnce ve kalın yerleri olan parça
+    why: >-
+      Tek bir Lc bütün parçayı anlatmaz: ince kanat çabuk, kalın gövde geç soğur. Parçalar ayrı ayrı ele alınır.
+
+# HAKEM: kartların hükmü ve "su verilen kalın parçada sertleşmenin yüzeyde kalması" anlatımı bir malzeme ve bir ısı geçişi
+# kaynağıyla doğrulanmalı. Dokunma kartı ısıl etkinlik (k·ρ·c'nin karekökü) anlatımına dayanır; terim karta yazılmadı.
+applications:
+  - id: kup
+    title: Küp küp doğranan patates
+    verdict: genuine
+    description: >-
+      Büyük patateste ısı içeride bekler; fırını daha da kızdırmak önce kabuğu yakar. Doğramak Lc'yi küçültür: ısının
+      içeride yürüyeceği yol kısalır. Isınırken de soğurken de aynı iki direnç vardır.
+  - id: termocift
+    title: Termoçiftin küçücük ucu
+    verdict: genuine
+    description: >-
+      Sıcaklık ölçen iki telin birleştiği uç milimetre boyundadır. Küçük Lc hem Bi'yi hem τ'yu küçültür: ucun içi
+      neredeyse tek sıcaklıktadır ve uç, gazın sıcaklığına çabuk yaklaşır.
+  - id: su-verme
+    title: Kalın çelik parçaya su verme
+    verdict: partial
+    preset: suda
+    see: me.heat-transfer.boiling-condensation.boiling-curve
+    description: >-
+      Suya daldırılan kalın parçanın yüzeyi hızla, göbeği yavaş soğur; sertleşme çoğu kez yüzeyde kalır. Göbeğin neden
+      geciktiğini Biot sayısı söyler. Gerçekte su yüzeyde kaynar ve h sabit kalmaz.
+  - id: metal-soguk
+    title: Metalin soğuk gelmesi
+    verdict: misattributed
+    description: >-
+      Aynı odada duran metal ile tahta aynı sıcaklıktadır; metal daha soğuk değildir, daha çabuk soğumuş da değildir.
+      Metal, değdiği elin ısısını hızla kendi içine taşır. Bu, ortamda soğuyan bir cismin Biot sayısı sorusu değildir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - small-biot-means-fast
+  - stronger-cooling-helps-equally
+  - good-conductor-cools-faster
+
+worked:
+  title: "Çözümlü örnek: termoçift gazı ne zaman doğru okur?"
+  intro: "Çapı 1,2 mm olan küresel uç 20 °C'den 120 °C'deki gaza giriyor. k = 25 W/(m·K), ρ·c = 3 MJ/(m³·K), h = 150 W/(m²·K)."
+  steps:
+    - title: Karakteristik uzunluk
+      latex: "L_c = \\frac{1{,}2\\ \\text{mm}}{6} = 0{,}2\\ \\text{mm}"
+      text: "Kürede hacmin yüzey alanına oranı çapın altıda biridir."
+    - title: Biot sayısı
+      latex: "\\mathrm{Bi} = \\frac{150 \\times 0{,}0002}{25} = 0{,}0012"
+      text: "0,1'in çok altında: uç yığık sistemdir."
+    - title: Zaman sabiti
+      latex: "\\tau = \\frac{3 \\times 10^{6} \\times 0{,}0002}{150} = 4\\ \\text{s}"
+      text: "Birimler: ρ·c J/(m³·K), Lc metre, h W/(m²·K)."
+    - title: Bekleme süresi
+      text: "Isınan uç da aynı yasayla yaklaşır. 3τ = 12 s sonra 100 °C'lik farkın yaklaşık 5 °C'si kalır: termoçift 115 °C gösterir."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      9 cm çapında bir çelik küre üflenen havada soğuyor. k = 15 W/(m·K), ρ·c = 3,6 MJ/(m³·K), h = 50 W/(m²·K). Biot
+      sayısını ve zaman sabitini bul.
+    given: { time: 0, medium: uflenen, d: 9 }
+    fields:
+      - id: bi
+        label: Biot sayısı Bi
+        quantity: ssBi
+        hint: "Önce Lc'yi metre olarak bul: çapın altıda biri. Sonra h·Lc/k."
+      - id: tau
+        label: Zaman sabiti τ
+        unit: "dk"
+        quantity: tauMin
+        hint: "ρ·c·Lc/h saniye verir; dakika için 60'a böl."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yoktu); yığık sistem, 0,1 sınırı ve kürenin seri çözümü
+# için bir ısı geçişi kitabının bölümü hakemce doğrulanıp eklenmeli.
+sources:
+  - title: "Dersin genel ısı geçişi bilgisi; sayılar bu sayfanın modelinden, kürenin kesin seri çözümünden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Soğuyan cismin ısısı art arda iki dirençten geçer: içeride iletim (Lc/k), yüzeyde film (1/h). **Karakteristik uzunluk** (Lc), hacmin yüzey alanına bölümüdür.
+
+İlkinin ikincisine oranı **Biot sayısıdır** (Bi); patatesinki şu an <Canli id="poBi" />. Bi < 0,1 ise ısı kapıda bekler, içerisi neredeyse tek sıcaklıktadır: **yığık sistem**. Bi büyükse ısı içeride, yolda bekler.
+
+Kesitte her halka 10 °C'lik bir düşüştür: halkasız küre misket gibidir, halkaları çoğalan soğana döner.
+
+Yığık sistem üstel soğur: ortamla farkı her **zaman sabitinde** (τ) yaklaşık %37'sine iner, 3τ'da yaklaşık %5'i kalır. τ'yu ısı sığası, Lc ve h belirler; k belirlemez.
+
+Soğumayı hızlandırmak için dar boğazı genişlet. Bi küçükken h iki katına çıkarsa süre neredeyse yarıya iner. Bi büyükken h'nin etkisi azalır; cismi küçültmek gerekir.
+
+Bi, hızı değil, içerinin tek sıcaklığa yakınlığını söyler.

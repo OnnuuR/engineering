@@ -1,0 +1,11 @@
+canonical_id: me.heat-transfer.transient-conduction
+course: makine/isi-transferi
+title: Zamana Bağlı Isı İletimi
+title_en: Transient Heat Conduction
+summary: Isınan ve soğuyan cisimler. Isının içeride mi yüzeyde mi beklediği, zaman sabiti ve sıcaklığın cismin içindeki dağılımı.
+order: 3
+concepts:
+  - canonical_id: me.heat-transfer.transient-conduction.lumped-capacitance
+    title: Yığık Sistem Analizi ve Biot Sayısı
+    title_en: Lumped System Analysis and the Biot Number
+    tier: A

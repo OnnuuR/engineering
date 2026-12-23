@@ -1,0 +1,9 @@
+title: Yüzeyi iki kat hızlı soğutan her cismi iki kat hızlandırır
+claim: >-
+  Isıyı yüzeyden iki kat hızlı alırsam her cisim yarı sürede soğur; fan ya da su hepsine aynı oranda yarar.
+whyWrong: >-
+  Yüzeydeki direnç toplam yolun yalnızca bir parçasıdır. Isı içeride bekliyorsa yüzeyi daha iyi soğutmak yalnızca
+  kabuğu soğutur; içerideki yol yerinde kalır.
+correct: >-
+  Bi küçükken süre h ile neredeyse ters orantılıdır. Bi büyüdükçe h'nin payı azalır; orada içerideki yolu kısaltmak,
+  yani cismi küçültmek gerekir.
