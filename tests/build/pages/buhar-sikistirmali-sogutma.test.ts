@@ -238,6 +238,8 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
     const share = (263.943 - 186.697) / (392.665 - 186.697);
     expect(squash(concept.data.derivation[1]!.text)).toContain(`45 °C'den −10 °C'ye inen akışkanın %${Math.round(100 * share)}'i vanadan buhar olarak çıkar.`);
     expect(perKilogram({ tb: -10, ty: 45, eta: 70 }).x4).toBeCloseTo(share, 4);
+    // Koşul cümlededir: en az iş yalnızca ısı kaybetmeyen kompresörler arasında tersinir olanındır; soğutularak yapılan tersinir sıkıştırma daha az iş ister.
+    expect(squash(concept.data.derivation[2]!.text)).toBe('Isı kaybetmeyen bir kompresörde, aynı basınca en az işi tersinir sıkıştırma ister. Gerçek kompresörün işi, bu işin verime bölümüdür.');
     expect(squash(concept.data.derivation[4]!.text)).toBe(
       "Soğutmacılar çevrimi bu diyagramda okur. Buharlaştırıcı ve kondenser yatay çizgidir, çünkü basınç sabittir; vana düşey çizgidir, çünkü entalpi sabittir. Yatay uzunluklar doğrudan qL, w ve qH'dir.",
     );
