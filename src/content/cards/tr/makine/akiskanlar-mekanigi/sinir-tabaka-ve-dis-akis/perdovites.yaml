@@ -1,0 +1,59 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Hücum açısı büyüdükçe ayrılma noktası firar kenarından buruna yürür. Taşıma kritik açıda en büyüktür, ötesinde düşer: perdövites."
+  - id: s2
+    kind: limit
+    text: "Perdövitesi hız değil açı başlatır: kritik açıyı aşan kanat hızlıyken de perdövitese girer."
+  - id: s3
+    kind: scaling
+    text: "Perdövites hızı, taşınan yükün kareköküyle büyür: 60° yatışlı düzgün dönüşte yük iki katına, hız 1,41 katına çıkar."
+flashcards:
+  - id: f1
+    front: Perdövites nedir?
+    back: "Hücum açısı kritik değeri aşınca üst yüzdeki akışın büyük bölümünün kopması ve taşımanın düşmesi."
+  - id: f2
+    front: Hız, kritik hücum açısını değiştirir mi?
+    back: "Çok az. Hız, açı aynıyken taşımayı V² ile büyütür; akışın hangi açıda koptuğunu belirgin biçimde değiştirmez."
+  - id: f3
+    front: Düz uçuşta perdövites hızı neye bağlıdır?
+    back: "Ağırlığa, kanat alanına, havanın yoğunluğuna ve en büyük taşıma katsayısına. Ağırlık dört katına çıkarsa perdövites hızı iki katına çıkar."
+  - id: f4
+    front: 60° yatışlı düzgün dönüşte perdövites hızı neden büyür?
+    back: "Taşıma ağırlığın 1/cos 60° = 2 katı olmalıdır; bunun için hız √2 ≈ 1,41 katına çıkar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Düz uçuşta perdövites hızı 30 m/s olan bir uçak, 40 m/s ile dik bir dönüşe giriyor ve kanadının üstünde akış
+      kopuyor. Neden?
+    options:
+      - { id: a, label: "Gerçek hızı 30 m/s'nin altına inmiştir" }
+      - { id: b, label: "Hız arttığı için kritik açı küçülmüştür" }
+      - { id: c, label: "Kanat dönüşte kritik açıyı aşmıştır" }
+    correct: c
+    misconception: stall-only-when-slow
+    explanation: "Dönüşte taşıma ağırlıktan büyük olmalıdır. Kanat onu 40 m/s'de ancak hücum açısını büyüterek verir ve kritik açıyı geçer."
+  - id: q2
+    type: choice
+    prompt: Motoru olmayan bir planör perdövitese girebilir mi?
+    options:
+      - { id: a, label: "Girebilir: kanadı kritik açıyı aşabilir" }
+      - { id: b, label: "Giremez: duracak bir motoru yoktur" }
+      - { id: c, label: "Hep perdövitestedir: motoru yoktur" }
+    correct: a
+    misconception: stall-means-engine-stops
+    explanation: "Perdövites kanadın üstündeki akışın kopmasıdır; motorla ilgisi yoktur. Süzülen planörde de burun fazla kalkarsa kanat kritik açıyı aşar."
+  - id: q3
+    type: choice
+    prompt: >-
+      Kritik açısı 15° olan bir kanat iki uçuşta da aynı hızda aynı taşımayı veriyor: birinde hücum açısı 10°, öbüründe
+      18°. Burnu 1° daha kaldırmak taşımayı hangisinde artırır?
+    options:
+      - { id: a, label: "Yalnızca 18°'de" }
+      - { id: b, label: "Yalnızca 10°'de" }
+      - { id: c, label: "İkisinde de" }
+    correct: b
+    misconception: more-nose-more-lift
+    explanation: "10° kritik açının altındadır, açı büyüyünce taşıma artar. 18° onun ötesindedir: burun kalktıkça akış daha çok kopar, taşıma düşer."
+selfExplainPrompt: Hızlı uçan bir uçak nasıl perdövitese girebilir? Kendi kelimelerinle yaz.

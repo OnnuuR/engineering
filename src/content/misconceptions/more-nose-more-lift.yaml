@@ -1,0 +1,9 @@
+title: Burun ne kadar kalkarsa taşıma o kadar artar
+claim: >-
+  Hücum açısı taşımayı büyütür. Daha çok taşıma için burnu daha çok kaldırmak yeter.
+whyWrong: >-
+  Bu yalnızca kritik açıya dek doğrudur. Açı büyüdükçe akış üst yüzden kopar; kritik açının ötesinde kopmanın götürdüğü,
+  açının getirdiğinden çoktur.
+correct: >-
+  Taşıma katsayısı eğrisinin bir tepesi vardır. Simülasyondaki kanatta 38 m/s'de 18°'den 20°'ye çıkmak taşımayı 921 N/m'den
+  852 N/m'ye düşürür; sürükleme ise büyür.

@@ -1,0 +1,9 @@
+title: Perdövites motorun durmasıdır
+claim: >-
+  Uçak perdövitese girdiyse motoru durmuştur; motor çalıştığı sürece perdövites olmaz.
+whyWrong: >-
+  Olay kanadın üstündedir: akış yüzeyden kopar, taşıma düşer. Motor o sırada tam güçte çalışıyor olabilir. İngilizcedeki
+  "stall" sözcüğü iki olayın da adıdır, karışıklık oradan gelir.
+correct: >-
+  Motorun durması uçağı yavaşlatır, ama kanadı kendiliğinden perdövitese sokmaz: burun indirilip hız korunursa hücum açısı
+  kritik değerin altında kalır ve uçak süzülür.

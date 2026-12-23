@@ -1,0 +1,252 @@
+---
+canonical_id: me.fluid-mechanics.external-flow.stall
+short_id: Pv7kHc3w
+title: "Perdövites ve Kritik Hücum Açısı"
+seo_title: "Perdövites (Stall) Nedir? Kritik Hücum Açısı ve Perdövites Hızı"
+description: >-
+  Perdövites nedir, kanadın taşıması hangi açıdan sonra düşer? İplikli kanatta hücum açısını ve hızı değiştir;
+  kritik açı, perdövites hızı, çözümlü örnek ve quiz.
+# HAKEM: sözcüğün Fransızca "perte de vitesse" kökeni ve Türkçe yazımı TDK sözlüğüyle doğrulanmalı.
+hook: >-
+  Perdövitesin adı Fransızca "hız kaybı"ndan gelir; oysa hızla dalan bir uçak da, burnu sertçe kaldırılınca perdövitese
+  girebilir. O anda kanadın üstündeki havaya ne olur?
+topic: makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis
+listing:
+  after: me.fluid-mechanics.external-flow.boundary-layer-separation
+  title_en: Stall and the Critical Angle of Attack
+tier: A
+level: 2
+requires:
+  - me.fluid-mechanics.external-flow.boundary-layer-separation
+  - me.fluid-mechanics.bernoulli.airfoil-lift
+
+# HAKEM: terimler bir Türkçe akışkanlar ya da uçuş mekaniği kaynağıyla doğrulanmalı: "perdövites" (tutunma kaybı),
+# "kritik hücum açısı", "perdövites hızı" (Pitot sayfasında "tutunma hızı"), "yük katsayısı", "yatış açısı".
+predict:
+  prompt: >-
+    Bir kanadın burnu, 38 m/s ile gelen havaya göre 18° yukarıda. Üst yüzündeki akışın büyük bölümü kopmuş, taşıma
+    ağırlığa yetmiyor. Hız aynı kalırken burun 12°'ye indirilirse taşıma ne olur?
+  options:
+    - id: azalir
+      label: Azalır
+      misconception: more-nose-more-lift
+      feedback: >-
+        Akış yapışık olsaydı azalırdı. Burada küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye
+        çıkar.
+    - id: artar
+      label: Artar
+      correct: true
+      feedback: >-
+        Küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar ve 1000 N/m ağırlığı yeniden
+        taşır.
+    - id: degismez
+      label: Değişmez
+      feedback: >-
+        Hız aynı, akış değil: küçülen açı onu yüzeye geri yapıştırır, taşıma 921 N/m'den 1076 N/m'ye çıkar.
+
+# HAKEM: ayrılma noktasının açıya bağlılığı (Beddoes-Leishman biçimi; 0,3, 3°, 0,04, 0,66, 2,3°) ve 15°'lik kritik açı
+# temsilîdir; simetrik, %12 kalınlıktaki bir kanadın ölçümleriyle karşılaştırılmalı.
+sim:
+  component: stall
+  # Açılış perdövitestedir: sekiz iplik ayakta, taşıma ağırlığın altında.
+  defaults: { alpha: 18, v: 38 }
+  primary: [alpha, v]
+  secondary: []
+  # Burun iner, yedi iplik yatar, ok ağırlık çizgisini geçer. Hiçbir görevin hedefinde bitmez.
+  demo: { param: alpha, to: 12, durationMs: 3000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: ilk görev en çok 36 m/s, ikincisi en az 45 m/s'de perdövites ister.
+    - id: hizli
+      label: "Hızlı uçuş, küçük açı"
+      description: "7°, 50 m/s: bütün iplikler yatar, taşıma 1139 N/m."
+      values: { alpha: 7, v: 50 }
+    - id: kritik
+      label: Kritik açı
+      description: "15°, 38 m/s: 3 iplik ayakta, taşıma bu hızda en büyük: 1202 N/m."
+      values: { alpha: 15, v: 38 }
+    - id: perdovites
+      label: Perdövites
+      description: "18°, 38 m/s: 8 iplik ayakta, taşıma 921 N/m."
+      values: { alpha: 18, v: 38 }
+  challenges:
+    - id: yavas-ucus
+      goal: "Ağırlığı en çok 36 m/s hızla taşı: taşıma en az 1000 N/m olsun."
+      short: "≥ 1000 N/m, ≤ 36 m/s"
+      hint: "Hız düştükçe ok kısalır. Onu en uzun yapan açıyı eğriden oku."
+      conditions:
+        - { quantity: lift, op: gte, value: 1000 }
+        - { quantity: v, op: lte, value: 36 }
+      success: >-
+        Kritik açıya yaklaştın. 34 m/s'de bu ağırlığı hiçbir açı taşımaz; sınır perdövites hızıdır: 34,7 m/s.
+      unlocks: donus
+    - id: hizli-perdovites
+      goal: "En az 45 m/s hızda kanadı perdövitese sok."
+      short: "Perdövites, ≥ 45 m/s"
+      hint: "Hız kaydırıcısı ayrılma noktasını oynatıyor mu? Oynatan kontrolü bul."
+      conditions:
+        - { quantity: stalled, op: is, value: true }
+        - { quantity: v, op: gte, value: 45 }
+      success: >-
+        Taşıma ağırlıktan büyük kaldı, ama akış koptu ve taşıma katsayısı düştü. Kanadı perdövitese hız değil, açı soktu.
+      unlocks: dalis
+
+formulas:
+  - id: tasima
+    label: Taşıma ve perdövites hızı
+    latex: "\\begin{gathered} L' = c_l(\\alpha)\\,\\tfrac{1}{2}\\rho V^2 c \\\\[6pt] V_s = \\sqrt{\\frac{2W'}{\\rho\\,c\\,c_{l,\\text{maks}}}} \\end{gathered}"
+    note: "L′ ve W′ açıklığın metresi başına taşıma ve ağırlık, c veterdir. Alttaki perdövites hızıdır: düz uçuşta taşımanın ağırlığa yetebildiği en düşük hız."
+  - id: kirchhoff
+    label: Ayrılan akışın taşıması
+    latex: "c_l = 2\\pi\\alpha\\left(\\frac{1+\\sqrt{x_a/c}}{2}\\right)^{2}"
+    depth: true
+    note: "Kirchhoff bağıntısı; α radyandır. Akış firar kenarına dek yapışıksa parantezin değeri 1'dir. Ayrılma noktası buruna yaklaştıkça küçülür."
+  - id: donus
+    label: Dönüşte perdövites hızı
+    latex: "n = \\frac{1}{\\cos\\varphi}, \\qquad V_{s,\\varphi} = V_s\\sqrt{n}"
+    depth: true
+    note: "φ yatış açısı, n yük katsayısıdır (taşımanın ağırlığa oranı). İrtifanın korunduğu düzgün dönüş içindir."
+
+assumptions:
+  - "Akış iki boyutlu, durağan ve sıkıştırılamaz; ρ = 1,2 kg/m³, veter 1 m, ağırlık açıklığın metresi başına 1000 N"
+  - "Ayrılma noktasını yalnızca hücum açısı belirler. Hızdan (Reynolds sayısından) bağımsızlığı varsayımdır, sonuç değil"
+  - "Ayrılma noktasının açıyla değişimi temsilîdir, belirli bir kanadın ölçümü değildir"
+  - "Kanadın kalınlığının taşımaya katkısı yoktur: 4°'de taşıma katsayısı 0,44, Kanat sayfasının ideal kanadında 0,48'dir"
+  - "İpliklerin çırpınması ve kopuk bölgenin biçimi şematiktir; taşıma oku her açıda çeyrek veterde çizilir"
+  - "Sürükleme hesaplanmaz; kritik açıdan sonra hızla büyür"
+
+derivation:
+  - title: Yapışık akış
+    latex: "c_l = 2\\pi\\alpha"
+    text: >-
+      İnce kanat sonucu: akış firar kenarına dek yapışıkken taşıma katsayısı küçük açılarda açıyla (radyan) orantılıdır.
+  - title: Ayrılan akış
+    latex: "c_l = 2\\pi\\alpha\\left(\\frac{1+\\sqrt{x_a/c}}{2}\\right)^{2}"
+    text: >-
+      Kirchhoff'un levha çözümü, ayrılma noktasının ardındaki basıncı serbest akımın basıncına eşit sayar. Nokta firar
+      kenarındayken çarpan 1'dir; veterin 0,70'indeyken (15°) 0,84'e, 0,22'sindeyken (18°) 0,54'e iner.
+  - title: Perdövites hızı
+    latex: "\\tfrac{1}{2}\\rho V^2 c\\,c_l = W' \\;\\Rightarrow\\; V = \\sqrt{\\frac{2W'}{\\rho\\,c\\,c_l}}"
+    text: >-
+      Düz uçuşta taşıma ağırlığa eşittir. Gereken hız, taşıma katsayısı en büyükken en küçüktür: kritik açıda 34,7 m/s.
+  - title: Dönüş
+    latex: "L'\\cos\\varphi = W' \\;\\Rightarrow\\; L' = nW', \\quad n = \\frac{1}{\\cos\\varphi}"
+    text: >-
+      Yatan kanatta ağırlığı taşımanın yalnızca düşey bileşeni karşılar. 60° yatışta n = 2'dir: perdövites hızı
+      34,7 m/s'den 49,0 m/s'ye çıkar.
+
+breaks:
+  - condition: Hızla kalkan burun
+    why: >-
+      Açı çabuk büyürse ayrılma geri kalır: kanat kısa bir süre kritik açının ötesinde de taşır, sonra taşıma birden
+      düşer (dinamik perdövites). Model yavaş değişen açı içindir.
+  - condition: Geri yapışma
+    why: >-
+      Kopmuş akış yüzeye geç dönebilir: aynı açıda taşıma, açı küçülürken açı büyürkenkinden az olabilir (histerezis).
+      Modelde ikisi aynıdır.
+  - condition: İnce ya da sivri burun
+    why: >-
+      Ayrılma firar kenarından yürümek yerine burunda birden başlayabilir. O zaman taşıma yumuşak değil, ani düşer.
+  - condition: Küçük ve yavaş kanat
+    why: >-
+      Burada Reynolds sayısı 2,0 ile 3,3 milyon arasındadır. Maket uçakta ya da kuşta çok daha küçüktür: akış daha küçük
+      açıda kopar, en büyük taşıma katsayısı da azalır.
+  - condition: Kanadın tamamı
+    why: >-
+      Gerçek kanatta akış her kesitte aynı anda kopmaz. Önce uçlarda koparsa uçak bir yana yatabilir. Model tek bir
+      kesiti anlatır.
+
+# HAKEM: kartların hükümleri ve şu üç iddia bir kaynakla doğrulanmalı: hafif uçaklarda perdövites uyarısının hücum
+# kenarındaki kapakçıkla çalışması, girdap üreteçlerinin kritik açıyı büyütmesi, gücü perdövitesle sınırlanan türbinler.
+applications:
+  - id: donus
+    title: Dik dönüşte perdövites
+    verdict: genuine
+    description: >-
+      60° yatışlı düzgün dönüşte taşıma ağırlığın iki katı olmalıdır; perdövites hızı 1,41 katına çıkar. Düz uçuşta
+      sınırı 34,7 m/s olan kanadın bu dönüşteki sınırı 49,0 m/s'dir. Simülasyon yalnızca düz uçuşun ağırlığını çizer.
+  - id: dalis
+    title: Dalıştan sert çıkış
+    verdict: genuine
+    description: >-
+      Dalıştan çıkarken uçağın yolu yukarı kıvrılır; bunun için taşıma ağırlıktan büyük olmalıdır. Burun çok sert
+      kaldırılırsa kanat, perdövites hızının çok üstünde uçarken kritik açıyı aşar.
+  - id: uyari
+    title: Açıyı duyan uyarı düdüğü
+    verdict: genuine
+    preset: kritik
+    description: >-
+      Birçok hafif uçakta perdövites uyarısı hız göstergesine değil, hücum kenarındaki küçük bir kapakçığa bağlıdır.
+      Hücum açısı büyüyünce hava kapakçığı yukarı iter, düdük öter: dinlenen hız değil, açıdır.
+  - id: girdap
+    title: Kanadın üstüne dizilen küçük levhalar
+    verdict: partial
+    see: me.fluid-mechanics.external-flow.boundary-layer-separation
+    description: >-
+      Girdap üreteci denen bu levhalar hızlı havayı yüzeyin dibine karıştırır: ayrılma gecikir, kritik açı büyür. Nedeni
+      sınır tabakadadır; buradaki model tabakanın karışmasını bilmez.
+  - id: turbin
+    title: Perdövitesi isteyen türbin
+    verdict: genuine
+    description: >-
+      Sabit devirle dönen rüzgâr türbininde rüzgâr sertleştikçe kanadın hücum açısı büyür. Bazı türbinlerin kanadı sert
+      rüzgârda kendiliğinden perdövitese girer: taşıma düşer, güç sınırlanır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - stall-only-when-slow
+  - stall-means-engine-stops
+  - more-nose-more-lift
+
+worked:
+  title: "Çözümlü örnek: hafif uçağın perdövites hızı"
+  intro: >-
+    Ağırlığı 12 000 N olan bir uçağın kanat alanı 15 m², en büyük taşıma katsayısı 1,4. Hava 1,2 kg/m³. Perdövites hızı
+    düz uçuşta ve 60° yatışlı düzgün dönüşte kaç m/s'dir?
+  steps:
+    - title: Kesitten kanada
+      latex: "V_s = \\sqrt{\\frac{2W}{\\rho\\,S\\,C_{L,\\text{maks}}}}"
+      text: "Kanadın tamamı için c yerine kanat alanı S, W′ yerine toplam ağırlık W yazılır."
+    - title: Düz uçuş
+      latex: "V_s = \\sqrt{\\frac{2 \\times 12\\,000}{1{,}2 \\times 15 \\times 1{,}4}} \\approx 30{,}86\\ \\text{m/s}"
+      text: "Yaklaşık 111 km/h."
+    - title: Dönüşte gereken taşıma
+      latex: "n = \\frac{1}{\\cos 60^\\circ} = 2"
+      text: "Taşıma 24 000 N olmalıdır."
+    - title: Dönüşte perdövites hızı
+      latex: "V = 30{,}86\\,\\sqrt{2} \\approx 43{,}6\\ \\text{m/s}"
+      text: "Yaklaşık 157 km/h. Düz uçuşta güvenli olan 40 m/s, bu dönüşte sınırın altındadır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki kanat 10° hücum açısında 45 m/s ile uçuyor: veter 1 m, hava 1,2 kg/m³, taşıma katsayısı 1,065.
+      Açıklığın metresi başına taşımayı ve bu açıda 1000 N/m ağırlığı tam taşıyan hızı bul.
+    given: { alpha: 10, v: 45 }
+    fields:
+      - id: tasima
+        label: Taşıma L′
+        unit: N/m
+        quantity: lift
+        hint: "L′ = cₗ · ½ρV² · c"
+      - id: hiz
+        label: Ağırlığı taşıyan hız
+        unit: m/s
+        quantity: carry
+        hint: "Taşımayı 1000 N/m yaz, V'yi çek; karekökü unutma."
+
+sources:
+  # HAKEM: Beddoes-Leishman modelinin özgün yayını yazarken açılıp okunmadı; doğrulandığında eklenmeli.
+  - title: "Dersin genel akışkanlar bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Gelen hava ile veter (burnu firar kenarına bağlayan doğru) arasındaki açı **hücum açısıdır** ($\alpha$, şu an <Canli id="alpha" />). Küçük açılarda, açı büyüdükçe kanat havayı daha çok saptırır ve taşıma artar.
+
+Kanadın üst yüzünde basınç burnun hemen ardında en düşüktür, firar kenarına doğru artar: havanın tırmandığı bir [basınç yokuşu](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/). Açı büyüdükçe yokuş dikleşir, **ayrılma noktası** ($x_a$) firar kenarından buruna doğru yürür. Noktanın önünde iplikler yüzeye yatar; ardında akış kopuktur, iplikler kalkıp çırpınır.
+
+Kopan akış taşımanın bir bölümünü götürür. **Kritik hücum açısında** (bu kanatta 15°) taşıma katsayısı $c_l$ en büyüktür. Ötesinde kayıp kazancı geçer ve taşıma düşer: **perdövites** (tutunma kaybı).
+
+Açı aynıyken taşıma dinamik basınçla orantılıdır: $\tfrac{1}{2}\rho V^2$, şu an <Canli id="q" />. Hız akışın hangi açıda koptuğunu değiştirmez; bu modelin varsayımıdır, gerçek kanatta da etkisi küçüktür.
+
+Düz uçuşta yavaşlayan uçak, ağırlığını taşımak için hücum açısını büyütür. Açının kritik değere vardığı hız **perdövites hızıdır** ($V_s$; Pitot sayfasındaki tutunma hızı): bu kanatta 34,7 m/s. Dönüşte ya da dalıştan çıkarken taşıma ağırlıktan büyük olmalıdır; kanat kritik açıya daha yüksek hızda varır.

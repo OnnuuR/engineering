@@ -1,0 +1,9 @@
+title: Perdövites yalnızca yavaş uçarken olur
+claim: >-
+  Hızını perdövites hızının üstünde tutan uçak güvendedir; hızlı uçan kanat perdövitese girmez.
+whyWrong: >-
+  Akışı koparan, hücum açısının büyüklüğüdür. Perdövites hızı düz uçuş için hesaplanır. Dönüşte ya da dalıştan çıkarken
+  kanat ağırlıktan fazlasını taşır, aynı kritik açıya daha yüksek hızda varır.
+correct: >-
+  Kritik açıyı aşan kanat hızı ne olursa olsun perdövitese girer. Simülasyondaki kanat 18°'de 50 m/s ile uçarken taşıması
+  1595 N/m'dir, 1000 N/m olan ağırlıktan büyüktür; on ipliğin 8'i yine ayaktadır.
