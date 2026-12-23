@@ -151,7 +151,7 @@ describe('Kam Profilleri', () => {
       ['İzleyicinin en alttaki yerinden uzaklığı yoldur (s, şu an {s}).', (s) => solve(s).s! >= 0 && solve({ ...s, theta: 0 }).s === 0],
       ['Kamın merkezinden profile uzaklık, temel daire yarıçapı ile yolun toplamıdır: kam, çevresine sarılmış bir yol eğrisidir.', radius],
       ['Önce hareket seçilir, kamın biçimi ondan çıkar.', always],
-      ['Hareket yasası, kam yükselme açısı β kadar dönerken izleyicinin nasıl çıkacağını söyler; sabit hız yasasında yol düz bir çizgidir.', (s) => solve({ ...s, theta: 30 }).s === 0 && near(solve({ ...s, theta: 120 }).s!, 20) && [40, 60, 100].every((theta) => near(solve({ ...s, law: 'constant', theta }).s!, (20 * (theta - 30)) / 90))],
+      ['Hareket yasası, kam yükselme açısı β kadar dönerken izleyicinin nasıl çıkacağını söyler; sabit hız yasasında yol eğrisi düz bir çizgidir.', (s) => solve({ ...s, theta: 30 }).s === 0 && near(solve({ ...s, theta: 120 }).s!, 20) && [40, 60, 100].every((theta) => near(solve({ ...s, law: 'constant', theta }).s!, (20 * (theta - 30)) / 90))],
       ['Yol eğrisinin eğimi hızı, hız eğrisinin eğimi ivmeyi verir.', (s) => !inside(s) || s.theta === 0 || s.theta === 360 || (near(derivative(s, 's') / 1000, solve(s).v!, 1e-3) && near(derivative(s, 'v'), solve(s).a!, 0.02))],
       ['Yol eğrisindeki köşe hızda basamak demektir: hız sıfır sürede değişir, ivme sınırsız bir iğne olur.', corner],
       ['İğne yukarıysa kam izleyiciye vurur; aşağıysa izleyici kamdan kopar, sonra üstüne düşer.', strikes],
