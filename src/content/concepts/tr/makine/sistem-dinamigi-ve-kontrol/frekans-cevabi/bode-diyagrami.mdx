@@ -61,7 +61,7 @@ sim:
       values: { logOmega: 1, logCorner: 0, walls: iki }
   challenges:
     - id: duzlugu-uzat
-      goal: "ω en az 5 rad/s iken eğri en çok 3 dB insin."
+      goal: "ω en az 5 rad/s iken eğri −3 dB'nin altına inmesin."
       short: "ω ≥ 5 ve eğri ≥ −3 dB"
       hint: "Eğri köşe frekansına kadar neredeyse düzdür. ω'yı 5 ile 10 rad/s arasına getir, sonra köşeyi ona yetiştir."
       # Tablo dB'yi bir ondalıkla yazar: tam köşede −3,01 dB'dir ve "−3,0 dB" okunur.
@@ -72,7 +72,7 @@ sim:
         Duvar inceldi, τ kısaldı, köşe sağa kaydı: düzlük bu frekansa uzandı.
       unlocks: algilayici
     - id: ikinci-duvar
-      goal: "ω 10 rad/s'nin altındayken eğriyi en az 20 dB indir."
+      goal: "ω 10 rad/s'nin altındayken eğriyi −20 dB'ye ya da daha aşağı indir."
       short: "ω < 10 ve eğri ≤ −20 dB"
       hint: "Tek duvarla en alçak köşede bile kaç dB'ye inebildiğine bak. Sonra duvar sayısını değiştir."
       conditions:

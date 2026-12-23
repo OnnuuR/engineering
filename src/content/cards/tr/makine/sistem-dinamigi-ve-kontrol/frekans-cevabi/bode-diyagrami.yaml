@@ -25,7 +25,7 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Aynı girişe bağlı iki süzgeçten birinin genlik eğrisi −20 dB'de, öbürününki −60 dB'de. Birincinin çıkış genliği
+      Aynı girişe bağlı iki filtreden birinin genlik eğrisi −20 dB'de, öbürününki −60 dB'de. Birincinin çıkış genliği
       ikincininkinin kaç katıdır?
     options:
       - { id: a, label: "3 katı" }
