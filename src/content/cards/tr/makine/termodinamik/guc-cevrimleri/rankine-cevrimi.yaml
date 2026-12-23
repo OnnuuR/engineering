@@ -1,0 +1,57 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Rankine çevrimi buharı tümüyle yoğuşturur, çünkü sıkıştırma işi özgül hacimle orantılıdır."
+  - id: s2
+    kind: scaling
+    text: "Verimin üç kolu: kondenser basıncını düşür, buharı kızdır, kazan basıncını yükselt."
+  - id: s3
+    kind: limit
+    text: "Kuruluk derecesi kabaca 0,9'un altına inerse damlalar türbinin son kanatlarını aşındırır."
+flashcards:
+  - id: f1
+    front: Rankine çevriminin dört elemanı sırayla ne yapar?
+    back: "Pompa sıvının basıncını yükseltir, kazan ısı verir, türbin iş alır, kondenser ısı atıp buharı sıvıya çevirir."
+  - id: f2
+    front: Rankine verimi neden aynı uç sıcaklıklardaki Carnot veriminin altındadır?
+    back: "Isının çoğu en yüksek sıcaklıkta değil, su ısınırken ve kaynarken alınır. Ortalama sıcaklık türbin girişininkinden düşüktür."
+  - id: f3
+    front: Kuruluk derecesi nedir?
+    back: "Su-buhar karışımında buharın kütlece payı: 0 doymuş sıvı, 1 doymuş buhar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Kazanı 3 MPa ve 350 °C'de, kondenseri 75 kPa'da çalışan ideal çevrimin verimi %26'dır. Pompa eskiyor ve aynı
+      basınç için iki kat iş istiyor. Verim ne olur?
+    options:
+      - { id: a, label: "Yaklaşık yarıya iner" }
+      - { id: b, label: "Yaklaşık onda bir azalır" }
+      - { id: c, label: "Neredeyse aynı kalır" }
+    correct: c
+    misconception: pump-eats-turbine-work
+    explanation: "Pompa işi 3 kJ/kg'dan 6 kJ/kg'a çıkar, türbin işi 713 kJ/kg'dır. Verim %26,0'dan %25,9'a iner."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir mühendis kondenseri kaldırıp türbinden çıkan buharı bir kompresörle kazan basıncına geri sıkıştırmayı
+      öneriyor. Türbin de kompresör de ideal olsa sonuç ne olur?
+    options:
+      - { id: a, label: "Verim %100 olur: artık ısı atılmaz" }
+      - { id: b, label: "Net iş kalmaz: kompresör hepsini alır" }
+      - { id: c, label: "Verim değişmez: kondenser iş vermez" }
+    correct: b
+    misconception: condenser-is-waste
+    explanation: "İdeal kompresör buharı türbinin indiği yoldan geri çıkarır ve onun verdiği işin tam karşılığını ister. İş veren çevrim ısı atmak zorundadır; alınan entropi başka yoldan çıkamaz."
+  - id: q3
+    type: choice
+    prompt: >-
+      Türbin girişi 450 °C'de, kondenser 10 kPa'da tutuluyor; kazan basıncı 4 MPa'dan 12 MPa'ya çıkarılıyor. Ne olur?
+    options:
+      - { id: a, label: "Verim artar, çıkan buhar da kurur" }
+      - { id: b, label: "Verim artar, çıkışta damla çoğalır" }
+      - { id: c, label: "Verim düşer, pompa işi çok artar" }
+    correct: b
+    misconception: boiler-pressure-always-better
+    explanation: "Verim %36,0'dan %40,0'a çıkar, kuruluk derecesi 0,84'ten 0,75'e iner. Pompa işi üç katına çıksa da 12 kJ/kg'dır."
+selfExplainPrompt: Kondenserin basıncını düşürmek verimi neden artırır? Isının atıldığı sıcaklığı kullanarak kendi kelimelerinle yaz.

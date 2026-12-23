@@ -1,0 +1,11 @@
+title: Pompa, türbinin işinin büyük bölümünü yer
+claim: >-
+  Pompa suyu çok yüksek bir basınca çıkardığına göre türbinin ürettiği işin önemli bir parçası ona geri gider.
+whyWrong: >-
+  Bu, gaz türbinindeki kompresörün durumudur. Sürekli akışta sıkıştırma işi basınç farkıyla olduğu kadar özgül
+  hacimle de orantılıdır; sıvı suyun özgül hacmi, aynı basınçtaki buharınkinin çok altındadır.
+correct: >-
+  Yüksek basınç tek başına çok iş demek değildir: iş, özgül hacim ile basınç farkının çarpımıdır. Rankine çevrimi
+  bu yüzden buharı sıkıştırmaz, önce sıvıya çevirir.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

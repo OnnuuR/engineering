@@ -1,0 +1,13 @@
+title: Kondenser ısıyı boşa atar, kaldırılırsa verim artar
+claim: >-
+  Kazanda alınan ısının büyük bölümü kondenserde soğutma suyuna gidiyor. Kondenseri kaldırıp buharı doğrudan
+  kazana döndürsek bu ısı kurtulurdu.
+whyWrong: >-
+  Buhar türbinden düşük basınçta çıkar; kazana dönmesi için yeniden sıkıştırılması gerekir. Buharı buhar olarak
+  sıkıştırmak, ideal durumda bile türbinin verdiği işin hepsini geri alır. Üstelik kazanda alınan entropinin bir
+  çıkış yolu kalmaz.
+correct: >-
+  Kondenser çevrimi kapatan elemandır: entropiyi ısıyla dışarı taşır ve buharı, basıncı az işle artırılabilen
+  sıvıya çevirir. Atılan ısı sıfırlanamaz; kondenser soğudukça azalır.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

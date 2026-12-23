@@ -1,0 +1,222 @@
+---
+canonical_id: me.thermodynamics.power-cycles.rankine-cycle
+short_id: Rk7mW2tx
+title: "Rankine Çevrimi"
+seo_title: "Rankine Çevrimi: T-s Diyagramı, Verim ve Kuruluk Derecesi"
+description: >-
+  Buhar santralinin çevrimi: pompa, kazan, türbin, kondenser. Etkileşimli T-s diyagramında verimi, pompa işini ve
+  kuruluk derecesini gör; çözümlü örnek ve quiz.
+hook: >-
+  Bir buhar santralinde türbinden çıkan buhar yeniden suya çevrilir ve kazanda alınan ısının büyük bölümü orada
+  atılır. Bu durak neden vazgeçilmezdir?
+topic: makine/termodinamik/guc-cevrimleri
+tier: A
+level: 2
+requires:
+  - me.thermodynamics.second-law.carnot-cycle
+
+predict:
+  prompt: >-
+    Bir buhar santralinde pompa suyu 3 MPa'ya, yani atmosfer basıncının yaklaşık 30 katına çıkarıyor. Türbinin
+    ürettiği işin ne kadarı pompayı çevirmeye geri gider?
+  options:
+    - id: yarisi
+      label: Yaklaşık yarısı
+      misconception: pump-eats-turbine-work
+      feedback: >-
+        Gaz sıkıştıran bir makinede öyle olabilirdi. Burada sıvı sıkıştırılıyor: pompa 3 kJ/kg alır, türbin
+        980 kJ/kg verir.
+    - id: onda-biri
+      label: Yaklaşık onda biri
+      misconception: pump-eats-turbine-work
+      feedback: >-
+        Çok daha azı: pompa 3 kJ/kg alır, türbin 980 kJ/kg verir. Sıvının özgül hacmi çok küçüktür.
+    - id: binde-uc
+      label: Yüzde birinden azı
+      correct: true
+      feedback: >-
+        Pompa 3 kJ/kg alır, türbin 980 kJ/kg verir. Şemada pompanın oku bu yüzden kıl kadar incedir.
+
+sim:
+  component: rankine
+  defaults: { pb: 3, t3: 350, pk: 75 }
+  primary: [pk, t3, pb]
+  secondary: []
+  # Gösteri kondenseri soğutur: alt çizgi iner, verim çubuğu uzar; pompanın oku kıl gibi kalır.
+  demo: { param: pk, to: 10, durationMs: 3500 }
+  presets:
+    # Hiçbiri görev tamamlamaz: verim %40'ın, kazan basıncı ya da kuruluk ikinci görevin eşiğinin altındadır.
+    - id: kizgin
+      label: Kızgın buhar
+      description: "3 MPa, 550 °C, 10 kPa: verim %36,4, kuruluk derecesi 0,90."
+      values: { pb: 3, t3: 550, pk: 10 }
+    - id: basincli
+      label: Yüksek basınç
+      description: "12 MPa, 350 °C, 10 kPa: verim %38,3, kuruluk derecesi 0,68."
+      values: { pb: 12, t3: 350, pk: 10 }
+    - id: sicak-kondenser
+      label: Sıcak kondenser
+      description: "3 MPa, 350 °C, 75 kPa: verim %26,0, kuruluk derecesi 0,89."
+      values: { pb: 3, t3: 350, pk: 75 }
+  challenges:
+    - id: yuzde-kirk
+      goal: "Rankine verimini en az %40 yap."
+      short: "η ≥ %40"
+      hint: "Tek kol yetmez. Isının alındığı ortalama sıcaklığı iki kaydırıcı yükseltir; üçüncüsü ısının atıldığı sıcaklığı düşürür."
+      # Tablo bir ondalık yazar: eşik, "40,0" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: efficiency, op: gte, value: 39.95 }
+      success: >-
+        Verim %40'a ulaştı; kuruluk derecesi ise 0,85'in altında. Aynı uç sıcaklıklarda Carnot verimi hâlâ daha yüksek.
+      unlocks: santral
+    - id: kuru-cikis
+      goal: "Kazan basıncı en az 6 MPa iken kuruluk derecesini en az 0,90 yap."
+      short: "Pb ≥ 6 MPa, x4 ≥ 0,90"
+      hint: "Basınç yükselince türbin çizgisi sola kayar. Onu sağa hangi kaydırıcı iter? Kondenserin sıcaklığı da işe yarar."
+      # Tablo iki ondalık yazar: 0,895 "0,90" yazılır.
+      conditions:
+        - { quantity: pb, op: gte, value: 6 }
+        - { quantity: x4, op: gte, value: 0.895 }
+      success: >-
+        Yüksek basıncın ıslaklığını kızdırma ve daha sıcak bir kondenser giderdi. Bedeli verimdir: %36'yı geçmiyor.
+      unlocks: nukleer
+
+formulas:
+  - id: verim
+    label: Rankine verimi
+    latex: "\\eta = \\frac{w_t - w_p}{q_g} = 1 - \\frac{q_{\\text{ç}}}{q_g}"
+    note: "wt türbin işi, wp pompa işi, qg kazanda alınan ısı, qç kondenserde atılan ısıdır; hepsi 1 kg su için."
+  - id: elemanlar
+    label: Dört eleman
+    latex: "\\begin{aligned} w_p &= h_2 - h_1 \\approx v_1 (P_b - P_k) \\\\ q_g &= h_3 - h_2 \\\\ w_t &= h_3 - h_4 \\\\ q_{\\text{ç}} &= h_4 - h_1 \\end{aligned}"
+    note: "h özgül entalpi, v1 sıvının özgül hacmi, Pb kazanın, Pk kondenserin basıncıdır."
+    depth: true
+  - id: kuruluk
+    label: Kuruluk derecesi
+    latex: "x_4 = \\frac{s_3 - s_f}{s_g - s_f}"
+    note: "sf ve sg, kondenser basıncında doymuş sıvının ve doymuş buharın özgül entropisidir."
+    depth: true
+
+assumptions:
+  - "Pompa ve türbin izentropiktir: adyabatik ve tersinir"
+  - Kazanda, kondenserde ve borularda basınç kaybı yoktur
+  - "Kondenserden doymuş sıvı çıkar; suyun özellikleri IAPWS-IF97 tablosundandır"
+  - "Sıvının özgül hacmi pompada sabit alınır"
+  - "Diyagram 0 °C'den başlar: çevrimin içi net iştir, ama alttaki alan atılan ısının tamamı değildir"
+  - "Pompanın oku ölçeğe göre görünmezdi; bir piksele kalınlaştırıldı"
+
+derivation:
+  - title: Her elemanda enerji dengesi
+    latex: "q - w = h_{\\text{çıkış}} - h_{\\text{giriş}}"
+    text: "Sürekli akışta, kinetik ve potansiyel enerji önemsizse. Kazan ve kondenser iş, pompa ve türbin ısı alıp vermez."
+  - title: Pompa işi
+    latex: "w_p = \\int_1^2 v\\,dP \\approx v_1 (P_b - P_k)"
+    text: "Tersinir ve adyabatik sıkıştırmada iş, özgül hacmin basınç üzerinden toplamıdır. Sıvıda v neredeyse sabittir."
+  - title: Ortalama sıcaklık
+    latex: "T_m = \\frac{q_g}{s_3 - s_2}"
+    text: "Isının alındığı entropi ortalamalı sıcaklık. Aynı ısıyı aynı entropi artışıyla sabit Tm sıcaklığında almak aynı sonucu verirdi."
+  - title: Verim iki sıcaklıktır
+    latex: "\\eta = 1 - \\frac{T_k (s_4 - s_1)}{T_m (s_3 - s_2)} = 1 - \\frac{T_k}{T_m}"
+    latexNarrow: "\\begin{aligned} \\eta &= 1 - \\frac{T_k (s_4 - s_1)}{T_m (s_3 - s_2)} \\\\ &= 1 - \\frac{T_k}{T_m} \\end{aligned}"
+    text: "Pompa ve türbin izentropik olduğundan iki entropi farkı eşittir. Tm, türbin girişinden soğuk olduğu için verim Carnot veriminin altındadır. Sıcaklıklar kelvindir."
+
+breaks:
+  - condition: Türbin ve pompa tersinir değilse
+    why: >-
+      Gerçek genişlemede entropi artar: türbin daha az iş verir, atılan ısı büyür. Çıkan buhar biraz daha kuru olur,
+      ama bu bir kazanç değildir.
+  - condition: Ara ısıtma ya da ara buhar alma varsa
+    why: >-
+      Ara ısıtmada buhar, türbinin ortasında kazana dönüp yeniden ısınır; çıkış kurur. Ara buhar almada besleme suyunu
+      türbinden çekilen buhar ısıtır; kazanda ısının alındığı ortalama sıcaklık yükselir.
+  - condition: Kondenser çevreden soğuk olamaz
+    why: >-
+      Kondenserin sıcaklığı soğutma suyunun üstünde kalmak zorundadır. Basınç bu yüzden istendiği kadar düşürülemez.
+
+applications:
+  # HAKEM: çalışma basınçları ve sıcaklıkları bir enerji santrali kaynağıyla doğrulanmalı.
+  - id: santral
+    title: Kömürlü ve doğal gazlı buhar santrali
+    verdict: genuine
+    description: >-
+      Temel çevrim budur. Gerçek santraller buna ara ısıtma ve ara buhar alma ekler; türbin ve pompa da tersinir
+      değildir. Bu sayfanın basit çevrimi yalnızca iskelettir.
+  # HAKEM: "çoğu nükleer santralde türbine giren buhar neredeyse doymuştur" bilgisi kaynakla doğrulanmalı.
+  - id: nukleer
+    title: Nükleer santral
+    verdict: genuine
+    description: >-
+      Isıyı reaktör verir, çevrim yine Rankine'dir. Türbine giren buhar çoğu tesiste neredeyse doymuştur, kızgın
+      değil; damlalar türbinin gövdeleri arasında ayrılır. Modelin sıcaklık aralığı bu durumu kapsamaz.
+  - id: organik
+    title: Atık ısıdan elektrik (organik Rankine)
+    verdict: genuine
+    preset: sicak-kondenser
+    description: >-
+      Isı kaynağı su için soğuksa daha düşük sıcaklıkta kaynayan bir akışkan kullanılır. Dört eleman ve hesap aynıdır,
+      özellik tablosu değişir; bu sayfadaki sayılar yalnızca su içindir.
+  # HAKEM: kompresörün türbin işinden aldığı pay için bir gaz türbini kaynağı gerekir.
+  - id: gaz-turbini
+    title: Uçak motoru ve gaz türbini
+    verdict: misattributed
+    description: >-
+      Türbinleri vardır, ama çevrimleri Rankine değil Brayton'dır: akışkan hiç yoğuşmaz. Orada gaz sıkıştırılır ve
+      kompresör türbin işinin büyük bir parçasını geri alır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - condenser-is-waste
+  - boiler-pressure-always-better
+  - pump-eats-turbine-work
+
+worked:
+  title: "Çözümlü örnek: 6 MPa, 450 °C, 20 kPa"
+  intro: "İdeal çevrim. Tablodan: h1 = 251,4 kJ/kg; v1 = 0,001017 m³/kg; 20 kPa'da sf = 0,832, sg = 7,907 kJ/kg·K ve hfg = 2357,5 kJ/kg; h3 = 3302,8 kJ/kg; s3 = 6,722 kJ/kg·K."
+  steps:
+    - title: Pompa
+      latex: "w_p = v_1 (P_b - P_k)"
+      text: "0,001017 m³/kg × (6000 − 20) kPa = 6,1 kJ/kg; h2 = 251,4 + 6,1 = 257,5 kJ/kg"
+    - title: Türbin çıkışı
+      latex: "x_4 = \\frac{s_3 - s_f}{s_g - s_f}"
+      text: "(6,722 − 0,832) / (7,907 − 0,832) = 0,833; h4 = 251,4 + 0,833 × 2357,5 = 2215 kJ/kg"
+    - title: Isılar
+      text: "qg = 3302,8 − 257,5 = 3045 kJ/kg; qç = 2215 − 251,4 = 1964 kJ/kg"
+    - title: Verim
+      latex: "\\eta = 1 - \\frac{q_{\\text{ç}}}{q_g}"
+      text: "1 − 1964/3045 = 0,355; yani %35,5. Aynı uç sıcaklıklarda Carnot verimi 1 − 333/723 = 0,54."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Kazan 4 MPa, türbin girişi 450 °C, kondenser 10 kPa. h1 = 191,8 kJ/kg; h2 = 195,8 kJ/kg; h3 = 3331 kJ/kg;
+      s3 = 6,938 kJ/kg·K; 10 kPa'da sf = 0,649 ve sg = 8,149 kJ/kg·K, hfg = 2392,1 kJ/kg. Kuruluk derecesini ve
+      verimi bul.
+    given: { pb: 4, t3: 450, pk: 10 }
+    fields:
+      - id: x
+        label: Kuruluk derecesi x4
+        quantity: x4
+        hint: "s4 = s3; payda sg − sf."
+      - id: eta
+        label: Rankine verimi
+        unit: "%"
+        quantity: efficiency
+        hint: "Önce h4 = h1 + x4 × hfg, sonra 1 − (h4 − h1)/(h3 − h2)."
+
+sources:
+  - title: "Su ve buhar özellikleri: IAPWS-IF97, iapws 1.5.5 paketiyle üretilen tablo"
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel termodinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Rankine çevrimi, Carnot çevriminin yapılabilir hâlidir. **Pompa** suyu kazan basıncına çıkarır (1-2), **kazan** onu kaynatıp kızdırır (2-3), **türbin** buharı genişletip iş alır (3-4), **kondenser** kalan buharı yoğuşturur (4-1).
+
+Carnot çevrimi burada su-buhar karışımını sıkıştırmak isterdi; damlalı buhar sıkıştıran bir makine yapmak zordur. Rankine karışımı tümüyle suya çevirir. Sıkıştırma işi özgül hacimle orantılıdır; suyun özgül hacmi, türbinden çıkan karışımınkinin binde birinden küçüktür.
+
+T-s diyagramındaki kesikli eğri doyma kubbesidir: solunda sıvı, sağında **kızgın buhar**, altında su-buhar karışımı vardır. Isı şu an ortalama <Canli id="tm" /> sıcaklıkta alınıyor, <Canli id="tk" /> sıcaklıkta atılıyor. Verimi bu iki sıcaklık belirler.
+
+Kondenser basıncını düşürmek ısının atıldığı sıcaklığı indirir. Buharı kızdırmak ve kazan basıncını yükseltmek, ısının alındığı ortalama sıcaklığı yükseltir. Üçü de verimi artırır. Yine de ısının çoğu türbin girişinden soğukken alınır; verim bu yüzden Carnot veriminin altında kalır.
+
+Bedel türbinin çıkışındadır. **Kuruluk derecesi** (x4), çıkan karışımda buharın kütlece payıdır. Kabaca 0,9'un altında su damlaları son kanatları aşındırır. Kazan basıncını yükseltmek ve kondenser basıncını düşürmek x4'ü azaltır, buharı kızdırmak artırır.

@@ -1,0 +1,11 @@
+title: Kazan basıncını yükseltmek her zaman iyidir
+claim: >-
+  Kazan basıncı arttıkça verim de arttığına göre basıncı malzemenin dayandığı yere kadar çıkarmak yeter.
+whyWrong: >-
+  Türbin girişindeki sıcaklık aynı kalırken basınç artarsa genişleme daha küçük entropide yapılır ve doyma
+  kubbesinin daha içinde biter: türbinden çıkan karışımda su damlaları çoğalır, son kanatlar aşınır.
+correct: >-
+  Basınç, sıcaklıkla birlikte yükseltilir. Sıcaklık malzeme sınırına gelince buhar türbinin ortasında yeniden
+  ısıtılır (ara ısıtma); çıkıştaki kuruluk böyle geri kazanılır.
+sources:
+  - title: "Dersin genel termodinamik bilgisi"

@@ -1,0 +1,11 @@
+canonical_id: me.thermodynamics.power-cycles
+course: makine/termodinamik
+title: Güç Çevrimleri
+title_en: Power Cycles
+summary: Isıyı sürekli işe çeviren gerçek makinelerin çevrimleri ve verimlerini belirleyen kollar.
+order: 4
+concepts:
+  - canonical_id: me.thermodynamics.power-cycles.rankine-cycle
+    title: Rankine Çevrimi
+    title_en: Rankine Cycle
+    tier: A
