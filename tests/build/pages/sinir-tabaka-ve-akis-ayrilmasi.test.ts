@@ -155,7 +155,7 @@ describe('Sınır tabaka ve akış ayrılması', () => {
       ["Pürüzsüz levhada tabaka yaklaşık $\\mathrm{Re} = 5\\cdot10^5$'e dek laminer kalır.", laminarPlate],
       ['Borudaki 2300, çapla yazılan sayının sınırıdır.', sabit],
       // Formülün notu
-      ['Üstteki satır tabakanın dışı içindir: p₀ ön kenardaki basınç, V serbest akım hızı, U dış hız.', bernoulli],
+      ['Üstteki satır tabakanın dışı içindir: p₁ ön kenardaki statik basınç, V serbest akım hızı, U dış hız.', bernoulli],
       ['Alttaki, ayrılma noktasını tanımlar: tabakanın içindeki hızın (u) duvardaki eğimi sıfırdır; y yüzeyden uzaklıktır.', wallSlope],
       // "Akılda kalsın"
       ['Basınç yokuşunu önce dipteki yavaş akışkan bırakır; o geri dönünce akış yüzeyden kopar.', (q, p) => bottomFirst(q, p) && returns(q, p)],
@@ -263,7 +263,7 @@ describe('Sınır tabaka ve akış ayrılması', () => {
   it('formüller ve türetim: yazılan bağıntı elle hesapla modelin sayısını verir', () => {
     const latexOf = (id: string) => concept.data.formulas.find((entry) => entry.id === id)!.latex;
     expect(concept.data.formulas.map(({ id, depth }) => [id, depth])).toEqual([['ayrilma', false], ['kalinlik', true], ['laminer', true], ['turbulansli', true]]);
-    expect(latexOf('ayrilma')).toBe('\\begin{gathered} p - p_0 = \\tfrac{1}{2}\\rho\\,(V^2 - U^2) \\\\[6pt] \\left.\\frac{\\partial u}{\\partial y}\\right|_{y=0} = 0 \\quad (x = x_a) \\end{gathered}');
+    expect(latexOf('ayrilma')).toBe('\\begin{gathered} p - p_1 = \\tfrac{1}{2}\\rho\\,(V^2 - U^2) \\\\[6pt] \\left.\\frac{\\partial u}{\\partial y}\\right|_{y=0} = 0 \\quad (x = x_a) \\end{gathered}');
     // Üst satır, elle: ½ · 1,2 · (7² − 3,5²) = 22,05 Pa
     expect(solve(shown).rise).toBeCloseTo(0.5 * 1.2 * (7 ** 2 - 3.5 ** 2), 9);
     expect(latexOf('kalinlik')).toBe('\\begin{gathered} \\delta_{\\text{laminer}} \\approx \\frac{5x}{\\sqrt{\\mathrm{Re}}} \\\\[8pt] \\delta_{\\text{türbülanslı}} \\approx \\frac{0{,}37x}{\\mathrm{Re}^{1/5}} \\end{gathered}');
