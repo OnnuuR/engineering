@@ -1,0 +1,9 @@
+title: Sönüm arttıkça titreşim hep azalır
+claim: >-
+  Sönümleyici titreşimi yutar. Ne kadar güçlüyse cihaz o kadar az titrer.
+whyWrong: >-
+  Rezonansın yakınında bu doğrudur. Ama sönümleyici yalnızca enerji yutmaz: iki ucunun hız farkıyla orantılı bir kuvvet
+  de taşır. Ayakta bir ucu zemine, öbür ucu cihaza bağlıdır.
+correct: >-
+  Sönümün etkisi frekans oranına bağlıdır. Rezonanstan geçerken genliği sınırladığı için istenir. Yalıtım bölgesinde ne
+  yaptığını görmek için eğrileri sınırın (√2) iki yanında karşılaştır.

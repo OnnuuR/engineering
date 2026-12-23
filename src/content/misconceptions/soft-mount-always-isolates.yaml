@@ -1,0 +1,9 @@
+title: Yaylı ayak her sarsıntıyı azaltır
+claim: >-
+  Cihazın altına yay koyarsam zeminin titreşimi yayda kaybolur. Cihaz her durumda daha az titrer.
+whyWrong: >-
+  Yay titreşimi yok etmez, kuvvet taşır. Yavaş sarsıntıda boyu neredeyse değişmez ve cihaz zeminle birlikte oynar.
+  Sarsıntının frekansı cihazın doğal frekansına yaklaşınca rezonans olur: cihaz zeminden çok oynar.
+correct: >-
+  Yaylı ayak, sarsıntının frekansı cihazın doğal frekansının √2 katını aşınca yalıtır. Daha yavaş sarsıntıda ayaksız
+  durmak daha iyidir: o zaman cihaz yalnızca zemin kadar titrer.

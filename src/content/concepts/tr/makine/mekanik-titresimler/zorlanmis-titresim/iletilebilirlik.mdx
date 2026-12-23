@@ -1,0 +1,227 @@
+---
+canonical_id: me.vibrations.forced.transmissibility
+short_id: Ty5mQk8r
+title: "İletilebilirlik ve Titreşim Yalıtımı"
+seo_title: "Titreşim Yalıtımı ve İletilebilirlik: √2 Sınırı"
+description: >-
+  Yaylı ayak bir cihazı ne zaman titreşimden korur? Etkileşimli iletilebilirlik eğrisi, √2 sınırı, sönümün payı,
+  çözümlü örnek ve quiz.
+hook: >-
+  Yandaki makine zemini titretince duyarlı bir mikroskobun görüntüsü bulanır. Altına yaylı ayak koymak ne zaman işe
+  yarar?
+topic: makine/mekanik-titresimler/zorlanmis-titresim
+tier: A
+level: 2
+requires:
+  - me.vibrations.forced.resonance-and-phase
+
+predict:
+  prompt: >-
+    Bir cihaz yaylı ve sönümleyicili ayaklar üstünde duruyor. Zemin, genliği hiç değişmeden, cihazın doğal frekansının
+    üç katı frekansla düşey sarsılıyor. Yaya ve kütleye dokunmadan sönüm oranını beş katına çıkarıyorsun. Cihazın
+    titreşiminin genliği ne olur?
+  options:
+    - id: kucul
+      label: Küçülür
+      misconception: more-damping-less-vibration
+      feedback: >-
+        Zeminin genliğinin 0,19 katından 0,61 katına çıkar: sönümleyici, hızlı oynayan zemini cihaza bağlar. Sönüm,
+        frekans oranı √2'nin altındayken genliği küçültür, üstündeyken büyütür.
+    - id: buyur
+      label: Büyür
+      correct: true
+      feedback: >-
+        Zeminin genliğinin 0,19 katından 0,61 katına çıkar: sönümleyici, hızlı oynayan zemini cihaza bağlar. Frekans
+        oranı √2'nin altında olsaydı aynı değişiklik genliği küçültürdü.
+    - id: ayni
+      label: Aynı kalır
+      feedback: >-
+        Kütle cihazı yerinde tutmaya çalışır, ama sönümleyici de kuvvet taşır: genlik, zemininkinin 0,19 katından 0,61
+        katına çıkar. Frekans oranı √2'nin altında olsaydı küçülürdü.
+
+sim:
+  component: isolation
+  defaults: { r: 3, zeta: 0.2 }
+  primary: [r, zeta]
+  secondary: []
+  # Gösteri yalnızca sönümü artırır: eğri vidanın solunda iner, sağında kalkar; cihazın çubuğu üç katına çıkar.
+  demo: { param: zeta, to: 1, durationMs: 4000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: üçünde de sönüm oranı 0,20'dir, eğrinin tepesi 2,73'te durur.
+    - id: yavas
+      label: Yavaş sarsıntı
+      description: "r = 0,2, ζ = 0,2: cihazın genliği zemininkinin 1,04 katı; sarsıntı neredeyse aynen geçer."
+      values: { r: 0.2, zeta: 0.2 }
+    - id: rezonans
+      label: Tam rezonans
+      description: "r = 1, ζ = 0,2: cihazın genliği zemininkinin 2,69 katı."
+      values: { r: 1, zeta: 0.2 }
+    - id: hizli
+      label: Hızlı sarsıntı
+      description: "r = 3,5, ζ = 0,2: cihazın genliği zemininkinin 0,15 katı."
+      values: { r: 3.5, zeta: 0.2 }
+  challenges:
+    - id: buyuten
+      goal: "Sönüm oranı 1,00 iken ayağın sarsıntıyı büyüttüğü bir yer bul: iletilebilirlik en az 1,10 olsun."
+      short: "ζ = 1,00 ve T ≥ 1,10"
+      hint: "Nokta, vidanın hangi yanında T = 1 çizgisinin üstüne çıkar?"
+      # Tablo iki ondalık yazar: eşik, "1,10" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: zeta, op: gt, value: 0.995 }
+        - { quantity: trans, op: gte, value: 1.095 }
+      success: >-
+        En ağır sönüm bile büyütmeyi önlemedi: √2'nin solunda ayak sarsıntıyı her sönümde büyütür.
+      unlocks: altlik
+    - id: denge
+      goal: "Tek bir sönümle ikisini birden sağla: eğrinin tepesi en çok 1,50, iletilebilirlik en çok 0,45 olsun."
+      short: "tepe ≤ 1,50 ve T ≤ 0,45"
+      hint: "Sönümü azalttıkça eğrinin tepesi kalkar, sağ ucu iner. İkisinin arasını bul; r'yi büyütmek de işe yarar."
+      conditions:
+        - { quantity: peakTrans, op: lt, value: 1.505 }
+        - { quantity: trans, op: lt, value: 0.455 }
+      success: >-
+        Yandaki makine hızlanırken sarsıntı rezonanstan geçer: tepeyi sönüm alçalttı. Fazlası yalıtımı bozardı.
+      unlocks: deprem
+
+formulas:
+  - id: iletilebilirlik
+    label: İletilebilirlik
+    latex: "\\begin{aligned} T &= \\frac{X}{Y}, \\quad s = (2\\zeta r)^2 \\\\ T &= \\sqrt{\\frac{1 + s}{(1-r^2)^2 + s}} \\end{aligned}"
+    note: "X cihazın, Y zeminin genliğidir; s sönüm terimidir. r = √2 iken (1 − r²)² = 1 olur: s ne olursa olsun T = 1 çıkar. Harmonik sarsıntı, doğrusal yay ve kalıcı rejim içindir."
+  - id: kuvvet
+    label: Makineden zemine geçen kuvvet
+    latex: "\\frac{F_\\text{zemin}}{F_0} = T"
+    note: "Zemin durgun, titreyen makinenin kendisiyse: F₀ makineyi zorlayan kuvvetin, üstteki ise ayakların zemine ilettiği kuvvetin genliğidir. Oranları yine T'dir."
+    depth: true
+  - id: cokme
+    label: Statik çökmeden doğal frekans
+    latex: "f_n = \\frac{1}{2\\pi}\\sqrt{\\frac{g}{\\delta}}"
+    note: "δ statik çökmedir: cihazın ağırlığının yayı ne kadar kısalttığı. g = 9,81 m/s². Yay ne kadar çok çökerse doğal frekans o kadar düşüktür."
+    depth: true
+
+assumptions:
+  - Cihaz rijittir ve yalnızca düşey hareket eder (tek serbestlik dereceli)
+  - "Zemin harmonik sarsılır; genliği frekansla ve cihazın hareketiyle değişmez"
+  - "Yay doğrusaldır; sönümleyici yaya paraleldir ve kuvveti iki ucunun hız farkıyla orantılıdır"
+  - "Kalıcı rejim: başlangıçtaki geçici hareket sönmüştür"
+  - x ve y denge konumundan ölçülür, yukarı artıdır
+
+derivation:
+  - title: Hareket denklemi
+    latex: "m\\ddot{x} + c(\\dot{x} - \\dot{y}) + k(x - y) = 0"
+    text: "x cihazın, y = Y cos ωt zeminin yer değiştirmesidir; yay ve sönümleyici ikisinin farkına tepki verir. m kütle, k yay, c sönüm katsayısıdır: ωₙ = √(k/m), ζ = c/(2√(km)), r = ω/ωₙ."
+  - title: Zemin bir kuvvet gibi zorlar
+    latex: "m\\ddot{x} + c\\dot{x} + kx = ky + c\\dot{y}"
+    text: >-
+      Sağ taraf, zeminin ayak üzerinden uyguladığı zorlamadır. İki terim arasında çeyrek tur vardır; birlikte genlikleri
+      kY√(1 + (2ζr)²) eder.
+  - title: Genlik oranıyla çarpım
+    latex: "\\begin{aligned} T &= M\\sqrt{1 + (2\\zeta r)^2} \\\\ M &= \\frac{1}{\\sqrt{(1-r^2)^2 + (2\\zeta r)^2}} \\end{aligned}"
+    text: "M, aynı sistemin kuvvetle zorlanınca verdiği genlik oranıdır (Rezonans ve Faz sayfası)."
+  - title: Sınır neden √2
+    latex: "T = 1 \\;\\Rightarrow\\; (1 - r^2)^2 = 1 \\;\\Rightarrow\\; r = \\sqrt{2}"
+    latexNarrow: "\\begin{aligned} T = 1 &\\;\\Rightarrow\\; (1 - r^2)^2 = 1 \\\\ &\\;\\Rightarrow\\; r = \\sqrt{2} \\end{aligned}"
+    text: >-
+      Pay ile payda aynı s terimini taşır; T = 1 yazılınca s eşitlikten düşer. ζ kalmadığı için her sönümün eğrisi bu
+      noktadan geçer. Öbür çözüm r = 0'dır: çok yavaş sarsıntı aynen geçer.
+  - title: Sönüm T'yi 1'e çeker
+    latex: "T^2 = \\frac{1 + s}{(1 - r^2)^2 + s}"
+    text: >-
+      Bir kesrin payına ve paydasına aynı artı sayı eklenirse kesir 1'e yaklaşır; burada o sayı s'dir. Sönüm bu yüzden T'yi
+      √2'nin solunda indirir, sağında kaldırır. Sonsuz sönüm cihazı zemine kilitler: T = 1.
+
+# HAKEM: lastik ayağın sönümünün hızla orantılı olmadığı ve yüksek frekansta daha az titreşim geçirdiği bir titreşim
+# yalıtımı kaynağıyla doğrulanmalı.
+breaks:
+  - condition: Hareketin ilk anları
+    why: >-
+      Sarsıntı başlarken ya da frekansı değişirken geçici hareket de vardır; genlik bir süre kalıcı değerini aşabilir.
+  - condition: Esneyen cihaz ya da döşeme
+    why: >-
+      Gövde, tabla ve döşeme kendi doğal frekanslarında esner. Hızlı sarsıntıda T eğrisinde yeni tepeler çıkar.
+  - condition: Lastik ayak
+    why: >-
+      Lastiğin iç sönümü hızla orantılı büyümez. Yüksek frekansta bu modelin söylediğinden az titreşim geçirir.
+  - condition: Yana ve dönerek sallanma
+    why: >-
+      Yumuşak ayak üstündeki cihaz yana da yatar. Her hareket biçiminin kendi doğal frekansı vardır; √2 sınırı her biri
+      için ayrı aranır.
+
+applications:
+  # HAKEM: hava yaylı masanın 1-2 Hz'lik doğal frekansı bir üretici ya da titreşim yalıtımı kaynağıyla doğrulanmalı.
+  - id: masa
+    title: Hava yaylı mikroskop masası
+    verdict: genuine
+    preset: hizli
+    description: >-
+      Masa, içi basınçlı hava dolu ayaklar üstünde durur; doğal frekansı 1-2 Hz dolayındadır. Yandaki makinenin 25 Hz'lik
+      titreşimi bunun çok üstünde kalır ve yalıtılır. Binanın yavaş salınımı ise olduğu gibi geçer.
+  - id: altlik
+    title: Çamaşır makinesinin lastik altlığı
+    verdict: partial
+    preset: rezonans
+    description: >-
+      Dakikada 1200 devirle sıkan makine 20 Hz ile titreşir. Altlık yeterince yumuşak değilse doğal frekans 14 Hz'in
+      üstünde kalır; altlık, zemine geçen kuvveti azaltmaz, artırır. Gerçekte dengesiz çamaşırın kuvveti devirle büyür
+      ve makine yana da sallanır; model bunları anlatmaz.
+  # HAKEM: deprem yalıtımının ilkesi ve sönümün yastığın kaymasını sınırlaması bir yapı dinamiği kaynağıyla doğrulanmalı.
+  - id: deprem
+    title: Deprem yalıtımlı bina
+    verdict: partial
+    description: >-
+      Bina, yatayda çok yumuşak yastıklar üstüne oturur: doğal frekansı, depremin güçlü bileşenlerinin altına iner. İlke
+      aynıdır. Ama deprem düzenli ve sürekli bir sarsıntı değildir; sönüm de yastığın ne kadar kayacağını sınırlamak için
+      eklenir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - soft-mount-always-isolates
+  - stiffer-mount-isolates-better
+  - more-damping-less-vibration
+
+worked:
+  title: "Çözümlü örnek: mikroskoba ayak seçmek"
+  intro: "Yandaki pompa zemini 25 Hz ile sarsıyor. Mikroskobun ayakları, frekans oranı 3 olacak biçimde seçilecek; sönüm oranları 0,10."
+  steps:
+    - title: Gereken doğal frekans
+      latex: "f_n = \\frac{f}{r}"
+      text: "f zeminin frekansıdır: fₙ = 25 Hz / 3 = 8,33 Hz"
+    - title: Yayın statik çökmesi
+      latex: "\\delta = \\frac{g}{(2\\pi f_n)^2}"
+      text: "2π × 8,33 Hz = 52,3 rad/s; δ = 9,81 m/s² / (52,3 rad/s)² = 0,0036 m, yani 3,6 mm. Yay mikroskobun ağırlığıyla bu kadar çökmelidir."
+    - title: Sınırda çökme
+      text: "δ, r'nin karesiyle orantılıdır: r = √2 için 3,6 mm × 2/9 = 0,80 mm. Bundan az çöken ayak bu sarsıntıyı büyütür."
+    - title: Mikroskobun genliği
+      text: "2ζr = 0,60 ve T = √(1 + 0,36)/√((1 − 9)² + 0,36) = 0,145. Zeminin genliği 40 µm ise mikroskobunki 0,145 × 40 µm = 5,8 µm olur."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Zemin 20 Hz ile sarsılıyor. Yaylı ayaklar üstündeki cihazın doğal frekansı 8 Hz, sönüm oranı 0,30. Frekans oranını
+      ve iletilebilirliği bul.
+    given: { r: 2.5, zeta: 0.3 }
+    fields:
+      - id: oran
+        label: Frekans oranı r
+        quantity: r
+        hint: "Zeminin frekansını doğal frekansa böl."
+      - id: gecen
+        label: İletilebilirlik T
+        quantity: trans
+        hint: "2ζr = 1,50 ve (1 − r²)² = 27,56. 1,50'nin karesi kesrin hem üstünde hem altındadır."
+
+# HAKEM: yazarken açılıp okunan bir kaynak yok; "iletilebilirlik" (öbür adları: geçirgenlik, iletim oranı) ve "taban
+# uyarımı" (temel uyarısı, zemin tahriki) terimleri derste kullanılan Türkçe titreşim kitabıyla doğrulanmalı.
+sources:
+  - title: "Dersin genel titreşim bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Sarsılan zemin cihazı yalnızca ayaklar üzerinden zorlar; buna **taban uyarımı** denir. Yayın kuvveti, zemin ile cihaz arasındaki uzaklığın ne kadar değiştiğine bağlıdır; sönümleyicinin kuvveti, ne kadar hızlı değiştiğine. Sönümleyicinin gücünü sönüm oranı söyler (ζ, şu an <Canli id="zeta" />).
+
+**İletilebilirlik** (T), kalıcı rejimde cihazın genliğinin zeminin genliğine oranıdır. T 1'den büyükse ayak sarsıntıyı büyütür, küçükse yalıtır. Bunu frekans oranı belirler: zeminin frekansı bölü cihazın doğal frekansı (r, şu an <Canli id="r" />).
+
+Çok yavaş sarsıntıda yayın boyu neredeyse değişmez; cihaz zeminle birlikte iner çıkar. r = 1 dolayında rezonans vardır: cihaz zeminden çok oynar. Sarsıntı daha da hızlanınca cihaz ona yetişemez. r, √2'yi (yaklaşık 1,41) geçince T 1'in altına iner. **Titreşim yalıtımı** burada başlar; sınır sönüme bağlı değildir.
+
+Zeminin frekansını çoğu zaman seçemezsin. r'yi büyütmek için doğal frekansı düşürürsün: yumuşak yay ya da ağır kaide. Bedeli, yayın daha çok çökmesi ve cihazın kolay sallanmasıdır.

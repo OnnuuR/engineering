@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Titreşim yalıtımı r > √2'de başlar: sarsıntı, doğal frekansın yaklaşık 1,41 katından hızlı olmalı. Sınır sönüme bağlı değildir."
+  - id: s2
+    kind: mechanism
+    text: "Kütle ve sarsıntı aynıyken yumuşak yay doğal frekansı düşürür, r'yi büyütür. Cihaza kuvveti yay da sönümleyici de taşır."
+  - id: s3
+    kind: magnitude
+    text: "Hafif sönümde (ζ = 0,20) cihaz, r = 1'de zeminin 2,7 katı, r = 3'te yaklaşık beşte biri kadar oynar."
+flashcards:
+  - id: f1
+    front: İletilebilirlik (T) nedir?
+    back: "Kalıcı rejimde cihazın genliğinin, sarsılan zeminin genliğine oranı: T = X/Y."
+  - id: f2
+    front: Titreşim yalıtımı hangi frekans oranında başlar? Sönüm bu sınırı değiştirir mi?
+    back: "r = √2'nin (yaklaşık 1,41) üstünde. Değiştirmez: r = √2'de T her sönümde 1'dir."
+  - id: f3
+    front: Yalıtım bölgesinde (r > √2) sönüm artarsa iletilebilirlik ne olur?
+    back: "Büyür: sönümleyici zeminin hareketini cihaza taşır. Sönüm yine de istenir, çünkü rezonanstan geçerken genliği sınırlar."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir ölçüm masasının ayaklarındaki sönümleyiciler sökülüyor, yaylar kalıyor. Masa hangi zemin sarsıntısında
+      eskisinden az titrer?
+    options:
+      - { id: a, label: Frekansı doğal frekansın yarısıysa }
+      - { id: b, label: "Hiçbirinde, hep eskisinden çok titrer" }
+      - { id: c, label: Frekansı doğal frekansın dört katıysa }
+    correct: c
+    misconception: more-damping-less-vibration
+    explanation: "r = 4, √2'nin üstündedir: orada sönümleyici sarsıntıyı masaya taşıyordu. r = 0,5'te ve rezonansta ise genliği sınırlıyordu."
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir laboratuvarın zemini 4 Hz ile sarsılıyor. Yerde duran tartının altına yaylı ayak konunca doğal frekansı 5 Hz
+      oluyor. Tartının titreşimi ne olur?
+    options:
+      - { id: a, label: Artar }
+      - { id: b, label: Değişmez }
+      - { id: c, label: Azalır }
+    correct: a
+    misconception: soft-mount-always-isolates
+    explanation: "r = 4/5 = 0,8, √2'nin altında ve rezonansa yakındır: ayak sarsıntıyı büyütür. Ayaksız tartı yalnızca zemin kadar titrerdi."
+  - id: q3
+    type: choice
+    prompt: >-
+      Zemin 15 Hz ile sarsılıyor. Yaylı ayaklar üstündeki cihazın doğal frekansı 12 Hz; cihaz zeminden çok titriyor.
+      Zeminden az titremesi için ne yaparsın?
+    options:
+      - { id: a, label: Yayları dört kat sertleştiririm }
+      - { id: b, label: Yayları dört kat yumuşatırım }
+      - { id: c, label: Sönümü dört katına çıkarırım }
+    correct: b
+    misconception: stiffer-mount-isolates-better
+    explanation: "Doğal frekans yarıya, 6 Hz'e iner: r = 2,5 olur ve √2'yi geçer. Sert yayda r = 0,63'tür, ayak yine büyütür. Sönüm sınırı oynatmaz."
+selfExplainPrompt: Yumuşak yay cihazı hızlı sarsıntıdan neden korur? Kendi kelimelerinle yaz.
