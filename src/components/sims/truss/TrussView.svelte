@@ -152,9 +152,9 @@
     background: var(--text);
   }
 
-  /* İnce ve kalın iki çizgi */
+  /* İnce ve kalın iki renkli çizgi */
   .swatch--map {
     border-radius: 0;
-    background: linear-gradient(var(--muted) 0 1.5px, transparent 1.5px calc(100% - 5px), var(--muted) calc(100% - 5px));
+    background: linear-gradient(var(--c-static) 0 1.5px, transparent 1.5px calc(100% - 5px), var(--c-dynamic) calc(100% - 5px));
   }
 </style>
