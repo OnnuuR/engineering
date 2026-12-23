@@ -39,6 +39,19 @@ describe('Geri Yaylanma', () => {
   const kept = (sheet: Sheet, radius: number) => keptOf(...METALS[sheet], radius);
   /** Yükün tamamı kalkınca bükme açısı */
   const free = (sheet: Sheet, { radius, die }: { radius: number; die: number }) => die * kept(sheet, radius);
+  /** Pekleşen sacın geri dönen bölümü: çekme deneyinin eğrisiyle toplanan moment, M·Rₖ/(E·I). */
+  const hardenedBack = (sheet: Sheet, radius: number) => {
+    const [e, y] = METALS[sheet];
+    const n = sheet === 'strong' ? 0.1 : 0.15;
+    const strength = (y * (1 + y / e)) / Math.log1p(y / e) ** n;
+    let moment = 0;
+    for (let i = 0; i < 4000; i++) {
+      const at = (i + 0.5) / 4000;
+      const strain = at / radius;
+      moment += 2 * (strain <= y / e ? e * strain : strength * Math.log1p(strain) ** n) * at * (1 / 4000);
+    }
+    return (moment * radius * 12) / (e * 8);
+  };
   const degrees = (value: number) => `${comma(value, 1)}°`;
   const near = (a: number, b: number, slack = 1e-6) => Math.abs(a - b) <= slack;
   const sentencesOf = (text: string) => squash(text.replaceAll('**', '').replace(/^- /gm, '')).split(/(?<=[.!?])\s+/u).filter(Boolean);
@@ -111,6 +124,7 @@ describe('Geri Yaylanma', () => {
       return free(sheet, { radius: p.radius, die: p.die + back }) < p.die;
     });
     const done = (challenge: Challenge, check: Check): Check => (q, p) => !holds(p, challenge) || check(q, p);
+    const hardened = SHEETS.every((sheet) => radii.every((radius) => hardenedBack(sheet, radius) > 1 - kept(sheet, radius)));
     const inRange = (sheets: readonly Sheet[], low: number, high: number): Check => (_q, p) => p.release === 100 && sheets.every((sheet) => free(sheet, p) >= low - 0.05 - 1e-9 && free(sheet, p) < high + 0.05);
 
     const table: ReadonlyArray<[string, Check]> = [
@@ -140,13 +154,14 @@ describe('Geri Yaylanma', () => {
       ['Her malzemenin ve yarıçapın kalıbı ayrıdır.', (q, p) => q.steelDie < q.strongDie && q.strongDie < q.aluminiumDie && byRadius(q, p)],
       // Formül notu
       ["θₖ kalıpta, θₛ yük kalkınca bükme açısı; Rₖ kalıbın yarıçapı, t sacın kalınlığı.", (q) => q.thickness === 2],
-      ['Akınca pekleşmeyen metal içindir; gerçek sac daha çok geri yaylanır.', sabit],
+      ['Akınca pekleşmeyen metal içindir; gerçek sac daha çok geri yaylanır.', once(hardened)],
       // "Akılda kalsın"
       ['Yük kalkınca sacın yalnızca elastik payı geri döner: bükme açısı küçülür, yarıçap büyür.', opens],
       ["Geri dönen bölüm yaklaşık 3·(σ_akma/E)·(Rₖ/t)'dir: iki orandan biri iki katına çıkarsa o da yaklaşık iki katına çıkar.", (q, p) => approx(q, p) && near((1 - kept('strong', p.radius)) / (1 - kept('steel', p.radius)), 2, 0.01)],
       ['Sac istenen açıdan fazla bükülür.', overbent],
       ['Geri yaylanma kadar eklemek yetmez: eklenen açının bir bölümü de geri döner.', again],
-      ["2 mm'lik sac 30 mm yarıçapla bükülünce, açısının malzemeye göre %6 ile %18 arasında bir bölümü geri döner.", once(Math.round(100 * (1 - kept('steel', 30))) === 6 && Math.round(100 * (1 - kept('aluminium', 30))) === 18)],
+      // Aralık bu üç sacındır, bütün metallerin değil: yumuşak çelikte %4, çok dayanımlı alüminyumda %31 olurdu.
+      ["Bu sayfadaki 2 mm'lik üç sac 30 mm yarıçapla bükülünce açılarının %6 ile %18 arasında bir bölümü geri döner; pekleşen gerçek sacda bu bölüm daha büyüktür.", (q) => q.thickness === 2 && hardened && SHEETS.map((sheet) => Math.round(100 * (1 - kept(sheet, 30)))).join() === '6,13,18'],
       ['Kalıp açılınca sac neden biraz geri açılır da bütünüyle düzleşmez?', opens],
       ['Kendi kelimelerinle yaz.', sabit],
       // Görevler
@@ -273,20 +288,8 @@ describe('Geri Yaylanma', () => {
     expect(squash(concept.data.assumptions[0]!)).toBe('Üç sac da 2 mm kalınlığında, düz ve dar şerittir; aynı kalıpta sırayla bükülür');
     const hardening = concept.data.breaks[0]!;
     const [, low, high] = /modelinkinin en az (\d,\d), en çok (\d,\d) katıdır; üç sacın sırası değişmez/u.exec(squash(hardening.why))!;
-    const backs = (radius: number) => SHEETS.map((sheet) => {
-      const [e, y] = METALS[sheet];
-      const n = sheet === 'strong' ? 0.1 : 0.15;
-      const strength = (y * (1 + y / e)) / Math.log1p(y / e) ** n;
-      let moment = 0;
-      for (let i = 0; i < 4000; i++) {
-        const at = ((i + 0.5) * 1) / 4000;
-        const strain = at / radius;
-        moment += 2 * (strain <= y / e ? e * strain : strength * Math.log1p(strain) ** n) * at * (1 / 4000);
-      }
-      return (moment * radius * 12) / (e * 8);
-    }) as [number, number, number];
     const growth = radii.flatMap((radius) => {
-      const [steel, strong, aluminium] = backs(radius);
+      const [steel, strong, aluminium] = SHEETS.map((sheet) => hardenedBack(sheet, radius)) as [number, number, number];
       expect(steel < strong && strong < aluminium, `${radius} mm`).toBe(true);
       return SHEETS.map((sheet, i) => [steel, strong, aluminium][i]! / (1 - kept(sheet, radius)));
     });

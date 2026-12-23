@@ -10,7 +10,7 @@ sticky:
     text: "Sac istenen açıdan fazla bükülür. Geri yaylanma kadar eklemek yetmez: eklenen açının bir bölümü de geri döner."
   - id: s4
     kind: magnitude
-    text: "2 mm'lik sac 30 mm yarıçapla bükülünce, açısının malzemeye göre %6 ile %18 arasında bir bölümü geri döner."
+    text: "Bu sayfadaki 2 mm'lik üç sac 30 mm yarıçapla bükülünce açılarının %6 ile %18 arasında bir bölümü geri döner; pekleşen gerçek sacda bu bölüm daha büyüktür."
 flashcards:
   - id: f1
     front: Geri yaylanma nedir?
