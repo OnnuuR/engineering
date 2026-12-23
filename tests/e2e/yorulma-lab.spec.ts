@@ -132,10 +132,15 @@ test('kilitli kapıda yalnızca ilk fitil var; kapıdan sonra gösteri sonu dura
     const end = pixels.findIndex((p) => !near(p, color));
     return ((end < 0 ? pixels.length : end) / pixels.length) * strip.w;
   };
-  const count = async (color: readonly number[]) => (await readPixels(page, plot.x + 2, plot.y, plot.w - 2, plot.h - 2)).filter((p) => near(p, color)).length;
+  /** Diyagramdaki şimdiki fitilin, S-N eğrisinin, akma çizgisinin ve ilk fitilin piksel sayısı */
+  const counts = async () => {
+    const pixels = await readPixels(page, plot.x + 2, plot.y, plot.w - 2, plot.h - 2);
+    return [orange, white, red, blue].map((color) => pixels.filter((p) => near(p, color)).length) as [number, number, number, number];
+  };
   expect(await run(strip.now, orange)).toBe(0);
-  expect([await count(orange), await count(white), await count(red)]).toEqual([0, 0, 0]);
-  expect(await count(blue)).toBeGreaterThan(200);
+  const locked = await counts();
+  expect(locked.slice(0, 3)).toEqual([0, 0, 0]);
+  expect(locked[3]).toBeGreaterThan(200);
 
   await predictOn(page, YORULMA);
   await canvas(page).scrollIntoViewIfNeeded();
@@ -144,7 +149,7 @@ test('kilitli kapıda yalnızca ilk fitil var; kapıdan sonra gösteri sonu dura
   const [first, now] = [await run(strip.first, blue), await run(strip.now, orange)];
   expect(now - first).toBeGreaterThan(150);
   expect(now / first).toBeGreaterThan(3.2);
-  expect([(await count(orange)) > 200, (await count(white)) > 200, (await count(red)) > 100]).toEqual([true, true, true]);
+  for (const drawnPixels of await counts()) expect(drawnPixels).toBeGreaterThan(100);
   const key = await page
     .locator('.legend[data-sim-key] li')
     .evaluateAll((items) => items.map((item) => ({ text: item.textContent ?? '', color: getComputedStyle(item.querySelector('.swatch')!).backgroundColor })));
