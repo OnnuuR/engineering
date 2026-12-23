@@ -40,6 +40,8 @@ const draw = (l: Layout, t: number, z: number, locked = false): Recording => {
 const strokes = (shapes: readonly DrawnShape[], color: string, width: number, dashed = false) =>
   shapes.filter((s) => s.kind === 'stroke' && s.color === color && s.lineWidth === width && s.dash.length > 0 === dashed);
 const CIRCLE = 1.25;
+/** Depodaki, borudaki ve pompadaki suyun rengi */
+const WATER = 'rgb(106 168 255 / 0.5)';
 /** Çizilenler, okuyarak: basınç çizgisi, kesik çizgi, buhar basıncı düzeyi, ayraçlar, kabarcıklar, çökme işaretleri, pompa */
 function read({ shapes }: Recording) {
   const pressure = strokes(shapes, THEME.staticPale, 2.75).map((s) => s.points);
@@ -172,7 +174,7 @@ describe('emme hattının çizimi', () => {
     expect(count(8)).toBeGreaterThan(count(7));
   });
 
-  it('su pompaya varmadan kaynarsa basınç çizgisi girişte biter; kabarcıklar borunun kaynama yerinden sonrasındadır, pompa boştur', () => {
+  it('su pompaya varmadan kaynarsa basınç çizgisi girişte biter; borudaki su kaynama yerine kadardır, kabarcıklar ondan sonradır, pompa boştur', () => {
     const wrong = new Set<string>();
     for (const width of [262, 332, 842]) {
       const l = layoutFor(width);
@@ -187,9 +189,17 @@ describe('emme hattının çizimi', () => {
         if (Math.abs(drawn.ghost![0]![0] - start) > 0.5) wrong.add(`${where}: kaynamanın yeri`);
         if (drawn.bubbles.length === 0 || drawn.bubbles.some((b) => b.x < start - 1 || b.x > l.x.inlet + 1)) wrong.add(`${where}: kabarcıkların yeri`);
         if (drawn.stars.length > 0) wrong.add(`${where}: çökme işareti`);
+        // Borudaki su deponun kenarında başlar, kaynadığı yerde biter; su pompaya geliyorsa borunun sonuna varır.
+        const full = draw(l, 20, Math.min(z, 6)).shapes;
+        const bore = l.compact ? 9 : 13;
+        const lines = (list: readonly DrawnShape[], color: string, thickness: number) => strokes(list, color, thickness).map((s) => s.points);
+        const [pipe, water, filled] = [lines(shapes, THEME.muted, bore + 3), lines(shapes, WATER, bore), lines(full, WATER, bore)];
+        const spans = ([line, ...others]: typeof water, end: number) => line !== undefined && others.length === 0 && Math.abs(line[0]![0] - l.x.tank) < 1.5 && Math.abs(line.at(-1)![0] - end) < 1;
+        if (!spans(water, start) || Math.abs(water[0]!.at(-1)![1] - yAt(pipe, start)!) > 1) wrong.add(`${where}: borudaki su`);
+        if (!spans(filled, pipe[0]!.at(-1)![0])) wrong.add(`${where}: dolu boru`);
         // Pompanın gövdesi su rengiyle yalnızca su gelince boyanır.
-        const wet = (list: readonly DrawnShape[]) => list.filter((s) => s.kind === 'fill' && s.color === 'rgb(106 168 255 / 0.5)').length;
-        if (wet(shapes) !== 0 || wet(draw(l, 20, z > 6 ? 6 : z).shapes) !== 1) wrong.add(`${where}: pompadaki su`);
+        const wet = (list: readonly DrawnShape[]) => list.filter((s) => s.kind === 'fill' && s.color === WATER).length;
+        if (wet(shapes) !== 0 || wet(full) !== 1) wrong.add(`${where}: pompadaki su`);
       }
     }
     expect([...wrong]).toEqual([]);
