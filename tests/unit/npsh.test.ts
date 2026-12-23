@@ -3,6 +3,8 @@ import steam from '@/data/steam-table.json' with { type: 'json' };
 import { G, P_ATM } from '@/lib/physics/constants';
 import { FLUIDS } from '@/lib/physics/fluids';
 import { solveSuction, vaporPressure } from '@/lib/physics/npsh';
+import { NPSH_RANGES, PUMP, npshSim, npshText, parseNpshParams, pumpPlace, regionOf } from '@/lib/sim/npsh.sim';
+import type { SimParams } from '@/lib/sim/types';
 
 const TEMPS = Array.from({ length: 86 }, (_, i) => 10 + i);
 const HEIGHTS = Array.from({ length: 25 }, (_, i) => -4 + i / 2);
@@ -108,5 +110,46 @@ describe('emme hattı', () => {
   it('anlamsız girdi hata verir', () => {
     for (const bad of [{ loss: -1 }, { required: -1 }, { density: 0 }, { atmosphere: 0 }]) expect(() => solve(20, 4, bad)).toThrow(RangeError);
     expect(() => solve(20, Infinity)).toThrow(RangeError);
+  });
+});
+
+describe('NPSH simülasyonu', () => {
+  it('açılış, gösteri sonu ve sabitler', () => {
+    expect(PUMP).toEqual({ loss: 1, required: 3 });
+    expect(npshSim.defaults()).toEqual({ t: 20, z: 4 });
+    const text = (params: SimParams, ...ids: string[]) => ids.map((id) => npshText(npshSim.solve(params), id).replace(/\s/g, ' '));
+    const ids = ['pv', 'limit', 'npsha', 'npshr', 'margin', 'highest', 'inlet', 'vaporHead'];
+    expect(text({}, ...ids)).toEqual(['2,3 kPa', '10,09 m', '5,09 m', '3,00 m', '2,09 m', '6,09 m', '52,3 kPa', '0,24 m']);
+    // 90 °C: su pompaya varmadan kaynar; eldeki NPSH ve pay yazılmaz.
+    expect(text({ t: 90 }, ...ids)).toEqual(['70,2 kPa', '3,17 m', '—', '3,00 m', '—', '−0,83 m', '52,3 kPa', '7,15 m']);
+    expect(['sound', 'cavitating', 'starved'].map((id) => npshSim.solve({ t: 90 })[id])).toEqual([false, false, true]);
+    expect([regionOf(npshSim.solve({})), regionOf(npshSim.solve({ z: 8 })), regionOf(npshSim.solve({ t: 90 }))]).toEqual(['sound', 'cavitating', 'starved']);
+  });
+
+  it('tablodaki çıkarma her durumda ekranda tutar: fark − z − kayıp = eldeki NPSH, eldeki − gerekli = pay', () => {
+    const wrong: string[] = [];
+    const number = (text: string) => Math.round(Number(text.split('\u202f')[0]!.replace('−', '-').replace(',', '.')) * 100);
+    for (const t of TEMPS) for (const z of HEIGHTS) {
+      const q = npshSim.solve({ t, z });
+      if (q.starved) continue;
+      const [limit, height, loss, available, required, margin] = ['limit', 'z', 'loss', 'npsha', 'npshr', 'margin'].map((id) => number(npshText(q, id))) as [number, number, number, number, number, number];
+      if (limit - height - loss !== available || available - required !== margin) wrong.push(`${t} ${z}: ${[limit, height, loss, available, required, margin].join(' ')}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('normalize aralığa ve adıma oturtur, bozuk değeri önceki değerle onarır; solve kırpmaz', () => {
+    expect(NPSH_RANGES).toEqual({ t: { min: 10, max: 95, step: 1 }, z: { min: -4, max: 8, step: 0.5 } });
+    expect(npshSim.normalize({ t: 200, z: -9 })).toEqual({ t: 95, z: -4 });
+    expect(npshSim.normalize({ t: 41.4, z: 2.3 })).toEqual({ t: 41, z: 2.5 });
+    expect(npshSim.normalize({ t: 'x', z: 1 }, { t: 60, z: 4 })).toEqual({ t: 60, z: 1 });
+    expect(Object.is(npshSim.normalize({ z: 0 }).z, 0)).toBe(true);
+    expect(parseNpshParams({ z: 12.25 })).toEqual({ t: 20, z: 12.25 });
+    for (const bad of [{ t: 'x' }, { z: Number.NaN }] as SimParams[]) expect(() => npshSim.solve(bad)).toThrow(TypeError);
+  });
+
+  it('eksi yükseklik sözle okunur', () => {
+    const plain = (z: number) => pumpPlace(z).replace(/\s/g, ' ');
+    expect([4, 0, -2.5].map(plain)).toEqual(['su yüzeyinin 4,0 m üstünde', 'su yüzeyi düzeyinde', 'su yüzeyinin 2,5 m altında']);
   });
 });
