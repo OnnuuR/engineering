@@ -143,8 +143,8 @@ applications:
     verdict: partial
     description: >-
       Gerçek duruşun ilk parçasında fren yoktur. Sürücü 1 s sonra frene basarsa araba o arada 50 km/h ile 13,9 m,
-      70 km/h ile 19,4 m gider. Bu yol süratle, fren yolu ise süratin karesiyle uzar; ilke yalnızca ikincisini
-      açıklar.
+      70 km/h ile 19,4 m gider. Bu yol süratle, frene bastıktan sonraki durma yolu ise süratin karesiyle uzar;
+      ilke yalnızca ikincisini açıklar.
   - id: yagmur
     title: Islak yolda fren
     verdict: genuine
@@ -207,7 +207,7 @@ worked:
         hint: "Son sürati sıfır yaz: d = v₁²/(2μg), v₁ m/s olmalı."
 
 # HAKEM: "sürat" (speed, büyüklük) ile "hız" (velocity, vektör) ayrımı ders içinde tek biçimde kullanılmalı; Coriolis İvmesi sayfası büyüklük için de "hız" yazar.
-# HAKEM: "durma yolu" (öbür adları "fren mesafesi", "duruş mesafesi") ve "kaçış rampası" bir Türkçe dinamik kitabı ya da trafik kaynağıyla doğrulanmalı.
+# HAKEM: "durma yolu" (frene bastıktan sonraki yol; öbür adı "fren mesafesi", trafik dilindeki "duruş mesafesi" tepki süresinde gidilen yolu da içerir) ve "kaçış rampası" bir Türkçe dinamik kitabı ya da trafik kaynağıyla doğrulanmalı.
 # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Hibbeler, Dynamics, noktasal cismin kinetiği: iş ve enerji bölümü; Beer ve Johnston, Dynamics, enerji yöntemleri bölümü.
 sources:
   - title: "Dersin genel dinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"

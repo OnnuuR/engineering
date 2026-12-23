@@ -27,7 +27,7 @@ quiz:
     options:
       - { id: a, label: "8 m/s" }
       - { id: b, label: "6 m/s" }
-      - { id: c, label: "5 m/s" }
+      - { id: c, label: "9 m/s" }
     correct: b
     misconception: brake-removes-equal-speed
     explanation: "Şerit iki geçişte de aynı işi yapar, yani süratin karesinden aynı miktarı alır: 17² − 15² = 64. 10² − 64 = 36, çıkış sürati 6 m/s."

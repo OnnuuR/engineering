@@ -285,8 +285,8 @@ describe('İş-Enerji İlkesi', () => {
     const taken = 17 ** 2 - 15 ** 2;
     const out = Math.sqrt(10 ** 2 - taken);
     expect(strip.ask).toBe('Buzda kayan disk pürüzlü bir şeride 17 m/s ile girip 15 m/s ile çıkıyor. Aynı şeride 10 m/s ile girerse kaç m/s ile çıkar?');
-    // Süratten aynı miktarın gittiğini sanan 8, aynı oranın kaldığını sanan yaklaşık 9 der; 8 seçeneklerdedir.
-    expect(strip.labels).toEqual([`${10 - (17 - 15)} m/s`, `${out} m/s`, '5 m/s']);
+    // Süratten aynı miktarın gittiğini sanan 8, aynı oranın kaldığını sanan yaklaşık 9 der.
+    expect(strip.labels).toEqual([`${10 - (17 - 15)} m/s`, `${out} m/s`, `${Math.round((10 * 15) / 17)} m/s`]);
     expect(strip.right).toBe(`${out} m/s`);
     expect(strip.why).toContain(`17² − 15² = ${taken}. 10² − ${taken} = ${10 ** 2 - taken}, çıkış sürati ${out} m/s.`);
 
@@ -343,7 +343,7 @@ describe('İş-Enerji İlkesi', () => {
 
   it('gerçek dünya ve yanılgı kartlarının sayıları elle hesapla tutar', () => {
     const card = (id: string) => squash(concept.data.applications.find((entry) => entry.id === id)!.description);
-    expect(card('tepki')).toContain(`Sürücü 1 s sonra frene basarsa araba o arada 50 km/h ile ${comma(50 / 3.6, 1)} m, 70 km/h ile ${comma(70 / 3.6, 1)} m gider.`);
+    expect(card('tepki')).toContain(`Sürücü 1 s sonra frene basarsa araba o arada 50 km/h ile ${comma(50 / 3.6, 1)} m, 70 km/h ile ${comma(70 / 3.6, 1)} m gider. Bu yol süratle, frene bastıktan sonraki durma yolu ise süratin karesiyle uzar`);
     expect(stopOf(70, 0.4) / stopOf(70, 0.8)).toBeCloseTo(2, 12);
     expect(card('yagmur')).toContain('Sürtünme katsayısı yarıya inince iki arabanın da durma yolu iki katına çıkar.');
     expect(card('yagmur')).toContain(`50 ile gelenin durduğu yerden ${Math.round(speedAt(70, 0.4, stopOf(50, 0.4)))} km/h ile geçer`);
