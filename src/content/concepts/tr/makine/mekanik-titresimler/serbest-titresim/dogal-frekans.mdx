@@ -46,14 +46,15 @@ sim:
   demo: { param: a, to: 60, durationMs: 3000 }
   presets:
     # Hiçbiri genliğe dokunmaz ve görev tamamlamaz: ilkinde kütle 2 kg'ın altında, öbürlerinde frekans 2 Hz'in
-    # altındadır; statik çökmeleri 140-160 mm aralığının dışındadır.
+    # altındadır; statik çökmeleri 140-160 mm aralığının dışındadır. Ad ve açıklama durumu söyler, değişimi değil:
+    # düğmeye her durumdan basılır, frekans kimi durumdan artar, kimi durumdan azalır.
     - id: hafif
       label: Hafif, sert
       description: "1 kg ve 400 N/m: doğal frekans 3,18 Hz, statik çökme 24,5 mm."
       values: { m: 1, k: 400 }
-    - id: dort-kat
-      label: Kütle dört katı
-      description: "Yay yine 400 N/m, kütle 4 kg: doğal frekans yarıya, 1,59 Hz'e iner."
+    - id: agir-sert
+      label: Ağır, sert
+      description: "4 kg ve 400 N/m: doğal frekans 1,59 Hz, statik çökme 98,1 mm."
       values: { m: 4, k: 400 }
     - id: yumusak
       label: Ağır, yumuşak

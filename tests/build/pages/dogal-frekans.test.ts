@@ -183,17 +183,20 @@ describe('Tek Serbestlik Dereceli Sistem ve Doğal Frekans', () => {
     for (const a of grid('a')) for (const preset of config.presets) for (const challenge of config.challenges) expect(holds(sim.normalize(preset.values, { a, m: 2, k: 200 }), challenge), preset.id).toBe(false);
   });
 
-  it('hazır ayarlar: durumu ve açıklaması modelden, genliğe dokunmaz', () => {
+  it('hazır ayarlar: adı, durumu ve açıklaması modelden, genliğe dokunmaz', () => {
     expect(config.presets.map(({ id, values }) => [id, values])).toEqual([
-      ['hafif', { m: 1, k: 400 }], ['dort-kat', { m: 4, k: 400 }], ['yumusak', { m: 4, k: 200 }],
+      ['hafif', { m: 1, k: 400 }], ['agir-sert', { m: 4, k: 400 }], ['yumusak', { m: 4, k: 200 }],
     ]);
-    const [light, heavy, soft] = config.presets.map((preset) => ({ text: squash(preset.description!), at: preset.values as { m: number; k: number } })) as [Preset, Preset, Preset];
-    type Preset = { text: string; at: { m: number; k: number } };
-    for (const { text, at } of [light, soft]) expect(text).toBe(`${at.m} kg ve ${at.k} N/m: doğal frekans ${comma(F(at), 2)} Hz, statik çökme ${row({ a: 20, ...at }, 'sag')[0]}.`);
-    expect(heavy.text).toBe(`Yay yine ${heavy.at.k} N/m, kütle ${heavy.at.m} kg: doğal frekans yarıya, ${comma(F(heavy.at), 2)} Hz'e iner.`);
-    // "Dört katı" ve "yarıya" ilk hazır ayara göredir.
-    expect([heavy.at.k, heavy.at.m / light.at.m]).toEqual([light.at.k, 4]);
-    expect(F(heavy.at) / F(light.at)).toBeCloseTo(0.5, 12);
+    // Düğmeye her durumdan basılır: adı ve açıklaması varılan durumu söyler, "dört katı" gibi bir değişimi değil.
+    for (const { label, description, values } of config.presets) {
+      const at = values as { m: number; k: number };
+      expect(label).toBe(`${at.m === 1 ? 'Hafif' : 'Ağır'}, ${at.k === 400 ? 'sert' : 'yumuşak'}`);
+      expect(squash(description!)).toBe(`${at.m} kg ve ${at.k} N/m: doğal frekans ${comma(F(at), 2)} Hz, statik çökme ${row({ a: 20, ...at }, 'sag')[0]}.`);
+    }
+    // İlk ikisinin arasında yalnızca kütle değişir: dört kat kütle, yarı frekans.
+    const [light, heavy] = config.presets.map((preset) => preset.values) as [{ m: number; k: number }, { m: number; k: number }];
+    expect([heavy.k, heavy.m / light.m]).toEqual([light.k, 4]);
+    expect(F(heavy) / F(light)).toBeCloseTo(0.5, 12);
     expect(sim.normalize(config.presets[0]!.values, { a: 37, m: 3, k: 300 })).toEqual({ a: 37, m: 1, k: 400 });
   });
 
