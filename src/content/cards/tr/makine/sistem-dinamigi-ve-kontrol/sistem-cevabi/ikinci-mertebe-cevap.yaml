@@ -7,7 +7,7 @@ sticky:
     text: "ωₙ = 2 rad/s iken oturma süresi ζ = 0,2'de 9,8 s, 0,7'de 3,0 s, 1,5'te 5,3 s'dir."
   - id: s3
     kind: mechanism
-    text: "Az sönüm salındırır, çok sönüm süründürür: ikisi de oturmayı geciktirir."
+    text: "ωₙ sabitken az sönüm salındırır, çok sönüm süründürür: ikisi de oturmayı geciktirir."
 flashcards:
   - id: f1
     front: Sönüm oranı 0,3, 0,5 ve 0,7 iken aşım yaklaşık yüzde kaçtır?
