@@ -21,10 +21,10 @@ export interface Bend {
 /** Akmanın başladığı birim uzama, σ_akma/E: akan lif de yük kalkınca yaklaşık bu kadar geri döner. */
 export const elasticShare = (sheet: SheetId): number => MATERIALS[sheet].yield / (1000 * MATERIALS[sheet].e);
 
-/** x = (σ_akma/E)·(R_k/t). Akmayan orta tabaka kalınlığın 2x'idir. */
+/** x = (σ_akma/E)·(Rₖ/t). Akmayan orta tabaka kalınlığın 2x'idir. */
 export const bendNumber = (share: number, radius: number, thickness = THICKNESS): number => (share * radius) / thickness;
 
-/** Yük kalkınca geriye kalan bölüm, θ_s/θ_k = R_k/R_s. x = 0,5 ve üstünde hiçbir lif akmaz: sac düze döner. */
+/** Yük kalkınca geriye kalan bölüm, θₛ/θₖ = Rₖ/Rₛ. x = 0,5 ve üstünde hiçbir lif akmaz: sac düze döner. */
 export const keptShare = (x: number): number => (x >= 0.5 ? 0 : 1 - 3 * x + 4 * x ** 3);
 
 /**

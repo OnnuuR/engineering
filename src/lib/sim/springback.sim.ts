@@ -16,9 +16,9 @@ const RANGES: Readonly<Record<keyof SpringbackParams, NumberRange>> = {
 export interface SpringbackParams {
   /** Yükün bırakılan payı [%] */
   release: number;
-  /** Kalıbın bükme yarıçapı R_k [mm], sacın orta çizgisinde */
+  /** Kalıbın bükme yarıçapı Rₖ [mm], sacın orta çizgisinde */
   radius: number;
-  /** Kalıbın bükme açısı θ_k [°], düz durumdan */
+  /** Kalıbın bükme açısı θₖ [°], düz durumdan */
   die: number;
 }
 const DEFAULTS: SpringbackParams = { release: 0, radius: 30, die: 90 };
@@ -32,9 +32,9 @@ const SHEET_QUANTITIES = {
   Share: { label: 'elastik pay', symbol: 'σ_akma/E', unit: '%', digits: 2 },
   Radius: { label: 'bükme yarıçapı', symbol: 'R', unit: 'mm', digits: 1 },
   Angle: { label: 'bükme açısı', symbol: 'θ', unit: '°', digits: 1 },
-  Back: { label: 'geri yaylanma', symbol: 'θ_k − θ', unit: '°', digits: 1 },
+  Back: { label: 'geri yaylanma', symbol: 'θₖ − θ', unit: '°', digits: 1 },
   /** Yükün tamamı kalkınca 90° bükülü kalan sacın kalıbı */
-  Die: { label: '90° için kalıbın açısı', symbol: 'θ_k', unit: '°', digits: 1 },
+  Die: { label: '90° için kalıbın açısı', symbol: 'θₖ', unit: '°', digits: 1 },
 } as const;
 export type SheetQuantity = keyof typeof SHEET_QUANTITIES;
 export const sheetQuantity = (sheet: SheetId, quantity: SheetQuantity): string => `${sheet}${quantity}`;
@@ -84,16 +84,16 @@ export const springbackSim: SimDefinition = {
       id: 'radius',
       kind: 'number',
       label: 'Kalıbın bükme yarıçapı',
-      symbol: 'R_k',
+      symbol: 'Rₖ',
       unit: 'mm',
       digits: 0,
-      hint: tieUnits(`Sacın kalınlığı t = ${THICKNESS} mm, sabittir.`),
+      hint: tieUnits(`Sacın orta çizgisinde ölçülür. Sacın kalınlığı t = ${THICKNESS} mm, sabittir.`),
     },
-    { id: 'die', kind: 'number', label: 'Kalıbın bükme açısı', symbol: 'θ_k', unit: '°', digits: 0 },
+    { id: 'die', kind: 'number', label: 'Kalıbın bükme açısı', symbol: 'θₖ', unit: '°', digits: 0 },
   ],
   quantities: {
-    radius: { kind: 'number', label: 'Kalıbın bükme yarıçapı', symbol: 'R_k', unit: 'mm', digits: 0 },
-    die: { kind: 'number', label: 'Kalıbın bükme açısı', symbol: 'θ_k', unit: '°', digits: 0 },
+    radius: { kind: 'number', label: 'Kalıbın bükme yarıçapı', symbol: 'Rₖ', unit: 'mm', digits: 0 },
+    die: { kind: 'number', label: 'Kalıbın bükme açısı', symbol: 'θₖ', unit: '°', digits: 0 },
     thickness: { kind: 'number', label: 'Sacın kalınlığı', symbol: 't', unit: 'mm', digits: 0 },
     ...eachSheet((sheet, quantity): QuantityMeta => {
       const meta = SHEET_QUANTITIES[quantity];

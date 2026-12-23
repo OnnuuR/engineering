@@ -63,7 +63,7 @@ describe('geri yaylanma: değişmezler', () => {
     expect(summedKept(400, 200_000, (strain) => Math.min(200_000 * strain, 560))).toBeCloseTo(0, 6);
   });
 
-  it('geri dönen bölüm σ_akma/E ve R_k/t ile artar; 3x yaklaşımı aralıkta binde 9 içinde kalır', () => {
+  it('geri dönen bölüm σ_akma/E ve Rₖ/t ile artar; 3x yaklaşımı aralıkta binde 9 içinde kalır', () => {
     for (const sheet of SHEETS) {
       const back = RADII.map((radius) => 1 - keptOf(sheet, radius));
       expect(back, sheet).toEqual([...back].sort((a, b) => a - b));
@@ -154,6 +154,6 @@ describe('geri yaylanma simülasyonu', () => {
     for (const bad of unreadable) expect(() => springbackSim.solve(bad), JSON.stringify(bad)).toThrow(/geçersiz/);
     expect(() => springbackSim.range('thickness', {})).toThrow(/sayısal/);
     // Sabit tutulan kalınlık, öğrencinin gördüğü yerde yazar.
-    expect(springbackSim.params.find(({ id }) => id === 'radius')!.hint).toBe('Sacın kalınlığı t\u00a0=\u00a02\u202fmm, sabittir.');
+    expect(springbackSim.params.find(({ id }) => id === 'radius')!.hint).toBe('Sacın orta çizgisinde ölçülür. Sacın kalınlığı t\u00a0=\u00a02\u202fmm, sabittir.');
   });
 });
