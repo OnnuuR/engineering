@@ -136,7 +136,9 @@
     clip-path: polygon(40% 0, 60% 0, 60% 55%, 90% 55%, 50% 100%, 10% 55%, 40% 55%);
   }
 
+  /* Ortak genişlikte (0,8em) tarayıcı kesikleri birleştirir; düz kırmızı çizgi ise çizimde sıcak suyun şerididir. */
   .swatch--line {
+    width: 1.5em;
     height: 0;
     border-top: 2px dashed var(--bad);
     border-radius: 0;

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CELL_HEAT, computeLayout } from '@/components/sims/exchanger/geometry';
 import { collisions, layoutFor, placeLabels } from '@/components/sims/exchanger/labels';
@@ -252,6 +253,27 @@ describe('ısı değiştirici görünümü: çizim modelin söylediğini söyler
         expect(above, where).toBe(coldOut > hotOut);
         if (side === 'parallel') expect(above, where).toBe(false);
       }
+  });
+
+  it('lejantın beş anahtarı çizimin renginde ve biçimindedir: düz kırmızı sıcak suyun şeridi, kesik kırmızı onun çıkış sıcaklığıdır', () => {
+    // Anahtarların rengi görünümün stilindedir; tuval aynı değişkenleri `readTheme` ile okur.
+    const source = readFileSync(new URL('../../src/components/sims/exchanger/ExchangerView.svelte', import.meta.url), 'utf8');
+    const rule = (name: string) => new RegExp(`\\.swatch--${name} \\{\\s*([^}]+?)\\s*\\}`).exec(source)?.[1]!.replace(/\s+/g, ' ');
+    expect(LEGEND.map(({ swatch }) => [swatch, rule(swatch)])).toEqual([
+      ['hot', 'background: var(--bad);'],
+      ['cold', 'background: var(--c-static);'],
+      ['heat', 'background: var(--c-dynamic);'],
+      ['arrow', 'border-radius: 0; background: var(--c-dynamic); clip-path: polygon(40% 0, 60% 0, 60% 55%, 90% 55%, 50% 100%, 10% 55%, 40% 55%);'],
+      // Genişlik kesikler içindir: ortak 0,8em'de tarayıcı onları birleştirir ve anahtar sıcak suyun şeridine benzer.
+      ['line', 'width: 1.5em; height: 0; border-top: 2px dashed var(--bad); border-radius: 0; vertical-align: 0.25em;'],
+    ]);
+    for (const side of SIDES) {
+      const { strips, dashes, heat } = draw(DEMO).panels[side];
+      expect([strips.hot!.dash, strips.cold!.dash]).toEqual([[], []]);
+      expect(dashes.map(({ color }) => color)).toEqual([withAlpha(THEME.bad, 0.85)]);
+      // Turuncu bölge şeritlerin arasındadır: bir kenarı sıcak, öbürü soğuk şerittir.
+      expect(heat.map(({ points }) => points)).toEqual([[...strips.hot!.points, ...[...strips.cold!.points].reverse()]]);
+    }
   });
 
   it('dört ucun sıcaklığı kendi ucunda, akımının renginde yazar; huni kapanınca iki çıkış üst üste binmez, sıcak üstte kalır', () => {
