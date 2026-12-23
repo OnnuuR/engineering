@@ -25,15 +25,15 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Köprüyü kestin, alt başlığı arıyorsun; tepkiler belli. Sol parçanın içinde, kuvvetini bilmediğin 14 çubuk daha var.
-      Ne yaparsın?
+      Köprüyü kestin, alt başlığı arıyorsun; tepkiler belli. Sol parçanın içinde, kuvvetini bilmediğin 14 çubuk var.
+      En kısa yol hangisi?
     options:
       - { id: a, label: "Önce o 14 çubuğu sırayla çözerim" }
       - { id: b, label: "Onları boş verir, momenti yazarım" }
       - { id: c, label: "Kesimi mesnede doğru kaydırırım" }
     correct: b
     misconception: all-joints-first
-    explanation: "Onlar parçanın içinde kalır: iki ucundaki düğümlere uyguladıkları kuvvetler birbirini götürür. Kesimi kaydırırsan aradığın çubuğu artık kesmezsin."
+    explanation: "Onlar parçanın içinde kalır: iki ucundaki düğümlere uyguladıkları kuvvetler birbirini götürür. Onları çözmek de sonuca varır, ama gerekmez. Kesimi kaydırırsan aradığın çubuğu kesmezsin."
   - id: q2
     type: choice
     prompt: >-

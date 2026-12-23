@@ -285,10 +285,10 @@ describe('Kafes Sistemler: Kesim Yöntemi', () => {
     });
     const [q1, q2, q3] = quiz as [(typeof quiz)[0], (typeof quiz)[0], (typeof quiz)[0]];
     // q1: parçanın iç çubukları raptiyeye göre momente girmez (cümle tablosundaki `balanced` ve `pinned`).
-    expect(q1.ask).toBe('Köprüyü kestin, alt başlığı arıyorsun; tepkiler belli. Sol parçanın içinde, kuvvetini bilmediğin 14 çubuk daha var. Ne yaparsın?');
+    expect(q1.ask).toBe('Köprüyü kestin, alt başlığı arıyorsun; tepkiler belli. Sol parçanın içinde, kuvvetini bilmediğin 14 çubuk var. En kısa yol hangisi?');
     expect(q1.labels).toEqual(['Önce o 14 çubuğu sırayla çözerim', 'Onları boş verir, momenti yazarım', 'Kesimi mesnede doğru kaydırırım']);
     expect(q1.right).toBe('Onları boş verir, momenti yazarım');
-    expect(q1.why).toBe('Onlar parçanın içinde kalır: iki ucundaki düğümlere uyguladıkları kuvvetler birbirini götürür. Kesimi kaydırırsan aradığın çubuğu artık kesmezsin.');
+    expect(q1.why).toBe('Onlar parçanın içinde kalır: iki ucundaki düğümlere uyguladıkları kuvvetler birbirini götürür. Onları çözmek de sonuca varır, ama gerekmez. Kesimi kaydırırsan aradığın çubuğu kesmezsin.');
     // q2: eksi sonuç, aynı büyüklükte basma.
     const [, result] = /aradığın çubuk (−\d+) kN çıktı/u.exec(q2.ask)!;
     const n = Number(result!.replace('−', '-'));
