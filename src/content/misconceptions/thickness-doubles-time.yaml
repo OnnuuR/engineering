@@ -1,0 +1,9 @@
+title: Kalınlık iki katına çıkarsa süre de iki katına çıkar
+claim: >-
+  Kalın parça geç katılaşır; kalınlığı iki katına çıkarırsam katılaşma süresi de iki katına çıkar.
+whyWrong: >-
+  Süre kalınlıkla değil, katılaşma modülünün karesiyle artar. Çok geniş bir levhada kalınlık iki katına çıkınca modül de
+  iki katına, süre dört katına çıkar.
+correct: >-
+  Önce modülü hesapla. Simülasyondaki 20 cm'lik levhanın kenarları da soğur: 2 cm'den 4 cm'ye çıkınca modülü 1,7, süresi
+  2,9 katına çıkar.

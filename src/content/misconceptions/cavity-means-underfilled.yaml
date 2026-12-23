@@ -1,0 +1,8 @@
+title: Boşluk, kalıba az metal dökülünce olur
+claim: >-
+  Dökümün içinde boşluk varsa kalıp tam dolmamıştır; biraz daha metal dökülseydi olmazdı.
+whyWrong: >-
+  Kalıp ağzına kadar dolsa da metal katılaşırken küçülür. Eksilen hacim dolu kalıpta da ortaya çıkar; yerini, sıvının
+  en son kaldığı yer belirler.
+correct: >-
+  "Ne kadar döktük?" diye değil, "son sıvı nerede kaldı?" diye sor. Besleyici, o yeri parçanın dışına taşır.

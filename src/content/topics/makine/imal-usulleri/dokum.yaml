@@ -1,0 +1,11 @@
+canonical_id: me.manufacturing.casting
+course: makine/imal-usulleri
+title: Döküm
+title_en: Casting
+summary: Sıvı metalin kalıpta katılaşması; katılaşma süresi, çekme boşluğu ve besleyici.
+order: 1
+concepts:
+  - canonical_id: me.manufacturing.casting.chvorinov-rule
+    title: "Katılaşma: Chvorinov Kuralı ve Besleyici"
+    title_en: "Solidification: Chvorinov's Rule and Risers"
+    tier: A

@@ -1,0 +1,236 @@
+---
+canonical_id: me.manufacturing.casting.chvorinov-rule
+short_id: Dk4cHv8r
+title: "Katılaşma: Chvorinov Kuralı ve Besleyici"
+seo_title: "Chvorinov Kuralı Nedir? Katılaşma Süresi ve Besleyici Hesabı"
+description: >-
+  Dökümde çekme boşluğu neden olur, nerede açılır? Katılaşma modülü, Chvorinov kuralı ve besleyici: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Kalıp ağzına kadar doluydu, bir damla metal sızmadı. Dökümü kesince içinden yine de bir boşluk çıktı. Nereden geldi,
+  yerini ne belirledi?
+topic: makine/imal-usulleri/dokum
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Aynı kum kalıba birbirinden ayrı iki çelik parça dökülüyor: 20 × 20 × 2 cm'lik levha ile çapı da boyu da 8 cm olan
+    silindir. Aynı anda, aynı sıcaklıkta doldular; levhaya yaklaşık iki kat çok metal gitti. Hangisi daha geç katılaşır?
+  options:
+    - id: levha
+      label: Levha
+      misconception: more-metal-freezes-later
+      feedback: >-
+        Levha 2,1 dk'da, silindir 5,3 dk'da katılaşır. Levhanın metali çok, ama ısısını üç kat geniş bir yüzeyden verir.
+    - id: silindir
+      label: Silindir
+      correct: true
+      feedback: >-
+        Silindir 5,3 dk'da, levha 2,1 dk'da katılaşır. Kabukları yaklaşık aynı hızla kalınlaşır; ince levhada üstten ve
+        alttan gelenler çabuk buluşur.
+    - id: ayni
+      label: İkisi aynı anda
+      feedback: >-
+        Metal, sıcaklık ve kalıp aynı, ama levha 2,1 dk'da, silindir 5,3 dk'da katılaşır. Belirleyen, hacmin soğuyan yüzeye
+        oranıdır.
+
+sim:
+  component: casting
+  defaults: { time: 0, d: 8, t: 2 }
+  primary: [time, d, t]
+  secondary: []
+  # Gösteri süreyi 5,5 dk'ya götürür: levha biter, son sıvı besleyicide söner ve boşluk orada açılır.
+  demo: { param: time, to: 5.5, durationMs: 4000 }
+  presets:
+    # Hiçbiri görev tamamlamaz. Son ikisinde besleyici aynıdır: yalnızca levha kalınlaşınca boşluk yer değiştirir.
+    - id: yok
+      label: Besleyici yok
+      description: "İnce levha 2,1 dk'da katılaşır. Eksilen 24 cm³'ü dolduracak sıvı yok: boşluk levhada."
+      values: { time: 3, d: 0, t: 2 }
+    - id: ince
+      label: İnce levha
+      description: "8 cm'lik besleyici 5,3 dk, levha 2,1 dk: son sıvı da boşluk da besleyicide."
+      values: { time: 5.5, d: 8, t: 2 }
+    - id: kalin
+      label: Kalın levha
+      description: "Aynı besleyici 5,3 dk, 4 cm'lik levha 6,1 dk: son sıvı da boşluk da levhada."
+      values: { time: 6.5, d: 8, t: 4 }
+  challenges:
+    - id: esit
+      goal: "Levha en az 4 cm olsun. Besleyiciyi ayarla: iki parça en çok 0,5 dk arayla katılaşsın."
+      short: "t ≥ 4 cm, fark ≤ 0,5 dk"
+      hint: "Süreyi katılaşma modülü belirler. Tabloda iki modülü birbirine yaklaştır, hacimlere bakma."
+      conditions:
+        - { quantity: t, op: gte, value: 4 }
+        - { quantity: gap, op: lte, value: 0.5 }
+      success: >-
+        Modüller yakın, süreler de. Oysa levhada iki katından çok metal var.
+      unlocks: mum
+    - id: kurtar
+      goal: "En az 4 cm'lik levhayı boşluktan kurtar: modül oranı en az 1,2 olsun, bütün metal katılaşsın."
+      short: "t ≥ 4 cm, oran ≥ 1,2, katı"
+      hint: "Önce besleyiciyi büyüt, tabloda oranı izle. Sonra süreyi, son sıvı sönene kadar ilerlet."
+      conditions:
+        - { quantity: t, op: gte, value: 4 }
+        - { quantity: sound, op: is, value: true }
+        - { quantity: done, op: is, value: true }
+      success: >-
+        Besleyicinin süresi levhanınkinin en az 1,44 katı: son sıvı da boşluk da onda kaldı.
+      unlocks: gomlek
+
+# HAKEM: "besleyici" (kimi kaynakta çıkıcı), "çekme boşluğu" (lunker) ve "katılaşma modülü" adları; çelikte yaklaşık %3
+# katılaşma küçülmesi, 1,2 katlık modül payı ve B'nin büyüklük mertebesi bir döküm kitabıyla doğrulanmalı.
+formulas:
+  - id: chvorinov
+    label: Chvorinov kuralı
+    latex: "\\begin{gathered} t_s = B\\,M^2 \\\\[4pt] M = \\frac{V}{A} \\end{gathered}"
+    note: "Aynı metal, aynı döküm sıcaklığı ve kalın duvarlı kum kalıp için. A soğuyan yüzey, B kalıp sabitidir."
+  - id: besleyici
+    label: Besleyici ölçütü
+    latex: "\\frac{M_{\\text{besleyici}}}{M_{\\text{parça}}} \\ge 1{,}2"
+    note: "Hesap yaklaşıktır; pay, besleyicinin sona kalmasını güvenceye alır."
+  - id: moduller
+    label: Levhanın ve besleyicinin modülü
+    latex: "\\begin{gathered} M_{\\text{levha}} = \\frac{a^2 t}{2a^2 + 4at} \\\\[4pt] M_{\\text{besleyici}} = \\frac{\\pi D^3/4}{3\\pi D^2/2} = \\frac{D}{6} \\end{gathered}"
+    depth: true
+    note: "a levhanın kenarı (20 cm), t kalınlığı; besleyicinin çapı da boyu da D'dir. Bütün yüzeyler soğur sayılır."
+  - id: pay
+    label: Katı payı
+    latex: "f = \\sqrt{\\frac{\\text{geçen süre}}{t_s}}"
+    depth: true
+    note: "f, katılaşan hacmin bütün hacme oranıdır. Kabuk başta hızlı, sonra yavaş kalınlaşır."
+
+assumptions:
+  - "Kalıp kalın duvarlı kumdur; ısının çıkışını metal ya da ara yüzey değil, kum sınırlar"
+  - "Metal kalıba bir anda, her yerde aynı sıcaklıkta dolar"
+  - "Parçanın bütün yüzeyleri aynı hızla soğur; besleyiciyi bağlayan boyun ve kapattığı alan hesaba girmez"
+  - "Besleyici, boyu çapına eşit bir silindirdir. Kalıp sabiti 3 dk/cm² temsilîdir; sürelerin oranını değiştirmez"
+  - "Yalnızca en son katılaşan yerdeki boşluk çizilir: yeri modelden gelir, biçimi temsilîdir. Önce katılaşan besleyicinin içinde kalan boşluk gösterilmez"
+
+derivation:
+  - title: Metalin vereceği ısı
+    latex: "Q = \\rho\\,L\\,V"
+    text: >-
+      ρ metalin yoğunluğu, L birim kütlesinin katılaşma ısısıdır. Dökülen metalin katılaşma sıcaklığını aşan ısısı burada
+      yok sayılır.
+  - title: Kum ısıyı gittikçe yavaş çeker
+    latex: "q = \\frac{C}{\\sqrt{\\text{geçen süre}}}"
+    text: >-
+      q birim yüzeyden geçen ısı akısıdır. Metale değen kum ısındıkça sıcaklık farkı daha kalın bir kum tabakasına yayılır, akı
+      azalır. C kumun ısıl özelliklerine ve sıcaklık farkına bağlıdır.
+  - title: Yüzeyden geçen toplam ısı
+    latex: "Q = 2\\,C\\,A\\,\\sqrt{t_s}"
+    text: "Akı, A yüzeyi ve katılaşma süresi boyunca toplanır. Süre dört katına çıkınca geçen ısı yalnızca iki katına çıkar."
+  - title: İkisini eşitle
+    latex: "\\sqrt{t_s} = \\frac{\\rho L}{2C}\\,\\frac{V}{A}"
+    text: "Kare alınınca Chvorinov kuralı kalır: B = (ρL/2C)². B'de parçanın biçimi yoktur, yalnızca metal, kum ve sıcaklıklar vardır."
+  - title: Aynı hacim, üç biçim
+    text: >-
+      1000 cm³ çelik, küre olarak 12,8 dk'da, küp olarak 8,3 dk'da, 2,5 cm kalınlığında levha olarak 3,0 dk'da katılaşır.
+      Hacim aynıdır, soğuyan yüzey değil.
+
+# HAKEM: metal kalıpta süre-modül ilişkisi, besleme uzaklığı, besleyicinin hacim ölçütü ve grafit genleşmesi bir döküm kitabıyla doğrulanmalı.
+breaks:
+  - condition: Kalıp metalse
+    why: >-
+      Isıyı kum değil, metal ile kalıp arasındaki ince ara yüzey sınırlar. Süre modülün karesiyle değil, kendisiyle orantılı
+      artmaya yaklaşır.
+  - condition: Parça uzun ve inceyse
+    why: >-
+      Besleyicinin sıvısı ince kesitte belli bir uzaklığa kadar yetişir; ötesinde küçük boşluklar kalır. Bu uzaklık modelde
+      yoktur.
+  - condition: Besleyicide yeterince metal yoksa
+    why: "Geç katılaşmak yetmez: besleyicinin sıvısı, eksilen hacmin tamamını karşılayabilmelidir. Model yalnızca sürelere bakar."
+  - condition: Metal grafitli dökme demirse
+    why: "Katılaşırken ayrılan grafit yer kaplar ve küçülmenin bir bölümünü karşılar. Çelik için yazılan %3 burada kullanılamaz."
+
+# HAKEM: mumun ortasındaki çukur, besleyici gömleği, metal soğutucu ve suyun yaklaşık %9 genleşmesi kaynakla doğrulanmalı.
+applications:
+  - id: mum
+    title: Kalıba dökülen mum
+    verdict: genuine
+    preset: yok
+    description: >-
+      Parafin de katılaşırken küçülür. Mum dıştan içe katılaşır, en son ortası katılaşır; fitilin çevresinde çukur ya da
+      boşluk açılır. Mum dökenler bu yüzden o çukura ikinci kez erimiş parafin koyar.
+  - id: gomlek
+    title: Besleyici gömleği
+    verdict: genuine
+    description: >-
+      Besleyicinin çevresine yalıtkan bir gömlek konunca ısı daha yavaş çıkar. Aynı süreyi daha küçük bir besleyici sağlar;
+      kesilip yeniden eritilen metal azalır.
+  - id: sogutucu
+    title: Kalın yere değen metal soğutucu
+    verdict: genuine
+    description: >-
+      Kalıbın içine, parçanın kalın yerine değen metal bir blok konur. Blok ısıyı kumdan hızlı çeker, orası sona kalmaz.
+      Son sıvının besleyicide kalmasını sağlamanın başka bir yoludur.
+  - id: buz
+    title: Buz küpündeki tümsek
+    verdict: partial
+    description: >-
+      Su istisnadır: donarken küçülmez, yaklaşık %9 genleşir. Bu yüzden son donan yerde boşluk değil, tümsek oluşur. Yeri
+      yine son katılaşan bölge belirler, ama çekme boşluğu yoktur.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - cavity-means-underfilled
+  - thickness-doubles-time
+  - more-metal-freezes-later
+
+worked:
+  title: "Çözümlü örnek: çelik küpe besleyici"
+  intro: >-
+    Kenarı 10 cm olan çelik küp kum kalıba dökülüyor; kalıp sabiti 3 dk/cm². Besleyici, boyu çapına eşit bir silindir
+    olacak. Çapı en az kaç cm olmalı?
+  steps:
+    - title: Küpün modülü
+      latex: "M_{\\text{küp}} = \\frac{k^3}{6k^2} = \\frac{k}{6}"
+      text: "k küpün kenarıdır: 10 cm / 6 = 1,67 cm."
+    - title: Besleyicinin modülü
+      text: "En az 1,2 katı: 1,2 × 1,67 cm = 2,00 cm."
+    - title: Besleyicinin çapı
+      latex: "M_{\\text{besleyici}} = \\frac{\\pi D^3/4}{3\\pi D^2/2} = \\frac{D}{6}"
+      text: "İki taban ve yan yüzey birlikte soğur. D = 6 × 2,00 cm = 12 cm."
+    - title: Süreler
+      latex: "t_s = B\\,M^2"
+      text: "Küp 8,3 dk'da, besleyici 12,0 dk'da katılaşır: süresi küpünkinin 1,2² = 1,44 katı."
+    - title: Bedeli
+      text: >-
+        Besleyicinin hacmi 1357 cm³, küpünki 1000 cm³. Kesilip yeniden eritilen metal, parçadan çoktur; toplu parçalarda
+        yalıtkan gömlek bu yüzden kullanılır.
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki 20 × 20 cm'lik levhanın kalınlığı 3 cm. Levhanın katılaşma modülünü ve ona yetecek en küçük
+      besleyicinin çapını bul.
+    given: { time: 0, d: 0, t: 3 }
+    fields:
+      - id: modul
+        label: Levhanın katılaşma modülü
+        unit: cm
+        quantity: plateModulus
+        hint: "Hacim 1200 cm³. Soğuyan yüzey alt, üst ve dört kenardır: 1040 cm²."
+      - id: cap
+        label: Besleyicinin çapı
+        unit: cm
+        quantity: needed
+        hint: "Bulduğun modülü 1,2 ile çarp; besleyicinin modülü çapının altıda biridir."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel döküm bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Kalıp ısıyı metalin yüzeyinden çeker: katı bir kabuk her yüzeyden içeri yürür (şu an dökümün üstünden <Canli id="time" /> geçti).
+
+Çoğu metal katılaşırken **küçülür**; çelikte bu, hacmin yaklaşık %3'üdür. Eksileni komşu sıvı doldurur. En son katılaşan yere akacak sıvı kalmaz: **çekme boşluğu** orada açılır. Kalıbın dolu olması bunu önlemez.
+
+Son sıvının yeri hesaplanabilir. Parçanın vereceği ısı hacmiyle (V), ısının çıkışı soğuyan yüzeyiyle (A) artar. İkisinin oranı **katılaşma modülüdür** (M; dişlideki modül değil). Kum ısındıkça ısıyı daha yavaş çeker, bu yüzden **katılaşma süresi** modülle değil, modülün karesiyle artar.
+
+**Besleyici**, parçaya kısa bir boyunla bağlı sıvı metal haznesidir. Parçadan sonra katılaşmalıdır: modülü parçanınkinin en az 1,2 katı seçilir. Boşluk o zaman besleyicide açılır, besleyici de kesilip atılır.

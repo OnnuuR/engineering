@@ -1,0 +1,8 @@
+title: Metali çok olan parça geç katılaşır
+claim: >-
+  Isı metalde durur; metali çok olan parçanın vereceği ısı da çoktur, o yüzden hep daha geç katılaşır.
+whyWrong: >-
+  Isı metalin yüzeyinden çıkar. Metal çoğalırken soğuyan yüzey ondan daha çok büyüdüyse ısı daha çabuk biter.
+correct: >-
+  Hacme değil, hacmin soğuyan yüzeye oranına bak: bu oran katılaşma modülüdür. Aynı hacimde çelik, biçimine göre
+  3 dakikada da 12 dakikada da katılaşabilir.

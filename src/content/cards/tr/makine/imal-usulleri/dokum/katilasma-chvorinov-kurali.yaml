@@ -1,0 +1,64 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Çekme boşluğunun nedeni az dökülen değil, katılaşırken küçülen metaldir; en son katılaşan yerde açılır."
+  - id: s2
+    kind: scaling
+    text: "Aynı metal ve kalıpta süre B·M²'dir: modül iki katına çıkarsa süre dört katına çıkar."
+  - id: s3
+    kind: limit
+    text: "Besleyicinin modülü parçanınkinin en az 1,2 katı olsun: son sıvı onda kalır."
+  - id: s4
+    kind: magnitude
+    text: "Çelik katılaşırken yaklaşık %3 küçülür: 20 × 20 × 2 cm'lik levhada 24 cm³."
+flashcards:
+  - id: f1
+    front: Çekme boşluğu neden olur, nerede açılır?
+    back: "Metal katılaşırken küçülür, eksileni komşu sıvı doldurur. En son katılaşan yere akacak sıvı kalmaz; boşluk orada açılır."
+  - id: f2
+    front: Chvorinov kuralı ne der?
+    back: "Katılaşma süresi B·M²'dir; M = V/A, yani hacim bölü soğuyan yüzey. B'yi metal ve kalıp belirler."
+  - id: f3
+    front: Besleyici ne işe yarar, ne kadar büyük olmalı?
+    back: "Parçaya sıvı metal verir ve ondan sonra katılaşır. Modülü parçanınkinin en az 1,2 katı seçilir; boşluk onda açılır, o da kesilip atılır."
+  - id: f4
+    front: "Küpün, boyu çapına eşit silindirin ve çok geniş levhanın katılaşma modülü nedir?"
+    back: "Küpte kenarın altıda biri, silindirde çapın altıda biri, çok geniş levhada kalınlığın yarısı."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Göbeği kalın, kolları ve çemberi ince bir tekerlek besleyicisiz dökülüyor; kalıp ağzına kadar dolu. Çekme boşluğunu
+      nerede ararsın?
+    options:
+      - { id: a, label: "Aramam: kalıp tam doldu" }
+      - { id: b, label: "Göbekte: son sıvı oradadır" }
+      - { id: c, label: "Kollarda: metal oraya zor varır" }
+    correct: b
+    misconception: cavity-means-underfilled
+    explanation: "Dolu kalıpta da metal küçülür. Modülü en büyük yer göbektir: kolları o besler, onu besleyen kalmaz."
+  - id: q2
+    type: choice
+    prompt: >-
+      Kum kalıba 4 cm çapında, 1 m boyunda çelik çubuk dökülüyor. Aynı çapta çubuk 2 m boyunda dökülse katılaşma süresi ne
+      olur?
+    options:
+      - { id: a, label: "İki katına çıkar" }
+      - { id: b, label: "Yarıya iner" }
+      - { id: c, label: "Çok az değişir" }
+    correct: c
+    misconception: more-metal-freezes-later
+    explanation: "Hacim de soğuyan yüzey de iki katına çıkar; oranları, yani modül neredeyse değişmez."
+  - id: q3
+    type: choice
+    prompt: >-
+      Kenarı 5 cm olan çelik küp yaklaşık 2 dk'da katılaşıyor. Aynı kalıpta kenarı 10 cm olan küpün süresi hangisine
+      yakındır?
+    options:
+      - { id: a, label: "8 dk" }
+      - { id: b, label: "4 dk" }
+      - { id: c, label: "16 dk" }
+    correct: a
+    misconception: thickness-doubles-time
+    explanation: "Hacim sekiz, yüzey dört katına çıkar: modül iki, süre dört katıdır. Süre ne kenarla ne hacimle orantılıdır."
+selfExplainPrompt: Besleyici küçük seçilirse boşluk neden parçada kalır? Kendi kelimelerinle yaz.
