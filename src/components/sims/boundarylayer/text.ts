@@ -53,7 +53,7 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   return [
     { id: 'at', label: 'Ayrılma noktası', symbol: 'x', sub: 'a', values: each((kind) => (separates(q, kind) ? about(kind, say(q, IDS[kind].at)) : 'yok')) },
     { id: 'climb', label: 'Oraya dek basınç artışı', symbol: '', sub: '', values: reading('climb') },
-    { id: 'loss', label: 'Dış hız oraya dek azaldı', symbol: '', sub: '', values: reading('loss') },
+    { id: 'loss', label: 'Dış hızın oraya dek azalan payı', symbol: '', sub: '', values: reading('loss') },
     { id: 'rise', label: 'Levhanın sonunda basınç artışı', symbol: '', sub: '', values: [say(q, 'rise')] },
     { id: 're', label: 'Levhanın sonunda', symbol: 'Re', sub: '', values: [say(q, 're')] },
   ];

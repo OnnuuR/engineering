@@ -114,6 +114,11 @@
 
 <style>
   /* Ortak kurallar `shared/sim-view.css` içindedir; burada yalnızca bu görünüme özgü olanlar. */
+  /* Tek değerli satır iki tabakanındır: ortada durur ki türbülanslı sütununun değeri sanılmasın. */
+  .readout td[colspan] {
+    text-align: center;
+  }
+
   .swatch--speed {
     background: var(--c-dynamic);
   }
