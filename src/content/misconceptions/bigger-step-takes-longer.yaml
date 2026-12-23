@@ -1,0 +1,8 @@
+title: Büyük sıçrama daha uzun sürer
+claim: >-
+  Kapatılacak sıcaklık farkı iki katıysa yolu almak da iki kat sürer.
+whyWrong: >-
+  Yalnızca yolun uzunluğuna bakar. Isı, sıcaklık farkıyla orantılı bir hızla aktığı için büyük fark daha hızlı bir
+  başlangıç da demektir.
+correct: >-
+  Süreyi bulmak için yola ve hıza birlikte bak. Birini hesaba katıp öbürünü unutmak yanıltır.

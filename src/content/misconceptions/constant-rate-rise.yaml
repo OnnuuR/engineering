@@ -1,0 +1,8 @@
+title: Sıcaklık sabit hızla yükselir
+claim: >-
+  Termometre ilk 5 saniyede 30 °C ısındıysa sonraki 5 saniyede 30 °C daha ısınır.
+whyWrong: >-
+  Isıyı akıtan, termometre ile suyun sıcaklık farkıdır. Termometre ısındıkça bu fark küçülür, ısı akışı yavaşlar.
+correct: >-
+  Eşit sürelerde eşit sayıda derece değil, o anda kalan farkın eşit bir oranı kapanır. Eğri bu yüzden başta dik,
+  sona doğru yatıktır.

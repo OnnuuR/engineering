@@ -1,0 +1,19 @@
+canonical_id: me.control.response
+course: makine/sistem-dinamigi-ve-kontrol
+title: Sistem Cevabı
+title_en: System Response
+summary: Girişi birden değişen sistemin yeni değerine nasıl ve ne kadar sürede gittiği; zaman sabiti, aşım ve kutuplar.
+order: 0
+concepts:
+  - canonical_id: me.control.response.first-order-time-constant
+    title: Birinci Mertebe Cevap ve Zaman Sabiti
+    title_en: First-Order Response and Time Constant
+    tier: A
+  - canonical_id: me.control.response.second-order-step
+    title: İkinci Mertebe Cevap ve Aşım
+    title_en: Second-Order Step Response and Overshoot
+    tier: A
+  - canonical_id: me.control.response.poles-and-zeros
+    title: Kutuplar ve Sıfırlar
+    title_en: Poles and Zeros
+    tier: A

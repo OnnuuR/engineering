@@ -1,0 +1,8 @@
+title: τ, hedefe varma süresidir
+claim: >-
+  Zaman sabiti 10 s ise sistem 10 s sonra yeni değerine oturmuştur.
+whyWrong: >-
+  İlk andaki hız hiç azalmasaydı öyle olurdu. Oysa kalan fark küçüldükçe hız da düşer; τ anında yolun yalnızca
+  %63'ü alınmıştır.
+correct: >-
+  Bekleme süresi istenen yüzdeyle söylenir: %95 için 3τ, %99 için yaklaşık 5τ.

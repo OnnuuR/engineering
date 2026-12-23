@@ -1,0 +1,220 @@
+---
+canonical_id: me.control.response.first-order-time-constant
+short_id: Zs4tBm7c
+title: "Birinci Mertebe Cevap ve Zaman Sabiti"
+seo_title: "Zaman Sabiti (τ): Birinci Mertebe Cevap Nasıl Okunur?"
+description: >-
+  Zaman sabiti (τ) ne söyler, ne söylemez? Suya daldırılan termometreyle birinci mertebe cevap: %63 kuralı,
+  başlangıç teğeti, etkileşimli grafik ve quiz.
+hook: >-
+  Soğuk bir termometreyi suya daldırdın. Gösterge önce fırlıyor, sonra gittikçe ağırlaşıyor. Suyun derecesini
+  okumak için ne kadar beklemelisin?
+topic: makine/sistem-dinamigi-ve-kontrol/sistem-cevabi
+tier: A
+level: 1
+requires: []
+
+predict:
+  prompt: >-
+    20 °C'deki termometreyi 40 °C'lik suya daldırdın: yolun yarısına, yani 30 °C'ye, yaklaşık 3,5 s'de vardı. Aynı
+    termometreyi yine 20 °C'den, aynı biçimde karıştırılan 80 °C'lik suya daldırıyorsun. Isı, sıcaklık farkıyla
+    orantılı bir hızla akar. Yolun yarısına, 50 °C'ye ne kadar sürede varır?
+  options:
+    - id: uzun
+      label: "Yaklaşık 10,5 s'de"
+      misconception: bigger-step-takes-longer
+      feedback: >-
+        Yol üç kat uzun, ama başlangıç hızı da üç kat büyük: 4 °C/s değil, 12 °C/s. Biri öbürünü karşılar; yarı yola yine
+        yaklaşık 3,5 s'de varılır.
+    - id: ayni
+      label: "Yaklaşık 3,5 s'de"
+      correct: true
+      feedback: >-
+        Yol üç kat uzun, başlangıç hızı da üç kat büyük: 4 °C/s yerine 12 °C/s. Süreyi suyun sıcaklığı değil,
+        termometrenin kendisi ve karıştırma belirler.
+    - id: kisa
+      label: "3,5 s'den kısa sürede"
+      feedback: >-
+        Isı gerçekten üç kat hızlı akar, ama yol da üç kat uzundur. Biri öbürünü karşılar; yarı yola yine yaklaşık
+        3,5 s'de varılır.
+
+sim:
+  component: firstorder
+  defaults: { water: 40, tau: 5, time: 5 }
+  primary: [water, tau, time]
+  secondary: []
+  # Gösteri yalnızca suyu ısıtır: sarkıtlar uzar, eğri yükselir, τ bayrağı yerinde durur.
+  demo: { param: water, to: 80, durationMs: 4000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: ilk ikisinde yol %63, üçüncüsünde %95 ve süre 30 s.
+    - id: bir-tau
+      label: Bir τ sonra
+      description: "Su 80 °C, t = τ = 5 s: sıcaklık 57,9 °C, yolun %63'ü."
+      values: { water: 80, tau: 5, time: 5 }
+    - id: kucuk-basamak
+      label: Küçük basamak
+      description: "Su 40 °C, t = τ = 5 s: sıcaklık 32,6 °C, yine yolun %63'ü."
+      values: { water: 40, tau: 5, time: 5 }
+    - id: uc-tau
+      label: Kalın termometre
+      description: "Su 80 °C, τ = 10 s, t = 30 s: sıcaklık 77,0 °C, yolun %95'i."
+      values: { water: 80, tau: 10, time: 30 }
+  challenges:
+    - id: bekle
+      goal: "Zaman sabiti en az 10 s olan bir termometreyle yolun en az %98'ini al."
+      short: "τ ≥ 10 s ve yol ≥ %98"
+      hint: "Önce τ'yu büyüt. Sonra geçen süreyi 2τ, 3τ ve 4τ anlarına götürüp yüzdeye bak."
+      # Yüzde tam sayı yazılır: eşik "%98" yazılan en küçük değerdir.
+      conditions:
+        - { quantity: tau, op: gt, value: 9.5 }
+        - { quantity: progress, op: gte, value: 97.5 }
+      success: >-
+        Yolun %98'i yaklaşık 4τ sürer; tek bir τ yalnızca %63'e yeter.
+      unlocks: algilayici
+    - id: hizlandir
+      goal: "En geç 10 s'de yolun en az %95'ini al."
+      short: "t ≤ 10 s ve yol ≥ %95"
+      hint: "Önce suyu ısıtıp yüzdeye bak. Sonra zaman sabitini oynat."
+      conditions:
+        - { quantity: time, op: lt, value: 10.5 }
+        - { quantity: progress, op: gte, value: 94.5 }
+      success: >-
+        İşi küçük τ gördü. Suyu ısıtmak yüzdeyi değiştirmez: yol da hız da aynı oranda büyür.
+      unlocks: kondansator
+
+formulas:
+  - id: cevap
+    label: Birinci mertebe cevap
+    latex: "y = r\\left(1 - e^{-t/\\tau}\\right)"
+    note: "y sıcaklığın, r suyun başlangıçtan farkıdır; r basamağın boyudur. Giriş bir kez değişip sabit kaldığında geçerlidir."
+  - id: oturma
+    label: "Oturma süresi (%2 bandı)"
+    latex: "t_{\\%2} = \\tau\\,\\ln 50 \\approx 3{,}9\\,\\tau"
+    note: "Kalan fark basamağın %2'sine inince geçici cevap bitmiş, sistem oturmuş sayılır. \"1 °C kalana kadar\" gibi sabit bir pay ise basamağa bağlıdır: 20 °C'lik basamakta 3,00τ, 60 °C'likte 4,09τ sürer."
+    depth: true
+  - id: cubuk
+    label: Çubuk termometrenin zaman sabiti
+    latex: "\\tau = \\frac{\\rho\\,c\\,d}{4h}"
+    note: "ρ yoğunluk, c özgül ısı, d çap, h ısı taşınım katsayısıdır. Uzun ve içi tek sıcaklıkta olan çubuk içindir."
+    depth: true
+
+assumptions:
+  - "Termometrenin içi her an tek sıcaklıktadır: ince ya da iyi ileten bir cisim (Biot sayısı 0,1'den küçük)"
+  - "Isı taşınım katsayısı sabittir; su hep aynı biçimde karıştırılır"
+  - "Daldırma birden olur; termometre suya 20 °C'de girer"
+  - "Su boldur ve sıcaklığı değişmez; kaynamaz"
+
+derivation:
+  - title: Enerji dengesi
+    latex: "\\rho c V\\,\\frac{dT}{dt} = hA\\,(T_s - T)"
+    text: "Yüzeyden giren ısı termometreyi ısıtır. T termometrenin, Ts suyun sıcaklığıdır; V hacim, A suya değen yüzey, ρ yoğunluk, c özgül ısı, h ısı taşınım katsayısıdır."
+  - title: Zaman sabiti
+    latex: "\\tau = \\frac{\\rho c V}{hA} \\;\\Rightarrow\\; \\tau\\,\\frac{dy}{dt} = r - y"
+    text: "y = T − T₀ ve r = Ts − T₀ başlangıç sıcaklığından (T₀) farklardır. Uzun çubukta V/A = d/4 olur."
+  - title: Çözüm
+    latex: "\\int_0^{y}\\frac{dy'}{r - y'} = \\int_0^{t}\\frac{dt'}{\\tau} \\;\\Rightarrow\\; r - y = r\\,e^{-t/\\tau}"
+    latexNarrow: "\\begin{aligned} \\int_0^{y}\\frac{dy'}{r - y'} &= \\int_0^{t}\\frac{dt'}{\\tau} \\\\ r - y &= r\\,e^{-t/\\tau} \\end{aligned}"
+    text: "Kalan fark üstel azalır. t yerine t + τ yazmak onu e⁻¹ = 0,37 ile çarpar; başlangıç anı fark etmez."
+  - title: Başlangıç teğeti
+    latex: "\\left.\\frac{dy}{dt}\\right|_{t=0} = \\frac{r}{\\tau}"
+    text: "Teğetin yüksekliği rt/τ'dur; r'ye tam t = τ anında varır."
+
+breaks:
+  - condition: Kalın cisim
+    why: >-
+      İçi tek sıcaklıkta değilse ortası başta neredeyse hiç ısınmaz ve eğri S biçimini alır. Kalın bir et parçasının
+      ortası böyledir.
+  - condition: Isı geçişi sıcaklıkla değişirse
+    why: >-
+      Karıştırılmayan suda akımı sıcaklık farkı kurar: fark büyükken h da büyüktür. O zaman τ sabit kalmaz; büyük
+      basamakta yüzde biraz daha hızlı ilerler.
+  - condition: Arada ikinci bir kütle varsa
+    why: >-
+      Algılayıcı ile kılıfı arasında hava boşluğu kalmışsa ikisi ayrı ayrı ısınır: algılayıcı önce kılıfı bekler. Eğri
+      yatay başlar; sistem ikinci mertebedendir.
+  - condition: Su azsa
+    why: >-
+      Bir fincan su termometreyi ısıtırken kendisi soğur. Son değer suyun ilk sıcaklığının altında kalır.
+
+applications:
+  - id: algilayici
+    title: Kılıf içindeki algılayıcı
+    verdict: genuine
+    preset: uc-tau
+    see: me.control.feedback.pid-control
+    description: >-
+      Fırının sıcaklık algılayıcısı koruyucu bir kılıfa takılır. Kılıf ısıl kütleyi büyütür, τ uzar ve okuma gerçek
+      sıcaklığın gerisinde kalır. Kontrolcü de ısıtıcıyı bu gecikmiş okumaya bakarak ayarlar.
+  - id: kondansator
+    title: Dirençle dolan kondansatör
+    verdict: genuine
+    description: >-
+      Gerilim aynı eğriyle yükselir. Akımı, kaynakla kondansatör arasında kalan gerilim farkı sürer; fark kapandıkça akım
+      azalır. Zaman sabiti direnç ile sığanın çarpımıdır (RC).
+  - id: isitici
+    title: Elektrikli su ısıtıcısı
+    verdict: partial
+    description: >-
+      Suyu ısıtan güç, su ısındıkça azalmaz; çevreye kaçan ısı onun yanında küçüktür. Bu yüzden sıcaklık neredeyse sabit
+      hızla yükselir. Sistemin τ'su çok uzundur: su, eğri belirgin biçimde bükülmeden kaynar.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - tau-is-arrival-time
+  - constant-rate-rise
+  - bigger-step-takes-longer
+
+worked:
+  title: "Çözümlü örnek: çelik çubuk suda ve havada"
+  intro: >-
+    3 mm çapındaki çelik çubuk 20 °C'den, karıştırılan 90 °C'lik suya daldırılıyor. Çelikte ρ = 7900 kg/m³ ve
+    c = 500 J/(kg·K); suda h = 1000 W/(m²·K) varsay.
+  steps:
+    - title: Zaman sabiti
+      latex: "\\tau = \\frac{\\rho\\,c\\,d}{4h}"
+      text: "Pay 7900 kg/m³ × 500 J/(kg·K) × 0,003 m = 11.850 J/(m²·K), payda 4 × 1000 W/(m²·K) = 4000 W/(m²·K). τ = 11.850/4000 = 2,96 s."
+    - title: Bir τ sonra
+      text: "Basamak 90 − 20 = 70 °C'dir. 2,96 s sonra %63'ü alınır: 0,63 × 70 °C = 44 °C, çubuk 20 + 44 = 64 °C'dedir."
+    - title: Yolun %95'i
+      text: "3τ = 3 × 2,96 s = 8,9 s beklemek gerekir."
+    - title: Aynı çubuk durgun havada
+      text: "Havada h = 10 W/(m²·K) varsay: h yüz kat küçülür, τ yüz kat uzar. 296 s, yaklaşık 5 dakika."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Zaman sabiti 8 s olan bir termometre 20 °C'den 60 °C'lik suya daldırılıyor. 16 s sonraki kalan farkı ve
+      termometrenin sıcaklığını bul.
+    given: { water: 60, tau: 8, time: 16 }
+    fields:
+      - id: fark
+        label: Kalan fark
+        unit: "°C"
+        quantity: remaining
+        hint: "16 s iki τ'dur: 40 °C'yi iki kez 0,37 ile çarp."
+      - id: sicaklik
+        label: Termometrenin sıcaklığı
+        unit: "°C"
+        quantity: temp
+        tolerance: 0.02
+        hint: "Suyun sıcaklığından kalan farkı çıkar."
+
+# HAKEM: Kaynak yazılırken açılamadı ve okunmadı; dersin öbür sayfasındaki kitabın yalnızca adı verildi. Geçici cevap
+# bölümüyle karşılaştırılmalı.
+# HAKEM: "birinci mertebe" (birinci dereceden), "basamak" (basamak girişi, birim basamak), "başlangıç teğeti" ve
+# "ısı taşınım katsayısı" adları bir Türkçe kontrol ya da ısı transferi kitabıyla doğrulanmalı.
+# HAKEM: Çelik için ρ ve c, su ve hava için h varsayılan yuvarlak değerlerdir; mertebeleri bir tabloyla karşılaştırılmalı.
+sources:
+  - title: "Ogata, K. Modern Control Engineering."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Suya daldırılan termometrenin çevresi birden değişir. Böyle ani ve kalıcı bir değişime **basamak** denir; simülasyonda boyu şu an <Canli id="step" />. Termometre basamağı hemen izleyemez: suyla arasında bir **kalan fark** vardır. Isıyı akıtan da bu farktır.
+
+Fark büyükken ısı hızlı akar, sıcaklık hızla yükselir. Termometre ısındıkça fark küçülür, yükselme de yavaşlar. Değişim hızı kalan farkla orantılı olan sisteme **birinci mertebe sistem** denir. Kural soğurken de aynıdır.
+
+Cevabın temposunu **zaman sabiti** (τ) belirler. Her τ'da kalan farkın %63'ü kapanır, geriye %37'si kalır. Çizimdeki sarkıtlar bu farktır: her birinin boyu öncekinin %37'sidir. Yolun τ'da %63'ü, 3τ'da %95'i, 5τ'da %99'u alınmış olur.
+
+Demek ki τ varış süresi değildir. Termometre suyun sıcaklığına τ anında ancak ilk hızı hiç azalmasaydı varırdı; çizimdeki **başlangıç teğeti** bunu gösterir. Kalın termometrede τ uzar, su iyi karıştırılınca kısalır.

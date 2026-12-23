@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: scaling
+    text: "Her τ'da kalan farkın %63'ü kapanır; geriye hep %37'si kalır."
+  - id: s2
+    kind: mechanism
+    text: "Hız kalan farkla orantılıdır: cevap başta hızlı, sona doğru yavaştır."
+  - id: s3
+    kind: magnitude
+    text: "Beklenecek süre %95 için 3τ, %99 için yaklaşık 5τ'dur; τ anında daha %63'tesin."
+flashcards:
+  - id: f1
+    front: Bir τ sonra yolun ne kadarı alınmıştır? 3τ ve 5τ sonra?
+    back: "%63'ü; sonra %95'i ve %99'u."
+  - id: f2
+    front: Birinci mertebe cevap neden gittikçe yavaşlar?
+    back: "Değişim hızı kalan farkla orantılıdır; fark kapandıkça hız da düşer."
+  - id: f3
+    front: Basamak üç katına çıkarsa yolun yarısını alma süresi ne olur?
+    back: "Değişmez. Yol üç kat uzar, hız da her yüzdede üç katına çıkar; süreyi τ belirler."
+  - id: f4
+    front: Başlangıç teğeti hedefi ne zaman keser?
+    back: "Tam τ anında. Eğri o sırada yolun %63'ündedir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Kataloğunda τ = 20 s yazan bir algılayıcı 10 °C'lik odadan 110 °C'lik fırına konuyor. 20 s sonra yaklaşık
+      hangi sıcaklığı gösterir?
+    options:
+      - { id: a, label: "110 °C" }
+      - { id: b, label: "73 °C" }
+      - { id: c, label: "60 °C" }
+    correct: b
+    misconception: tau-is-arrival-time
+    explanation: "20 s bir τ'dur. 100 °C'lik yolun %63'ü alınır: 10 + 63 = 73 °C. 110 °C'ye yaklaşmak birkaç τ daha sürer."
+  - id: q2
+    type: choice
+    prompt: >-
+      İki özdeş çelik bilye aynı anda aynı sıcak yağa atılıyor. Biri yağdan 200 °C, öbürü 100 °C soğuk. İlkinin
+      farkı 50 °C'ye indiği anda ikincininki kaç derecedir?
+    options:
+      - { id: a, label: "25 °C" }
+      - { id: b, label: "0 °C" }
+      - { id: c, label: "50 °C" }
+    correct: a
+    misconception: bigger-step-takes-longer
+    explanation: "Bilyelerin τ'su aynıdır. Aynı sürede iki fark da dörtte birine iner: 200'den 50'ye, 100'den 25'e. Yolu kısa olan önce varmaz."
+  - id: q3
+    type: choice
+    prompt: >-
+      100 °C'lik küçük bir metal parça 20 °C'lik rüzgârda soğuyor. İlk dakikada 40 °C soğudu. İkinci dakikada kaç
+      derece daha soğur?
+    options:
+      - { id: a, label: "40 °C" }
+      - { id: b, label: "10 °C" }
+      - { id: c, label: "20 °C" }
+    correct: c
+    misconception: constant-rate-rise
+    explanation: "İlk dakikada 80 °C'lik farkın yarısı kapandı. Hız farkla orantılıdır: ikinci dakikada kalan 40 °C'nin yarısı kapanır."
+selfExplainPrompt: Termometre suyun sıcaklığına yaklaştıkça neden yavaşlar? Kalan farkı ve τ'yu kullanarak kendi kelimelerinle yaz.
