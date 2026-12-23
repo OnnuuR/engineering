@@ -73,6 +73,6 @@ export function stageLabel({ turns, mu, d }: CapstanParams, q: SimQuantities, lo
     `Rıhtımdaki babaya halat ${turnsText(turns)} sarılı. Baba ${joinValue({ value: formatNumber(d, 0), unit: 'cm' })} çapında, ` +
     `sürtünme katsayısı ${formatNumber(mu, 2)}. El boştaki ucu ${text('hand')} ile çekiyor; öbür uçta bir yük asılı.`;
   const load = `Halat kaymadan tutulan en büyük yük ${text('load')}: ${text('mass')}, ${thingOf(q.mass as number).text}.`;
-  if (locked) return `${scene} ${load} Turların çarpanı tahminden sonra çizilir.`;
+  if (locked) return `${scene} ${load} Turların etkisi tahminden sonra çizilir.`;
   return `${scene} ${load} Her tam tur çekmeyi ${text('perTurn')} katına çıkarır; babaya değen halat ${text('contact')}.`;
 }

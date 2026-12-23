@@ -1,4 +1,4 @@
-import { HAND_PULL, solveWrap, type Wrap } from '@/lib/physics/capstan';
+import { HAND_PULL, solveWrap } from '@/lib/physics/capstan';
 import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './types';
 
 /**
@@ -40,8 +40,6 @@ function applyPatch(patch: SimParams, previous?: SimParams): CapstanParams {
   return { turns: next('turns'), mu: next('mu'), d: next('d') };
 }
 
-export const wrapOf = ({ turns, mu, d }: CapstanParams): Wrap => ({ turns, mu, diameter: d / 100 });
-
 const force = (label: string, symbol: string) => ({ kind: 'number', label, symbol, unit: 'N', digits: 0 }) as const;
 
 export const capstanSim: SimDefinition = {
@@ -80,8 +78,8 @@ export const capstanSim: SimDefinition = {
   },
   normalize: (patch, previous) => ({ ...applyPatch(patch, previous) }),
   solve(params): SimQuantities {
-    const state = parseCapstanParams(params);
-    const { angle, ratio, perTurn, load, mass, friction, contact } = solveWrap(wrapOf(state));
-    return { ...state, beta: angle, contact, hand: HAND_PULL, load, mass, friction, perTurn, ratio };
+    const { turns, mu, d } = parseCapstanParams(params);
+    const { angle, ratio, perTurn, load, mass, friction, contact } = solveWrap({ turns, mu, diameter: d / 100 });
+    return { turns, mu, d, beta: angle, contact, hand: HAND_PULL, load, mass, friction, perTurn, ratio };
   },
 };

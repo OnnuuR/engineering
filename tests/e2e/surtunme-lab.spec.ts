@@ -204,7 +204,7 @@ test('kilitli kapıda çarpan ve oran yok, bir turun yükü sorudaki gibi; göst
   await expect(svg(page)).toBeAttached();
   expect(await texts(page)).toMatchObject({ hand: expect.stringMatching(/^(T₁ = )?100 N$/), load: 'T₂ = 659 N', mass: '67 kg', thing: 'bir insan kadar', factors: [] });
   expect(await cells(page)).toEqual(['6,28 rad', '1,26 m', '100 N', '—', '—', '—', '67 kg', '659 N']);
-  await expect(svg(page)).toHaveAttribute('aria-label', /Turların çarpanı tahminden sonra çizilir\.$/);
+  await expect(svg(page)).toHaveAttribute('aria-label', /Turların etkisi tahminden sonra çizilir\.$/);
   // Kapının cevabı ve çarpan kilitli laboratuvarın hiçbir yerinde yazmaz.
   expect(await page.locator('.lab [data-sim-view]').evaluate((view) => view.outerHTML.replace(/\s+/g, ' '))).not.toMatch(/4338|43,4|6,6|×\d/u);
 

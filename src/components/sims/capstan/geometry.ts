@@ -1,7 +1,7 @@
 import { wrapAngle } from '@/lib/physics/capstan';
 import { RANGES, type CapstanParams } from '@/lib/sim/capstan.sim';
-import type { Box } from '../shared/canvas';
 import type { Pt } from '../statics/geometry';
+import { THINGS } from './things';
 
 /**
  * Rıhtım, baba, sarımlar ve asılı yük: saf geometri. Ekran koordinatı: x sağa, y aşağı [px]. Baba yandan ve biraz
@@ -13,6 +13,9 @@ import type { Pt } from '../statics/geometry';
  */
 export const TILT = 0.3;
 const COMPACT_BELOW = 520;
+/** En geniş ve en uzun yük resmi (ölçek 1): sütuna sığan büyüklük ve halatın asıldığı yer bunlardan gelir. */
+const WIDEST = Math.max(...THINGS.map(({ half }) => half));
+const TALLEST = Math.max(...THINGS.map(({ height }) => height));
 
 export interface Layout {
   width: number;
@@ -58,7 +61,7 @@ export function layoutOf(width: number, height: number): Layout {
   const base = pick(182, 236) * sy;
   const step = pick(33, 44) * sy;
   const thin = pick(3, 4) * size;
-  const icon = pick(1, 1.5) * size;
+  const icon = Math.min(pick(1, 1.5) * size, (column / 2 - 2) / WIDEST);
   const wheel = pick(12, 18) * size;
   return {
     width,
@@ -81,7 +84,7 @@ export function layoutOf(width: number, height: number): Layout {
     quay: { back: base - pick(22, 44) * size, front: base + pick(32, 44) * size, foot: base + pick(15, 22) * size },
     rim: base - 3.55 * step,
     cap: pick(9, 13) * size,
-    hook: height - pick(12, 14) * size - 72 * icon,
+    hook: height - pick(12, 14) * size - TALLEST * icon,
     icon,
   };
 }
@@ -184,11 +187,3 @@ export function drum(x: number, radius: number, top: number, bottom: number): st
   const [ry, left, right] = [TILT * radius, x - radius, x + radius];
   return `M${n(left)} ${n(bottom - ry)}A${n(radius)} ${n(ry)} 0 0 0 ${n(right)} ${n(bottom - ry)}V${n(top - ry)}A${n(radius)} ${n(ry)} 0 0 0 ${n(left)} ${n(top - ry)}Z`;
 }
-
-/** Yükün resmi askısıyla birlikte */
-export const iconBox = (l: Layout, { half, height }: { half: number; height: number }): Box => ({
-  left: l.hang - half * l.icon,
-  right: l.hang + half * l.icon,
-  top: l.hook,
-  bottom: l.hook + height * l.icon,
-});

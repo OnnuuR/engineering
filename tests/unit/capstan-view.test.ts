@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { drum, iconBox, layoutOf, ropeWidth, sceneOf, TILT, type Layout, type Scene } from '@/components/sims/capstan/geometry';
+import { drum, layoutOf, ropeWidth, sceneOf, TILT, type Layout, type Scene } from '@/components/sims/capstan/geometry';
 import { HAND, handScale, labelBox, placeLabels, type Label } from '@/components/sims/capstan/labels';
 import { HIDDEN, LEGEND, readoutRows, stageLabel, stageTexts } from '@/components/sims/capstan/text';
-import { THINGS, thingOf } from '@/components/sims/capstan/things';
+import { THINGS, thingOf, type Thing } from '@/components/sims/capstan/things';
 import type { Box, Measure } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
@@ -59,6 +59,8 @@ const edgeOf = (path: string): Point[] => {
   });
 };
 
+/** Yükün resmi askısıyla birlikte: halatın ucundan aşağı, ortası asılı halatta. */
+const iconBox = (l: Layout, { half, height }: Thing): Box => ({ left: l.hang - half * l.icon, right: l.hang + half * l.icon, top: l.hook, bottom: l.hook + height * l.icon });
 /** Çizilen parçalar; ürünün yazı yerleşiminden bağımsız kurulur. */
 function solids(l: Layout, scene: Scene, p: CapstanParams): Array<[string, Box]> {
   const radius = (p.d / 2) * l.cm;
@@ -293,7 +295,7 @@ describe('halat babası: metin', () => {
     expect(label(at(0.5))).toContain('Rıhtımdaki babaya halat yarım tur sarılı.');
     expect(new Set([at(2), at(2.5), at(2, 0.35), at(2, 0.3, 60)].map((p) => label(p))).size).toBe(4);
     for (const p of GRID) expect(label(p, true)).not.toMatch(/katına|çarpan \d/u);
-    expect(label(at(1), true)).toMatch(/659 N: 67 kg, bir insan kadar\. Turların çarpanı tahminden sonra çizilir\.$/u);
+    expect(label(at(1), true)).toMatch(/659 N: 67 kg, bir insan kadar\. Turların etkisi tahminden sonra çizilir\.$/u);
   });
 
   it('açıklama listesi üç maddedir: halat, çarpan, yük', () => {
