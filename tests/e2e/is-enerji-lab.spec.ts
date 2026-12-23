@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './support/test';
+import { computeLayout, sceneOf, type Run } from '@/components/sims/workenergy/geometry';
 import { LEGEND, forceLine, readoutHeads, readoutRows, summaryText } from '@/components/sims/workenergy/text';
 import { workenergySim, type WorkParams } from '@/lib/sim/workenergy.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
@@ -117,14 +118,12 @@ test('kilitli kapıda enerji ve değer yok; kapıdan sonra gösteri sonu durağa
   const probe = (name: string) => page.evaluate((id) => getComputedStyle(document.documentElement).getPropertyValue(id).trim(), name);
   const [orange, grey, white, red] = [await probe('--c-dynamic'), await probe('--c-loss'), await probe('--text'), await probe('--bad')];
   const rgb = (hex: string) => hex.replace('#', '').match(/../g)!.map((part) => Number.parseInt(part, 16)) as [number, number, number];
-  /** Tuvalin üst yarısında (üstteki araba) ve alt yarısında turuncu piksel sayısı */
-  const energy = async () => {
+  /** Tuvalin bir dikdörtgenindeki turuncu (enerji) piksel sayısı */
+  const energy = async (left: number, top: number, width: number, height: number) => {
     const color = rgb(orange);
-    const count = async (top: number, height: number) =>
-      (await readPixels(page, 0, top, size.width, height)).filter((p) => p[3] > 200 && Math.hypot(p[0] - color[0], p[1] - color[1], p[2] - color[2]) < 30).length;
-    return [await count(0, size.height * 0.32), await count(size.height * 0.32, size.height * 0.68)] as [number, number];
+    return (await readPixels(page, left, top, width, height)).filter((p) => p[3] > 200 && Math.hypot(p[0] - color[0], p[1] - color[1], p[2] - color[2]) < 30).length;
   };
-  expect(await energy()).toEqual([0, 0]);
+  expect(await energy(0, 0, size.width, size.height)).toBe(0);
   expect((await tableOf(page)).flat()).toEqual(Array.from({ length: 12 }, () => '—'));
   await expect(canvas(page)).toHaveAttribute('aria-label', /Enerji çubukları ve değerler tahminden sonra çizilir\.$/);
   await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Yolu (x) artır: iki araba aynı noktalardan geçer.');
@@ -136,9 +135,14 @@ test('kilitli kapıda enerji ve değer yok; kapıdan sonra gösteri sonu durağa
   expect(await tableOf(page)).toEqual(rowsOf(END));
   await expect(page.locator('.readout thead th')).toHaveText(['Büyüklük', 'Üstteki: 50 ile gelen', 'Alttaki: 70 ile gelen']);
   await expect(canvas(page)).toHaveAttribute('aria-label', /Üstteki çizgiden 12,3\sm ötede durdu, alttaki çizgiden 12,3\sm ötede 49\skm\/h ile gidiyor\./);
-  const [upper, lower] = await energy();
-  expect(upper).toBeGreaterThan(80);
-  expect(lower).toBeGreaterThan(2 * upper);
+  // Ön tamponun yerindeki dolu çubuk, kalan enerjidir: duran arabada yok, alttakinde modelin verdiği boyda. Yalnızca o
+  // sütun okunur (ortasından engelin kesik çizgisi geçer, iki piksel solu); turuncu yazılar sayılsaydı sonuç yazı
+  // tipine bağlı olurdu.
+  const scene = sceneOf(computeLayout(size.width, size.height), END);
+  const barOf = ({ band, now }: Run) => energy(Math.round(now.x) - 2, Math.round(band.base - now.full), 1, Math.round(now.full));
+  expect(scene.lower.now.left).toBeGreaterThan(30);
+  expect(await barOf(scene.upper)).toBeLessThanOrEqual(3);
+  expect(Math.abs((await barOf(scene.lower)) - scene.lower.now.left)).toBeLessThanOrEqual(3);
 
   // Sayılar lejantın renkleriyle yazılır: sürat beyaz, enerji turuncu, engel kırmızı.
   const { texts } = await recordedFrame(page);

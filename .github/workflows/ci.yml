@@ -111,7 +111,9 @@ jobs:
       # kullanmadığı yazı tiplerini (Çince, Japonca, Tay, X11) Ubuntu aynasından indiriyordu. Ayna yavaşlayınca adım 20 s
       # yerine 4,5 ve 15 dakika sürdü, iki kez iş testlere varamadan kesildi. Takılan indirme de yeniden denenir.
       - name: Playwright tarayıcısını kur
-        run: for deneme in 1 2 3; do timeout 120 pnpm exec playwright install chromium && exit 0; done; exit 1
+        run: |
+          fc-match system-ui; fc-match sans-serif # yazı tipine bağlı bir testi yerelde yinelemek için
+          for deneme in 1 2 3; do timeout 120 pnpm exec playwright install chromium && exit 0; done; exit 1
 
       - name: Uçtan uca testler
         timeout-minutes: 8
