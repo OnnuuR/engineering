@@ -53,7 +53,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
   }
 });
 
-test('iki görev: ilki gösteri sonundan fareyle, ikincisi açılıştan klavyeyle; tempo aşımı değiştirmez, çok sönüm geciktirir', async ({ page }) => {
+test('iki görev: ilki gösteri sonundan fareyle, ikincisi açılıştan klavyeyle; tempo aşımı değiştirmez, aşırı sönüm geciktirir', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openGateAfterDemoOf(page, SECONDORDER);
   /** Fareyle kaydırıcının tutamacını hedef değerin yerine sürükler. */
@@ -127,7 +127,7 @@ test('kilitli kapıda iz, tepe, bayrak ve değer yok; açılınca gösteri sonu 
 
   // Ana etki: 390 px telefonda aynı yükseklikteki iki tepe (3,29 ve 1,65 s) en az 50 px ayrıdır.
   expect(timeX(l, 3.293) - timeX(l, 1.647)).toBeGreaterThanOrEqual(50);
-  await page.locator('.controls').getByRole('button', { name: 'Az sönüm', exact: true }).click();
+  await page.locator('.controls').getByRole('button', { name: 'Hafif sönüm', exact: true }).click();
   await canvas(page).scrollIntoViewIfNeeded();
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['%53 aşım', 'oturma 9,8 s →']));
   expect(await pole()).toBe(0);

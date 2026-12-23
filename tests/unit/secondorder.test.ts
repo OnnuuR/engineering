@@ -54,7 +54,7 @@ describe('ikinci mertebe cevap', () => {
       expect(1 + overshoot(zeta), `${zeta}`).toBeCloseTo(Math.max(1, top[1]), 6);
       if (zeta < 1) expect(Math.abs(peakTime({ zeta, omega: 2 })! - top[0]), `${zeta}`).toBeLessThan(0.02);
     }
-    // ωₙ = 2 rad/s: az sönüm de çok sönüm de geciktirir.
+    // ωₙ = 2 rad/s: hafif sönüm de aşırı sönüm de geciktirir.
     expect([0.2, 0.7, 1.5].map((zeta) => Math.round(10 * settlingTime({ zeta, omega: 2 })) / 10)).toEqual([9.8, 3, 5.3]);
   });
 

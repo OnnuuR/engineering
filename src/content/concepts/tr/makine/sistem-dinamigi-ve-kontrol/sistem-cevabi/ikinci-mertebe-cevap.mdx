@@ -45,17 +45,17 @@ sim:
   # Gösteri yalnızca ωₙ'yi büyütür: iz akordeon gibi sıkışır, tepe aynı yükseklikte kalır.
   demo: { param: omega, to: 2, durationMs: 4000 }
   presets:
-    # Üçü de aynı tempodadır; hiçbiri görev tamamlamaz: ωₙ 2,50'nin altındadır, çok sönümlü olan 5,3 s'de oturur.
-    - id: az-sonum
-      label: Az sönüm
+    # Üçü de aynı tempodadır; hiçbiri görev tamamlamaz: ωₙ 2,50'nin altındadır, aşırı sönümlü olan 5,3 s'de oturur.
+    - id: hafif-sonum
+      label: Hafif sönüm
       description: "ωₙ = 2 rad/s, ζ = 0,2: aşım %53, oturma süresi 9,8 s."
       values: { omega: 2, zeta: 0.2 }
     - id: orta-sonum
       label: Orta sönüm
       description: "ωₙ = 2 rad/s, ζ = 0,7: aşım %5, oturma süresi 3,0 s."
       values: { omega: 2, zeta: 0.7 }
-    - id: cok-sonum
-      label: Çok sönüm
+    - id: asiri-sonum
+      label: Aşırı sönüm
       description: "ωₙ = 2 rad/s, ζ = 1,5: aşım yok, oturma süresi 5,3 s."
       values: { omega: 2, zeta: 1.5 }
   challenges:
@@ -140,7 +140,7 @@ applications:
   - id: terazi
     title: Yaylı terazinin ibresi
     verdict: genuine
-    preset: az-sonum
+    preset: hafif-sonum
     description: >-
       Elmaları kefeye birden koyunca ibre gerçek değeri geçer, geri döner ve birkaç salınımdan sonra durur. Yay
       hedefe iter, sürtünme frenler. Yük ağırlaştıkça tempo yavaşlar.
@@ -222,4 +222,4 @@ Frenin payını **sönüm oranı** (ζ) söyler. ζ < 1 ise sistem **az sönüml
 
 Hareketin temposunu **doğal açısal frekans** (ωₙ) söyler: ζ sabitken ωₙ büyüdükçe drone hedefe daha erken yaklaşır.
 
-Drone'un, hedefin iki yanındaki %2'lik banda girip bir daha çıkmaması için geçen süreye **oturma süresi** denir; şu an <Canli id="settling" />. Az sönümde drone uzun süre salınır; çok sönümde salınmaz, ama hedefe sürünerek yaklaşır.
+Drone'un, hedefin iki yanındaki %2'lik banda girip bir daha çıkmaması için geçen süreye **oturma süresi** denir; şu an <Canli id="settling" />. Hafif sönümde drone uzun süre salınır; aşırı sönümde salınmaz, ama hedefe sürünerek yaklaşır.

@@ -74,10 +74,17 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     const earlier: Check = (p) => p.omega === 3 || [0.2, 0.5, 1].every((x) => stepAt({ ...p, omega: p.omega + 0.02 }, x / p.omega) > stepAt(p, x / p.omega));
     const settled: Check = (p, q) => [0, 0.1, 0.5, 1.3, 4].every((more) => Math.abs(stepAt(p, q.settling + more) - 1) <= 0.02 + 1e-9) && Math.abs(stepAt(p, q.settling - 0.002) - 1) > 0.02;
     const live: Check = (p, q) => squash(formatById(sim, sim.solve({ ...p }), 'settling')) === `${comma(q.settling, 1)} s`;
-    /** Aynı tempoda: az sönüm (ζ ≤ 0,3) ve çok sönüm (ζ ≥ 1,2), ortadakinden (ζ = 0,8) geç oturur. */
-    const late: Check = ({ omega }) => [0.1, 0.2, 0.3, 1.2, 1.5].every((zeta) => settlingTime(at(omega, zeta)) > 2 * settlingTime(at(omega, 0.8)));
-    const swings: Check = ({ omega }) => [0.1, 0.2, 0.3].every((zeta) => [2, 3].every((k) => Math.abs(stepAt(at(omega, zeta), k * summit(at(omega, zeta))) - 1) > 0.02));
-    const creeps: Check = (p, q) => late(p, q) && [1, 1.2, 1.5].every((zeta) => crosses(at(p.omega, zeta), q));
+    // "Hafif sönüm" ζ ≤ 0,3'tür; "aşırı sönüm" gövdedeki tanımıyla her ζ > 1'dir. İkisi de orta sönümün (ζ 0,55-0,95) en geç oturanından geç oturur.
+    const between = (min: number, max: number) => grid('zeta').filter((zeta) => zeta >= min && zeta <= max);
+    const [light, middle, heavy] = [between(0.1, 0.3), between(0.55, 0.95), between(1.05, 1.5)];
+    const lateAt = new Set(grid('omega').filter((omega) => {
+      const time = (zeta: number) => settlingTime(at(omega, zeta));
+      const slowest = Math.max(...middle.map(time));
+      return [...light, ...heavy].every((zeta) => time(zeta) > slowest) && [0.1, 0.2, 0.3, 1.2, 1.5].every((zeta) => time(zeta) > 2 * time(0.8));
+    }));
+    const late: Check = ({ omega }) => lateAt.has(omega);
+    const swings: Check = ({ omega }) => light.every((zeta) => [2, 3].every((k) => Math.abs(stepAt(at(omega, zeta), k * summit(at(omega, zeta))) - 1) > 0.02));
+    const creeps: Check = (p, q) => late(p, q) && heavy.every((zeta) => crosses(at(p.omega, zeta), q));
     const magnitudes: Check = () => [[0.2, '9,8'], [0.7, '3,0'], [1.5, '5,3']].every(([zeta, text]) => comma(settlingTime(at(2, Number(zeta))), 1) === text);
     const quick: Check = (p, q) => !holds(p, string) || (p.omega > shown.omega && q.settling < solve({ ...p, omega: 2 }).settling && q.peak === solve({ ...p, omega: 1 }).peak);
     const lowered: Check = (p, q) => !holds(p, string) || (p.zeta > shown.zeta && solve({ ...p, zeta: shown.zeta }).peak > 1.2 && quick(p, q));
@@ -106,13 +113,13 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
       ['ζ = 1 (kritik sönümlü) ve ζ > 1 (aşırı sönümlü) iken aşım yoktur.', none],
       ['Hareketin temposunu doğal açısal frekans (ωₙ) söyler: ζ sabitken ωₙ büyüdükçe drone hedefe daha erken yaklaşır.', earlier],
       ["Drone'un, hedefin iki yanındaki %2'lik banda girip bir daha çıkmaması için geçen süreye oturma süresi denir; şu an {settling}.", (p, q) => settled(p, q) && live(p, q)],
-      ['Az sönümde drone uzun süre salınır; çok sönümde salınmaz, ama hedefe sürünerek yaklaşır.', (p, q) => swings(p, q) && creeps(p, q)],
+      ['Hafif sönümde drone uzun süre salınır; aşırı sönümde salınmaz, ama hedefe sürünerek yaklaşır.', (p, q) => swings(p, q) && creeps(p, q)],
       ["y kalkış yerinden yükseklik, r istenen yükselme, ζ sönüm oranı, ωₙ doğal açısal frekanstır.", always],
       ['Motorlar istenen itkiyi verebildikçe geçerlidir.', always],
       ['ζ < 1 ise sistem hedefi aşar, ζ küçüldükçe daha çok; ζ ≥ 1 ise aşım yoktur.', (p, q) => crosses(p, q) && shrinks(p, q) && none(p, q)],
       ["ωₙ = 2 rad/s iken oturma süresi ζ = 0,2'de 9,8 s, 0,7'de 3,0 s, 1,5'te 5,3 s'dir.", magnitudes],
-      ['ωₙ sabitken az sönüm salındırır, çok sönüm süründürür: ikisi de oturmayı geciktirir.', (p, q) => swings(p, q) && creeps(p, q)],
-      ['Az sönüm de çok sönüm de oturmayı neden geciktirir?', late],
+      ['ωₙ sabitken hafif sönüm salındırır, aşırı sönüm süründürür: ikisi de oturmayı geciktirir.', (p, q) => swings(p, q) && creeps(p, q)],
+      ['Hafif sönüm de aşırı sönüm de oturmayı neden geciktirir?', late],
       ['Kendi kelimelerinle yaz.', always],
       ["Drone'u hızlandır ama ipe değdirme: ωₙ en az 2,50 rad/s, en yüksek nokta 1,20 m'nin altında.", always],
       ['ωₙ ≥ 2,50 ve tepe < 1,20 m', always],
@@ -202,9 +209,9 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
 
   it('hazır ayarların durumu ve açıklaması modelden; üçü de aynı tempodadır', () => {
     expect(config.presets.map(({ id, label, values }) => [id, label, values])).toEqual([
-      ['az-sonum', 'Az sönüm', { omega: 2, zeta: 0.2 }],
+      ['hafif-sonum', 'Hafif sönüm', { omega: 2, zeta: 0.2 }],
       ['orta-sonum', 'Orta sönüm', { omega: 2, zeta: 0.7 }],
-      ['cok-sonum', 'Çok sönüm', { omega: 2, zeta: 1.5 }],
+      ['asiri-sonum', 'Aşırı sönüm', { omega: 2, zeta: 1.5 }],
     ]);
     for (const { values, description } of config.presets) {
       const p = values as unknown as SecondOrder;
@@ -353,7 +360,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(squash(level.claim)).toContain(`20 °C'den 120 °C'ye ısıtılan fırın en çok 130 °C'yi gördüyse aşım 10/120, yani %${Math.round((100 * 10) / 120)}'dir.`);
     expect(squash(level.correct)).toBe(`Aşılan miktarı basamağın boyuna böl: 10/${120 - 20} = %${(100 * 10) / (120 - 20)}.`);
     expect(concept.data.applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
-      ['terazi', 'genuine', 'az-sonum', undefined],
+      ['terazi', 'genuine', 'hafif-sonum', undefined],
       ['firin', 'partial', undefined, 'me.control.feedback.pid-control'],
       ['top', 'misattributed', undefined, undefined],
     ]);
