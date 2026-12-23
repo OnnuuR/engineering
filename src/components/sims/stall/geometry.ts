@@ -16,7 +16,7 @@ const COEFFICIENT_FULL = 1.5;
 /** Bu genişlikten sonra eğri kanadın yanındadır [px] */
 const BESIDE_FROM = 640;
 /** Okun ve kanadın dönme noktası, hücum kenarından veterin payı */
-export const PIVOT = 0.25;
+const PIVOT = 0.25;
 
 const rad = (degrees: number): number => (degrees * Math.PI) / 180;
 
@@ -26,7 +26,7 @@ const OUTLINE: readonly Point[] = field('symmetric', 0).outline(160);
 const UPPER: readonly Point[] = OUTLINE.slice(0, 81).reverse();
 
 /** Üst yüzün veterden yüksekliği (veter birimi); firar kenarının ötesinde sıfır */
-export function surface(x: number): number {
+function surface(x: number): number {
   const i = UPPER.findIndex(([px]) => px >= x);
   if (i <= 0) return 0;
   const [a, b] = [UPPER[i - 1]!, UPPER[i]!];

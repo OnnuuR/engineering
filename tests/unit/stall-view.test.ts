@@ -132,7 +132,7 @@ describe('perdövites görünümü: kanat ve iplikler', () => {
       const spread = arc.points.map(([x, y]) => (Math.atan2(tail[1] - y, tail[0] - x) * 180) / Math.PI);
       expect([spread[0], spread.at(-1)]).toEqual([expect.closeTo(0, 6), expect.closeTo(alpha, 6)]);
       // Hava oku sağa, kanada doğru bakar.
-      const [tip, a, b] = wind.head[0]!.points as [Pair, Pair, Pair];
+      const [tip, a, b] = wind.head[0]!.points as unknown as [Pair, Pair, Pair];
       expect(tip[0]).toBeGreaterThan(Math.max(a[0], b[0]));
       expect([wind.shaft[0]!.top, wind.shaft[0]!.bottom]).toEqual([tip[1], tip[1]]);
     }
@@ -204,7 +204,7 @@ describe('perdövites görünümü: taşıma, ağırlık ve eğri', () => {
       for (const alpha of ANGLES.slice(1))
         for (const v of [30, 38, 50]) {
           const { lift: arrow, weight, l } = draw({ alpha, v }, { width });
-          const [tip, a, b] = arrow.head[0]!.points as [Pair, Pair, Pair];
+          const [tip, a, b] = arrow.head[0]!.points as unknown as [Pair, Pair, Pair];
           const base = middle(arrow.base[0]!);
           const where = `${alpha}° ${v} m/s`;
           expect(tip[1], where).toBeLessThan(Math.min(a[1], b[1]));

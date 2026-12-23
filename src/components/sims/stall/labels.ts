@@ -90,7 +90,7 @@ function inside([x, y]: Point, polygon: readonly Point[]): boolean {
 }
 
 /** Yazıların binmemesi gereken eğri biçimler: kanat, her ipliğin verilen anlarda süpürdüğü kutu ve c_l eğrisi (test için) */
-export interface Obstacles {
+interface Obstacles {
   wing: Point[];
   strands: Box[];
   curve: Point[];
