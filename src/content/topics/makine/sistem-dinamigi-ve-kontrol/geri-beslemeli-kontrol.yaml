@@ -1,0 +1,11 @@
+canonical_id: me.control.feedback
+course: makine/sistem-dinamigi-ve-kontrol
+title: Geri Beslemeli Kontrol
+title_en: Feedback Control
+summary: Ölçülen değeri hedefle karşılaştırıp sistemi hataya göre süren kontrol; PID, kalıcı hata ve kararlılık.
+order: 1
+concepts:
+  - canonical_id: me.control.feedback.pid-control
+    title: PID Kontrol
+    title_en: PID Control
+    tier: A

@@ -1,0 +1,12 @@
+title: D geleceği bilir
+claim: >-
+  Türev katkısı hatanın birazdan ne olacağını bilir ve bozulmayı daha olmadan karşılar.
+whyWrong: >-
+  D yalnızca o anki eğimi görür ve onun süreceğini varsayar. Ölçüm değişmiyorsa katkısı sıfırdır; henüz
+  başlamamış bir bozulmadan haberi olmaz.
+correct: >-
+  D, değişim başladıktan sonra eğimine göre karşı koyar. Ölçümdeki hızlı küçük oynamaları da gerçek bir gidiş
+  sanıp büyütür.
+sources:
+  - title: "Ogata, K. Modern Control Engineering."
+    lang: en

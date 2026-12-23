@@ -1,0 +1,12 @@
+title: I yalnızca cevabı hızlandırır
+claim: >-
+  İntegral, P'ye eklenen ek bir itmedir; sistemi hedefe daha çabuk götürür.
+whyWrong: >-
+  I başlangıçta neredeyse sıfırdır ve zamanla büyür: hızlı başlangıcı veren P'dir. I'nın asıl farkı, hata
+  sıfırlandığında bile katkısının sürmesidir.
+correct: >-
+  I kalıcı hatayı siler, çünkü hata sürdükçe birikmeye devam eder. Karşılığında cevap daha çok salınır; fazlası
+  sistemi kararsız yapar.
+sources:
+  - title: "Ogata, K. Modern Control Engineering."
+    lang: en

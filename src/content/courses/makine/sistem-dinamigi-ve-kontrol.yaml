@@ -4,7 +4,7 @@ title: "Sistem Dinamiği ve Kontrol"
 title_en: "System Dynamics and Control"
 summary: "Sistem cevabı, kararlılık ve geri besleme. PID ile başlar."
 order: 10
-status: planned
+status: active
 requires:
   - makine/dinamik
 highlights:

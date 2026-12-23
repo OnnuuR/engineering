@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "P şimdiki hataya, I birikmiş hataya, D hatanın gidişine bakar."
+  - id: s2
+    kind: magnitude
+    text: "P'nin katkısı Kp × hatadır: Kp = 5 iken 10 °C'lik hata 50 °C'lik sinyal üretir."
+  - id: s3
+    kind: limit
+    text: "Ki sınırını aşarsa salınım büyür: sistem kararsızdır. Sınırı Kp ve Kd yükseltir."
+flashcards:
+  - id: f1
+    front: Yalnız P ile çalışan kontrolcü neden kalıcı hata bırakır?
+    back: "Fırını sıcak tutmak sürekli sinyal ister. P bu sinyali ancak bir hata varken üretir: hata sıfırsa itme de sıfırdır."
+  - id: f2
+    front: Hata sıfırlandıktan sonra ısıtıcıyı hangi katkı açık tutar?
+    back: "I. Birikmiş hata sıfırlanmaz, olduğu yerde kalır; katkısı sabit bir sinyaldir."
+  - id: f3
+    front: D katkısı ne zaman sıfırdır?
+    back: "Ölçülen değer değişmediğinde; hata büyük bile olsa."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir su ısıtıcısı yalnız P ile çalışıyor. Kp iki katına çıkınca kalıcı hata 12 °C'den 7 °C'ye indi. Kp daha
+      da büyütülür ve sistem kararlı kalırsa kalıcı hata ne olur?
+    options:
+      - { id: a, label: "Azalır, ama hiç bitmez" }
+      - { id: b, label: "Bir Kp değerinde sıfır olur" }
+      - { id: c, label: "Sıfırı geçip eksiye döner" }
+    correct: a
+    misconception: big-kp-removes-error
+    explanation: "Suyu sıcak tutan sinyali P ancak bir hatadan üretir. Büyük Kp aynı sinyali daha küçük hatayla verir; hata sıfır olsaydı sinyal de sıfır olurdu."
+  - id: q2
+    type: choice
+    prompt: >-
+      PI ile çalışan hız sabitleyici düz yolda tam hedef hızda. Uzun bir yokuş başlıyor; hız önce düşüyor, sonra
+      yeniden hedefe oturuyor. Yokuşun istediği ek gazı artık hangi katkı verir?
+    options:
+      - { id: a, label: "P: yokuşta hata büyüktür" }
+      - { id: b, label: "I: düşüşte hata birikmiştir" }
+      - { id: c, label: "Hiçbiri: I hızlandırır" }
+    correct: b
+    misconception: integral-only-speeds
+    explanation: "Hız hedefe oturunca hata sıfırdır, P bir şey vermez. Yokuşun başında biriken hata I'nın katkısını büyüttü; bu katkı yerinde durur."
+  - id: q3
+    type: choice
+    prompt: >-
+      Fırın hedefine oturmuş, sıcaklık sabit. Bir dakika sonra kapak açılacak ve sıcaklık düşecek. Kapak açılmadan
+      hemen önce D'nin katkısı nedir?
+    options:
+      - { id: a, label: "Artı: düşüşü önler" }
+      - { id: b, label: "Sıfır: eğim yoktur" }
+      - { id: c, label: "Eksi: ısıtıcıyı frenler" }
+    correct: b
+    misconception: derivative-knows-future
+    explanation: "D yalnızca o anki eğime bakar. Eğim sıfırsa katkısı da sıfırdır; kapak açılıp sıcaklık düşmeye başlayınca artıya geçer."
+selfExplainPrompt: I ile P'nin işi neden farklı? Hata sıfırken ikisi ne yapar? Kendi kelimelerinle yaz.

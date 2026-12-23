@@ -1,0 +1,228 @@
+---
+canonical_id: me.control.feedback.pid-control
+short_id: Pd5kTc8w
+title: "PID Kontrol"
+seo_title: "PID Kontrol: P, I ve D Ne Yapar?"
+description: >-
+  P, I ve D ne yapar? Fırın sıcaklığını üç kazançla ayarla: kalıcı hata, aşım, oturma süresi ve
+  kararlılık. Etkileşimli grafik, çözümlü örnek ve quiz.
+hook: >-
+  Fırının düğmesini 120 °C'ye çevirdin. Elektronik devre sıcaklığı ölçüyor ve ısıtıcının gücünü ayarlıyor. Peki
+  gücü ne kadar açacağına neye bakarak karar veriyor?
+topic: makine/sistem-dinamigi-ve-kontrol/geri-beslemeli-kontrol
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    20 °C'deki fırının hedefini 120 °C yapıyorsun. Kontrolcü yalnız P: ısıtıcının gücünü, hedef ile ölçülen
+    sıcaklığın farkıyla (hatayla) orantılı açıyor. Yeterince beklersen sıcaklık nerede durur?
+  options:
+    - id: hedefte
+      label: Tam hedefte
+      misconception: big-kp-removes-error
+      feedback: >-
+        Hedefte hata sıfır olurdu; P'nin itmesi de sıfırlanır, fırın soğurdu. Sıcaklık 100 °C'de durur: hedefin
+        20 °C altında.
+    - id: altinda
+      label: Hedefin altında
+      correct: true
+      feedback: >-
+        Sıcaklık 100 °C'de durur. Kalan 20 °C'lik hata, Kp = 4 ile 80 °C'lik kontrol sinyali üretir; fırını
+        başlangıcın 80 °C üstünde tutan da budur.
+    - id: ustunde
+      label: Hedefin üstünde
+      feedback: >-
+        Hedefin üstünde hata eksidir: P ısıtmaz, kısar. Sıcaklık 100 °C'de durur: hedefin 20 °C altında.
+    - id: salinir
+      label: Hiç durmaz, salınır
+      feedback: >-
+        Bu kazançla salınım kısa sürede söner. Sıcaklık 100 °C'de durur: hedefin 20 °C altında.
+
+sim:
+  component: pid
+  defaults: { kp: 1, ki: 0, kd: 0 }
+  primary: [kp, ki, kd]
+  secondary: []
+  # Gösteri yalnızca Kp'yi büyütür: eğri hedefe yaklaşır, ama varmaz.
+  demo: { param: kp, to: 4, durationMs: 4000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: PI 20 dakikadan geç oturur, PID'de Kd sıfır değildir, Ki ikisinde de 1'in altındadır.
+    - id: yalniz-p
+      label: Yalnız P
+      description: "Kp = 8: kalıcı hata 11,1 °C, aşım %10, oturma süresi 11 dk."
+      values: { kp: 8, ki: 0, kd: 0 }
+    - id: pi
+      label: PI
+      description: "Kp = 8, Ki = 0,4 dk⁻¹: kalıcı hata 0,0 °C, aşım %19, oturma süresi 27 dk."
+      values: { kp: 8, ki: 0.4, kd: 0 }
+    - id: pid
+      label: PID
+      description: "PI ile aynı Kp ve Ki, Kd = 6 dk: aşım %3, oturma süresi 14 dk."
+      values: { kp: 8, ki: 0.4, kd: 6 }
+    - id: fazla-i
+      label: Çok fazla I
+      description: "Kp = 4, Ki = 3,5 dk⁻¹: kararlılık sınırı 3,13 dk⁻¹ aşıldı, salınım sönmez."
+      values: { kp: 4, ki: 3.5, kd: 0 }
+  challenges:
+    - id: sifirla
+      goal: "Kd = 0 iken kalıcı hatayı sıfırla; sıcaklık en çok 20 dk'da otursun."
+      short: "Kd = 0, e = 0, en çok 20 dk"
+      hint: "Birikmiş hataya bakan kazancı aç. Azı geç siler, fazlası uzun süre salınır."
+      # Oturma süresi tam sayı yazılır: eşik "20 dk" yazılan en büyük değerdir.
+      conditions:
+        - { quantity: kd, op: lt, value: 0.5 }
+        - { quantity: steadyError, op: lt, value: 0.05 }
+        - { quantity: settling, op: lt, value: 20.5 }
+      success: >-
+        Isıtıcıyı artık I açık tutuyor: hata sıfırken bile birikmiş katkısı yerinde duruyor. Bedeli aşımdır.
+      unlocks: hiz
+    - id: frenle
+      goal: "Ki en az 1,0 dk⁻¹ iken aşımı en çok %15 yap."
+      short: "Ki ≥ 1,0 ve aşım ≤ %15"
+      hint: "D frenler, ama tek başına yetmeyebilir: P'yi de büyüt."
+      conditions:
+        - { quantity: ki, op: gt, value: 0.95 }
+        - { quantity: overshoot, op: lt, value: 15.5 }
+      success: >-
+        Ki'yi küçültmeden aşımı Kp ile Kd indirdi. Üç kazanç birlikte ayarlanır.
+      unlocks: yazici
+
+formulas:
+  - id: pid
+    label: PID kontrol
+    latex: "u = K_p\\,e + K_i\\int e\\,dt + K_d\\,\\frac{de}{dt}"
+    note: "e hata, u kontrol sinyalidir; Kp, Ki ve Kd kazançlardır. Isıtıcı, istenen her u değerini verebildiği sürece geçerlidir."
+  - id: kalici
+    label: İntegral yokken kalıcı hata
+    latex: "e_\\infty = \\frac{r}{1 + K K_p} \\qquad (K_i = 0)"
+    note: "r hedefin başlangıçtan farkı, K sürecin kazancıdır (simülasyonda 1). Ki > 0 ve sistem kararlıysa kalıcı hata sıfırdır."
+    depth: true
+  - id: kararlilik
+    label: Kararlılık koşulu
+    latex: "\\begin{aligned} &(\\tau_1 + \\tau_2 + K K_d)(1 + K K_p) \\\\ &\\quad > \\tau_1\\tau_2\\,K K_i \\end{aligned}"
+    note: "τ₁ fırının, τ₂ algılayıcının zaman sabitidir (simülasyonda 8 dk ve 2 dk). Eşitlikte salınım ne söner ne büyür."
+    depth: true
+
+assumptions:
+  - "Süreç iki gecikmeli ve doğrusaldır: fırının ısıl kütlesi (8 dk) ile algılayıcı (2 dk)"
+  - "Bütün değişkenler başlangıç noktasından sapmadır; bu yüzden kontrol sinyali eksi de olabilir"
+  - "Kontrol sinyali, sürekli verildiğinde fırını sonunda ısıtacağı miktarla ölçülür; süreç kazancı 1'dir"
+  - Isıtıcının üst ve alt sınırı yoktur
+  - "Aşım hedefe göre ölçülür; oturma bandı, son değerin iki yanında 2 °C'dir"
+
+derivation:
+  - title: Süreç
+    latex: "G(s) = \\frac{K}{(\\tau_1 s + 1)(\\tau_2 s + 1)}"
+    text: "Isıtıcı fırını τ₁ gecikmesiyle ısıtır, algılayıcı fırını τ₂ gecikmesiyle izler. Durgun halde çıkış, girişin K katıdır."
+  - title: P ile kalıcı hata
+    latex: "y_\\infty = K K_p\\,e_\\infty, \\quad e_\\infty = r - y_\\infty \\;\\Rightarrow\\; e_\\infty = \\frac{r}{1 + K K_p}"
+    latexNarrow: "\\begin{aligned} y_\\infty &= K K_p\\,e_\\infty \\\\ e_\\infty &= r - y_\\infty \\\\ e_\\infty &= \\frac{r}{1 + K K_p} \\end{aligned}"
+    text: "Oturunca hiçbir şey değişmez, türev katkısı sıfırdır. Kp büyüdükçe hata küçülür; sonlu hiçbir Kp onu sıfır yapmaz."
+  - title: I ile kalıcı hata
+    latex: "\\frac{d}{dt}\\left(K_i\\int e\\,dt\\right) = K_i\\,e = 0 \\;\\Rightarrow\\; e_\\infty = 0"
+    latexNarrow: "\\begin{aligned} \\frac{d}{dt}\\left(K_i\\int e\\,dt\\right) &= K_i\\,e = 0 \\\\ e_\\infty &= 0 \\end{aligned}"
+    text: "Sistem kararlıysa bütün sinyaller sabitlenir. İntegralin sabitlenmesi için hatanın sıfır olması gerekir."
+  - title: Kararlılık (Routh)
+    latex: "\\tau_1\\tau_2 s^3 + (\\tau_1 + \\tau_2 + K K_d)s^2 + (1 + K K_p)s + K K_i = 0"
+    latexNarrow: "\\begin{aligned} \\tau_1\\tau_2 s^3 + (\\tau_1 + \\tau_2 + K K_d)s^2 \\\\ {}+ (1 + K K_p)s + K K_i = 0 \\end{aligned}"
+    text: "Kapalı çevrimin karakteristik denklemidir. Bütün katsayılar artıyken üçüncü derece denklem, ortadaki iki katsayının çarpımı uçtakilerin çarpımından büyükse kararlıdır."
+
+breaks:
+  - condition: Isıtıcı sınırına dayanınca
+    why: >-
+      Gerçek ısıtıcı istenen her gücü veremez. Doyduğu sürece hata birikmeyi sürdürür ve I gereğinden çok şişer
+      (integral sarması); aşım buradakinden büyük olur.
+  - condition: Gürültülü ölçüm
+    why: >-
+      Hızlı küçük oynamaların eğimi büyüktür; D onları büyütüp ısıtıcıya yollar. Uygulamada türev süzülür.
+  - condition: Hedef birden değişince
+    why: >-
+      Hatanın türevi o anda sonsuz olurdu. Bu yüzden türev burada hatadan değil ölçülen sıcaklıktan alınır; hedef
+      sabitken ikisi aynıdır.
+  - condition: Ölü zaman
+    why: >-
+      Etki bir borudan taşınarak geliyorsa cevap bir süre hiç başlamaz. Böyle süreçlerde büyük Kp tek başına da
+      sistemi kararsız yapabilir; bu modelde yapamaz.
+
+applications:
+  - id: hiz
+    title: Hız sabitleyici yokuşta
+    verdict: genuine
+    preset: pi
+    description: >-
+      Yokuş başlayınca hız 90 km/h hedefinin altına düşer, hata birikir ve gaz artar. Hız geri geldiğinde ek gazı I taşır. Üç katkının işi
+      buradakiyle aynıdır; otomobilin kütlesi ve gecikmeleri farklıdır.
+  - id: yazici
+    title: 3B yazıcının ısıtıcı ucu
+    verdict: genuine
+    preset: pid
+    description: >-
+      Plastiği eriten ucun sıcaklığı yaygın olarak PID ile tutulur. Isıl kütle ve algılayıcı gecikmesi burada da
+      vardır, ama süreler çok daha kısadır ve ısıtıcının gücü sınırlıdır.
+  - id: termostat
+    title: Aç-kapa termostat
+    verdict: misattributed
+    description: >-
+      Basit bir ütü ya da fırın termostatı da geri besleme kullanır, ama PID değildir: ısıtıcıyı ya tam açar ya
+      kapatır. Sıcaklık, hedefin çevresinde sürekli gidip gelir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - derivative-knows-future
+  - integral-only-speeds
+  - big-kp-removes-error
+
+worked:
+  title: "Çözümlü örnek: yalnız P ile çalışan havya"
+  intro: "25 °C'deki havyanın hedefi 325 °C. Süreç kazancı 1, kontrolcü yalnız P ve Kp = 5."
+  steps:
+    - title: Hedefin başlangıçtan farkı
+      text: "r = 325 − 25 = 300 °C"
+    - title: Kalıcı hata
+      latex: "e_\\infty = \\frac{r}{1 + K K_p}"
+      text: "e = 300/(1 + 5) = 50 °C; havya 325 − 50 = 275 °C'de durur."
+    - title: Sağlama
+      text: "Kontrol sinyali 5 × 50 = 250 °C; havya da başlangıcın 275 − 25 = 250 °C üstündedir."
+    - title: Hatayı 10 °C'ye indirmek
+      text: "300/(1 + Kp) = 10 için Kp = 29 gerekir. I eklenirse Kp büyümeden hata sıfırlanır; 300 °C'lik sinyali I taşır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Simülasyondaki fırın 20 °C'den 120 °C'ye yalnız P ile ısıtılıyor ve Kp = 9. Kalıcı hatayı ve sıcaklığın
+      durduğu değeri bul.
+    given: { kp: 9, ki: 0, kd: 0 }
+    fields:
+      - id: e
+        label: Kalıcı hata
+        unit: "°C"
+        quantity: steadyError
+        hint: "r = 100 °C, payda 1 + 9"
+      - id: t
+        label: Son sıcaklık
+        unit: "°C"
+        quantity: finalTemp
+        tolerance: 0.02
+        hint: "Hedeften kalıcı hatayı çıkar."
+
+# HAKEM: Kaynak yazılırken açılamadı; yalnızca kitabın adı verildi. PID ve kararlılık bölümleriyle karşılaştırılmalı.
+# HAKEM: "kalıcı hata" (sürekli hal hatası), "aşım", "oturma süresi" ve "integral sarması" (integral yığılması)
+# adları bir Türkçe kontrol kitabıyla doğrulanmalı. Aşım burada son değere göre değil hedefe göre tanımlıdır.
+sources:
+  - title: "Ogata, K. Modern Control Engineering."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Kontrolcü her an **hatayı** hesaplar: hedef eksi ölçülen sıcaklık. Buna göre ısıtıcıya bir **kontrol sinyali** (u) yollar. Burada u, sürekli verilseydi fırını sonunda kaç derece ısıtacağıyla ölçülür. Sinyal üç katkının toplamıdır.
+
+**P (oransal)** şimdiki hataya bakar. Hata küçüldükçe katkısı küçülür; hata sıfırsa P de sıfırdır.
+
+**I (integral)** birikmiş hataya bakar. Sıcaklık hedefin altında kaldıkça büyür, hata sıfırlanınca olduğu yerde kalır. Böylece **kalıcı hatayı**, yani sıcaklık oturduktan sonra hedefle arada kalan farkı siler. Ama sıcaklık hedefe vardığında birikmiş katkı fazla gelebilir. Hedefin üstüne çıkılan bu miktara **aşım** denir.
+
+**D (türev)** hatanın gidişine bakar. Sıcaklık yükselirken katkısı eksidir: hedefe varmadan frenler. Bu, çoğu ayarda aşımı küçültür. Ölçümdeki gürültüyü ise büyütür.
+
+Ki'yi büyütmek aşımı artırır. Ki **kararlılık** sınırına ulaşınca salınım sönmez. Bu sınır öbür iki kazanca bağlıdır: şu anki Kp ve Kd ile sınır <Canli id="integralLimit" />.
