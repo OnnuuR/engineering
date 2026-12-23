@@ -123,7 +123,7 @@ test('iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır;
   await says(at('harmonic', 320, 75));
 });
 
-test('kilitli kapıda hız, ivme ve çekiç yok; gösteri sonu durağan karedir: iğneler köşelerde yukarı, aşağı, aşağı, yukarı bakar; yasa değişince kırmızı gider', async ({ page }) => {
+test('kilitli kapıda hız, ivme ve çekiç yok; gösteri sonu durağan karedir: iğneler köşelerde yukarı, aşağı, aşağı, yukarı bakar; telefonda kam açısı kaydırıcısı ile izleyicinin ucu birlikte görünür; yasa değişince kırmızı gider', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
@@ -174,6 +174,11 @@ test('kilitli kapıda hız, ivme ve çekiç yok; gösteri sonu durağan karedir:
   expect([await mark(120, 60, 150, 12), await mark(120, 60, 150, -9), await mark(180, 60, 150, 12)]).toEqual([red, none, red]);
   // İzleyicinin ucu 20 mm kalkmıştır: ucun hemen üstü beyaz, altı yolun mavi çubuğudur.
   expect([await colorAt(cam.cx, cam.cy - 66 * cam.scale), await colorAt(cam.cx, cam.cy - 50 * cam.scale)]).toEqual(['--text', '--c-static']);
+  // Kam açısını oynatan parmak ekranın en altındayken o uç ekrandadır; tarayıcı çubukları açıkken (700 px) de sığar.
+  const angle = slider(page, KAM, ANGLE);
+  await angle.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await expect(angle).toBeInViewport({ ratio: 0.5 });
+  expect((await canvas(page).boundingBox())!.y + cam.cy - 60 * cam.scale, 'ucun ekrandaki yeri').toBeGreaterThan(844 - 700);
   await expect(canvas(page)).toHaveAttribute('aria-label', /izleyici üstte bekliyor, yol 20,0\smm, .* dört köşe var\. 30° ve 270°'de ivme yukarı iğnedir: kam izleyiciye vurur\. 120° ve 180°'de aşağı iğnedir: izleyici kamdan kopar\.$/);
 
   const key = await page

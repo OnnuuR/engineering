@@ -38,7 +38,8 @@ predict:
 sim:
   component: cam
   defaults: { law: constant, speed: 300, theta: 0 }
-  primary: [law, speed, theta]
+  # Kam açısı başta: telefonda kaydırıcısı ile kam aynı ekrana sığar.
+  primary: [theta, law, speed]
   secondary: []
   # Gösteri kamı 150° döndürür: iki köşe izleyicinin altından geçer, izleyici yukarıda durur.
   demo: { param: theta, to: 150, durationMs: 4500 }
