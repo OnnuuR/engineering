@@ -266,6 +266,14 @@ describe('iş-enerji metinleri', () => {
     expect(new Set([{}, { x: 12.2 }, { v: 71 }, { mu: 0.75 }].map((patch) => say(patch))).size).toBe(4);
     expect(say({}, true)).toBe('Yol 12,3 m, sürtünme katsayısı 0,80; alttaki araba 70 km/h ile geliyor.');
     expect(plain(stageLabel(solve({ x: 0 }), true))).not.toMatch(/kJ|49|durma yol/);
-    expect(plain(stageLabel(solve(), false))).toContain('Çizgiden 12,3 m ötede üstteki durdu, alttaki 49 km/h ile gidiyor.');
+    // Duran arabanın yeri kendi durma yoludur; ortak yol (x) yalnızca giden arabanın yeridir.
+    for (const [x, places] of [
+      [5, 'Üstteki çizgiden 5,0 m ötede 39 km/h ile gidiyor, alttaki çizgiden 5,0 m ötede 62 km/h ile gidiyor.'],
+      [12.3, 'Üstteki çizgiden 12,3 m ötede durdu, alttaki çizgiden 12,3 m ötede 49 km/h ile gidiyor.'],
+      [21, 'Üstteki çizgiden 12,3 m ötede durdu, alttaki çizgiden 21,0 m ötede 25 km/h ile gidiyor.'],
+      [80, 'Üstteki çizgiden 12,3 m ötede durdu, alttaki çizgiden 24,1 m ötede durdu.'],
+    ] as const) {
+      expect(plain(stageLabel(solve({ x }), false)), String(x)).toContain(` ${places} `);
+    }
   });
 });

@@ -76,12 +76,14 @@ export const LEGEND = [
 ] as const;
 
 const going = (q: SimQuantities, car: 'Upper' | 'Lower'): string => (q[`stopped${car}`] ? 'durdu' : `${say(q, `speed${car}`)} ile gidiyor`);
+/** Duran araba kendi durma yolundadır; ortak yol (x) yalnızca giden arabanın yeridir. */
+const placeOf = (q: SimQuantities, car: 'Upper' | 'Lower'): string => `çizgiden ${say(q, q[`stopped${car}`] ? `stop${car}` : 'x')} ötede ${going(q, car)}`;
 
 export function stageLabel(q: SimQuantities, locked: boolean): string {
   const cars = `Alt alta iki yolda iki özdeş araba; üstteki ${say(q, 'reference')}, alttaki ${say(q, 'v')} ile fren çizgisine geldi.`;
   if (locked) return `${cars} Engel, üstteki arabanın duracağı yerde. Enerji çubukları ve değerler tahminden sonra çizilir.`;
   return (
-    `${cars} Çizgiden ${say(q, 'x')} ötede üstteki ${going(q, 'Upper')}, alttaki ${going(q, 'Lower')}. ` +
+    `${cars} Üstteki ${placeOf(q, 'Upper')}, alttaki ${placeOf(q, 'Lower')}. ` +
     'Her metredeki çubuğun alt parçası kalan kinetik enerji, üst parçası frenin aldığıdır; iki arabada da çubuklar metre başına aynı miktar kısalır. ' +
     'Engel, üstteki arabanın durduğu yerde. Değerler tabloda.'
   );

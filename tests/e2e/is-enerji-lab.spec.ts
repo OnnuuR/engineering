@@ -133,6 +133,7 @@ test('kilitli kapıda enerji ve değer yok; kapıdan sonra gösteri sonu durağa
   await expect(slider(page, WORKENERGY)).toHaveValue('12.3');
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['durdu', '0 kJ', '49 km/h', '111 kJ', 'engelde 49 km/h']));
   expect(await tableOf(page)).toEqual(rowsOf(END));
+  await expect(canvas(page)).toHaveAttribute('aria-label', /Üstteki çizgiden 12,3\sm ötede durdu, alttaki çizgiden 12,3\sm ötede 49\skm\/h ile gidiyor\./);
   const [upper, lower] = await energy();
   expect(upper).toBeGreaterThan(80);
   expect(lower).toBeGreaterThan(2 * upper);
