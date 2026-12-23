@@ -25,7 +25,8 @@ Değerler ders kitaplarında yaygın olanlardır ve hakem onayı bekler. Çelikt
 - Fitilin ucundaki kıvılcım kırılmadır. Sağ kenardan çıkan ok, fitilin çizimin dışında sürdüğünü söyler: diyagramda bitmeyen fitil, şeritte ayrıca 600 binden uzun ömür. İkisini satırın yazısı ayırır ("bitmez" ya da süre).
 - İlk fitil (çelik, 350 MPa) malzeme değişince de yerinde kalır; başlangıç durumu tanımdaki `START` sabitidir ve sayfanın `sim.defaults` değeriyle aynı olduğunu derleme testi denetler.
 - Öbür malzemenin eğrisi soluk ve kesiklidir: düzlüğün varlığı ile yokluğu tek karede görünür.
-- S-N eğrisi akma dayanımında başlar, üstü çizilmez.
+- S-N eğrisi çelikte akma dayanımında, alüminyumda eksenin başında (10⁴ çevrim) başlar; akmanın üstü çizilmez.
+- İnce gri çizgiler öbür genliklerin fitilleridir (20 MPa arayla) ve kılavuz çizgisinin yerini tutar; uçları eğrinin üstündedir.
 - Kilitliyken yalnızca eksenler ve ilk fitil çizilir; tablo "—" yazar.
 
 **Telefonda ana etki.** 390 px'te gösteri fitilin ucunu logaritmik eksende yaklaşık 30, şeritte 180 pikselden çok sağa taşır; 320 px'te şeritteki fark 135 pikselden çoktur.

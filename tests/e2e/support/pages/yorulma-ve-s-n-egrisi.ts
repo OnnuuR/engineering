@@ -56,7 +56,7 @@ export const YORULMA: ConceptFixture = {
     /^Şimdiki fitil: ucu ömrü gösterir$/,
     /^İlk fitil: çelik, 350\sMPa$/,
     /^S-N eğrisi: fitillerin bittiği yer$/,
-    /^Öbür malzemenin eğrisi$/,
+    /^İnce çizgiler öbür genliklerin fitilleri, noktalı eğri öbür malzeme$/,
     /^Akma dayanımı σ_akma$/,
     /^Ok: fitil çizimin dışında sürer$/,
   ],

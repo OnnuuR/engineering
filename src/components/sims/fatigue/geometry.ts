@@ -5,7 +5,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  * Sahnenin saf yerleşimi: üstte S-N diyagramı (çevrim ekseni logaritmik, genlik ekseni doğrusal ve sıfırdan başlar),
  * altta iki fitilin aynı ömrü doğrusal ölçekte gösterdiği şerit. Eksenler sabittir, durumla değişmez.
  */
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;

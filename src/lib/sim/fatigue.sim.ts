@@ -59,7 +59,7 @@ export const fatigueSim: SimDefinition = {
   quantities: {
     amplitude: number('Gerilme genliği', 'σ_a', 'MPa'),
     life: number('Ömür', 'N', 'bin çevrim'),
-    minutes: number(`${SPEED} d/dk'da süre`, 't', 'dk'),
+    minutes: number(tieUnits(`${SPEED} d/dk'da süre`), 't', 'dk'),
     limit: number('Dayanma sınırı', 'σ_D', 'MPa'),
     yield: number('Akma dayanımı', 'σ_akma', 'MPa'),
     ultimate: number('Çekme dayanımı', 'σ_ç', 'MPa'),

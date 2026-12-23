@@ -8,7 +8,7 @@ import type { SceneState } from './labels';
 /** Görünümün metinleri (saf): ekran okuyucu adı, durulunca okunan özet, tablo ve tuval yazıları. */
 export const HIDDEN = '—';
 /** Dayanma sınırını aşmayan genliğin ömrü: tabloda, çizimde ve özette aynı söz */
-export const ENDLESS = 'bitmez';
+const ENDLESS = 'bitmez';
 
 const NAMES: Readonly<Record<MaterialId, string>> = { steel: 'çelik', aluminium: 'alüminyum' };
 const say = (q: SimQuantities, id: string): string => formatById(fatigueSim, q, id);

@@ -28,7 +28,7 @@ export interface Placed {
 }
 
 const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-export const decadeText = (power: number): string => `10${SUPERSCRIPTS[power]}`;
+const decadeText = (power: number): string => `10${SUPERSCRIPTS[power]}`;
 
 export function placeLabels(l: Layout, s: SceneState, first: { amplitude: number; material: MaterialId }, measure: Measure): Placed[] {
   const placed: Placed[] = [];

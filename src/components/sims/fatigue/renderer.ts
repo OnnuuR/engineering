@@ -10,7 +10,7 @@ export const LEGEND = [
   { swatch: 'now', text: 'Şimdiki fitil: ucu ömrü gösterir' },
   { swatch: 'first', text: tieUnits(`İlk fitil: çelik, ${START.amplitude} MPa`) },
   { swatch: 'curve', text: 'S-N eğrisi: fitillerin bittiği yer' },
-  { swatch: 'other', text: 'Öbür malzemenin eğrisi' },
+  { swatch: 'other', text: 'İnce çizgiler öbür genliklerin fitilleri, noktalı eğri öbür malzeme' },
   { swatch: 'yield', text: 'Akma dayanımı σ_akma' },
   { swatch: 'arrow', text: 'Ok: fitil çizimin dışında sürer' },
 ] as const;

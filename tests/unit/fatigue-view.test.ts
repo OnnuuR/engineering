@@ -11,7 +11,8 @@ import { AMPLITUDE_RANGES, START, fatigueSim, type FatigueParams } from '@/lib/s
 import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
-const WIDTHS = [262, 302, 332, 402, 519, 520, 600, 672, 760];
+/** 260, 330, 584 ve 840: 320, 390, 1024 ve 1280 px'lik ekranlarda sahnenin gerçek genişliği */
+const WIDTHS = [260, 300, 330, 402, 519, 520, 584, 600, 720, 840];
 const layoutAt = (width: number) => computeLayout(width, Math.floor(stageBoxHeight(stage, width)));
 const steel = (amplitude: number): FatigueParams => ({ material: 'steel', amplitude });
 const aluminium = (amplitude: number): FatigueParams => ({ material: 'aluminium', amplitude });
@@ -27,7 +28,7 @@ const THEME = { text: '#ffffff', muted: '#aaaaaa', staticColor: '#0000ff', dynam
 const FAINT_LINE = 'rgb(170 170 170 / 0.4)';
 const OTHER_CURVE = 'rgb(170 170 170 / 0.75)';
 
-function draw(p: FatigueParams, width = 332, locked = false) {
+function draw(p: FatigueParams, width = 330, locked = false) {
   const l = layoutAt(width);
   const { ctx, recording } = recordingCanvas();
   drawScene(ctx, l, sceneOf(p, locked), THEME);
@@ -95,7 +96,7 @@ describe('yorulma görünümü: yerleşim', () => {
 describe('yorulma görünümü: çizim', () => {
   it('diyagramda fitilin yüksekliği genlikle, ucu ömrün logaritmasıyla orantılıdır; şeritte boyu ömrün kendisiyle', () => {
     const failures: string[] = [];
-    for (const width of [262, 332, 672])
+    for (const width of [260, 330, 840])
       for (const p of grid) {
         const { now, axes, strip } = draw(p, width);
         const [plot, bar] = now as [DrawnShape, DrawnShape];
@@ -112,7 +113,7 @@ describe('yorulma görünümü: çizim', () => {
   });
 
   it('gösteri: logaritmik eksende küçük kalan fark doğrusal şeritte üç kattan çoktur', () => {
-    for (const [width, log, linear] of [[332, 25, 180], [262, 18, 135]] as const) {
+    for (const [width, log, linear] of [[330, 25, 180], [260, 18, 135]] as const) {
       const [before, after] = [draw(steel(350), width).now, draw(steel(315), width).now];
       expect(length(after[0]!) - length(before[0]!)).toBeLessThan(log + 12);
       expect(length(after[0]!) - length(before[0]!)).toBeGreaterThan(log);
@@ -181,7 +182,7 @@ describe('yorulma görünümü: çizim', () => {
 
   it('kilitliyken yalnızca ilk fitil: eğri, sınırlar, şimdiki fitil ve değerleri yok', () => {
     // Durum gösteri sonundayken bile cevap çizilmez.
-    const { texts, shapes, first, now, curve, yields, faint } = draw(steel(315), 332, true);
+    const { texts, shapes, first, now, curve, yields, faint } = draw(steel(315), 330, true);
     expect([now.length, yields.length, faint.length, curve]).toEqual([0, 0, 0, undefined]);
     expect(first).toHaveLength(2);
     expect(shapes.some(({ color }) => [THEME.text, THEME.dynamic, THEME.bad].includes(color))).toBe(false);

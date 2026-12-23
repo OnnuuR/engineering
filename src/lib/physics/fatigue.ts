@@ -6,7 +6,7 @@
  */
 export type MaterialId = 'steel' | 'aluminium';
 
-export interface Material {
+interface Material {
   /** Çekme dayanımı σ_ç */
   ultimate: number;
   /** Akma dayanımı σ_akma */
