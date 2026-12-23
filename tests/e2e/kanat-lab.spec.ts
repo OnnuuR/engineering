@@ -257,7 +257,13 @@ test('kilitli kapıda ayraç, ok ve sayı yok; kapıdan sonra gösteri sonu dura
   const size = await canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
   await expect.poll(async () => (await recordedFrame(page)).width).toBeGreaterThan(0);
   // Kilitli: tuvalde yazı yok; tabloda varış ve eşit geçiş kuramı yazılmaz (kapının cevabı).
-  await expect.poll(async () => (await readPixels(page, 0, 0, size.width, size.height)).some((p) => p[3] > 200)).toBe(true);
+  // Bütün karenin saydamlığı tarayıcıda taranır: yoklama süresi içinde yüzbinlerce sayıyı teste taşımak yük altında yetişmiyordu.
+  const painted = () =>
+    canvas(page).evaluate((el) => {
+      const { width, height } = el as HTMLCanvasElement;
+      return (el as HTMLCanvasElement).getContext('2d')!.getImageData(0, 0, width, height).data.some((value, i) => i % 4 === 3 && value > 200);
+    });
+  await expect.poll(painted).toBe(true);
   expect(await drawn()).toEqual([]);
   const opening = solved({ alpha: 4, profile: 'cambered' });
   expect(await tableOf(page)).toEqual(readoutRows(opening, true).map((row) => squash(row.value)));
