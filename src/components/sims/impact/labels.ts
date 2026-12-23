@@ -44,6 +44,8 @@ export function sceneLabels(l: Layout, scene: Scene, { before, after, waiting, t
     gapLabel('approach', before.gap, 'first', lines.approach),
     label('unit', 'ms', axis - 6, lines.approach, 'right', 'muted', 500, small),
     ...scene.flashes.map(({ t, y }) => label(`t${t}`, String(t).replace('-', '−'), axis - 6, y, 'right', 'muted', 500, small)),
+    // Pembe çizginin adı, en ağır vurulanın bile sağında: orası çarpmaya kadar her durumda boştur.
+    label('centre', 'kütle merkezi', l.contact + 2 * l.radius + 8, y0 - 3 * pitch, 'left', 'centre'),
     // Sağ kenar bu üç satırda her durumda boştur: vurulan oraya ancak son flaşlarda varır.
     label('above', 'önce', right, y0 - pitch, 'right', 'muted'),
     label('impact', 'çarpma', right, y0, 'right', 'muted'),

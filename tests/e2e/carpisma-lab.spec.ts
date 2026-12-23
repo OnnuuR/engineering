@@ -41,7 +41,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       await canvas(page).scrollIntoViewIfNeeded();
       await expect
         .poll(() => drawn(page), { message: where })
-        .toEqual(expect.arrayContaining([`A: ${a[0]}`, `B: ${b[0]}`, `yaklaşma ${gap[0]}`, `A: ${a[1]}`, `B: ${b[1]}`, `ayrılma ${gap[1]}`, expect.stringMatching(new RegExp(`momentum ${rows[4]![1]}$`))]));
+        .toEqual(expect.arrayContaining([`A: ${a[0]}`, `B: ${b[0]}`, `yaklaşma ${gap[0]}`, 'kütle merkezi', `A: ${a[1]}`, `B: ${b[1]}`, `ayrılma ${gap[1]}`, expect.stringMatching(new RegExp(`momentum ${rows[4]![1]}$`))]));
       const { texts, width } = await recordedFrame(page);
       const height = await canvas(page).evaluate((el) => el.clientHeight);
       const found: string[] = [];
@@ -117,7 +117,7 @@ test('kilitli kapıda çarpmadan sonrası yok; kapıdan sonra gösteri sonu dura
   await page.goto(IMPACT.url);
   await canvas(page).scrollIntoViewIfNeeded();
   const flashes = ['−4', '−3', '−2', '−1', '0', '1', '2', '3', '4'];
-  await expect.poll(() => drawn(page)).toEqual(['A: 50,0 m/s', 'B: 0,0 m/s', 'yaklaşma 50,0 m/s', 'ms', ...flashes, 'önce', 'çarpma', 'sonra', 'tahminden sonra çizilir', 'toplam momentum 10,0 kg·m/s', 'önce']);
+  await expect.poll(() => drawn(page)).toEqual(['A: 50,0 m/s', 'B: 0,0 m/s', 'yaklaşma 50,0 m/s', 'ms', ...flashes, 'kütle merkezi', 'önce', 'çarpma', 'sonra', 'tahminden sonra çizilir', 'toplam momentum 10,0 kg·m/s', 'önce']);
   expect((await tableOf(page)).flat()).toEqual(Array.from({ length: 12 }, () => '—'));
   await expect(page.locator('.readout p')).toHaveText('Kinetik enerji kaybı tahminden sonra yazılır.');
   await expect(page.locator('[data-sim-toolbar] p')).toHaveText("e'yi oynat: hangi çizgi hiç kıpırdamıyor?");

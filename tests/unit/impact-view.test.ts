@@ -3,7 +3,7 @@ import { computeLayout, type Layout } from '@/components/sims/impact/geometry';
 import { labelBox } from '@/components/sims/impact/labels';
 import { drawScene, labelsOf } from '@/components/sims/impact/renderer';
 import { LEGEND, READING, lossLine, readoutRows, stageLabel, summaryText } from '@/components/sims/impact/text';
-import { overlaps, type Theme } from '@/components/sims/shared/canvas';
+import { overlaps, type Box, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { impactSim, RANGES, type ImpactParams } from '@/lib/sim/impact.sim';
@@ -32,12 +32,21 @@ const draw = (l: Layout, params: ImpactParams = END, locked = false) => {
 const after = ({ e, mA, mB }: ImpactParams) => ({ a: ((mA - e * mB) / (mA + mB)) * 50, b: (((1 + e) * mA) / (mA + mB)) * 50 });
 
 const [DISC_A, DISC_B, GAP] = ['rgb(255 157 77 / 0.35)', 'rgb(106 168 255 / 0.35)', 'rgb(232 237 247 / 0.08)'];
+const [TRACK_A, TRACK_B] = ['rgb(255 157 77 / 0.8)', 'rgb(106 168 255 / 0.8)'];
 interface Disc { x: number; y: number; r: number }
 const discs = (shapes: readonly DrawnShape[], color: string): Disc[] =>
   shapes.filter((s) => s.kind === 'fill' && s.color === color).map((s) => ({ x: (s.left + s.right) / 2, y: (s.top + s.bottom) / 2, r: (s.right - s.left) / 2 }));
 /** Dokuz satırdan geçen çizgi: pembe kütle merkezi, soluk turuncu ve mavi cisimler */
 const path = (shapes: readonly DrawnShape[], color: string) => shapes.find((s) => s.kind === 'stroke' && s.color === color && s.points.length >= 5)!.points;
 const shifts = (xs: readonly number[]) => xs.slice(1).map((x, i) => x - xs[i]!);
+/** Engel kutuları: satırlardan geçen çizgi satır satır parçalanır, köşegenin tek kutusu sahnenin yarısını kaplardı. */
+const inkBoxes = (s: DrawnShape): Box[] =>
+  s.kind === 'stroke' && s.points.length >= 5
+    ? s.points.slice(1).map(([x, y], i) => {
+        const [fromX, fromY] = s.points[i]!;
+        return { left: Math.min(x, fromX), right: Math.max(x, fromX), top: Math.min(y, fromY), bottom: Math.max(y, fromY) };
+      })
+    : [s];
 /** Yatay beyaz çizgiler: iki yüzeyin arası, önce üstteki */
 const gaps = (shapes: readonly DrawnShape[]) => shapes.filter((s) => s.kind === 'stroke' && s.color === THEME.text && s.points[0]![1] === s.points[1]![1]);
 /** Momentum okları: üç köşeli dolu uçlar; ilk köşe ucun kendisidir. Gövde ucun arkasındadır. */
@@ -108,7 +117,7 @@ describe('çarpışma sahnesi', () => {
           expect(marks.map((s) => (s.left + s.right) / 2)).toEqual(path(shapes, THEME.mark).map(([x]) => expect.closeTo(x, 6)));
           // Cisimlerin çizgisi çarpma satırında, hızları ne kadar değiştiyse o kadar kırılır.
           const speed = after({ e, mA, mB });
-          for (const [color, change] of [['rgb(255 157 77 / 0.8)', speed.a - 50], ['rgb(106 168 255 / 0.8)', speed.b]] as const) {
+          for (const [color, change] of [[TRACK_A, speed.a - 50], [TRACK_B, speed.b]] as const) {
             const bends = shifts(shifts(path(shapes, color).map(([x]) => x))).map((bend) => bend / scale);
             expect(Math.abs(change)).toBeGreaterThan(2);
             bends.forEach((bend, i) => expect(bend, `${width} ${mA}/${mB} e${e} ${color} ${i}`).toBeCloseTo(i === 3 ? change : 0, 6));
@@ -189,7 +198,43 @@ describe('çarpışma sahnesi', () => {
     for (const row of [4, 5, 6, 7, 8]) expect(b[row]!.x - b[row]!.r).toBeCloseTo(a[row]!.x + a[row]!.r, 6);
   });
 
-  it('yazılar hiçbir durumda birbirine, yuvarlara, açıklığa ve oklara binmez; tuvalden taşmaz', () => {
+  it('adlar çizilenin yanındadır: "önce" çarpmanın üstünde, "sonra" altındadır, momentum oklarında da; pembe çizginin adı fotoğraftadır', () => {
+    for (const width of WIDTHS) {
+      const l = layoutFor(width);
+      for (const p of [END, { e: 1, mA: 50, mB: HEAVIEST_B }, { e: 0, mA: HEAVIEST_A, mB: LIGHTEST }]) {
+        const { shapes, texts } = draw(l, p);
+        const where = `${width} ${JSON.stringify(p)}`;
+        const middle = ({ top, bottom }: Box) => (top + bottom) / 2;
+        /** Bir sözün yazıldığı yükseklikler, yukarıdan aşağıya */
+        const heights = (word: string) => texts.filter(({ text }) => text === word).map(middle).sort((a, b) => a - b);
+        // Satırlar çizilen yuvarlardan okunur; çarpma, yüzeylerin ilk değdiği satırdır.
+        const [a, b] = [discs(shapes, DISC_A), discs(shapes, DISC_B)];
+        const rows = a.map(({ y }) => y);
+        const hit = rows[a.findIndex(({ x, r }, i) => b[i]!.x - b[i]!.r - (x + r) < 1e-6)]!;
+        expect(heights('çarpma'), where).toEqual([expect.closeTo(hit, 6)]);
+        ['−4', '−3', '−2', '−1', '0', '1', '2', '3', '4'].forEach((time, i) => expect(heights(time), `${where} ${time}`).toEqual([expect.closeTo(rows[i]!, 6)]));
+
+        const [before, after] = [heights('önce'), heights('sonra')];
+        expect([before.length, after.length], where).toEqual([2, 2]);
+        expect(before[0]! > rows[0]! && before[0]! < hit, `${where}: fotoğrafta önce`).toBe(true);
+        expect(after[0]! > hit && after[0]! < rows[8]!, `${where}: fotoğrafta sonra`).toBe(true);
+        // Momentumda "önce" vuranın tek okunun, "sonra" uç uca iki okun hizasındadır.
+        const [single, second] = arrows(shapes, THEME.dynamic).map(({ y }) => y);
+        const [joined] = arrows(shapes, THEME.staticColor).map(({ y }) => y);
+        expect(before[1], where).toBeCloseTo(single!, 6);
+        expect(after[1]! >= second! && after[1]! <= joined!, `${where}: oklarda sonra`).toBe(true);
+
+        // İki pembe yazı: çizginin adı fotoğrafta, durmuş vurulanın sağında; momentumunki fotoğrafın altında.
+        const pink = texts.filter(({ color }) => color === THEME.mark);
+        expect(pink.map(({ text }) => text.replace(/ [\d,]+\s.*$/u, '')), where).toEqual(['kütle merkezi', 'toplam momentum']);
+        expect(path(shapes, THEME.mark)).toHaveLength(9);
+        expect(middle(pink[0]!) > rows[0]! && middle(pink[0]!) < rows[3]! && pink[0]!.left > b[0]!.x + b[0]!.r, `${where}: çizginin adı`).toBe(true);
+        expect(pink[1]!.top, where).toBeGreaterThan(rows[8]!);
+      }
+    }
+  });
+
+  it('yazılar hiçbir durumda birbirine, yuvarlara, çizgilere, açıklığa ve oklara binmez; tuvalden taşmaz', () => {
     const failures = new Set<string>();
     const measures = [['dejavu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const;
     for (const width of WIDTHS) {
@@ -197,10 +242,13 @@ describe('çarpışma sahnesi', () => {
       for (const p of STATES) {
         for (const locked of [false, true]) {
           const { shapes } = draw(l, p, locked);
-          const ink = shapes.filter((s) => [DISC_A, DISC_B, THEME.dynamic, THEME.staticColor, THEME.mark].includes(s.color) || (s.color === THEME.text && s.kind === 'stroke'));
+          const ink = shapes
+            .filter((s) => [DISC_A, DISC_B, TRACK_A, TRACK_B, THEME.dynamic, THEME.staticColor, THEME.mark].includes(s.color) || (s.color === THEME.text && s.kind === 'stroke'))
+            .flatMap(inkBoxes);
           for (const [name, measure] of measures) {
             const where = `${width} ${name} ${JSON.stringify(p)}${locked ? ' kilitli' : ''}`;
             const boxes = labelsOf(l, { params: p, q: impactSim.solve({ ...p }), locked }, measure).map((label) => [label.id, labelBox(label, measure)] as const);
+            if (!boxes.some(([id]) => id === 'centre')) failures.add(`${where}: kütle merkezinin adı yok`);
             boxes.forEach(([id, box], i) => {
               if (box.left < 0 || box.right > l.width || box.top < 0 || box.bottom > l.height) failures.add(`${where}: ${id} taşıyor`);
               for (const [other, b] of boxes.slice(i + 1)) if (overlaps(box, b, 1, 0)) failures.add(`${where}: ${id} ile ${other}`);
@@ -218,7 +266,7 @@ describe('çarpışma sahnesi', () => {
       const l = layoutFor(width);
       const [open, locked] = [draw(l), draw(l, END, true)];
       for (const color of [DISC_A, DISC_B]) expect(discs(locked.shapes, color)).toEqual(discs(open.shapes, color).slice(0, 5));
-      for (const color of [THEME.mark, 'rgb(255 157 77 / 0.8)', 'rgb(106 168 255 / 0.8)']) expect(path(locked.shapes, color)).toEqual(path(open.shapes, color).slice(0, 5));
+      for (const color of [THEME.mark, TRACK_A, TRACK_B]) expect(path(locked.shapes, color)).toEqual(path(open.shapes, color).slice(0, 5));
       expect(gaps(locked.shapes)).toHaveLength(1);
       expect(arrows(locked.shapes, THEME.dynamic)).toHaveLength(1);
       expect(arrows(locked.shapes, THEME.staticColor)).toEqual([]);
@@ -227,7 +275,7 @@ describe('çarpışma sahnesi', () => {
       // Kilitli resim e'ye bakmaz: cevabı taşıyan hiçbir şey sızmaz.
       expect(draw(l, { ...END, e: 0 }, true)).toEqual(locked);
       expect(locked.texts.map(({ text }) => text.replace(/\s/g, ' '))).toEqual([
-        'A: 50,0 m/s', 'B: 0,0 m/s', 'yaklaşma 50,0 m/s', 'ms', '−4', '−3', '−2', '−1', '0', '1', '2', '3', '4', 'önce', 'çarpma', 'sonra', 'tahminden sonra çizilir', 'toplam momentum 10,0 kg·m/s', 'önce',
+        'A: 50,0 m/s', 'B: 0,0 m/s', 'yaklaşma 50,0 m/s', 'ms', '−4', '−3', '−2', '−1', '0', '1', '2', '3', '4', 'kütle merkezi', 'önce', 'çarpma', 'sonra', 'tahminden sonra çizilir', 'toplam momentum 10,0 kg·m/s', 'önce',
       ]);
     }
   });
