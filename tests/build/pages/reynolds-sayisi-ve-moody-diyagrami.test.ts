@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeLayout, reX } from '@/components/sims/moody/geometry';
-import { frictionFactor, pipeFlow, type Pipe } from '@/lib/physics/moody';
+import { LAMINAR_BELOW, TURBULENT_ABOVE, frictionFactor, pipeFlow, type Pipe } from '@/lib/physics/moody';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { PIPE_FLUIDS } from '@/lib/sim/moody.sim';
 import type { SimParams } from '@/lib/sim/types';
@@ -214,6 +214,27 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
     expect(fast.text).toBe(`4,0 m/s: Re ${fast.q.re.toFixed(0)}, akış hâlâ laminer. Basınç farkı ${comma(fast.q.dp, 1)} kPa.`);
     expect([smooth, mild, old, fast].map(({ q }) => q.turbulent)).toEqual([true, true, true, false]);
     expect([smooth, mild, old].map(({ q }) => q.dp)).toEqual([smooth, mild, old].map(({ q }) => q.dp).sort((a, b) => a - b));
+  });
+
+  it('çekirdek formülü ve dört bilgi kartı tam metinle; bağıntılar elle hesapla, sınırlar ve yön sözcüğü modelden', () => {
+    expect(concept.data.formulas[0]!.latex).toBe(
+      String.raw`\begin{aligned} \mathrm{Re} &= \frac{V D}{\nu} \\[4pt] h_L &= f\,\frac{L}{D}\,\frac{V^2}{2g} \\[4pt] \Delta p &= \rho g h_L \end{aligned}`,
+    );
+    // Formülün üç satırı (f1 ve f3 de onlardır) elle: 3 m/s, D 0,05 m, L 10 m; yağda laminer, suda türbülanslı.
+    for (const [fluid, density, viscosity] of [['yag', 900, 1e-4], ['su', 1000, 1e-6]] as const) {
+      const { re, f, head, dp } = at(fluid, 3, 0.045);
+      const byHand = (f * (10 / 0.05) * 3 ** 2) / (2 * 9.81);
+      expect(re).toBeCloseTo((3 * 0.05) / viscosity, 6);
+      expect(head).toBeCloseTo(byHand, 9);
+      expect(dp * 1000).toBeCloseTo(density * 9.81 * byHand, 6);
+    }
+    const thinner = at('su', 3, 0.045).sublayer < at('su', 1, 0.045).sublayer;
+    expect(concept.cards.flashcards.map(({ id, front, back }) => [id, squash(front), squash(back)])).toEqual([
+      ['f1', 'Boruda Reynolds sayısı nasıl yazılır?', 'Re = V·D/ν: V kesitteki ortalama hız, D iç çap, ν kinematik viskozite.'],
+      ['f2', 'Boruda akış hangi Re değerlerinde laminer, hangilerinde türbülanslıdır?', `Yaklaşık ${LAMINAR_BELOW}'ün altında laminer, ${TURBULENT_ABOVE}'in üstünde türbülanslı. Arası geçiş bölgesidir.`],
+      ['f3', 'Dolu bir boruda yük kaybı nasıl hesaplanır?', 'hL = f·(L/D)·V²/(2g). f Darcy sürtünme katsayısıdır; yatay boruda basınç farkı Δp = ρ·g·hL.'],
+      ['f4', 'Viskoz alt tabaka nedir, hız artınca ne olur?', `Türbülanslı akışta duvarın dibinde kalan çevrintisiz, ince tabaka. Hız artınca ${thinner ? 'incelir' : 'kalınlaşır'} ve pürüzler dışarı çıkar.`],
+    ]);
   });
 
   it('quiz: doğru seçenek ve sayılar elle hesapla ve modelle; harfler ayrı, seçenekler benzer uzunlukta', () => {
