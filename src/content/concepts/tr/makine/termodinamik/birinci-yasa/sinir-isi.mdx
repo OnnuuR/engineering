@@ -88,7 +88,7 @@ formulas:
   - id: ozel-yollar
     label: Üç özel yol
     latex: "\\begin{aligned} W &= P\\,(V_2 - V_1) \\\\ W &= 0 \\\\ W &= P_1 V_1 \\ln\\frac{V_2}{V_1} \\end{aligned}"
-    note: "Sırasıyla sabit basınçta, sabit hacimde ve sabit sıcaklıkta süreç; üçüncüsü yalnızca ideal gaz içindir. V toplam hacimdir; 1 kg için v, işi için w yazılır."
+    note: "Sırasıyla sabit basınçta, sabit hacimde ve sabit sıcaklıkta süreç; üçüncüsü yalnızca ideal gaz içindir. V ve W toplamdır; 1 kg için v ve w yazılır."
     depth: true
 
 assumptions:
@@ -108,6 +108,7 @@ derivation:
     text: "Süreç yavaşsa her hacimde tek bir basınç vardır. Yol bir P(V) eğrisidir; toplam, onun altındaki alandır."
   - title: Üç parçalı yol
     latex: "W = \\left[P_2 + f\\,(P_1 - P_2)\\right](V_2 - V_1)"
+    latexNarrow: "\\begin{aligned} W = {} & \\left[P_2 + f\\,(P_1 - P_2)\\right] \\\\ & \\times (V_2 - V_1) \\end{aligned}"
     text: "f, genişlemenin P1'de yapılan payıdır. Basıncın düştüğü parçada hacim değişmez; o parçanın işi sıfırdır."
   - title: Sabit sıcaklık
     latex: "W = \\int_{V_1}^{V_2} \\frac{P_1 V_1}{V}\\,dV = P_1 V_1 \\ln\\frac{V_2}{V_1}"
