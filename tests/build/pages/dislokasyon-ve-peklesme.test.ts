@@ -69,7 +69,7 @@ describe('Dislokasyon ve Pekleşme', () => {
     const [hard, soft] = [strengthOf(1000), strengthOf(1)].map((value) => `${Math.round(value)} MPa`);
     expect([hard, soft]).toEqual(['367 MPa', '36 MPa']);
     expect(Object.fromEntries(options.map(({ id, feedback }) => [id, squash(feedback)]))).toEqual({
-      sert: `Su çeliği, kristal yapısı değişirken karbonu içinde hapsettiği için sertleştirir; saf bakırda böyle bir değişim yoktur. Isıtma dislokasyonları azalttı: akma dayanımı ${hard}'dan ${soft}'ya indi.`,
+      sert: `Kızgın çelik hızlı soğuyunca sertleşir: kristal yapısı değişirken içindeki karbon hapsolur; saf bakırda böyle bir değişim yoktur. Isıtma dislokasyonları azalttı: akma dayanımı ${hard}'dan ${soft}'ya indi.`,
       yumusak: `Kızgın bakırda dislokasyonu az yeni taneler büyüdü: 1 mm³'te ${defaults.density} km yerine ${shown.density} km. Akma dayanımı ${hard}'dan ${soft}'ya indi. Saf bakırda soğutmanın hızı bunu değiştirmez.`,
       ayni: `Su, ısıtmanın yaptığını geri alamaz. Kızgın bakırda dislokasyonu az yeni taneler büyüdü: akma dayanımı ${hard}'dan ${soft}'ya indi.`,
     });
@@ -108,7 +108,7 @@ describe('Dislokasyon ve Pekleşme', () => {
       ['Saf bakır bir çubuk soğukken dövüle dövüle sertleşti; artık elle bükülmüyor.', () => !solve(defaults).passes],
       ['Çubuğu kızarana kadar ısıtıp birkaç dakika öyle tutuyor, sonra hemen soğuk suya daldırıyorsun.', always],
       ['Soğuyan çubuk nasıl olur?', always],
-      ['Su çeliği, kristal yapısı değişirken karbonu içinde hapsettiği için sertleştirir; saf bakırda böyle bir değişim yoktur.', always],
+      ['Kızgın çelik hızlı soğuyunca sertleşir: kristal yapısı değişirken içindeki karbon hapsolur; saf bakırda böyle bir değişim yoktur.', always],
       ["Isıtma dislokasyonları azalttı: akma dayanımı 367 MPa'dan 36 MPa'ya indi.", gate],
       ["Kızgın bakırda dislokasyonu az yeni taneler büyüdü: 1 mm³'te 1000 km yerine 1 km.", () => defaults.density === 1000 && shown.density === 1],
       ["Akma dayanımı 367 MPa'dan 36 MPa'ya indi.", gate],
