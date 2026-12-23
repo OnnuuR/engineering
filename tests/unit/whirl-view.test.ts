@@ -107,7 +107,7 @@ describe('mil sahnesi: yerleşim ve ölçek', () => {
       expect(Math.abs(l.side.scale - perMetre)).toBeLessThan(1);
     }
     // 200 mm çapında, 120 mm eninde çelik disk 30 kg'dır.
-    expect(7850 * Math.PI * 0.1 ** 2 * 0.12).toBeCloseTo(30, -0.3);
+    expect(Math.abs(7850 * Math.PI * 0.1 ** 2 * 0.12 - 30)).toBeLessThan(0.5);
   });
 
   it('eğilme iki bakışta da aynı katla büyütülür: kavisin tepesi ile mil merkezinin uzaklığı y/e ile orantılıdır', () => {

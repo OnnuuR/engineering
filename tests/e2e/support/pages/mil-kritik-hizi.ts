@@ -17,7 +17,7 @@ export const WHIRL: ConceptFixture = {
   sliders: [/Devir sayısı/, /Mil çapı/, /Yatak aralığı/],
   // Gösteri mili kritik hızının içinden, üç katına çıkarır.
   demo: { value: '4500', valueText: /^4500\sd\/dk$/ },
-  liveProbe: 'criticalSpeed',
+  liveProbe: 'ratio',
   quiz: {
     total: 3,
     numeric: false,

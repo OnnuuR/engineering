@@ -90,7 +90,7 @@ describe('Mil Kritik Hızı', () => {
     const answer = /içeri|içte|iç yan|yarım tur|zıt|ters|180|176|eksene (?:yak|kaçık)|merkezi dönme eksenin/iu;
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...coreFormulas.map((formula) => formula.note ?? ''), concept.cards.selfExplainPrompt, ...config.presets.map((preset) => preset.description!), ...concept.cards.quiz.map((item) => item.prompt)];
     for (const text of locked) expect(squash(text)).not.toMatch(answer);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['stiffness', 'criticalSpeed']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['stiffness', 'criticalSpeed', 'ratio']);
     // Kontrollerin altındaki notlar da kilitliyken okunur.
     for (const param of sim.params) expect(param.hint ?? '').not.toMatch(answer);
     const gated = [...new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])))];
@@ -141,7 +141,7 @@ describe('Mil Kritik Hızı', () => {
       ['Kavis ağır yanın gerisinden gelir.', (s) => rests(s) || solve(s).lead! > 0],
       ['Aradaki açı (φ) devirle büyür: çok yavaş dönüşte sıfıra yakındır, tam kritik hızda 90° olur.', (s) => (rests(s) || solve(faster(s)).lead! > solve(s).lead!) && near(atCritical(s).lead!, 90) && solve({ ...s, speed: critical(s) / 10 }).lead! < 1.5],
       [
-        'Bu, Rezonans ve Faz sayfasındaki faz açısıdır; oradaki frekans oranı r, burada hız oranıdır: q = n/n_kr.',
+        'Bu, Rezonans ve Faz sayfasındaki faz açısıdır; oradaki frekans oranı r, burada hız oranıdır: q = n/n_kr (şu an {ratio}).',
         (s) => near(solve(s).ratio!, s.speed / criticalOf(s.diameter, s.span)) && (rests(s) || near(solve(s).lead!, getSim('resonance').solve({ r: solve(s).ratio!, zeta: ZETA }).phase as number)),
       ],
       ['Makine kritik hızının yakınında çalıştırılmaz.', always],

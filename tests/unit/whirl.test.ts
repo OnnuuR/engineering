@@ -94,7 +94,8 @@ describe('savrulma', () => {
       expect(whirl(1, zeta).lead).toBeCloseTo(Math.PI / 2, 12);
       for (const q of [1.01, 1.5, 4, 12]) expect(whirl(q, zeta).lead).toBeGreaterThan(Math.PI / 2);
       const far = whirl(60, zeta);
-      expect([far.bend, far.lead * DEG, far.offset]).toEqual([expect.closeTo(1, 2), expect.closeTo(180, -0.5), expect.closeTo(0, 1)]);
+      expect([far.bend, far.offset]).toEqual([expect.closeTo(1, 2), expect.closeTo(0, 1)]);
+      expect(180 - far.lead * DEG).toBeLessThan(1);
     }
   });
 
