@@ -109,7 +109,7 @@ describe('İş-Enerji İlkesi', () => {
     const budget: Check = (s, q) => near((q.startLower as number) + (q.workLower as number), q.energyLower as number) && near(q.startLower as number, kj(s.v));
     const negative: Check = (_, q) => (q.workUpper as number) <= 0 && (q.workLower as number) <= 0;
     const speed: Check = (s, q) => Math.abs((q.speedLower as number) - speedAt(s.v, s.mu, s.x)) < 1e-6;
-    /** Sonda çöker: aynı uzunlukta iki parçanın ikincisinde sürat daha çok düşer. */
+    /** Son metrelerde çöker: aynı uzunlukta iki parçanın ikincisinde sürat daha çok düşer (zamanla ise eşit düşerdi). */
     const collapse: Check = (s) => {
       const [a, b, c] = [0, 1, 2].map((i) => speedAt(s.v, s.mu, s.x + 0.5 * i)) as [number, number, number];
       return s.x + 1 > stopOf(s.v, s.mu) || b - c > a - b;
@@ -142,7 +142,7 @@ describe('İş-Enerji İlkesi', () => {
       ['İş-enerji ilkesi ikisini bağlar: kuvvetlerin yaptığı toplam iş, kinetik enerjideki değişime eşittir.', budget],
       ['Zaman ve ivme gerekmez; iki uçtaki sürat ile aradaki yol yeter.', speed],
       ['Enerji süratin karesiyle değişir.', budget],
-      ['Bu yüzden her metrede aynı enerji giderken sürat başta yavaş düşer, durmaya yakın çöker.', collapse],
+      ['Bu yüzden her metrede aynı enerji giderken sürat ilk metrelerde az, son metrelerde çok düşer.', collapse],
       ['Fren kuvveti aynıysa sürat iki katına çıkınca enerji de durma yolu da dört katına çıkar.', fourfold],
       ['Lastik tutunma sınırındayken fren kuvveti $F = \\mu m g$ olur; μ sürtünme katsayısıdır (kuru yolda 0,80 ve ıslak yolda 0,40 örnek kabuldür).', (s, q) => grip(s, q) && samples(s, q)],
       ['Kütle hem enerjide hem frende çarpandır; sadeleşir ve durma yoluna girmez.', grip],
@@ -150,14 +150,14 @@ describe('İş-Enerji İlkesi', () => {
       ['Yolun normal kuvveti arabayı taşır, virajda içe iten kuvvet yönünü çevirir; ikisi de süratini değiştirmez.', always],
       ["Düz yolda, fren kuvveti sabitken geçerlidir; ikinci satırda F = μmg'dir.", grip],
       ['x iki sürat arasındaki yol, d durma yoludur.', speed],
-      ['Sabit kuvvetli fren sürati değil enerjiyi keser: her metrede aynı dilim gider, sürat en sonda çöker.', (s, q) => perMetre(s, q) && collapse(s, q)],
+      ['Sabit kuvvetli fren sürati değil enerjiyi keser: her metrede aynı dilim gider, sürat son metrelerde çöker.', (s, q) => perMetre(s, q) && collapse(s, q)],
       ['Sürat iki katına çıkarsa aynı fren kuvvetiyle durma yolu dört katına çıkar.', fourfold],
       ['Harekete dik kuvvet iş yapmaz: yönü çevirebilir, sürati değiştiremez.', always],
-      ['Fren her metrede aynı enerjiyi alırken sürat neden sonda çöker?', collapse],
+      ['Fren her metrede aynı enerjiyi alırken sürat neden son metrelerde çöker?', collapse],
       ['Kendi kelimelerinle yaz.', always],
       ['Alttaki arabanın süratinden en çok %50 kalsın, ama araba durmasın.', always],
       ['süratten kalan ≤ %50', always],
-      ['Yolu (x) artır ve ikinci sütunu izle: sürat başta yavaş, durmaya yakın hızlı düşer.', collapse],
+      ['Yolu (x) artır ve tabloda ikinci sütunu izle: sürat ilk metrelerde az, son metrelerde çok düşer.', collapse],
       ['Süratin yarısı, durma yolunun ancak dörtte üçünde gitti; kalan yarısı son çeyrekte gider.', halfDone],
       ['Alttaki arabanın durma yolunu üsttekinin yarısından kısa yap.', always],
       ['durma yolu yarıdan kısa', always],

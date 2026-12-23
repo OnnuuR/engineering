@@ -1,7 +1,7 @@
 sticky:
   - id: s1
     kind: mechanism
-    text: "Sabit kuvvetli fren sürati değil enerjiyi keser: her metrede aynı dilim gider, sürat en sonda çöker."
+    text: "Sabit kuvvetli fren sürati değil enerjiyi keser: her metrede aynı dilim gider, sürat son metrelerde çöker."
   - id: s2
     kind: scaling
     text: "Sürat iki katına çıkarsa aynı fren kuvvetiyle durma yolu dört katına çıkar."
@@ -55,4 +55,4 @@ quiz:
     correct: a
     misconception: heavier-car-stops-later
     explanation: "Kütle hem enerjiyi hem sürtünme kuvvetini iki katına çıkarır ve sadeleşir. Sürat iki katıysa yol dört katıdır: 4 × 8 m = 32 m."
-selfExplainPrompt: Fren her metrede aynı enerjiyi alırken sürat neden sonda çöker? Kendi kelimelerinle yaz.
+selfExplainPrompt: Fren her metrede aynı enerjiyi alırken sürat neden son metrelerde çöker? Kendi kelimelerinle yaz.

@@ -65,7 +65,7 @@ sim:
     - id: yari
       goal: "Alttaki arabanın süratinden en çok %50 kalsın, ama araba durmasın."
       short: "süratten kalan ≤ %50"
-      hint: "Yolu (x) artır ve ikinci sütunu izle: sürat başta yavaş, durmaya yakın hızlı düşer."
+      hint: "Yolu (x) artır ve tabloda ikinci sütunu izle: sürat ilk metrelerde az, son metrelerde çok düşer."
       conditions:
         - { quantity: shareLower, op: lt, value: 50.5 }
         - { quantity: stoppedLower, op: is, value: false }
@@ -221,7 +221,7 @@ Bir kuvvetin **işi** (U), hareket doğrultusundaki parçası ile yolun çarpım
 
 Azalan şey **kinetik enerjidir**: $E_k = \tfrac12 m v^2$. **İş-enerji ilkesi** ikisini bağlar: kuvvetlerin yaptığı toplam iş, kinetik enerjideki değişime eşittir. Zaman ve ivme gerekmez; iki uçtaki sürat ile aradaki yol yeter.
 
-Enerji süratin karesiyle değişir. Bu yüzden her metrede aynı enerji giderken sürat başta yavaş düşer, durmaya yakın çöker. Fren kuvveti aynıysa sürat iki katına çıkınca enerji de **durma yolu** da dört katına çıkar.
+Enerji süratin karesiyle değişir. Bu yüzden her metrede aynı enerji giderken sürat ilk metrelerde az, son metrelerde çok düşer. Fren kuvveti aynıysa sürat iki katına çıkınca enerji de **durma yolu** da dört katına çıkar.
 
 Lastik tutunma sınırındayken fren kuvveti $F = \mu m g$ olur; μ **sürtünme katsayısıdır** (kuru yolda 0,80 ve ıslak yolda 0,40 örnek kabuldür). Kütle hem enerjide hem frende çarpandır; sadeleşir ve durma yoluna girmez.
 
