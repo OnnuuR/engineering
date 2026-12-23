@@ -5,7 +5,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  * Sahnenin saf yerleşimi: boru duvarına tutulmuş büyüteç ve Moody diyagramı. Büyütecin ölçeği ve diyagramın eksenleri
  * sabittir, hiçbir kontrolle değişmez. Çevrintilerin yeri ve boyu şematiktir; durumdan belirlenimli olarak çıkar.
  */
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;
@@ -27,11 +27,9 @@ export interface Layout {
 }
 
 /** Pencerede görünen yükseklik [mm] */
-export const WINDOW = 0.5;
+const WINDOW = 0.5;
 export const RE_AXIS = { min: 1e2, max: 1e6, ticks: [1e2, 1e3, 1e4, 1e5, 1e6] } as const;
 export const F_AXIS = { min: 0.01, max: 0.3, ticks: [0.01, 0.03, 0.1, 0.3] } as const;
-/** Soluk eğrilerin bağıl pürüzleri; ilki pürüzsüz borudur */
-export const REFERENCE_ROUGHNESS = [0, 0.001, 0.005] as const;
 
 export function computeLayout(width: number, height: number): Layout {
   const compact = width < COMPACT_STAGE_BELOW;
@@ -70,7 +68,8 @@ export const roughnessCurve = (relativeRoughness: number): Array<readonly [numbe
     const re = TURBULENT_ABOVE * (RE_AXIS.max / TURBULENT_ABOVE) ** (i / 40);
     return [re, colebrook(re, relativeRoughness)] as const;
   });
-export const REFERENCE_CURVES = REFERENCE_ROUGHNESS.map((k) => ({ k, points: roughnessCurve(k) }));
+/** Soluk eğriler, bağıl pürüzleriyle; ilki pürüzsüz borudur */
+export const REFERENCE_CURVES = [0, 0.001, 0.005].map((k) => ({ k, points: roughnessCurve(k) }));
 
 /** Durağan, tekrarlanabilir dağınıklık: 0 ile 1 arasında */
 const jitter = (n: number): number => {
@@ -78,7 +77,7 @@ const jitter = (n: number): number => {
   return v - Math.floor(v);
 };
 
-export interface Stone {
+interface Stone {
   x: number;
   y: number;
   r: number;
@@ -105,7 +104,7 @@ export function stones(l: Layout, eps: number): Stone[] {
 }
 
 /** "akış →" yazısının yeri; çevrintiler oraya girmez. */
-export const flowTag = (l: Layout): Rect => ({ x: l.lens.x + 4, y: l.lens.y + 3, w: 84, h: 20 });
+const flowTag = (l: Layout): Rect => ({ x: l.lens.x + 4, y: l.lens.y + 3, w: 84, h: 20 });
 
 export interface Eddy {
   x: number;

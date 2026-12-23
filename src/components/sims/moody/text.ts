@@ -8,7 +8,7 @@ export const HIDDEN = '—';
 const FLUID_NAMES = { su: 'Su', yag: 'Yağ' } as const;
 
 const say = (q: SimQuantities, id: string): string => formatById(moodySim, q, id);
-export const regimeName = (q: SimQuantities): string => (q.turbulent ? 'türbülanslı' : 'laminer');
+const regimeName = (q: SimQuantities): string => (q.turbulent ? 'türbülanslı' : 'laminer');
 const setting = (p: MoodyParams, q: SimQuantities): string => `${FLUID_NAMES[p.fluid]} ${say(q, 'v')}, duvarın pürüzü ${say(q, 'eps')}`;
 
 export function stageLabel(p: MoodyParams, q: SimQuantities, locked: boolean): string {
@@ -27,7 +27,7 @@ export function summaryText(p: MoodyParams, q: SimQuantities, locked: boolean): 
   return `${setting(p, q)}: akış ${regimeName(q)}, Re ${say(q, 're')}. Sürtünme katsayısı ${say(q, 'f')}, basınç farkı ${say(q, 'dp')}.`;
 }
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;

@@ -7,7 +7,7 @@ import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './typ
  * Boru akışı ve Moody diyagramı. Boru sabittir (iç çap 50 mm, boy 10 m); öğrenci akışkanı, hızı ve duvarın pürüzünü
  * seçer. Aralıklar geçiş bölgesine hiç düşmez: yağda Re 250-2000 (laminer), suda 25.000-200.000 (türbülanslı).
  */
-export type PipeFluidKey = 'su' | 'yag';
+type PipeFluidKey = 'su' | 'yag';
 export interface MoodyParams {
   fluid: PipeFluidKey;
   /** Kesitteki ortalama hız [m/s] */
