@@ -339,7 +339,7 @@ describe('bağlantının metinleri', () => {
     expect(LEGEND.map(({ swatch: name, text }) => [swatch(name), squash(text)])).toEqual([
       ['var(--c-dynamic)', 'Cıvatadaki çekme F_c'],
       ['var(--c-static)', 'Parçalardaki basma F_p: yastık (kesikli: dış yükten önce)'],
-      ['var(--c-mark)', 'Dış yük P: ön yükün solu basmayı azaltır, sağı cıvataya eklenir'],
+      ['var(--c-mark)', 'Dış yük P: çizginin solu basmayı azaltır, sağı cıvataya eklenir'],
       ['var(--bad)', 'Kalıcı uzama sınırı: 48,9 kN (M12, 8.8 kalite)'],
       [LIGHT, 'Işık: parçalar ayrıldı'],
     ]);

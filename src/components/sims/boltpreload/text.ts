@@ -13,7 +13,7 @@ const LIMIT_TEXT = `${formatNumber(PROOF_LOAD, 1)}\u202fkN`;
 export const LEGEND = [
   { swatch: 'bolt', text: 'Cıvatadaki çekme F_c' },
   { swatch: 'clamp', text: 'Parçalardaki basma F_p: yastık (kesikli: dış yükten önce)' },
-  { swatch: 'load', text: 'Dış yük P: ön yükün solu basmayı azaltır, sağı cıvataya eklenir' },
+  { swatch: 'load', text: 'Dış yük P: çizginin solu basmayı azaltır, sağı cıvataya eklenir' },
   { swatch: 'limit', text: `Kalıcı uzama sınırı: ${LIMIT_TEXT} (M12, 8.8 kalite)` },
   { swatch: 'light', text: 'Işık: parçalar ayrıldı' },
 ] as const;

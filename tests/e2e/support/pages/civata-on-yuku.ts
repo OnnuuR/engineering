@@ -59,7 +59,7 @@ export const CIVATA: ConceptFixture = {
   legend: [
     /^Cıvatadaki çekme F_c$/,
     /^Parçalardaki basma F_p: yastık \(kesikli: dış yükten önce\)$/,
-    /^Dış yük P: ön yükün solu basmayı azaltır, sağı cıvataya eklenir$/,
+    /^Dış yük P: çizginin solu basmayı azaltır, sağı cıvataya eklenir$/,
     /^Kalıcı uzama sınırı: 48,9\skN \(M12, 8\.8 kalite\)$/,
     /^Işık: parçalar ayrıldı$/,
     /^Esneme abartılı çizilir$/,
