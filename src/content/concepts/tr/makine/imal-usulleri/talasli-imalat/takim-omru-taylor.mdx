@@ -1,0 +1,212 @@
+---
+canonical_id: me.manufacturing.machining.taylor-tool-life
+short_id: Ty8mL4kd
+title: "Takım Ömrü: Taylor Denklemi"
+seo_title: "Takım Ömrü ve Taylor Denklemi: En Çok Parçayı Veren Hız"
+description: >-
+  Kesme hızı artınca kesici uç ne kadar dayanır? Taylor denklemi, takım ömrü ve saatte en çok parçayı veren hız:
+  etkileşimli simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Hızlı kesen uç parçayı çabuk bitirir, kendisi de çabuk aşınır. Bir saatte en çok parçayı hangi hız verir?
+topic: makine/imal-usulleri/talasli-imalat
+listing:
+  after: me.manufacturing.machining.merchant-circle
+  title_en: "Tool Life: Taylor's Equation"
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Karbür uç 250 m/dk hızda 16 dk, 500 m/dk hızda 1 dk dayanıyor; değiştirilmesi 4 dk sürüyor. Hep aynı parça
+    işleniyor ve tezgâh yalnızca uç değişirken duruyor. Hızı 250'den 500 m/dk'ya çıkarırsan saatte çıkan parça
+    sayısı ne olur?
+  options:
+    - id: iki-kat
+      label: İki katına çıkar
+      misconception: faster-cutting-more-parts
+      feedback: >-
+        Parça iki kat çabuk kesiliyor, ama saatin 48 dk'sı artık uç değiştirmeye gidiyor: 100 parça yerine 50.
+    - id: artar
+      label: Artar, ama iki katına varmaz
+      feedback: >-
+        Kesmeye kalan süre 48 dk'dan 12 dk'ya iniyor; iki kat hız bu kaybı karşılamaz: 100 parça yerine 50.
+    - id: yariya
+      label: Yarıya iner
+      correct: true
+      feedback: >-
+        Hız iki katına çıktı, ama kesmeye kalan süre 48 dk'dan 12 dk'ya, dörtte birine indi: 100 parça yerine 50.
+
+sim:
+  component: toollife
+  defaults: { speed: 250, change: 4 }
+  primary: [speed, change]
+  secondary: []
+  # Gösteri hızı iki katına çıkarır: şeritte üç uç değişimi on ikiye çıkar, parça yığını yarıya iner.
+  demo: { param: speed, to: 500, durationMs: 3500 }
+  presets:
+    # Hiçbiri bir görevi tamamlamaz.
+    - id: yavas
+      label: Yavaş kesim
+      description: "Hız 100 m/dk: uç 625 dk dayanır. Saatin 59,6 dk'sı kesmedir, ama yalnızca 49,7 parça çıkar."
+      values: { speed: 100, change: 4 }
+    - id: uzun
+      label: Uzun uç değişiminde tepe
+      description: "Uç 10 dk'da değişiyor. Tepeye yakın hız 210 m/dk: uç 32 dk dayanır, saatte 80,1 parça çıkar."
+      values: { speed: 210, change: 10 }
+    - id: cabuk
+      label: Çabuk uç değişiminde tepe
+      description: "Uç 1 dk'da değişiyor. Tepeye yakın hız 380 m/dk: uç 3 dk dayanır, saatte 142,5 parça çıkar."
+      values: { speed: 380, change: 1 }
+  challenges:
+    - id: uzun-degisim
+      goal: "Uç değiştirme süresi 8 dk iken saatte en az 84 parça çıkar."
+      short: "t_d = 8 dk, ≥ 84 parça"
+      hint: "Önce uç değiştirme süresini 8 dk yap ve bayrağı izle: tepe hangi yana kaydı? Sonra kesme hızıyla noktayı oraya götür."
+      conditions:
+        - { quantity: change, op: approx, value: 8, tolerance: 0.01 }
+        - { quantity: parts, op: gte, value: 83.95 }
+      success: >-
+        Uç değişimi uzayınca tepe yavaş hıza kaydı: uç daha seyrek değişmeli.
+      unlocks: freze
+    - id: hizli
+      goal: "En az 400 m/dk hızla keserken saatte en az 100 parça çıkar."
+      short: "v ≥ 400 m/dk, ≥ 100 parça"
+      hint: "Bu hızda uç sık değişir. Hızı düşürmeden şeritteki kırmızıyı azalt: uç değiştirme süresini kısalt."
+      conditions:
+        - { quantity: speed, op: gte, value: 399.5 }
+        - { quantity: parts, op: gte, value: 99.95 }
+      success: >-
+        Uç 3 dk bile dayanmıyor. Hızlı kesmek, uç çabuk değiştiği için kazandırdı.
+      unlocks: takma
+
+formulas:
+  - id: taylor
+    label: Taylor denklemi
+    latex: "v\\,T^n = C"
+    note: "Tek bir takım ve malzeme çifti, sabit ilerleme ve kesme derinliği içindir."
+  - id: tepe
+    label: En çok parçayı veren ömür
+    latex: "T_{\\text{en çok}} = \\left(\\frac{1}{n} - 1\\right) t_d"
+    note: "Karbürde parantezin değeri 3'tür."
+  - id: parca
+    label: Saatte çıkan parça
+    latex: "P = \\frac{60\\ \\text{dk} \\cdot T}{T + t_d} \\cdot \\frac{v}{L}"
+    depth: true
+    note: "İlk çarpan bir saatte kesmeye kalan süredir. L parça başına kesme yoludur, bu sayfada 120 m."
+
+# HAKEM: C = 500 m/dk ve n = 0,25 (karbür, çelik parça) yaygın ders kitabı tablolarının mertebesindedir; kaynağı ve "Taylor üssü", "Taylor sabiti" adları bir talaşlı imalat kitabıyla doğrulanmalı.
+assumptions:
+  - "Karbür uç ve çelik parça için temsili değerler: C = 500 m/dk, n = 0,25; ikisi de 100-500 m/dk aralığında sabittir"
+  - "İlerleme, kesme derinliği ve parça başına kesme yolu (120 m) sabittir"
+  - "Her uç aynı ömrü verir ve ömrü dolunca değiştirilir; beklenmedik kırılma yoktur"
+  - "Parçayı bağlama süresi sayılmaz. Sabitse en iyi hızı değiştirmez, yalnızca parça sayısını düşürür"
+  - "Şerit aşınmayı düzgün artar gibi çizer; gerçekte aşınma başta ve sınıra yaklaşırken daha hızlıdır"
+
+derivation:
+  - title: Logaritmik eksenlerde doğru
+    latex: "\\log v = \\log C - n\\,\\log T"
+    text: "İki eksen de logaritmik olunca ölçülen ömürler bir doğruya dizilir. Eğimi −n'dir; C, ömrün 1 dk olduğu hızdır."
+  - title: Hızın ömre etkisi
+    latex: "\\frac{T_2}{T_1} = \\left(\\frac{v_1}{v_2}\\right)^{1/n}"
+    text: "C sadeleşir. Karbürde 1/n = 4'tür: hız %25 artınca 0,8 üzeri 4, yani yaklaşık 0,41 kalır."
+  - title: Bir parçanın süresi
+    latex: "\\text{süre} = \\frac{L}{v}\\left(1 + \\frac{t_d}{T}\\right)"
+    text: "Parça L/v kadar kesilir. T dakikalık kesme bir uç değişimi istediğinden parçaya düşen pay bunun t_d/T katıdır."
+  - title: En kısa süre
+    latex: "\\left(\\frac{1}{n} - 1\\right)\\frac{t_d}{T} = 1"
+    text: "Taylor denkleminden T yerine konur ve hıza göre türev sıfıra eşitlenir. L sadeleşir: en iyi ömür parçaya bağlı değildir."
+  - title: En çok parçayı veren hız
+    latex: "v = \\frac{C}{T^n}"
+    text: "Karbürde uç değiştirme 4 dk sürüyorsa T = 12 dk ve v = 269 m/dk çıkar."
+
+# HAKEM: yavaş kesmede uca metal yapışması (yığıntı ağız), kesintili kesmede ısıl ve mekanik çatlak ve genişletilmiş Taylor denklemi bir talaşlı imalat kitabıyla doğrulanmalı.
+breaks:
+  - condition: Kesme çok yavaşsa
+    why: "Uca iş parçasından metal yapışır; kopan yığın uçtan da parça götürür. Ömür, denklemin söylediği kadar uzamaz."
+  - condition: Uç metale darbeyle giriyorsa
+    why: "Frezede ve kanallı parçada uç her girişte vurulur, ısınıp soğur. Aşınma sınırına varmadan çatlayıp kırılabilir."
+  - condition: İlerleme ya da kesme derinliği değişiyorsa
+    why: "C de değişir. Genişletilmiş Taylor denklemi ikisini ayrı üslerle hesaba katar."
+  - condition: Amaç en çok değil en ucuz parçaysa
+    why: "Ucun fiyatı da hesaba girer. En ucuz parça, en çok parçayı veren hızdan daha yavaş bir hızda çıkar."
+
+# HAKEM: döndürülebilir karbür uç, çok uçlu freze kafası ve yüksek hız çeliğinin C ve n mertebesi (70 m/dk; 0,125) ile bıçağın kıvrılarak körelmesi bir talaşlı imalat kitabıyla doğrulanmalı.
+applications:
+  - id: takma
+    title: Takma karbür uç
+    verdict: genuine
+    preset: cabuk
+    description: >-
+      Uç, takımın gövdesine vidayla tutturulur. Köşesi aşınınca döndürülür, sonra yenisi takılır; takım bilenmez.
+      Değiştirme süresi kısaldıkça en çok parçayı veren hız yükselir.
+  - id: freze
+    title: Çok uçlu freze kafası
+    verdict: partial
+    preset: uzun
+    description: >-
+      Kafadaki bütün uçları değiştirmek uzun sürer; bu, en çok parçayı veren hızı düşürür. Ama uçlar metale vurarak
+      girer ve aşınmadan da kırılabilir. Taylor denklemi bunu saymaz.
+  - id: bicak
+    title: Mutfak bıçağı
+    verdict: misattributed
+    description: >-
+      Bıçak da körelir, ama kesme hızından ısınarak değil: ince ağzı kesme tahtasına değdikçe kıvrılır. Hızlı
+      doğramak onu 16 kat çabuk köreltmez.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - tool-life-ends-at-breakage
+  - longest-tool-life-is-best
+  - faster-cutting-more-parts
+
+worked:
+  title: "Çözümlü örnek: iki deneyden en iyi hıza"
+  intro: "Yüksek hız çeliğinden bir takım 40 m/dk hızda 88 dk, 50 m/dk hızda 14,8 dk dayandı. Takımı değiştirmek 4 dk sürüyor, parça başına kesme yolu 120 m. Saatte en çok parçayı hangi hız verir?"
+  steps:
+    - title: Taylor üssü
+      latex: "n = \\frac{\\log(50/40)}{\\log(88/14{,}8)}"
+      text: "0,0969 / 0,7742 = 0,125; karbürdekinin yarısı"
+    - title: Taylor sabiti
+      latex: "C = v\\,T^n"
+      text: "50 m/dk × 14,8 üzeri 0,125 = 50 m/dk × 1,40 = 70 m/dk"
+    - title: En çok parçayı veren ömür
+      latex: "T = \\left(\\frac{1}{0{,}125} - 1\\right) t_d"
+      text: "7 × 4 dk = 28 dk"
+    - title: O ömrü veren hız
+      latex: "v = \\frac{C}{T^n}"
+      text: "70 m/dk / 1,517 = 46 m/dk"
+    - title: Saatte çıkan parça
+      text: "Kesmeye 60 dk × 28/32 = 52,5 dk kalır. 52,5 dk × 46 m/dk / 120 m = 20 parça: karbürün aynı koşuldaki 100,7 parçasının beşte biri."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Bu sayfadaki karbür uç (C = 500 m/dk, n = 0,25) 200 m/dk hızla kesiyor. Uç değiştirmek 5 dk sürüyor, parça başına
+      kesme yolu 120 m. Takım ömrünü ve saatte çıkan parça sayısını bul.
+    given: { speed: 200, change: 5 }
+    fields:
+      - id: omur
+        label: Takım ömrü T
+        unit: dk
+        quantity: life
+        hint: "C/v oranını bul: 500/200 = 2,5. 1/n = 4 olduğundan ömür bu oranın dördüncü kuvvetidir."
+      - id: parca
+        label: Saatte çıkan parça P
+        unit: parça
+        quantity: parts
+        hint: "Kesmeye 60 dk × T/(T + t_d) kalır. Onu hızla çarp, 120 m'ye böl."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel talaşlı imalat bilgisi; ömürler ve parça sayıları bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+**Kesme hızı** (v), metalin kesici kenarın önünden geçme hızıdır. Kesen uç **aşınır**; yüzey ve ölçü bozulur. Aşınma izin verilen sınıra varınca uç, kırılması beklenmeden değiştirilir. O ana kadar geçen toplam kesme süresi **takım ömrüdür** (T, şu an <Canli id="life" />).
+
+Hız arttıkça uç ısınır, daha çabuk aşınır. Hız ile ömrü **Taylor denklemi** bağlar: v·Tⁿ = C. Sabit C, ömrü 1 dk yapan hızdır. **Taylor üssü** n takımın malzemesine bağlıdır; karbürde yaklaşık 0,25'tir. Karbürde hız %25 artınca ömrün %41'i, iki katına çıkınca 16'da biri kalır.
+
+Saat ikiye bölünür: uç ya keser ya değişir. **Uç değiştirme süresi** (t_d) boyunca parça işlenmez. Hız artınca her parça daha çabuk kesilir, ama uç daha sık değişir. En çok parça, bu iki etkinin dengelendiği hızda çıkar: orada T = (1/n − 1)·t_d olur. Karbürde bu, uç değiştirme süresinin üç katıdır; saatin 45 dakikası kesmeye kalır.

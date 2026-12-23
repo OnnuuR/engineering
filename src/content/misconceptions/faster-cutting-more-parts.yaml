@@ -1,0 +1,9 @@
+title: Daha hızlı kesen tezgâh hep daha çok parça çıkarır
+claim: >-
+  Parçayı ne kadar hızlı kesersem bir saatte o kadar çok parça çıkar.
+whyWrong: >-
+  Hız yalnızca kesmenin süresini kısaltır. Uç da hızla birlikte çok daha çabuk aşınır ve saatin uç değiştirmeye giden
+  bölümü büyür.
+correct: >-
+  Parça sayısı, kesmeye kalan süre ile hızın çarpımından çıkar. Hızı seçerken takım ömrünü ve uç değiştirme süresini
+  birlikte hesaba kat.

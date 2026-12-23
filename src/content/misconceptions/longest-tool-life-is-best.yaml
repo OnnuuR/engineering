@@ -1,0 +1,9 @@
+title: En iyi hız, ucu en uzun yaşatan hızdır
+claim: >-
+  Uç pahalıdır. Ne kadar yavaş kesersem uç o kadar uzun yaşar, iş o kadar iyi gider.
+whyWrong: >-
+  Yavaş kesen uç uzun yaşar, ama her parçanın kesilmesi de uzar. Bu sayfadaki uç 100 m/dk hızda 625 dk dayanır; saatte
+  yalnızca yaklaşık 50 parça çıkar.
+correct: >-
+  Uç bir sarf malzemesidir. En çok parçayı veren hızda uç arada bir değişir: ömrü, değiştirme süresinin belli bir
+  katıdır. En ucuz parça istenirse ucun fiyatı da hesaba girer.

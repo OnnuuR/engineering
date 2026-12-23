@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Takım ömrü, aşınma izin verilen sınıra varana kadar geçen toplam kesme süresidir; ucun kırıldığı an değildir."
+  - id: s2
+    kind: scaling
+    text: "Karbürde (n = 0,25) ömür hızın dördüncü kuvvetiyle kısalır: iki kat hızda 16'da biri kalır."
+  - id: s3
+    kind: magnitude
+    text: "Saatte en çok parça T = (1/n − 1)·t_d iken çıkar. Karbürde bu, uç değiştirme süresinin üç katıdır."
+flashcards:
+  - id: f1
+    front: Takım ömrü (T) nedir?
+    back: "Ucun aşınması izin verilen sınıra varana kadar geçen toplam kesme süresi. Bekleme sayılmaz; uç kırılmadan değiştirilir."
+  - id: f2
+    front: Taylor denklemini yaz. C ve n neyi anlatır?
+    back: "v·Tⁿ = C. C, ömrü 1 dk yapan kesme hızıdır. n takım malzemesine bağlı üstür; küçükse ömür hıza çok duyarlıdır."
+  - id: f3
+    front: Karbür uçta (n = 0,25) hız iki katına çıkarsa ömür ne olur?
+    back: "2⁴ = 16'da birine iner. Örnek: 250 m/dk hızda 16 dk, 500 m/dk hızda 1 dk."
+  - id: f4
+    front: Saatte en çok parçayı veren takım ömrü ne kadardır?
+    back: "T = (1/n − 1)·t_d. Karbürde uç değiştirme süresinin üç katı: t_d = 4 dk ise T = 12 dk."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir uç 9 dk kesti, 30 dk bekledi, 6 dk daha kesti ve aşınması sınıra vardı. Kesmeyi sürdürseydi 5 dk sonra
+      kırılacaktı. Takım ömrü ne kadardır?
+    options:
+      - { id: a, label: "15 dk" }
+      - { id: b, label: "20 dk" }
+      - { id: c, label: "45 dk" }
+    correct: a
+    misconception: tool-life-ends-at-breakage
+    explanation: "Aşınma sınıra varana kadar yalnızca kesme sayılır: 9 + 6 = 15 dk."
+  - id: q2
+    type: choice
+    prompt: >-
+      Karbür uç 3 dk dayanıyor, değiştirilmesi 4 dk sürüyor. Saatte daha çok parça çıkması için hız ne olmalı?
+    options:
+      - { id: a, label: "Artmalı" }
+      - { id: b, label: "Aynı kalmalı" }
+      - { id: c, label: "Düşmeli" }
+    correct: c
+    misconception: faster-cutting-more-parts
+    explanation: "En çok parça ömür 3 × 4 = 12 dk iken çıkar. Uç 3 dk dayanıyorsa hız fazladır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Aynı işi yapan iki tezgâhta karbür uç 5 dk'da değişiyor. Uç birinde 60 dk, öbüründe 15 dk dayanıyor. Hangisi
+      saatte daha çok parça çıkarır?
+    options:
+      - { id: a, label: "Ucu 60 dk dayanan" }
+      - { id: b, label: "Ucu 15 dk dayanan" }
+      - { id: c, label: "İkisi eşit çıkarır" }
+    correct: b
+    misconception: longest-tool-life-is-best
+    explanation: "En çok parçayı veren ömür 3 × 5 = 15 dk'dır. Uç 60 dk dayanıyorsa tezgâh gereğinden yavaş kesiyordur."
+selfExplainPrompt: Ucu en uzun yaşatan hız neden saatte en çok parçayı vermez? Kendi kelimelerinle yaz.

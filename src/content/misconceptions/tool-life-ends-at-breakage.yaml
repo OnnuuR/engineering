@@ -1,0 +1,10 @@
+title: Takım ömrü, ucun kırıldığı andır
+claim: >-
+  Uç kestiği sürece iyidir; ömrü kırılınca biter.
+whyWrong: >-
+  Aşınan uç kırılmadan önce de işi bozar: yüzey pürüzlenir, ölçü kaçar, kesme kuvveti büyür. Kesmenin ortasında
+  kırılan uç ise parçayı da bozabilir.
+# HAKEM: aşınma sınırının tanımı (yan yüzde aşınma genişliği) ve kaba, ince işteki seçimi bir talaşlı imalat kitabıyla doğrulanmalı.
+correct: >-
+  Ömür, aşınma önceden seçilen bir sınıra varana kadar geçen toplam kesme süresidir. Sınır işe göre seçilir: ince işte
+  küçük, kaba işte büyük tutulur.
