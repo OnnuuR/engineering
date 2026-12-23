@@ -80,13 +80,13 @@ sim:
     - id: hafif-volan
       goal: "Volan en çok 50 kg·m², vuruş en az 2 kJ olsun; hız dalgalanması yine %5,0'ı geçmesin."
       short: "I ≤ 50, W ≥ 2, δ ≤ %5,0"
-      hint: "Volanı büyütemiyorsun. Formülde paydada I'nın yanında başka ne var, üssü kaç?"
+      hint: "Volan 50 kg·m²'yi aşamaz. Formülde paydada I'nın yanında başka ne var, üssü kaç?"
       conditions:
         - { quantity: inertia, op: lte, value: 50 }
         - { quantity: work, op: gte, value: 1.95 }
         - { quantity: fluctuation, op: lt, value: 5.05 }
       success: >-
-        Hız, eksik atalet momentinin yerini tuttu: 270 d/dk'dan yavaş dönseydi bu volan yetmezdi.
+        Hız, eksik atalet momentinin yerini tuttu: 250 d/dk'da dönseydi bu volan yetmezdi.
       unlocks: hizli-mil
 
 formulas:

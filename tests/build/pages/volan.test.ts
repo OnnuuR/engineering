@@ -109,6 +109,10 @@ describe('Volan', () => {
     // Hızı iki katına, atalet momentini dört katına çıkarmak aynı dalgalanmayı verir.
     const square: Check = (s) => at(s, { inertia: s.inertia + 1 }).delta < hand(s).delta && at(s, { speed: s.speed + 10 }).delta < hand(s).delta && near(at(s, { speed: 2 * s.speed }).delta, at(s, { inertia: 4 * s.inertia }).delta, 1e-9);
     const doubles: Check = (s) => near(at(s, { inertia: 2 * s.inertia }).stored, 2 * hand(s).stored, 1e-9) && near(at(s, { speed: 2 * s.speed }).stored, 4 * hand(s).stored, 1e-9);
+    // İkinci görevin sınırı: 50 kg·m² yeter, daha büyük volan sayılmaz.
+    const capped: Check = (s) => (s.inertia <= 50 || !holds(s, light)) && holds({ inertia: 50, speed: 300, work: 2 }, light);
+    // 250 d/dk vuruştan önceki hız da olsa formüldeki ortalama hız da olsa yetmez; 260'ta ortalama sayan öğrenci %4,9 bulurdu.
+    const slower: Check = (s) => at(s, { speed: 250 }).delta >= 5.05 && (100_000 * hand(s).taken) / (s.inertia * ((250 * Math.PI) / 30) ** 2) >= 5.05;
     const big = hand(shown);
     const magnitude: Check = () => shown.inertia === 80 && shown.speed === 240 && shown.work === 2 && Math.round(big.stored) === 25 && comma(big.delta, 1) === '3,7';
     const table: ReadonlyArray<[string, Check]> = [
@@ -153,9 +157,9 @@ describe('Volan', () => {
       ['Motor yine vuruşun gücünün yalnızca onda birini veriyor.', (s) => near(hand(s).peak / hand(s).motor, 10) && near((sim.solve(s).strokePower as number) / (sim.solve(s).motorPower as number), 10)],
       ["Volan en çok 50 kg·m², vuruş en az 2 kJ olsun; hız dalgalanması yine %5,0'ı geçmesin.", sabit],
       ['I ≤ 50, W ≥ 2, δ ≤ %5,0', sabit],
-      ['Volanı büyütemiyorsun.', sabit],
+      ["Volan 50 kg·m²'yi aşamaz.", capped],
       ["Formülde paydada I'nın yanında başka ne var, üssü kaç?", sabit],
-      ["Hız, eksik atalet momentinin yerini tuttu: 270 d/dk'dan yavaş dönseydi bu volan yetmezdi.", (s) => !holds(s, light) || (s.speed >= 270 && at({ ...s, inertia: 50, work: 2 }, { speed: 260 }).delta >= 5.05)],
+      ["Hız, eksik atalet momentinin yerini tuttu: 250 d/dk'da dönseydi bu volan yetmezdi.", (s) => !holds(s, light) || (s.speed > 250 && slower(s))],
     ];
     const { predict } = concept.data;
     const core = [
