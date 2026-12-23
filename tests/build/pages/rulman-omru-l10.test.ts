@@ -135,7 +135,7 @@ describe('Rulman Ömrü: L₁₀', () => {
       ['Yük sabitken bile o noktanın gerilmesi artıp azalır: bir çatlak büyür, sonunda yuvadan pul kopar.', always],
       ['Buna yuvarlanma yorulması denir.', always],
       ['Eş rulmanlar aynı yükte ve hızda bile aynı anda yorulmaz.', spread],
-      ["L₁₀ ömrü bu yüzden bir bitiş tarihi değil, bir orandır: 100 rulmandan 10'unun yorulmuş olmasının beklendiği andır.", tenth],
+      ["L₁₀ ömrü bu yüzden bir bitiş tarihi değildir: 100 rulmandan 10'unun yorulmuş olmasının beklendiği andır.", tenth],
       ["%90'ı ona ulaşır ya da onu geçer.", tenth],
       ['Pano beklenen sayıyı gösterir; gerçek 100 rulmanda sayı biraz oynar.', expected],
       ['Katalog her rulmana bir dinamik yük sayısı (C) yazar: L₁₀ ömrünü tam 1 milyon devir yapan yük.', rating],
@@ -148,7 +148,7 @@ describe('Rulman Ömrü: L₁₀', () => {
       ['Bilyalı rulman, değişmeyen yük, temiz ve iyi yağlanan yuva içindir.', always],
       ['n dakikadaki devir sayısıdır.', convert],
       ['Sondaki h, ömrün saat olarak yazıldığını söyler.', convert],
-      ["L₁₀ bir bitiş tarihi değil, bir orandır: 100 eş rulmandan 10'unun yorulmuş olmasının beklendiği an.", tenth],
+      ["L₁₀ bir bitiş tarihi değildir: 100 eş rulmandan 10'unun yorulmuş olmasının beklendiği andır.", tenth],
       ['Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: yükü beşte bir azaltmak ömrü yaklaşık iki katına çıkarır.', fifth],
       ['Ömür devirle sayılır: yük aynıyken hız artınca ömür devir olarak değişmez, saat olarak kısalır.', faster],
       ['L₁₀ ömrünü yeni dolduran bir rulmana neden "bozuldu" denmez?', tenth],
@@ -377,7 +377,7 @@ describe('Rulman Ömrü: L₁₀', () => {
     expect(cardText('l10-is-average-life')).toContain("L₁₀ anında yorulmuş olması beklenenler yarısı değil, onda biridir. Ortalama ömür de ortanca ömür de L₁₀'dan birkaç kat uzundur.");
     expect(cardText('double-load-halves-life')).toContain(`Yük yüzde 20 artınca ömür yüzde 20 değil, yaklaşık yüzde ${Math.round(100 * (1 - 1 / (1.2 * 1.2 * 1.2)))} azalır.`);
     expect(Object.fromEntries(concept.misconceptions.map(({ id, data }) => [id, squash(data.correct)]))).toEqual({
-      'l10-is-average-life': "L₁₀ bir orandır: rulmanların %90'ı bu ömre ulaşır ya da onu geçer, %10'u ona varmadan yorulur. Tek bir rulmanın ne zaman yorulacağını söylemez.",
+      'l10-is-average-life': "L₁₀ tek bir rulmanın değil, bir topluluğun ömrüdür: eş rulmanların %90'ı bu ömre ulaşır ya da onu geçer, %10'u ona varmadan yorulur. Tek bir rulmanın ne zaman yorulacağını söylemez.",
       'double-load-halves-life': 'Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır. Yük yüzde 20 artınca ömür yüzde 20 değil, yaklaşık yüzde 42 azalır.',
       'below-rating-lasts-forever': 'C bir karşılaştırma yüküdür. Yük onun altına indikçe ömür uzar, ama bu hesapta hiçbir yük ömrü sonsuz yapmaz.',
     });

@@ -1,7 +1,7 @@
 sticky:
   - id: s1
     kind: magnitude
-    text: "L₁₀ bir bitiş tarihi değil, bir orandır: 100 eş rulmandan 10'unun yorulmuş olmasının beklendiği an."
+    text: "L₁₀ bir bitiş tarihi değildir: 100 eş rulmandan 10'unun yorulmuş olmasının beklendiği andır."
   - id: s2
     kind: scaling
     text: "Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: yükü beşte bir azaltmak ömrü yaklaşık iki katına çıkarır."

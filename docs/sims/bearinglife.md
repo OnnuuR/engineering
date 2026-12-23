@@ -2,7 +2,7 @@
 
 Rulman Ömrü: L₁₀ sayfasının simülasyonu (2026-12-23): 100 eş rulmanlık pano ve altında zaman cetveli.
 
-**Neden yeni simülasyon.** `fatigue` tek bir parçanın ömrünü bir eğriden okur. Burada anlatılan, aynı koşuldaki eş parçaların farklı zamanlarda yorulması ve L₁₀'un bir oran olmasıdır; bir topluluğu gösteren hiçbir simülasyon yoktu.
+**Neden yeni simülasyon.** `fatigue` tek bir parçanın ömrünü bir eğriden okur. Burada anlatılan, aynı koşuldaki eş parçaların farklı zamanlarda yorulması ve L₁₀'un tek bir parçanın değil, bir topluluğun ömrü olmasıdır; bir topluluğu gösteren hiçbir simülasyon yoktu.
 
 **Karar.** Fizik `src/lib/physics/bearinglife.ts`, tanım `src/lib/sim/bearinglife.sim.ts`, görünüm `src/components/sims/bearinglife/`. Üç kontrol de birincildir: yük P (2-10 kN, adım 0,1), devir sayısı n (600-3000 d/dk, adım 120), geçen süre (0-30.000 saat, adım 500). Rulman sabittir: C = 30 kN, örnek değer. "Gelişmiş" bölümü ve uyarı yoktur; C/P bütün aralıkta 3 ile 15 arasındadır, yük C'nin yarısını hiç aşmaz. Yükün adımı 0,1'dir, çünkü gösterinin ara kareleri de adıma oturur; 0,5'lik adımda bayrak beş sıçrayışta gelirdi.
 

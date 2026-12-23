@@ -2,8 +2,8 @@
  * Rulmanın yuvarlanma yorulması ömrü (saf). Yük kN, ömür milyon devir ya da saat, devir sayısı d/dk'dır.
  *
  * L₁₀ = (C/P)³: aynı yükte ve hızda dönen eş bilyalı rulmanların onda birinin yorulmuş olmasının beklendiği ömür.
- * C, bu ömrü tam 1 milyon devir yapan yüktür. L₁₀ dışındaki oranlar bir dağılım kabulü ister: burada Weibull, eğimi
- * 1,5. L₁₀ anındaki onda bir bu kabulden bağımsızdır, öbür bütün oranlar ona bağlıdır.
+ * C, bu ömrü tam 1 milyon devir yapan yüktür. Başka bir andaki pay bir dağılım kabulü ister: burada Weibull, eğimi
+ * 1,5. L₁₀ anındaki onda bir bu kabulden bağımsızdır, öbür bütün paylar ona bağlıdır.
  */
 export const BALL_EXPONENT = 3;
 export const WEIBULL_SLOPE = 1.5;
