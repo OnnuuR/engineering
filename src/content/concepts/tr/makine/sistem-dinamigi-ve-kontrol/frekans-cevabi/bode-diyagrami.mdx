@@ -24,16 +24,17 @@ predict:
       label: Yarısına iner
       misconception: db-is-a-plain-number
       feedback: >-
-        −40, sayı olarak −20'nin iki katıdır; ama dB bir logaritmadır. Her 20 dB'lik inişte genlik onda birine iner.
+        −40, sayı olarak −20'nin iki katıdır; ama dB bir logaritmadır. 20 dB'lik her basamakta genlik onda birine iner.
     - id: onda
       label: Onda birine iner
       correct: true
       feedback: >-
-        Her 20 dB'lik inişte genlik onda birine iner: çıkış, girişin onda birinden yüzde birine düştü.
+        Merdiven gibi oku: 20 dB'lik her basamakta genlik onda birine iner. Çıkış, girişin onda birinden yüzde birine
+        düştü.
     - id: yirmide
       label: Yirmide birine iner
       feedback: >-
-        20 dB, yirmi kat demek değildir; dB bir logaritmadır. Her 20 dB'lik inişte genlik onda birine iner.
+        20 dB, yirmi kat demek değildir; dB bir logaritmadır. 20 dB'lik her basamakta genlik onda birine iner.
 
 sim:
   component: bode
