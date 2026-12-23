@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatPressure, isWithinTolerance, joinValue, listNumbers, parseUserNumber, tieUnits } from '@/lib/format';
+import { formatNumber, formatPressure, isWithinTolerance, joinValue, listNumbers, matchesExpected, parseUserNumber, tieUnits } from '@/lib/format';
 import { UNITS, UNIT_PATTERN } from '@/lib/units';
 
 describe('formatNumber', () => {
@@ -133,6 +133,31 @@ describe('parseUserNumber', () => {
     for (const raw of ['1.23,4', '1.2345,6', '1234.567,8', '1.000.00', '1,234.5', '.123.456']) {
       expect(parseUserNumber(raw)).toBeNull();
     }
+  });
+});
+
+describe('matchesExpected', () => {
+  it('"2.314" iki türlü okunur: beklenen sayı hangisiyse o tutar', () => {
+    expect(matchesExpected('2.314', 2314, 0.02)).toBe(true);
+    expect(matchesExpected('−2.314', -2314, 0.02)).toBe(true);
+    expect(matchesExpected('2.314', 2.314, 0.02)).toBe(true);
+    expect(matchesExpected('1.125', 1.125, 0.001)).toBe(true);
+    expect(matchesExpected('2.314', 23.14, 0.02)).toBe(false);
+  });
+
+  it('başka hiçbir yazım bin katıyla kabul edilmez', () => {
+    // Virgül hep ondalıktır; sıfırla başlayan, üçten az ya da çok basamaklı yazımda nokta binlik ayırıcı olamaz.
+    for (const raw of ['2,314', '0.314', '02.314', '2.31', '2.3140', '1234.567']) {
+      expect(matchesExpected(raw, Number(raw.replace(',', '.')) * 1000, 0.001), raw).toBe(false);
+    }
+  });
+
+  it('kesin yazımlar ve tolerans parseUserNumber ile aynıdır; sayı olmayan girdide null', () => {
+    expect(matchesExpected('2314', 2314, 0.02)).toBe(true);
+    expect(matchesExpected('2.314,4', 2314, 0.02)).toBe(true);
+    expect(matchesExpected('2 314', 2314, 0.02)).toBe(true);
+    expect(matchesExpected('2400', 2314, 0.02)).toBe(false);
+    expect(['', 'abc', '1,2,3'].map((raw) => matchesExpected(raw, 1, 0.02))).toEqual([null, null, null]);
   });
 });
 

@@ -122,6 +122,8 @@ export function tieUnits(text: string): string {
     .replace(/(\S) ([=≈<>≤≥]) (?=\d)/g, '$1\u00a0$2\u00a0');
 }
 
+const cleanNumber = (raw: string): string => raw.trim().replace(/\s/g, '').replace(MINUS, '-');
+
 /** Binlik noktası olduğu kesin olan yazımlar: "1.234,5" (ondalık virgül de var) ve "1.000.000" (birden çok grup). */
 const GROUPED = /^[-+]?\d{1,3}(\.\d{3})+,\d+$|^[-+]?\d{1,3}(\.\d{3}){2,}$/;
 
@@ -134,7 +136,7 @@ const GROUPED = /^[-+]?\d{1,3}(\.\d{3})+,\d+$|^[-+]?\d{1,3}(\.\d{3}){2,}$/;
  * yazılmış doğru cevaplar bin katına çıkardı.
  */
 export function parseUserNumber(raw: string): number | null {
-  const cleaned = raw.trim().replace(/\s/g, '').replace(MINUS, '-');
+  const cleaned = cleanNumber(raw);
   if (cleaned === '') return null;
   const plain = GROUPED.test(cleaned) ? cleaned.replaceAll('.', '') : cleaned;
   if (!/^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(plain)) return null;
@@ -146,6 +148,21 @@ export function parseUserNumber(raw: string): number | null {
 export function isWithinTolerance(given: number, expected: number, relTolerance: number): boolean {
   if (expected === 0) return Math.abs(given) <= relTolerance;
   return Math.abs(given - expected) <= Math.abs(expected) * relTolerance;
+}
+
+/** İki türlü okunan yazım: "2.314" Türkçede iki bin üç yüz on dört, noktayı ondalık sayan için 2,314'tür. */
+const AMBIGUOUS = /^[-+]?[1-9]\d{0,2}\.\d{3}$/;
+
+/**
+ * Yazılan cevap beklenen sayı mı? Sayı olmayan girdide `null`. İki türlü okunan yazımda hangisinin kastedildiğini
+ * yazan bilir, sayfa bilmez: iki okunuştan biri tutuyorsa cevap doğrudur.
+ */
+export function matchesExpected(raw: string, expected: number, relTolerance: number): boolean | null {
+  const value = parseUserNumber(raw);
+  if (value === null) return null;
+  const cleaned = cleanNumber(raw);
+  const readings = AMBIGUOUS.test(cleaned) ? [value, Number(cleaned.replace('.', ''))] : [value];
+  return readings.some((reading) => isWithinTolerance(reading, expected, relTolerance));
 }
 
 /**

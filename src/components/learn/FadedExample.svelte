@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { isWithinTolerance, parseUserNumber } from '@/lib/format';
+  import { matchesExpected } from '@/lib/format';
   import type { FadedField } from './types';
 
   /**
@@ -52,13 +52,13 @@
   function check(field: FadedField): void {
     const current = entries[field.id];
     if (!current || current.status === 'correct' || current.status === 'revealed') return;
-    const value = parseUserNumber(current.raw);
-    if (value === null) {
+    const right = matchesExpected(current.raw, field.answer, field.tolerance);
+    if (right === null) {
       current.status = 'invalid';
       return;
     }
     current.attempts += 1;
-    current.status = isWithinTolerance(value, field.answer, field.tolerance) ? 'correct' : 'wrong';
+    current.status = right ? 'correct' : 'wrong';
   }
 
   async function reveal(field: FadedField): Promise<void> {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { releaseHoldAfterFrames } from '@/lib/layout/hold';
-  import { isWithinTolerance, joinValue, parseUserNumber } from '@/lib/format';
+  import { joinValue, matchesExpected } from '@/lib/format';
   import { getProgress, updateProgress } from '@/lib/progress';
   import { formatById, formatQuantity, liveTokens, tokenize } from '@/lib/sim/display';
   import { initSim, simDemoPending, simGateOpen, simQuantities } from '@/lib/sim/store';
@@ -127,15 +127,15 @@
     event.preventDefault();
     const answer = answers[item.id];
     if (!answer || answer.verdict) return;
-    const given = parseUserNumber(answer.raw);
     const expected = expectedOf(item);
-    if (given === null || expected === null) {
+    const right = expected === null ? null : matchesExpected(answer.raw, expected, item.tolerance);
+    if (expected === null || right === null) {
       answer.invalid = true;
       return;
     }
     answer.invalid = false;
     answer.expected = expected;
-    grade(item, answer, isWithinTolerance(given, expected, item.tolerance) ? 'correct' : 'wrong');
+    grade(item, answer, right ? 'correct' : 'wrong');
   }
 
   function expectedText(item: Extract<QuizItemView, { type: 'numeric' }>, answer: Answer): string {

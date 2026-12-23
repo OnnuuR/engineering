@@ -1,6 +1,7 @@
 import { LEGEND } from '@/components/sims/capstan/text';
 import { expect, test, type Page } from './support/test';
 import { predictOn, slider } from './support/concepts';
+import { openDoors } from './support/doors';
 import { SURTUNME, wrap } from './support/pages/surtunme-kayis-kama-vida';
 import { applyWideText } from './support/wide-text';
 
@@ -195,6 +196,18 @@ test('iki görev: kaygan halat fareyle daha çok sarılır, kısa halat klavyeyl
   await expect(page.locator('.view > [role="status"]')).toHaveText(
     /halat 1,5\stur sarılı\. Baba 20\scm çapında, sürtünme katsayısı 0,30\. .* 1690\sN: 172\skg, bir piyano kadar\. .* 6,6 katına çıkarır; babaya değen halat 0,94\sm\.$/,
   );
+
+  // "Sıra sende": yük 2314 N. Türkçe binlik noktasıyla yazan da doğru cevap vermiştir; on katı yine yanlıştır.
+  await openDoors(page);
+  const answer = page.locator('.faded input').nth(1);
+  await answer.scrollIntoViewIfNeeded();
+  await expect(answer).toBeEnabled();
+  await answer.fill('23.140');
+  await answer.press('Enter');
+  await expect(page.locator('.faded').getByText('Tutmadı.')).toBeVisible();
+  await answer.fill('2.314');
+  await answer.press('Enter');
+  await expect(page.locator('.faded header .tag')).toHaveText('1 / 2');
 });
 
 test('kilitli kapıda çarpan ve oran yok, bir turun yükü sorudaki gibi; gösteri sonu durağan bir karedir; tur değişince el babanın çevresini dolanır', async ({ page }) => {
