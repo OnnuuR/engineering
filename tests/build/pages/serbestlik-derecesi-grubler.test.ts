@@ -360,6 +360,15 @@ describe('Serbestlik Derecesi: Grübler', () => {
     expect(locomotive).toEqual({ links: 5, joints: 6, mobility: 1 });
     expect(mobilityByRank([...wheel(0, 1), ...wheel(1, 1), ...wheel(2, 1.6)]).mobility).toBe(0);
     expect(text('lokomotif')).toContain(`gövde, üç teker ve kol ile n = ${locomotive.links}, j = ${locomotive.joints}, sayım ${count(5, 6)}. Tren yine de gider`);
+    // Düğmesi her durumdan iki tekerli hâli açar (gövde, iki teker, kol). Ara çubuk sayımı 0'a indirir, izi değiştirmez.
+    const { values } = config.presets.find(({ id }) => id === 'paralel')!;
+    const circle = `çizgi, ${comma(2 * Math.PI * LENGTHS.input, 1)} cm`;
+    for (const start of states) {
+      const open = sim.normalize(values, { ...start }) as unknown as State;
+      const braced = sim.normalize({ brace: true }, { ...open }) as unknown as State;
+      expect([open, braced].map((state) => [hand(state).n, hand(state).motors, row(state, 'trace')]), name(start)).toEqual([[4, 1, circle], [5, 1, circle]]);
+      expect(text('lokomotif'), name(start)).toContain(`Simülasyonda iki tekerli hâli açılır (sayım ${hand(open).F}); ara çubuğu takınca sayım ${hand(braced).F}'a iner, kalem yine aynı çemberi çizer.`);
+    }
     const locked = concept.misconceptions.find(({ id }) => id === 'zero-count-means-locked')!;
     expect(squash(locked.data.correct)).toContain(`üç tekeri bağlayan kolda n = 5, j = 6 ve sayım ${count(5, 6)}'dır; tren yine de gider`);
     const arm = mobilityByRank([{ at: [0, 0], links: [0, 1] }, { at: [2, 1], links: [1, 2] }]);
