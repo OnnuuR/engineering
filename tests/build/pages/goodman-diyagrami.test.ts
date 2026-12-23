@@ -323,6 +323,8 @@ describe('Goodman Diyagramı', () => {
     const own = hand((320 + 220) / 2, (320 - 220) / 2, 250);
     expect(squash(faded.prompt)).toBe('Bir parçada gerilme 220 MPa ile 320 MPa arasında gidip geliyor. σ_D = 250 MPa, σ_ç = 600 MPa, σ_akma = 400 MPa. İki emniyeti bul; geçerli olan hangisi?');
     expect(faded.given).toEqual({ mean: 270, amplitude: 50, endurance: 250 });
+    // Akma emniyeti burada geçerli emniyetle aynı sayıdır: hangi büyüklüğün sorulduğu ayrıca sınanır.
+    expect(faded.fields.map((field) => [squash(field.label), quantityOf(field)])).toEqual([['Yorulma emniyeti', 'fatigueSafety'], ['Akma emniyeti', 'yieldSafety']]);
     const answers = faded.fields.map((field) => [field.id, solve(faded.given)[quantityOf(field) as keyof Solved]]);
     expect(answers).toEqual([['yorulma', expect.closeTo(own.fatigue, 9)], ['akma', expect.closeTo(own.first, 9)]]);
     expect([comma(own.fatigue, 2), comma(own.first, 2)]).toEqual(['1,54', '1,25']);

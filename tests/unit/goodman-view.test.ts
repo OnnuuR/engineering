@@ -225,7 +225,10 @@ describe('Goodman görünümü: kapının iki parçası ve kilit', () => {
 
   it('kilitliyken tavan, duvar, ışın, A parçası ve değer yok; yalnızca eksenler, dalga ve figür var', () => {
     for (const p of [state(0, 50), state(250, 50), state(200, 160)]) {
-      const { texts, shapes, squares, dots } = draw(p, 330, true);
+      const d = draw(p, 330, true);
+      const { texts, shapes, squares, dots } = d;
+      // Soluk dalga ve soluk figürün başı: gösteri sonu verilse de yok.
+      expect([ghostWave(d), shapes.filter(({ kind, points, color }) => kind === 'fill' && points.length === 2 && color.includes('/'))]).toEqual([[], []]);
       expect(texts.map(({ text }) => text)).toEqual(['−200', '0', '200', '400', '600', '0', '200', '400', '600', 'genlik σ_a (MPa)', 'ortalama σ_m (MPa)', '100', '200', '300']);
       expect(shapes.filter(({ color }) => [THEME.elevation, THEME.mark, THEME.bad].includes(color))).toEqual([]);
       expect(shapes.filter(({ color }) => /^rgb\((?:0 255 0|255 0 255)/.test(color))).toEqual([]);
