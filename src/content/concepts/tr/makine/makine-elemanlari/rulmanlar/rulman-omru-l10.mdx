@@ -7,8 +7,8 @@ description: >-
   L₁₀ ömrü neyi söyler? Yükü ve devir sayısını oynat, 100 rulmandan kaçının yorulduğunu gör: etkileşimli
   simülasyon, çözümlü örnek ve quiz.
 hook: >-
-  Aynı gün, aynı işe yüz eş rulman takıldı. Biri bir yılda bitti, öbürü on yıldır dönüyor. Katalog hepsine tek bir
-  ömür yazmıştı. O sayı neyi söyler?
+  Aynı gün, aynı işe yüz eş rulman takıldı. Biri bir yılda bitti, öbürü on yıldır dönüyor. Hesap hepsine tek bir
+  ömür vermişti. O sayı neyi söyler?
 topic: makine/makine-elemanlari/rulmanlar
 tier: A
 level: 2
@@ -25,22 +25,24 @@ predict:
       label: Yarısına iner
       misconception: double-load-halves-life
       feedback: >-
-        Ömür yükle değil, yükün küpüyle ters orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+        Ömür yükle değil, yükün küpüyle ters orantılıdır: 2³ = 8. Sahnede L₁₀ ömrü 20 bin saat yerine 2500 saat olur.
     - id: dortte
       label: Dörtte birine iner
       feedback: >-
-        Ömür yükün karesiyle değil, küpüyle ters orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+        Ömür yükün karesiyle değil, küpüyle ters orantılıdır: 2³ = 8. Sahnede L₁₀ ömrü 20 bin saat yerine 2500 saat
+        olur.
     - id: sekizde
       label: Sekizde birine iner
       correct: true
       feedback: >-
-        Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+        Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: 2³ = 8. Sahnede L₁₀ ömrü 20 bin saat yerine 2500 saat
+        olur.
     - id: ayni
       label: Değişmez
       misconception: below-rating-lasts-forever
       feedback: >-
         Yük büyüyünce bilyenin yuvaya değdiği yerde gerilme artar, yorulma öne gelir. Ömür yükün küpüyle ters
-        orantılıdır: 2³ = 8. Sahnede 20 bin saatten geriye 2500 saat kalır.
+        orantılıdır: 2³ = 8. Sahnede L₁₀ ömrü 20 bin saat yerine 2500 saat olur.
 
 sim:
   component: bearinglife

@@ -63,7 +63,7 @@ describe('Rulman Ömrü: L₁₀', () => {
     expect(options.filter((option) => option.correct).map(({ id }) => id)).toEqual(Object.keys(answers).filter((id) => answers[id] === share));
     // Ters orantı ve "C sınırdır" yanılgısı kendi seçeneklerindedir.
     expect(options.filter((option) => option.misconception).map(({ id, misconception }) => [id, misconception!.id])).toEqual([['yari', 'double-load-halves-life'], ['ayni', 'below-rating-lasts-forever']]);
-    const scene = `Sahnede ${before.lifeHours / 1000} bin saatten geriye ${after.lifeHours} saat kalır.`;
+    const scene = `Sahnede L₁₀ ömrü ${before.lifeHours / 1000} bin saat yerine ${after.lifeHours} saat olur.`;
     expect(Object.fromEntries(options.map(({ id, feedback }) => [id, squash(feedback)]))).toEqual({
       yari: `Ömür yükle değil, yükün küpüyle ters orantılıdır: 2³ = 8. ${scene}`,
       dortte: `Ömür yükün karesiyle değil, küpüyle ters orantılıdır: 2³ = 8. ${scene}`,
@@ -93,6 +93,8 @@ describe('Rulman Ömrü: L₁₀', () => {
     const always: Check = () => true;
     /** Dağılım geniştir: aynı koşulda %2'si ile %90'ı yorulmuşken geçen sürelerin oranı ondan büyüktür. */
     const spread: Check = () => (Math.log(0.1) / Math.log(0.98)) ** (1 / 1.5) > 10;
+    /** Yükü ve hızı aynı olan bütün rulmanlara hesap tek bir ömür verir; geçen süre onu değiştirmez. */
+    const oneLife: Check = (s, q) => near(q.lifeHours, hoursOf(s.load, s.speed)) && solve({ ...s, elapsed: 0 }).lifeHours === q.lifeHours;
     const gate: Check = () => near(solve(shown).life * 8, solve(defaults).life) && solve(shown).lifeHours === 2500 && solve(defaults).lifeHours === 20_000;
     /** L₁₀ anında, yük ve hız ne olursa olsun, 100 rulmandan 10'u yorulmuş, 90'ı sağlamdır. */
     const tenth: Check = (s, q) => {
@@ -120,7 +122,7 @@ describe('Rulman Ömrü: L₁₀', () => {
     const table: ReadonlyArray<[string, Check]> = [
       ['Aynı gün, aynı işe yüz eş rulman takıldı.', always],
       ['Biri bir yılda bitti, öbürü on yıldır dönüyor.', spread],
-      ['Katalog hepsine tek bir ömür yazmıştı.', always],
+      ['Hesap hepsine tek bir ömür vermişti.', oneLife],
       ['O sayı neyi söyler?', always],
       ['Bilyalı bir rulmanın taşıdığı yük iki katına çıkarılıyor.', always],
       ['Devir sayısı ve yağlaması aynı kalıyor.', always],
@@ -130,7 +132,7 @@ describe('Rulman Ömrü: L₁₀', () => {
       ['Bilyalı rulmanda ömür yükün küpüyle ters orantılıdır: 2³ = 8.', gate],
       ['Yük büyüyünce bilyenin yuvaya değdiği yerde gerilme artar, yorulma öne gelir.', cube],
       ['Ömür yükün küpüyle ters orantılıdır: 2³ = 8.', gate],
-      ['Sahnede 20 bin saatten geriye 2500 saat kalır.', gate],
+      ['Sahnede L₁₀ ömrü 20 bin saat yerine 2500 saat olur.', gate],
       ['Dönen rulmanda bilyeler, bilezikteki yuvanın aynı noktasından defalarca geçer.', always],
       ['Yük sabitken bile o noktanın gerilmesi artıp azalır: bir çatlak büyür, sonunda yuvadan pul kopar.', always],
       ['Buna yuvarlanma yorulması denir.', always],
