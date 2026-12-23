@@ -164,13 +164,13 @@ describe('Sürtünme: kayış, kama, vida', () => {
       // Görevler
       ['Daha kaygan bir halat kullan: μ en çok 0,25 olsun.', slippery],
       ['Yine en az 4000 N tut.', () => slippery() && solve(demoEnd).load! >= 4000],
-      ['μ ≤ 0,25 iken T₂ ≥ 4000 N', slippery],
+      ['μ ≤ 0,25, T₂ ≥ 4000 N', slippery],
       ['Oranı iki çarpan birlikte belirler.', formula],
       ['Biri küçülünce öbürünü ne büyütür?', sabit],
       ["Sürtünmeden kaybettiğini sarımla geri aldın: yükü μ ile β'nın çarpımı belirler.", () => slippery() && formula()],
       ["Halatın kısa: babaya en çok 1 m'si değebilir.", short],
       ['Yine de en az 1500 N tut.', short],
-      ['1 m halatla T₂ ≥ 1500 N', short],
+      ['1 m halat, T₂ ≥ 1500 N', short],
       ['Değen boy hem tur sayısına hem çapa bağlıdır.', () => thinWraps() && every((state, q) => near(q.contact!, (Math.PI * state.turns * state.d) / 100))()],
       ['Yük bunlardan hangisine bağlı değil?', noDiameter],
       ['İnce babada aynı boy halat daha çok tur atar.', () => 1 / (Math.PI * 0.2) > 1 / (Math.PI * 0.4)],
@@ -301,10 +301,14 @@ describe('Sürtünme: kayış, kama, vida', () => {
       'Tek ağızlı, kare dişli bir kriko vidası 10 kN taşıyor. Dişin ortalama çapı 36 mm, adımı 8 mm, μ = 0,12. Kolu bırakınca yük vidayı geri çevirir mi? Kaldırmak için ne kadar moment gerekir?',
     );
     expect(worked.steps.map((step) => step.latex)).toEqual([
-      '\\tan\\lambda = \\frac{8}{\\pi \\cdot 36} = 0{,}0707, \\qquad \\lambda = 4{,}05^\\circ',
-      '\\tan\\varphi = 0{,}12, \\qquad \\varphi = 6{,}84^\\circ > \\lambda',
-      'M = W r \\tan(\\varphi + \\lambda) = 10\\,000 \\cdot 0{,}018 \\cdot \\tan 10{,}89^\\circ = 34{,}6\\ \\text{N·m}',
+      '\\tan\\lambda = \\frac{8}{\\pi \\cdot 36} = 0{,}0707, \\quad \\lambda = 4{,}05^\\circ',
+      '\\tan\\varphi = 0{,}12, \\quad \\varphi = 6{,}84^\\circ > \\lambda',
+      '\\begin{aligned} M &= W r \\tan(\\varphi + \\lambda) \\\\ &= 10^4 \\cdot 0{,}018 \\cdot \\tan 10{,}89^\\circ \\\\ &= 34{,}6\\ \\text{N·m} \\end{aligned}',
     ]);
+    // Telefonun iki satırlık yazımı aynı formüldür: satır sonu ile aralığın dışında aynı parçalar, aynı sırada.
+    const parts = (latex: string) => latex.replace(/\\(?:begin|end)\{gathered\}|\\\\|\\quad|\\Rightarrow|[,\s]/gu, '');
+    for (const step of [...worked.steps, ...concept.data.derivation]) if (step.latexNarrow) expect(parts(step.latexNarrow), step.title).toBe(parts(step.latex!));
+    expect([...worked.steps, ...concept.data.derivation].filter((step) => step.latexNarrow).map((step) => step.title)).toEqual(['Dişi düzleme aç', 'Dilimleri topla']);
     expect(squash(worked.steps[1]!.text)).toBe("Vida kendinden kilitlenir. Yağ μ'yü 0,05'e indirseydi φ = 2,86° olurdu ve yük vidayı geri çevirirdi.");
     expect(squash(worked.steps[2]!.text)).toBe("İndirirken φ − λ yazılır: 8,8 N·m. Sürtünme olmasaydı kaldırmaya 12,7 N·m yeterdi; verim bu yüzden yaklaşık yüzde 37'dir.");
 
@@ -334,7 +338,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     // Kapı takozu: iki yüz de sürtünür. Yatay taban ve α eğimli üst yüz: iki tepki aynı doğrultuya α = 2φ iken gelir.
     const angle = Math.atan(0.2);
     expect([comma(degrees(angle), 1), comma(2 * degrees(angle), 1)]).toEqual(['11,3', '22,6']);
-    expect(card('takoz')).toBe('Takoz bir kamadır. İki yüzü de sürtündüğü için sınır tek bir sürtünme açısı değil, iki katıdır: μ = 0,2 iken 2 × 11,3° = 22,6°. Bundan dar bir takozu kapı dışarı itemez.');
+    expect(card('takoz')).toBe('Takoz bir kamadır. İki yüzü de sürtündüğü için sınır tek bir sürtünme açısı değil, iki katıdır. μ = 0,2 iken sürtünme açısı 11,3°, sınır 22,6°\'dir; bundan dar bir takozu kapı dışarı itemez.');
     // Kriko: kendinden kilitlenen her vidada verim yarıdan küçüktür.
     for (const mu of [0.05, 0.12, 0.2]) {
       for (const share of [0.2, 0.6, 1]) {
