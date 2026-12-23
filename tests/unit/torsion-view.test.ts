@@ -284,12 +284,12 @@ describe('burulma görünümü: çizimin anlamı', () => {
       'tork payı %6,3': THEME.staticColor,
       'φ = 1,82°': THEME.mark,
       'kalan kütle %75 (7,40 kg)': THEME.loss,
-      'en büyük gerilme %107 (50,9 MPa)': THEME.dynamic,
+      'en büyük kayma gerilmesi %107': THEME.dynamic,
       'aynı çapta dolu mil %100': THEME.muted,
     });
-    expect(Object.keys(drawn(OPEN))).toEqual(expect.arrayContaining(['göbek yerinde', 'kalan kütle %100 (9,86 kg)', 'en büyük gerilme %100 (47,7 MPa)', 'φ = 1,71°']));
+    expect(Object.keys(drawn(OPEN))).toEqual(expect.arrayContaining(['göbek yerinde', 'kalan kütle %100 (9,86 kg)', 'en büyük kayma gerilmesi %100', 'φ = 1,71°']));
     expect(Object.keys(drawn(OPEN)).filter((text) => text.includes('payı'))).toEqual([]);
-    expect(Object.keys(drawn({ k: 0.8, torque: 0, d: 70 }))).toEqual(expect.arrayContaining(['tork payı %41', 'kalan kütle %36 (10,88 kg)', 'en büyük gerilme 0,0 MPa', 'φ = 0,00°']));
+    expect(Object.keys(drawn({ k: 0.8, torque: 0, d: 70 }))).toEqual(expect.arrayContaining(['tork payı %41', 'kalan kütle %36 (10,88 kg)', 'en büyük kayma gerilmesi 0,0 MPa', 'φ = 0,00°']));
   });
 
   it('kilitliyken yalnızca mil, tork ve boya çizgisi vardır: delik, göbek, halka payı, ok, çubuk ve sayı yoktur', () => {
@@ -323,11 +323,11 @@ describe('burulma görünümü: metin', () => {
     const say = (state: TorsionParams, locked = false) => plain(stageLabel(solve(state), locked));
     expect(say(END)).toBe(
       '1 m boyunda çelik mil: dış çap 40 mm, iç çap 20 mm; tork 600 N·m. Kayma gerilmesi merkezden dışarı yarıçapla doğru orantılı büyür, yüzeyde 50,9 MPa olur. ' +
-        'Mil boydan boya 1,82° döner. Çıkan göbeğin payı kütlede %25, torkta %6,3 idi. Aynı çapta dolu mile göre kalan kütle %75, en büyük gerilme %107.',
+        'Mil boydan boya 1,82° döner. Çıkan göbeğin payı kütlede %25, torkta %6,3 idi. Aynı çapta dolu mile göre kalan kütle %75, en büyük kayma gerilmesi %107.',
     );
     expect(say(OPEN)).toMatch(/^1 m boyunda çelik mil: dış çap 40 mm, içi dolu; tork 600 N·m\. .* Kütle 9,86 kg\.$/);
     expect(say({ ...END, torque: 0 })).toContain('Tork yok: gerilme de dönme de sıfır.');
-    expect(say({ ...END, torque: 0 })).not.toMatch(/en büyük gerilme|MPa/);
+    expect(say({ ...END, torque: 0 })).not.toMatch(/en büyük|MPa/);
     expect(new Set([END, { ...END, k: 0.55 }, { ...END, torque: 650 }, { ...END, d: 45 }].map((state) => say(state))).size).toBe(4);
     expect(say(OPEN, true)).toBe('1 m boyunda çelik mil: dış çap 40 mm, içi dolu; tork 600 N·m. Gerilme, göbek ve çubuklar tahminden sonra çizilir.');
   });

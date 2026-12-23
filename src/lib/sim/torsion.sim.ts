@@ -85,7 +85,7 @@ export const torsionSim: SimDefinition = {
     massSolid: mass('Dolu milde kütle'),
     /** O dolu milin yüzdesi olarak. Tork yokken gerilmenin oranı tanımsızdır (NaN, "—" yazılır). */
     massPercent: percent('Kalan kütlenin dolu mile oranı', 0),
-    tauPercent: percent('En büyük gerilmenin dolu mile oranı', 0),
+    tauPercent: percent('En büyük kayma gerilmesinin dolu mile oranı', 0),
     /** Çıkan göbeğin dolu mildeki payları */
     coreMass: percent('Çıkan göbeğin kütle payı', 0),
     coreTorque: percent('Çıkan göbeğin tork payı', 1),

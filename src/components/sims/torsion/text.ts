@@ -41,8 +41,8 @@ export function sceneTexts(q: SimQuantities, locked: boolean): SceneTexts {
           twist: [`φ = ${text(q, 'phi')}`],
           mass: [`kalan kütle ${text(q, 'massPercent')} (${mass})`, `kalan kütle ${text(q, 'massPercent')}`],
           stress: Number.isFinite(q.tauPercent)
-            ? [`en büyük gerilme ${text(q, 'tauPercent')} (${tau})`, `en büyük gerilme ${text(q, 'tauPercent')}`]
-            : [`en büyük gerilme ${tau}`],
+            ? [`en büyük kayma gerilmesi ${text(q, 'tauPercent')} (${tau})`, `en büyük kayma gerilmesi ${text(q, 'tauPercent')}`, `en büyük gerilme ${text(q, 'tauPercent')}`]
+            : [`en büyük kayma gerilmesi ${tau}`, `en büyük gerilme ${tau}`],
           solid: ['aynı çapta dolu mil %100', 'dolu mil %100'],
         },
   };
@@ -75,7 +75,7 @@ export function stageLabel(q: SimQuantities, locked: boolean): string {
       ? 'Tork yok: gerilme de dönme de sıfır.'
       : `Kayma gerilmesi merkezden dışarı yarıçapla doğru orantılı büyür, yüzeyde ${text(q, 'tau')} olur. Mil boydan boya ${text(q, 'phi')} döner.`;
   const core = hollow
-    ? ` Çıkan göbeğin payı kütlede ${text(q, 'coreMass')}, torkta ${text(q, 'coreTorque')} idi. Aynı çapta dolu mile göre kalan kütle ${text(q, 'massPercent')}${q.torque === 0 ? '' : `, en büyük gerilme ${text(q, 'tauPercent')}`}.`
+    ? ` Çıkan göbeğin payı kütlede ${text(q, 'coreMass')}, torkta ${text(q, 'coreTorque')} idi. Aynı çapta dolu mile göre kalan kütle ${text(q, 'massPercent')}${q.torque === 0 ? '' : `, en büyük kayma gerilmesi ${text(q, 'tauPercent')}`}.`
     : ` Kütle ${text(q, 'mass')}.`;
   return `${shaft} ${stress}${core}`;
 }
