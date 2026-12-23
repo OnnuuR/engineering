@@ -349,11 +349,17 @@ describe('titreşim yalıtımı metinleri', () => {
       'Yay ve sönümleyici üstünde duran mikroskop ve düşey sarsılan zemin. Frekans oranı 3,00, sönüm oranı 1,00: cihazın genliği zemininkinin 0,61 katı, ayak yalıtır. ' +
         'İletilebilirlik eğrisi, sönüm oranı 0,20 olan soluk eğriyi yalıtım sınırında keser: frekans oranı √2, iletilebilirlik 1. Değerler tabloda.',
     );
+    expect(stageLabel(solve(3, 0.2), false)).toBe(
+      'Yay ve sönümleyici üstünde duran mikroskop ve düşey sarsılan zemin. Frekans oranı 3,00, sönüm oranı 0,20: cihazın genliği zemininkinin 0,19 katı, ayak yalıtır. ' +
+        'İletilebilirlik eğrisi, sönüm oranı 0,20 olan soluk eğriyle üst üstedir. Değerler tabloda.',
+    );
     const failures: string[] = [];
     for (const r of RS)
       for (const zeta of ZETAS) {
         const label = stageLabel(solve(r, zeta), false);
-        if (/üst üstedir/.test(label) !== (zeta === 0.2) || /keser/.test(label) !== (zeta > 0.2)) failures.push(`eğriler ${r} ${zeta}`);
+        // Kesişme noktası yalnızca kesişen eğrilerle söylenir.
+        const cross = /keser: frekans oranı √2, iletilebilirlik 1\./.test(label);
+        if (/üst üstedir/.test(label) !== (zeta === 0.2) || cross !== (zeta > 0.2) || /√2/.test(label) !== cross) failures.push(`eğriler ${r} ${zeta}`);
         if (/ayak yalıtır/.test(label) !== r * r > 2) failures.push(`yalıtır ${r} ${zeta}`);
         if (/büyütür/.test(label) !== (r * r < 2 && byHand(r, zeta).trans >= 1.005)) failures.push(`büyütür ${r} ${zeta}`);
         if (!label.includes(`${byHand(r, zeta).trans.toFixed(2).replace('.', ',')} katı`)) failures.push(`değer ${r} ${zeta}`);

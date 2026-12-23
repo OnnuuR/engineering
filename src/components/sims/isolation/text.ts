@@ -40,12 +40,12 @@ export function stageLabel(q: SimQuantities, locked: boolean): string {
   if (locked) {
     return 'Düşey sarsılan zemin, üstünde yay ve sönümleyici; yanında zeminin genlik çubuğu ve boş iletilebilirlik eksenleri. Okumalar tahminden sonra görünür.';
   }
-  // Sönüm oranı 0,20 iken iki eğri üst üstedir; "kesişir" yanlış olurdu.
+  // Sönüm oranı 0,20 iken iki eğri üst üstedir: kesişme yoktur, noktası da söylenmez.
   const curves =
     text(q, 'zeta') === '0,20'
       ? 'İletilebilirlik eğrisi, sönüm oranı 0,20 olan soluk eğriyle üst üstedir'
-      : 'İletilebilirlik eğrisi, sönüm oranı 0,20 olan soluk eğriyi yalıtım sınırında keser';
-  return `Yay ve sönümleyici üstünde duran mikroskop ve düşey sarsılan zemin. ${state(q)}: ${amplitude(q)}. ${curves}: frekans oranı √2, iletilebilirlik 1. Değerler tabloda.`;
+      : 'İletilebilirlik eğrisi, sönüm oranı 0,20 olan soluk eğriyi yalıtım sınırında keser: frekans oranı √2, iletilebilirlik 1';
+  return `Yay ve sönümleyici üstünde duran mikroskop ve düşey sarsılan zemin. ${state(q)}: ${amplitude(q)}. ${curves}. Değerler tabloda.`;
 }
 
 export function summaryText(q: SimQuantities, locked: boolean): string {
