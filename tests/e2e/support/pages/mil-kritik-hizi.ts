@@ -62,7 +62,7 @@ export const WHIRL: ConceptFixture = {
     /^Mil; y, ortasının eksenden uzaklığı$/,
     /^Ağır yan ve kütle merkezi G; φ, kavisle ağır yanın arasındaki açı$/,
     /^Kavisin dönerken taradığı yer$/,
-    /^Dönme ekseni$/,
+    /^Dönme ekseni O$/,
     /^Kritik hız; soluk bant ona çok yakın devirler$/,
   ],
   tableEnd: 'Ağır yanın kavisle açısı φ',

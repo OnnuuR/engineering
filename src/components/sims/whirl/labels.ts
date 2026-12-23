@@ -56,7 +56,7 @@ export function sceneLabels(l: Layout, s: SceneState, measure: Measure): Label[]
     label('speed', speed, along(speed, s.speed, 700), rows.speed, 'center', 'text', 700),
     label('critical', critical, along(critical, s.critical, 700), rows.critical, 'center', 'critical', 700),
     label('end', `uçtan${view}`, end.left, rows.endTitles, 'left', 'muted'),
-    label('axis', 'eksen', end.right - ICON, rows.endTitles, 'right', 'text'),
+    label('axis', 'eksen O', end.right - ICON, rows.endTitles, 'right', 'text'),
     ...(s.locked
       ? []
       : [

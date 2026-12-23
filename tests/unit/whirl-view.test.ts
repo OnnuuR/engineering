@@ -248,7 +248,7 @@ describe('mil sahnesi: şerit, renkler, kilit ve dönüş', () => {
   it('yazıların rengi lejanttaki parçanın rengidir', () => {
     const colors = Object.fromEntries(draw(layoutFor(332), END).texts.map(({ text, color }) => [plain(text), color]));
     expect(colors).toEqual({
-      yandan: THEME.muted, uçtan: THEME.muted, eksen: THEME.text, 'n = 4500 d/dk': THEME.text,
+      yandan: THEME.muted, uçtan: THEME.muted, 'eksen O': THEME.text, 'n = 4500 d/dk': THEME.text,
       'kritik hız 1505 d/dk': THEME.mark, 'ağır yan: içte': THEME.dynamic, 'y = 1,12·e': THEME.staticColor, 'φ = 176°': THEME.dynamic,
       G: expect.any(String),
     });
@@ -262,7 +262,7 @@ describe('mil sahnesi: şerit, renkler, kilit ve dönüş', () => {
       const { shapes, texts } = draw(layoutFor(width), OPEN, { locked: true });
       expect(shapes.filter((s) => s.color === THEME.dynamic || s.color.startsWith('rgb(255 157 77'))).toEqual([]);
       const view = width < 520 ? '' : ' bakış';
-      expect(texts.map(({ text }) => plain(text))).toEqual([`yandan${view}`, 'n = 750 d/dk', 'kritik hız 1505 d/dk', `uçtan${view}`, 'eksen']);
+      expect(texts.map(({ text }) => plain(text))).toEqual([`yandan${view}`, 'n = 750 d/dk', 'kritik hız 1505 d/dk', `uçtan${view}`, 'eksen O']);
       expect(shapes.some((s) => s.color === THEME.staticColor)).toBe(true);
     }
     expect(draw(layoutFor(332), OPEN).shapes.filter((s) => s.color === THEME.dynamic).length).toBeGreaterThan(4);

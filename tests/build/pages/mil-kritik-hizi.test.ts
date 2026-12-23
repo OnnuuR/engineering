@@ -131,7 +131,7 @@ describe('Mil Kritik Hızı', () => {
       ["4500 d/dk'da 176° olur, ağır yan içeri bakar.", gate],
       ['Hiçbir disk kusursuz dengeli değildir: kütle merkezi (G), milin merkezinden küçük bir kaçıklık (e) kadar uzaktadır.', always],
       ['Mil dönünce bu kaçıklık onu eğer.', (s) => rests(s) || solve(s).bend! > 0],
-      ['Eğik mil, dönme ekseninin çevresinde atlama ipi gibi dolanır; buna savrulma denir.', always],
+      ['Eğik mil, dönme ekseninin (O) çevresinde atlama ipi gibi dolanır; buna savrulma denir.', always],
       ['Düzgün dönüşte kavis değişmez, mil ileri geri yaylanmaz.', always],
       ['Rijitlik (k, şu an {stiffness}), milin ortasını 1 mm eğen kuvvettir.', (s) => near(solve(s).stiffness!, stiffnessOf(s.diameter, s.span) / 1000)],
       ['Rijitlik kavisi kapatmaya, diskin ataleti büyütmeye çalışır; ikisi de eğilmeyle (y) orantılıdır.', always],
@@ -209,7 +209,7 @@ describe('Mil Kritik Hızı', () => {
     const bendOf = ({ y, q }: Values): [number, number] => [y, q ** 2 / Math.sqrt((1 - q ** 2) ** 2 + (2 * ZETA * q) ** 2)];
     const omegaOf = ({ wkr, k, m }: Values): [number, number] => [wkr, Math.sqrt(k / m)];
     const table: ReadonlyArray<readonly [latex: string, sides: (v: Values) => ReadonlyArray<readonly [number, number]>]> = [
-      [String.raw`\omega_{\text{kr}} = \sqrt{\frac{k}{m}}, \quad ${stiff}`, (v) => [omegaOf(v), kOf(v)]],
+      [String.raw`\begin{gathered} \omega_{\text{kr}} = \sqrt{\frac{k}{m}} \\[4pt] ${stiff} \end{gathered}`, (v) => [omegaOf(v), kOf(v)]],
       [String.raw`\begin{gathered} ${bend} \\[4pt] \tan\varphi = \frac{2\zeta q}{1-q^2} \end{gathered}`, (v) => [bendOf(v), [Math.tan(v.phi), (2 * ZETA * v.q) / (1 - v.q ** 2)]]],
       [String.raw`\begin{gathered} \delta = \frac{m g}{k}, \quad \omega_{\text{kr}} = \sqrt{\frac{g}{\delta}} \\[4pt] n_{\text{kr}} \approx \frac{946}{\sqrt{\delta}} \end{gathered}`, (v) => [[v.delta, (v.m * 9.81) / v.k], [v.wkr, Math.sqrt(9.81 / v.delta)], [Math.round(v.nkr * Math.sqrt(1000 * v.delta)), 946]]],
       // Türetim

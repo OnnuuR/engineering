@@ -156,6 +156,11 @@ test('mil saat yönünün tersine ve yüz kat yavaş döner, durdurulunca kavis 
     seen.push(await heading());
   }
   expect(seen).toEqual([['solda'], ['aşağıda'], ['sağda'], ['yukarıda']]);
+  // Duran milin durdurulacak dönüşü yoktur.
+  await speed.fill('0');
+  await expect(page.getByRole('button', { name: /Mili döndür|Dönüşü durdur/ })).toHaveCount(0);
+  await speed.fill('50');
+  await expect(page.getByRole('button', { name: 'Dönüşü durdur' })).toBeVisible();
 });
 
 test('kilitli kapıda ağır yan ve değerleri yok; gösteri sonu durağan karedir: işaret diskin alt kenarında, G eksenin üstünde; açılışta üst kenarda', async ({ page }) => {
@@ -164,10 +169,10 @@ test('kilitli kapıda ağır yan ve değerleri yok; gösteri sonu durağan kared
   await recordCanvas(page);
   await page.goto(WHIRL.url);
   await canvas(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => drawn(page)).toEqual(['yandan', 'n = 750 d/dk', 'kritik hız 1505 d/dk', 'uçtan', 'eksen']);
+  await expect.poll(() => drawn(page)).toEqual(['yandan', 'n = 750 d/dk', 'kritik hız 1505 d/dk', 'uçtan', 'eksen O']);
   expect(await tableOf(page)).toEqual(['746 N/mm', '1505 d/dk', '0,50', '—', '—', '—']);
   await expect(canvas(page)).toHaveAttribute('aria-label', stageLabel(solve(OPEN), true));
-  await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Devri artır: mil nerede açılıyor, turuncu nokta nereye gidiyor?');
+  await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Devri artır, turuncu noktayı izle.');
 
   const l = await layoutOf(page);
   const palette = await paletteOf(page);

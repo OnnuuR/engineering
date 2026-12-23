@@ -87,7 +87,7 @@ sim:
 formulas:
   - id: kritik
     label: Kritik hız
-    latex: "\\omega_{\\text{kr}} = \\sqrt{\\frac{k}{m}}, \\quad k = \\frac{48\\,E\\,I}{L^3}"
+    latex: "\\begin{gathered} \\omega_{\\text{kr}} = \\sqrt{\\frac{k}{m}} \\\\[4pt] k = \\frac{48\\,E\\,I}{L^3} \\end{gathered}"
     note: "Devir olarak n_kr = 30·ω_kr/π. m diskin kütlesi, E elastisite modülü, I = πd⁴/64 kesitin atalet momenti, L yatak aralığı, d mil çapı. Disk ortadaysa ve mil diskin yanında hafifse geçerlidir."
   - id: egilme
     label: Eğilme ve açı
@@ -212,7 +212,7 @@ updated: 2026-12-23
 version: 1
 ---
 
-Hiçbir disk kusursuz dengeli değildir: **kütle merkezi** (G), milin merkezinden küçük bir **kaçıklık** (e) kadar uzaktadır. Mil dönünce bu kaçıklık onu eğer. Eğik mil, dönme ekseninin çevresinde atlama ipi gibi dolanır; buna **savrulma** denir. Düzgün dönüşte kavis değişmez, mil ileri geri yaylanmaz.
+Hiçbir disk kusursuz dengeli değildir: **kütle merkezi** (G), milin merkezinden küçük bir **kaçıklık** (e) kadar uzaktadır. Mil dönünce bu kaçıklık onu eğer. Eğik mil, dönme ekseninin (O) çevresinde atlama ipi gibi dolanır; buna **savrulma** denir. Düzgün dönüşte kavis değişmez, mil ileri geri yaylanmaz.
 
 **Rijitlik** (k, şu an <Canli id="stiffness" />), milin ortasını 1 mm eğen kuvvettir. Rijitlik kavisi kapatmaya, diskin ataleti büyütmeye çalışır; ikisi de eğilmeyle (y) orantılıdır. **Kritik hızda** (n_kr, şu an <Canli id="criticalSpeed" />) birbirini götürürler: eğilmeyi yalnızca sönüm sınırlar, mil en çok o civarda açılır.
 

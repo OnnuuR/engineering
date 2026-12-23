@@ -33,9 +33,13 @@
   const rows = $derived(readoutRows(q, locked));
   const label = $derived(stageLabel(q, locked));
   const summary = $derived(summaryText(q, locked));
-  const animate = $derived(!locked && !reducedMotion && !paused);
+  const turning = $derived(!locked && !reducedMotion && !paused);
+  /** Devir sıfırken dönecek bir şey yoktur: döngü durur, düğme kalkar, mil olduğu açıda kalır. */
+  const animate = $derived(turning && params.speed > 0);
   const motion = $derived(
-    locked || reducedMotion ? undefined : { paused, pauseLabel: 'Dönüşü durdur', resumeLabel: 'Mili döndür', ontoggle: () => (paused = !paused) },
+    locked || reducedMotion || params.speed === 0
+      ? undefined
+      : { paused, pauseLabel: 'Dönüşü durdur', resumeLabel: 'Mili döndür', ontoggle: () => (paused = !paused) },
   );
 
   let angle = REST_ANGLE;
@@ -44,7 +48,7 @@
   let wake: () => void = () => {};
 
   $effect(() => {
-    void [layout, scene, animate, theme];
+    void [layout, scene, turning, theme];
     dirty = true;
     wake();
   });
@@ -63,7 +67,7 @@
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       if (!layout || !theme || !visible || document.hidden) return;
-      angle = animate ? advance(angle, params.speed, dt) : REST_ANGLE;
+      angle = turning ? advance(angle, params.speed, dt) : REST_ANGLE;
       if (animate || dirty) {
         const dpr = canvasPixelRatio();
         const w = Math.round(layout.width * dpr);
@@ -124,7 +128,7 @@
 
     <SimToolbar sim={whirlSim} {locked} {status} {motion}>
       {#snippet hint()}
-        Devri artır: mil nerede açılıyor, turuncu nokta nereye gidiyor?
+        Devri artır, turuncu noktayı izle.
       {/snippet}
     </SimToolbar>
 
