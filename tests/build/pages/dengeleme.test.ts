@@ -369,6 +369,7 @@ describe('Dengeleme', () => {
       "Yatak arası 600 mm'dir; diskler sol yataktan 100 mm ve 500 mm uzaktadır",
       'Rotor milin ortasına göre bakışıktır; iki yatağın çekişi bu yüzden hep eşit büyüklüktedir',
       'M, çekişler milin ortasına taşınınca geriye kalan kuvvet çiftidir',
+      'Yandan bakışta ok, çekişin o andaki düşey parçasıdır; soluk şeridin yarısı ve yatakta yazan sayı çekişin tamamıdır',
     ]));
   });
 

@@ -161,6 +161,22 @@ describe('rotorun yandan bakışı: yatakların çekişi', () => {
     expect(between(best(1), best(0))).toBeGreaterThan(0);
   });
 
+  it('lejantın dediği: ok çekişin düşey parçası, şeridin yarısı ve yatakta yazan sayı tamamıdır. Dik açıda oklar farklı, şeritler ve sayılar eşittir', () => {
+    for (const width of WIDTHS) {
+      const l = layoutFor(width);
+      // Ölçek gösteri sonundan okunur: orada sol çekiş bütünüyle düşeydir.
+      const end = read(draw(l, END));
+      const perNewton = (end.axis - end.arrows[0]!.tip[1]) / byHand(END).left[0];
+      const newtons = (height: number) => (height / perNewton).toFixed(1);
+      // Sol fazlalık yukarıda, sağdaki yandan bakana dönüktür: düşeyde yalnızca soldakinin 493,5 N'u görünür, 5/6'sı sol yatakta.
+      const recording = draw(l, at(90, 'none'));
+      const { arrows, bars, axis } = read(recording);
+      expect(arrows.map((arrow) => newtons(axis - arrow.tip[1])), `${width}`).toEqual(['411.2', '82.2']);
+      expect(bars.map((bar) => newtons(axis - bar.top)), `${width}`).toEqual(['419.4', '419.4']);
+      expect(recording.texts.map(({ text }) => plain(text)).filter((text) => text.endsWith(' N')), `${width}`).toEqual(['419,4 N', '419,4 N']);
+    }
+  });
+
   it('dengelenen ya da duran rotorda ok ve şerit yoktur', () => {
     for (const params of [at(0, 'one'), at(90, 'two'), at(180, 'two'), OPEN, at(90, 'none', 0)]) {
       const { arrows, bars } = read(draw(layoutFor(332), params));
@@ -371,7 +387,7 @@ describe('rotorun yazıları ve renkleri', () => {
     expect(LEGEND.map((item) => plain(item.text))).toEqual([
       'Fazlalık: her diskte 50 g, eksenden 100 mm uzakta. Dolu daire sol diskte, halka sağ diskte',
       'Taktığın dengeleme ağırlığı. Dolu kare solda ya da ortada, boş kare sağda',
-      'Milin yatağı çekişi. Soluk şerit, okun ucunun bir turda gezdiği yer',
+      'Milin yatağı çekişi. Ok, yandan görünen düşey parçasıdır; soluk şeridin yarısı ve yatakta yazan sayı çekişin tamamıdır',
       'Kütle merkezi. Eksenden kaçıklığı çok büyütülmüştür',
     ]);
   });

@@ -67,7 +67,7 @@ export const DENGELEME: ConceptFixture = {
   legend: [
     /^Fazlalık: her diskte 50\sg, eksenden 100\smm uzakta\. Dolu daire sol diskte, halka sağ diskte$/,
     /^Taktığın dengeleme ağırlığı\. Dolu kare solda ya da ortada, boş kare sağda$/,
-    /^Milin yatağı çekişi\. Soluk şerit, okun ucunun bir turda gezdiği yer$/,
+    /^Milin yatağı çekişi\. Ok, yandan görünen düşey parçasıdır; soluk şeridin yarısı ve yatakta yazan sayı çekişin tamamıdır$/,
     /^Kütle merkezi\. Eksenden kaçıklığı çok büyütülmüştür$/,
     /^Hareket 100 kat yavaşlatılmıştır$/,
   ],

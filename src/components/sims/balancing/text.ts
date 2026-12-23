@@ -75,7 +75,7 @@ export function sceneTexts(q: SimQuantities, { speed, method }: BalancingParams,
 export const LEGEND = [
   { swatch: 'excess', text: tieUnits(`Fazlalık: her diskte ${ROTOR.excess} g, eksenden ${ROTOR.radius} mm uzakta. Dolu daire sol diskte, halka sağ diskte`) },
   { swatch: 'weight', text: 'Taktığın dengeleme ağırlığı. Dolu kare solda ya da ortada, boş kare sağda' },
-  { swatch: 'pull', text: 'Milin yatağı çekişi. Soluk şerit, okun ucunun bir turda gezdiği yer' },
+  { swatch: 'pull', text: 'Milin yatağı çekişi. Ok, yandan görünen düşey parçasıdır; soluk şeridin yarısı ve yatakta yazan sayı çekişin tamamıdır' },
   { swatch: 'mass', text: 'Kütle merkezi. Eksenden kaçıklığı çok büyütülmüştür' },
 ] as const;
 /** Lejantın renksiz son satırı */

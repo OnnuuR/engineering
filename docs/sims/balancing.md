@@ -12,7 +12,7 @@ Dengeleme sayfasının simülasyonu (2026-12-23): iki yatakta dönen rijit bir r
 
 **İki görünüş, iki denge.** Uçtan bakış (sol uçtan) kütle merkezini, yani statik dengeyi gösterir; yandan bakış yatakların çekişini, yani dinamik dengeyi. Yatak okları uçtan bakışta çizilmez: orada fazlalıkların üstüne biner ve "uçtan bakınca dengeli" görüntüsünü bozardı. İkisinin milimetre ölçeği aynıdır, genişte eksenleri aynı yüksekliktedir: bir kütle iki görünüşte aynı hizada durur. Uçtan bakışın sağ yanı yandan bakana yakındır; kütle diskin arkasına geçince disk onu örter. Sağ fazlalık soldakinden saat yönünde φ kadar ötede çizilir: durağan karede ara açılarda da diskin önünde kalır.
 
-**Ok ve şerit.** Ok, yatağın çekişinin o andaki düşey parçasıdır; soluk şeridin yarı boyu çekişin kendisidir. Ara açıda okların boyu bir anda farklı olabilir, şeritleri hep eşittir. Ölçek sabittir ve ızgaranın en büyük çekişinden (493,5 N) alınır.
+**Ok ve şerit.** Ok, yatağın çekişinin o andaki düşey parçasıdır; soluk şeridin yarı boyu çekişin kendisidir, yatağın altındaki sayı da onundur. Ara açıda okların boyu bir anda farklı, yönleri ters olabilir; şeritleri ve sayıları hep eşittir. Lejant ve varsayımlar bunu öğrenciye de söyler. Ölçek sabittir ve ızgaranın en büyük çekişinden (493,5 N) alınır.
 
 **Telefonda ana etki.** Gösteri sonunda okların her biri (329,0 N) 390 px'te 49, 320 px'te 53, 1280 px'te 91 pikseldir.
 
