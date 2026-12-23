@@ -16,7 +16,7 @@
 
 **Hareket.** Ekranda doğal frekans iki saniyede bir turdur (Rezonans sayfasındaki gibi); zemin r katı hızla sarsılır, cihaz fazıyla birlikte modeldeki yerindedir. Faz sayfada anlatılmaz. Hareket azaltılmışsa zemin ve cihaz denge konumunda durur, genlikleri çubuklar söyler. Piston, silindirin içinde kalsın diye strokunun tamamı silindirin boyuna sığdırılarak çizilir.
 
-**Telefonda ana etki.** 390 ve 320 px'te gösteri cihazın çubuğunu yaklaşık 12 pikselden 38 piksele çıkarır, eğrinin tepesini yaklaşık 97 piksel indirir.
+**Telefonda ana etki.** 390 ve 320 px'te gösteri cihazın çubuğunu yaklaşık 12 pikselden 38 piksele çıkarır, eğrinin tepesini yaklaşık 98 piksel indirir.
 
 **Renklerin anlamı.** Mavi (`--c-static`) zemin: üst yüzü, çubuğu ve eğrideki T = 1 çizgisi. Turuncu (`--c-dynamic`) cihaz: tablası, çubuğu ve T eğrisi; soluk eğri aynı rengin yarı saydamıdır. Kırmızı ve yeşil ton bölgelerin zeminidir, sözle de yazılır.
 

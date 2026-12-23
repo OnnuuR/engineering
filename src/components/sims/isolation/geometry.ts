@@ -9,7 +9,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  * İki ölçek vardır, ikisi de sabittir. `unit`, iletilebilirliğin bir biriminin boyudur ve eğride de çubuklarda da
  * aynıdır: zeminin çubuğu tam T = 1 kadardır. `shake`, zeminin sahnedeki genliğidir; cihaz onun T katı oynar.
  */
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;
@@ -34,7 +34,7 @@ export interface Layout {
   plot: Rect;
 }
 
-export const R_AXIS = ISOLATION_RANGES.r.max;
+const R_AXIS = ISOLATION_RANGES.r.max;
 /** T ekseninin üst ucu */
 export const T_AXIS = 2.8;
 /** Aralığın en büyük iletilebilirliği: en küçük sönümün tepesi (≈ 2,73) */

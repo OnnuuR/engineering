@@ -18,7 +18,7 @@ export interface Label {
 }
 
 /** O anki iletilebilirlik ve biçimlenmiş yazısı */
-export interface LabelValue {
+interface LabelValue {
   trans: number;
   text: string;
 }

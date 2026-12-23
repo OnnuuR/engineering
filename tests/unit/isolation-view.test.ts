@@ -63,6 +63,8 @@ function read(l: Layout, { shapes, texts }: Recording) {
     faint: lines.find((shape) => shape.color !== DEVICE),
     screw: discs.find((shape) => shape.color !== DEVICE),
     dot: discs.find((shape) => shape.color === DEVICE),
+    /** Mikroskobun ayağının altı: gövde renkli dikdörtgenlerin en aşağıdaki kenarı */
+    foot: Math.max(...rects.filter((shape) => shape.color === THEME.surface).map((shape) => shape.bottom)),
     rOf: (x: number) => 1 + (2 * (x - r1)) / (r3 - r1),
     transOf: (y: number) => (2 * (t0 - y)) / (t0 - t2),
     center,
@@ -143,6 +145,8 @@ describe('titreşim yalıtımı sahnesi: çizimin yönü ve anlamı', () => {
           // Tuvalde yukarı, y'nin azalmasıdır.
           expect(rest.floor.top - now.floor.top).toBeCloseTo(l.shake * Math.cos(angle), 6);
           expect(rest.plate.top - now.plate.top).toBeCloseTo(l.shake * trans * Math.cos(angle - lag), 6);
+          // Mikroskop tablanın üstünde durur ve onunla birlikte gider.
+          expect(now.foot).toBeCloseTo(now.plate.top, 6);
         }
       }
       const up = (r: number) => {
@@ -260,11 +264,12 @@ describe('titreşim yalıtımı sahnesi: çizimin yönü ve anlamı', () => {
   it('kilitliyken cihaz, çubuğu, bölgeler, eğriler, vida ve değer çizilmez; zemin durur', () => {
     for (const width of [332, 842]) {
       const l = layoutFor(width);
-      const { shapes, texts } = draw(l, 3, 0.2, { locked: true });
+      const recording = draw(l, 3, 0.2, { locked: true });
+      const { shapes, texts } = recording;
       expect(shapes.filter((shape) => /#ff9d4d|255 157 77|255 123 123|95 211 141/.test(shape.color))).toEqual([]);
       expect(shapes.filter((shape) => shape.points.length > 20 || (shape.kind === 'fill' && shape.points.length === 2))).toEqual([]);
       expect(texts.map(({ text }) => text)).toEqual(['yay', 'sönümleyici', 'zemin', '1', '0', '1', '2', 'T', '1', '√2', '2', '3', 'frekans oranı r']);
-      expect(read(l, draw(l, 3, 0.2)).floor.top).toBe(l.mount.floor);
+      expect([read(l, recording).floor.top, read(l, recording).plate]).toEqual([l.mount.floor, undefined]);
     }
   });
 });

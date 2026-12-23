@@ -5,12 +5,12 @@ import type { SimQuantities } from '@/lib/sim/types';
 /** Görünümün metinleri (saf). Kapı kilitliyken modelin söylediği hiçbir şey yazılmaz. */
 const text = (q: SimQuantities, id: string): string => formatById(isolationSim, q, id);
 
-export const HIDDEN = '—';
+const HIDDEN = '—';
 
 /** Tuvaldeki iki yazının değeri; tablodakiyle aynı biçimdedir. */
 export const transText = (q: SimQuantities): string => text(q, 'trans');
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: 'trans' | 'region' | 'reference' | 'peak';
   label: string;
   symbol: string;

@@ -15,7 +15,7 @@ export const LEGEND = [
   { swatch: 'screw', text: 'Vida (r = √2, T = 1): her sönümün eğrisi buradan geçer' },
 ] as const;
 
-export interface SceneFrame {
+interface SceneFrame {
   labels: readonly Label[];
   zeta: number;
   /** `null`: kapı kilitli */

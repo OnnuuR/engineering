@@ -282,7 +282,7 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
     expect(steps[1]).toBe(`2π × ${comma(natural, 2)} Hz = ${comma(angular, 1)} rad/s; δ = 9,81 m/s² / (${comma(angular, 1)} rad/s)² = ${comma(sag / 1000, 4)} m, yani ${comma(sag, 1)} mm. Yay mikroskobun ağırlığıyla bu kadar çökmelidir.`);
     // Aynı zeminde δ, r'nin karesiyle orantılıdır: r² 9'dan 2'ye iner.
     const edge = (1000 * 9.81 * 2) / (2 * Math.PI * 25) ** 2;
-    expect(steps[2]).toBe(`δ, r'nin karesiyle orantılıdır: r = √2 için 3,6 mm × 2/9 = ${comma(edge, 2)} mm. Bundan az çöken ayak bu sarsıntıyı büyütür.`);
+    expect(steps[2]).toBe(`Aynı sarsıntıda δ, r'nin karesiyle orantılıdır: r = √2 için 3,6 mm × 2/9 = ${comma(edge, 2)} mm. Bundan az çöken ayak bu sarsıntıyı büyütür.`);
     expect(comma((3.6 * 2) / 9, 2)).toBe(comma(edge, 2));
     const passed = T(3, 0.1);
     expect(steps[3]).toBe(`2ζr = 0,60 ve T = √(1 + 0,36)/√((1 − 9)² + 0,36) = ${comma(passed, 3)}. Zeminin genliği 40 µm ise mikroskobunki ${comma(passed, 3)} × 40 µm = ${comma(40 * passed, 1)} µm olur.`);
