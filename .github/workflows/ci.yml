@@ -68,8 +68,7 @@ jobs:
     name: Uçtan uca testler (${{ matrix.shard }}/8)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    # İş sınırı kurulumu da kapsar. `--with-deps` yazı tiplerini Ubuntu aynasından indirir; yavaş aynada bu adım
-    # 20 s yerine 4 dk 33 s sürdü ve sağlam testler 10 dakikada kesildi. Takılan testi, test adımının kendi sınırı yakalar.
+    # İş sınırı kurulumu da kapsar. Takılan testi, test adımının kendi sınırı yakalar.
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -92,8 +91,11 @@ jobs:
       - name: Derle
         run: pnpm build
 
+      # `--with-deps` bilerek yok: ubuntu-latest tarayıcının kütüphanelerini zaten taşır, o seçenek yalnızca sitenin
+      # kullanmadığı yazı tiplerini (Çince, Japonca, Tay, X11) Ubuntu aynasından indiriyordu. Ayna yavaşlayınca adım 20 s
+      # yerine 4,5 ve 15 dakika sürdü, iki kez iş testlere varamadan kesildi. Takılan indirme de yeniden denenir.
       - name: Playwright tarayıcısını kur
-        run: pnpm exec playwright install --with-deps chromium
+        run: for deneme in 1 2 3; do timeout 120 pnpm exec playwright install chromium && exit 0; done; exit 1
 
       - name: Uçtan uca testler
         timeout-minutes: 8
