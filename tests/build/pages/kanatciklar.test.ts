@@ -382,6 +382,10 @@ describe('Kanatçıklar', () => {
     expect(cardText('fin-side-does-not-matter')).toContain(
       `su yanında ısıyı %${Math.round(100 * (through(5, 1) / through(1, 1) - 1))} artırır, hava yanında ${comma(through(1, 5) / through(1, 1), 1)} katına çıkarır.`,
     );
+    // Öncülü doğru, sonucu yanlış bir yanılgıdır: "Yanılgı" yanlış sonucu da yazar, "Neden yanlış?" önce öncülü onaylar.
+    const side = concept.misconceptions.find((entry) => entry.id === 'fin-side-does-not-matter')!.data;
+    expect(squash(side.claim)).toBe('Isı duvarın iki yanından da aynı miktarda geçer ve kanatçık iki yanda da yüzeyi aynı ölçüde büyütür; öyleyse hangi yana takarsam takayım geçen ısı da aynı ölçüde artar.');
+    expect(squash(side.whyWrong)).toMatch(/^İki yandan aynı ısının geçtiği de yüzeyin aynı ölçüde büyüdüğü de doğrudur\. Ama ısı iki yüzey filminden art arda geçer ve geçişi büyük olan direnç sınırlar\. /u);
     expect(cardText('same-area-same-heat')).toContain('Alanı değil, sıcak alanı say.');
   });
 });

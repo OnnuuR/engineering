@@ -1,9 +1,11 @@
 title: Kanatçığın hangi yana takıldığı fark etmez
 claim: >-
-  Isı duvarın iki yanından da aynı miktarda geçer. Kanatçığı hangi yana takarsam takayım, büyüttüğüm yüzey aynıdır.
+  Isı duvarın iki yanından da aynı miktarda geçer ve kanatçık iki yanda da yüzeyi aynı ölçüde büyütür; öyleyse hangi yana
+  takarsam takayım geçen ısı da aynı ölçüde artar.
 whyWrong: >-
-  Isı iki yüzey filminden art arda geçer ve geçişi büyük olan direnç sınırlar. Film direnci h ile yüzeyin çarpımıyla ters
-  orantılıdır; küçük direnci daha da küçültmek toplamı pek değiştirmez.
+  İki yandan aynı ısının geçtiği de yüzeyin aynı ölçüde büyüdüğü de doğrudur. Ama ısı iki yüzey filminden art arda geçer ve
+  geçişi büyük olan direnç sınırlar. Film direnci h ile yüzeyin çarpımıyla ters orantılıdır; küçük direnci daha da
+  küçültmek toplamı pek değiştirmez.
 correct: >-
   Yüzeyi, h'nin küçük olduğu yanda büyüt. İnce bir duvarın bir yanında su (h = 1000 W/(m²·K)), öbür yanında hava
   (h = 50 W/(m²·K)) olsun: yüzeyi 5 katına çıkaran iyi kanatçıklar su yanında ısıyı %4 artırır, hava yanında 4,2 katına çıkarır.
