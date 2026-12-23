@@ -325,7 +325,7 @@ describe('Serbestlik Derecesi: Grübler', () => {
 
     // Sıra sende: altılı halka ve ara çubuk. n = 6 + 1 = 7, j = 6 + 2 = 8, F = 18 − 16 = 2.
     const { faded } = worked;
-    expect(squash(faded.prompt)).toBe('Altı çubuklu bir halkada, gövdeye bağlı iki çubuk bir ara çubukla birbirine bağlanıyor. Boylarda özel bir eşitlik yok. Önce mafsalları say, sonra serbestlik derecesini bul.');
+    expect(squash(faded.prompt)).toBe('Gövde dahil altı çubuklu bir halkada, gövdeye bağlı iki çubuk bir ara çubukla birbirine bağlanıyor. Boylarda özel bir eşitlik yok. Önce mafsalları say, sonra serbestlik derecesini bul.');
     expect(faded.given).toEqual({ ring: 6, brace: true, parallel: false });
     const solved = solve(faded.given);
     expect(faded.fields.map((field) => [field.label, solved[field.quantity!], squash(field.hint)])).toEqual([
