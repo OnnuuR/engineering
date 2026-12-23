@@ -249,6 +249,7 @@ describe('tieUnits', () => {
       ms: "0,4 ms'lik",
       'm²': '2 m²',
       'm³': '3 m³',
+      nm: '0,143 nm',
       rad: "0,5 rad'dan",
       'rad/s': '18 rad/s',
       s: "3 s'de",

@@ -63,6 +63,7 @@ export const UNITS: readonly string[] = [
   'ms',
   'm²',
   'm³',
+  'nm',
   'rad',
   'rad/s',
   's',
