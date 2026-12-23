@@ -8,7 +8,7 @@ Sınır İşi sayfasının simülasyonu (2026-12-23): P-V diyagramında iki çiv
 
 **Yol.** Üç parçadır: P1'de genişle, sabit hacimde P2'ye in, P2'de genişle. İş W = [P2 + f (P1 − P2)] (V2 − V1), sabit sıcaklıkta P1 V1 ln(V2/V1). Bitiş basıncı P1 V1 / V2'dir: ideal gaz başlangıçtaki sıcaklığına döner, böylece uçlar yoldan bağımsız kalır. Birim testi iki formülü de bütün ızgarada sayısal P dV toplamıyla karşılaştırır. W, aralıkta 6,7 ile 120 kJ arasındadır; sabit sıcaklıktaki iş her durumda en alt yol ile en üst yolun arasındadır.
 
-**Karolar.** Örgü sabittir (köşesi 0,10 m³ ve 0 kPa); yol değişince karolar kaymaz, kırpılır. Basıncın düştüğü hacim karonun içindeyse karo L biçimlidir. Boş karolar bu yol ile en üst yol arasındaki alandır; alanları, üstten gidip bu yoldan dönen çevrimin net işidir. Çubuk aynı işi 120 kJ'lik sabit ölçekte dizer: parçalar orada bütün karolara tamamlanır.
+**Karolar.** Örgü sabittir (köşesi 0,10 m³ ve 0 kPa); yol değişince karolar kaymaz, kırpılır. Basıncın düştüğü hacim karonun içindeyse karo L biçimlidir. Boş karolar bu yol ile en üst yol arasındaki alandır; alanları, en üst yoldan gidip bu yoldan dönen çevrimin net işidir. Çubuk aynı işi 120 kJ'lik sabit ölçekte dizer: parçalar orada bütün karolara tamamlanır.
 
 **Çizim.** İki eksen de sıfırdan başlar ve ölçekler sabittir; birim testi çizilen karoların piksel alanını işe karşı sınar. Bu yüzden açılışta (300 kPa) diyagramın üst yarısı boştur. Silindir diyagramla aynı hacim ölçeğindedir: kesikli çizgi pistonun başladığı, dolu piston vardığı yerdir. Sahne durağandır, sürekli animasyon yoktur. Kilitliyken yol, karolar, eğri, çubuk ve değerler çizilmez; iki çivi ve piston kapının sorusunda verildiği için durur.
 

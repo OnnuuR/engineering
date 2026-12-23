@@ -53,7 +53,7 @@ export const boundaryworkSim: SimDefinition = {
     w: number('Bu yolun işi', 'W', 'kJ', 1),
     wTop: number('En üst yolun işi', 'Wüst', 'kJ', 1),
     wIso: number('Sabit sıcaklıkta iş', 'WT', 'kJ', 1),
-    wNet: number('Üstten gidip bu yoldan dönmenin net işi', 'Wnet', 'kJ', 1),
+    wNet: number('En üst yoldan gidip bu yoldan dönünce net iş', 'Wnet', 'kJ', 1),
   },
   highlights: [],
   defaults: () => ({ ...DEFAULTS }),

@@ -41,7 +41,7 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
     row('w', 'Bu yolun işi', 'W'),
     row('wTop', 'En üst yolun işi', 'Wüst'),
     row('wIso', 'Sabit sıcaklıkta iş', 'WT'),
-    row('wNet', 'Üstten gidip bu yoldan dönünce net iş', 'Wnet'),
+    row('wNet', 'En üst yoldan gidip bu yoldan dönünce net iş', 'Wnet'),
     row('p1', 'Başlangıç', 'P1, V1', `${say(q, 'p1')}, ${say(q, 'v1')}`),
     row('p2', 'Bitiş', 'P2, V2', `${say(q, 'p2')}, ${say(q, 'v2')}`),
   ];

@@ -3,7 +3,7 @@ import { overlaps, textBox, type Box, type Measure } from '../shared/canvas';
 import { NAIL, barLength, place, pressureY, volumeX, type Layout, type Tile } from './geometry';
 
 /** Tuval yazılarının yerleşimi (saf): konumlar yalnızca yerleşimden ve durumdan çıkar. */
-export interface SceneTexts {
+interface SceneTexts {
   p1: string;
   p2: string;
   v1: string;

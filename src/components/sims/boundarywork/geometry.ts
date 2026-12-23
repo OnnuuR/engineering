@@ -7,7 +7,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  * duruma bağlı değildir; iki eksen de sıfırdan başlar, yoksa yolun altındaki alan iş olmazdı. Silindir ile diyagram
  * aynı hacim ölçeğini paylaşır: piston her zaman çivinin üstündedir.
  */
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;
@@ -28,10 +28,10 @@ export interface Layout {
   rows: { work: number; top: number; iso: number };
 }
 
-export const P_FULL = P1_RANGE.max;
-export const V_FULL = V2_RANGE.max;
+const P_FULL = P1_RANGE.max;
+const V_FULL = V2_RANGE.max;
 /** Izgaranın en büyük işi: 600 kPa × 0,2 m³ [kJ] */
-export const W_FULL = P_FULL * (V_FULL - V1);
+const W_FULL = P_FULL * (V_FULL - V1);
 /** Bir karo: 100 kPa × 0,1 m³ = 10 kJ */
 export const TILE = { p: 100, v: 0.1, work: 10 } as const;
 /** Çivi başının yarıçapı [px] */

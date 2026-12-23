@@ -35,14 +35,12 @@ function shape(ctx: CanvasRenderingContext2D, color: string, points: readonly Pi
   ctx.fill();
 }
 
-function outline(ctx: CanvasRenderingContext2D, color: string, width: number, points: readonly Pixel[], dash: number[] = []): void {
-  ctx.setLineDash(dash);
+function outline(ctx: CanvasRenderingContext2D, color: string, width: number, points: readonly Pixel[]): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   trace(ctx, points);
   ctx.closePath();
   ctx.stroke();
-  ctx.setLineDash([]);
 }
 
 /** Ucu (x, y)'de, (dx, dy) yönüne bakan dolu üçgen */
@@ -106,7 +104,7 @@ function drawCylinder(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, t
   }
   ctx.fillStyle = theme.muted;
   ctx.fillRect(x2, y, 8, h);
-  ctx.fillRect(x2 + 8, middle - 3, end + 8 - x2 - 8, 6);
+  ctx.fillRect(x2 + 8, middle - 3, end - x2, 6);
   line(ctx, theme.text, 2.5, [[end, y - 1.5], [x0 - 1.5, y - 1.5], [x0 - 1.5, y + h + 1.5], [end, y + h + 1.5]]);
 }
 
