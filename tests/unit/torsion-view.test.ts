@@ -159,7 +159,8 @@ describe('burulma görünümü: çizimin anlamı', () => {
       const reference = arrowsIn(draw(l, { k: 0.8, torque: 1000, d: 40 }).shapes, THEME.dynamic)[0]!;
       const unit = Math.abs(reference.tip[0] - reference.tail[0]) / stressAt({ k: 0.8, torque: 1000, d: 40 }, 20);
       for (const state of STATES) {
-        const arrows = arrowsIn(draw(l, state).shapes, THEME.dynamic);
+        const { shapes } = draw(l, state);
+        const arrows = arrowsIn(shapes, THEME.dynamic);
         const radii = [0.25, 0.5, 0.75, 1].filter((x) => x >= state.k - 1e-9).map((x) => (x * state.d) / 2);
         // Yarım pikselden kısa ok çizilmez.
         const expected = [-1, 1].flatMap((side) => radii.map((r) => ({ side, r, length: unit * stressAt(state, r) }))).filter(({ length }) => length >= 0.5);
@@ -173,7 +174,23 @@ describe('burulma görünümü: çizimin anlamı', () => {
           expect(tip[0] - tail[0], where(l, state)).toBeCloseTo(side * length, 6);
           expect(Math.sign(tip[0] - neck[0])).toBe(side);
         });
+        // Dağılımın ince çizgisi iç yüzeydeki gerilmeden dış yüzeydekine gider: yüzeydeki okun ucunda biter.
+        const profiles = strokes(shapes, 'rgb(255 157 77 / 0.7)');
+        expect(profiles, where(l, state)).toHaveLength(state.torque === 0 ? 0 : 2);
+        profiles.forEach(({ points }, i) => {
+          const side = i === 0 ? -1 : 1;
+          [(state.k * state.d) / 2, state.d / 2].forEach((r, n) => {
+            expect(points[n]![0] - cx, where(l, state)).toBeCloseTo(side * unit * stressAt(state, r), 6);
+            expect(points[n]![1] - cy, where(l, state)).toBeCloseTo(side * r * scale, 6);
+          });
+        });
+        // Göbeğin yolu: kesikli ok kesitin kenarından göbeğe bakar.
+        for (const { tail, tip, neck } of arrowsIn(shapes, THEME.muted)) {
+          expect([tail[0] > cx, tip[0] > neck[0], tip[0] < l.core[0]], where(l, state)).toEqual([true, true, true]);
+        }
       }
+      expect(arrowsIn(draw(l, END).shapes, THEME.muted)).toHaveLength(1);
+      expect(arrowsIn(draw(l, OPEN).shapes, THEME.muted)).toEqual([]);
       // En uzun ok, en büyük milin kapladığı karenin içinde kalır.
       expect(Math.abs(reference.tip[0] - cx)).toBeLessThan(35 * scale);
     }
