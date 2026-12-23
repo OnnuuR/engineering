@@ -24,7 +24,7 @@ export interface Layout {
   perStretch: number;
   perBulge: number;
   perLoad: number;
-  /** Dış yük oklarının eksene uzaklığı */
+  /** Dış yük oklarının eksene uzaklığı; aralarına, başın üstüne P'nin yazısı sığar */
   arrowX: number;
   /** Kuvvet çubukları: sıfırın yeri, kN başına piksel, ilk çubuğun üstü, çubuk boyu ve arası */
   bars: { x: number; perKn: number; top: number; h: number; gap: number };
@@ -64,7 +64,7 @@ export function computeLayout(width: number, height: number): Layout {
     perStretch,
     perBulge: compact ? Math.min(1.6, (width / 2 - 8 - bolt.head) / preload.max) : 2.6,
     perLoad: (cy - 6 - thick - (load.max * perStretch) / 2) / load.max,
-    arrowX: bolt.head + (compact ? 15 : 24),
+    arrowX: bolt.head + (compact ? 23 : 32),
     bars: { x: pad, perKn: (width - 2 * pad) / FORCE_MAX, top, h, gap },
     rows: { above, below, axis },
   };

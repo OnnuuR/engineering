@@ -45,6 +45,7 @@ export function placeLabels(l: Layout, p: BoltParams, q: SimQuantities, texts: T
   if (clampEnd + APART + wide(texts.load, l.strong, 700) <= right) put('load', texts.load, clampEnd + APART, l.rows.below, l.strong, 700, 'load');
 
   put('axis', texts.axis, l.width / 2, l.rows.axis, l.font, 500, 'muted', 'center');
-  put('arrow', texts.load, l.cx + l.arrowX + 11, sectionOf(l, p).top - l.strong / 2 - 3, l.strong, 700, 'load');
+  // İki ok birlikte P'dir: yazı birinin yanında değil, ikisinin arasında durur.
+  put('arrow', texts.load, l.cx, sectionOf(l, p).top - l.bolt.headH - l.strong / 2 - 5, l.strong, 700, 'load', 'center');
   return placed;
 }

@@ -56,11 +56,12 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       await canvas(page).scrollIntoViewIfNeeded();
       await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining(['ön yük', `cıvatada ${rows[1]}`, `parçalarda ${rows[2]}`, `P ${state.load} kN`]));
       const l = await layoutOf(page);
-      const { top, bottom } = sectionOf(l, state);
+      const { top, bottom, arrows } = sectionOf(l, state);
       const solid = [
         { left: l.bars.x, right: l.width - l.bars.x, top: l.bars.top, bottom: l.bars.top + 2 * l.bars.h + l.bars.gap },
         { left: l.cx - l.half, right: l.cx + l.half, top, bottom },
-        { left: l.cx - l.arrowX, right: l.cx + l.arrowX, top: top - l.bolt.headH, bottom: top },
+        { left: l.cx - l.bolt.head, right: l.cx + l.bolt.head, top: top - l.bolt.headH, bottom: top },
+        ...arrows.map(({ x, from, to }) => ({ left: x - 8, right: x + 8, top: Math.min(from, to), bottom: Math.max(from, to) })),
       ];
       const { texts } = await recordedFrame(page);
       const found: string[] = [];

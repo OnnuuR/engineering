@@ -250,6 +250,13 @@ describe('kuvvet çubukları', () => {
             }
             if (clampEnd - (press.right - press.left) >= scene.zero && Math.abs(press.right - clampEnd) > 1e-6) failures.add(`${where}: basmanın yazısı çubuğun ucundan kopuk`);
             if (line.right > pull.left || (load && load.left < press.right)) failures.add(`${where}: yazıların sırası bozuk`);
+            // İki ok birlikte P'dir: yazı ikisinin tam arasında, başın üstünde durur.
+            const arrow = box('arrow');
+            if (Boolean(arrow) !== p.load > 0) failures.add(`${where}: okların yazısı ${arrow ? 'fazla' : 'eksik'}`);
+            if (arrow) {
+              const xs = scene.heads.map((head) => head.x);
+              if (Math.abs((arrow.left + arrow.right) / 2 - (Math.min(...xs) + Math.max(...xs)) / 2) > 1e-6 || arrow.bottom > scene.upper.top) failures.add(`${where}: P'nin yazısı okların arasında değil`);
+            }
           }
         }
       }
