@@ -51,16 +51,22 @@ const travelled = (phi: number, { omega, v }: InstantcenterParams, radius = 0.5)
   return Array.from({ length: 400 }, (_, i) => size(minus(at(-0.01 + i * 5e-5 + 5e-5), at(-0.01 + i * 5e-5)))).reduce((a, b) => a + b);
 };
 
-/** Çizilen teker: çemberin ve tellerin her anı. Göbeğin yeri ve yarıçap çizilen çemberden okunur. */
+/**
+ * Çizilen teker: çemberin anları, tellerin anları (`frames[an][tel]`: göbek yanı ve uç) ve tel uçlarının izleri.
+ * Göbeğin yeri ve yarıçap çizilen çemberden okunur.
+ */
 function wheelIn(shapes: readonly DrawnShape[]) {
-  const rims = shapes.filter(({ kind, color, lineWidth, points }) => kind === 'stroke' && color === MUTED && lineWidth >= 3 && points.length === 2);
-  const spokes = shapes.filter(({ kind, color, points }) => kind === 'stroke' && color === WHITE && points.length === 32);
-  const tips = shapes.filter(({ kind, color, points }) => kind === 'fill' && color === WHITE && points.length === 48);
+  const strokes = shapes.filter(({ kind }) => kind === 'stroke');
+  const rims = strokes.filter(({ color, lineWidth, points }) => color === MUTED && lineWidth >= 3 && points.length === 2);
+  const spokes = strokes.filter(({ color, lineWidth, points }) => color === WHITE && lineWidth < 5 && points.length === 2);
+  const tracks = strokes.filter(({ color, lineWidth }) => color === WHITE && lineWidth > 5);
+  const frames = Array.from({ length: spokes.length / 16 }, (_, k) => spokes.slice(16 * k, 16 * k + 16).map(({ points }) => points as unknown as [P, P]));
   const centers = rims.map(middle);
   const hub: P = [centers.reduce((sum, [x]) => sum + x, 0) / rims.length, centers.reduce((sum, [, y]) => sum + y, 0) / rims.length];
   const radius = (rims[0]!.points[1]![0] - rims[0]!.points[0]![0] + rims[0]!.lineWidth) / 2;
-  return { rims, spokes, tips, hub, radius, onScreen: ([x, y]: P): P => [hub[0] + 2 * radius * x, hub[1] - 2 * radius * y] };
+  return { rims, spokes, frames, tracks, hub, radius, onScreen: ([x, y]: P): P => [hub[0] + 2 * radius * x, hub[1] - 2 * radius * y] };
 }
+const pathLength = (points: readonly P[]) => points.slice(1).reduce((sum, at, k) => sum + size(minus(at, points[k]!)), 0);
 /** Bir renkteki oklar, çizildikleri sırayla: gövdenin başı ve ucun sivri köşesi. */
 function arrowsIn(shapes: readonly DrawnShape[], color: string): Array<{ from: P; to: P }> {
   return shapes.flatMap((shape, i) => {
@@ -94,49 +100,53 @@ const STATES: InstantcenterParams[] = [
 ];
 
 describe('instantcenter fotoğrafı', () => {
-  it('bulanıklık yoldur: her tel ucunun izi, o noktanın pozda aldığı yol kadardır; bütün anlar eşit pay taşır', () => {
+  it('bulanıklık yoldur: her telin ucu ve izi, o noktanın pozda aldığı yol kadardır; hızlı uç daha soluktur, duran uç net', () => {
     for (const width of [260, 330, 840]) {
       for (const state of STATES) {
         const where = `${width} ${JSON.stringify(state)}`;
-        const { spokes, rims, tips, hub, radius } = wheelIn(draw(layoutFor(width), state).shapes);
-        expect([spokes.length, rims.length, tips.length], where).toEqual([48, 48, 48]);
-        for (let i = 0; i < 16; i++) {
-          const track = spokes.map(({ points }) => points[2 * i + 1]! as P);
-          const drawn = track.slice(1).reduce((sum, at, k) => sum + size(minus(at, track[k]!)), 0) / (2 * radius);
-          // Telin pozun ortasındaki açısı, iki orta anın arasından
-          const [a, b] = [track[23]!, track[24]!];
-          const at: P = [(a[0] + b[0]) / 2 - hub[0], hub[1] - (a[1] + b[1]) / 2];
-          const phi = (Math.atan2(at[0], at[1]) * 180) / Math.PI;
-          expect(Math.abs(drawn - travelled(phi, state)), `${where} tel ${i}`).toBeLessThan(5e-4);
+        const { spokes, frames, rims, tracks, hub, radius } = wheelIn(draw(layoutFor(width), state).shapes);
+        expect([frames.length, frames.at(-1)!.length, rims.length, tracks.length], where).toEqual([45, 16, 23, 16]);
+        tracks.forEach((track, i) => {
+          const tips = frames.map((spokesAt) => spokesAt[i]![1]);
+          // Pozun ortası: telin o anki açısından noktanın alması gereken yol
+          const at: P = [tips[22]![0] - hub[0], hub[1] - tips[22]![1]];
+          const expected = travelled((Math.atan2(at[0], at[1]) * 180) / Math.PI, state);
+          expect(Math.abs(pathLength(tips) / (2 * radius) - expected), `${where} tel ${i}`).toBeLessThan(5e-4);
+          expect(Math.abs(pathLength(track.points) / (2 * radius) - expected), `${where} iz ${i}`).toBeLessThan(5e-4);
+          expect(near(track.points[0]!, tips[0]!) && near(track.points.at(-1)!, tips.at(-1)!), where).toBe(true);
+          // Uç, izinin bir yerinde boyunun yola oranı kadar süre durur: opaklığı da o sürededir.
+          expect(1 - 0.05 ** Math.min(1, track.lineWidth / pathLength(track.points)), where).toBeCloseTo(track.alpha, 9);
+        });
+        // Üst üste binen anlar eşit pay taşır; pozda duran parça neredeyse opaktır.
+        for (const layer of [spokes, rims]) {
+          expect(new Set(layer.map(({ alpha }) => alpha)).size, where).toBe(1);
+          expect(1 - (1 - layer[0]!.alpha) ** (layer === spokes ? 45 : 23), where).toBeCloseTo(0.95, 9);
         }
-        // Yavaş parça üst üste yığılıp netleşir: duran bir nokta pozun sonunda neredeyse opaktır.
-        const shares = new Set([...spokes, ...rims, ...tips].map(({ alpha }) => alpha));
-        expect(shares.size, where).toBe(1);
-        expect(1 - (1 - [...shares][0]!) ** 48, where).toBeCloseTo(0.95, 6);
+        // İki an arasındaki boşluk telin kalınlığını aşmaz: yelpaze çizgi çizgi görünmez.
+        const steps = frames.slice(1).flatMap((spokesAt, k) => spokesAt.map(([, tip], i) => size(minus(tip, frames[k]![i]![1]))));
+        expect(Math.max(...steps), where).toBeLessThan(spokes[0]!.lineWidth);
       }
     }
   });
 
   it('ana etki: yuvarlanmada telefonda en uzun iz (tepede) en az 40, yere değenin yanındaki en çok 2 px; kilitli tekerde bütün izler eşittir', () => {
     const tracks = (width: number, patch: Patch) => {
-      const { spokes, hub, radius } = wheelIn(draw(layoutFor(width), patch).shapes);
-      return Array.from({ length: 16 }, (_, i) => {
-        const points = spokes.map((shape) => shape.points[2 * i + 1]! as P);
-        return { height: (hub[1] - points[24]![1]) / radius, length: points.slice(1).reduce((sum, at, k) => sum + size(minus(at, points[k]!)), 0) };
-      });
+      const { tracks: drawn, hub, radius } = wheelIn(draw(layoutFor(width), patch).shapes);
+      return drawn.map(({ points, alpha }) => ({ height: (hub[1] - (points[5]![1] + points[6]![1]) / 2) / radius, length: pathLength(points), alpha }));
     };
     const rolling = tracks(330, {});
     expect(2 * wheelIn(draw(layoutFor(330)).shapes).radius).toBeGreaterThanOrEqual(200);
-    const [top, bottom] = [rolling.reduce((a, b) => (b.height > a.height ? b : a)), rolling.reduce((a, b) => (b.height < a.height ? b : a))];
-    expect(top.length).toBeGreaterThanOrEqual(40);
-    expect(bottom.length).toBeLessThanOrEqual(2);
-    // Yükseldikçe iz uzar: alttan üste sıralı.
-    const sorted = [...rolling].sort((a, b) => a.height - b.height).map(({ length }) => length);
-    expect(sorted.every((length, i) => i === 0 || length > sorted[i - 1]! - 1e-6)).toBe(true);
+    // Alttan üste: iz uzar ve solar.
+    const sorted = [...rolling].sort((a, b) => a.height - b.height);
+    expect(sorted.at(-1)!.length).toBeGreaterThanOrEqual(40);
+    expect(sorted[0]!.length).toBeLessThanOrEqual(2);
+    expect(sorted.every(({ length, alpha }, i) => i === 0 || (length > sorted[i - 1]!.length - 1e-6 && alpha <= sorted[i - 1]!.alpha + 1e-9))).toBe(true);
+    expect(sorted[0]!.alpha / sorted.at(-1)!.alpha).toBeGreaterThan(2);
     const locked = tracks(330, { omega: 0 }).map(({ length }) => length);
     expect(Math.max(...locked) - Math.min(...locked)).toBeLessThan(1e-6);
-    expect(Math.min(...tracks(260, {}).map(({ length }) => length))).toBeLessThanOrEqual(2);
-    expect(Math.max(...tracks(260, {}).map(({ length }) => length))).toBeGreaterThanOrEqual(30);
+    const small = tracks(260, {}).map(({ length }) => length);
+    expect(Math.min(...small)).toBeLessThanOrEqual(2);
+    expect(Math.max(...small)).toBeGreaterThanOrEqual(30);
   });
 
   it('hız okları kendi noktalarından çıkar, yönleri ve boyları yere göre hızdır: 10 m/s tekerin yarıçapı kadar', () => {
@@ -215,6 +225,29 @@ describe('instantcenter fotoğrafı', () => {
     }
   });
 
+  it('dönme oku tellerin döndüğü yöne, saat yönüne bakar; teker dönmüyorsa yoktur', () => {
+    for (const width of WIDTHS) {
+      for (const state of STATES) {
+        const where = `${width} ${JSON.stringify(state)}`;
+        const { shapes, texts } = draw(layoutFor(width), state);
+        const { frames, rims, hub, radius } = wheelIn(shapes);
+        const [arrow, ...more] = arrowsIn(shapes, MUTED);
+        expect([more.length, texts.filter(({ text, color }) => text === 'ω' && color === MUTED).length], where).toEqual([0, state.omega === 0 ? 0 : 1]);
+        if (state.omega === 0) {
+          expect(arrow, where).toBeUndefined();
+          continue;
+        }
+        // Ekranda y aşağıdır: göbekten bakışta artan açı saat yönüdür. Yay tellerin kendisiyle aynı yöne döner.
+        const turn = (around: P, from: P, to: P) => Math.sign(cross(minus(from, around), minus(to, around)));
+        const spoke = turn([0, 0], minus(...frames[0]![0]!), minus(...frames.at(-1)![0]!)) as number;
+        expect([turn(hub, arrow!.from, arrow!.to), spoke], where).toEqual([1, 1]);
+        // Çemberin izinin dışında kalır.
+        const reach = Math.max(...rims.map((rim) => hub[0] - rim.left)) + 2;
+        expect(size(minus(arrow!.to, hub)), where).toBeGreaterThan(Math.min(reach, 1.13 * radius));
+      }
+    }
+  });
+
   it('kesikli doğru düşey çaptaki okların uçlarından ve C’den geçer; P noktası çemberde, seçilen açıdadır', () => {
     for (const width of [330, 840]) {
       for (const state of STATES) {
@@ -248,6 +281,7 @@ describe('instantcenter fotoğrafı', () => {
       expect(of(PINK)).toEqual([state.omega === 0 ? 'C yok: teker dönmüyor' : `C: göbeğin ${hub!.distance} altında`, ...(state.omega === 0 ? [] : ['C'])]);
       expect(of(WHITE)).toHaveLength(2);
       expect(of(WHITE)[1]).toBe('G');
+      expect(of(MUTED)).toEqual(state.omega === 0 ? [] : ['ω']);
     }
     const regime = (patch: Patch) => draw(layoutFor(330), patch).texts[0]!.text;
     expect([regime({}), regime({ v: 3 }), regime({ omega: 5 }), regime({ omega: 0 })]).toEqual(['kaymadan yuvarlanma', 'patinaj', 'frende kayma', 'kilitli teker']);
@@ -256,19 +290,20 @@ describe('instantcenter fotoğrafı', () => {
   it('kilitliyken tek anlık, bulanıksız teker vardır: ne renk, ne yazı, ne işaret; işaretler gizliyken fotoğraf ve P kalır', () => {
     for (const patch of [{}, { omega: 0 }, { omega: 10, v: 3 }]) {
       const { shapes, texts } = draw(layoutFor(330), patch, { locked: true });
-      const { spokes, rims } = wheelIn(shapes);
-      expect([spokes.length, rims.length, texts.length]).toEqual([1, 1, 0]);
-      expect([spokes[0]!.alpha, rims[0]!.alpha]).toEqual([1, 1]);
+      const { frames, spokes, rims, tracks } = wheelIn(shapes);
+      expect([frames.length, rims.length, tracks.length, texts.length]).toEqual([1, 1, 0, 0]);
+      expect(new Set([...spokes, ...rims].map(({ alpha }) => alpha))).toEqual(new Set([1]));
       expect(shapes.filter(({ color }) => [ORANGE, PINK].includes(color as never) || color.startsWith('rgb(255 157 77'))).toEqual([]);
       // Bütün tellerin boyu eşittir: hiçbiri öbüründen kısa ya da bulanık değildir.
-      const lengths = Array.from({ length: 16 }, (_, i) => size(minus(spokes[0]!.points[2 * i + 1]! as P, spokes[0]!.points[2 * i]! as P)));
+      const lengths = frames[0]!.map((spoke) => pathLength(spoke));
       expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThan(1e-6);
 
       const bare = draw(layoutFor(330), patch, { marked: false });
-      expect(wheelIn(bare.shapes).spokes).toHaveLength(48);
+      expect(wheelIn(bare.shapes).frames).toHaveLength(45);
       expect(bare.shapes.filter(({ color }) => color === PINK || color.startsWith('rgb(255 157 77'))).toEqual([]);
       expect(bare.shapes.filter(({ color }) => color === ORANGE)).toHaveLength(1);
-      expect(bare.texts.map(({ text }) => text).filter((text) => /C|G/.test(text))).toEqual([]);
+      expect(bare.texts.map(({ text }) => text).filter((text) => /C|G|ω/.test(text))).toEqual([]);
+      expect(arrowsIn(bare.shapes, MUTED)).toEqual([]);
       expect(bare.texts.map(({ text }) => text)).toContain('P');
     }
   });
@@ -295,7 +330,8 @@ describe('instantcenter fotoğrafı', () => {
           const c: P | null = omega === 0 ? null : onScreen([0, -v / omega]);
           const share = c && c[1] > l.floor ? (l.floor - p[1]) / (c[1] - p[1]) : 1;
           const ray = along(p, c ? [p[0] + (c[0] - p[0]) * share, p[1] + (c[1] - p[1]) * share] : [p[0], l.floor]);
-          const ink = [...arrow([0, 0.5]), ...arrow([0, 0]), ...arrow([0, -0.5]), ...arrow(rim(phi)), ...ray, ...along(onScreen([0, 0.5]), [onScreen([0, 0])[0], l.road])];
+          const arc = omega === 0 ? [] : Array.from({ length: 15 }, (_, i) => onScreen(rim(222 + 2 * i, 0.575)));
+          const ink = [...arc, ...arrow([0, 0.5]), ...arrow([0, 0]), ...arrow([0, -0.5]), ...arrow(rim(phi)), ...ray, ...along(onScreen([0, 0.5]), [onScreen([0, 0])[0], l.road])];
           const where = JSON.stringify(state);
           if (ink.some(([x, y]) => x < 1 || x > l.width - 1 || y < 1 || y > l.height - 1)) failures.add(`${where}: çizim taşıyor`);
           const letter = (id: string) => labels.find((label) => label.id === id);
@@ -389,11 +425,12 @@ describe('instantcenter metinleri', () => {
       const { params, q } = stateOf(patch);
       return squash(stageLabel(params, q, locked, marked));
     };
-    const scene = 'Yandan görünen telli bir teker düz yolda sağa gidiyor.';
-    expect(label({}, true)).toBe(`${scene} Tellerin bulanıklığı, hız okları ve ani dönme merkezi tahminden sonra görünür.`);
+    const still = 'Yandan görünen telli bir teker düz yolda sağa gidiyor';
+    const scene = `${still}, saat yönünde dönüyor.`;
+    expect(label({}, true)).toBe(`${still}. Tellerin bulanıklığı, hız okları ve ani dönme merkezi tahminden sonra görünür.`);
     expect(label({})).toBe(`${scene} Durum: kaymadan yuvarlanma. En uzun iz tepedeki tel uçlarında. C: göbeğin 0,50 m altında. Hız okları C'ye çizilen doğrulara dik. Değerler tabloda.`);
     expect(label({ omega: 1, v: 6 })).toContain('Durum: frende kayma. En uzun iz tepedeki tel uçlarında. C: göbeğin 6,00 m altında.');
-    expect(label({ omega: 0 })).toBe(`${scene} Durum: kilitli teker. Bütün tel uçlarının izi aynı uzunlukta. C yok: teker dönmüyor. Hız okları eşit ve paralel; onlara dik doğrular kesişmiyor. Değerler tabloda.`);
+    expect(label({ omega: 0 })).toBe(`${still}. Durum: kilitli teker. Bütün tel uçlarının izi aynı uzunlukta. C yok: teker dönmüyor. Hız okları eşit ve paralel; onlara dik doğrular kesişmiyor. Değerler tabloda.`);
     expect(label({}, false, false)).toBe(`${scene} Durum: kaymadan yuvarlanma. En uzun iz tepedeki tel uçlarında. C ve hız okları gizli. Değerler tabloda.`);
   });
 

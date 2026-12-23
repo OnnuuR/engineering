@@ -3,12 +3,12 @@ import { overlaps, textBox, type Box, type Measure } from '../shared/canvas';
 import type { Layout, Pose, Segment } from './geometry';
 
 /**
- * Tuvalin yazıları. Değerler ve durum sabit yerlerdedir; noktalarla yalnızca üç harf gezer: G, C ve P. Harflerin yeri
- * aday yerlerden seçilir: oklara, doğrulara ve öbür harflere binmeyen ilk yer. Seçim yazının ölçümüne değil sabit bir
+ * Tuvalin yazıları. Değerler, durum ve dönme okunun ω harfi sabit yerlerdedir; noktalarla yalnızca üç harf gezer: G,
+ * C ve P. Onların yeri aday yerlerden seçilir: oklara, doğrulara ve öbür harflere binmeyen ilk yer. Seçim yazının ölçümüne değil sabit bir
  * tahmine bakar; aynı durum her yazı tipinde aynı yerleşimi verir.
  */
-/** `speed` sürat ve P, `center` C, `hub` göbek harfi, `state` tekerin durumu */
-export type Tone = 'speed' | 'center' | 'hub' | 'state';
+/** `speed` sürat ve P, `center` C, `hub` göbek harfi, `spin` dönme okunun harfi, `state` tekerin durumu */
+export type Tone = 'speed' | 'center' | 'hub' | 'spin' | 'state';
 
 /** Bütün yazılar aynı kalınlıktadır. */
 export const WEIGHT = 700;
@@ -57,17 +57,24 @@ function crosses({ from, to }: Segment, box: Box, pad: number): boolean {
 /** Tek harfin genişliği için, geniş yazı tipinin ve geniş harf aralığının üst sınırı */
 const guess: Measure = (_text, size) => 0.84 * size + 2.1;
 
-/** Noktalarla gezen harfler. P her durumda, C yalnızca çizimdeyse (ya da altında olduğunu okla gösterirken) yazılır. */
+/** Harfler. ω teker dönüyorsa, P her durumda, C yalnızca çizimdeyse (ya da altında olduğunu okla gösterirken) yazılır. */
 export function pointLabels(l: Layout, pose: Pose): Label[] {
-  const { arrows, normals, profile, p, center, below } = pose;
+  const { arrows, normals, profile, spin, p, center, below } = pose;
   const size = l.font + 2;
   const lines: ReadonlyArray<readonly [Segment, number]> = [
     ...Object.values(arrows).map((line) => [line, 5] as const),
     ...normals.map((line) => [line, 2] as const),
     [profile, 2],
     [{ from: [0, l.road], to: [l.width, l.road] }, 2],
+    ...spin.slice(1).map((to, i) => [{ from: spin[i]!, to }, 4] as const),
   ];
   const placed: Label[] = [];
+  const mid = spin[spin.length >> 1];
+  if (mid) {
+    // Yayın ortasının dışında: P'den aşağı inen doğru da alt okun gövdesi de oradan geçmez.
+    const reach = 1 + (0.85 * size) / Math.hypot(mid[0] - l.hub[0], mid[1] - l.hub[1]);
+    placed.push({ id: 'ω', text: 'ω', x: l.hub[0] + reach * (mid[0] - l.hub[0]), y: l.hub[1] + reach * (mid[1] - l.hub[1]), size, align: 'center', tone: 'spin' });
+  }
   const put = (id: string, tone: Tone, candidates: readonly Vec[]): void => {
     const items = candidates.map(([x, y]): Label => ({ id, text: id, x, y, size, align: 'center', tone }));
     const clear = (item: Label, slack: number): boolean => {

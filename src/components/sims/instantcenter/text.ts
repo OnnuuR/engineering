@@ -64,15 +64,15 @@ function heading({ phi, omega, v }: InstantcenterParams): string {
   return [...part(x, 'sağa', 'sola'), ...part(y, 'yukarı', 'aşağı')].join(' ve ');
 }
 
-const SCENE = 'Yandan görünen telli bir teker düz yolda sağa gidiyor.';
+const SCENE = 'Yandan görünen telli bir teker düz yolda sağa gidiyor';
 
 export function stageLabel(p: InstantcenterParams, q: SimQuantities, locked: boolean, marked: boolean): string {
-  if (locked) return `${SCENE} Tellerin bulanıklığı, hız okları ve ani dönme merkezi tahminden sonra görünür.`;
+  if (locked) return `${SCENE}. Tellerin bulanıklığı, hız okları ve ani dönme merkezi tahminden sonra görünür.`;
   const blur = turning(p) ? 'En uzun iz tepedeki tel uçlarında.' : 'Bütün tel uçlarının izi aynı uzunlukta.';
   const marks = !marked
     ? 'C ve hız okları gizli.'
     : `${statusLines(p, q)[1]}. ${turning(p) ? "Hız okları C'ye çizilen doğrulara dik." : 'Hız okları eşit ve paralel; onlara dik doğrular kesişmiyor.'}`;
-  return `${SCENE} Durum: ${regime(p)}. ${blur} ${marks} Değerler tabloda.`;
+  return `${SCENE}${turning(p) ? ', saat yönünde dönüyor' : ''}. Durum: ${regime(p)}. ${blur} ${marks} Değerler tabloda.`;
 }
 
 export function summaryText(p: InstantcenterParams, q: SimQuantities, locked: boolean): string {

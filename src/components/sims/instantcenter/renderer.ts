@@ -3,13 +3,13 @@ import type { Vec } from '@/lib/physics/instantcenter';
 import type { InstantcenterParams } from '@/lib/sim/instantcenter.sim';
 import type { SimQuantities } from '@/lib/sim/types';
 import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
-import { INSTANTS, exposureOf, lengthOf, momentOf, poseOf, type Instant, type Layout, type Pose, type Segment } from './geometry';
+import { exposureOf, lengthOf, momentOf, poseOf, type Instant, type Layout, type Pose, type Segment } from './geometry';
 import { WEIGHT, fixedLabels, pointLabels, type Label, type Tone } from './labels';
 import { speedTexts, statusLines } from './text';
 
 /**
- * Yerde duran makinenin tek karesi: yol net, teker pozun `INSTANTS` anında üst üste çizilir. Yavaş giden parça aynı
- * yere yığılır ve net görünür, hızlı giden parça yayılır ve solar. Üstüne C, hıza dik doğrular ve hız okları konur.
+ * Yerde duran makinenin tek karesi: yol net, teker pozun anlarında üst üste çizilir. Yavaş giden parça aynı yere
+ * yığılır ve net görünür, hızlı giden parça yayılır ve solar. Üstüne C, hıza dik doğrular ve hız okları konur.
  * Kilitliyken teker tek bir anda, bulanıksız ve işaretsizdir.
  */
 export const LEGEND = [
@@ -20,11 +20,14 @@ export const LEGEND = [
   { swatch: 'center', text: 'C: ani dönme merkezi' },
 ] as const;
 
-const colorOf = (tone: Tone, t: Theme): string => ({ speed: t.dynamic, center: t.mark, hub: t.text, state: t.text })[tone];
+const colorOf = (tone: Tone, t: Theme): string => ({ speed: t.dynamic, center: t.mark, hub: t.text, spin: t.muted, state: t.text })[tone];
 
-/** Duran parça pozun sonunda bu opaklığa varır; her an eşit pay ekler. */
+/** Duran parça pozun sonunda bu opaklığa varır. */
 const FULL = 0.95;
-const SHARE = 1 - (1 - FULL) ** (1 / INSTANTS);
+/** Pozun `share` kadarını aynı yerde geçiren parçanın opaklığı */
+const opacity = (share: number): number => 1 - (1 - FULL) ** share;
+/** Anların her `step`'te biri; ilk ve son an içindedir (`INSTANTS` − 1 dörde bölünür). */
+const every = (exposure: readonly Instant[], step: 2 | 4): Instant[] => exposure.filter((_, i) => i % step === 0);
 
 function polyline(ctx: CanvasRenderingContext2D, points: readonly Vec[]): void {
   ctx.beginPath();
@@ -70,34 +73,62 @@ function drawRoad(ctx: CanvasRenderingContext2D, l: Layout, t: Theme): void {
   for (let x = 4; x < l.width; x += step) polyline(ctx, [[x, l.road + 2], [x - step / 2, l.road + 2 + step / 2]]);
 }
 
-/** Tekerin bir andaki hâli: çember, teller ve tel uçları */
-function drawInstant(ctx: CanvasRenderingContext2D, l: Layout, { hub, spokes }: Instant, t: Theme): void {
+function drawRim(ctx: CanvasRenderingContext2D, l: Layout, { hub }: Instant, t: Theme): void {
   ctx.strokeStyle = t.muted;
   ctx.lineWidth = l.compact ? 3 : 4;
   ctx.beginPath();
   ctx.arc(hub[0], hub[1], l.radius - ctx.lineWidth / 2, 0, 2 * Math.PI);
   ctx.stroke();
+}
+
+/** Teller tek tek boyanır: on altısı tek bir yol olunca tarayıcının boyaması dört kat uzar. */
+function drawSpokes(ctx: CanvasRenderingContext2D, l: Layout, { spokes }: Instant, t: Theme): void {
   ctx.strokeStyle = t.text;
   ctx.lineWidth = l.compact ? 2.5 : 3.5;
-  ctx.beginPath();
-  for (const [inner, tip] of spokes) {
-    ctx.moveTo(...inner);
-    ctx.lineTo(...tip);
-  }
-  ctx.stroke();
+  for (const spoke of spokes) polyline(ctx, spoke);
+}
+
+const tipSize = (l: Layout): number => (l.compact ? 6 : 8.5);
+
+/** Makinenin gördüğü: çember ve teller pozun anlarında üst üste, tel uçları izleriyle. */
+function drawPhoto(ctx: CanvasRenderingContext2D, l: Layout, exposure: readonly Instant[], t: Theme): void {
+  // Çember yalnızca ileri kayar, uçların izi az bükülür: ikisine daha seyrek anlar yeter.
+  const [rims, track] = [every(exposure, 2), every(exposure, 4)];
+  ctx.save();
+  ctx.globalAlpha = opacity(1 / rims.length);
+  for (const instant of rims) drawRim(ctx, l, instant, t);
+  ctx.globalAlpha = opacity(1 / exposure.length);
+  for (const instant of exposure) drawSpokes(ctx, l, instant, t);
+  // Uç, izinin her yerinde kendi boyunun izine oranı kadar süre durur: hızlı ucun izi uzun ve soluktur.
+  ctx.lineCap = 'round';
+  ctx.lineWidth = tipSize(l);
+  exposure[0]!.spokes.forEach((_, i) => {
+    const tips = track.map(({ spokes }) => spokes[i]![1]);
+    const length = tips.slice(1).reduce((sum, to, k) => sum + lengthOf({ from: tips[k]!, to }), 0);
+    ctx.globalAlpha = opacity(Math.min(1, ctx.lineWidth / length));
+    polyline(ctx, tips);
+  });
+  ctx.restore();
+}
+
+/** Kapı kilitliyken: teker pozun ortasındaki tek anda, bulanıksız */
+function drawStill(ctx: CanvasRenderingContext2D, l: Layout, moment: Instant, t: Theme): void {
+  drawRim(ctx, l, moment, t);
+  drawSpokes(ctx, l, moment, t);
   ctx.fillStyle = t.text;
-  const dot = l.compact ? 3.5 : 5;
-  ctx.beginPath();
-  for (const [, tip] of spokes) {
-    ctx.moveTo(tip[0] + dot, tip[1]);
-    ctx.arc(tip[0], tip[1], dot, 0, 2 * Math.PI);
-  }
-  ctx.fill();
+  for (const [, tip] of moment.spokes) disc(ctx, tip, tipSize(l) / 2);
 }
 
 function drawMarks(ctx: CanvasRenderingContext2D, l: Layout, pose: Pose, t: Theme): void {
-  const { arrows, normals, profile, center, below, p } = pose;
+  const { arrows, normals, profile, spin, center, below, p } = pose;
   const wide = l.compact ? 3 : 4;
+  if (spin.length > 0) {
+    ctx.strokeStyle = t.muted;
+    ctx.fillStyle = t.muted;
+    ctx.lineWidth = 0.7 * wide;
+    polyline(ctx, spin.slice(0, -1));
+    arrow(ctx, { from: spin.at(-2)!, to: spin.at(-1)! }, 0.7 * wide);
+  }
   ctx.strokeStyle = t.mark;
   ctx.lineWidth = 1.5;
   for (const { from, to } of normals) polyline(ctx, [from, to]);
@@ -155,12 +186,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
   ctx.lineJoin = 'round';
   ctx.lineCap = 'butt';
   drawRoad(ctx, l, theme);
-  if (locked) drawInstant(ctx, l, momentOf(l, params, 0), theme);
+  if (locked) drawStill(ctx, l, momentOf(l, params, 0), theme);
   else {
-    ctx.save();
-    ctx.globalAlpha = SHARE;
-    for (const instant of exposureOf(l, params)) drawInstant(ctx, l, instant, theme);
-    ctx.restore();
+    drawPhoto(ctx, l, exposureOf(l, params), theme);
     const pose = poseOf(l, params);
     if (marked) drawMarks(ctx, l, pose, theme);
     ctx.fillStyle = theme.dynamic;

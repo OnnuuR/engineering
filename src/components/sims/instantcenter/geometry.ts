@@ -29,8 +29,11 @@ export const SPOKES = 16;
 const FIRST_SPOKE = 5;
 /** Tellerin göbekten başladığı yer [m] */
 const HUB_RADIUS = 0.04;
-/** Pozun çizilen anı sayısı: iki uç da içindedir. */
-export const INSTANTS = 48;
+/**
+ * Pozun çizilen anı sayısı: iki uç da içindedir. En uzun izde bile iki an arası telin kalınlığından azdır. Saydam
+ * çizgiler üst üste binerken 8 bitlik yuvarlama renk kaydırır (41 anda yeşile); 45 anda tellerin izi renksiz kalır.
+ */
+const INSTANTS = 45;
 
 /** Ok ucunun göbekten en uzak yeri, yarıçap cinsinden: P'nin 8 m/s'lik dönme hızı yarıçapa diktir (√(1 + 0,8²)). */
 const REACH = Math.hypot(1, 0.8);
@@ -118,8 +121,13 @@ export interface Segment {
   to: Vec;
 }
 
+/**
+ * Dönme yönünün oku: tekerin sol altında, saat yönünde bir yay. Çemberin izi göbekten en çok 1,12 yarıçapa uzanır
+ * (6 m/s'de), yay onun dışındadır. Açılar tepeden, dönme yönünde [°].
+ */
+const SPIN = { from: 222, step: 4, points: 8, share: 1.15 } as const;
+
 export interface Pose {
-  /** Pozun ortasındaki noktalar */
   p: Vec;
   /** Yere göre hız okları: üst, göbek, alt ve P */
   arrows: { top: Segment; hub: Segment; bottom: Segment; p: Segment };
@@ -131,6 +139,8 @@ export interface Pose {
   normals: readonly [Segment, Segment];
   /** Düşey çaptaki okların uçlarını birleştiren doğru: C çizimdeyse ondan geçer. */
   profile: Segment;
+  /** Dönme yönünün yayı, başından ucuna; teker dönmüyorsa boş */
+  spin: readonly Vec[];
 }
 
 export function poseOf(l: Layout, { omega, v, phi }: InstantcenterParams): Pose {
@@ -156,6 +166,7 @@ export function poseOf(l: Layout, { omega, v, phi }: InstantcenterParams): Pose 
       { from: p, to: center ?? [exit, end] },
     ],
     profile: { from: arrows.top.to, to: low },
+    spin: omega === 0 ? [] : Array.from({ length: SPIN.points }, (_, i) => toScreen(l, spokePoint(SPIN.from + i * SPIN.step, SPIN.share * WHEEL_RADIUS))),
   };
 }
 

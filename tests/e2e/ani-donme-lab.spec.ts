@@ -146,7 +146,7 @@ test('kilitli kapıda bulanıklık, C, ok ve değer yok; kapıdan sonra durağan
   await predictOn(page, ANI_DONME);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(slider(page, ANI_DONME)).toHaveValue('10');
-  await expect.poll(() => drawn(page)).toEqual(['kaymadan yuvarlanma', 'C: göbeğin 0,50 m altında', 'üst 10,0 m/s', 'göbek 5,0 m/s', 'P 7,1 m/s', 'alt 0,0 m/s', 'C', 'G', 'P']);
+  await expect.poll(() => drawn(page)).toEqual(['kaymadan yuvarlanma', 'C: göbeğin 0,50 m altında', 'üst 10,0 m/s', 'göbek 5,0 m/s', 'P 7,1 m/s', 'alt 0,0 m/s', 'ω', 'C', 'G', 'P']);
   expect(await tableOf(page)).toEqual(cellsOf(END));
   await expect(canvas(page)).toHaveAttribute('aria-label', stageLabel(END, solve(END), false, true));
   const [arrows, marks] = (await counts()) as [number, number];
