@@ -144,7 +144,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
       ["İlk tur 100 N'luk çekmeyi yaklaşık 6,6 katına, 659 N'a çıkardı.", gate],
       ['İkinci tur oradan başlar ve aynı çarpanla büyütür: 4338 N, bir at kadar.', () => gate() && thingOf(solve(demoEnd).mass!).id === 'at'],
       // "Ne oluyor?"
-      ['Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler.', every((state, q) => near(((2 * q.load!) / (state.d / 100)) * (state.d / 200), q.load!))],
+      ['Halat değdiği her yerde babaya bastırır.', every((state, q) => near(((2 * q.load!) / (state.d / 100)) * (state.d / 200), q.load!))],
       ['Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi büyütür.', equalAngles],
       ['Bu yüzden halat kaymak üzereyken eşit açılar çekmeyi aynı çarpanla büyütür.', equalAngles],
       ['Halatın babayı sardığı açı, sarım açısı β, şu an .', every((state, q) => near(q.beta!, 2 * Math.PI * state.turns))],
@@ -153,7 +153,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
       ['Aynı turda kalın babaya halat daha uzun değer (şu an ), ama birim boya daha az bastırır; ikisi birbirini götürür.', () => thinWraps() && noDiameter() && every((state, q) => near(q.contact!, (q.beta! * state.d) / 200))()],
       ['Formül kaymanın eşiğini, yani tutabileceğin en büyük yükü verir.', () => formula() && onlyAsNeeded()],
       ['Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.', onlyAsNeeded],
-      ['Kama ve vida da aynı yarışla çalışır: yük onları geri kaydırmak ister, sürtünme tutar.', locks],
+      ['Kama ve vida da sürtünmeyle tutunur: yük onları geri kaydırmak ister, sürtünme bırakmaz.', locks],
       ['Eğim açısı sürtünme açısından φ (tan φ = μ) küçükse yük kaydıramaz; buna kendinden kilitlenme denir.', locks],
       ['Vida, silindire sarılmış bir eğik düzlemdir.', inclined],
       // Formülün notu
@@ -320,7 +320,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     for (const step of [...worked.steps, ...concept.data.derivation]) if (step.latexNarrow) expect(parts(step.latexNarrow), step.title).toBe(parts(step.latex!));
     expect([...worked.steps, ...concept.data.derivation].filter((step) => step.latexNarrow).map((step) => step.title)).toEqual(['Dişi düzleme aç', 'Dilimleri topla']);
     expect(squash(worked.steps[1]!.text)).toBe("Vida kendinden kilitlenir. Yağ μ'yü 0,05'e indirseydi φ = 2,86° olurdu ve yük vidayı geri çevirirdi.");
-    expect(squash(worked.steps[2]!.text)).toBe("İndirirken φ − λ yazılır: 8,8 N·m. Sürtünme olmasaydı kaldırmaya 12,7 N·m yeterdi; verim bu yüzden yaklaşık yüzde 37'dir.");
+    expect(squash(worked.steps[2]!.text)).toBe("W yük, r ortalama çapın yarısıdır. İndirirken φ − λ yazılır: 8,8 N·m. Sürtünme olmasaydı kaldırmaya 12,7 N·m yeterdi; verim bu yüzden yaklaşık yüzde 37'dir.");
 
     // Sıra sende: 2,5 tur = 5π = 15,71 rad; μβ = π; 100·e^π = 2314 N. Çap hesaba girmez.
     const { faded } = worked;
@@ -439,7 +439,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const [thin, wide] = [20, 60].map((d) => solve({ ...demoEnd, d })) as [Record<string, number>, Record<string, number>];
     expect([wide.contact! > thin.contact!, (2 * 100) / 0.6 < (2 * 100) / 0.2, wide.load === thin.load]).toEqual([true, true, true]);
     const always = card('capstan-ratio-always');
-    expect(squash(always.whyWrong)).toContain('yük azalınca o da azalır');
+    expect(squash(always.whyWrong)).toContain('yük o andakinden küçükse sürtünme de daha küçüktür');
     expect(squash(always.correct)).toBe('Duran halatta sürtünmeyi denge belirler: iki çekmenin farkı kadardır. e^(μβ), oranın kaymadan çıkabileceği en büyük değerdir.');
   });
 });
