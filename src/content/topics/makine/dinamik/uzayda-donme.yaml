@@ -1,0 +1,11 @@
+canonical_id: me.dynamics.spatial-rotation
+course: makine/dinamik
+title: Uzayda Dönme
+title_en: Rotation in Three Dimensions
+summary: Ekseni de dönen cisimler; açısal momentumun yön değiştirmesi, presesyon ve jiroskopik moment.
+order: 6
+concepts:
+  - canonical_id: me.dynamics.spatial-rotation.gyroscopic-effect
+    title: Jiroskopik Etki
+    title_en: Gyroscopic Effect
+    tier: A

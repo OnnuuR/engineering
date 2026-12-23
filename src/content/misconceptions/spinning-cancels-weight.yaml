@@ -1,0 +1,7 @@
+title: Dönmek tekerin ağırlığını yok eder
+claim: >-
+  Teker düşmediğine göre onu aşağı çeken bir şey kalmamıştır; hızlı dönmek ağırlığını ortadan kaldırır.
+whyWrong: >-
+  Ağırlık da onun momenti de yerindedir. Moment yok olsaydı açısal momentum oku yönünü korur, mil hiç dolanmazdı.
+correct: >-
+  Mafsal tekerin bütün ağırlığını taşır. Moment ise tekeri devirmek yerine açısal momentum okunu yana çevirir.

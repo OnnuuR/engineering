@@ -1,0 +1,9 @@
+title: Moment cismi hep kendi yönünde devirir
+claim: >-
+  Bir cismi bir yana devirmeye çalışan moment, cisim dönse de dönmese de onu o yana devirir.
+whyWrong: >-
+  Dönmeyen cisimde böyledir: moment sıfırdan bir dönme kurar. Hızla dönen cisimde ise büyük bir açısal momentum zaten
+  vardır; moment ona yandan küçük bir parça ekler.
+correct: >-
+  Moment, açısal momentum okunun ucunu moment okunun gösterdiği yöne iter. Hızla dönen cismin ekseni bu yüzden devrilmeye
+  çalıştığı yöne değil, ona dik yöne gider.

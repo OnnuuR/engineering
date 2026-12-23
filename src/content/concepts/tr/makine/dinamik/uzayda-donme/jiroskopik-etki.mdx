@@ -1,0 +1,220 @@
+---
+canonical_id: me.dynamics.spatial-rotation.gyroscopic-effect
+short_id: Gy5rPw8t
+title: "Jiroskopik Etki"
+seo_title: "Jiroskopik Etki Nedir? Dönen Teker Neden Devrilmez?"
+description: >-
+  Milinin tek ucundan tutulan dönen teker neden düşmez, neden yana dolanır? Açısal momentum oku, presesyon hızı,
+  sağ el kuralı, çözümlü örnek ve quiz.
+# HAKEM: "presesyon" (öbür adları yalpalama, devinim), "nütasyon", "jiroskopik moment" (öbür adı jiroskopik tork) ve
+# "kütle atalet momenti" (eylemsizlik momenti) terimleri bir Türkçe dinamik ders kitabıyla doğrulanmalı.
+hook: >-
+  Bir tekeri milinin tek ucundan direğin tepesine oturtup bırak: devrilir. Aynı teker hızla dönüyorsa devrilmez, direğin
+  çevresinde dolanır. Ağırlığı yerinde duruyor; öyleyse tekeri neden indiremiyor?
+topic: makine/dinamik/uzayda-donme
+tier: A
+level: 3
+requires:
+  - me.statics.force-systems.moment-and-couple
+
+predict:
+  prompt: >-
+    Hızla dönen bir teker, milinin bir ucundan direğin tepesindeki mafsala oturuyor. Düşmüyor: mil yatay kalıyor ve direğin
+    çevresinde yavaşça dolanıyor. Teker iki kat hızlı dönseydi, başka her şey aynı olsaydı, dolanma hızı ne olurdu?
+  options:
+    - id: iki-kat
+      label: İki katına çıkardı
+      misconception: fast-spin-fast-precession
+      feedback: >-
+        Dolanma 0,63 rad/s'den 0,31 rad/s'ye iner; bir tur 10,0 s yerine 20,1 s sürer. Mili dolandıran, tekerin dönmesi
+        değil ağırlığın momentidir.
+    - id: yari
+      label: Yarıya inerdi
+      correct: true
+      feedback: >-
+        Dolanma 0,63 rad/s'den 0,31 rad/s'ye iner; bir tur 10,0 s yerine 20,1 s sürer. Ağırlığın momenti aynı, çevirdiği
+        açısal momentum iki katıdır.
+    - id: ayni
+      label: Aynı kalırdı
+      feedback: >-
+        Aynı kalan, ağırlığın momentidir. Çevirdiği açısal momentum ise iki katına çıkar: dolanma 0,63 rad/s'den
+        0,31 rad/s'ye iner.
+
+sim:
+  component: gyroscope
+  # Teker sabittir: 2,5 kg, kütlesi 0,28 m yarıçaplı çemberinde. Açılışta moment 3,68 N·m, bir tur 10,0 s.
+  defaults: { omega: 30, d: 0.15, spin: out }
+  primary: [omega, d, spin]
+  secondary: []
+  # Teker iki kat hızlanır: H oku iki kat uzar, ucunun bir saniyede itildiği yay aynı kalır, dilim yarıya iner.
+  demo: { param: omega, to: 60, durationMs: 4500 }
+  # Üçü de bütün durumu verir: atlanan bir kontrol, ayarı bir görevin çözümüne düşürebilirdi.
+  presets:
+    - id: yavas
+      label: En yavaş dolanma
+      description: "Moment 1,23 N·m, teker 60 rad/s: bir tur 60,3 s, saatin saniye ibresi kadar."
+      values: { omega: 60, d: 0.05, spin: out }
+    - id: hizli
+      label: En hızlı dolanma
+      description: "Moment 4,91 N·m, teker 20 rad/s: bir tur 5,0 s."
+      values: { omega: 20, d: 0.2, spin: out }
+    - id: ters
+      label: Ters yönde dönen teker
+      description: "Açılıştaki teker, ters yönde döner. H oku mafsala bakar; bir tur yine 10,0 s, ama saat yönünde."
+      values: { omega: 30, d: 0.15, spin: in }
+  challenges:
+    - id: ters-yon
+      goal: "Mili üstten bakınca saat yönünde dolandır; bir tur en az 30 s sürsün."
+      short: "saat yönünde, tur ≥ 30 s"
+      hint: "Yönü H oku belirler. Turu iki şey uzatır: daha uzun bir ok ya da ucunu daha az iten bir moment."
+      conditions:
+        - { quantity: clockwise, op: is, value: true }
+        - { quantity: turn, op: gte, value: 29.95 }
+      success: >-
+        Ağırlık okun ucunu yine aynı yana itti; ok ters baktığı için mil ters yöne dolandı.
+      unlocks: dunya
+    - id: hizli-teker
+      goal: "Teker en az 50 rad/s ile dönsün; mil yine de bir turu en çok 15 s'de bitirsin."
+      short: "ω ≥ 50, tur ≤ 15 s"
+      hint: "Uzun oku çabuk çevirmek için ucunu daha çok itmelisin. Ağırlık aynıyken momenti ne büyütür?"
+      conditions:
+        - { quantity: omega, op: gte, value: 50 }
+        - { quantity: turn, op: lt, value: 15.05 }
+      success: >-
+        Uzaktaki tekerin ağırlığı daha büyük moment verir; bu moment uzun oku da çabuk çevirir.
+      unlocks: ucak
+
+formulas:
+  - id: presesyon
+    label: Dolanma (presesyon) hızı
+    latex: "\\Omega = \\frac{M}{H} = \\frac{m\\,g\\,d}{I\\,\\omega}"
+    note: "Ω dolanma, ω dönme hızı; I kütle atalet momenti; d mafsaldan tekere uzaklık. Teker hızlı dönüyor, mil yatay kalıyorsa geçerlidir."
+  - id: jiroskopik-moment
+    label: Jiroskopik moment
+    latex: "\\vec{M} = \\vec{\\Omega} \\times \\vec{H}, \\qquad M = I\\,\\omega\\,\\Omega"
+    depth: true
+    note: "Ω, dönme eksenini çevirdiğin hızdır. İkinci yazım, çevirme ekseni dönme eksenine dikken geçerlidir."
+
+assumptions:
+  - "Teker 2,5 kg'dır; kütlesi 0,28 m yarıçaplı çemberindedir (atalet yarıçapı k). I = m·k² = 0,196 kg·m²"
+  - "Mil ağırlıksızdır; mafsal onun her yöne dönmesine izin verir ve sürtünmesizdir"
+  - "Mil yatay kalır ve düzgün dolanır. Durgun bırakılan mil önce biraz sallanır (nütasyon); çizim bunu göstermez"
+  - "Çizimdeki mafsal tepkisi düşeydir; tekeri çember üstünde tutan küçük yatay kuvvet (en çok 0,8 N) çizilmez"
+  - "Teker hızlı döner: simülasyonda dolanma hızı dönme hızının %7'sini geçmez"
+
+derivation:
+  - title: Okun boyu
+    latex: "H = I\\,\\omega, \\qquad I = m\\,k^2"
+    text: "Teker kendi ekseni çevresinde döner; açısal momentumu mil boyuncadır."
+  - title: Moment oku değiştirir
+    latex: "\\vec{M} = \\frac{d\\vec{H}}{dt}"
+    text: "Newton'un ikinci yasasının dönme için yazılışı: okun ucunun hızı, momentin kendisidir."
+  - title: Boyu değişmeyen ok
+    latex: "\\left|\\frac{d\\vec{H}}{dt}\\right| = H\\,\\Omega"
+    text: "Ağırlığın momenti oka diktir; boyunu değiştirmez, yönünü çevirir. Ω hızıyla dönen okun ucu saniyede H·Ω kadar yol alır."
+  - title: İkisini eşitle
+    latex: "m\\,g\\,d = m\\,k^2\\,\\omega\\,\\Omega \\quad\\Rightarrow\\quad \\Omega = \\frac{g\\,d}{k^2\\,\\omega}"
+    latexNarrow: "\\begin{gathered} m\\,g\\,d = m\\,k^2\\,\\omega\\,\\Omega \\\\ \\Omega = \\frac{g\\,d}{k^2\\,\\omega} \\end{gathered}"
+    text: "Kütle sadeleşir: yarıçapı, mafsala uzaklığı ve dönme hızı aynıysa ağır teker de hafif teker de aynı hızla dolanır."
+  - title: Yön
+    latex: "\\vec{M} = \\vec{r} \\times \\vec{W}: \\quad \\hat{x} \\times (-\\hat{z}) = \\hat{y}"
+    text: "Üstten bakışta x sağa, y yukarı, z göze doğrudur. Teker sağdayken ağırlık W, −z yönünde çeker; momentin oku y yönündedir. Sağa bakan H okunun ucu o yana gider: mil saat yönünün tersine dolanır."
+
+breaks:
+  - condition: Teker yavaş dönüyorsa
+    why: >-
+      Durgun bırakılan milin sallantısı (nütasyon) büyür. Teker çok yavaşsa mil yatay kalamaz ve teker düşer.
+  - condition: Mil yatay değilse
+    why: >-
+      Hem ağırlığın momenti hem okun yatay parçası aynı oranda küçülür. Hızlı teker bu yüzden eğik milde de yaklaşık aynı
+      hızla dolanır.
+  - condition: Mafsalda sürtünme varsa
+    why: "Teker yavaşlar, ok kısalır. Dolanmaya karşı koyan sürtünme mili de yavaş yavaş alçaltır."
+  - condition: Eksen, kendisine dik bir eksen çevresinde çevrilmiyorsa
+    why: "Moment I·ω·Ω'dan küçüktür: oku yalnızca, çevirmenin dönme eksenine dik parçası döndürür."
+
+applications:
+  - id: topac
+    title: Masadaki topaç
+    verdict: genuine
+    description: >-
+      Hızlı ve yatık bir topacı ağırlığı devirmeye çalışır. Topaç devrilmez; ekseni düşeyin çevresinde bir koni çizer.
+      Sürtünme onu yavaşlattıkça sallantısı büyür, sonunda düşer.
+  - id: ucak
+    title: Dönüş yapan uçağın motoru
+    verdict: genuine
+    description: >-
+      Uçak yön değiştirince motorun dönen parçasının ekseni de döner. Bunun için gereken jiroskopik momenti yataklar
+      uygular. Yatay dönüşte bu momentin kuvvetleri yatay değil, düşeydir.
+  # HAKEM: Dünya'nın ekseninin yaklaşık 26 bin yıllık turu bir astronomi kaynağıyla doğrulanmalı.
+  - id: dunya
+    title: Dünya'nın ekseni
+    verdict: genuine
+    preset: yavas
+    description: >-
+      Ay ile Güneş, Dünya'nın ekvatordaki şişkinliğini çekerek ona bir moment uygular. Dünya'nın açısal momentumu çok
+      büyüktür: ekseni bir turu yaklaşık 26 bin yılda bitirir.
+  # HAKEM: frizbide havanın devirici momenti ile dönmenin payı bir aerodinamik kaynağıyla doğrulanmalı.
+  - id: frizbi
+    title: Havada düz giden frizbi
+    verdict: partial
+    description: >-
+      Frizbiyi havada tutan dönmesi değil, havanın kaldırmasıdır. Dönme yalnızca diskin takla atmasını önler: havanın
+      devirici momenti diski yavaşça yana yatırır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - spinning-cancels-weight
+  - moment-tips-its-own-way
+  - fast-spin-fast-precession
+
+worked:
+  title: "Çözümlü örnek: dönüş yapan uçağın motoru"
+  intro: >-
+    Motorun dönen parçasının (rotor) kütle atalet momenti 20 kg·m², hızı 3000 d/dk. Uçak yatay bir dönüşte rotorun eksenini
+    0,2 rad/s ile çeviriyor. Rotoru taşıyan iki yatağın arası 1,2 m. Dönüş her yatağa ne kadar kuvvet ekler?
+  steps:
+    - title: Dönme hızı
+      text: "ω = 2π × 3000/60 = 314,16 rad/s"
+    - title: Jiroskopik moment
+      latex: "M = I\\,\\omega\\,\\Omega"
+      text: "20 kg·m² × 314,16 rad/s × 0,2 rad/s = 1256,6 N·m"
+    - title: Yataklardaki çift
+      text: "Bu momenti 1,2 m arayla etkiyen eşit ve zıt iki kuvvet verir: 1256,6 N·m / 1,2 m = 1047 N."
+    - title: Yönü
+      text: >-
+        H oku ileri bakıyor ve uçak sola dönüyorsa okun ucu sola gider; momentin oku da sola bakar. Bu çiftin kuvvetleri
+        düşeydir: ön yatak rotoru aşağı, arka yatak yukarı iter.
+  faded:
+    title: Sıra sende
+    prompt: >-
+      2,5 kg'lık tekerin kütle atalet momenti 0,196 kg·m². Teker mafsaldan 0,08 m uzakta, 25 rad/s ile dönüyor; mil yatay.
+      Ağırlığın mafsala göre momentini ve milin dolanma hızını bul.
+    given: { omega: 25, d: 0.08, spin: out }
+    fields:
+      - id: moment
+        label: Ağırlığın momenti M
+        unit: N·m
+        quantity: moment
+        hint: "Kuvvet m·g'dir, kolu mafsaldan tekere uzaklıktır."
+      - id: dolanma
+        label: Dolanma hızı Ω
+        unit: rad/s
+        quantity: rate
+        hint: "Önce açısal momentumu bul: H = I·ω. Sonra momenti ona böl."
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel dinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Dönen tekerin **açısal momentumu** H bir oktur: mil boyunca uzanır, boyu kütle atalet momenti çarpı dönme hızıdır (I·ω). Yönünü **sağ el kuralı** verir: parmakların tekerin döndüğü yönde kıvrılınca başparmağın oku gösterir.
+
+Moment de bir oktur ve H okunun ucunu kendi yönünde iter. Ağırlığın mafsala göre momenti (M, şu an <Canli id="moment" />) yataydır ve mile diktir. Teker dönmüyorsa itiş sıfırdan bir dönme kurar ve teker aşağı devrilir. Teker hızla dönüyorsa uzun bir H oku vardır: aynı itiş onu yana çevirir, mil de onunla döner. Teker düşmez, mafsalın çevresinde dolanır (**presesyon**). Ağırlık yok olmamıştır: 24,5 N'un hepsini mafsal taşır.
+
+Üstten bakışta boyalı dilimin yayı momentin bir saniyelik itişi, yarıçapı H okudur. Açısı ikisinin oranıdır: Ω = M/H.
+
+Tersi de geçerlidir: dönen bir parçanın eksenini, ona dik bir eksen çevresinde sen Ω hızıyla çevirirsen yataklar I·ω·Ω kadar **jiroskopik moment** uygulamak zorundadır; yatay dönüş yapan uçağın motorunda olduğu gibi.

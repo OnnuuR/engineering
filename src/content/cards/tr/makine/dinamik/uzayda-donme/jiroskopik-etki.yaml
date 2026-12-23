@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Moment, açısal momentum okunun ucunu iter. Ağırlığın momenti yatay ve mile diktir: ok aşağı değil, yana döner."
+  - id: s2
+    kind: scaling
+    text: "Dolanma hızı Ω = M/(I·ω). Aynı teker aynı hızla dönerken moment iki katına çıkarsa dolanma da iki kat hızlanır."
+  - id: s3
+    kind: story
+    text: "Dalgada baş vuran gemi türbininin eksenini de çevirir; yataklar bunun için I·ω·Ω kadar moment uygular."
+flashcards:
+  - id: f1
+    front: Dönen tekerin açısal momentum oku nereye bakar, boyu ne kadardır?
+    back: "Mil boyunca uzanır; yönünü sağ el kuralı verir. Boyu H = I·ω'dır."
+  - id: f2
+    front: Milinin tek ucundan mafsala oturan, hızla dönen teker neden düşmez?
+    back: "Ağırlığın momenti yatay ve mile diktir. Açısal momentum okunun ucunu yana iter; teker devrilmek yerine yana dolanır."
+  - id: f3
+    front: Presesyonda dolanma hızı neyle artar, neyle azalır?
+    back: "Ω = M/(I·ω): ağırlığın momentiyle artar, tekerin dönme hızıyla ve atalet momentiyle azalır."
+  - id: f4
+    front: Dönen bir parçanın eksenini, ona dik bir eksen çevresinde Ω hızıyla çevirmek için ne kadar moment gerekir?
+    back: "I·ω·Ω: jiroskopik moment. Bunu parçanın yatakları uygular."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Hızla dönen 3 kg'lık bir tekeri milinin tek ucundan ipe asıyorsun; mil yatay kalıp yavaşça dolanıyor. İpin üst
+      ucundaki yaylı terazi yaklaşık ne gösterir?
+    options:
+      - { id: a, label: "29 N" }
+      - { id: b, label: "15 N" }
+      - { id: c, label: "0 N" }
+    correct: a
+    misconception: spinning-cancels-weight
+    explanation: "Teker ne yükseliyor ne alçalıyor: ipin kuvveti ağırlığa eşittir, 3 × 9,81 = 29,4 N. Dönmek ağırlığı azaltmaz."
+  - id: q2
+    type: choice
+    prompt: >-
+      Dönen bir tekerin milini iki ucundan tutuyorsun; H oku sağ eline bakıyor. Sağ ucu ileri itip sol ucu kendine
+      çekiyorsun; bu çiftin moment oku tavanı gösterir. Sağ uç hangi yöne kayar?
+    options:
+      - { id: a, label: "İleri" }
+      - { id: b, label: "Yukarı" }
+      - { id: c, label: "Aşağı" }
+    correct: b
+    misconception: moment-tips-its-own-way
+    explanation: "H okunun ucu moment okunun gösterdiği yöne gider. Teker dönmeseydi sağ uç ileri giderdi."
+  - id: q3
+    type: choice
+    prompt: >-
+      Milleri yatay, özdeş iki oyuncak jiroskoptan biri öbüründen hızlı dolanıyor. Hangisinin tekeri daha hızlı
+      dönüyor?
+    options:
+      - { id: a, label: "Hızlı dolananın" }
+      - { id: b, label: "İkisinin de aynı" }
+      - { id: c, label: "Yavaş dolananın" }
+    correct: c
+    misconception: fast-spin-fast-precession
+    explanation: "Momentleri aynı; yavaş dolananın açısal momentumu, yani dönme hızı daha büyüktür. Sürtünme tekeri yavaşlattıkça dolanma bu yüzden hızlanır."
+selfExplainPrompt: Hızla dönen teker neden düşmek yerine yana dolanır? Kendi kelimelerinle yaz.

@@ -1,0 +1,8 @@
+title: Hızlı dönen teker hızlı dolanır
+claim: >-
+  Tekerin kendi dönmesi milini de sürükler. Teker ne kadar hızlı dönerse mil direğin çevresinde o kadar hızlı dolanır.
+whyWrong: >-
+  İki dönme ayrı şeylerdir. Mili dolandıran, tekerin dönmesi değil ağırlığın momentidir; dönme hızı yalnızca bu momentin
+  çevirdiği okun boyunu belirler.
+correct: >-
+  Dolanma hızı bir orandır: ağırlığın momenti bölü açısal momentum, Ω = M/(I·ω).
