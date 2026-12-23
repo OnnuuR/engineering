@@ -98,8 +98,8 @@ export function joinValue({ value, unit }: FormattedValue): string {
   return unit ? `${value} ${unit}` : value;
 }
 
-/** Sayı ile ardından gelen birim arasındaki sıradan boşluk; birimlerin listesi `units.ts` içindedir. */
-const UNIT = new RegExp(`(\\d) (?=${UNIT_PATTERN})`, 'gu');
+/** Sayı (ya da "10⁻⁴" gibi üssü) ile ardından gelen birim arasındaki sıradan boşluk; birimlerin listesi `units.ts` içindedir. */
+const UNIT = new RegExp(`(\\d|10⁻?[⁰¹²³⁴-⁹]+) (?=${UNIT_PATTERN})`, 'gu');
 
 /**
  * Sayıdan ayrılınca anlamı kopan katsayı sözcükleri ("4 katına", "2 katıdır"). Satır sonunda

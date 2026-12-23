@@ -159,6 +159,9 @@ describe('tieUnits', () => {
     expect(tieUnits('hava 200 m/s hızla, 50 cm² kesit, 1,2 kg/m³, 60 Pa, 11 MPa, 3 L/s')).toBe(
       `hava 200${NARROW}m/s hızla, 50${NARROW}cm² kesit, 1,2${NARROW}kg/m³, 60${NARROW}Pa, 11${NARROW}MPa, 3${NARROW}L/s`,
     );
+    // Üslü yazımda birim üsse bağlanır; birimin kendi üssünden sonraki sözcük bağlanmaz.
+    expect(tieUnits('1,0·10⁻⁴ m²/s, 3,30 × 10⁶ mm⁴')).toBe(`1,0·10⁻⁴${NARROW}m²/s, 3,30 × 10⁶${NARROW}mm⁴`);
+    expect(tieUnits('kesit 50 cm² L biçiminde')).toBe(`kesit 50${NARROW}cm² L biçiminde`);
     // Hesaplanan değerlerle aynı yazım: `joinValue` da aynı boşluğu koyar.
     expect(tieUnits('39,5 kPa')).toBe(joinValue({ value: '39,5', unit: 'kPa' }));
   });
