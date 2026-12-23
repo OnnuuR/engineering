@@ -10,7 +10,7 @@ Serbestlik Derecesi: Grübler sayfasının simülasyonu (2026-12-23): gövdeyle 
 
 **Boylar.** Beşinci çubuk (3 cm) biyel ile çıkış arasına girer; üçlü halkada biyel gövdeye bağlanır. Ara çubuk 6,4 cm'dir, girişte gövde mafsalından 1, öbür kolda 4 cm uzağa takılır. Dört çubuğa yalnızca giriş 99°'deyken oturur ve onu orada kilitler; beşliyle birlikte 1-6,4-4-7 cm'lik ikinci bir dört çubuk kurar ve giriş tam döner. Üçgende 2,98 cm, eşit ve paralel kollarda 7 cm'dir (iki kolda da 1,5 cm).
 
-**Leke.** Kalemin iki motorla gidebildiği bölge kapalı biçimde sınanır (`penMargin`): girişin ucu gövde mafsalından ve kalemden 3'er cm uzakta olmalı, biyelin öbür ucu çıkış mafsalından 2-8 cm uzakta kalmalıdır. Çevresi 0,1 cm'lik ağda izlenir, kesim noktaları ikiye bölerek bulunur: zincir tam uzandığında sınır değeri çok dik değişir ve doğrusal ara değer orada görünür bir diş bırakıyordu. Alan 59,5 cm²'dir; çizgiler 14,8, 15,4 ve 18,8 cm'dir.
+**Leke.** Kalemin iki motorla gidebildiği bölge kapalı biçimde sınanır (`penMargin`): girişin ucu gövde mafsalından ve kalemden 3'er cm uzakta olmalı, biyelin öbür ucu çıkış mafsalından 2-8 cm uzakta kalmalıdır. Çevresi 0,1 cm'lik ağda izlenir, kesim noktaları ikiye bölerek bulunur: zincir tam uzandığında sınır değeri çok dik değişir ve doğrusal ara değer orada görünür bir diş bırakıyordu. Alan 59,5 cm²'dir; çizgiler 14,8, 15,4 ve 18,8 cm'dir. İzler bir kez hesaplanıp saklanır; en pahalısı olan leke, gösteri ona varmadan, öğrenci soruyu okurken boşta hazırlanır.
 
 **İki motorun hareketi örnektir.** Girişin ve biyelin açıları bağımsız iki salınımdır; hiçbir anda çubuklar düz dizilmediği için zincir sıçramadan bölgenin iki yarısını da gezer, ama her noktasına uğramaz. Leke gidilen yolu değil, gidilebilen yerlerin tümünü gösterir. Tek motorda giriş sabit hızla döner (6 s'de bir tur).
 
@@ -23,3 +23,5 @@ Serbestlik Derecesi: Grübler sayfasının simülasyonu (2026-12-23): gövdeyle 
 **Renklerin anlamı.** Dört Çubuk sayfasındaki gibi mavi giriş, turuncu biyel, yeşil çıkış, gri gövde. Sarı (`--warn`) sonradan eklenen çubuk: beşinci çubuk ve ara çubuk. Pembe (`--c-mark`) kalem ve izi. Beyaz halka mafsal, beyaz daire içindeki M motor. Kilitliyken iz, motor ve sayım çizilmez.
 
 **Bilinen sınırlar.** Çubuklar çizimde birbirinin üstünden geçer; çarpışma, kütle, sürtünme ve mafsal boşluğu yoktur. Paralelkenar düz dizildiği anda (0° ve 180°) iki yoldan birine sapabilir; çizim paralel kalan yolu gösterir. Halka altı ve daha çok çubuk taşıyamaz: `solve` onları sayar ("Sıra sende" böyle hesaplanır), izini söylemez. Kızak ve kayan yüzey (kam) çizilmez, sayfada anlatılır.
+
+**Kapının figürü yok.** İki ekleme yan yana bir figürle de sorulabilirdi; kapı figürlerinin kaydı ortak bir dosyadır ve yeni sayfa yalnızca yeni dosya ekler. Bu yüzden soru iki eklemeyi adıyla anlatır (halkaya giren, iki kolu bağlayan), A ve B harfleri kullanılmaz.
