@@ -45,4 +45,5 @@ Var olanların hiçbirinde dislokasyon yoktur. `crystal` kusursuz kristali kurar
 - Isıtma, tavlama ve şekil verme miktarı kontrol değildir: öğrenci sonucu, yoğunluğu değiştirir. Yoğunluğun şekil vermeyle ne kadar arttığı ve doyuma varması modelde yoktur.
 - Bütün ağaçlar eş ve düzleme diktir. İpin arkasında kalan halkalar, birbirine paralel dislokasyonların etkisi ve iki parçaya ayrışan YMK dislokasyonu yoktur.
 - Tek ip çizilir; akan metalde aynı düzlemden art arda çok sayıda dislokasyon geçer.
+- Geçmiş tutulmaz: kare yalnızca o anki yoğunluk ile gerilmeden çıkar, her ayar yeni bir iple başlar. İp geçtikten sonra gerilme akma dayanımına indirilince boya silinir ve ip yeniden aşağıda görünür; bu, kaymanın geri alınması değildir. Gerçek metalde kaymış bölge yük kalkınca eski hâline dönmez: çekme deneyindeki kalıcı uzama bu kaymaların toplamıdır. Gerilme kaydırıcısının ipucu bunu öğrenciye söyler.
 - Tane sınırının (Hall-Petch) ve yabancı atomların katkısı yalnızca metinde anılır.

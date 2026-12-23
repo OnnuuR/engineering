@@ -142,10 +142,10 @@ describe('dislocation: simülasyon tanımı', () => {
     expect(() => dislocationSim.range('sıcaklık', {})).toThrow('sayısal bir parametre değil');
   });
 
-  it('kaydırıcıların ipuçları birimi, ağaç sayısını ve sabit tutulanları söyler', () => {
+  it('kaydırıcıların ipuçları birimi, ağaç sayısını, sabit tutulanları ve gerilmeyi azaltmanın yeni bir ip olduğunu söyler', () => {
     expect(dislocationSim.params.map(({ id, symbol, hint }) => [id, symbol, hint!.replace(/\s/g, ' ')])).toEqual([
       ['density', 'ρ_d', "1 mm³ bakırdaki toplam dislokasyon boyu; her 1 km'si, kenarı 1 µm olan karede bir ağaçtır."],
-      ['stress', 'σ', 'Çekme gerilmesi. İri taneli saf bakır, oda sıcaklığı.'],
+      ['stress', 'σ', 'Çekme gerilmesi. İri taneli saf bakır, oda sıcaklığı. Azaltırsan yeni bir iple başlarsın: kaymış bölge yük kalkınca eski hâline dönmez.'],
     ]);
   });
 
