@@ -1,0 +1,11 @@
+canonical_id: me.statics.friction
+course: makine/statik
+title: Sürtünme
+title_en: Friction
+summary: Kaymanın eşiği, sarılı halat ve kayış, kendinden kilitlenen kama ve vida.
+order: 5
+concepts:
+  - canonical_id: me.statics.friction.belt-wedge-screw
+    title: "Sürtünme: Kayış, Kama, Vida"
+    title_en: "Friction: Belts, Wedges and Screws"
+    tier: A

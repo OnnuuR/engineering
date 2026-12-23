@@ -1,0 +1,9 @@
+title: Sarılı halatta oran her zaman e^(μβ)'dır
+claim: >-
+  Sarım açısı ve sürtünme katsayısı belliyse iki uçtaki çekmenin oranı da bellidir. Birini ölç, öbürünü hesapla.
+whyWrong: >-
+  Bağıntı, halatın kaymak üzere olduğu anı anlatır. Duran halatta sürtünme en büyük değerine çıkmak zorunda değildir;
+  yük azalınca o da azalır.
+correct: >-
+  Duran halatta sürtünmeyi denge belirler: iki çekmenin farkı kadardır. e^(μβ), oranın kaymadan çıkabileceği en büyük
+  değerdir.

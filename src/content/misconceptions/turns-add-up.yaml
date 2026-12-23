@@ -1,0 +1,8 @@
+title: İki tur, bir turun iki katını tutar
+claim: >-
+  Her tur aynı miktarda sürtünme ekler. Tur sayısı iki katına çıkarsa tutabildiğin yük de iki katına çıkar.
+whyWrong: >-
+  Sürtünme, halatın babaya ne kadar bastırdığına bağlıdır; bunu da o turdaki çekme belirler. İkinci tur, ilk turun
+  büyüttüğü çekmeyle başlar ve babaya daha çok bastırır. Turların payı bu yüzden eşit değildir.
+correct: >-
+  Turları tek tek izle: her turu, bir öncekinin bıraktığı çekmeden başlat ve bir turun etkisini oraya yeniden uygula.

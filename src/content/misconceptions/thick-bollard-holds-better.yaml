@@ -1,0 +1,9 @@
+title: Kalın baba halatı daha iyi tutar
+claim: >-
+  Kalın babaya halat daha uzun bir boyla değer. Değen yüzey büyüdüğüne göre sürtünme de, tutabildiğin yük de büyür.
+whyWrong: >-
+  Değen boy gerçekten uzar, ama halat onun her santimetresine daha az bastırır: kalın babada daha az kıvrılır. Çekme
+  aynıyken birim boya düşen baskı çapla ters orantılıdır.
+correct: >-
+  İki etki birbirini tam götürür. Tur sayısı ve sürtünme katsayısı aynıysa çap, tutabildiğin en büyük yükü değiştirmez;
+  yalnızca harcadığın halatı uzatır.

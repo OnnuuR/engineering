@@ -1,0 +1,62 @@
+sticky:
+  - id: s1
+    kind: scaling
+    # Eşittir işareti satır sonunda kalmasın: iki yanında bölünemez boşluk (\u00A0) var.
+    text: "Kaymanın eşiğinde T₂\u00A0=\u00A0T₁·e^(μβ): eşit sarım açıları çekmeyi aynı katsayıyla çarpar."
+  - id: s2
+    kind: limit
+    text: "Bu oranı yalnızca μ ve sarım açısı belirler, çap değil. Halat duruyorsa oran bundan küçük de olabilir."
+  - id: s3
+    kind: mechanism
+    text: "Eğim açısı sürtünme açısından küçükse kama ve vida yükün altında geri kaymaz: kendinden kilitlenir."
+flashcards:
+  - id: f1
+    front: Kaymanın eşiğinde, babaya sarılı halatın iki ucundaki çekmeler arasında hangi bağıntı vardır?
+    back: "T₂ = T₁·e^(μβ). μ sürtünme katsayısı, β radyan cinsinden sarım açısıdır; bir tur 2π."
+  - id: f2
+    front: "μ = 0,3 iken bir tur çekmeyi en çok kaç katına çıkarır? İki tur?"
+    back: "Bir tur yaklaşık 6,6 katına, iki tur yaklaşık 43 katına: turlar toplanmaz, çarpılır."
+  - id: f3
+    front: Kalın baba, aynı turla neden daha çok yük tutmaz?
+    back: "Halat daha uzun değer, ama birim boya aynı oranda daha az bastırır. İkisi birbirini götürür."
+  - id: f4
+    front: Bir vida ne zaman kendinden kilitlenir?
+    back: "Eğim açısı sürtünme açısından küçükse. Sürtünme açısının tanjantı μ'dür."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir halat ağaca üç tur sarılı; her tur çekmeyi 3 katına çıkarıyor. 100 N ile en çok 2700 N tutuyorsun. Halatı bir
+      tur çözersen yine 100 N ile en çok ne kadar tutarsın?
+    options:
+      - { id: a, label: "1800 N" }
+      - { id: b, label: "900 N" }
+      - { id: c, label: "2600 N" }
+    correct: b
+    misconception: turns-add-up
+    explanation: "Eksilen tur bir çarpandı: 2700 N'u 3'e bölersin. 1800 N, turların eşit pay eklediğini varsayar."
+  - id: q2
+    type: choice
+    prompt: >-
+      Aynı kayış, aynı malzemeden iki kasnağa yarım tur sarılıyor; birinin çapı ötekinin iki katı. Kayışın iki ucundaki
+      çekmelerin oranı, kaymadan en çok hangisinde büyüyebilir?
+    options:
+      - { id: a, label: "Büyük kasnakta" }
+      - { id: b, label: "Küçük kasnakta" }
+      - { id: c, label: "İkisinde de aynı" }
+    correct: c
+    misconception: thick-bollard-holds-better
+    explanation: "Sınırı sürtünme katsayısı ve sarım açısı koyar; ikisi de aynı. Büyük kasnak daha büyük moment iletir, ama kolu uzun olduğu için."
+  - id: q3
+    type: choice
+    prompt: >-
+      Halat kaymadan en çok 659 N tutabiliyor; elin boştaki ucu 100 N ile çekiyor. Öbür uca yalnızca 300 N asıyorsun ve
+      halat duruyor. Babanın halata uyguladığı sürtünme ne kadar?
+    options:
+      - { id: a, label: "200 N" }
+      - { id: b, label: "559 N" }
+      - { id: c, label: "659 N" }
+    correct: a
+    misconception: capstan-ratio-always
+    explanation: "Duran halatta sürtünme yalnızca aradaki farkı karşılar: 300 N − 100 N = 200 N. 559 N ancak kaymanın eşiğinde çıkar."
+selfExplainPrompt: Kalın bir babanın neden daha çok yük tutmadığını kendi kelimelerinle anlat.
