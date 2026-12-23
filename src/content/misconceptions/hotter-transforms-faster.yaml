@@ -1,0 +1,11 @@
+title: Ne kadar sıcaksa dönüşüm o kadar çabuktur
+claim: >-
+  Sıcakta atomlar daha hızlı yer değiştirir; öyleyse östenit, banyo ısındıkça daha çabuk dönüşür.
+whyWrong: >-
+  Atomların hızı işin yalnızca yarısıdır. Dönüşümün bir de itici gücü vardır; o güç, östenitin kararlı olduğu
+  sıcaklığa yaklaştıkça sıfıra iner. Güç yoksa hızlı atomlar da yeni yapıyı kurmaz.
+correct: >-
+  Başlama süresini iki etkenin yarışı belirler: sıcakta itici güç az, soğukta atomlar yavaştır. Süre bu yüzden C
+  biçiminde değişir ve en kısa yeri ikisinin arasında, burundadır.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

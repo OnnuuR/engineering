@@ -1,0 +1,56 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Burnun önünden geçen östenit perlite dönüşemez; karbonu içinde hapseder ve martenzit olur: çok sert, ama gevrek."
+  - id: s2
+    kind: magnitude
+    text: "Ötektoid çelikte martenzit yaklaşık 220 °C'nin (M_s) altında oluşur; payını süre değil, kalan östenit ve inilen en düşük sıcaklık belirler."
+  - id: s3
+    kind: limit
+    text: "TTT eğrisi sabit sıcaklıkta bekletme içindir; sürekli soğumada dönüşüm daha geç ve daha soğukta başlar."
+flashcards:
+  - id: f1
+    front: TTT diyagramındaki başlama eğrisi neden C biçimindedir?
+    back: "727 °C'ye yakınken itici güç azdır, soğukta atomlar yavaştır. Dönüşüm en çabuk ikisinin arasında, burunda başlar."
+  - id: f2
+    front: Martenzitin payını ne belirler?
+    back: "M_s'ye dönüşmeden varan östenit ve inilen en düşük sıcaklık. Bekleme süresi belirlemez."
+  - id: f3
+    front: Yarısı perlite dönmüş östenit suya atılınca ne olur?
+    back: "Perlit perlit kalır. Kalan östenitin çoğu martenzite döner, biraz artık östenit de kalır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Yapısı bütünüyle perlit olan ince bir çelik 650 °C'ye ısıtılıp suya atılıyor. Yapısına ne olur?
+    options:
+      - { id: a, label: "Martenzite döner" }
+      - { id: b, label: "Yarısı martenzite döner" }
+      - { id: c, label: "Olduğu gibi kalır" }
+    correct: c
+    misconception: quenching-hardens-any-steel
+    explanation: "Martenzit yalnızca östenitten oluşur. Parça 727 °C'yi geçmediği için östenit olmadı."
+  - id: q2
+    type: choice
+    prompt: >-
+      %0,76 karbonlu çelikte dönüşüm hem 650 °C'de hem 400 °C'de yaklaşık 5 s sonra başlıyor. 525 °C'lik banyoda ne
+      zaman başlar?
+    options:
+      - { id: a, label: "Daha erken" }
+      - { id: b, label: "Aynı sürede" }
+      - { id: c, label: "Daha geç" }
+    correct: a
+    misconception: hotter-transforms-faster
+    explanation: "Aynı süreyi veren iki sıcaklığın arasında burun vardır: 525 °C'de dönüşüm yaklaşık 1 s sonra başlar."
+  - id: q3
+    type: choice
+    prompt: >-
+      Suya atılan ince parçada %11 artık östenit kaldı. Hemen ardından ne yapılırsa çoğu martenzite döner?
+    options:
+      - { id: a, label: "Suda bir gün bekletilirse" }
+      - { id: b, label: "−80 °C'lik banyoya indirilirse" }
+      - { id: c, label: "100 °C'ye ısıtılıp bekletilirse" }
+    correct: b
+    misconception: cold-hold-makes-more-martensite
+    explanation: "Beklemek payı değiştirmez, soğutmak değiştirir. −80 °C'de formül %96,3 martenzit verir: artık östenit %3,7'ye iner."
+selfExplainPrompt: Burnun önünden geçmek ne demektir ve çeliği neden sertleştirir? Kendi kelimelerinle yaz.

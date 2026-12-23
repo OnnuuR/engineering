@@ -1,0 +1,11 @@
+title: Suya atılan her çelik sertleşir
+claim: >-
+  Çeliği sertleştiren sudur: kızgın çelik suya girince sertleşir.
+whyWrong: >-
+  Martenzit yalnızca östenitten oluşur. Yapısı perlit olan çelik 727 °C'nin altında ne kadar ısıtılırsa ısıtılsın
+  östenit olmaz; suya atılınca da perlit kalır.
+correct: >-
+  Çelik önce 727 °C'nin üstünde, bütünüyle östenit olana dek ısıtılır; sonra burnun önünden geçecek hızla soğutulur.
+  Belirleyici olan suyun kendisi değil, soğumanın hızıdır: çok ince parçada yağ da yetebilir.
+sources:
+  - title: "Dersin genel malzeme bilgisi"

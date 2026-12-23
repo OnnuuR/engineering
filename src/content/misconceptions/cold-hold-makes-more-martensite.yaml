@@ -1,0 +1,11 @@
+title: Soğukta bekletmek martenziti artırır
+claim: >-
+  Perlit zamanla çoğalıyorsa martenzit de çoğalır: parça soğuk banyoda ne kadar beklerse o kadar çok martenzit olur.
+whyWrong: >-
+  Martenzit karbonun yayılmasını beklemez. Sıcaklık düştükçe kristal birden kayar; sıcaklık durunca dönüşüm de durur.
+  150 °C'lik banyoda 1 s de 1000 s de %53,7 martenzit verir.
+correct: >-
+  Payı, inilen en düşük sıcaklık ve o ana dek dönüşmemiş östenit belirler. Artık östeniti azaltmak için beklenmez,
+  daha da soğutulur.
+sources:
+  - title: "Dersin genel malzeme bilgisi; pay bu sayfanın modelinden hesaplandı"

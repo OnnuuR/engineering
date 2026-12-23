@@ -1,0 +1,11 @@
+canonical_id: me.materials.phase-transformations
+course: makine/malzeme-bilimi
+title: Faz Dönüşümleri ve Isıl İşlem
+title_en: Phase Transformations and Heat Treatment
+summary: "Denge diyagramının söylemediği: dönüşüm ne kadar sürer? Bekletme ve hızlı soğutmayla çeliğin yapısını, dolayısıyla sertliğini seçmek."
+order: 3
+concepts:
+  - canonical_id: me.materials.phase-transformations.ttt-martensite
+    title: TTT Diyagramı ve Martenzit
+    title_en: TTT Diagram and Martensite
+    tier: A

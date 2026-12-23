@@ -1,0 +1,238 @@
+---
+canonical_id: me.materials.phase-transformations.ttt-martensite
+short_id: Tt9MrZ4b
+title: "TTT Diyagramı ve Martenzit"
+seo_title: "TTT Diyagramı ve Martenzit: Su Verme, Perlit, Beynit"
+description: >-
+  Çelik suya atılınca neden sertleşir? Etkileşimli TTT diyagramında burnun önünden geç, perlit, beynit ve martenzit
+  paylarını izle; çözümlü örnek ve quiz.
+hook: >-
+  Aynı çelikten iki bıçak kor hâle getirildi. Suya atılan camı çiziyor, havada soğuyan bükülüyor. Fark nereden geliyor?
+topic: makine/malzeme-bilimi/faz-donusumleri
+tier: A
+level: 2
+requires:
+  - me.materials.phase-diagrams.iron-carbon-lever-rule
+
+predict:
+  prompt: >-
+    Östenit, çeliğin 727 °C'nin üstündeki yapısıdır; daha soğukta zamanla perlite dönüşür. Bütünüyle östenit olan çok
+    ince iki eş parçadan (%0,76 karbon) biri 700 °C'lik, öbürü 600 °C'lik banyoya daldırılıyor. İkisi de 10 s banyoda
+    kalıyor. Hangi banyoda daha çok perlit oluşur?
+  options:
+    - id: yediyuz
+      label: 700 °C'de
+      misconception: hotter-transforms-faster
+      feedback: >-
+        Atomlar orada daha hızlıdır, ama 727 °C'ye bu kadar yakınken itici güç çok azdır: perlit daha başlamamıştır.
+        600 °C'deki parçanın %97,7'si perlittir.
+    - id: altiyuz
+      label: 600 °C'de
+      correct: true
+      feedback: >-
+        10 s sonunda parçanın %97,7'si perlittir. 700 °C'de perlit daha başlamamıştır: 727 °C'ye bu kadar yakınken
+        itici güç çok azdır.
+    - id: esit
+      label: İkisinde de eşit
+      feedback: >-
+        Süre aynı, ama dönüşümün ne zaman başladığı sıcaklığa bağlıdır. 600 °C'deki parçanın %97,7'si perlittir;
+        700 °C'dekinde perlit daha başlamamıştır.
+
+# HAKEM: başlama eğrisi temsilidir. Burnun yeri (550 °C, 1 s), 650 ve 400 °C'de yaklaşık 5 s, 300 °C'de yaklaşık 100 s ve
+# M_s = 220 °C, ötektoid yalın çeliğin yayımlanmış bir TTT diyagramıyla karşılaştırılmalı.
+sim:
+  component: ttt
+  defaults: { temp: 700, hold: "10", quench: false }
+  primary: [temp, hold, quench]
+  secondary: []
+  # Gösteri banyoyu 700 °C'den 600 °C'ye indirir: yolun ucu yüze girer, tanelerin neredeyse tamamı perlit olur.
+  demo: { param: temp, to: 600, durationMs: 3500 }
+  presets:
+    # Üçü de bütün kontrolleri yazar; hiçbiri görev tamamlamaz.
+    - id: dogrudan
+      label: Doğrudan suya at
+      description: "20 °C'lik su: burnun önünden iner. Martenzit %88,9, kalan östenit %11,1."
+      values: { temp: 20, hold: "1", quench: true }
+    - id: perlit
+      label: Perlit olana dek beklet
+      description: "650 °C'de 100 s: perlit 5,2 s sonra başlar, sonunda pay %100,0."
+      values: { temp: 650, hold: "100", quench: false }
+    - id: beynit
+      label: Beynit olana dek beklet
+      description: "300 °C'de 1000 s: beynit 99 s sonra başlar, sonunda pay %100,0."
+      values: { temp: 300, hold: "1000", quench: false }
+  challenges:
+    - id: yarida-kes
+      goal: "Suya at: parçada en az %20 perlit ve en az %20 martenzit olsun."
+      short: "perlit ve martenzit ≥ %20"
+      hint: "Perlit yarı yoldayken suya at. Önce suyu kapat; perlitin %100 olmadığı bir sıcaklık ve süre bul."
+      # Tablo bir ondalık yazar: eşik "20,0" yazılan uç değerdir.
+      conditions:
+        - { quantity: pearlite, op: gte, value: 19.95 }
+        - { quantity: martensite, op: gte, value: 19.95 }
+      success: >-
+        Oluşmuş perlit perlit kaldı; martenzite yalnızca kalan östenit döndü.
+      unlocks: kilic
+    - id: beklet
+      goal: "220 °C'nin üstünde en az 100 s beklet, sonra suya at: martenzit en az %85 olsun."
+      short: "100 s bekle, martenzit ≥ %85"
+      hint: "Başlama eğrisi hangi sıcaklıklarda 100 s'nin sağında kalıyor? Beklemeyi orada yap."
+      conditions:
+        - { quantity: temp, op: gt, value: 220 }
+        - { quantity: time, op: gte, value: 100 }
+        - { quantity: martensite, op: gte, value: 84.95 }
+      success: >-
+        Beklerken östenit neredeyse hiç dönüşmedi; martenzit suda oluştu.
+      unlocks: kesintili
+
+formulas:
+  - id: martenzit
+    label: Martenzitin payı
+    latex: "\\begin{aligned} W_M &= W_{\\gamma}\\,(1 - e^{-u}) \\\\ u &= 0{,}011\\,\\Delta T \\\\ \\Delta T &= M_s - T_{\\text{son}} \\end{aligned}"
+    note: "Wγ, M_s'ye dönüşmeden varan östenitin payı; T_son, inilen en düşük sıcaklıktır (°C). Yalnızca M_s'nin altında geçerlidir. Formülde süre yoktur."
+  - id: baslama
+    label: Dönüşümün başlama süresi
+    latex: "\\begin{aligned} t_b &= \\left(\\frac{177}{727 - T}\\right)^{m} e^{B z} \\\\ z &= \\frac{1}{T + 273} - \\frac{1}{823} \\end{aligned}"
+    note: "T °C, t_b saniyedir. İlk çarpan itici gücün azlığını, ikincisi atomların yavaşlığını taşır. Burnun üstünde m = 5, altında m = 4; B = m × 823²/177. Eğri temsilidir."
+    depth: true
+  - id: pay
+    label: Sabit sıcaklıkta dönüşen pay
+    latex: "X = 1 - 0{,}99^{(t/t_b)^3}"
+    note: "t, banyoda geçen süredir. t = t_b iken X = %1 olur; süre t_b'nin 7,7 katına varınca X = %99."
+    depth: true
+
+assumptions:
+  - "Çelik yalındır ve %0,76 karbonludur (ötektoid); başta bütünüyle östenittir"
+  - "Parça çok incedir: banyonun ve suyun sıcaklığına bir anda iner"
+  - "Eğriler sabit sıcaklıkta bekletme içindir ve temsilidir: sabitleri ders kitaplarındaki diyagrama benzesin diye seçildi"
+  # HAKEM: ötektoid çelikte perlit ile beynitin burun dolayında birlikte oluştuğu bir malzeme kitabıyla doğrulanmalı.
+  - "550 °C ve üstünde yalnızca perlit, altında yalnızca beynit oluşur; gerçekte burnun dolayında ikisi karışıktır"
+  # HAKEM: M_s = 220 °C ve 0,011 katsayısı (Koistinen-Marburger) yayımlanmış bir kaynakla doğrulanmalı.
+  - "M_s 220 °C'dir; M_s'nin altında beklerken beynit oluşmaz"
+  - "Mikroyapı bir şemadır: yalnızca alan oranları modeldendir"
+
+derivation:
+  - title: Her derece aynı oranı götürür
+    latex: "\\frac{dW_A}{dT} = 0{,}011\\,W_A"
+    text: "W_A, o andaki östenitin payıdır. M_s'nin altında inilen her derece, kalan östenitin yaklaşık %1,1'ini martenzite çevirir. Bu bir ölçüm sonucudur."
+  - title: M_s'den son sıcaklığa topla
+    latex: "W_A = W_{\\gamma}\\,e^{-u}"
+    text: "u, M_s'nin altına inilen derece sayısının (ΔT) 0,011 katıdır. Payın kendisiyle orantılı azalma üstel azalmadır: östenit hiçbir sıcaklıkta tam bitmez. Kalanına artık östenit denir."
+  - title: Kaybolan östenit martenzittir
+    latex: "W_M = W_{\\gamma} - W_A"
+    text: "Perlit ve beynit karbonun yayılmasıyla büyür; bu kadar soğukta ve hızlı inişte artmazlar."
+  - title: Su için sayı
+    text: "T_son = 20 °C iken u = 0,011 × 200 = 2,2 olur; e üzeri −2,2 = 0,111. Östenitin %88,9'u martenzite döner, %11,1'i kalır."
+
+breaks:
+  - condition: Parça sürekli soğuyorsa
+    why: >-
+      TTT eğrisi sabit sıcaklık içindir. Sürekli soğumada dönüşüm daha geç ve daha düşük sıcaklıkta başlar; onu sürekli
+      soğuma (CCT) diyagramı gösterir. TTT burnuna hiç değmeyen sabit hızlı bir soğuma bu yüzden güvenli taraftadır.
+  - condition: Parça kalınsa
+    why: >-
+      Yüzey burnun önünden geçerken iç daha yavaş soğur ve perlite dönebilir. Sertlik yalnızca yüzeyde kalır.
+  # HAKEM: alaşım elementlerinin burnu sağa ittiği ve karbonun M_s'yi düşürdüğü bir malzeme kitabıyla doğrulanmalı.
+  - condition: Alaşım elementi varsa
+    why: >-
+      Krom, molibden, nikel ve mangan burnu sağa iter. Böyle bir çelik yağda, bazıları havada bile martenzit olur.
+  - condition: Karbon yüzdesi başkaysa
+    why: >-
+      Karbon arttıkça M_s düşer ve artık östenit çoğalır. Karbonu az çelikte burun solda kalır, martenzit de daha
+      yumuşaktır.
+
+# HAKEM: menevişleme aralığı (150-300 °C), kılıçta kil sürme ve kesintili su verme anlatımları birer kaynakla doğrulanmalı.
+applications:
+  - id: bicak
+    title: Su verilmiş bıçak
+    verdict: genuine
+    preset: dogrudan
+    description: >-
+      Bıçak önce östenit olana dek ısıtılır, sonra burnun önünden geçecek hızla soğutulur. Rockwell C sertliği ince
+      perlitte 40, martenzitte 65 dolayındadır; ama martenzit düşünce kırılabilir. Menevişlemede 150-300 °C'ye
+      ısıtılır: sertliğinden biraz verir, tokluk kazanır.
+  - id: kilic
+    title: Kılıcın sert ağzı, tok sırtı
+    verdict: genuine
+    description: >-
+      Japon kılıcının sırtı, su verilmeden önce kalın kille kaplanır. İnce ağız burnun önünden geçer ve martenzit olur;
+      kilin altındaki sırt yavaş soğur ve çoğu perlite döner. Soğuma süreklidir: paylar bu diyagramdan okunmaz.
+  - id: kesintili
+    title: Kesintili su verme
+    verdict: genuine
+    description: >-
+      Martenzit oluşurken çeliğin hacmi yaklaşık %4 büyür. Yüzey içten önce dönüşürse parça çatlayabilir. Bu yüzden parça
+      M_s'nin hemen üstündeki bir banyoda, içi ile yüzeyi aynı sıcaklığa gelene dek bekletilir; beynit başlamadan
+      çıkarılıp soğutulur.
+  - id: kalin
+    title: Kalın parçanın yumuşak kalan içi
+    verdict: partial
+    see: me.heat-transfer.transient-conduction.lumped-capacitance
+    description: >-
+      Suya atılan kalın milin yüzeyi martenzit, içi perlit olabilir. Yapıyı bu diyagram, içinin ne kadar geç
+      soğuduğunu ise ısı iletimi söyler.
+  - id: tel
+    title: Büküldükçe sertleşen tel
+    verdict: misattributed
+    description: >-
+      Yumuşak demir tel büküldükçe sertleşir, ama bu martenzit değildir. Telin içinde dislokasyon denen kristal
+      kusurları çoğalır ve birbirini engeller; buna pekleşme denir. Isıtılıp yavaş soğutulan tel yeniden yumuşar.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - quenching-hardens-any-steel
+  - cold-hold-makes-more-martensite
+  - hotter-transforms-faster
+
+worked:
+  title: "Çözümlü örnek: suyla kesilen beynit"
+  intro: "Aynı çelikten, bütünüyle östenit olan ince bir parça 450 °C'lik banyoda 10 s tutulup 20 °C'lik suya atılıyor. Beynit bu sıcaklıkta 2,18 s sonra başlar. Yapıyı bul."
+  steps:
+    - title: Süre, başlama süresinin kaç katı?
+      text: "t/t_b = 10 s / 2,18 s = 4,59. Parça başlama eğrisini geçmiş, 7,7'ye yani bitiş eğrisine varmamıştır."
+    - title: Beynitin payı
+      latex: "X = 1 - 0{,}99^{\\,4{,}59^3}"
+      text: "4,59'un küpü 96,7'dir ve 0,99 üzeri 96,7 = 0,38'dir. Beynit 1 − 0,38 = 0,62 eder."
+    - title: Suda martenzit
+      latex: "W_M = 0{,}38\\,(1 - e^{-2{,}2})"
+      text: "Martenzite yalnızca kalan 0,38 dönebilir. u = 0,011 × (220 − 20) = 2,2 ve e üzeri −2,2 = 0,11; martenzit 0,38 × 0,89 = 0,34."
+    - title: Artık östenit
+      text: "0,38 × 0,11 = 0,04. Denetim: 0,62 + 0,34 + 0,04 = 1."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Aynı östenitten bir parça bir anda 90 °C'lik yağa indi ve orada 100 s bekledi. Martenzitin ve kalan östenitin
+      payını bul.
+    given: { temp: 90, hold: "100", quench: false }
+    fields:
+      - id: martenzit
+        label: Martenzitin payı W_M
+        unit: "%"
+        quantity: martensite
+        hint: "Verilenlerden biri formülde yoktur. M_s'den 90 °C'ye kaç derece inildiğini bul ve 0,011 ile çarp."
+      - id: ostenit
+        label: Kalan östenitin payı
+        unit: "%"
+        quantity: austenite
+        hint: "Bu yolda perlit ve beynit oluşmadı: martenzite dönmeyen her şey östenittir."
+
+# HAKEM: terimler bir Türkçe malzeme kitabıyla doğrulanmalı: TTT için "zaman-sıcaklık-dönüşüm", "beynit", "su verme", "menevişleme"
+# (öbür adı: temperleme), "artık östenit" (öbür adı: kalıntı östenit), "kesintili su verme" (öbür adı: martemperleme).
+# HAKEM: Rockwell C sertlikleri (ince perlit 40, martenzit 65 dolayında) ve %4 hacim artışı bir kaynakla doğrulanmalı.
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel malzeme bilgisi; süreler ve paylar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Östenit 727 °C'nin altında kararsızdır, ama perlite hemen dönüşmez: önce bir **bekleme süresi** geçer. **TTT diyagramı** (zaman-sıcaklık-dönüşüm) bu süreyi her sıcaklık için gösterir. Çizimde parça bir anda banyoya iner; şu an banyo <Canli id="temp" />, süre <Canli id="time" />.
+
+**Başlama eğrisi** C biçimindedir, sola bakan bir yüz gibidir. 727 °C'ye yakınken dönüşümün **itici gücü** azdır; soğukta güç çoktur, ama atomlar yavaştır. Dönüşüm en çabuk ikisinin arasında, **burunda** başlar. Burnun üstünde **perlit**, burun ile yaklaşık 220 °C arasında **beynit** oluşur. İkisi de karbonun yayılmasını bekler.
+
+Burnun önünden geçen parçada karbon yayılmaya vakit bulamaz. 220 °C dolayının (**M_s**) altında kristal birden kayar ve karbonu içinde hapseder: **martenzit**. Çok serttir, ama gevrektir; bu yüzden sonra biraz ısıtılır, yani **menevişlenir**.
+
+Martenzitin payını süre değil, inilen en düşük sıcaklık belirler. Yalnızca **kalan** östenit martenzite döner; oluşmuş perlit suda da perlit kalır. Sertleştirilecek çelik bu yüzden önce 727 °C'nin üstüne ısıtılır. Suda bile dönüşmeyen östenite **artık östenit** denir.
+
+Eğriler **sabit sıcaklıkta** bekletme ve %0,76 karbonlu çelik içindir. Sürekli soğumada dönüşüm daha geç ve daha soğukta başlar: onu **CCT** diyagramı gösterir, TTT kaba bir tahmin verir.
