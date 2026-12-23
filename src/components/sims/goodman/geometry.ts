@@ -15,7 +15,7 @@ export const STRESS = { min: -250, max: 650, ticks: [-200, 0, 200, 400, 600] } a
 export const HEIGHT = { max: 320, ticks: [100, 200, 300] } as const;
 
 /** Dalganın şeritteki çevrim sayısı */
-export const CYCLES = 3;
+const CYCLES = 3;
 
 export interface Layout {
   width: number;

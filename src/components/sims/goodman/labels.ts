@@ -34,10 +34,10 @@ export interface Placed {
   box: Box;
 }
 
-export type Segment = readonly [Pixel, Pixel];
+type Segment = readonly [Pixel, Pixel];
 
 /** Yazının değmemesi gereken çizgiler: ışın, tavanın ve duvarın çatı katını sınırlayan parçaları, genlik oku, sol duvar. */
-export function solidLines(l: Layout, s: SceneState): Segment[] {
+function solidLines(l: Layout, s: SceneState): Segment[] {
   const figure = figureAt(l, s.params);
   const [x, floor] = [barX(l, figure), l.attic.bottom];
   const bar: Segment = [[x, floor], [x, figure.top]];
@@ -58,10 +58,10 @@ export function rayStops(s: SceneState): { ceiling: Cycle; wall: Cycle | null; e
   return { ceiling, wall: shown, end };
 }
 
-export const figureBox = (f: Figure): Box => ({ left: f.x - halfWidth(f), right: f.x + halfWidth(f), top: f.top, bottom: f.top + f.size });
+const figureBox = (f: Figure): Box => ({ left: f.x - halfWidth(f), right: f.x + halfWidth(f), top: f.top, bottom: f.top + f.size });
 
 /** Doğru parçası kutuya giriyor mu? (Liang-Barsky) */
-export function hits([[x1, y1], [x2, y2]]: Segment, box: Box, pad = 1): boolean {
+function hits([[x1, y1], [x2, y2]]: Segment, box: Box, pad = 1): boolean {
   let [from, to] = [0, 1];
   const [dx, dy] = [x2 - x1, y2 - y1];
   for (const [p, q] of [[-dx, x1 - box.left + pad], [dx, box.right + pad - x1], [-dy, y1 - box.top + pad], [dy, box.bottom + pad - y1]] as const) {

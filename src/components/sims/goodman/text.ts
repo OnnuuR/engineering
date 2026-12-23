@@ -9,7 +9,7 @@ export const HIDDEN = '—';
 const say = (q: SimQuantities, id: string): string => formatById(goodmanSim, q, id);
 
 /** Hüküm, tek sözle: tabloda ve özette aynıdır. */
-export const verdict = (q: SimQuantities): string => (q.yields ? 'ilk çevrimde akar' : q.fatigues ? 'yorulur' : 'sonsuz ömür');
+const verdict = (q: SimQuantities): string => (q.yields ? 'ilk çevrimde akar' : q.fatigues ? 'yorulur' : 'sonsuz ömür');
 
 const place = (q: SimQuantities): string => `Figür ${say(q, 'mean')} ortalamada duruyor ve ${say(q, 'amplitude')} zıplıyor`;
 
@@ -36,7 +36,7 @@ export function warning(q: SimQuantities, locked: boolean): string | null {
   return `${first} ${q.fatigues ? 'Figür tavanı da deldi.' : `Yorulma emniyeti ${say(q, 'fatigueSafety')} olsa da parça güvenli değil.`}`;
 }
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;

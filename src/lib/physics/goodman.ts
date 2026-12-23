@@ -6,7 +6,7 @@
  * genliğin birlikte kaç kat büyüyebileceğidir. σ_D düzeltilmiş dayanma sınırıdır: yüzey, çentik ve boyut içindedir.
  * Ölçüt çekme yönündeki ortalama içindir (σ_m ≥ 0).
  */
-export interface Steel {
+interface Steel {
   /** Çekme dayanımı σ_ç */
   ultimate: number;
   /** Akma dayanımı σ_akma */
