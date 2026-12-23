@@ -88,6 +88,10 @@ describe('Kesme kuvveti ve eğilme momenti diyagramları', () => {
     const gate: Check = () => uniform.V(3) === 0 && uniform.M(3) === 9 && uniform.max === 9;
     const climbs: Check = () => gate(solve(defaults), defaults) && cuts.every((x) => x >= 3 || uniform.M(x + 0.1) > uniform.M(x)) && uniform.M(3.1) < 9;
     const balance: Check = (q, p) => near(q.shear, own(p).V(p.x)) && near(q.moment, own(p).M(p.x));
+    /** Sol parçanın üstündeki yük [kN], elle: kesime kadarki yayılı yük ile kesimin solunda kalan tekil yük. */
+    const above = ({ x, load, a }: BeamParams) => (load === 'point' ? 0 : 2 * x) + (load !== 'spread' && a < x ? 12 : 0);
+    /** V, sol tepkiden üstteki yük kadar küçüktür. Sol parçada yük olmayan durumlar da vardır: cümle "varsa" demezse orada yanlıştır. */
+    const pressed = (sentence: string): [string, Check] => [sentence, (q, p) => q.ra > 0 && near(q.ra - q.shear, above(p)) && (above(p) > 0 || sentence.includes('varsa'))];
     /** M'nin kesimin iki yanındaki eğimi, tabloda yazan iki V'dir. */
     const slope: Check = (q, p) =>
       (p.x === 0 || near((own(p).M(p.x) - own(p).M(p.x - h)) / h, q.shear, 1e-3)) && (p.x === 6 || near((own(p).M(p.x + h) - own(p).M(p.x)) / h, q.shearAfter, 1e-3));
@@ -120,9 +124,9 @@ describe('Kesme kuvveti ve eğilme momenti diyagramları', () => {
       ['Simülasyonda orada 9 kN·m.', gate],
       // "Ne oluyor?"
       ['Kirişi sol mesnetten x kadar uzakta kes (şu an {x}) ve yalnızca sol parçaya bak.', (q, p) => q.x === p.x],
-      ['Mesnet onu yukarı iter, üstündeki yük aşağı bastırır.', (q) => q.ra > 0 && q.point >= 0 && q.spread >= 0 && q.point + q.spread > 0],
+      pressed('Mesnet onu yukarı iter, varsa üstündeki yük aşağı bastırır.'),
       ['Parça yine de dengededir, çünkü sağ parça ona kesitte bir düşey kuvvet ve bir moment uygular: kesme kuvveti (V) ve eğilme momenti (M).', balance],
-      ['Kesmeden önce ikisi de iç kuvvetti; kesince diyagrama girdiler.', sabit],
+      ['İç kuvvetler, kesince sol parçanın serbest cisim diyagramına girer.', balance],
       ["Kesimi kaydırıp her x'te ikisini yazarsan iki diyagram çıkar.", sabit],
       ['V, sol tepkiyle başlar.', (q, p) => near(q.ra, own(p).ra) && near(solve({ ...p, x: 0 }).shearAfter, q.ra)],
       ['Yayılı yük onu her metrede 2 kN azaltır, tekil yük bir anda 12 kN düşürür.', loses],
