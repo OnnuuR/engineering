@@ -31,7 +31,7 @@ predict:
     - id: akici
       label: "Basar, daha da kolay: sıcak su daha akıcıdır"
       feedback: >-
-        Akıcı su borudan daha az kayıpla geçer, ama bu yetmez. Su kaynamasaydı pompa girişinde 52,3 kPa mutlak basınç
+        Akıcılık yalnızca borudaki kaybı azaltır, bu yetmez. Su kaynamasaydı pompa girişinde 52,3 kPa mutlak basınç
         kalırdı; oysa 90 °C'lik su 70,2 kPa'da kaynar.
     - id: guc
       label: "Basmaz: motorun gücü sıcak suya yetmez"
@@ -58,11 +58,11 @@ sim:
   presets:
     # Hiçbiri görev tamamlamaz: üçünde de su 20 °C'den sıcak, 90 °C'den soğuktur.
     - id: sinirda
-      label: Sınırda
+      label: Pay çok az
       description: "Su 60 °C, pompa 4 m yukarıda: eldeki NPSH 3,30 m, pay 0,30 m."
       values: { t: 60, z: 4 }
     - id: yukarida
-      label: Çok yukarıda
+      label: Pompa çok yukarıda
       description: "Su 30 °C, pompa 8 m yukarıda: eldeki NPSH 0,90 m. Kabarcıklar çark gözünde doğar."
       values: { t: 30, z: 8 }
     - id: alcakta
@@ -96,7 +96,7 @@ formulas:
     label: Eldeki NPSH
     # İki satır: tek satırlık yazım 360 pikselden dar telefonda yana kayıyordu.
     latex: '\begin{aligned} \mathrm{NPSH}_a &= \frac{p_\text{atm} - p_v}{\rho g} \\[4pt] &\quad - z - h_L \end{aligned}'
-    note: "Açık depo için; basınçlar mutlaktır. z pompanın su yüzeyinden yüksekliğidir, altındaysa eksidir. Simülasyonda hL 1 m."
+    note: "İlk terim kayıpsız emme sınırıdır. Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir. Simülasyonda hL 1 m."
   - id: kosul
     label: Kavitasyonsuz çalışma
     latex: '\mathrm{NPSH}_a \ge \mathrm{NPSH}_r'
@@ -129,7 +129,8 @@ derivation:
     latex: '\mathrm{NPSH}_a = \frac{p_\text{depo} - p_v}{\rho g} - z - h_L'
     text: "Yüzeyde hava basıncı yerine deponun basıncı vardır. Depodaki su kaynama noktasındaysa ilk terim sıfırdır: eldeki NPSH'yi yalnızca pompayı su yüzeyinin altına indirmek sağlar."
 
-# HAKEM: NPSHr'nin "basılan yükün %3 düştüğü değer" tanımı ve %0'dan önce başlayan ilk kabarcıklar pompa standardıyla doğrulanmalı.
+# HAKEM: NPSHr'nin "basılan yükün %3 düştüğü değer" tanımı ve ilk kabarcıkların daha büyük bir NPSH'de başladığı bir pompa
+# standardıyla; çözünmüş gazın çökmeyi yumuşattığı bir kavitasyon kitabıyla doğrulanmalı.
 breaks:
   - condition: Eldeki NPSH gerekliye yakınsa
     why: "Gerekli NPSH, basılan yükün kavitasyon yüzünden %3 düştüğü değerdir. İlk kabarcıklar daha önce başlar; bu yüzden arada pay bırakılır."
@@ -138,7 +139,7 @@ breaks:
   - condition: Pompa deniz seviyesinde değilse
     why: "Hava basıncı azalır: 2000 m yükseklikte eldeki NPSH 2,2 m küçülür."
   - condition: Suda çözünmüş gaz varsa
-    why: "Gaz, basınç buhar basıncına inmeden açığa çıkar. Kabarcıklar daha erken görünür, ama gaz suya hemen dönmediği için daha yumuşak çöker."
+    why: "Gaz, basınç buhar basıncına inmeden açığa çıkar. Kabarcıklar daha erken görünür, ama gaz suya hemen dönmediği için daha yumuşak çökerler."
   - condition: Sıvı su değilse
     why: "Buhar basıncı da yoğunluk da değişir. Bağıntılar aynı kalır, bu sayfanın sayıları yalnızca su içindir."
 
@@ -163,7 +164,7 @@ applications:
     title: Gemi pervanesi
     verdict: genuine
     description: >-
-      Hızlı dönen kanadın emme yüzünde basınç buhar basıncına iner. Kabarcıklar çökerken kanadı oyar, gürültü yapar ve
+      Hızlı dönen kanadın emme yüzünde basınç buhar basıncına inebilir. Kabarcıklar çökerken kanadı oyar, gürültü yapar ve
       itişi azaltır. Emme borusu ve NPSH hesabı yoktur; olay aynıdır.
   - id: karides
     title: Tabanca karidesi

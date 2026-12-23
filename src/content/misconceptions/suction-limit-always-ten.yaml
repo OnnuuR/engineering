@@ -1,6 +1,6 @@
-title: Emme sınırı her suda 10 m'dir
+title: Emme sınırı her yerde ve her suda aynıdır
 claim: >-
-  Pompa su yüzeyinin 10 metre üstünden alçaktaysa suyu emer; suyun sıcaklığı da pompanın nerede kurulduğu da fark etmez.
+  Pompa, su yüzeyinin 10 metre üstüne kadar suyu emer; suyun sıcaklığı da pompanın nerede kurulduğu da fark etmez.
 whyWrong: >-
   10 m, deniz seviyesinde soğuk suyun kayıpsız sınırıdır. Sınırı hava basıncı ile buhar basıncının farkı belirler; hava
   basıncı yükseklere çıktıkça azalır, buhar basıncı sıcaklıkla artar.

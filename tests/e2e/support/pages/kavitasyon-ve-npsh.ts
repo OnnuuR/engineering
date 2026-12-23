@@ -33,13 +33,13 @@ export const NPSH: ConceptFixture = {
   fadedFields: 2,
   unlock: { task: 'sicak', card: 'kazan' },
   taskAsk: false,
-  presets: { calm: 'Sınırda', alert: null },
+  presets: { calm: 'Pay çok az', alert: null },
   advanced: false,
   states: [
     {
       name: 'çark gözünde kavitasyon varken',
       async reach(page) {
-        await page.locator('.controls').getByRole('button', { name: 'Çok yukarıda', exact: true }).click();
+        await page.locator('.controls').getByRole('button', { name: 'Pompa çok yukarıda', exact: true }).click();
         await expect(cellOf(page, 'Durum')).toHaveText('Çark gözünde kavitasyon');
       },
     },

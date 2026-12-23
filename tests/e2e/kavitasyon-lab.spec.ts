@@ -152,7 +152,7 @@ test('kilitli kapıda buhar basıncı düzeyi, NPSH ve durum yok; gösteri sonu 
   expect(await digestPixels(page, 0, 0, size.width, size.height)).toBe(still);
 
   // Lejantın renkleri çizimdekilerdir: çizginin, düzeyin, iki NPSH'nin ve çökmenin adı kendi rengiyle yazılır.
-  await page.locator('.controls').getByRole('button', { name: 'Çok yukarıda', exact: true }).click();
+  await page.locator('.controls').getByRole('button', { name: 'Pompa çok yukarıda', exact: true }).click();
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['çöker', 'pay −2,10 m']));
   const { texts } = await recordedFrame(page);
   const inkOf = (name: string) => `rgb(${texts.find((item) => item.text.startsWith(name))!.color.replace('#', '').match(/../g)!.map((part) => Number.parseInt(part, 16)).join(', ')})`;

@@ -83,7 +83,7 @@ describe('Kavitasyon ve NPSH', () => {
     const reason = `Su kaynamasaydı pompa girişinde ${inlet} kPa mutlak basınç kalırdı; oysa 90 °C'lik su ${boiling} kPa'da kaynar.`;
     expect(Object.fromEntries(options.map(({ id, feedback }) => [id, squash(feedback)]))).toEqual({
       sinir: `10 m soğuk suyun sınırıdır. ${reason}`,
-      akici: `Akıcı su borudan daha az kayıpla geçer, ama bu yetmez. ${reason}`,
+      akici: `Akıcılık yalnızca borudaki kaybı azaltır, bu yetmez. ${reason}`,
       guc: `Suyu pompaya motor değil, hava basıncı iter. ${reason}`,
       kaynar: `${reason} Pompaya su yerine buhar gelir.`,
     });
@@ -139,7 +139,7 @@ describe('Kavitasyon ve NPSH', () => {
       ["Depodaki su 90 °C'ye ısıtılırsa aynı pompa suyu yine basar mı?", always],
       ['10 m soğuk suyun sınırıdır.', () => limitOf(20).toFixed(0) === '10' && limitOf(90) < 4],
       ["Su kaynamasaydı pompa girişinde 52,3 kPa mutlak basınç kalırdı; oysa 90 °C'lik su 70,2 kPa'da kaynar.", gate],
-      ['Akıcı su borudan daha az kayıpla geçer, ama bu yetmez.', () => availableOf(shown, 0) < 0],
+      ['Akıcılık yalnızca borudaki kaybı azaltır, bu yetmez.', () => availableOf(shown, 0) < 0],
       ['Suyu pompaya motor değil, hava basıncı iter.', always],
       ['Pompaya su yerine buhar gelir.', gate],
       ['Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek.', growth],
@@ -155,8 +155,8 @@ describe('Kavitasyon ve NPSH', () => {
       ['Zararı doğmaları değil, çökmeleri verir.', always],
       ['Basıncın yeniden yükseldiği yamaçta buhar bir anda suya döner; boşluğa dolan su metale çarpar, onu oyar.', always],
       ['Kabarcıklar yolu daraltır, pompanın debisi düşer.', always],
-      ['Açık depo için; basınçlar mutlaktır.', always],
-      ['z pompanın su yüzeyinden yüksekliğidir, altındaysa eksidir.', (s, q) => q.z === s.z],
+      ['İlk terim kayıpsız emme sınırıdır.', (s, q) => near(q.limit as number, limitOf(s.t))],
+      ['Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir.', (s, q) => q.z === s.z],
       ['Simülasyonda hL 1 m.', loss],
       ['Simülasyondaki pompada NPSHr 3 m.', required],
       ['Aradaki fark paydır; gerçek kurulumda sıfıra indirilmez.', margin],
@@ -226,8 +226,8 @@ describe('Kavitasyon ve NPSH', () => {
 
   it('hazır ayarlar: durum ve sayılar elle; hiçbiri görev tamamlamaz', () => {
     expect(config.presets.map(({ id, label, values }) => [id, label, values])).toEqual([
-      ['sinirda', 'Sınırda', { t: 60, z: 4 }],
-      ['yukarida', 'Çok yukarıda', { t: 30, z: 8 }],
+      ['sinirda', 'Pay çok az', { t: 60, z: 4 }],
+      ['yukarida', 'Pompa çok yukarıda', { t: 30, z: 8 }],
       ['alcakta', 'Sıcak su, alçak pompa', { t: 80, z: 0 }],
     ]);
     const [edge, high, low] = config.presets.map(({ values }) => availableOf(values as unknown as State)) as [number, number, number];
@@ -378,7 +378,7 @@ describe('Kavitasyon ve NPSH', () => {
     expect(card('vana')).toBe('Emme vanası kısılınca pompaya gelen suyun yük kaybı büyür, eldeki NPSH küçülür. Basma vanası ise pompadan sonradır: debiyi azaltır, girişteki basıncı düşürmez.');
     expect(card('caydanlik')).toContain('kabarcığı basıncın düşmesi değil ısı doğurur. Buna kavitasyon denmez.');
 
-    expect(concept.misconceptions.map((entry) => squash(entry.data.title))).toEqual(['Kabarcık havadır ve doğduğu yeri oyar', "Emme sınırı her suda 10 m'dir", 'Daha güçlü pompa daha yüksekten emer']);
+    expect(concept.misconceptions.map((entry) => squash(entry.data.title))).toEqual(['Kabarcık havadır ve doğduğu yeri oyar', 'Emme sınırı her yerde ve her suda aynıdır', 'Daha güçlü pompa daha yüksekten emer']);
     expect(cardText('suction-limit-always-ten')).toContain(`Kayıpsız sınır deniz seviyesinde 20 °C'lik suda ${comma(limitOf(20), 1)} m, 80 °C'lik suda ${comma(limitOf(80), 1)} m'dir.`);
     expect(cardText('suction-limit-always-ten')).toContain('hava basıncı yükseklere çıktıkça azalır, buhar basıncı sıcaklıkla artar');
     expect(cardText('bubbles-gouge-where-born')).toContain('Oyuğu, basıncın düştüğü yerde değil yeniden yükseldiği yerde ara.');
