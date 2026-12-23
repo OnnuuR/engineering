@@ -8,7 +8,7 @@ sticky:
   # Kapının ardından okunsun diye burada: gövde dizelin üstünlüğünden söz etmez.
   - id: s3
     kind: limit
-    text: "Dizel motorun üstünlüğü çatının biçiminden değil, yüksek sıkıştırma oranından gelir; benzinli motoru vuruntu durdurur."
+    text: "Dizel motorun üstünlüğü çatının biçiminden değil, başlıca sıkıştırma oranından gelir; benzinli motoru vuruntu durdurur."
 flashcards:
   - id: f1
     front: Otto ve Diesel çevrimlerinin tek farkı nedir?
@@ -17,7 +17,7 @@ flashcards:
     front: Sıkıştırma oranı nedir?
     back: "En büyük hacmin en küçük hacme bölümü. r = 10 ise hava, hacminin onda birine sıkışır."
   - id: f3
-    front: İdeal Otto çevriminde alınan ısı iki katına çıkarsa net iş ve verim ne olur?
+    front: İdeal Otto çevriminde sıkıştırma oranı aynıyken alınan ısı iki katına çıkarsa net iş ve verim ne olur?
     back: "Net iş de iki katına çıkar, verim değişmez. Verim 1 − 1/r^(γ−1) kadardır; ısı bu formülde yoktur."
   - id: f4
     front: Benzinli motorun sıkıştırma oranını ne sınırlar? Dizel motor neden bu sınıra takılmaz?

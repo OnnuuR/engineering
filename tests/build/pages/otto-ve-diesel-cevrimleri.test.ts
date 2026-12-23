@@ -128,7 +128,7 @@ describe('Otto ve Diesel çevrimleri', () => {
       ['Öbür üç adım aynı türdendir.', sabit],
       ["İdeal Otto'nun verimi 1 − 1/r^0,4 kadardır: r = 8'de %56,5, r = 12'de %63,0.", (p) => onlyRatio(p) && percent(otto(8, p.q).eta) === '%56,5' && percent(otto(12, p.q).eta) === '%63,0'],
       ['Alınan ısı bu hesaba girmez.', onlyRatio],
-      ['Dizel motorun üstünlüğü çatının biçiminden değil, yüksek sıkıştırma oranından gelir; benzinli motoru vuruntu durdurur.', () => diesel(18, 800).eta > otto(12, 800).eta && gate(shown)],
+      ['Dizel motorun üstünlüğü çatının biçiminden değil, başlıca sıkıştırma oranından gelir; benzinli motoru vuruntu durdurur.', () => diesel(18, 800).eta > otto(12, 800).eta && gate(shown)],
       ['Dizel motor neden daha yüksek bir sıkıştırma oranıyla çalışabilir?', () => values('rd').at(-1)! > values('ro').at(-1)!],
       ['Neyi sıkıştırdığından başlayarak kendi kelimelerinle yaz.', sabit],
       // Görevler
@@ -230,12 +230,12 @@ describe('Otto ve Diesel çevrimleri', () => {
     expect(sticky.map((entry) => [entry.kind, squash(entry.text)])).toEqual([
       ['mechanism', 'Otto ısıyı sabit hacimde alır: dik bir duvar. Diesel sabit basınçta alır: düz bir çatı. Öbür üç adım aynı türdendir.'],
       ['scaling', `İdeal Otto'nun verimi 1 − 1/r^0,4 kadardır: r = 8'de ${percent(otto(8, 800).eta)}, r = 12'de ${percent(otto(12, 800).eta)}. Alınan ısı bu hesaba girmez.`],
-      ['limit', 'Dizel motorun üstünlüğü çatının biçiminden değil, yüksek sıkıştırma oranından gelir; benzinli motoru vuruntu durdurur.'],
+      ['limit', 'Dizel motorun üstünlüğü çatının biçiminden değil, başlıca sıkıştırma oranından gelir; benzinli motoru vuruntu durdurur.'],
     ]);
     expect(flashcards.map((card) => [squash(card.front), squash(card.back)])).toEqual([
       ['Otto ve Diesel çevrimlerinin tek farkı nedir?', "Isının alındığı adım. Otto'da hacim sabittir (dik duvar), Diesel'de basınç sabittir (düz çatı)."],
       ['Sıkıştırma oranı nedir?', 'En büyük hacmin en küçük hacme bölümü. r = 10 ise hava, hacminin onda birine sıkışır.'],
-      ['İdeal Otto çevriminde alınan ısı iki katına çıkarsa net iş ve verim ne olur?', 'Net iş de iki katına çıkar, verim değişmez. Verim 1 − 1/r^(γ−1) kadardır; ısı bu formülde yoktur.'],
+      ['İdeal Otto çevriminde sıkıştırma oranı aynıyken alınan ısı iki katına çıkarsa net iş ve verim ne olur?', 'Net iş de iki katına çıkar, verim değişmez. Verim 1 − 1/r^(γ−1) kadardır; ısı bu formülde yoktur.'],
       ['Benzinli motorun sıkıştırma oranını ne sınırlar? Dizel motor neden bu sınıra takılmaz?', 'Vuruntu: kıvılcımdan sonra, alevin henüz ulaşmadığı karışım kendiliğinden tutuşur. Dizel motor yalnızca havayı sıkıştırır.'],
     ]);
     for (const r of values('ro')) expect(otto(r, 1200).work / otto(r, 600).work).toBeCloseTo(2, 9);
@@ -279,6 +279,9 @@ describe('Otto ve Diesel çevrimleri', () => {
     // Yanılgı kartlarının sayısı ve yönü de modelden: ısı iki katına çıkınca Diesel'de atılan ısı iki katını aşar.
     const whyWrong = (id: string) => squash(concept.misconceptions.find((entry) => entry.id === id)!.data.whyWrong);
     expect(whyWrong('diesel-needs-spark')).toContain(`oranı 18 iken ideal modelde hava ${(diesel(18, 800).t2 - 273.15).toFixed(0)} °C'ye ısınır`);
+    expect(squash(concept.misconceptions.find((entry) => entry.id === 'more-fuel-more-efficiency')!.data.correct)).toBe(
+      'İdeal çevrimde daha çok yakıt daha çok iş verir; payı büyüten ise havanın daha çok sıkışmasıdır.',
+    );
     expect(whyWrong('more-fuel-more-efficiency')).toContain("İdeal Diesel'de atılan ısı daha hızlı büyür: çatı uzar, son gelen ısıya daha az genişleme kalır.");
     for (const r of values('rd')) expect(diesel(r, 1200).lost / diesel(r, 600).lost).toBeGreaterThan(2);
   });
