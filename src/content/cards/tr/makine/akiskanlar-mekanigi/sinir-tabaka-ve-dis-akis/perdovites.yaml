@@ -1,7 +1,7 @@
 sticky:
   - id: s1
     kind: mechanism
-    text: "Hücum açısı büyüdükçe ayrılma noktası firar kenarından buruna yürür. Taşıma kritik açıda en büyüktür, ötesinde düşer: perdövites."
+    text: "Hücum açısı büyüdükçe ayrılma noktası firar kenarından buruna yürür. Hız aynıyken taşıma kritik açıda en büyüktür, ötesinde düşer: perdövites."
   - id: s2
     kind: limit
     text: "Perdövitesi hız değil açı başlatır: kritik açıyı aşan kanat hızlıyken de perdövitese girer."
@@ -33,7 +33,7 @@ quiz:
       - { id: c, label: "Kanat dönüşte kritik açıyı aşmıştır" }
     correct: c
     misconception: stall-only-when-slow
-    explanation: "Dönüşte taşıma ağırlıktan büyük olmalıdır. Kanat onu 40 m/s'de ancak hücum açısını büyüterek verir ve kritik açıyı geçer."
+    explanation: "Dönüşte taşıma ağırlıktan büyük olmalıdır. Kanat onu 40 m/s'de ancak açısını büyüterek verir ve kritik açıyı geçer."
   - id: q2
     type: choice
     prompt: Motoru olmayan bir planör perdövitese girebilir mi?
@@ -43,7 +43,7 @@ quiz:
       - { id: c, label: "Hep perdövitestedir: motoru yoktur" }
     correct: a
     misconception: stall-means-engine-stops
-    explanation: "Perdövites kanadın üstündeki akışın kopmasıdır; motorla ilgisi yoktur. Süzülen planörde de burun fazla kalkarsa kanat kritik açıyı aşar."
+    explanation: "Perdövites, kanadın üstündeki akışın kopmasıdır. Süzülen planörde de burun fazla kalkarsa kanat kritik açıyı aşar."
   - id: q3
     type: choice
     prompt: >-

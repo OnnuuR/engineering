@@ -37,8 +37,7 @@ predict:
       label: Artar
       correct: true
       feedback: >-
-        Küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar ve 1000 N/m ağırlığı yeniden
-        taşır.
+        Küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar, ağırlığı yeniden taşır.
     - id: degismez
       label: Değişmez
       feedback: >-
@@ -72,7 +71,7 @@ sim:
     - id: yavas-ucus
       goal: "Ağırlığı en çok 36 m/s hızla taşı: taşıma en az 1000 N/m olsun."
       short: "≥ 1000 N/m, ≤ 36 m/s"
-      hint: "Hız düştükçe ok kısalır. Onu en uzun yapan açıyı eğriden oku."
+      hint: "Hız düştükçe taşıma oku kısalır. Onu en uzun yapan açıyı katsayı eğrisinden oku."
       conditions:
         - { quantity: lift, op: gte, value: 1000 }
         - { quantity: v, op: lte, value: 36 }
@@ -94,7 +93,7 @@ formulas:
   - id: tasima
     label: Taşıma ve perdövites hızı
     latex: "\\begin{gathered} L' = c_l(\\alpha)\\,\\tfrac{1}{2}\\rho V^2 c \\\\[6pt] V_s = \\sqrt{\\frac{2W'}{\\rho\\,c\\,c_{l,\\text{maks}}}} \\end{gathered}"
-    note: "L′ ve W′ açıklığın metresi başına taşıma ve ağırlık, c veterdir. Alttaki perdövites hızıdır: düz uçuşta taşımanın ağırlığa yetebildiği en düşük hız."
+    note: "L′ ve W′ açıklığın metresi başına taşıma ve ağırlık, c veterdir. Kareköklü bağıntı perdövites hızını verir: düz uçuşta taşımanın ağırlığa yetebildiği en düşük hız."
   - id: kirchhoff
     label: Ayrılan akışın taşıması
     latex: "c_l = 2\\pi\\alpha\\left(\\frac{1+\\sqrt{x_a/c}}{2}\\right)^{2}"
@@ -168,8 +167,8 @@ applications:
     title: Dalıştan sert çıkış
     verdict: genuine
     description: >-
-      Dalıştan çıkarken uçağın yolu yukarı kıvrılır; bunun için taşıma ağırlıktan büyük olmalıdır. Burun çok sert
-      kaldırılırsa kanat, perdövites hızının çok üstünde uçarken kritik açıyı aşar.
+      Dalıştan çıkarken uçağın yolu yukarı kıvrılır; dalışın dibinde bunun için taşıma ağırlıktan büyük olmalıdır. Burun
+      çok sert kaldırılırsa kanat, perdövites hızının çok üstünde uçarken kritik açıyı aşar.
   - id: uyari
     title: Açıyı duyan uyarı düdüğü
     verdict: genuine
@@ -243,7 +242,7 @@ version: 1
 ---
 Gelen hava ile veter (burnu firar kenarına bağlayan doğru) arasındaki açı **hücum açısıdır** ($\alpha$, şu an <Canli id="alpha" />). Küçük açılarda, açı büyüdükçe kanat havayı daha çok saptırır ve taşıma artar.
 
-Kanadın üst yüzünde basınç burnun hemen ardında en düşüktür, firar kenarına doğru artar: havanın tırmandığı bir [basınç yokuşu](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/). Açı büyüdükçe yokuş dikleşir, **ayrılma noktası** ($x_a$) firar kenarından buruna doğru yürür. Noktanın önünde iplikler yüzeye yatar; ardında akış kopuktur, iplikler kalkıp çırpınır.
+Kanadın üst yüzünde basınç burnun hemen ardında en düşüktür, firar kenarına doğru artar: havanın tırmandığı bir [basınç yokuşu](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/). Açı büyüdükçe yokuş dikleşir, **ayrılma noktası** ($x_a$) firar kenarından buruna doğru yürür. Yüzeye yapıştırılmış yün iplikler noktanın önünde yatar; ardında akış kopuktur, iplikler kalkıp çırpınır.
 
 Kopan akış taşımanın bir bölümünü götürür. **Kritik hücum açısında** (bu kanatta 15°) taşıma katsayısı $c_l$ en büyüktür. Ötesinde kayıp kazancı geçer ve taşıma düşer: **perdövites** (tutunma kaybı).
 

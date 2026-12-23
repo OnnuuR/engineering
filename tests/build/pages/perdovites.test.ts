@@ -70,7 +70,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect([...gate]).toEqual(['more-nose-more-lift']);
     expect(gate.has(concept.data.misconceptions[0]!.id)).toBe(false);
     const card = concept.misconceptions.find(({ id }) => id === 'more-nose-more-lift')!.data;
-    expect(`${squash(card.whyWrong)} ${squash(card.correct)}`).not.toMatch(/indir|küçül|1076|12°/u);
+    expect(`${squash(card.whyWrong)} ${squash(card.correct)}`).not.toMatch(/indir|küçül|921|1076|12°|18°/u);
   });
 
   it('çekirdeğin her cümlesi, kapının açıklamaları ve görev cümleleri ulaşılabilen her durumda doğrudur', () => {
@@ -125,14 +125,14 @@ describe('Perdövites ve kritik hücum açısı', () => {
       // Kanat sayfasının ideal kanadında akış hiç kopmaz.
       ['Akış yapışık olsaydı azalırdı.', () => attachedLift('symmetric', 12) < attachedLift('symmetric', 18)],
       ["Burada küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar.", gate],
-      ["Küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar ve 1000 N/m ağırlığı yeniden taşır.", (q, p) => gate(q, p) && lift(12, 38) > 1000],
+      ["Küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar, ağırlığı yeniden taşır.", (q, p) => gate(q, p) && lift(12, 38) > 1000],
       ["Hız aynı, akış değil: küçülen açı onu yüzeye geri yapıştırır, taşıma 921 N/m'den 1076 N/m'ye çıkar.", gate],
       // "Ne oluyor?"
       ['Gelen hava ile veter (burnu firar kenarına bağlayan doğru) arasındaki açı hücum açısıdır ($\\alpha$, şu an {alpha}).', (q, p) => q.alpha === p.alpha],
       ['Küçük açılarda, açı büyüdükçe kanat havayı daha çok saptırır ve taşıma artar.', rises],
       ['Kanadın üst yüzünde basınç burnun hemen ardında en düşüktür, firar kenarına doğru artar: havanın tırmandığı bir basınç yokuşu.', slope],
       ['Açı büyüdükçe yokuş dikleşir, ayrılma noktası ($x_a$) firar kenarından buruna doğru yürür.', steeper],
-      ['Noktanın önünde iplikler yüzeye yatar; ardında akış kopuktur, iplikler kalkıp çırpınır.', tufts],
+      ['Yüzeye yapıştırılmış yün iplikler noktanın önünde yatar; ardında akış kopuktur, iplikler kalkıp çırpınır.', tufts],
       ['Kopan akış taşımanın bir bölümünü götürür.', loses],
       ['Kritik hücum açısında (bu kanatta 15°) taşıma katsayısı $c_l$ en büyüktür.', peak],
       ['Ötesinde kayıp kazancı geçer ve taşıma düşer: perdövites (tutunma kaybı).', falls],
@@ -143,10 +143,10 @@ describe('Perdövites ve kritik hücum açısı', () => {
       ['Dönüşte ya da dalıştan çıkarken taşıma ağırlıktan büyük olmalıdır; kanat kritik açıya daha yüksek hızda varır.', loaded],
       // Formülün notu
       ['L′ ve W′ açıklığın metresi başına taşıma ve ağırlık, c veterdir.', sabit],
-      ['Alttaki perdövites hızıdır: düz uçuşta taşımanın ağırlığa yetebildiği en düşük hız.', limit],
+      ['Kareköklü bağıntı perdövites hızını verir: düz uçuşta taşımanın ağırlığa yetebildiği en düşük hız.', limit],
       // "Akılda kalsın"
       ['Hücum açısı büyüdükçe ayrılma noktası firar kenarından buruna yürür.', walks],
-      ['Taşıma kritik açıda en büyüktür, ötesinde düşer: perdövites.', (q, p) => peak(q, p) && falls(q, p)],
+      ['Hız aynıyken taşıma kritik açıda en büyüktür, ötesinde düşer: perdövites.', (q, p) => peak(q, p) && falls(q, p)],
       ['Perdövitesi hız değil açı başlatır: kritik açıyı aşan kanat hızlıyken de perdövitese girer.', (q, p) => speedless(q, p) && falls(q, p)],
       ['Perdövites hızı, taşınan yükün kareköküyle büyür: 60° yatışlı düzgün dönüşte yük iki katına, hız 1,41 katına çıkar.', turn],
       ['Hızlı uçan bir uçak nasıl perdövitese girebilir?', falls],
@@ -154,8 +154,8 @@ describe('Perdövites ve kritik hücum açısı', () => {
       // Görevler
       ['Ağırlığı en çok 36 m/s hızla taşı: taşıma en az 1000 N/m olsun.', done1((_q, p) => p.v <= 36 && lift(p.alpha, p.v) >= 1000)],
       ['≥ 1000 N/m, ≤ 36 m/s', done1((_q, p) => p.v <= 36 && lift(p.alpha, p.v) >= 1000)],
-      ['Hız düştükçe ok kısalır.', scales],
-      ['Onu en uzun yapan açıyı eğriden oku.', (_q, p) => angles.every((alpha) => lift(alpha, p.v) <= lift(15, p.v))],
+      ['Hız düştükçe taşıma oku kısalır.', scales],
+      ['Onu en uzun yapan açıyı katsayı eğrisinden oku.', (_q, p) => angles.every((alpha) => lift(alpha, p.v) <= lift(15, p.v))],
       ['Kritik açıya yaklaştın.', done1((_q, p) => Math.abs(p.alpha - 15) <= 2)],
       ["34 m/s'de bu ağırlığı hiçbir açı taşımaz; sınır perdövites hızıdır: 34,7 m/s.", (q, p) => limit(q, p) && angles.every((alpha) => lift(alpha, 34) < 1000)],
       ['En az 45 m/s hızda kanadı perdövitese sok.', done2((_q, p) => p.v >= 45 && p.alpha > 15)],
@@ -227,10 +227,10 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect(q1.ask).toBe('Düz uçuşta perdövites hızı 30 m/s olan bir uçak, 40 m/s ile dik bir dönüşe giriyor ve kanadının üstünde akış kopuyor. Neden?');
     expect(q1.labels).toEqual(["Gerçek hızı 30 m/s'nin altına inmiştir", 'Hız arttığı için kritik açı küçülmüştür', 'Kanat dönüşte kritik açıyı aşmıştır']);
     expect(30 * Math.sqrt(1 / Math.cos(Math.PI / 3))).toBeGreaterThan(40);
-    expect([q1.right, q1.why]).toEqual(['Kanat dönüşte kritik açıyı aşmıştır', "Dönüşte taşıma ağırlıktan büyük olmalıdır. Kanat onu 40 m/s'de ancak hücum açısını büyüterek verir ve kritik açıyı geçer."]);
+    expect([q1.right, q1.why]).toEqual(['Kanat dönüşte kritik açıyı aşmıştır', "Dönüşte taşıma ağırlıktan büyük olmalıdır. Kanat onu 40 m/s'de ancak açısını büyüterek verir ve kritik açıyı geçer."]);
     expect(q2.ask).toBe('Motoru olmayan bir planör perdövitese girebilir mi?');
     expect(q2.labels).toEqual(['Girebilir: kanadı kritik açıyı aşabilir', 'Giremez: duracak bir motoru yoktur', 'Hep perdövitestedir: motoru yoktur']);
-    expect([q2.right, q2.why]).toEqual(['Girebilir: kanadı kritik açıyı aşabilir', 'Perdövites kanadın üstündeki akışın kopmasıdır; motorla ilgisi yoktur. Süzülen planörde de burun fazla kalkarsa kanat kritik açıyı aşar.']);
+    expect([q2.right, q2.why]).toEqual(['Girebilir: kanadı kritik açıyı aşabilir', 'Perdövites, kanadın üstündeki akışın kopmasıdır. Süzülen planörde de burun fazla kalkarsa kanat kritik açıyı aşar.']);
     // q3: iki açının taşıması aynı, eğimi zıttır. Doğru seçenek modelden türer.
     expect(q3.ask).toBe('Kritik açısı 15° olan bir kanat iki uçuşta da aynı hızda aynı taşımayı veriyor: birinde hücum açısı 10°, öbüründe 18°. Burnu 1° daha kaldırmak taşımayı hangisinde artırır?');
     expect(Math.abs(coefficient(10) / coefficient(18) - 1)).toBeLessThan(0.005);
@@ -339,6 +339,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect(slow).toContain(`Simülasyondaki kanat 18°'de 50 m/s ile uçarken taşıması ${whole(lift(18, 50))} N/m'dir, 1000 N/m olan ağırlıktan büyüktür; on ipliğin ${raised(18)}'i yine ayaktadır.`);
     expect(lift(18, 50)).toBeGreaterThan(1000);
     expect(engine).toContain('hücum açısı kritik değerin altında kalır ve uçak süzülür');
-    expect(nose).toContain(`38 m/s'de 18°'den 20°'ye çıkmak taşımayı ${whole(lift(18, 38))} N/m'den ${whole(lift(20, 38))} N/m'ye düşürür`);
+    expect(nose).toContain(`40 m/s'de 17°'den 20°'ye çıkmak taşımayı ${whole(lift(17, 40))} N/m'den ${whole(lift(20, 40))} N/m'ye düşürür: kanat ağırlığını taşıyamaz olur.`);
+    expect([lift(17, 40) > 1000, lift(20, 40) < 1000]).toEqual([true, true]);
   });
 });
