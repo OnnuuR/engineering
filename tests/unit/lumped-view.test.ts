@@ -19,6 +19,8 @@ const grid = ({ min, max, step }: { min: number; max: number; step: number }) =>
 const STATES: LumpedParams[] = (Object.keys(MEDIA) as Medium[]).flatMap((medium) =>
   grid(LUMPED_RANGES.d).flatMap((d) => grid(LUMPED_RANGES.time).map((time) => ({ time, medium, d }))),
 );
+/** Soldan sağa; halka sayısı da bu sırayla sınanır (akan suda 0, 2, 4) */
+const NAMES = ['bakır', 'çelik', 'patates'];
 const START: LumpedParams = { time: 0, medium: 'hava', d: 4 };
 const WATER: LumpedParams = { time: 0.5, medium: 'su', d: 4 };
 const solve = (p: LumpedParams) => lumpedSim.solve({ ...p });
@@ -40,6 +42,10 @@ function draw(l: Layout, p: LumpedParams, locked = false) {
     recording,
     discs: SPHERES.map((_, i) => circles.filter((s) => s.kind === 'fill').filter(column(i))),
     rings: SPHERES.map((_, i) => circles.filter((s) => s.kind === 'stroke' && s.color === THEME.text).filter(column(i))),
+    /** `i`. kürenin sütununda `needle` geçen yazıların yeri: kesitin üstü, altı ya da içi */
+    place: (i: number, needle: string) =>
+      recording.texts.filter((t) => Math.abs((t.left + t.right) / 2 - l.centers[i]!.x) < l.width / 6 && t.text.replace(/\s/g, ' ').includes(needle))
+        .map((t) => (t.bottom <= l.y - l.radius ? 'üst' : t.top >= l.y + l.radius ? 'alt' : 'kesit')),
   };
 }
 
@@ -132,7 +138,7 @@ describe('üç küre sahnesi', () => {
     expect((['hava', 'uflenen', 'su'] as const).map((m) => [blue(m), streaks(m)])).toEqual([[0, 0], [0, 5], [1, 5]]);
   });
 
-  it('yazılar bütün ızgarada birbirine ve kürelere binmez, tuvalden taşmaz; merkezin değeri kürenin üstünde, yüzeyinki altındadır', () => {
+  it('yazılar bütün ızgarada birbirine ve kürelere binmez, tuvalden taşmaz; ad ile merkezin değeri kendi küresinin üstünde, yüzeyinki altındadır', () => {
     const failures = new Set<string>();
     for (const width of WIDTHS) {
       const l = layoutFor(width);
@@ -154,13 +160,11 @@ describe('üç küre sahnesi', () => {
       }
       expect(l.font).toBeGreaterThanOrEqual(12);
       const q = solve(WATER);
-      // Merkezin adı ve değeri kendi küresinin üstünde, yüzeyinki ve Bi altındadır.
-      const { texts } = draw(l, WATER).recording;
-      const place = (i: number, needle: string) =>
-        texts.filter((t) => Math.abs((t.left + t.right) / 2 - l.centers[i]!.x) < l.width / 6 && t.text.replace(/\s/g, ' ').includes(needle))
-          .map((t) => (t.bottom <= l.y - l.radius ? 'üst' : t.top >= l.y + l.radius ? 'alt' : 'kesit'));
+      // Kürenin adı, merkezin adı ve değeri kendi küresinin üstünde, yüzeyinki ve Bi altındadır.
+      const { place } = draw(l, WATER);
       const [, biot, center, surface] = readoutRows(WATER, q, false);
       for (const i of [0, 1, 2]) {
+        expect(place(i, NAMES[i]!), `${width}, ${NAMES[i]}`).toEqual(['üst']);
         expect([place(i, `${center!.cells[i]} °C`), place(i, `${surface!.cells[i]} °C`), place(i, `Bi ${biot!.cells[i]}`)], `${width}, küre ${i}`).toEqual([['üst'], ['alt'], ['alt']]);
         expect([place(i, 'merkez'), place(i, 'yüzey')]).toEqual([['üst'], ['alt']]);
       }
@@ -174,8 +178,13 @@ describe('üç küre sahnesi', () => {
       expect(rings.flat()).toEqual([]);
       expect(discs.map((disc) => disc.map((s) => s.color))).toEqual([[HOT], [HOT], [HOT]]);
       expect(recording.texts.map(({ text }) => text.replace(/\s/g, ' '))).toEqual([
-        'bakır', 'çelik', 'patates', `${p.medium === 'su' ? 'akan su' : 'durgun hava'}, çap 4 cm`, 'başta 80 °C', 'ortam 20 °C',
+        ...NAMES, `${p.medium === 'su' ? 'akan su' : 'durgun hava'}, çap 4 cm`, 'başta 80 °C', 'ortam 20 °C',
       ]);
+      // Ad kilitliyken de kendi küresinin üstündedir.
+      for (const width of WIDTHS) {
+        const { place } = draw(layoutFor(width), p, true);
+        expect(NAMES.map((name, i) => place(i, name)), `${width}`).toEqual([['üst'], ['üst'], ['üst']]);
+      }
     }
   });
 });
