@@ -96,6 +96,9 @@ describe('ikinci mertebe sahnesi', () => {
       expect(Math.abs(after[1] - before[1]), `${width}`).toBeLessThan(0.05);
       expect([seconds(l, before[0]), seconds(l, after[0])].map((t) => Math.round(10 * t) / 10)).toEqual([3.3, 1.6]);
       if (width >= 332) expect(before[0] - after[0]).toBeGreaterThanOrEqual(50);
+      // Kaydırıcının bir adımı tepeyi telefonda en çok 3 px oynatır: gösteri akarak sıkıştırır, sıçramaz.
+      const next = summit(trace(draw(l, at(1 + secondorderSim.range('omega', {}).step, 0.3)).shapes));
+      if (width === 332) expect(before[0] - next[0]).toBeLessThanOrEqual(3);
       // Soluk iz açılıştaki tempodur; tepeleri birleştiren kılavuz yataydır.
       expect(ghost(slow)).toBeUndefined();
       expect(ghost(fast)!.points).toEqual(trace(slow));
@@ -155,6 +158,8 @@ describe('ikinci mertebe sahnesi', () => {
 
   it('bayrak oturma süresindedir: iz ondan sonra ±%2 bandından çıkmaz, hemen önce dışındadır; süre 8 s’yi geçince bayrak yoktur', () => {
     const l = layoutFor(332);
+    const band = colored(draw(l, at(2, 0.7)).shapes, 'rgb(244 114 182 / 0.22)', 'fillRect')[0]!;
+    [heightY(l, 1.02), heightY(l, 0.98), timeX(l, 0), timeX(l, 8)].forEach((edge, i) => expect([band.top, band.bottom, band.left, band.right][i]).toBeCloseTo(edge, 9));
     // Elle: ωₙt = 5,979 (ζ = 0,7), 10,655 (ζ = 1,5), 11,230 (ζ = 0,3)
     for (const [omega, zeta, time] of [[2, 0.7, 2.989], [2, 1.5, 5.327], [2, 0.3, 5.615], [3, 0.8, 1.252]] as const) {
       const { shapes, texts } = draw(l, at(omega, zeta));
@@ -189,6 +194,8 @@ describe('ikinci mertebe sahnesi', () => {
 
   it('kilitliyken iz, tepe, bayrak ve değerler çizilmez; drone yerdedir, hedef ile ip yerindedir', () => {
     const l = layoutFor(332);
+    // Kilidin kendisi sınanır: açılış dışındaki bir ayarda da hiçbir sonuç çizilmez.
+    expect(draw(l, at(2, 0.1), true).shapes).toEqual(draw(l, at(1, 0.3), true).shapes);
     const { shapes, texts } = draw(l, at(1, 0.3), true);
     expect(colored(shapes, THEME.text, 'stroke').filter((shape) => shape.lineWidth === 3)).toEqual([]);
     expect(shapes.filter((shape) => [GHOST, CAP, THEME.dynamic].includes(shape.color))).toEqual([]);
