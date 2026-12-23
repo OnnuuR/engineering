@@ -138,7 +138,7 @@ export function outlines({ plate, neck, riser }: Metal): Point[][] {
 
 export interface Hollow {
   piece: Piece;
-  /** Payı yetersiz besleyicide yer kesin değildir: iki parçada da kesik çizgiyle çizilir. */
+  /** Modül oranı 1 ile 1,2 arasındayken yer kesin değildir: iki parçada da kesik çizgiyle çizilir. */
   sure: boolean;
   x: number;
   y: number;

@@ -72,7 +72,7 @@ export const KATILASMA: ConceptFixture = {
     /^Sıvı metal$/,
     /^Katılaşan metal$/,
     /^Çekme boşluğu: yeri modelden, biçimi temsilîdir$/,
-    /^Kesik çizgi: pay 1,2'den az, boşluğun yeri kesin değil$/,
+    /^Kesik kenarlı boşluk: modül oranı 1 ile 1,2 arasında, yeri kesin değil$/,
     /^Geçen süre$/,
   ],
   tableEnd: 'Çekme boşluğu',

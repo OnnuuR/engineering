@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { castingOf, computeLayout, type Layout } from '@/components/sims/casting/geometry';
 import { collisions, placeLabels } from '@/components/sims/casting/labels';
-import { HOLLOW, drawScene } from '@/components/sims/casting/renderer';
+import { HOLLOW, LEGEND, drawScene } from '@/components/sims/casting/renderer';
 import { stage } from '@/components/sims/casting/stage';
 import { HIDDEN, pairRows, sceneState, singleRows, stageLabel, summaryText } from '@/components/sims/casting/text';
 import type { Box, Theme } from '@/components/sims/shared/canvas';
@@ -28,6 +28,7 @@ const own = ({ t, d }: { t: number; d: number }) => {
   const [slab, round] = [(20 * t) / (40 + 4 * t), d / 6];
   const ratio = Math.round((round / slab) * 1e9) / 1e9;
   return {
+    ratio,
     minutes: { plate: 3 * slab ** 2, riser: 3 * round ** 2 },
     volume: { plate: 400 * t, riser: (Math.PI * d ** 3) / 4 },
     place: ratio < 1 ? 'plate' : ratio < 1.2 ? 'unsure' : 'riser',
@@ -167,10 +168,12 @@ describe('döküm görünümü: çizim modelin söylediğini söyler', () => {
     expect(width(5.2)).toBeLessThan(0.03 * width(0));
   });
 
-  it('boşluk, modülü büyük olanın ortasında açılır; pay 1-1,2 iken iki parçada da kesik çizgilidir; metal bitmeden yoktur (175 tasarım)', () => {
+  it('boşluk, modülü büyük olanın ortasında açılır; oran 1-1,2 iken iki parçada da kesik kenarlıdır; metal bitmeden yoktur (175 tasarım)', () => {
     const count = { plate: 0, riser: 0, unsure: 0 };
+    // Kesik kenarın ne demek olduğunu lejant söyler: sınırlar onun metninden okunur.
+    const [low, high] = /^Kesik kenarlı boşluk: modül oranı ([\d,]+) ile ([\d,]+) arasında, yeri kesin değil$/u.exec(LEGEND.find(({ swatch }) => swatch === 'unsure')!.text)!.slice(1).map((text) => Number(text.replace(',', '.'))) as [number, number];
     for (const design of DESIGNS) {
-      const { place, minutes } = own(design);
+      const { place, minutes, ratio } = own(design);
       count[place] += 1;
       const { l, hollows, filled, ends, cut } = draw({ ...design, time: 12 });
       const where = JSON.stringify(design);
@@ -178,6 +181,7 @@ describe('döküm görünümü: çizim modelin söylediğini söyler', () => {
       const inside = hollows.map((hollow) => (within(plate, middle(hollow)) ? 'plate' : riser && within(riser, middle(hollow)) ? 'riser' : 'dışarıda'));
       expect(inside, where).toEqual(place === 'unsure' ? ['plate', 'riser'] : [place]);
       expect(hollows.map(({ dash }) => dash.length > 0), where).toEqual(place === 'unsure' ? [true, true] : [false]);
+      expect(hollows.some(({ dash }) => dash.length > 0), where).toBe(ratio >= low && ratio < high);
       // Dolu (koyu) boşluk yalnızca yeri kesinse vardır: kesitte ve çubuğun ucunda birer tane.
       expect(filled.length, where).toBe(place === 'unsure' ? 0 : 2);
       // Kırmızı kenar yalnızca parçadaki boşluğundur.
@@ -332,7 +336,7 @@ describe('döküm görünümü: kilit ve metin', () => {
     );
     expect(say({ t: 2, d: 8, time: 1 })).toContain("1,0 dk geçti: levhanın %69 kadarı, besleyicinin %43 kadarı katı.");
     expect(say({ t: 2, d: 0, time: 3 })).toContain('Besleyici yok. 3,0 dk geçti: bütün metal katı. Çekme boşluğu levhada.');
-    expect(say({ t: 2, d: 5.5, time: 3 })).toContain('Çekme boşluğunun yeri kesin değil: pay yetersiz.');
+    expect(say({ t: 2, d: 5.5, time: 3 })).toContain('Çekme boşluğunun yeri kesin değil: modül oranı 1 ile 1,2 arasında.');
     expect(plain(stageLabel(solve({ t: 2, d: 0, time: 1 }), false))).toBe('Kum kalıpta kesit: kalınlığı 2,0 cm olan levha, besleyicisi yok. 1,0 dk geçti: levhanın %69 kadarı katı.');
     expect(plain(stageLabel(solve({ t: 4, d: 8, time: 6.5 }), false))).toBe(
       'Kum kalıpta kesit: kalınlığı 4,0 cm olan levha, üstünde çapı 8,0 cm olan besleyici. 6,5 dk geçti: bütün metal katı. Çekme boşluğu levhada.',

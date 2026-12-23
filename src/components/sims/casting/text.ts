@@ -20,7 +20,7 @@ function progress(q: SimQuantities): string {
     return `${past}: levhanın ${say(q, 'plateSolid')} kadarı${riser} katı.`;
   }
   const place = placeOf(q);
-  return `${past}: bütün metal katı. ${place === 'unsure' ? 'Çekme boşluğunun yeri kesin değil: pay yetersiz.' : `Çekme boşluğu ${PLACE[place]}.`}`;
+  return `${past}: bütün metal katı. ${place === 'unsure' ? 'Çekme boşluğunun yeri kesin değil: modül oranı 1 ile 1,2 arasında.' : `Çekme boşluğu ${PLACE[place]}.`}`;
 }
 
 export function stageLabel(q: SimQuantities, locked: boolean): string {

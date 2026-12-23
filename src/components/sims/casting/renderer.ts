@@ -7,7 +7,7 @@ export const LEGEND = [
   { swatch: 'liquid', text: 'Sıvı metal' },
   { swatch: 'solid', text: 'Katılaşan metal' },
   { swatch: 'hollow', text: 'Çekme boşluğu: yeri modelden, biçimi temsilîdir' },
-  { swatch: 'unsure', text: "Kesik çizgi: pay 1,2'den az, boşluğun yeri kesin değil" },
+  { swatch: 'unsure', text: 'Kesik kenarlı boşluk: modül oranı 1 ile 1,2 arasında, yeri kesin değil' },
   { swatch: 'time', text: 'Geçen süre' },
 ] as const;
 
