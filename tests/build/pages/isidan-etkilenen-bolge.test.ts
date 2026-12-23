@@ -133,11 +133,11 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ["Ölçüsü, 800 °C'den 500 °C'ye inme süresidir: $t_{8/5}$.", (q) => Math.abs(q.trail - 5 * q.t85) < 1e-9],
       ['Süre uzunsa karbon yayılır, yumuşak ferrit ile perlit oluşur.', softer],
       ['Kısaysa karbon demirin içinde sıkışır: sert ve gevrek martenzit oluşur.', softer],
-      ['Kaynak hızı sabitken, arkın kuyruğunda 800 ile 500 °C arasındaki parça kısaldıkça ardında kalan iz sertleşir.', softer],
+      ['Kaynak hızı sabitken, arkın kuyruğunda 800 ile 500 °C arasındaki bölüm kısaldıkça ardında kalan iz sertleşir.', softer],
       ['Isı girdisi (q/v), bir milimetre dikişe giren ısıdır: metale giren güç bölü kaynak hızı.', (q) => weldOf(q).input === 1000 * q.heat],
       ['Kaynakçı soğumayı iki ayarla yavaşlatır: ısı girdisini artırır ya da parçayı önceden ısıtır (ön ısıtma).', dials(slower)],
       ['İkisinin de bedeli aynıdır: ITAB genişler.', dials((more, q) => more.haz > q.haz)],
-      ['Karbonu az olan çelik, çabuk soğusa da az sertleşir.', sabit],
+      ['Karbonu az çelik, çabuk soğusa da az sertleşir.', sabit],
       // Formül notu
       ['q/v ısı girdisi, T₀ kaynaktan önceki sıcaklık (°C), k ısı iletim katsayısıdır.', sabit],
       ['Isı metalin içine her yönde yayılabiliyorsa geçerlidir.', (q) => q.t < 30 || Math.abs(q.t85 / thickPlate(q.heat, q.t0) - 1) < 0.006],
@@ -146,7 +146,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['Sertleşebilen çelikte sertliği soğuma süresi belirler: süre birkaç saniyeye inince sert ve gevrek martenzit oluşur.', softer],
       ['Isı girdisini artırmak da ön ısıtma da soğumayı yavaşlatır.', dials(slower)],
       ["İkisi de ITAB'ı genişletir.", dials((more, q) => more.haz > q.haz)],
-      ["Ön ısıtmasız levhada 1 kJ/mm'lik dikişin iki yanında da yaklaşık 3 mm ITAB kalır.", once(cold.length === 11 && cold.every((q) => Math.round(q.haz) === 3))],
+      ["Bu sayfadaki levhalarda, ön ısıtmasız 1 kJ/mm'lik dikişin iki yanında yaklaşık 3 mm ITAB kalır.", once(cold.length === 11 && cold.every((q) => Math.round(q.haz) === 3))],
       ["Isı girdisini kısmak ITAB'ı neden hem daraltır hem sertleştirir?", (q) => [next(q, { heat: -0.1 })].every((less) => !less || (less.haz < q.haz && less.t85 < q.t85))],
       ['Kendi kelimelerinle yaz.', sabit],
       // Görevler
@@ -157,7 +157,7 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['Soğuma yavaşladı.', done1((q) => q.t85 > solve(shown).t85)],
       ["Bedeli: ITAB 3 mm'yi aştı.", done1((q) => tenth(q.haz) > 3)],
       ["En az 12 mm'lik levhada ITAB en çok 2,7 mm, soğuma süresi en az 4 s olsun.", done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
-      ['t ≥ 12, ITAB ≤ 2,7 mm; ≥ 4 s', done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
+      ['t≥12, ITAB≤2,7 mm, süre≥4 s', done2((q) => q.t >= 12 && tenth(q.haz) <= 2.7 && tenth(q.t85) >= 4)],
       // İnceltmek şarttır: 16 mm ve üstünde ne ısı girdisi ne ön ısıtma, ITAB 2,7 mm'yi aşmadan süreyi 4 s'ye çıkarır.
       ["Levhayı 12 mm'ye kadar incelt: ısı aşağıya kaçamayınca soğuma yavaşlar.", (q) => q.t <= 12 || (thinned(q).t85 > q.t85 && (q.t < 16 || tenth(q.haz) > 2.7 || tenth(q.t85) < 4))],
       ["Sonra ısı girdisini kısıp ITAB'ı daralt; süre eksik kalırsa biraz ön ısıt.", hinted],
@@ -269,11 +269,18 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       'Ark, üst yüzde sabit hızla (5 mm/s) ilerleyen nokta ısı kaynağıdır; ısı girdisi yalnızca metale giren ısıyı sayar',
       'Levhanın eni ve boyu sınırsızdır; üst ve alt yüzünden havaya ısı çıkmaz',
       'Isıl özellikler sıcaklıkla değişmez: k = 41 W/(m·K) (kaynak kitaplarında λ), ρc = 4,5 MJ/(m³·K). Katılaşma ısısı hesaba girmez',
+      "Kalın levhada süre kuramsal bağıntıdandır. Kaynak standardının ölçüme dayalı bağıntısı yaklaşık 1,6 katını verir: 30 mm, 1 kJ/mm ve 20 °C'de 3,1 değil 5,3 s. Hangi ayarın süreyi ne yöne ittiği değişmez",
       "Dikiş 1500 °C'yi, ITAB 727 °C'yi gören yerde biter; genişlikler üst yüzde ölçülür",
       "Soğuma süresi dikişin ekseninde hesaplanır; ITAB'ın 1000 °C'yi geçen bölümünde fark %12'yi aşmaz",
       'Çelik, sertleşebilen bir yapı çeliğidir ve kaynak tek pasodur',
       'ITAB tek renkle çizilir. Gerçekte sertlik dikişin kenarından dışa doğru değişir',
     ]);
+    // Standardın kalın levha bağıntısı (hakem bekliyor): (6700 − 5·T₀)·(q/v)·(1/(500 − T₀) − 1/(800 − T₀)), q/v kJ/mm.
+    const measured = (heat: number, t0: number) => (6700 - 5 * t0) * heat * (1 / (500 - t0) - 1 / (800 - t0));
+    const theory = (heat: number, t0: number) => ((1000 * heat) / (2 * Math.PI * 0.041)) * (1 / (500 - t0) - 1 / (800 - t0));
+    expect(measured(1, 20).toFixed(1)).toBe('5.3');
+    for (const t0 of axes.t0) expect(measured(1, t0) / theory(1, t0), `${t0} °C`).toBeGreaterThan(1.5);
+    for (const t0 of axes.t0) expect(measured(1, t0) / theory(1, t0), `${t0} °C`).toBeLessThan(1.75);
   });
 
   it('quiz: doğru seçenekler, tam metinleriyle; benzer uzunlukta, doğru harf değişir', () => {
@@ -311,6 +318,9 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
   });
 
   it('tekrar kartları ve yanılgı kartları tam metinleriyle', () => {
+    expect(concept.cards.flashcards.map(({ front }) => squash(front))).toEqual([
+      'ITAB ile dikiş arasındaki fark nedir?', 't₈/₅ neyi ölçer? Kısa olursa ne olur?', 'Kaynakçı soğumayı hangi iki ayarla yavaşlatır, bedeli nedir?', 'Aynı dikiş neden kalın levhada daha sert bir ITAB bırakır?',
+    ]);
     expect(concept.cards.flashcards.map(({ back }) => squash(back))).toEqual([
       "Dikiş eriyip katılaşan metaldir. ITAB erimez: 727 °C'yi geçer ve iç yapısı katı hâlde değişir.",
       "800 °C'den 500 °C'ye inme süresini. Sertleşebilen çelikte kısa süre, ITAB'da sert ve gevrek martenzit demektir.",
@@ -357,6 +367,11 @@ describe('Isıdan Etkilenen Bölge (ITAB)', () => {
       ['on-isitma', 'genuine', 'on-isitmali'], ['lazer', 'genuine', undefined], ['su-verilmis', 'partial', undefined], ['renkli-serit', 'misattributed', undefined],
     ]);
     expect(config.challenges.map(({ id, unlocks }) => [id, unlocks])).toEqual([['yavaslat', 'on-isitma'], ['dar-ama-yavas', 'lazer']]);
+    const card = (id: string) => squash(concept.data.applications.find((entry) => entry.id === id)!.description);
+    expect(card('su-verilmis')).toBe("Vinç kolu gibi parçalarda çelik çoğu kez önceden su verilip menevişlenmiştir. Kaynak, 727 °C'ye varmayan bir şeridi de yeniden menevişler: orası sertleşmez, yumuşar. Böyle çelikte ITAB bu yüzden daha geniştir ve ısı girdisine bir üst sınır da konur.");
+    // Kartın düğmesi, kartın söylediği aralıkta bir ön ısıtma açar.
+    expect(card('on-isitma')).toContain('100 ile 150 °C arasına ısıtır');
+    expect(config.presets.find(({ id }) => id === 'on-isitmali')!.values.t0).toBe(140);
     // İkinci görevin açtığı kart onun karşıt örneğidir: ısı girdisi az olunca ITAB hem dardır hem çok çabuk soğur.
     expect(squash(concept.data.applications.find(({ id }) => id === 'lazer')!.description)).toBe(
       'Lazer ısıyı dar bir çizgiye, yüksek hızla verir: ısı girdisi az, ITAB çok dardır. Sertleşebilen çelikte bu ITAB çok sert olur; nedeni dar oluşu değil, çok çabuk soğumasıdır. Kimi üretimde dikiş bu yüzden hemen ardından yeniden ısıtılır.',

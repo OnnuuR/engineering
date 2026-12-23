@@ -133,7 +133,7 @@ describe('kaynak görünümü: çizim modelin söylediğini söyler', () => {
     expect([comet.band, comet.hot, comet.liquid].map((entry) => shapes.indexOf(entry))).toEqual([comet.band, comet.hot, comet.liquid].map((entry) => shapes.indexOf(entry)).sort((a, b) => a - b));
   });
 
-  it('ölçü çizgisi 800 °C ile 500 °C arasındaki parçadır: boyu süre × 5 mm/s, altındaki yazı tablodaki süre', () => {
+  it('ölçü çizgisi 800 °C ile 500 °C arasındaki bölümdür: boyu süre × 5 mm/s, altındaki yazı tablodaki süre', () => {
     for (const width of [260, 330, 840])
       for (const p of CASES) {
         const { l, span, comet, find } = draw(p, width);
@@ -242,7 +242,7 @@ describe('kaynak görünümü: kilit ve metin', () => {
     const rows = readoutRows(solve(SHOWN), false).map(({ label, symbol, value }) => [label, symbol, value].map(plain));
     expect(rows).toEqual([
       ["Soğuma süresi, 800 °C'den 500 °C'ye", 't₈/₅', '3,1 s'],
-      ['800 ile 500 °C arasındaki parçanın boyu', '', '16 mm'],
+      ['800 ile 500 °C arasındaki bölümün boyu', '', '16 mm'],
       ["ITAB'ın genişliği, dikişin bir yanında", '', '2,8 mm'],
       ['Dikişin genişliği', '', '10,4 mm'],
     ]);
@@ -260,7 +260,7 @@ describe('kaynak görünümü: kilit ve metin', () => {
 
   it('resmin adı ve özet durumu söyler; işaretin yeri sözle de çizimdeki yeridir; özet her kontrolle değişir', () => {
     expect(plain(stageLabel(solve(SHOWN), false))).toBe(
-      'Üstten bakış: 30 mm kalınlığında levha; ark sağa ilerliyor, sıcak kuyruğu solunda. 800 ile 500 °C arasındaki parçanın boyu 16 mm. ' +
+      'Üstten bakış: 30 mm kalınlığında levha; ark sağa ilerliyor, sıcak kuyruğu solunda. 800 ile 500 °C arasındaki bölümün boyu 16 mm. ' +
         'Kesit: dikişin genişliği 10,4 mm, iki yanında 2,8 mm genişliğinde ITAB. Soğuma süresi 3,1 s; renk ölçeğinde işaret sert uca yakın.',
     );
     expect(plain(summaryText(solve(OPEN), false))).toBe(

@@ -10,7 +10,7 @@ sticky:
     text: "Isı girdisini artırmak da ön ısıtma da soğumayı yavaşlatır. İkisi de ITAB'ı genişletir."
   - id: s4
     kind: magnitude
-    text: "Ön ısıtmasız levhada 1 kJ/mm'lik dikişin iki yanında da yaklaşık 3 mm ITAB kalır."
+    text: "Bu sayfadaki levhalarda, ön ısıtmasız 1 kJ/mm'lik dikişin iki yanında yaklaşık 3 mm ITAB kalır."
 flashcards:
   - id: f1
     front: ITAB ile dikiş arasındaki fark nedir?

@@ -64,7 +64,7 @@ export const weldSim: SimDefinition = {
     heat: number('Isı girdisi', 'q/v', 'kJ/mm', 1),
     t0: number('Ön ısıtma sıcaklığı', 'T₀', '°C', 0),
     t85: number("Soğuma süresi, 800 °C'den 500 °C'ye", 't₈/₅', 's', 1),
-    trail: number('800 ile 500 °C arasındaki parçanın boyu', '', 'mm', 0),
+    trail: number('800 ile 500 °C arasındaki bölümün boyu', '', 'mm', 0),
     haz: number("ITAB'ın genişliği, dikişin bir yanında", '', 'mm', 1),
     bead: number('Dikişin genişliği', '', 'mm', 1),
   },

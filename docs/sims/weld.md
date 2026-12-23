@@ -8,7 +8,7 @@ Isıdan Etkilenen Bölge (ITAB) sayfasının simülasyonu: üstte ilerleyen ark�
 
 ## Görüntü: kuyruklu yıldız ve izi
 
-Kuyruk kısaysa bıraktığı iz serttir. Üstten bakışta 800 ile 500 °C arasındaki parça tek renkle (turuncu) parlar; boyu soğuma süresi × kaynak hızıdır. Kuyruğun arkasından çıkan iz, kesitteki ITAB ve alttaki renk ölçeğinde işaretin yeri aynı rengi taşır. Gösteri levhayı 10 mm'den 30 mm'ye kalınlaştırır: 390 px telefonda turuncu parça 68 pikselden 19 piksele iner, işaret 136 piksel sola kayar.
+Kuyruk kısaysa bıraktığı iz serttir. Üstten bakışta 800 ile 500 °C arasındaki bölüm tek renkle (turuncu) parlar; boyu soğuma süresi × kaynak hızıdır. Kuyruğun arkasından çıkan iz, kesitteki ITAB ve alttaki renk ölçeğinde işaretin yeri aynı rengi taşır. Gösteri levhayı 10 mm'den 30 mm'ye kalınlaştırır: 390 px telefonda turuncu parça 68 pikselden 19 piksele iner, işaret 136 piksel sola kayar.
 
 ## Model
 

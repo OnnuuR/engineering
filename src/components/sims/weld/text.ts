@@ -22,7 +22,7 @@ export function stageLabel(q: SimQuantities, locked: boolean): string {
   const plate = `${say(q, 't')} kalınlığında levha`;
   if (locked) return `Üstten bakış: ${plate}, üst yüzünde sağa ilerleyen ark. Altta levhanın kesiti. Kuyruk ve ITAB tahminden sonra çizilir.`;
   return tieUnits(
-    `Üstten bakış: ${plate}; ark sağa ilerliyor, sıcak kuyruğu solunda. ${COOLING.from} ile ${COOLING.to} °C arasındaki parçanın boyu ${say(q, 'trail')}. ` +
+    `Üstten bakış: ${plate}; ark sağa ilerliyor, sıcak kuyruğu solunda. ${COOLING.from} ile ${COOLING.to} °C arasındaki bölümün boyu ${say(q, 'trail')}. ` +
       `Kesit: dikişin genişliği ${say(q, 'bead')}, iki yanında ${say(q, 'haz')} genişliğinde ITAB. Soğuma süresi ${say(q, 't85')}; renk ölçeğinde işaret ${placeOf(q)}.`,
   );
 }

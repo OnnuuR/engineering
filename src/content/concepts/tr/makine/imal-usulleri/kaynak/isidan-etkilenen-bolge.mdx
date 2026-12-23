@@ -74,7 +74,7 @@ sim:
       unlocks: on-isitma
     - id: dar-ama-yavas
       goal: "En az 12 mm'lik levhada ITAB en çok 2,7 mm, soğuma süresi en az 4 s olsun."
-      short: "t ≥ 12, ITAB ≤ 2,7 mm; ≥ 4 s"
+      short: "t≥12, ITAB≤2,7 mm, süre≥4 s"
       # Çözüm yalnızca 12 ve 14 mm'lik levhadadır: 16 mm ve üstünde ITAB 2,7 mm'yi aşmadan 4 s'ye varılmaz.
       hint: "Levhayı 12 mm'ye kadar incelt: ısı aşağıya kaçamayınca soğuma yavaşlar. Sonra ısı girdisini kısıp ITAB'ı daralt; süre eksik kalırsa biraz ön ısıt."
       conditions:
@@ -110,6 +110,8 @@ assumptions:
   - "Ark, üst yüzde sabit hızla (5 mm/s) ilerleyen nokta ısı kaynağıdır; ısı girdisi yalnızca metale giren ısıyı sayar"
   - "Levhanın eni ve boyu sınırsızdır; üst ve alt yüzünden havaya ısı çıkmaz"
   - "Isıl özellikler sıcaklıkla değişmez: k = 41 W/(m·K) (kaynak kitaplarında λ), ρc = 4,5 MJ/(m³·K). Katılaşma ısısı hesaba girmez"
+  # HAKEM: kaynak standardının (EN 1011-2, D eki) ölçüme dayalı bağıntısı açılıp okunmadı; katsayısı (6700 − 5·T₀) hatırlanandır, doğrulanmalı.
+  - "Kalın levhada süre kuramsal bağıntıdandır. Kaynak standardının ölçüme dayalı bağıntısı yaklaşık 1,6 katını verir: 30 mm, 1 kJ/mm ve 20 °C'de 3,1 değil 5,3 s. Hangi ayarın süreyi ne yöne ittiği değişmez"
   - "Dikiş 1500 °C'yi, ITAB 727 °C'yi gören yerde biter; genişlikler üst yüzde ölçülür"
   - "Soğuma süresi dikişin ekseninde hesaplanır; ITAB'ın 1000 °C'yi geçen bölümünde fark %12'yi aşmaz"
   - "Çelik, sertleşebilen bir yapı çeliğidir ve kaynak tek pasodur"
@@ -132,9 +134,9 @@ derivation:
     text: >-
       Isı artık yalnızca yanlara gider. Fark süreyle değil, sürenin kareköküyle ters orantılıdır: soğuma yavaşlar. Aynı iki
       adım ince levhanın bağıntısını verir.
-  - title: Kuyruktaki parçanın boyu
+  - title: Kuyruktaki bölümün boyu
     latex: "\\ell = v\\,t_{8/5}"
-    text: "Eksendeki bir nokta 800 °C'den 500 °C'ye inerken ark bu kadar yol alır. Kuyrukta bu iki sıcaklığın arasında kalan parçanın boyu da budur."
+    text: "Eksendeki bir nokta 800 °C'den 500 °C'ye inerken ark bu kadar yol alır. Kuyrukta bu iki sıcaklığın arasında kalan bölümün boyu da budur."
 
 # HAKEM: çok pasoda menevişleme, kısa puntanın çabuk soğuması ve alüminyum ile östenitli paslanmaz çelikte ITAB'ın yumuşaması ya da korozyonu
 # bir kaynak metalurjisi kitabıyla doğrulanmalı.
@@ -155,7 +157,7 @@ applications:
     verdict: genuine
     preset: on-isitmali
     description: >-
-      Kaynakçı kalın bir çelik kirişi dikişten önce üfleçle ya da ısıtıcı örtüyle 100 °C dolayına ısıtır. Amaç metali daha
+      Kaynakçı kalın bir çelik kirişi dikişten önce üfleçle ya da ısıtıcı örtüyle 100 ile 150 °C arasına ısıtır. Amaç metali daha
       kolay eritmek değil, dikişin yanını yavaş soğutmaktır. Yavaş soğuma, çatlağa yol açan hidrojene de dışarı çıkacak
       zaman bırakır.
   # HAKEM: lazer kaynağında ITAB genişliğinin mertebesi ve kaynak sonrası ısıtma uygulaması bir kaynakla doğrulanmalı.
@@ -170,8 +172,9 @@ applications:
     title: Su verilmiş çelikte yumuşayan şerit
     verdict: partial
     description: >-
-      Vinç kolu gibi parçalarda çelik çoğu kez önceden su verilip menevişlenmiştir. Kaynak, ITAB'ın bir bölümünü yeniden
-      menevişler: orası sertleşmez, yumuşar. Böyle çelikte ısı girdisine bir üst sınır da konur.
+      Vinç kolu gibi parçalarda çelik çoğu kez önceden su verilip menevişlenmiştir. Kaynak, 727 °C'ye
+      varmayan bir şeridi de yeniden menevişler: orası sertleşmez, yumuşar. Böyle çelikte ITAB bu yüzden daha geniştir ve ısı
+      girdisine bir üst sınır da konur.
   # HAKEM: paslanmaz çelikte meneviş renklerinin oksit kalınlığından geldiği ve oluştuğu sıcaklıklar bir kaynakla doğrulanmalı.
   - id: renkli-serit
     title: Paslanmaz çelikteki renkli bant
@@ -233,8 +236,8 @@ version: 1
 ---
 Ark ilerlerken altındaki metali eritir; katılaşan metal **dikiştir**. Dikişin hemen dışı erimez, ama 727 °C'yi geçer: çeliğin iç yapısı katı hâldeyken **östenite** dönmeye başlar, soğurken yeniden dönüşür. Erimeden yapısı değişen bu şerit **ısıdan etkilenen bölgedir** (ITAB; ısı tesiri altındaki bölge de denir). Genişliği şu an <Canli id="haz" />.
 
-Östenitin neye döneceğini ne çabuk soğuduğu belirler. Ölçüsü, 800 °C'den 500 °C'ye inme süresidir: $t_{8/5}$. Süre uzunsa karbon yayılır, yumuşak ferrit ile perlit oluşur. Kısaysa karbon demirin içinde sıkışır: sert ve gevrek **martenzit** oluşur. Kaynak hızı sabitken, arkın kuyruğunda 800 ile 500 °C arasındaki parça kısaldıkça ardında kalan iz sertleşir.
+Östenitin neye döneceğini ne çabuk soğuduğu belirler. Ölçüsü, 800 °C'den 500 °C'ye inme süresidir: $t_{8/5}$. Süre uzunsa karbon yayılır, yumuşak ferrit ile perlit oluşur. Kısaysa karbon demirin içinde sıkışır: sert ve gevrek **martenzit** oluşur. Kaynak hızı sabitken, arkın kuyruğunda 800 ile 500 °C arasındaki bölüm kısaldıkça ardında kalan iz sertleşir.
 
 **Isı girdisi** (q/v), bir milimetre dikişe giren ısıdır: metale giren güç bölü kaynak hızı. Kaynakçı soğumayı iki ayarla yavaşlatır: ısı girdisini artırır ya da parçayı önceden ısıtır (**ön ısıtma**). İkisinin de bedeli aynıdır: ITAB genişler.
 
-Karbonu az olan çelik, çabuk soğusa da az sertleşir.
+Karbonu az çelik, çabuk soğusa da az sertleşir.
