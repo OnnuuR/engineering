@@ -11,6 +11,7 @@ export const LEGEND = [
   { swatch: 'austenite', text: 'Östenit (γ)' },
   { swatch: 'cementite', text: 'Sementit (Fe₃C)' },
   { swatch: 'pearlite', text: 'Perlit: ferrit ile sementitin katmanları' },
+  { swatch: 'first', text: 'İlk ferrit, ilk sementit: perlitten önce ayrılan; tahterevallideki pay perlitin içindekini de sayar' },
   { swatch: 'arm', text: 'Kolun rengi: payını verdiği fazın rengi' },
 ] as const;
 

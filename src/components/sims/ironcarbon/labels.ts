@@ -51,12 +51,14 @@ export const BOUNDARIES: ReadonlyArray<readonly [readonly [number, number], read
 ];
 
 export const POINT_R = 6;
+/** Telefonda mikroyapının altındaki iki pay arasında en az bu kadar boşluk kalır [px] */
+export const PART_GAP = 8;
 
 export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[] {
   const placed: Placed[] = [];
-  const make = (id: string, text: string, x: number, y: number, align: Placed['align'], tone: Tone, weight = 400): Placed => {
-    const width = measure(text, l.font, weight);
-    return { id, text, x, y, align, size: l.font, weight, tone, box: textBox(x, y, width, l.font, align, 'middle') };
+  const make = (id: string, text: string, x: number, y: number, align: Placed['align'], tone: Tone, weight = 400, size = l.font): Placed => {
+    const width = measure(text, size, weight);
+    return { id, text, x, y, align, size, weight, tone, box: textBox(x, y, width, size, align, 'middle') };
   };
   const put = (...args: Parameters<typeof make>) => void placed.push(make(...args));
   const { plot, beam, micro } = l;
@@ -103,8 +105,10 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     put('alaşım', text, Math.min(beam.right - half, Math.max(beam.left + half, at)), beam.y + 36, 'center', 'text');
   }
   const under = micro.y + micro.h + 13;
+  // Telefonda iki pay aynı satırdadır; 320 px'te geniş harf aralığıyla "ilk sementit" sığmazsa ikisi de bir piksel küçülür.
+  const tight = s.parts.reduce((sum, { text }) => sum + measure(text, l.font, 400), PART_GAP) > micro.w;
   s.parts.forEach(({ tone, text }, i) => {
-    if (l.compact) put(`yapı ${i}`, text, i === 0 ? micro.x : micro.x + micro.w, under, i === 0 ? 'left' : 'right', tone);
+    if (l.compact) put(`yapı ${i}`, text, i === 0 ? micro.x : micro.x + micro.w, under, i === 0 ? 'left' : 'right', tone, 400, tight ? l.font - 1 : l.font);
     else put(`yapı ${i}`, text, micro.x, under + i * 17, 'left', tone);
   });
   return placed;

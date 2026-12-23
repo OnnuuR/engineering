@@ -128,4 +128,11 @@
     height: 4px;
     background: linear-gradient(90deg, var(--c-dynamic) 50%, var(--c-static) 50%);
   }
+
+  /* Taneyi saran halka: ferrit ya da sementit */
+  .swatch--first {
+    background:
+      radial-gradient(circle closest-side, var(--surface) 50%, transparent 60%),
+      linear-gradient(90deg, var(--c-static) 50%, var(--text) 50%);
+  }
 </style>

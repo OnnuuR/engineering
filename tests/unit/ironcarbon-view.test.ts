@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOX_FULL, C_FULL, carbonX, computeLayout, coreRadius, grainCentres, hatch, hexagon, tempY, type Pixel } from '@/components/sims/ironcarbon/geometry';
-import { collisions, placeLabels } from '@/components/sims/ironcarbon/labels';
-import { drawScene } from '@/components/sims/ironcarbon/renderer';
+import { PART_GAP, collisions, placeLabels } from '@/components/sims/ironcarbon/labels';
+import { LEGEND, drawScene } from '@/components/sims/ironcarbon/renderer';
 import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText } from '@/components/sims/ironcarbon/text';
 import { withAlpha, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
@@ -51,6 +51,16 @@ describe('demir-karbon görünümü: yerleşim', () => {
     expect([...found].slice(0, 12)).toEqual([]);
   });
 
+  it.each([262, 330, 519])('telefonda mikroyapının altındaki iki pay aynı satırda ve ayrı durur: %i px', (width) => {
+    const l = layoutAt(width);
+    const close = [dejavuMeasure, narrowMeasure, wideSpacingMeasure].flatMap((measure, m) =>
+      scenes.filter(([s]) => {
+        const [first, second] = placeLabels(l, s, measure).filter(({ id }) => id.startsWith('yapı'));
+        return second && (second.y !== first!.y || second.box.left - first!.box.right < PART_GAP || first!.size < 11);
+      }).map(([, where]) => `${m} ${where}`));
+    expect(close.slice(0, 5)).toEqual([]);
+  });
+
   it.each(WIDTHS)('diyagram ve mikroyapı tuvalin içinde; mikroyapı kutusu altıgen döşemenin tam bir tekrarı: %i px', (width) => {
     const l = layoutAt(width);
     expect(l.plot.h).toBeGreaterThan(150);
@@ -96,6 +106,23 @@ describe('demir-karbon görünümü: çizim ve metin', () => {
       expect(tie[1]!.points[1]![0]).toBeCloseTo(carbonX(l, Math.min(q.right!, C_FULL)), 9);
       expect(tie[0]!.points[1]![0]).toBeCloseTo(carbonX(l, p.c), 9);
     }
+  });
+
+  it('sahnede aynı ad iki değer taşımaz: mikroyapıda perlitten önce ayrılan faz "ilk" diye yazılır', () => {
+    const l = layoutAt(330);
+    const twice = scenes.filter(([s]) => {
+      const named = placeLabels(l, s, dejavuMeasure).flatMap(({ text }) => {
+        const [, name, value] = /^(?:tek faz: )?(\D+) (%\d+,\d)$/u.exec(text.replace(/\s/g, ' ')) ?? [];
+        return name ? [[name, value] as const] : [];
+      });
+      return named.length < 2 || named.some(([name, value]) => named.some(([other, second]) => other === name && second !== value));
+    });
+    expect(twice.map(([, where]) => where).slice(0, 5)).toEqual([]);
+    // Tahterevallideki pay perlitin içindekini de sayar: 48,8 + 51,2 × 0,8895 = 94,3; 7,4 + 92,6 × 0,1105 = 17,6.
+    const said = (p: IroncarbonParams) => draw(p).texts.map(({ text }) => text);
+    expect(said(SHOWN)).toEqual(expect.arrayContaining(['ferrit %94,3', 'sementit %5,7', 'ilk ferrit %48,8', 'perlit %51,2']));
+    expect(said({ c: 1.2, t: 726 })).toEqual(expect.arrayContaining(['ferrit %82,4', 'sementit %17,6', 'ilk sementit %7,4', 'perlit %92,6']));
+    expect(LEGEND.find(({ swatch }) => swatch === 'first')!.text).toBe('İlk ferrit, ilk sementit: perlitten önce ayrılan; tahterevallideki pay perlitin içindekini de sayar');
   });
 
   it('tek fazlı bölgede kol ve kutu yok', () => {

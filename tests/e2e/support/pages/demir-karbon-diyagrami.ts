@@ -57,6 +57,13 @@ export const DEMIR_KARBON: ConceptFixture = {
     why: 'ötektoid sıcaklık: modelin sabitidir, büyüklük olarak yazılmaz; değerini fizik testi sınar',
   })),
   units: /\d\u202f°C(?!\p{L})/u,
-  legend: [/^Ferrit \(α\)$/, /^Östenit \(γ\)$/, /^Sementit \(Fe₃C\)$/, /^Perlit: ferrit ile sementitin katmanları$/, /^Kolun rengi: payını verdiği fazın rengi$/],
+  legend: [
+    /^Ferrit \(α\)$/,
+    /^Östenit \(γ\)$/,
+    /^Sementit \(Fe₃C\)$/,
+    /^Perlit: ferrit ile sementitin katmanları$/,
+    /^İlk ferrit, ilk sementit: perlitten önce ayrılan; tahterevallideki pay perlitin içindekini de sayar$/,
+    /^Kolun rengi: payını verdiği fazın rengi$/,
+  ],
   tableEnd: 'Perlitin payı',
 };

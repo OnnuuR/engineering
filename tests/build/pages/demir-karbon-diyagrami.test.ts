@@ -257,6 +257,8 @@ describe('Demir-Karbon Diyagramı', () => {
     const model = { c: 0.2, t: 726 };
     expect([pearliteAt(model), sharesAt(model).ferrit].map((x) => Number(x.toFixed(3)))).toEqual([Number((1 - ferrite).toFixed(3)), total]);
     expect(worked.faded.given).toEqual({ t: 726, c: 0.6 });
+    // İki ferrit payı iki ayrı simgedir.
+    expect(worked.steps.flatMap(({ latex }) => (latex ? [latex.split(' = ')[0]] : []))).toEqual(['W_{\\text{ilk ferrit}}', 'W_{\\text{toplam ferrit}}']);
     expect(Math.round(pearliteAt(model) * 4)).toBe(1);
     expect(squash(applications.find(({ id }) => id === 'yapi-celigi')!.description)).toContain('kabaca dörtte biri perlit');
     const carbon = concept.misconceptions.find(({ id }) => id === 'carbon-percent-is-cementite-percent')!.data;

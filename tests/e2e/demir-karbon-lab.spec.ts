@@ -52,7 +52,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       const shares: Record<string, string> = { ferrit: ferrite, östenit: austenite, sementit: cementite };
       // Bölge adı, uçlar ve paylar tuvalde de tablonun metniyle yazılır.
       const want = [region, ...(phases.length === 1 ? [`tek faz: ${phases[0]} ${shares[phases[0]!]}`] : [...phases.map((phase) => `${phase} ${shares[phase]}`), ...tie.split(' ve ').map((end) => `${end} C`)])];
-      if (pearlite !== '%0,0') want.push(`perlit ${pearlite}`, ...(before === 'yok' ? [] : [before]));
+      if (pearlite !== '%0,0') want.push(`perlit ${pearlite}`, ...(before === 'yok' ? [] : [`ilk ${before}`]));
       await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining(want));
       const size = await sizeOf(page);
       const { texts } = await recordedFrame(page);
@@ -117,7 +117,7 @@ test('kilitli kapıda nokta, kol, perlit ve değer yok; açılınca gösteri son
   await predictOn(page, DEMIR_KARBON);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(heat(page)).toHaveValue('700');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['ferrit %94,3', 'sementit %5,7', 'ferrit %48,8', 'perlit %51,2', 'alaşım %0,40 C']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['ferrit %94,3', 'sementit %5,7', 'ilk ferrit %48,8', 'perlit %51,2', 'alaşım %0,40 C']));
   expect(await micro()).toBeGreaterThan(0.8);
   expect(await beam()).toBeGreaterThan(0.95);
   const digest = () => digestPixels(page, 0, 0, width, height);

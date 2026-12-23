@@ -10,7 +10,7 @@ Demir-Karbon Diyagramı ve Kaldıraç Kuralı sayfasının simülasyonu (2026-12
 
 **Perlitin payı.** 727 °C'nin kendi uçlarıyla (0,022; 0,76; 6,70) hesaplanır ve altında değişmez. 728 °C'deki östenit payından farkı 1 °C'lik sınır eğiminden gelir (%0,40 karbonda %51,5 ve %51,2). Soğurken ferritten ayrılan üçüncül sementit perlitin payından düşülmez; %0,022'den az karbonda perlit yoktur.
 
-**İki kaldıraç.** 727 °C'nin altında tahterevalli fazları gösterir (ferrit ve sementit); perlit bir faz olmadığı için onda durmaz, payı mikroyapıda ve tabloda yazar. Perlitin payı kaldıraçla 727 °C'nin hemen üstünde okunur: östenitin payıdır.
+**İki kaldıraç.** 727 °C'nin altında tahterevalli fazları gösterir (ferrit ve sementit); perlit bir faz olmadığı için onda durmaz, payı mikroyapıda ve tabloda yazar. Perlitin payı kaldıraçla 727 °C'nin hemen üstünde okunur: östenitin payıdır. Tahterevallideki ferrit ve sementit payları perlitin içindekini de sayar (%0,40 karbonda ferrit: 0,943 = 0,488 + 0,512 × 0,889). Mikroyapının altında yalnızca perlitten önce ayrılan faz yazar; aynı ad iki değer taşımasın diye adı "ilk ferrit" ya da "ilk sementit"tir, farkı açıklama listesi söyler.
 
 **Çizim.**
 
@@ -18,6 +18,7 @@ Demir-Karbon Diyagramı ve Kaldıraç Kuralı sayfasının simülasyonu (2026-12
 - Her kol, payını verdiği fazın rengindedir (soldaki fazınki sağ kol). Kutuların yüksekliği payla orantılıdır (%100 = 36 piksel).
 - Mikroyapı eş altıgen tanelerdir. Çekirdeğin yarıçapı payın kareköküyle değişir ve kutu döşemenin tam bir tekrarıdır: görünen alan oranı modelin payıdır. Ağırlık payı alan payı sayılır (fazların yoğunlukları yakındır). Perlitteki sementit çizgilerinin kalınlığı aralığın %11,1'idir. Doğrultular sabittir, rastgelelik yoktur.
 - Ferritin bölgesi gerçek genişliğiyle çizilir (telefonda en çok 3 piksel). İçinde bulunulan bölgenin adı diyagramın üstünde yazar, içinde yazmaz.
+- Telefonda mikroyapının altındaki iki pay aynı satırdadır. 320 px'te geniş harf aralığıyla sığmazlarsa ikisi de bir piksel küçülür.
 - Kilitliyken nokta, kollar, mikroyapının payları ve değerler çizilmez.
 
 **Telefonda ana etki.** 390 px'te gösteri noktayı yaklaşık 70 piksel indirir; mikroyapı bütünüyle östenitten yarı ferrit, yarı çizgili perlite döner.

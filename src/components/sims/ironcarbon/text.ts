@@ -66,9 +66,10 @@ export function sceneState(p: IroncarbonParams, q: SimQuantities, locked: boolea
   const structure = structureAt(p);
   const below = p.t < EUTECTOID_T;
   // 727 °C'nin altında yapı iki parçadır: önce ayrılan faz ve perlit. Üstünde (ve perlitsiz ferritte) fazların kendisidir.
+  // Tahterevallideki pay perlitin içindekini de sayar: aynı ad iki değer taşımasın diye önce ayrılan faz "ilk" yazılır.
   const parts: Array<{ tone: Tone; text: string }> =
     below && structure.core > 0
-      ? [...(structure.core < 1 ? [{ tone: structure.shell, text: beforeText(p, q) }] : []), { tone: 'text', text: `perlit ${say(q, 'pearlite')}` }]
+      ? [...(structure.core < 1 ? [{ tone: structure.shell, text: `ilk ${beforeText(p, q)}` }] : []), { tone: 'text', text: `perlit ${say(q, 'pearlite')}` }]
       : phases.map(({ phase }) => ({ tone: phase, text: `${phase} ${say(q, SHARE_ID[phase])}` }));
   return {
     ...p,
