@@ -11,6 +11,7 @@ Rulman Ömrü: L₁₀ sayfasının simülasyonu (2026-12-23): 100 eş rulmanlı
 - L₁₀ = (C/P)³ milyon devir (bilyalı rulman); saat olarak 10⁶·L₁₀/(60·n).
 - Sağlam kalması beklenen pay 0,9^((t/L₁₀)^1,5): Weibull dağılımı. L₁₀ anında yorulmuş pay eğim ne olursa olsun %10'dur. Öbür bütün sayılar eğime bağlıdır: L₁₀'un 8 katında eğim 1,5 ile 91, 10/9 ile 65 rulman. Sayfa bu yüzden 91'i yalnızca panoda gösterir, çekirdek metinde genel bir gerçek gibi yazmaz; eğim varsayımlarda yazar ve hakem notu taşır.
 - Pano beklenen sayıyı en yakın tam sayıya yuvarlar; rastgele çekiliş yapmaz.
+- Kaydırıcı, ömrün ortasında yapılan bir değişiklik değildir: pano, baştan beri o yükte ve o hızda çalışmış 100 rulmanı gösterir. Yük gerçekten 20.000. saatte artsaydı o anda yeni rulman yorulmazdı. Bunu "Geçen süre" kontrolünün ipucu söyler.
 - Denetim değerleri: 2,5 kN ve 1440 d/dk'da 1728 milyon devir, 20.000 saat; 5 kN'da 216 milyon devir, 2500 saat; 2,5 kN ve 2880 d/dk'da yine 1728 milyon devir, 10.000 saat. 20.000 saat sonunda sırayla 10, 91 ve 26 rulman yorulmuştur. Saat olarak ömür bütün aralıkta 150 ile 93.750 arasındadır.
 
 **Çizim.**

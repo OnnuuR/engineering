@@ -60,7 +60,7 @@ export const bearinglifeSim: SimDefinition = {
   params: [
     { id: 'load', ...LOAD, unit: 'kN', hint: tieUnits(`Rulman hep aynı: dinamik yük sayısı C = ${RATING} kN.`) },
     { id: 'speed', ...SPEED, unit: 'd/dk' },
-    { id: 'elapsed', ...ELAPSED, unit: 'saat', hint: 'Hiçbir rulman değiştirilmez; hepsi aynı anda çalışmaya başladı.' },
+    { id: 'elapsed', ...ELAPSED, unit: 'saat', hint: 'Hiçbir rulman değiştirilmez; hepsi baştan beri bu yükte ve bu hızda çalıştı.' },
   ],
   quantities: {
     load: LOAD,

@@ -107,11 +107,11 @@ describe('bearinglife tanımı', () => {
     expect(Math.max(...LOADS)).toBeLessThanOrEqual(RATING / 2);
     const hours = LOADS.flatMap((load) => SPEEDS.map((speed) => solve(load, speed, 0).lifeHours));
     expect([Math.min(...hours), Math.max(...hours)].map(Math.round)).toEqual([150, 93_750]);
-    // Sabit tutulan dinamik yük sayısı kontrolün altında yazar.
+    // Sabit tutulan dinamik yük sayısı ve geçen sürenin hep aynı yükle ve hızla geçtiği kontrolün altında yazar.
     expect(bearinglifeSim.params.map(({ hint }) => hint?.replace(/\s/g, ' '))).toEqual([
       'Rulman hep aynı: dinamik yük sayısı C = 30 kN.',
       undefined,
-      'Hiçbir rulman değiştirilmez; hepsi aynı anda çalışmaya başladı.',
+      'Hiçbir rulman değiştirilmez; hepsi baştan beri bu yükte ve bu hızda çalıştı.',
     ]);
     expect(() => bearinglifeSim.range('rating', {})).toThrow('sayısal bir parametre değil');
   });
