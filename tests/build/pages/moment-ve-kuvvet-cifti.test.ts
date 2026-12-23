@@ -279,6 +279,28 @@ describe('Moment ve kuvvet çifti', () => {
     expect(unknown).toEqual([]);
   });
 
+  it('türetimin, ipuçlarının ve tekrar kartlarının yön sözcükleri modelden çıkar', () => {
+    const { derivation, worked } = concept.data;
+    const text = (index: number) => squash(derivation[index]!.text);
+    const signWord = (value: number) => (value > 0 ? 'artı' : 'eksi');
+    const turnWord = (value: number) => (value > 0 ? 'saat yönünün tersine' : 'saat yönünde');
+    expect(derivation.map((step) => step.title)).toEqual(['Sağdaki kuvvet', 'Soldaki kuvvet', 'Toplam', 'Tek kuvvetin bıraktığı']);
+    // d/2 − x ve d/2 + x, elle: cıvata sağdaki çizginin 0,1 m sağında.
+    expect([solve({ x: 0.3, d: 0.4 }).mRight, solve({ x: 0.3, d: 0.4 }).mLeft]).toEqual([50 * (0.2 - 0.3), 50 * (0.2 + 0.3)].map((value) => Math.round(value * 1e6) / 1e6));
+    expect(derivation[0]!.latex).toContain('F\\left(\\tfrac{d}{2} - x\\right)');
+    expect(derivation[1]!.latex).toContain('F\\left(\\tfrac{d}{2} + x\\right)');
+    expect(text(0)).toContain(`Cıvata çizginin sağına geçince parantez, onunla da moment ${signWord(solve({ x: 0.3, d: 0.4 }).mRight!)} olur.`);
+    expect(text(1)).toBe(`Bu kuvvet aşağı bakar. Cıvata onun sağındayken levhayı ${turnWord(solve({ x: 0, d: 0.4 }).mLeft!)} döndürür.`);
+    expect(forcesOn({ x: 0, d: 0.4, pair: true }).left!.fy).toBeLessThan(0);
+    const { x, d } = worked.faded.given as { x: number; d: number };
+    expect(squash(worked.faded.fields[1]!.hint)).toContain(`Soldaki çizgi cıvatanın ${-d / 2 > x ? 'sağında' : 'solunda'} kalır`);
+    const backs = Object.fromEntries(concept.cards.flashcards.map((entry) => [entry.id, squash(entry.back)]));
+    expect(backs.f1).toBe('Moment aldığın noktanın, kuvvetin etki çizgisine dik uzaklığı. Kuvvetin uygulandığı yere uzaklık değildir.');
+    expect(backs.f2).toBe('Etki çizgisinin üstündeki bütün noktalara göre: orada kol sıfırdır.');
+    expect(backs.f3).toBe("Bileşkesi sıfırdır. Momenti F·d'dir (d, iki etki çizgisinin arası) ve her noktaya göre aynıdır.");
+    expect(backs.f4).toBe('Momenti F·x olan bir kuvvet çifti.');
+  });
+
   it('"Tek elle çevrilen direksiyon" kartı tek kuvveti gösterir: o durumda cıvata bir kuvvet de karşılar', () => {
     const card = concept.data.applications.find((entry) => entry.id === 'direksiyon')!;
     const preset = config.presets.find((entry) => entry.id === card.preset)!;

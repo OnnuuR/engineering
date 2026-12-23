@@ -68,14 +68,21 @@ describe('moment ve kuvvet çifti: model', () => {
       // Dikmenin ayağı: çizgi boyunca somuna en yakın nokta.
       const t = -(force.x * force.fx + force.y * force.fy) / 200 ** 2;
       expect(armOf(force, nut)).toBeCloseTo(Math.hypot(force.x + t * force.fx, force.y + t * force.fy), 9);
+      // Eğik kuvvet de kendi çizgisi boyunca kayınca aynı momenti verir.
+      for (const s of [-0.01, 0.004]) expect(momentAbout({ ...force, x: force.x + s * force.fx, y: force.y + s * force.fy }, nut)).toBeCloseTo(momentAbout(force, nut), 9);
     }
     expect(solvePlate({ x: 0.6, d: 0.4, pair: true })).toMatchObject({ right: { arm: expect.closeTo(0.4, 9) }, left: { arm: expect.closeTo(0.8, 9) } });
   });
 });
 
 describe('moment ve kuvvet çifti: tanım', () => {
-  it('cıvata her kolda sağdaki etki çizgisinin tam üstüne gelebilir', () => {
-    for (const d of ARMS) expect(PLACES.some((x) => solve({ x, d, pair: false }).m === 0), String(d)).toBe(true);
+  it('kaydırıcıların ızgarası 25 yer ve 5 koldur; cıvata her kolda sağdaki etki çizgisinin tam üstüne gelebilir', () => {
+    const gridOf = (id: string) => {
+      const { min, max, step } = coupleSim.range(id, {});
+      return steps(min, Math.round((max - min) / step) + 1, step);
+    };
+    expect([gridOf('x'), gridOf('d')]).toEqual([PLACES, ARMS]);
+    for (const d of gridOf('d')) expect(gridOf('x').some((x) => solve({ x, d, pair: false }).m === 0), String(d)).toBe(true);
   });
 
   it('etkileşim değeri aralığa ve adıma oturur, bozuk değer önceki değerde kalır; hesap yolu kırpmaz ve bozuk değerde hata verir', () => {
