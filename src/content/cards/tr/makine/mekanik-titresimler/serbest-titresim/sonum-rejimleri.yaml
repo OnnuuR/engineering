@@ -49,8 +49,7 @@ quiz:
   - id: q3
     type: choice
     prompt: >-
-      Bir tartının ibresi ζ = 2,5 ile ağır ağır yerleşiyor. Öbür yana hiç geçmeden en çabuk yerleşsin diye sönümü ne
-      yaparsın?
+      Bir tartının ibresi ζ = 2,5'e ayarlı. Öbür yana hiç geçmeden en çabuk yerleşsin diye sönümü ne yaparsın?
     options:
       - { id: a, label: "Artırırım, ζ 5 olana dek" }
       - { id: b, label: "Azaltırım, ζ 0,1 olana dek" }

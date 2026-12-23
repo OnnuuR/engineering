@@ -282,7 +282,7 @@ describe('Sönüm Rejimleri', () => {
     expect(q2.labels).toEqual(["4 s'de, 20°", `4 s'de, ${first - (from - first)}°`, "5 s'de, 20°"]);
     expect(q2.why).toBe("Oran her turda aynıdır: 80'den 40'a inen tepe sonra 20'ye iner. Süre değişmez: küçük salınım yavaştır, ama yolu kısadır.");
     // q3: seçeneklerdeki üç ζ'dan öbür yana geçmeyen en çabuğu.
-    expect(q3.ask).toBe('Bir tartının ibresi ζ = 2,5 ile ağır ağır yerleşiyor. Öbür yana hiç geçmeden en çabuk yerleşsin diye sönümü ne yaparsın?');
+    expect(q3.ask).toBe("Bir tartının ibresi ζ = 2,5'e ayarlı. Öbür yana hiç geçmeden en çabuk yerleşsin diye sönümü ne yaparsın?");
     const offered = q3.labels.map((label) => Number(/ζ ([\d,]+) olana dek/u.exec(label)![1]!.replace(',', '.')));
     expect(offered).toEqual([5, 0.1, 1]);
     expect(q3.labels.map((label) => label.split(',')[0])).toEqual(offered.map((zeta) => (zeta > 2.5 ? 'Artırırım' : 'Azaltırım')));
