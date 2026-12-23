@@ -133,7 +133,9 @@ derivation:
     latex: "R_k\\,\\theta_k = R_s\\,\\theta_s"
     text: "Kalınlığın ortasındaki çizginin boyu değişmez: yarıçap hangi oranda büyürse bükme açısı o oranda küçülür."
 
-# HAKEM: geniş sacın katkısı, ortadaki çizginin içe kayması ve "serbest bükme" adı bir şekil verme kitabıyla doğrulanmalı.
+# HAKEM: geniş sacın katkısı, ortadaki çizginin içe kayması, "serbest bükme" ve "kalıp ağzı" (V açıklığı) adları bir şekil verme
+# kitabıyla doğrulanmalı. Serbest bükmede açıyı zımbanın inişinin, yarıçapı en çok kalıp ağzının genişliğinin belirlediği de oradan
+# denetlenmeli: kaba üç nokta hesabı 90°'de yarıçapı ağzın yaklaşık 0,08 katı verir.
 breaks:
   - condition: Metal pekleşiyorsa
     why: >-
@@ -149,8 +151,8 @@ breaks:
       kayar; bağıntı yaklaşıklığını yitirir.
   - condition: Sac kalıba oturmuyorsa
     why: >-
-      Serbest bükmede sac kalıba yalnızca üç yerden değer. Yarıçapını kalıbın köşesi değil, zımbanın ne kadar indiği
-      belirler.
+      Serbest bükmede sac yalnızca zımbanın ucuna ve kalıp ağzının iki kenarına değer. Bükme açısını zımbanın ne kadar
+      indiği, yarıçapını en çok kalıp ağzının genişliği belirler: ağız genişledikçe aynı açıda yarıçap büyür.
 
 # HAKEM: alüminyum kaput kalıbının düzeltilmesi, sıcak basılan çeliğin az geri yaylanması ve nikel-titanyumun faz dönüşümüyle
 # geri dönmesi bir imalat ya da malzeme kaynağıyla doğrulanmalı.
