@@ -64,7 +64,7 @@ export const moodySim: SimDefinition = {
         { value: 'su', label: 'Su' },
         { value: 'yag', label: 'Yağ' },
       ],
-      hint: tieUnits('Yağın kinematik viskozitesi (ν) suyunkinin 100 katıdır.'),
+      hint: tieUnits('Yağda ν, sudakinin 100 katıdır.'),
     },
     { id: 'v', kind: 'number', label: 'Akış hızı', symbol: 'V', unit: 'm/s', digits: 1 },
     { id: 'eps', kind: 'number', label: 'Duvarın pürüzü', symbol: 'ε', unit: 'mm', digits: 3 },
