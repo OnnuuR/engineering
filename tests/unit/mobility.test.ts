@@ -3,6 +3,7 @@ import { LENGTHS, LOCK_ANGLE, actualMobility, countOf, penMargin, poseAt, restPh
 import { fourbarSim } from '@/lib/sim/fourbar.sim';
 import { mobilitySim } from '@/lib/sim/mobility.sim';
 import type { SimParams } from '@/lib/sim/types';
+import { mobilityByRank, type Pin } from './support/planar-mobility';
 
 type P = readonly [number, number];
 const chain = (ring: number, brace = false, parallel = false): Chain => ({ ring, brace, parallel });
@@ -15,45 +16,11 @@ const far = (p: P, q: P) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 /** Bir çevrim; iki motorluda birkaç çevrim */
 const phases = (c: Chain, step = 2) => Array.from({ length: (actualMobility(c) === 2 ? 10 : 1) * (360 / step) }, (_, i) => i * step * DEGREE);
 
-/** Mafsallar: yeri ve bağladığı iki uzuv (0 gövde; halkanın çubukları 1'den, ara çubuk en sonda) */
-function jointsOf({ ring, brace }: Pose): Array<{ at: P; a: number; b: number }> {
+/** Zincirin pimleri: yeri ve bağladığı iki uzuv (0 gövde; halkanın çubukları 1'den, ara çubuk en sonda) */
+function pinsOf({ ring, brace }: Pose): Pin[] {
   const last = ring.length - 1;
-  const own = ring.map((at, i) => ({ at, a: i, b: i === last ? 0 : i + 1 }));
-  return brace ? [...own, { at: brace[0], a: 1, b: last + 1 }, { at: brace[1], a: last, b: last + 1 }] : own;
-}
-
-/**
- * Sayımdan bağımsız yol: her hareketli uzvun üç bilinmeyeni (vx, vy, ω) vardır, her mafsalda iki uzvun hızı eşittir.
- * Serbestlik, bilinmeyen sayısından bu denklemlerin rankı çıkarılınca kalandır.
- */
-function mobilityByRank(pose: Pose): { joints: number; mobility: number } {
-  const joints = jointsOf(pose);
-  const links = pose.ring.length - 1 + (pose.brace ? 1 : 0);
-  const rows = joints.flatMap(({ at: [x, y], a, b }) => {
-    const [vx, vy] = [new Array<number>(3 * links).fill(0), new Array<number>(3 * links).fill(0)];
-    for (const [link, sign] of [[a, 1], [b, -1]] as const) {
-      if (link === 0) continue;
-      const k = 3 * (link - 1);
-      vx[k] = sign;
-      vx[k + 2] = -sign * y;
-      vy[k + 1] = sign;
-      vy[k + 2] = sign * x;
-    }
-    return [vx, vy];
-  });
-  let rank = 0;
-  for (let column = 0; column < 3 * links; column++) {
-    let best = rank;
-    for (let r = rank; r < rows.length; r++) if (Math.abs(rows[r]![column]!) > Math.abs(rows[best]?.[column] ?? 0)) best = r;
-    if (rank >= rows.length || Math.abs(rows[best]![column]!) < 1e-7) continue;
-    [rows[rank], rows[best]] = [rows[best]!, rows[rank]!];
-    for (let r = rank + 1; r < rows.length; r++) {
-      const factor = rows[r]![column]! / rows[rank]![column]!;
-      for (let c = column; c < 3 * links; c++) rows[r]![c]! -= factor * rows[rank]![c]!;
-    }
-    rank++;
-  }
-  return { joints: joints.length, mobility: 3 * links - rank };
+  const own = ring.map((at, i): Pin => ({ at, links: [i, i === last ? 0 : i + 1] }));
+  return brace ? [...own, { at: brace[0], links: [1, last + 1] }, { at: brace[1], links: [last, last + 1] }] : own;
 }
 
 describe('Grübler sayımı', () => {
@@ -81,8 +48,8 @@ describe('Grübler sayımı', () => {
       for (const phase of phases(c, 5)) {
         // Paralelkenar 0° ve 180°'de düz dizilir: o ölü konumda bir an fazladan hareket belirir.
         if (c.parallel && Math.abs(Math.sin(phase)) < 1e-9) continue;
-        const { joints, mobility } = mobilityByRank(poseAt(c, phase));
-        if (joints !== countOf(c).joints) wrong.push(`${name(c)}: ${joints} mafsal`);
+        const { links, joints, mobility } = mobilityByRank(pinsOf(poseAt(c, phase)));
+        if (links !== countOf(c).links || joints !== countOf(c).joints) wrong.push(`${name(c)}: ${links} uzuv, ${joints} mafsal`);
         if (mobility !== actualMobility(c)) wrong.push(`${name(c)} ${Math.round(phase / DEGREE)}°: ${mobility}`);
       }
     }
@@ -90,7 +57,7 @@ describe('Grübler sayımı', () => {
     expect(ALL.map((c) => [name(c), countOf(c).mobility, actualMobility(c)])).toEqual([
       ['3', 0, 0], ['3+ara', -1, 0], ['4', 1, 1], ['4+ara', 0, 0], ['5', 2, 2], ['5+ara', 1, 1], ['4 paralel', 1, 1], ['4+ara paralel', 0, 1],
     ]);
-    expect(mobilityByRank(poseAt(chain(4, true, true), 0)).mobility).toBeGreaterThan(1);
+    expect(mobilityByRank(pinsOf(poseAt(chain(4, true, true), 0))).mobility).toBeGreaterThan(1);
   });
 });
 
