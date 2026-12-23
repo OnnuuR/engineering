@@ -79,7 +79,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       await setWheel(page, state, new RegExp(`^${rows[3]!.replace(' ', '\\s')}$`));
       expect(await cells(page), where).toEqual(rows);
       await canvas(page).scrollIntoViewIfNeeded();
-      const expected = ['yandan', 'üstten', 'mafsal', '24,5 N', 'ağırlık', '24,5 N', '1 saniyede', rows[2], 'bir tur', rows[3], 'H', 'M'];
+      const expected = ['yandan', 'üstten', 'mafsal', '24,5 N', 'yukarı', 'ağırlık', '24,5 N', 'aşağı', '1 saniyede', rows[2], 'bir tur', rows[3], 'H', 'M'];
       await expect.poll(() => drawn(page), { message: where }).toEqual(expected);
       const { texts, width } = await recordedFrame(page);
       const found: string[] = [];

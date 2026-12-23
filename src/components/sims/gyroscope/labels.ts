@@ -6,7 +6,8 @@ import type { SceneTexts } from './text';
 
 /**
  * Tuvalin yazıları. Hepsi durur: mil ve H oku dolanırken yazılar yerinden kıpırdamaz. Yandan bakışta tekerin
- * uzanamadığı iki sütunda, üstten bakışta ok ucunun çemberinin dışındadırlar.
+ * uzanamadığı iki sütunda, üstten bakışta ok ucunun çemberinin dışındadırlar. Teker öbür yana geçince kuvvetin yazısı
+ * okundan uzakta kalır; bu yüzden kuvvetin yönünü de yazar.
  */
 export type Tone = 'momentum' | 'push' | 'support' | 'text' | 'muted';
 
@@ -29,11 +30,9 @@ export function sceneLabels(l: Layout, params: GyroscopeParams, texts: SceneText
   const label = (id: string, text: string, [x, y]: Point, align: Label['align'], tone: Tone, weight: Label['weight'] = 700, size = font): Label => ({
     id, text, x, y, size, weight, align, tone,
   });
-  /** Alt alta iki satır; `y` ilk satırın ortası */
-  const pair = (id: string, [first, second]: readonly [string, string], x: number, y: number, align: Label['align'], tone: Tone) => [
-    label(`${id}0`, first, [x, y], align, tone),
-    label(`${id}1`, second, [x, y + line], align, tone),
-  ];
+  /** Alt alta satırlar; `y` ilk satırın ortası */
+  const stack = (id: string, lines: readonly string[], x: number, y: number, align: Label['align'], tone: Tone) =>
+    lines.map((item, i) => label(`${id}${i}`, item, [x, y + i * line], align, tone));
   const top = (box: Layout['side']['box']) => box.y + PAD + font / 2;
   const titles = [
     label('side', texts.side, [side.box.x + PAD, top(side.box)], 'left', 'muted', 500),
@@ -47,10 +46,10 @@ export function sceneLabels(l: Layout, params: GyroscopeParams, texts: SceneText
   const { letters } = dialScene(l, params, REST);
   return [
     ...titles,
-    ...pair('support', texts.support, side.x - reach, below, 'right', 'support'),
-    ...pair('weight', texts.weight, side.x + reach, below, 'left', 'push'),
-    ...pair('sweep', texts.sweep, right, top(dial.box), 'right', 'momentum'),
-    ...pair('turn', texts.turn, dial.box.x + PAD, dial.box.y + dial.box.h - PAD - font / 2 - line, 'left', 'text'),
+    ...stack('support', texts.support, side.x - reach, below, 'right', 'support'),
+    ...stack('weight', texts.weight, side.x + reach, below, 'left', 'push'),
+    ...stack('sweep', texts.sweep, right, top(dial.box), 'right', 'momentum'),
+    ...stack('turn', texts.turn, dial.box.x + PAD, dial.box.y + dial.box.h - PAD - font / 2 - line, 'left', 'text'),
     label('h', 'H', letters.h, 'center', 'momentum', 700, font + 2),
     label('m', 'M', letters.m, 'center', 'push', 700, font + 2),
   ];

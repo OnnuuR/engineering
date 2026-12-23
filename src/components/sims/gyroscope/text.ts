@@ -12,7 +12,10 @@ const HIDDEN = '—';
 export const LEGEND = [
   { swatch: 'spin', text: `Teker: 2,5\u202fkg, yarıçapı 0,28\u202fm; ok dönme yönünü gösterir, dönmesi ${SPIN_SLOWDOWN} kat yavaş çizilir` },
   { swatch: 'momentum', text: 'Açısal momentum H: boyu dönme hızıyla orantılı' },
-  { swatch: 'push', text: "Ağırlık; üstten bakışta, momenti M'nin ok ucunu 1\u00a0saniyede ittiği yol" },
+  {
+    swatch: 'push',
+    text: "Ağırlık; üstten bakışta momenti M: yönü mille birlikte döner. Boyalı dilim, mil sağdayken başlayan 1\u00a0saniyedir; yayı, M'nin ok ucunu ittiği yoldur",
+  },
   { swatch: 'support', text: 'Mafsalın tepkisi' },
   { swatch: 'tick', text: 'Çentikler: ok ucunun her saniye vardığı yer' },
 ] as const;
@@ -22,8 +25,8 @@ export type SwatchId = (typeof LEGEND)[number]['swatch'];
 export interface SceneTexts {
   side: string;
   dial: string;
-  support: readonly [string, string];
-  weight: readonly [string, string];
+  support: readonly [string, string, string];
+  weight: readonly [string, string, string];
   sweep: readonly [string, string];
   turn: readonly [string, string];
 }
@@ -31,8 +34,8 @@ export interface SceneTexts {
 export const sceneTexts = (q: SimQuantities): SceneTexts => ({
   side: 'yandan',
   dial: 'üstten',
-  support: ['mafsal', text(q, 'weight')],
-  weight: ['ağırlık', text(q, 'weight')],
+  support: ['mafsal', text(q, 'weight'), 'yukarı'],
+  weight: ['ağırlık', text(q, 'weight'), 'aşağı'],
   sweep: ['1 saniyede', text(q, 'sweep')],
   turn: ['bir tur', text(q, 'turn')],
 });

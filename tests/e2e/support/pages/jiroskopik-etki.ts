@@ -51,7 +51,7 @@ export const JIROSKOP: ConceptFixture = {
   legend: [
     /^Teker: 2,5\skg, yarıçapı 0,28\sm; ok dönme yönünü gösterir, dönmesi 10 kat yavaş çizilir$/,
     /^Açısal momentum H: boyu dönme hızıyla orantılı$/,
-    /^Ağırlık; üstten bakışta, momenti M'nin ok ucunu 1\ssaniyede ittiği yol$/,
+    /^Ağırlık; üstten bakışta momenti M: yönü mille birlikte döner\. Boyalı dilim, mil sağdayken başlayan 1\ssaniyedir; yayı, M'nin ok ucunu ittiği yoldur$/,
     /^Mafsalın tepkisi$/,
     /^Çentikler: ok ucunun her saniye vardığı yer$/,
   ],

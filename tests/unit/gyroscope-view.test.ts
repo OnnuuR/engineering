@@ -60,6 +60,8 @@ const wheelBar = (l: Layout, { shapes }: Recording) =>
   shapes.find((shape) => shape.kind === 'stroke' && shape.color.startsWith('rgb(163 176 203') && shape.lineWidth >= 5 && inDial(l)(shape))!.points as [P, P];
 const middleOf = ([a, b]: readonly [P, P]): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
+const MEASURES = [['dejavu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const;
+
 describe('jiroskop sahnesi', () => {
   it('teker iki kat hızlanınca çizilen H oku iki kat uzar, ucunun itildiği yay aynı boyda kalır, dilim yarıya iner', () => {
     for (const l of LAYOUTS) {
@@ -125,6 +127,11 @@ describe('jiroskop sahnesi', () => {
         const where = `${l.width} ${spin}`;
         expect(weight.at(-1)![1] - weight[0]![1], where).toBeGreaterThan(20);
         expect(support.at(-1)![1] - support[0]![1], where).toBeCloseTo(weight[0]![1] - weight.at(-1)![1], 6);
+        // Teker öbür yandayken yazı okundan uzaktadır: yönü söyleyen söz, aynı renkteki çizilen okun yönüdür.
+        for (const [color, drawn] of [[ORANGE, weight], [GREEN, support]] as const) {
+          const said = recording.texts.filter((text) => text.color === color).map(({ text }) => text);
+          expect(said.filter((text) => text === 'yukarı' || text === 'aşağı'), where).toEqual([drawn.at(-1)![1] < drawn[0]![1] ? 'yukarı' : 'aşağı']);
+        }
         // Tepki mafsaldan, ağırlık tekerin ortasından başlar; ikisi de düşeydir, mil yataydır.
         expect([support[0]![0], support.at(-1)![0], support[0]![1], weight[0]![1]], where).toEqual([l.side.x, l.side.x, l.side.y, l.side.y]);
         expect(weight[0]![0], where).toBe(weight.at(-1)![0]);
@@ -187,10 +194,11 @@ describe('jiroskop sahnesi', () => {
       const hand = only(arrows(l, draw(l, { spin }, phase), BLUE, 'dial'));
       const start = spin === 'out' ? 0 : Math.PI;
       expect(turnBetween(start, polar(l, hand.at(-1)!).angle)).toBeCloseTo(sense * 1.25128, 4);
-      // Dilim, çentikler ve yazılar yerinde durur.
+      // Dilim, yayı, çentikler ve yazılar yerinde durur; dolanan yalnızca mil, H oku ve ucundaki moment okudur (sonraki test).
       const [still, moving] = [draw(l, { spin }), draw(l, { spin }, phase)];
       expect(moving.texts).toEqual(still.texts);
-      expect(only(arrows(l, moving, ORANGE, 'dial'))).toEqual(only(arrows(l, still, ORANGE, 'dial')));
+      expect(arrows(l, moving, ORANGE, 'dial')).toHaveLength(2);
+      expect(arrows(l, moving, ORANGE, 'dial')[0]).toEqual(only(arrows(l, still, ORANGE, 'dial')));
     }
     // Teker kadranda yukarıdayken (uzakta) direğin arkasında, aşağıdayken (yakında) önündedir; yandan yeri kadrandaki yerinden çıkar.
     const fillsAndRims = (turn: number) => {
@@ -213,6 +221,56 @@ describe('jiroskop sahnesi', () => {
       return tips.map(({ points }) => Math.atan2(hub[1] - points[1]![1], (points[1]![0] - hub[0]) / Math.sin(view))).filter((angle) => angle > 0.5 && angle < 1);
     };
     expect(turnBetween(spoke(0)[0]!, spoke(0.05)[0]!)).toBeCloseTo(0.05, 6);
+  });
+
+  it('mil dolanırken moment oku H okunun ucundadır: yönü çizilen tekerin yerinden r × W, H okuna dik ve ucun gittiği yöndedir; durağan karede yalnızca dilimin yayı vardır', () => {
+    const directionOf = (from: P, to: P) => Math.atan2(from[1] - to[1], to[0] - from[0]);
+    for (const l of LAYOUTS) {
+      expect(arrows(l, draw(l, {}), ORANGE, 'dial')).toHaveLength(1);
+      for (const [spin, sense] of [['out', 1], ['in', -1]] as const) {
+        for (const [turn, d] of [[0.4, 0.15], [1.9, 0.05], [Math.PI, 0.15], [4.1, 0.2], [5.8, 0.1]] as const) {
+          const where = `${l.width}x${l.height} ${spin} ${turn}`;
+          const handAt = (at: number) => only(arrows(l, draw(l, { spin, d }, { turn: at, spin: 0 }), BLUE, 'dial'));
+          const recording = draw(l, { spin, d }, { turn, spin: 0 });
+          const [pivot, tip] = [handAt(turn)[0]!, handAt(turn).at(-1)!];
+          const moment = only(arrows(l, recording, ORANGE, 'dial').filter((points) => Math.hypot(points[0]![0] - tip[0], points[0]![1] - tip[1]) < 1e-6));
+          const push = directionOf(moment[0]!, moment.at(-1)!);
+          // Elle: r mafsaldan tekere, W = −z; r × W = W·(−r_y, r_x): tekerin yönünden 90° saat yönünün tersine.
+          const wheel = middleOf(wheelBar(l, recording));
+          const r = [wheel[0] - l.dial.x, l.dial.y - wheel[1]] as const;
+          expect(turnBetween(Math.atan2(r[0], -r[1]), push), where).toBeCloseTo(0, 6);
+          expect(turnBetween(directionOf(pivot, tip), push), `${where}: H okuna dik`).toBeCloseTo((sense * Math.PI) / 2, 6);
+          // Bir an sonra okun ucu gerçekten o yana gitmiştir.
+          const { turn: later } = advance({ turn, spin: 0 }, parseGyroscopeParams({ spin, d }), 0.02);
+          expect(Math.abs(turnBetween(directionOf(tip, handAt(later).at(-1)!), push)), `${where}: ucun gittiği yön`).toBeLessThan(0.02);
+          expect(lengthOf(moment), where).toBeGreaterThanOrEqual(18 - 1e-9);
+        }
+      }
+    }
+  });
+
+  it('dolanan moment oku hiçbir açıda bir yazıya binmez: mafsala en uzak noktası, yazıların mafsala en yakın noktasından yakındır', () => {
+    const failures: string[] = [];
+    for (const l of LAYOUTS) {
+      for (const omega of [20, 30, 60]) {
+        for (let step = 5; step <= 20; step++) {
+          for (const spin of ['out', 'in'] as const) {
+            const { params, q } = stateOf({ omega, d: step / 100, spin });
+            // Kadrandaki turuncu şekiller: dilimin yayı ve ucu, sonra dolanan okun gövdesi ve ucu.
+            const moment = draw(l, params, { turn: 2, spin: 0 }).shapes.filter((shape) => shape.color === ORANGE && inDial(l)(shape)).slice(2);
+            const farthest = Math.max(...moment.flatMap((shape) => shape.points.map((point) => polar(l, point).radius + (shape.kind === 'stroke' ? shape.lineWidth / 2 : 0))));
+            for (const [name, measure] of MEASURES) {
+              for (const item of sceneLabels(l, params, sceneTexts(q), false)) {
+                const box = labelBox(item, measure);
+                const nearest = Math.hypot(Math.max(box.left - l.dial.x, l.dial.x - box.right, 0), Math.max(box.top - l.dial.y, l.dial.y - box.bottom, 0));
+                if (moment.length !== 2 || nearest < farthest) failures.push(`${name} ${l.width}x${l.height} ω${omega} d${step} ${spin}: ${item.id}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(failures.slice(0, 12)).toEqual([]);
   });
 
   it('çentikler ok ucunun çemberinde birer saniye arayladır: başlangıç ve dilimin sonuyla birlikte bir turun saniyesi kadar işaret olur', () => {
@@ -240,8 +298,10 @@ describe('jiroskop sahnesi', () => {
         ['üstten', THEME.muted],
         ['mafsal', GREEN],
         ['24,5 N', GREEN],
+        ['yukarı', GREEN],
         ['ağırlık', ORANGE],
         ['24,5 N', ORANGE],
+        ['aşağı', ORANGE],
         ['1 saniyede', BLUE],
         ['35,8°', BLUE],
         ['bir tur', WHITE],
@@ -262,7 +322,6 @@ describe('jiroskop sahnesi', () => {
     }
   });
 
-  const MEASURES = [['dejavu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const;
   /** Çizginin üstündeki noktalar [px], en çok 4 px arayla */
   const along = ({ points }: DrawnShape): P[] =>
     points.flatMap((to, i) => {
@@ -390,5 +449,9 @@ describe('jiroskop metinleri', () => {
     expect(label({ omega: 20, d: 0.2, spin: 'in' })).toContain('oku tekerin tersine bakıyor. Ağırlığın momenti ucunu yana itiyor; ok bir saniyede 71,7° dönüyor, mil saat yönünde dolanıyor.');
     expect(squash(LEGEND.map(({ text }) => text).join(' '))).toContain('Teker: 2,5 kg, yarıçapı 0,28 m');
     expect(LEGEND.map(({ swatch }) => swatch)).toEqual(['spin', 'momentum', 'push', 'support', 'tick']);
+    // Dilim durur, moment dolanır: açıklama hangi saniyenin çizildiğini söyler (dilim durağan karede, teker sağdayken okun ucunda başlar).
+    expect(LEGEND.find(({ swatch }) => swatch === 'push')!.text.replace(/\s/g, ' ')).toBe(
+      "Ağırlık; üstten bakışta momenti M: yönü mille birlikte döner. Boyalı dilim, mil sağdayken başlayan 1 saniyedir; yayı, M'nin ok ucunu ittiği yoldur",
+    );
   });
 });

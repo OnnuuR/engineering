@@ -1,4 +1,4 @@
-import { angularMomentum, axleAt, scale, WHEEL_INERTIA, WHEEL_RADIUS, type Vec3 } from '@/lib/physics/gyroscope';
+import { angularMomentum, axleAt, scale, weightMoment, WHEEL_INERTIA, WHEEL_RADIUS, type Vec3 } from '@/lib/physics/gyroscope';
 import { GYROSCOPE_D_RANGE, GYROSCOPE_OMEGA_RANGE, signedRate, type GyroscopeParams } from '@/lib/sim/gyroscope.sim';
 import { COMPACT_STAGE_BELOW } from '../stage';
 import type { Phase } from './loop';
@@ -149,6 +149,9 @@ export function sideScene(l: Layout, params: GyroscopeParams, phase: Phase): Sid
   };
 }
 
+/** Dolanan moment okunun boyu [px]: yalnızca yönü gösterir. Daha uzunu, geçerken "H" ile "M" harflerine biner. */
+const MOMENT_ARROW = { compact: 18, wide: 22 };
+
 export interface DialScene {
   /** H okunun boyu: ucunun çizdiği çemberin yarıçapı [px] */
   radius: number;
@@ -158,6 +161,8 @@ export interface DialScene {
   edges: readonly [Arrow, Arrow];
   /** Ağırlığın okun ucunu bir saniyede ittiği yol: son noktası okun ucudur */
   push: Point[];
+  /** Momentin o andaki yönü, dolanan H okunun ucunda. Durağan karede yoktur: orada itişin yayı zaten okun ucundan başlar. */
+  moment: Arrow | null;
   /** Ok ucunun 2, 3, 4 … saniye sonraki yerleri, ilk turun sonuna dek. Başlangıç ve dilimin sonu ile birlikte
       çemberde, bir turun saniyesi kadar (en yakın tam sayı) işaret olur. */
   ticks: Arrow[];
@@ -177,6 +182,9 @@ export function dialScene(l: Layout, params: GyroscopeParams, phase: Phase): Dia
   const rate = signedRate(params);
   const now = angularMomentum(axle, params.omega, params.spin);
   const push = Array.from({ length: 25 }, (_, i) => at(start + (rate * i) / 24, radius));
+  const tip: Point = [x + now[0] * l.arrow, y - now[1] * l.arrow];
+  const torque = weightMoment(axle, params.d);
+  const unit = (l.compact ? MOMENT_ARROW.compact : MOMENT_ARROW.wide) / Math.hypot(torque[0], torque[1]);
   const seconds = Math.round((2 * Math.PI) / Math.abs(rate));
   const hub: Point = [x + axle[0] * params.d * l.length, y - axle[1] * params.d * l.length];
   const half = WHEEL_RADIUS * l.length;
@@ -185,16 +193,17 @@ export function dialScene(l: Layout, params: GyroscopeParams, phase: Phase): Dia
   // uzaklıklar başlangıçtan yay boyunca [px], en azı "H" ile araya bir harf sığacak kadardır.
   const arc = Math.abs(rate) * radius;
   const clear = ([px, py]: Point) => Math.abs(px - x - params.d * l.length) > 13 || Math.abs(py - y) > half + 11;
-  const places = [arc + 9, arc / 2, arc + 24, arc + 38].filter((reach) => reach >= 22).map((reach) => at(start + (Math.sign(rate) * reach) / radius, radius + 17));
+  const places = [arc + 9, arc / 2, arc + 24, arc + 38].filter((reach) => reach >= 22).map((reach) => at(start + (Math.sign(rate) * reach) / radius, radius + 19));
   return {
     radius,
-    hand: { from: [x, y], to: [x + now[0] * l.arrow, y - now[1] * l.arrow] },
+    hand: { from: [x, y], to: tip },
     wedge: [[x, y], ...push],
     edges: [
       { from: [x, y], to: push[0]! },
       { from: [x, y], to: push.at(-1)! },
     ],
     push,
+    moment: phase.turn === 0 ? null : { from: tip, to: [tip[0] + torque[0] * unit, tip[1] - torque[1] * unit] },
     ticks: Array.from({ length: Math.max(0, seconds - 2) }, (_, i) => ({
       from: at(start + rate * (i + 2), radius - 4),
       to: at(start + rate * (i + 2), radius + 4),
@@ -205,6 +214,6 @@ export function dialScene(l: Layout, params: GyroscopeParams, phase: Phase): Dia
       to: [hub[0] - axle[1] * half, hub[1] - axle[0] * half],
     },
     // Kısa okta milin boştaki ucu okun ucunu geçer; harf ondan da ötededir.
-    letters: { h: at(start, Math.max(radius + 14, end + 12)), m: places.find(clear) ?? places[0]! },
+    letters: { h: at(start, Math.max(radius + 15, end + 12)), m: places.find(clear) ?? places[0]! },
   };
 }

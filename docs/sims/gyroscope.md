@@ -19,10 +19,11 @@ Var olan simülasyonların hepsi düzlemdedir. Burada üç doğrultu birden gere
 ## Çizim ve renkler
 
 - Üstten bakış bir saat kadranıdır. Mavi H oku mafsaldan uzanan ibredir; turuncu yay, ağırlığın momentinin ok ucunu 1 saniyede ittiği yoldur; aralarındaki dilim boyalıdır. Dilimin açısı yay bölü ibredir: çizim Ω = M/H bağıntısının kendisidir. Beyaz çentikler ok ucunun her saniye vardığı yerdir; sayıları bir turun saniyesine eşittir.
+- Dilim yerinde durur ve mil sağdayken başlayan bir saniyeyi gösterir; moment ise mille birlikte döner. Dolanan H okunun ucundaki kısa turuncu ok momentin o andaki yönüdür (`M = r × W`: hep mile dik, üstten bakışta tekerin yönünden 90° saat yönünün tersine). Boyu sabittir, büyüklüğü göstermez. Durağan karede çizilmez: orada dilimin yayı zaten okun ucundan başlar.
 - İki bakışta tek bir ok ölçeği ve tek bir uzunluk ölçeği vardır; durumla değişmezler. 390 px'lik telefonda gösteri H okunu 65'ten 130 px'e, 320 px'te 50'den 100 px'e uzatır; yay 41 ve 31 px'te kalır.
 - Yandan bakışta göz mafsal yüksekliğindedir ve tekerin dış yüzünü biraz görür (22°); yatay mil bu yüzden her anda yatay çizilir. Teker üstten bakışta yukarıdayken direğin arkasından, aşağıdayken önünden geçer.
 - Yeşil: mafsalın tepkisi. Turuncu (yandan): ağırlık. İkisi eşit boydadır (24,5 N). Pembe: tekerin kendi dönme yönü.
-- Mil gerçek hızıyla dolanır. Tekerin kendi dönmesi 10 kat yavaş çizilir; gerçek hızında teller seçilmez. Kontrol değişince mil olduğu yerden sürer. Dilim, çentikler ve bütün yazılar yerinde durur; "H" ve "M" harfleri ilk dilimin kenarındadır.
+- Mil gerçek hızıyla dolanır. Tekerin kendi dönmesi 10 kat yavaş çizilir; gerçek hızında teller seçilmez. Kontrol değişince mil olduğu yerden sürer. Dilim, çentikler ve bütün yazılar yerinde durur; "H" ve "M" harfleri dilimin kenarındadır. Teker öbür yana geçince kuvvetlerin yazısı oklarından uzakta kalır; yazı bu yüzden yönü de söyler ("yukarı", "aşağı").
 - Hareket azaltılmışken ve kapı kilitliyken mil sağa bakar ve durur. Kilitliyken H oku, dilim, kuvvetler, çentikler ve değerler çizilmez; tabloda "—" yazar.
 - Sürükleme tutamacı yoktur; her kontrol kaydırıcıda ya da düğmededir.
 

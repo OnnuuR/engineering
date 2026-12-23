@@ -125,6 +125,7 @@ function drawDial(ctx: CanvasRenderingContext2D, l: Layout, { params, phase, loc
   if (!locked) {
     for (const edge of d.edges) line(ctx, straight(edge), withAlpha(inkOf('momentum', t), 0.7), 1.5 * wide);
     arrow(ctx, d.push, inkOf('push', t), 4 * wide);
+    if (d.moment) arrow(ctx, straight(d.moment), inkOf('push', t), 3 * wide);
     arrow(ctx, straight(d.hand), inkOf('momentum', t), 4 * wide);
   }
   ctx.fillStyle = t.text;
