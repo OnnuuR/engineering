@@ -19,7 +19,7 @@ import { DOOR_IDS, derivationDoorTitle, doorTeasers } from '@/lib/content/doors'
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
 import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
 import { isDepthFormula } from '@/lib/content/reading-time';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, tieUnits } from '@/lib/format';
 import { reserveFor, reserveStyle } from '@/lib/layout/reserve';
 import { escapeHtml, formatById, renderLiveText, tokenize } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
@@ -274,8 +274,8 @@ const jsonLd = JSON.stringify({
         <h1>{data.title}</h1>
         <p class="lede">{data.hook}</p>
         <p class="meta">
-          <span class="tag">{time.core.minutes} dk</span>
-          <a class="tag tag--link tag--depth" href="#derinles">derinleş +{time.depth.minutes} dk</a>
+          <span class="tag">{tieUnits(`${time.core.minutes} dk`)}</span>
+          <a class="tag tag--link tag--depth" href="#derinles">derinleş +{tieUnits(`${time.depth.minutes} dk`)}</a>
           <span class="tag">{LEVELS[data.level - 1]}</span>
           {
             reviewPending ? (
@@ -520,7 +520,7 @@ const jsonLd = JSON.stringify({
 
     <section class="section depth" id="derinles" aria-labelledby="derinles-baslik">
       <div class="prose">
-        <h2 id="derinles-baslik">Derinleş <span class="tag depth-time">+{time.depth.minutes} dk</span></h2>
+        <h2 id="derinles-baslik">Derinleş <span class="tag depth-time">+{tieUnits(`${time.depth.minutes} dk`)}</span></h2>
         <p class="muted small">Her bölüm kapalı başlar; merak ettiğini aç.</p>
       </div>
 

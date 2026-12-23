@@ -1,4 +1,5 @@
 ---
+import { tieUnits } from '@/lib/format';
 import type { ConceptListing } from '@/lib/content/queries';
 
 interface Props {
@@ -22,7 +23,7 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Alıştırma' } as 
           {item.url ? <a href={item.url}>{item.title}</a> : <span class="title">{item.title}</span>}
           <span class="meta">
             <span class="tag">{TIER_LABEL[item.tier]}</span>
-            {item.minutes !== null && <span class="tag">{item.minutes} dk</span>}
+            {item.minutes !== null && <span class="tag">{tieUnits(`${item.minutes} dk`)}</span>}
             {item.status === 'planned' && <span class="tag">Yakında</span>}
             {item.status === 'review' && <span class="tag tag--warn">Hakem bekliyor</span>}
             {item.status === 'published' && <span class="tag tag--ok">Hakemli</span>}

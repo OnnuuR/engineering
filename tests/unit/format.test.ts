@@ -189,6 +189,7 @@ describe('tieUnits', () => {
       'd/dk': '1500 d/dk',
       dB: "20 dB'lik",
       'dev/dk': '1450 dev/dk',
+      dk: "12 dk'dan",
       g: "5 g'lık",
       'g/m²': "80 g/m²'lik",
       kHz: '2 kHz',
@@ -223,6 +224,7 @@ describe('tieUnits', () => {
       rad: "0,5 rad'dan",
       'rad/s': '18 rad/s',
       s: "3 s'de",
+      saat: '24 saat',
       ton: '5,5 ton',
       '°C': '20 °C',
       'µm': '25 µm',
@@ -298,7 +300,7 @@ describe('tieUnits', () => {
   });
 
   it('birim olmayan sözcüklere ve sayı içermeyen metne dokunmaz', () => {
-    expect(tieUnits('3 Pascal, 4 kat, 12 dk')).toBe('3 Pascal, 4 kat, 12 dk');
+    expect(tieUnits('3 Pascal, 4 kat, 12 gün')).toBe('3 Pascal, 4 kat, 12 gün');
     expect(tieUnits('3 madde, 5 metre, 2 Newton, 4 bardak, 2 mol')).toBe('3 madde, 5 metre, 2 Newton, 4 bardak, 2 mol');
     expect(tieUnits('Basınç farkı akışkanı hızlandırır.')).toBe('Basınç farkı akışkanı hızlandırır.');
   });
