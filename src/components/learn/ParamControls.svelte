@@ -130,11 +130,13 @@
         {value}
         {disabled}
         aria-valuetext={valueText(param)}
+        aria-describedby={hint ? `${uid}-${param.id}-hint` : undefined}
         oninput={(event) => change(param.id, event.currentTarget.valueAsNumber)}
         onpointerdown={(event) => onRangePointerDown(event, param.id)}
         onpointerup={() => (touchStart = null)}
         onpointercancel={onRangePointerCancel}
       />
+      {#if hint}<p id="{uid}-{param.id}-hint" class="hint small muted">{hint}</p>{/if}
     </div>
   {:else if param.kind === 'choice'}
     <!-- Yerel radyo düğmeleri: ok tuşlarıyla gezinme ve ekran okuyucu desteği tarayıcıdan gelir. -->

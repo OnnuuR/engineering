@@ -1,3 +1,4 @@
+import type { SimDefinition } from '@/lib/sim/types';
 import { expect, test, type Page } from './support/test';
 import {
   BERNOULLI,
@@ -63,6 +64,13 @@ test('bir sayfada cevaplanan tahmin kapısı öteki sayfanın kapısını açmaz
 // Kartların "Simülasyonda göster" düğmelerinin adı ve kart dosyasının önekleri derlenmiş HTML'de, her
 // kavram sayfasında sınanır (tests/build/dist.test.ts).
 
+/** Simülasyonun tanımındaki kaydırıcılar ve ipuçları; kayıt defteri Vite'ındır, tanım kendi dosyasından okunur. */
+async function sliderHints(key: string | undefined): Promise<{ label: string; hint?: string }[]> {
+  const definitions = Object.values((await import(`../../src/lib/sim/${key}.sim.ts`)) as Record<string, unknown>);
+  const sim = definitions.find((value): value is SimDefinition => typeof value === 'object' && value !== null && 'params' in value);
+  return (sim?.params ?? []).filter((param) => param.kind === 'number');
+}
+
 for (const { view: sim, concept } of SIMS) {
   // Görünüm sözleşmesi (`SimViewProps`): yeni bir görünümün ödeyeceği ve sessizce unutulacak borçlar.
   // Çizim alanı tuval olmak zorunda değildir; sözleşme yalnızca `data-sim-stage`i ister.
@@ -79,6 +87,14 @@ for (const { view: sim, concept } of SIMS) {
     await predictOn(page, concept);
     // `children`: kontroller görünümün içinde, çizimin hemen altında çizilir (yedek konumda değil).
     for (const name of concept.sliders) await expect(view.getByRole('slider', { name })).toHaveCount(1);
+    // Tanımdaki ipucu (`hint`) öğrenciye ulaşır: kaydırıcının altında yazar ve onu açıklar.
+    const described = await view.locator('input[type="range"]').evaluateAll((inputs) =>
+      inputs.map((input) => ({
+        label: (input as HTMLInputElement).labels?.[0]?.querySelector('span')?.textContent ?? '',
+        hint: document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent ?? '',
+      })),
+    );
+    for (const { label, hint } of described) expect(hint, label).toBe((await sliderHints(concept.sim)).find((param) => label.startsWith(param.label))?.hint ?? '');
   });
 }
 
