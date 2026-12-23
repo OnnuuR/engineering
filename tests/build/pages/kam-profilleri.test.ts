@@ -156,7 +156,7 @@ describe('Kam Profilleri', () => {
       ['Yol eğrisindeki köşe hızda basamak demektir: hız sıfır sürede değişir, ivme sınırsız bir iğne olur.', corner],
       ['İğne yukarıysa kam izleyiciye vurur; aşağıysa izleyici kamdan kopar, sonra üstüne düşer.', strikes],
       ['Köşenin olmaması yetmeyebilir.', (s) => s.law !== 'harmonic' || (![30, 120, 180, 270].some((angle) => hasCorner(s, angle)) && solve(s).jump! > 0)],
-      ['Harmonik yasada ivme, bekleme ile çıkışın birleştiği yerde sıçrar; hızlı kamda bu basamak parçaları titretir.', stepped],
+      ['Harmonik yasada ivme, bekleme ile çıkışın birleştiği yerde sıçrar; hızlı kamda bu basamak, parçaları titretir.', stepped],
       ['Sikloid yasada ivme sıfırdan başlar, sıfırda biter ve hiç sıçramaz.', smooth],
       ['Bedeli, aynı hızda harmoniğinkinden %27 yüksek bir tepedir.', lower],
       ['Aynı kam iki kat hızlı dönerse ivme her açıda dört katına çıkar; izleyiciyi hızlandıran kuvvet de.', quadruple],
@@ -170,12 +170,12 @@ describe('Kam Profilleri', () => {
       ['Kendi kelimelerinle yaz.', always],
       ['Kam en az 360 d/dk dönsün, ivme hiçbir açıda 75 m/s²\'yi geçmesin.', always],
       ['Tepesi sınırsız olan yasayla olmaz: önce yasayı değiştir.', (s) => s.law !== 'constant' || (!holds(s, fastTask) && cell(s, 'a', 'peak') === 'sınırsız')],
-      ['Sonra hızı artır ve ivme şeridinin üstündeki tepeyi izle.', always],
+      ['Sonra kamın açısal hızını artır ve ivme şeridinin üstündeki tepeyi izle.', always],
       ['Aynı hızda harmoniğin tepesi sikloidinkinden alçaktır; ikisi de ω² ile büyür.', (s) => lower(s) && quadruple(s)],
       ['İvmede iğne de basamak da kalmasın, tepesi 40 m/s²\'yi geçmesin.', always],
       ['Kam açısını 30°\'ye getir ve yasaları dene: hangisinde ivme çıkışa sıfırdan başlıyor?', (s) => LAWS.filter((law) => near(solve({ ...s, law, theta: 30 }).a!, 0)).join() === 'cycloidal'],
       ['Tepe yüksek kalırsa kamı yavaşlat.', (s) => s.law === 'constant' || peakAccel({ ...s, speed: s.speed - 20 }) < solve(s).aMax!],
-      ['Sıçramasızlığın bedeli tepedir: harmonik bu hızda daha alçak kalırdı, ama basamaklıydı.', (s) => !holds(s, smoothTask) || (solve({ ...s, law: 'harmonic' }).aMax! < solve(s).aMax! && solve({ ...s, law: 'harmonic' }).jump! > 0)],
+      ['Sıçramasızlığın bedeli tepedir: harmonik daha alçak kalırdı, ama basamaklı olurdu.', (s) => !holds(s, smoothTask) || (solve({ ...s, law: 'harmonic' }).aMax! < solve(s).aMax! && solve({ ...s, law: 'harmonic' }).jump! > 0)],
       ['ω ≥ 360 d/dk, tepe ≤ 75 m/s²', always],
       ['sıçrama yok, tepe ≤ 40 m/s²', always],
     ];
@@ -364,7 +364,7 @@ describe('Kam Profilleri', () => {
   it('çözümlü örnek ve "Sıra sende" elle hesapla tutar', () => {
     const { worked } = concept.data;
     expect(squash(worked.intro)).toBe(
-      'Dolum makinesinde 200 d/dk ile dönen bir kam, kütlesi 0,5 kg olan izleyiciyi 120° dönerken 30 mm kaldırıyor. Yasa harmonik; izleyici çıkıştan önce ve sonra bekliyor. Onu hızlandırmak için en çok ne kadar kuvvet gerekir?',
+      'Dolum makinesinde 200 d/dk ile dönen bir kam, kütlesi şişeyle birlikte 0,5 kg olan izleyiciyi 120° dönerken 30 mm kaldırıyor. Yasa harmonik; izleyici çıkıştan önce ve sonra bekliyor. Onu hızlandırmak için en çok ne kadar kuvvet gerekir?',
     );
     const turn = 60 / 200;
     const time = turn * (120 / 360);

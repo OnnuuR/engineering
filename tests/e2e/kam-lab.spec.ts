@@ -44,7 +44,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       await expect.poll(() => tableOf(page), { message: where }).toEqual(cellsOf(state));
       const [, path, , speed, , accel] = await tableOf(page);
       await canvas(page).scrollIntoViewIfNeeded();
-      const headings = [`tepe ${path}`, `tepe ${speed}`, state.law === 'constant' ? accel! : `tepe ${accel}`, `${state.speed} d/dk`];
+      const headings = [`tepe ${path}`, `tepe ${speed}`, state.law === 'constant' ? accel! : `tepe ${accel}`, `ω ${state.speed} d/dk`];
       await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining(headings));
       const { texts, width } = await recordedFrame(page);
       const found: string[] = [];
@@ -129,7 +129,7 @@ test('kilitli kapıda hız, ivme ve çekiç yok; gösteri sonu durağan karedir:
   await recordCanvas(page);
   await page.goto(KAM.url);
   await canvas(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => drawn(page)).toEqual(['izleyici', '300 d/dk', 'kam', 'r', 'b', 'yol s', 'hız v', 'ivme a', 'tepe 20,0 mm', '20', '0', ...WAITING, 'θ', '0', '30', '120', '180', '270', '360°']);
+  await expect.poll(() => drawn(page)).toEqual(['izleyici', 'ω 300 d/dk', 'kam', 'r', 'b', 'yol s', 'hız v', 'ivme a', 'tepe 20,0 mm', '20', '0', ...WAITING, 'θ', '0', '30', '120', '180', '270', '360°']);
   expect(await tableOf(page)).toEqual(['0,0 mm', '20,0 mm', '—', '—', '—', '—', '—']);
   await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Kam açısını oynat: uç, kama sarılı eğriyi okuyor. Sonra yasayı değiştir.');
   await expect(canvas(page)).toHaveAttribute('aria-label', /Kam açısı 0°: izleyici altta bekliyor, yol 0,0\smm\. Hız ve ivme tahminden sonra çizilir\.$/);

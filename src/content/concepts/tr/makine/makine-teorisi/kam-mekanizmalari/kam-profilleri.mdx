@@ -61,7 +61,7 @@ sim:
     - id: hizli
       goal: "Kam en az 360 d/dk dönsün, ivme hiçbir açıda 75 m/s²'yi geçmesin."
       short: "ω ≥ 360 d/dk, tepe ≤ 75 m/s²"
-      hint: "Tepesi sınırsız olan yasayla olmaz: önce yasayı değiştir. Sonra hızı artır ve ivme şeridinin üstündeki tepeyi izle."
+      hint: "Tepesi sınırsız olan yasayla olmaz: önce yasayı değiştir. Sonra kamın açısal hızını artır ve ivme şeridinin üstündeki tepeyi izle."
       conditions:
         - { quantity: speed, op: gte, value: 359.5 }
         - { quantity: aMax, op: lte, value: 75.04 }
@@ -76,7 +76,7 @@ sim:
         - { quantity: smooth, op: is, value: true }
         - { quantity: aMax, op: lte, value: 40.04 }
       success: >-
-        Sıçramasızlığın bedeli tepedir: harmonik bu hızda daha alçak kalırdı, ama basamaklıydı.
+        Sıçramasızlığın bedeli tepedir: harmonik daha alçak kalırdı, ama basamaklı olurdu.
       unlocks: kasis
 
 formulas:
@@ -155,7 +155,7 @@ applications:
     verdict: partial
     preset: harmonik
     description: >-
-      Yol açılmış bir kam, teker izleyicidir: aynı kasisi iki kat hızlı geçmek dört kat ivme ister. Ama lastik ve
+      Karayolu düz açılmış bir kam, teker izleyicidir: aynı kasisi iki kat hızlı geçmek dört kat ivme ister. Ama lastik ve
       süspansiyon esner, köşedeki darbeyi yumuşatır; modelin parçaları rijittir.
   # HAKEM: müzik kutusunda pimlerin tarağın dillerini kaldırıp bırakması bir kaynakla doğrulanmalı.
   - id: muzik
@@ -173,7 +173,7 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: şişeyi kaldıran kam"
-  intro: "Dolum makinesinde 200 d/dk ile dönen bir kam, kütlesi 0,5 kg olan izleyiciyi 120° dönerken 30 mm kaldırıyor. Yasa harmonik; izleyici çıkıştan önce ve sonra bekliyor. Onu hızlandırmak için en çok ne kadar kuvvet gerekir?"
+  intro: "Dolum makinesinde 200 d/dk ile dönen bir kam, kütlesi şişeyle birlikte 0,5 kg olan izleyiciyi 120° dönerken 30 mm kaldırıyor. Yasa harmonik; izleyici çıkıştan önce ve sonra bekliyor. Onu hızlandırmak için en çok ne kadar kuvvet gerekir?"
   steps:
     - title: Çıkışın süresi
       latex: "t = \\frac{\\beta}{\\omega}"
@@ -218,6 +218,6 @@ version: 1
 
 Yol eğrisindeki **köşe** hızda **basamak** demektir: hız sıfır sürede değişir, ivme sınırsız bir **iğne** olur. İğne yukarıysa kam izleyiciye vurur; aşağıysa izleyici kamdan kopar, sonra üstüne düşer.
 
-Köşenin olmaması yetmeyebilir. **Harmonik** yasada ivme, bekleme ile çıkışın birleştiği yerde sıçrar; hızlı kamda bu basamak parçaları titretir. **Sikloid** yasada ivme sıfırdan başlar, sıfırda biter ve hiç sıçramaz. Bedeli, aynı hızda harmoniğinkinden %27 yüksek bir tepedir.
+Köşenin olmaması yetmeyebilir. **Harmonik** yasada ivme, bekleme ile çıkışın birleştiği yerde sıçrar; hızlı kamda bu basamak, parçaları titretir. **Sikloid** yasada ivme sıfırdan başlar, sıfırda biter ve hiç sıçramaz. Bedeli, aynı hızda harmoniğinkinden %27 yüksek bir tepedir.
 
 Aynı kam iki kat hızlı dönerse ivme her açıda dört katına çıkar; izleyiciyi hızlandıran kuvvet de.
