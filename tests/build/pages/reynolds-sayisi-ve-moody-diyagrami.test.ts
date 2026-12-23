@@ -48,7 +48,7 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
     const { prompt, options } = concept.data.predict;
     // Açılış ve gösteri sonu sorunun iki borusudur; ikisinde de 1 m/s ile yağ akar.
     expect([defaults, shown].map(({ fluid, v }) => [fluid, v])).toEqual([['yag', 1], ['yag', 1]]);
-    expect(squash(prompt)).toContain(`${solve(defaults).diameter} mm'lik bir borunun içi paslanıyor: pürüzler ${comma(defaults.eps, 3)} mm'den ${comma(shown.eps, 2)} mm'ye çıkıyor`);
+    expect(squash(prompt)).toContain(`${solve(defaults).diameter} mm'lik, ${solve(defaults).length} m boyunda bir borunun içi paslanıyor: pürüzler ${comma(defaults.eps, 3)} mm'den ${comma(shown.eps, 2)} mm'ye çıkıyor`);
     const rust = (fluid: State['fluid']) => at(fluid, 1, shown.eps).dp / at(fluid, 1, defaults.eps).dp;
     expect(squash(prompt)).toContain('Su 1 m/s ile akarken pas, gereken basınç farkını yaklaşık üçte bir artırıyor.');
     expect(Math.abs(rust('su') - 4 / 3)).toBeLessThan(0.05);
@@ -111,7 +111,7 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
       ['Aynı boruda su çevrintilerle, yağ düzgün katmanlarla akabilir.', (q, { fluid }) => q.turbulent === (fluid === 'su')],
       ['Pompanın ödediği fatura bu huya bağlıdır.', (q, state) => doubles(q, state) && nearFour(q, state)],
       ['Huyu ne belirler, fatura nereden okunur?', sabit],
-      ["50 mm'lik bir borunun içi paslanıyor: pürüzler 0,045 mm'den 0,26 mm'ye çıkıyor, iç çap aynı kalıyor.", (q) => q.diameter === 50],
+      ["50 mm'lik, 10 m boyunda bir borunun içi paslanıyor: pürüzler 0,045 mm'den 0,26 mm'ye çıkıyor, iç çap aynı kalıyor.", (q) => q.diameter === 50 && q.length === 10],
       ['Su 1 m/s ile akarken pas, gereken basınç farkını yaklaşık üçte bir artırıyor.', () => Math.abs(wet.dp / at('su', 1, defaults.eps).dp - 4 / 3) < 0.05],
       ['Aynı hızla yağ, düzgün katmanlarla (laminer) akarsa pas bu farkı ne yapar?', gate],
       ['Suda farkı büyüten, pürüzün kopardığı çevrintilerdi.', () => wet.turbulent && wet.eps > wet.sublayer],
@@ -135,7 +135,7 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
       ['Su hızlandıkça battaniye incelir; dışarı çıkan pürüzler çevrinti koparır.', thins],
       ['Eğri yataylaşır, kayıp hızın karesine yaklaşır: bu boruda hız iki katına çıkınca suyun kaybı 3,4-3,95 katına çıkar.', (q, state) => flattens(q, state) && nearFour(q, state)],
       ['Dolu, düz, dairesel boruda tam gelişmiş akış için; son satır yatay boru içindir.', sabit],
-      ['L borunun boyudur. ν su için 1,0·10⁻⁶, buradaki yağ için 1,0·10⁻⁴ m²/s.', () => PIPE_FLUIDS.su.viscosity === 1e-6 && PIPE_FLUIDS.yag.viscosity === 1e-4],
+      ['L borunun boyudur, simülasyonda 10 m. ν su için 1,0·10⁻⁶, buradaki yağ için 1,0·10⁻⁴ m²/s.', (q) => q.length === 10 && PIPE_FLUIDS.su.viscosity === 1e-6 && PIPE_FLUIDS.yag.viscosity === 1e-4],
       ["Boruda Re = VD/ν yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır.", limits],
       ['Hız tek başına karar vermez.', (_, { v, eps }) => at('su', v, eps).turbulent && !at('yag', v, eps).turbulent],
       ['Hız iki katına çıkınca yük kaybı laminer akışta iki katına çıkar, türbülanslı akışta dört kata yaklaşır.', (q, state) => doubles(q, state) && nearFour(q, state)],

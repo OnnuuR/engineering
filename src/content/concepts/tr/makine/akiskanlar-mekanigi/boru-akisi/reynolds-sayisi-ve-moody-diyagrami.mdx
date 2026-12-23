@@ -20,9 +20,9 @@ requires:
 # akışkanlar kaynağıyla doğrulanmalı.
 predict:
   prompt: >-
-    50 mm'lik bir borunun içi paslanıyor: pürüzler 0,045 mm'den 0,26 mm'ye çıkıyor, iç çap aynı kalıyor. Su 1 m/s ile
-    akarken pas, gereken basınç farkını yaklaşık üçte bir artırıyor. Aynı hızla yağ, düzgün katmanlarla (laminer)
-    akarsa pas bu farkı ne yapar?
+    50 mm'lik, 10 m boyunda bir borunun içi paslanıyor: pürüzler 0,045 mm'den 0,26 mm'ye çıkıyor, iç çap aynı kalıyor.
+    Su 1 m/s ile akarken pas, gereken basınç farkını yaklaşık üçte bir artırıyor. Aynı hızla yağ, düzgün katmanlarla
+    (laminer) akarsa pas bu farkı ne yapar?
   options:
     - id: ucte-bir
       label: Yine yaklaşık üçte bir artırır
@@ -99,7 +99,7 @@ formulas:
   - id: zincir
     label: "Re'den basınç farkına"
     latex: "\\begin{aligned} \\mathrm{Re} &= \\frac{V D}{\\nu} \\\\[4pt] h_L &= f\\,\\frac{L}{D}\\,\\frac{V^2}{2g} \\\\[4pt] \\Delta p &= \\rho g h_L \\end{aligned}"
-    note: "Dolu, düz, dairesel boruda tam gelişmiş akış için; son satır yatay boru içindir. L borunun boyudur. ν su için 1,0·10⁻⁶, buradaki yağ için 1,0·10⁻⁴ m²/s."
+    note: "Dolu, düz, dairesel boruda tam gelişmiş akış için; son satır yatay boru içindir. L borunun boyudur, simülasyonda 10 m. ν su için 1,0·10⁻⁶, buradaki yağ için 1,0·10⁻⁴ m²/s."
   - id: colebrook
     label: Colebrook bağıntısı
     latex: "\\frac{1}{\\sqrt f} = -2\\log_{10}\\left(\\frac{\\varepsilon/D}{3{,}7} + \\frac{2{,}51}{\\mathrm{Re}\\sqrt f}\\right)"
