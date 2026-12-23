@@ -48,7 +48,7 @@ export const SECONDORDER: ConceptFixture = {
   units: /\d\u202f(?:rad\/s|m|s)(?!\p{L})/u,
   legend: [
     /^Drone'un izi$/,
-    /^İp ve izin ipi geçen parçası \(ip drone'u durdurmaz\)$/,
+    /^İp ve ipin üstünde kalan iz \(ip drone'u durdurmaz\)$/,
     /^Hedef, ±%2 bandı ve aşım$/,
     /^Oturma süresinin bayrağı$/,
     /^Aynı ζ, ωₙ = 1\srad\/s$/,

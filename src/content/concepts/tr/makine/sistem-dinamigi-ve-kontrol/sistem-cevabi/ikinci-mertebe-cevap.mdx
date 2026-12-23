@@ -7,8 +7,8 @@ description: >-
   Bir sistem hedefini neden aşar, ne zaman oturur? Drone ve gergin iple ikinci mertebe cevap: sönüm oranı ζ,
   doğal açısal frekans ωₙ, etkileşimli grafik ve quiz.
 hook: >-
-  Drone'a "1 m yüksel" dedin. Önce fazla yükseliyor, sonra geri iniyor, birkaç kez salınıp duruyor. Ne kadar fazla
-  yükseleceğini ne belirler?
+  Drone'a "1 m yüksel" dedin. Önce fazla yükseliyor, sonra geri iniyor; birkaç salınımdan sonra duruyor. Ne kadar
+  fazla yükseleceğini ne belirler?
 topic: makine/sistem-dinamigi-ve-kontrol/sistem-cevabi
 tier: A
 level: 2
@@ -216,10 +216,10 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Drone komutu alınca birden 1 m yukarıda olamaz: kütlesi vardır, önce hızlanması, sonra durması gerekir. Kontrolcü onu hedefe kalan farkla orantılı iter, hızıyla orantılı frenler. İtmenin hızı değil ivmeyi belirlediği böyle sisteme **ikinci mertebe sistem**, ani ve kalıcı bir komuta verdiği cevaba **basamak cevabı** denir.
+Drone komutu alınca birden 1 m yukarıda olamaz: kütlesi vardır, önce hızlanması, sonra durması gerekir. Kontrolcü onu hedefe kalan farkla orantılı iter, hızıyla orantılı frenler. İtmenin hızı değil ivmeyi belirlediği böyle sisteme **ikinci mertebe sistem** denir. Ani ve kalıcı komut bir **basamaktır**; verilen cevap **basamak cevabıdır**.
 
 Frenin payını **sönüm oranı** (ζ) söyler. ζ < 1 ise sistem **az sönümlüdür**: drone hedefi geçer, sonra geri döner. Hedefin üstüne çıktığı en büyük miktara, basamağın yüzdesi olarak, **aşım** denir; tepeye vardığı an **tepe zamanıdır**. ζ = 1 (**kritik sönümlü**) ve ζ > 1 (**aşırı sönümlü**) iken aşım yoktur.
 
 Hareketin temposunu **doğal açısal frekans** (ωₙ) söyler: büyüdükçe drone hedefe daha erken yaklaşır.
 
-Drone, hedefin iki yanındaki %2'lik banda girip bir daha çıkmadığında oturmuş sayılır. O ana kadar geçen süre **oturma süresidir**; şu an <Canli id="settling" />. Az sönümde drone uzun süre salınır; çok sönümde salınmaz, ama hedefe sürünerek yaklaşır.
+Drone'un, hedefin iki yanındaki %2'lik banda girip bir daha çıkmaması için geçen süreye **oturma süresi** denir; şu an <Canli id="settling" />. Az sönümde drone uzun süre salınır; çok sönümde salınmaz, ama hedefe sürünerek yaklaşır.

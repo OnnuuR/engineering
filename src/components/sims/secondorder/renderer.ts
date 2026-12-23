@@ -10,7 +10,7 @@ import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
  */
 export const LEGEND = [
   { swatch: 'trace', text: "Drone'un izi" },
-  { swatch: 'over', text: "İp ve izin ipi geçen parçası (ip drone'u durdurmaz)" },
+  { swatch: 'over', text: "İp ve ipin üstünde kalan iz (ip drone'u durdurmaz)" },
   { swatch: 'target', text: 'Hedef, ±%2 bandı ve aşım' },
   { swatch: 'settling', text: 'Oturma süresinin bayrağı' },
   { swatch: 'ghost', text: 'Aynı ζ, ωₙ = 1\u202frad/s' },
