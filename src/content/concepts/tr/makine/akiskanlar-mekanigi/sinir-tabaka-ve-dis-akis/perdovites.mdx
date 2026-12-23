@@ -70,7 +70,7 @@ sim:
   challenges:
     - id: yavas-ucus
       goal: "Ağırlığı en çok 36 m/s hızla taşı: taşıma en az 1000 N/m olsun."
-      short: "≥ 1000 N/m, ≤ 36 m/s"
+      short: "≤ 36 m/s'de ağırlığı taşı"
       hint: "Hız düştükçe taşıma oku kısalır. Onu en uzun yapan açıyı katsayı eğrisinden oku."
       conditions:
         - { quantity: lift, op: gte, value: 1000 }
@@ -80,7 +80,7 @@ sim:
       unlocks: donus
     - id: hizli-perdovites
       goal: "En az 45 m/s hızda kanadı perdövitese sok."
-      short: "Perdövites, ≥ 45 m/s"
+      short: "≥ 45 m/s'de perdövites"
       hint: "Hız kaydırıcısı ayrılma noktasını oynatıyor mu? Oynatan kontrolü bul."
       conditions:
         - { quantity: stalled, op: is, value: true }

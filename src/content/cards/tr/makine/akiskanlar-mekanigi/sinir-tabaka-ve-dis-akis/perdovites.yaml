@@ -40,7 +40,7 @@ quiz:
     options:
       - { id: a, label: "Girebilir: kanadı kritik açıyı aşabilir" }
       - { id: b, label: "Giremez: duracak bir motoru yoktur" }
-      - { id: c, label: "Hep perdövitestedir: motoru yoktur" }
+      - { id: c, label: "Motorsuz uçuş zaten perdövites demektir" }
     correct: a
     misconception: stall-means-engine-stops
     explanation: "Perdövites, kanadın üstündeki akışın kopmasıdır. Süzülen planörde de burun fazla kalkarsa kanat kritik açıyı aşar."
@@ -55,5 +55,5 @@ quiz:
       - { id: c, label: "İkisinde de" }
     correct: b
     misconception: more-nose-more-lift
-    explanation: "10° kritik açının altındadır, açı büyüyünce taşıma artar. 18° onun ötesindedir: burun kalktıkça akış daha çok kopar, taşıma düşer."
+    explanation: "10° kritik açının altındadır, açı büyüyünce taşıma artar. 18° onun ötesindedir: burun kalktıkça kopma büyür, taşıma düşer."
 selfExplainPrompt: Hızlı uçan bir uçak nasıl perdövitese girebilir? Kendi kelimelerinle yaz.

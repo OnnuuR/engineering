@@ -153,13 +153,13 @@ describe('Perdövites ve kritik hücum açısı', () => {
       ['Kendi kelimelerinle yaz.', sabit],
       // Görevler
       ['Ağırlığı en çok 36 m/s hızla taşı: taşıma en az 1000 N/m olsun.', done1((_q, p) => p.v <= 36 && lift(p.alpha, p.v) >= 1000)],
-      ['≥ 1000 N/m, ≤ 36 m/s', done1((_q, p) => p.v <= 36 && lift(p.alpha, p.v) >= 1000)],
+      ["≤ 36 m/s'de ağırlığı taşı", done1((_q, p) => p.v <= 36 && lift(p.alpha, p.v) >= 1000)],
       ['Hız düştükçe taşıma oku kısalır.', scales],
       ['Onu en uzun yapan açıyı katsayı eğrisinden oku.', (_q, p) => angles.every((alpha) => lift(alpha, p.v) <= lift(15, p.v))],
       ['Kritik açıya yaklaştın.', done1((_q, p) => Math.abs(p.alpha - 15) <= 2)],
       ["34 m/s'de bu ağırlığı hiçbir açı taşımaz; sınır perdövites hızıdır: 34,7 m/s.", (q, p) => limit(q, p) && angles.every((alpha) => lift(alpha, 34) < 1000)],
       ['En az 45 m/s hızda kanadı perdövitese sok.', done2((_q, p) => p.v >= 45 && p.alpha > 15)],
-      ['Perdövites, ≥ 45 m/s', done2((_q, p) => p.v >= 45 && p.alpha > 15)],
+      ["≥ 45 m/s'de perdövites", done2((_q, p) => p.v >= 45 && p.alpha > 15)],
       ['Hız kaydırıcısı ayrılma noktasını oynatıyor mu?', speedless],
       ['Oynatan kontrolü bul.', walks],
       ['Taşıma ağırlıktan büyük kaldı, ama akış koptu ve taşıma katsayısı düştü.', done2((q, p) => lift(p.alpha, p.v) > 1000 && q.xa < 0.5 && q.cl < coefficient(15))],
@@ -229,7 +229,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect(30 * Math.sqrt(1 / Math.cos(Math.PI / 3))).toBeGreaterThan(40);
     expect([q1.right, q1.why]).toEqual(['Kanat dönüşte kritik açıyı aşmıştır', "Dönüşte taşıma ağırlıktan büyük olmalıdır. Kanat onu 40 m/s'de ancak açısını büyüterek verir ve kritik açıyı geçer."]);
     expect(q2.ask).toBe('Motoru olmayan bir planör perdövitese girebilir mi?');
-    expect(q2.labels).toEqual(['Girebilir: kanadı kritik açıyı aşabilir', 'Giremez: duracak bir motoru yoktur', 'Hep perdövitestedir: motoru yoktur']);
+    expect(q2.labels).toEqual(['Girebilir: kanadı kritik açıyı aşabilir', 'Giremez: duracak bir motoru yoktur', 'Motorsuz uçuş zaten perdövites demektir']);
     expect([q2.right, q2.why]).toEqual(['Girebilir: kanadı kritik açıyı aşabilir', 'Perdövites, kanadın üstündeki akışın kopmasıdır. Süzülen planörde de burun fazla kalkarsa kanat kritik açıyı aşar.']);
     // q3: iki açının taşıması aynı, eğimi zıttır. Doğru seçenek modelden türer.
     expect(q3.ask).toBe('Kritik açısı 15° olan bir kanat iki uçuşta da aynı hızda aynı taşımayı veriyor: birinde hücum açısı 10°, öbüründe 18°. Burnu 1° daha kaldırmak taşımayı hangisinde artırır?');
@@ -237,7 +237,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
     const grows = [10, 18].filter((alpha) => coefficient(alpha + 1) > coefficient(alpha));
     expect(q3.labels).toEqual(["Yalnızca 18°'de", "Yalnızca 10°'de", 'İkisinde de']);
     expect(q3.right).toBe(grows.length === 2 ? 'İkisinde de' : `Yalnızca ${grows[0]}°'de`);
-    expect(q3.why).toBe('10° kritik açının altındadır, açı büyüyünce taşıma artar. 18° onun ötesindedir: burun kalktıkça akış daha çok kopar, taşıma düşer.');
+    expect(q3.why).toBe('10° kritik açının altındadır, açı büyüyünce taşıma artar. 18° onun ötesindedir: burun kalktıkça kopma büyür, taşıma düşer.');
     expect(quiz.map(({ correct }) => correct)).toEqual(['c', 'a', 'b']);
     for (const item of quiz) {
       const others = item.options.filter((option) => option.id !== item.correct).map((option) => option.label.length);
