@@ -67,7 +67,7 @@ describe('Eğilme gerilmesi ve tarafsız eksen', () => {
   it('kapının tek doğru seçeneği modelden: levhaya 10 × 10 mm çıta eklenince en büyük çekme artar', () => {
     const { prompt, options } = concept.data.predict;
     expect([defaults, shown]).toEqual([{ h: 0, b: 10, moment: 1000 }, { h: 10, b: 10, moment: 1000 }]);
-    expect(squash(prompt)).toContain('100 × 20 mm kesitli çelik levha, alt yüzü çekilecek biçimde 1000 N·m momentle eğiliyor.');
+    expect(squash(prompt)).toContain("100 × 20 mm'lik yatık çelik levha, alt yüzü çekilecek biçimde 1000 N·m momentle eğiliyor.");
     expect(squash(prompt)).toContain(`${shown.b} mm kalın, ${shown.h} mm yüksek bir çıta`);
     const [before, after] = [byHand(defaults), byHand(shown)];
     const ratio = after.tension / before.tension;
@@ -118,7 +118,7 @@ describe('Eğilme gerilmesi ve tarafsız eksen', () => {
       ['Dolu bir kitap rafı bel verir: alt yüzü uzar, üst yüzü kısalır.', sides],
       ['İkisinin arasında hiç zorlanmayan bir çizgi vardır.', zero],
       ['Raf en çok nerede zorlanır ve oradaki gerilmeyi ne belirler?', sabit],
-      ['100 × 20 mm kesitli çelik levha, alt yüzü çekilecek biçimde 1000 N·m momentle eğiliyor.', sabit],
+      ["100 × 20 mm'lik yatık çelik levha, alt yüzü çekilecek biçimde 1000 N·m momentle eğiliyor.", sabit],
       ['Altının ortasına boydan boya bir gövde eklendi: 10 mm kalın, 10 mm yüksek bir çıta.', sabit],
       ['İkisi tek parça gibi çalışıyor; moment aynı, her şey elastik.', (q) => q.tension < 250],
       ['En büyük çekme gerilmesi ne olur?', sabit],
