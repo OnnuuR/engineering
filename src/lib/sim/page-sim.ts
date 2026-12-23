@@ -7,8 +7,9 @@ import type { SimDefinition } from './types';
  * hevesle toplayan kayıt (`registry.ts`) derlemenin ve testlerindir; tarayıcıya giden kod onu içe aktarmaz.
  *
  * Tanımı eşzamanlı isteyen iki ada (laboratuvar, quiz) o inmeden kurulmaz (`afterPageSim`); o ana dek
- * şablonun durağan yedeği yerinde durur. İsteği sayfa betiği başlatır (`concept-page.ts`): küçüktür, yavaş
- * ağda adaların parçaları daha inerken çalışır. Ölçümler ve ön yükleme satırının neden olmadığı: ADR-0008.
+ * şablonun durağan yedeği yerinde durur. İsteği şablonun yalnızca bu modülü içe aktaran betiği başlatır
+ * (`[concept].astro`). Bu modül bu yüzden küçük kalır: içe aktardığı her şey tanımın isteğini geciktirir.
+ * Ölçümler ve ön yükleme satırının neden olmadığı: ADR-0008.
  */
 const LOADERS = import.meta.glob<Readonly<Record<string, unknown>>>('./*.sim.ts');
 
@@ -28,8 +29,8 @@ let request: Promise<SimDefinition | null> | null = null;
 let loaded: SimDefinition | null = null;
 
 /**
- * Sayfanın tanımını bir kez ister; sayfa betiği ve adalar aynı isteği paylaşır. Simülasyonsuz sayfada
- * `null` ile biter.
+ * Sayfanın tanımını bir kez ister; şablonun betiği, sayfa betiği ve adalar aynı isteği paylaşır.
+ * Simülasyonsuz sayfada `null` ile biter.
  *
  * Düşen istek saklanmaz: Astro inemeyen adanın modülünü bir saniye sonra yeniden ister, o deneme tanımı da
  * yeniden ister. İnemeyen modülü sayfa kapanana dek hatırlayan tarayıcıda (Chromium) o deneme de düşer.

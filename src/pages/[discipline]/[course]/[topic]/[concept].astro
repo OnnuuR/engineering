@@ -773,6 +773,19 @@ const jsonLd = JSON.stringify({
     </footer>
   </article>
 
+  {
+    /*
+     * Simülasyonun tanımını sayfa betiğinden önce ayrı bir betik ister. Modül betiği, durağan içe aktardıklarının
+     * hepsi inmeden çalışmaz; sayfa betiğininkiler art arda iki istekte iner (depo, ardından biçimlendirici).
+     * İstek oradan çıksaydı laboratuvarın parçasıyla aynı ana kalır, tanımı bekleyen adalar (tahmin kapısı, quiz)
+     * gecikmesi yüksek ağda bir gidiş dönüş geç kurulurdu (ADR-0008). Bu betik yalnızca yükleyiciyi içe aktarır.
+     */
+  }
+  <script>
+    import { loadPageSim } from '@/lib/sim/page-sim';
+    // Düşerse sonucunu tanımı bekleyenler işler: sayfa betiği ve adalar.
+    loadPageSim().catch(() => {});
+  </script>
   <script>
     import '@/scripts/concept-page';
   </script>

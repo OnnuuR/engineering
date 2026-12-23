@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SIM_KEYS } from '@/lib/sim/registry';
-import { entryChunks, readChunk, readChunks, staticGraph } from './support/chunks';
+import { entryChunks, moduleScripts, readChunk, readChunks, requestSteps, staticGraph } from './support/chunks';
 import { distPage, distUrls } from './support/dist';
 import { attr } from './support/html';
 
@@ -70,6 +70,19 @@ describe('simülasyon tanımları', () => {
     expect(LOADER).toHaveLength(1);
     expect([...new Set(requests.map(({ file }) => file))]).toEqual(LOADER);
     expect(requests.map(({ sim }) => sim).sort()).toEqual(SIM_KEYS.map((key) => `${key} (${definedIn(key)[0]})`).sort());
+  });
+
+  it('tanımı isteyen betik, kendisi indikten sonra en çok bir ardışık istek bekler', () => {
+    // Modül betiği durağan içe aktardıklarının hepsi inmeden çalışmaz ve betikler belgedeki sırayla çalışır. Sayfa
+    // betiğininkiler art arda iki istekte iner (depo, ardından biçimlendirici); tanımı o isteseydi tahmin kapısı ve quiz
+    // gecikmesi yüksek ağda bir gidiş dönüş geç kurulurdu (ADR-0008).
+    for (const url of SIM_PAGES) {
+      const scripts = moduleScripts(url);
+      const requester = scripts.findIndex((script) => staticGraph(chunks, [script]).includes(LOADER[0]!));
+      const awaited = staticGraph(chunks, scripts.slice(0, requester + 1));
+      const steps = requestSteps(chunks, scripts);
+      expect(Math.max(...awaited.map((file) => steps.get(file)!)) - 1, url).toBeLessThanOrEqual(1);
+    }
   });
 
   it('simülasyonlu sayfa kendi tanımına dinamik içe aktarmayla ulaşır', () => {

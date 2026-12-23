@@ -62,14 +62,18 @@ export function readChunks(): Map<string, Chunk> {
 
 const localPath = (url: string): string => url.replace(/^\//, '');
 
+const askedBy = (url: string, selector: string, name: string): string[] =>
+  distPage(url).all(`${selector}[${name}]`).map((element) => localPath(attr(element, name)!));
+
+/** Sayfanın modül betikleri, belgedeki sırayla. */
+export const moduleScripts = (url: string): string[] => askedBy(url, 'script[type="module"]', 'src');
+
 /** Sayfanın kendiliğinden istediği parçalar: modül betikleri, ön yüklemeler, adaların bileşeni ve kurucusu. */
 export function entryChunks(url: string): string[] {
-  const html = distPage(url);
-  const asked = (selector: string, name: string) => html.all(`${selector}[${name}]`).map((element) => localPath(attr(element, name)!));
   return [
-    ...asked('script[type="module"]', 'src'),
-    ...asked('link[rel="modulepreload"]', 'href'),
-    ...['component-url', 'renderer-url', 'before-hydration-url'].flatMap((name) => asked('astro-island', name)),
+    ...moduleScripts(url),
+    ...askedBy(url, 'link[rel="modulepreload"]', 'href'),
+    ...['component-url', 'renderer-url', 'before-hydration-url'].flatMap((name) => askedBy(url, 'astro-island', name)),
   ];
 }
 
@@ -85,4 +89,18 @@ export function staticGraph(chunks: ReadonlyMap<string, Chunk>, entries: Iterabl
     queue.push(...chunk.imports);
   }
   return [...reached].sort();
+}
+
+/**
+ * Her parçanın kaçıncı ardışık istekte indiği: verilenler birinci, durağan içe aktardıkları ikinci… Tarayıcı bir
+ * parçanın neyi içe aktardığını o inince öğrenir; zincirin her basamağı bir gidiş dönüştür.
+ */
+export function requestSteps(chunks: ReadonlyMap<string, Chunk>, entries: Iterable<string>): Map<string, number> {
+  const steps = new Map<string, number>();
+  for (let files = [...entries], step = 1; files.length > 0; step += 1) {
+    const next = files.filter((file) => !steps.has(file));
+    for (const file of next) steps.set(file, step);
+    files = next.flatMap((file) => chunks.get(file)!.imports);
+  }
+  return steps;
 }

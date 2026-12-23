@@ -95,26 +95,20 @@ test.describe('adalar için ayrılan yer', () => {
     // ön-önbellekten verir: bekletilen ya da düşürülen istek ağa hiç çıkmaz, yol sınanmadan test geçebilir.
     test.use({ serviceWorkers: 'block' });
     const concept = TEMPLATE_FIXTURE;
-    /** Simülasyonun tanımını taşıyan parça: sayfa betiği ister, laboratuvar ve quiz onu bekler (`page-sim.ts`). */
+    /** Simülasyonun tanımını taşıyan parça: şablonun ayrı betiği ister, laboratuvar ve quiz onu bekler (`page-sim.ts`). */
     const simChunk = new RegExp(`/_astro/${concept.sim}\\.sim\\.[^/?]+\\.js$`);
 
     test(`${concept.key}: yedek içerik, canlanan adanın kaplayacağı yüksekliği baştan ayırır`, async ({ page }) => {
       // Ada betikleri bekletilir: önce yedek içerik, sonra tanımı bekleyen adalar, sonra çizimi bekleyen
-      // laboratuvar ölçülür.
+      // laboratuvar ölçülür. Depo da bekletilir: o inmeden ne adalar ne sayfa betiği çalışır.
       const held = { islands: Promise.withResolvers<void>(), sim: Promise.withResolvers<void>(), view: Promise.withResolvers<void>() };
-      const asked = { sim: Promise.withResolvers<void>(), view: Promise.withResolvers<void>() };
-      await page.route(/\/_astro\/(ConceptLab|Quiz)\.[^/]+\.js$/, async (route) => {
+      const asked = { view: Promise.withResolvers<void>() };
+      await page.route(/\/_astro\/(ConceptLab|Quiz|store)\.[^/]+\.js$/, async (route) => {
         await held.islands.promise;
         await route.continue();
       });
       await page.route(simChunk, async (route) => {
-        asked.sim.resolve();
         await held.sim.promise;
-        await route.continue();
-      });
-      await page.route(concept.viewChunk, async (route) => {
-        asked.view.resolve();
-        await held.view.promise;
         await route.continue();
       });
       // Sayfanın istediği parçalar ve tanımlar. Derleme testi (`sim-chunks.test.ts`) hangi parçanın hangi tanımı
@@ -122,14 +116,23 @@ test.describe('adalar için ayrılan yer', () => {
       const requested: string[] = [];
       page.on('request', (request) => requested.push(new URL(request.url()).pathname));
       const definitions = () => [...new Set(requested.flatMap((path) => /^\/_astro\/([^/.]+)\.sim\./.exec(path)?.[1] ?? []))];
+      await page.route(concept.viewChunk, async (route) => {
+        asked.view.resolve();
+        await held.view.promise;
+        await route.continue();
+      });
 
-      await page.goto(concept.url);
+      // Sayfa betiği depoyu, `load` olayı da sayfa betiğini bekler: yalnızca ayrıştırmanın (ve stillerin) bitmesi beklenir.
+      await page.goto(concept.url, { waitUntil: 'commit' });
+      await page.waitForFunction(() => document.readyState !== 'loading');
       await expect(page.locator('.lab-fallback')).toBeVisible();
       // Quizin yeri adanın yuvasında (`.quiz-slot`) ayrılır, yedek paragrafta değil.
       const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-slot') };
 
-      // Tanımı sayfa betiği ister, adaların parçası daha inmeden: ada kurulurken bir gidiş dönüş beklenmez.
-      await asked.sim.promise;
+      // Tanımı ayrı bir betik ister; ne sayfa betiğini ne adaları bekler (ikisi de bekletilen depoyu ister). Bekleseydi
+      // tahmin kapısı ve quiz gecikmesi yüksek ağda bir gidiş dönüş geç kurulurdu.
+      await expect.poll(() => requested, 'deponun parçası istendi ve bekletiliyor').toContainEqual(expect.stringMatching(/^\/_astro\/store\./));
+      await expect.poll(definitions, 'depo ve adalar inmeden istenen tanımlar').toEqual([concept.sim]);
 
       // Adaların parçası indi, tanım inmedi: ada kurulmaz, yedek içerik yerinde durur. Laboratuvarın parçası
       // çalışınca görünümü tanımı beklemeden ister; o istekten önce "kurulmadı" demek hiçbir şey sınamazdı.

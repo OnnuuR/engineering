@@ -96,7 +96,7 @@ function start(root: HTMLElement): void {
 
   if (!root.dataset.sim) return;
   const view = root.dataset.simView ? parseJson<Record<string, boolean>>(root.dataset.simView, {}) : undefined;
-  // Tanım isteği burada başlar, yavaş ağda adaların parçaları daha inerken; adalar aynı isteği bekler. Tanım
+  // Tanımı şablonun ayrı betiği çoktan istedi (`[concept].astro`); burada ve adalarda aynı istek beklenir. Tanım
   // inemezse metin derleme anındaki hâliyle kalır; inemediğini adaların yuvaları söyler (`hold.ts`).
   void loadPageSim().then(
     (definition) => definition && initSim(definition, parseJson<SimParams>(root.dataset.simDefaults, {}), view),
