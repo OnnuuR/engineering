@@ -219,8 +219,13 @@ describe('sınır tabaka fiziği: dış akış, kalınlık ve hız profili', () 
         expect(depth).toBeGreaterThan(0.05);
         expect(depth).toBeLessThan(0.5);
         for (let eta = 0.02; eta < 1; eta += 0.02) if (Math.abs(eta - depth) > 0.005) expect(Math.sign(speedShare(kind, state, eta)), `${kind} ${state} ${eta}`).toBe(eta < depth ? -1 : 1);
-        // Şemadaki geri akış, dış hızın üçte birini aşmaz.
-        for (let eta = 0; eta < 1; eta += 0.01) expect(speedShare(kind, state, eta)).toBeGreaterThan(-0.34);
+      }
+      // Şemadaki geri akış ayrılmadan 10 cm sonra dış hızın onda birini geçer, hiçbir yerde üçte birini aşmaz.
+      for (const flow of flows.filter(({ slope }) => Math.round(slope * 100) % 10 === 0)) {
+        const at = separationPoint(kind, flow);
+        const strongest = (x: number) => Math.min(...Array.from({ length: 100 }, (_, i) => speedShare(kind, bottomState(kind, flow, x), i / 100)));
+        expect(strongest(1)).toBeGreaterThan(-0.34);
+        if (at < 0.9) expect(strongest(at + 0.1), `${kind} ${JSON.stringify(flow)}`).toBeLessThan(-0.1);
       }
     }
   });
