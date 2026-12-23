@@ -136,7 +136,7 @@ describe('Goodman Diyagramı', () => {
       ['Tavan yalnızca yorulmayı denetler.', onlyFatigue],
       ['En büyük gerilme, σ_m + σ_a (şu an {peak}), akma dayanımını (σ_akma) aşarsa parça ilk çevrimde akar: çizimdeki akma duvarı budur.', (q, p) => q.peak === p.mean + p.amplitude && q.yields === q.peak > q.yield],
       ['Işın önce hangisine çarparsa geçerli emniyet odur.', smaller],
-      ['Sonsuz ömür için, ortalama sıfır ya da çekmeyken.', (_, p) => p.mean >= 0],
+      ['Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir.', (_, p) => p.mean >= 0],
       ["σ_D, σ_ç'den küçük olduğu için genlik, aynı büyüklükteki ortalamadan ağır basar.", (q, p) => p.endurance < q.ultimate],
       ['Yorulma bir çatı katıdır: ortalama gerilme arttıkça tavan alçalır, aynı salınım sığmaz olur.', once(() => grid.filter((_, i) => i % 97 === 0).every((p) => at(599, p.amplitude, p.endurance).fatigues))],
       ["σ_D = 200 MPa, σ_ç = 600 MPa olan çelikte 120 MPa'lık ortalama, tavanı 160 MPa'ya indirir.", once(() => at(120, 50, 200).ceiling === 160 && at(120, 50).ultimate === 600)],

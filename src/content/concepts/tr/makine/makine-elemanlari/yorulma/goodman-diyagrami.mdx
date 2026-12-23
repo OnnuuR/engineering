@@ -85,7 +85,7 @@ formulas:
   - id: goodman
     label: Yorulma emniyeti (Goodman)
     latex: "\\frac{1}{S_{\\text{yorulma}}} = \\frac{\\sigma_a}{\\sigma_D} + \\frac{\\sigma_m}{\\sigma_{\\text{ç}}}"
-    note: "Sonsuz ömür için, ortalama sıfır ya da çekmeyken. σ_D, σ_ç'den küçük olduğu için genlik, aynı büyüklükteki ortalamadan ağır basar."
+    note: "Sonsuz ömür için, ortalama sıfır ya da çekmeyken geçerlidir. σ_D, σ_ç'den küçük olduğu için genlik, aynı büyüklükteki ortalamadan ağır basar."
   - id: akma
     label: Akma emniyeti
     latex: "S_{\\text{akma}} = \\frac{\\sigma_{\\text{akma}}}{\\sigma_m + \\sigma_a}"
@@ -100,7 +100,7 @@ formulas:
     depth: true
     note: "Aynı iki uçtan geçen parabol. Sünek çeliklerin deney noktaları çoğunlukla onun yakınında, Goodman doğrusunun üstündedir; doğru bu yüzden güvenli taraftadır."
 
-# HAKEM: "dayanma sınırı" (kimi kitapta sürekli mukavemet sınırı), "gerilme genliği" ve "tam değişken gerilme" adları bir Türkçe makine elemanları kitabıyla doğrulanmalı.
+# HAKEM: "dayanma sınırı" (kimi kitapta sürekli mukavemet sınırı), "gerilme genliği", "tam değişken gerilme", "yorulma emniyeti" ve "akma emniyeti" adları bir Türkçe makine elemanları kitabıyla doğrulanmalı.
 assumptions:
   - "Çelik ve sonsuz ömür: σ_D verilidir; yüzey, çentik ve boyut etkisi içindedir"
   - Gerilme tek eksenlidir; ortalaması ve genliği zamanla değişmez
