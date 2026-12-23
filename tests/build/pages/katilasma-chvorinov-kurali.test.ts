@@ -159,7 +159,7 @@ describe('Katılaşma: Chvorinov kuralı ve besleyici', () => {
       ['Hesap yaklaşıktır; pay, besleyicinin sona kalmasını güvenceye alır.', margin],
       // "Akılda kalsın"
       ['Çekme boşluğunun nedeni az dökülen değil, katılaşırken küçülen metaldir; en son katılaşan yerde açılır.', lastPlace],
-      ["Aynı metal ve kalıpta süre B·M²'dir: modül iki katına çıkarsa süre dört katına çıkar.", square],
+      ["Kum kalıpta, aynı metalle süre B·M²'dir: modül iki katına çıkarsa süre dört katına çıkar.", square],
       ['Besleyicinin modülü parçanınkinin en az 1,2 katı olsun: son sıvı onda kalır.', margin],
       ["Çelik katılaşırken yaklaşık %3 küçülür: 20 × 20 × 2 cm'lik levhada 24 cm³.", once(near(0.03 * flat.V, 24))],
       ['Besleyici küçük seçilirse boşluk neden parçada kalır?', (_q, p) => p.d >= 4.5 || placeOf(p) === 'plate'],
@@ -334,7 +334,8 @@ describe('Katılaşma: Chvorinov kuralı ve besleyici', () => {
     // q3: kenar iki kat; süre dört kat. Çeldiriciler kenarla (iki kat) ve hacimle (sekiz kat) orantıdır.
     const [small, large] = [cube(5).ts, cube(10).ts];
     expect(large / small).toBeCloseTo(4, 9);
-    expect(q3.ask).toContain(`Kenarı 5 cm olan çelik küp yaklaşık ${small.toFixed(0)} dk'da katılaşıyor.`);
+    // Kum söylenmezse soru belirsizdir: metal kalıpta süre modülle orantılıya yaklaşır, "4 dk" da doğru olurdu.
+    expect(q3.ask).toBe(`Kenarı 5 cm olan çelik küp yaklaşık ${small.toFixed(0)} dk'da katılaşıyor. Aynı kum kalıpta kenarı 10 cm olan küpün süresi hangisine yakındır?`);
     expect(q3.labels).toEqual([`${large.toFixed(0)} dk`, `${(2 * small).toFixed(0)} dk`, `${(8 * Math.round(small)).toFixed(0)} dk`]);
     expect(q3.right).toBe('8 dk');
     expect(q3.why).toBe('Hacim sekiz, yüzey dört katına çıkar: modül iki, süre dört katıdır. Süre ne kenarla ne hacimle orantılıdır.');
@@ -351,14 +352,15 @@ describe('Katılaşma: Chvorinov kuralı ve besleyici', () => {
   it('tekrar kartları ve yanılgı kartlarının sayıları', () => {
     expect(concept.cards.flashcards.map(({ back }) => squash(back))).toEqual([
       'Metal katılaşırken küçülür, eksileni komşu sıvı doldurur. En son katılaşan yere akacak sıvı kalmaz; boşluk orada açılır.',
-      "Katılaşma süresi B·M²'dir; M = V/A, yani hacim bölü soğuyan yüzey. B'yi metal ve kalıp belirler.",
+      "Kum kalıpta katılaşma süresi B·M²'dir; M = V/A, yani hacim bölü soğuyan yüzey. B'yi metal ve kum belirler.",
       'Parçaya sıvı metal verir ve ondan sonra katılaşır. Modülü parçanınkinin en az 1,2 katı seçilir; boşluk onda açılır, o da kesilip atılır.',
       'Küpte kenarın altıda biri, silindirde çapın altıda biri, çok geniş levhada kalınlığın yarısı.',
     ]);
     expect([cube(7).M, round(9).M, body(1e4 * 1e4 * 3, 2 * 1e4 * 1e4 + 4 * 1e4 * 3).M]).toEqual([expect.closeTo(7 / 6, 9), expect.closeTo(9 / 6, 9), expect.closeTo(1.5, 2)]);
     const card = (id: string) => concept.misconceptions.find((entry) => entry.id === id)!.data;
     expect(squash(card('thickness-doubles-time').correct)).toContain(`2 cm'den 4 cm'ye çıkınca modülü ${comma(slab(4).M / slab(2).M, 1)}, süresi ${comma(slab(4).ts / slab(2).ts, 1)} katına çıkar.`);
-    // Çok geniş levhada kalınlık iki kat: modül iki kat, süre dört kat.
+    // Çok geniş levhada kalınlık iki kat: modül iki kat, süre dört kat; kural kum kalıbındır ("Nerede bozulur?").
+    expect(squash(card('thickness-doubles-time').whyWrong)).toBe('Kum kalıpta süre kalınlıkla değil, katılaşma modülünün karesiyle artar. Çok geniş bir levhada kalınlık iki katına çıkınca modül de iki katına, süre dört katına çıkar.');
     const wide = (t: number) => body(1e4 * 1e4 * t, 2 * 1e4 * 1e4 + 4 * 1e4 * t);
     expect([wide(4).M / wide(2).M, wide(4).ts / wide(2).ts]).toEqual([expect.closeTo(2, 2), expect.closeTo(4, 2)]);
     // 1000 cm³ çelik: 2,5 cm'lik levha 3 dakikada, küre 13 dakikaya yakın sürede; arası biçimle ulaşılır.
