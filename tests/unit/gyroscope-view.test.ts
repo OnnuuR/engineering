@@ -250,55 +250,78 @@ describe('jiroskop sahnesi', () => {
     }
   });
 
-  it('yazılar birbirine, oklara ve durağan karedeki tekere binmez, tuvalden taşmaz; değerler tablodakidir', () => {
-    const failures = new Set<string>();
-    const measures = [['dejavu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const;
-    /** Çizginin üstündeki noktalar [px], en çok 4 px arayla */
-    const along = ({ points }: DrawnShape): P[] =>
-      points.flatMap((to, i) => {
-        const from = points[i - 1] ?? to;
-        const n = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 4));
-        return Array.from({ length: n }, (_, k): P => [from[0] + ((to[0] - from[0]) * (k + 1)) / n, from[1] + ((to[1] - from[1]) * (k + 1)) / n]);
+  const MEASURES = [['dejavu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const;
+  /** Çizginin üstündeki noktalar [px], en çok 4 px arayla */
+  const along = ({ points }: DrawnShape): P[] =>
+    points.flatMap((to, i) => {
+      const from = points[i - 1] ?? to;
+      const n = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 4));
+      return Array.from({ length: n }, (_, k): P => [from[0] + ((to[0] - from[0]) * (k + 1)) / n, from[1] + ((to[1] - from[1]) * (k + 1)) / n]);
+    });
+  /** Birbirine, bir çizgiye ya da ok ucunun çemberine binen ve tuvalden taşan yazılar; `turns` milin denenen açıları */
+  const labelProblems = (l: Layout, patch: GyroscopeParams, turns: readonly number[]): string[] => {
+    const found: string[] = [];
+    const { params, q } = stateOf(patch);
+    const labels = sceneLabels(l, params, sceneTexts(q), false);
+    const where = `${l.width}x${l.height} ω${patch.omega} d${patch.d} ${patch.spin}`;
+    // Durağan karede bütün çizgiler; hareketliyken renkli oklar ve yandan bakışta tekerin kendisi.
+    const inks = turns.flatMap((turn) =>
+      draw(l, patch, { turn, spin: 0.2 })
+        .shapes.filter((shape) => shape.kind === 'stroke' && shape.color !== THEME.border)
+        .filter((shape) => turn === 0 || !inDial(l)(shape) || [BLUE, ORANGE, WHITE].includes(shape.color))
+        // Ok ucunun çemberi (`arc`) kayıtta yalnızca köşeleriyle durur; aşağıda ayrıca sınanır.
+        .filter((shape) => !(shape.lineWidth === 1 && shape.points.length === 2))
+        .flatMap((shape) => along(shape).map((point) => ({ point, pad: shape.lineWidth / 2 }))),
+    );
+    const radius = 0.196 * patch.omega * l.arrow;
+    for (const [name, measure] of MEASURES) {
+      const boxes = labels.map((label) => [label.id, labelBox(label, measure)] as const);
+      boxes.forEach(([id, box], i) => {
+        if (box.left < 0 || box.right > l.width || box.top < 0 || box.bottom > l.height) found.push(`${name} ${where}: ${id} taşıyor`);
+        for (const [other, b] of boxes.slice(i + 1)) if (overlaps(box, b, 0)) found.push(`${name} ${where}: ${id} ile ${other}`);
+        const hit = inks.some(({ point: [x, y], pad }) => x > box.left - pad && x < box.right + pad && y > box.top - pad && y < box.bottom + pad);
+        if (hit) found.push(`${name} ${where}: ${id} çizginin üstünde`);
+        // Çemberin kutuya en yakın noktası
+        const nearest = [Math.max(box.left, Math.min(l.dial.x, box.right)), Math.max(box.top, Math.min(l.dial.y, box.bottom))] as const;
+        const farthest = Math.max(...[box.left, box.right].flatMap((x) => [box.top, box.bottom].map((y) => Math.hypot(x - l.dial.x, y - l.dial.y))));
+        if (Math.hypot(nearest[0] - l.dial.x, nearest[1] - l.dial.y) < radius + 1 && farthest > radius - 1) found.push(`${name} ${where}: ${id} çemberin üstünde`);
       });
+    }
+    return found;
+  };
+
+  it('yazılar birbirine ve çizgilere binmez, tuvalden taşmaz: bütün düzenlerde, mil dolanırken de; değerler tablodakidir', () => {
+    const failures: string[] = [];
     for (const l of LAYOUTS) {
       for (const omega of [20, 25, 30, 45, 60]) {
         for (const d of [0.05, 0.1, 0.15, 0.2]) {
           for (const spin of ['out', 'in'] as const) {
-            const { params, q } = stateOf({ omega, d, spin });
-            const labels = sceneLabels(l, params, sceneTexts(q), false);
-            const where = `${l.width}x${l.height} ω${omega} d${d} ${spin}`;
-            // Durağan karede bütün çizgiler; hareketliyken renkli oklar ve yandan bakışta tekerin kendisi.
-            const inks = [0, 0.7, 1.5, 2.4, 3.2, 4, 4.8, 5.6].flatMap((turn) => {
-              const { shapes } = draw(l, { omega, d, spin }, { turn, spin: 0.2 });
-              return shapes
-                .filter((shape) => shape.kind === 'stroke' && shape.color !== THEME.border)
-                .filter((shape) => turn === 0 || !inDial(l)(shape) || [BLUE, ORANGE, WHITE].includes(shape.color))
-                // Ok ucunun çemberi (`arc`) kayıtta yalnızca köşeleriyle durur; aşağıda ayrıca sınanır.
-                .filter((shape) => !(shape.lineWidth === 1 && shape.points.length === 2))
-                .flatMap((shape) => along(shape).map((point) => ({ point, pad: shape.lineWidth / 2 })));
-            });
-            const radius = 0.196 * omega * l.arrow;
-            for (const [name, measure] of measures) {
-              const boxes = labels.map((label) => [label.id, labelBox(label, measure)] as const);
-              boxes.forEach(([id, box], i) => {
-                if (box.left < 0 || box.right > l.width || box.top < 0 || box.bottom > l.height) failures.add(`${name} ${where}: ${id} taşıyor`);
-                for (const [other, b] of boxes.slice(i + 1)) if (overlaps(box, b, 0)) failures.add(`${name} ${where}: ${id} ile ${other}`);
-                const hit = inks.some(({ point: [x, y], pad }) => x > box.left - pad && x < box.right + pad && y > box.top - pad && y < box.bottom + pad);
-                if (hit) failures.add(`${name} ${where}: ${id} çizginin üstünde`);
-                // Çemberin kutuya en yakın noktası
-                const nearest = [Math.max(box.left, Math.min(l.dial.x, box.right)), Math.max(box.top, Math.min(l.dial.y, box.bottom))] as const;
-                const farthest = Math.max(...[box.left, box.right].flatMap((x) => [box.top, box.bottom].map((y) => Math.hypot(x - l.dial.x, y - l.dial.y))));
-                if (Math.hypot(nearest[0] - l.dial.x, nearest[1] - l.dial.y) < radius + 1 && farthest > radius - 1) failures.add(`${name} ${where}: ${id} çemberin üstünde`);
-              });
-            }
+            failures.push(...labelProblems(l, { omega, d, spin }, [0, 0.7, 1.5, 2.4, 3.2, 4, 4.8, 5.6]));
             const drawn = draw(l, { omega, d, spin }).texts.map(({ text }) => text);
-            const rows = readoutRows(q, false).map((row) => row.value);
-            if (!drawn.includes(rows[2]!) || !drawn.includes(rows[3]!)) failures.add(`${where}: dilimin açısı ya da tur tablodakiyle aynı değil`);
+            const rows = readoutRows(stateOf({ omega, d, spin }).q, false).map((row) => row.value);
+            if (!drawn.includes(rows[2]!) || !drawn.includes(rows[3]!)) failures.push(`${l.width} ω${omega} d${d}: dilimin açısı ya da tur tablodakiyle aynı değil`);
           }
         }
       }
     }
-    expect([...failures].slice(0, 12)).toEqual([]);
+    expect(failures.slice(0, 12)).toEqual([]);
+  });
+
+  it('durağan karede ızgaranın 1312 durumunun hiçbirinde yazı çakışmaz (en dar ve olağan telefon, geniş ekran)', () => {
+    const failures: string[] = [];
+    let states = 0;
+    for (const l of [boxOf(262), PHONE, boxOf(842)]) {
+      for (let omega = 20; omega <= 60; omega++) {
+        for (let step = 5; step <= 20; step++) {
+          for (const spin of ['out', 'in'] as const) {
+            failures.push(...labelProblems(l, { omega, d: step / 100, spin }, [0]));
+            states++;
+          }
+        }
+      }
+    }
+    expect(states).toBe(3 * 1312);
+    expect(failures.slice(0, 12)).toEqual([]);
   });
 
   it('çizim her durumda ve dolanmanın her anında tuvalin içinde, kendi yarısında kalır', () => {

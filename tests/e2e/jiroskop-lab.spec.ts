@@ -121,23 +121,29 @@ test('mil dolanır, yönü H okuyla döner ve durdurulur; iki görev gösteri so
       },
       { x: l.dial.x, y: l.dial.y, r: 0.8 * 0.196 * omega * l.arrow },
     );
-  const turned = async (omega: number) => {
-    const from = await angle(omega);
-    await page.waitForTimeout(600);
-    const to = await angle(omega);
-    return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  /** Bakmaya başlanan andan beri dönülen açı [rad]; yarım turdan önce okunur (60 rad/s'de yarım tur 10 s'dir). */
+  const turned = async () => {
+    const from = await angle(60);
+    return async () => {
+      const to = await angle(60);
+      return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+    };
   };
   // Dışa bakan ok saat yönünün tersine (açı artar), mafsala bakan ok saat yönünde dolanır.
-  expect(await turned(60)).toBeGreaterThan(0.02);
+  await expect.poll(await turned()).toBeGreaterThan(0.1);
   await spinOption(page, 'H oku mafsala').check({ force: true });
-  await page.waitForTimeout(100);
-  expect(await turned(60)).toBeLessThan(-0.02);
+  await expect(page.locator('.readout tbody td').last()).toHaveText('saat yönünde');
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect.poll(await turned()).toBeLessThan(-0.1);
   await page.getByRole('button', { name: 'Hareketi durdur' }).click();
-  await page.waitForTimeout(100);
   const digest = () => digestPixels(page, 0, 0, size.width, size.height);
-  const frozen = await digest();
-  await page.waitForTimeout(300);
-  expect(await digest()).toBe(frozen);
+  await expect
+    .poll(async () => {
+      const before = await digest();
+      await page.waitForTimeout(300);
+      return (await digest()) === before;
+    })
+    .toBe(true);
   await expect(page.getByRole('button', { name: 'Hareketi sürdür', exact: true })).toBeVisible();
 
   /** Fareyle kaydırıcının tutamacını hedef değerin yerine sürükler. */
