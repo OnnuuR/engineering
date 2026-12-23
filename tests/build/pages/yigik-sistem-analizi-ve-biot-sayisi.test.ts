@@ -226,31 +226,31 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     }
   });
 
-  it('quiz: doğru seçenekler ve açıklamaların sayıları modelden; seçenekler benzer uzunlukta, metinde aynen geçmez', () => {
+  it('quiz: soruların metni aynen, doğru seçenekler ve açıklamaların sayıları modelden; seçenekler benzer uzunlukta, metinde aynen geçmez', () => {
     const quiz = concept.cards.quiz.map((item) => {
       if (item.type !== 'choice') throw new Error(`${item.id} seçmeli olmalı`);
       return { ...item, right: squash(item.options.find((option) => option.id === item.correct)!.label), why: squash(item.explanation), ask: squash(item.prompt) };
     });
     const [q1, q2, q3] = quiz as [(typeof quiz)[0], (typeof quiz)[0], (typeof quiz)[0]];
-    // q1: Bi = 0,001. Alaşım k'yi (Bi'yi yarıya), fan h'yi iki katına çıkarır; hangisi süreyi daha çok kısaltır?
-    expect(q1.ask).toContain('Bi = 0,001');
+    // Soru aynen eşitlenir: yön sözcüğü ("çok", "çabuk") ters dönerse işaretli cevap yanlış olur.
+    // q1: Bi = 0,001. Alaşım k'yi (Bi'yi yarıya), fan h'yi iki katına çıkarır; süreyi çok kısaltan, oranı küçük olandır.
+    expect(q1.ask).toBe('İnce bir alüminyum levha durgun havada soğuyor; Bi = 0,001. Hangisi süreyi daha çok kısaltır?');
     const [alloy, fan] = [halfTime(0.0005) / halfTime(0.001), twiceH(0.001)];
     expect([alloy > 0.99, fan < 0.51]).toEqual([true, true]);
     expect(q1.options.map(({ id, label }) => [id, label])).toEqual([['a', 'Isıyı iki kat iyi ileten alaşım'], ['b', 'Yüzeye hava üfleyen bir fan'], ['c', 'İkisi de aynı ölçüde']]);
     expect(q1.correct).toBe(fan < alloy - 0.1 ? 'b' : alloy < fan - 0.1 ? 'a' : 'c');
     expect(q1.why).toBe(`Film direnci içeridekinin ${1 / 0.001} katıdır. Fan h'yi büyütür, süre neredeyse aynı oranda kısalır. Alaşım zaten küçük olan direnci küçültür.`);
     // q2: Bi = 8 iken h iki katına çıkıyor.
-    expect(q2.ask).toMatch(/Bi = 8\. .*h'yi iki katına çıkarırsan/u);
+    expect(q2.ask).toBe("Bir karpuz akan suda soğuyor; Bi = 8. Suyu hızlandırıp h'yi iki katına çıkarırsan göbeğin soğuma süresi ne olur?");
     const left = twiceH(8);
     expect(q2.right).toBe(left < 0.6 ? 'Yarıya iner' : left > 0.995 ? 'Hiç değişmez' : 'Az kısalır');
     expect(q2.why).toContain(`yalnızca %${Math.round(100 * (1 - left))} kadar kısalır`);
     // Dilimlemek: Lc üçte bire inse süre beşte birden aza iner.
     expect(halfTime(8 / 3) / 3 / halfTime(8)).toBeLessThan(0.2);
-    // q3: eşit Bi, 27 kat ayrı τ
-    expect(q3.ask).toMatch(/^3 mm'lik çelik bilye ile 8 cm'lik bakır küre aynı h ile soğuyor;/u);
+    // q3: eşit Bi, 27 kat ayrı τ; çabuk soğuyan, τ'su küçük olandır.
     const [ball, big] = [[0.3, K.ss], [8, K.cu]].map(([d, k]) => ({ bi: biotOf(10, d!, k!), tau: tauOf(10, d!) })) as [{ bi: number; tau: number }, { bi: number; tau: number }];
     expect(ball.bi / big.bi).toBeCloseTo(1, 9);
-    expect(q3.ask).toContain(`(yaklaşık ${comma(ball.bi, 4)})`);
+    expect(q3.ask).toBe(`3 mm'lik çelik bilye ile 8 cm'lik bakır küre aynı h ile soğuyor; hacimce ısı sığaları ve Bi sayıları (yaklaşık ${comma(ball.bi, 4)}) eşit. Hangisi daha çabuk soğur?`);
     expect(q3.right).toBe(ball.tau < 0.9 * big.tau ? 'Çelik bilye' : 'İkisi birlikte');
     expect(q3.why).toContain(`yaklaşık ${Math.round(big.tau / ball.tau)} katıdır`);
     for (const item of quiz) {
