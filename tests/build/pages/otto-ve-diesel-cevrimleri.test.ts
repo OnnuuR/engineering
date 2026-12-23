@@ -178,9 +178,11 @@ describe('Otto ve Diesel çevrimleri', () => {
         for (const id of ['ro', 'rd', 'q'] as const) for (const value of values(id)) expect(holds({ ...start, [id]: value }, challenge), `${challenge.id} ${id} ${value}`).toBe(false);
   });
 
-  it('hazır ayarlar: durum ve açıklamadaki sayılar elle hesaptan; yalnızca ısı değişir, hiçbiri görev tamamlamaz', () => {
-    expect(config.presets.map(({ id, values: set }) => [id, set])).toEqual([
-      ['orta-isi', { ro: 10, rd: 18, q: 800 }], ['az-isi', { ro: 10, rd: 18, q: 400 }], ['cok-isi', { ro: 10, rd: 18, q: 1200 }],
+  it('hazır ayarlar: ad kurduğu durumla, açıklamadaki sayılar elle hesaptan; yalnızca ısı değişir, hiçbiri görev tamamlamaz', () => {
+    expect(config.presets.map(({ id, label, values: set }) => [id, label, set])).toEqual([
+      ['orta-isi', 'Tipik oranlar, orta ısı', { ro: 10, rd: 18, q: 800 }],
+      ['az-isi', 'Tipik oranlar, az ısı', { ro: 10, rd: 18, q: 400 }],
+      ['cok-isi', 'Tipik oranlar, çok ısı', { ro: 10, rd: 18, q: 1200 }],
     ]);
     for (const preset of config.presets) {
       const after = sim.normalize(preset.values, { ...shown }) as unknown as OttoDieselParams;

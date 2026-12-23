@@ -269,8 +269,17 @@ describe('Otto-Diesel görünümü: kilit ve metin', () => {
   });
 
   it('tablo, tuval ve özet aynı değerleri söyler; özet her kontrolle değişir', () => {
-    const cells = readoutRows(solve(SHOWN), false).map(({ otto, diesel }) => [plain(otto), plain(diesel)]);
-    expect(cells).toEqual([['10', '10'], ['%60,2', '%53,1'], ['482 kJ/kg', '424 kJ/kg'], ['318 kJ/kg', '376 kJ/kg'], ['480 °C', '480 °C'], ['6,23 MPa', '2,51 MPa'], ['yok', '2,06']]);
+    // Satır, adı ve simgesiyle birlikte: yer değiştiren iki ad değerlerinden kopar.
+    const rows = readoutRows(solve(SHOWN), false).map(({ label, symbol, otto, diesel }) => [label, symbol, plain(otto), plain(diesel)]);
+    expect(rows).toEqual([
+      ['Sıkıştırma oranı', 'r', '10', '10'],
+      ['Verim', 'η', '%60,2', '%53,1'],
+      ['Net iş', 'wnet', '482 kJ/kg', '424 kJ/kg'],
+      ['Atılan ısı', 'qç', '318 kJ/kg', '376 kJ/kg'],
+      ['Sıkışan havanın sıcaklığı', 'T2', '480 °C', '480 °C'],
+      ['En yüksek basınç', 'P3', '6,23 MPa', '2,51 MPa'],
+      ['Kesme oranı', 'rk', 'yok', '2,06'],
+    ]);
     for (const width of [330, 640]) expect(draw(SHOWN, width).texts.map(({ text }) => text)).toEqual(expect.arrayContaining(['%60,2', '%53,1', 'Otto: 10 dilim', 'Diesel: 10 dilim']));
     const said = (p: OttoDieselParams) => plain(summaryText(solve(p), false));
     expect(said(SHOWN)).toBe("Sıkıştırma oranı Otto'da 10, Diesel'de 10; alınan ısı 800 kJ/kg. Verim Otto'da %60,2, Diesel'de %53,1; net iş Otto'da 482 kJ/kg, Diesel'de 424 kJ/kg.");
