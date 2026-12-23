@@ -21,8 +21,8 @@ export const BODE: ConceptFixture = {
   sliders: [/Girişin açısal frekansı/, /Köşe frekansı/],
   // Kaydırıcının değeri log₁₀ω'dır; ekran okuyucu frekansı duyar.
   demo: { value: '2', valueText: /^100\srad\/s$/ },
-  // Gövdedeki tek canlı değer duvarın zaman sabitidir; gösteri onu değiştirmez, kapının sorduğu genliği de söylemez.
-  liveProbe: 'tau',
+  // Gövdedeki tek canlı değer fazdır: gösteride −84°'den −89°'ye iner, kapının sorduğu genliği söylemez.
+  liveProbe: 'phase',
   quiz: {
     total: 3,
     numeric: false,

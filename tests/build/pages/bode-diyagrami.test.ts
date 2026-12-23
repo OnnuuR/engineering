@@ -78,7 +78,7 @@ describe('Bode Diyagramı', () => {
     const corner: Check = (p, q) => near(q.tau, 1 / q.corner, 1e-12) && flat(p, q) && slope(p, q);
     // Kalın duvarın kütlesi, onunla zaman sabiti büyür: τ = m″/(2ρc).
     const thicker: Check = (p, q) => q.corner === 1 || solve({ ...p, logCorner: 0 }).tau > q.tau;
-    const live: Check = (p, q) => squash(formatById(sim, sim.solve({ ...p }), 'tau')) === `${comma(q.tau, 2)} s`;
+    const live: Check = (p, q) => squash(formatById(sim, sim.solve({ ...p }), 'phase')) === `−${Math.round(-q.phase)}°` && q.phase <= -0.5;
     const sums: Check = (p, q) => near(solve({ ...p, walls: 'iki' }).db, 2 * solve({ ...p, walls: 'bir' }).db, 1e-9) && near(height(p, 1000, 2) - height(p, 100, 2), 2 * (height(p, 1000) - height(p, 100)), 1e-9) && q.db < 0;
     /** 200 kg/m² duvarda 100 Hz bas ile 1000 Hz tiz */
     const heard = (hertz: number) => amplitudeRatio(2 * Math.PI * hertz, { corner: (2 * 413) / 200, stages: 1 });
@@ -103,10 +103,10 @@ describe('Bode Diyagramı', () => {
       ['Yatayda eşit aralık eşit kattır: on kat frekans bir dekattır.', equalSteps],
       ['Genlik eğrisi genlik oranını (çıkış / giriş) desibelle (dB) yazar.', log],
       ['0 dB aynı genliktir; eksi değer yön değil, daha küçük bir çıkış bildirir.', smaller],
-      ['Gecikmeyi faz (φ) söyler: eksi faz, çıkış geride demektir.', (p, q) => lagging(p, q) && steady(p, q)],
+      ['Gecikmeyi faz (φ) söyler: eksi faz, çıkış geride demektir; şu an {phase}.', (p, q) => lagging(p, q) && steady(p, q) && live(p, q)],
       ['Tek duvar birinci mertebe bir sistemdir.', steady],
       ['Eğrisi köşe frekansına (ωₖ = 1/τ) kadar neredeyse düzdür; köşenin çok üstünde her dekatta 20 dB iner.', corner],
-      ['Duvar kalınlaştıkça τ uzar, köşe sola kayar; şu an τ = {tau}.', (p, q) => thicker(p, q) && live(p, q)],
+      ['Duvar kalınlaştıkça τ uzar, köşe sola kayar.', thicker],
       ["Art arda iki duvarda dB'ler toplanır, yokuş iki kat dikleşir.", sums],
       ['M genlik oranıdır; doğrusal ve kararlı sistemin kalıcı rejiminde geçerlidir.', steady],
       ['ω girişin açısal frekansı, τ zaman sabitidir.', corner],
@@ -172,7 +172,7 @@ describe('Bode Diyagramı', () => {
       // 20 dB'lik inişin yanında genliğe ne olduğu yazmaz.
       for (const sentence of sentencesOf(text)) if (/\d0 dB/u.test(sentence)) expect(sentence).not.toMatch(/oran|küçül|katı/iu);
     }
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['tau']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['phase']);
     const gated = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(gated).toEqual(['db-is-a-plain-number']);
     expect(gated).not.toContain(concept.data.misconceptions[0]!.id);
