@@ -175,7 +175,8 @@ function drawBeam(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme
     }
   }
   if (beam.point > 0) {
-    alpha(solid(beam.at));
+    // Kesim tam altındayken yük sağ parçadadır: yüzdeki V oku onun solundaki değeri çizer, sol parça dengede kalır.
+    alpha(s.locked || beam.at < s.x - 1e-9);
     arrow(ctx, theme.dynamic, 3, [atX(l, beam.at), top - beam.point * ARROW], [atX(l, beam.at), top]);
   }
   // Tepkiler, yüklerle aynı ölçekte: ok mesnedin tabanına alttan basar.

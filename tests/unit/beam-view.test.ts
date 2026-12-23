@@ -46,6 +46,10 @@ function draw(p: BeamParams, width = 330, locked = false) {
     pen: shapes.filter(({ kind, color, points }) => kind === 'fill' && color === THEME.text && points.length === 2).map(({ left, right, top, bottom }) => [(left + right) / 2, (top + bottom) / 2] as const)[0],
     rollers: strokes.filter(({ lineWidth }) => lineWidth === 7),
     cut: strokes.filter(({ color, dash }) => color === THEME.warn && dash.length > 0),
+    /** Kuvvet okları (yük, tepkiler, yüzdeki V): kuyruktan uca boy [px], aşağı artı. Ucun üçgeni gövdeden hemen önce çizilir. */
+    forces: shapes.flatMap(({ kind, lineWidth, points, color, alpha }, i) =>
+      kind === 'stroke' && lineWidth === 3 && points.length === 2 && points[0]![0] === points[1]![0] ? [{ color, alpha, down: shapes[i - 1]!.points[0]![1] - points[0]![1] }] : [],
+    ),
     isPlus,
     /** Kesimin yüzündeki V oku: kirişin hizasında, tek renkli üçgen */
     face: triangles.filter(({ color, top, bottom, points }) => color !== THEME.dynamic && color !== THEME.text && bottom < l.beam.foot && top > 20 && points[0]![0] > l.left),
@@ -170,6 +174,24 @@ describe('kiriş görünümü: çizim modelin söylediğini söyler', () => {
     expect([reaction / load, face / load]).toEqual([expect.closeTo(-14 / 12, 6), expect.closeTo(14 / 12, 6)]);
   });
 
+  it('sol parça dengede çizilir: belirgin oklar ile kesime kadarki yayılı yük sıfıra toplanır (19 yük, 61 kesim); kilitliyken bütün kiriş', () => {
+    // Ölçek çizimden: 12 kN'luk yükün oku.
+    const scale = draw({ load: 'point', a: 3, x: 6 }).forces.find(({ color }) => color === THEME.dynamic)!.down / 12;
+    const wrong: string[] = [];
+    for (const load of loads)
+      for (const x of CUTS)
+        for (const locked of x === 0 ? [false, true] : [false]) {
+          const { forces, strokes, face, l } = draw({ ...load, x }, 330, locked);
+          // Yayılı yükün okları ölçekli değildir: yükü, belirgin üst çizgisinin boyudur (metrede 2 kN).
+          const comb = strokes.filter(({ color, alpha, points }) => color === THEME.dynamic && alpha === 1 && points[0]![1] === points[1]![1]);
+          const spread = comb.reduce((sum, { left, right }) => sum + (2 * (right - left)) / l.metre, 0);
+          const total = forces.filter(({ alpha }) => alpha === 1).reduce((sum, { down }) => sum + down / scale, spread);
+          // Boyu 2 pikselden kısa V oku (0,8 kN'dan azı) çizilmez: yalnızca o kadarı eksik kalabilir.
+          if (Math.abs(total) > (locked || face.length > 0 ? 0 : 0.8) + 1e-6) wrong.push(`${JSON.stringify({ ...load, x, locked })}: ${total} kN`);
+        }
+    expect(wrong).toEqual([]);
+  });
+
   it('kesimin sol yüzünde M yayı saat yönünün tersinedir: alttan üste, ucu sola bakar; M sıfırken yoktur', () => {
     for (const p of [{ load: 'spread', a: 2, x: 3 }, { load: 'both', a: 4, x: 5.5 }, { load: 'point', a: 1, x: 0.2 }] as const) {
       const { arc, arcHead, l } = draw(p);
@@ -218,9 +240,9 @@ describe('kiriş görünümü: çizim modelin söylediğini söyler', () => {
     expect(right.alpha).toBeLessThan(0.5);
     expect(left.right).toBeCloseTo(right.left, 6);
     expect(beams({ load: 'both', a: 4, x: 0 }, true).map(({ alpha }) => alpha)).toEqual([1]);
-    // Tekil yük kesimin sağındayken soluk, solundayken belirgin.
+    // Tekil yük, kesim onu geçince belirginleşir. Kesim tam altındayken sağ parçadadır: yüzdeki V, yükün solundaki değerdir.
     const load = (x: number) => draw({ load: 'point', a: 4, x }).triangles.find(({ color }) => color === THEME.dynamic)!.alpha;
-    expect([load(3.9), load(4)]).toEqual([right.alpha, 1]);
+    expect([load(3.9), load(4), load(4.1)]).toEqual([right.alpha, right.alpha, 1]);
   });
 });
 

@@ -12,7 +12,7 @@ Kesme Kuvveti ve Eğilme Momenti Diyagramları sayfasının simülasyonu (2026-1
 
 **Aralıkların gerekçesi.** a'nın 1 ve 5 m olduğu iki uçta V tekil yükün altında işaret değiştirmez, tepe yayılı yükün altına kayar (2 ve 4 m, 16 kN·m). İkinci görev buna dayanır; 1,5 ve 4,5 m'de tepe hâlâ yükün altındadır.
 
-**Tekil yükün altı.** V orada iki değerlidir: tablo ve tuval "8,0 → −4,0 kN" yazar, rulo iki değeri birden kaplar. Kesimin yüzündeki V oku yükün hemen solundaki değeri çizer.
+**Tekil yükün altı.** V orada iki değerlidir: tablo ve tuval "8,0 → −4,0 kN" yazar, rulo iki değeri birden kaplar. Kesimin yüzündeki V oku yükün hemen solundaki değeri çizer; yük bu yüzden sağ parçada sayılır ve soluktur. Sol parçada belirgin çizilen kuvvetler böylece her kesimde dengededir; yalnızca 2 pikselden kısa V oku (0,8 kN'dan azı) çizilmez.
 
 **İşaret kuralı.** V, kesimin sol parçasının yüzünde aşağı doğruysa; M, kirişin altını çekiyorsa artıdır. Artı M yukarı çizilir ki V eğim olarak okunsun. İnşaat kaynakları artı momenti çoğunlukla aşağı, çekilen yana çizer; bu, hakem notudur ve sayfanın varsayımlarında yazar.
 
