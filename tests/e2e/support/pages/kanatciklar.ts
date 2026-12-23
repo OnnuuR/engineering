@@ -57,7 +57,7 @@ export const FIN: ConceptFixture = {
     },
   ],
   // Kapının sorduğu değişiklik (kesmek, iki parça) ve gerekçesi (soğuk uç); cümle ısının uca varıp varmadığını sorar.
-  lede: { forbidden: ['kes', 'böl', 'parça', 'iki', 'kısa', 'alan', 'yüzey', 'soğu ', 'soğuk', 'uyu'], asks: 'ne kadarı uca varır?' },
+  lede: { forbidden: ['kes', 'böl', 'parça', 'iki', 'kısa', 'alan', 'yüzey', 'soğu ', 'soğuk', 'uyu'], asks: 'ucu da sıcak mıdır?' },
   units: /\d\u202f(?:cm|°C|W)(?!\p{L})/u,
   legend: [
     /^Sıcaklık: kökte 80\s°C, koyulaştıkça havanınkine \(20\s°C\) iner$/,

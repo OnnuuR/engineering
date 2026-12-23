@@ -134,7 +134,7 @@ describe('Kanatçıklar', () => {
     const oneSteel = byHand({ pieces: 1, length: 400, material: 'celik', h: 50 }).heat;
     const table: ReadonlyArray<[string, Check]> = [
       ['Motosiklet silindirinden ve işlemci soğutucusundan ince metal şeritler uzanır: kanatçıklar.', always],
-      ['Kökten giren ısının ne kadarı uca varır?', always],
+      ['Kökü sıcak bir kanatçığın ucu da sıcak mıdır?', always],
       ['Sıcak duvardan 10 cm uzanan tek bir alüminyum kanatçık var.', () => defaults.pieces === 1 && defaults.length === 10 && defaults.material === 'aluminyum'],
       ["Onu ortadan kesip iki 5 cm'lik parçayı da aralıklı olarak duvara takıyorsun.", () => shown.pieces === 2 && solve(shown).piece === 5],
       ['Duvarın sıcaklığı ve çevredeki hava akışı aynı kalıyor.', () => shown.h === defaults.h && solve(shown).root === solve(defaults).root],
@@ -158,7 +158,7 @@ describe('Kanatçıklar', () => {
       ["Kanatçık, ısının en zor geçtiği yüzeye takılır: h'nin küçük olduğu yana.", always],
       ['Suyu havadan ayıran duvarda bu, hava yanıdır.', always],
       ['Sürekli rejimde, ince ve ucu yalıtılmış sayılan n eş kanatçık için.', always],
-      ['L boy, w genişlik, t kalınlıktır.', always],
+      ['L bir kanatçığın boyu, w genişlik, t kalınlıktır.', always],
       ['Isı uca yürürken havaya kaçar: kanatçık kökünde sıcak, ucunda soğuktur.', fades],
       ['Soğuk uç az ısı atar.', fades],
       ["Boyu ℓ olan kanatçık sonsuz uzun olanın attığı ısının %76'sını, 2ℓ olan %96'sını atar.", ruler],

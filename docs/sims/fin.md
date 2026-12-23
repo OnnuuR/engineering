@@ -13,7 +13,7 @@ Kanatçıklar sayfasının simülasyonu (2026-12-23): sıcak duvardan uzanan met
 | Malzeme (k) | bakır 400, alüminyum 200, paslanmaz çelik 15 W/(m·K) |
 | Isı taşınım katsayısı h ("Gelişmiş") | 10-100 W/(m²·K), adım 10 |
 
-Sabitler: kalınlık 1 mm, genişlik 10 cm, kök 80 °C, hava 20 °C. Kesmek toplam boyu, metali ve yüzeyi değiştirmez; yalnızca metalin köke uzaklığını değiştirir. Kapının cevabı (artar) bütün ızgarada doğrudur: ikiye kesmek ısıyı 1,02-2,00 katına çıkarır. Aynı kanatçığı iki kat uzatmak en çok 1,86 katına çıkarır.
+Sabitler: kalınlık 1 mm, genişlik 10 cm, kök 80 °C, hava 20 °C. Kesmek toplam boyu, metali ve yüzeyi değiştirmez; yalnızca metalin köke uzaklığını değiştirir. Kapının cevabı (artar) bütün ızgarada doğrudur: ikiye kesmek ısıyı 1,02-2,00 katına çıkarır. Tek kanatçığı iki kat uzatmak en çok 1,86 katına çıkarır; dört parçada bu 1,99'a kadar varır.
 
 **L bir parçanın boyudur.** Formüldeki, tablodaki ve verimdeki L aynı büyüklüktür. "Toplam boy" kontrolünün harfi yoktur; görevler onu sözle anar.
 

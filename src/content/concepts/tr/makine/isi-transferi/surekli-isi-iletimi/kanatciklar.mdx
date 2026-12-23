@@ -7,8 +7,8 @@ description: >-
   Kanatçık ucuna doğru neden soğur, onu uzatmak ne zaman boşa gider? Kanatçık verimi ve sönme boyu: etkileşimli
   simülasyon, çözümlü örnek ve quiz.
 hook: >-
-  Motosiklet silindirinden ve işlemci soğutucusundan ince metal şeritler uzanır: kanatçıklar. Kökten giren ısının ne
-  kadarı uca varır?
+  Motosiklet silindirinden ve işlemci soğutucusundan ince metal şeritler uzanır: kanatçıklar. Kökü sıcak bir
+  kanatçığın ucu da sıcak mıdır?
 topic: makine/isi-transferi/surekli-isi-iletimi
 listing:
   after: me.heat-transfer.steady-conduction.thermal-resistance
@@ -97,7 +97,7 @@ formulas:
   - id: isi
     label: Sönme boyu ve atılan ısı
     latex: "\\begin{aligned} \\ell &= \\sqrt{\\frac{k\\,t}{2h}} \\\\ Q &= n\\,w\\,(T_\\text{kök} - T_\\text{hava}) \\\\ &\\quad\\cdot \\sqrt{2hkt}\\;\\tanh\\frac{L}{\\ell} \\end{aligned}"
-    note: "Sürekli rejimde, ince ve ucu yalıtılmış sayılan n eş kanatçık için. L boy, w genişlik, t kalınlıktır."
+    note: "Sürekli rejimde, ince ve ucu yalıtılmış sayılan n eş kanatçık için. L bir kanatçığın boyu, w genişlik, t kalınlıktır."
   - id: verim
     label: Kanatçık verimi
     latex: "\\begin{aligned} \\eta &= \\frac{Q}{2nhwL\\,(T_\\text{kök} - T_\\text{hava})} \\\\ &= \\frac{\\tanh(L/\\ell)}{L/\\ell} \\end{aligned}"
