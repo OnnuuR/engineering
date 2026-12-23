@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { readoutRows } from '@/components/sims/ironcarbon/text';
 import { CEMENTITE_IN_PEARLITE, a3, acm, pearliteAt, phasesAt, sharesAt, structureAt, type Alloy } from '@/lib/physics/ironcarbon';
 import { evaluateConditions } from '@/lib/sim/conditions';
+import { formatById } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
 import { loadConcepts, stringsIn } from '../support/content';
+import { quantityOf } from '../support/page';
 
 /**
  * Demir-Karbon Diyagramı sayfasına özgü iddialar: kapı, çekirdek cümleleri, görevler, hazır ayarlar, quiz ve
@@ -256,7 +258,6 @@ describe('Demir-Karbon Diyagramı', () => {
     expect(steps[3]).toContain(`${comma(total, 3)} − ${comma(ferrite, 3)} = ${comma(total - ferrite, 3)}'tür. Perlitin ${comma(total - ferrite, 3)} / ${comma(1 - ferrite, 3)} = ${comma((total - ferrite) / (1 - ferrite), 2)}'u ferrittir; %0,76 karbonda kaldıraç da ${comma(1 - CEMENTITE_IN_PEARLITE, 2)} verir`);
     const model = { c: 0.2, t: 726 };
     expect([pearliteAt(model), sharesAt(model).ferrit].map((x) => Number(x.toFixed(3)))).toEqual([Number((1 - ferrite).toFixed(3)), total]);
-    expect(worked.faded.given).toEqual({ t: 726, c: 0.6 });
     // İki ferrit payı iki ayrı simgedir.
     expect(worked.steps.flatMap(({ latex }) => (latex ? [latex.split(' = ')[0]] : []))).toEqual(['W_{\\text{ilk ferrit}}', 'W_{\\text{toplam ferrit}}']);
     expect(Math.round(pearliteAt(model) * 4)).toBe(1);
@@ -264,6 +265,20 @@ describe('Demir-Karbon Diyagramı', () => {
     const carbon = concept.misconceptions.find(({ id }) => id === 'carbon-percent-is-cementite-percent')!.data;
     expect(squash(carbon.whyWrong)).toContain(`yaklaşık ${Math.round(1 / 0.067)} birim sementit`);
     expect(squash(carbon.correct)).toContain(`%1 karbonda bu yaklaşık %${Math.round(100 * sharesAt({ c: 1, t: 20 }).sementit)} eder`);
+  });
+
+  it('"Sıra sende" cevapları elle hesapla tutar: %0,60 karbonda perlit %78,3, sementit %8,7', () => {
+    const { prompt, given, fields } = concept.data.worked.faded;
+    expect(given).toEqual({ t: 726, c: 0.6 });
+    expect(squash(prompt)).toBe("%0,60 karbonlu çelik 727 °C'nin hemen altına yavaşça soğutuldu. Perlitin payını ve sementitin toplam payını bul.");
+    // Kâğıtta, 727 °C'nin uçlarıyla: iki payın da üstünde 0,60 − 0,022 durur.
+    const byHand = { perlit: (0.6 - 0.022) / 0.738, sementit: (0.6 - 0.022) / 6.678 };
+    expect(Object.values(byHand).map(share)).toEqual(['%78,3', '%8,7']);
+    const solved = sim.solve({ ...given });
+    expect(fields.map((field) => [field.id, field.label, squash(formatById(sim, solved, quantityOf(field)))])).toEqual([
+      ['perlit', 'Perlitin payı', share(byHand.perlit)],
+      ['sementit', 'Sementitin payı', share(byHand.sementit)],
+    ]);
   });
 
   it('önce ayrılan faz perlite göre anlatılır: ferrit ya da sementit östenitin içinden, perlitten önce ayrılır', () => {
