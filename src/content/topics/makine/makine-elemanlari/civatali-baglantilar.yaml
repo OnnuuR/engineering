@@ -1,0 +1,11 @@
+canonical_id: me.machine-design.bolted-joints
+course: makine/makine-elemanlari
+title: Cıvatalı Bağlantılar
+title_en: Bolted Joints
+summary: Cıvatanın parçaları sıkarak bir arada tutması; ön yük, dış yükün paylaşılması ve ayrılma.
+order: 2
+concepts:
+  - canonical_id: me.machine-design.bolted-joints.bolt-preload
+    title: Cıvata Ön Yükü
+    title_en: Bolt Preload
+    tier: A

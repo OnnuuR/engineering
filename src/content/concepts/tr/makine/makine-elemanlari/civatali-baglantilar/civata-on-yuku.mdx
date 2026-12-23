@@ -1,0 +1,234 @@
+---
+canonical_id: me.machine-design.bolted-joints.bolt-preload
+short_id: Cv7pYk2n
+title: "Cıvata Ön Yükü"
+seo_title: "Cıvata Ön Yükü Nedir? Yük Payı ve Parçaların Ayrılması"
+description: >-
+  Somunu sıkmak cıvataya ve parçalara ne yapar, dış yükü kim taşır? Ön yük, yük payı ve ayrılma: etkileşimli kesit,
+  çözümlü örnek ve quiz.
+hook: >-
+  Bir motorun kapağını tutan cıvatalar, daha motor çalışmadan tonlarca kuvvetle gerilir. Gaz basıncı kapağı kaldırmaya
+  çalışınca onlara ne olur?
+topic: makine/makine-elemanlari/civatali-baglantilar
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Cıvata iki parçayı 20 kN ön yükle sıkıyor: cıvatada 20 kN çekme, parçalarda 20 kN basma var. Parçalar cıvatadan dört
+    kat rijit. Eksen boyunca 10 kN'luk dış yük, baş ile somunun altından parçaları ayırmaya çalışıyor; ayıramıyor.
+    Yükün ne kadarı cıvataya eklenir, çekme kaç kN olur?
+  options:
+    - id: hicbiri
+      label: "Hiçbiri: 20 kN"
+      feedback: >-
+        22 kN olur. Cıvata da biraz uzar: yükün beşte biri, 2 kN, ona eklenir.
+    - id: azi
+      label: "Küçük kısmı: 22 kN"
+      correct: true
+      feedback: >-
+        Yükün beşte biri, 2 kN, cıvataya eklenir. Kalan 8 kN, parçalardaki basmayı 12 kN'a indirir.
+    - id: cogu
+      label: "Büyük kısmı: 28 kN"
+      feedback: >-
+        22 kN olur. Paylar ters: rijit parçaların basması 8 kN azalır, cıvataya 2 kN eklenir.
+    - id: tamami
+      label: "Tamamı: 30 kN"
+      misconception: preload-and-load-add
+      feedback: >-
+        22 kN olur. Dış yük basmayı da azaltır: 8 kN'u oraya gider, cıvataya 2 kN eklenir.
+
+sim:
+  component: boltpreload
+  defaults: { load: 0, preload: 20, ratio: 4 }
+  primary: [load, preload, ratio]
+  secondary: []
+  # Gösteri kapının dış yükünü bindirir: pembe parçanın büyüğü ön yük çizgisinin solunda, küçüğü sağında kalır.
+  demo: { param: load, to: 10, durationMs: 3000 }
+  presets:
+    # Hiçbiri görev tamamlamaz. Kapının durumu (20 kN; 10 kN; oran 4) hazır ayar değildir.
+    - id: iyi
+      label: İyi sıkılmış
+      description: "Ön yük 30 kN, dış yük 10 kN: cıvatada 32,0 kN çekme, parçalarda 22,0 kN basma."
+      values: { load: 10, preload: 30, ratio: 4 }
+    - id: gevsek
+      label: Az sıkılmış
+      description: "Ön yük 5 kN, dış yük 10 kN: parçalar ayrıldı, cıvatada 10,0 kN çekme."
+      values: { load: 10, preload: 5, ratio: 4 }
+    - id: esik
+      label: Ayrılmanın eşiğinde
+      description: "Dış yük 24 kN: parçalarda 0,8 kN basma kaldı. 25,0 kN'da biter."
+      values: { load: 24, preload: 20, ratio: 4 }
+    - id: conta
+      label: Yumuşak conta
+      description: "Rijitlik oranı 1: 10 kN dış yükün 5,0 kN'u cıvataya, 5,0 kN'u parçalara düşer."
+      values: { load: 10, preload: 20, ratio: 1 }
+  challenges:
+    - id: pay
+      goal: "Dış yük en az 10 kN iken cıvataya en çok 1,5 kN çekme eklensin."
+      short: "P ≥ 10, eklenen ≤ 1,5 kN"
+      hint: "Önce ön yükü, sonra rijitlik oranını oynat. Tablodaki eklenen çekmeyi hangisi değiştiriyor?"
+      conditions:
+        - { quantity: load, op: gte, value: 10 }
+        - { quantity: added, op: lte, value: 1.5 }
+      success: >-
+        Payı ön yük değil, rijitlik oranı küçülttü.
+      unlocks: flans
+    - id: yedek
+      goal: "Dış yük en az 30 kN iken parçalarda en az 3 kN basma kalsın; çekme 40 kN'u aşmasın."
+      short: "P ≥ 30, F_p ≥ 3, F_c ≤ 40"
+      hint: "Dış yük arttıkça yastık boşalır. Ona ön yükle yedek basma ver; fazlası cıvatayı zorlar."
+      conditions:
+        - { quantity: load, op: gte, value: 30 }
+        - { quantity: clamp, op: gte, value: 3 }
+        - { quantity: bolt, op: lte, value: 40 }
+      success: >-
+        Ön yük, dış yüke karşı yedekte tutulan basmadır.
+      unlocks: beton
+
+formulas:
+  - id: kuvvetler
+    label: Çekme ve basma
+    latex: "\\begin{gathered} F_c = F_\\text{ön} + \\Phi P \\\\[4pt] F_p = F_\\text{ön} - (1 - \\Phi) P \\end{gathered}"
+    note: "Parçalar ayrılmadıkça geçerlidir; ayrılınca basma sıfır, çekme P olur."
+  - id: pay
+    label: Cıvatanın yük payı
+    latex: "\\Phi = \\frac{k_c}{k_c + k_p}"
+    note: "k_c cıvatanın, k_p parçaların rijitliğidir: boyu 1 mm değiştiren kuvvet."
+  - id: ayrilma
+    label: Parçaları ayıran dış yük
+    latex: "P_\\text{ayr} = \\frac{F_\\text{ön}}{1 - \\Phi}"
+    note: "Basmanın sıfırlandığı dış yüktür. Φ küçükse ön yükten az büyüktür."
+    depth: true
+  # HAKEM: T ≈ 0,2·F_ön·d bağıntısı ve 0,2 değeri (yağsız çelik cıvata için kaba ortalama) bir makine elemanları kitabıyla doğrulanmalı.
+  - id: moment
+    label: Sıkma momenti
+    latex: "T \\approx 0{,}2\\,F_\\text{ön}\\,d"
+    note: "T anahtarın momenti, d cıvatanın anma çapıdır. M12 cıvatada 20 kN için yaklaşık 48 N·m eder. 0,2 kaba bir değerdir; yağ ve kaplama onu değiştirir."
+    depth: true
+
+# HAKEM: "ön yük" (öbür adı: ön gerilme kuvveti), "yük payı" (öbür adları: yük faktörü, kuvvet oranı) ve "kalıcı uzama sınırı" (öbür adı: deneme yükü) bir Türkçe makine elemanları kitabıyla karşılaştırılmalı.
+assumptions:
+  - Cıvata ile parçalar doğrusal yaydır; rijitlikleri yükle değişmez
+  - Dış yük cıvatanın eksenindedir; başın ve somunun oturduğu yüzeylerden biner
+  - Sıcaklık değişmez, bağlantı zamanla gevşemez
+  # HAKEM: M12 (adım 1,75) için 84,3 mm² gerilme alanı ve 8.8 kalite için 580 MPa, vida ve cıvata standartlarıyla (ISO 898-1 ya da Türkçesi) doğrulanmalı.
+  - "Uyarı sınırı M12, 8.8 kalite bir cıvatanındır: 84,3 mm² × 580 MPa = 48,9 kN"
+
+derivation:
+  - title: Sıkma
+    latex: "F_\\text{ön} = k_c\\,\\delta_c = k_p\\,\\delta_p"
+    text: "δ_c cıvatanın uzaması, δ_p parçaların ezilmesidir. Dış yük yokken cıvatadaki çekme parçalardaki basmayı dengeler."
+  - title: Dış yük ikisini aynı Δ kadar uzatır
+    latex: "F_c = F_\\text{ön} + k_c\\,\\Delta \\quad F_p = F_\\text{ön} - k_p\\,\\Delta"
+    latexNarrow: "\\begin{aligned} F_c &= F_\\text{ön} + k_c\\,\\Delta \\\\ F_p &= F_\\text{ön} - k_p\\,\\Delta \\end{aligned}"
+    text: "Cıvata başı ile somun parçalara yaslıdır. Aralarındaki uzaklık Δ kadar artınca cıvata uzar, parçalar aynı Δ kadar kabarır."
+  - title: Üst parçanın dengesi
+    latex: "F_c = F_p + P \\quad \\Delta = \\frac{P}{k_c + k_p}"
+    text: "Üst parçayı yukarı iten iki kuvvet vardır: dış yük ve alttaki parçanın basması. Cıvata başı ikisini dengeler."
+  - title: Pay
+    latex: "F_c = F_\\text{ön} + \\frac{k_c}{k_c + k_p}\\,P"
+    text: "P'nin önündeki kesir Φ'dir. P'nin kalanı basmayı azaltır."
+  - title: Ayrılma
+    latex: "F_p = 0 \\quad P = \\frac{F_\\text{ön}}{1 - \\Phi}"
+    text: "Parçalar birbirini çekemez, bu yüzden basma sıfırın altına inmez. Dış yük daha da artarsa cıvata onu tek başına taşır."
+
+breaks:
+  - condition: Dış yük parçaların içinden biniyorsa
+    why: "Kuvvet yolu cıvata başının altından değil, parçaların kalınlığının içinden geçer. Cıvatanın payı Φ'den de küçük olur."
+  - condition: Cıvata kalıcı uzama sınırını aşarsa
+    why: "Cıvata artık doğrusal bir yay değildir. Yük kalkınca eski boyuna dönmez, ön yükün bir bölümü kaybolur."
+  - condition: Bağlantı zamanla gevşerse
+    why: "Temas yüzeylerindeki pürüzler ezilir, conta oturur, titreşim somunu döndürebilir. Ön yük azalır, parçalar daha küçük dış yükte ayrılır."
+  - condition: Dış yük eksenden kaçıksa
+    why: "Kaçık yük parçaları kaldıraç gibi açar; cıvataya Φ·P'den çok yük biner ve cıvata eğilir."
+
+applications:
+  - id: silindir
+    title: Motorun silindir kapağı
+    verdict: genuine
+    preset: iyi
+    description: >-
+      Gaz basıncı her çevrimde kapağı kaldırmaya çalışır. Cıvatalar bu yükün çok üstünde bir ön yükle sıkılır: kapak
+      ayrılmaz, contada basma kalır ve cıvatadaki çekme az dalgalanır.
+  # HAKEM: contalı flanşta sızdırmazlık için gereken en az basma ve contanın doğrusal olmayan davranışı bir basınçlı kap ya da conta kaynağıyla doğrulanmalı.
+  - id: flans
+    title: Contalı boru flanşı
+    verdict: partial
+    preset: conta
+    description: >-
+      Yumuşak conta parçaların rijitliğini düşürür, cıvatanın payı büyür. Sızdırmazlık için ayrılmamak da yetmez: contada
+      yeterli basma kalmalıdır. Gerçek conta doğrusal bir yay değildir, bu sayfadaki hesap onu kabaca anlatır.
+  # HAKEM: tekerlek yükünün sürtünmeyle aktarıldığı bir otomotiv ya da makine elemanları kaynağıyla doğrulanmalı.
+  - id: bijon
+    title: Araba tekerinin bijonları
+    verdict: partial
+    description: >-
+      Burada da ön yük gerekir, ama işi başkadır: jantı göbeğe bastırır. Arabanın ağırlığını ve freni bu basmanın
+      doğurduğu sürtünme aktarır. Yük cıvatanın eksenine diktir; Φ hesabı onu anlatmaz.
+  - id: beton
+    title: Ön gerilmeli beton kiriş
+    verdict: genuine
+    description: >-
+      Gergin çelik halatlar betonu ezer. Kirişe yük binince önce bu basma azalır; basma bitmeden beton çekilmez. Yük burada
+      eğilmeyle gelir: basma kesitin her yerinde aynı miktarda azalmaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - loose-bolt-lasts-longer
+  - more-preload-smaller-share
+  - preload-and-load-add
+
+worked:
+  title: "Çözümlü örnek: gidip gelen yükün altındaki flanş"
+  intro: "Cıvatanın rijitliği 300 kN/mm, parçalarınki 900 kN/mm. Cıvata 24 kN ön yükle sıkılmış. Flanşı açmaya çalışan dış yük 0 ile 16 kN arasında gidip geliyor."
+  steps:
+    - title: Cıvatanın yük payı
+      latex: "\\Phi = \\frac{300}{300 + 900} = 0{,}25"
+      text: "Dış yükün dörtte biri cıvataya düşer."
+    - title: En büyük çekme
+      text: "24 kN + 0,25 × 16 kN = 28 kN"
+    - title: En küçük basma
+      text: "24 kN − 0,75 × 16 kN = 12 kN. Parçalar sıkılı kalır."
+    - title: Parçaları ayıran dış yük
+      text: "24 kN / 0,75 = 32 kN. En büyük dış yükün iki katıdır."
+    - title: Dalgalanma
+      text: "Çekme 24 kN ile 28 kN arasında gidip gelir; genliği 2 kN, M12 cıvatada 23,7 MPa'dır. Ön yük olmasaydı genlik 8 kN, yani 94,9 MPa olurdu. Buna karşılık ortalama gerilme 94,9 MPa'dan 308,4 MPa'ya çıkar; ikisini birlikte Goodman diyagramı tartar."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Bir cıvata 18 kN ön yükle sıkılmış; parçalar cıvatadan 5 kat rijit. Dış yük 12 kN. Cıvatadaki çekmeyi ve parçaları
+      ayıracak dış yükü bul.
+    given: { load: 12, preload: 18, ratio: 5 }
+    fields:
+      - id: cekme
+        label: Cıvatadaki çekme F_c
+        unit: kN
+        quantity: bolt
+        hint: "Φ = 1/(1 + 5). Ön yüke Φ·P'yi ekle."
+      - id: ayrilma
+        label: Parçaları ayıran dış yük
+        unit: kN
+        quantity: separation
+        hint: "Ön yükü 1\u00a0−\u00a0Φ'ye böl."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel makine elemanları bilgisi; kuvvetler bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Somunu sıkınca cıvata yay gibi uzar, parçalar yastık gibi ezilir. Dış yük yokken cıvatadaki **çekme** (F_c) ile parçalardaki **basma** (F_p) eşittir; bu kuvvete **ön yük** (F_ön) denir.
+
+**Dış yük** (P) parçaları ayırmaya çalışır. Parçalar sıkılı kaldıkça cıvata ne kadar uzarsa yastık da o kadar kabarır: çekme artar, basma azalır. Aynı uzamada rijit olanın kuvveti daha çok değişir.
+
+Ayrılmadan önce dış yükün cıvataya eklenen kesri **yük payıdır** (Φ); yalnızca iki rijitliğe bağlıdır. Parçalar cıvatadan ne kadar rijitse pay o kadar küçüktür; kalanı parçaları gevşetir.
+
+Basma bitince parçalar **ayrılır** (bu ayarda <Canli id="separation" /> dış yükte): arada boşluk açılır, dış yükün tamamı cıvataya biner. Ön yük payı değiştirmez, ayrılmayı geciktirir.
+
+Yorulmayı en çok, çekmenin dalgalanması besler: dış yük gidip gelirken ön yüksüz cıvatada P, sıkılı cıvatada Φ·P kadardır.
+
+Fazla sıkmak da zararlıdır: sınırını aşan cıvata kalıcı uzar.

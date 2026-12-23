@@ -1,0 +1,9 @@
+title: Ön yük ile dış yük cıvatada toplanır
+claim: >-
+  Cıvatada zaten ön yük var. Üstüne dış yük gelince cıvata ikisinin toplamını taşır.
+whyWrong: >-
+  Dış yük cıvatayı uzatırken parçaların ezilmesini de azaltır. Parçalar cıvatayı daha az iter; dış yükün bir bölümü böyle
+  karşılanır.
+correct: >-
+  Parçalar sıkılı kaldıkça cıvataya dış yükün yalnızca Φ kadarı eklenir. Ayrıldıktan sonra da toplam yoktur: cıvatadaki
+  çekme dış yükün kendisidir.

@@ -1,0 +1,9 @@
+title: Sıktıkça cıvataya düşen pay küçülür
+claim: >-
+  Cıvatayı ne kadar çok sıkarsam dış yükten o kadar küçük bir pay alır.
+whyWrong: >-
+  Pay iki rijitliğin oranından çıkar; ön yük o hesaba girmez. Parçalar sıkılı kaldıkça gevşek ile sıkı bağlantının payı
+  aynıdır.
+correct: >-
+  Ön yük payı değil, ayrılmayı değiştirir: iki katı ön yükle parçalar iki katı dış yükte ayrılır. Payı küçülten, rijit
+  parçalar ya da ince ve uzun bir cıvatadır.

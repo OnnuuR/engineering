@@ -1,0 +1,57 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Sıkılı bağlantıda dış yük cıvatayı ve parçaları aynı miktarda uzatır; rijit olanın kuvveti daha çok değişir."
+  - id: s2
+    kind: scaling
+    text: "Parçalar cıvatadan 9 kat rijitse, ayrılmadıkça dış yükün yalnızca onda biri cıvataya eklenir."
+  - id: s3
+    kind: limit
+    text: "Dış yük F_ön/(1\u00a0−\u00a0Φ)'yi geçince parçalar ayrılır, yükün tamamı cıvatada kalır."
+flashcards:
+  - id: f1
+    front: Ön yüklü bir cıvataya dış yükün ne kadarı eklenir?
+    back: "Parçalar ayrılmadıkça Φ·P kadarı. Φ = k_c/(k_c + k_p): parçalar cıvatadan ne kadar rijitse o kadar küçüktür."
+  - id: f2
+    front: Cıvatayla sıkılmış parçalar hangi dış yükte ayrılır?
+    back: "P = F_ön/(1\u00a0−\u00a0Φ) olunca basma sıfırlanır. Daha büyük dış yükte cıvatadaki çekme P'nin kendisidir."
+  - id: f3
+    front: Gidip gelen yükün altındaki cıvata neden iyi sıkılır?
+    back: "Çekmesi P yerine yalnızca Φ·P kadar dalgalansın diye; yorulmayı en çok dalgalanma besler."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Ön yük 10 kN. Dış yük 26 kN'a çıkmış, parçalar ayrılmış. Cıvatadaki çekme kaç kN?
+    options:
+      - { id: a, label: "16 kN" }
+      - { id: b, label: "26 kN" }
+      - { id: c, label: "36 kN" }
+    correct: b
+    misconception: preload-and-load-add
+    explanation: "Ayrılan parçalarda basma kalmaz: cıvata dış yükü tek başına taşır, ön yük eklenmez."
+  - id: q2
+    type: choice
+    prompt: >-
+      İki özdeş bağlantıya aynı dış yük gidip geliyor: gevşek olan her seferinde ayrılıyor, sıkı olan ayrılmıyor. Önce
+      hangisinin cıvatasının yorulması beklenir?
+    options:
+      - { id: a, label: "Gevşek olanın" }
+      - { id: b, label: "Sıkı olanın" }
+      - { id: c, label: "İkisinin birden" }
+    correct: a
+    misconception: loose-bolt-lasts-longer
+    explanation: "Ayrılınca dış yükün tamamı cıvataya biner, çekme çok dalgalanır. Sıkı cıvatada çekme büyüktür ama az dalgalanır."
+  - id: q3
+    type: choice
+    prompt: >-
+      A'nın ön yükü 10 kN, parçaları cıvatasından 6 kat rijit. B'nin ön yükü 30 kN, parçaları 2 kat rijit. İkisine de
+      6 kN dış yük geliyor, ayrılan yok. Hangi cıvataya daha çok çekme eklenir?
+    options:
+      - { id: a, label: "A'nınkine" }
+      - { id: b, label: "İkisine eşit" }
+      - { id: c, label: "B'ninkine" }
+    correct: c
+    misconception: more-preload-smaller-share
+    explanation: "Payı rijitlik belirler: A'da 1/7, B'de 1/3. A'ya 0,9 kN, B'ye 2 kN eklenir."
+selfExplainPrompt: Sıkılı cıvatanın çekmesi, dış yük değişirken neden az değişir? Yay ve yastıkla, kendi kelimelerinle yaz.
