@@ -157,6 +157,9 @@ describe('demir-karbon görünümü: çizim ve metin', () => {
     expect(said(SHOWN)).toBe('%0,40 karbon, 700 °C: ferrit %94,3, sementit %5,7. Yapının %51,2 kadarı perlit.');
     expect(said({ c: 0.4, t: 920 })).toBe('%0,40 karbon, 920 °C: östenit %100,0.');
     const rows = (p: IroncarbonParams) => readoutRows(p, solve(p), false).map(({ value }) => plain(value));
+    expect(readoutRows(SHOWN, solve(SHOWN), false).map(({ label }) => label)).toEqual([
+      'Kararlı fazlar', 'Çizginin uçlarında karbon', 'Ferritin payı', 'Östenitin payı', 'Sementitin payı', 'Perlitten önce ayrılan', 'Perlitin payı',
+    ]);
     expect(rows(SHOWN)).toEqual(['ferrit + sementit', '%0,02 ve %6,70', '%94,3', '%0,0', '%5,7', 'ferrit %48,8', '%51,2']);
     expect(rows({ c: 1.2, t: 728 })).toEqual(['östenit + sementit', '%0,76 ve %6,70', '%0,0', '%92,6', '%7,4', 'sementit %7,4', '%0,0']);
     expect(rows({ c: 0.4, t: 920 })).toEqual(['östenit', 'çizgi yok', '%0,0', '%100,0', '%0,0', 'yok', '%0,0']);

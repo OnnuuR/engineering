@@ -14,7 +14,7 @@ const SYMBOL: Record<Phase, string> = { ferrit: 'α', östenit: 'γ', sementit: 
 /** Kararlı fazların adları: "ferrit + östenit" */
 export const regionName = (p: IroncarbonParams): string => phasesAt(p).map(({ phase }) => phase).join(' + ');
 
-/** Tanelerin sınırında, östenit perlite dönüşmeden önce ayrılmış faz ve yapıdaki payı */
+/** Tanelerin sınırında, perlitten önce (östenitin içinden) ayrılmış faz ve yapıdaki payı */
 const beforeText = (p: IroncarbonParams, q: SimQuantities): string =>
   (q.before as number) > 0 ? `${structureAt(p).shell} ${say(q, 'before')}` : 'yok';
 
@@ -49,7 +49,7 @@ export function readoutRows(p: IroncarbonParams, q: SimQuantities, locked: boole
     row('ferrite', 'Ferritin payı', 'α'),
     row('austenite', 'Östenitin payı', 'γ'),
     row('cementite', 'Sementitin payı', 'Fe₃C'),
-    row('before', 'Östenitten önce ayrılan', '', beforeText(p, q)),
+    row('before', 'Perlitten önce ayrılan', '', beforeText(p, q)),
     row('pearlite', 'Perlitin payı', ''),
   ];
 }

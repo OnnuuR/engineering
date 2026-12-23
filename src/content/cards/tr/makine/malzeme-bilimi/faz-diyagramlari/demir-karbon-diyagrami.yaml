@@ -16,7 +16,7 @@ flashcards:
     front: Ötektoid noktada yavaşça soğuyan östenite ne olur?
     back: "727 °C'de, %0,76 karbonla, ferrit ve sementite ayrışır; iki faz perlit denen katmanlı yapıyı kurar."
   - id: f3
-    front: Ötektoid altı ve ötektoid üstü çelikte östenitten önce hangi faz ayrılır?
+    front: Ötektoid altı ve ötektoid üstü çelikte, perlit oluşmadan önce östenitten hangi faz ayrılır?
     back: "Ötektoid altında ferrit, ötektoid üstünde sementit. Kalan östenit 727 °C'de perlite dönüşür."
 quiz:
   - id: q1

@@ -250,7 +250,7 @@ describe('Demir-Karbon Diyagramı', () => {
     const { worked, applications } = concept.data;
     const steps = worked.steps.map((step) => squash(step.text));
     const [ferrite, total] = [Number((0.56 / 0.738).toFixed(3)), Number((6.5 / 6.678).toFixed(3))];
-    expect(steps[0]).toContain(`(0,76 − 0,20) / 0,738 = ${comma(ferrite, 3)}`);
+    expect(steps[0]).toBe(`(0,76 − 0,20) / 0,738 = ${comma(ferrite, 3)}. Bu ferrit, perlit oluşmadan önce östenitten ayrılmıştır.`);
     expect(steps[1]).toContain(`1 − ${comma(ferrite, 3)} = ${comma(1 - ferrite, 3)}, yani yapının ${share(1 - ferrite)} kadarı`);
     expect(steps[2]).toContain(`(6,70 − 0,20) / 6,678 = ${comma(total, 3)}. Sementit 1 − ${comma(total, 3)} = ${comma(1 - total, 3)}`);
     expect(steps[3]).toContain(`${comma(total, 3)} − ${comma(ferrite, 3)} = ${comma(total - ferrite, 3)}'tür. Perlitin ${comma(total - ferrite, 3)} / ${comma(1 - ferrite, 3)} = ${comma((total - ferrite) / (1 - ferrite), 2)}'u ferrittir; %0,76 karbonda kaldıraç da ${comma(1 - CEMENTITE_IN_PEARLITE, 2)} verir`);
@@ -262,6 +262,24 @@ describe('Demir-Karbon Diyagramı', () => {
     const carbon = concept.misconceptions.find(({ id }) => id === 'carbon-percent-is-cementite-percent')!.data;
     expect(squash(carbon.whyWrong)).toContain(`yaklaşık ${Math.round(1 / 0.067)} birim sementit`);
     expect(squash(carbon.correct)).toContain(`%1 karbonda bu yaklaşık %${Math.round(100 * sharesAt({ c: 1, t: 20 }).sementit)} eder`);
+  });
+
+  it('önce ayrılan faz perlite göre anlatılır: ferrit ya da sementit östenitin içinden, perlitten önce ayrılır', () => {
+    // "Östenitten önce ayrılan" iki türlü okunur; doğal okuması (östenit ayrılmadan önce) yanlış fiziktir.
+    const texts = [
+      concept.body, ...[concept.data, concept.cards, concept.misconceptions].flatMap((entry) => stringsIn(entry)).map(({ text }) => text),
+      ...readoutRows(shown, sim.solve({ ...shown }), false).map(({ label }) => label),
+    ].map(squash);
+    expect(texts.filter((text) => /östenitten önce/iu.test(text))).toEqual([]);
+    const card = concept.cards.flashcards.find(({ id }) => id === 'f3')!;
+    expect(squash(card.front)).toBe('Ötektoid altı ve ötektoid üstü çelikte, perlit oluşmadan önce östenitten hangi faz ayrılır?');
+    // 728 °C'de perlit yoktur, önce ayrılan faz östenitin yanındadır; 726 °C'de aynı faz perliti sarar.
+    const early = [0.4, 1.2].map((c) => {
+      const phase = names({ c, t: 728 }).filter((name) => name !== 'östenit').join();
+      expect([pearliteAt({ c, t: 728 }), structureAt({ c, t: 726 }).shell]).toEqual([0, phase]);
+      return phase;
+    });
+    expect(squash(card.back)).toBe(`Ötektoid altında ${early[0]}, ötektoid üstünde ${early[1]}. Kalan östenit 727 °C'de perlite dönüşür.`);
   });
 
   it('ağırlıkça karbon yazımı bağlıdır: yüzde ile C arasına sıradan boşluk girmez', () => {
