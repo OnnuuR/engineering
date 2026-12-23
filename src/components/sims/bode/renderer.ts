@@ -1,6 +1,6 @@
 import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
 import {
-  OMEGA_TICKS, RULER, RUNGS, crestOf, curveOf, dbY, omegaX, straightOf, wallsOf, waveOf,
+  OMEGA_TICKS, RULER, RUNGS, TURNS, angleX, crestOf, curveOf, dbY, omegaX, straightOf, wallsOf, waveOf,
   type Layout, type Pixel, type Rect,
 } from './geometry';
 import { BALL, placeLabels, type Placed, type SceneState, type Tone } from './labels';
@@ -48,19 +48,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   if (s.texts) drawCurve(ctx, l, s, theme);
   drawWaves(ctx, l, s, theme);
   drawBars(ctx, l, s, theme);
+  ctx.setLineDash([]);
 
   const labels = placeLabels(l, s, (text, size, weight) => {
     ctx.font = `${weight} ${size}px ${FONT}`;
     return ctx.measureText(text).width;
   });
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, input: theme.mark, corner: theme.dynamic };
-  // "2 tur" yazısının iki yanı: panelin açı aralığını gösteren ölçü çizgisi.
-  const turns = labels.find(({ id }) => id === 'turns')!;
-  for (const [end, near] of [[l.input.x, turns.box.left - 5], [l.input.x + l.input.w, turns.box.right + 5]] as const) {
-    line(ctx, withAlpha(theme.muted, 0.6), 1, [], [[end, turns.y], [near, turns.y]]);
-    line(ctx, withAlpha(theme.muted, 0.6), 1, [], [[end, turns.y - 4], [end, turns.y + 4]]);
-  }
-  ctx.setLineDash([]);
   ctx.textBaseline = 'middle';
   for (const label of labels) {
     ctx.font = `${label.weight} ${label.size}px ${FONT}`;
@@ -98,14 +92,17 @@ function drawCurve(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, them
   disc(ctx, theme.text, ball, BALL);
 }
 
-/** Bir panelin açı ekseni */
-const axis = (ctx: CanvasRenderingContext2D, { x, y, w, h }: Rect, theme: Theme): void =>
-  line(ctx, withAlpha(theme.muted, 0.6), 1, [], [[x, y + h / 2], [x + w, y + h / 2]]);
+/** Bir panelin açı ekseni; her tam turda bir işaret */
+function drawAxis(ctx: CanvasRenderingContext2D, panel: Rect, theme: Theme): void {
+  const y = panel.y + panel.h / 2;
+  line(ctx, withAlpha(theme.muted, 0.6), 1, [], [[panel.x, y], [panel.x + panel.w, y]]);
+  for (let turn = 0; turn <= TURNS; turn++) line(ctx, theme.muted, 1.5, [], [[angleX(panel, 2 * Math.PI * turn), y - 5], [angleX(panel, 2 * Math.PI * turn), y + 5]]);
+}
 
 function drawWaves(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme: Theme): void {
   const { input, output } = l;
-  axis(ctx, input, theme);
-  axis(ctx, output, theme);
+  drawAxis(ctx, input, theme);
+  drawAxis(ctx, output, theme);
   line(ctx, theme.mark, 2.5, [], waveOf(input, 1, 0));
   if (s.texts) {
     // Girişin soluk eşi aynı açı ekseninde: iki tepenin arası gecikmedir.

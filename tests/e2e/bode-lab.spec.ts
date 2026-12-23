@@ -109,7 +109,7 @@ test('kilitli kapıda eğri, top, çıkış ve kat yok; açılınca gösteri son
   await canvas(page).scrollIntoViewIfNeeded();
   await expect
     .poll(async () => (await drawn(page)).filter((text) => text !== '×10'))
-    .toEqual(['dB', '0', '−20', '−40', '−60', '−80', 'ω', '0,1', '1', '10', '100 rad/s', 'giriş', '2 tur', 'duvar', 'giriş', '1', 'çıkış', 'çıkış']);
+    .toEqual(['dB', '0', '−20', '−40', '−60', '−80', 'ω', '0,1', '1', '10', '100 rad/s', 'giriş', 'her frekansta 2 tur', 'duvar', 'giriş', '1', 'çıkış', 'çıkış']);
   expect(new Set(await tableOf(page))).toEqual(new Set(['—']));
   await expect(canvas(page)).toHaveAttribute('aria-label', /^Boş bir Bode diyagramı.*tahminden sonra görünür\.$/);
   const { width, height } = await sizeOf(page);

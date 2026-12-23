@@ -19,7 +19,7 @@ Rezonans simülasyonu da genlik oranını frekansa göre çizer, ama ekseni doğ
 - Pembe: giriş (dersin öbür sayfalarında da giriş ya da hedef pembedir). Çıkış panelindeki soluk pembe dalga girişin aynı açı eksenindeki eşidir; iki tepenin arası gecikmedir ve ok girişten çıkışa, sonraya bakar.
 - Turuncu: zaman sabitinden gelen köşe ve köşeli yaklaşık çizim (birinci mertebe sayfasında τ bayrağı da turuncudur).
 - Gri tuğla: duvar; kalınlığı τ ile orantılıdır, sıfırı sıfırdır.
-- Dalgaların yatay ekseni zaman değil açıdır, frekans ne olursa olsun iki tur gösterilir: üç dekatlık aralıkta gerçek zaman ölçeği tek ekrana sığmaz.
+- Dalgaların yatay ekseni zaman değil açıdır, frekans ne olursa olsun iki tur gösterilir: üç dekatlık aralıkta gerçek zaman ölçeği tek ekrana sığmaz. Frekans artınca dalga sıklaşmadığı için altında "her frekansta 2 tur" yazar, eksende her tam tur işaretlidir.
 - İki çubuk tek doğrusal ölçektedir, altlarındaki cetvel 0, −6 ve −20 dB'nin yerini gösterir.
 - Kilitliyken eğri, top, köşe, çıkış dalgası, çıkış çubuğu ve katlar çizilmez: kat yazıları kapının cevabını verirdi. Kare o durumda seçilen frekansı da göstermez.
 

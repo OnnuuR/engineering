@@ -182,6 +182,15 @@ describe('Bode görünümü: çubuklar, dalgalar ve duvar', () => {
         expect(tip[0], where).toBeCloseTo(output.left + (0.25 - phase / 360) * turn, 6);
         expect(drawn.texts.map(({ text }) => text), where).toContain(`${Math.round(-phase)}° geride`);
       }
+    // Dalgalar her frekansta aynı sıklıktadır: giriş hiç değişmez, yazı ve eksendeki tur işaretleri bunu söyler.
+    for (const w of [PHONE, WIDE]) {
+      const [low, high] = [draw(w, at(-1)), draw(w, at(2))];
+      expect(waveOf(low, THEME.mark).points).toEqual(waveOf(high, THEME.mark).points);
+      expect(textsOf(high)).toContain('her frekansta 2 tur');
+      const { input } = high.layout;
+      const ticks = strokes(high, THEME.muted, 1.5).filter((s) => s.left === s.right && s.right <= input.x + input.w + 1e-9 && s.top > input.y && s.bottom < input.y + input.h);
+      expect(ticks.map((s) => (s.left - input.x) / input.w)).toEqual([0, 0.5, 1].map((share) => expect.closeTo(share, 9)));
+    }
     // Gecikme birkaç pikselden küçükse ok çizilmez, sayı yazılır.
     const slow = draw(PHONE, at(-1));
     expect(slow.shapes.filter((s) => s.kind === 'fill' && s.points.length === 3)).toEqual([]);
@@ -211,7 +220,7 @@ describe('Bode görünümü: kilit', () => {
     for (const w of [PHONE, WIDE]) {
       const locked = draw(w, at(1), true);
       expect(textsOf(locked).filter((text) => text !== '×10')).toEqual([
-        'dB', '0', '−20', '−40', '−60', '−80', 'ω', '0,1', '1', '10', '100\u202frad/s', 'giriş', '2 tur', 'duvar', 'giriş', '1', 'çıkış', 'çıkış',
+        'dB', '0', '−20', '−40', '−60', '−80', 'ω', '0,1', '1', '10', '100\u202frad/s', 'giriş', 'her frekansta 2 tur', 'duvar', 'giriş', '1', 'çıkış', 'çıkış',
       ]);
       expect(locked.shapes.filter((s) => s.color === THEME.text || s.color === THEME.dynamic)).toEqual([]);
       expect(strokes(locked, THEME.mark, 2.5)).toHaveLength(1);
