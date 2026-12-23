@@ -18,8 +18,8 @@ requires:
 predict:
   # Frekansın kaç katına çıktığı yazılmaz: "on katına" ile "onda birine" eşleşir, kapı yanlış nedenle doğru bilinirdi.
   prompt: >-
-    Duvara gelen sesin genliğini değiştirmeden frekansını yükseltiyorsun. Bode diyagramındaki eğri −20 dB'den −40 dB'ye
-    iniyor. Duvarın arkasına geçen sesin genliğine ne olur?
+    Duvara gelen sesin genliğini değiştirmeden frekansını yükseltiyorsun. Bode diyagramında okuduğun değer −20 dB'den
+    −40 dB'ye iniyor. Duvarın arkasına geçen sesin genliğine ne olur?
   options:
     - id: yari
       label: Yarısına iner
@@ -46,7 +46,7 @@ sim:
   # Gösteri yalnızca frekansı on katına çıkarır: top bir basamak iner, çıkış çubuğu onda birine kısalır.
   demo: { param: logOmega, to: 2, durationMs: 4000 }
   presets:
-    # Hiçbiri görev tamamlamaz: ilk ikisinde ω 5 rad/s'nin altında ve eğri −20 dB'nin üstünde, üçüncüsünde ω tam 10 rad/s'dir.
+    # Hiçbiri görev tamamlamaz: ilk ikisinde ω 5 rad/s'nin altında ve top −20 dB'nin üstünde, üçüncüsünde ω tam 10 rad/s'dir.
     - id: kosede
       label: Tam köşede
       description: "ω = ωₖ = 1 rad/s, bir duvar: −3,0 dB, genlik oranı 0,71, faz −45°."
@@ -59,10 +59,11 @@ sim:
       label: İki duvarla yokuşta
       description: "ω = 10 rad/s, ωₖ = 1 rad/s, iki duvar: −40,1 dB, genlik oranı 0,0099, faz −169°."
       values: { logOmega: 1, logCorner: 0, walls: iki }
+  # Hedefler eğriyi değil topu anar: ω grafiğin yatay eksenidir, "ω ≥ 5 iken eğri" sözü 5'in sağındaki bütün eğri diye okunur.
   challenges:
     - id: duzlugu-uzat
-      goal: "ω en az 5 rad/s iken eğri −3 dB'nin altına inmesin."
-      short: "ω ≥ 5 ve eğri ≥ −3 dB"
+      goal: "ω'yı en az 5 rad/s yap; top −3 dB'nin altına inmesin."
+      short: "ω ≥ 5 ve top ≥ −3 dB"
       hint: "Eğri köşe frekansına kadar neredeyse düzdür. ω'yı 5 ile 10 rad/s arasına getir, sonra köşeyi ona yetiştir."
       # Tablo dB'yi bir ondalıkla yazar: tam köşede −3,01 dB'dir ve "−3,0 dB" okunur.
       conditions:
@@ -72,8 +73,8 @@ sim:
         Duvar inceldi, τ kısaldı, köşe sağa kaydı: düzlük bu frekansa uzandı.
       unlocks: algilayici
     - id: ikinci-duvar
-      goal: "ω 10 rad/s'nin altındayken eğriyi −20 dB'ye ya da daha aşağı indir."
-      short: "ω < 10 ve eğri ≤ −20 dB"
+      goal: "ω 10 rad/s'nin altındayken topu −20 dB'ye ya da altına indir."
+      short: "ω < 10 ve top ≤ −20 dB"
       hint: "Tek duvarla en alçak köşede bile kaç dB'ye inebildiğine bak. Sonra duvar sayısını değiştir."
       conditions:
         - { quantity: omega, op: lt, value: 10 }
