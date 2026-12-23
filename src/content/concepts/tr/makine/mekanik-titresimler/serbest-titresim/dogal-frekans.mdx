@@ -85,7 +85,7 @@ sim:
 formulas:
   - id: dogal
     label: Doğal frekans
-    latex: "\\omega_n = \\sqrt{\\frac{k}{m}}, \\qquad f_n = \\frac{\\omega_n}{2\\pi}, \\qquad T = \\frac{1}{f_n}"
+    latex: "\\begin{aligned} \\omega_n &= \\sqrt{\\frac{k}{m}} \\\\ f_n &= \\frac{\\omega_n}{2\\pi} = \\frac{1}{T} \\end{aligned}"
     note: "k yay katsayısı, m kütledir. ωₙ doğal açısal frekanstır (rad/s); fₙ aynı tempoyu saniyedeki salınım sayısıyla söyler (Hz). Yay doğrusal, sönüm yok sayılır."
   - id: cetvel
     label: Statik çökmeden doğal frekans
@@ -93,7 +93,7 @@ formulas:
     note: "Yaklaşık yazımda δ mm, fₙ Hz cinsindendir; g = 9,81 m/s²."
   - id: hareket
     label: Hareketin kendisi
-    latex: "x = -A\\cos\\omega_n t, \\qquad v_\\text{en büyük} = A\\,\\omega_n"
+    latex: "\\begin{aligned} x &= -A\\cos\\omega_n t \\\\ v_\\text{en büyük} &= A\\,\\omega_n \\end{aligned}"
     note: "x denge konumundan ölçülür, yukarı artıdır. Kütle A kadar aşağı çekilip durgun bırakılmıştır."
     depth: true
 
@@ -113,8 +113,7 @@ derivation:
     text: >-
       Kütle denge konumunun x kadar üstündeyken yayın uzaması δ − x'tir. Ağırlık, kδ ile birlikte denklemden düşer.
   - title: Çözüm
-    latex: "x = -A\\cos\\omega_n t, \\qquad \\ddot{x} = -\\omega_n^2 x, \\qquad \\omega_n^2 = \\frac{k}{m}"
-    latexNarrow: "\\begin{aligned} x &= -A\\cos\\omega_n t \\\\ \\ddot{x} &= -\\omega_n^2 x \\\\ \\omega_n^2 &= \\frac{k}{m} \\end{aligned}"
+    latex: "\\begin{aligned} x &= -A\\cos\\omega_n t \\\\ \\ddot{x} &= -\\omega_n^2 x \\\\ \\omega_n^2 &= \\frac{k}{m} \\end{aligned}"
     text: "A denklemin iki yanında da çarpandır ve sadeleşir; geriye yalnızca ωₙ² = k/m koşulu kalır."
   - title: Statik çökmeyle
     latex: "\\omega_n = \\sqrt{\\frac{k}{m}} = \\sqrt{\\frac{g}{\\delta}}"
