@@ -183,6 +183,52 @@ describe('Merchant Dairesi ve Talaş Oluşumu', () => {
     expect(wrong.slice(0, 10)).toEqual([]);
   });
 
+  it('formüller: sayfanın yazdığı her bağıntı beklenen metindir ve modelin değerleri ona her durumda uyar', () => {
+    const { sin, cos, tan } = Math;
+    const w = WIDTH;
+    /** α, β ve φ radyan [a, b, f]; kuvvetler, kalınlıklar ve talaş oranı modelin çözümünden */
+    const valuesOf = (s: State) => {
+      const q = solve(s);
+      return {
+        a: q.rake! * RAD, b: q.beta! * RAD, f: q.phi! * RAD, tau: Number(s.tau), t0: q.depth!, tc: q.chip!, r: q.ratio!,
+        R: q.resultant!, Fs: q.shear!, Fc: q.cutting!, Ft: q.thrust!, F: q.friction!, N: q.normal!,
+      };
+    };
+    type Values = ReturnType<typeof valuesOf>;
+    /** Yazılan formül ve onun elle yazılmış karşılığı: eşitliğin iki yanı */
+    const table: ReadonlyArray<readonly [latex: string, sides: (v: Values) => ReadonlyArray<readonly [number, number]>]> = [
+      [String.raw`\varphi = 45^\circ + \frac{\alpha}{2} - \frac{\beta}{2}`, ({ a, b, f }) => [[f / RAD, 45 + a / RAD / 2 - b / RAD / 2]]],
+      [String.raw`F_s = \tau\,\frac{t_0\,w}{\sin\varphi}`, ({ f, tau, t0, Fs }) => [[Fs, tau * ((t0 * w) / sin(f))]]],
+      [
+        String.raw`\begin{aligned} R &= \frac{F_s}{\cos(\varphi + \beta - \alpha)} \\ F_c &= R\cos(\beta - \alpha) \\ F_t &= R\sin(\beta - \alpha) \end{aligned}`,
+        ({ a, b, f, R, Fs, Fc, Ft }) => [[R, Fs / cos(f + b - a)], [Fc, R * cos(b - a)], [Ft, R * sin(b - a)]],
+      ],
+      [String.raw`\tan\varphi = \frac{r\cos\alpha}{1 - r\sin\alpha},\quad r = \frac{t_0}{t_c}`, ({ a, f, r, t0, tc }) => [[tan(f), (r * cos(a)) / (1 - r * sin(a))], [r, t0 / tc]]],
+      // u: kayma düzleminde ve takım yüzünde harcanan iş, kaldırılan hacme bölünür (kayma hızı v·cos α/cos(φ − α), talaşın hızı v·r).
+      [String.raw`u = \frac{F_c}{t_0\,w}`, ({ a, f, t0, r, Fs, Fc, F }) => [[((Fs * cos(a)) / cos(f - a) + F * r) / (t0 * w), Fc / (t0 * w)]]],
+      // Türetim
+      [String.raw`F_c = \frac{\tau\,t_0\,w\,\cos(\beta - \alpha)}{\sin\varphi\,\cos(\varphi + \beta - \alpha)}`, ({ a, b, f, tau, t0, Fc }) => [[Fc, (tau * t0 * w * cos(b - a)) / (sin(f) * cos(f + b - a))]]],
+      [String.raw`\cos(2\varphi + \beta - \alpha) = 0`, ({ a, b, f }) => [[cos(2 * f + b - a), 0]]],
+      [String.raw`F_c = 2\,\tau\,t_0\,w\,\cot\varphi`, ({ f, tau, t0, Fc }) => [[Fc, (2 * tau * t0 * w) / tan(f)]]],
+      [String.raw`\frac{t_0}{\sin\varphi} = \frac{t_c}{\cos(\varphi - \alpha)}`, ({ a, f, t0, tc }) => [[t0 / sin(f), tc / cos(f - a)]]],
+      // Çözümlü örnek
+      [String.raw`\tan\varphi = \frac{r\cos\alpha}{1 - r\sin\alpha}`, ({ a, f, r }) => [[tan(f), (r * cos(a)) / (1 - r * sin(a))]]],
+      [String.raw`F_s = F_c\cos\varphi - F_t\sin\varphi`, ({ f, Fs, Fc, Ft }) => [[Fs, Fc * cos(f) - Ft * sin(f)]]],
+      [String.raw`\tau = \frac{F_s\sin\varphi}{t_0\,w}`, ({ f, tau, t0, Fs }) => [[tau, (Fs * sin(f)) / (t0 * w)]]],
+      [
+        String.raw`\begin{aligned} F &= F_c\sin\alpha + F_t\cos\alpha \\ N &= F_c\cos\alpha - F_t\sin\alpha \end{aligned}`,
+        ({ a, Fc, Ft, F, N }) => [[F, Fc * sin(a) + Ft * cos(a)], [N, Fc * cos(a) - Ft * sin(a)]],
+      ],
+    ];
+    const { formulas, derivation, worked } = concept.data;
+    expect([...formulas, ...derivation, ...worked.steps].flatMap((entry) => ('latex' in entry && entry.latex ? [entry.latex] : []))).toEqual(table.map(([latex]) => latex));
+    const wrong = states.flatMap((s) => {
+      const values = valuesOf(s);
+      return table.filter(([, sides]) => !sides(values).every(([left, right]) => near(left, right))).map(([latex]) => `${JSON.stringify(s)}: ${latex}`);
+    });
+    expect(wrong.slice(0, 10)).toEqual([]);
+  });
+
   it('görevler: açılıştan ve gösteri sonundan çözümler; koşul tablonun yazdığıyla aynı', () => {
     const along = (id: 'rake' | 'mu' | 'depth', start: State, challenge: Challenge) => grid(id).filter((value) => holds(sim.normalize({ [id]: value }, { ...start }), challenge));
     for (const start of [defaults, shown]) expect(along('rake', start, forceTask)).toEqual([17, 18, 19, 20]);
