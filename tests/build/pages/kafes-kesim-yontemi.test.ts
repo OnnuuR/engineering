@@ -258,12 +258,19 @@ describe('Kafes Sistemler: Kesim Yöntemi', () => {
       const rising = three.diagonal.to[1] > three.diagonal.from[1];
       expect(v + (rising ? 1 : -1) * three.diagonal.force * sine, JSON.stringify(p)).toBeCloseTo(0, 9);
       expect(Math.abs(three.diagonal.force)).toBeCloseTo(Math.abs(v) / sine, 9);
-      if (!pin) continue;
+      const equation = squash(sceneTexts(sim.solve({ ...p }), p.seek).equation[0]);
+      if (!pin) {
+        // Düşey dengede uzunluk yoktur: yükün uzaklığı yalnızca moment denklemlerinde, kol olarak geçer (yakınlık kartı).
+        expect(equation, JSON.stringify(p)).toBe(`${say(left)}${loaded ? ' − 24' : ''} ${rising ? '+' : '−'} N × 0,8 = 0`);
+        continue;
+      }
       expect((p.seek === 'bottom' ? 1 : -1) * force * h - left * pin[0] + (loaded ? P * (pin[0] - p.a) : 0), JSON.stringify(p)).toBeCloseTo(0, 9);
       expect(force).toBeCloseTo(((p.seek === 'bottom' ? 1 : -1) * moment!) / h, 9);
       // Tuvaldeki denklem türetimdeki denklemin sayılı hâlidir.
-      expect(squash(sceneTexts(sim.solve({ ...p }), p.seek).equation[0])).toBe(`${p.seek === 'bottom' ? '' : '−'}N × 2 − ${say(left)} × ${say(pin[0])}${loaded && pin[0] > p.a ? ` + 24 × ${say(pin[0] - p.a)}` : ''} = 0`);
+      expect(equation).toBe(`${p.seek === 'bottom' ? '' : '−'}N × 2 − ${say(left)} × ${say(pin[0])}${loaded && pin[0] > p.a ? ` + 24 × ${say(pin[0] - p.a)}` : ''} = 0`);
     }
+    // Kart boşuna konuşmaz: yükün kolu 36 başlık denkleminin 15'inde yazar.
+    expect(states.map(own).filter(({ pin, loaded }, i) => pin && loaded && pin[0] > states[i]!.a)).toHaveLength(15);
     expect(squash(concept.data.derivation[0]!.text)).toContain('Bütün köprünün sağ mesnede göre momentinden; saat yönünün tersi artıdır.');
     expect(squash(concept.data.derivation[1]!.text)).toBe("Raptiye üst başlık ile çaprazın düğümünde, sol mesnetten x uzakta. P'li terim yalnızca yük kesimin solundaysa yazılır.");
     expect(squash(concept.data.derivation[3]!.text)).toBe(
@@ -377,6 +384,11 @@ describe('Kafes Sistemler: Kesim Yöntemi', () => {
       'minus-means-mistake': 'Varsayımı değiştirme, sonucu oku: artı çekme, eksi basma. O kuvveti başka bir denklemde kullanacaksan işaretiyle birlikte yerine koy.',
       'near-load-bar-works-hardest': 'Çubuğa değil kesime bak: ayrılan parçada hangi dış kuvvetler kaldı, raptiyeye uzaklıkları ne? Karşılaştırmayı bununla yap.',
     });
+    // Başlıklar yüke doğru daha çok zorlanır: kart yakınlığın etkisini yok saymaz, onu moment koluna bağlar.
+    const nearLoad = concept.misconceptions.find(({ id }) => id === 'near-load-bar-works-hardest')!;
+    expect(squash(nearLoad.data.whyWrong)).toBe(
+      'Yakınlık tek başına karar vermez: yükün uzaklığı yalnızca moment denklemlerinde, kol olarak geçer. Çubuğun kuvvetini, kesimin bir yanında kalan dış kuvvetlerin toplamı ya da raptiyeye göre momenti belirler.',
+    );
     // Üst başlığın her durumda basıldığı, alt başlığın çekildiği modelden; kesit ve burkulma sözleri hakem notundadır.
     for (const a of places) for (const { kind, force } of byJoints(a).bars) if (kind !== 'diagonal') expect(force > 0, `${kind} ${a}`).toBe(kind === 'bottom');
     const card = (id: string) => concept.data.applications.find((entry) => entry.id === id)!;
