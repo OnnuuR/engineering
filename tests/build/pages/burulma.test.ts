@@ -333,14 +333,15 @@ describe('Burulma', () => {
     expect([comma(omega, 1), torque.toFixed(0), Math.round(motor.j / 100) * 100, comma(motor.tau, 1), comma((motor.phi * Math.PI) / 180, 4), comma(motor.phi, 2)]).toEqual(['151,8', '198', 147_300, '23,5', '0,0084', '0,48']);
     expect(squash(worked.intro)).toBe("35 mm çaplı, dolu bir çelik mil 1450 d/dk'da 30 kW güç iletiyor. En büyük kayma gerilmesini ve milin 0,5 m'lik parçasının dönme açısını bulalım; G = 80 GPa.");
     expect(worked.steps.map((step) => step.latex)).toEqual([
-      'T = \\frac{P}{\\omega} = \\frac{30\\,000}{151{,}8} = 198\\ \\text{N·m}',
-      'J = \\frac{\\pi \\cdot 35^4}{32} = 147\\,300\\ \\text{mm}^4',
-      '\\tau = \\frac{198\\,000 \\cdot 17{,}5}{147\\,300} = 23{,}5\\ \\text{MPa}',
-      '\\varphi = \\frac{198\\,000 \\cdot 500}{80\\,000 \\cdot 147\\,300} = 0{,}0084\\ \\text{rad}',
+      'T = \\frac{P}{\\omega} = \\frac{30\\,000}{151{,}8} \\approx 198\\ \\text{N·m}',
+      'J = \\frac{\\pi \\cdot 35^4}{32} \\approx 147\\,300\\ \\text{mm}^4',
+      '\\tau = \\frac{198\\,000 \\cdot 17{,}5}{147\\,300} \\approx 23{,}5\\ \\text{MPa}',
+      '\\varphi = \\frac{198\\,000 \\cdot 500}{80\\,000 \\cdot 147\\,300} \\approx 0{,}0084\\ \\text{rad}',
     ]);
     // Yazılan yuvarlak sayılarla yapılan işlem de yazılan sonucu verir.
     expect([comma((198_000 * 17.5) / 147_300, 1), comma((198_000 * 500) / (80_000 * 147_300), 4), comma((0.0084 * 180) / Math.PI, 2)]).toEqual(['23,5', '0,0084', '0,48']);
-    expect(squash(worked.steps[3]!.text)).toBe('Derece olarak 0,0084 · 180/π = 0,48°.');
+    expect(squash(worked.steps[3]!.text)).toBe('Derece olarak 0,0084 · 180/π ≈ 0,48°.');
+    expect(squash(worked.steps[0]!.text)).toBe('Açısal hız ω = 2π·1450/60 ≈ 151,8 rad/s.');
 
     // Sıra sende: 60/30 mm, 900 N·m. J = π·60⁴·(15/16)/32 = 1 192 823 mm⁴.
     const { faded } = worked;
