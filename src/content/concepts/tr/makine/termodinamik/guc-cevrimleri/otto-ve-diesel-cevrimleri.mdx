@@ -129,12 +129,13 @@ derivation:
     latexNarrow: "\\begin{gathered} \\frac{T_4}{T_1} = r_k^{\\gamma} \\\\ \\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{\\gamma\\,T_2} \\cdot \\frac{r_k^{\\gamma}-1}{r_k-1} \\end{gathered}"
     text: "Genişleme r değil, r/rk oranındadır; hava bu yüzden T1'e daha uzak bir sıcaklıkta kalır. T1/T2 yerine 1/r üssü γ − 1 yazılınca Diesel formülü çıkar."
 
-# HAKEM: vuruntunun etkisi, sıcaklıkla değişen özgül ısı ve karma çevrimin Türkçe adı (Sabathé, dual) kaynakla doğrulanmalı.
+# HAKEM: vuruntunun tanımı (kıvılcımdan sonra; kıvılcımdan önce tutuşma erken ateşlemedir, ayrı bir olaydır) ve etkisi,
+# sıcaklıkla değişen özgül ısı ve karma çevrimin Türkçe adı (Sabathé, dual) kaynakla doğrulanmalı.
 breaks:
-  - condition: Karışım kıvılcımdan önce tutuşursa
+  - condition: Karışım alev ulaşmadan tutuşursa
     why: >-
-      Vuruntudur: benzinli motorda oran çok yükselince karışım kendiliğinden yanar. Formül daha yüksek verim söyler,
-      motor ise zarar görebilir.
+      Vuruntudur: benzinli motorda oran çok yükselince karışımın yanmamış bölümü kendiliğinden tutuşur. Formül daha
+      yüksek verim söyler, motor ise zarar görebilir.
   - condition: Hava çok ısınırsa
     why: >-
       Özgül ısı sıcaklıkla artar, γ küçülür. Sabit γ ile hesaplanan verim olması gerekenden yüksektir.
@@ -226,4 +227,4 @@ version: 1
 
 Alınan ısı aynıyken r büyüdükçe iki çevrimin de verimi artar. İdeal Otto'da verimi yalnızca r belirler: daha çok ısı duvarı yükseltir, işi artırır, verimi değiştirmez. İdeal Diesel'de r aynıyken ısı arttıkça çatı uzar; sonunda gelen ısı daha az genişler, verim düşer.
 
-Benzinli motorda r istendiği kadar artırılamaz: yakıt havayla birlikte sıkışır, karışım fazla ısınırsa kıvılcımı beklemeden tutuşur. Buna **vuruntu** denir. Dizel motor yalnızca havayı sıkıştırır, yakıtı en sonda püskürtür; ideal modelde r = 18 iken 680 °C'ye ısınan hava yakıtı tutuşturur. Gerçek motorların verimi daha düşüktür.
+Benzinli motorda r istendiği kadar artırılamaz: yakıt havayla birlikte sıkışır, karışım fazla ısınırsa alevi beklemeden tutuşur. Buna **vuruntu** denir. Dizel motor yalnızca havayı sıkıştırır, yakıtı en sonda püskürtür; ideal modelde r = 18 iken 680 °C'ye ısınan hava yakıtı tutuşturur. Gerçek motorların verimi daha düşüktür.

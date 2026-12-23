@@ -21,7 +21,7 @@ flashcards:
     back: "Net iş de iki katına çıkar, verim değişmez. Verim 1 − 1/r^(γ−1) kadardır; ısı bu formülde yoktur."
   - id: f4
     front: Benzinli motorun sıkıştırma oranını ne sınırlar? Dizel motor neden bu sınıra takılmaz?
-    back: "Vuruntu: sıkışan yakıt-hava karışımı kıvılcımı beklemeden tutuşur. Dizel motor yalnızca havayı sıkıştırır."
+    back: "Vuruntu: kıvılcımdan sonra, alevin henüz ulaşmadığı karışım kendiliğinden tutuşur. Dizel motor yalnızca havayı sıkıştırır."
 quiz:
   - id: q1
     type: choice

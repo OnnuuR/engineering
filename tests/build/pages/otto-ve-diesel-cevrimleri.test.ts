@@ -114,7 +114,7 @@ describe('Otto ve Diesel çevrimleri', () => {
       ['Alınan ısı aynıyken r büyüdükçe iki çevrimin de verimi artar.', climbs],
       ["İdeal Otto'da verimi yalnızca r belirler: daha çok ısı duvarı yükseltir, işi artırır, verimi değiştirmez.", heatWorks],
       ["İdeal Diesel'de r aynıyken ısı arttıkça çatı uzar; sonunda gelen ısı daha az genişler, verim düşer.", (p) => roof(p) && lateHeat(p)],
-      ['Benzinli motorda r istendiği kadar artırılamaz: yakıt havayla birlikte sıkışır, karışım fazla ısınırsa kıvılcımı beklemeden tutuşur.', () => values('ro').at(-1) === 12],
+      ['Benzinli motorda r istendiği kadar artırılamaz: yakıt havayla birlikte sıkışır, karışım fazla ısınırsa alevi beklemeden tutuşur.', () => values('ro').at(-1) === 12],
       ['Buna vuruntu denir.', sabit],
       ["Dizel motor yalnızca havayı sıkıştırır, yakıtı en sonda püskürtür; ideal modelde r = 18 iken 680 °C'ye ısınan hava yakıtı tutuşturur.", self],
       ['Gerçek motorların verimi daha düşüktür.', sabit],
@@ -223,7 +223,7 @@ describe('Otto ve Diesel çevrimleri', () => {
     }
   });
 
-  it('akılda kalanlar ve tekrar kartları tam metinle; sayıları elle hesaptan', () => {
+  it('akılda kalanlar, tekrar kartları ve vuruntunun sınırı tam metinle; sayıları elle hesaptan', () => {
     const { sticky, flashcards } = concept.cards;
     expect(sticky.map((entry) => [entry.kind, squash(entry.text)])).toEqual([
       ['mechanism', 'Otto ısıyı sabit hacimde alır: dik bir duvar. Diesel sabit basınçta alır: düz bir çatı. Öbür üç adım aynı türdendir.'],
@@ -234,9 +234,15 @@ describe('Otto ve Diesel çevrimleri', () => {
       ['Otto ve Diesel çevrimlerinin tek farkı nedir?', "Isının alındığı adım. Otto'da hacim sabittir (dik duvar), Diesel'de basınç sabittir (düz çatı)."],
       ['Sıkıştırma oranı nedir?', 'En büyük hacmin en küçük hacme bölümü. r = 10 ise hava, hacminin onda birine sıkışır.'],
       ['İdeal Otto çevriminde alınan ısı iki katına çıkarsa net iş ve verim ne olur?', 'Net iş de iki katına çıkar, verim değişmez. Verim 1 − 1/r^(γ−1) kadardır; ısı bu formülde yoktur.'],
-      ['Benzinli motorun sıkıştırma oranını ne sınırlar? Dizel motor neden bu sınıra takılmaz?', 'Vuruntu: sıkışan yakıt-hava karışımı kıvılcımı beklemeden tutuşur. Dizel motor yalnızca havayı sıkıştırır.'],
+      ['Benzinli motorun sıkıştırma oranını ne sınırlar? Dizel motor neden bu sınıra takılmaz?', 'Vuruntu: kıvılcımdan sonra, alevin henüz ulaşmadığı karışım kendiliğinden tutuşur. Dizel motor yalnızca havayı sıkıştırır.'],
     ]);
     for (const r of values('ro')) expect(otto(r, 1200).work / otto(r, 600).work).toBeCloseTo(2, 9);
+    // Vuruntu "Nerede bozulur?"da da kartın tanımıyladır: kıvılcımdan önce tutuşma erken ateşlemedir, ayrı bir olaydır.
+    const [knock] = concept.data.breaks;
+    expect([knock!.condition, squash(knock!.why)]).toEqual([
+      'Karışım alev ulaşmadan tutuşursa',
+      'Vuruntudur: benzinli motorda oran çok yükselince karışımın yanmamış bölümü kendiliğinden tutuşur. Formül daha yüksek verim söyler, motor ise zarar görebilir.',
+    ]);
   });
 
   it('quiz: doğru seçenek ve açıklamalar elle hesaptan; seçenekler benzer uzunlukta, doğru harf değişir', () => {
