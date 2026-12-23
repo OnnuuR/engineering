@@ -1,0 +1,11 @@
+canonical_id: me.theory-of-machines.planar-mechanisms
+course: makine/makine-teorisi
+title: Düzlemsel Mekanizmalar
+title_en: Planar Mechanisms
+summary: Tek düzlemde çalışan çubuk zincirleri; serbestlik derecesi, dönebilirlik ve aktarma açısı.
+order: 1
+concepts:
+  - canonical_id: me.theory-of-machines.planar-mechanisms.four-bar-grashof
+    title: Dört Çubuk Mekanizması ve Grashof Koşulu
+    title_en: Four-Bar Linkage and the Grashof Condition
+    tier: A

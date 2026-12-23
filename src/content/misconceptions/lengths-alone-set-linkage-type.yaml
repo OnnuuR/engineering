@@ -1,0 +1,8 @@
+title: Mekanizmanın türünü yalnızca çubuk boyları belirler
+claim: >-
+  Çubuklar aynıysa hareket de aynıdır; hangisini gövdeye bağladığın yalnızca montaj işidir.
+whyWrong: >-
+  Boylar, çubukların birbirine göre nasıl döndüğünü belirler. Makinede görülen ise gövdeye göre dönmedir; gövdeye
+  bağlanan çubuk değişince gördüğün hareket de değişir.
+correct: >-
+  Aynı zincirden, sabitlenen çubuğa göre krank-sarkaç, çift krank ya da çift sarkaç çıkar.

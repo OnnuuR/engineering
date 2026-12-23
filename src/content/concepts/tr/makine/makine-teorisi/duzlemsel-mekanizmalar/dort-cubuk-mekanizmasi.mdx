@@ -1,0 +1,209 @@
+---
+canonical_id: me.theory-of-machines.planar-mechanisms.four-bar-grashof
+short_id: Fb4gRs7m
+title: "Dört Çubuk Mekanizması ve Grashof Koşulu"
+seo_title: "Dört Çubuk Mekanizması Nedir? Grashof Koşulu"
+description: >-
+  Hangi çubuk tam tur atabilir? Grashof koşulu, krank-sarkaç, çift krank, çift sarkaç ve aktarma açısı:
+  etkileşimli simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Silecek motoru hiç yön değiştirmez, silecek ise bir gider bir gelir. Arada yalnızca dört çubuk var. Hangi çubuk tam tur atabilir?
+topic: makine/makine-teorisi/duzlemsel-mekanizmalar
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Giriş 3 cm, biyel 6 cm, çıkış 5 cm, sabit çubuk 7 cm: motor girişi tam tur döndürüyor. Yalnızca çıkış çubuğunu
+    3 cm'ye kısaltıyoruz. Giriş çubuğu ne yapar?
+  options:
+    - id: doner
+      label: Yine tam döner
+      misconception: driven-link-always-turns
+      feedback: >-
+        Dönemez: en kısa ile en uzun 10,0 cm, öbür ikisi artık 9,0 cm. Giriş 246°'lik yayda kalır.
+    - id: salinir
+      label: Tam dönemez, salınır
+      correct: true
+      feedback: >-
+        En kısa ile en uzun 10,0 cm, öbür ikisi artık 9,0 cm. Giriş 246°'lik yayda gidip gelir.
+    - id: ikisi
+      label: Döner, çıkış da onunla döner
+      feedback: >-
+        İkisi de 246°'lik yayda kalır: en kısa ile en uzun 10,0 cm, öbür ikisi artık 9,0 cm.
+
+sim:
+  component: fourbar
+  defaults: { a: 3, b: 6, c: 5, d: 7 }
+  primary: [a, c, d]
+  secondary: [b]
+  # Gösteri çıkış çubuğunu kısaltır: terazi öbür yana yatar, girişin yolu daireden yaya döner.
+  demo: { param: c, to: 3, durationMs: 3000 }
+  presets:
+    # İlk üçü aynı zincirdir (3, 6, 5, 7 cm; bu sırayla); yalnızca gövdeye bağlanan çubuk değişir.
+    - id: krank
+      label: "7 cm sabit: krank-sarkaç"
+      description: "3,0 cm'lik en kısanın komşusu sabit: giriş tam döner, çıkış 74° salınır."
+      values: { a: 3, b: 6, c: 5, d: 7 }
+    - id: cift-krank
+      label: "3 cm sabit: çift krank"
+      description: "Aynı dört çubuk, en kısası sabit: giriş de çıkış da tam döner."
+      values: { a: 6, b: 5, c: 7, d: 3 }
+    - id: cift-sarkac
+      label: "5 cm sabit: çift sarkaç"
+      description: "Aynı dört çubuk, 3,0 cm'lik en kısanın karşısı sabit: giriş 74°, çıkış 89° salınır."
+      values: { a: 7, b: 3, c: 6, d: 5 }
+    - id: uclu
+      label: "Üçlü sarkaç"
+      description: "En kısa ile en uzun 11,6 cm, öbür ikisi 11,0 cm: hiçbir çubuk tam dönemez."
+      values: { a: 4, b: 5, c: 6, d: 7.6 }
+  challenges:
+    - id: pedal
+      goal: "Giriş çubuğu salınsın, çıkış çubuğu tam dönsün."
+      short: "giriş salınır, çıkış döner"
+      hint: "En kısa çubuk çıkışta olmalı. Sonra başka bir çubukla teraziyi öbür ikisinin yanına yatır."
+      conditions:
+        - { quantity: outputCrank, op: is, value: true }
+      success: >-
+        Krank bu kez çıkışta. Motoru bağlamak girişi krank yapmaz; en kısa çubuğun yeri belirler.
+      unlocks: dikis
+    - id: aktarma
+      goal: "Aktarma açısı bütün turda en az 45° kalsın."
+      short: "μ ≥ 45°"
+      hint: "Giriş tam dönmeli ve kısa olmalı: krank kısaldıkça açı tur boyunca daha az değişir."
+      conditions:
+        - { quantity: transmission, op: gte, value: 44.95 }
+      success: >-
+        En kısa çubuk kısaldıkça açı 90°'den az sapar. Bedeli: krank-sarkaçta çıkış daha dar bir yayda salınır.
+      unlocks: silecek
+
+formulas:
+  - id: grashof
+    label: Grashof koşulu
+    latex: "s + l \\le p + q"
+    note: "s en kısa, l en uzun çubuktur; p ile q öbür ikisi. Eşitlikte zincir düz dizilir, oradan iki yoldan birine sapabilir."
+  - id: aktarma
+    label: Aktarma açısı
+    latex: "\\cos\\mu = \\frac{b^2 + c^2 - e^2}{2bc}"
+    depth: true
+    note: "b biyel, c çıkış çubuğudur; e, girişin ucundan çıkışın sabit mafsalına uzaklıktır. Açı 90°'yi aşarsa 180°'den farkı alınır."
+  - id: serbestlik
+    label: Serbestlik derecesi (Grübler)
+    latex: "F = 3(n - 1) - 2j = 3 \\cdot 3 - 2 \\cdot 4 = 1"
+    depth: true
+    note: "n uzuv sayısıdır (gövde dahil 4), j mafsal sayısıdır (4)."
+
+# HAKEM: "aktarma açısı" (iletim ya da bağlama açısı), "sarkaç", "çift krank", "üçlü sarkaç" ve "değişim noktası" adları bir Türkçe mekanizma tekniği kitabıyla doğrulanmalı.
+assumptions:
+  - Çubuklar rijittir ve aynı düzlemde hareket eder; birbirine çarpmaz
+  - Mafsallar boşluksuz ve sürtünmesizdir
+  - Yalnızca geometri çözülür; kütle ve hız etkisi yoktur
+  - "Salınan girişin sınırında zincirin düz konumu ataletiyle geçtiği varsayılır; çizim bu yüzden durmaz"
+
+derivation:
+  - title: Köşegen
+    latex: "e^2 = a^2 + d^2 - 2ad\\cos\\theta"
+    text: "Girişin ucu ile çıkışın sabit mafsalı arasındaki uzaklık e olsun; a giriş, d sabit çubuk, θ aralarındaki açıdır. Biyel b ile çıkış c bu köşegenle bir üçgen kurar."
+  - title: Üçgen kurulabilmeli
+    latex: "|b - c| \\le e \\le b + c"
+    text: "Giriş tam dönecekse bu, her açıda sağlanmalıdır. Köşegen en uzunken a + d, en kısayken a ile d'nin farkıdır."
+  - title: Üç eşitsizlik
+    latex: "\\begin{aligned} a + d &\\le b + c \\\\ a + b &\\le c + d \\\\ a + c &\\le b + d \\end{aligned}"
+    text: "Giriş sabit çubuktan kısaysa iki uç konum bu üçünü verir."
+  - title: En kısa ile en uzun
+    text: "Eşitsizlikleri ikişer topla: a, öbür üçünün hiçbirinden uzun olamaz. Üçünden biri a ile en uzun çubuğu toplar; en sıkı koşul odur: s + l ≤ p + q."
+  - title: Sabit çubuk en kısaysa
+    text: "Giriş sabit çubuktan uzunsa aynı yol a yerine d'yi en kısa çıkarır. O zaman d'nin iki komşusu da ona göre tam döner: çift krank."
+
+breaks:
+  - condition: Toplamlar eşit
+    why: "Çubuklar bir an aynı doğruya dizilir. Zincir oradan iki yoldan birine sapabilir; hangisine gideceğini uzunluklar değil atalet, yük ya da ek bir çubuk belirler."
+  - condition: Ölü konuma yakın
+    why: "Küçük aktarma açısında mafsal boşluğunun ve sürtünmenin etkisi büyür: çıkış titrer ya da takılır. Tam 0° olmadan da mekanizma kilitlenebilir."
+  - condition: Hızlı dönüş
+    why: "Çubukların ataleti mafsallara koşulda görünmeyen kuvvetler bindirir. Koşul yalnızca geometriye bakar."
+  - condition: Çubuklar aynı düzlemde değil
+    why: "Mafsal eksenleri paralel değilse zincir uzaysaldır ve bu koşul geçmez."
+
+applications:
+  - id: silecek
+    title: Araç sileceği
+    verdict: genuine
+    preset: krank
+    description: >-
+      Motor kısa krankı hep aynı yöne döndürür; silecek kolu çıkış çubuğuna bağlıdır ve salınır. İki silecekli
+      araçta ikinci kolu ek çubuklar sürer.
+  # HAKEM: ayak pedallı dikiş makinesinin dört çubuk olarak anlatımı bir mekanizma kitabıyla doğrulanmalı.
+  - id: dikis
+    title: Pedallı dikiş makinesi
+    verdict: genuine
+    description: >-
+      Salınan pedal giriştir, kısa krank çıkıştadır ve tam döner. Pedalın iki ucunda aktarma açısı sıfıra iner; oradan
+      mekanizmayı ayak değil, dönen ağır çark geçirir.
+  - id: piston
+    title: Motordaki piston ve krank
+    verdict: misattributed
+    description: >-
+      Krank ve biyel burada da var, ama piston dönmez, silindirde kayar. Dördüncü mafsalın yerinde kızak bulunur;
+      Grashof koşulu bu biçimiyle uygulanmaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - lengths-alone-set-linkage-type
+  - linkage-pushes-equally-everywhere
+  - driven-link-always-turns
+
+worked:
+  title: "Çözümlü örnek: eleği sallayan mekanizma"
+  intro: "Bir eleği dört çubuk sallıyor: giriş 40 mm, biyel 100 mm, çıkış 80 mm, sabit çubuk 110 mm. Motor girişe bağlı."
+  steps:
+    - title: Koşul
+      latex: "s + l \\le p + q"
+      text: "40 mm + 110 mm = 150 mm; 80 mm + 100 mm = 180 mm. Koşul sağlanır."
+    - title: Tür
+      text: "En kısa çubuk giriş, komşusu sabit: krank-sarkaç. Motor krankı tam döndürür, elek salınır."
+    - title: En kısa köşegen
+      latex: "\\cos\\mu = \\frac{b^2 + c^2 - e^2}{2bc}"
+      text: "e = 110 mm − 40 mm = 70 mm: cos μ = (10000 + 6400 − 4900)/16000 = 0,719; μ = 44,0°"
+    - title: En uzun köşegen
+      text: "e = 110 mm + 40 mm = 150 mm: cos μ = (10000 + 6400 − 22500)/16000 = −0,381; μ = 112,4°, dar açısı 67,6°"
+    - title: Sonuç
+      text: "En küçük aktarma açısı 44,0°: alışılmış 40° sınırının üstünde."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Giriş 4 cm, biyel 8 cm, çıkış 6 cm, sabit çubuk 9 cm. Öbür ikisinin toplamını koşulla karşılaştır, sonra en
+      küçük aktarma açısını bul.
+    given: { a: 4, b: 8, c: 6, d: 9 }
+    fields:
+      - id: toplam
+        label: En kısa + en uzun
+        unit: cm
+        quantity: extremes
+        hint: "En kısa çubuk giriş, en uzun çubuk sabit olandır. Sonucu 14 cm ile karşılaştır."
+      - id: aci
+        label: En küçük aktarma açısı μ
+        unit: "°"
+        quantity: transmission
+        hint: "En kısa köşegen 9 cm − 4 cm = 5 cm'dir; kosinüs teoremini ona uygula."
+
+sources:
+  # HAKEM: baskı ve bölüm numarası doğrulanmalı.
+  - title: "Norton, R. L. Design of Machinery. Kinematik temeller ve Grashof koşulu bölümü."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+Dört çubuğu dört mafsalla halka yap, birini gövdeye bağla: bu **sabit uzuvdur**. Motor **giriş çubuğunu**, o da **biyel** aracılığıyla **çıkış çubuğunu** (şu an <Canli id="c" />) sürer. Kurulmuş zincirde tek bir açı bütün çubukların yerini belirler: **serbestlik derecesi** 1'dir.
+
+Gövdeye göre tam tur atan çubuğa **krank**, iki sınır arasında gidip gelene **sarkaç** denir.
+
+Tam tur için zincir hem en gergin hem en katlı konumundan geçebilmelidir. Bu iki şart **Grashof koşulunu** verir: en kısa ile en uzun çubuğun toplamı (şu an <Canli id="extremes" />) öbür ikisinin toplamını geçmiyorsa en kısa çubuk komşularına göre tam dönebilir. Geçiyorsa hiçbir çubuk tam dönemez: **üçlü sarkaç**.
+
+Koşul eşitliksiz sağlanınca türü, hangi çubuğun sabit olduğu belirler. En kısanın komşusu sabitse **krank-sarkaç**, kendisi sabitse **çift krank**, karşısı sabitse **çift sarkaç** olur.
+
+Biyel, çıkışı kendi doğrultusunda iter. Aralarındaki dar açı **aktarma açısıdır**: 90° iken itişin tamamı çıkışı döndürür, açı küçüldükçe döndüren parça azalır. Biyel ile çıkış aynı doğruya gelince hiçbir parça döndürmez: **ölü konum**. Salınan giriş, sınırlarında hep oradadır.

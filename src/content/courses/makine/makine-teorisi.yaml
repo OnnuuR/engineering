@@ -4,7 +4,7 @@ title: "Makine Teorisi"
 title_en: "Theory of Machines"
 summary: "Mekanizmaların kinematiği ve dinamiği: dört çubuk, kam, dişli ve dengeleme."
 order: 7
-status: planned
+status: active
 requires:
   - makine/dinamik
 highlights:

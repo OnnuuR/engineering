@@ -1,0 +1,58 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Teraziyi düşün: en kısa ile en uzun öbür ikisinden ağır basarsa hiçbir çubuk tam tur atamaz."
+  - id: s2
+    kind: mechanism
+    text: "Koşul eşitliksiz sağlanınca türü sabit çubuk belirler: en kısanın komşusu, kendisi ya da karşısı."
+  - id: s3
+    kind: magnitude
+    text: "Aktarma açısı en iyi 90°'dir; tasarımda 40°'nin altı istenmez."
+flashcards:
+  - id: f1
+    front: Grashof koşulu nedir?
+    back: "En kısa ile en uzun çubuğun toplamı, öbür ikisinin toplamını geçmez. Sağlanınca en kısa çubuk komşularına göre tam dönebilir."
+  - id: f2
+    front: Koşul sağlanan bir dört çubukta sabit çubuk türü nasıl belirler?
+    back: "En kısanın komşusu sabitse krank-sarkaç, kendisi sabitse çift krank, karşısı sabitse çift sarkaç."
+  - id: f3
+    front: Aktarma açısı nedir, neden küçük olması istenmez?
+    back: "Biyel ile çıkış çubuğu arasındaki dar açı. Küçüldükçe itişin çıkışı döndüren parçası azalır; 0°'de mekanizma ölü konumdadır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Halkadaki çubuklar sırayla 40, 80, 70 ve 90 mm. 40 mm'lik sabitken iki komşusu da tam dönüyor. Onun yerine
+      karşısındaki 70 mm'lik sabitlenirse gövdeye bağlı iki çubuk ne yapar?
+    options:
+      - { id: a, label: "Yine ikisi de tam döner" }
+      - { id: b, label: "Biri tam döner, öbürü salınır" }
+      - { id: c, label: "İkisi de salınır" }
+    correct: c
+    misconception: lengths-alone-set-linkage-type
+    explanation: "Koşul yine sağlanıyor: 130 mm, öbür ikisi 150 mm. Artık en kısanın karşısı sabit: çift sarkaç. Yalnızca biyel tam döner."
+  - id: q2
+    type: choice
+    prompt: >-
+      Sabit çubuk 100 mm. Motor 50 mm'lik girişe bağlı; öbür çubuklar 60 mm ve 70 mm. Giriş turu tamamlayamıyor.
+      Hangisi çözer?
+    options:
+      - { id: a, label: "Daha güçlü bir motor takmak" }
+      - { id: b, label: "Sabit çubuğu 75 mm yapmak" }
+      - { id: c, label: "Motoru 70 mm'lik çubuğa bağlamak" }
+    correct: b
+    misconception: driven-link-always-turns
+    explanation: "En kısa ile en uzun 150 mm, öbür ikisi 130 mm: motorun gücü ya da yeri bunu değiştirmez. Sabit çubuk 75 mm olunca toplam 125 mm'ye iner, giriş döner."
+  - id: q3
+    type: choice
+    prompt: >-
+      Biyel çıkışı iki konumda aynı kuvvetle itiyor. Aktarma açısı birinde 80°, öbüründe 15°. Döndüren etki
+      nerede büyüktür?
+    options:
+      - { id: a, label: "80°'lik konumda" }
+      - { id: b, label: "15°'lik konumda" }
+      - { id: c, label: "İkisinde aynıdır" }
+    correct: a
+    misconception: linkage-pushes-equally-everywhere
+    explanation: "Döndüren parça kuvvetin sinüsle çarpımıdır: sin 80° = 0,98, sin 15° = 0,26. İlk konumda döndürme yaklaşık 3,8 kat büyüktür."
+selfExplainPrompt: Aynı dört çubuktan neden farklı mekanizmalar çıkar? Kendi kelimelerinle yaz.

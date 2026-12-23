@@ -1,0 +1,8 @@
+title: Mekanizma her konumda aynı kolaylıkla iter
+claim: >-
+  Motor aynıysa çıkış çubuğu turun her yerinde aynı güçle itilir.
+whyWrong: >-
+  Biyel yalnızca kendi doğrultusunda iter ya da çeker. Çıkış çubuğuyla arasındaki açı küçülünce itişin çoğu çubuğu
+  döndürmez, mafsalına biner.
+correct: >-
+  İtişin döndüren parçası aktarma açısının sinüsüyle orantılıdır: 90°'de tamamı, 30°'de yarısı, ölü konumda hiçbiri.
