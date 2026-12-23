@@ -17,7 +17,7 @@
 ## Çizim ve renkler
 
 - Harita bir uçurumdur: sol yarı düz yeşil ("×: söner"), sağ yarı taralı kırmızı ("×: büyür"), kenar düşey eksendir ve dişleri sağı gösterir. Hükümler "×:" ile başlar, çünkü ○ için geçerli değildir.
-- Turuncu kutbun işidir: ×'ler, eksenlere inen kılavuzları, kesikli zarf ve oturma süresinin bayrağı. Mavi sıfırınkidir: ○, cevap ile sıfırsız eşinin arası (sıfırın kattığı pay) ve ters başlangıcın dibi.
+- Turuncu kutbun işidir: ×'ler, eksenlere inen kılavuzları, kesikli zarf ve oturma süresinin bayrağı. Mavi sıfırınkidir: ○, cevap ile sıfırsız eşinin arası (sıfırın katkısı) ve ters başlangıcın dibi.
 - Beyaz: basamak cevabı. Soluk beyaz: aynı kutupların sıfırsız cevabı; sıfır yokken çizilmez. Pembe: son değer 1 (PID ve ikinci mertebe sayfalarında da hedef pembedir).
 - Üstteki × sürüklenir. Ortak tutamacın dolu dairesi ×'i örteceği için burada içi boş bir halkadır.
 - Haritadan çıkan sıfır, çıktığı kenarda ok ve değerle yazılır.

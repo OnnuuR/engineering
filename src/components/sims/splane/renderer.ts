@@ -21,11 +21,11 @@ import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
 /**
  * Çizim sırası ve renkler; konumlar `geometry.ts` ve `labels.ts` içindedir. Turuncu kutbun işidir (yeri, zarf, oturma
- * süresi), mavi sıfırınkidir (yeri ve cevaba kattığı pay). Pembe son değer ve turuncu süre dersin öbür sayfalarıyla aynıdır.
+ * süresi), mavi sıfırınkidir (yeri ve cevaba katkısı). Pembe son değer ve turuncu süre dersin öbür sayfalarıyla aynıdır.
  */
 export const LEGEND = [
   { swatch: 'pole', text: 'Kutuplar (×), zarf (kesikli) ve oturma süresi' },
-  { swatch: 'zero', text: 'Sıfır (○) ve cevaptaki payı' },
+  { swatch: 'zero', text: 'Sıfır (○) ve cevaba katkısı' },
   { swatch: 'curve', text: 'Basamak cevabı' },
   { swatch: 'bare', text: 'Aynı kutuplar, sıfır yok' },
   { swatch: 'final', text: 'Kararlı sistemin son değeri: 1' },

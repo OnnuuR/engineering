@@ -139,7 +139,7 @@ test('kilitli kapıda harita var, cevap yok; açılınca gösteri sonu durağan 
   expect([(await away(orange, [mapX(l, -1), mapY(l, 3)])) < 25, (await away(orange, [mapX(l, -1), mapY(l, -3)])) < 25], '×’ler yerinde').toEqual([true, true]);
   expect([(await away(blue, ringAt(2))) < 25, (await away(blue, ringAt(-2))) > 60, (await away(blue, dip)) < 25], '○ sağda, dip işaretli').toEqual([true, true, true]);
   expect(await away(pink, [timeX(l, 0.08), responseY(l, 1)])).toBeLessThan(25);
-  // Sıfırın payı: eğri ile sıfırsız eşinin arası boşken maviye döner.
+  // Sıfırın katkısı: eğri ile sıfırsız eşinin arası boşken maviye döner.
   const filled = (await readPixels(page, between[0], between[1], 1, 1))[0]!;
   expect(filled[2] - empty[2]).toBeGreaterThan(30);
   expect(filled[2]).toBeGreaterThan(filled[0] + 30);

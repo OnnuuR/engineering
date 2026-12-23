@@ -2,6 +2,6 @@ title: Sağ yarıdaki her işaret kararsızlıktır
 claim: >-
   Haritanın sağ yarısı tehlikelidir: orada kutup da olsa sıfır da olsa cevap büyüyüp kaçar.
 whyWrong: >-
-  Büyüyen e^(σt), paydanın köklerinden gelir. Payın kökü olan sıfırın cevapta böyle bir payı yoktur.
+  Büyüyen e^(σt), paydanın köklerinden gelir. Payın kökü olan sıfır, cevaba böyle bir terim katmaz.
 correct: >-
   Kararlılığı sorarken yalnızca ×'lere bak; ○ başka bir soruyu cevaplar.

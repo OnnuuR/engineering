@@ -75,7 +75,7 @@ export const SPLANE: ConceptFixture = {
   units: /\d\u202f(?:rad\/s|Hz|s)(?!\p{L})/u,
   legend: [
     /^Kutuplar \(×\), zarf \(kesikli\) ve oturma süresi$/,
-    /^Sıfır \(○\) ve cevaptaki payı$/,
+    /^Sıfır \(○\) ve cevaba katkısı$/,
     /^Basamak cevabı$/,
     /^Aynı kutuplar, sıfır yok$/,
     /^Kararlı sistemin son değeri: 1$/,

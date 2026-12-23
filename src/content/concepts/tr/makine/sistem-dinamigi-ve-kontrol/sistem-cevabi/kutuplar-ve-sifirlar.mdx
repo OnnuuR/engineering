@@ -118,22 +118,22 @@ derivation:
   - title: Yatay ve düşey yerin işi
     latex: "e^{(\\sigma + j\\omega_d)t} = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right)"
     latexNarrow: "\\begin{aligned} &e^{(\\sigma + j\\omega_d)t} \\\\ &\\quad = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right) \\end{aligned}"
-    text: "Boyu e^(σt)'dir, parantez yalnızca döner. Eşlenik çiftin payları toplanınca sanal kısımlar birbirini götürür."
-  - title: Sıfırın payı
+    text: "Boyu e^(σt)'dir, parantez yalnızca döner. Eşlenik çiftin katkıları toplanınca sanal kısımlar birbirini götürür."
+  - title: Sıfırın katkısı
     latex: "y = y_0 - \\frac{1}{z}\\,\\dot{y}_0"
-    text: "y₀ aynı kutupların sıfırsız cevabıdır. s ile çarpmak türev almaktır: sıfır, cevaba y₀'ın eğiminden bir pay katar. Kararlı sistemde eğim sonunda söner, son değer değişmez."
+    text: "y₀ aynı kutupların sıfırsız cevabıdır. s ile çarpmak türev almaktır: sıfırın cevaba katkısı y₀'ın eğiminden gelir. Kararlı sistemde eğim sonunda söner, son değer değişmez."
   - title: Ters başlangıç
     latex: "\\dot{y}(0) = -\\frac{\\omega_n^2}{z}"
-    text: "y₀'ın eğimi başta sıfırdır ve saniyede ωₙ² kadar artmaya başlar. z > 0 ise pay eksidir, eğri aşağı doğru yola çıkar."
+    text: "y₀'ın eğimi başta sıfırdır ve saniyede ωₙ² kadar artmaya başlar. z > 0 ise sıfırın katkısı eksiye düşer, eğri aşağı doğru yola çıkar."
 
 breaks:
   - condition: Kutupla sıfır neredeyse üst üsteyse
     why: >-
-      Kutbun cevaptaki payı çok küçülür, eğride görünmez. Sağ yarıdaki kutbu böyle silmeye kalkmak işe yaramaz: katsayıdaki
-      küçük bir hata bile payı sıfırdan farklı yapar ve o pay büyür.
+      Kutbun cevaba katkısı çok küçülür, eğride görünmez. Sağ yarıdaki kutbu böyle silmeye kalkmak işe yaramaz: katsayıdaki
+      küçük bir hata bile geriye bir katkı bırakır ve o katkı büyür.
   - condition: Başka kutuplar da varsa
     why: >-
-      Her kutup kendi payını katar. En geç sönen pay, düşey eksene en yakın kutbunkidir: baskın kutup. Kutuplar −1 ve
+      Her kutup kendi katkısını ekler. En geç sönen katkı, düşey eksene en yakın kutbunkidir: baskın kutup. Kutuplar −1 ve
       −10 rad/s iken oturma süresi 4,02 s'dir; −10 yerine −20 olsa 3,96 s. Süreyi yavaş olan belirler.
   - condition: Cevap çok büyürse
     why: >-

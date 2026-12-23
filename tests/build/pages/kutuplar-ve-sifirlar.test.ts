@@ -305,9 +305,9 @@ describe('Kutuplar ve Sıfırlar', () => {
     expect([share(at(-1, 2)), share(at(-1.5, 3))]).toEqual([21, 21]);
     expect(derivation.map(({ title, latex, text }) => [title, latex, squash(text)])).toEqual([
       ['Kutup neden üstel verir', '\\ddot{y} - 2\\sigma\\dot{y} + \\omega_n^2 y = 0', "Girişin sustuğu denklemdir; katsayıları G'nin paydasındandır. e^(st) denenince s'ye paydanın kökleri kalır: s = σ ± jωd."],
-      ['Yatay ve düşey yerin işi', 'e^{(\\sigma + j\\omega_d)t} = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right)', "Boyu e^(σt)'dir, parantez yalnızca döner. Eşlenik çiftin payları toplanınca sanal kısımlar birbirini götürür."],
-      ['Sıfırın payı', 'y = y_0 - \\frac{1}{z}\\,\\dot{y}_0', "y₀ aynı kutupların sıfırsız cevabıdır. s ile çarpmak türev almaktır: sıfır, cevaba y₀'ın eğiminden bir pay katar. Kararlı sistemde eğim sonunda söner, son değer değişmez."],
-      ['Ters başlangıç', '\\dot{y}(0) = -\\frac{\\omega_n^2}{z}', "y₀'ın eğimi başta sıfırdır ve saniyede ωₙ² kadar artmaya başlar. z > 0 ise pay eksidir, eğri aşağı doğru yola çıkar."],
+      ['Yatay ve düşey yerin işi', 'e^{(\\sigma + j\\omega_d)t} = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right)', "Boyu e^(σt)'dir, parantez yalnızca döner. Eşlenik çiftin katkıları toplanınca sanal kısımlar birbirini götürür."],
+      ['Sıfırın katkısı', 'y = y_0 - \\frac{1}{z}\\,\\dot{y}_0', "y₀ aynı kutupların sıfırsız cevabıdır. s ile çarpmak türev almaktır: sıfırın cevaba katkısı y₀'ın eğiminden gelir. Kararlı sistemde eğim sonunda söner, son değer değişmez."],
+      ['Ters başlangıç', '\\dot{y}(0) = -\\frac{\\omega_n^2}{z}', "y₀'ın eğimi başta sıfırdır ve saniyede ωₙ² kadar artmaya başlar. z > 0 ise sıfırın katkısı eksiye düşer, eğri aşağı doğru yola çıkar."],
     ]);
     const h = 1e-5;
     for (const p of [defaults, shown, at(-2, 1.5, 0.3)]) {
@@ -323,6 +323,8 @@ describe('Kutuplar ve Sıfırlar', () => {
       }
       expect((responseAt(p, h) - responseAt(p, 0)) / h).toBeCloseTo(-square * p.inverse, 2);
       expect((plain(2 * h) - 2 * plain(h) + plain(0)) / h ** 2).toBeCloseTo(square, 2);
+      // Sıfırın katkısı (y − y₀) 0'dan başlar; z > 0 ise eksiye düşer.
+      expect([responseAt(p, 0) === plain(0), responseAt(p, 0.1) < plain(0.1)]).toEqual([true, p.inverse > 0]);
     }
   });
 
@@ -331,8 +333,8 @@ describe('Kutuplar ve Sıfırlar', () => {
     const real = (a: number, b: number) => settlingTime({ zeta: (a + b) / (2 * Math.sqrt(a * b)), omega: Math.sqrt(a * b) });
     expect([real(1, 10), real(1, 20)].map((time) => comma(time, 2))).toEqual(['4,02', '3,96']);
     expect(concept.data.breaks.map(({ condition, why }) => [condition, squash(why)])).toEqual([
-      ['Kutupla sıfır neredeyse üst üsteyse', 'Kutbun cevaptaki payı çok küçülür, eğride görünmez. Sağ yarıdaki kutbu böyle silmeye kalkmak işe yaramaz: katsayıdaki küçük bir hata bile payı sıfırdan farklı yapar ve o pay büyür.'],
-      ['Başka kutuplar da varsa', "Her kutup kendi payını katar. En geç sönen pay, düşey eksene en yakın kutbunkidir: baskın kutup. Kutuplar −1 ve −10 rad/s iken oturma süresi 4,02 s'dir; −10 yerine −20 olsa 3,96 s. Süreyi yavaş olan belirler."],
+      ['Kutupla sıfır neredeyse üst üsteyse', 'Kutbun cevaba katkısı çok küçülür, eğride görünmez. Sağ yarıdaki kutbu böyle silmeye kalkmak işe yaramaz: katsayıdaki küçük bir hata bile geriye bir katkı bırakır ve o katkı büyür.'],
+      ['Başka kutuplar da varsa', "Her kutup kendi katkısını ekler. En geç sönen katkı, düşey eksene en yakın kutbunkidir: baskın kutup. Kutuplar −1 ve −10 rad/s iken oturma süresi 4,02 s'dir; −10 yerine −20 olsa 3,96 s. Süreyi yavaş olan belirler."],
       ['Cevap çok büyürse', 'Sağ yarıdaki kutup modelde sınırsız büyüme demektir. Gerçek sistem bir yerde doyar ya da kırılır; doğrusal denklem orada biter.'],
       ['Araya ölü zaman girerse', "Gecikme, s'li iki çokterimlinin oranı olarak yazılamaz; harita onu ancak yaklaşık gösterir."],
     ]);
@@ -395,7 +397,7 @@ describe('Kutuplar ve Sıfırlar', () => {
     expect(card('every-right-half-mark-is-unstable')).toEqual({
       title: 'Sağ yarıdaki her işaret kararsızlıktır',
       claim: 'Haritanın sağ yarısı tehlikelidir: orada kutup da olsa sıfır da olsa cevap büyüyüp kaçar.',
-      whyWrong: 'Büyüyen e^(σt), paydanın köklerinden gelir. Payın kökü olan sıfırın cevapta böyle bir payı yoktur.',
+      whyWrong: 'Büyüyen e^(σt), paydanın köklerinden gelir. Payın kökü olan sıfır, cevaba böyle bir terim katmaz.',
       correct: "Kararlılığı sorarken yalnızca ×'lere bak; ○ başka bir soruyu cevaplar.",
     });
     expect(concept.data.applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
