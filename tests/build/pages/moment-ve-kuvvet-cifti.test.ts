@@ -306,7 +306,16 @@ describe('Moment ve kuvvet çifti', () => {
     expect(backs.f1).toBe('Moment aldığın noktanın, kuvvetin etki çizgisine dik uzaklığı. Kuvvetin uygulandığı yere uzaklık değildir.');
     expect(backs.f2).toBe('Etki çizgisinin üstündeki bütün noktalara göre: orada kol sıfırdır.');
     expect(backs.f3).toBe("Bileşkesi sıfırdır. Momenti F·d'dir (d, iki etki çizgisinin arası) ve her noktaya göre aynıdır.");
-    expect(backs.f4).toBe('Momenti F·x olan bir kuvvet çifti.');
+    // Öteleme uzaklığı a: formülde, notunda ve kartta aynı harf. x cıvatanın yeridir; onunla yazılan F·x, çiftin momentini noktaya bağlardı.
+    const shift = concept.data.formulas.find((formula) => formula.id === 'oteleme')!;
+    expect(shift.latex).toBe('M_{\\text{çift}} = F\\,a');
+    expect(squash(shift.note!)).toContain('çizgisine dik yönde a kadar ötelersen');
+    expect(squash(concept.cards.flashcards.find((entry) => entry.id === 'f4')!.front)).toContain('çizgisine dik yönde a kadar öteleyince');
+    expect(backs.f4).toBe('Momenti F·a olan bir kuvvet çifti.');
+    expect(Object.values(sim.quantities).map((quantity) => quantity.symbol)).not.toContain('a');
+    // Ötelenen kuvvetin eksik kalan momenti her noktaya göre F·a'dır.
+    const { right } = forcesOn({ x: 0, d: 0.4, pair: true });
+    for (const at of [{ x: 0, y: 0 }, { x: 0.6, y: 0 }, { x: -3, y: 2 }]) expect(momentAbout(right, at) - momentAbout({ ...right, x: right.x - 0.7 }, at)).toBeCloseTo(50 * 0.7, 9);
   });
 
   it('"Tek elle çevrilen direksiyon" kartı tek kuvveti gösterir: o durumda cıvata bir kuvvet de karşılar', () => {

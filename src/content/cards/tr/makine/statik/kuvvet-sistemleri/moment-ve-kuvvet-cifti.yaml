@@ -19,8 +19,8 @@ flashcards:
     front: Kuvvet çiftinin bileşkesi ve momenti nedir?
     back: "Bileşkesi sıfırdır. Momenti F·d'dir (d, iki etki çizgisinin arası) ve her noktaya göre aynıdır."
   - id: f4
-    front: Bir kuvveti çizgisine dik yönde x kadar öteleyince etkisi aynı kalsın diye ne eklersin?
-    back: "Momenti F·x olan bir kuvvet çifti."
+    front: Bir kuvveti çizgisine dik yönde a kadar öteleyince etkisi aynı kalsın diye ne eklersin?
+    back: "Momenti F·a olan bir kuvvet çifti."
 quiz:
   - id: q1
     type: choice
