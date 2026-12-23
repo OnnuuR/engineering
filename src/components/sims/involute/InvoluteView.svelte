@@ -79,7 +79,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const moment = momentAt(pair, reducedMotion || locked ? REST_PHASE : phaseAt(elapsed));
         const live = locked ? null : { ...shown, touching: moment.contacts.length };
-        drawScene(ctx, layout, { labels: sceneLabels(layout, pair, live), pair, view: params.view, moment, locked }, theme);
+        drawScene(ctx, layout, { labels: sceneLabels(layout, pair, params.view, live), pair, view: params.view, moment, locked }, theme);
         dirty = false;
       }
       if (animate) frame = requestAnimationFrame(tick);

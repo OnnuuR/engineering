@@ -26,7 +26,7 @@ const LIVE = { ratio: '2,00', angle: '22,4°', touching: 2 };
 function draw(l: Layout, params: InvoluteParams, locked = false, phase = REST_PHASE) {
   const pair = pairOf(params);
   const { ctx, recording } = recordingCanvas();
-  drawScene(ctx, l, { labels: sceneLabels(l, pair, locked ? null : LIVE), pair, view: params.view, moment: momentAt(pair, phase), locked }, THEME);
+  drawScene(ctx, l, { labels: sceneLabels(l, pair, params.view, locked ? null : LIVE), pair, view: params.view, moment: momentAt(pair, phase), locked }, THEME);
   return recording;
 }
 /** Yakın pencerede çizilen kalın değme yolu */
@@ -40,7 +40,7 @@ describe('dişli sahnesi', () => {
       const l = layoutFor(width);
       const areas = [l.whole, l.close].map((r) => ({ left: r.x, right: r.x + r.w, top: r.y, bottom: r.y + r.h }));
       for (const [name, measure] of [['dejavu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const) {
-        const boxes = sceneLabels(l, pairOf(END), LIVE).map((label) => [label.id, labelBox(label, measure)] as const);
+        const boxes = sceneLabels(l, pairOf(END), 'teeth', LIVE).map((label) => [label.id, labelBox(label, measure)] as const);
         boxes.forEach(([id, box], i) => {
           if (box.left < 0 || box.right > l.width || box.top < 0 || box.bottom > l.height) failures.push(`${width} ${name}: ${id} taşıyor`);
           for (const [other, b] of boxes.slice(i + 1)) if (overlaps(box, b, 2, 0)) failures.push(`${width} ${name}: ${id} ile ${other}`);
@@ -134,6 +134,14 @@ describe('dişli sahnesi', () => {
     const { shapes } = draw(l, { ...END, view: 'rope' });
     expect(shapes.filter((s) => s.color === THEME.dynamic)).toEqual([]);
     expect(shapes.filter((s) => s.color === THEME.staticColor && s.lineWidth === 3)).toHaveLength(4);
+  });
+
+  it('değen çift sayısı yalnızca dişler çizilirken yazılır: ip çiziminde düğüm sayısı ondan çoktur', () => {
+    const { contacts, knots } = momentAt(pairOf(END), REST_PHASE);
+    expect(knots.length).toBeGreaterThan(contacts.length);
+    const written = (view: InvoluteParams['view']) => draw(layoutFor(332), { ...END, view }).texts.map(({ text }) => text);
+    expect(written('teeth')).toContain('değen çift: 2');
+    expect(written('rope')).toEqual(written('teeth').filter((text) => text !== 'değen çift: 2'));
   });
 
   it('kilitliyken hat, nokta, ok, açı ve değer yok', () => {

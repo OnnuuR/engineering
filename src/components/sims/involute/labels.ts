@@ -1,4 +1,5 @@
 import type { GearPair } from '@/lib/physics/involute';
+import type { InvoluteParams } from '@/lib/sim/involute.sim';
 import { textBox, type Box, type Measure } from '../shared/canvas';
 import type { Layout } from './geometry';
 
@@ -14,8 +15,16 @@ export interface Label {
   tone: 'first' | 'second' | 'line' | 'text' | 'muted';
 }
 
-/** `live` yoksa (kapı kilitli) çevrim oranı, kavrama açısı ve değen çift sayısı yazılmaz. */
-export function sceneLabels(l: Layout, pair: GearPair, live: { ratio: string; angle: string; touching: number } | null): Label[] {
+/**
+ * `live` yoksa (kapı kilitli) çevrim oranı, kavrama açısı ve değen çift sayısı yazılmaz. Değen çift sayısı yalnızca
+ * dişler çizilirken yazılır: baş dairelerinin sınırladığı diş çiftlerini sayar; ip çiziminde düğüm daha çoktur.
+ */
+export function sceneLabels(
+  l: Layout,
+  pair: GearPair,
+  view: InvoluteParams['view'],
+  live: { ratio: string; angle: string; touching: number } | null,
+): Label[] {
   const { whole, close, font } = l;
   const above = (y: number) => y - font / 2 - 5;
   const below = (rect: { y: number; h: number }) => rect.y + rect.h + font / 2 + 6;
@@ -31,8 +40,10 @@ export function sceneLabels(l: Layout, pair: GearPair, live: { ratio: string; an
       ? [
           label('ratio', `i = ${live.ratio}`, close.x + close.w - 2, above(close.y), 'right', 'text', true),
           label('angle', `α′ = ${live.angle}`, close.x + 2, below(close), 'left', 'line', true),
-          label('touching', `değen çift: ${live.touching}`, close.x + close.w - 2, below(close), 'right', 'text', true),
         ]
+      : []),
+    ...(live && view === 'teeth'
+      ? [label('touching', `değen çift: ${live.touching}`, close.x + close.w - 2, below(close), 'right', 'text', true)]
       : []),
   ];
 }

@@ -21,7 +21,7 @@ z₁ 18-27, z₂ 28-45, sapma 0-4 mm (0,2 mm adım), takım 20° ya da 25°. 20�
 
 - İki pencere: dişlilerin bütünü ve yuvarlanma noktasının çevresi (27 mm yüksekliğinde). Ölçekler en büyük çiftten gelir ve sabittir. Yakın pencerenin yeri bütünün üstünde ince çerçeveyle gösterilir.
 - Mavi: küçük, döndüren dişli. Yeşil: büyük dişli. Pembe: kavrama hattı; kalın parçası değme yolu. Beyaz nokta: değme yeri. Turuncu ok: dişin itiş yönü; boyu kuvvet değildir.
-- "İpi göster": dişler kalkar, temel daireler ile aralarındaki ip kalır. İpin düğümleri temel hatve aralıklıdır; her düğümde iki evolvent buluşur. Düğümler değme noktalarıyla aynı yerdedir. İp benzetmesi yalnızca geometri içindir: ip çeker, dişler iter.
+- "İpi göster": dişler kalkar, temel daireler ile aralarındaki ip kalır. İpin düğümleri temel hatve aralıklıdır; her düğümde iki evolvent buluşur. Düğümler değme noktalarıyla aynı yerdedir; ip baş daireleriyle sınırlı olmadığından düğüm sayısı değen çift sayısından çoktur, bu yüzden bu çizimde "değen çift" yazılmaz. İp benzetmesi yalnızca geometri içindir: ip çeker, dişler iter.
 - Dişliler durmadan döner, bir temel hatve 3 saniye sürer. Hareket azaltılmışsa kare durağandır ve sonraki çiftin yeni değdiği andadır.
 - Gösteride (0 → 2 mm) hat yalnızca 2,4° eğilir; gözle görülen ana etki kalın değme yolunun kısalması (telefonda en az 40 piksel) ve dişlerin ayrılmasıdır.
 
