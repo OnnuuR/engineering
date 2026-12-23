@@ -125,6 +125,8 @@ export function pathOf(l: Layout, { temp, time, final }: Treatment): Path {
   const drops: Path['drops'] = [[[x0, l.plot.y], [x0, entry ? limit : bath - HALF]]];
   const bands = [first];
   if (!cold && final < MARTENSITE_START) {
+    // Bant, suya inişi ortalayacak kadar uzar; paylar bekleme sonundakidir.
+    first.push({ ...hold.at(-1)!, at: [x1 + HALF, bath] });
     if (limit - bath > HALF + 2) drops.push([[x1, bath + HALF], [x1, limit]]);
     bands.push(sink(x1, MARTENSITE_START, final, transformedAt(temp, time)));
   }

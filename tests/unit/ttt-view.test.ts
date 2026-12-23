@@ -123,9 +123,11 @@ describe('TTT görünümü: diyagram', () => {
       const first = cold && Y(p.temp) - Y(220) > 6 ? Y(220) : Y(p.temp) - 5;
       const lands = near(arrows[0]![0], X(0.1)) && near(arrows[0]![1], first) && near(drops[0]!.top, l.plot.y);
       const second = water.every((at) => near(arrows[1]![0], at) && near(arrows[1]![1], Y(220)) && near(drops[1]!.top, Y(p.temp) + 5));
+      // Suya iniş bandın altını ortalar: bant, bekleme sonunun yarım bant sağında biter.
+      const centred = !p.quench || cold || near(Math.max(...layers[0]![0]!.points.map(([px]) => px)), X(Number(p.hold)) + 5);
       // Banyoda beklerken bant parçanın geçtiği yerdedir; altta 20 °C'ye iner.
       const ends = layers[0]!.some(({ points }) => inside(points, [x - (final === p.temp ? 1 : 0), y - (final === p.temp ? 0 : 1)]));
-      return !(near(x, X(Number(p.hold))) && near(y, Y(final)) && lands && second && ends && (water.length > 0 || heads.length <= 2) && heads.length === drops.length);
+      return !(near(x, X(Number(p.hold))) && near(y, Y(final)) && lands && second && centred && ends && (water.length > 0 || heads.length <= 2) && heads.length === drops.length);
     });
     expect(wrong.slice(0, 5)).toEqual([]);
     expect(draw(state(600, '10')).heads).toHaveLength(1);
