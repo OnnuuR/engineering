@@ -38,7 +38,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
 
   put('height', 'yükseklik (m)', 4, 4 + font / 2, 'left', 'muted');
   for (const m of HEIGHT_AXIS.ticks) put(`h${m}`, m === 0 ? '0' : formatNumber(m, 2), margin, heightY(l, m), 'right', 'muted');
-  // İki satır: ad ve yükseklik, kendi çizgisinin iki yanında. Hedef ile ip arası telefonda 28 px'tir.
+  // İki satır: ad ve yükseklik, kendi çizgisinin iki yanında. Hedef ile ip arası en az 29 px'tir.
   for (const [id, name, value, y] of [['target', 'hedef', TARGET_HEIGHT, target], ['string', 'ip', STRING_HEIGHT, string]] as const) {
     put(id, name, margin, y - font / 2 - 0.5, 'right', id, 700);
     put(`${id}Value`, formatNumber(value, 2), margin, y + font / 2 + 0.5, 'right', id, 700);

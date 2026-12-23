@@ -12,7 +12,7 @@ const say = (q: SimQuantities, id: string): string => formatById(secondorderSim,
 const overshoots = (q: SimQuantities): boolean => Number(q.zeta) < 1;
 const overshootLabel = (q: SimQuantities): string => (overshoots(q) ? `${say(q, 'overshoot')} aşım` : 'aşım yok');
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: 'peak' | 'overshoot' | 'peakTime' | 'settling';
   label: string;
   value: string;

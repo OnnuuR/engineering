@@ -6,7 +6,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  * Sahnenin saf yerleşimi: gökyüzünde drone'un izi, yatayda zaman. İki eksen de sabittir (en büyük tepe 1,73 m) ve
  * düşey eksen kalkış yüksekliğinden başlar.
  */
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;

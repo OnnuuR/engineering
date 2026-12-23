@@ -73,15 +73,15 @@ export const SETTLE_BAND = 0.02;
  * Sapmanın uçları x = kπ/√(1 − ζ²) anlarındadır ve boyları e^(−ζx)'tir. Bandın dışında kalan son uçtan bir sonraki
  * uca kadar cevap tek yönde gider: banda o aralıkta bir kez girer, sonra çıkmaz. ζ ≥ 1'de uç yoktur, aralık baştan başlar.
  */
-export function settlingTime(system: SecondOrder, band = SETTLE_BAND): number {
+export function settlingTime(system: SecondOrder): number {
   check(system, 0);
   const { zeta, omega } = system;
-  const outside = (x: number): boolean => Math.abs(shape(zeta, x).y - 1) > band;
+  const outside = (x: number): boolean => Math.abs(shape(zeta, x).y - 1) > SETTLE_BAND;
   let from = 0;
   let to = 1;
   if (zeta < 1) {
     const gap = Math.PI / Math.sqrt(1 - zeta * zeta);
-    const last = Math.ceil(Math.log(1 / band) / (zeta * gap)) - 1;
+    const last = Math.ceil(Math.log(1 / SETTLE_BAND) / (zeta * gap)) - 1;
     from = last * gap;
     to = from + gap;
   } else while (outside(to)) to *= 2;
