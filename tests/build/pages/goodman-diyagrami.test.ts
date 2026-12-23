@@ -131,7 +131,7 @@ describe('Goodman Diyagramı', () => {
       ["Goodman doğrusu bunu alçalan bir tavan gibi çizer: ortalama sıfırken yüksekliği σ_D'dir, ortalama çekme dayanımına (σ_ç) varınca sıfırdır.", (q, p) => near(q.ceiling, hand(p.mean, 0, p.endurance).ceiling) && at(0, 50, p.endurance).ceiling === p.endurance && at(q.ultimate, 50, p.endurance).ceiling === 0],
       ['Figür ortalamanın üstünde durur, genlik kadar zıplar.', sabit],
       ['Başı tavanı delmiyorsa parça yorulmaz.', (q, p) => p.amplitude > q.ceiling + 1e-9 || !q.fatigues],
-      ['Yük büyürse ortalama ile genlik aynı oranda büyür: figürün başı ışın boyunca köşeden uzaklaşır.', (q, p) => near(at(2 * p.mean, 2 * p.amplitude, p.endurance).fatigueSafety, q.fatigueSafety / 2)],
+      ['Yükün bütünü büyürse ortalama ile genlik aynı oranda büyür: figürün başı ışın boyunca köşeden uzaklaşır.', (q, p) => near(at(2 * p.mean, 2 * p.amplitude, p.endurance).fatigueSafety, q.fatigueSafety / 2)],
       ['Yorulma emniyeti (S_yorulma), yük kaç katına çıkınca başın tavana değeceğini söyler.', ray],
       ['Tavan yalnızca yorulmayı denetler.', onlyFatigue],
       ['En büyük gerilme, σ_m + σ_a (şu an {peak}), akma dayanımını (σ_akma) aşarsa parça ilk çevrimde akar: akma duvarı budur.', (q, p) => q.peak === p.mean + p.amplitude && q.yields === q.peak > q.yield],
@@ -365,8 +365,12 @@ describe('Goodman Diyagramı', () => {
     const walk = tight.mean > loose.mean ? 'sağa' : 'sola';
     const jump = tight.amplitude < loose.amplitude ? 'daha az' : 'daha çok';
     expect(card('civata')).toBe(
-      `Cıvatayı sıkmak ortalama gerilmesini büyütür, ama dış yükün cıvatada yarattığı genliği küçültür. Figür ${walk} yürür ve ${jump} zıplar. Akma duvarı orada yakındır; sıkmanın sınırını o koyar.`,
+      `Cıvatayı sıkmak ortalama gerilmesini büyütür, ama dış yükün cıvatada yarattığı genliği küçültür. Figür ${walk} yürür ve ${jump} zıplar. Akma duvarı orada yakındır; sıkmanın sınırını o koyar. Dış yük artınca ön yük büyümez: cıvatanın emniyeti bu sayfanın formülleriyle bulunmaz.`,
     );
+    // Ön yük 250, dış yükün payı 0-40, σ_D = 100 MPa: formüller 1,54 ve 1,38 der; dış yük tavana 2,50, duvara 3,75 katında varır.
+    const grown = (times: number) => hand(250 + 20 * times, 20 * times, 100);
+    expect([comma(grown(1).fatigue, 2), comma(grown(1).first, 2)]).toEqual(['1,54', '1,38']);
+    expect([grown(2.5).fatigue, grown(3.75).first]).toEqual([expect.closeTo(1, 9), expect.closeTo(1, 9)]);
     expect(card('dovme')).toContain(`Yüzeydeki ortalama küçülür, tavan ${at(100, 50).ceiling > at(200, 50).ceiling ? 'yükselir' : 'alçalır'};`);
     expect(card('raf')).toContain('genlik sıfırdır, yorulma yoktur. Rafı sarkıtan sürünmedir;');
     expect(breaks.map(({ condition }) => squash(condition))).toEqual(['Ortalama gerilme basma', 'Akma dayanımı aşıldı', 'Genlik zamanla değişiyor', 'Alüminyum parça']);

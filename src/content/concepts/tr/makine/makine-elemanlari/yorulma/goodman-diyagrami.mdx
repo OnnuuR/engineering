@@ -146,7 +146,8 @@ applications:
     verdict: genuine
     description: >-
       Cıvatayı sıkmak ortalama gerilmesini büyütür, ama dış yükün cıvatada yarattığı genliği küçültür. Figür sağa yürür
-      ve daha az zıplar. Akma duvarı orada yakındır; sıkmanın sınırını o koyar.
+      ve daha az zıplar. Akma duvarı orada yakındır; sıkmanın sınırını o koyar. Dış yük artınca ön yük büyümez: cıvatanın
+      emniyeti bu sayfanın formülleriyle bulunmaz.
   # HAKEM: bilyalı dövmenin yüzeyde kalıcı basma gerilmesi bıraktığı bir malzeme ya da makine elemanları kaynağıyla doğrulanmalı.
   - id: dovme
     title: Bilyalı dövme
@@ -215,6 +216,6 @@ Gerilme akma dayanımının altında kalsa bile her çevrim küçük bir çatla�
 
 Ortalama büyüdükçe taşınabilen genlik azalır. **Goodman doğrusu** bunu alçalan bir tavan gibi çizer: ortalama sıfırken yüksekliği σ_D'dir, ortalama çekme dayanımına (σ_ç) varınca sıfırdır. Figür ortalamanın üstünde durur, genlik kadar zıplar. Başı tavanı delmiyorsa parça yorulmaz.
 
-Yük büyürse ortalama ile genlik aynı oranda büyür: figürün başı ışın boyunca köşeden uzaklaşır. **Yorulma emniyeti** (S_yorulma), yük kaç katına çıkınca başın tavana değeceğini söyler.
+Yükün bütünü büyürse ortalama ile genlik aynı oranda büyür: figürün başı ışın boyunca köşeden uzaklaşır. **Yorulma emniyeti** (S_yorulma), yük kaç katına çıkınca başın tavana değeceğini söyler.
 
 Tavan yalnızca yorulmayı denetler. En büyük gerilme, σ_m + σ_a (şu an <Canli id="peak" />), akma dayanımını (σ_akma) aşarsa parça ilk çevrimde akar: **akma duvarı** budur. Işın önce hangisine çarparsa geçerli **emniyet katsayısı** (S) odur.
