@@ -127,7 +127,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
       ['Kısılma vanasında basıncı birden düşer; sıvının bir bölümü buharlaşır, akışkan soğur ve tur yeniden başlar.', (q, p) => flashes(q, p) && q.high > q.low && p.tb < p.ty],
       ['Mutfağa verilen ısı (QH), dolaptan alınan ısı (QL) ile kompresörün işinin (W) toplamıdır.', sum],
       ['Etkinlik katsayısı (COP), kompresörün 1 kJ işi karşılığında dolaptan kaç kJ ısı alındığını söyler.', (q) => near(q.cop, q.ql / q.w)],
-      ['Verim değildir: iş ısının kaynağı değil, taşınmasının bedelidir.', sabit],
+      ['Verim değildir: iş, alınan ısının kaynağı değil, taşınmasının bedelidir.', sabit],
       ["Bu yüzden 1'den büyük olabilir; çizimdeki her durumda öyledir.", (q) => q.cop > 1],
       ['Asansörün yolu, yoğuşma ile buharlaşma sıcaklığının farkıdır.', (q, p) => q.lift === p.ty - p.tb],
       ['Aynı kompresörle bu yol kısaldıkça iş azalır, COP büyür.', shorter],
