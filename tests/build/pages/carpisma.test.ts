@@ -292,6 +292,7 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
     const assumed = concept.data.assumptions.map(squash).join(' ');
     expect(assumed).toContain('Vuran (A) hep 50 m/s ile gelir, vurulan (B) başta durur');
     expect(assumed).toContain("Golf sayıları örnek değerlerdir: gerçek golf topu yaklaşık 46 g'dır");
+    expect(assumed).toContain('Yuvarların hacmi kütleyle orantılıdır; boyları fotoğrafın ölçeğinde değildir');
     expect(new Set(states.map((s) => `${solve(s).vA} ${solve(s).vB}`))).toEqual(new Set(['50 0']));
   });
 

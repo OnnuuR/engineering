@@ -62,7 +62,7 @@ export function computeLayout(width: number, height: number): Layout {
   };
 }
 
-/** Yuvarın hacmi kütleyle orantılıdır; boyu yola göre büyütülmüştür. */
+/** Yuvarın hacmi kütleyle orantılıdır; boyu fotoğrafın ölçeğinde değildir: `perMm` sahnenin genişliğini izler, yarıçap izlemez. */
 export const radiusOf = (l: Layout, grams: number): number => l.radius * Math.cbrt(grams / RANGES.mA.max);
 
 /** Bir flaşta iki cismin ve ortak kütle merkezinin yeri [px] */

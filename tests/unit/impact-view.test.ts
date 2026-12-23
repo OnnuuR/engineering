@@ -300,5 +300,7 @@ describe('çarpışma metinleri', () => {
     const l = layoutFor(332);
     const [first, second] = discs(draw(l).shapes, DISC_A);
     expect((second!.x - first!.x) / l.perMm).toBeCloseTo(50, 6);
+    // Yuvarların boyu bu ölçekte değildir: 40 g'lık yuvar 390 px'te 25 mm'ye, 1280 px'te 10 mm'ye denk gelir.
+    expect([332, 842].map((width) => Math.round((2 * discs(draw(layoutFor(width)).shapes, DISC_B)[0]!.r) / layoutFor(width).perMm))).toEqual([25, 10]);
   });
 });

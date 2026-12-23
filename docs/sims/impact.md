@@ -23,7 +23,7 @@ Flaşların hepsini tek satırda üst üste bindiren alışılmış fotoğraf se
 ## Çizim ve renkler
 
 - **Yatay ölçek.** Izgaranın en hızlı vurulanı (95,2 m/s) son flaşta sağ kenara değer; ölçek hiçbir kontrolle değişmez. 1 m/s, satır başına 1 mm kaymadır. Gösteri vurulanı 390 px'te 60, 320 px'te 45 piksel kaydırır.
-- **Yuvarlar.** Hacimleri kütleyle orantılıdır, boyları yola göre büyütülmüştür. Kütle merkezi çizilen iki merkezin arasını kütlelerle böler.
+- **Yuvarlar.** Hacimleri kütleyle orantılıdır, boyları fotoğrafın ölçeğinde değildir: yatay ölçek sahnenin genişliğini izler, yarıçap izlemez. 40 g'lık yuvar 390 px'te 25 mm'ye, 1280 px'te 10 mm'ye denk gelir. Kütle merkezi çizilen iki merkezin arasını kütlelerle böler.
 - **Açıklık.** Beyaz çizgi iki yüzeyin arasıdır; sondaki ile baştakinin oranı e'dir. e = 0 iken çizgi yoktur, yuvarlar değer.
 - **Momentum okları.** Uç uca eklenir: önce yalnızca vuranınki, sonra vuranınki ve onun ucundan başlayan vurulanınki. İkisi de toplamın pembe çizgisinde biter. Geri seken vuranın oku sola bakar, vurulanınki o zaman toplamdan uzundur.
 - Turuncu (`--c-dynamic`) vuran, mavi (`--c-static`) vurulan, beyaz (`--text`) aralarındaki açıklık. Pembe (`--c-mark`) çarpışmanın değiştiremediği iki şeydir: ortak kütle merkezinin yolu ve toplam momentum.
