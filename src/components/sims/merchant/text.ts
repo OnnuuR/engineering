@@ -1,7 +1,7 @@
 import { formatById } from '@/lib/sim/display';
-import { merchantSim } from '@/lib/sim/merchant.sim';
+import { cutOf, merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import type { SceneTexts } from './labels';
+import type { SceneState } from './labels';
 
 /** Görünümün metinleri (saf): ekran okuyucu adı, durulunca okunan özet, tablo ve tuval yazıları. */
 const text = (q: SimQuantities, id: string): string => formatById(merchantSim, q, id);
@@ -41,9 +41,13 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   });
 }
 
-/** Tuvale yazılan değerler: tablonun metniyle aynı. */
-export function sceneTexts(q: SimQuantities): SceneTexts {
+/** Tuvalin durumu; yazılan değerler tablonun metniyle aynıdır. */
+export function sceneState(p: MerchantParams, q: SimQuantities, locked: boolean): SceneState {
   return {
+    cut: cutOf(p),
+    rake: (p.rake * Math.PI) / 180,
+    depth: p.depth,
+    locked,
     phi: `φ = ${text(q, 'phi')}`,
     chip: `tc = ${text(q, 'chip')}`,
     cutting: `Fc = ${text(q, 'cutting')}`,

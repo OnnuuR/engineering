@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
-  import { cutOf, merchantSim, parseMerchantParams } from '@/lib/sim/merchant.sim';
+  import { merchantSim, parseMerchantParams } from '@/lib/sim/merchant.sim';
   import { simParams } from '@/lib/sim/store';
   import { readTheme, type Theme } from '../shared/canvas';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
   import { LEGEND, computeLayout, drawScene, type Layout } from './renderer';
-  import { readoutRows, sceneTexts, stageLabel, summaryText } from './text';
+  import { readoutRows, sceneState, stageLabel, summaryText } from './text';
   import '../shared/sim-view.css';
 
   /**
@@ -41,7 +41,7 @@
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    drawScene(ctx, layout, { cut: cutOf(params), rake: (params.rake * Math.PI) / 180, depth: params.depth, locked, ...sceneTexts(q) }, theme);
+    drawScene(ctx, layout, sceneState(params, q, locked), theme);
   });
 
   onMount(() => {

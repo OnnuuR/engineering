@@ -6,16 +6,14 @@ import { TOOL_TOP, chipShape, circleGeometry, onScene, planeEnd, type Arrow, typ
  * oklarının yanına, başka çizgiye en az binen yere konur; oku çok kısa olan ya da yer bulamayan ad yazılmaz
  * (renk anahtarı ve tablo onu yine söyler).
  */
-export interface SceneTexts {
+export interface SceneState extends Cutting {
+  /** Kapı kapalı: kuvvetler, daire ve bulunan değerler (kapının cevabı) çizilmez. */
+  locked: boolean;
+  /** Tuvale yazılan değerler */
   phi: string;
   chip: string;
   cutting: string;
   resultant: string;
-}
-
-export interface SceneState extends Cutting, SceneTexts {
-  /** Kapı kapalı: kuvvetler, daire ve bulunan değerler (kapının cevabı) çizilmez. */
-  locked: boolean;
 }
 
 export type Tone = 'text' | 'muted' | 'angle' | 'tool' | 'plane' | 'face';

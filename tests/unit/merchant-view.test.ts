@@ -4,11 +4,11 @@ import {
 } from '@/components/sims/merchant/geometry';
 import { NAMES, WAITING, crosses, onRim, placeLabels, type Placed, type SceneState } from '@/components/sims/merchant/labels';
 import { LEGEND, drawScene } from '@/components/sims/merchant/renderer';
-import { HIDDEN, readoutRows, sceneTexts, stageLabel, summaryText } from '@/components/sims/merchant/text';
+import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText } from '@/components/sims/merchant/text';
 import { overlaps, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
-import { cutOf, merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
+import { merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 const RAD = Math.PI / 180;
@@ -16,9 +16,8 @@ const OPEN: MerchantParams = { rake: 0, mu: 0.8, depth: 0.5, tau: '400' };
 const END: MerchantParams = { ...OPEN, rake: 15 };
 const LARGEST: MerchantParams = { rake: -5, mu: 0.9, depth: 0.5, tau: '400' };
 const layoutAt = (width: number): Layout => computeLayout(width, stageBoxHeight(STAGES.merchant!, width));
-const stateOf = (p: MerchantParams, locked = false): SceneState => ({
-  cut: cutOf(p), rake: p.rake * RAD, depth: p.depth, locked, ...sceneTexts(merchantSim.solve({ ...p })),
-});
+/** Görünümün çizdiği durum, görünümün kendi işlevinden. Beklenen açılar ondan değil, seçilen değerlerden ve tablodan alınır. */
+const stateOf = (p: MerchantParams, locked = false): SceneState => sceneState(p, merchantSim.solve({ ...p }), locked);
 /** 262: 320 px telefon; 330: 390 px; 519/520: eşiğin iki yanı; 640 ve 842: geniş ekran */
 const WIDTHS = [262, 330, 519, 520, 640, 842];
 const steps = (id: 'rake' | 'mu' | 'depth') => {
@@ -40,7 +39,7 @@ describe('Merchant görünümü: yerleşim', () => {
     const check = (p: MerchantParams, labels: readonly Placed[], state: SceneState, tag: string) => {
       const hit = (what: string) => found.set(`${tag} ${what}`, JSON.stringify(p));
       const g = circleGeometry(l, state);
-      const solids = [...segments(chipShape(state).outline.map((point) => onScene(l, point))), ...segments(toolShape(state.rake).map((point) => onScene(l, point)))];
+      const solids = [...segments(chipShape(state).outline.map((point) => onScene(l, point))), ...segments(toolShape(p.rake * RAD).map((point) => onScene(l, point)))];
       const arrows = state.locked ? [] : sceneArrows(l, state);
       labels.forEach((a, i) => {
         if (a.box.left < 0 || a.box.right > l.width || a.box.top < 0 || a.box.bottom > l.height) hit(`${a.id} dışarıda`);
@@ -177,8 +176,9 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
   it('talaşın iki yüzü arası modelin talaş kalınlığıdır; dilimler kayma düzlemine paralel doğar; talaş takımdan uzağa, sola kıvrılır', () => {
     for (const p of SAMPLES) {
       const state = stateOf(p);
-      const { chip: thickness, phi } = state.cut;
-      const [d, m] = [[-Math.sin(state.rake), Math.cos(state.rake)], [Math.cos(state.rake), Math.sin(state.rake)]] as const;
+      const q = merchantSim.solve({ ...p });
+      const [thickness, phi, rake] = [q.chip as number, (q.phi as number) * RAD, p.rake * RAD];
+      const [d, m] = [[-Math.sin(rake), Math.cos(rake)], [Math.cos(rake), Math.sin(rake)]] as const;
       const { outline, lamellae } = chipShape(state);
       // İlk nokta kesici kenar, son nokta düzlemin yüzeydeki ucu: aralarındaki dik uzaklık t_c.
       expect(outline[0]).toEqual([0, 0]);
@@ -198,11 +198,11 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
     }
   });
 
-  it('takım yüzü artı talaş açısında geriye, eksi açıda öne yatar', () => {
-    const l = layoutAt(330);
-    for (const rake of [-5, 0, 15]) {
-      const [tip, top] = toolShape(rake * RAD).map((point) => onScene(l, point)) as [Point, Point];
-      expect(tip).toEqual([...l.tip]);
+  it('takım yüzü seçilen talaş açısı kadar yatık çizilir: artı açıda geriye, eksi açıda öne', () => {
+    for (const rake of [-5, 0, 8, 15, 20]) {
+      const { shapes, layout: l } = record(stateOf({ ...OPEN, rake }));
+      const [tip, top] = shapes.find((s) => s.kind === 'fill' && s.color === '#111111')!.points as [Point, Point];
+      expect(near(tip, l.tip)).toBe(true);
       // Ekranda sağa kayma: geriye yatık yüz.
       expect(Math.atan2(top[0] - tip[0], tip[1] - top[1]) / RAD).toBeCloseTo(rake, 9);
     }
@@ -245,13 +245,13 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
         expect(unit(a)[0]).toBeCloseTo(x, 9);
         expect(unit(a)[1]).toBeCloseTo(y, 9);
       };
-      const { phi } = state.cut;
+      const [phi, rake] = [(merchantSim.solve({ ...p }).phi as number) * RAD, p.rake * RAD];
       close(arrows.cutting, -1, 0);
       close(arrows.thrust, 0, 1);
       close(arrows.shear, -Math.cos(phi), -Math.sin(phi));
       close(arrows.planeNormal, -Math.sin(phi), Math.cos(phi));
-      close(arrows.friction, -Math.sin(state.rake), Math.cos(state.rake));
-      close(arrows.normal, -Math.cos(state.rake), -Math.sin(state.rake));
+      close(arrows.friction, -Math.sin(rake), Math.cos(rake));
+      close(arrows.normal, -Math.cos(rake), -Math.sin(rake));
       // Fs ve Fn düzlemin ortasından çıkar; R takım yüzünden çıkar ve aynı noktaya yönelir.
       const [ex, ey] = planeEnd(state);
       const middle = onScene(l, [ex / 2, ey / 2]);
@@ -282,7 +282,7 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
     for (const change of [{ rake: 14 }, { mu: 0.75 }, { depth: 0.45 }, { tau: '300' }] as const) expect(said({ ...END, ...change })).not.toBe(said(END));
     const q = merchantSim.solve({ ...END });
     const rows = new Map(readoutRows(q, false).map((row) => [row.id, row.value]));
-    const drawn = sceneTexts(q);
+    const drawn = stateOf(END);
     expect([drawn.phi, drawn.chip, drawn.cutting, drawn.resultant]).toEqual([`φ = ${rows.get('phi')}`, `tc = ${rows.get('chip')}`, `Fc = ${rows.get('cutting')}`, `R = ${rows.get('resultant')}`]);
     expect(stageLabel(q, false)).toContain(rows.get('resultant')!);
   });

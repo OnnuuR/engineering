@@ -2,10 +2,10 @@ import { expect, test, type Page } from './support/test';
 import { circleGeometry, computeLayout } from '@/components/sims/merchant/geometry';
 import { onRim } from '@/components/sims/merchant/labels';
 import { LEGEND } from '@/components/sims/merchant/renderer';
-import { readoutRows, summaryText } from '@/components/sims/merchant/text';
-import { cutOf, merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
+import { readoutRows, sceneState, summaryText } from '@/components/sims/merchant/text';
+import { merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
-import { openAdvanced, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
+import { activate, openAdvanced, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { MERCHANT } from './support/pages/merchant-dairesi';
 import { applyWideText } from './support/wide-text';
 
@@ -23,7 +23,7 @@ const rowsOf = (state: MerchantParams) => readoutRows(merchantSim.solve({ ...sta
 const drawn = async (page: Page) => (await recordedFrame(page)).texts.map(({ text }) => squash(text));
 const sizeOf = (page: Page) => canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
 const circleOf = ({ width, height }: { width: number; height: number }, state: MerchantParams) =>
-  circleGeometry(computeLayout(width, height), { cut: cutOf(state), rake: (state.rake * Math.PI) / 180, depth: state.depth });
+  circleGeometry(computeLayout(width, height), sceneState(state, merchantSim.solve({ ...state }), false));
 
 test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çakışmaz, taşmaz, en büyük daireye binmez; değerler tablodakidir', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -104,7 +104,7 @@ test('iki görev gösteri sonundan tamamlanır: biri fareyle, biri klavyeyle; ta
   await says({ ...now, depth: 0.45, tau: '300' });
 });
 
-test('kilitli kapıda kuvvet, daire ve değer yok; kapıdan sonra gösteri sonu durağan karedir ve daire küçülmüştür', async ({ page }) => {
+test('kilitli kapıda kuvvet, daire ve değer yok; kapıdan sonra gösteri sonu durağan karedir, daire küçülmüş, takım yüzü 15° yatmıştır; "Sıfırla" yüzü dikleştirir', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
@@ -139,4 +139,19 @@ test('kilitli kapıda kuvvet, daire ve değer yok; kapıdan sonra gösteri sonu 
   const still = await digestPixels(page, 0, 0, size.width, size.height);
   await page.waitForTimeout(400);
   expect(await digestPixels(page, 0, 0, size.width, size.height)).toBe(still);
+
+  // Takım yüzünün yatıklığı [°] tuvalden: kesici kenarın 1,4 mm üstündeki satırda takımın dolgusu nerede başlıyor?
+  const steel = await probe('--surface');
+  const lean = async () => {
+    const up = Math.round(1.4 * l.mm);
+    const row = await readPixels(page, 0, Math.round(l.tip[1]) - up, size.width, 1);
+    const face = row.findIndex((p) => p[3] === 255 && steel.every((channel, i) => p[i] === channel));
+    return (Math.atan2(face - l.tip[0], up) * 180) / Math.PI;
+  };
+  expect(Math.abs((await lean()) - 15)).toBeLessThan(2);
+  await activate(page, page.locator('.controls').getByRole('button', { name: 'Sıfırla' }));
+  await canvas(page).scrollIntoViewIfNeeded();
+  await expect(slider(page, MERCHANT)).toHaveValue('0');
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['φ = 25,7°', 'Fc = 2497 N', 'R = 3197 N']));
+  expect(Math.abs(await lean())).toBeLessThan(2);
 });
