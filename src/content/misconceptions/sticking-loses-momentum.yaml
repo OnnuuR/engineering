@@ -1,0 +1,9 @@
+title: Yapışınca momentum kaybolur
+claim: >-
+  İki cisim yapışınca hız düşer; demek ki momentumun bir bölümü ezilmeye ve ısıya gitmiştir.
+whyWrong: >-
+  Ezilmeye ve ısıya giden kinetik enerjidir. Cisimlerin birbirine verdiği itkiler ise her çarpışmada eşit ve zıttır:
+  birinin yitirdiği momentumu öbürü kazanır, yapışmak bunu değiştirmez.
+correct: >-
+  Dış itki ihmal edilebiliyorsa toplam momentum yapışmada da aynı kalır. Disk, duran eşine çarpıp yapışınca hız yarıya
+  iner, giden kütle iki katına çıkar: çarpımları değişmez.

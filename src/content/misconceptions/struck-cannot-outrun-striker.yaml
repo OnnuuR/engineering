@@ -1,0 +1,8 @@
+title: Vurulan cisim vurandan hızlı gidemez
+claim: >-
+  Vurulan cisim hızını vurandan alır; vuran ona kendi hızından çoğunu veremez.
+whyWrong: >-
+  Çarpışmada aktarılan şey hız değil momentumdur. Aynı momentum, küçük kütlede büyük hız demektir.
+correct: >-
+  Duran cismin alacağı hızı kütlelerin oranı ile e birlikte belirler. Bu hız, vuranın önceki hızını ancak e > m_B/m_A ise
+  geçer; onun (1 + e) katına ise hiç ulaşmaz.

@@ -1,0 +1,11 @@
+canonical_id: me.dynamics.impulse-momentum
+course: makine/dinamik
+title: İtki ve Momentum
+title_en: Impulse and Momentum
+summary: "Kuvveti yola göre değil süreye göre toplamak: itki, momentum ve kuvvetin ölçülemeyecek kadar kısa sürdüğü çarpışmalar."
+order: 3
+concepts:
+  - canonical_id: me.dynamics.impulse-momentum.impact-restitution
+    title: Çarpışma ve Esneklik Katsayısı
+    title_en: Impact and the Coefficient of Restitution
+    tier: A

@@ -1,0 +1,57 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Dış itki ihmal edilebiliyorsa çarpışma toplam momentumu değiştiremez: ortak kütle merkezi aynı hızla gider."
+  - id: s2
+    kind: scaling
+    text: "Ayrılma hızı, yaklaşma hızının e katıdır: e = 1 tam esnek, e = 0 yapışık."
+  - id: s3
+    kind: limit
+    text: "Çarpışma yalnızca cisimlerin birbirine göre hareketinin enerjisini harcayabilir; onun da e² kadarı kalır."
+flashcards:
+  - id: f1
+    front: Çarpışmada ne her zaman korunur, ne korunmayabilir?
+    back: "Dış itki ihmal edilebiliyorsa toplam momentum her zaman korunur. Kinetik enerji yalnızca e = 1 iken korunur."
+  - id: f2
+    front: Esneklik katsayısı neyin oranıdır?
+    back: "Ayrılma hızının yaklaşma hızına oranı: e = (v_B′ − v_A′)/(v_A − v_B)."
+  - id: f3
+    front: "e = 0,8 iken cisimlerin birbirine göre hareketindeki enerjinin ne kadarı gider?"
+    back: "%36'sı: 1 − 0,8² = 0,36. Kütle merkezinin hareketindeki enerjiye çarpışma dokunamaz."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Tenis topu 20 m/s ile gelirken raket ona doğru 10 m/s ile gidiyor ve bu hızı hiç değişmiyor. e = 0,8 ise top hangi
+      hızla döner?
+    options:
+      - { id: a, label: "10 m/s" }
+      - { id: b, label: "24 m/s" }
+      - { id: c, label: "34 m/s" }
+    correct: c
+    misconception: struck-cannot-outrun-striker
+    explanation: "Yaklaşma hızı 20 + 10 = 30 m/s, ayrılma hızı 0,8 × 30 = 24 m/s'dir. Raket de aynı yöne 10 m/s ile gittiği için top 34 m/s ile döner."
+  - id: q2
+    type: choice
+    prompt: >-
+      Buzda birbirine doğru 3 m/s ile kayan iki özdeş disk yapışıp oldukları yerde kalıyor. Toplam momentuma ne oldu?
+    options:
+      - { id: a, label: "Aynı kaldı: baştan beri sıfırdı" }
+      - { id: b, label: "Kayboldu: artık hareket eden yok" }
+      - { id: c, label: "Isıya dönüştü: diskler ısındı" }
+    correct: a
+    misconception: sticking-loses-momentum
+    explanation: "Momentum işaretlidir: sağa gideninki ile sola gideninki birbirini götürür. Isıya dönüşen kinetik enerjidir; kütle merkezi durduğu için hepsi gitti."
+  - id: q3
+    type: choice
+    prompt: >-
+      İki özdeş oyuncak araba eşit süratle kafa kafaya çarpışıyor; e = 0,5. Kinetik enerjilerinin toplamından ne kadarı
+      kalır?
+    options:
+      - { id: a, label: "Yarısı" }
+      - { id: b, label: "Dörtte biri" }
+      - { id: c, label: "Dörtte üçü" }
+    correct: b
+    misconception: restitution-is-energy-share
+    explanation: "Kütle merkezi duruyor, enerjinin hepsi birbirine göre harekettedir: e² = 0,25 kadarı kalır. Arabalar yarı süratle döner; yarı sürat, dörtte bir enerjidir."
+selfExplainPrompt: İki disk yapışınca toplam momentum neden değişmez de kinetik enerji azalır? Kendi kelimelerinle yaz.

@@ -1,0 +1,8 @@
+title: Esneklik katsayısı enerjinin kalan payıdır
+claim: >-
+  Esneklik katsayısı 0,8 ise kinetik enerjinin %80'i kalır, %20'si gider.
+whyWrong: >-
+  e enerjilerin değil hızların oranıdır: ayrılma hızı bölü yaklaşma hızı. Kinetik enerji ise hızın karesiyle değişir.
+correct: >-
+  Cisimlerin birbirine göre hareketindeki enerjinin e² kadarı kalır; e = 0,8 iken bu %64'tür. Sert zemine 1 m'den
+  bırakılan top bu yüzden 80 cm'ye değil 64 cm'ye sıçrar.

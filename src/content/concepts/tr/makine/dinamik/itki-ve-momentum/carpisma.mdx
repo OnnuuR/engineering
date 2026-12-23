@@ -1,0 +1,236 @@
+---
+canonical_id: me.dynamics.impulse-momentum.impact-restitution
+short_id: Cr6pEs3k
+# HAKEM: "esneklik katsayısı" (coefficient of restitution; öbür adları "çarpışma katsayısı", "geri sıçrama katsayısı", "restitüsyon katsayısı") bir Türkçe dinamik kitabıyla doğrulanmalı.
+title: "Çarpışma ve Esneklik Katsayısı"
+seo_title: "Çarpışma: Momentumun Korunumu ve Esneklik Katsayısı"
+description: >-
+  Golf topu sopadan hangi hızla ayrılır? Momentumun korunumu, esneklik katsayısı ve çarpışmada giden enerji:
+  etkileşimli simülasyon, çözümlü örnek ve quiz.
+# HAKEM: golf topunun sopaya bir milisaniyeden kısa (yaklaşık yarım milisaniye) değdiği bir spor biyomekaniği ya da golf fiziği kaynağıyla doğrulanmalı.
+hook: >-
+  Golf sopası topa bir milisaniyeden kısa süre değer, top fırlar. O kısacık anda topun hızını ne belirler?
+topic: makine/dinamik/itki-ve-momentum
+tier: A
+level: 2
+requires:
+  - me.dynamics.work-energy.work-energy-principle
+
+predict:
+  # Sopa başı 200 g, top 40 g, 50 m/s ve e = 0,8 örnek değerlerdir (varsayımlarda yazar).
+  prompt: >-
+    Golf sopasının 200 g'lık başı 50 m/s ile gelip duran 40 g'lık topa tam ortadan çarpıyor. Esneklik katsayısı 0,8
+    (1 tam esnek, 0 yapışma). Top hangi hızla fırlar?
+  options:
+    - id: oran
+      label: "40 m/s ile, sopadan yavaş"
+      feedback: >-
+        0,8 topun payı değil, ayrılma hızının yaklaşma hızına oranıdır: 40 m/s, top ile sopanın hız farkıdır. Sopa
+        35 m/s'ye yavaşlar, top 75 m/s ile fırlar.
+    - id: sopa
+      label: "50 m/s ile, sopa kadar"
+      misconception: struck-cannot-outrun-striker
+      feedback: >-
+        Aktarılan hız değil momentumdur. Sopa 35 m/s'ye yavaşlar; yitirdiği 3 kg·m/s, beşte bir kütledeki topu
+        75 m/s'ye çıkarır.
+    - id: hizli
+      label: "75 m/s ile, sopadan hızlı"
+      correct: true
+      feedback: >-
+        Sopa 35 m/s'ye yavaşlar; yitirdiği 3 kg·m/s, beşte bir kütledeki topu 75 m/s'ye çıkarır. Aradaki fark 40 m/s:
+        yaklaşma hızının 0,8 katı.
+    - id: hepsi
+      label: "250 m/s ile, beş kat hızlı"
+      feedback: >-
+        Sopanın bütün momentumunu alsaydı böyle olurdu, ama enerji yetmez: top 1250 J isterdi, sopada 250 J var. Sopa
+        35 m/s'ye yavaşlar, top 75 m/s ile fırlar.
+
+sim:
+  component: impact
+  defaults: { e: 0, mA: 200, mB: 40 }
+  primary: [e, mA, mB]
+  # Gösteri makası açar: yapışık giden iki cisim e büyüdükçe ayrılır, kütle merkezinin çizgisi kıpırdamaz.
+  demo: { param: e, to: 0.8, durationMs: 4000 }
+  presets:
+    - id: golf
+      label: Golf vuruşu
+      description: "e = 0,80: sopa 35,0 m/s'ye yavaşlar, top 75,0 m/s ile fırlar."
+      values: { e: 0.8, mA: 200, mB: 40 }
+    - id: yapisan
+      label: Yapışan özdeş diskler
+      description: "e = 0: iki disk birlikte 25,0 m/s ile gider, kinetik enerji kaybı %50,0."
+      values: { e: 0, mA: 100, mB: 100 }
+    - id: ozdes
+      label: Tam esnek özdeş toplar
+      description: "e = 1: vuran durur, vurulan 50,0 m/s ile gider."
+      values: { e: 1, mA: 100, mB: 100 }
+  challenges:
+    # Geri sekme koşulu e > m_A/m_B: gösteri sonundan m_B ≥ 260 g tamamlar, açılıştan e de büyümelidir.
+    - id: geri
+      goal: "Vuranı geri sektir: çarpışmadan sonra sola gitsin."
+      short: "A sola gitsin"
+      hint: "Vuran hangi cisme çarpınca geri seker: kendinden hafifine mi, ağırına mı? e = 0 iken kütleler yetmez."
+      conditions:
+        # Tablo −0,1 m/s ve altını eksi yazar.
+        - { quantity: vA2, op: lte, value: -0.05 }
+      success: >-
+        Vuran, duran cisimden ancak ondan hafifse geri seker. Momentumu eksiye döndü, vurulanınki toplamı aştı; toplam
+        değişmedi.
+      unlocks: sicrama
+    # En büyük kayıp m_B/(m_A + m_B): açılıştan m_B ≥ 300 g tamamlar, gösteri sonundan e de küçülmelidir.
+    - id: kayip
+      goal: "Çarpışma kinetik enerjinin en az %60'ını harcasın."
+      short: "enerji kaybı ≥ %60"
+      hint: "Kaybı en çok yapan e hangisi? O değerde kal, kütleleri oynat ve kinetik enerji kaybını yazan satırı izle."
+      conditions:
+        - { quantity: lost, op: gte, value: 59.95 }
+      success: >-
+        Kinetik enerjinin çoğu gitti, toplam momentum aynı kaldı. Vurulan ne kadar ağırsa en büyük kayıp o kadar
+        yüksektir.
+      unlocks: dovme
+
+formulas:
+  - id: kurallar
+    label: "Çarpışmanın iki kuralı"
+    latex: "\\begin{gathered} m_A v_A + m_B v_B \\\\ {} = m_A v_A' + m_B v_B' \\\\ e = \\frac{v_B' - v_A'}{v_A - v_B} \\end{gathered}"
+    note: "Doğrusal, merkezi ve dış itkinin ihmal edilebildiği çarpışmada geçerlidir. v′ (v üssü) çarpışmadan sonraki hızdır."
+  - id: sonuc
+    label: Duran cisme çarpınca
+    latex: "\\begin{gathered} v_A' = \\frac{m_A - e\\,m_B}{m_A + m_B}\\,v_A \\\\ v_B' = \\frac{(1 + e)\\,m_A}{m_A + m_B}\\,v_A \\end{gathered}"
+    depth: true
+    note: "İki kuralın v_B = 0 için çözümüdür. Vuran ancak e > m_A/m_B ise geri seker; vurulan, vuranın önceki hızını ancak e > m_B/m_A ise geçer."
+  - id: kayip
+    label: Giden kinetik enerji
+    latex: "\\begin{gathered} \\Delta E_k = (1 - e^2)\\,E_\\text{göreli} \\\\ E_\\text{göreli} = \\frac{m_A m_B\\,(v_A - v_B)^2}{2\\,(m_A + m_B)} \\end{gathered}"
+    depth: true
+    note: "Göreli enerji, cisimlerin birbirine göre hareketindeki kinetik enerjidir. Çarpışma en çok onu harcayabilir."
+
+assumptions:
+  - "Çarpışma doğrusal ve merkezidir: iki hız da kütle merkezlerini birleştiren doğru üstündedir, cisimler dönmez"
+  - "Çarpışma anlıktır ve dış itki sıfırdır: sopayı tutan elin ve yerçekiminin o kısacık sürede etkisi sayılmaz"
+  - "Vuran (A) hep 50 m/s ile gelir, vurulan (B) başta durur; bütün hızlar A'nın hızıyla orantılıdır"
+  - "e seçilen değerde sabittir; kütlelere ve hıza bağlı sayılmaz"
+  # HAKEM: golf sopasının baş kütlesi (yaklaşık 200 g), topun kütlesi (en çok 45,93 g) ve vuruşun esneklik katsayısı (yaklaşık 0,8) golf kuralları ya da ölçümle doğrulanmalı.
+  - "Golf sayıları örnek değerlerdir: gerçek golf topu yaklaşık 46 g'dır"
+  - "Yuvarların hacmi kütleyle orantılıdır; boyları fotoğraftaki yola göre büyütülmüştür"
+
+derivation:
+  - title: İki cisim, tek itki
+    latex: "\\begin{gathered} m_A v_A' = m_A v_A - I \\\\ m_B v_B' = m_B v_B + I \\end{gathered}"
+    text: "Değerken B'yi iten kuvvetin itkisi I'dır. Etki-tepki gereği A'ya aynı büyüklükte, ters yönde itki gelir."
+  - title: Topla
+    latex: "m_A v_A' + m_B v_B' = m_A v_A + m_B v_B"
+    latexNarrow: "\\begin{gathered} m_A v_A' + m_B v_B' \\\\ {} = m_A v_A + m_B v_B \\end{gathered}"
+    text: "İtki sadeleşti: toplam momentum çarpmanın sertliğine de süresine de e'ye de bağlı değildir."
+  - title: Kütle merkezinin hızı
+    latex: "v_{KM} = \\frac{m_A v_A + m_B v_B}{m_A + m_B}"
+    text: "Payı da paydası da değişmediği için çarpışmadan önce ve sonra aynıdır."
+  - title: Esneklik katsayısını ekle
+    latex: "v_B' - v_A' = e\\,(v_A - v_B)"
+    text: "e hesapla değil ölçümle bulunur: iki cismin malzemesine, biçimine ve yaklaşma hızına bağlıdır."
+  - title: İki denklemi çöz
+    latex: "\\begin{gathered} v_A' = v_{KM} - e\\,(v_A - v_{KM}) \\\\ v_B' = v_{KM} - e\\,(v_B - v_{KM}) \\end{gathered}"
+    text: "Kütle merkezinden bakınca iki cisim de geldiği yöne, hızının e katıyla döner."
+  - title: Enerjiyi ikiye ayır
+    latex: "\\begin{gathered} E_k = E_\\text{ortak} + E_\\text{göreli} \\\\ E_\\text{ortak} = \\tfrac12 (m_A + m_B)\\,v_{KM}^2 \\end{gathered}"
+    text: "Ortak pay kütle merkezinin hareketidir ve değişmez. Göreli pay hız farkının karesiyle orantılıdır: fark e katına inince o e² katına iner, giden enerji (1 − e²) kadarıdır."
+
+breaks:
+  - condition: Cisimlerden biri tutuluyor
+    why: "Desteğin o kısacık sürede verdiği itki ihmal edilemez. Duvara çarpıp dönen topun momentumu değişir, duvar ise yerinde kalır: aradaki farkı duvarı tutan yer karşılar."
+  - condition: Çarpışma eğik
+    why: "e yalnızca değme yüzeyine dik hızlara yazılır. Yüzey boyunca olan hızları sürtünme değiştirir; sürtünme yoksa onlar aynı kalır."
+  - condition: Vuruş kütle merkezinin doğrultusunda değil
+    why: "Cisimler dönmeye başlar. Toplam momentum yine korunur, ama son hızlar için açısal momentum da gerekir."
+  - condition: Yaklaşma hızı çok farklı
+    why: "Hızlı çarpan cisimler daha çok ezilir ve e çoğunlukla küçülür. Yavaş çarpmada ölçülen e, hızlı çarpmada geçerli olmayabilir."
+
+# HAKEM: "şahmerdan" ve "kazık çakma" örneğindeki kütle seçimi bir imalat ya da zemin mekaniği kaynağıyla, Newton beşiği açıklaması bir dinamik kaynağıyla doğrulanmalı.
+applications:
+  - id: dovme
+    title: Örs neden ağırdır?
+    verdict: genuine
+    description: >-
+      Dövmede enerjinin parçayı ezmeye gitmesi istenir: e küçüktür, vurulan yan (parça ile altındaki örs) çekiçten çok
+      ağır seçilir. Kazık çakmada istenen tersidir: enerji kazığı yürütsün diye çekicin kazıktan ağır olması istenir.
+  - id: besik
+    title: Newton beşiği
+    verdict: partial
+    preset: ozdes
+    description: >-
+      İki özdeş çelik bilyede e 1'e yakındır: vuran neredeyse durur, hız öbürüne geçer. Bilye sayısı üç ve üstündeyse
+      iki kural son hızları tek başına vermez; bir bilye bırakınca neden karşıdan yalnızca birinin çıktığını,
+      çarpışmaların bilyeden bilyeye sırayla olması açıklar.
+  - id: on-bolme
+    title: Ezilen ön bölme
+    verdict: partial
+    description: >-
+      Arabanın ön bölmesi ezilirken kinetik enerjiyi harcar ve geri sekmeyi azaltır: e küçülür. Yolcuyu koruyan asıl şey
+      ise süredir. Duran araba momentumunun hepsini yitirir; bu itki daha uzun süreye yayılınca kuvvet küçülür. Bunu e
+      değil itki söyler.
+  - id: sicrama
+    title: e nasıl ölçülür?
+    verdict: genuine
+    description: >-
+      Zemine bırakılan top, kendinden çok ağır bir cisme çarpmış gibi geri seker. Zemin kıpırdamadığı için yaklaşma ve
+      ayrılma hızları topun kendi süratleridir, sürat de yüksekliğin kareköküyle değişir. 100 cm'den bırakılıp 49 cm'ye
+      sıçrayan topta e = √0,49 = 0,7'dir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - sticking-loses-momentum
+  - restitution-is-energy-share
+  - struck-cannot-outrun-striker
+
+worked:
+  title: "Çözümlü örnek: karşı karşıya iki disk"
+  intro: "3 kg'lık A diski sağa 4 m/s ile, 1 kg'lık B diski sola 2 m/s ile kayıyor. Merkezden çarpışıyorlar; e = 0,5. Son hızları ve giden enerji ne kadar?"
+  steps:
+    - title: Yaklaşma hızı
+      latex: "v_A - v_B"
+      text: "4 − (−2) = 6 m/s. B sola gittiği için hızı eksidir."
+    - title: Ayrılma hızı
+      latex: "v_B' - v_A' = e\\,(v_A - v_B)"
+      text: "0,5 × 6 m/s = 3 m/s. Demek ki v_B′ = v_A′ + 3 m/s."
+    - title: Toplam momentum
+      latex: "m_A v_A + m_B v_B"
+      text: "3 kg × 4 m/s + 1 kg × (−2 m/s) = 10 kg·m/s; çarpışmadan sonra da bu kadardır."
+    - title: İki denklemi birleştir
+      latex: "m_A v_A' + m_B\\,(v_A' + 3) = 10"
+      text: "4·v_A′ = 7: v_A′ = 1,75 m/s ve v_B′ = 4,75 m/s. İkisi de artı: ikisi de sağa gider."
+    - title: Giden enerji
+      text: "Önce ½ × 3 kg × (4 m/s)² + ½ × 1 kg × (2 m/s)² = 26 J; sonra 15,9 J. Çarpışma 10,1 J harcadı."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      100 g'lık disk 50 m/s ile gelip duran 300 g'lık diske merkezden çarpıyor; esneklik katsayısı 0,2. İki diskin son
+      hızlarını bul.
+    given: { e: 0.2, mA: 100, mB: 300 }
+    fields:
+      - id: vuran
+        label: Vuranın sonraki hızı
+        unit: "m/s"
+        quantity: vA2
+        hint: "Kütleler gram kalabilir: 100·v_A′ + 300·v_B′ = 100 × 50. Ayrılma hızı ikinci denklemi verir: v_B′ = v_A′ + 0,2 × 50."
+      - id: vurulan
+        label: Vurulanın sonraki hızı
+        unit: "m/s"
+        quantity: vB2
+        hint: "Vuranın hızına ayrılma hızını ekle."
+
+# HAKEM: "plastik çarpışma" (e = 0; öbür adı "tam esnek olmayan çarpışma") ve "yaklaşma hızı", "ayrılma hızı" terimleri bir Türkçe dinamik kitabıyla doğrulanmalı.
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yok); bu yüzden listeye yazılmadı. Adaylar: Hibbeler, Dynamics, noktasal cismin kinetiği: itki ve momentum bölümü; Beer ve Johnston, Dynamics, enerji ve momentum yöntemleri bölümü.
+sources:
+  - title: "Dersin genel dinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Cisimler değerken birbirini eşit ve zıt kuvvetle iter; bu kuvvetlerin **itkisi** de (kuvvet × süre) eşit ve zıttır. Birinin yitirdiği momentumu öbürü kazanır. Değme çok kısa sürdüğü için elin ve yerçekiminin itkisi ihmal edilir. Bu yüzden **toplam momentum** (şu an <Canli id="total" />) çarpışmada değişmez, cisimler yapışsa bile.
+
+**Momentum**, kütle ile hızın çarpımıdır ve hız gibi işaretlidir: sağa artı, sola eksi. Toplamı değişmeyen iki cismin **ortak kütle merkezi** çarpışmayı fark etmez; hep aynı hızla gider (şu an <Canli id="vCm" />).
+
+İki cismin birbirinden ne hızla ayrılacağını **esneklik katsayısı** (e) söyler: ayrılma hızı, yaklaşma hızının e katıdır. e = 1 ise yaklaştıkları hızla ayrılırlar (**tam esnek**). e = 0 ise ayrılmaz, birlikte giderler (**plastik**). Bu iki kural, iki son hızı da belirler.
+
+Kinetik enerji ise her çarpışmada korunmaz. Kütle merkezinin hareketindeki paya çarpışma dokunamaz; yalnızca cisimlerin birbirine göre hareketinin enerjisi harcanabilir. Onun e² kadarı kalır, gerisi ısıya, sese ve kalıcı ezilmeye gider (kinetik enerji kaybı şu an <Canli id="lost" />).
