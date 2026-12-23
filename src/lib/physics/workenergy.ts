@@ -11,7 +11,7 @@ export interface Approach {
   force: number;
 }
 
-export interface Passage {
+interface Passage {
   /** Fren çizgisinden beri gidilen yol [m]; durma yolunu geçmez */
   travelled: number;
   /** Frenin işi [J]: harekete ters olduğu için eksi ya da sıfır */
