@@ -56,22 +56,24 @@ jobs:
       - name: Uçtan uca test bütçesi
         run: pnpm test:budget
 
-  # Uçtan uca testler üç parçaya bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda
+  # Uçtan uca testler dört parçaya bölünür; parçalar birbirinden ve yukarıdaki işten bağımsız, aynı anda
   # koşar. Parçalar testleri sayıca eşit dağıtır (`fullyParallel`); biri kırılınca öbürleri kesilmez,
   # hepsinin sonucu görünür. Her parça kurulum, derleme ve tarayıcı kurulumu için yaklaşık bir dakikalık
   # sabit bedel öder; bu yüzden parça sayısı test süresine göre seçilir, alışkanlıkla artırılmaz.
   # Kural: bir parçanın "Uçtan uca testler" adımı yaklaşık 240 saniyeyi geçince bir parça eklenir
-  # (aşağıdaki `shard` listesi ve iki yerdeki `/3`). 12 sayfada, iki parçadan biri 7 dk 31 s sürdü; üçüncü
-  # parça bu yüzden var. Bütçe ve gerekçe: docs/adr/0004-test-butcesi.md.
+  # (aşağıdaki `shard` listesi ve iki yerdeki `/4`). 12 sayfada, iki parçadan biri 7 dk 31 s sürdü; üçüncü
+  # parça bu yüzden var. 20 sayfada üç parçanın test adımı 236-242 s'ye vardı; dördüncü parça bu yüzden var. Bütçe ve gerekçe: docs/adr/0004-test-butcesi.md.
   e2e:
-    name: Uçtan uca testler (${{ matrix.shard }}/3)
+    name: Uçtan uca testler (${{ matrix.shard }}/4)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # İş sınırı kurulumu da kapsar. `--with-deps` yazı tiplerini Ubuntu aynasından indirir; yavaş aynada bu adım
+    # 20 s yerine 4 dk 33 s sürdü ve sağlam testler 10 dakikada kesildi. Takılan testi, test adımının kendi sınırı yakalar.
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
 
@@ -93,7 +95,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Uçtan uca testler
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/3
+        timeout-minutes: 8
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/4
 
       # Başarısız denemenin ekran görüntüsü ve yeniden denemenin izi (playwright.config.ts).
       # İptal edilmeyen her koşuda çalışır; testler çıktı bırakmadıysa (hepsi ilk denemede
