@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readoutRows, sequenceText } from '@/components/sims/crystal/text';
-import { ballsIn, closePlanes, layerGap, letterAt, neighbours, openShare, openingsIn, packing, type Structure } from '@/lib/physics/crystal';
+import { ballsIn, closePlanes, layerGap, letterAt, neighbours, openShare, openingsIn, packing, type Structure, type Vector } from '@/lib/physics/crystal';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { crystalSim, parseCrystalParams, type CrystalParams } from '@/lib/sim/crystal.sim';
 import { formatById } from '@/lib/sim/display';
@@ -222,15 +222,22 @@ describe('Kristal Yapılar', () => {
     expect(squash(q1.prompt)).toBe("Demir ısıtılırken 912 °C'de HMK'den YMK'ye geçer. Bir demir telin boyu tam bu geçişte nasıl değişir?");
     expect(q1.why).toBe(`YMK daha dolu dizilir: aynı atomlar daha az yer kaplar. Atom yarıçapı da biraz büyüdüğü için kısalma küçüktür: 1 m telde yaklaşık ${Math.round(-1000 * length)} mm.`);
     expect([packing('ymk') > packing('hmk'), 0.12894 > 0.12584, (100 * (hot / cold - 1)).toFixed(1)]).toEqual([true, true, '-1.2']);
-    // 2: katlara dik (z) çekmede kayabilen sıkı katlar: normali çekmeye ne koşut ne dik olanlar.
-    const slides = (structure: Structure) => closePlanes(structure).filter(([, , z]) => Math.abs(z) > 0.01 && Math.abs(z) < 0.99).length;
-    expect([slides('ymk'), slides('sph')]).toEqual([3, 0]);
+    // 2: çekmede kayabilen sıkı katlar: normali çekmeye ne koşut ne dik olanlar. Katlara eğik çekilse SPH de uzardı, doğru seçenek kalmazdı.
+    const slides = (structure: Structure, [a, b, c]: Vector) => closePlanes(structure).filter(([x, y, z]) => Math.abs(a * x + b * y + c * z) > 0.01 && Math.abs(a * x + b * y + c * z) < 0.99).length;
+    const [square, slanted]: [Vector, Vector] = [[0, 0, 1], [0.6, 0, 0.8]];
+    expect([slides('ymk', square), slides('sph', square), slides('sph', slanted)]).toEqual([3, 0, 1]);
+    const pull = slides('sph', square) === 0 ? 'dik' : 'eğik';
+    expect(squash(q2.prompt)).toBe(
+      `İki çubuk da tek parça kristal; birinin katları ABAB, öbürününki ABCABC dizili. İkisi de katlarına ${pull} çekiliyor; ${pull} çekilen kat kaymaz. ` +
+        'Hangisi yine de sıkı kat kaydırarak uzayabilir?',
+    );
     expect(q2.labels).toEqual(['ABCABC dizili olan', 'ABAB dizili olan', 'İkisi de uzayamaz']);
-    expect(q2.right).toBe(slides('ymk') > 0 && slides('sph') === 0 ? 'ABCABC dizili olan' : 'İkisi de uzayamaz');
+    expect(q2.right).toBe(slides('ymk', square) > 0 && slides('sph', square) === 0 ? 'ABCABC dizili olan' : 'İkisi de uzayamaz');
     expect(q2.why).toBe("YMK'de sıkı katlar üç yönde daha durur ve çekmeye eğiktir; onlar kayar. SPH'de sıkı katların başka yönü yoktur.");
-    // 3: hiçbir eş bilye yığını en sıkı dizilimden az boşluklu olamaz.
+    // 3: hiçbir eş bilye yığını en sıkı dizilimden az boşluklu olamaz. Işığı bilyeler kesmelidir: dip saydamdır, bilyeler değildir.
     const least = Math.round(100 * (1 - FCC));
-    expect(q3.why).toContain(`En sıkı dizilimde bile hacmin %${least}'sı boştur; gelişigüzel dökülende boşluk daha çoktur.`);
+    expect(squash(q3.prompt)).toBe('Dibi saydam bir kovaya eş çelik bilyeleri gelişigüzel doldurdun. Alttan tuttuğun ışık üstten hiç görünmüyor. Kovanın ne kadarı boştur?');
+    expect(q3.why).toBe(`En sıkı dizilimde bile hacmin %${least}'sı boştur; gelişigüzel dökülende boşluk daha çoktur. Işığın kesilmesi, düz bir yol kalmadığını söyler.`);
     expect(q3.labels.filter((label) => Number(/%(\d+)/.exec(label)![1]) > least)).toEqual([q3.right]);
     expect(q3.right).toBe('Yaklaşık %40');
     for (const item of quiz) {
@@ -316,8 +323,13 @@ describe('Kristal Yapılar', () => {
     expect(squash(card('same-close-layers-same-behavior').whyWrong)).toContain('ABCABC dizisinde onlara eğik üç kat ailesi daha sıkı kattır');
     const { applications, breaks, assumptions } = concept.data;
     // En büyük çukur: YMK'de sekizyüzlü (a/2 − R), HMK'de dörtyüzlü (a√5/4 − R).
-    const holes = [Math.SQRT2 - 1, ((4 / ROOT3) * Math.sqrt(5)) / 4 - 1];
-    expect(squash(applications.find(({ id }) => id === 'kor-celik')!.description)).toContain(`en büyüğüne yarıçapı ${comma(holes[0]!, 2)}R olan bir bilye sığar, HMK'ninkine ${comma(holes[1]!, 2)}R`);
+    const holes = [Math.SQRT2 - 1, ((4 / ROOT3) * Math.sqrt(5)) / 4 - 1] as const;
+    const [fuller, looser] = packing('ymk') > packing('hmk') ? ['YMK olan östenit', 'HMK olan ferritten'] : ['HMK olan ferrit', 'YMK olan östenitten'];
+    expect(holes[0]).toBeGreaterThan(holes[1]);
+    expect(squash(applications.find(({ id }) => id === 'kor-celik')!.description)).toBe(
+      `${fuller}, ${looser} daha doludur; yine de çok daha fazla karbon çözer. Boşluğu daha azdır ama çukurları daha büyüktür: ` +
+        `en büyüğüne yarıçapı ${comma(holes[0], 2)}R olan bir bilye sığar, HMK'ninkine ${comma(holes[1], 2)}R.`,
+    );
     expect(applications.map(({ id, verdict }) => [id, verdict])).toEqual([['magnezyum-parca', 'genuine'], ['kor-celik', 'genuine'], ['titanyum', 'partial'], ['kar-tanesi', 'misattributed']]);
     expect(assumptions.map(squash)[1]).toBe(`SPH'de altıgen prizmanın yüksekliği kenarının ${comma(layerGap('sph'), 3)} katıdır: her bilyeye 12 komşu tam değer`);
     expect(squash(breaks[0]!.why)).toBe("Altıgen prizmanın yüksekliği magnezyumda kenarının 1,62 katıdır; modele yakındır. Çinkoda 1,86 katıdır: katların arası açılır, aynı kattaki 6 komşu öbür 6'dan daha yakın kalır.");

@@ -50,8 +50,8 @@ quiz:
   - id: q3
     type: choice
     prompt: >-
-      Bir kovaya eş cam bilyeleri gelişigüzel doldurdun. Alttan tuttuğun ışık üstten hiç görünmüyor. Kovanın ne kadarı
-      boştur?
+      Dibi saydam bir kovaya eş çelik bilyeleri gelişigüzel doldurdun. Alttan tuttuğun ışık üstten hiç görünmüyor.
+      Kovanın ne kadarı boştur?
     options:
       - { id: a, label: "Yaklaşık %5" }
       - { id: b, label: "Yaklaşık %40" }
