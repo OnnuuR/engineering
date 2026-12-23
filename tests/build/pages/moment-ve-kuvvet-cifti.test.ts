@@ -244,11 +244,19 @@ describe('Moment ve kuvvet çifti', () => {
     expect(worked.steps.map((step) => step.latex)).toEqual([undefined, 'd_\\perp = 0{,}3 \\cdot \\sin 60^\\circ = 0{,}26\\ \\text{m}', 'M = 200 \\cdot 0{,}26 = 52\\ \\text{N·m}']);
     expect(squash(worked.steps[2]!.text)).toBe("Aynı kuvvet dik uygulansa 60 N·m verir. Açı 30° olsa kol 0,15 m'ye, moment 30 N·m'ye iner.");
 
-    // Sıra sende: cıvata −0,5 m, çizgiler ±0,3 m: 50 × 0,8 ve 50 × 0,2 (ters yön).
+    // Sıra sende: cıvata −0,5 m, çizgiler ±0,3 m: sağdaki 50 × 0,8; soldaki ters yönde 50 × 0,2, toplamdan düşülür.
+    // Sorulan iki sayı da artıdır: telefonun ondalık tuş takımında eksi tuşu olmayabilir.
     const faded = solve(worked.faded.given);
-    expect(worked.faded.fields.map((field) => faded[field.quantity!])).toEqual([40, -10]);
+    expect(worked.faded.fields.map((field) => [squash(field.label), faded[field.quantity!]])).toEqual([['Sağdaki kuvvetin momenti', 40], ['Toplam moment', 40 - 10]]);
+    expect(faded.mLeft).toBe(-10);
     expect(worked.faded.given).toEqual({ x: -0.5, d: 0.6, pair: true });
-    expect(squash(worked.faded.prompt)).toContain('Levhada iki kuvvet de 50 N, çiftin kolu 0,6 m. Cıvata ortanın 0,5 m solunda.');
+    // İşaret yalnızca sorunun metninden bulunabilir: iki kuvvetin yönü de yazar.
+    const { right, left } = forcesOn({ x: -0.5, d: 0.6, pair: true });
+    const way = ({ fy }: Force) => (fy > 0 ? 'yukarı' : 'aşağı');
+    expect(squash(worked.faded.prompt)).toBe(
+      `Levhada iki kuvvet de 50 N; sağdaki ${way(right)}, soldaki ${way(left!)}. Çiftin kolu 0,6 m, cıvata ortanın 0,5 m solunda. ` +
+        'Cıvataya göre önce sağdaki kuvvetin momentini, sonra toplam momenti bul; saat yönünün tersi artı.',
+    );
     expect(squash(worked.faded.fields[0]!.hint)).toContain('Sağdaki çizgi ortadan 0,3 m sağda.');
     expect(squash(breaks[1]!.why)).toContain(`50 N ile 40 N etkirse ${50 - 40} N'luk bir bileşke kalır.`);
 
