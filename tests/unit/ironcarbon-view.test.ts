@@ -6,6 +6,7 @@ import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText } from '@/comp
 import { withAlpha, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
+import { CEMENTITE_C } from '@/lib/physics/ironcarbon';
 import { ironcarbonSim, type IroncarbonParams } from '@/lib/sim/ironcarbon.sim';
 import { recordingCanvas } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
@@ -88,7 +89,7 @@ describe('demir-karbon görünümü: yerleşim', () => {
 describe('demir-karbon görünümü: çizim ve metin', () => {
   it('kaldıraç: her kol KARŞI fazın rengindedir, boyu ve kutunun yüksekliği o fazın payıdır; dayanak büyük kutuya yakın', () => {
     for (const [p, left, right] of [[SHOWN, FERRITE, CEMENTITE], [{ c: 0.4, t: 728 }, FERRITE, AUSTENITE], [{ c: 0.16, t: 760 }, FERRITE, AUSTENITE], [{ c: 1.9, t: 740 }, AUSTENITE, CEMENTITE]] as const) {
-      const { l, arms, boxes, tie } = draw(p);
+      const { l, shapes, arms, boxes, tie } = draw(p);
       const q = solve(p) as Record<string, number>;
       const share: Record<string, number> = { [FERRITE!]: q.ferrite! / 100, [AUSTENITE!]: q.austenite! / 100, [CEMENTITE!]: q.cementite! / 100 };
       expect(arms.map(({ color }) => color)).toEqual([right, left]);
@@ -105,7 +106,16 @@ describe('demir-karbon görünümü: çizim ve metin', () => {
       for (const part of tie) expect(part.points[0]![1]).toBeCloseTo(tempY(l, p.t), 9);
       expect(tie[1]!.points[1]![0]).toBeCloseTo(carbonX(l, Math.min(q.right!, C_FULL)), 9);
       expect(tie[0]!.points[1]![0]).toBeCloseTo(carbonX(l, p.c), 9);
+      // Uç çizimin dışındaysa çizginin sonunda sağı gösteren ok vardır; açıklama listesi ve ekran okuyucu metni bunu söyler.
+      const arrows = shapes.filter(({ kind, points, color }) => kind === 'fill' && points.length === 3 && color === CEMENTITE);
+      const outside = q.right! > C_FULL;
+      expect(arrows.map(({ points: [tip, ...back] }) => tip![1] === tempY(l, p.t) && back.every(([x]) => x < tip![0]))).toEqual(outside ? [true] : []);
+      const label = stageLabel(p, solve(p), false).replace(/\s/g, ' ');
+      expect(label.includes('; sementitin ucu %6,70 karbonda, çizimin dışında. Altındaki tahterevalli bütün çizgidir')).toBe(outside);
+      expect(label).toContain('Altındaki tahterevalli bütün çizgidir, dayanağı alaşımın bileşiminde.');
     }
+    expect(CEMENTITE_C).toBe(6.7);
+    expect(LEGEND.find(({ swatch }) => swatch === 'arrow')!.text).toBe("Ok: sementitin ucu %6,70'te, çizimin dışında; alttaki tahterevalli bütün çizgidir");
   });
 
   it('sahnede aynı ad iki değer taşımaz: mikroyapıda perlitten önce ayrılan faz "ilk" diye yazılır', () => {

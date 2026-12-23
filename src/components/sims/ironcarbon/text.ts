@@ -20,10 +20,11 @@ const beforeText = (p: IroncarbonParams, q: SimQuantities): string =>
 
 export function stageLabel(p: IroncarbonParams, q: SimQuantities, locked: boolean): string {
   if (locked) return 'Demir-karbon diyagramının çelik bölgesi ve boş bir mikroyapı çerçevesi. Çalışma noktası, tahterevalli ve mikroyapı tahminden sonra çizilir.';
-  const line =
-    phasesAt(p).length === 2
-      ? 'Noktadan yatay bağ çizgisi geçiyor; altında tahterevalli olarak büyütülmüş, dayanağı alaşımın bileşiminde.'
-      : 'Nokta tek fazlı bölgede; bağ çizgisi yok.';
+  const [, right] = phasesAt(p);
+  const cut = right?.phase === 'sementit' ? `; sementitin ucu ${say(q, 'right')} karbonda, çizimin dışında` : '';
+  const line = right
+    ? `Noktadan yatay bağ çizgisi geçiyor${cut}. Altındaki tahterevalli bütün çizgidir, dayanağı alaşımın bileşiminde.`
+    : 'Nokta tek fazlı bölgede; bağ çizgisi yok.';
   return `Demir-karbon diyagramında çalışma noktası: ${say(q, 'c')} karbon, ${say(q, 't')}; bölge ${regionName(p)}. ${line} Yanında şematik mikroyapı. Değerler tabloda.`;
 }
 

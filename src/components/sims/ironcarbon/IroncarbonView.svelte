@@ -129,6 +129,11 @@
     background: linear-gradient(90deg, var(--c-dynamic) 50%, var(--c-static) 50%);
   }
 
+  /* Sağı gösteren ok ucu */
+  .swatch--arrow {
+    background: conic-gradient(from 243deg at 100% 50%, var(--text) 54deg, transparent 0);
+  }
+
   /* Taneyi saran halka: ferrit ya da sementit */
   .swatch--first {
     background:

@@ -64,6 +64,7 @@ export const DEMIR_KARBON: ConceptFixture = {
     /^Perlit: ferrit ile sementitin katmanları$/,
     /^İlk ferrit, ilk sementit: perlitten önce ayrılan; tahterevallideki pay perlitin içindekini de sayar$/,
     /^Kolun rengi: payını verdiği fazın rengi$/,
+    /^Ok: sementitin ucu %6,70'te, çizimin dışında; alttaki tahterevalli bütün çizgidir$/,
   ],
   tableEnd: 'Perlitin payı',
 };

@@ -14,7 +14,7 @@ Demir-Karbon Diyagramı ve Kaldıraç Kuralı sayfasının simülasyonu (2026-12
 
 **Çizim.**
 
-- Diyagram %2,14'te biter, sementitin ucu %6,70'tir: bağ çizgisi sağ kenarda okla sürer. Kolların oranı bu yüzden altta, boyu sabit bir tahterevallide gösterilir; uçlar ve dayanak aynı orandadır.
+- Diyagram %2,14'te biter, sementitin ucu %6,70'tir: bağ çizgisi sağ kenarda okla sürer; okun anlamı açıklama listesinde ve ekran okuyucu metninde yazar. Kolların oranı bu yüzden altta, boyu sabit bir tahterevallide gösterilir; uçlar ve dayanak aynı orandadır.
 - Her kol, payını verdiği fazın rengindedir (soldaki fazınki sağ kol). Kutuların yüksekliği payla orantılıdır (%100 = 36 piksel).
 - Mikroyapı eş altıgen tanelerdir. Çekirdeğin yarıçapı payın kareköküyle değişir ve kutu döşemenin tam bir tekrarıdır: görünen alan oranı modelin payıdır. Ağırlık payı alan payı sayılır (fazların yoğunlukları yakındır). Perlitteki sementit çizgilerinin kalınlığı aralığın %11,1'idir. Doğrultular sabittir, rastgelelik yoktur.
 - Ferritin bölgesi gerçek genişliğiyle çizilir (telefonda en çok 3 piksel). İçinde bulunulan bölgenin adı diyagramın üstünde yazar, içinde yazmaz.
