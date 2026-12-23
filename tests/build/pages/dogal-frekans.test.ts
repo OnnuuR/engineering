@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readoutRows } from '@/components/sims/freevib/text';
-import { displacement } from '@/lib/physics/freevib';
+import { displacement, staticDeflection } from '@/lib/physics/freevib';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { FIRST_AMPLITUDE } from '@/lib/sim/freevib.sim';
 import { getSim } from '@/lib/sim/registry';
@@ -249,7 +249,7 @@ describe('Tek Serbestlik Dereceli Sistem ve Doğal Frekans', () => {
     expect(worked.faded.fields.map((field) => answers[field.quantity!]!.toFixed(3))).toEqual([F(given).toFixed(3), ((given.a / 1000) * W(given)).toFixed(3)]);
   });
 
-  it('Derinleş ve yanılgı kartlarının sayıları: sarkaç, yay kütlesi, cetvel katsayısı, 1 Hz\'lik çökme, %29', () => {
+  it('Derinleş ve yanılgı kartlarının sayıları: sarkaç, yay kütlesi, cetvel katsayısı, 1 Hz\'lik çökme, Ay, %29', () => {
     const { breaks, derivation, applications, formulas } = concept.data;
     // Sarkaç: T/T₀ = 1/agm(1, cos θ₀/2)
     const longer = (degrees: number) => {
@@ -265,6 +265,11 @@ describe('Tek Serbestlik Dereceli Sistem ve Doğal Frekans', () => {
     const car = squash(applications.find((entry) => entry.id === 'otomobil')!.description);
     const sag = Number(/(\d+) mm'lik statik çökme 1 Hz demektir/u.exec(car)![1]);
     expect(Math.sqrt(9810 / sag) / (2 * Math.PI)).toBeCloseTo(1, 2);
+    // Ay: g = 1,62 m/s². Çökme g ile orantılıdır; oranlarının kökü, yani frekans, aynı kalır.
+    const gravity = concept.misconceptions.find(({ id }) => id === 'gravity-sets-the-tempo')!;
+    expect(squash(gravity.data.correct)).toContain("Ay'da statik çökme yaklaşık altıda bire iner, ama g de o oranda küçüktür: frekans değişmez.");
+    expect(Math.round(staticDeflection({ m: 2, k: 200 }) / staticDeflection({ m: 2, k: 200 }, 1.62))).toBe(6);
+    expect(Math.sqrt(1.62 / staticDeflection({ m: 2, k: 200 }, 1.62))).toBeCloseTo(W({ m: 2, k: 200 }), 12);
     const mass = concept.misconceptions.find(({ id }) => id === 'double-mass-halves-frequency')!;
     expect(squash(mass.data.correct)).toContain(`İki kat kütlede yaklaşık %${(100 * (1 - Math.SQRT1_2)).toFixed(0)} düşer; yarıya inmesi için dört kat kütle gerekir.`);
   });
