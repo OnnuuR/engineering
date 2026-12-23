@@ -11,6 +11,15 @@ import { KATEX_OPTIONS } from './src/lib/math/katex-options';
 // Alan adı belli olduğunda SITE_URL ortam değişkeniyle verilir (kanonik bağlantılar için).
 const site = process.env.SITE_URL || undefined;
 
+/**
+ * Görünümlerin ve ortak parçalarının (`src/components/sims/`) kapsamlı stili kendi JavaScript parçasında gelir;
+ * bileşen kurulurken, ilk boyamadan önce eklenir. Ayrı CSS olarak çıksaydı Astro onu her kavram sayfasına
+ * yazardı: istemci adasının stillerini dinamik içe aktarmaların ardından da toplar, bütün görünümler de
+ * laboratuvarın (`ConceptLab`) dinamik içe aktarmasıdır. Sınayan: tests/build/styles.test.ts.
+ */
+const simStyles = ({ filename }: { filename: string }) =>
+  filename.includes('/src/components/sims/') ? { css: 'injected' as const } : undefined;
+
 export default defineConfig({
   site,
   output: 'static',
@@ -31,7 +40,7 @@ export default defineConfig({
       rehypePlugins: [[rehypeKatex, KATEX_OPTIONS]],
     }),
   },
-  integrations: [svelte(), mdx(), serviceWorker()],
+  integrations: [svelte({ dynamicCompileOptions: simStyles }), mdx(), serviceWorker()],
   vite: {
     resolve: {
       // `URL.pathname` yüzde kodludur: yolunda boşluk ya da Türkçe harf olan bir
