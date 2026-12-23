@@ -142,16 +142,18 @@ test('iki görev: cıvatayı fareyle sürüklemek çiftin momentini değiştirme
   await page.keyboard.press('ArrowRight');
   await expect.poll(async () => (await cells(page))[2]![2]).toBe('30 N·m');
   await expect(taskState(page, 0)).toHaveText('✓');
-  // `oninteract` çağrılmasaydı görev "hedefe kendin ulaş" derdi.
-  await expect(page.locator('.challenges li').first().locator('.given')).toHaveCount(0);
 
-  // Görev 2: soldaki kuvvet klavyeyle kalkar, cıvata sağdaki çizginin (0,3 m) üstüne sürüklenir.
+  // Soldaki kuvvet klavyeyle kalkar: cıvata artık bir kuvvet de karşılar, moment yerine bağlanır.
   await pairToggle(page).focus();
   await page.keyboard.press('Space');
   await expect.poll(async () => (await cells(page))[2]).toEqual(['50 N ↑', '', '25 N·m']);
   await expect(svg(page)).toHaveAttribute('aria-label', /Cıvata ayrıca 50\sN'luk kuvveti karşılar\.$/);
+  // Görev 2: hazır ayar cıvatayı ortaya alır, son adım öğrencinindir. Sürükleme `oninteract`i çağırmasaydı durum hazır
+  // gelmiş sayılır, görev "hedefe kendin ulaş" derdi. Sağdaki çizgi 0,3 m'dedir.
+  await page.getByRole('button', { name: 'Tek kuvvet', exact: true }).click();
+  await expect.poll(async () => (await cells(page))[2]).toEqual(['50 N ↑', '', '15 N·m']);
   await expect(taskState(page, 1)).not.toHaveText('✓');
-  await drag(0.5 * scale);
+  await drag(0.3 * scale);
   await expect(boltSlider(page)).toHaveValue('0.3');
   await expect.poll(async () => (await cells(page))[2]).toEqual(['50 N ↑', '', '0 N·m']);
   await expect(taskState(page, 1)).toHaveText('✓');
