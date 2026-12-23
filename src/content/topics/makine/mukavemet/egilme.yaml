@@ -1,0 +1,11 @@
+canonical_id: me.mechanics-of-materials.bending
+course: makine/mukavemet
+title: Eğilme
+title_en: Bending
+summary: Momentle eğilen kirişte gerilmenin kesite dağılışı; tarafsız eksen, atalet momenti ve mukavemet momenti.
+order: 0
+concepts:
+  - canonical_id: me.mechanics-of-materials.bending.flexure-neutral-axis
+    title: Eğilme Gerilmesi ve Tarafsız Eksen
+    title_en: Flexure and the Neutral Axis
+    tier: A

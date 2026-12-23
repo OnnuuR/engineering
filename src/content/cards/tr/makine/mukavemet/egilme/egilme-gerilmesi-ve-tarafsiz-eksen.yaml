@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Tarafsız eksen ağırlık merkezinden geçer ve orada gerilme sıfırdır. Yüksekliğin ortasında olması şart değildir."
+  - id: s2
+    kind: scaling
+    text: "Gerilme tarafsız eksenden uzaklıkla doğru orantılı büyür; en büyüğü en uzak yüzdedir: σ = M·c/I."
+  - id: s3
+    kind: magnitude
+    text: "Kesitin gücünü alan değil I/c belirler. Dikdörtgende yükseklik iki katına çıkınca gerilme dörtte bire iner."
+flashcards:
+  - id: f1
+    front: Eğilme gerilmesi nasıl hesaplanır ve en büyüğü nerededir?
+    back: "σ = M·y/I; y tarafsız eksenden uzaklıktır. En büyüğü en uzak yüzdedir: σ = M·c/I = M/W."
+  - id: f2
+    front: Tarafsız eksen kesitin neresinden geçer? T kesitte nerededir?
+    back: "Ağırlık merkezinden. T kesitte geniş başlığa yakındır, yüksekliğin ortasında değildir."
+  - id: f3
+    front: Dikdörtgen kesitin mukavemet momenti nedir?
+    back: "W = bH²/6. Yükseklik iki katına çıkınca W dört katına çıkar, en büyük gerilme dörtte bire iner."
+  - id: f4
+    front: Kesite malzeme eklemek en büyük gerilmeyi neden her zaman düşürmez?
+    back: "I ile birlikte c de büyüyebilir. c oranca daha çok büyürse M·c/I artar; ince ve kısa bir çıta böyledir."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Üçgen kesitli bir kiriş düşey düzlemde eğiliyor. Kesitin ağırlık merkezi tabandan 30 mm, tepeden
+      60 mm uzakta. Tabandaki gerilmenin büyüklüğü 40 MPa. Tepedeki kaç MPa'dır?
+    options:
+      - { id: a, label: "20 MPa" }
+      - { id: b, label: "40 MPa" }
+      - { id: c, label: "80 MPa" }
+    correct: c
+    misconception: neutral-axis-at-mid-height
+    explanation: "Sıfır, yüksekliğin ortasında değil ağırlık merkezindedir. Tepe ondan iki kat uzakta: gerilme de iki kat büyük, yönü ters."
+  - id: q2
+    type: choice
+    prompt: >-
+      Köşesi üstünde duran kare kesitli bir kiriş eğiliyor. Üstteki ve alttaki sivri uçlar biraz kesildi:
+      I yüzde 6, c yüzde 11 küçüldü. Moment aynı. En büyük gerilme ne olur?
+    options:
+      - { id: a, label: "Büyür: malzeme azaldı" }
+      - { id: b, label: "Küçülür: I/c büyüdü" }
+      - { id: c, label: "Aynı kalır: moment aynı" }
+    correct: b
+    misconception: more-material-less-stress
+    explanation: "M·c/I = 0,89 / 0,94 kadar olur: yüzde 5 küçülür. Sivri uçların I'ya katkısı azdı, c'yi ise onlar belirliyordu."
+  - id: q3
+    type: choice
+    prompt: >-
+      A kesiti 40 × 40 mm kare. B kesiti 20 mm genişliğinde, 80 mm yüksekliğinde dikdörtgen. Momentler
+      aynı. B'deki en büyük gerilme A'dakinin ne kadarıdır?
+    options:
+      - { id: a, label: "Yarısı" }
+      - { id: b, label: "Aynısı" }
+      - { id: c, label: "Dörtte biri" }
+    correct: a
+    misconception: same-area-same-strength
+    explanation: "Alanlar eşit. bH²/6'da genişlik yarıya iner, yükseklik iki katına çıkar: W iki katı, gerilme yarısıdır."
+selfExplainPrompt: T kesitte tarafsız eksen neden yüksekliğin ortasında değildir? Kendi kelimelerinle yaz.

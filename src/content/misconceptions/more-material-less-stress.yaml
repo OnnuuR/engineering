@@ -1,0 +1,12 @@
+title: Malzeme eklemek gerilmeyi hep düşürür
+claim: >-
+  Kesit büyüdükçe kiriş güçlenir; eklenen her parça en büyük gerilmeyi azaltır.
+whyWrong: >-
+  En büyük gerilmeyi M·c/I verir. Eklenen parça I'yı büyütür, ama en uzak yüzü de uzaklaştırabilir: o zaman
+  c de büyür. Yalnızca alana ya da yalnızca I'ya bakmak yetmez.
+correct: >-
+  Kararı I/c oranı verir. Bir parçanın kesiti güçlendirip güçlendirmediğini görmek için I'yı da c'yi de
+  yeniden hesapla.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en

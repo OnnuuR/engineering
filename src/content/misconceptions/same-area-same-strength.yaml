@@ -1,0 +1,12 @@
+title: Aynı alan, aynı dayanım
+claim: >-
+  Gerilme kuvvet bölü alandır; alanları eşit iki kesit aynı momenti aynı gerilmeyle taşır.
+whyWrong: >-
+  Kuvvet bölü alan, çubuğu boyunca çeken ya da basan yükün hesabıdır. Eğilmede gerilme kesite eşit dağılmaz:
+  tarafsız eksenin yakınındaki malzeme çok az zorlanır, momentin çoğunu uzaktaki malzeme taşır.
+correct: >-
+  Eğilmede kesitin gücünü I/c belirler. Aynı kalas dik konunca yatık hâlinden daha güçlüdür: alan aynıdır,
+  ama tarafsız eksenden daha uzağa yayılmıştır.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en

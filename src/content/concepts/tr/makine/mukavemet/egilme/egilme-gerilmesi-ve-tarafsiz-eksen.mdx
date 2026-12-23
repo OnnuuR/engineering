@@ -1,0 +1,236 @@
+---
+canonical_id: me.mechanics-of-materials.bending.flexure-neutral-axis
+short_id: Fx5tNa8e
+title: Eğilme Gerilmesi ve Tarafsız Eksen
+seo_title: "Eğilme Gerilmesi ve Tarafsız Eksen: Formül ve Çözümlü Örnek"
+description: >-
+  Eğilme gerilmesi nasıl hesaplanır, tarafsız eksen nereden geçer? Kesiti değiştir, gerilmenin
+  dağılışını izle; atalet momenti, T kesit, çözümlü örnek ve quiz.
+hook: >-
+  Dolu bir kitap rafı bel verir: alt yüzü uzar, üst yüzü kısalır. İkisinin arasında hiç zorlanmayan bir
+  çizgi vardır. Raf en çok nerede zorlanır ve oradaki gerilmeyi ne belirler?
+topic: makine/mukavemet/egilme
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    100 × 20 mm kesitli çelik levha, alt yüzü çekilecek biçimde 1000 N·m momentle eğiliyor. Altının ortasına
+    boydan boya bir gövde eklendi: 10 mm kalın, 10 mm yüksek bir çıta. İkisi tek parça gibi çalışıyor;
+    moment aynı, her şey elastik. En büyük çekme gerilmesi ne olur?
+  options:
+    - id: biraz
+      label: Biraz azalır
+      misconception: more-material-less-stress
+      feedback: >-
+        Çıta atalet momenti I'yı üçte bir büyüttü, ama alt yüz artık tarafsız eksenden 10 mm değil 19,3 mm
+        uzakta. Gerilme 150 MPa'dan 216,9 MPa'ya çıktı.
+    - id: yari
+      label: Yarıya iner
+      misconception: more-material-less-stress
+      feedback: >-
+        Bunun için I/c iki katına çıkmalıydı. Oysa atalet momenti I üçte bir büyüdü, alt yüzün uzaklığı c
+        neredeyse iki katına çıktı. Gerilme 150 MPa'dan 216,9 MPa'ya çıktı.
+    - id: artar
+      label: Artar
+      correct: true
+      feedback: >-
+        Alt yüzün tarafsız eksene uzaklığı c, 10 mm'den 19,3 mm'ye çıktı; atalet momenti I ise üçte bir büyüdü.
+        Gerilme M·c/I olduğundan 150 MPa'dan 216,9 MPa'ya çıktı.
+    - id: ayni
+      label: Değişmez
+      feedback: >-
+        Moment aynı, ama kesit değişti: atalet momenti I üçte bir büyüdü, alt yüzün uzaklığı c neredeyse iki
+        katına çıktı. Gerilme 150 MPa'dan 216,9 MPa'ya çıktı.
+
+sim:
+  component: flexure
+  # Kapının levhası: gövde yokken 150 MPa. Bütün ızgarada en büyük gerilme 217,5 MPa'dır, çelik akmaz.
+  defaults: { h: 0, b: 10, moment: 1000 }
+  primary: [h, b, moment]
+  # Gösteri kapının çıtasını büyütür: turuncu kanat 150'den 216,9 MPa'ya uzar.
+  demo: { param: h, to: 10, durationMs: 2500 }
+  presets:
+    # Hepsi bütün kontrolleri verir: moment öğrencide kalsaydı açıklamadaki gerilmeler tutmazdı.
+    - id: t-kesit
+      label: T kesit
+      description: "3000 mm²: tarafsız eksen üst yüzden 30 mm, yüksekliğin ortası 60 mm aşağıda. Alt yüzde 27,3 MPa."
+      values: { h: 100, b: 10, moment: 1000 }
+    - id: ayni-alan
+      label: Aynı alanlı levha
+      description: "Yine 3000 mm², ama 30 mm kalın bir levha: alt yüzde 66,7 MPa."
+      values: { h: 10, b: 100, moment: 1000 }
+    - id: kalin
+      label: İki kat kalın levha
+      description: "40 mm kalın: alt yüzde 37,5 MPa, 20 mm'lik levhadakinin dörtte biri."
+      values: { h: 20, b: 100, moment: 1000 }
+  challenges:
+    - id: az-malzeme
+      goal: "Moment 1000 N·m, kesit alanı en çok 2800 mm² iken alt yüzdeki çekmeyi 75 MPa'nın altına indir."
+      short: "σ < 75 MPa, A ≤ 2800 mm²"
+      hint: "Eklediğin malzemeyi tarafsız eksenden uzağa yay: aynı alanla daha ince ama daha yüksek bir gövde dene."
+      conditions:
+        - { quantity: moment, op: gte, value: 1000 }
+        - { quantity: area, op: lte, value: 2800 }
+        - { quantity: tension, op: lt, value: 75 }
+      # Aynı alanlı dolu levhada σ = 6M/(bH²): 2800 mm²'de 76,5 MPa, daha az alanda daha çok.
+      success: >-
+        Aynı alanlı dolu levhada gerilme 75 MPa'nın altına inmezdi. Farkı, tarafsız eksenden uzağa yayılan
+        malzeme yaptı.
+      unlocks: i-profil
+    - id: eksen
+      goal: "Gövde en az 20 mm kalın olsun; tarafsız ekseni yüksekliğin ortasından en az 15 mm yukarı taşı."
+      short: "b ≥ 20 mm, ortadan ≥ 15 mm"
+      hint: "Tarafsız eksen, alanın çoğuna yakın durur. Gövde yükselince yüksekliğin ortası da eksen de aşağı iner; hangisi daha hızlı?"
+      conditions:
+        - { quantity: b, op: gte, value: 20 }
+        - { quantity: offset, op: gte, value: 15 }
+      success: "Eksen geniş levhaya yakın kaldı: alt yüz ona, üst yüzün en az iki katı uzakta."
+
+formulas:
+  - id: egilme
+    label: Eğilme gerilmesi
+    latex: "\\sigma = \\frac{M\\,y}{I}, \\quad \\sigma_{\\text{maks}} = \\frac{M\\,c}{I} = \\frac{M}{W}"
+    note: >-
+      M eğilme momenti, y tarafsız eksenden uzaklık, c en uzak yüzün uzaklığı, W = I/c. Yalnızca elastik
+      malzemede geçerlidir.
+  - id: parcalar
+    label: Ağırlık merkezi ve atalet momenti
+    latex: "\\bar{y} = \\frac{\\sum A_i\\,y_i}{\\sum A_i}, \\quad I = \\sum \\left(I_i + A_i\\,d_i^2\\right)"
+    depth: true
+    note: >-
+      Kesit parçalara ayrılır. Her parçanın kendi atalet momentine, alanı ile tarafsız eksene uzaklığının
+      karesi çarpılıp eklenir: paralel eksen teoremi.
+  - id: dikdortgen
+    label: Dikdörtgen kesit
+    latex: "I = \\frac{b H^3}{12}, \\quad W = \\frac{b H^2}{6}"
+    depth: true
+    note: "b genişlik, H yükseklik. Tarafsız eksen yüksekliğin ortasındadır."
+
+assumptions:
+  - Yalnızca eğilme; kesme gerilmesi ayrı konudur
+  - Malzeme elastik, çekmede ve basmada aynı
+  - Kesit düşey eksene göre simetrik, moment düşey düzlemde
+  - Kiriş eğilmeden önce düz; levha ile gövde tek parça
+
+derivation:
+  - title: "Düz kalan kesitler"
+    latex: "\\varepsilon = -\\frac{y}{R}, \\quad \\sigma = -\\frac{E\\,y}{R}"
+    text: >-
+      Dik kesitler düz kalır, yalnızca döner. R eğrilik yarıçapı, y tarafsız eksenden yukarı uzaklıktır:
+      lifin uzaması ve gerilmesi y ile orantılı olur.
+  - title: "Kuvvet dengesi"
+    latex: "\\int \\sigma\\,dA = 0 \\;\\Rightarrow\\; \\int y\\,dA = 0"
+    text: >-
+      Kirişi boyunca çeken bir kuvvet yoktur. Bu eşitlik yalnızca y ağırlık merkezinden ölçülürse sağlanır:
+      tarafsız eksen oradan geçer.
+  - title: "Moment dengesi"
+    latex: "M = -\\int \\sigma\\,y\\,dA = \\frac{E}{R} \\int y^2\\,dA = \\frac{E I}{R}"
+    text: >-
+      Gerilmelerin momenti dış momenti karşılar. I, y²'nin bütün alan üzerindeki toplamıdır.
+  - title: "Eğilme gerilmesi"
+    latex: "\\sigma = -\\frac{M\\,y}{I}"
+    text: >-
+      E ve R sadeleşir. Eksi işareti, alt yüzü çeken artı momentte üst yüzün basıldığını söyler. Sayfanın
+      geri kalanı büyüklüğü ve yönü ayrı yazar.
+
+breaks:
+  - condition: Akma
+    why: >-
+      Gerilme akma dayanımına varınca dış lifler akar, dağılış artık tek bir doğru değildir. Simülasyondaki
+      hiçbir kesit 250 MPa'lık çeliği akıtmaz.
+  - condition: Kısa ve yüksek kiriş
+    why: >-
+      Moment kiriş boyunca değişiyorsa kesme kuvveti de vardır. Kısa kirişte kesme gerilmesi önem kazanır;
+      bu model onu hesaplamaz.
+  - condition: Baştan eğri parça
+    why: >-
+      Kanca gibi eğri bir parçada dağılış doğru değildir; tarafsız eksen ağırlık merkezinden eğrilik
+      merkezine doğru kayar.
+
+applications:
+  - id: i-profil
+    title: I profil kirişler
+    verdict: genuine
+    preset: t-kesit
+    description: >-
+      Malzemenin çoğu iki başlıktadır, tarafsız eksenden uzakta; ince gövde onları ayrı tutar. Aynı alanlı
+      dolu bir çubuktan çok daha büyük I/c böyle elde edilir. T kesitte bu başlıklardan yalnızca biri vardır.
+  - id: betonarme
+    title: Betonarme kirişin donatısı
+    verdict: partial
+    description: >-
+      Yük altında kirişin alt yüzü çekilir. Beton çekmeye zayıftır, çelik çubuklar o yüze konur; konsol
+      balkonda ise üst yüz çekilir, donatı üste gelir. Ama beton çatlayınca kesit artık tek malzeme gibi
+      davranmaz: σ = M·y/I olduğu gibi kullanılamaz.
+  - id: oluklu-mukavva
+    title: Oluklu mukavva
+    verdict: partial
+    see: me.mechanics-of-materials.buckling.euler-buckling
+    description: >-
+      Dalgalı kâğıt iki düz kâğıdı birbirinden ayrı tutar: kâğıtlar tarafsız eksenden uzaktadır ve mukavva
+      zor eğilir. Çok eğilince ise basılan yüz buruşur; bu bir burkulmadır, eğilme gerilmesi onu açıklamaz.
+
+# İlki kapalı kapının özetinde görünür: tahmin kapısının çeldiricisi değildir.
+misconceptions:
+  - neutral-axis-at-mid-height
+  - same-area-same-strength
+  - more-material-less-stress
+
+worked:
+  title: "Çözümlü örnek: yatık ve dik kalas"
+  intro: "50 mm × 150 mm kesitli bir kalas 1,5 kN·m momentle eğiliyor. Önce yatık, sonra dik konuyor."
+  steps:
+    - title: Yatık kalasın mukavemet momenti
+      latex: "W = \\tfrac{150 \\cdot 50^2}{6} = 62\\,500\\ \\text{mm}^3"
+      text: "Karesi alınan kenar yüksekliktir: yatıkken 50 mm."
+    - title: Yatık kalasta en büyük gerilme
+      latex: "\\sigma = \\tfrac{1{,}5 \\times 10^6}{62\\,500} = 24\\ \\text{MPa}"
+      text: "Milimetreyle çalışırken moment de milimetreyle yazılır: 1,5 kN·m, 1,5 milyon N·mm eder."
+    - title: Dik kalas
+      latex: "W = \\tfrac{50 \\cdot 150^2}{6} = 187\\,500\\ \\text{mm}^3, \\quad \\sigma = 8\\ \\text{MPa}"
+      latexNarrow: "\\begin{aligned} W &= \\tfrac{50 \\cdot 150^2}{6} = 187\\,500\\ \\text{mm}^3 \\\\ \\sigma &= 8\\ \\text{MPa} \\end{aligned}"
+      text: "Alan ikisinde de 7500 mm². Yükseklik üç katına çıktı, genişlik üçte bire indi: gerilme üçte bire indi."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      100 × 20 mm levhanın altında 10 mm kalın, 40 mm yüksek gövde var. Moment 700 N·m, I = 420.000 mm⁴.
+      Tarafsız eksenin üst yüzden uzaklığını ve alt yüzdeki çekmeyi bul.
+    given: { h: 40, b: 10, moment: 700 }
+    fields:
+      - id: eksen
+        label: Tarafsız eksen, üst yüzden
+        unit: mm
+        quantity: centroid
+        hint: "Alan ağırlıklı ortalama: levhanın merkezi 10 mm'de, gövdeninki 40 mm'de."
+      - id: cekme
+        label: Alt yüzde çekme
+        unit: MPa
+        quantity: tension
+        hint: "c = 60 mm eksi ilk cevabın. Momenti N·mm yaz: 700.000."
+
+# HAKEM: "mukavemet momenti" (W = I/c; kimi kitapta "kesit modülü" ya da "direnç momenti"), "tarafsız eksen" ("nötr
+# eksen") ve "atalet momenti" ("alan atalet momenti") adları derste kullanılan Türkçe kitapla karşılaştırılmalı.
+# HAKEM: betonarme ve oluklu mukavva kartları için bir yapı ve bir ambalaj mühendisliği kaynağı gösterilmeli.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en
+  - title: "Beer, F. P., Johnston, E. R. Mechanics of Materials."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Moment kirişi eğer: bir yüz uzar, öbür yüz kısalır. Arada boyu değişmeyen yer tarafsız eksendir; orada gerilme sıfırdır.
+
+Tarafsız eksen kesitin ağırlık merkezinden geçer. Şu an üst yüzden <Canli id="centroid" /> aşağıda, yüksekliğin ortası ise <Canli id="middle" /> aşağıda. Dikdörtgende ikisi aynı yerdir; T kesitte eksen ortadan geniş levhaya doğru kayar.
+
+Gerilme tarafsız eksenden uzaklıkla doğru orantılı büyür. En büyüğü en uzaktaki yüzdedir; o yüzün uzaklığına c denir.
+
+Atalet momenti I, alanın tarafsız eksenden ne kadar uzağa yayıldığını ölçer. Kesitin gücünü alan değil I/c belirler; bu orana mukavemet momenti (W) denir.
+
+Kesit yükseldikçe I da c de büyür; gerilmeye ne olacağını oranları belirler.
+
+Genişliği b, yüksekliği H olan dikdörtgende $W = bH^2/6$: yükseklik iki katına çıkınca gerilme dörtte bire, genişlik iki katına çıkınca yarıya iner.

@@ -1,0 +1,12 @@
+title: Tarafsız eksen hep yüksekliğin ortasındadır
+claim: >-
+  Eğilen kesitin üst yarısı basılır, alt yarısı çekilir; sınır tam ortadadır.
+whyWrong: >-
+  Bu, üstü ile altı eş olan kesitlerde doğrudur. Eksenin yerini kuvvet dengesi belirler: basma ile
+  çekmenin toplamı sıfır olmalıdır. Alanın çoğu bir yandaysa denge o yana yakın bir eksende kurulur.
+correct: >-
+  Tarafsız eksen kesitin ağırlık merkezinden geçer. T kesitte geniş başlığa yakındır; gerilme, eksenden
+  uzak kalan yüzde daha büyüktür.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en
