@@ -334,7 +334,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     expect(faded.fields[0]!.tolerance).toBeLessThan(0.1);
   });
 
-  it('Derinleş: türetimin payları, varsayımın sabiti ve kartların hükmü', () => {
+  it('Derinleş: türetimin payları, varsayımın sabiti, kartların hükmü ve yanılgı kartının koşulu', () => {
     const { derivation, assumptions, applications, breaks } = concept.data;
     expect(squash(derivation[2]!.text)).toContain(`Bir τ sonra farkın %${comma(100 * Math.exp(-1), 1)}'i, iki τ sonra %${comma(100 * Math.exp(-2), 1)}'i, üç τ sonra %${comma(100 * Math.exp(-3), 1)}'ı kalır.`);
     expect(squash(derivation[3]!.text)).toContain("küçük Bi'li kürede yaklaşık 1,5·Bi'dir");
@@ -346,7 +346,16 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
       ['kup', 'genuine', undefined], ['termocift', 'genuine', undefined],
       ['su-verme', 'partial', 'me.heat-transfer.boiling-condensation.boiling-curve'], ['metal-soguk', 'misattributed', undefined],
     ]);
-    // Yanılgı kartının örneği: 10 cm'lik bakır külçe durgun havada küçük Bi'li ama yavaştır.
+    // Yanılgı kartı: τ hızı yalnızca yığık sistemde tek başına söyler. Bi < 0,1 iken yarıya inme süresi 0,69-0,83 τ'dur; akan
+    // sudaki 4 cm'lik patateste 17 τ'yu aşar, bir τ sonra merkez hâlâ 80,0 °C'dir.
+    const fast = concept.misconceptions.find(({ id }) => id === 'small-biot-means-fast')!;
+    expect(squash(fast.data.correct)).toBe(
+      "Bi, cismin içinin tek sıcaklığa ne kadar yakın olduğunu söyler. Yığık sistemde hız için zaman sabitine bakılır: τ = ρ·c·Lc/h. Bi büyükse τ yetmez; içerideki yol da süreyi uzatır. Kocaman bir metal külçenin Bi'si küçük, τ'su büyük olabilir.",
+    );
+    expect([1e-4, 0.01, 0.0999].filter((bi) => halfTime(bi) < 0.69 || halfTime(bi) > 0.83)).toEqual([]);
+    const potato = solve({ time: 1, medium: 'su', d: 4 }).balls[2]!;
+    expect([halfTime(potato.bi) > 17, comma(potato.center, 1)]).toEqual([true, '80,0']);
+    // Kartın örneği: 10 cm'lik bakır külçe durgun havada küçük Bi'li ama yavaştır.
     const ingot = solve({ time: 0, medium: 'hava', d: 10 });
     expect([ingot.balls[0]!.bi < 0.001, ingot.q.tauMin! > 60]).toEqual([true, true]);
   });
