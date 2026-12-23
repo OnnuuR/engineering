@@ -233,7 +233,7 @@ test('kilitli kapıda çarpan ve oran yok, bir turun yükü sorudaki gibi; göst
         requestAnimationFrame(read);
       }),
   );
-  await page.getByRole('button', { name: 'Bir tur', exact: true }).click();
+  await page.getByRole('button', { name: 'Tek tur', exact: true }).click();
   const seen = await path;
   await expect(slider(page, SURTUNME)).toHaveValue('1');
   const half = (await scene(page)).drum / 2;

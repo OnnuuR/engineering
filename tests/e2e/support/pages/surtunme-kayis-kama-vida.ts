@@ -27,7 +27,7 @@ export const SURTUNME: ConceptFixture = {
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: '900\u202fN', exact: true }).click();
-      await quiz.getByRole('button', { name: 'İkisinde de aynı', exact: true }).click();
+      await quiz.getByRole('button', { name: 'İkisinde aynı', exact: true }).click();
       await quiz.getByRole('button', { name: '200\u202fN', exact: true }).click();
     },
     // Her biri bağlı olduğu yanılgının cevabı: turlar eşit pay ekler; kalın daha iyi tutar; oran hep e^(μβ).
@@ -38,7 +38,7 @@ export const SURTUNME: ConceptFixture = {
   unlock: { task: 'kisa', card: 'kalin' },
   taskAsk: false,
   // Model bütün aralıkta geçerlidir: hiçbir ayar uyarı vermez.
-  presets: { calm: 'Bir tur', alert: null },
+  presets: { calm: 'Tek tur', alert: null },
   advanced: false,
   states: [
     { name: 'en büyük yük: üç tur, en yüksek sürtünme, kalın baba', reach: (page) => wrap(page, ['3', '0.4', '60'], /^188\.150\sN$/) },

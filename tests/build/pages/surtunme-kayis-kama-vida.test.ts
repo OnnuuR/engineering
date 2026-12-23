@@ -54,10 +54,10 @@ describe('Sürtünme: kayış, kama, vida', () => {
 
   it('hazır ayarlar: her biri yalnızca adını taşıdığı kontrolü oynatır; hiçbiri hiçbir durumda bitmemiş bir görevi bitirmez', () => {
     const presets = Object.fromEntries(config.presets.map((preset) => [preset.id, preset]));
-    expect(config.presets.map((preset) => preset.label)).toEqual(['Bir tur', 'Kalın baba', 'Kaygan halat']);
+    expect(config.presets.map((preset) => preset.label)).toEqual(['Tek tur', 'Kalın baba', 'Kaygan halat']);
     for (const start of grid) {
       const after = (id: string) => sim.normalize(presets[id]!.values, start);
-      expect(after('bir-tur')).toEqual({ ...start, turns: 1 });
+      expect(after('tek-tur')).toEqual({ ...start, turns: 1 });
       expect(after('kalin-baba')).toEqual({ ...start, d: 60 });
       expect(after('kaygan-halat')).toEqual({ ...start, mu: 0.1 });
       // "Kalın baba" sabit kaldığını göstereceği yükü oynatmaz.
@@ -66,7 +66,7 @@ describe('Sürtünme: kayış, kama, vida', () => {
     }
     // "en küçük değerine", "60 cm": aralığın uçları.
     expect([sim.range('mu', open).min, sim.range('d', open).max]).toEqual([0.1, 60]);
-    expect(squash(presets['bir-tur']!.description!)).toBe('Halatı bir tura getirir; sürtünmeyi ve çapı oynatmaz.');
+    expect(squash(presets['tek-tur']!.description!)).toBe('Halatı bir tura getirir; sürtünmeyi ve çapı oynatmaz.');
     expect(squash(presets['kalin-baba']!.description!)).toBe('Babanın çapını 60 cm yapar; başka hiçbir şeyi oynatmaz.');
     expect(squash(presets['kaygan-halat']!.description!)).toBe('Sürtünme katsayısını en küçük değerine indirir; turu ve çapı oynatmaz.');
   });
@@ -109,8 +109,14 @@ describe('Sürtünme: kayış, kama, vida', () => {
     const equalAngles = every((state, q) => state.turns < 1 || near(q.load! / 100 / ratio(state.mu, state.turns - 0.5), ratio(state.mu, 0.5)));
     const formula = every((state, q) => near(q.load!, 100 * ratio(state.mu, state.turns)) && q.hand === 100);
     const noDiameter = acrossDiameters((thin, thick) => thin.load === thick.load && thin.ratio === thick.ratio);
-    /** Duran halatta sürtünme iki çekmenin farkıdır: eşikteki yükten küçük her yükte eşiktekinden küçük, oranı da e^(μβ)'dan küçük */
-    const onlyAsNeeded = every((state, q) => [0.3, 0.9].every((share) => 100 + share * q.friction! - 100 < q.friction! && (100 + share * q.friction!) / 100 < ratio(state.mu, state.turns)));
+    /** Duran halatta sürtünme iki çekmenin farkıdır: tutulabilen en küçük yükten eşiktekine dek her yükte eşiktekinden küçük, oranı da e^(μβ)'dan küçük */
+    const onlyAsNeeded = every((state, q) => {
+      const least = 100 / ratio(state.mu, state.turns);
+      return [0, 0.3, 0.6, 0.99].every((share) => {
+        const load = least + share * (q.load! - least);
+        return Math.abs(load - 100) < q.friction! && Math.max(load, 100) / Math.min(load, 100) < ratio(state.mu, state.turns) * (1 + 1e-9);
+      });
+    });
     /** Eğik düzlemde W ağırlığı: kaydıran bileşen W sin λ, en büyük sürtünme μ W cos λ */
     const slides = (slope: number, mu: number) => Math.sin(slope) > mu * Math.cos(slope);
     const locks: Check = () => [0.05, 0.12, 0.2, 0.4].every((mu) => !slides(Math.atan(mu) * 0.98, mu) && slides(Math.atan(mu) * 1.02, mu));
@@ -135,12 +141,12 @@ describe('Sürtünme: kayış, kama, vida', () => {
       ['İkinci tur oradan başlar ve yine aynı katsayıyla çarpar: 4338 N, bir atın ağırlığı kadar.', () => gate() && thingOf(solve(demoEnd).mass!).id === 'at'],
       // "Ne oluyor?"
       ['Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler.', every((state, q) => near(((2 * q.load!) / (state.d / 100)) * (state.d / 200), q.load!))],
-      ['Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi biraz daha büyütür.', equalAngles],
-      ['Bu yüzden eşit açılar çekmeyi aynı katsayıyla çarpar.', equalAngles],
+      ['Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi büyütür.', equalAngles],
+      ['Bu yüzden halat kaymak üzereyken eşit açılar çekmeyi aynı katsayıyla çarpar.', equalAngles],
       ['Halatın babayı sardığı açı, sarım açısı β, şu an .', every((state, q) => near(q.beta!, 2 * Math.PI * state.turns))],
       ['Kasnağa sarılan kayış da böyle tutunur.', sabit],
       ['Katsayıda çap yoktur.', noDiameter],
-      ['Kalın babada halat daha uzun değer (şu an ), ama birim boya daha az bastırır; ikisi birbirini götürür.', () => thinWraps() && noDiameter() && every((state, q) => near(q.contact!, (q.beta! * state.d) / 200))()],
+      ['Aynı turda kalın babaya halat daha uzun değer (şu an ), ama birim boya daha az bastırır; ikisi birbirini götürür.', () => thinWraps() && noDiameter() && every((state, q) => near(q.contact!, (q.beta! * state.d) / 200))()],
       ['Formül kaymanın eşiğini, yani tutabileceğin en büyük yükü verir.', () => formula() && onlyAsNeeded()],
       ['Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.', onlyAsNeeded],
       ['Kama ve vida da aynı yarışla çalışır: yük onları geri kaydırmak ister, sürtünme tutar.', locks],
@@ -218,8 +224,8 @@ describe('Sürtünme: kayış, kama, vida', () => {
     // Kasnaklar: aynı μ, yarım tur, çap iki katı: oranın sınırı aynı, iletilen moment iki katı.
     const [small, large] = [20, 40].map((d) => solve({ turns: 0.5, mu: 0.3, d })) as [Record<string, number>, Record<string, number>];
     const sides = Math.sign(Number((large.ratio! - small.ratio!).toFixed(9)));
-    expect(labels(pulley)).toEqual(['Büyük kasnakta', 'Küçük kasnakta', 'İkisinde de aynı']);
-    expect(right(pulley)).toBe(sides > 0 ? 'Büyük kasnakta' : sides < 0 ? 'Küçük kasnakta' : 'İkisinde de aynı');
+    expect(labels(pulley)).toEqual(['Büyük kasnakta', 'Küçük kasnakta', 'İkisinde aynı']);
+    expect(right(pulley)).toBe(sides > 0 ? 'Büyük kasnakta' : sides < 0 ? 'Küçük kasnakta' : 'İkisinde aynı');
     expect(squash(pulley.explanation)).toBe('Sınırı sürtünme katsayısı ve sarım açısı koyar; ikisi de aynı. Büyük kasnak daha büyük moment iletir, ama kolu uzun olduğu için.');
     expect((large.friction! * 0.2) / (small.friction! * 0.1)).toBeCloseTo(2, 9);
 

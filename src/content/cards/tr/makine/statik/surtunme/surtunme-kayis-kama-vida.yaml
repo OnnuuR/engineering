@@ -43,7 +43,7 @@ quiz:
     options:
       - { id: a, label: "Büyük kasnakta" }
       - { id: b, label: "Küçük kasnakta" }
-      - { id: c, label: "İkisinde de aynı" }
+      - { id: c, label: "İkisinde aynı" }
     correct: c
     misconception: thick-bollard-holds-better
     explanation: "Sınırı sürtünme katsayısı ve sarım açısı koyar; ikisi de aynı. Büyük kasnak daha büyük moment iletir, ama kolu uzun olduğu için."

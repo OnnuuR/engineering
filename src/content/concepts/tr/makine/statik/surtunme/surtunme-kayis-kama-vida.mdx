@@ -49,8 +49,8 @@ sim:
   demo: { param: turns, to: 2, durationMs: 3600 }
   # Her biri tek bir kontrolü oynatır; öbürleri öğrencinin bıraktığı gibi kalır.
   presets:
-    - id: bir-tur
-      label: Bir tur
+    - id: tek-tur
+      label: Tek tur
       description: "Halatı bir tura getirir; sürtünmeyi ve çapı oynatmaz."
       values: { turns: 1 }
     - id: kalin-baba
@@ -227,8 +227,8 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler. Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi biraz daha büyütür. Bu yüzden eşit açılar çekmeyi aynı **katsayıyla çarpar**. Halatın babayı sardığı açı, **sarım açısı** β, şu an <Canli id="beta" />. Kasnağa sarılan kayış da böyle tutunur.
+Halat değdiği her yerde babaya bastırır; ne kadar bastırdığını oradaki çekmesi belirler. Çekme büyüdükçe baskı ve sürtünme de büyür, sürtünme de çekmeyi büyütür. Bu yüzden halat kaymak üzereyken eşit açılar çekmeyi aynı **katsayıyla çarpar**. Halatın babayı sardığı açı, **sarım açısı** β, şu an <Canli id="beta" />. Kasnağa sarılan kayış da böyle tutunur.
 
-Katsayıda çap yoktur. Kalın babada halat daha uzun değer (şu an <Canli id="contact" />), ama birim boya daha az bastırır; ikisi birbirini götürür. Formül **kaymanın eşiğini**, yani tutabileceğin en büyük yükü verir. Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.
+Katsayıda çap yoktur. Aynı turda kalın babaya halat daha uzun değer (şu an <Canli id="contact" />), ama birim boya daha az bastırır; ikisi birbirini götürür. Formül **kaymanın eşiğini**, yani tutabileceğin en büyük yükü verir. Yük daha küçükse sürtünme de küçülür: yalnızca dengenin istediği kadardır.
 
 **Kama** ve **vida** da aynı yarışla çalışır: yük onları geri kaydırmak ister, sürtünme tutar. Eğim açısı **sürtünme açısından** φ (tan φ = μ) küçükse kaydıramaz; buna **kendinden kilitlenme** denir. Vida, silindire sarılmış bir eğik düzlemdir.
