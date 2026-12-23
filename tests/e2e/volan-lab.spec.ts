@@ -151,14 +151,24 @@ test('iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır;
   expect(second - first).toBeCloseTo(4, 1);
   const falling = path.filter(([time, depth], i) => time > first && time <= second && depth < depths[i - 1]!);
   expect(falling.length * 0.016).toBeCloseTo(0.4, 1);
+  // Volanın kutusunda yalnızca kolları, grafiğin kulenin sağında ve şeridin üstünde kalan parçasında yalnızca zaman çizgisi
+  // oynar. Yarım saniyede volan yaklaşık yarım tur atar (beş kolu üst üste gelmez), çizgi 0,4 saniyelik kuleden çıkar.
+  const [{ x, y, scale }, right, top] = [l.press, timeX(l, 0.1) + 2, powerY(l, 30)];
+  const parts: Record<string, [x: number, y: number, width: number, height: number]> = {
+    'volanın kolları': [x + 13 * scale, y + 3 * scale, 66 * scale, 66 * scale],
+    'zaman çizgisi': [right, top, l.strip.right - right, powerY(l, 2) - 2 - top],
+    'bütün sahne': [0, 0, l.width, l.height],
+  };
+  const traces = () => Promise.all(Object.values(parts).map((box) => digestPixels(page, ...box)));
   await page.getByRole('button', { name: 'Hareketi durdur' }).click();
   await page.clock.runFor(100);
-  const still = await digestPixels(page, 0, 0, l.width, l.height);
+  const still = await traces();
   await page.clock.runFor(1500);
-  expect(await digestPixels(page, 0, 0, l.width, l.height)).toBe(still);
+  expect(await traces()).toEqual(still);
   await page.getByRole('button', { name: 'Hareketi oynat' }).click();
   await page.clock.runFor(500);
-  expect(await digestPixels(page, 0, 0, l.width, l.height)).not.toBe(still);
+  const moved = await traces();
+  expect(Object.keys(parts).filter((_, i) => moved[i] === still[i]), 'hareket sürerken yerinde kalan').toEqual([]);
 });
 
 test('kilitli kapıda motorun şeridi, kova ve değer yok; kapıdan sonra gösteri sonu durağan karedir ve seviye dörtte bir kadar iner', async ({ page }) => {
