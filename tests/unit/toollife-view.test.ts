@@ -286,7 +286,7 @@ describe('takım ömrü görünümü: metin ve kilit', () => {
       const [speed, change] = [`${p.speed} m/dk`, `${p.change} dk`];
       const texts = draw(p, 840).texts.map(([text]) => text);
       for (const text of [`T = ${life}`, `t_d = ${change}`, parts, best]) if (!texts.includes(text)) wrong.push(`${speed}, ${change}: tuvalde ${text} yok`);
-      const [summary, label] = [summaryText(p, solve(p), false), stageLabel(p, solve(p), false)].map(plain) as [string, string];
+      const [summary, label] = [summaryText(solve(p), false), stageLabel(p, solve(p), false)].map(plain) as [string, string];
       for (const value of [speed, change, life, parts, best]) if (!summary.includes(value) || !label.includes(value)) wrong.push(`${speed}, ${change}: ${value}`);
       if (!label.includes(`kesme ${cut}, uç değiştirme ${idle}`)) wrong.push(`${speed}, ${change}: saatin bölünmesi`);
       // Tepe, kaydırıcının tepeye en yakın basamağıdır.
@@ -306,7 +306,7 @@ describe('takım ömrü görünümü: metin ve kilit', () => {
     expect(label(at(100, 10))).toContain('takım ömrü 625,0 dk, uç değiştirme süresi 10 dk. Saatin toplamında kesme 59,1 dk, uç değiştirme 0,9 dk.');
     expect(label(at(500, 10))).toContain('takım ömrü 1,0 dk, uç değiştirme süresi 10 dk. Saatin toplamında kesme 5,5 dk, uç değiştirme 54,5 dk. Çıkan parça 22,7.');
     expect(label(at(380, 1))).toMatch(/nokta tepede\.$/);
-    expect(plain(summaryText(END, solve(END), false))).toBe('Kesme hızı 500 m/dk, uç değiştirme süresi 4 dk: takım ömrü 1,0 dk, saatte çıkan parça 50,0. En çok parçayı veren hız 269 m/dk.');
+    expect(plain(summaryText(solve(END), false))).toBe('Kesme hızı 500 m/dk, uç değiştirme süresi 4 dk: takım ömrü 1,0 dk, saatte çıkan parça 50,0. En çok parçayı veren hız 269 m/dk.');
   });
 
   it('kilitliyken yalnızca açılışın şeridi çizilir: kare, eğri, nokta, bayrak ve onların değerleri yok', () => {
@@ -319,6 +319,6 @@ describe('takım ömrü görünümü: metin ve kilit', () => {
     const label = plain(stageLabel(OPEN, solve(OPEN), true));
     expect(label).toMatch(/uç değiştirme 12,0 dk\. Çıkan parça ve eğri tahminden sonra çizilir\.$/);
     expect(label).not.toMatch(/100,0|269|tepe/);
-    expect(summaryText(OPEN, solve(OPEN), true)).not.toMatch(/\d/);
+    expect(summaryText(solve(OPEN), true)).not.toMatch(/\d/);
   });
 });

@@ -94,7 +94,7 @@ test('iki görev gösteri sonundan tamamlanır: biri fareyle, biri klavyeyle; ta
 
   const status = page.locator('.view > [role="status"]');
   const says = async (state: ToollifeParams) => {
-    await expect(status).toHaveText(summaryText(state, toollifeSim.solve({ ...state }), false));
+    await expect(status).toHaveText(summaryText(toollifeSim.solve({ ...state }), false));
     expect(await tableOf(page)).toEqual(rowsOf(state));
   };
   await says(at(500, 1));

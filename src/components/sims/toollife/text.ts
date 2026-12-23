@@ -34,7 +34,7 @@ export function stageLabel(p: ToollifeParams, q: SimQuantities, locked: boolean)
   return `${hour} Çıkan parça ${say(q, 'parts')}. Hız-parça eğrisinin tepesinde ${say(q, 'bestSpeed')} yazan bir bayrak var; nokta ${placeOf(p, q)}.`;
 }
 
-export function summaryText(p: ToollifeParams, q: SimQuantities, locked: boolean): string {
+export function summaryText(q: SimQuantities, locked: boolean): string {
   if (locked) return 'Çıkan parça tahminden sonra görünür.';
   return (
     `Kesme hızı ${say(q, 'speed')}, uç değiştirme süresi ${say(q, 'change')}: takım ömrü ${say(q, 'life')}, ` +

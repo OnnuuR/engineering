@@ -29,7 +29,7 @@
   const q = $derived(toollifeSim.solve({ ...params }));
   const layout = $derived<Layout | null>(size.width > 0 ? computeLayout(size.width, size.height) : null);
   const label = $derived(stageLabel(params, q, locked));
-  const summary = $derived(summaryText(params, q, locked));
+  const summary = $derived(summaryText(q, locked));
   const rows = $derived(readoutRows(q, locked));
 
   // Tek çizim yolu: bağımlılıklardan biri değişince kare eşzamanlı olarak yeniden çizilir.

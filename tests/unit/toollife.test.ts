@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bestLife, bestSpeed, cutMinutes, partsPerHour, sampleHour, toolLife, type Tool } from '@/lib/physics/toollife';
 import { PATH, toollifeSim } from '@/lib/sim/toollife.sim';
+import type { SimParams } from '@/lib/sim/types';
 
 /** Karbür ve yüksek hız çeliği; sabitler burada elle yazılır, üründen alınmaz. */
 const CARBIDE: Tool = { constant: 500, exponent: 0.25 };
@@ -149,7 +150,8 @@ describe('toollife tanımı', () => {
     expect(toollifeSim.normalize({ speed: 263, change: 6.4 })).toEqual({ speed: 260, change: 6 });
     expect(toollifeSim.normalize({ speed: Number.NaN }, { speed: 300, change: 7 })).toEqual({ speed: 300, change: 7 });
     expect((toollifeSim.solve({ speed: 50, change: 0.5 }) as Record<string, number>).life).toBeCloseTo(10_000, 6);
-    for (const bad of [{ speed: 0 }, { speed: 'hızlı' }, { change: -1 }, { change: Number.NaN }]) expect(() => toollifeSim.solve(bad)).toThrow(/toollife/);
+    const broken: SimParams[] = [{ speed: 0 }, { speed: 'hızlı' }, { change: -1 }, { change: Number.NaN }];
+    for (const params of broken) expect(() => toollifeSim.solve(params)).toThrow(/toollife/);
     expect(() => toollifeSim.range('life', {})).toThrow(/toollife/);
   });
 });
