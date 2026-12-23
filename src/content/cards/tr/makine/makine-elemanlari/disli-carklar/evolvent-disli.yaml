@@ -1,0 +1,57 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Dişler, iki temel daireye gerilmiş ipin üstünde değer; birbirini de bu doğru boyunca iter."
+  - id: s2
+    kind: scaling
+    text: "Çevrim oranı diş sayılarının oranıdır: küçük çarkın diş sayısı yarıya inerse oran iki katına çıkar."
+  - id: s3
+    kind: magnitude
+    text: "20 ve 40 dişli, 20° takımla kesilmiş çiftte kavrama oranı 1,63'tür: çoğu zaman iki çift birden değer."
+flashcards:
+  - id: f1
+    front: Kavrama hattı nedir?
+    back: "İki temel dairenin ortak teğeti. Evolvent dişler hep bu doğru üstünde değer ve birbirini bu doğru boyunca iter."
+  - id: f2
+    front: Evolvent dişlilerde miller biraz uzaklaşınca ne değişir, ne değişmez?
+    back: "Kavrama açısı ve diş boşluğu büyür, kavrama oranı küçülür. Çevrim oranı değişmez."
+  - id: f3
+    front: Kavrama oranı neden 1'den büyük olmalıdır?
+    back: "Sonraki çift, önceki ayrılmadan değsin diye. Yoksa dişler arada boşta kalır ve vurur."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Kavrama açısı 20° olan bir çiftte dişler birbirini 1000 N ile itiyor. Bu itişin çarkı döndüren parçası ne
+      kadardır?
+    options:
+      - { id: a, label: "1000 N" }
+      - { id: b, label: "940 N" }
+      - { id: c, label: "342 N" }
+    correct: b
+    misconception: tooth-force-is-tangential
+    explanation: "Teğet parça 1000 N × cos 20° = 940 N'dur. Kalan dik parça, 1000 N × sin 20° = 342 N, milleri birbirinden uzağa iter ve yataklara biner."
+  - id: q2
+    type: choice
+    prompt: >-
+      Kavrama oranı 1,40 olan bir çift düzgün dönüyor. Sürenin ne kadarında iki diş çifti birden değer?
+    options:
+      - { id: a, label: "Hiçbirinde" }
+      - { id: b, label: "Yüzde 40'ında" }
+      - { id: c, label: "Yüzde 70'inde" }
+    correct: b
+    misconception: one-tooth-pair-at-a-time
+    explanation: "Ortalama 1,40'tır; değen çift sayısı yalnızca 1 ya da 2 olabilir. Sürenin yüzde 40'ında 2, yüzde 60'ında 1 olunca ortalama 1,40 çıkar."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir redüktörün çıkış mili etikette yazandan yüzde 2 yavaş dönüyor. Yataklar aşınmış, ama dişler kesintisiz
+      kavrıyor. Hangisi bunu açıklar?
+    options:
+      - { id: a, label: "Miller uzaklaştı, oran büyüdü" }
+      - { id: b, label: "Motor yüzde 2 yavaş dönüyor" }
+      - { id: c, label: "Diş boşluğu devri düşürdü" }
+    correct: b
+    misconception: center-distance-changes-ratio
+    explanation: "Oranı temel daireler belirler; aşınan yatak onları değiştirmez. Diş boşluğu yalnızca yön değişince hissedilir. Çıkış yavaşsa giriş de aynı oranda yavaştır."
+selfExplainPrompt: Evolvent dişler neden hep aynı doğru üstünde değer? İpi kullanarak kendi kelimelerinle yaz.

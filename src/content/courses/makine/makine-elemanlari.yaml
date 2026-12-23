@@ -4,7 +4,7 @@ title: "Makine Elemanları"
 title_en: "Machine Elements"
 summary: "Parçaların boyutlandırılması: yorulma, cıvata, rulman, dişli ve mil."
 order: 8
-status: planned
+status: active
 requires:
   - makine/mukavemet
 highlights:

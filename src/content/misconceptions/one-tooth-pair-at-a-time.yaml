@@ -1,0 +1,9 @@
+title: Aynı anda hep tek diş çifti değer
+claim: >-
+  Bir diş ayrılır, sonra sıradaki diş görevi devralır; yükü her an tek çift taşır.
+whyWrong: >-
+  Sıradaki çift öncekinin ayrılmasını bekleseydi arada hiçbir diş itmezdi. Döndürülen dişli boşta kalır, sonraki
+  diş ona vururdu.
+correct: >-
+  Sonraki çift, önceki ayrılmadan değer. Kavrama oranı 1,6 olan çiftte sürenin yüzde 60'ında iki çift, kalanında
+  tek çift değer.

@@ -1,0 +1,9 @@
+title: Miller uzaklaşırsa çevrim oranı değişir
+claim: >-
+  Dişliler birbirinden uzaklaşınca çalışma yarıçapları büyür; öyleyse çevrim oranı da başka olur.
+whyWrong: >-
+  İki çalışma yarıçapı da büyür, ama ikisi aynı katsayıyla büyür. Dişin kesildiği temel daireler ise hiç
+  oynamaz; oranı onlar belirler.
+correct: >-
+  Dişler kesintisiz kavradıkça oranı temel daireler verir. Miller uzaklaşınca büyüyen, kavrama açısı ile diş
+  boşluğudur; küçülen, kavrama oranıdır.

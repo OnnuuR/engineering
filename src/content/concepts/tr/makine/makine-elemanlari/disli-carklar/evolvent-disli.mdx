@@ -1,0 +1,220 @@
+---
+canonical_id: me.machine-design.gears.involute-gears
+short_id: Ev6gKh3d
+title: "Evolvent Dişli ve Kavrama Hattı"
+seo_title: "Evolvent Dişli Nedir? Kavrama Hattı ve Kavrama Oranı"
+description: >-
+  Dişler neden hep aynı doğru üstünde değer? Evolvent profil, kavrama hattı ve kavrama oranı: etkileşimli
+  simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  İki daireye sarılıp aralarında gerilmiş bir ip düşün: dişlilerin dişleri hep o ipin üstünde değer. Diş bunu
+  hangi biçimiyle başarır?
+topic: makine/makine-elemanlari/disli-carklar
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    20 dişli küçük çark, 40 dişli büyük çarkı döndürüyor. Montajda miller 2 mm fazla uzak takıldı; dişler kesintisiz
+    kavrıyor. Çevrim oranı (küçüğün devri bölü büyüğün devri) ne olur?
+  options:
+    - id: buyur
+      label: Büyür
+      misconception: center-distance-changes-ratio
+      feedback: >-
+        Çevrim oranı 2,00'de kalır. Büyüyen kavrama açısıdır: 20,0°'den 22,4°'ye çıkar.
+    - id: kuculur
+      label: Küçülür
+      misconception: center-distance-changes-ratio
+      feedback: >-
+        Çevrim oranı 2,00'de kalır. Küçülen kavrama oranıdır: 1,16'ya iner.
+    - id: degismez
+      label: Değişmez
+      correct: true
+      feedback: >-
+        Çevrim oranı 2,00'de kalır, çünkü temel daireler değişmedi: ip yalnızca daha eğik gerildi. Kavrama açısı 22,4°
+        oldu.
+    - id: dalgalanir
+      label: Dönerken dalgalanır
+      feedback: >-
+        Çevrim oranı 2,00'de kalır. Yeni hat da dönerken yerinden oynamaz.
+
+sim:
+  component: involute
+  defaults: { shift: 0, z1: 20, z2: 40, view: teeth, alpha: "20" }
+  primary: [shift, z1, z2]
+  secondary: [view, alpha]
+  # Gösteri milleri 2 mm ayırır: hat eğilir, kalın değme yolu kısalır, oran yerinde kalır.
+  demo: { param: shift, to: 2, durationMs: 3500 }
+  presets:
+    # Hiçbiri bir görevi tamamlamaz. "İpi göster" yalnızca çizimi değiştirir, düzeni öğrencinin bıraktığı yerde tutar.
+    - id: ip
+      label: İpi göster
+      description: "Dişler kalkar; iki temel dairenin arasındaki ip ve düğümleri görünür."
+      values: { view: rope }
+    - id: anma
+      label: Doğru montaj
+      description: "Eksen aralığı 120,0 mm: kavrama açısı 20,0°, kavrama oranı 1,63."
+      values: { shift: 0, z1: 20, z2: 40, view: teeth, alpha: "20" }
+    - id: sinir
+      label: Kavramanın sınırı
+      description: "Miller 2,6 mm fazla uzak: kavrama oranı 1,03. Örtüşme bitmek üzere."
+      values: { shift: 2.6, z1: 20, z2: 40, view: teeth, alpha: "20" }
+    - id: dik
+      label: 25° takım
+      description: "Diş 25° takımla kesilmiş: kavrama açısı 25,0°, kavrama oranı 1,46."
+      values: { shift: 0, z1: 20, z2: 40, view: teeth, alpha: "25" }
+  challenges:
+    - id: oran
+      goal: "Çevrim oranını en az 2,10 yap; dişler kesintisiz kavrasın."
+      short: "i ≥ 2,10"
+      hint: "Oran, temel dairelerin oranıdır; onları diş sayıları büyütür."
+      conditions:
+        - { quantity: ratio, op: gte, value: 2.095 }
+        - { quantity: gapped, op: is, value: false }
+      success: >-
+        Temel daire diş sayısıyla orantılıdır. Oranı değiştirmek için dişlinin kendisini değiştirdin.
+      unlocks: zincir
+    - id: denge
+      goal: "20° takımla kavrama açısını en az 21,5° yap; kavrama oranı en az 1,20 kalsın."
+      short: "α′ ≥ 21,5°; ε ≥ 1,20"
+      hint: "Milleri ayırdıkça açı büyür, değme yolu kısalır; arada bir yer ara."
+      conditions:
+        - { quantity: alpha, op: is, value: "20" }
+        - { quantity: angle, op: gte, value: 21.45 }
+        - { quantity: contactRatio, op: gte, value: 1.2 }
+      success: >-
+        Miller ayrılınca hat eğilir, dişler daha kısa yol boyunca değer.
+      unlocks: reduktor
+
+formulas:
+  - id: oran
+    label: Çevrim oranı
+    latex: "i = \\frac{\\omega_1}{\\omega_2} = \\frac{r_{b2}}{r_{b1}} = \\frac{z_2}{z_1}"
+    note: "ω açısal hız, r_b temel daire yarıçapı, z diş sayısıdır. Kavrama oranı 1'in altına inmedikçe geçerlidir."
+  - id: kavrama
+    label: Kavrama oranı
+    latex: "\\varepsilon = \\frac{\\text{değme yolu}}{p_b}"
+    note: "Değme yolu, hattın dişlerin değdiği parçasıdır; p_b temel hatvedir."
+  - id: aci
+    label: Çalışma kavrama açısı
+    latex: "\\cos\\alpha' = \\frac{r_{b1} + r_{b2}}{a'}"
+    depth: true
+    note: "a′ çalışırkenki eksen aralığıdır. Temel daireler kesilirken belli olur: r_b = r cos α; r = mz/2 bölüm dairesinin yarıçapı, m modül, α takımın kavrama açısıdır."
+
+# HAKEM: "kavrama hattı" (kimi kitapta kavrama doğrusu), "kavrama açısı" (basınç açısı), "çevrim oranı" ve "temel hatve" adları bir Türkçe makine elemanları kitabıyla doğrulanmalı.
+assumptions:
+  - Düz dişlidir; dişler rijittir ve profil hatasızdır
+  - Modül 4 mm'dir, profil kaydırma yoktur
+  - "Diş başı m, diş dibi 1,25m; doğru montajda diş boşluğu sıfırdır"
+  - Sürtünme yok sayılır; itiş tam kavrama hattı boyuncadır
+
+derivation:
+  - title: Evolventin normali
+    text: "İpin ucu, o anda ipin temel daireye değdiği nokta çevresinde döner. Bu yüzden uç ipe dik ilerler: evolventin normali ipin kendisidir ve temel daireye teğettir."
+  - title: Ortak normal hep aynı doğru
+    text: "İki diş değdiği noktada ortak normali paylaşır. O normal iki temel daireye birden teğettir. Miller sabitken, seçilen dönme yönünde böyle tek doğru vardır: kavrama hattı."
+  - title: Hat boyunca hızlar eşit
+    latex: "r_{b1}\\,\\omega_1 = r_{b2}\\,\\omega_2"
+    text: "Dişler ne birbirine girer ne ayrılır: değme noktasında hat boyunca hızları eşittir. Bir çarkın üstündeki noktanın hat boyunca hızı temel daire yarıçapı çarpı açısal hızdır."
+  - title: Hattın eğimi
+    latex: "a'\\cos\\alpha' = r_{b1} + r_{b2}"
+    text: "İki temel daireye çizilen yarıçaplar hatta diktir. Eksenler doğrusunun bu dik yöndeki izdüşümü iki yarıçapın toplamıdır."
+  - title: Değme yolunun uzunluğu
+    latex: "\\varepsilon\\,p_b = \\sqrt{r_{a1}^2 - r_{b1}^2} + \\sqrt{r_{a2}^2 - r_{b2}^2} - a'\\sin\\alpha'"
+    latexNarrow: "\\begin{aligned} \\varepsilon\\,p_b &= \\sqrt{r_{a1}^2 - r_{b1}^2} \\\\ &+ \\sqrt{r_{a2}^2 - r_{b2}^2} \\\\ &- a'\\sin\\alpha' \\end{aligned}"
+    text: "Değme, büyük çarkın baş dairesi hattı kesince başlar, küçük çarkınki kesince biter. r_a = r + m baş dairesinin yarıçapıdır."
+
+breaks:
+  - condition: Diş sayısı çok az
+    why: "20° takımla, kaydırmasız dişlide yaklaşık 17 dişin altında takım diş dibini oyar. Bu alt kesme dişi zayıflatır ve evolventin bir parçasını yok eder."
+  - condition: Kavrama oranı 1'in altında
+    why: "Bir çift, sonraki değmeden ayrılır. Döndürülen dişli arada boşta kalır, sonraki diş ona vurur; oran sabit değildir."
+  - condition: Yük büyük
+    why: "Dişler esner; değen diş biraz geride kalır, sıradaki erken değer. Oran çok az dalgalanır; dişli sesinin bir nedeni budur."
+  - condition: Sürtünme var
+    why: "Dişler yuvarlanma noktası dışında birbirinin üstünde kayar. Sürtünme, itişi kavrama hattından biraz saptırır."
+
+applications:
+  - id: reduktor
+    title: Redüktör gövdesi
+    verdict: genuine
+    preset: sinir
+    description: >-
+      Yatak yuvaları hiçbir zaman tam yerine işlenmez; gövde ısınınca eksen aralığı biraz daha değişir. Evolvent
+      çift bunu çevrim oranını bozmadan karşılar. Bedeli, büyüyen diş boşluğu ile azalan kavrama oranıdır.
+  # HAKEM: saat çarklarında sikloid türevi profillerin kullanıldığı bir saatçilik ya da makine elemanları kaynağıyla doğrulanmalı.
+  - id: saat
+    title: Mekanik saatin çarkları
+    verdict: misattributed
+    description: >-
+      Mekanik saatlerde yaygın profil evolvent değil, sikloidden türetilmiş bir eğridir. Sikloid çiftte değme
+      noktası düz bir doğru üstünde ilerlemez; oranın sabit kalması için eksen aralığının tam tutması gerekir.
+  - id: zincir
+    title: Bisikletin zincir dişlisi
+    verdict: misattributed
+    description: >-
+      Ortalama çevrim oranı burada da diş sayılarının oranıdır, ama diş evolvent değildir: yuvasına zincirin
+      makarası oturur. Zincir dişliye çokgen gibi sarılır, bu yüzden anlık oran hafifçe dalgalanır.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - tooth-force-is-tangential
+  - one-tooth-pair-at-a-time
+  - center-distance-changes-ratio
+
+worked:
+  title: "Çözümlü örnek: biraz uzak takılmış redüktör çifti"
+  intro: "Modülü 3 mm olan düz dişlilerde 18 ve 54 diş var; takımın kavrama açısı 20°. Bölüm dairelerinin yarıçapları 27 mm ve 81 mm, anma eksen aralığı 108 mm. Miller 109 mm aralıkla takılmış."
+  steps:
+    - title: Temel daireler
+      latex: "r_b = r\\cos\\alpha"
+      text: "27 mm × cos 20° = 25,37 mm; 81 mm × cos 20° = 76,12 mm"
+    - title: Çevrim oranı
+      text: "i = 76,12 mm / 25,37 mm = 54/18 = 3,00"
+    - title: Çalışırkenki kavrama açısı
+      latex: "\\cos\\alpha' = \\frac{r_{b1} + r_{b2}}{a'}"
+      text: "101,49 mm / 109 mm = 0,9311; α′ = 21,4°"
+    - title: Değme yolu
+      latex: "\\sqrt{r_{a1}^2 - r_{b1}^2} + \\sqrt{r_{a2}^2 - r_{b2}^2} - a'\\sin\\alpha'"
+      latexNarrow: "\\begin{aligned} &\\sqrt{r_{a1}^2 - r_{b1}^2} \\\\ &+ \\sqrt{r_{a2}^2 - r_{b2}^2} \\\\ &- a'\\sin\\alpha' \\end{aligned}"
+      text: "Baş daireleri 30 mm ve 84 mm: 16,01 mm + 35,53 mm − 39,77 mm = 11,77 mm"
+    - title: Kavrama oranı
+      text: "Temel hatve p_b = π × 3 mm × cos 20° = 8,86 mm; ε = 11,77 mm / 8,86 mm = 1,33. Çift hâlâ kesintisiz kavrar."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Modülü 4 mm olan 24 ve 36 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 120 mm; miller 121 mm
+      aralıkla takılmış. Çevrim oranını ve çalışırkenki kavrama açısını bul.
+    given: { shift: 1, z1: 24, z2: 36, view: teeth, alpha: "20" }
+    fields:
+      - id: i
+        label: Çevrim oranı i
+        quantity: ratio
+        hint: "Büyüğün diş sayısını küçüğünkine böl."
+      - id: aci
+        label: Kavrama açısı α′
+        unit: "°"
+        quantity: angle
+        hint: "Temel dairelerin toplamı 120 mm × cos 20°'dir; onu 121 mm'ye böl."
+
+sources:
+  # HAKEM: baskı ve bölüm numarası doğrulanmalı.
+  - title: "Budynas, R. G. ve Nisbett, J. K. Shigley's Mechanical Engineering Design. Dişliler bölümü."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+
+**Temel daireye** sarılı bir ipi gergin tutarak çöz: ucu **evolvent** denen eğriyi çizer. Dişin yan yüzü işte bu eğridir, daire yayı değildir.
+
+İpin öbür ucunu ikinci dişlinin temel dairesine sar. İpteki bir düğüm, dönen her çarkın üstünde birer evolvent çizer; iki eğri hep o düğümde değer. Bu yüzden dişlerin değdiği nokta, iki temel dairenin ortak teğeti olan **kavrama hattında** ilerler.
+
+Dişler birbirini de bu hat boyunca iter. Hattın çarklara teğet yönle yaptığı açı **kavrama açısıdır** (şu an <Canli id="angle" />). İtişin teğet parçası çarkı döndürür; kalanı iki mili birbirinden uzağa iter.
+
+İp iki temel daireden aynı hızla geçer. Bu yüzden **çevrim oranı** temel daire yarıçaplarının oranıdır; diş sayılarının oranı da aynıdır.
+
+Düğümlerin aralığı **temel hatvedir**: komşu iki dişin hat üstündeki uzaklığı. **Kavrama oranı** (şu an <Canli id="contactRatio" />), aynı anda değen çift sayısının ortalamasıdır. 1'in altına inerse bir çift, sonraki değmeden ayrılır ve dişler arada boşta kalır.

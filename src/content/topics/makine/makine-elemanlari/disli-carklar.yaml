@@ -1,0 +1,11 @@
+canonical_id: me.machine-design.gears
+course: makine/makine-elemanlari
+title: Dişli Çarklar
+title_en: Gears
+summary: Dönmeyi dişlerle aktaran çarklar; diş profili, kavrama ve çevrim oranı.
+order: 4
+concepts:
+  - canonical_id: me.machine-design.gears.involute-gears
+    title: Evolvent Dişli ve Kavrama Hattı
+    title_en: Involute Gears and the Line of Action
+    tier: A
