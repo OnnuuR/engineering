@@ -42,7 +42,8 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
     row('clamp', 'Parçalardaki basma', 'F_p'),
     row('added', 'Cıvataya eklenen çekme', ''),
     row('relief', 'Basmadaki azalma', ''),
-    row('share', 'Cıvatanın yük payı', 'Φ'),
+    // Pay ayrılmadan öncesinindir: ayrılınca dış yükün tamamı cıvatadadır, eklenen çekme Φ·P değildir. Nedenini uyarı yazar.
+    row('share', 'Cıvatanın yük payı', 'Φ', q.open ? HIDDEN : undefined),
     row('separation', 'Parçaları ayıran dış yük', ''),
   ];
 }

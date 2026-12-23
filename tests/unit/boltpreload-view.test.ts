@@ -288,7 +288,10 @@ describe('bağlantının metinleri', () => {
       ['Cıvatanın yük payı Φ', '0,20'],
       ['Parçaları ayıran dış yük', '25,0 kN'],
     ]);
-    expect(rows(at(10, 5, 4)).map(([, value]) => value)).toEqual(['ayrıldı', '10,0 kN', '0,0 kN', '5,0 kN', '5,0 kN', '0,20', '6,3 kN']);
+    // Yük payı ayrılmadan öncesinindir: ayrılınca eklenen çekme (5 kN) Φ·P (2 kN) değildir, satır değer yazmaz.
+    expect(rows(at(10, 5, 4)).map(([, value]) => value)).toEqual(['ayrıldı', '10,0 kN', '0,0 kN', '5,0 kN', '5,0 kN', '—', '6,3 kN']);
+    const share: Record<number, string> = { 1: '0,50', 2: '0,33', 4: '0,20', 9: '0,10' };
+    expect(STATES.filter((p) => rows(p)[5]![1] !== (forces(p).open ? '—' : share[p.ratio]))).toEqual([]);
     expect([at(25, 20, 4), at(0, 0, 4), at(0, 20, 4), at(1, 0, 4)].map((p) => rows(p)[0]![1])).toEqual(['ayrılmak üzere', 'sıkılmamış', 'sıkılı', 'ayrıldı']);
     expect(new Set(rows(at(10, 20, 4), true).map(([, value]) => value))).toEqual(new Set(['—']));
     const drawn = draw(layoutFor(840), at(10, 20, 4)).recording.texts.map(({ text, color }) => [squash(text), color]);

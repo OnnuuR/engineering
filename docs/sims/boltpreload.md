@@ -37,6 +37,8 @@ Her durumda F_c = F_p + P. Birim testi aynı kuvvetleri Φ'yi ve ayrılma formü
 
 Kapı kilitliyken kesit açılıştaki hâliyle çizilir (dış yük yok), çubuklar boştur, tabloda değer yazmaz.
 
+Parçalar ayrılınca tablonun Φ satırı "—" olur: pay ayrılmadan öncesinindir, o andan sonra eklenen çekme Φ·P değildir.
+
 ## Kararlar
 
 - Not, geniş ekranda yan yana bir düzen öneriyordu. Kesit ile çubuklar her genişlikte alt alta kaldı: kuvvet ekseni bütün genişliği alınca 1 kN 1280 px'te 13 px oluyor ve ince dilim görünüyor.
