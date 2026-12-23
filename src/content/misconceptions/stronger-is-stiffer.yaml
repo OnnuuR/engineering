@@ -1,0 +1,13 @@
+title: Dayanımı yüksek malzeme daha rijittir
+claim: >-
+  Güçlü çelik daha az esner. Bir parça çok esniyorsa daha dayanıklı bir çelik seçmek yeter.
+whyWrong: >-
+  Rijitlik, eğrinin ilk rampasının eğimidir ve atomlar arasındaki bağların sertliğinden gelir. Akma
+  dayanımı ise rampanın bittiği yüksekliktir. Isıl işlem çeliğin dayanımını kat kat artırır, E'sini neredeyse hiç
+  değiştirmez.
+correct: >-
+  İki çeliğin ilk rampası aynı çizgidir; yalnızca biri daha yukarıda biter. Az esneme isteniyorsa kesit büyütülür ya
+  da E'si büyük bir malzeme seçilir.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en

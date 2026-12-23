@@ -1,0 +1,8 @@
+title: Tepeden sonra malzeme gevşer
+claim: >-
+  Eğri tepeden sonra iniyorsa metal artık daha küçük gerilmeye dayanıyordur.
+whyWrong: >-
+  Eğrideki gerilme, kuvvetin ilk kesite bölümüdür. Tepeden sonra kuvveti hızla incelen bir kesit taşır; eğri bu
+  incelmeyi görmez.
+correct: >-
+  Düşen, kuvvettir. Boyundaki gerçek gerilme, yani kuvvetin o anki kesite bölümü, kopana dek artar.

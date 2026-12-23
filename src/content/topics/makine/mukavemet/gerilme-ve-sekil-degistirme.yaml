@@ -1,0 +1,11 @@
+canonical_id: me.mechanics-of-materials.stress-and-strain
+course: makine/mukavemet
+title: Gerilme ve Şekil Değiştirme
+title_en: Stress and Strain
+summary: Çekilen malzemenin ne kadar uzadığı, nerede aktığı ve yük kalkınca neyin geri döndüğü; rijitlik ile dayanımın farkı.
+order: -2
+concepts:
+  - canonical_id: me.mechanics-of-materials.stress-and-strain.stress-strain-curve
+    title: Gerilme-Şekil Değiştirme Eğrisi
+    title_en: Stress-Strain Curve
+    tier: A

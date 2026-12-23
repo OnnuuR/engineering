@@ -1,0 +1,61 @@
+sticky:
+  - id: s1
+    kind: limit
+    text: "Rampanın bittiği yükseklik akma dayanımı, eğimi rijitliktir (E). Biri öbürünü belirlemez."
+  - id: s2
+    kind: mechanism
+    text: "Yük kalkınca yalnızca elastik pay (σ/E) geri döner; gerisi kalıcı uzamadır."
+  - id: s3
+    kind: magnitude
+    text: "E çelikte yaklaşık 200 GPa, alüminyumda 70 GPa: aynı gerilmede alüminyumun elastik payı çeliğinkinin yaklaşık üç katıdır."
+flashcards:
+  - id: f1
+    front: Eğrinin hangi özelliği rijitliği, hangisi akma dayanımını gösterir?
+    back: "İlk rampanın eğimi rijitliktir (E). Rampanın bittiği yükseklik akma dayanımıdır (σ_akma)."
+  - id: f2
+    front: Akmış bir çubuğun yükü bırakılınca ne kadarı geri döner?
+    back: "Yalnızca elastik pay, σ/E. İniş yolu ilk rampaya paraleldir; kalan, kalıcı uzamadır."
+  - id: f3
+    front: Pekleşme nedir, bedeli nedir?
+    back: "Akmış metal yeniden çekilince, bırakıldığı gerilmede akar: akma yükselmiştir. Bedeli, kopana dek kalan uzama payının azalmasıdır."
+  - id: f4
+    front: Eğrinin tepesinden sonra kuvvet neden düşer?
+    back: "Çubuk boyun verir ve o kesit hızla küçülür. Boyundaki gerçek gerilme ise artmayı sürdürür."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Aynı ölçülerde iki çelik çubuk var: biri 280 MPa'da, öbürü 560 MPa'da akıyor. İkisi de 100 MPa ile
+      çekiliyor. Hangisi daha çok uzar?
+    options:
+      - { id: a, label: "280 MPa'da akan" }
+      - { id: b, label: "560 MPa'da akan" }
+      - { id: c, label: "İkisi eşit uzar" }
+    correct: c
+    misconception: stronger-is-stiffer
+    explanation: "100 MPa ikisinin de akmasının altındadır, uzamayı yalnızca E belirler. E iki çelikte aynıdır: ikisi de %0,05 uzar."
+  - id: q2
+    type: choice
+    prompt: >-
+      Aynı alüminyumdan iki çubuk: biri hiç çekilmemiş, öbürü 337 MPa'ya çekilip bırakılmış. İkisi de şimdi
+      310 MPa'ya çekilip bırakılıyor. Hangisinde yeni kalıcı uzama oluşur?
+    options:
+      - { id: a, label: "Yalnızca hiç çekilmemişte" }
+      - { id: b, label: "Yalnızca önceden çekilmişte" }
+      - { id: c, label: "İkisinde de, eşit miktarda" }
+    correct: a
+    misconception: yielded-metal-is-weaker
+    explanation: "310 MPa, hiç çekilmemiş çubuğun akmasının (280 MPa) üstündedir. Öbürü 337 MPa'ya dek elastiktir: çıktığı yoldan iner, yeni kalıcı uzaması olmaz."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir çekme deneyinde kuvvet, tepeden kopmaya kadar %16 düştü. Aynı sürede boynun kesit alanı %30 küçüldü.
+      Boyundaki gerçek gerilmeye ne oldu?
+    options:
+      - { id: a, label: "Azaldı, çünkü kuvvet düştü" }
+      - { id: b, label: "Arttı, çünkü alan daha çok azaldı" }
+      - { id: c, label: "Değişmedi, çünkü ikisi de azaldı" }
+    correct: b
+    misconception: softens-after-peak
+    explanation: "Gerçek gerilme kuvvetin o anki alana bölümüdür: 0,84/0,70 = 1,20. Kuvvet düşerken metal beşte bir daha büyük gerilme taşıdı."
+selfExplainPrompt: Akmış bir çubuk, yükü bırakılınca neden eski boyuna dönmez? Kendi kelimelerinle yaz.

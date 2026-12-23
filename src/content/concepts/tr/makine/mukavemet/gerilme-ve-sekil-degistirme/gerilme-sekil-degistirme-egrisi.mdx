@@ -1,0 +1,227 @@
+---
+canonical_id: me.mechanics-of-materials.stress-and-strain.stress-strain-curve
+short_id: Gs4eT9yk
+title: Gerilme-Şekil Değiştirme Eğrisi
+seo_title: "Gerilme-Şekil Değiştirme Eğrisi: Akma, Kalıcı Uzama, Boyun Verme"
+description: >-
+  Gerilme-şekil değiştirme eğrisi nasıl okunur? Çubuğu çek, yükü bırak; elastik payı, kalıcı uzamayı
+  ve boyun vermeyi izle. Çözümlü örnek ve quiz.
+hook: >-
+  Bir ataşı az esnetirsen eski biçimine döner, çok bükersen yeni biçiminde kalır. Bir kez kalıcı olarak
+  uzamış metal, yeniden yüklenince nasıl davranır?
+topic: makine/mukavemet/gerilme-ve-sekil-degistirme
+tier: A
+level: 1
+requires: []
+
+predict:
+  prompt: >-
+    Akması 280 MPa'da başlayan alüminyum çubuk %1,5 uzatıldı; gerilme 337 MPa'ya çıktı ve yük kaldırıldı.
+    Çubuk şimdi oda sıcaklığında, aynı yönde yeniden çekiliyor. Akma bu kez yaklaşık hangi gerilmede başlar?
+  options:
+    - id: ilk
+      label: Yine 280 MPa'da
+      feedback: >-
+        Akma noktası yerinde kalmadı. Çubuk indiği yoldan geri çıkar ve eğriye bıraktığı yerde, 337 MPa'da
+        katılır.
+    - id: zayif
+      label: "280 MPa'nın altında: çubuk zayıfladı"
+      misconception: yielded-metal-is-weaker
+      feedback: >-
+        Akan metal zayıflamaz. Çubuk indiği yoldan geri çıkar; 337 MPa'ya dek elastik kalır.
+    - id: biraktigi
+      label: 337 MPa'da
+      correct: true
+      feedback: >-
+        Çubuk indiği yoldan geri çıkar ve 337 MPa'da eğriye katılır. Akmanın önceki çekmeyle böyle
+        yükselmesine pekleşme denir.
+    - id: hemen
+      label: "Hemen: çubuk zaten bir kez aktı"
+      misconception: yielded-metal-is-weaker
+      feedback: >-
+        Akmak elastikliği bitirmez. Çubuk önce indiği yoldan geri çıkar; 337 MPa'ya dek elastiktir.
+
+sim:
+  component: tensile
+  # Alüminyum, %1,5: 337 MPa; geri dönen %0,48, kalan %1,02.
+  defaults: { view: near, pull: 1.5, release: 0, material: aluminium }
+  primary: [pull, release, view]
+  secondary: [material]
+  demo: { param: release, to: 100, durationMs: 3000 }
+  presets:
+    # Hepsi bütün kontrolleri verir: atlanan kontrol, öğrencinin değerinde bir görevi kendiliğinden tamamlayabilirdi.
+    - id: celik
+      label: Çelik
+      description: "Akma dayanımı alüminyumunkiyle aynı, rampası daha dik: %1 uzamada 373 MPa."
+      values: { view: near, pull: 1, release: 0, material: steel }
+    - id: dayanimli
+      label: Yüksek dayanımlı çelik
+      description: "İlk rampası öbür çeliğinkiyle aynı çizgi; akma 560 MPa'da başlar."
+      values: { view: near, pull: 1, release: 0, material: strong }
+    - id: tepe
+      label: Eğrinin tepesi
+      description: "Çekme dayanımı 417 MPa: çubuk burada boyun vermeye başlar."
+      values: { view: whole, pull: 16, release: 0, material: aluminium }
+  challenges:
+    - id: pekles
+      goal: "Alüminyum yeniden çekilince en az 310 MPa'da aksın. Yükü bütünüyle bıraktığında kalıcı uzama en çok %0,60 olsun."
+      short: "akma ≥ 310, kalıcı ≤ %0,60"
+      hint: "Tablodaki \"Yeniden çekilirse akma\" ile \"Kalıcı uzama\" çekmeyle birlikte artar. İkisinin de tuttuğu aralığı ara."
+      conditions:
+        - { quantity: material, op: is, value: aluminium }
+        - { quantity: release, op: gte, value: 100 }
+        - { quantity: reyield, op: gte, value: 309.5 }
+        - { quantity: permanent, op: lt, value: 0.605 }
+      success: "Akma artık daha yüksek gerilmede başlıyor. Bedeli, çubuğun kopana dek uzayabileceği payın bir bölümüdür."
+      unlocks: tel
+    - id: boyun
+      goal: "Bütün eğriye geç. Alüminyum çubuğu koparmadan, boyundaki gerçek gerilmeyi en az 540 MPa'ya çıkar."
+      short: "boyunda gerçek σ ≥ 540 MPa"
+      hint: "Boyun, eğrinin tepesinden önce yoktur. Tabloda en ince kesitteki gerilmeyi izleyerek tepeyi geç."
+      # Malzeme koşulu: tepe ayarından dayanıklı çeliğe geçmek görevi tek dokunuşla tamamlardı.
+      conditions:
+        - { quantity: material, op: is, value: aluminium }
+        - { quantity: necked, op: is, value: true }
+        - { quantity: trueStress, op: gte, value: 539.5 }
+      success: "Eğri tepeden aşağı indi, boyundaki gerilme ise çizilen σ'dan büyük: metal zayıflamadı, kesit inceldi."
+
+formulas:
+  - id: pay
+    label: Uzamanın iki payı
+    latex: "\\varepsilon = \\frac{\\sigma}{E} + \\varepsilon_{\\text{kalıcı}}"
+    note: "İlk terim elastik paydır, yükle birlikte gider. Akmadan önce ikinci terim sıfırdır: σ = E·ε."
+  - id: gercek
+    label: Gerçek gerilme
+    latex: "\\sigma_g = \\frac{F}{A} = \\sigma\\,(1 + \\varepsilon)"
+    depth: true
+    note: "A, o anki kesittir. İkinci eşitlik hacim değişmediği içindir ve yalnızca boyun oluşana dek geçerlidir."
+  - id: us
+    label: Akmadan sonraki eğri
+    latex: "\\sigma_g = K\\,\\varepsilon_g^{\\,n}, \\quad \\varepsilon_g = \\ln(1 + \\varepsilon)"
+    depth: true
+    note: "K ve n malzemenin sabitleridir. Modelde n, alüminyumda ve sıradan çelikte 0,15; yüksek dayanımlı çelikte 0,10."
+
+# HAKEM: gerçek metalde iniş çizgisinin eğimi, akmadan sonra ilk rampanınkinden bir miktar küçüktür; model E alır.
+assumptions:
+  - Oda sıcaklığında, yavaş ve tek yönde çekme
+  - Akma sahanlıksız başlar; yük kalkınca iniş her yerden E eğimlidir
+  - Akarken hacim değişmez
+  - İncelen bölge, çubuğun ilk boyunun beşte biridir; bu oran ve kopma noktası bizim seçimimizdir
+
+derivation:
+  - title: "Gerçek gerilme ve gerçek uzama"
+    latex: "\\sigma_g = \\sigma\\,(1 + \\varepsilon), \\quad \\varepsilon_g = \\ln(1 + \\varepsilon)"
+    text: >-
+      Hacim değişmiyorsa boy uzadıkça kesit aynı oranda küçülür. Gerçek uzama, küçük uzamaların her birini
+      o anki boya bölüp toplamaktır.
+  - title: "Tepenin koşulu"
+    latex: "dF = 0 \\;\\Rightarrow\\; \\frac{d\\sigma_g}{d\\varepsilon_g} = \\sigma_g"
+    text: >-
+      Kuvvet, gerçek gerilme ile o anki kesitin çarpımıdır. Gerilmedeki artış kesitteki küçülmeyi ancak
+      karşılayabildiği anda en büyüktür.
+  - title: "Tepenin yeri"
+    latex: "\\varepsilon_g = n \\;\\Rightarrow\\; \\varepsilon = e^{\\,n} - 1"
+    text: >-
+      Akmadan sonraki bağıntı bu koşula konunca gerçek uzama n çıkar. n = 0,15 için birim uzama yaklaşık
+      %16'dır. Bundan sonra incelen yer daha çok incelir: boyun oluşur.
+  - title: "İnişin eğimi"
+    latex: "\\Delta\\varepsilon = \\frac{\\Delta\\sigma}{E}"
+    text: >-
+      Akarken atom düzlemleri birbirinin üstünde kayar; aralarındaki bağların sertliği neredeyse aynı kalır.
+      Yük kalkınca gevşeyen bu bağlardır, bu yüzden iniş ilk rampaya paraleldir.
+
+breaks:
+  - condition: Belirgin akma noktası olan çelik
+    why: >-
+      Yumuşak çelikte akma düz bir sahanlıkla başlar; bu eğri onu göstermez. Belirgin noktası olmayan
+      metalde akma dayanımı, %0,2 kalıcı uzama bırakan gerilme diye tanımlanır: modelin alüminyumunda 299 MPa.
+  - condition: Ters yönde yükleme
+    why: Çekilip bırakılan çubuk ardından basılırsa daha küçük gerilmede akabilir (Bauschinger etkisi).
+  - condition: Yüksek sıcaklık ve hızlı yükleme
+    why: Sıcak metal sabit yükte de uzamayı sürdürür (sürünme). Çok hızlı çekilen metalin eğrisi yükselir.
+  - condition: Gevrek malzeme
+    why: Cam ya da dökme demir, belirgin biçimde akmadan ve boyun vermeden kırılır.
+
+# HAKEM: tel çekme, geri yaylanma ve çarpışma kutusu kartları için bir malzeme ya da imalat kaynağı gösterilmeli.
+applications:
+  - id: tel
+    title: Soğuk çekilmiş tel
+    verdict: genuine
+    description: >-
+      Tel, kendinden dar bir delikten soğukken çekilerek inceltilir. Her geçişte akar ve akma dayanımı yükselir;
+      kopana dek uzayabileceği pay azalır. Tavlama ikisini de geri alır.
+  - id: sac
+    title: Bükülen sacın geri yaylanması
+    verdict: genuine
+    preset: celik
+    description: >-
+      Sac kalıptan çıkınca elastik payı kadar geri açılır. Aynı gerilmede alüminyumun payı çeliğinkinin
+      yaklaşık üç katıdır, çünkü E'si küçüktür; kalıp bu yüzden sacı biraz fazla büker.
+  - id: atas
+    title: İleri geri bükülen ataş
+    verdict: partial
+    description: >-
+      Her büküşte tel kalıcı olarak şekil değiştirir. Kopmasını ise tekrarlanan bükme, yani yorulma getirir;
+      bu eğri tek yönde, tek bir çekmeyi anlatır.
+  - id: kutu
+    title: Otomobilin çarpışma kutusu
+    verdict: partial
+    preset: tepe
+    description: >-
+      Metal, kalıcı şekil değiştirerek enerji yutar. Eğrinin altındaki alan, birim hacmin kopana dek yuttuğu
+      enerjidir: buna tokluk denir. Çarpışmada yük basmadır ve çok hızlıdır; sayılar değişir.
+
+# İlki kapalı kapının özetinde görünür: tahmin kapısının çeldiricisi değildir.
+misconceptions:
+  - stronger-is-stiffer
+  - softens-after-peak
+  - yielded-metal-is-weaker
+
+worked:
+  title: "Çözümlü örnek: bakır alaşımı çubuk"
+  intro: "200 mm boyundaki çubuk 250 MPa gerilmeyle çekildi ve 2,0 mm uzadı. E = 110 GPa. Yük kalkınca boyu ne olur?"
+  steps:
+    - title: Birim uzama
+      latex: "\\varepsilon = \\frac{2{,}0\\ \\text{mm}}{200\\ \\text{mm}} = 0{,}0100"
+      text: "Yüzdeyle: %1,00."
+    - title: Elastik pay
+      latex: "\\frac{\\sigma}{E} = \\frac{250\\ \\text{MPa}}{110\\,000\\ \\text{MPa}} \\approx 0{,}0023"
+      text: "%0,23 geri döner; bu, çubukta yaklaşık 0,45 mm eder."
+    - title: Kalıcı uzama
+      text: "%1,00 − %0,23 = %0,77. Çubuk yaklaşık 1,5 mm uzun kalır: boyu 201,5 mm."
+  faded:
+    title: Sıra sende
+    prompt: "Yüksek dayanımlı bir çelik çubuk %1,0 uzatıldığında gerilme 631 MPa'dır; E = 200 GPa. Yük kalkınca geri dönen ve kalan birim uzamayı bul."
+    given: { view: near, pull: 1, release: 100, material: strong }
+    fields:
+      - id: donen
+        label: Geri dönen uzama
+        unit: "%"
+        quantity: recovered
+        hint: "σ/E'yi hesapla; ikisini de MPa yaz, sonucu 100 ile çarp."
+      - id: kalan
+        label: Kalıcı uzama
+        unit: "%"
+        quantity: permanent
+        hint: "Toplam uzamadan geri döneni çıkar."
+
+# HAKEM: "pekleşme" ve "boyun verme" adları derste kullanılan Türkçe kitapla karşılaştırılmalı.
+sources:
+  - title: "Hibbeler, R. C. Mechanics of Materials."
+    lang: en
+  - title: "Beer, F. P., Johnston, E. R. Mechanics of Materials."
+    lang: en
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Yatay eksen **birim uzamadır** (ε): uzamanın ilk boya oranı. Düşey eksen **gerilmedir** (σ): kuvvetin ilk kesit alanına bölümü. Çubuk şu an <Canli id="strain" /> uzamış durumda.
+
+İlk rampada metal **elastiktir**: yük kalkınca eski boyuna döner. Rampanın eğimi rijitliktir, adı **elastisite modülü** (E). Rampanın bittiği yükseklik **akma dayanımıdır** (σ_akma). İkisi ayrı özelliktir: simülasyondaki iki çeliğin akma dayanımı farklı, E'si aynıdır.
+
+Akmadan sonra yükü bırakırsan nokta geldiği eğriden dönmez, ilk rampaya paralel bir yoldan iner. Geri dönen yalnızca **elastik paydır**: σ/E. Kalanı **kalıcı uzamadır**, şu an <Canli id="permanent" />.
+
+Eğrinin tepesi **çekme dayanımını** (σ_ç) gösterir. Tepeden sonra çubuğun bir yeri hızla incelir: **boyun verir**. Kuvvet, metal zayıfladığı için değil, boynun kesiti küçüldüğü için düşer. Boyundaki **gerçek gerilme**, yani kuvvetin o anki kesite bölümü, artmayı sürdürür. Çubuk oradan kopar.
+
+Eğriler temsilîdir; gerçek alaşımların sayıları farklıdır.

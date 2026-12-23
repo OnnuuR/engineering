@@ -1,0 +1,7 @@
+title: Akmış metal zayıflamıştır
+claim: >-
+  Çubuk bir kez kalıcı olarak uzadıysa işi bitmiştir; bundan sonra daha az yük taşır.
+whyWrong: >-
+  Akmak çatlamak değildir. Atom düzlemleri birbirinin üstünde kayar ve yeniden tutunur; çubuk hâlâ bütündür.
+correct: >-
+  Akmanın harcadığı, dayanım değil uzama payıdır: çubuk, hiç çekilmemiş eşine göre daha az uzayarak kopar.
