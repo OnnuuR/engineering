@@ -118,13 +118,13 @@ derivation:
   - title: Duvarın hareketi
     latex: "m''\\dot{v} = (2u - y) - y, \\qquad y = \\rho c\\,v"
     latexNarrow: "\\begin{gathered} m''\\dot{v} = (2u - y) - y \\\\ y = \\rho c\\,v \\end{gathered}"
-    text: "u duvara gelen, y arkasına geçen ses basıncı, v duvarın hızıdır. m″ metrekare başına kütle, ρc havanın yoğunluğu ile ses hızının çarpımıdır. Öndeki basınç, gelen ile yansıyan dalganın toplamı olan 2u − y'dir."
+    text: "u duvara gelen, y arkasına geçen ses basıncı, v duvarın hızıdır. m″ metrekare başına kütle, ρc havanın yoğunluğu ile ses hızının çarpımıdır. Öndeki basınç gelen ile yansıyan dalganın toplamıdır: u + (u − y) = 2u − y."
   - title: Zaman sabiti
     latex: "\\tau\\dot{y} + y = u, \\qquad \\tau = \\frac{m''}{2\\rho c}"
     text: "v yerine y/(ρc) yazılır. Suya daldırılan termometrenin denklemi de budur; ağır duvarın zaman sabiti uzundur."
   - title: Dik üçgen
     latex: "A^2 = (MA)^2 + (\\omega\\tau MA)^2"
-    text: "u = A sin ωt ise kalıcı rejimde y = MA sin(ωt + φ) olur. τẏ'nin genliği ωτMA'dır ve y'den çeyrek tur öndedir. Aralarında çeyrek tur olan iki sinüs toplanınca genlikleri Pisagor'la birleşir."
+    text: "u = A sin ωt ise kalıcı rejimde y = MA sin(ωt + φ) olur. τẏ'nin genliği ωτMA'dır; kendisi y'den çeyrek tur öndedir. Aralarında çeyrek tur olan iki sinüs toplanınca genlikleri Pisagor'la birleşir."
   - title: Genlik oranı ve faz
     latex: "M = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}}, \\qquad \\tan\\varphi = -\\frac{\\omega}{\\omega_k}"
     latexNarrow: "\\begin{aligned} M &= \\frac{1}{\\sqrt{1 + (\\omega/\\omega_k)^2}} \\\\ \\tan\\varphi &= -\\frac{\\omega}{\\omega_k} \\end{aligned}"
@@ -198,7 +198,7 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Zaman sabiti 0,25 s olan bir duvara açısal frekansı 40 rad/s olan bir ses geliyor. Köşe frekansını, genlik oranını ve
+      Zaman sabiti 0,25 s olan bir duvara açısal frekansı 40 rad/s olan bir dalga geliyor. Köşe frekansını, genlik oranını ve
       eğrinin 0 dB'nin kaç dB altında olduğunu bul.
     # 0,6 → 4 rad/s; 1,6 → 40 rad/s
     given: { logOmega: 1.6, logCorner: 0.6, walls: bir }

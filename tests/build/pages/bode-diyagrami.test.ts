@@ -304,9 +304,9 @@ describe('Bode Diyagramı', () => {
       '\\begin{aligned} M &\\approx \\frac{\\omega_k}{\\omega} \\\\ M_\\text{dB} &\\approx -20\\log_{10}\\frac{\\omega}{\\omega_k} \\end{aligned}',
     ]);
     expect(derivation.map((step) => squash(step.text))).toEqual([
-      "u duvara gelen, y arkasına geçen ses basıncı, v duvarın hızıdır. m″ metrekare başına kütle, ρc havanın yoğunluğu ile ses hızının çarpımıdır. Öndeki basınç, gelen ile yansıyan dalganın toplamı olan 2u − y'dir.",
+      "u duvara gelen, y arkasına geçen ses basıncı, v duvarın hızıdır. m″ metrekare başına kütle, ρc havanın yoğunluğu ile ses hızının çarpımıdır. Öndeki basınç gelen ile yansıyan dalganın toplamıdır: u + (u − y) = 2u − y.",
       'v yerine y/(ρc) yazılır. Suya daldırılan termometrenin denklemi de budur; ağır duvarın zaman sabiti uzundur.',
-      "u = A sin ωt ise kalıcı rejimde y = MA sin(ωt + φ) olur. τẏ'nin genliği ωτMA'dır ve y'den çeyrek tur öndedir. Aralarında çeyrek tur olan iki sinüs toplanınca genlikleri Pisagor'la birleşir.",
+      "u = A sin ωt ise kalıcı rejimde y = MA sin(ωt + φ) olur. τẏ'nin genliği ωτMA'dır; kendisi y'den çeyrek tur öndedir. Aralarında çeyrek tur olan iki sinüs toplanınca genlikleri Pisagor'la birleşir.",
       "ωₖ = 1/τ'dur. Toplam, yani giriş, y'nin önündedir; çıkış geride kaldığı için φ eksidir.",
       'Köşenin çok üstünde frekans on katına çıkınca genlik onda birine, eğri 20 dB aşağı iner.',
     ]);
@@ -364,7 +364,7 @@ describe('Bode Diyagramı', () => {
 
     const { faded } = worked;
     expect(faded.given).toEqual({ logOmega: 1.6, logCorner: 0.6, walls: 'bir' });
-    expect(squash(faded.prompt)).toContain('Zaman sabiti 0,25 s olan bir duvara açısal frekansı 40 rad/s olan bir ses geliyor.');
+    expect(squash(faded.prompt)).toContain('Zaman sabiti 0,25 s olan bir duvara açısal frekansı 40 rad/s olan bir dalga geliyor.');
     const key = solve(faded.given);
     expect([key.tau, key.omega]).toEqual([0.25, 40]);
     expect(faded.fields.map(({ id, unit, quantity }) => [id, unit, quantity])).toEqual([['kose', 'rad/s', 'corner'], ['oran', undefined, 'ratio'], ['inis', 'dB', 'drop']]);
