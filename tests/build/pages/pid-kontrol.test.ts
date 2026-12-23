@@ -270,7 +270,7 @@ describe('PID Kontrol', () => {
     expect(squash(concept.data.assumptions[0]!)).toContain(`ısıl kütlesi (${TAU_OVEN} dk) ile algılayıcı (${TAU_SENSOR} dk)`);
   });
 
-  it('°C ve dk sayıya dar bölünemez boşlukla bağlıdır (ortak birim listesinde değiller)', () => {
+  it('°C ve dk sayıya dar bölünemez boşlukla bağlıdır (dk ortak birim listesinde değil)', () => {
     const loose = [...stringsIn(concept.data), ...stringsIn(concept.cards), ...concept.misconceptions.flatMap((entry) => stringsIn(entry.data))]
       .map(({ text }) => text)
       .filter((text) => /\d (?:°C|dk)/u.test(text));

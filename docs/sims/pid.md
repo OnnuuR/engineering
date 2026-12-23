@@ -30,4 +30,4 @@ Var olan simülasyonların hiçbirinde zaman ekseni, geri besleme ve kazanç yok
 - Eyleyicinin doyması, integral sarması, ölçüm gürültüsü ve ölü zaman modelde yoktur; sayfanın Derinleş bölümünde anlatılır.
 - Eksenler sabittir (20-170 °C ve −200-400 °C). Büyük Kp'nin ilk andaki katkısı (en çok 1000 °C) ve kararsız cevap kırpılır; sığmayan çubuk ucunda kesik taşır.
 - Ki çok küçükken kalıcı hata sıfırdır, ama eğri 40 dakikada hedefe varmaz; tablo iki bilgiyi ayrı satırda verir.
-- °C ve dk ortak birim listesinde (`src/lib/format.ts`) yoktur; sayfa bunları dar bölünemez boşlukla kendisi bağlar, derleme testi denetler.
+- dk ortak birim listesinde (`src/lib/units.ts`) yoktur; sayfa onu dar bölünemez boşlukla kendisi bağlar, derleme testi denetler.

@@ -370,7 +370,7 @@ Bunlar bilinir ve sayfa içinde çözülmeye çalışılmaz. Değiştirmek şabl
 ## 12. Derlemeyi ve testleri kıran bilinen tuzaklar
 
 - **12.1 KaTeX'te Türkçe harf.** Matematik kipinde ASCII dışı harf derlemeyi durdurur; Türkçe sözcüğü `\text{}` içine yaz (`src/lib/math/katex-options.ts`, `strict`).
-- **12.2 Sayı ile birim arasındaki boşluk.** Etikette ve gövdede dar bölünemez boşluk (U+202F) gerekir. Şemadan geçen metni `tieUnits` bağlar, MDX gövdesini ve tanımdaki `hint` alanını sen bağlarsın. Listede olmayan birimi (ör. °C) hiçbir şey bağlamaz ve hiçbir test yakalamaz. Yeni birimi üç yere ekle: `src/lib/format.ts` içindeki `UNIT`, `tests/unit/format.test.ts` içinde bir örnek, `tests/build/content.test.ts` içindeki `PLAIN_UNIT` (gövdeyi ve bağlanmamış alanları tarayan liste budur). Fikstürün `units` alanını hiçbir test okumaz; onu doldurmak yetmez.
+- **12.2 Sayı ile birim arasındaki boşluk.** Etikette ve gövdede dar bölünemez boşluk (U+202F) gerekir. Şemadan geçen metni `tieUnits` bağlar, MDX gövdesini ve tanımdaki `hint` alanını sen bağlarsın. Listede olmayan birimi (ör. Hz) hiçbir şey bağlamaz ve hiçbir test yakalamaz. Yeni birim iki satırdır: `src/lib/units.ts` içindeki `UNITS` listesinde ve `tests/unit/format.test.ts` içindeki örneklerde, ikisinde de sıradaki yerine; derleme testleri desenlerini listeden kurar. Fikstürün `units` alanını hiçbir test okumaz; onu doldurmak yetmez.
 - **12.3 Çift oran.** "Saniyede 2 L/s" yazımı derleme testinde düşer.
 - **12.4 Tire.** İçerikte ve arayüz metinlerinde uzun tire (U+2014) ve kısa tire (U+2013) yasaktır; aralığı klavyedeki tire tuşunun verdiği karakterle (U+002D, "-") yaz. Eksi işareti (U+2212, "−") yasak değildir. Değeri olmayan okumanın tek başına "—" işareti serbesttir.
 - **12.5 Hazır ayar açıklamasındaki sayı.** Simülasyon o ayarda, atlanan kontrolün her değerinde aynı sayıyı göstermelidir.
@@ -439,13 +439,13 @@ Yeni simülasyon getiren sayfa ayrıca:
 - `tests/e2e/<kısa ad>-lab.spec.ts`
 - `docs/sims/<ad>.md`: kapsam, model varsayımları, renk anlamları, bilinen sınırlar
 
-Dokunulacak var olan dosya: yok. Kayıt defteri, görünümler, fikstür listeleri ve bütçe bu dosyaları dizinden bulur. README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
+Dokunulacak var olan dosya: yok. Kayıt defteri, görünümler, fikstür listeleri ve bütçe bu dosyaları dizinden bulur. Görünümün `<style>` bloğu kendi JavaScript parçasında iner ve öbür sayfalara girmez; ayrı `.css` dosyası içe aktarma, o her kavram sayfasına yazılır (`shared/sim-view.css` dışında; `tests/build/styles.test.ts` sınar). README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
 
 Kavram konusunun listesinde (`src/content/topics/…`, `concepts`) yoksa liste değişmez; sayfa yerini ön bilgisinde bildirir: `listing.after` ardına gireceği kavramın kimliği, `listing.title_en` İngilizce adıdır. Listede olan kavramda alan yazılmaz.
 
 `status: draft` sayfa yalnızca içerik dosyalarıyla durabilir: fikstür ve ölçüm `review` ile birlikte eklenir (taslağın fikstürü testi düşürür), derleme testi taslakta isteğe bağlıdır.
 
-Seyrek istisnalar: yeni bir ders açılıyorsa dersin dosyasına (`status: active`), yeni bir birim gerekiyorsa üç dosyaya (12.2) birer satır girer. Var olan simülasyona yeni `sim.view` seçeneği eklemek de o simülasyonun dosyalarını değiştirir (aşağıda). Eski sayfaların kartlarını yeni sayfaya bağlamak ya da paylaşılan yanılgı kartını güncellemek (aşağıda, 6. adım) sayfanın eklenmesi için şart değildir; ayrı bir commit yap. Paylaşılan bir dosyaya dokunduysan 10.6 geçerlidir.
+Seyrek istisnalar: yeni bir ders açılıyorsa dersin dosyasına (`status: active`), yeni bir birim gerekiyorsa iki dosyaya (12.2) birer satır girer. Var olan simülasyona yeni `sim.view` seçeneği eklemek de o simülasyonun dosyalarını değiştirir (aşağıda). Eski sayfaların kartlarını yeni sayfaya bağlamak ya da paylaşılan yanılgı kartını güncellemek (aşağıda, 6. adım) sayfanın eklenmesi için şart değildir; ayrı bir commit yap. Paylaşılan bir dosyaya dokunduysan 10.6 geçerlidir.
 
 ## Var olan simülasyonu kullanan sayfa
 
@@ -494,7 +494,7 @@ Ayrıntı README'de, "Yeni simülasyon eklemek" başlığındadır. `<ad>` simü
 
 1. **Gerek var mı:** önce 7.1. Yalnızca çizim değişiyorsa bu listeyi değil, üstteki "Var olan simülasyonu kullanan sayfa" listesini izle.
 2. **Fizik:** `src/lib/physics/<ad>.ts` ve `tests/unit/<ad>.test.ts`. Sabitler `src/lib/physics/constants.ts` içinden gelir.
-3. **Tanım:** `src/lib/sim/<ad>.sim.ts`: parametreler, aralıklar, büyüklükler, gerekiyorsa `validity` ve `valueText`. Yeni birim varsa 12.2'deki üç dosya.
+3. **Tanım:** `src/lib/sim/<ad>.sim.ts`: parametreler, aralıklar, büyüklükler, gerekiyorsa `validity` ve `valueText`. Yeni birim varsa 12.2'deki iki dosya.
 4. **Görünüm:** `src/components/sims/<ad>/`: `<Ad>View.svelte`, `geometry.ts`, `labels.ts`, `renderer.ts`, `text.ts`. Ortak parçalar `src/components/sims/shared/` içindedir. Sahne sürekli hareketliyse döngünün durumlarını da saf bir modülde tut (örnek `airfoil/loop.ts`; 7.6). Birim testi `tests/unit/<ad>-view.test.ts`.
 5. **Kayıt:** satır yazılmaz; tanım ve görünüm dosya adından bulunur. Klasöre kutu oranını veren `stage.ts` dosyasını ekle (`stage` dışa aktarımı). Eşlikleri `tests/unit/registry.test.ts`, `views.test.ts` ve `stage.test.ts` sınar.
 6. **İçerik:** MDX `src/content/concepts/tr/…`, kartlar `src/content/cards/tr/…`, yanılgılar `src/content/misconceptions/`, kavram konusunun listesinde yoksa ön bilgide `listing`. Sayfanın derleme testleri `tests/build/pages/<slug>.test.ts` dosyasına yazılır; dosya zorunludur ve sayfanın kimliğini anar. İsteğe bağlı ve ayrı commit: konuyu önceden anan eski sayfaların kartını `applications[].see` ile yeni sayfaya bağla, paylaşılan yanılgı kartını yeni terimlerle güncelle (3.7, 3.8).
