@@ -148,7 +148,8 @@ describe('jiroskop tanımı', () => {
     expect(gyroscopeSim.normalize({ omega: 200, d: 0.123, spin: 'yan' })).toEqual({ omega: 60, d: 0.12, spin: 'out' });
     expect(gyroscopeSim.normalize({ omega: Number.NaN }, { omega: 41.4, d: 0.05, spin: 'in' })).toEqual({ omega: 41, d: 0.05, spin: 'in' });
     expect(parseGyroscopeParams({ omega: 90, d: 0.5 })).toEqual({ omega: 90, d: 0.5, spin: 'out' });
-    for (const bad of [{ omega: 0 }, { omega: '30' }, { d: -0.1 }, { d: 0 }, { spin: 'yan' }]) expect(() => gyroscopeSim.solve(bad)).toThrow(/geçersiz/);
+    const wrong: SimParams[] = [{ omega: 0 }, { omega: '30' }, { d: -0.1 }, { d: 0 }, { spin: 'yan' }];
+    for (const bad of wrong) expect(() => gyroscopeSim.solve(bad)).toThrow(/geçersiz/);
     expect(() => gyroscopeSim.range('spin', {})).toThrow();
   });
 });

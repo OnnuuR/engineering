@@ -144,7 +144,7 @@ describe('jiroskop sahnesi', () => {
           expect(bottom, `${where} tekerin altı boş`).toBeLessThan(l.side.floor);
           // Üstten: kalın soluk çubuk
           const bar = shapes.find((shape) => shape.kind === 'stroke' && shape.color.startsWith('rgb(163 176 203') && shape.lineWidth >= 5 && inDial(l)(shape))!;
-          const [a, b] = bar.points as [P, P];
+          const [a, b] = [bar.points[0]!, bar.points[1]!];
           const middle = polar(l, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
           expect(middle.radius, where).toBeCloseTo(d * l.length, 6);
           expect(turnBetween(turn, middle.angle), where).toBeCloseTo(0, 6);
