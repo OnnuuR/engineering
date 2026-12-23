@@ -3,7 +3,7 @@ import { LEGEND } from '@/components/sims/mobility/renderer';
 import { readoutRows, sceneText, summaryText } from '@/components/sims/mobility/text';
 import { poseAt, restPhase, type Chain } from '@/lib/physics/mobility';
 import { mobilitySim } from '@/lib/sim/mobility.sim';
-import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
+import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame, type Rgba } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { GRUBLER } from './support/pages/serbestlik-derecesi-grubler';
 import { expect, test, type Page } from './support/test';
@@ -121,7 +121,7 @@ test('kalem gezer ve durdurulur; iki görev gösteri sonundan fareyle, açılı�
   await says(chain(5, true));
 });
 
-test('kilitli kapıda iz, motor ve sayım yok; kapıdan sonra gösteri sonu durağan karedir: leke, iki motor ve lejantın renkleri', async ({ page }) => {
+test('kilitli kapıda iz, motor ve sayım yok; kapıdan sonra gösteri sonu durağan karedir: leke, iki motor ve lejantın renkleri; ara çubuk çizilir ve izi değiştirir', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
@@ -129,11 +129,12 @@ test('kilitli kapıda iz, motor ve sayım yok; kapıdan sonra gösteri sonu dura
   await canvas(page).scrollIntoViewIfNeeded();
   const { width, height } = await canvas(page).evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight }));
   const l = computeLayout(width, height);
+  const isPink = ([r, g, b]: Rgba) => r - g > 25 && b - g > 15;
   /** Mekanizmanın kutusunda pembeye çalan piksellerin payı: kalem tek başına binde birkaçtır */
   const pinkShare = async () => {
     const { x, y, w, h } = l.linkage;
     const pixels = await readPixels(page, x, y, w, h);
-    return pixels.filter(([r, g, b]) => r - g > 25 && b - g > 15).length / pixels.length;
+    return pixels.filter(isPink).length / pixels.length;
   };
   await expect.poll(() => readPixels(page, 0, 0, width, 1).then((row) => row.length)).toBeGreaterThan(0);
   expect(await drawn(page)).toEqual([]);
@@ -173,14 +174,13 @@ test('kilitli kapıda iz, motor ve sayım yok; kapıdan sonra gösteri sonu dura
     return `rgb(${r}, ${g}, ${b})`;
   };
   const project = projectOf(l);
+  /** Çubuğun boyunun onda üçündeki piksel */
+  const barPixel = (from: Point, to: Point) => pixel(project([from[0] + (to[0] - from[0]) * 0.3, from[1] + (to[1] - from[1]) * 0.3]));
   const pose = poseAt(end, restPhase(end));
   const names = { input: 'Giriş çubuğu', coupler: 'Biyel', output: 'Çıkış çubuğu', added: 'Eklenen çubuk', ground: 'Gövde' } as const;
   const bars = [...movingBars(pose), { role: 'ground' as const, from: pose.ring[0]!, to: pose.ring.at(-1)! }];
   expect(bars.map(({ role }) => role)).toEqual(['input', 'coupler', 'added', 'output', 'ground']);
-  for (const { role, from, to } of bars) {
-    const at = project([from[0] + (to[0] - from[0]) * 0.3, from[1] + (to[1] - from[1]) * 0.3]);
-    expect(await pixel(at), role).toBe(colorOf(names[role]));
-  }
+  for (const { role, from, to } of bars) expect(await barPixel(from, to), role).toBe(colorOf(names[role]));
   expect(await pixel(project(pose.pen))).toBe(colorOf('Kalem ve izi'));
   const rest = await pixel([l.board.x + l.board.pitch * 10.5, l.board.beads]);
   expect([rest, colorOf('Boncuk: bir hareket'), colorOf('Motor'), key.find(({ text }) => text.includes('Mafsal'))!.edge]).toEqual(new Array(4).fill(await css('--text')));
@@ -189,4 +189,28 @@ test('kilitli kapıda iz, motor ve sayım yok; kapıdan sonra gösteri sonu dura
   const still = await digest();
   await page.waitForTimeout(400);
   expect(await digest()).toBe(still);
+
+  // Ara çubuk çizilir ve izi değiştirir: dört çubuğun çizgisi noktaya iner, eşit ve paralel kollarda çember kalır.
+  // İzin iki yerine bakılır (giriş 330°'deyken kalem, çemberin en altı); ikisi de bütün çubuklardan 1 cm'den uzaktır.
+  const traceAt = async (at: Point) => {
+    const [x, y] = project(at);
+    return (await readPixels(page, x - 1, y - 1, 3, 3)).some(isPink);
+  };
+  const show = async (c: Chain) => {
+    await slider(page, GRUBLER).fill(String(c.ring));
+    await brace(page).setChecked(c.brace);
+    await parallel(page).setChecked(c.parallel);
+    await canvas(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(written(c)));
+  };
+  const braceColor = (c: Chain) => barPixel(...poseAt(c, restPhase(c)).brace!);
+  const { pen: onLine } = poseAt(chain(4), (330 * Math.PI) / 180);
+  await show(chain(4));
+  expect(await traceAt(onLine)).toBe(true);
+  await show(chain(4, true));
+  expect(await braceColor(chain(4, true))).toBe(colorOf('Eklenen çubuk'));
+  expect(await traceAt(onLine)).toBe(false);
+  await show(chain(4, true, true));
+  expect(await braceColor(chain(4, true, true))).toBe(colorOf('Eklenen çubuk'));
+  expect(await traceAt([3.5, -3])).toBe(true);
 });
