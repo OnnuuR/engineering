@@ -24,7 +24,7 @@ const corners = grid.filter(({ f, v2, p1 }) => [0, 5, 50, 95, 100].includes(f) &
 
 const THEME = { text: '#ffffff', muted: '#aaaaaa', staticPale: '#ccccff', dynamic: '#ff8800', elevation: '#00ff00' } as Theme;
 const [PATH, TOP, ISO] = ['#ffffff', '#aaaaaa', '#ff8800'];
-const TILE_FILL = 'rgb(0 255 0 / 0.55)';
+const [TILE_FILL, TILE_EMPTY] = ['rgb(0 255 0 / 0.55)', 'rgb(0 255 0 / 0.5)'];
 /** Çokgenin alanı (ayakkabı bağı) */
 const area = (points: ReadonlyArray<readonly [number, number]>) =>
   Math.abs(points.reduce((sum, [x, y], i) => sum + x * points[(i + 1) % points.length]![1] - points[(i + 1) % points.length]![0] * y, 0)) / 2;
@@ -40,6 +40,8 @@ function draw(p: BoundaryWorkParams, width = 330, locked = false) {
     shapes,
     texts: recording.texts.map((entry) => ({ ...entry, text: entry.text.replace(/\s/g, ' ') })),
     tiles: shapes.filter(({ kind, color }) => kind === 'fill' && color === TILE_FILL),
+    /** Boş karolar yalnızca çerçevedir; çubuktaki boş bölüm diyagramın dışında kalır. */
+    empty: shapes.filter((entry) => entry.kind === 'stroke' && entry.color === TILE_EMPTY && inPlot(entry)),
     path: shapes.find(({ kind, color, lineWidth, points }) => kind === 'stroke' && color === PATH && lineWidth === 3 && points.length === 4),
     // Eksenler de üç köşeli gri çizgidir; onlar 1,5 px kalınlıktadır.
     top: shapes.find(({ kind, color, lineWidth, points }) => kind === 'stroke' && color === TOP && lineWidth === 2 && points.length === 3),
@@ -97,21 +99,32 @@ describe('sınır işi görünümü: yerleşim', () => {
 });
 
 describe('sınır işi görünümü: çizim ve metin', () => {
-  it('çizilen karoların alanı işle orantılı, ölçek her durumda aynı; çubuğun dolu boyu da', () => {
+  it('çizilen karoların alanı işle, boş karolarınki net işle orantılı, ölçek her durumda aynı; çubuğun dolu ve boş boyu da', () => {
+    const sum = (list: ReturnType<typeof draw>['tiles']) => list.reduce((total, { points }) => total + area(points), 0);
     const ratios: number[] = [];
     for (const p of [OPEN, SHOWN, { f: 50, v2: 0.15, p1: 600 }, { f: 100, v2: 0.3, p1: 600 }, { f: 35, v2: 0.27, p1: 550 }, { f: 0, v2: 0.15, p1: 200 }]) {
-      const { l, tiles: drawn, shapes } = draw(p);
-      const { w, wTop, wIso } = solve(p) as { w: number; wTop: number; wIso: number };
-      ratios.push(drawn.reduce((sum, { points }) => sum + area(points), 0) / w);
+      const { l, tiles: drawn, empty, shapes } = draw(p);
+      const { w, wTop, wIso, wNet } = solve(p) as { w: number; wTop: number; wIso: number; wNet: number };
+      ratios.push(sum(drawn) / w);
+      expect(sum(empty) / ratios.at(-1)!, JSON.stringify(p)).toBeCloseTo(wNet, 6);
       const bar = shapes.filter(({ kind, top, color }) => kind === 'fillRect' && top === l.bar.y && color.startsWith('rgb(0 255 0'));
       expect(bar).toHaveLength(1);
       expect([bar[0]!.left, (bar[0]!.right - bar[0]!.left) / l.bar.w]).toEqual([l.bar.x, expect.closeTo(w / 120, 9)]);
+      // Boş bölüm, dolu bölümün bittiği yerden en üst yolun çentiğine uzanır.
+      const rest = shapes.filter(({ kind, color, points, top }) => kind === 'stroke' && color === TILE_EMPTY && points.length === 4 && top >= l.bar.y);
+      expect(rest.map(({ left, right }) => [left, right])).toEqual(p.f < 100 ? [[w, wTop].map((work) => expect.closeTo(l.bar.x + (l.bar.w * work) / 120, 6))] : []);
       // Çentikler: en üst yol çubuğun üstüne, sabit sıcaklık altına taşar.
       const notch = (color: string) => shapes.filter((entry) => entry.kind === 'stroke' && entry.color === color && entry.top >= l.bar.y - 8 && entry.left === entry.right);
       expect(notch(TOP)).toEqual([expect.objectContaining({ left: expect.closeTo(l.bar.x + (l.bar.w * wTop) / 120, 6), top: l.bar.y - 7, bottom: l.bar.y + l.bar.h })]);
       expect(notch(ISO)).toEqual([expect.objectContaining({ left: expect.closeTo(l.bar.x + (l.bar.w * wIso) / 120, 6), top: l.bar.y, bottom: l.bar.y + l.bar.h + 7 })]);
     }
     for (const ratio of ratios) expect(ratio).toBeCloseTo(ratios[0]!, 6);
+    // Boş karolar iki yolun arasındadır: açılışta yok, gösteri sonunda dört tane, 0,10-0,30 m³ ile 100-300 kPa arasında.
+    const { l, empty } = draw(SHOWN);
+    expect([draw(OPEN).empty.length, empty.length]).toEqual([0, 4]);
+    const { x, y, w, h } = l.plot;
+    const edge = (side: 'left' | 'right' | 'top' | 'bottom', pick: (...values: number[]) => number) => pick(...empty.map((tile) => tile[side]));
+    expect([edge('left', Math.min), edge('right', Math.max), edge('top', Math.min), edge('bottom', Math.max)]).toEqual([x + w / 3, x + w, y + h / 2, y + (h * 5) / 6].map((value) => expect.closeTo(value, 6)));
   });
 
   it('pay yolu değiştirir, çivileri değil: %100 önce sağa sonra aşağı, %0 önce aşağı sonra sağa', () => {
@@ -166,10 +179,13 @@ describe('sınır işi görünümü: çizim ve metin', () => {
     expect(summaryText(solve(OPEN), true)).not.toMatch(/işi|kJ|payı|yol/);
   });
 
-  it('özet her kontrolle değişir; tablo ve tuvalin yazıları aynı değerleri yazar', () => {
+  it('özet her kontrolle değişir; tablo, tuvalin adı ve yazıları aynı değerleri yazar', () => {
     const said = (p: BoundaryWorkParams) => summaryText(solve(p), false).replace(/\s/g, ' ');
     for (const change of [{ f: 5 }, { v2: 0.29 }, { p1: 350 }]) expect(said({ ...SHOWN, ...change })).not.toBe(said(SHOWN));
     expect(said(SHOWN)).toBe('Başlangıç 300 kPa, bitiş 0,30 m³ ve 100 kPa, yüksek basınçta genişleme payı %0: bu yolun işi 20,0 kJ. En üst yolun işi 60,0 kJ, sabit sıcaklıkta 33,0 kJ.');
+    expect(stageLabel(solve(SHOWN), false).replace(/\s/g, ' ')).toBe(
+      'P-V diyagramında iki çivi: başlangıç 300 kPa, 0,10 m³; bitiş 100 kPa, 0,30 m³. Aradaki yolun altı 20,0 kJ iş gösteren karolarla dolu. Altta aynı karolar bir çubukta dizili. Değerler tabloda.',
+    );
     const values = readoutRows(solve(SHOWN), false).map(({ value }) => value.replace(/\s/g, ' '));
     expect(values).toEqual(['20,0 kJ', '60,0 kJ', '33,0 kJ', '40,0 kJ', '300 kPa, 0,10 m³', '100 kPa, 0,30 m³']);
     expect(draw(SHOWN).texts.map(({ text }) => text)).toEqual([
