@@ -17,7 +17,7 @@ flashcards:
     back: "Söner. Zaman sabiti 1/2 = 0,5 s, açısal frekans 5 rad/s."
   - id: f3
     front: Sağ yarıdaki sıfır basamak cevabına ne yapar, neyi değiştirmez?
-    back: "Eğriyi önce ters yöne yollar. Kararlılığı ve son değeri değiştirmez."
+    back: "Eğriyi önce ters yöne yollar. Kararlılığı değiştirmez; kazanç son değeri 1'de tutuyorsa onu da değiştirmez."
   - id: f4
     front: Kutup düz yukarı taşınırsa cevapta ne değişir, ne aynı kalır?
     back: "Salınım sıklaşır; zarfın daralma hızı aynı kalır."

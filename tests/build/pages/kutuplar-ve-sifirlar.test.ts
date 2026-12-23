@@ -56,6 +56,10 @@ describe('Kutuplar ve Sıfırlar', () => {
     const turned: Check = () => signed(wave(shown, dip.time)) === '−0,63' && wave(shown, 1.3) > 1 && settled && near(wave(shown, 20), 1, 1e-6);
     const timed: Check = (p, q) => turned(p, q) && comma(dip.time, 2) === '0,26';
     const sameEnd: Check = () => near(wave(defaults, 20), wave(shown, 20), 1e-6) && near(envelopeAt(defaults, 2) / envelopeAt(defaults, 1), envelopeAt(shown, 2) / envelopeAt(shown, 1));
+    // Son değeri ×'ler değil kazanç tutar: K(s − z)/((s − σ)² + ωd²) s = 0'da −Kz/ωₙ² eder. K açılıştaki 5'te kalsaydı, ×'ler
+    // yerindeyken ○ sağa geçince son değer 1'den −1'e giderdi.
+    const endAt = (gain: number, p: PoleZero) => (-gain * (1 / p.inverse)) / (p.sigma ** 2 + p.omega ** 2);
+    const held: Check = (p, q) => sameEnd(p, q) && moved(p, q) && near(endAt(5, defaults), 1) && near(endAt(5, shown), -1);
     const reshaped: Check = () => Math.abs(wave(defaults, 0.42) - wave(shown, 0.42)) > 2;
     // σ yalnızca zarfın üssündedir: solda daralır, sağda açılır, eksende sabittir; ne ωd'ye ne sıfıra bağlıdır.
     const factor = (p: PoleZero) => envelopeAt(p, 3) / envelopeAt(p, 2);
@@ -91,7 +95,7 @@ describe('Kutuplar ve Sıfırlar', () => {
       ["Eğri 0,26 s'de −0,63'e iner, sonra döner ve 4,7 s'de 1'e oturur.", timed],
       ['Bu ilk harekete ters başlangıç denir.', always],
       ["Sönüp sönmeyeceğini ×'ler söyler; ○ eğrinin biçimini değiştirir.", (p, q) => fate(p, q) && reshaped(p, q)],
-      ["Son değer ve sönme hızı gerçekten değişmez: ×'ler yerindedir.", (p, q) => sameEnd(p, q) && moved(p, q)],
+      ["Son değeri kazanç, sönme hızını ×'ler korur.", held],
       ["Ama biçim değişir: eğri önce aşağı, −0,63'e iner, sonra 4,7 s'de 1'e oturur.", (p, q) => turned(p, q) && reshaped(p, q)],
       ["Doğrusal bir sistemin girişten çıkışa davranışını s'ye bağlı bir kesir özetler: transfer fonksiyonu.", always],
       ['Paydayı sıfır yapan s değerlerine kutup (×), payı sıfır yapanlara sıfır (○) denir.', roots],
@@ -142,7 +146,7 @@ describe('Kutuplar ve Sıfırlar', () => {
     expect(core.filter((sentence) => !checks.has(sentence))).toEqual([]);
     expect([...checks.keys()].filter((sentence) => !core.includes(sentence))).toEqual([]);
     // Duruma bağlı olmayan iddialar bir kez, öbürleri her durumda sınanır.
-    const once = new Set([opening, moved, turned, timed, sameEnd, reshaped, upFirst, magnitudes, always]);
+    const once = new Set([opening, moved, turned, timed, sameEnd, held, reshaped, upFirst, magnitudes, always]);
     const wrong: string[] = [];
     for (const [sentence, check] of checks) if (once.has(check) && !check(shown, solve(shown))) wrong.push(sentence);
     const varying = [...checks].filter(([, check]) => !once.has(check));
@@ -282,7 +286,7 @@ describe('Kutuplar ve Sıfırlar', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['Kutup ve sıfır, transfer fonksiyonunun neresinden okunur?', 'Kutup paydayı, sıfır payı sıfır yapan s değeridir.'],
       ['Kutuplar −2 ± j5 rad/s. Salınım söner mi? Zarfın zaman sabiti ve salınımın açısal frekansı kaçtır?', `Söner. Zaman sabiti 1/2 = ${comma(solve(at(-2, 5)).tau, 1)} s, açısal frekans ${comma((2 * Math.PI) / solve(at(-2, 5)).period, 0)} rad/s.`],
-      ['Sağ yarıdaki sıfır basamak cevabına ne yapar, neyi değiştirmez?', 'Eğriyi önce ters yöne yollar. Kararlılığı ve son değeri değiştirmez.'],
+      ['Sağ yarıdaki sıfır basamak cevabına ne yapar, neyi değiştirmez?', "Eğriyi önce ters yöne yollar. Kararlılığı değiştirmez; kazanç son değeri 1'de tutuyorsa onu da değiştirmez."],
       ['Kutup düz yukarı taşınırsa cevapta ne değişir, ne aynı kalır?', 'Salınım sıklaşır; zarfın daralma hızı aynı kalır.'],
     ]);
     expect(solve(at(-2, 5)).tau).toBe(0.5);
