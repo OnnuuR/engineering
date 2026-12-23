@@ -120,6 +120,18 @@ describe('toollife tanımı', () => {
     expect([end.life, end.cutTime, end.changeTime, end.parts]).toEqual([1, 12, 48, 50]);
   });
 
+  it('kaydırıcıların ipucu modelin sabit tuttuklarını yazar ve kapının cevabını sezdirmez', () => {
+    const hints = toollifeSim.params.map(({ hint }) => (hint ?? '').replace(/\s/g, ' '));
+    expect(hints).toEqual([
+      'Karbür uç, çelik parça: C = 500 m/dk, n = 0,25. Parça başına kesme yolu 120 m; ilerleme ve kesme derinliği sabit.',
+      'Bu sürede tezgâh kesmez. Şerit, uzun bir vardiyanın ortalama bir saatidir.',
+    ]);
+    // Yazılan C ve n, modelin çözdüğü ömürlerin sabitleridir.
+    const life = (speed: number) => (toollifeSim.solve({ speed }) as Record<string, number>).life!;
+    expect(life(500)).toBeCloseTo(1, 9);
+    expect(Math.log(2) / Math.log(life(200) / life(400))).toBeCloseTo(0.25, 9);
+  });
+
   it('kesme süresi ile uç değiştirme süresi hep 60 dakikadır; hiçbir hız tepeden çok parça vermez', () => {
     const wrong = CHANGES.flatMap((change) =>
       SPEEDS.filter((speed) => {

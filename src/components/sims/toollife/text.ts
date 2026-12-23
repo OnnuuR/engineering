@@ -42,7 +42,7 @@ export function summaryText(p: ToollifeParams, q: SimQuantities, locked: boolean
   );
 }
 
-export interface ReadoutRow {
+interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;

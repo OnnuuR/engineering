@@ -34,7 +34,7 @@ export const bestLife = (change: number, { exponent }: Tool = CARBIDE): number =
 export const bestSpeed = (change: number, tool: Tool = CARBIDE): number => tool.constant / bestLife(change, tool) ** tool.exponent;
 
 /** Saatin bir bölümü [dk]; `worn`: kesme bölümü bittiğinde aşınmanın sınıra oranı (değişimde 0) */
-export interface Block {
+interface Block {
   kind: 'cut' | 'change';
   from: number;
   to: number;

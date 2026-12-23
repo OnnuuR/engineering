@@ -7,7 +7,7 @@ import { COMPACT_STAGE_BELOW } from '../stage';
  * Altta solda çıkan parçalar onar onar yığılır, sağda hız-parça eğrisi durur; ikisinin dikey ölçeği ortaktır, yani
  * yığının boyu ile eğrideki noktanın yüksekliği aynı sayıdır. Ölçekler sabittir, durumla değişmez.
  */
-export interface Rect {
+interface Rect {
   x: number;
   y: number;
   w: number;
