@@ -275,7 +275,12 @@ describe('Gerilme-Şekil Değiştirme Eğrisi', () => {
       if (hand('aluminium', mid).permanent < 0.2) low = mid;
       else high = mid;
     }
-    expect(squash(breaks[0]!.why)).toContain(`%0,2 kalıcı uzama bırakan gerilme diye tanımlanır: modelin alüminyumunda ${hand('aluminium', low).stress.toFixed(0)} MPa`);
+    // İki sayı ayrı şeydir: %0,2 sınırı eğrinin üstünde, rampanın bittiği yerden yukarıdadır.
+    const [offset, first] = [hand('aluminium', low).stress, HAND.aluminium[1]];
+    expect(offset).toBeGreaterThan(first + 1);
+    expect(squash(breaks[0]!.why)).toContain(
+      `akma dayanımı yerine %0,2 kalıcı uzama bırakan gerilme alınır (%0,2 sınırı). Modelin alüminyumunda bu ${offset.toFixed(0)} MPa'dır; ${first} MPa ise rampanın bittiği yüksekliktir.`,
+    );
     expect(squash(derivation[2]!.text)).toContain(`n = 0,15 için birim uzama yaklaşık %${Math.round(hand('aluminium', 0).peak)}'dır`);
     expect(squash(formulas[2]!.note!)).toContain(`alüminyumda ve sıradan çelikte ${comma(HAND.steel[2], 2)}; yüksek dayanımlı çelikte ${comma(HAND.strong[2], 2)}.`);
     expect([HAND.aluminium[2], hand('steel', 0).peak]).toEqual([HAND.steel[2], hand('aluminium', 0).peak]);
