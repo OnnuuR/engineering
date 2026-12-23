@@ -1,0 +1,195 @@
+---
+canonical_id: me.dynamics.rigid-body-kinematics.instantaneous-center
+short_id: Ad7mCw2k
+# HAKEM: "ani dönme merkezi" ile "anlık dönme merkezi" adlarından hangisinin yerleşik olduğu bir Türkçe dinamik kitabıyla doğrulanmalı.
+title: "Ani Dönme Merkezi"
+seo_title: "Ani Dönme Merkezi Nedir, Nasıl Bulunur?"
+description: >-
+  Dönerek ilerleyen bir cismin bütün hızlarını tek bir nokta anlatır. Telli teker fotoğrafıyla etkileşimli
+  simülasyon, kayan merdiven örneği ve quiz.
+hook: >-
+  Bir bisiklet tekeri hem ilerler hem döner; her noktası ayrı bir yol çizer. Bütün bu karmaşanın o an çevresinde
+  döndüğü bir nokta var mıdır, varsa nerededir?
+topic: makine/dinamik/rijit-cisim-kinematigi
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    1 m çaplı, telli bir teker düz yolda 5 m/s ile kaymadan yuvarlanıyor. Yerde sabit duran bir fotoğraf makinesi onu
+    yandan çekiyor; poz süresi 1/50 s. Hangi teller en bulanık çıkar?
+  options:
+    - id: alt
+      label: Alt yarıdakiler
+      feedback: >-
+        Tersi olur: yere değen telin ucu pozda yalnızca 5 mm, tepedeki telin ucu 200 mm yol alır.
+    - id: esit
+      label: Hepsi aynı ölçüde
+      misconception: wheel-points-share-speed
+      feedback: >-
+        Göbeğe göre bütün uçlar aynı süratle döner, ama makine yerde durur. Yere göre tepedeki uç 10,0 m/s ile gider,
+        yere değen uç o an durur.
+    - id: ust
+      label: Üst yarıdakiler
+      correct: true
+      feedback: >-
+        Pozda tepedeki telin ucu 200 mm, yere değen telin ucu 5 mm yol alır. Teker o an, yere değdiği noktanın
+        çevresinde dönüyormuş gibidir.
+
+sim:
+  component: instantcenter
+  defaults: { omega: 0, v: 5, phi: 90 }
+  primary: [omega, v, phi]
+  # Kilitli, kayan teker yuvarlanmaya geçer: C yerin çok altından yükselir, net bölge değme noktasında doğar.
+  demo: { param: omega, to: 10, durationMs: 4500 }
+  presets:
+    # Hepsi P'yi önde bırakır: P'nin eski yeri, hazır ayarla bir görevi tamamlamasın.
+    - id: yuvarlanma
+      label: Yuvarlanma
+      description: "C değme noktasında: üst 10,0 m/s, göbek 5,0 m/s, alt 0,0 m/s."
+      values: { omega: 10, v: 5, phi: 90 }
+    - id: patinaj
+      label: Patinaj
+      description: "C tekerin içinde, göbeğin 0,30 m altında; değme noktası 2,0 m/s ile geriye kayıyor."
+      values: { omega: 10, v: 3, phi: 90 }
+    - id: kilitli
+      label: Kilitli
+      description: "Teker dönmüyor: C yok, bütün noktalar 5,0 m/s ile gidiyor."
+      values: { omega: 0, v: 5, phi: 90 }
+  challenges:
+    - id: yaklastir
+      goal: "C'yi göbeğe yaklaştır: aralarında en çok 0,25 m kalsın."
+      short: "C ile göbek arası ≤ 0,25 m"
+      hint: "C, göbeğin v/ω altındadır. Bu oranı hangi iki kaydırıcı küçültür?"
+      conditions:
+        - { quantity: depth, op: lte, value: 0.25 }
+      success: >-
+        C tekerin içinde, değme noktası geriye kayıyor: patinaj. C göbeğe ancak ilerleme durursa varır.
+      unlocks: tren
+    - id: yavas
+      goal: "Kaymadan yuvarlanan tekerde P'yi göbekten yavaş giden bir yere getir."
+      short: "yuvarlanma, P göbekten yavaş"
+      hint: "Sürat C'ye uzaklıkla büyür: çemberin neresi C'ye göbekten daha yakındır?"
+      conditions:
+        - { quantity: rolling, op: is, value: true }
+        - { quantity: slower, op: is, value: true }
+      success: >-
+        Çemberin her yeri göbeğe aynı uzaklıktadır, ama süratleri farklıdır: sürati göbeğe değil C'ye uzaklık belirler.
+      unlocks: fotograf
+
+formulas:
+  - id: merkez
+    label: Ani dönme merkezine göre hız
+    latex: "v_P = \\omega\\,|CP|, \\qquad \\vec{v}_P \\perp \\overrightarrow{CP}"
+    note: "|CP|, P'nin C'ye uzaklığı; ω, cismin açısal hızıdır. Göbeğin (G) sürati v ise aynı bağıntı C'nin yerini verir: |CG| = v/ω. Cisim dönmüyorsa C yoktur."
+
+assumptions:
+  - "Teker rijittir, yarıçapı 0,50 m'dir; lastiğin ezilmesi hesaba katılmaz"
+  - Hareket düzlemseldir; yol düz ve yataydır
+  - "Göbeğin sürati ve tekerin açısal hızı 1/50 s'lik poz boyunca sabittir"
+  - "Yalnızca kinematik: tekeri kaydıran ya da döndüren kuvvetler sorulmaz"
+
+derivation:
+  - title: Rijit cismin hızı
+    latex: "\\vec{v}_P = \\vec{v}_G + \\vec{\\omega}\\times\\overrightarrow{GP}"
+    text: "Her nokta göbeğin hızını (büyüklüğü v) taşır; dönme buna göbekten uzaklıkla büyüyen bir hız ekler. ω vektörü hareket düzlemine diktir."
+  - title: Hızı sıfır olan noktayı ara
+    latex: "\\vec{0} = \\vec{v}_G + \\vec{\\omega}\\times\\overrightarrow{GC} \\;\\Rightarrow\\; |GC| = \\frac{v}{\\omega}"
+    text: "Dönmenin verdiği hız göbeğin hızını yalnızca bir yerde sıfırlar: v'ye dik doğrultuda, göbekten v/ω uzakta. ω sıfırsa böyle bir nokta yoktur."
+  - title: İki denklemi çıkar
+    latex: "\\vec{v}_P = \\vec{\\omega}\\times\\left(\\overrightarrow{GP}-\\overrightarrow{GC}\\right) = \\vec{\\omega}\\times\\overrightarrow{CP}"
+    latexNarrow: "\\begin{aligned} \\vec{v}_P &= \\vec{\\omega}\\times\\left(\\overrightarrow{GP}-\\overrightarrow{GC}\\right) \\\\ &= \\vec{\\omega}\\times\\overrightarrow{CP} \\end{aligned}"
+    text: "Göbek denklemden düşer. Vektörel çarpım CP'ye diktir ve büyüklüğü ω·|CP|'dir: cisim o an C'nin çevresinde dönüyormuş gibidir."
+  - title: C'deki noktanın ivmesi
+    latex: "\\vec{a}_C = \\vec{a}_G + \\vec{\\alpha}\\times\\overrightarrow{GC} - \\omega^2\\,\\overrightarrow{GC}"
+    text: "Kaymadan ve sabit süratle yuvarlanan tekerde göbeğin ivmesi de açısal ivme α da sıfırdır. Kalan terim göbeğe bakar; yarıçap r ise büyüklüğü ω²r = v²/r'dir: v = 5 m/s, r = 0,50 m için 50 m/s²."
+
+breaks:
+  - condition: Cisim o an dönmüyor
+    why: "Hıza dik doğrular paraleldir, C yoktur ve ω·|CP| kullanılamaz. Bütün noktaların hızı aynıdır."
+  - condition: İki hız dikmesi çakışıyor
+    why: "İki nokta C ile aynı doğru üstündedir; tekerin üst noktası ile göbeği böyledir. Hızların büyüklüğü de gerekir: ok uçlarını birleştiren doğru C'den geçer."
+  - condition: İvme soruluyor
+    why: "C'deki noktanın kendi ivmesi vardır. Başka bir noktanın ivmesi bu yüzden yalnızca ω²·|CP| değildir."
+  - condition: Hareket düzlemsel değil
+    why: "Vida gibi hem dönen hem ekseni boyunca ilerleyen cisimde o an duran bir nokta olmayabilir."
+
+applications:
+  - id: fotograf
+    title: Geçen bisikletin fotoğrafı
+    verdict: genuine
+    preset: yuvarlanma
+    description: >-
+      Yol kıyısından çekilen fotoğrafta yere yakın teller seçilir, tepedekiler bulanık bir yelpaze olur. Makine
+      bisikletle yan yana, aynı hızla gitseydi göbek durur görünür ve bütün teller aynı ölçüde bulanırdı: C, hızları
+      kime göre ölçtüğüne bağlıdır.
+  # HAKEM: "buden" adı, 30 mm'lik pay ve 0,46 m'lik yarıçap bir demiryolu kaynağıyla doğrulanmalı.
+  - id: tren
+    title: Tren tekerinin geriye giden parçası
+    verdict: genuine
+    description: >-
+      Kaymadan yuvarlanan tren tekerinde C, tekerin raya değdiği noktadır. Tekerin yan çıkıntısı (buden) rayın üst
+      yüzünden 30 mm aşağı sarkar. 20 m/s ile giden trenin 0,46 m yarıçaplı tekerinde budenin en alt noktası, C'nin
+      altında kaldığı için geriye 1,3 m/s ile gider.
+  - id: abs
+    title: Kilitlenen teker ve ABS
+    verdict: partial
+    preset: kilitli
+    description: >-
+      Sert frende kilitlenen teker yalnızca ötelenir; C yoktur. ABS freni kısa sürelerle gevşetip tekeri döndürür: C
+      yeniden belirir, ama teker biraz kaydığı için yolun altındadır. Dönen tekerin yolu neden daha iyi tuttuğu
+      sürtünmenin konusudur; bu model onu açıklamaz.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - turning-center-is-the-hub
+  - zero-velocity-zero-acceleration
+  - wheel-points-share-speed
+
+worked:
+  title: "Çözümlü örnek: kayan merdiven"
+  intro: "5 m'lik bir merdiven duvara dayalı. Zeminle 60° yaptığı anda alt ucu A duvardan 0,50 m/s ile uzaklaşıyor. Üst ucu B hangi süratle iner?"
+  steps:
+    - title: C'yi bul
+      text: "A yatay gider: hızına dik doğru, A'dan çıkan düşey doğrudur. B duvar boyunca iner: hızına dik doğru, B'den çıkan yatay doğrudur. İkisi merdivenin dışında, boşlukta kesişir."
+    - title: Uzaklıklar
+      text: "|CA| = 5 m × sin 60° = 4,33 m ve |CB| = 5 m × cos 60° = 2,50 m"
+    - title: Merdivenin açısal hızı
+      latex: "\\omega = \\frac{v_A}{|CA|}"
+      text: "0,50 m/s ÷ 4,33 m = 0,1155 rad/s"
+    - title: Üst ucun sürati
+      latex: "v_B = \\omega\\,|CB|"
+      text: "0,1155 rad/s × 2,50 m = 0,289 m/s, aşağı doğru"
+  faded:
+    title: Sıra sende
+    prompt: >-
+      0,50 m yarıçaplı bir teker patinaj yapıyor: göbeği 4 m/s ile sağa gidiyor, teker saat yönünde 10 rad/s ile
+      dönüyor. C'nin göbeğe uzaklığını ve tekerin en üst noktasının süratini bul.
+    given: { omega: 10, v: 4, phi: 90 }
+    fields:
+      - id: uzaklik
+        label: C'nin göbeğe uzaklığı
+        unit: "m"
+        quantity: depth
+        hint: "Göbek de C'nin çevresinde dönüyormuş gibi gider: sürati ω·|CG|."
+      - id: ust
+        label: En üst noktanın sürati
+        unit: "m/s"
+        quantity: top
+        hint: "C göbeğin altındadır: en üst noktanın C'ye uzaklığı |CG| ile yarıçapın toplamıdır."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; bu yüzden listeye yazılmadı. Aday: bir dinamik kitabının rijit
+# cismin düzlemsel kinematiği bölümü (ani dönme merkezi, değme noktasının ivmesi).
+sources:
+  - title: "Dersin genel dinamik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Düzlemde ilerleyen rijit bir cisim dönüyorsa, o an hızı sıfır olan tek bir nokta vardır: **ani dönme merkezi** (C). Öbür noktalar o an C'nin çevresinde dönüyormuş gibi gider: hızları C'ye çizilen doğruya diktir, süratleri C'ye uzaklıkla orantılıdır (çemberdeki P'nin sürati şu an <Canli id="pSpeed" />).
+
+**C'yi bulmak için** cismin iki noktasından, hızlarına dik birer doğru çiz; kesiştikleri yer C'dir. Doğrular ayrı ve paralelse cisim o an dönmüyordur, yalnızca **ötelenir**: bütün noktaların hızı aynıdır ve C yoktur.
+
+**C anlıktır.** Cisim ilerledikçe yeri değişir; cismin dışında, boşlukta da olabilir. Cismin o an C'ye denk gelen noktası durur, ama ivmesi genellikle sıfır değildir: bir an sonra yine hareket eder. Bu yüzden C hızları bulmak içindir, ivmeleri değil.

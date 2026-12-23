@@ -1,0 +1,8 @@
+title: Hızı sıfır olan noktanın ivmesi de sıfırdır
+claim: >-
+  Ani dönme merkezindeki nokta o an duruyor; duran noktanın ivmesi olmaz.
+whyWrong: >-
+  İvme hızın büyüklüğü değil, değişme hızıdır. Yukarı atılan top en üstte bir an durur, ama ivmesi yine g'dir.
+correct: >-
+  Ani dönme merkezindeki noktanın ivmesi genellikle sıfır değildir. Cisim duran bir milin ya da menteşenin çevresinde
+  dönüyorsa sıfırdır, çünkü o nokta hep durur.

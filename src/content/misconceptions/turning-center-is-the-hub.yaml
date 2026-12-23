@@ -1,0 +1,8 @@
+title: Dönme merkezi hep göbektir
+claim: >-
+  Teker milin çevresinde döner; öyleyse hareketin merkezi hep göbektir.
+whyWrong: >-
+  Göbeğe göre bakınca öyledir, ama göbek de yere göre gider. Yere göre duran nokta, göbeğin ilerleyişi ile dönmenin
+  birbirini sıfırladığı yerdedir.
+correct: >-
+  Yere göre ani dönme merkezi göbekten v/ω uzaktadır. Ancak göbek ilerlemiyorsa göbektedir: yerinde dönen teker gibi.

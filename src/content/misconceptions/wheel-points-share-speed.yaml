@@ -1,0 +1,8 @@
+title: Tekerin her noktası aynı süratle gider
+claim: >-
+  Teker tek parçadır ve tek bir hızla döner; öyleyse bütün noktaları yere göre aynı süratle gider.
+whyWrong: >-
+  Bütün noktalarda aynı olan açısal hızdır. Yere göre sürat, noktanın ani dönme merkezine uzaklığına da bağlıdır.
+correct: >-
+  Bir noktanın yere göre sürati, açısal hız ile ani dönme merkezine uzaklığının çarpımıdır. Bütün noktalar ancak cisim
+  dönmüyorsa aynı süratle gider.

@@ -1,0 +1,11 @@
+canonical_id: me.dynamics.rigid-body-kinematics
+course: makine/dinamik
+title: Rijit Cismin Düzlemsel Kinematiği
+title_en: Planar Kinematics of Rigid Bodies
+summary: "Hem ilerleyen hem dönen bir cismin noktalarındaki hız ve ivme; hareketin nedeni olan kuvvet daha sorulmaz."
+order: 4
+concepts:
+  - canonical_id: me.dynamics.rigid-body-kinematics.instantaneous-center
+    title: Ani Dönme Merkezi
+    title_en: Instantaneous Center of Rotation
+    tier: A

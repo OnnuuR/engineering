@@ -1,0 +1,64 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Dönen cisimde o an hızı sıfır olan tek nokta ani dönme merkezidir (C). Öbür hızlar C'ye çizilen doğruya diktir."
+  - id: s2
+    kind: scaling
+    text: "C'den iki kat uzaktaki nokta iki kat hızlıdır: sürat = ω·|CP|."
+  - id: s3
+    kind: magnitude
+    text: "1 m çaplı teker 5 m/s (18 km/h) ile kaymadan yuvarlanırken 10 rad/s ile döner: sürat = ω × yarıçap."
+  - id: s4
+    kind: limit
+    text: "C o ana aittir: yeri değişir, cismin dışında olabilir, ivme hesabında merkez olmaz."
+flashcards:
+  - id: f1
+    front: Ani dönme merkezi (C) nedir?
+    back: "Düzlemde dönen rijit cismin o an hızı sıfır olan noktası. Başka bir P noktasının sürati ω·|CP|'dir, hızı CP'ye diktir."
+  - id: f2
+    front: İki noktanın hız doğrultusu biliniyor. C nasıl bulunur?
+    back: "Her noktadan hızına dik bir doğru çizilir; kesiştikleri yer C'dir. Doğrular ayrı ve paralelse cisim o an yalnızca ötelenir, C yoktur."
+  - id: f3
+    front: Göbeği v ile giden, ω ile dönen, r yarıçaplı tekerde C nerededir?
+    back: "Göbekten v/ω uzakta, yere doğru. Kaymadan yuvarlanmada (v = ω·r) değme noktasındadır; patinajda tekerin içinde, frende kaymada yolun altındadır."
+  - id: f4
+    front: Sabit v süratiyle kaymadan yuvarlanan, r yarıçaplı tekerin değme noktası o an durur. İvmesi nedir?
+    back: "Sıfır değildir: v²/r büyüklüğündedir ve göbeğe bakar. Bu yüzden C ivme hesabında duran bir merkez gibi kullanılmaz."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir buzdolabı, yerde kaymadan duran alt köşesinin çevresinde devriliyor. Kapının kolu bu köşeden 1,2 m, karşı
+      üst köşe 1,8 m uzakta. Kol 0,6 m/s ile giderken karşı üst köşe kaç m/s ile gider?
+    options:
+      - { id: a, label: "0,6 m/s" }
+      - { id: b, label: "0,9 m/s" }
+      - { id: c, label: "0,4 m/s" }
+    correct: b
+    misconception: wheel-points-share-speed
+    explanation: "Duran köşe C'dir. ω = 0,6/1,2 = 0,5 rad/s; karşı üst köşe 0,5 × 1,8 = 0,9 m/s ile gider."
+  - id: q2
+    type: choice
+    prompt: >-
+      Düz uçan bir frizbinin merkezi 6 m/s ile gidiyor, frizbi 20 rad/s ile dönüyor; yarıçapı 0,13 m. Üstten bakınca,
+      yere göre ani dönme merkezi nerededir?
+    options:
+      - { id: a, label: "Frizbinin merkezinde" }
+      - { id: b, label: "Frizbinin kenarında" }
+      - { id: c, label: "Frizbinin dışında" }
+    correct: c
+    misconception: turning-center-is-the-hub
+    explanation: "|CG| = v/ω = 6/20 = 0,30 m; yarıçap yalnızca 0,13 m. C merkezde olsaydı frizbi ilerlemezdi."
+  - id: q3
+    type: choice
+    prompt: >-
+      Kayan bir çubuğun ani dönme merkezi (C) bulundu, hızlar ondan doğru çıktı. P'nin ivmesi de C'ye doğru
+      ω²·|CP| diye yazılabilir mi?
+    options:
+      - { id: a, label: "Hayır: C'deki noktanın da ivmesi vardır" }
+      - { id: b, label: "Evet: C o an çubuğun duran merkezidir" }
+      - { id: c, label: "Hayır: çubuğun C'ye göre ω'sı başkadır" }
+    correct: a
+    misconception: zero-velocity-zero-acceleration
+    explanation: "C'deki nokta o an durur, ama bir an sonra hareket eder; onun ivmesi P'ninkine eklenir. ω bütün cisimde aynıdır."
+selfExplainPrompt: Bir noktanın süratini neden göbeğe değil C'ye uzaklığı belirler? Kendi kelimelerinle yaz.
