@@ -18,6 +18,7 @@ const sceneOf = (p: FlexureParams, locked = false) => sceneState(p, solve(p), lo
 const OPEN: FlexureParams = { h: 0, b: 10, moment: 1000 };
 const SHOWN: FlexureParams = { h: 10, b: 10, moment: 1000 };
 const TEE: FlexureParams = { h: 100, b: 10, moment: 1000 };
+const THICK: FlexureParams = { h: 40, b: 50, moment: 1000 };
 const grid: FlexureParams[] = [];
 for (const moment of [0, 50, 300, 700, 1000]) for (let b = 10; b <= 100; b += 10) for (let h = 0; h <= 100; h += h < 40 ? 1 : 3) grid.push({ h, b, moment });
 
@@ -81,11 +82,14 @@ describe('eğilme görünümü: yerleşim', () => {
 });
 
 describe('eğilme görünümü: çizim', () => {
-  // Beklenen derinlikler ve gerilmeler elle: b 10, h 10 → ȳ = 10,714 mm; b 10, h 100 → ȳ = 30 mm.
+  // Beklenen derinlikler ve gerilmeler elle: b 10, h 10 → ȳ = 10,714 mm; b 10, h 100 → ȳ = 30 mm; b 50, h 40 → levha ile
+  // gövde 2000'er mm², ȳ = (10 + 40)/2 = 25 mm, I = 1.233.333 mm⁴. `web` gövdenin köşeleridir, levhanın sol üst köşesinden
+  // mm: kenarları (100 ∓ b)/2, altı 20 + h.
   const CASES = [
-    [OPEN, { axis: 10, depth: 20, top: 150, bottom: 150 }],
-    [SHOWN, { axis: 75 / 7, depth: 30, top: 120.482, bottom: 216.867 }],
-    [TEE, { axis: 30, depth: 120, top: 9.0909, bottom: 27.2727 }],
+    [OPEN, { axis: 10, depth: 20, top: 150, bottom: 150, web: [] }],
+    [SHOWN, { axis: 75 / 7, depth: 30, top: 120.482, bottom: 216.867, web: [[55, 20], [55, 30], [45, 30], [45, 20]] }],
+    [TEE, { axis: 30, depth: 120, top: 9.0909, bottom: 27.2727, web: [[55, 20], [55, 120], [45, 120], [45, 20]] }],
+    [THICK, { axis: 25, depth: 60, top: 20.2703, bottom: 28.3784, web: [[75, 20], [75, 60], [25, 60], [25, 20]] }],
   ] as const;
 
   it('kelebek: basma sola ve yukarıda, çekme sağa ve aşağıda; bel ağırlık merkezinde, eğik kenar tek doğru', () => {
@@ -107,6 +111,39 @@ describe('eğilme görünümü: çizim', () => {
       expect(axis).toHaveLength(1);
       expect(axis[0]!.points[0]![1]).toBeCloseTo(waist[1], 9);
       expect([axis[0]!.left < left, axis[0]!.right > tipBottom[0] - 1]).toEqual([true, true]);
+    }
+  });
+
+  it('kesit ölçülerinin biçiminde; üst yüzü mavi, alt yüzü turuncu boyanır; c çizgisi tarafsız eksenden alt yüze iner', () => {
+    const [BLUE, ORANGE] = ['0 0 255', '255 136 0'];
+    for (const [p, expected] of CASES) {
+      const { shapes, strokes, outline, left, top, s } = draw(p);
+      const { axis, depth } = expected;
+      const where = JSON.stringify(p);
+      const mm = (y: number) => (y - top) / s;
+      const near = (value: number) => expect.closeTo(value, 6) as number;
+
+      // Dolgu, renk geçişi ve kenar çizgisi aynı köşelerden geçer.
+      const corners: ReadonlyArray<readonly [number, number]> = [[0, 0], [100, 0], [100, 20], ...expected.web, [0, 20]];
+      const shade = shapes.find(({ color }) => color.startsWith('gradient('))!;
+      const [border] = strokes(THEME.muted, outline.length + 1);
+      for (const points of [outline, shade.points, border!.points.slice(0, -1)])
+        expect(points.map(([x, y]) => [(x - left) / s, mm(y)]), where).toEqual(corners.map(([x, y]) => [near(x), near(y)]));
+
+      // Kaydeden tuval geçişi "gradient(x0,y0,x1,y1;durak:renk;…)" diye yazar. Tarafsız eksende iki renk de saydamdır.
+      const [span, ...stops] = shade.color.slice('gradient('.length, -1).split(';');
+      const [, from, , to] = span!.split(',').map(Number);
+      expect([mm(from!), mm(to!)], where).toEqual([near(0), near(depth)]);
+      const painted = stops.map((stop) => /^(.+):rgb\((.+) \/ (.+)\)$/.exec(stop)!.slice(1));
+      expect(painted.map(([offset, color]) => [Number(offset), color]), where).toEqual([[0, BLUE], [near(axis / depth), BLUE], [near(axis / depth), ORANGE], [1, ORANGE]]);
+      const [upper, ...rest] = painted.map(([, , alpha]) => Number(alpha));
+      expect(rest.slice(0, 2), where).toEqual([0, 0]);
+      expect(upper! / rest[2]!, where).toBeCloseTo(expected.top / expected.bottom, 1);
+
+      // c'nin ölçü çizgisi ȳ'den H'ye iner; iki ucunda kısa birer çizgi vardır.
+      expect(strokes(THEME.elevation).map((shape) => [mm(shape.top), mm(shape.bottom), shape.left === shape.right]), where).toEqual([
+        [near(axis), near(depth), true], [near(axis), near(axis), false], [near(depth), near(depth), false],
+      ]);
     }
   });
 
