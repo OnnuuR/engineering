@@ -101,7 +101,7 @@ describe('Otto ve Diesel çevrimleri', () => {
       ['Hangisinin verimi yüksektir?', sabit],
       ['Dizel motorun ünü yüksek sıkıştırma oranından gelir; burada oranlar eşit.', () => shown.ro === shown.rd],
       ['Aynı ısıdan Otto 482 kJ/kg, Diesel 424 kJ/kg iş çıkarır: %60,2 ve %53,1.', gate],
-      ['Diesel ısıyı hacim büyürken alır; son gelen ısı daha az genişler.', lateHeat],
+      ['Diesel ısıyı hacim büyürken alır; son gelen ısıya daha az genişleme kalır.', lateHeat],
       ['Otto 482 kJ/kg, Diesel 424 kJ/kg iş çıkarır: %60,2 ve %53,1.', gate],
       // "Ne oluyor?"
       ['İki çevrim de havayı sıkıştırır, ısıtır, genişletir ve ısıyı atar; P-v diyagramında çevrimin içinde kalan alan net iştir.', (p) => near(solved(p).wO!, otto(p.ro, p.q).work, 1e-3) && near(solved(p).wD!, diesel(p.rd, p.q).work, 1e-3)],
@@ -113,7 +113,7 @@ describe('Otto ve Diesel çevrimleri', () => {
       ["Sıkışan hava ısınır: Diesel'de şu an {t2D}.", (p) => hot(p) && solved(p).t2D! > 27],
       ['Alınan ısı aynıyken r büyüdükçe iki çevrimin de verimi artar.', climbs],
       ["İdeal Otto'da verimi yalnızca r belirler: daha çok ısı duvarı yükseltir, işi artırır, verimi değiştirmez.", heatWorks],
-      ["İdeal Diesel'de r aynıyken ısı arttıkça çatı uzar; sonunda gelen ısı daha az genişler, verim düşer.", (p) => roof(p) && lateHeat(p)],
+      ["İdeal Diesel'de r aynıyken ısı arttıkça çatı uzar; sonunda gelen ısıya daha az genişleme kalır, verim düşer.", (p) => roof(p) && lateHeat(p)],
       ['Benzinli motorda r istendiği kadar artırılamaz: yakıt havayla birlikte sıkışır, karışım fazla ısınırsa alevi beklemeden tutuşur.', () => values('ro').at(-1) === 12],
       ['Buna vuruntu denir.', sabit],
       ["Dizel motor yalnızca havayı sıkıştırır, yakıtı en sonda püskürtür; ideal modelde r = 18 iken 680 °C'ye ısınan hava yakıtı tutuşturur.", self],
@@ -274,8 +274,11 @@ describe('Otto ve Diesel çevrimleri', () => {
       for (const text of [...paragraphs, ...concept.cards.sticky.map((entry) => entry.text)]) expect(squash(text)).not.toContain(item.right);
     }
     expect(quiz.map((item) => item.misconception?.id).sort()).toEqual(concept.data.misconceptions.map((entry) => entry.id).sort());
-    // Yanılgı kartının sayısı da modelden.
-    expect(squash(concept.misconceptions.find(({ id }) => id === 'diesel-needs-spark')!.data.whyWrong)).toContain(`oranı 18 iken ideal modelde hava ${(diesel(18, 800).t2 - 273.15).toFixed(0)} °C'ye ısınır`);
+    // Yanılgı kartlarının sayısı ve yönü de modelden: ısı iki katına çıkınca Diesel'de atılan ısı iki katını aşar.
+    const whyWrong = (id: string) => squash(concept.misconceptions.find((entry) => entry.id === id)!.data.whyWrong);
+    expect(whyWrong('diesel-needs-spark')).toContain(`oranı 18 iken ideal modelde hava ${(diesel(18, 800).t2 - 273.15).toFixed(0)} °C'ye ısınır`);
+    expect(whyWrong('more-fuel-more-efficiency')).toContain("İdeal Diesel'de atılan ısı daha hızlı büyür: çatı uzar, son gelen ısıya daha az genişleme kalır.");
+    for (const r of values('rd')) expect(diesel(r, 1200).lost / diesel(r, 600).lost).toBeGreaterThan(2);
   });
 
   it('çözümlü örneğin her adımı ve "Sıra sende"nin cevapları elle hesaptan', () => {

@@ -3,7 +3,7 @@ claim: >-
   Gaza basınca motor daha çok iş veriyor; demek ki daha çok yakıtla daha verimli çalışıyor.
 whyWrong: >-
   Verim işin büyüklüğü değil, alınan ısının işe dönen payıdır. İdeal Otto'da ısı artınca iş de atılan ısı da aynı oranda
-  büyür. İdeal Diesel'de atılan ısı daha hızlı büyür: çatı uzar, son gelen ısı daha az genişler.
+  büyür. İdeal Diesel'de atılan ısı daha hızlı büyür: çatı uzar, son gelen ısıya daha az genişleme kalır.
 correct: >-
   Daha çok yakıt daha çok iş verir. Payı büyüten ise havanın daha çok sıkışmasıdır.
 sources:

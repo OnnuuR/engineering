@@ -34,12 +34,12 @@ predict:
       correct: true
       feedback: >-
         Aynı ısıdan Otto 482 kJ/kg, Diesel 424 kJ/kg iş çıkarır: %60,2 ve %53,1. Diesel ısıyı hacim büyürken alır; son
-        gelen ısı daha az genişler.
+        gelen ısıya daha az genişleme kalır.
     - id: esit
       label: "İkisi eşit"
       feedback: >-
-        Diesel ısıyı hacim büyürken alır; son gelen ısı daha az genişler. Otto 482 kJ/kg, Diesel 424 kJ/kg iş çıkarır:
-        %60,2 ve %53,1.
+        Diesel ısıyı hacim büyürken alır; son gelen ısıya daha az genişleme kalır. Otto 482 kJ/kg, Diesel 424 kJ/kg iş
+        çıkarır: %60,2 ve %53,1.
 
 # HAKEM: tipik sıkıştırma oranları (benzinli 8-12, dizel 14-22) bir motor kaynağıyla doğrulanmalı.
 sim:
@@ -225,6 +225,6 @@ version: 1
 
 **Sıkıştırma oranı** (r), silindirdeki en büyük hacmin en küçük hacme bölümüdür. Diyagramın altındaki cetvel en büyük hacmi r eşit dilime böler: piston **alt ölü noktadan** **üst ölü noktaya** çıkınca hava ilk dilime sıkışır. Sıkışan hava ısınır: Diesel'de şu an <Canli id="t2D" />.
 
-Alınan ısı aynıyken r büyüdükçe iki çevrimin de verimi artar. İdeal Otto'da verimi yalnızca r belirler: daha çok ısı duvarı yükseltir, işi artırır, verimi değiştirmez. İdeal Diesel'de r aynıyken ısı arttıkça çatı uzar; sonunda gelen ısı daha az genişler, verim düşer.
+Alınan ısı aynıyken r büyüdükçe iki çevrimin de verimi artar. İdeal Otto'da verimi yalnızca r belirler: daha çok ısı duvarı yükseltir, işi artırır, verimi değiştirmez. İdeal Diesel'de r aynıyken ısı arttıkça çatı uzar; sonunda gelen ısıya daha az genişleme kalır, verim düşer.
 
 Benzinli motorda r istendiği kadar artırılamaz: yakıt havayla birlikte sıkışır, karışım fazla ısınırsa alevi beklemeden tutuşur. Buna **vuruntu** denir. Dizel motor yalnızca havayı sıkıştırır, yakıtı en sonda püskürtür; ideal modelde r = 18 iken 680 °C'ye ısınan hava yakıtı tutuşturur. Gerçek motorların verimi daha düşüktür.
