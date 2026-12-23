@@ -157,7 +157,7 @@ describe('Ani Dönme Merkezi', () => {
       ['Doğrular ayrı ve paralelse cisim o an dönmüyordur, yalnızca ötelenir: bütün noktaların hızı aynıdır ve C yoktur.', translation],
       ['C anlıktır.', always],
       ['Cisim ilerledikçe yeri değişir; cismin dışında, boşlukta da olabilir.', (state, q) => moves(state, q) && states.some(({ omega, v }) => omega > 0 && v / omega > R)],
-      ["Cismin o an C'ye denk gelen noktası durur, ama ivmesi genellikle sıfır değildir: bir an sonra yine hareket eder.", accelerates],
+      ['C cismin içindeyse oradaki nokta o an durur, ama ivmesi genellikle sıfır değildir: bir an sonra yine hareket eder.', accelerates],
       ['Bu yüzden C hızları bulmak içindir, ivmeleri değil.', accelerates],
       ["|CP|, P'nin C'ye uzaklığı; ω, cismin açısal hızıdır.", always],
       ["Göbeğin (G) sürati v ise aynı bağıntı C'nin yerini verir: |CG| = v/ω.", hubDepth],
@@ -288,10 +288,13 @@ describe('Ani Dönme Merkezi', () => {
 
   it('bağıntılar harfi harfine: ana formül, türetim ve çözümlü örnek; ivme teriminin eksisi göbeğe bakar', () => {
     const { formulas, derivation, worked } = concept.data;
-    expect(formulas.map(({ id, latex }) => [id, latex])).toEqual([['merkez', String.raw`v_P = \omega\,|CP|, \qquad \vec{v}_P \perp \overrightarrow{CP}`]]);
+    expect(formulas.map(({ id, latex }) => [id, latex])).toEqual([['merkez', String.raw`\begin{gathered} v_P = \omega\,|CP| \\ \vec{v}_P \perp \overrightarrow{CP} \end{gathered}`]]);
     expect(derivation.map(({ latex, latexNarrow }) => [latex, latexNarrow])).toEqual([
       [String.raw`\vec{v}_P = \vec{v}_G + \vec{\omega}\times\overrightarrow{GP}`, undefined],
-      [String.raw`\vec{0} = \vec{v}_G + \vec{\omega}\times\overrightarrow{GC} \;\Rightarrow\; |GC| = \frac{v}{\omega}`, undefined],
+      [
+        String.raw`\vec{0} = \vec{v}_G + \vec{\omega}\times\overrightarrow{GC} \;\Rightarrow\; |GC| = \frac{v}{\omega}`,
+        String.raw`\begin{gathered} \vec{0} = \vec{v}_G + \vec{\omega}\times\overrightarrow{GC} \\ \Rightarrow\; |GC| = \frac{v}{\omega} \end{gathered}`,
+      ],
       [
         String.raw`\vec{v}_P = \vec{\omega}\times\left(\overrightarrow{GP}-\overrightarrow{GC}\right) = \vec{\omega}\times\overrightarrow{CP}`,
         String.raw`\begin{aligned} \vec{v}_P &= \vec{\omega}\times\left(\overrightarrow{GP}-\overrightarrow{GC}\right) \\ &= \vec{\omega}\times\overrightarrow{CP} \end{aligned}`,
@@ -308,7 +311,7 @@ describe('Ani Dönme Merkezi', () => {
 
   it('tekrar kartlarının cevapları: C’nin yeri üç durumda, değme noktasının ivmesi', () => {
     expect(concept.cards.flashcards.map(({ id, back }) => [id, squash(back)])).toEqual([
-      ['f1', "Düzlemde dönen rijit cismin o an hızı sıfır olan noktası. Başka bir P noktasının sürati ω·|CP|'dir, hızı CP'ye diktir."],
+      ['f1', "Düzlemde dönen rijit cisimde o an hızı sıfır olan nokta; cismin dışında da olabilir. Başka bir P noktasının sürati ω·|CP|'dir, hızı CP'ye diktir."],
       ['f2', "Her noktadan hızına dik bir doğru çizilir; kesiştikleri yer C'dir. Doğrular ayrı ve paralelse cisim o an yalnızca ötelenir, C yoktur."],
       ['f3', 'Göbekten v/ω uzakta, yere doğru. Kaymadan yuvarlanmada (v = ω·r) değme noktasındadır; patinajda tekerin içinde, frende kaymada yolun altındadır.'],
       ['f4', 'Sıfır değildir: v²/r büyüklüğündedir ve göbeğe bakar. Bu yüzden C ivme hesabında duran bir merkez gibi kullanılmaz.'],

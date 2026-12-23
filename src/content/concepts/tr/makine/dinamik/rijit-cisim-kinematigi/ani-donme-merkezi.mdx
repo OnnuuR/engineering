@@ -81,7 +81,7 @@ sim:
 formulas:
   - id: merkez
     label: Ani dönme merkezine göre hız
-    latex: "v_P = \\omega\\,|CP|, \\qquad \\vec{v}_P \\perp \\overrightarrow{CP}"
+    latex: "\\begin{gathered} v_P = \\omega\\,|CP| \\\\ \\vec{v}_P \\perp \\overrightarrow{CP} \\end{gathered}"
     note: "|CP|, P'nin C'ye uzaklığı; ω, cismin açısal hızıdır. Göbeğin (G) sürati v ise aynı bağıntı C'nin yerini verir: |CG| = v/ω. Cisim dönmüyorsa C yoktur."
 
 assumptions:
@@ -96,6 +96,7 @@ derivation:
     text: "Her nokta göbeğin hızını (büyüklüğü v) taşır; dönme buna göbekten uzaklıkla büyüyen bir hız ekler. ω vektörü hareket düzlemine diktir."
   - title: Hızı sıfır olan noktayı ara
     latex: "\\vec{0} = \\vec{v}_G + \\vec{\\omega}\\times\\overrightarrow{GC} \\;\\Rightarrow\\; |GC| = \\frac{v}{\\omega}"
+    latexNarrow: "\\begin{gathered} \\vec{0} = \\vec{v}_G + \\vec{\\omega}\\times\\overrightarrow{GC} \\\\ \\Rightarrow\\; |GC| = \\frac{v}{\\omega} \\end{gathered}"
     text: "Dönmenin verdiği hız göbeğin hızını yalnızca bir yerde sıfırlar: v'ye dik doğrultuda, göbekten v/ω uzakta. ω sıfırsa böyle bir nokta yoktur."
   - title: İki denklemi çıkar
     latex: "\\vec{v}_P = \\vec{\\omega}\\times\\left(\\overrightarrow{GP}-\\overrightarrow{GC}\\right) = \\vec{\\omega}\\times\\overrightarrow{CP}"
@@ -192,4 +193,4 @@ Düzlemde ilerleyen rijit bir cisim dönüyorsa, o an hızı sıfır olan tek bi
 
 **C'yi bulmak için** cismin iki noktasından, hızlarına dik birer doğru çiz; kesiştikleri yer C'dir. Doğrular ayrı ve paralelse cisim o an dönmüyordur, yalnızca **ötelenir**: bütün noktaların hızı aynıdır ve C yoktur.
 
-**C anlıktır.** Cisim ilerledikçe yeri değişir; cismin dışında, boşlukta da olabilir. Cismin o an C'ye denk gelen noktası durur, ama ivmesi genellikle sıfır değildir: bir an sonra yine hareket eder. Bu yüzden C hızları bulmak içindir, ivmeleri değil.
+**C anlıktır.** Cisim ilerledikçe yeri değişir; cismin dışında, boşlukta da olabilir. C cismin içindeyse oradaki nokta o an durur, ama ivmesi genellikle sıfır değildir: bir an sonra yine hareket eder. Bu yüzden C hızları bulmak içindir, ivmeleri değil.

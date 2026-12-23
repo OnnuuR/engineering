@@ -14,7 +14,7 @@ sticky:
 flashcards:
   - id: f1
     front: Ani dönme merkezi (C) nedir?
-    back: "Düzlemde dönen rijit cismin o an hızı sıfır olan noktası. Başka bir P noktasının sürati ω·|CP|'dir, hızı CP'ye diktir."
+    back: "Düzlemde dönen rijit cisimde o an hızı sıfır olan nokta; cismin dışında da olabilir. Başka bir P noktasının sürati ω·|CP|'dir, hızı CP'ye diktir."
   - id: f2
     front: İki noktanın hız doğrultusu biliniyor. C nasıl bulunur?
     back: "Her noktadan hızına dik bir doğru çizilir; kesiştikleri yer C'dir. Doğrular ayrı ve paralelse cisim o an yalnızca ötelenir, C yoktur."
