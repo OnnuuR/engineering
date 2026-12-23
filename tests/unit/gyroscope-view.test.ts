@@ -56,8 +56,10 @@ const lengthOf = (points: readonly P[]) => points.slice(1).reduce((sum, [x, y], 
 const polar = (l: Layout, [x, y]: P) => ({ angle: Math.atan2(l.dial.y - y, x - l.dial.x), radius: Math.hypot(x - l.dial.x, y - l.dial.y) });
 const turnBetween = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 /** Kadranda tekerin kendisi: kalın soluk çubuk */
-const wheelBar = (l: Layout, { shapes }: Recording) =>
-  shapes.find((shape) => shape.kind === 'stroke' && shape.color.startsWith('rgb(163 176 203') && shape.lineWidth >= 5 && inDial(l)(shape))!.points as [P, P];
+const wheelBar = (l: Layout, { shapes }: Recording): [P, P] => {
+  const { points } = shapes.find((shape) => shape.kind === 'stroke' && shape.color.startsWith('rgb(163 176 203') && shape.lineWidth >= 5 && inDial(l)(shape))!;
+  return [points[0]!, points[1]!];
+};
 const middleOf = ([a, b]: readonly [P, P]): P => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 const MEASURES = [['dejavu', dejavuMeasure], ['dar', narrowMeasure], ['geniş aralık', wideSpacingMeasure]] as const;
