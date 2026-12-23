@@ -64,7 +64,7 @@ test('iki görev gösteri sonundan tamamlanır: yavaş türbülans fareyle, pomp
   // Yağda hız sonuna dek artsa da akış laminerdir; suda sürgü sola çekilince görev biter.
   await speed(page).fill('4');
   await expect.poll(async () => (await tableOf(page)).slice(0, 2)).toEqual(['2000', 'laminer']);
-  await page.locator('.controls label').filter({ hasText: /^Su$/ }).click();
+  await page.locator('label.segment', { hasText: 'Su' }).click();
   await expect.poll(async () => (await tableOf(page))[1]).toBe('türbülanslı');
   await expect(taskState(page, 0)).not.toHaveText('✓');
   await speed(page).scrollIntoViewIfNeeded();
