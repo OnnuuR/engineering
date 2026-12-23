@@ -120,14 +120,11 @@ export function recordedFrame(page: Page): Promise<Frame> {
 export type Rgba = [number, number, number, number];
 
 /**
- * Tuvalin o an taşıdığı karenin bir dikdörtgeni, CSS pikseli koordinatlarıyla. Alan tarayıcıda okunur:
- * telefon boyutunda bile yüzbinlerce sayıyı sayfadan teste taşımak, sınanan iddiadan uzun sürer. Bu
- * yüzden iki çıktı vardır: pikseller ya da yalnızca parmak izi. Karenin güncel olduğunu çağıran
- * güvenceye alır.
+ * Tuvalin o an taşıdığı karenin bir dikdörtgeni, CSS pikseli koordinatlarıyla: pikselleri (base64) ya da yalnızca
+ * parmak izi. İkisi de tek bir metin olarak gelir: iç içe dizide her sayı ayrı ayrı taşınır, geniş ekranda bir tuval
+ * yarım dakika sürerdi. Karenin güncel olduğunu çağıran güvenceye alır.
  */
-function sample(page: Page, x: number, y: number, width: number, height: number, as: 'pixels'): Promise<Rgba[]>;
-function sample(page: Page, x: number, y: number, width: number, height: number, as: 'digest'): Promise<string>;
-function sample(page: Page, x: number, y: number, width: number, height: number, as: 'pixels' | 'digest') {
+function sample(page: Page, x: number, y: number, width: number, height: number, as: 'pixels' | 'digest'): Promise<string> {
   return canvas(page).evaluate(
     async (el, request) => {
       const k = (el as HTMLCanvasElement).width / el.clientWidth;
@@ -143,19 +140,19 @@ function sample(page: Page, x: number, y: number, width: number, height: number,
         const hash = await crypto.subtle.digest('SHA-1', data);
         return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
       }
-      const out: [number, number, number, number][] = [];
-      for (let i = 0; i < data.length; i += 4) {
-        out.push([data[i] as number, data[i + 1] as number, data[i + 2] as number, data[i + 3] as number]);
-      }
-      return out;
+      let bytes = '';
+      for (let i = 0; i < data.length; i += 0x8000) bytes += String.fromCharCode(...data.subarray(i, i + 0x8000));
+      return btoa(bytes);
     },
     { x, y, width, height, as },
   );
 }
 
 /** Dikdörtgenin pikselleri (satır satır). */
-export const readPixels = (page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> =>
-  sample(page, x, y, width, height, 'pixels');
+export async function readPixels(page: Page, x: number, y: number, width: number, height: number): Promise<Rgba[]> {
+  const bytes = Buffer.from(await sample(page, x, y, width, height, 'pixels'), 'base64');
+  return Array.from({ length: bytes.length / 4 }, (_, i): Rgba => [bytes[4 * i]!, bytes[4 * i + 1]!, bytes[4 * i + 2]!, bytes[4 * i + 3]!]);
+}
 
 /** Dikdörtgenin parmak izi: iki karenin o bölgesi pikseli pikseline aynıysa izleri de aynıdır. */
 export const digestPixels = (page: Page, x: number, y: number, width: number, height: number): Promise<string> =>

@@ -133,6 +133,7 @@ test('W28 ve iki görev: kahraman karesindeyken açı değişince kare yerinde k
 }) => {
   // Hareket açık: duman döngüsü (W28) yalnızca böyle çalışır. İki sayfa açılışı ve bir döngü turu beklenir.
   test.setTimeout(60_000);
+  await page.clock.install();
   await recordCanvas(page);
   const row = (label: string) => page.locator('.readout tr', { has: page.locator('th', { hasText: label }) }).locator('td');
   const liftRow = () => row('Taşıma (model)');
@@ -156,28 +157,35 @@ test('W28 ve iki görev: kahraman karesindeyken açı değişince kare yerinde k
 
   // W28: kahraman karesindeyken açı bir adım değişir (8° → 7°); kare 1 s sonra hâlâ yeni durumun ayracı ve
   // dumanıyla tuvaldedir, darbe yeniden yürümeden önce bekleme baştan sayılır.
+  // Sayfanın saatini test yürütür: gerçek saatle, yavaş bir makinede evre test okuyana dek geçiyordu.
   const stage = page.locator('.stage');
-  // `data-hero` değişimlerini zamanlarıyla kaydet: döngünün evresi ancak böyle bilinir.
-  await page.evaluate(() => {
-    const el = document.querySelector<HTMLElement>('.stage')!;
-    const log: Array<[number, string | undefined]> = [];
-    (window as unknown as { __hero: typeof log }).__hero = log;
-    new MutationObserver(() => log.push([performance.now(), el.dataset.hero])).observe(el, { attributes: true, attributeFilter: ['data-hero'] });
-  });
-  type Log = Array<[number, string | undefined]>;
-  const heroLog = () => page.evaluate(() => (window as unknown as { __hero: Log }).__hero);
-  // Bir döngü turu bekle: darbe yürür ("false") ve kahraman karesine varır ("true"); bekleme o an başlar.
-  await expect.poll(async () => (await heroLog()).map(([, v]) => v).join(','), { timeout: 15_000 }).toMatch(/false,true$/);
-  const holdStart = (await heroLog()).at(-1)![0];
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  /** Saati 100 ms ilerletir ve tek kare çizdirir: görünüm bir karede en çok 0,1 s'lik yol alır. */
+  const step = () => page.clock.fastForward(100);
+  /** Saati, kare istenen evreye girene dek yürütür. */
+  const runUntilHero = async (value: 'true' | 'false', steps: number) => {
+    for (let i = 0; i < steps && (await stage.getAttribute('data-hero')) !== value; i++) await step();
+    await expect(stage).toHaveAttribute('data-hero', value);
+  };
+  // Bir döngü turu: darbe yürür ("false") ve kahraman karesine varır ("true"); bekleme o an başlar.
+  await runUntilHero('false', 60);
+  await runUntilHero('true', 150);
   // Bekleme 2,5 s, solma 0,5 s sürer; değişiklik beklemenin sonuna doğru yapılır. Sayaç sıfırlanmasaydı
   // darbe değişiklikten en geç 0,8 s sonra yeniden yürürdü.
-  await page.waitForFunction((t) => performance.now() >= t + 2200, holdStart);
+  for (let i = 0; i < 22; i++) await step();
   await alphaSlider(page).focus();
   await page.keyboard.press('ArrowLeft');
-  const changed = await page.evaluate(() => performance.now());
   await expect(alphaSlider(page)).toHaveValue('7');
-  await page.waitForTimeout(1000);
-  await expect(stage).toHaveAttribute('data-hero', 'true');
+  /** Saat yürürken kare her adımda kahraman karesidir. */
+  const holds = async (steps: number) => {
+    for (let i = 0; i < steps; i++) {
+      await step();
+      expect(await stage.getAttribute('data-hero'), `${i + 1}. adım`).toBe('true');
+    }
+  };
+  // Yeni durumun dumanı ilk karelerde hesaplanır (o ana dek kare dumansızdır); sonra 1 s dolana dek kare yerindedir.
+  for (let i = 0; i < 5; i++) await step();
+  await holds(5);
   // Tuvalde yeni durumun ayraç yazısı ve iki renkli duman var.
   const q = solved({ alpha: 7, profile: 'cambered' });
   const gap = squash(readoutRows(q, false)[0]!.value);
@@ -193,10 +201,12 @@ test('W28 ve iki görev: kahraman karesindeyken açı değişince kare yerinde k
   expect(count(upper), 'üst duman').toBeGreaterThan(100);
   expect(count(lower), 'alt duman').toBeGreaterThan(100);
   // Değişiklikten sonra 2,4 s boyunca kare hep kahraman karesidir (yeni bekleme 2,5 s + solma).
-  await page.waitForFunction((t) => performance.now() >= t + 2400, changed);
-  expect((await heroLog()).filter(([t, v]) => t > changed && t <= changed + 2400 && v !== 'true')).toEqual([]);
+  await holds(14);
   // Döngü sürer: kahraman karesi kalıcı değildir, darbe solup yeniden yürür.
-  await expect(stage).toHaveAttribute('data-hero', 'false', { timeout: 6000 });
+  await runUntilHero('false', 60);
+  await page.clock.resume();
+  // Görevlerin harekete ihtiyacı yok: duman döngüsü makineyi boşuna çalıştırmasın.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
 
   // Görev 1 fareyle (açıyı aşağı sürükle), görev 2 klavyeyle (kanat ok tuşuyla, açı ok tuşlarıyla).
   await dragTo(-7);
