@@ -51,13 +51,13 @@ quiz:
   - id: q3
     type: choice
     prompt: >-
-      50 bin çevrimde kırılan bir çelik parça 500 bin çevrim dayansın isteniyor. Gerilme genliği yaklaşık kaçta kaçına
-      inmeli?
+      50 bin çevrimde kırılan bir çelik parça 500 bin çevrim dayansın isteniyor. Genliği yaklaşık kaçta kaçına indirmek
+      yeter?
     options:
       - { id: a, label: "Onda birine" }
       - { id: b, label: "Yarısına" }
       - { id: c, label: "Beşte dördüne" }
     correct: c
     misconception: life-shrinks-in-proportion
-    explanation: "Çeliğin eğrisi 50 bin çevrimde 387 MPa, 500 bin çevrimde 318 MPa yüksekliğindedir: oran 0,82."
+    explanation: "Çeliğin eğrisi bu ömürlerde 387 ve 318 MPa yüksekliğindedir: oran 0,82. Yarı genlikte parça hiç kırılmaz; bu kadarı gerekmez."
 selfExplainPrompt: Akma dayanımının altında çalışan bir mil neden birden kırılabilir? Kendi kelimelerinle yaz.

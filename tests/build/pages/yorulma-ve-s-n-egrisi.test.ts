@@ -227,14 +227,18 @@ describe('Yorulma ve S-N Eğrisi', () => {
     expect([cyclesToFailure('steel', 90), cyclesToFailure('aluminium', 90) / alloy]).toEqual([Infinity, expect.closeTo(1, 3)]);
     expect([q2.right, q2.labels.includes('İkisi de')]).toEqual(['Yalnızca çelik mil', true]);
     expect(q2.why).toContain(`o mil yaklaşık ${comma(alloy / 1e9, 1)} milyar çevrimde kırılır`);
-    // 3: on kat ömür için genliğin oranı.
+    // 3: on kat ömür için genliğin oranı. Üç pay da 500 bini geçer; soru en az indirimi, yani yeten en büyük payı ister.
     const [short, long] = [5e4, 5e5].map((n) => amplitudeAt('steel', n)) as [number, number];
     const share = { a: 0.1, b: 0.5, c: 0.8 } as const;
     expect(q3.labels).toEqual(['Onda birine', 'Yarısına', 'Beşte dördüne']);
-    const closest = (Object.keys(share) as (keyof typeof share)[]).reduce((best, id) => (Math.abs(share[id] - long / short) < Math.abs(share[best] - long / short) ? id : best));
-    expect(q3.correct).toBe(closest);
-    expect(q3.ask).toMatch(/^50 bin çevrimde kırılan bir çelik parça 500 bin çevrim dayansın/);
-    expect(q3.why).toBe(`Çeliğin eğrisi 50 bin çevrimde ${short.toFixed(0)} MPa, 500 bin çevrimde ${long.toFixed(0)} MPa yüksekliğindedir: oran ${comma(long / short, 2)}.`);
+    const ids = Object.keys(share) as (keyof typeof share)[];
+    const closest = ids.reduce((best, id) => (Math.abs(share[id] - long / short) < Math.abs(share[best] - long / short) ? id : best));
+    const enough = ids.filter((id) => cyclesToFailure('steel', share[id] * short) >= 5e5);
+    expect(enough).toEqual(['a', 'b', 'c']);
+    expect([closest, enough.reduce((best, id) => (share[id] > share[best] ? id : best))]).toEqual([q3.correct, q3.correct]);
+    expect(q3.ask).toBe('50 bin çevrimde kırılan bir çelik parça 500 bin çevrim dayansın isteniyor. Genliği yaklaşık kaçta kaçına indirmek yeter?');
+    expect(cyclesToFailure('steel', short / 2)).toBe(Infinity);
+    expect(q3.why).toBe(`Çeliğin eğrisi bu ömürlerde ${short.toFixed(0)} ve ${long.toFixed(0)} MPa yüksekliğindedir: oran ${comma(long / short, 2)}. Yarı genlikte parça hiç kırılmaz; bu kadarı gerekmez.`);
     for (const item of quiz) {
       const longest = Math.max(...item.labels.filter((label) => label !== item.right).map((label) => label.length));
       expect(item.right.length, item.id).toBeLessThanOrEqual(longest + 2);
