@@ -4,7 +4,7 @@ sticky:
     text: "Metal akarken atom katı bir bütün hâlinde kaymaz; bir kırışık, yani dislokasyon yürür."
   - id: s2
     kind: magnitude
-    text: "Soğuk şekil verme 1 mm³ bakırdaki dislokasyonu 1 km'den 1000 km'ye, akma dayanımını yaklaşık 10 katına çıkarır."
+    text: "Ağır soğuk şekil verme 1 mm³ bakırdaki dislokasyonu 1 km'den 1000 km'ye, akma dayanımını yaklaşık 10 katına çıkarır."
   - id: s3
     kind: story
     text: "Dislokasyonun azı yol açar, çoğu yol keser."
