@@ -5,7 +5,7 @@ import { labelBox, sceneLabels } from '@/components/sims/bearinglife/labels';
 import { REST_TURNS, shownTurns } from '@/components/sims/bearinglife/loop';
 import { LEGEND, drawScene } from '@/components/sims/bearinglife/renderer';
 import { readoutRows, stageLabel, summaryText } from '@/components/sims/bearinglife/text';
-import { overlaps, type Measure, type Theme } from '@/components/sims/shared/canvas';
+import { overlaps, type Box, type Measure, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { bearinglifeSim, type BearinglifeParams } from '@/lib/sim/bearinglife.sim';
@@ -177,6 +177,33 @@ describe('zaman cetveli', () => {
       }
     }
     expect(failures).toEqual([]);
+  });
+
+  it('yazılar kendi işaretindedir: "L₁₀" bayrağın üstünde, "şimdi" imlecin altında, bölmeler yerinde; kenarda yalnızca cetvele sığacak kadar kayar', () => {
+    const failures: string[] = [];
+    // Açılışta bayrak ile imleç aynı yerdedir: iki yazı yer değiştirse bunu ancak gösteri sonu ve öbür durumlar gösterir.
+    const states = [END, ...TIMES.map((elapsed) => ({ ...END, elapsed })), ...LOADS.flatMap((load) => SPEEDS.map((speed) => ({ load, speed, elapsed: 20_000 })))];
+    for (const width of WIDTHS) for (const params of states) {
+      const drawing = draw(layoutFor(width), params);
+      const { track, cursor, pennant, pole } = rulerOf(drawing);
+      const where = `${width} ${JSON.stringify(params)}`;
+      const written = (start: string) => drawing.texts.find(({ text }) => squash(text).startsWith(start))!;
+      const centre = ({ left, right }: Box) => (left + right) / 2;
+      const off = (name: string, distance: number) => void (Math.abs(distance) > 0.01 && failures.push(`${where}: "${name}" ${distance.toFixed(1)} px uzakta`));
+      const [flag, now] = [written('L₁₀: '), written('şimdi: ')];
+      for (const [name, text, mark] of [['L₁₀', flag, pole![1]![0]], ['şimdi', now, cursor![0]![0]]] as const) {
+        // Ortası işarette dursa cetvelden taşacak pay: yazı içeri yalnızca o kadar kayar.
+        const half = dejavuMeasure(text.text, text.bottom - text.top, 700) / 2;
+        off(name, centre(text) - mark - Math.max(track.left + half - mark, 0) + Math.max(mark + half - track.right, 0));
+      }
+      if (flag.bottom > pennant![0]![1] || now.top < cursor![1]![1]) failures.push(`${where}: yazı işaretinin yanlış yanında`);
+      const step = (track.right - track.left) / 3;
+      off('0 saat', written('0 saat').left - track.left);
+      off('10.000', centre(written('10.000')) - track.left - step);
+      off('20.000', centre(written('20.000')) - track.left - 2 * step);
+      off('30.000', written('30.000').right - track.right);
+    }
+    expect(failures.slice(0, 12)).toEqual([]);
   });
 
   it('yük ya da hız artınca bayrak sola gider; ana etki 390 px telefonda 100 pikselden, 320 pikselde 80 pikselden büyük', () => {
