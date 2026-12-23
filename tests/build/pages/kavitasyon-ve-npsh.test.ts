@@ -263,6 +263,8 @@ describe('Kavitasyon ve NPSH', () => {
       ['Buhar basıncını çıkar', '\\mathrm{NPSH}_a = \\frac{p_0 - p_v}{\\rho g}'],
       ['Kapalı depo', '\\mathrm{NPSH}_a = \\frac{p_\\text{depo} - p_v}{\\rho g} - z - h_L'],
     ]);
+    expect(squash(concept.data.derivation[3]!.text)).toBe("Yüzeyde hava basıncı yerine deponun basıncı vardır. Depodaki su kaynama noktasındaysa ilk terim sıfırdır: eldeki NPSH'yi yalnızca pompayı su yüzeyinin altına indirmek sağlar.");
+    expect(concept.data.worked.faded.fields.map(({ hint }) => squash(hint))).toEqual(["Önce (p_atm − p_v)/(ρg): kPa farkını 9,81'e böl. Sonra z ile hL'yi çıkar.", "NPSHa'yı 3 m'ye eşitle, z'yi çöz."]);
     // Türetimin adımları sayıyla: girişte 2 m/s, 20 °C, z = 4 m. Hız durma basıncının içinde kalır ve sadeleşir.
     const p = AIR - 1000 * G * (4 + 1) - 500 * 2 ** 2;
     expect(solve({ t: 20, z: 4 }).inlet as number).toBeCloseTo((p + 500 * 2 ** 2) / 1000, 9);
@@ -376,6 +378,7 @@ describe('Kavitasyon ve NPSH', () => {
     expect(comma(Math.max(...gaps), 2)).toBe('0,17');
     const why = Object.fromEntries(breaks.map((entry) => [squash(entry.condition), squash(entry.why)]));
     expect(why['Pompa deniz seviyesinde değilse']).toBe(`Hava basıncı azalır: 2000 m yükseklikte eldeki NPSH ${comma((AIR - isa(2).pressure) / (1000 * G), 1)} m küçülür.`);
+    expect(why['Debi değişirse']).toBe('Türbülanslı akışta yük kaybı debinin karesine yakın büyür, gerekli NPSH de çoğunlukla debiyle artar. Simülasyon tek bir debiyi gösterir.');
     expect(why['Eldeki NPSH gerekliye yakınsa']).toBe('Gerekli NPSH, basılan yükün kavitasyon yüzünden %3 düştüğü değerdir. İlk kabarcıklar daha önce başlar; bu yüzden arada pay bırakılır.');
 
     expect(applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
@@ -396,6 +399,9 @@ describe('Kavitasyon ve NPSH', () => {
     expect(column).toBeGreaterThan(0);
     expect((solve(boiler).npsha as number) - column).toBeCloseTo(limitOf(boiler.t), 2);
     expect(card('vana')).toBe('Emme vanası kısılınca pompaya gelen suyun yük kaybı büyür, eldeki NPSH küçülür. Basma vanası ise pompadan sonradır: debiyi azaltır, girişteki basıncı düşürmez.');
+    expect(card('pervane')).toBe('Hızlı dönen kanadın emme yüzünde basınç buhar basıncına inebilir. Çöken kabarcıklar kanadı oyar ve gürültü yapar; kanadı kaplayan buhar itişi azaltır. Emme borusu ve NPSH hesabı yoktur, olay aynıdır.');
+    // Soğuk suda kavitasyon başlatan görev, aynı olayın gemideki kartını işaretler; görevde ne vana ne debi değişir.
+    expect(config.challenges.map(({ id, unlocks }) => [id, unlocks])).toEqual([['sicak', 'kazan'], ['soguk', 'pervane']]);
     expect(card('caydanlik')).toContain('kabarcığı basıncın düşmesi değil ısı doğurur. Buna kavitasyon denmez.');
 
     expect(concept.misconceptions.map((entry) => squash(entry.data.title))).toEqual(['Kabarcık havadır ve doğduğu yeri oyar', 'Emme sınırı her yerde ve her suda aynıdır', 'Daha güçlü pompa daha yüksekten emer']);
