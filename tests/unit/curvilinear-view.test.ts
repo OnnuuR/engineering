@@ -229,6 +229,12 @@ describe('curvilinear sahnesi', () => {
     expect(curve).toEqual(expect.arrayContaining(['teğetsel = 0,00 m/s²', 'normal = 5,63 m/s²', 't', 'n', 'ρ']));
     expect(curve).not.toContain('a = 0');
   });
+
+  it('okun parçaları tuvalde kendi adlarıyla yazılır: virajda 15 m/s ile radyal −4,36, enine 3,55 m/s²', () => {
+    // Elle: a = 15²/40 = 5,625 m/s², virajın içine; radardan arabaya bakan doğrultudaki payı −4,36, ona dik payı 3,55.
+    const { texts } = draw(layoutFor(330), { s: 110, v: 15, at: 0, axes: 'polar' });
+    expect(texts.map(({ text }) => text.replace('\u202f', ' '))).toEqual(expect.arrayContaining(['radyal = −4,36 m/s²', 'enine = 3,55 m/s²']));
+  });
 });
 
 describe('curvilinear metinleri', () => {
