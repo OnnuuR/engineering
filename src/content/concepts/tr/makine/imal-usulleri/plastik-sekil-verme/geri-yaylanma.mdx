@@ -61,7 +61,8 @@ sim:
   challenges:
     - id: duzelt
       goal: "Kalıbı düzelt: yükün tamamı kalkınca alüminyumun bükme açısı 88° ile 92° arasında olsun."
-      short: "alüminyum 88-92°, yük yok"
+      # Aralık tireyle yazılmaz: iki kat yazıda düğmenin içinde tireden bölünürdü.
+      short: "alüminyum 90° ± 2°, yük yok"
       hint: "Kalıbın açısına önce tablodaki geri yaylanmayı ekle, sonucu oku. Eklediğin açının bir bölümü de geri döner."
       conditions:
         - { quantity: release, op: gte, value: 100 }
@@ -71,7 +72,7 @@ sim:
       unlocks: kaput
     - id: tek-kalip
       goal: "Tek kalıp, üç sac: yükün tamamı kalkınca üçünün de bükme açısı 86° ile 94° arasında olsun."
-      short: "üçü de 86-94°, yük yok"
+      short: "üçü de 90° ± 4°, yük yok"
       hint: "Önce yarıçapla üç açıyı birbirine yaklaştır. Sonra kalıbın açısıyla üçünü birden 90°'ye taşı."
       conditions:
         - { quantity: release, op: gte, value: 100 }
