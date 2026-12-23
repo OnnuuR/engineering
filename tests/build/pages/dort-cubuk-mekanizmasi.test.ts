@@ -87,9 +87,13 @@ describe('Dört Çubuk Mekanizması ve Grashof Koşulu', () => {
     const sums = `en kısa ile en uzun ${comma(hand.extremes, 1)} cm, öbür ikisi artık ${comma(hand.middles, 1)} cm`;
     expect(Object.fromEntries(options.map(({ id, feedback }) => [id, squash(feedback)]))).toEqual({
       doner: `Dönemez: ${sums}. Giriş ${swing}°'lik yayda kalır.`,
-      salinir: `E${sums.slice(1)}. Giriş ${swing}°'lik yayda gidip gelir.`,
+      salinir: `E${sums.slice(1)}. Giriş ${swing}°'lik yayda kalır.`,
       ikisi: `İkisi de ${swing}°'lik yayda kalır: ${sums}.`,
     });
+    // Girişin sınırda geri dönmesi uzunlukların sonucu değildir; sayfa onu varsayım olarak yazar, kart da onunla çelişmez.
+    expect(concept.data.assumptions.map(squash)).toContainEqual(expect.stringMatching(/^Salınan girişi, sınırda yön değiştiren bir motorun sürdüğü .* varsayılır/u));
+    const driven = concept.misconceptions.find(({ id }) => id === 'driven-link-always-turns')!;
+    expect(stringsIn(driven.data).map(({ text }) => squash(text)).join(' ')).toContain('hep aynı yöne dönen bir motor bağlanırsa çubuk sınıra dayanır');
   });
 
   it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
@@ -153,7 +157,6 @@ describe('Dört Çubuk Mekanizması ve Grashof Koşulu', () => {
       ['Dönemez: en kısa ile en uzun 10,0 cm, öbür ikisi artık 9,0 cm.', gate],
       ["Giriş 246°'lik yayda kalır.", gate],
       ['En kısa ile en uzun 10,0 cm, öbür ikisi artık 9,0 cm.', gate],
-      ["Giriş 246°'lik yayda gidip gelir.", gate],
       ["İkisi de 246°'lik yayda kalır: en kısa ile en uzun 10,0 cm, öbür ikisi artık 9,0 cm.", gate],
       ['Dört çubuğu dört mafsalla halka yap, birini gövdeye bağla: bu sabit uzuvdur.', always],
       ['Motor giriş çubuğunu, o da biyel aracılığıyla çıkış çubuğunu (şu an {c}) sürer.', (s, _, q) => q.c === s.c],

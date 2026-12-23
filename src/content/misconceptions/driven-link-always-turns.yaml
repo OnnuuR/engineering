@@ -5,5 +5,5 @@ whyWrong: >-
   Öbür üç çubuk kapalı bir zincirdir. Çubuk ilerledikçe zincir düz dizilip tükenebilir; motor ne kadar güçlü
   olsa da çubuk o sınırı aşamaz.
 correct: >-
-  Tam dönmeyi dört uzunluk birlikte belirler. Tam dönemeyen çubuğa motor bağlanırsa çubuk sınıra dayanır ve
-  motor zorlanır.
+  Tam dönmeyi dört uzunluk birlikte belirler. Tam dönemeyen çubuğa hep aynı yöne dönen bir motor bağlanırsa
+  çubuk sınıra dayanır ve motor zorlanır.

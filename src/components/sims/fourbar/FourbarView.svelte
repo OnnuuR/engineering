@@ -136,7 +136,7 @@
 
     <SimToolbar sim={fourbarSim} {locked} {status} {motion}>
       {#snippet hint()}
-        Çubukların boyunu değiştir; dönen ucun yolu daire, salınanınki yaydır.
+        Boyları değiştir. Salınan girişi, sınırda yön değiştiren bir motor sürer.
       {/snippet}
     </SimToolbar>
 
