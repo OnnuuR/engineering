@@ -324,8 +324,9 @@ describe('Goodman Diyagramı', () => {
     const { fatigue, first } = hand(mean, amplitude, 160, 560, 350);
     expect([mean, amplitude, comma(fatigue, 2), comma(first, 2)]).toEqual([120, 80, '1,40', '1,75']);
     expect(squash(worked.intro)).toBe('Çubukta gerilme 40 MPa ile 200 MPa arasında gidip geliyor. Dayanma sınırı 160 MPa, çekme dayanımı 560 MPa, akma dayanımı 350 MPa. Geçerli emniyet kaçtır?');
-    expect(worked.steps[0]!.latex).toBe('\\sigma_m = \\frac{200\\ \\text{MPa} + 40\\ \\text{MPa}}{2}, \\quad \\sigma_a = \\frac{200\\ \\text{MPa} - 40\\ \\text{MPa}}{2}');
-    expect(worked.steps[0]!.latexNarrow?.replace(/\\begin\{aligned\} | \\end\{aligned\}|&/g, '').replace(' \\\\[4pt]', ', \\quad')).toBe(worked.steps[0]!.latex);
+    // Tek satır 456 px'tir ve 390-430 px'lik telefonda kesilirdi: iki satırlık yazım her genişlikte görünür.
+    expect(worked.steps[0]!.latex).toBe('\\begin{aligned} \\sigma_m &= \\frac{200\\ \\text{MPa} + 40\\ \\text{MPa}}{2} \\\\[4pt] \\sigma_a &= \\frac{200\\ \\text{MPa} - 40\\ \\text{MPa}}{2} \\end{aligned}');
+    expect(worked.steps[0]!.latexNarrow).toBeUndefined();
     const sum = [amplitude / 160, mean / 560].map((part) => comma(part, 3)) as [string, string];
     expect(worked.steps.map((step) => squash(step.text))).toEqual([
       `Ortalama ${mean} MPa, genlik ${amplitude} MPa.`,
