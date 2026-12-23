@@ -1,0 +1,8 @@
+title: Kuvvetlerin toplamı sıfırsa cisim dengededir
+claim: >-
+  Eşit ve zıt iki kuvvet birbirini götürür. Duran cisme böyle iki kuvvet etkirse cisim durmaya devam eder.
+whyWrong: >-
+  Sıfır bileşke yalnızca kütle merkezinin ivmelenmediğini söyler. İki kuvvetin etki çizgisi ayrıysa momentleri birbirini
+  götürmez ve duran cisim dönmeye başlar.
+correct: >-
+  Denge iki ayrı koşul ister: kuvvetlerin toplamı sıfır olmalı, bir noktaya göre momentlerin toplamı da sıfır olmalı.

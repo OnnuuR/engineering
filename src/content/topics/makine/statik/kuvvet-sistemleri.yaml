@@ -1,0 +1,11 @@
+canonical_id: me.statics.force-systems
+course: makine/statik
+title: Kuvvet Sistemleri
+title_en: Force Systems
+summary: Kuvvetin bir noktaya göre döndürme etkisi, kuvvet çifti ve bir kuvvet takımını tek kuvvet ile tek momente indirgemek.
+order: 2
+concepts:
+  - canonical_id: me.statics.force-systems.moment-and-couple
+    title: Moment ve Kuvvet Çifti
+    title_en: Moment and Couple
+    tier: A

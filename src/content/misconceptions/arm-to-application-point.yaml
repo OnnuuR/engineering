@@ -1,0 +1,9 @@
+title: Moment kolu, kuvvetin uygulandığı yere uzaklıktır
+claim: >-
+  Kuvveti ne kadar uzağa uygularsan o kadar çok döndürürsün. Moment için noktadan o yere olan uzaklığı ölçmek yeter.
+whyWrong: >-
+  O uzaklık ancak kuvvet ona dikse koldur. Kapıyı dış kenarından, menteşeye doğru itersen uygulama yeri uzaktır, ama
+  etki çizgisi menteşeden geçer: kapı dönmez.
+correct: >-
+  Kuvvetin etki çizgisini uzat ve noktadan ona bir dikme in: kol bu dikmenin boyudur. Kuvveti kendi çizgisi boyunca
+  kaydırmak momenti değiştirmez.

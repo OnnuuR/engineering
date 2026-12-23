@@ -1,0 +1,205 @@
+---
+canonical_id: me.statics.force-systems.moment-and-couple
+short_id: Mk5cFt8w
+title: "Moment ve Kuvvet Çifti"
+seo_title: "Moment ve Kuvvet Çifti Nedir? Moment Kolu ve Etki Çizgisi"
+description: >-
+  Levhayı tutan cıvatayı gezdir; tek kuvvetin ve kuvvet çiftinin momentini yan yana gör. Moment kolu, etki çizgisi,
+  çözümlü örnek ve quiz.
+# HAKEM: "etki çizgisi" (öbür adı tesir çizgisi), "kuvvet çifti" (öbür adı kupl), "moment kolu" ve "çiftin kolu" terimleri
+# bir Türkçe statik ders kitabıyla doğrulanmalı.
+hook: >-
+  Direksiyonu iki elinle karşılıklı da çevirebilirsin, tek elinle bir yanından da. İkisinde de döner; peki onu tutan
+  mil için arada ne fark var?
+topic: makine/statik/kuvvet-sistemleri
+tier: A
+level: 1
+requires:
+  - me.statics.equilibrium.free-body-diagram
+
+predict:
+  prompt: >-
+    Ağırlığını yok saydığın bir levhayı duvarda tek cıvata tutuyor; kaymayı da dönmeyi de o önlüyor. Levhaya eşit ve
+    zıt iki düşey kuvvet etkiyor. Cıvatayı iki kuvvetin tam ortasından söküp 0,6 m sağa, ikisinin de dışına takıyorsun;
+    kuvvetler yerinde. Cıvatanın karşıladığı moment ne olur?
+  options:
+    - id: buyur
+      label: "Büyür: kuvvetler cıvatadan uzaklaşıyor"
+      misconception: couple-moment-depends-on-point
+      feedback: >-
+        Soldakinin momenti gerçekten büyür: 40 N·m olur. Ama sağdaki artık levhayı ters yöne döndürür ve bundan 20 N·m
+        düşürür. Toplam baştaki gibi 20 N·m.
+    - id: degismez
+      label: "Değişmez: kuvvetlerin arası aynı"
+      correct: true
+      feedback: >-
+        Baştaki toplam 10 + 10 = 20 N·m idi. Şimdi soldaki 40 N·m verir, sağdaki ters yöne döndürüp 20 N·m düşürür:
+        toplam yine 20 N·m. Dışarıda iki kolun farkı hep iki çizginin arasıdır.
+    - id: kuculur
+      label: "Küçülür: iki kuvvet aynı yanda kalıyor"
+      feedback: >-
+        Aynı yanda kalınca levhayı ters yönlere döndürürler, doğru. Ama uzaktaki daha çok döndürür: 40 N·m eksi 20 N·m.
+        Toplam baştaki gibi 20 N·m.
+
+sim:
+  component: couple
+  # İki kuvvet de 50 N, sabit. Cıvata ortada, çiftin kolu 0,4 m: M = 20 N·m.
+  defaults: { x: 0, d: 0.4, pair: true }
+  primary: [x, d, pair]
+  secondary: []
+  # Cıvata iki kuvvetin dışına gezer; toplam çubuğu yerinde durur.
+  demo: { param: x, to: 0.6, durationMs: 3600 }
+  # İlk ikisi yalnızca cıvatayı taşır: kol ve soldaki kuvvet öğrencinin bıraktığı gibi kalır, karşılaştırma bozulmaz.
+  presets:
+    - id: ortada
+      label: Cıvata ortada
+      description: "Cıvatayı levhanın ortasına alır; başka hiçbir şeyi oynatmaz."
+      values: { x: 0 }
+    - id: disarida
+      label: Cıvata dışarıda
+      description: "Cıvatayı ortadan 0,6 m sağa alır; başka hiçbir şeyi oynatmaz."
+      values: { x: 0.6 }
+    - id: tek-kuvvet
+      label: Tek kuvvet
+      description: "Soldaki kuvveti kaldırır, cıvatayı ortaya alır. Cıvata artık bir kuvvet de karşılar."
+      values: { x: 0, pair: false }
+  challenges:
+    - id: kol
+      goal: "İki kuvvet de etkirken toplam momenti 30 N·m'ye çıkar."
+      short: Çiftle M = 30 N·m
+      hint: "Önce cıvatayı gezdir ve M'ye bak. M kıpırdamıyorsa öbür kaydırıcıyı dene."
+      conditions:
+        - { quantity: pair, op: is, value: true }
+        - { quantity: m, op: gte, value: 30 }
+      success: >-
+        50 N × 0,6 m = 30 N·m. Bu hesapta cıvatanın yeri yok.
+      unlocks: bijon
+    - id: cizgi
+      goal: "Soldaki kuvveti kaldır. Kalan kuvvetin cıvataya göre momentini sıfır yap."
+      short: Tek kuvvetle M = 0
+      hint: "Kol, cıvatanın etki çizgisine dik uzaklığıdır. Bu uzaklık nerede biter?"
+      conditions:
+        - { quantity: pair, op: is, value: false }
+        - { quantity: m, op: approx, value: 0, tolerance: 0.1 }
+      success: >-
+        Cıvata etki çizgisinin üstünde: kol sıfır, moment de sıfır. Ama 50 N'luk kuvveti yine cıvata karşılıyor.
+      unlocks: direksiyon
+
+formulas:
+  - id: moment
+    label: Tek kuvvetin ve çiftin momenti
+    latex: "\\begin{gathered} M = F\\,d_\\perp \\\\ M_{\\text{çift}} = F\\,d \\end{gathered}"
+    note: "d⊥: noktanın etki çizgisine dik uzaklığı. d: çiftin iki çizgisinin arası. Kuvvetler tek bir düzlemdedir."
+  - id: oteleme
+    label: Kuvveti ötelemek
+    latex: "M_{\\text{çift}} = F\\,x"
+    depth: true
+    note: "Kuvveti çizgisine dik yönde x kadar ötelersen döndürme etkisi aynı kalsın diye bu momentte bir çift eklenir."
+
+assumptions:
+  - Levha rijittir ve ağırlıksızdır
+  - Kuvvetler levhanın düzleminde ve düşeydir; ikisi de 50 N
+  - Cıvata levhayı duvara sıkıca bastırır; kaymayı da dönmeyi de o önler
+  - Saat yönünün tersine döndüren moment artıdır
+
+derivation:
+  - title: Sağdaki kuvvet
+    latex: "M_{\\text{sağ}} = F\\left(\\tfrac{d}{2} - x\\right)"
+    text: >-
+      x cıvatanın ortadan uzaklığıdır, sağ yan artı. Cıvata çizginin sağına geçince parantez, onunla da moment eksi olur.
+  - title: Soldaki kuvvet
+    latex: "M_{\\text{sol}} = F\\left(\\tfrac{d}{2} + x\\right)"
+    text: >-
+      Bu kuvvet aşağı bakar. Cıvata onun sağındayken levhayı saat yönünün tersine döndürür.
+  - title: Toplam
+    latex: "M = F\\left(\\tfrac{d}{2} - x\\right) + F\\left(\\tfrac{d}{2} + x\\right) = F\\,d"
+    text: >-
+      x'li iki terim birbirini götürür. Cıvataya göre değil, herhangi bir noktaya göre yazsan da böyle olur.
+  - title: Tek kuvvetin bıraktığı
+    latex: "R = F, \\qquad M = F\\left(\\tfrac{d}{2} - x\\right)"
+    text: >-
+      Tek kuvvet cıvataya kendisi kadar bir kuvvet ve bu momenti yükler. Kuvveti cıvataya ötelemek de tam olarak
+      budur: aynı kuvvet ve bir çift.
+
+breaks:
+  - condition: Levha esniyorsa
+    why: >-
+      Cıvatanın karşıladığı kuvvet ve moment yine böyle bulunur, ama levhanın içindeki gerilmeler çiftin nereye
+      uygulandığına bağlıdır. Çifti serbestçe taşımak yalnızca rijit cismin dengesi için doğrudur.
+  - condition: Kuvvetler eşit değilse
+    why: >-
+      50 N ile 40 N etkirse 10 N'luk bir bileşke kalır. Bu artık çift değildir: toplam moment yeniden noktaya bağlıdır.
+  - condition: Kuvvetler tek düzlemde değilse
+    why: Moment bir vektördür, ekseni de vardır. Tek bir artı ya da eksi işareti o zaman yetmez.
+
+applications:
+  - id: direksiyon
+    title: Tek elle çevrilen direksiyon
+    verdict: genuine
+    preset: tek-kuvvet
+    description: >-
+      İki elin karşılıklı ve eşit iterse mile yalnızca moment gider. Tek elle aynı momenti verebilirsin, ama mil o
+      elin kuvvetini de yana doğru karşılar. Gerçekte iki elin kuvveti tam eşit olmaz: mile küçük bir kuvvet kalır.
+  - id: bijon
+    title: Dört kollu bijon anahtarı
+    verdict: genuine
+    description: >-
+      Karşılıklı iki koldan eşit ve zıt kuvvet uygularsan somuna yalnızca moment gelir. Tek kollu anahtarda elinin
+      kuvveti de somuna biner ve anahtarı yerinden kaydırmaya çalışır.
+  - id: kapi
+    title: Menteşeye yakın itilen kapı
+    verdict: genuine
+    description: >-
+      Kapıyı menteşeye yakın yerden itince kol kısalır; aynı moment için daha büyük kuvvet gerekir. Menteşeye uzak
+      kenardan itmek bu yüzden kolaydır.
+
+misconceptions:
+  - zero-resultant-is-equilibrium
+  - arm-to-application-point
+  - couple-moment-depends-on-point
+
+worked:
+  title: "Çözümlü örnek: eğik kuvvet"
+  intro: >-
+    0,3 m uzunluğundaki bir anahtarın ucuna 200 N uyguluyorsun. Kuvvet anahtara dik değil, onunla 60° açı yapıyor.
+    Somuna göre momenti bulalım.
+  steps:
+    - title: Çizgiyi uzat
+      text: "Kuvvetin etki çizgisini iki yana uzat ve somundan ona bir dikme in. Kol bu dikmedir; anahtarın boyu değildir."
+    - title: Kolu bul
+      latex: "d_\\perp = 0{,}3 \\cdot \\sin 60^\\circ = 0{,}26\\ \\text{m}"
+      text: "Kuvvet anahtara dik olsaydı kol anahtarın boyu, 0,3 m olurdu."
+    - title: Momenti yaz
+      latex: "M = 200 \\cdot 0{,}26 = 52\\ \\text{N·m}"
+      text: "Aynı kuvvet dik uygulansa 60 N·m verir. Açı 30° olsa kol 0,15 m'ye, moment 30 N·m'ye iner."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Levhada iki kuvvet de 50 N, çiftin kolu 0,6 m. Cıvata ortanın 0,5 m solunda. Her kuvvetin cıvataya göre momentini
+      işaretiyle bul; saat yönünün tersi artı.
+    given: { x: -0.5, d: 0.6, pair: true }
+    fields:
+      - id: sag
+        label: Sağdaki kuvvetin momenti
+        unit: N·m
+        quantity: mRight
+        hint: "Sağdaki çizgi ortadan 0,3 m sağda. Cıvataya uzaklığını bul, sonra kuvvetle çarp."
+      - id: sol
+        label: Soldaki kuvvetin momenti
+        unit: N·m
+        quantity: mLeft
+        hint: "Soldaki çizgi cıvatanın sağında kalır; aşağı bakan kuvvet levhayı hangi yöne döndürür?"
+
+sources:
+  # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel statik bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Moment, bir kuvvetin bir nokta çevresinde döndürme etkisidir: kuvvet çarpı **moment kolu**. Kol, noktanın kuvvetin **etki çizgisine** dik uzaklığıdır. Etki çizgisi, kuvvetin iki yana uzatılmış doğrusudur; kuvvetin nereye uygulandığı değil, çizginin nereden geçtiği önemlidir. Nokta çizginin üstündeyse kol da moment de sıfırdır, öbür yanına geçerse kuvvet ters yöne döndürür. Çizimde sağdaki kuvvetin cıvataya göre kolu şu an <Canli id="armRight" />.
+
+Eşit ve zıt iki kuvvet ayrı çizgilerde etkirse bir **kuvvet çifti** oluşturur. Bileşkeleri sıfırdır, ama cismi döndürürler: momentleri F·d'dir. Burada d iki çizginin arası, yani **çiftin kolu**; moment aldığın noktanın yeri bu çarpımda geçmez. Demek ki denge için momentlerin toplamı da sıfır olmalıdır.
+
+Tek kuvvet, cismi tutan yere iki şey yükler: bir kuvvet ve bir moment. Çift yalnızca moment yükler. Direksiyonu tek elle çevirince mil, elinin kuvvetini de karşılar.

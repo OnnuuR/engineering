@@ -1,0 +1,9 @@
+title: Çiftin momenti, momenti aldığın noktaya bağlıdır
+claim: >-
+  Moment uzaklıkla büyür. Çiftten uzak bir noktaya göre moment alırsan daha büyük bir sonuç bulursun.
+whyWrong: >-
+  Uzaklaşınca kuvvetlerden birinin momenti gerçekten büyür. Ama öbürü aynı noktanın çevresinde ters yöne döndürür ve
+  onunki de büyür. Tek kuvvetin momentine bakmak yetmez.
+correct: >-
+  İki kuvvetin momentini aynı noktaya göre, işaretiyle yaz ve topla. Sonra başka bir nokta seç, hesabı yinele ve iki
+  toplamı karşılaştır.
