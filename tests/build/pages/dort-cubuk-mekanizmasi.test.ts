@@ -255,7 +255,7 @@ describe('Dört Çubuk Mekanizması ve Grashof Koşulu', () => {
     /** Fikri düğmenin adı taşır (açıklama dokunmatik ekranda görünmez): üçünde de aynı dört boy, sabitlenen başka. */
     const bond = (index: number) => `${rings[index]!.join('-')}, sabit ${(config.presets[index]!.values as unknown as State).d}`;
     expect(text).toEqual([
-      [`${bond(0)}: krank-sarkaç`, `3,0 cm'lik en kısanın komşusu sabit: giriş tam döner, çıkış ${swing(5, 6, 3, 7)}° salınır.`],
+      [`${bond(0)}: krank-\u2060sarkaç`, `3,0 cm'lik en kısanın komşusu sabit: giriş tam döner, çıkış ${swing(5, 6, 3, 7)}° salınır.`],
       [`${bond(1)}: çift krank`, 'Aynı dört çubuk, en kısası sabit: giriş de çıkış da tam döner.'],
       [`${bond(2)}: çift sarkaç`, `Aynı dört çubuk, 3,0 cm'lik en kısanın karşısı sabit: giriş ${swing(7, 3, 6, 5)}°, çıkış ${swing(6, 3, 7, 5)}° salınır.`],
       ['Üçlü sarkaç', `En kısa ile en uzun ${comma(4 + 7.6, 1)} cm, öbür ikisi ${comma(5 + 6, 1)} cm: hiçbir çubuk tam dönemez.`],
@@ -263,7 +263,8 @@ describe('Dört Çubuk Mekanizması ve Grashof Koşulu', () => {
     for (const preset of config.presets) {
       const values = preset.values as unknown as State;
       const kind = row(values, 'kind');
-      expect(preset.label.toLocaleLowerCase('tr')).toContain(kind.toLocaleLowerCase('tr'));
+      // Adın içindeki sözcük birleştirici (U+2060) yalnızca satır bölünmesini engeller; ad modelin yazdığıdır.
+      expect(preset.label.replace('\u2060', '').toLocaleLowerCase('tr')).toContain(kind.toLocaleLowerCase('tr'));
       // Dört boyu da verir: başlangıç durumu sonucu değiştirmez. Değişim noktasında değildir.
       expect(Object.keys(values).sort()).toEqual(['a', 'b', 'c', 'd']);
       expect(bars(values).equal).toBe(false);
