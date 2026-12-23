@@ -236,7 +236,8 @@ describe('Tek Serbestlik Dereceli Sistem ve Doğal Frekans', () => {
 
   it('çözümlü örnek ve "Sıra sende" elle hesapla tutar', () => {
     const { worked } = concept.data;
-    const [m, sag] = [Number(/Kütlesi (\d+) kg/u.exec(squash(worked.intro))![1]), Number(/Yaylar (\d+) mm/u.exec(squash(worked.intro))![1])];
+    // 16 mm salınımın genliği değil, durgun haldeki statik çökmedir: k = mg/δ yalnızca o zaman geçerlidir.
+    const [m, sag] = [Number(/Kütlesi (\d+) kg/u.exec(squash(worked.intro))![1]), Number(/Yaylar (\d+) mm uzadığında fan dengede ve durgun\./u.exec(squash(worked.intro))![1])];
     const k = (m * 9.81) / (sag / 1000);
     const steps = worked.steps.map((step) => squash(step.text));
     expect(steps[0]).toBe(`k = ${m} kg × 9,81 m/s² / 0,0${sag} m = ${Math.round(k)} N/m`);
