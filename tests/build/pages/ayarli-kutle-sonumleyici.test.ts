@@ -366,7 +366,7 @@ describe('Ayarlı Kütle Sönümleyici', () => {
     expect(note('net')).toBe(`İki kuvvet, faz açılarıyla (vektör gibi) toplanır. Ayarlı blokta ve r = 1'de net kuvvet rüzgârın ${comma(net, 3)} katıdır: ${comma(bare.tower, 1)} × ${comma(net, 3)} = ${comma(tuned.tower, 2)}.`);
     const steps = concept.data.derivation;
     expect(steps.map(({ latex }) => latex)).toEqual([
-      '\\begin{aligned} m_1\\ddot{x}_1 + c_1\\dot{x}_1 + k_1 x_1 &= F_0\\cos\\omega t + P \\\\ P &= c_2(\\dot{x}_2 - \\dot{x}_1) + k_2(x_2 - x_1) \\end{aligned}',
+      '\\begin{gathered} m_1\\ddot{x}_1 + c_1\\dot{x}_1 + k_1 x_1 = F_0\\cos\\omega t + P \\\\[4pt] P = c_2(\\dot{x}_2 - \\dot{x}_1) + k_2(x_2 - x_1) \\end{gathered}',
       'P = -m_2\\ddot{x}_2 = m_2\\,\\omega^2 x_2',
       'X_1 = \\frac{F_0 + P}{k_1}\\cdot\\frac{1}{1 - r^2 + 2j\\zeta_1 r}',
       '\\frac{X_2}{X_1} = \\frac{f^2 + 2j\\zeta_2 f r}{f^2 - r^2 + 2j\\zeta_2 f r}',
@@ -404,7 +404,7 @@ describe('Ayarlı Kütle Sönümleyici', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['Ayarlı kütle sönümleyicinin bloğu kuleyi hangi yana, ne kadar kuvvetle çeker?', 'Bulunduğu yana, m₂ω²X₂ genliğinde bir kuvvetle. Kütlesi küçüktür, genliği büyük.'],
       ["Kütlesi kulenin %2'si olan blokta, bütün frekanslar hesaba katılınca en iyi ayar oranı kaçtır?", `f = 1/(1 + μ) = 1/1,02 = ${comma(1 / 1.02, 2)}: bloğun kendi frekansı kuleninkinden %${(100 * (1 - 1 / 1.02)).toFixed(0)} düşüktür.`],
-      ['Aynı bloğu kuleye kilitlersen kulenin rezonans tepesi ne olur?', `Alçalmaz, kayar: kule %2 ağırlaşır, doğal frekansı %${heavier.toFixed(0)} düşer.`],
+      ["Kütlesi kulenin %2'si olan bloğu kuleye kilitlersen rezonans tepesi ne olur?", `Alçalmaz, kayar: kule %2 ağırlaşır, doğal frekansı %${heavier.toFixed(0)} düşer.`],
       ['Ayarlı blok kulenin genlik eğrisini nasıl değiştirir?', 'Tek yüksek tepenin yerini iki alçak tepe alır. Onları alçak tutan, bağlantının sönümüdür.'],
     ]);
     const [free, held] = [topsOf('none', 1)[0]!, topsOf('locked', 1)[0]!];

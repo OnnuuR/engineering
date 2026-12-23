@@ -16,7 +16,7 @@ flashcards:
     front: Kütlesi kulenin %2'si olan blokta, bütün frekanslar hesaba katılınca en iyi ayar oranı kaçtır?
     back: "f = 1/(1 + μ) = 1/1,02 = 0,98: bloğun kendi frekansı kuleninkinden %2 düşüktür."
   - id: f3
-    front: Aynı bloğu kuleye kilitlersen kulenin rezonans tepesi ne olur?
+    front: "Kütlesi kulenin %2'si olan bloğu kuleye kilitlersen rezonans tepesi ne olur?"
     back: "Alçalmaz, kayar: kule %2 ağırlaşır, doğal frekansı %1 düşer."
   - id: f4
     front: Ayarlı blok kulenin genlik eğrisini nasıl değiştirir?

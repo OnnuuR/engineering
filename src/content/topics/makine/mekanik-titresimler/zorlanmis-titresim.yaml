@@ -2,7 +2,7 @@ canonical_id: me.vibrations.forced
 course: makine/mekanik-titresimler
 title: Zorlanmış Titreşim
 title_en: Forced Vibration
-summary: Dışarıdan harmonik bir kuvvetle ya da tabandan zorlanan tek serbestlik dereceli sistem; rezonans, faz ve iletilebilirlik.
+summary: Dışarıdan harmonik bir kuvvetle ya da tabandan zorlanan sistemler; rezonans, faz, iletilebilirlik ve ayarlı kütle sönümleyici.
 order: 2
 concepts:
   - canonical_id: me.vibrations.forced.resonance-and-phase
