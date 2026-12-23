@@ -4,6 +4,7 @@ import {
 } from '@/lib/physics/boundarylayer';
 import { boundarylayerSim, parseBoundarylayerParams } from '@/lib/sim/boundarylayer.sim';
 import { formatById } from '@/lib/sim/display';
+import type { SimParams } from '@/lib/sim/types';
 
 const KINDS: readonly LayerKind[] = ['laminar', 'turbulent'];
 const SPEEDS = [4, 4.5, 5, 5.5, 6, 6.5, 7];
@@ -253,7 +254,7 @@ describe('sınır tabaka simülasyonu: tanım', () => {
     expect(boundarylayerSim.normalize({})).toEqual({ k: 0, v: 7 });
     expect(solve(25, 9).v).toBe(9);
     expect(parseBoundarylayerParams({})).toEqual({ k: 0, v: 7 });
-    for (const bad of [{ k: -1 }, { k: 100 }, { k: 'dik' }, { v: 0 }, { v: Infinity }]) expect(() => boundarylayerSim.solve(bad)).toThrow(/geçersiz/);
+    for (const bad of [{ k: -1 }, { k: 100 }, { k: 'dik' }, { v: 0 }, { v: Infinity }] as SimParams[]) expect(() => boundarylayerSim.solve(bad)).toThrow(/geçersiz/);
     expect(() => boundarylayerSim.range('x', {})).toThrow(/sayısal bir parametre değil/);
   });
 });

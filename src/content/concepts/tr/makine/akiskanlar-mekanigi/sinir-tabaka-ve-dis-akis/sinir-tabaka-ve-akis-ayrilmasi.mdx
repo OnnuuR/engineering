@@ -181,8 +181,8 @@ applications:
     title: Burnu fazla kalkan kanat
     verdict: partial
     description: >-
-      Hücum açısı büyüdükçe kanadın üst yüzünde basınç, burundan sonra daha dik artar; ayrılma noktası buruna yürür ve
-      taşıma düşer. Yüzey eğridir, basıncı kanadın biçimi kurar: bu model onu hesaplamaz.
+      Hücum açısı büyüdükçe kanadın üst yüzünde basınç, burundan sonra daha dik artar; ayrılma noktası buruna doğru
+      yürür, bir açıdan sonra taşıma düşer. Yüzey eğridir, basıncı kanadın biçimi kurar: bu model onu hesaplamaz.
   - id: kamyon
     title: Kamyonun kesik arkası
     verdict: partial
@@ -243,7 +243,7 @@ version: 1
 ---
 Yüzeye değen hava durur (**kaymazlık**). Hız, ince bir tabakanın içinde sıfırdan **dış hıza** çıkar. Bu **sınır tabaka** akış yönünde kalınlaşır; basınç sabitken levhanın sonunda laminerse <Canli id="thickLam" />, türbülanslıysa <Canli id="thickTurb" /> kalınlığındadır.
 
-Dış hız akış yönünde azalıyorsa basınç artar (**ters basınç gradyanı**): bir basınç yokuşu. Yokuş bütün havayı geri iter, ama dipteki hava zaten yavaştır: önce o durur. Durduğu yer **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar ve arkada çalkantılı bir **iz** kalır.
+Dış hız akış yönünde azalıyorsa basınç artar: bu **ters basınç gradyanıdır**, kısaca basınç yokuşu. Yokuş bütün havayı geri iter, ama dipteki hava zaten yavaştır: önce o durur. Durduğu yer **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar ve arkada çalkantılı bir **iz** kalır.
 
 İzde basınç düşük, cismin önünde yüksektir; fark cismi geriye iter (**basınç sürüklemesi**).
 

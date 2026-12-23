@@ -142,7 +142,7 @@ describe('Sınır tabaka ve akış ayrılması', () => {
       ['Yüzeye değen hava durur (kaymazlık).', (_q, p) => everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 0), 0)))],
       ['Hız, ince bir tabakanın içinde sıfırdan dış hıza çıkar.', (_q, p) => everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 1), 1)))],
       ['Bu sınır tabaka akış yönünde kalınlaşır; basınç sabitken levhanın sonunda laminerse {thickLam}, türbülanslıysa {thickTurb} kalınlığındadır.', thickness],
-      ['Dış hız akış yönünde azalıyorsa basınç artar (ters basınç gradyanı): bir basınç yokuşu.', slows],
+      ['Dış hız akış yönünde azalıyorsa basınç artar: bu ters basınç gradyanıdır, kısaca basınç yokuşu.', slows],
       ['Yokuş bütün havayı geri iter, ama dipteki hava zaten yavaştır: önce o durur.', bottomFirst],
       ['Durduğu yer ayrılma noktasıdır ($x_a$).', stops],
       ['Ötesinde dipte geri akış başlar, akış yüzeyden kopar ve arkada çalkantılı bir iz kalır.', returns],
@@ -287,6 +287,31 @@ describe('Sınır tabaka ve akış ayrılması', () => {
     expect([(1 / (1 - LAMINAR)) ** 6, 1 - LAMINAR, LAMINAR]).toEqual([expect.closeTo(2.2, 9), expect.closeTo(0.877, 3), expect.closeTo(0.123, 3)]);
     expect(squash(steps[2]!.text)).toContain('λ yaklaşık −0,09 olunca sıfıra iner');
     expect(squash(steps[3]!.text)).toContain(`dış hız %${comma(100 * LAMINAR, 1)} azalınca ayrılır (kx/L = ${comma(LAMINAR, 3)}); havanın hızı bunu değiştirmez`);
+  });
+
+  it('türetimin, notların, varsayımların ve sınırların yön sözcükleri ve sayıları modelle aynıdır', () => {
+    const steps = concept.data.derivation.map(({ text }) => squash(text));
+    const noteOf = (id: string) => squash(concept.data.formulas.find((entry) => entry.id === id)!.note!);
+    expect(steps[0]).toContain('dış hız akış yönünde azalıyorsa basınç artar');
+    // Yokuşta duvardaki eğim, biraz yukarıdakinden küçüktür; basınç sabitken değildir.
+    const slopeAt = (state: number, eta: number) => (speedShare('laminar', state, eta + 1e-4) - speedShare('laminar', state, eta)) / 1e-4;
+    expect([slopeAt(0.5, 0) < slopeAt(0.5, 0.15), slopeAt(1, 0) < slopeAt(1, 0.15)]).toEqual([true, false]);
+    expect(steps[1]).toContain('Basınç artıyorsa hız profili dipte içe çöker: hızın eğimi duvarda, biraz yukarıdakinden küçüktür.');
+    // Momentum kalınlığının karesi, aynı yerde düz levhadakinin ((1 − ξ)^−6 − 1)/(6ξ) katıdır: her yokuşta büyüktür.
+    for (const pay of [0.01, 0.05, 0.12]) expect(((1 - pay) ** -6 - 1) / (6 * pay)).toBeGreaterThan(1);
+    expect(noteOf('kalinlik')).toBe('Basınç sabitken; ikincisi baştan türbülanslı tabaka içindir. Basınç yokuşunda tabaka bundan daha kalındır.');
+    expect(noteOf('laminer')).toContain("Nokta L'nin ötesine düşerse tabaka levhada ayrılmaz.");
+    expect(solve({ k: 12, v: 7 }).lamSeparates).toBe(LAMINAR / 0.12 <= 1);
+    // Stratford: sol yan akış yönünde büyür.
+    const left = (x: number) => stratford(50, 7, x) + 0.35 * ((7 * x) / NU / 1e6) ** 0.1;
+    expect([left(0.2) < left(0.4), left(0.4) < left(0.56)]).toEqual([true, true]);
+    expect(noteOf('turbulansli')).toContain('Sol yan akış yönünde büyür, sağ yana eşitlendiği x ayrılma noktasıdır. Yaklaşıktır.');
+    const assumptions = concept.data.assumptions.map(squash);
+    expect(assumptions[0]).toContain('hava için ρ = 1,2 kg/m³, ν = 1,5·10⁻⁵ m²/s');
+    expect([solve({ k: 50, v: 6 }).rise, solve({ k: 0, v: 6 }).re]).toEqual([expect.closeTo(0.5 * 1.2 * (36 - 9), 9), Math.round(6 / 1.5e-5 / 1000) * 1000]);
+    expect(assumptions[1]).toContain('Levha 1 m boyunda');
+    expect(assumptions[3]).toContain('Başka yöntemler onu daha ileri koyar; iki tabakanın sırası değişmez');
+    expect(squash(concept.data.breaks.find(({ condition }) => condition === 'Erken geçiş')!.why)).toContain('5·10⁵ pürüzsüz levha ve sakin hava içindir. Pürüz, titreşim ve basınç yokuşu geçişi öne çeker.');
   });
 
   it('çözümlü örneğin sayıları elle hesaptan, "Sıra sende"nin cevapları modelden', () => {
