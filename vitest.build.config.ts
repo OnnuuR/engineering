@@ -18,5 +18,7 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/build/**/*.test.ts'],
     globalSetup: ['tests/build/support/require-dist.ts'],
+    // Sayfa testleri bütün durum ızgarasını tarar; gerekçe: vitest.config.ts.
+    testTimeout: 30_000,
   },
 });
