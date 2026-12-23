@@ -95,15 +95,25 @@ test.describe('adalar için ayrılan yer', () => {
     // ön-önbellekten verir: bekletilen ya da düşürülen istek ağa hiç çıkmaz, yol sınanmadan test geçebilir.
     test.use({ serviceWorkers: 'block' });
     const concept = TEMPLATE_FIXTURE;
+    /** Simülasyonun tanımını taşıyan parça: sayfa betiği ister, laboratuvar ve quiz onu bekler (`page-sim.ts`). */
+    const simChunk = new RegExp(`/_astro/${concept.sim}\\.sim\\.[^/?]+\\.js$`);
 
     test(`${concept.key}: yedek içerik, canlanan adanın kaplayacağı yüksekliği baştan ayırır`, async ({ page }) => {
-      // Ada betikleri bekletilir: önce yedek içerik, sonra çizimi bekleyen laboratuvar ölçülür.
-      const held = { islands: Promise.withResolvers<void>(), view: Promise.withResolvers<void>() };
+      // Ada betikleri bekletilir: önce yedek içerik, sonra tanımı bekleyen adalar, sonra çizimi bekleyen
+      // laboratuvar ölçülür.
+      const held = { islands: Promise.withResolvers<void>(), sim: Promise.withResolvers<void>(), view: Promise.withResolvers<void>() };
+      const asked = { sim: Promise.withResolvers<void>(), view: Promise.withResolvers<void>() };
       await page.route(/\/_astro\/(ConceptLab|Quiz)\.[^/]+\.js$/, async (route) => {
         await held.islands.promise;
         await route.continue();
       });
+      await page.route(simChunk, async (route) => {
+        asked.sim.resolve();
+        await held.sim.promise;
+        await route.continue();
+      });
       await page.route(concept.viewChunk, async (route) => {
+        asked.view.resolve();
         await held.view.promise;
         await route.continue();
       });
@@ -113,8 +123,20 @@ test.describe('adalar için ayrılan yer', () => {
       // Quizin yeri adanın yuvasında (`.quiz-slot`) ayrılır, yedek paragrafta değil.
       const reserved = { lab: await heightOf(page, '.lab-slot'), quiz: await heightOf(page, '.quiz-slot') };
 
-      // Ada canlandı ama çizim henüz inmedi: ayrılan yer korunur, sayfa kısalıp yeniden uzamaz.
+      // Tanımı sayfa betiği ister, adaların parçası daha inmeden: ada kurulurken bir gidiş dönüş beklenmez.
+      await asked.sim.promise;
+
+      // Adaların parçası indi, tanım inmedi: ada kurulmaz, yedek içerik yerinde durur. Laboratuvarın parçası
+      // çalışınca görünümü tanımı beklemeden ister; o istekten önce "kurulmadı" demek hiçbir şey sınamazdı.
       held.islands.resolve();
+      await asked.view.promise;
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await expect(page.locator('.lab-fallback')).toBeVisible();
+      await expect(page.locator('.lab, .quiz')).toHaveCount(0);
+      expect(await heightOf(page, '.lab-slot')).toBeGreaterThanOrEqual(reserved.lab);
+
+      // Ada canlandı ama çizim henüz inmedi: ayrılan yer korunur, sayfa kısalıp yeniden uzamaz.
+      held.sim.resolve();
       await expect(page.locator('.lab .placeholder')).toBeAttached();
       await expect(page.locator('.quiz')).toBeVisible();
       await expect(page.locator('.lab [data-sim-stage]')).toHaveCount(0);
@@ -167,6 +189,35 @@ test.describe('adalar için ayrılan yer', () => {
       expect(released).toEqual([true, true]);
       await expect(page.locator('.lab-slot .lab')).toHaveCount(0);
       expect(await page.evaluate(() => (window as unknown as { __writes: string[] }).__writes)).toHaveLength(2);
+    });
+
+    test(`${concept.key}: simülasyonun tanımı inemezse yedek içerik kalır, yuvalar bırakılır, sayfanın geri kalanı çalışır`, async ({ page }) => {
+      let attempts = 0;
+      await page.route(simChunk, (route) => {
+        attempts += 1;
+        return route.abort();
+      });
+      await page.goto(concept.url);
+
+      // Ada kendi parçası inememiş gibi davranır: aynı iletiler, yuvalar süre beklenmeden bırakılır.
+      await expect(page.locator('.lab-slot .lab-fallback [role="status"]')).toHaveText(
+        'Etkileşimli simülasyon yüklenemedi; sayfayı yenilemek işe yarayabilir.',
+      );
+      await expect(page.locator('.quiz-slot [role="status"]')).toHaveText('Quiz yüklenemedi; sayfayı yenilemek işe yarayabilir.');
+      expect(attempts).toBeGreaterThan(0);
+      const released = await page.evaluate(() => [...document.querySelectorAll('[data-hold]')].map((slot) => slot.hasAttribute('data-ready')));
+      expect(released).toEqual([true, true]);
+      await expect(page.locator('.lab, .quiz')).toHaveCount(0);
+      await expect(page.locator('.lab-fallback .gate-question')).toBeVisible();
+
+      // Sayfa betiği tanımı bekleyip durmaz: vurgu düğmeleri ve kapılar çalışır. Yakalanmamış hata olsaydı
+      // testin ortak denetimi (`support/test.ts`) düşerdi.
+      const toggle = page.locator('#formul button[data-hl-toggle]').first();
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      await page.locator('.meta a[href="#derinles"]').click();
+      await page.locator('#uygulamalar > summary').click();
+      await expect(page.locator('#uygulamalar button[data-preset]').first()).toBeEnabled();
     });
   });
 
