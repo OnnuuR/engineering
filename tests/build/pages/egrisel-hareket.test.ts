@@ -263,8 +263,9 @@ describe('Eğrisel Hareket', () => {
     const speed = Math.hypot(rRate, r * turn);
     const along = (radial * rRate + across * r * turn) / speed;
     const size = Math.hypot(radial, across);
+    // Radara doğru olan radyal parçadır, ivmenin kendisi değil: enine parça ondan büyüktür.
     expect(worked.steps.map((step) => squash(step.text))).toEqual([
-      `3 m/s² − 100 m × (0,2 rad/s)² = 3 − 4 = ${minus(radial, 0)} m/s². r̈ artı olduğu hâlde ivme radara doğrudur.`,
+      `3 m/s² − 100 m × (0,2 rad/s)² = 3 − 4 = ${minus(radial, 0)} m/s². r̈ artı olduğu hâlde radyal ivme ${radial < 0 ? 'radara' : 'radardan dışa'} doğrudur.`,
       `100 m × (−0,01 rad/s²) + 2 × 8 m/s × 0,2 rad/s = −1 + 3,2 = ${comma(across, 1)} m/s²`,
       `a = √(1² + 2,2²) = ${comma(size, 2)} m/s²`,
       `Hızın parçaları ṙ = 8 m/s ve r·ω = ${comma(r * turn, 0)} m/s, sürat ${comma(speed, 1)} m/s'dir. Teğetsel ivme, ivmenin hız yönündeki payıdır: (−1 × 8 + 2,2 × 20)/21,5 = ${comma(along, 2)} m/s². Normal ivme √(2,42² − 1,67²) = ${comma(Math.sqrt(size ** 2 - along ** 2), 2)} m/s².`,
