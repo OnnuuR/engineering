@@ -486,7 +486,9 @@ test.describe('hareket azaltılmış', () => {
     await expect(showInSim(page)).toBeHidden();
     // Düğme kendini kaldırdı; odak sayfanın başına düşmez.
     await expect(bench(page)).toBeFocused();
-    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle');
+    // Çizim ekrana gelince gösteri bitmiş ve "görev seni bekliyor" işareti çıkmış olabilir: ipucu ancak
+    // işaretin 6 saniyesi dolunca döner, varsayılan 5 saniyelik bekleyiş ona yetmez.
+    await expect(page.locator('.toolbar')).toContainText('tutamacı sürükle', { timeout: PAST_NOTICE_MS + 5000 });
   });
 
   test('formüldeki terime dokunmak da aynı düğmeleri açar; "Sıfırla" vurguyu kaldırmaz, çizimin yanındaki düğme kaldırır', async ({
