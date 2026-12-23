@@ -23,7 +23,7 @@ predict:
     - id: yarim
       label: Yarım tur
       feedback: >-
-        Ok yarım dolanmada bile bir tam turu bitirir: yarısı dolanmadan, yarısı yuvarlanmadan gelir. Dolanma bitince
+        Ok yarım dolanmada bile bir tam turu bitirir: yarısını dolanma, yarısını yuvarlanma verir. Dolanma bitince
         toplam iki turdur.
     - id: bir
       label: Bir tur
@@ -163,8 +163,8 @@ applications:
     verdict: genuine
     preset: hizlandir
     description: >-
-      Güneş mile sabittir. Hızlı viteste zincir kolu, çember tekerleği döndürür: güneş 20, çember 60 dişliyse tekerlek,
-      zincir dişlisinden 1,33 kat hızlı döner. Yavaş viteste giriş ile çıkış yer değiştirir.
+      Güneş mile sabittir. Hızlı viteste zincir dişlisi kolu döndürür, çember de tekerleği: güneş 20, çember 60 dişliyse
+      tekerlek, zincir dişlisinden 1,33 kat hızlı döner. Yavaş viteste giriş ile çıkış yer değiştirir.
   - id: diferansiyel
     title: Otomobil diferansiyeli
     verdict: genuine
@@ -235,4 +235,4 @@ Diş oranı yalnızca **kola göre** geçerlidir. Kolun üstüne otursan kol dur
 
 Güneş, çember ve kol dışarıya bağlanan üç **üyedir**. İkisinin hızı verilmeden üçüncüsü belli olmaz: **serbestlik derecesi** 2'dir. Birini gövdeye tutturursan tek motor yeter.
 
-**Çevrim oranı** i, girişin hızının çıkışınkine oranıdır (şu an <Canli id="ratio" />); eksiyse çıkış ters döner. Dişler aynı kalsa da tuttuğun üye oranı da yönü de değiştirir. Güneş girişken çemberi tutunca çıkış yavaşlar, kolu tutunca ters döner; güneşi tutup kolu döndürünce hızlanır.
+**Çevrim oranı** i, girişin hızının çıkışınkine oranıdır (şu an <Canli id="ratio" />); eksiyse çıkış ters döner. Dişler aynı kalsa da tuttuğun üye oranı da yönü de değiştirir. Giriş güneşken çemberi tutunca çıkış yavaşlar, kolu tutunca ters döner; güneşi tutup kolu döndürünce hızlanır.

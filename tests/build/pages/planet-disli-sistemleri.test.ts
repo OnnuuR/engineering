@@ -73,7 +73,7 @@ describe('Planet Dişli Sistemleri', () => {
     expect(options.filter((option) => option.misconception).map(({ id, misconception }) => [answers[id], misconception!.id])).toEqual([[30 / 30, 'tooth-ratio-alone-sets-turns']]);
     expect(solve({ ...shown, turns: 0.5 }).planet).toBe(1);
     expect(Object.fromEntries(options.map(({ id, feedback }) => [id, squash(feedback)]))).toEqual({
-      yarim: 'Ok yarım dolanmada bile bir tam turu bitirir: yarısı dolanmadan, yarısı yuvarlanmadan gelir. Dolanma bitince toplam iki turdur.',
+      yarim: 'Ok yarım dolanmada bile bir tam turu bitirir: yarısını dolanma, yarısını yuvarlanma verir. Dolanma bitince toplam iki turdur.',
       bir: 'Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür. Dolanmanın kendisi bir tur daha ekler: toplam iki.',
       iki: 'Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler. Sahnede sabit çark güneş, dolanan planettir.',
       uc: 'Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür; dolanma bir tur daha ekler. Üçüncüsü yoktur: toplam iki.',
@@ -137,7 +137,7 @@ describe('Planet Dişli Sistemleri', () => {
       ['Masada diş sayıları eşit iki çark var.', always],
       ['Biri sabit; öbürü, dişleri hiç ayrılmadan onun çevresinde bir kez dolanıp başladığı yere geliyor.', always],
       ['Üstüne çizili ok, masanın başında duran sana göre kaç tur döner?', always],
-      ['Ok yarım dolanmada bile bir tam turu bitirir: yarısı dolanmadan, yarısı yuvarlanmadan gelir.', gate],
+      ['Ok yarım dolanmada bile bir tam turu bitirir: yarısını dolanma, yarısını yuvarlanma verir.', gate],
       ['Dolanma bitince toplam iki turdur.', gate],
       ['Dişler çarkı, iki merkezi bağlayan kola göre bir tur döndürür.', gate],
       ['Dolanmanın kendisi bir tur daha ekler: toplam iki.', gate],
@@ -156,7 +156,7 @@ describe('Planet Dişli Sistemleri', () => {
       ['Birini gövdeye tutturursan tek motor yeter.', single],
       ['Çevrim oranı i, girişin hızının çıkışınkine oranıdır (şu an {ratio}); eksiyse çıkış ters döner.', ratio],
       ['Dişler aynı kalsa da tuttuğun üye oranı da yönü de değiştirir.', kinds],
-      ['Güneş girişken çemberi tutunca çıkış yavaşlar, kolu tutunca ters döner; güneşi tutup kolu döndürünce hızlanır.', kinds],
+      ['Giriş güneşken çemberi tutunca çıkış yavaşlar, kolu tutunca ters döner; güneşi tutup kolu döndürünce hızlanır.', kinds],
       ['ω açısal hız, z diş sayısıdır; g güneş, ç çember, k kol.', always],
       ['Dişler kaymadıkça hep geçerlidir.', relative],
       ['Giriş güneştir; güneş tutuluyken koldur.', single],
@@ -356,7 +356,8 @@ describe('Planet Dişli Sistemleri', () => {
 
   it('gerçek dünya ve yanılgı kartlarının sayıları elle hesapla tutar', () => {
     const card = (id: string) => squash(concept.data.applications.find((entry) => entry.id === id)!.description);
-    expect(card('gobek')).toContain(`güneş 20, çember 60 dişliyse tekerlek, zincir dişlisinden ${comma(1 + 20 / 60, 2)} kat hızlı döner`);
+    // Giriş kol, çıkış çember: kim kimi döndürüyor sorusu cümlede tek anlamlıdır.
+    expect(card('gobek')).toContain(`Hızlı viteste zincir dişlisi kolu döndürür, çember de tekerleği: güneş 20, çember 60 dişliyse tekerlek, zincir dişlisinden ${comma(1 + 20 / 60, 2)} kat hızlı döner.`);
     // İki yandaki dişliler eşitse kolun hızı ikisinin ortalamasıdır.
     const [left, right] = [480, 520];
     expect((20 * left + 20 * right) / (20 + 20)).toBe((left + right) / 2);
