@@ -95,7 +95,9 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
 
   for (const t of STRESS.ticks) put(`s${t}`, String(t).replace('-', '−'), stressX(l, t), l.strip.bottom + 10, 'center', 'muted');
   for (const t of STRESS.ticks.slice(1)) put(`m${t}`, String(t), stressX(l, t), floor + 11, 'center', 'muted');
-  put('amplitude-axis', 'genlik σ_a (MPa)', l.left, l.strip.bottom + 27, 'left', 'muted');
+  // Her ad kendi ekseninin yanındadır: şeridin ekseni gerilmedir, genlik düşey eksenin tepesinde yazar.
+  put('stress-axis', 'gerilme σ (MPa)', stressX(l, 200), l.strip.bottom + 25, 'center', 'muted');
+  put('amplitude-axis', 'genlik σ_a (MPa)', corner, l.attic.top - 11, 'left', 'muted');
   put('mean-axis', 'ortalama σ_m (MPa)', stressX(l, 300), floor + 28, 'center', 'muted');
   const limitY = heightY(l, s.params.endurance);
   for (const t of HEIGHT.ticks) if (!s.texts || Math.abs(heightY(l, t) - limitY) >= size + 2) put(`a${t}`, String(t), margin, heightY(l, t), 'right', 'muted');

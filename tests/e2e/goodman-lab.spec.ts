@@ -110,7 +110,7 @@ test('kilitli kapıda tavan, duvar, ışın ve değer yok; açılınca gösteri 
   await recordCanvas(page);
   await page.goto(GOODMAN.url);
   await canvas(page).scrollIntoViewIfNeeded();
-  const axes = ['−200', '0', '200', '400', '600', '0', '200', '400', '600', 'genlik σ_a (MPa)', 'ortalama σ_m (MPa)', '100', '200', '300'];
+  const axes = ['−200', '0', '200', '400', '600', '0', '200', '400', '600', 'gerilme σ (MPa)', 'genlik σ_a (MPa)', 'ortalama σ_m (MPa)', '100', '200', '300'];
   await expect.poll(() => drawn(page)).toEqual(axes);
   const { width, height } = await sizeOf(page);
   const swatch = async (name: string) =>

@@ -42,7 +42,8 @@ export function computeLayout(width: number, height: number): Layout {
     left: 8,
     right: width - 8,
     strip: { top, bottom },
-    attic: { top: bottom + 42, bottom: height - 40 },
+    // Arada üç satır yazı durur: şeridin sayıları, şeridin ekseninin adı, düşey eksenin adı.
+    attic: { top: bottom + 56, bottom: height - 40 },
   };
 }
 

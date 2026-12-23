@@ -30,12 +30,12 @@ A parçası, σ_D'nin 100-300 MPa aralığının tümünde yorulmaya B'den yakı
 
 ## Çizim ve renkler
 
-- Üstteki dalga ile alttaki çatı katı aynı yatay gerilme eksenini paylaşır (−250 ile 650 MPa); zaman aşağı akar. Dalganın orta çizgisi bu yüzden figürün tam üstüne düşer, ortadan uca genişliği de genliktir. Zaman ekseni yatay olsaydı telefonda 78 piksellik şeritte 50 MPa'lık genlik 4 piksel kalırdı; burada 17 pikseldir.
+- Üstteki dalga ile alttaki çatı katı aynı yatay gerilme eksenini paylaşır (−250 ile 650 MPa); zaman aşağı akar. Dalganın orta çizgisi bu yüzden figürün tam üstüne düşer, ortadan uca genişliği de genliktir. Şeridin ekseninin adı "gerilme"dir ve sayılarının altında yazar; "genlik" düşey eksenin tepesindedir (şeridin altında yazınca B'nin genliği 200-300 MPa diye okunuyordu). Zaman ekseni yatay olsaydı telefonda 78 piksellik şeritte 50 MPa'lık genlik 4 piksel kalırdı; burada 17 pikseldir.
 - Mavi: ortalama (dalganın orta çizgisi, zeminde yürünen yol). Turuncu: genlik (dalgada ortadan uca, çatı katında zeminden başa). Yeşil: Goodman tavanı ve yorulma emniyeti. Pembe: akma duvarı ve akma emniyeti. Kırmızı: tavanı delen figür, akma dayanımını aşan dalga.
 - Tavanın ve duvarın çatı katını sınırlayan parçaları kalın, köşeden sonraki uzantıları ince ve kesiktir. Aydınlık yer iki sınırın da altıdır.
 - Işın köşeden başın üstünden geçer. İlk engele dek düzdür; duvar önce geliyorsa tavana dek kesik sürer. Baş tavanı delmişse duvara dek kesik sürer (düşey eksene sığıyorsa).
 - Kapının A parçası yalnızca σ_a = 50 ve σ_D = 200 MPa iken, yani gösteri boyunca, soluk figür ve soluk dalga olarak durur. Başka genlikte etkin figürün üstüne binerdi.
-- Ölçek sabittir. Tavanın 200'den 117 MPa'ya inmesi 390 px'lik telefonda 59, 320 px'te 57 pikselden çoktur.
+- Ölçek sabittir. Tavanın 200'den 117 MPa'ya inmesi 390 px'lik telefonda 56, 320 px'te 53 pikselden çoktur.
 - "tavan 117 MPa", "akma duvarı" ve "zaman" yazıları ilk boş yere konur. Yer yoksa "tavan" kısalır; yalnızca geniş metin aralığında, en dar ekranda yazılmayabilir.
 - Kilitliyken tavan, duvar, ışın, A parçası ve sayılar çizilmez.
 

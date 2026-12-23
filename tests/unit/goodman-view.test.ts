@@ -8,7 +8,7 @@ import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText, warning } fro
 import type { Measure, Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { goodmanSim, type GoodmanParams } from '@/lib/sim/goodman.sim';
-import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
+import { recordingCanvas, type DrawnShape, type DrawnText } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 /** 320 ve 390 px'lik telefon 262 ve 330 px'lik sahne verir; dar sahne eşiğinin iki yanı, 1024 ve 1280 px'lik pencere. */
@@ -99,6 +99,24 @@ describe('Goodman görünümü: yerleşim', () => {
   it('tavanın yüksekliği 390 px’lik telefonda her durumda, 320 px’te uçtan uca koşunun yazı tipiyle her durumda yazılır', () => {
     const missing = (width: number) => scenes.filter(({ s }) => !placeLabels(layoutAt(width), s, MEASURES[0]!).some(({ id }) => id === 'ceiling')).map(({ p }) => p);
     expect([missing(330), missing(262)]).toEqual([[], []]);
+  });
+
+  it('her ad kendi ekseninin yanındadır: gerilme şeridin sayılarının altında, genlik düşey eksenin tepesinde yazar', () => {
+    for (const width of WIDTHS)
+      for (const locked of [true, false]) {
+        const d = draw(state(250, 50), width, locked);
+        const { l, texts, strokes } = d;
+        const [stress, amplitude, mean] = ['gerilme σ', 'genlik σ_a', 'ortalama σ_m'].map((start) => textOf(d, start)!) as [DrawnText, DrawnText, DrawnText];
+        const numbers = texts.filter(({ text, top, bottom }) => /^−?\d+$/.test(text) && top > l.strip.bottom && bottom < stress.top);
+        expect(numbers.map(({ text }) => text)).toEqual(['−200', '0', '200', '400', '600']);
+        expect((stress.left + stress.right) / 2).toBeCloseTo(toX(l, 200), 6);
+        // Genliğin adı çizilen düşey eksenin üstünde başlar ve şeridin adından çok ona yakındır.
+        const axis = strokes(THEME.muted, 1.5)[0]!;
+        expect([axis.left, axis.right, amplitude.left]).toEqual([toX(l, 0), toX(l, 0), toX(l, 0)].map((x) => expect.closeTo(x, 6)));
+        expect(axis.top).toBeGreaterThan(amplitude.bottom);
+        expect(axis.top - amplitude.bottom).toBeLessThan(amplitude.top - stress.bottom);
+        expect(mean.top).toBeGreaterThan(axis.bottom);
+      }
   });
 
   it('ölçek sabittir: tavanın 200’den 117 MPa’ya inmesi 390 px’te 55, 320 px’te 50 pikselden çoktur', () => {
@@ -229,7 +247,7 @@ describe('Goodman görünümü: kapının iki parçası ve kilit', () => {
       const { texts, shapes, squares, dots } = d;
       // Soluk dalga ve soluk figürün başı: gösteri sonu verilse de yok.
       expect([ghostWave(d), shapes.filter(({ kind, points, color }) => kind === 'fill' && points.length === 2 && color.includes('/'))]).toEqual([[], []]);
-      expect(texts.map(({ text }) => text)).toEqual(['−200', '0', '200', '400', '600', '0', '200', '400', '600', 'genlik σ_a (MPa)', 'ortalama σ_m (MPa)', '100', '200', '300']);
+      expect(texts.map(({ text }) => text)).toEqual(['−200', '0', '200', '400', '600', '0', '200', '400', '600', 'gerilme σ (MPa)', 'genlik σ_a (MPa)', 'ortalama σ_m (MPa)', '100', '200', '300']);
       expect(shapes.filter(({ color }) => [THEME.elevation, THEME.mark, THEME.bad].includes(color))).toEqual([]);
       expect(shapes.filter(({ color }) => /^rgb\((?:0 255 0|255 0 255)/.test(color))).toEqual([]);
       expect([squares.length, dots(THEME.text).length]).toEqual([0, 1]);
