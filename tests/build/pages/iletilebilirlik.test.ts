@@ -181,15 +181,16 @@ describe('İletilebilirlik ve Titreşim Yalıtımı', () => {
     expect(states.filter((state) => holds(state, balance))).toHaveLength(75);
 
     expect(config.presets.map(({ id, label, values }) => [id, label, values])).toEqual([
-      ['yavas', 'Yavaş sarsıntı', { r: 0.2, zeta: 0.2 }],
-      ['rezonans', 'Tam rezonans', { r: 1, zeta: 0.2 }],
-      ['hizli', 'Hızlı sarsıntı', { r: 3.5, zeta: 0.2 }],
+      ['yavas', 'Yavaş, sönüm 0,20', { r: 0.2, zeta: 0.2 }],
+      ['rezonans', 'Rezonans, sönüm 0,20', { r: 1, zeta: 0.2 }],
+      ['hizli', 'Hızlı, sönüm 0,20', { r: 3.5, zeta: 0.2 }],
     ]);
     for (const preset of config.presets) {
-      // Hazır ayar iki kontrolü de yazar: sonuç başlangıca bağlı değildir.
+      // Hazır ayar iki kontrolü de yazar: sonuç başlangıca bağlı değildir. Adı, yazdığı sönümü de söyler.
       expect(Object.keys(preset.values).sort()).toEqual([...controls].sort());
       const after = sim.normalize(preset.values, shown) as State;
       expect(after).toEqual(preset.values);
+      expect(preset.label.endsWith(`, sönüm ${comma(after.zeta, 2)}`), preset.label).toBe(true);
       for (const challenge of config.challenges) expect(holds(after, challenge), preset.id).toBe(false);
       const text = squash(preset.description!);
       expect(text).toContain(`r = ${String(after.r).replace('.', ',')}, ζ = 0,2: cihazın genliği zemininkinin ${comma(T(after.r, 0.2), 2)} katı`);

@@ -47,17 +47,18 @@ sim:
   # Gösteri yalnızca sönümü artırır: eğri vidanın solunda iner, sağında kalkar; cihazın çubuğu üç katına çıkar.
   demo: { param: zeta, to: 1, durationMs: 4000 }
   presets:
-    # Hiçbiri görev tamamlamaz: üçünde de sönüm oranı 0,20'dir, eğrinin tepesi 2,73'te durur.
+    # Hiçbiri görev tamamlamaz: üçünde de sönüm oranı 0,20'dir, eğrinin tepesi 2,73'te durur. Adları bunu söyler; yoksa
+    # öğrenci, sönümle birlikte değişen iletilebilirliği yalnızca frekansa bağlar.
     - id: yavas
-      label: Yavaş sarsıntı
+      label: "Yavaş, sönüm 0,20"
       description: "r = 0,2, ζ = 0,2: cihazın genliği zemininkinin 1,04 katı; sarsıntı neredeyse aynen geçer."
       values: { r: 0.2, zeta: 0.2 }
     - id: rezonans
-      label: Tam rezonans
+      label: "Rezonans, sönüm 0,20"
       description: "r = 1, ζ = 0,2: cihazın genliği zemininkinin 2,69 katı."
       values: { r: 1, zeta: 0.2 }
     - id: hizli
-      label: Hızlı sarsıntı
+      label: "Hızlı, sönüm 0,20"
       description: "r = 3,5, ζ = 0,2: cihazın genliği zemininkinin 0,15 katı."
       values: { r: 3.5, zeta: 0.2 }
   challenges:

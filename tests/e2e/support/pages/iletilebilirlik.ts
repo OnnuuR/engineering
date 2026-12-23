@@ -34,7 +34,7 @@ export const ILETILEBILIRLIK: ConceptFixture = {
   fadedFields: 2,
   unlock: { task: 'buyuten', card: 'altlik' },
   taskAsk: false,
-  presets: { calm: 'Tam rezonans', alert: null },
+  presets: { calm: 'Rezonans, sönüm 0,20', alert: null },
   advanced: false,
   states: [
     {
