@@ -97,6 +97,13 @@ describe('PID sahnesi', () => {
     }
   });
 
+  it('üç katkı eğrisi renkten başka kesik düzeniyle de ayrılır', () => {
+    const l = layoutFor(332);
+    const { shapes } = draw(l, gains(8, 0.4, 6), 40);
+    const dashes = PARTS.map((color) => shapes.find((shape) => shape.kind === 'stroke' && shape.color === color)!.dash.join(' '));
+    expect(new Set(dashes).size).toBe(3);
+  });
+
   it('hata çizgisi, oynatma anında eğriden hedefe uzanır', () => {
     const l = layoutFor(332);
     const error = draw(l, gains(4), 40).shapes.find((shape) => shape.color === THEME.mark && shape.lineWidth === 4)!;

@@ -237,7 +237,7 @@ describe('PID Kontrol', () => {
     // q2: oturunca yükü I taşır, P sıfırdır.
     const held = respond({ kp: 4, ki: 0.5, kd: 0 });
     expect(Math.abs(held.i.at(-1)!)).toBeGreaterThan(50 * Math.abs(held.p.at(-1)!));
-    expect(q2.right).toBe('I: düşüşte hata birikmiştir');
+    expect(q2.right).toBe('I: hata düşüşte birikti');
     // q3: sıcaklık sabitken D sıfırdır, kazanç ne olursa olsun.
     expect(Math.abs(respond({ kp: 4, ki: 0.5, kd: 12 }).d.at(-1)!)).toBeLessThan(2);
     expect(q3.right).toBe('Sıfır: eğim yoktur');

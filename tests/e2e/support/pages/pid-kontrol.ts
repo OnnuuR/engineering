@@ -25,7 +25,7 @@ export const PID: ConceptFixture = {
     async solve(page) {
       const quiz = quizOf(page);
       await quiz.getByRole('button', { name: 'Azalır, ama hiç bitmez', exact: true }).click();
-      await quiz.getByRole('button', { name: 'I: düşüşte hata birikmiştir', exact: true }).click();
+      await quiz.getByRole('button', { name: 'I: hata düşüşte birikti', exact: true }).click();
       await quiz.getByRole('button', { name: 'Sıfır: eğim yoktur', exact: true }).click();
     },
     wrong: ['Bir Kp değerinde sıfır olur', 'Hiçbiri: I hızlandırır', 'Artı: düşüşü önler'],

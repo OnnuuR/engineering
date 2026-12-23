@@ -38,7 +38,7 @@ quiz:
       yeniden hedefe oturuyor. Yokuşun istediği ek gazı artık hangi katkı verir?
     options:
       - { id: a, label: "P: yokuşta hata büyüktür" }
-      - { id: b, label: "I: düşüşte hata birikmiştir" }
+      - { id: b, label: "I: hata düşüşte birikti" }
       - { id: c, label: "Hiçbiri: I hızlandırır" }
     correct: b
     misconception: integral-only-speeds
