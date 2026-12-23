@@ -30,7 +30,7 @@ export const AYARLI_KUTLE: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: 'En üst kata: kule bloğu en çok orada sallar', exact: true }).click();
+      await quiz.getByRole('button', { name: 'En üst kata: kulenin en çok oynadığı yerdir', exact: true }).click();
       await quiz.getByRole('button', { name: 'Solda: kuleyi rüzgâra karşı çekiyor', exact: true }).click();
       await quiz.getByRole('button', { name: 'Büyür: bloğun kendi frekansı düştü', exact: true }).click();
     },

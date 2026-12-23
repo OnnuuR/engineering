@@ -32,9 +32,10 @@ const [MU, Z1, Z2] = [0.02, 0.02, 0.086];
 interface Reply { tower: number; block: number; towerLag: number; blockLag: number; pull: number; stroke: number }
 /**
  * Elle: [K₁₁ K₁₂; K₁₂ K₂₂]·[X₁ X₂] = [1 0] karmaşık sistemi (m₁ = k₁ = F₀ = 1), Cramer ile. Gecikmeler derecedir;
- * çekiş, yay ile sönümleyicinin kuvvetidir; `stroke` bloğun kuleye göre genliğidir.
+ * çekiş, yay ile sönümleyicinin kuvvetidir; `stroke` bloğun kuleye göre genliğidir. `phi`, bloğun durduğu katın
+ * tepedekinin kaç katı oynadığıdır (tepede 1): blok ancak o kadar hareket görür, çekiş kuleyi ancak o kadar etkiler.
  */
-function respond({ link, f, r }: State, { mu = MU, z1 = Z1, z2 = Z2 } = {}): Reply {
+function respond({ link, f, r }: State, { mu = MU, z1 = Z1, z2 = Z2, phi = 1 } = {}): Reply {
   type C = [number, number];
   const mul = ([a, b]: C, [c, d]: C): C => [a * c - b * d, a * d + b * c];
   const sub = ([a, b]: C, [c, d]: C): C => [a - c, b - d];
@@ -47,11 +48,12 @@ function respond({ link, f, r }: State, { mu = MU, z1 = Z1, z2 = Z2 } = {}): Rep
     return { tower: size(x), towerLag: lag(x), block: held ? size(x) : Number.NaN, blockLag: held ? lag(x) : Number.NaN, pull: held ? mu * r * r * size(x) : Number.NaN, stroke: 0 };
   }
   const bond: C = [mu * f * f, 2 * z2 * mu * f * r];
-  const k11: C = [1 - r * r + bond[0], 2 * z1 * r + bond[1]];
+  const share: C = [phi * bond[0], phi * bond[1]];
+  const k11: C = [1 - r * r + phi * share[0], 2 * z1 * r + phi * share[1]];
   const k22: C = [bond[0] - mu * r * r, bond[1]];
-  const det = sub(mul(k11, k22), mul(bond, bond));
-  const [x1, x2] = [div(k22, det), div(bond, det)];
-  const stroke = sub(x2, x1);
+  const det = sub(mul(k11, k22), mul(share, share));
+  const [x1, x2] = [div(k22, det), div(share, det)];
+  const stroke = sub(x2, [phi * x1[0], phi * x1[1]]);
   return { tower: size(x1), towerLag: lag(x1), block: size(x2), blockLag: lag(x2), pull: size(mul(bond, stroke)), stroke: size(stroke) };
 }
 /** Aynı girdiyi bir kez hesaplar: cümle tablosu her durumu onlarca kez sorar. */
@@ -297,27 +299,47 @@ describe('Ayarlı Kütle Sönümleyici', () => {
       return { ...item, labels: item.options.map((option) => squash(option.label)), right: squash(item.options.find((option) => option.id === item.correct)!.label), why: squash(item.explanation), ask: squash(item.prompt) };
     });
     const [q1, q2, q3] = quiz as [(typeof quiz)[0], (typeof quiz)[0], (typeof quiz)[0]];
-    // q1: bloğun genliği bulunduğu katın hareketiyle orantılıdır; konsolun şekli yukarı doğru hep büyür.
-    const sway = (height: number) => (3 * height ** 2 - height ** 3) / 2;
-    expect([0.25, 0.5, 0.75, 1].every((h) => sway(h) > sway(h - 0.25))).toBe(true);
-    expect(q1.ask).toBe('Ayarlı blok kulenin hangi katına konursa kuleyi en güçlü çeker?');
-    expect(q1.labels).toEqual(['En üst kata: ağırlığı kuleyi aşağı bastırır', 'Orta kata: kulenin ağırlık merkezine yakındır', 'En üst kata: kule bloğu en çok orada sallar']);
-    expect(q1.right).toBe('En üst kata: kule bloğu en çok orada sallar');
-    expect(q1.why).toBe('Kulenin hareketi tepede en büyüktür, bloğun genliği de. Ağırlık aşağı doğrudur, yana salınıma karşı koymaz.');
+    // q1: blok yirmi kata sırayla konur; kule eğilen konsol gibi de, yüksekliğiyle orantılı da kaysa sonuç aynıdır. Soru çekişi
+    // değil kulenin salınımını sorar: en güçlü çekiş tepede değildir, çünkü alttaki blok kuleyi az yatıştırır ve daha çok salınır.
+    const floors = Array.from({ length: 20 }, (_, i) => (i + 1) / 20);
+    const highest = (values: number[]) => floors[values.indexOf(Math.max(...values))]!;
+    for (const shape of [(h: number) => (3 * h ** 2 - h ** 3) / 2, (h: number) => h]) {
+      const replies = floors.map((h) => respond(shown, { phi: shape(h) }));
+      const sways = replies.map(({ tower }) => tower);
+      expect(sways.every((sway, i) => i === 0 || sway < sways[i - 1]!)).toBe(true);
+      expect(q1.right.split(':')[0]).toBe(highest(sways.map((sway) => -sway)) === 1 ? 'En üst kata' : 'Orta kata');
+      expect([highest(floors.map(shape)), highest(replies.map(({ pull }) => pull)) < 0.8]).toEqual([1, true]);
+      // Çekişin kuleye etkisi, bulunduğu yerin oynadığı oranla çarpılır: aynı çekiş en çok oynayan yerde en etkilidir.
+      replies.forEach(({ tower, pull, blockLag }, i) => {
+        const phi = shape(floors[i]!);
+        const a = (blockLag * Math.PI) / 180;
+        expect((Math.hypot(1 + phi * pull * Math.cos(a), phi * pull * Math.sin(a)) * bare.tower) / tower).toBeCloseTo(1, 9);
+        expect(respond(shown, { mu: MU * phi ** 2 }).tower / tower).toBeCloseTo(1, 9);
+      });
+      // Koşul gereklidir: doğal frekansın uzağında ayarlı blok, kuleyi tepedeyken orta kattakinden çok sallar.
+      expect(respond({ ...shown, r: 0.9 }).tower).toBeGreaterThan(respond({ ...shown, r: 0.9 }, { phi: shape(0.5) }).tower);
+    }
+    expect(q1.ask).toBe('Doğal frekansında itilen kule, ayarlı blok hangi kata konursa en az sallanır?');
+    expect(q1.labels).toEqual(['En üst kata: ağırlığı kuleyi aşağı bastırır', 'Orta kata: kulenin ağırlık merkezine yakındır', 'En üst kata: kulenin en çok oynadığı yerdir']);
+    expect(q1.right).toBe('En üst kata: kulenin en çok oynadığı yerdir');
+    expect(q1.why).toBe('Aynı çekiş, en çok oynayan yerde en etkilidir. Ağırlık aşağı doğrudur, yana salınıma karşı koymaz.');
     // q2: rüzgâr sağa en güçlüyken bloğun yeri cos(gecikme) ile orantılıdır.
     const side = Math.cos((tuned.blockLag * Math.PI) / 180);
     expect(q2.ask).toBe('Rüzgâr, tepesinde ayarlı blok olan bir kuleyi tam doğal frekansında itiyor. İtiş sağa doğru en güçlüyken blok nerededir?');
     expect(q2.labels).toEqual(['Solda: kuleyi rüzgâra karşı çekiyor', 'Ortada: durarak kuleyi dengeliyor', 'Sağda: kuleyle birlikte savruluyor']);
     expect(q2.right.split(':')[0]).toBe(side < -0.5 ? 'Solda' : side > 0.5 ? 'Sağda' : 'Ortada');
     expect(q2.why).toBe('Kule rüzgârın, blok kulenin çeyrek tur gerisindedir; toplamı yarım tur eder. Ortada duran blok kuleyi çekemezdi.');
-    // q3: yay katsayısı üçte bir azalır; sönümleyicinin katsayısı aynı kaldığından ζ₂ = c₂/(2m₂ω₂) büyür.
+    // q3: yay katsayısı üçte bir azalır. Sönümleyicinin katsayısı aynı kaldığından ζ₂ = c₂/(2m₂ω₂) büyür; simülasyonda ise
+    // ζ₂ sabittir ve öğrenci f = 0,80'de (açılış durumu) biraz başka bir sayı görür. Cümle iki hesapta da doğrudur.
     const softer = Math.sqrt(2 / 3);
     const after = respond({ link: 'free', f: 0.98 * softer, r: 1 }, { z2: Z2 / softer });
+    const seen = at('free', defaults.f, 1);
+    expect([comma(after.tower, 1), comma(seen.tower, 1), row(defaults, 'tower')]).toEqual(['15,0', '15,4', '15,4']);
     expect(q3.ask).toBe('Ayarlı bloğun yayı yıllar içinde yumuşadı, katsayısı üçte bir azaldı. Doğal frekansında itilen kulenin salınımına ne olur?');
     expect(q3.labels).toEqual(['Değişmez: bloğun kütlesi hâlâ aynı', 'Büyür: bloğun kendi frekansı düştü', 'Küçülür: blok daha kolay sallanıyor']);
     expect(q3.right.split(':')[0]).toBe(after.tower > 1.05 * tuned.tower ? 'Büyür' : after.tower < 0.95 * tuned.tower ? 'Küçülür' : 'Değişmez');
-    expect(q3.why).toBe(`Frekans yayın kareköküyle değişir: ayar oranı 0,98'den ${comma(0.98 * softer, 2)}'e iner. Çekiş zayıflar ve gecikir; M₁ ${comma(tuned.tower, 1)}'dan ${comma(after.tower, 1)}'a çıkar.`);
-    expect([after.pull < tuned.pull, after.blockLag > tuned.blockLag]).toEqual([true, true]);
+    expect(q3.why).toBe(`Frekans yayın kareköküyle değişir: ayar oranı 0,98'den ${comma(0.98 * softer, 2)}'e iner. Çekiş zayıflar ve gecikir; M₁ ${comma(tuned.tower, 1)}'dan yaklaşık ${Math.round(after.tower)}'e çıkar.`);
+    for (const { tower, pull, blockLag } of [after, seen]) expect([Math.round(tower), pull < tuned.pull, blockLag > tuned.blockLag]).toEqual([15, true, true]);
     const core = [...body, ...concept.cards.sticky.map((entry) => entry.text)].map((text) => squash(text).toLocaleLowerCase('tr'));
     for (const item of quiz) {
       const longest = Math.max(...item.labels.filter((label) => label !== item.right).map((label) => label.length));

@@ -25,14 +25,14 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Ayarlı blok kulenin hangi katına konursa kuleyi en güçlü çeker?
+      Doğal frekansında itilen kule, ayarlı blok hangi kata konursa en az sallanır?
     options:
       - { id: a, label: "En üst kata: ağırlığı kuleyi aşağı bastırır" }
       - { id: b, label: "Orta kata: kulenin ağırlık merkezine yakındır" }
-      - { id: c, label: "En üst kata: kule bloğu en çok orada sallar" }
+      - { id: c, label: "En üst kata: kulenin en çok oynadığı yerdir" }
     correct: c
     misconception: tower-block-holds-by-weight
-    explanation: "Kulenin hareketi tepede en büyüktür, bloğun genliği de. Ağırlık aşağı doğrudur, yana salınıma karşı koymaz."
+    explanation: "Aynı çekiş, en çok oynayan yerde en etkilidir. Ağırlık aşağı doğrudur, yana salınıma karşı koymaz."
   - id: q2
     type: choice
     prompt: >-
@@ -56,5 +56,5 @@ quiz:
       - { id: c, label: "Küçülür: blok daha kolay sallanıyor" }
     correct: b
     misconception: tuned-damper-always-works
-    explanation: "Frekans yayın kareköküyle değişir: ayar oranı 0,98'den 0,80'e iner. Çekiş zayıflar ve gecikir; M₁ 6,6'dan 15,0'a çıkar."
+    explanation: "Frekans yayın kareköküyle değişir: ayar oranı 0,98'den 0,80'e iner. Çekiş zayıflar ve gecikir; M₁ 6,6'dan yaklaşık 15'e çıkar."
 selfExplainPrompt: Hafif bir blok koca bir kulenin salınımını nasıl değiştirir? Kendi kelimelerinle yaz.
