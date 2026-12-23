@@ -129,7 +129,7 @@ describe('Eğilme gerilmesi ve tarafsız eksen', () => {
       ['Arada boyu değişmeyen yer tarafsız eksendir; orada gerilme sıfırdır.', zero],
       ['Tarafsız eksen kesitin ağırlık merkezinden geçer.', centroid],
       ['Şu an üst yüzden {centroid} aşağıda, yüksekliğin ortası ise {middle} aşağıda.', (q) => near(q.middle, q.depth / 2)],
-      ['Dikdörtgende ikisi aynı yerdir; T kesitte eksen ortadan geniş levhaya doğru kayar.', middle],
+      ['Dikdörtgende ikisi aynı yerdedir; T kesitte eksen ortadan geniş levhaya doğru kayar.', middle],
       ['Gerilme tarafsız eksenden uzaklıkla doğru orantılı büyür.', linear],
       ['En büyüğü en uzaktaki yüzdedir; o yüzün uzaklığına c denir.', linear],
       // Aynı alan, gövdesi daha yüksek olan kesitte I daha büyük (ızgaradaki eş alanlı kesitler).
@@ -246,7 +246,7 @@ describe('Eğilme gerilmesi ve tarafsız eksen', () => {
     expect([Math.round(100 * (1 - left)), Math.round(100 * (1 - c)), Math.round(100 * (1 - c / left))]).toEqual([6, 11, 5]);
     expect(squash(q2.prompt)).toContain('I yüzde 6, c yüzde 11 küçüldü');
     expect(q2.right).toBe(c / left < 1 ? 'Küçülür: I/c büyüdü' : '');
-    expect(q2.why).toContain(`M·c/I = ${comma(c, 2)} / ${comma(left, 2)} kadar olur: yüzde 5 küçülür.`);
+    expect(q2.why).toContain(`M·c/I eskisinin ${comma(c, 2)} / ${comma(left, 2)} katı olur: yüzde 5 küçülür.`);
     // 3: W = bH²/6.
     expect(squash(q3.prompt)).toContain('A kesiti 40 × 40 mm kare. B kesiti 20 mm genişliğinde, 80 mm yüksekliğinde dikdörtgen.');
     expect(40 * 40).toBe(20 * 80);

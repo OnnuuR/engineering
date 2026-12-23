@@ -14,13 +14,13 @@ flashcards:
     back: "σ = M·y/I; y tarafsız eksenden uzaklıktır. En büyüğü en uzak yüzdedir: σ = M·c/I = M/W."
   - id: f2
     front: Tarafsız eksen kesitin neresinden geçer? T kesitte nerededir?
-    back: "Ağırlık merkezinden. T kesitte geniş başlığa yakındır, yüksekliğin ortasında değildir."
+    back: "Ağırlık merkezinden. T kesitte üstteki geniş levhaya yakındır, yüksekliğin ortasında değildir."
   - id: f3
     front: Dikdörtgen kesitin mukavemet momenti nedir?
     back: "W = bH²/6. Yükseklik iki katına çıkınca W dört katına çıkar, en büyük gerilme dörtte bire iner."
   - id: f4
     front: Kesite malzeme eklemek en büyük gerilmeyi neden her zaman düşürmez?
-    back: "I ile birlikte c de büyüyebilir. c oranca daha çok büyürse M·c/I artar; ince ve kısa bir çıta böyledir."
+    back: "I ile birlikte c de büyüyebilir. c oranca daha çok büyürse M·c/I artar; ince ve alçak bir çıta böyledir."
 quiz:
   - id: q1
     type: choice
@@ -45,7 +45,7 @@ quiz:
       - { id: c, label: "Aynı kalır: moment aynı" }
     correct: b
     misconception: more-material-less-stress
-    explanation: "M·c/I = 0,89 / 0,94 kadar olur: yüzde 5 küçülür. Sivri uçların I'ya katkısı azdı, c'yi ise onlar belirliyordu."
+    explanation: "M·c/I eskisinin 0,89 / 0,94 katı olur: yüzde 5 küçülür. Sivri uçların I'ya katkısı azdı, c'yi ise onlar belirliyordu."
   - id: q3
     type: choice
     prompt: >-
