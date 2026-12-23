@@ -1,0 +1,9 @@
+title: Formül 0 diyorsa hiçbir şey kıpırdamaz
+claim: >-
+  F = 0 çıktıysa düzenek kesinlikle kilitlidir; yürüyorsa sayım yanlıştır.
+whyWrong: >-
+  Formül çubuk boylarını bilmez. Eşit ve paralel çubuklardan biri, öbürlerinin zaten koyduğu kısıtı yineleyebilir;
+  onun mafsalları formülün saydığı kadar hareket almaz.
+correct: >-
+  F = 0, boylarda özel bir eşitlik yokken kilitli demektir. Lokomotifte üç tekeri bağlayan kolda n = 5, j = 6 ve sayım
+  0'dır; tren yine de gider.

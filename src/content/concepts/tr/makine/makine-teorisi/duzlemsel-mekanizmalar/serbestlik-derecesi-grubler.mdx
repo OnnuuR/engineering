@@ -1,0 +1,230 @@
+---
+canonical_id: me.theory-of-machines.planar-mechanisms.mobility-grubler
+short_id: Gb7mF3nJ
+title: "Serbestlik Derecesi: Grübler"
+seo_title: "Serbestlik Derecesi Nasıl Bulunur? Grübler Denklemi"
+description: >-
+  Bir mekanizma kaç motor ister? Çubukları ve mafsalları say: Grübler denklemi, kalemin izini gösteren
+  etkileşimli simülasyon, çözümlü örnek ve quiz.
+hook: >-
+  Bir düzeneğin kaç motor istediği çoğu zaman çizimden okunur: çubukları ve mafsalları saymak yeter. Peki bir çubuk
+  daha eklersen ne değişir?
+topic: makine/makine-teorisi/duzlemsel-mekanizmalar
+listing:
+  after: me.theory-of-machines.planar-mechanisms.four-bar-grashof
+  title_en: "Mobility: the Grübler Equation"
+tier: A
+level: 2
+requires: []
+
+predict:
+  prompt: >-
+    Dört çubuklu bir halkayı tek motor yürütüyor. Bir çubuk daha eklenecek; boylarda özel bir eşitlik yok. Çubuk ya
+    halkaya girecek, halka beş çubuklu olacak; ya da gövdeye mafsallı iki kolu birbirine bağlayacak. Hangisi
+    mekanizmayı kilitler?
+  options:
+    - id: halkaya
+      label: Yalnızca halkaya giren
+      feedback: >-
+        Tersi oldu. Halkaya giren çubuk mekanizmayı gevşetti, iki motor ister. İki kolu bağlayan çubuk üç hareket
+        getirdi, iki mafsalı dört hareket aldı: kilitleyen odur.
+    - id: baglayan
+      label: Yalnızca iki kolu bağlayan
+      correct: true
+      feedback: >-
+        Bu çubuk üç hareket getirdi, iki mafsalı dört hareket aldı: kalan yok. Halkaya giren çubuk ise bir hareket
+        artırdı, beşli halka iki motor ister.
+    - id: ikisi
+      label: İkisi de
+      misconception: every-bar-stiffens
+      feedback: >-
+        Halkaya giren çubuk kilitlemedi: üç hareket getirdi, mafsallar yalnızca bir arttı. Beşli halka iki motor ister.
+        İki kolu bağlayan çubuğun iki mafsalı dört hareket aldı: kilitleyen odur.
+    - id: hicbiri
+      label: Hiçbiri
+      feedback: >-
+        İki kolu bağlayan çubuk kilitledi: üç hareket getirdi, iki mafsalı dört hareket aldı. Halkaya giren çubuk ise
+        bir hareket artırdı, beşli halka iki motor ister.
+
+sim:
+  component: mobility
+  defaults: { ring: 4, brace: false, parallel: false }
+  primary: [ring, brace, parallel]
+  secondary: []
+  # Gösteri kapıdaki ilk eklemedir: halkaya beşinci çubuk girer, çizgi lekeye açılır.
+  demo: { param: ring, to: 5, durationMs: 3000 }
+  presets:
+    - id: dortlu
+      label: Dört çubuk
+      description: "Tek motor yeter: kalem 14,8 cm'lik bir çizgi çizer."
+      values: { ring: 4, brace: false, parallel: false }
+    - id: altili
+      label: "Altı uzuv, tek motor"
+      description: "Beş çubuklu halkaya ara çubuk takıldı: kalem 15,4 cm'lik bir çizgi çizer."
+      values: { ring: 5, brace: true, parallel: false }
+    - id: paralel
+      label: Paralel ve eşit kollar
+      description: "Karşılıklı çubuklar eşit: kalem 18,8 cm'lik bir çember çizer."
+      values: { ring: 4, brace: false, parallel: true }
+  challenges:
+    # Izgarada sekiz zincir vardır; ilk görevi üçü, ikinciyi biri tamamlar. Hedef çizimde görünür.
+    - id: nokta
+      goal: "Kalemi tek noktada durdur: hiçbir çubuk kıpırdamasın."
+      short: "kalem noktada dursun"
+      hint: "Sayımda boncuk kalmamalı. Halkadan çubuk çıkar ya da dörtlü halkaya ara çubuk tak."
+      conditions:
+        - { quantity: actual, op: lte, value: 0 }
+      success: >-
+        Mafsallar getirilen bütün hareketleri aldı. Bu artık makine değil, yapı: kafes kirişler böyle kurulur.
+      unlocks: kafes
+    - id: ozel
+      goal: "Formül 0 derken kalem yine çizgi çizsin."
+      short: "F = 0, kalem çizgide"
+      hint: "Boylar özel olmalı: kolları eşit ve paralel yap, sonra ara çubuğu tak."
+      conditions:
+        - { quantity: mobility, op: lte, value: 0 }
+        - { quantity: actual, op: gte, value: 1 }
+      success: >-
+        Ara çubuk öbürlerine eşit ve paralel: onların zaten koyduğu kısıtı yineliyor. Formül boylara bakmadığı için bunu
+        göremez.
+      unlocks: lokomotif
+
+formulas:
+  # HAKEM: koşulun Türkçe adı (Grübler, Kutzbach, Grübler-Kutzbach; "denklem" ya da "bağıntı") bir mekanizma tekniği kitabıyla doğrulanmalı.
+  - id: grubler
+    label: Grübler denklemi
+    latex: "F = 3(n - 1) - 2j"
+    note: >-
+      n gövde dahil uzuv, j mafsal sayısıdır. Boylarda özel bir eşitlik yoksa artı F gereken motor sayısıdır, sıfır ya da
+      eksi F yapı demektir.
+  - id: kayan
+    label: Değerek kayan yüzeyler de varsa
+    latex: "F = 3(n - 1) - 2j - j_2"
+    depth: true
+    note: >-
+      j₂, birbirine değerek kayan yüzey çiftlerinin sayısıdır (kam ile izleyicisi, iki dişlinin dişleri); her biri tek
+      hareket alır. Kızak iki hareket alır ve j'ye girer. Kam için: gövde, kam, izleyici; 3·2 − 2·2 − 1 = 1.
+
+# HAKEM: "uzuv", "mafsal", "serbestlik derecesi" ve hareket etmeyen zincire "yapı" denmesi aynı kitapla doğrulanmalı.
+assumptions:
+  - "Çubuklar birbirine paralel düzlemlerde hareket eder; mafsal eksenleri bu düzlemlere diktir"
+  - "Çubuklar rijittir; mafsallarda boşluk ve sürtünme yoktur, çubuklar birbirine çarpmaz"
+  - "Boylar: gövde 7 cm, giriş 3 cm, biyel 6 cm, çıkış 5 cm, beşinci çubuk 3 cm; ara çubuk 6,4 cm, üçgende 3,0 cm"
+  - "Eşit ve paralel kollar 3 cm, onları bağlayan çubuklar 7 cm'dir"
+  - "İki motorun hareketi örnektir: leke kalemin uğradığı değil, gidebileceği yerlerin tümüdür"
+
+derivation:
+  - title: Serbest çubuk
+    latex: "(x,\\ y,\\ \\theta)"
+    text: "Düzlemdeki bir çubuğun yerini üç sayı belirler: bir noktasının iki koordinatı ve doğrultusu."
+  - title: Hareketli uzuvlar
+    latex: "3(n - 1)"
+    text: "Gövdenin yeri bellidir. Kalan n − 1 uzvun her biri üç bilinmeyen getirir."
+  - title: Bir mafsalın koşulu
+    latex: "x_1 = x_2, \\qquad y_1 = y_2"
+    text: "Pimin yeri bağladığı iki uzuvda da aynıdır: her mafsal iki denklem yazar. Üç uzuv aynı pimdeyse dört denklem çıkar, yani iki mafsal."
+  - title: Kalan bilinmeyen
+    latex: "F = 3(n - 1) - 2j"
+    text: "Bilinmeyenlerin F tanesini sen verirsin (motorların açıları), gerisini denklemler bulur."
+  - title: Denklemler bağımsız olmalı
+    text: "Eşit ve paralel kollara takılan ara çubuğun dört denkleminden biri öbür denklemlerin sonucudur. Gerçek serbestlik bu yüzden sayımdan bir fazladır."
+
+breaks:
+  - condition: Boylar özelse
+    why: "Eşit ve paralel kollarda bir çubuk yeni kısıt getirmeyebilir: sayım gerçek serbestlikten küçük çıkar."
+  - condition: Mekanizma ölü konumdaysa
+    why: "Çubuklar bir an aynı doğruya dizilince o an için fazladan bir hareket belirir. Sayım konuma bakmadığı için bunu göstermez."
+  - condition: Mafsal eksenleri paralel değilse
+    why: "Uzayda her uzuv altı hareket getirir, her döner mafsal beşini alır: sayım 6(n − 1) − 5j olur."
+  - condition: Mafsalda boşluk varsa
+    why: "F = 0 olan bir yapı da pimlerindeki boşluk kadar oynar. F eksiyse çubukların boyu tam tutmalıdır; tutmazsa yapı ancak zorlanarak takılır."
+
+applications:
+  # HAKEM: kafes kirişin düğümlerinin yapım biçimi ve pimli model bir yapı mekaniği kitabıyla doğrulanmalı.
+  - id: kafes
+    title: Kafes kiriş
+    verdict: genuine
+    description: >-
+      Köprü ve çatı kirişleri üçgenlerden kurulur. Pimli bir üçgende F = 0'dır; dörtgen bir göz çaprazsız kalırsa F = 1
+      olur ve yana yatar. Gerçek kirişte düğümler çoğu zaman pim değildir; sayım bu basit model içindir.
+  # HAKEM: lokomotifin bağlama kolu anlatımı bir kaynakla doğrulanmalı.
+  - id: lokomotif
+    title: Lokomotifin tekerlek kolu
+    verdict: partial
+    preset: paralel
+    description: >-
+      Yandaki kol üç tekeri birbirine bağlar: gövde, üç teker ve kol ile n = 5, j = 6, sayım 0. Tren yine de gider, çünkü
+      kolun pimleri üç tekerde de merkezden eşit uzaktadır ve aynı yöndedir. Formül burada tek başına yanıltır.
+  - id: robot
+    title: Robot kolu
+    verdict: genuine
+    description: >-
+      Omzu ve dirseği olan düz bir kolda gövde dahil üç uzuv, iki mafsal vardır: F = 2. Elin bir bölgenin her yerine
+      ulaşması için iki motor gerekir. Çubuklar halka kurmasa da sayım aynıdır.
+  - id: piston
+    title: Motordaki krank ve piston
+    verdict: genuine
+    description: >-
+      Piston silindirde kayar; kızak da mafsal gibi iki hareket alır. Gövde, krank, biyel ve piston ile n = 4, j = 4,
+      F = 1: krankın açısı bütün parçaların yerini belirler.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - one-pin-one-joint
+  - zero-count-means-locked
+  - every-bar-stiffens
+
+# HAKEM: çeneli kırıcının iki kollu düzeni ve parça adları bir kaynakla doğrulanmalı.
+worked:
+  title: "Çözümlü örnek: çeneli taş kırıcı"
+  intro: >-
+    Motor bir krankı döndürür, krank biyeli oynatır. Biyelin alt ucundaki tek pimde iki kol daha buluşur: kollardan biri
+    gövdeye, öbürü çeneye bağlıdır. Çene de gövdeye asılıdır. Kırıcı kaç motor ister?
+  steps:
+    - title: Uzuvlar
+      latex: "n = 6"
+      text: "Gövde, krank, biyel, iki kol ve çene."
+    - title: Pimler
+      text: "Beş pim ikişer uzvu birleştirir: gövde ile krank, krank ile biyel, gövde ile kol, kol ile çene, çene ile gövde. Biyelin ucundaki pim üç uzvu birleştirir."
+    - title: Mafsallar
+      latex: "j = 5 + 2 = 7"
+      text: "Üç uzuvlu pim iki mafsaldır."
+    - title: Sayım
+      latex: "F = 3(6 - 1) - 2 \\cdot 7 = 1"
+      text: "Tek motor yeter: krank döndükçe çene açılıp kapanır."
+    - title: Ortak pimi tek sayarsan
+      latex: "F = 3(6 - 1) - 2 \\cdot 6 = 3"
+      text: "Üç motor istiyormuş gibi görünür. Bu yüzden önce pimleri, sonra her pimdeki uzuvları say."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Altı çubuklu bir halkada, gövdeye bağlı iki çubuk bir ara çubukla birbirine bağlanıyor. Boylarda özel bir eşitlik
+      yok. Önce mafsalları say, sonra serbestlik derecesini bul.
+    given: { ring: 6, brace: true, parallel: false }
+    fields:
+      - id: mafsal
+        label: Mafsal sayısı j
+        quantity: joints
+        hint: "Halkada çubuk sayısı kadar mafsal vardır. Ara çubuk iki ucunda birer mafsal daha ekler."
+      - id: motor
+        label: Serbestlik derecesi F
+        quantity: mobility
+        hint: "Uzuvları da say: halkadaki altı çubuk (biri gövde) ve ara çubuk."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse bölümü hakem doğrulasın.
+  - title: "Dersin genel mekanizma tekniği bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-23
+version: 1
+---
+Düzlemde serbest duran bir çubuğun üç hareketi vardır: yana kayar, yukarı kayar, döner. Başka bir çubuğa **mafsalla** bağlanınca ona göre yalnızca dönebilir: mafsal iki hareket alır.
+
+Mekanizmanın her çubuğuna **uzuv** denir. **Gövde** de uzuv sayılır, ama sabit olduğu için hareket getirmez. Şu an gövde dahil <Canli id="links" /> uzuv, <Canli id="joints" /> mafsal var. Çubukların getirdiği hareketten mafsalların aldığını çıkar; kalan, **serbestlik derecesidir** (F).
+
+Boylarda özel bir eşitlik yoksa artı F, gereken motor sayısıdır. F = 1 ise tek motor bütün çubukların yerini belirler: biyele bağlı kalem hep aynı çizgiyi çizer. F = 2 ise tek motor yetmez, kalemin izi bir lekeye yayılır. F sıfır ya da eksiyse, boylar özel olmadıkça hiçbir çubuk kıpırdamaz: elindeki makine değil, **yapıdır**.
+
+Sayarken pimlere dikkat et: üç uzvu birleştiren tek pim iki mafsaldır.
+
+Formül yalnızca sayar, boylara bakmaz. Öbürlerine eşit ve paralel bir çubuk, onların zaten koyduğu kısıtı yineleyebilir. O zaman formül 0 der, mekanizma yine de yürür.

@@ -1,0 +1,8 @@
+title: Bir pim her zaman bir mafsaldır
+claim: >-
+  Çizimde kaç pim görüyorsam j odur.
+whyWrong: >-
+  Pim bir parçadır, mafsal ise iki uzuv arasındaki bağdır. Aynı pimde üç uzuv buluşunca ikinci ve üçüncü uzuv
+  ilkine ayrı ayrı bağlanmış olur.
+correct: >-
+  Pimdeki uzuv sayısının bir eksiği kadar mafsal say: iki uzuvda bir, üç uzuvda iki, dört uzuvda üç.

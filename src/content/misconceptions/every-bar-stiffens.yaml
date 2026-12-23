@@ -1,0 +1,7 @@
+title: Eklenen her çubuk mekanizmayı sağlamlaştırır
+claim: >-
+  Çubuk ekledikçe düzenek sertleşir; oynayan bir mekanizmaya bir çubuk daha takarsam durur.
+whyWrong: >-
+  Çubuk tek başına hiçbir hareketi almaz, üç hareket getirir. Hareketi alan, çubuğun mafsallarıdır.
+correct: >-
+  Eklenen çubuğun etkisini mafsallarıyla birlikte say: çubuk 3 hareket getirir, eklediği her mafsal 2 hareket alır.

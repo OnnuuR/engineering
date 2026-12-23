@@ -1,0 +1,60 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Her hareketli çubuk üç hareket getirir, her mafsal ikisini alır. Boylar özel değilse artan her hareket bir motor ister."
+  - id: s2
+    kind: magnitude
+    text: "Kalemin izine bak: nokta yapı, çizgi tek motor, leke iki motor demektir."
+  - id: s3
+    kind: limit
+    text: "Formül boylara bakmaz: eşit ve paralel kollarda 0 dediği hâlde mekanizma yürüyebilir."
+flashcards:
+  - id: f1
+    front: Grübler denklemi nedir, n ve j neyi sayar?
+    back: "F = 3(n − 1) − 2j. n gövde dahil uzuvları, j mafsalları sayar."
+  - id: f2
+    front: Boyları özel olmayan bir mekanizmada F = 2 ne demektir?
+    back: "İki motor gerekir. Tek motorla çubukların yeri belirlenmez."
+  - id: f3
+    front: Üç uzvu birleştiren tek pim kaç mafsal sayılır?
+    back: "İki: pimdeki uzuv sayısının bir eksiği."
+  - id: f4
+    front: Formül 0 verdiği hâlde bir mekanizma ne zaman yürüyebilir?
+    back: "Eklenen çubuk öbürlerine eşit ve paralelse: yeni bir kısıt getirmez."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Bir düzenekte gövde dahil beş uzuv var. Dört pim ikişer uzvu, bir pim üç uzvu birleştiriyor; boylarda özel bir
+      eşitlik yok. Sonuç nedir?
+    options:
+      - { id: a, label: "F = 2, iki motor gerekir" }
+      - { id: b, label: "F = 1, tek motor yeter" }
+      - { id: c, label: "F = 0, düzenek yapıdır" }
+    correct: c
+    misconception: one-pin-one-joint
+    explanation: "Üç uzuvlu pim iki mafsaldır: j = 4 + 2 = 6 ve F = 12 − 12 = 0. Onu tek sayan j = 5, F = 2 bulur."
+  - id: q2
+    type: choice
+    prompt: >-
+      F = 1 olan bir mekanizmaya bir çubuk daha takıyorsun: bir ucu mafsallı, öbür ucu boşta. F kaç olur?
+    options:
+      - { id: a, label: "2 olur" }
+      - { id: b, label: "1 kalır" }
+      - { id: c, label: "0 olur" }
+    correct: a
+    misconception: every-bar-stiffens
+    explanation: "Çubuk üç hareket getirdi, tek mafsalı ikisini aldı: F bir arttı. Boştaki çubuk, mekanizma dururken de kendi başına sallanır."
+  - id: q3
+    type: choice
+    prompt: >-
+      Bir tabla yere üç ayakla bağlı. Ayaklar eşit ve paralel, iki uçları da mafsallı; sayım F = 0 veriyor. Tablayı yana
+      itersen ne olur?
+    options:
+      - { id: a, label: "Hiç kıpırdamaz" }
+      - { id: b, label: "Yere paralel yürür" }
+      - { id: c, label: "Bir ucu yere iner" }
+    correct: b
+    misconception: zero-count-means-locked
+    explanation: "Üçüncü ayak öbür ikisine eşit ve paralel: onların koyduğu kısıtı yineler. Bir ayak farklı boyda olsaydı tabla yürümezdi."
+selfExplainPrompt: Serbestlik derecesi neden gereken motor sayısını söyler? Kendi kelimelerinle yaz.
