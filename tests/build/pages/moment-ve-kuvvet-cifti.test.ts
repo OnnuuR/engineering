@@ -113,7 +113,7 @@ describe('Moment ve kuvvet çifti', () => {
       ['Direksiyonu iki elinle karşılıklı da çevirebilirsin, tek elinle bir yanından da.', sabit],
       ['İkisinde de döner; peki onu tutan mil için arada ne fark var?', () => couple() && single()],
       // Kapı
-      ['Ağırlığını yok saydığın bir levhayı duvarda tek cıvata tutuyor; kaymayı da dönmeyi de o önlüyor.', sabit],
+      ['Ağırlıksız bir levhayı duvarda tek cıvata tutuyor; kaymayı da dönmeyi de o önlüyor.', sabit],
       ['Levhaya eşit ve zıt iki düşey kuvvet etkiyor.', couple],
       ['Cıvatayı iki kuvvetin tam ortasından söküp 0,6 m sağa, ikisinin de dışına takıyorsun; kuvvetler yerinde.', outside],
       ['Cıvatanın karşıladığı moment ne olur?', sabit],
@@ -147,7 +147,7 @@ describe('Moment ve kuvvet çifti', () => {
       ['Kol etki çizgisine dik uzaklıktır; çizginin üstünde sıfırdır.', onLine],
       ['Kuvvet çifti eşit, zıt ve paralel iki kuvvettir.', couple],
       ["Bileşkesi sıfır, momenti her noktaya göre F·d'dir.", couple],
-      ['Tek kuvvet tutulduğu yere bir kuvvet ve bir moment yükler; çift yalnızca moment yükler.', () => twoLoads() && couple()],
+      ['Tek elle çevrilen direksiyon mile bir kuvvet ve bir moment yükler; iki elle, çift olarak çevrilen yalnızca moment.', () => twoLoads() && couple()],
       ['Direksiyonu tek elle ve iki elle çevirmenin mile etkisini kendi kelimelerinle karşılaştır.', sabit],
       // Görevler
       ["İki kuvvet de etkirken toplam momenti 30 N·m'ye çıkar.", taskArm],
@@ -207,20 +207,20 @@ describe('Moment ve kuvvet çifti', () => {
     // Buzdaki çubuk: bileşke sıfır (orta yerinde), moment sıfır değil (döner).
     const { right, left } = forcesOn({ x: 0, d: 0.4, pair: true });
     expect([right.fy + left!.fy, momentAbout(right, { x: 0, y: 0 }) + momentAbout(left!, { x: 0, y: 0 }) !== 0]).toEqual([0, true]);
-    expect(label(ice)).toBe('Ortası yerinde kalır, çubuk döner');
-    expect(label(ice, 'a')).toBe('Kıpırdamaz, kuvvetler birbirini götürür');
+    expect(label(ice)).toBe('Olduğu yerde döner');
+    expect(label(ice, 'a')).toBe('Kıpırdamaz');
 
     // Duvardaki çubuk: aynı çift dipte ve uçta; tek kuvvette uçtaki daha büyüktür.
     const wallMoment = (at: number, forces: Force[]) => forces.reduce((sum, force) => sum + momentAbout({ ...force, x: force.x + at }, { x: 0, y: 0 }), 0);
     expect(wallMoment(0.3, [right, left!])).toBeCloseTo(wallMoment(2, [right, left!]), 9);
     expect(wallMoment(2, [right])).toBeGreaterThan(wallMoment(0.3, [right]));
-    expect(label(wall)).toBe('İkisi eşit: yalnızca F ve d belirler');
-    expect(label(wall, 'a')).toBe('Boştaki uçta: duvara uzaklık daha çok');
+    expect(label(wall)).toBe('İkisinde eşit');
+    expect(label(wall, 'a')).toBe('Boştaki uçta');
     expect(squash(wall.explanation)).toContain("Çiftin momenti F·d'dir; duvara uzaklık bu çarpımda yok. Tek bir kuvvet olsaydı uçta daha büyük olurdu.");
 
     // Kendi boyunca çekilen çubuk: çizgi cıvatadan geçer; yanılgı uygulama yerine uzaklıkla çarpar.
     const pull: Force = { x: 0.5, y: 0, fx: 80, fy: 0 };
-    expect(squash(rod.prompt)).toMatch(/cıvatadan 0,5 m uzaktaki ucundan, kendi boyunca dışarı 80 N ile/u);
+    expect(squash(rod.prompt)).toMatch(/cıvatadan 0,5 m uzaktaki ucundan, kendi boyunca 80 N ile/u);
     const moment = momentAbout(pull, { x: 0, y: 0 });
     expect(rod.options.map((option) => squash(option.label))).toEqual([Math.abs(moment), 80 * 0.5, 80 / 0.5].map((value) => `${value} N·m`));
     expect([moment, armOf(pull, { x: 0, y: 0 })].map(Math.abs)).toEqual([0, 0]);

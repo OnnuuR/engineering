@@ -24,12 +24,12 @@ export const MOMENT: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: 'Ortası yerinde kalır, çubuk döner', exact: true }).click();
-      await quiz.getByRole('button', { name: 'İkisi eşit: yalnızca F ve d belirler', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Olduğu yerde döner', exact: true }).click();
+      await quiz.getByRole('button', { name: 'İkisinde eşit', exact: true }).click();
       await quiz.getByRole('button', { name: /^0\sN·m$/ }).click();
     },
     // Her biri bağlı olduğu yanılgının cevabı: sıfır bileşke denge; uzaklaşan çift büyür; kol uygulama yerine uzaklık.
-    wrong: ['Kıpırdamaz, kuvvetler birbirini götürür', 'Boştaki uçta: duvara uzaklık daha çok', /^40\sN·m$/],
+    wrong: ['Kıpırdamaz', 'Boştaki uçta', /^40\sN·m$/],
   },
   flashcards: 4,
   fadedFields: 2,

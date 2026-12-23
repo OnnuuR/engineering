@@ -1,13 +1,13 @@
 sticky:
   - id: s1
-    kind: magnitude
+    kind: mechanism
     text: "Moment, kuvvet çarpı moment koludur. Kol etki çizgisine dik uzaklıktır; çizginin üstünde sıfırdır."
   - id: s2
     kind: scaling
     text: "Kuvvet çifti eşit, zıt ve paralel iki kuvvettir. Bileşkesi sıfır, momenti her noktaya göre F·d'dir."
   - id: s3
-    kind: mechanism
-    text: "Tek kuvvet tutulduğu yere bir kuvvet ve bir moment yükler; çift yalnızca moment yükler."
+    kind: story
+    text: "Tek elle çevrilen direksiyon mile bir kuvvet ve bir moment yükler; iki elle, çift olarak çevrilen yalnızca moment."
 flashcards:
   - id: f1
     front: Moment kolu nedir?
@@ -28,9 +28,9 @@ quiz:
       Sürtünmesiz buzda düzgün bir çubuk duruyor. İki ucunu çubuğa dik, eşit ve zıt iki kuvvetle itiyorsun. Çubuk ne
       yapar?
     options:
-      - { id: a, label: "Kıpırdamaz, kuvvetler birbirini götürür" }
-      - { id: b, label: "Ortası yerinde kalır, çubuk döner" }
-      - { id: c, label: "Hem döner hem de bir yana kayar" }
+      - { id: a, label: "Kıpırdamaz" }
+      - { id: b, label: "Olduğu yerde döner" }
+      - { id: c, label: "Dönerek bir yana kayar" }
     correct: b
     misconception: zero-resultant-is-equilibrium
     explanation: "Bileşke sıfır, bu yüzden çubuğun ortası yerinde kalır. Çiftin momenti sıfır değil: çubuk dönmeye başlar."
@@ -40,17 +40,17 @@ quiz:
       Bir ucu duvara gömülü yatay çubuğa aynı kuvvet çiftini önce duvarın dibinde, sonra boştaki uçta uyguluyorsun.
       Duvarın karşıladığı moment hangisinde daha büyük?
     options:
-      - { id: a, label: "Boştaki uçta: duvara uzaklık daha çok" }
-      - { id: b, label: "Duvarın dibinde: etki daha doğrudan geçer" }
-      - { id: c, label: "İkisi eşit: yalnızca F ve d belirler" }
+      - { id: a, label: "Boştaki uçta" }
+      - { id: b, label: "Duvarın dibinde" }
+      - { id: c, label: "İkisinde eşit" }
     correct: c
     misconception: couple-moment-depends-on-point
     explanation: "Çiftin momenti F·d'dir; duvara uzaklık bu çarpımda yok. Tek bir kuvvet olsaydı uçta daha büyük olurdu."
   - id: q3
     type: choice
     prompt: >-
-      Duvara tek cıvatayla tutturulmuş bir çubuğu, cıvatadan 0,5 m uzaktaki ucundan, kendi boyunca dışarı 80 N ile
-      çekiyorsun. Bu kuvvetin cıvataya göre momenti ne kadar?
+      Tek cıvatayla tutturulmuş bir çubuğu, cıvatadan 0,5 m uzaktaki ucundan, kendi boyunca 80 N ile çekiyorsun. Bu
+      kuvvetin cıvataya göre momenti ne kadar?
     options:
       - { id: a, label: "0 N·m" }
       - { id: b, label: "40 N·m" }

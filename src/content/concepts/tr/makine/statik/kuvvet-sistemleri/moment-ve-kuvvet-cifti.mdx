@@ -19,7 +19,7 @@ requires:
 
 predict:
   prompt: >-
-    Ağırlığını yok saydığın bir levhayı duvarda tek cıvata tutuyor; kaymayı da dönmeyi de o önlüyor. Levhaya eşit ve
+    Ağırlıksız bir levhayı duvarda tek cıvata tutuyor; kaymayı da dönmeyi de o önlüyor. Levhaya eşit ve
     zıt iki düşey kuvvet etkiyor. Cıvatayı iki kuvvetin tam ortasından söküp 0,6 m sağa, ikisinin de dışına takıyorsun;
     kuvvetler yerinde. Cıvatanın karşıladığı moment ne olur?
   options:
@@ -94,7 +94,7 @@ formulas:
     label: Kuvveti ötelemek
     latex: "M_{\\text{çift}} = F\\,x"
     depth: true
-    note: "Kuvveti çizgisine dik yönde x kadar ötelersen döndürme etkisi aynı kalsın diye bu momentte bir çift eklenir."
+    note: "Kuvveti çizgisine dik yönde x kadar ötelersen, döndürme etkisi aynı kalsın diye bu momentte bir çift eklersin."
 
 assumptions:
   - Levha rijittir ve ağırlıksızdır
@@ -114,7 +114,7 @@ derivation:
   - title: Toplam
     latex: "M = F\\left(\\tfrac{d}{2} - x\\right) + F\\left(\\tfrac{d}{2} + x\\right) = F\\,d"
     text: >-
-      x'li iki terim birbirini götürür. Cıvataya göre değil, herhangi bir noktaya göre yazsan da böyle olur.
+      x'li iki terim birbirini götürür. Cıvata yerine başka bir noktaya göre yazsan da böyle olur.
   - title: Tek kuvvetin bıraktığı
     latex: "R = F, \\qquad M = F\\left(\\tfrac{d}{2} - x\\right)"
     text: >-
