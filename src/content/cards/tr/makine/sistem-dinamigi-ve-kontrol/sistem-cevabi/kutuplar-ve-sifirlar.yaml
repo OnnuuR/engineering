@@ -13,7 +13,7 @@ flashcards:
     front: Kutup ve sıfır, transfer fonksiyonunun neresinden okunur?
     back: "Kutup paydayı, sıfır payı sıfır yapan s değeridir."
   - id: f2
-    front: Kutuplar −2 ± j5 rad/s. Cevap söner mi? Zarfın zaman sabiti ve salınımın açısal frekansı kaçtır?
+    front: Kutuplar −2 ± j5 rad/s. Salınım söner mi? Zarfın zaman sabiti ve salınımın açısal frekansı kaçtır?
     back: "Söner. Zaman sabiti 1/2 = 0,5 s, açısal frekans 5 rad/s."
   - id: f3
     front: Sağ yarıdaki sıfır basamak cevabına ne yapar, neyi değiştirmez?
@@ -37,8 +37,8 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      Bir makinenin yayı sertleştiriliyor: kutupları −2 ± j5'ten −2 ± j15'e çıkıyor. Salınımın zarfı yarıya eskisine göre
-      ne zaman iner?
+      Bir makinenin yayı sertleştiriliyor: kutupları −2 ± j5'ten −2 ± j15 rad/s'ye çıkıyor. Salınımın zarfı yarıya
+      eskisine göre ne zaman iner?
     options:
       - { id: a, label: "Üç kat geç" }
       - { id: b, label: "Üç kat erken" }

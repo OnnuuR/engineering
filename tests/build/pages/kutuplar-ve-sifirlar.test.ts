@@ -253,7 +253,7 @@ describe('Kutuplar ve Sıfırlar', () => {
     expect([q1.labels, q1.correct]).toEqual([['Robotunki: düşey eksenden uzak', 'Vincinki: merkezden daha uzak', 'Aynı anda: ikisi de sol yarıda'], sooner ? 'a' : 'b']);
     expect(q1.why).toBe('Zarfı düşey eksene uzaklık daraltır: robotta 4, vinçte 1 rad/s. Vinci merkezden uzaklaştıran düşey yeri yalnızca sık sallandığını söyler.');
     // q2: σ aynı, ωd üç kat; yarıya inme süresi ln 2/2
-    expect(q2.ask).toContain("kutupları −2 ± j5'ten −2 ± j15'e çıkıyor.");
+    expect(q2.ask).toContain("kutupları −2 ± j5'ten −2 ± j15 rad/s'ye çıkıyor.");
     const half = (p: PoleZero) => Math.log(2) / -Math.log(envelopeAt(p, 1) / envelopeAt(p, 0));
     const [soft, stiff] = [half(at(-2, 5)), half(at(-2, 15))];
     expect([comma(soft, 2), comma(stiff, 2)]).toEqual(['0,35', '0,35']);
@@ -281,7 +281,7 @@ describe('Kutuplar ve Sıfırlar', () => {
   it('tekrar kartlarının cevapları tam metniyle ve modelden', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['Kutup ve sıfır, transfer fonksiyonunun neresinden okunur?', 'Kutup paydayı, sıfır payı sıfır yapan s değeridir.'],
-      ['Kutuplar −2 ± j5 rad/s. Cevap söner mi? Zarfın zaman sabiti ve salınımın açısal frekansı kaçtır?', `Söner. Zaman sabiti 1/2 = ${comma(solve(at(-2, 5)).tau, 1)} s, açısal frekans ${comma((2 * Math.PI) / solve(at(-2, 5)).period, 0)} rad/s.`],
+      ['Kutuplar −2 ± j5 rad/s. Salınım söner mi? Zarfın zaman sabiti ve salınımın açısal frekansı kaçtır?', `Söner. Zaman sabiti 1/2 = ${comma(solve(at(-2, 5)).tau, 1)} s, açısal frekans ${comma((2 * Math.PI) / solve(at(-2, 5)).period, 0)} rad/s.`],
       ['Sağ yarıdaki sıfır basamak cevabına ne yapar, neyi değiştirmez?', 'Eğriyi önce ters yöne yollar. Kararlılığı ve son değeri değiştirmez.'],
       ['Kutup düz yukarı taşınırsa cevapta ne değişir, ne aynı kalır?', 'Salınım sıklaşır; zarfın daralma hızı aynı kalır.'],
     ]);
@@ -301,7 +301,7 @@ describe('Kutuplar ve Sıfırlar', () => {
     const notes = formulas.map((formula) => squash(formula.note ?? ''));
     expect(notes[1]).toBe("Başta her şey durgundur. z yalnızca B'dedir: eğrinin biçimini değiştirir, e^(σt)'yi ve son değeri değiştirmez.");
     const share = (p: PoleZero) => Math.round(100 * overshoot(-p.sigma / Math.hypot(p.sigma, p.omega)));
-    expect(notes[2]).toBe(`Merkezden çıkan bir ışının üstündeki bütün kutupların ζ'si aynıdır. Sıfır yoksa aşımları da aynıdır: −1 ± j2 ve −1,5 ± j3 ikisi de %${share(at(-1, 2))} aşar.`);
+    expect(notes[2]).toBe(`ωd sönümlü açısal frekanstır. Merkezden çıkan bir ışının üstündeki bütün kutupların ζ'si aynıdır. Sıfır yoksa aşımları da aynıdır: −1 ± j2 ve −1,5 ± j3 ikisi de %${share(at(-1, 2))} aşar.`);
     expect([share(at(-1, 2)), share(at(-1.5, 3))]).toEqual([21, 21]);
     expect(derivation.map(({ title, latex, text }) => [title, latex, squash(text)])).toEqual([
       ['Kutup neden üstel verir', '\\ddot{y} - 2\\sigma\\dot{y} + \\omega_n^2 y = 0', "Girişin sustuğu denklemdir; katsayıları G'nin paydasındandır. e^(st) denenince s'ye paydanın kökleri kalır: s = σ ± jωd."],
