@@ -119,6 +119,8 @@ test('kilitli kapıda çarpmadan sonrası yok; kapıdan sonra gösteri sonu dura
   const flashes = ['−4', '−3', '−2', '−1', '0', '1', '2', '3', '4'];
   await expect.poll(() => drawn(page)).toEqual(['A: 50,0 m/s', 'B: 0,0 m/s', 'yaklaşma 50,0 m/s', 'ms', ...flashes, 'kütle merkezi', 'önce', 'çarpma', 'sonra', 'tahminden sonra çizilir', 'toplam momentum 10,0 kg·m/s', 'önce']);
   expect((await tableOf(page)).flat()).toEqual(Array.from({ length: 12 }, () => '—'));
+  // Hücreler [önce, sonra] sırasındadır; sütunların adı da öyle.
+  await expect(page.locator('.readout thead th')).toHaveText(['Büyüklük', 'Önce', 'Sonra']);
   await expect(page.locator('.readout p')).toHaveText('Kinetik enerji kaybı tahminden sonra yazılır.');
   await expect(page.locator('[data-sim-toolbar] p')).toHaveText("e'yi oynat: hangi çizgi hiç kıpırdamıyor?");
   await expect(canvas(page)).toHaveAttribute('aria-label', /Çarpmadan sonrası tahminden sonra çizilir\.$/);
