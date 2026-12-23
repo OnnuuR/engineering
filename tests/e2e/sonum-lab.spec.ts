@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './support/test';
-import { computeLayout, onDoor, type Layout } from '@/components/sims/doorcloser/geometry';
+import { computeLayout, onDoor, timeX, type Layout } from '@/components/sims/doorcloser/geometry';
 import { HOLD_SECONDS } from '@/components/sims/doorcloser/loop';
 import { LEGEND, readoutRows, summaryText } from '@/components/sims/doorcloser/text';
 import type { Door } from '@/lib/physics/doorcloser';
@@ -158,17 +158,19 @@ test('kilitli kapıda yelpaze, eğri ve süre yok; açılınca gösteri sonu dur
   const l = await layoutOf(page);
   const colorOf = async (name: string) =>
     (await page.locator(`.legend .swatch--${name}`).evaluate((el) => getComputedStyle(el).backgroundColor)).match(/\d+/g)!.slice(0, 3).map(Number) as [number, number, number];
-  const [blue, pink] = [await colorOf('open'), await colorOf('other')];
-  /** Kapının bu açıklıktaki çizgisinin üstünde, verilen renge yakın pikseller */
-  const count = async (angle: number, [r, g, b]: readonly [number, number, number]) => {
-    const [x, y] = onDoor(l, angle, 0.85 * l.radius);
-    return (await readPixels(page, x - 3, y - 3, 6, 6)).filter((p) => p[3] > 200 && Math.hypot(p[0] - r, p[1] - g, p[2] - b) < 40).length;
-  };
+  const [blue, pink, green] = [await colorOf('open'), await colorOf('other'), await colorOf('closed')];
+  /** Noktanın 6 px'lik çevresinde, verilen renge yakın pikseller */
+  const near = async ([x, y]: readonly [number, number], [r, g, b]: readonly [number, number, number]) =>
+    (await readPixels(page, x - 3, y - 3, 6, 6)).filter((p) => p[3] > 200 && Math.hypot(p[0] - r, p[1] - g, p[2] - b) < 40).length;
+  /** Kapının bu açıklıktaki çizgisinin üstünde */
+  const count = (angle: number, color: readonly [number, number, number]) => near(onDoor(l, angle, 0.85 * l.radius), color);
+  /** Gösteri sonundaki kapanma anının (8,51 s) grafikteki çizgisi, eğrinin altında */
+  const closingLine = () => near([timeX(l, 8.511), l.plot.zero + l.plot.half / 2], green);
   // Tam saniyelerdeki yerler: ζ = 3'te 1, 2 ve 3 s sonra 66°, 47° ve 33°; ζ = 0,1'de 1 ve 2 s sonra −23° ve −45°.
   const open = () => Promise.all([65.8, 46.7, 33.1].map((angle) => count(angle, blue)));
   const other = () => Promise.all([-23.2, -44.8].map((angle) => count(angle, pink)));
   expect(await leafAngle(page, l)).toBeCloseTo(90, 0);
-  expect([...(await open()), ...(await other())]).toEqual([0, 0, 0, 0, 0]);
+  expect([...(await open()), ...(await other()), await closingLine()]).toEqual([0, 0, 0, 0, 0, 0]);
 
   await predictOn(page, SONUM_REJIMLERI);
   await canvas(page).scrollIntoViewIfNeeded();
@@ -177,6 +179,8 @@ test('kilitli kapıda yelpaze, eğri ve süre yok; açılınca gösteri sonu dur
   expect(await tableOf(page)).toEqual(expected(at(3, 2)));
   for (const pixels of await open()) expect(pixels).toBeGreaterThan(8);
   expect(await other()).toEqual([0, 0]);
+  expect(await closingLine()).toBeGreaterThanOrEqual(6);
+  expect(await page.locator('.legend .swatch--reference').evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
   expect(await leafAngle(page, l)).toBeCloseTo(90, 0);
   expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
   const still = await digestPixels(page, 0, 0, l.width, l.height);
