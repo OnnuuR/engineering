@@ -89,6 +89,8 @@ describe('fatigue tanımı', () => {
       expect(fatigueSim.range('amplitude', { material: id })).toEqual(AMPLITUDE_RANGES[id]);
     }
     expect(() => fatigueSim.range('material', {})).toThrow('sayısal bir parametre değil');
+    // Kontrolün altında görünen satır bunu söyler.
+    expect(fatigueSim.params.map(({ hint }) => hint)).toEqual([undefined, 'Kaydırıcı iki malzemede de akma dayanımının altında kalır.']);
   });
 
   it('malzeme değişince genlik yeni aralığa oturur, ortak aralıktaki değer kalır; bozuk değer onarılır', () => {

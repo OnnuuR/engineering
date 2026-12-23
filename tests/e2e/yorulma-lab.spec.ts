@@ -119,6 +119,8 @@ test('kilitli kapıda yalnızca ilk fitil var; kapıdan sonra gösteri sonu dura
   await expect.poll(() => drawn(page)).toEqual([...axes, 'ilk, 350 MPa: 54 dk', '163 bin']);
   expect(new Set(await tableOf(page))).toEqual(new Set(['—']));
   await expect(canvas(page)).not.toHaveAttribute('aria-label', /\d|milyon|bitmez/);
+  // Fitilin ne olduğunu gövdeden önce çizimin yanındaki satır söyler.
+  await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Her genlik bir fitildir: genliği oynat, ucunu iki ölçekte izle.');
 
   const { width, height } = await sizeOf(page);
   const { strip, plot } = computeLayout(width, height);

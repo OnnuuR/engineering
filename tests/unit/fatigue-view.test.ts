@@ -13,7 +13,9 @@ import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text
 
 /** 260, 330, 584 ve 840: 320, 390, 1024 ve 1280 px'lik ekranlarda sahnenin gerçek genişliği */
 const WIDTHS = [260, 300, 330, 402, 519, 520, 584, 600, 720, 840];
-const layoutAt = (width: number) => computeLayout(width, Math.floor(stageBoxHeight(stage, width)));
+const layoutAt = (width: number, height = Math.floor(stageBoxHeight(stage, width))) => computeLayout(width, height);
+/** Kutunun oranından gelen boylar; geniş düzende pencere alçaksa sahne alt sınırına dek kısalır (1280x800'de 840 x 422). */
+const SIZES: Array<[width: number, height?: number]> = [...WIDTHS.map((width): [number] => [width]), [584, stage.min], [840, stage.min], [840, 422]];
 const steel = (amplitude: number): FatigueParams => ({ material: 'steel', amplitude });
 const aluminium = (amplitude: number): FatigueParams => ({ material: 'aluminium', amplitude });
 const solve = (p: FatigueParams) => fatigueSim.solve({ ...p });
@@ -28,8 +30,8 @@ const THEME = { text: '#ffffff', muted: '#aaaaaa', staticColor: '#0000ff', dynam
 const FAINT_LINE = 'rgb(170 170 170 / 0.4)';
 const OTHER_CURVE = 'rgb(170 170 170 / 0.75)';
 
-function draw(p: FatigueParams, width = 330, locked = false) {
-  const l = layoutAt(width);
+function draw(p: FatigueParams, width = 330, locked = false, height?: number) {
+  const l = layoutAt(width, height);
   const { ctx, recording } = recordingCanvas();
   drawScene(ctx, l, sceneOf(p, locked), THEME);
   const strokes = (color: string, lineWidth: number) => recording.shapes.filter((s) => s.kind === 'stroke' && s.color === color && s.lineWidth === lineWidth);
@@ -46,14 +48,14 @@ function draw(p: FatigueParams, width = 330, locked = false) {
 const length = (s: DrawnShape) => s.right - s.left;
 
 describe('yorulma görünümü: yerleşim', () => {
-  it.each(WIDTHS)('yazılar birbirine, eğrilere, fitillere, akma çizgisine ve kenara binmez: %i px', (width) => {
-    const l = layoutAt(width);
+  it.each(SIZES)('yazılar birbirine, eğrilere, fitillere, akma çizgisine ve kenara binmez: %i px, boy %s', (width, height) => {
+    const l = layoutAt(width, height);
     const found = new Map<string, string>();
     const touches = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     for (const p of grid)
       for (const locked of p.amplitude === START.amplitude ? [false, true] : [false]) {
         // Engeller çizimin kaydındandır: ince fitiller ve kılavuz çizgileri dışında her çizgi ve dolgu.
-        const obstacles = draw(p, width, locked).shapes.filter((s) => s.color !== FAINT_LINE && !(s.lineWidth === 1 && s.kind === 'stroke')).flatMap((s): Box[] => {
+        const obstacles = draw(p, width, locked, height).shapes.filter((s) => s.color !== FAINT_LINE && !(s.lineWidth === 1 && s.kind === 'stroke')).flatMap((s): Box[] => {
           if (s.kind === 'fill') return [s];
           const half = s.lineWidth / 2;
           return s.points.slice(1).flatMap(([x1, y1], i) => {
