@@ -12,9 +12,9 @@ export function collectSims(modules: Readonly<Record<string, Readonly<Record<str
  * anahtarlara başvurur. Burada Svelte/DOM bağımlılığı yoktur: derleme anında
  * (içerik doğrulama, varsayılan değerlerin hesaplanması) ve testlerde kullanılır.
  *
- * Tarayıcıya giden kod bu modülü içe aktarmaz: bütün tanımları hevesle yüklediği için her sayfa
- * bütün simülasyonların tanımını ve fiziğini indirirdi. Orada sayfanın kendi tanımını `page-sim.ts`
- * yükler. Sınayan: tests/build/sim-chunks.test.ts.
+ * Tarayıcıya giden kod bu modülü içe aktarmaz, `await import()` ile de: bütün tanımları hevesle yüklediği
+ * için her sayfa bütün simülasyonların tanımını ve fiziğini indirirdi. Orada sayfanın kendi tanımını
+ * `page-sim.ts` yükler. Sınayan: tests/build/sim-chunks.test.ts (durağan ve dinamik içe aktarmalar).
  *
  * Kayıt satırı yoktur: bu klasöre konan her `<anahtar>.sim.ts` kayıtlıdır. `import.meta.glob`
  * Vite'ındır; düz Node betikleri ve Playwright testleri bu modülü içe aktaramaz, tanımın dosyasını okur.

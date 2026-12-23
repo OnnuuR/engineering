@@ -117,6 +117,11 @@ test.describe('adalar için ayrılan yer', () => {
         await held.view.promise;
         await route.continue();
       });
+      // Sayfanın istediği parçalar ve tanımlar. Derleme testi (`sim-chunks.test.ts`) hangi parçanın hangi tanımı
+      // isteyebileceğini gösterir; sayfanın gerçekten kaçını istediği burada görünür.
+      const requested: string[] = [];
+      page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+      const definitions = () => [...new Set(requested.flatMap((path) => /^\/_astro\/([^/.]+)\.sim\./.exec(path)?.[1] ?? []))];
 
       await page.goto(concept.url);
       await expect(page.locator('.lab-fallback')).toBeVisible();
@@ -144,6 +149,7 @@ test.describe('adalar için ayrılan yer', () => {
 
       held.view.resolve();
       await islandsSettled(page);
+      expect(definitions(), 'sayfa yerleşene dek istenen tanımlar').toEqual([concept.sim]);
       const actual = { lab: await heightOf(page, '.lab'), quiz: await heightOf(page, '.quiz') };
 
       for (const island of ['lab', 'quiz'] as const) {

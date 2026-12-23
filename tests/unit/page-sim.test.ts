@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SIM_KEYS } from '@/lib/sim/registry';
 
 /**
  * Sayfanın kendi tanımını indiren yükleyici. Modül düzeyinde durum tutar (süren istek, inmiş tanım);
@@ -20,7 +21,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  vi.doUnmock('@/lib/sim/mohr.sim');
+  for (const key of SIM_KEYS) vi.doUnmock(`@/lib/sim/${key}.sim`);
   vi.unstubAllGlobals();
 });
 
@@ -32,6 +33,22 @@ describe('loadPageSim: sayfanın tanımı', () => {
     const sim = await request;
     expect(sim?.key).toBe('mohr');
     expect(pageSim.loadedSim('mohr')).toBe(sim);
+  });
+
+  it('yalnızca sayfanın kendi tanımını ister', async () => {
+    // Öbürleri de istenseydi hiçbir şey bozulmazdı. Derleme çıktısı (sim-chunks.test.ts) hangi parçanın hangi tanımı
+    // isteyebileceğini gösterir, çalışırken kaçının istendiğini göstermez.
+    const asked: string[] = [];
+    for (const key of SIM_KEYS) {
+      vi.doMock(`@/lib/sim/${key}.sim`, (importOriginal) => {
+        asked.push(key);
+        return importOriginal();
+      });
+    }
+    onPage('mohr');
+    await pageSim.loadPageSim();
+    await vi.dynamicImportSettled();
+    expect(asked).toEqual(['mohr']);
   });
 
   it('simülasyonsuz sayfada tanım yoktur', async () => {

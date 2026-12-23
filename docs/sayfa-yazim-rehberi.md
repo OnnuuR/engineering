@@ -438,7 +438,7 @@ Yeni simülasyon getiren sayfa ayrıca:
 - `tests/e2e/<kısa ad>-lab.spec.ts`
 - `docs/sims/<ad>.md`: kapsam, model varsayımları, renk anlamları, bilinen sınırlar
 
-Dokunulacak var olan dosya: yok. Kayıt defteri, görünümler, fikstür listeleri ve bütçe bu dosyaları dizinden bulur. Görünümün `<style>` bloğu kendi JavaScript parçasında iner ve öbür sayfalara girmez; ayrı `.css` dosyası içe aktarma, o her kavram sayfasına yazılır (`shared/sim-view.css` dışında; `tests/build/styles.test.ts` sınar). Tanım ve fizik de yalnızca kendi sayfalarına iner; başka bir simülasyonun `.sim.ts` dosyasını içe aktarma, o tanım da sayfaya inerdi (`tests/build/sim-chunks.test.ts` sınar). İki simülasyonun ortak fiziği `src/lib/physics/` altındadır. README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
+Dokunulacak var olan dosya: yok. Kayıt defteri, görünümler, fikstür listeleri ve bütçe bu dosyaları dizinden bulur. Görünümün `<style>` bloğu kendi JavaScript parçasında iner ve öbür sayfalara girmez; ayrı `.css` dosyası içe aktarma, o her kavram sayfasına yazılır (`shared/sim-view.css` dışında; `tests/build/styles.test.ts` sınar). Tanım ve fizik de yalnızca kendi sayfalarına iner; başka bir simülasyonun `.sim.ts` dosyasını içe aktarma, `await import()` ile de: o tanım da sayfaya inerdi (`tests/build/sim-chunks.test.ts` sınar). İki simülasyonun ortak fiziği `src/lib/physics/` altındadır. README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
 
 Kavram konusunun listesinde (`src/content/topics/…`, `concepts`) yoksa liste değişmez; sayfa yerini ön bilgisinde bildirir: `listing.after` ardına gireceği kavramın kimliği, `listing.title_en` İngilizce adıdır. Listede olan kavramda alan yazılmaz.
 

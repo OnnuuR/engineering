@@ -6,14 +6,20 @@ import { attr } from './support/html';
 
 /**
  * Bir kavram sayfası yalnızca kendi simülasyonunun tanımını ve fiziğini indirir (src/lib/sim/page-sim.ts).
- * Bozulması sayfada görünmez: tarayıcı kodu bütün tanımları toplayan kaydı (`registry.ts`) ya da tek bir
- * tanımı durağan içe aktarırsa her şey çalışır, ama her sayfa her yeni simülasyonla ağırlaşır. 17
- * simülasyonda ortak parça bu yüzden 91,5 KB'tı. Burada derlenmiş parçaların içe aktarma grafiği okunur.
+ * Bozulması sayfada görünmez: tarayıcı kodu bütün tanımları toplayan kaydı (`registry.ts`) ya da başka bir
+ * simülasyonun tanımını içe aktarırsa, durağan ya da dinamik, her şey çalışır, ama her sayfa her yeni
+ * simülasyonla ağırlaşır. 17 simülasyonda ortak parça bu yüzden 91,5 KB'tı. Burada derlenmiş parçaların içe
+ * aktarma grafiği okunur: hangi parça hangi tanımı getirebilir. Yükleyicinin çalışırken kaç tanım istediği
+ * grafikte yoktur; onu tests/unit/page-sim.test.ts ve tarayıcıda tests/e2e/site-layout.spec.ts sınar.
  */
 const chunks = readChunks();
 const simsIn = (files: readonly string[]) => files.flatMap((file) => chunks.get(file)!.sims.map((key) => `${key} (${file})`));
 /** Anahtarın tanımını taşıyan parçalar */
 const definedIn = (key: string) => [...chunks].filter(([, chunk]) => chunk.sims.includes(key)).map(([file]) => file);
+/** Anahtarın görünümünü taşıyan parçalar */
+const viewsOf = (key: string) => [...chunks.keys()].filter((file) => file.startsWith(`_astro/${key.charAt(0).toUpperCase()}${key.slice(1)}View.`));
+/** Yükleyicinin parçası (`page-sim.ts`): her tanımı isteyebilen parça */
+const LOADER = [...chunks].filter(([, chunk]) => SIM_KEYS.every((key) => chunk.dynamicImports.includes(definedIn(key)[0]!))).map(([file]) => file);
 const simOfPage = (url: string) => distPage(url).all('[data-concept-root]').map((root) => attr(root, 'data-sim'))[0];
 const SIM_PAGES = distUrls().filter((url) => simOfPage(url));
 
@@ -36,7 +42,7 @@ describe('simülasyon tanımları', () => {
       const [definition, ...others] = definedIn(key);
       expect(definition, `${key}: tanımın parçası bulunamadı (tanım, \`key\` alanı düz metin olan bir nesnedir)`).toBeDefined();
       expect(others, key).toEqual([]);
-      const view = [...chunks.keys()].filter((file) => file.startsWith(`_astro/${key.charAt(0).toUpperCase()}${key.slice(1)}View.`));
+      const view = viewsOf(key);
       expect(view, `${key}: görünümün parçası`).toHaveLength(1);
       expect(simsIn(staticGraph(chunks, [definition!, ...view])), key).toEqual([`${key} (${definition})`]);
     }
@@ -44,6 +50,26 @@ describe('simülasyon tanımları', () => {
 
   it('hiçbir sayfanın kendiliğinden indirdiği parçalarda tanım yoktur', () => {
     for (const url of distUrls()) expect(simsIn(staticGraph(chunks, entryChunks(url))), url).toEqual([]);
+  });
+
+  it('hiçbir parça birden çok tanım getirmez', () => {
+    // Dinamik içe aktarma tembel görünür, ama tarayıcı kodunda `await import('…/registry')` bütün tanımları
+    // birden indirir: istenen parça onların hepsini durağan içe aktarır.
+    for (const file of chunks.keys()) expect(simsIn(staticGraph(chunks, [file])).length, file).toBeLessThanOrEqual(1);
+  });
+
+  it('tanımları yalnızca yükleyicinin parçası ister, her birini bir kez', () => {
+    // Başka bir yerdeki `import('…/siphon.sim')` tek tanım getirir, ama sayfanın kendi tanımı olmayabilir. Görünümü
+    // isteyen parça sayılmaz: görünüm kendi tanımını getirir, başkasınınkini getirmediği yukarıda sınanır.
+    const views = SIM_KEYS.flatMap(viewsOf);
+    const requests = [...chunks].flatMap(([file, chunk]) =>
+      chunk.dynamicImports
+        .filter((target) => !views.includes(target))
+        .flatMap((target) => simsIn(staticGraph(chunks, [target])).map((sim) => ({ file, sim }))),
+    );
+    expect(LOADER).toHaveLength(1);
+    expect([...new Set(requests.map(({ file }) => file))]).toEqual(LOADER);
+    expect(requests.map(({ sim }) => sim).sort()).toEqual(SIM_KEYS.map((key) => `${key} (${definedIn(key)[0]})`).sort());
   });
 
   it('simülasyonlu sayfa kendi tanımına dinamik içe aktarmayla ulaşır', () => {
