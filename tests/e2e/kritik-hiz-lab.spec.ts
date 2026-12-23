@@ -219,6 +219,13 @@ test('kilitli kapıda ağır yan ve değerleri yok; gösteri sonu durağan kared
   const quarter: Point = [l.side.x - 0.2 * l.side.scale, l.side.y - (11 / 16) * end.shaft[1] * l.unit];
   expect([await ink(quarter), await ink(markOnRim(l, end).at), await ink([l.end.x - 9, l.end.y]), await ink([critical, l.strip.y])]).toEqual(['shaft', 'heavy', 'axis', 'critical'].map(colorOf));
   expect(['shaft', 'heavy', 'axis', 'critical'].map(colorOf)).toEqual(['--c-static', '--c-dynamic', '--text', '--c-mark']);
+  // Taranan yer milin renginin soluğudur; çizimde eksenin öbür yanında, milin değmediği yerde okunur.
+  const [swept] = await readPixels(page, quarter[0], l.side.y + 0.3 * end.shaft[1] * l.unit, 0.5, 0.5);
+  const soft = key[LEGEND.findIndex((item) => item.swatch === 'whirl')]![1].match(/[\d.]+/g)!.map((part) => 255 * Number(part));
+  for (const color of [swept!, soft]) {
+    expect(Math.hypot(...palette[0]!.map((channel, i) => channel - color[i]!)), `${color}`).toBeLessThan(30);
+    expect(color[3]! > 25 && color[3]! < 128, `${color}`).toBe(true);
+  }
 
   await expect(page.getByRole('button', { name: /döndür|durdur/i })).toHaveCount(0);
   await page.clock.install();

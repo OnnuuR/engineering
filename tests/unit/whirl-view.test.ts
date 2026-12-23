@@ -124,6 +124,25 @@ describe('mil sahnesi: yerleşim ve ölçek', () => {
       }
     }
   });
+
+  it('kavisin taradığı yer: yandan bakışta eksenin iki yanında kavis kadar, uçtan bakışta O çevresinde y yarıçaplı daire; mil dönerken değişmez', () => {
+    for (const width of [262, 842]) {
+      const l = layoutFor(width);
+      for (const params of [PEAK, END]) {
+        const reach = (solve(params).bend as number) * l.unit;
+        // Üst kenar, kavis yukarıdayken milin kendisidir; alt kenar onun eksene göre aynası.
+        const up = read(l, params).bow.points;
+        const outline = [...up, ...up.map(([x, y]): Point => [x, 2 * l.side.y - y]).toReversed()];
+        for (const angle of [REST_ANGLE, 0.4, 3.9]) {
+          const swept = draw(l, params, { angle }).shapes.filter((s) => s.kind === 'fill' && s.color === 'rgb(106 168 255 / 0.16)');
+          expect(swept.map((s) => inEnd(l, s)), `${width} ${angle}`).toEqual([false, true]);
+          const [side, end] = swept as [DrawnShape, DrawnShape];
+          expect(side.points).toEqual(outline.map(([x, y]) => [expect.closeTo(x, 6), expect.closeTo(y, 6)]));
+          expect([end.left, end.right, end.top, end.bottom]).toEqual([l.end.x - reach, l.end.x + reach, l.end.y - reach, l.end.y + reach].map((value) => expect.closeTo(value, 6)));
+        }
+      }
+    }
+  });
 });
 
 describe('mil sahnesi: ağır yanın yeri çizimden okunur', () => {
