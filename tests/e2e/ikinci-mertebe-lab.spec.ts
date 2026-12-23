@@ -119,6 +119,7 @@ test('kilitli kapıda iz, tepe, bayrak ve değer yok; açılınca gösteri sonu 
   await expect(slider(page, SECONDORDER)).toHaveValue('2');
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['%37 aşım', 'oturma 5,6 s']));
   expect(await tableOf(page)).toEqual(expected(at(2, 0.3)));
+  await expect(canvas(page)).toHaveAttribute('aria-label', /1,65\ss sonra 1,37\sm yükseklikte tepe yapar/);
   for (const [name, seen] of [['kırmızı parça', await cap()], ['aşım çubuğu', await bar()], ['bayrak', await pole()], ['iz', await rise()]] as const) expect(seen, name).toBeGreaterThan(20);
   expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
   const still = await digestPixels(page, 0, 0, width, height);
