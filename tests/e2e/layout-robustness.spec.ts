@@ -182,12 +182,15 @@ test.describe('yapışkan çubuklar', () => {
       test(`${concept.key}: ${width}x${height}: klavyeyle tezgâhtaki her kontrole geçince çizim gereğinden fazla örtülmez`, async ({
         page,
       }) => {
-        // Saat durur: gösterinin sonunda kendiliğinden çıkan görev satırı (bir düğme, ipucunun yerini
+        // Sahte saat: gösterinin sonunda kendiliğinden çıkan görev satırı (bir düğme, ipucunun yerini
         // alır, tezgâhın boyu değişmez) dolaşma boyunca kalkmaz.
         await page.clock.install();
         await page.setViewportSize({ width, height });
         await page.goto(concept.url);
         await islandsSettled(page);
+        // `install` saati durdurmaz. Akan saatte satır 6 saniye sonra kalkar ve yavaş makinede duraklar
+        // dolaşmanın ortasında kayar. Saat gösteri başlamadan durur, sonra onu yalnızca `runFor` ilerletir.
+        if (!('classify' in concept)) await page.clock.pauseAt(Date.now() + 60_000);
         await predictOn(page, concept);
         if ('classify' in concept) {
           // İkinci örneğin bitmiş hâli bütün kontrolleri taşır: seçenekler, kaynak sayfa, sıradaki örnek, biten örnekler.
@@ -201,8 +204,11 @@ test.describe('yapışkan çubuklar', () => {
           if (concept.advanced) await openAdvanced(page);
           else await expect(page.locator('.controls details')).toHaveCount(0);
           await page.locator('[data-sim-stage]').scrollIntoViewIfNeeded();
-          await page.clock.runFor(2000);
-          await expect(page.locator('.toolbar .status')).toHaveText(/görev seni bekliyor/);
+          // Çizimin göründüğünü gözlemci gerçek zamanda bildirir; gösteri ondan sonra sahte saatle oynar.
+          await expect(async () => {
+            await page.clock.runFor(1000);
+            await expect(page.locator('.toolbar .status')).toHaveText(/görev seni bekliyor/, { timeout: 250 });
+          }).toPass();
         }
         const [bench, drawing] = 'classify' in concept ? ['.lab .bench', '[data-case] .figure'] : ['[data-sim-bench]', '[data-sim-stage]'];
 
@@ -538,6 +544,10 @@ test.describe('büyütülmüş yazıda yana taşma', () => {
           await expect(page.locator('.toolbar .status')).toHaveAccessibleName(/^Görev \d\/\d: .+, (göreve|soruya) git$/);
           await expectReadable('çizimin altındaki satır');
           await page.emulateMedia({ reducedMotion: 'reduce' });
+          // Kaydırıcıya giden yumuşak kaydırma tercih değişince durmaz ve bir sonraki tıklamanın hedefini ekran
+          // dışına taşırdı: tercih sayfaya ulaşınca olduğu yerde bitirilir.
+          await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+          await page.evaluate(() => window.scrollTo({ top: window.scrollY, behavior: 'instant' }));
 
           // Simülasyonun uç durumları: en uzun uyarılar ve tablodaki gizli metinler.
           for (const state of concept.states) {
