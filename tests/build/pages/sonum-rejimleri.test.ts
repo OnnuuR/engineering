@@ -36,29 +36,43 @@ const THETA = (zeta: number, s: number): number => {
   if (zeta < 1) return 90 * Math.exp(-zeta * s) * (Math.cos(root * s) + (zeta / root) * Math.sin(root * s));
   return (90 * ((zeta + root) * Math.exp(-(zeta - root) * s) - (zeta - root) * Math.exp(-(zeta + root) * s))) / (2 * root);
 };
-const known = new Map<number, number>();
-/** Elle: ωₙ × kapanma süresi, |θ| = 5°'nin son aşıldığı yer (binde bir adımla geriye taranır) */
-const CLOSING = (zeta: number): number => {
-  if (!known.has(zeta)) {
-    let i = 32_000;
-    while (Math.abs(THETA(zeta, i / 1000)) <= 5) i--;
-    known.set(zeta, (i + 0.5) / 1000);
-  }
-  return known.get(zeta)!;
+/** Aynı girdiyi bir kez hesaplar: cümle tablosu her durumu onlarca kez sorar. */
+const once = <K, V>(compute: (key: K) => V) => {
+  const known = new Map<K, V>();
+  return (key: K): V => {
+    if (!known.has(key)) known.set(key, compute(key));
+    return known.get(key)!;
+  };
 };
+/** Elle: ωₙ × kapanma süresi, |θ| = 5°'nin son aşıldığı yer: geriye taranır, sonra aralık yarılanır */
+const CLOSING = once((zeta: number): number => {
+  let i = 3200;
+  while (Math.abs(THETA(zeta, i / 100)) <= 5) i--;
+  let [low, high] = [i / 100, (i + 1) / 100];
+  for (let n = 0; n < 40; n++) {
+    const mid = (low + high) / 2;
+    if (Math.abs(THETA(zeta, mid)) > 5) low = mid;
+    else high = mid;
+  }
+  return low;
+});
 /** Durgun bırakılan kapının 5°'nin altına ilk inişi, ωₙ × s */
-const FIRST = (zeta: number): number => {
+const FIRST = once((zeta: number): number => {
   let i = 0;
   while (THETA(zeta, i / 1000) > 5) i++;
   return i / 1000;
-};
+});
 const seconds = (zeta: number, wn = 2) => `${comma(CLOSING(zeta) / wn, 2)} s`;
 const percent = (zeta: number) => `%${(100 * RATIO(zeta)).toFixed(0)}`;
 
-const row = (params: SimParams, id: string) => squash(readoutRows(sim.solve(params), false).find((entry) => entry.id === id)!.value);
+/** Modelin durumdaki büyüklükleri ve tablonun satırları */
+const solveKey = once((key: string) => sim.solve(JSON.parse(key) as SimParams));
+const solved = (params: SimParams) => solveKey(JSON.stringify(params)) as Record<string, number>;
+const rowsKey = once((key: string) => new Map(readoutRows(solveKey(key), false).map((entry) => [entry.id as string, squash(entry.value)])));
+const row = (params: SimParams, id: string): string => rowsKey(JSON.stringify(params)).get(id)!;
 type Challenge = (typeof config.challenges)[number];
 const [sooner, peaks] = config.challenges as [Challenge, Challenge];
-const holds = (params: SimParams, challenge: Challenge) => evaluateConditions(challenge.conditions, { ...params, ...sim.solve(params) });
+const holds = (params: SimParams, challenge: Challenge) => evaluateConditions(challenge.conditions, { ...params, ...solved(params) });
 
 const body = concept.body
   .trim()
@@ -81,7 +95,7 @@ describe('Sönüm Rejimleri', () => {
       comma(FIRST(smallest) / defaults.wn, 2) === '2,31' && comma(FIRST(shown.zeta) / shown.wn, 2) === '8,51' && comma(FIRST(shown.zeta) / FIRST(smallest), 1) === '3,7';
     // Daha çok sönüm, durgun bırakılan kapının dönüşünü her zaman daha baştan tutar.
     const resistsReturn: Check = ({ zeta }) => [0.1, 0.5, 1].every((s) => THETA(zeta + 0.02, s) > THETA(zeta, s));
-    const crossing: Check = ({ zeta, wn }) => (OVER(zeta) > 0) === (zeta < 1) && near(sim.solve({ zeta, wn }).over as number, OVER(zeta));
+    const crossing: Check = ({ zeta, wn }) => (OVER(zeta) > 0) === (zeta < 1) && near(solved({ zeta, wn }).over!, OVER(zeta));
     const smaller: Check = ({ zeta }) => zeta >= 1 || (RATIO(zeta) < 1 && RATIO(zeta) > 0);
     // Kapı çerçeveye hızla varıyorsa (θ = 0'da θ′ < 0) öbür yandadır; varmıyorsa hiç geçmez.
     const passes: Check = ({ zeta }) => {
@@ -105,10 +119,10 @@ describe('Sönüm Rejimleri', () => {
       const Z = (stiffness: number, inertia: number) => c / (2 * Math.sqrt(stiffness * inertia));
       return near(Z(k, J), zeta) && near(Z(4 * k, J), zeta / 2) && near(Z(k, 4 * J), zeta / 2);
     };
-    const settled: Check = ({ zeta, wn }) => Math.abs((sim.solve({ zeta, wn }).closing as number) * wn - CLOSING(zeta)) < 2e-3;
-    const live: Check = ({ zeta, wn }) => (sim.solve({ zeta, wn }).zeta as number) === zeta && sim.quantities.zeta!.digits === 2;
+    const settled: Check = ({ zeta, wn }) => Math.abs(solved({ zeta, wn }).closing! * wn - CLOSING(zeta)) < 1e-6;
+    const live: Check = ({ zeta, wn }) => solved({ zeta, wn }).zeta === zeta && sim.quantities.zeta!.digits === 2;
     const scaled: Check = ({ zeta, wn }) => {
-      const [slow, fast] = [sim.solve({ zeta, wn }), sim.solve({ zeta, wn: 2 * wn })] as [Record<string, number>, Record<string, number>];
+      const [slow, fast] = [solved({ zeta, wn }), solved({ zeta, wn: 2 * wn })];
       return near(fast.closing! * 2, slow.closing!, 1e-6) && fast.over === slow.over && row({ zeta, wn }, 'regime') === row({ zeta, wn: 2 * wn }, 'regime');
     };
     const readsBack: Check = ({ zeta }) => {
@@ -117,7 +131,7 @@ describe('Sönüm Rejimleri', () => {
       return near(decrement / Math.sqrt(4 * Math.PI ** 2 + decrement ** 2), zeta, 1e-9);
     };
     const share: Check = (s) => holds(s, peaks) === (s.zeta < 1 && Math.round(100 * RATIO(s.zeta)) >= 10 && Math.round(100 * RATIO(s.zeta)) <= 20);
-    const byZeta: Check = ({ zeta, wn }) => zeta >= 1 || near((sim.solve({ zeta, wn }).ratio as number) / 100, RATIO(zeta), 1e-9);
+    const byZeta: Check = ({ zeta, wn }) => zeta >= 1 || near(solved({ zeta, wn }).ratio! / 100, RATIO(zeta), 1e-9);
     const quickest: Check = ({ zeta }) => zeta <= 1 || CLOSING(zeta) > CLOSING(1);
     const table: ReadonlyArray<[string, Check]> = [
       ['Lokantanın iki yana açılan kapısını itip geçiyorsun; kapı arkandan birkaç kez ileri geri sallanıyor.', always],
@@ -141,7 +155,7 @@ describe('Sönüm Rejimleri', () => {
       ["Kapı, 5°'den az açık kaldığı andan sonra kapanmış sayılır.", settled],
       ["Az sönümlü kapıda açık yandaki her tepe öncekinin aynı yüzdesidir: ζ = 0,1'de %53'ü, ζ = 0,2'de %28'i.", (s) => constantRatio(s) && percentages(s)],
       ['Sönüm kayıttan böyle okunur.', readsBack],
-      ["Bir salınımın süresi ise hep aynıdır; ζ = 0,1'de sönümsüzünkinden yalnızca %0,5 uzundur.", (s) => constantRatio(s) && comma(100 * (1 / Math.sqrt(1 - 0.01) - 1), 1) === '0,5'],
+      ["Bir salınımın süresi ise her turda aynıdır; ζ = 0,1'de sönümsüzünkinden yalnızca %0,5 uzundur.", (s) => constantRatio(s) && comma(100 * (1 / Math.sqrt(1 - 0.01) - 1), 1) === '0,5'],
       ['Doğal açısal frekans (ωₙ) iki katına çıkarsa hareket aynı biçimde, yarı sürede olur; rejim değişmez.', scaled],
       ['c sönümleyicinin, k yayın katsayısı, J kanadın menteşeye göre kütle atalet momentidir; öteleyen kütlede J yerine m yazılır.', byRatio],
       ['Sönüm momenti hızla orantılıysa geçerlidir.', always],
@@ -160,8 +174,7 @@ describe('Sönüm Rejimleri', () => {
       ["Açık yandaki her tepeyi öncekinin %10'u ile %20'si arasına getir.", share],
       ['tepe oranı %10 ile %20 arası', share],
       ['Tablodaki "Art arda tepelerin oranı" satırına bak: iki kaydırıcıdan yalnızca biri onu değiştirir.', (s) => byZeta(s) && sim.quantities.ratio!.label === 'Art arda tepelerin oranı' && controls.size === 2],
-      ['Oranı yalnızca ζ belirler: 0,26 ile 0,34 arasındasın.', (s) => byZeta(s) && (!holds(s, peaks) || (s.zeta >= 0.26 && s.zeta <= 0.34))],
-      ["ωₙ'yi değiştirsen de oran aynı kalır.", byZeta],
+      ['Oranı yalnızca ζ belirler: bu aralık için ζ 0,26 ile 0,34 arasıdır, ωₙ ne olursa olsun.', (s) => byZeta(s) && holds(s, peaks) === (s.zeta >= 0.26 && s.zeta <= 0.34)],
     ];
     const { predict } = concept.data;
     const core = [
@@ -175,9 +188,7 @@ describe('Sönüm Rejimleri', () => {
     expect(core.filter((sentence) => !checks.has(sentence))).toEqual([]);
     expect([...checks.keys()].filter((sentence) => !core.includes(sentence))).toEqual([]);
     const wrong: string[] = [];
-    // Her ζ üç ωₙ'de, her ωₙ açılışta, sınırda ve gösteri sonunda sınanır.
-    const sampled = states.filter((s) => [1, 2, 3].includes(s.wn) || [0.2, 1, 3].includes(s.zeta));
-    for (const s of sampled) for (const [sentence, check] of table) if (!check(s)) wrong.push(`${JSON.stringify(s)}: ${sentence}`);
+    for (const s of states) for (const [sentence, check] of table) if (!check(s)) wrong.push(`${JSON.stringify(s)}: ${sentence}`);
     expect(wrong.slice(0, 10)).toEqual([]);
   });
 
@@ -346,8 +357,8 @@ describe('Sönüm Rejimleri', () => {
     const answer = { zeta: damper / (2 * Math.sqrt(stiffness * inertia)), wn: Math.sqrt(stiffness / inertia) };
     expect(faded.given).toEqual({ zeta: Number(answer.zeta.toFixed(9)), wn: answer.wn });
     expect(squash(faded.prompt)).toContain('Kapak 90° açılıp durgun bırakılıyor. Sönüm oranını ve öbür yana kaç derece taştığını bul.');
-    const solved = sim.solve(faded.given) as Record<string, number>;
-    expect(faded.fields.map((field) => [squash(field.label), field.quantity, field.unit, Number(solved[field.quantity!]!.toFixed(2))])).toEqual([
+    const solution = solved(faded.given);
+    expect(faded.fields.map((field) => [squash(field.label), field.quantity, field.unit, Number(solution[field.quantity!]!.toFixed(2))])).toEqual([
       ['Sönüm oranı ζ', 'zeta', undefined, 0.28], ['Öbür yana taşma', 'over', '°', 36],
     ]);
     expect(OVER(answer.zeta)).toBeCloseTo(36, 2);
