@@ -40,9 +40,9 @@ export interface Placed {
 }
 
 const STEP_TEXT: Readonly<Record<Step, { move: string; kind: string; does: string; heat: string; tone: Tone; block: string }>> = {
-  0: { move: '1 → 2', kind: 'eşsıcaklıklı', does: 'genişleme', heat: 'QH girer', tone: 'in', block: 'sıcak kaynak' },
+  0: { move: '1 → 2', kind: 'eşsıcaklıklı', does: 'genişleme', heat: 'Q_H girer', tone: 'in', block: 'sıcak kaynak' },
   1: { move: '2 → 3', kind: 'adyabatik', does: 'genişleme', heat: 'ısı geçmez', tone: 'muted', block: 'yalıtım' },
-  2: { move: '3 → 4', kind: 'eşsıcaklıklı', does: 'sıkışma', heat: 'QL çıkar', tone: 'out', block: 'soğuk kaynak' },
+  2: { move: '3 → 4', kind: 'eşsıcaklıklı', does: 'sıkışma', heat: 'Q_L çıkar', tone: 'out', block: 'soğuk kaynak' },
   3: { move: '4 → 1', kind: 'adyabatik', does: 'sıkışma', heat: 'ısı geçmez', tone: 'muted', block: 'yalıtım' },
 };
 
@@ -77,7 +77,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   put('workArea', 'W', ...middle(work), 'center', 'text', 700);
   // Kısa ve dar şeritte köşe numaralarının altına iner.
   const [rx, ry] = middle(rejected);
-  put('rejectedArea', 'QL', rx, Math.max(ry, rejected.y + 24), 'center', 'text', 700);
+  put('rejectedArea', 'Q_L', rx, Math.max(ry, rejected.y + 24), 'center', 'text', 700);
   // Entropi değişimi dikdörtgenin altında; S yazısına ve T eksenine taşmaz.
   const half = measure(s.texts.ds, l.font, 400) / 2;
   const right = plot.x + plot.w - 2 - measure('S', l.font, 400) - 8;

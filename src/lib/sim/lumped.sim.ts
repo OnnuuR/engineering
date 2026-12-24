@@ -96,7 +96,7 @@ export const lumpedSim: SimDefinition = {
     time: number('Geçen süre', '', 'τ', 2),
     d: number('Kürelerin çapı', 'D', 'cm', 1, true),
     h: number('Isı taşınım katsayısı', 'h', 'W/(m²·K)', 0),
-    lc: number('Karakteristik uzunluk', 'Lc', 'mm', 1, true),
+    lc: number('Karakteristik uzunluk', 'L_c', 'mm', 1, true),
     minutes: number('Geçen süre', '', 'dk', 1, true),
     seconds: number('Geçen süre', '', 's', 1, true),
     tauMin: number('Zaman sabiti', 'τ', 'dk', 1, true),

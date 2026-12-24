@@ -42,11 +42,11 @@ export function readoutRows(p: BoilingParams, q: SimQuantities, locked: boolean)
   return [
     row('regime', 'Kaynama biçimi', '', regimeName(p)),
     row('flux', 'Isı akısı', 'q'),
-    row('surface', 'Yüzey sıcaklığı', 'Ty'),
-    row('water', 'Suyun sıcaklığı', 'Td'),
-    row('excess', 'Sıcaklık fazlası', 'ΔTe'),
-    row('critical', 'Kritik ısı akısı', 'qk'),
-    row('lowest', 'En düşük akı', 'qm'),
+    row('surface', 'Yüzey sıcaklığı', 'T_y'),
+    row('water', 'Suyun sıcaklığı', 'T_d'),
+    row('excess', 'Sıcaklık fazlası', 'ΔT_e'),
+    row('critical', 'Kritik ısı akısı', 'q_k'),
+    row('lowest', 'En düşük akı', 'q_m'),
   ];
 }
 

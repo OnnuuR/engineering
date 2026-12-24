@@ -39,7 +39,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   for (const t of X_AXIS.ticks) put(`x${t}`, String(t), excessX(l, t), bottom + 12, 'center', 'muted');
   for (const t of Y_AXIS.ticks) put(`y${t}`, String(t), plot.x - 9, fluxY(l, t), 'right', 'muted');
   put('q', 'q (kW/m²)', plot.x - 40, plot.y - 14, 'left', 'muted');
-  put('dT', 'ΔTe (°C)', plot.x + plot.w, bottom + 27, 'right', 'muted');
+  put('dT', 'ΔT_e (°C)', plot.x + plot.w, bottom + 27, 'right', 'muted');
   if (!s.texts) return placed;
   put('regime', s.texts.regime, water.x, 12, 'left', 'text', 700);
   put('surface', s.texts.surface, slab.x + slab.w / 2, slab.y + slab.h / 2, 'center', 'text', 700);

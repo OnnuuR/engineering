@@ -46,7 +46,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
     await mode(page, 'Yüzeyin sıcaklığını').check({ force: true });
     for (const dt of [1, 20, 77, 200]) {
       await excess(page).fill(String(dt));
-      await check({ mode: 'sicaklik', dt, q: 100, film: false }, `ΔTe ${dt}${suffix}`);
+      await check({ mode: 'sicaklik', dt, q: 100, film: false }, `ΔT_e ${dt}${suffix}`);
     }
     await mode(page, 'Isıtıcının gücünü').check({ force: true });
     for (const [q, film] of [[100, false], [1500, true], [300, true]] as const) {
@@ -101,7 +101,7 @@ test('kilitli kapıda eğri, kabarcık ve değer yok; açılınca gösteri sonu 
   await recordCanvas(page);
   await page.goto(BOILING.url);
   await canvas(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => drawn(page)).toEqual(['su 100 °C', '1', '10', '100', '1000', '1', '10', '100', '1000', 'q (kW/m²)', 'ΔTe (°C)']);
+  await expect.poll(() => drawn(page)).toEqual(['su 100 °C', '1', '10', '100', '1000', '1', '10', '100', '1000', 'q (kW/m²)', 'ΔT_e (°C)']);
   expect(new Set(await tableOf(page))).toEqual(new Set(['—']));
   await expect(canvas(page)).not.toHaveAttribute('aria-label', /\d|film|buhar/);
   const { width, height } = await sizeOf(page);

@@ -274,11 +274,11 @@ describe('Otto-Diesel görünümü: kilit ve metin', () => {
     expect(rows).toEqual([
       ['Sıkıştırma oranı', 'r', '10', '10'],
       ['Verim', 'η', '%60,2', '%53,1'],
-      ['Net iş', 'wnet', '482 kJ/kg', '424 kJ/kg'],
-      ['Atılan ısı', 'qç', '318 kJ/kg', '376 kJ/kg'],
-      ['Sıkışan havanın sıcaklığı', 'T2', '480 °C', '480 °C'],
-      ['En yüksek basınç', 'P3', '6,23 MPa', '2,51 MPa'],
-      ['Kesme oranı', 'rk', 'yok', '2,06'],
+      ['Net iş', 'w_net', '482 kJ/kg', '424 kJ/kg'],
+      ['Atılan ısı', 'q_ç', '318 kJ/kg', '376 kJ/kg'],
+      ['Sıkışan havanın sıcaklığı', 'T₂', '480 °C', '480 °C'],
+      ['En yüksek basınç', 'P₃', '6,23 MPa', '2,51 MPa'],
+      ['Kesme oranı', 'r_k', 'yok', '2,06'],
     ]);
     for (const width of [330, 640]) expect(draw(SHOWN, width).texts.map(({ text }) => text)).toEqual(expect.arrayContaining(['%60,2', '%53,1', 'Otto: 10 dilim', 'Diesel: 10 dilim']));
     const said = (p: OttoDieselParams) => plain(summaryText(solve(p), false));
@@ -289,9 +289,9 @@ describe('Otto-Diesel görünümü: kilit ve metin', () => {
 
   it('lejant: ısı duvarda ve çatıda, iş alanda, dilim cetvelde, kesikli çizgi Diesel\'de', () => {
     expect(LEGEND.map(({ swatch, text }) => [swatch, text])).toEqual([
-      ['in', "Alınan ısı qg: Otto'da dik duvar, Diesel'de düz çatı"],
-      ['work', 'Net iş wnet: siluetin alanı; çubuktaki payı verimdir'],
-      ['out', 'Atılan ısı qç'],
+      ['in', "Alınan ısı q_g: Otto'da dik duvar, Diesel'de düz çatı"],
+      ['work', 'Net iş w_net: siluetin alanı; çubuktaki payı verimdir'],
+      ['out', 'Atılan ısı q_ç'],
       ['air', 'Cetvel: en büyük hacim r eşit dilimdir, hava ilkine sıkışır'],
       ['dashed', 'Kesikli çizgi Diesel, sürekli çizgi Otto'],
     ]);

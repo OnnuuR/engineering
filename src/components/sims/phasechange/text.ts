@@ -47,9 +47,9 @@ export function readoutRows(p: PhasechangeParams, q: SimQuantities, locked: bool
     row('x', 'Kuruluk derecesi', 'x'),
     row('steamMass', 'Buharın kütle payı', ''),
     row('steamVolume', 'Buharın hacim payı', '', volumeShare(q)),
-    row('tsat', 'Doyma sıcaklığı', 'Td'),
-    row('vf', 'Doymuş sıvı', 'vf'),
-    row('vg', 'Doymuş buhar', 'vg'),
+    row('tsat', 'Doyma sıcaklığı', 'T_d'),
+    row('vf', 'Doymuş sıvı', 'v_f'),
+    row('vg', 'Doymuş buhar', 'v_g'),
   ];
 }
 

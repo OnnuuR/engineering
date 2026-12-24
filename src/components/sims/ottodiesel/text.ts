@@ -39,11 +39,11 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   return [
     row('r', 'Sıkıştırma oranı', 'r', say(q, 'ro'), say(q, 'rd')),
     pair('eta', 'Verim', 'η'),
-    pair('w', 'Net iş', 'wnet'),
-    pair('qout', 'Atılan ısı', 'qç'),
-    pair('t2', 'Sıkışan havanın sıcaklığı', 'T2'),
-    pair('p3', 'En yüksek basınç', 'P3'),
-    row('cutoff', 'Kesme oranı', 'rk', 'yok', say(q, 'cutoff')),
+    pair('w', 'Net iş', 'w_net'),
+    pair('qout', 'Atılan ısı', 'q_ç'),
+    pair('t2', 'Sıkışan havanın sıcaklığı', 'T₂'),
+    pair('p3', 'En yüksek basınç', 'P₃'),
+    row('cutoff', 'Kesme oranı', 'r_k', 'yok', say(q, 'cutoff')),
   ];
 }
 

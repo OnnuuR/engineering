@@ -5,9 +5,9 @@ import { ELEMENTS, placeLabels, type Placed, type SceneState, type Tone } from '
 
 /** Çizim sırası ve renkler; bütün konumlar `geometry.ts` ve `labels.ts` içindeki saf işlevlerden gelir. */
 export const LEGEND = [
-  { swatch: 'in', text: 'Alınan ısı qg; ortalama sıcaklığı Tm' },
-  { swatch: 'work', text: 'İş: türbinin verdiği wt, pompanın aldığı wp' },
-  { swatch: 'out', text: 'Atılan ısı qç' },
+  { swatch: 'in', text: 'Alınan ısı q_g; ortalama sıcaklığı T_m' },
+  { swatch: 'work', text: 'İş: türbinin verdiği w_t, pompanın aldığı w_p' },
+  { swatch: 'out', text: 'Atılan ısı q_ç' },
   { swatch: 'dome', text: 'Doyma kubbesi: solu sıvı, sağı kızgın buhar, altı karışım' },
 ] as const;
 

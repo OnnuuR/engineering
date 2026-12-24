@@ -33,7 +33,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
     await expect.poll(async () => tableOf(page), { message: where }).toEqual(rowsOf(state));
     await canvas(page).scrollIntoViewIfNeeded();
     const { level, phase, v, mass, volume } = s.texts!;
-    await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([level, phase, v, mass, volume].map(squash).concat('vg')));
+    await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([level, phase, v, mass, volume].map(squash).concat('v_g')));
     const { width, height } = await sizeOf(page);
     const { texts } = await recordedFrame(page);
     expect(collisions(computeLayout(width, height), s, texts.map((text) => ({ id: `"${text.text}"`, box: text }))), where).toEqual([]);

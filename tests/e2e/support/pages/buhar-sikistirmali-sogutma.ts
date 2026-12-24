@@ -58,11 +58,11 @@ export const SOGUTMA: ConceptFixture = {
   lede: { forbidden: ['ısın', 'serin', 'kapı', 'elektrik', 'kompres', 'artar', 'azal'], asks: 'nasıl başarıyor?' },
   units: /\d\u202f(?:kJ(?:\/kg)?|MJ|°C)(?!\p{L})/u,
   legend: [
-    /^Dolaptan alınan ısı QL: hep 100\skJ$/,
+    /^Dolaptan alınan ısı Q_L: hep 100\skJ$/,
     /^Kompresörün işi W$/,
-    /^Mutfağa verilen ısı QH: iki şerit birlikte$/,
+    /^Mutfağa verilen ısı Q_H: iki şerit birlikte$/,
     /^Akışkan \(R-134a\) dolaptan soğuk$/,
     /^Akışkan mutfaktan sıcak$/,
   ],
-  tableEnd: 'Kompresör çıkışının sıcaklığı T2',
+  tableEnd: 'Kompresör çıkışının sıcaklığı T₂',
 };

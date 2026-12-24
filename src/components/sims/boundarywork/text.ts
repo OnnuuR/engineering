@@ -39,11 +39,11 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const row = (id: string, label: string, symbol: string, value = say(q, id)): ReadoutRow => ({ id, label, symbol, value: locked ? HIDDEN : value });
   return [
     row('w', 'Bu yolun işi', 'W'),
-    row('wTop', 'En üst yolun işi', 'Wüst'),
-    row('wIso', 'Sabit sıcaklıkta iş', 'WT'),
-    row('wNet', 'En üst yoldan gidip bu yoldan dönünce net iş', 'Wnet'),
-    row('p1', 'Başlangıç', 'P1, V1', `${say(q, 'p1')}, ${say(q, 'v1')}`),
-    row('p2', 'Bitiş', 'P2, V2', `${say(q, 'p2')}, ${say(q, 'v2')}`),
+    row('wTop', 'En üst yolun işi', 'W_üst'),
+    row('wIso', 'Sabit sıcaklıkta iş', 'W_T'),
+    row('wNet', 'En üst yoldan gidip bu yoldan dönünce net iş', 'W_net'),
+    row('p1', 'Başlangıç', 'P₁, V₁', `${say(q, 'p1')}, ${say(q, 'v1')}`),
+    row('p2', 'Bitiş', 'P₂, V₂', `${say(q, 'p2')}, ${say(q, 'v2')}`),
   ];
 }
 

@@ -55,5 +55,5 @@ export const SINIR_ISI: ConceptFixture = {
   lede: { forbidden: ['yol', 'eşit', 'aynı', 'alan', 'önce', 'farklı', 'fark et'], asks: 'yapılan işi hesaplayabilir mi?' },
   units: /\d\u202f(?:kPa|kJ|m³)(?!\p{L})/u,
   legend: [/^Karo: 100\skPa × 0,1\sm³ = 10\skJ iş$/, /^Boş karo: en üst yola göre eksik kalan iş$/, /^En üst yol: önce genişle, sonra soğut$/, /^Sabit sıcaklıktaki yol$/],
-  tableEnd: 'Bitiş P2, V2',
+  tableEnd: 'Bitiş P₂, V₂',
 };

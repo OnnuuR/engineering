@@ -49,7 +49,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       const [efficiency, carnot, x4, wt, wp, qin, qout, tm, tk] = rows;
       await expect
         .poll(() => drawn(page), { message: where })
-        .toEqual(expect.arrayContaining([efficiency, carnot, `x4 ${x4!.slice(0, 4)}`, `wt ${wt}`, `wp ${wp}`, `qg ${qin}`, `qç ${qout}`, tm, tk, '1, 2']));
+        .toEqual(expect.arrayContaining([efficiency, carnot, `x₄ ${x4!.slice(0, 4)}`, `w_t ${wt}`, `w_p ${wp}`, `q_g ${qin}`, `q_ç ${qout}`, tm, tk, '1, 2']));
       const size = await sizeOf(page);
       const { texts } = await recordedFrame(page);
       expect(collisions(computeLayout(size.width, size.height), sceneState(state, q, false), texts.map((text) => ({ id: `"${text.text}"`, box: text }))), where).toEqual([]);
@@ -113,7 +113,7 @@ test('kilitli kapıda çevrim, enerji oku ve değer yok; açılınca gösteri so
   await predictOn(page, RANKINE);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(condenser(page)).toHaveValue('10');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['350 °C', '46 °C', 'wp 3,0 kJ/kg', 'wt 980 kJ/kg', '%33,4']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['350 °C', '46 °C', 'w_p 3,0 kJ/kg', 'w_t 980 kJ/kg', '%33,4']));
   const [qin, wp, wt] = (await flows()) as [number, number, number];
   expect(wt).toBeGreaterThanOrEqual(11);
   expect(qin).toBeGreaterThan(2.5 * wt);

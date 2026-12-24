@@ -53,5 +53,5 @@ export const BOILING: ConceptFixture = {
   lede: { forbidden: ['örtü', 'film', 'tepe', 'azal', 'damla', 'düş'], asks: 'suya geçen ısı nasıl değişir?' },
   units: /\d\u202f(?:kW\/m²|°C)(?!\p{L})/u,
   legend: [/^Kaynama eğrisi; kesikli bölümü yaklaşık$/, /^Yüzeyin şu anki noktası$/, /^Sıçrama: yalnızca gücü ayarlarken$/],
-  tableEnd: 'En düşük akı qm',
+  tableEnd: 'En düşük akı q_m',
 };

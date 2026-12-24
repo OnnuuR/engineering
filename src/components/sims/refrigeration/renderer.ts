@@ -5,9 +5,9 @@ import { placeLabels, valveY, type Placed, type SceneState, type Tone } from './
 
 /** Çizim sırası ve renkler; bütün konumlar `geometry.ts` ve `labels.ts` içindeki saf işlevlerden gelir. */
 export const LEGEND = [
-  { swatch: 'heat', text: `Dolaptan alınan ısı QL: hep ${ABSORBED}\u202fkJ` },
+  { swatch: 'heat', text: `Dolaptan alınan ısı Q_L: hep ${ABSORBED}\u202fkJ` },
   { swatch: 'work', text: 'Kompresörün işi W' },
-  { swatch: 'both', text: 'Mutfağa verilen ısı QH: iki şerit birlikte' },
+  { swatch: 'both', text: 'Mutfağa verilen ısı Q_H: iki şerit birlikte' },
   { swatch: 'cold', text: 'Akışkan (R-134a) dolaptan soğuk' },
   { swatch: 'hot', text: 'Akışkan mutfaktan sıcak' },
 ] as const;
@@ -53,8 +53,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, heat: theme.staticColor, work: theme.elevation, ink: BACKDROP };
   for (const label of labels) {
-    // Okun içindeki simge koyudur ve açık renkli gövdenin üstünde durur: hale onu silerdi.
-    writeLabel(ctx, label, tones[label.tone], label.tone !== 'ink');
+    // Okun içindeki simge koyudur ve açık renkli gövdenin üstünde durur: hale onu silerdi. Kısa okun yanındaki Q_H
+    // kondenser ile mutfağın katı arasına ancak sığar: arkasından çizgi geçmez, halesi ise ikisinin kenarını yerdi.
+    writeLabel(ctx, label, tones[label.tone], label.tone !== 'ink' && label.id !== 'QH');
   }
   return labels;
 }

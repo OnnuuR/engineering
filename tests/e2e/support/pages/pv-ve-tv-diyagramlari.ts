@@ -46,5 +46,5 @@ export const PHASECHANGE: ConceptFixture = {
   lede: { forbidden: ['hacim', 'hacm', 'kütle', '%', 'film', 'buhar'], asks: 'suda neyi değiştirir?' },
   units: /\d\u202f(?:kPa|kJ\/kg|m³\/kg|°C)(?!\p{L})/u,
   legend: [/^Isınan suyun yolu; nokta şu anki durum$/, /^Doyma kubbesi; sıvı kolu sol kenara yapışık$/, /^Buhar$/, /^Sıvı su$/],
-  tableEnd: 'Doymuş buhar vg',
+  tableEnd: 'Doymuş buhar v_g',
 };

@@ -5,9 +5,9 @@ import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
 /** Çizim sırası ve renkler; bütün konumlar `geometry.ts` ve `labels.ts` içindeki saf işlevlerden gelir. */
 export const LEGEND = [
-  { swatch: 'in', text: 'Alınan ısı QH: 1-2 çizgisinin altındaki bütün alan' },
+  { swatch: 'in', text: 'Alınan ısı Q_H: 1-2 çizgisinin altındaki bütün alan' },
   { swatch: 'work', text: 'İş W: çevrimin içi' },
-  { swatch: 'out', text: 'Atılan ısı QL: alttaki şerit' },
+  { swatch: 'out', text: 'Atılan ısı Q_L: alttaki şerit' },
 ] as const;
 
 type Point = readonly [x: number, y: number];
@@ -98,7 +98,7 @@ function drawCycle(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, stat
   line(ctx, theme.text, 2, [x1, cold], [x1, hot]);
   line(ctx, theme.dynamic, 3, [x1, hot], [x2, hot]);
   line(ctx, theme.staticColor, 3, [x2, cold], [x1, cold]);
-  // Yön: 1-2-3-4 saat yönünde. Yatay kenarların okları W ve QL yazılarının sağında ve solundadır.
+  // Yön: 1-2-3-4 saat yönünde. Yatay kenarların okları W ve Q_L yazılarının sağında ve solundadır.
   head(ctx, theme.dynamic, x1 + work.w * 0.74 + 4, hot, 1, 0, 8);
   head(ctx, theme.staticColor, x1 + work.w * 0.26 - 4, cold, -1, 0, 8);
   head(ctx, theme.text, x2, (hot + cold) / 2 + 4, 0, 1, 8);

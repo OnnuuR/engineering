@@ -55,6 +55,6 @@ export const RANKINE: ConceptFixture = {
   lede: { forbidden: ['yarı', 'onda', 'yüzde', 'pompa', 'kıl', 'az '], asks: 'neden vazgeçilmezdir?' },
   unmodeled: [{ at: 'predict.prompt', token: '30 katı', why: "3 MPa'nın atmosfer basıncına (101,325 kPa) oranı; sayfanın derleme testi hesaplar" }],
   units: /\d\u202f(?:kJ\/kg|MPa|kPa|°C)(?!\p{L})/u,
-  legend: [/^Alınan ısı qg; ortalama sıcaklığı Tm$/, /^İş: türbinin verdiği wt, pompanın aldığı wp$/, /^Atılan ısı qç$/, /^Doyma kubbesi: solu sıvı, sağı kızgın buhar, altı karışım$/],
-  tableEnd: 'Kondenserin sıcaklığı Tk',
+  legend: [/^Alınan ısı q_g; ortalama sıcaklığı T_m$/, /^İş: türbinin verdiği w_t, pompanın aldığı w_p$/, /^Atılan ısı q_ç$/, /^Doyma kubbesi: solu sıvı, sağı kızgın buhar, altı karışım$/],
+  tableEnd: 'Kondenserin sıcaklığı T_k',
 };

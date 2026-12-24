@@ -37,11 +37,11 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       await expect.poll(() => tableOf(page), { message: where }).toEqual(rowsOf(state));
       await canvas(page).scrollIntoViewIfNeeded();
       const [cop, , ql, w, qh] = rowsOf(state);
-      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([`COP = QL / W = ${cop}`, 'kompresör', 'W']));
+      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([`COP = Q_L / W = ${cop}`, 'kompresör', 'W']));
       const frame = await recordedFrame(page);
       const texts = frame.texts.map(({ text }) => squash(text));
       // Toplam satırı: simgeler sığmazsa düşer, sayılar kalır.
-      const sum = texts.slice(texts.indexOf('+') - 1, texts.indexOf('=') + 2).map((text) => text.replace(/^(?:QL|W|QH) /, ''));
+      const sum = texts.slice(texts.indexOf('+') - 1, texts.indexOf('=') + 2).map((text) => text.replace(/^(?:Q_L|W|Q_H) /, ''));
       expect(sum, where).toEqual([ql, '+', w, '=', qh]);
       expect(texts, where).toEqual(expect.arrayContaining([`buharlaştırıcı ${squash(refrigerationSimText(state.tb))}`, `kondenser ${state.ty} °C`]));
       const { width, height } = await sizeOf(page);
@@ -114,7 +114,7 @@ test('kilitli kapıda akışkan, ok ve değer yok; açılınca gösteri sonu dur
   await predictOn(page, SOGUTMA);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(slider(page, SOGUTMA)).toHaveValue('35');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['kondenser 35 °C', 'buharlaştırıcı −10 °C', 'QL', 'QH', 'COP = QL / W = 3,25']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['kondenser 35 °C', 'buharlaştırıcı −10 °C', 'Q_L', 'Q_H', 'COP = Q_L / W = 3,25']));
   expect(await tableOf(page)).toEqual(rowsOf(END));
   const swatch = async (name: string): Promise<Rgb> =>
     (await page.locator(`.legend .swatch--${name}`).evaluate((el) => getComputedStyle(el).backgroundColor)).match(/\d+/g)!.slice(0, 3).map(Number) as Rgb;

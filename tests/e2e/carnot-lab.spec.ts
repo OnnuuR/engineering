@@ -47,7 +47,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       await expect.poll(async () => tableOf(page), { message: where }).toEqual(rows);
       await canvas(page).scrollIntoViewIfNeeded();
       const [efficiency, w, ql, qh] = rows;
-      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([`η = ${efficiency}`, `W ${w}`, `QL ${ql}`, `QH ${qh}`, `ΔS = ${rows.at(-1)}`, 'QH girer']));
+      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([`η = ${efficiency}`, `W ${w}`, `Q_L ${ql}`, `Q_H ${qh}`, `ΔS = ${rows.at(-1)}`, 'Q_H girer']));
       const size = await sizeOf(page);
       const { texts } = await recordedFrame(page);
       const layout = computeLayout(size.width, size.height);
@@ -108,7 +108,7 @@ test('kilitli kapıda dikdörtgen ve değer yok; hareket azaltılmışken göste
   await predictOn(page, CARNOT);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(cold(page)).toHaveValue('300');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['600 K', '300 K', 'W', 'QL', 'η = %50']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['600 K', '300 K', 'W', 'Q_L', 'η = %50']));
   expect((await below()).filter(painted).length).toBeGreaterThan(1000);
   const digest = () => digestPixels(page, 0, 0, width, height);
   const still = await digest();

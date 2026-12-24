@@ -48,6 +48,8 @@ export interface Placed {
 export const MIXTURE = 'karışım';
 export const LEVEL_TICKS: Readonly<Record<Diagram, readonly number[]>> = { tv: [0, 50, 100, 150, 200], pv: [0, 500, 1000] };
 export const VOLUME_TICKS = [0, 0.5, 1, 1.5, 2] as const;
+/** Alt simgenin satırın altına taşan payı, yazı boyunun katı (`writeLabel`): v_f ile v_g'nin yeri bununla aranır. */
+const SUB_BELOW = 0.115;
 
 /** Doğru parçası, `pad` kadar büyütülmüş kutudan geçiyor mu (Liang-Barsky)? */
 function crosses(a: Pixel, b: Pixel, box: Box, pad: number): boolean {
@@ -107,6 +109,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   const { plot, gauge, cylinder, bands, font } = l;
   const make = (id: string, text: string, [x, y]: Pixel, align: Align, tone: Tone, weight: number): Placed => {
     const box = textBox(x, y, measure(text, font, weight), font, align, 'middle');
+    if (text.includes('_')) box.bottom += SUB_BELOW * font;
     return { id, text, x, y, align, size: font, weight, tone, box };
   };
   const put = (id: string, text: string, at: Pixel, align: Align, tone: Tone, weight = 400) => placed.push(make(id, text, at, align, tone, weight));
@@ -136,7 +139,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     for (const [x, y, align] of spots) {
       const label = make(id, text, [x, y], align, tone, 400);
       const { box } = label;
-      const inside = box.left > plot.x + 2 && box.right < l.width - 2 && box.top > plot.y - 4 && box.bottom < bottom - 1;
+      const inside = box.left > plot.x + 2 && box.right < l.width - 2 && box.top > plot.y - 5 && box.bottom < bottom - 1;
       if (inside && hits(blocked, box).length === 0 && !placed.some((other) => overlaps(box, other.box, 3, 0))) return void placed.push(label);
     }
   };
@@ -144,13 +147,13 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   const [ex, ey] = isobar.at(-1)!;
   const tv = s.diagram === 'tv';
   const vg = (dx: number, dy: number, align: Align) => [gx + dx, gy + dy, align] as const;
-  first('vg', 'vg', tv ? [vg(0, 14, 'center'), vg(9, 14, 'left'), vg(9, -14, 'left'), vg(17, -14, 'left'), vg(-9, 14, 'right')] : [vg(9, -14, 'left'), vg(-9, -14, 'right')], 'text');
-  first('vf', 'vf', [[fx + 5, fy + 14, 'left'], [fx + 5, fy - 14, 'left']], 'text');
+  first('vg', 'v_g', tv ? [vg(0, 14, 'center'), vg(9, 14, 'left'), vg(9, -15, 'left'), vg(17, -15, 'left'), vg(-9, 14, 'right')] : [vg(9, -15, 'left'), vg(-9, -15, 'right')], 'text');
+  first('vf', 'v_f', [[fx + 5, fy + 14, 'left'], [fx + 5, fy - 15, 'left']], 'text');
   const spot = (v: number, level: number) => [volumeX(l, v), levelY(l, s.diagram, level), 'center'] as const;
-  first('mix', MIXTURE, (tv ? [0.9, 1.4, 0.5] : [0.55, 0.3, 0.8]).map((v) => spot(v, tv ? 48 : 150)), 'muted');
+  first('mix', MIXTURE, tv ? [spot(0.9, 48), spot(1.4, 48), spot(0.5, 48)] : [spot(0.55, 150), spot(0.3, 150), spot(0.8, 150), spot(0.3, 138)], 'muted');
   if (tv) first('pressure', s.texts.pressure, [[ex - 9, ey, 'right'], [ex + 9, ey, 'left'], [ex, ey - 14, 'right'], [ex + 9, ey + 12, 'left']], 'point');
   first('steam', 'kızgın buhar', (tv ? [1.35, 1.65] : [1.35]).map((v) => spot(v, tv ? 222 : 800)), 'muted');
-  first('liquid', '← sıvı', (tv ? [18, 64] : [50, 300]).map((level) => [plot.x + 4, levelY(l, s.diagram, level), 'left'] as const), 'muted');
+  first('liquid', '← sıvı', (tv ? [18, 64, 62] : [50, 300]).map((level) => [plot.x + 4, levelY(l, s.diagram, level), 'left'] as const), 'muted');
   return placed;
 }
 

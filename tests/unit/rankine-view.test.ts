@@ -54,6 +54,19 @@ describe('Rankine görünümü: yerleşim', () => {
     expect([...found].slice(0, 12)).toEqual([]);
   });
 
+  it.each(WIDTHS)('çizilen yazılar, satırın altına taşan alt simgeleriyle birlikte de binmez: %i px', (width) => {
+    const found = new Map<string, string>();
+    const l = layoutAt(width);
+    for (const p of grid) {
+      const s = sceneOf(p);
+      const { ctx, recording } = recordingCanvas();
+      const labels = drawScene(ctx, l, s, THEME);
+      expect(recording.texts).toHaveLength(labels.length);
+      for (const hit of collisions(l, s, recording.texts.map((box, i) => ({ id: labels[i]!.id, box })))) found.set(hit, JSON.stringify(p));
+    }
+    expect([...found].slice(0, 12)).toEqual([]);
+  });
+
   it.each(WIDTHS)('şemanın dört elemanı ve okları tuvalin içindedir, adları kutuya sığar: %i px', (width) => {
     const l = layoutAt(width);
     const boxes = Object.entries(l.scheme.boxes);
@@ -123,9 +136,9 @@ describe('Rankine görünümü: çizim ve metin', () => {
   });
 
   it('kuruluk 0,90\'ın altında kırmızı yazılır ve tabloda uyarır, üstünde uyarı kalkar', () => {
-    const shown = (p: RankineParams) => draw(p).texts.find(({ text }) => text.startsWith('x4'))!;
-    expect(shown(SHOWN)).toMatchObject({ text: 'x4 0,81', color: '#ff0000' });
-    expect(shown({ pb: 3, t3: 550, pk: 10 })).toMatchObject({ text: 'x4 0,90', color: '#ffffff' });
+    const shown = (p: RankineParams) => draw(p).texts.find(({ text }) => text.startsWith('x₄'))!;
+    expect(shown(SHOWN)).toMatchObject({ text: 'x₄ 0,81', color: '#ff0000' });
+    expect(shown({ pb: 3, t3: 550, pk: 10 })).toMatchObject({ text: 'x₄ 0,90', color: '#ffffff' });
     for (const p of grid) {
       const value = readoutRows(solve(p), false).find(({ id }) => id === 'x4')!.value;
       expect(value.includes('aşınır')).toBe(Number(value.slice(0, 4).replace(',', '.')) < 0.9);

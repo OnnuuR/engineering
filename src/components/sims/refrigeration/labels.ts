@@ -68,21 +68,22 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   put('W', 'W', beside, tempY(l, ROOM.fridge) + 3, 'left', 'work', 700);
 
   // Isı oklarının simgesi boylu okun içinde, kısa okun sağındadır; orada da sığmazsa yazılmaz (toplam satırı söyler).
+  // Alt simge satırın altına taşar: Q_L buharlaştırıcının üstünde, Q_H kondenser ile mutfağın katı arasında o payla durur.
   const [intake, outlet] = [intakeArrow(l, s), outletArrow(l, s)];
   const inArrow = ({ from, tip }: BlockArrow): boolean => Math.abs(tip[1] - from) >= ROOMY;
-  if (inArrow(intake)) put('QL', 'QL', intake.tip[0], (intake.from + intake.neck) / 2 + 1, 'center', 'ink', 700);
-  else if (l.fridge.right + 3 + wide('QL', 700) <= l.valveX - 6) put('QL', 'QL', l.fridge.right + 3, intake.tip[1] - size / 2 - 1, 'left', 'heat', 700);
-  if (inArrow(outlet)) put('QH', 'QH', (outlet.left + outlet.split) / 2, (outlet.from + outlet.neck) / 2 + 1, 'center', 'ink', 700);
-  else if (outlet.base.right + 4 + wide('QH', 700) <= l.width - 1) put('QH', 'QH', outlet.base.right + 4, outlet.from + size / 2 + 1, 'left', 'text', 700);
+  if (inArrow(intake)) put('QL', 'Q_L', intake.tip[0], (intake.from + intake.neck) / 2 + 1, 'center', 'ink', 700);
+  else if (l.fridge.right + 3 + wide('Q_L', 700) <= l.valveX - 6) put('QL', 'Q_L', l.fridge.right + 3, intake.tip[1] - size / 2 - 3, 'left', 'heat', 700);
+  if (inArrow(outlet)) put('QH', 'Q_H', (outlet.left + outlet.split) / 2, (outlet.from + outlet.neck) / 2 + 1, 'center', 'ink', 700);
+  else if (outlet.base.right + 4 + wide('Q_H', 700) <= l.width - 1) put('QH', 'Q_H', outlet.base.right + 4, (outlet.from + outlet.tip[1]) / 2 - 0.06 * size, 'left', 'text', 700);
 
   // Toplam: üç enerji kendi okunun rengiyle; simgeler sığmazsa düşer.
   const sum = (full: boolean) =>
     [
-      ['ql', `${full ? 'QL ' : ''}${texts.ql}`, 'heat', 700],
+      ['ql', `${full ? 'Q_L ' : ''}${texts.ql}`, 'heat', 700],
       ['plus', '+', 'muted', 400],
       ['w', `${full ? 'W ' : ''}${texts.w}`, 'work', 700],
       ['equals', '=', 'muted', 400],
-      ['qh', `${full ? 'QH ' : ''}${texts.qh}`, 'text', 700],
+      ['qh', `${full ? 'Q_H ' : ''}${texts.qh}`, 'text', 700],
     ] as const;
   const length = (parts: ReturnType<typeof sum>, space: number) => parts.reduce((total, [, text, , weight]) => total + wide(text, weight, l.sumFont), space * (parts.length - 1));
   const parts = length(sum(true), 6) <= l.width - 12 ? sum(true) : sum(false);
@@ -92,7 +93,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     put(`sum-${id}`, text, x, l.sumY, 'left', tone, weight, l.sumFont);
     x += wide(text, weight, l.sumFont) + space;
   }
-  put('cop', `COP = QL / W = ${texts.cop}`, l.width / 2, l.copY, 'center', 'text', 700, l.sumFont);
+  put('cop', `COP = Q_L / W = ${texts.cop}`, l.width / 2, l.copY, 'center', 'text', 700, l.sumFont);
   return placed;
 }
 
@@ -131,7 +132,7 @@ export function collisions(l: Layout, s: SceneState, labels: ReadonlyArray<{ id:
     for (const b of labels.slice(i + 1)) if (overlaps(a.box, b.box, 0)) found.push(`${a.id} × ${b.id}`);
     for (const [name, box] of obstacles) {
       if (!overlaps(a.box, box, 0)) continue;
-      const own = /^"?(QL|QH)"?$/.exec(a.id)?.[1];
+      const own = /^"?(Q_?[LH])"?$/.exec(a.id)?.[1]?.replace('_', '');
       if (own && name === `${own} oku` && within(a.box, box)) continue;
       found.push(`${a.id} × ${name}`);
     }

@@ -35,10 +35,10 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   return [
     row('efficiency', 'Carnot verimi', 'η'),
     row('w', 'İş', 'W'),
-    row('ql', 'Atılan ısı', 'QL'),
-    row('qh', 'Alınan ısı', 'QH'),
-    row('th', 'Sıcak kaynak', 'TH', both(q, 'th')),
-    row('tl', 'Soğuk kaynak', 'TL', both(q, 'tl')),
+    row('ql', 'Atılan ısı', 'Q_L'),
+    row('qh', 'Alınan ısı', 'Q_H'),
+    row('th', 'Sıcak kaynak', 'T_H', both(q, 'th')),
+    row('tl', 'Soğuk kaynak', 'T_L', both(q, 'tl')),
     row('ds', 'Entropi değişimi', 'ΔS'),
   ];
 }
@@ -58,8 +58,8 @@ export function sceneState(p: CarnotParams, q: SimQuantities, step: Step, locked
           th: say(q, 'th'),
           tl: say(q, 'tl'),
           ds: `ΔS = ${say(q, 'ds')}`,
-          qh: `${long('alınan ısı')}QH ${say(q, 'qh')}`,
-          ql: `${long('atılan ısı')}QL ${say(q, 'ql')}`,
+          qh: `${long('alınan ısı')}Q_H ${say(q, 'qh')}`,
+          ql: `${long('atılan ısı')}Q_L ${say(q, 'ql')}`,
           w: `${long('iş')}W ${say(q, 'w')}`,
           efficiency: `η = ${say(q, 'efficiency')}`,
         },

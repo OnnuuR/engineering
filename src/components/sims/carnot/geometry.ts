@@ -69,7 +69,7 @@ export const tempY = (l: Layout, t: number): number => l.plot.y + l.plot.h * (1 
 export const entropyX = (l: Layout, s: number): number => l.plot.left + s * l.plot.sx;
 export const barLength = (l: Layout, q: number): number => (q / Q_FULL) * l.bars.w;
 
-/** Üst parça iş (TL ile TH arası), alt şerit atılan ısı (0 K ile TL arası); ikisi birlikte alınan ısı. */
+/** Üst parça iş (T_L ile T_H arası), alt şerit atılan ısı (0 K ile T_L arası); ikisi birlikte alınan ısı. */
 export function areas(l: Layout, s: { th: number; tl: number; ds: number }): { work: Rect; rejected: Rect } {
   const [hot, cold, zero] = [tempY(l, s.th), tempY(l, s.tl), tempY(l, 0)];
   const [x, w] = [entropyX(l, 0), s.ds * l.plot.sx];

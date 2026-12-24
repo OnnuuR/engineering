@@ -4,7 +4,7 @@ import { collisions, placeLabels } from '@/components/sims/phasechange/labels';
 import { drawScene } from '@/components/sims/phasechange/renderer';
 import { stage } from '@/components/sims/phasechange/stage';
 import { HIDDEN, readoutRows, sceneState, stageLabel, summaryText } from '@/components/sims/phasechange/text';
-import { textBox, type Box, type Theme } from '@/components/sims/shared/canvas';
+import { overlaps, textBox, type Box, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { heated, saturation } from '@/lib/physics/phasechange';
 import { phasechangeSim, type Diagram, type PhasechangeParams } from '@/lib/sim/phasechange.sim';
@@ -40,6 +40,8 @@ function draw(p: PhasechangeParams, width = 330, locked = false) {
   return {
     l, shapes, strokes,
     texts: recording.texts.map(({ text }) => text.replace(/\s/g, ' ')),
+    /** Yazıların çizildiği kutular; alt simgenin satırın altına taşan payı içindedir */
+    written: recording.texts,
     water: of(cylinder, THEME.staticDeep), steam: of(cylinder, STEAM), piston: shapes.find((s) => s.kind === 'fillRect' && s.color === THEME.surface),
     mass: { steam: of(parts(l.bands.mass), STEAM), water: of(parts(l.bands.mass), THEME.staticDeep) },
     volume: { steam: of(parts(l.bands.volume), STEAM), water: of(parts(l.bands.volume), THEME.staticDeep) },
@@ -73,7 +75,7 @@ function drawnUnder(shapes: DrawnShape[], box: Box): string[] {
 }
 
 describe('T-v ve P-v görünümü: yerleşim', () => {
-  it.each(WIDTHS)('yazılar birbirine, eğrilere, noktaya, silindire, şeritlere ve kenara binmez; vg her durumda yazılır: %i px', (width) => {
+  it.each(WIDTHS)('yazılar birbirine, eğrilere, noktaya, silindire, şeritlere ve kenara binmez; v_g her durumda yazılır: %i px', (width) => {
     const found = new Map<string, string>();
     const l = layoutAt(width);
     // Kilitli sahnenin yazıları ısıya bağlı değildir: tek ısı yeter.
@@ -83,7 +85,7 @@ describe('T-v ve P-v görünümü: yerleşim', () => {
       for (const [m, measure] of [dejavuMeasure, narrowMeasure, wideSpacingMeasure].entries()) {
         const labels = placeLabels(l, s, measure);
         for (const hit of collisions(l, s, labels)) found.set(`${m} ${hit}`, JSON.stringify({ ...p, locked }));
-        if (!locked && !labels.some(({ id }) => id === 'vg')) found.set(`${m} vg yok`, JSON.stringify(p));
+        if (!locked && !labels.some(({ id }) => id === 'vg')) found.set(`${m} v_g yok`, JSON.stringify(p));
       }
     }
     expect([...found].slice(0, 12)).toEqual([]);
@@ -93,8 +95,10 @@ describe('T-v ve P-v görünümü: yerleşim', () => {
     const found = new Set<string>();
     for (const width of [262, 330, 700])
       for (const p of grid(200)) {
-        const { l, shapes } = draw(p, width);
-        for (const label of placeLabels(l, sceneOf(p), dejavuMeasure)) for (const hit of drawnUnder(shapes, label.box)) found.add(`${width} ${label.id} × ${hit} ${JSON.stringify(p)}`);
+        const { l, shapes, written } = draw(p, width);
+        const boxes = [...placeLabels(l, sceneOf(p), dejavuMeasure).map(({ id, box }) => [id, box] as const), ...written.map((box) => [box.text, box] as const)];
+        for (const [name, box] of boxes) for (const hit of drawnUnder(shapes, box)) found.add(`${width} ${name} × ${hit} ${JSON.stringify(p)}`);
+        for (const [i, a] of written.entries()) for (const b of written.slice(i + 1)) if (overlaps(a, b, 0)) found.add(`${width} ${a.text} × ${b.text} ${JSON.stringify(p)}`);
       }
     expect([...found].slice(0, 12)).toEqual([]);
     // Tarama boş geçmiyor: çizginin üstüne konan yazı yakalanır.
@@ -103,11 +107,13 @@ describe('T-v ve P-v görünümü: yerleşim', () => {
   });
 
   it('açılışta, gösteri sonunda ve hazır ayarlarda bölgelerin, uçların ve basıncın adı yazar', () => {
-    for (const width of [262, 330, 700]) {
+    for (const width of [262, 330, 600, 700]) {
       const names = (p: PhasechangeParams) => draw(p, width).texts;
-      expect(names(at(0))).toEqual(expect.arrayContaining(['vf', 'vg', 'karışım', 'kızgın buhar', '← sıvı', 'P 100 kPa']));
-      for (const p of [at(560), at(1460), at(560, 200), at(2800)]) expect(names(p)).toEqual(expect.arrayContaining(['vf', 'vg', 'karışım', 'kızgın buhar', `P ${p.p} kPa`]));
-      expect(names(at(560, 100, 'pv'))).toEqual(expect.arrayContaining(['vf', 'vg', 'karışım', 'kızgın buhar', 'P 100 kPa']));
+      expect(names(at(0))).toEqual(expect.arrayContaining(['v_f', 'v_g', 'karışım', 'kızgın buhar', '← sıvı', 'P 100 kPa']));
+      for (const p of [at(560), at(1460), at(560, 200), at(2800)]) expect(names(p)).toEqual(expect.arrayContaining(['v_f', 'v_g', 'karışım', 'kızgın buhar', `P ${p.p} kPa`]));
+      expect(names(at(560, 100, 'pv'))).toEqual(expect.arrayContaining(['v_f', 'v_g', 'karışım', 'kızgın buhar', 'P 100 kPa']));
+      // 300 kPa'nın yolu P-v'de karışımın adına ilk üç yeri bırakmaz; ad biraz aşağıdaki dördüncü yere geçer.
+      expect(placeLabels(layoutAt(width), sceneOf(at(2800, 300, 'pv')), dejavuMeasure).map(({ text }) => text)).toContain('karışım');
     }
   });
 });

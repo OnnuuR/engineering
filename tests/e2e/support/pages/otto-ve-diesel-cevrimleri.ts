@@ -56,11 +56,11 @@ export const OTTO: ConceptFixture = {
   lede: { forbidden: ['otto', 'oran', 'eşit', 'üstün', 'daha verimli', 'duvar', 'çatı'], asks: 'verimi değiştirir mi?' },
   units: /\d\u202f(?:kJ\/kg|°C|kPa|K)(?!\p{L})/u,
   legend: [
-    /^Alınan ısı qg: Otto'da dik duvar, Diesel'de düz çatı$/,
-    /^Net iş wnet: siluetin alanı; çubuktaki payı verimdir$/,
-    /^Atılan ısı qç$/,
+    /^Alınan ısı q_g: Otto'da dik duvar, Diesel'de düz çatı$/,
+    /^Net iş w_net: siluetin alanı; çubuktaki payı verimdir$/,
+    /^Atılan ısı q_ç$/,
     /^Cetvel: en büyük hacim r eşit dilimdir, hava ilkine sıkışır$/,
     /^Kesikli çizgi Diesel, sürekli çizgi Otto$/,
   ],
-  tableEnd: 'Kesme oranı rk',
+  tableEnd: 'Kesme oranı r_k',
 };

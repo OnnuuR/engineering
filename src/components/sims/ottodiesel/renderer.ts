@@ -5,9 +5,9 @@ import { placeLabels, type CycleScene, type Placed, type SceneState } from './la
 
 /** Çizim sırası ve renkler; bütün konumlar `geometry.ts` ve `labels.ts` içindeki saf işlevlerden gelir. */
 export const LEGEND = [
-  { swatch: 'in', text: "Alınan ısı qg: Otto'da dik duvar, Diesel'de düz çatı" },
-  { swatch: 'work', text: 'Net iş wnet: siluetin alanı; çubuktaki payı verimdir' },
-  { swatch: 'out', text: 'Atılan ısı qç' },
+  { swatch: 'in', text: "Alınan ısı q_g: Otto'da dik duvar, Diesel'de düz çatı" },
+  { swatch: 'work', text: 'Net iş w_net: siluetin alanı; çubuktaki payı verimdir' },
+  { swatch: 'out', text: 'Atılan ısı q_ç' },
   { swatch: 'air', text: 'Cetvel: en büyük hacim r eşit dilimdir, hava ilkine sıkışır' },
   { swatch: 'dashed', text: 'Kesikli çizgi Diesel, sürekli çizgi Otto' },
 ] as const;

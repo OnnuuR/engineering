@@ -98,7 +98,7 @@ describe('soğutma görünümü: yerleşim', () => {
     expect([...found].slice(0, 12)).toEqual([]);
   });
 
-  it.each([262, 330, 700])('çizilen yazılar çizilen hiçbir şeklin üstünde değildir (engel listesinden bağımsız): %i px', (width) => {
+  it.each([262, 330, 520, 700])('çizilen yazılar çizilen hiçbir şeklin üstünde değildir (engel listesinden bağımsız): %i px', (width) => {
     const wrong = new Set<string>();
     for (const p of [...STATES, ...grid.filter((_, i) => i % 41 === 0)])
       for (const charWidth of [5.5, 7.2, 8.6]) {
@@ -113,7 +113,7 @@ describe('soğutma görünümü: yerleşim', () => {
     expect([...wrong].slice(0, 8)).toEqual([]);
   });
 
-  it('ısının iki oku her durumda adını taşır; 320 px’te yalnızca kısa ve geniş QH oku adsız kalabilir', () => {
+  it('ısının iki oku her durumda adını taşır; 320 px’te yalnızca kısa ve geniş Q_H oku adsız kalabilir', () => {
     const missing = (width: number, id: string) => scenes.filter(({ s }) => MEASURES.slice(0, 2).some((measure) => !placeLabels(layoutAt(width), s, measure).some((label) => label.id === id))).map(({ p }) => p);
     for (const width of WIDTHS) expect(missing(width, 'QL').slice(0, 3), `${width}`).toEqual([]);
     for (const width of WIDTHS.slice(1)) expect(missing(width, 'QH').slice(0, 3), `${width}`).toEqual([]);
@@ -193,7 +193,7 @@ describe('soğutma görünümü: çizim modeli söyler', () => {
           [`kondenser ${celsius(p.ty)}`, ['üstünde'], hot!], [`buharlaştırıcı ${celsius(p.tb)}`, ['altında'], cold!],
           ['dolabın içi 4 °C', ['üstünde'], floors[0]!], ['mutfak 25 °C', ['altında'], floors[1]!],
           ['kısılma vanası', ['solunda'], around(filled(THEME.text, 3))], ['kompresör', ['sağında'], shaft], ['W', ['sağında'], shaft],
-          ['QL', ['içinde', 'sağında'], intake!], ['QH', ['içinde', 'sağında'], outlet!],
+          ['Q_L', ['içinde', 'sağında'], intake!], ['Q_H', ['içinde', 'sağında'], outlet!],
         ];
         for (const [name, sides, shape] of places) {
           const box = boxOf(name);
@@ -251,10 +251,10 @@ describe('soğutma görünümü: kilit, metin ve renk', () => {
         const cells = table(p);
         // En dar sahnede geniş yazı tipi simgeleri düşürebilir; sayılar her zaman yazılır.
         const colorOf = (text: string, symbol = '') => texts.filter((entry) => entry.text === `${symbol}${text}` || (width === 262 && entry.text === text)).map(({ color }) => color);
-        expect(colorOf(cells.ql!, 'QL ')).toEqual([THEME.staticColor]);
+        expect(colorOf(cells.ql!, 'Q_L ')).toEqual([THEME.staticColor]);
         expect(colorOf(cells.w!, 'W ')).toEqual([THEME.elevation]);
-        expect(colorOf(cells.qh!, 'QH ')).toEqual([THEME.text]);
-        expect(colorOf(`COP = QL / W = ${cells.cop}`)).toEqual([THEME.text]);
+        expect(colorOf(cells.qh!, 'Q_H ')).toEqual([THEME.text]);
+        expect(colorOf(`COP = Q_L / W = ${cells.cop}`)).toEqual([THEME.text]);
         expect(colorOf('W')).toEqual([THEME.elevation]);
         expect(texts.some(({ text }) => text === `buharlaştırıcı ${celsius(p.tb)}`)).toBe(true);
         expect(texts.some(({ text }) => text === `kondenser ${p.ty} °C`)).toBe(true);
@@ -269,13 +269,13 @@ describe('soğutma görünümü: kilit, metin ve renk', () => {
     expect(readoutRows(solve(state(-10, 45)), false).map(({ id, label, symbol, value }) => [id, label, symbol, plain(value)])).toEqual([
       ['cop', 'Etkinlik katsayısı', 'COP', '2,46'],
       ['carnot', 'Carnot sınırı', '', '4,78'],
-      ['ql', 'Dolaptan alınan ısı', 'QL', '100 kJ'],
+      ['ql', 'Dolaptan alınan ısı', 'Q_L', '100 kJ'],
       ['w', 'Kompresörün işi', 'W', '40,6 kJ'],
-      ['qh', 'Mutfağa verilen ısı', 'QH', '140,6 kJ'],
-      ['lift', 'Asansörün yolu', 'Ty − Tb', '55 °C'],
+      ['qh', 'Mutfağa verilen ısı', 'Q_H', '140,6 kJ'],
+      ['lift', 'Asansörün yolu', 'T_y − T_b', '55 °C'],
       ['low', 'Buharlaştırıcının basıncı', '', '201 kPa'],
       ['high', 'Kondenserin basıncı', '', '1160 kPa'],
-      ['t2', 'Kompresör çıkışının sıcaklığı', 'T2', '66 °C'],
+      ['t2', 'Kompresör çıkışının sıcaklığı', 'T₂', '66 °C'],
     ]);
   });
 
@@ -285,7 +285,7 @@ describe('soğutma görünümü: kilit, metin ve renk', () => {
     const colors = Object.fromEntries([...source.matchAll(/\.swatch--(\w+) \{\s*background: ([^;]+);/g)].map((match) => [match[1], [...match[2]!.matchAll(/--[\w-]+/g)].map(String)]));
     expect(colors).toEqual({ heat: ['--c-static'], work: ['--c-elevation'], both: ['--c-static', '--c-elevation'], cold: ['--c-static-deep'], hot: ['--c-dynamic'] });
     expect(LEGEND.map(({ swatch, text }) => [swatch, plain(text)])).toEqual([
-      ['heat', 'Dolaptan alınan ısı QL: hep 100 kJ'], ['work', 'Kompresörün işi W'], ['both', 'Mutfağa verilen ısı QH: iki şerit birlikte'],
+      ['heat', 'Dolaptan alınan ısı Q_L: hep 100 kJ'], ['work', 'Kompresörün işi W'], ['both', 'Mutfağa verilen ısı Q_H: iki şerit birlikte'],
       ['cold', 'Akışkan (R-134a) dolaptan soğuk'], ['hot', 'Akışkan mutfaktan sıcak'],
     ]);
     const { cold, hot, arrows } = draw(state(-10, 45));

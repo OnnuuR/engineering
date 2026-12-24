@@ -55,6 +55,20 @@ describe('Carnot görünümü: yerleşim', () => {
     expect([...found].slice(0, 12)).toEqual([]);
   });
 
+  it.each(WIDTHS)('çizilen yazılar, satırın altına taşan alt simgeleriyle birlikte de binmez: %i px', (width) => {
+    const found = new Map<string, string>();
+    const l = layoutAt(width);
+    for (const p of grid)
+      for (const step of STEPS) {
+        const s = sceneOf(p, l, step);
+        const { ctx, recording } = recordingCanvas();
+        const labels = drawScene(ctx, l, s, cycleAt(p, step + 0.5), THEME);
+        expect(recording.texts).toHaveLength(labels.length);
+        for (const hit of collisions(l, s, recording.texts.map((box, i) => ({ id: labels[i]!.id, box })))) found.set(hit, JSON.stringify({ ...p, step }));
+      }
+    expect([...found].slice(0, 12)).toEqual([]);
+  });
+
   it('piston modelin hacmini izler: 3. köşede tam strok, 1. köşede en kısa', () => {
     const l = layoutAt(640);
     const height = (corner: number) => l.cylinder.base - pistonY(l, cycleAt(SHOWN, corner));
@@ -66,13 +80,13 @@ describe('Carnot görünümü: yerleşim', () => {
 });
 
 describe('Carnot görünümü: çizim ve metin', () => {
-  it('çizilen alanlar enerjidir: eksen 0 K\'den başlar, iki alanın oranı W/QL, ölçek her durumda aynı', () => {
+  it('çizilen alanlar enerjidir: eksen 0 K\'den başlar, iki alanın oranı W/Q_L, ölçek her durumda aynı', () => {
     const base = draw(SHOWN);
     const perKilojoule = areaOf(base.shapes, WORK).area / 500;
     for (const p of [SHOWN, { th: 1000, tl: 200, qh: 600 }, { th: 550, tl: 450, qh: 1200 }, { th: 830, tl: 300, qh: 1000 }]) {
       const { shapes, l } = draw(p);
       const [work, rejected] = [areaOf(shapes, WORK), areaOf(shapes, REJECTED)];
-      // Beklenen enerji elle: QL = QH·TL/TH.
+      // Beklenen enerji elle: Q_L = Q_H·T_L/T_H.
       const ql = (p.qh * p.tl) / p.th;
       expect(rejected.area / perKilojoule).toBeCloseTo(ql, 6);
       expect(work.area / perKilojoule).toBeCloseTo(p.qh - ql, 6);
@@ -105,7 +119,7 @@ describe('Carnot görünümü: çizim ve metin', () => {
     const said = STEPS.map((step) => draw(SHOWN, step + 0.5).texts);
     expect(said.map((texts) => texts.find((text) => /kaynak|yalıtım/.test(text)))).toEqual(['sıcak kaynak', 'yalıtım', 'soğuk kaynak', 'yalıtım']);
     expect(said.map((texts) => texts.find((text) => /genişleme|sıkışma/.test(text)))).toEqual(['genişleme', 'genişleme', 'sıkışma', 'sıkışma']);
-    expect(said.map((texts) => texts.find((text) => /girer|çıkar|geçmez/.test(text)))).toEqual(['QH girer', 'ısı geçmez', 'QL çıkar', 'ısı geçmez']);
+    expect(said.map((texts) => texts.find((text) => /girer|çıkar|geçmez/.test(text)))).toEqual(['Q_H girer', 'ısı geçmez', 'Q_L çıkar', 'ısı geçmez']);
     // Durum noktası adımın ortasında kenarın ortasındadır: üst, sağ, alt, sol.
     const dots = STEPS.map((step) => {
       const { shapes, l } = draw(SHOWN, step + 0.5);

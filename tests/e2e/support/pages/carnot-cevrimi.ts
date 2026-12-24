@@ -53,6 +53,6 @@ export const CARNOT: ConceptFixture = {
   ],
   lede: { forbidden: ['yarı', 'onda', 'tamam', 'bütün', 'sürtün', 'sıcaklık', '°c'], asks: 'ne kadarını kurtarabilirdi?' },
   units: /\d\u202f(?:kJ(?:\/K)?|K|°C)(?!\p{L})/u,
-  legend: [/^Alınan ısı QH: 1-2 çizgisinin altındaki bütün alan$/, /^İş W: çevrimin içi$/, /^Atılan ısı QL: alttaki şerit$/],
+  legend: [/^Alınan ısı Q_H: 1-2 çizgisinin altındaki bütün alan$/, /^İş W: çevrimin içi$/, /^Atılan ısı Q_L: alttaki şerit$/],
   tableEnd: 'Entropi değişimi ΔS',
 };

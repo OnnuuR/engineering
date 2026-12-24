@@ -87,7 +87,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
   put('c4', '4', x3 + 10, cold - 10, 'center', 'muted');
   put('x4', s.texts.x4, x3 - 4, cold - 10, 'right', s.wet ? 'bad' : 'text', 700);
   // Ortalama sıcaklık çizgisinin sağ ucunda, türbin çizgisinin dışında
-  put('mean', 'Tm', x3 + 7, tempY(l, s.tm), 'left', 'in');
+  put('mean', 'T_m', x3 + 7, tempY(l, s.tm), 'left', 'in');
 
   const over = kazan.y - 14;
   const under = pompa.y + pompa.h + 14;
@@ -122,7 +122,7 @@ export function collisions(l: Layout, s: SceneState, labels: ReadonlyArray<{ id:
       }
     }
     const mean = tempY(l, s.tm);
-    obstacles.push(['Tm çizgisi', { left: plot.x, right: entropyX(l, s.s3), top: mean - 0.5, bottom: mean + 0.5 }]);
+    obstacles.push(['T_m çizgisi', { left: plot.x, right: entropyX(l, s.s3), top: mean - 0.5, bottom: mean + 0.5 }]);
     const flow = (left: number, box: typeof kazan, energy: number): Box => {
       const half = thickness(energy) / 2 + 5;
       return { left, right: left + scheme.arrow, top: box.y + box.h / 2 - half, bottom: box.y + box.h / 2 + half };

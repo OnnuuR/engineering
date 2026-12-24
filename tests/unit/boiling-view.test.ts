@@ -117,7 +117,7 @@ describe('kaynama görünümü: çizim ve metin', () => {
 
   it('kilitliyken eğri, kabarcık, nokta ve değer yok', () => {
     const { texts, shapes, point } = draw(temp(200), 330, true);
-    expect(texts).toEqual(['su 100 °C', '1', '10', '100', '1000', '1', '10', '100', '1000', 'q (kW/m²)', 'ΔTe (°C)']);
+    expect(texts).toEqual(['su 100 °C', '1', '10', '100', '1000', '1', '10', '100', '1000', 'q (kW/m²)', 'ΔT_e (°C)']);
     expect(point).toEqual([]);
     expect(shapes.some(({ color }) => [THEME.text, THEME.dynamic, THEME.bad, THEME.staticPale].includes(color))).toBe(false);
     expect(readoutRows(temp(200), solve(temp(200)), true).every(({ value }) => value === HIDDEN)).toBe(true);
