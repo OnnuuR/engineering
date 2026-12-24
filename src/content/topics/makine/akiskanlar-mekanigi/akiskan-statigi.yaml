@@ -12,7 +12,7 @@ concepts:
   - canonical_id: me.fluid-mechanics.fluid-statics.manometers
     title: Manometreler
     title_en: Manometers
-    tier: B
+    tier: A
   - canonical_id: me.fluid-mechanics.fluid-statics.buoyancy
     title: Kaldırma Kuvveti
     title_en: Buoyancy
