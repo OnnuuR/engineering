@@ -6,13 +6,14 @@ import ConceptLab from '@/components/learn/ConceptLab.svelte';
 import FadedExample from '@/components/learn/FadedExample.svelte';
 import GateFigure from '@/components/learn/GateFigure.svelte';
 import Quiz from '@/components/learn/Quiz.svelte';
-import type { FadedField, QuizItemView } from '@/components/learn/types';
+import type { FadedField, PresetConfig, QuizItemView } from '@/components/learn/types';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Canli from '@/components/ui/Canli.astro';
 import Door from '@/components/ui/Door.astro';
 import Formula from '@/components/ui/Formula.astro';
 import FormulaCard from '@/components/ui/FormulaCard.astro';
 import SourceRef from '@/components/ui/SourceRef.astro';
+import SymbolText from '@/components/ui/SymbolText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { VERDICTS, answersOf, resultOf, verdictOf } from '@/lib/content/classify';
 import { DOOR_IDS, derivationDoorTitle, doorTeasers } from '@/lib/content/doors';
@@ -25,7 +26,7 @@ import { formatById, renderLiveText, tokenize } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import { termKindsIn } from '@/lib/sim/terms';
 import type { SimParams } from '@/lib/sim/types';
-import { symbolHtml } from '@/lib/symbols';
+import { symbolHtml, symbolPlain, symbolText } from '@/lib/symbols';
 
 export const getStaticPaths = (async () => {
   return (await getConceptPages()).map((page) => {
@@ -137,6 +138,11 @@ const quizItems: QuizItemView[] = cards.data.quiz.map((item) => {
 
 const cardKeys = cards.data.flashcards.map((card) => cardKey(data.canonical_id, card.id));
 const presetValues = new Map(simConfig?.presets.map((p) => [p.id, p.values]));
+/** Hazır ayar, fare ipucuyla. İpucu (`title`) işaretleme taşıyamaz; alt simgeli açıklamanın düz yazısı burada hesaplanır. */
+const withTooltip = (preset: PresetConfig): PresetConfig => {
+  const tooltip = preset.description && symbolPlain(preset.description);
+  return tooltip === preset.description ? preset : { ...preset, tooltip };
+};
 
 // ---- formül terimlerinin vurgu düğmeleri
 // Renkli terimler KaTeX'in ekran okuyucudan gizlenen çıktısındadır ve klavyeyle
@@ -272,8 +278,8 @@ const jsonLd = JSON.stringify({
             { label: data.title },
           ]}
         />
-        <h1>{data.title}</h1>
-        <p class="lede">{data.hook}</p>
+        <h1><SymbolText text={data.title} /></h1>
+        <p class="lede"><SymbolText text={data.hook} /></p>
         <p class="meta">
           <span class="tag">{tieUnits(`${time.core.minutes} dk`)}</span>
           <a class="tag tag--link tag--depth" href="#derinles">derinleş +{tieUnits(`${time.depth.minutes} dk`)}</a>
@@ -331,7 +337,7 @@ const jsonLd = JSON.stringify({
                 defaults={simDefaults}
                 primary={simConfig.primary}
                 secondary={simConfig.secondary}
-                presets={simConfig.presets}
+                presets={simConfig.presets.map(withTooltip)}
                 demo={simConfig.demo}
                 {...(simConfig.view && { viewOptions: simConfig.view })}
                 predict={predict}
@@ -342,7 +348,7 @@ const jsonLd = JSON.stringify({
                       ada canlanırken yerinden oynamaz (PredictGate.svelte, `legend`). */}
                   <p class="gate-question">
                     <span class="eyebrow">Önce tahmin et</span>
-                    <span class="prompt">{data.predict.prompt}</span>
+                    <span class="prompt"><SymbolText text={data.predict.prompt} /></span>
                   </p>
                   {data.predict.figure && <GateFigure name={data.predict.figure} />}
                   {/* Adanın parçası inemezse sayfa betiği iletiyi `data-load-failed` ile değiştirir (hold.ts). */}
@@ -382,7 +388,7 @@ const jsonLd = JSON.stringify({
                 <div slot="fallback" class="lab-fallback">
                   <p class="gate-question">
                     <span class="eyebrow">Önce tahmin et</span>
-                    <span class="prompt">{data.predict.prompt}</span>
+                    <span class="prompt"><SymbolText text={data.predict.prompt} /></span>
                   </p>
                   {data.predict.figure && <GateFigure name={data.predict.figure} />}
                   <p
@@ -456,7 +462,7 @@ const jsonLd = JSON.stringify({
                 <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
                 {highlightTerms.map(({ kind, label }) => (
                   <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" disabled>
-                    {label}
+                    <SymbolText text={label} />
                   </button>
                 ))}
               </div>
@@ -511,7 +517,7 @@ const jsonLd = JSON.stringify({
             cards.data.sticky.map((fact) => (
               <li class="card">
                 <span class="eyebrow">{STICKY_KINDS[fact.kind]}</span>
-                <p>{fact.text}</p>
+                <p><SymbolText text={fact.text} /></p>
               </li>
             ))
           }
@@ -532,15 +538,15 @@ const jsonLd = JSON.stringify({
               <div class="stack">
                 {misconceptions.map((m) => (
                   <article class="misconception" id={`yanilgi-${m.id}`}>
-                    <h3>{m.data.title}</h3>
+                    <h3><SymbolText text={m.data.title} /></h3>
                     <p class="claim">
-                      <span class="tag tag--bad">Yanılgı</span> {m.data.claim}
+                      <span class="tag tag--bad">Yanılgı</span> <SymbolText text={m.data.claim} />
                     </p>
                     <p>
-                      <strong>Neden yanlış?</strong> {m.data.whyWrong}
+                      <strong>Neden yanlış?</strong> <SymbolText text={m.data.whyWrong} />
                     </p>
                     <p class="correct">
-                      <span class="tag tag--ok">Doğrusu</span> {m.data.correct}
+                      <span class="tag tag--ok">Doğrusu</span> <SymbolText text={m.data.correct} />
                     </p>
                     {m.data.sources.length > 0 && (
                       <p class="small muted">
@@ -579,8 +585,8 @@ const jsonLd = JSON.stringify({
                         <span class:list={['tag', verdict.tone]}>{verdict.label}</span>
                         <span class="tag tag--ok unlocked-tag">Görevde gördün</span>
                       </p>
-                      <h3>{app.title}</h3>
-                      <p class="muted">{app.description}</p>
+                      <h3><SymbolText text={app.title} /></h3>
+                      <p class="muted"><SymbolText text={app.description} /></p>
                       {/* Olguyu ayrıntısıyla anlatan sayfa: yazılmışsa bağlantı, yazılmamışsa "yakında". */}
                       {see && (
                         <p class="small see">
@@ -595,7 +601,7 @@ const jsonLd = JSON.stringify({
                           type="button"
                           class="button"
                           data-preset={JSON.stringify(preset)}
-                          aria-label={`Simülasyonda göster: ${app.title}`}
+                          aria-label={`Simülasyonda göster: ${symbolText(app.title)}`}
                           disabled
                         >
                           Simülasyonda göster
@@ -613,12 +619,12 @@ const jsonLd = JSON.stringify({
       <Door id="ornek" title={data.worked.title} teaser={teasers.ornek}>
         <div class="prose">
           <p set:html={live(data.worked.intro)} />
-          {workedNote && <p class="notice model-note">{workedNote}</p>}
+          {workedNote && <p class="notice model-note"><SymbolText text={workedNote} /></p>}
           <ol class="worked">
             {
               data.worked.steps.map((step) => (
                 <li>
-                  <h3>{step.title}</h3>
+                  <h3><SymbolText text={step.title} /></h3>
                   {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
                   <p set:html={live(step.text)} />
                 </li>
@@ -670,10 +676,10 @@ const jsonLd = JSON.stringify({
                   <details open={index === 0}>
                     <summary>
                       <span class="step-no">{index + 1}</span>
-                      {step.title}
+                      <SymbolText text={step.title} />
                     </summary>
                     {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
-                    <p>{step.text}</p>
+                    <p><SymbolText text={step.text} /></p>
                   </details>
                 </li>
               ))
@@ -682,7 +688,7 @@ const jsonLd = JSON.stringify({
 
           <h3 id="varsayimlar">Varsayımlar: geçerli olduğu koşullar</h3>
           <ul class="assumptions">
-            {data.assumptions.map((assumption) => <li>{assumption}</li>)}
+            {data.assumptions.map((assumption) => <li><SymbolText text={assumption} /></li>)}
           </ul>
 
           <h3 id="nerede-bozulur">Nerede bozulur?</h3>
@@ -691,8 +697,8 @@ const jsonLd = JSON.stringify({
             {
               data.breaks.map((item) => (
                 <div>
-                  <dt>{item.condition}</dt>
-                  <dd>{item.why}</dd>
+                  <dt><SymbolText text={item.condition} /></dt>
+                  <dd><SymbolText text={item.why} /></dd>
                 </div>
               ))
             }

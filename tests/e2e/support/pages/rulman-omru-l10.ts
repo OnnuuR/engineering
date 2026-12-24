@@ -36,7 +36,7 @@ export const BEARING: ConceptFixture = {
   fadedFields: 2,
   unlock: { task: 'yavaslat', card: 'tekerlek' },
   taskAsk: false,
-  presets: { calm: 'L₁₀ anı, hafif yük', alert: null },
+  presets: { calm: 'L10 anı, hafif yük', alert: null },
   advanced: false,
   states: [
     {

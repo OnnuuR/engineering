@@ -57,9 +57,9 @@ test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async 
 
   // Cevaplanana dek soru simülasyonu izler.
   await throatSlider(page).fill('25');
-  await expect(question).toContainText('A₁/A₂ = 2,00');
+  await expect(question).toContainText('A1/A2 = 2,00');
   await throatSlider(page).fill('10');
-  await expect(question).toContainText('A₁/A₂ = 5,00');
+  await expect(question).toContainText('A1/A2 = 5,00');
 
   await submit(quizItem(page, 2).getByRole('textbox'), '7');
   // Birimsiz oran maddenin birimini alır.
@@ -68,7 +68,7 @@ test('canlı soru cevaplanınca donar; doğru cevap birimiyle yazılır', async 
   // Simülasyon değişir, sayfadaki canlı değer onu izler; cevaplanmış soru ise cevap anında kalır.
   await throatSlider(page).fill('25');
   await expect(live(page, 'areaRatio')).toHaveText('2,00');
-  await expect(question).toContainText('A₁/A₂ = 5,00');
+  await expect(question).toContainText('A1/A2 = 5,00');
   await expect(feedback).toContainText('Doğru cevap: 25 kat.');
 });
 

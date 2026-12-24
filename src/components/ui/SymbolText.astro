@@ -1,0 +1,15 @@
+---
+import { symbolHtml, symbolParts } from '@/lib/symbols';
+
+/**
+ * Alt simgeleriyle yazılan metin, şablonda; adalardaki karşılığı `symbols.svelte.ts`tir. Alt simgesi olmayan metin olduğu
+ * gibi yazılır; olan metni `<span>` sarar: esnek kutuda (`.button`, `.tag`) yazı tek parça kalır.
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{symbolParts(text).length > 1 ? <span set:html={symbolHtml(text)} /> : text}

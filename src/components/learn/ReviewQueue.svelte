@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { loadAll, logReview } from '@/lib/srs/db';
   import { autoRefreshDelay, buildQueue, type Enrollment, type QueueSnapshot } from '@/lib/srs/queue';
   import {
@@ -249,11 +250,11 @@
 
     <article class="card-face">
       <a class="eyebrow" href={currentContent.url}>{currentContent.concept}</a>
-      <p class="front" tabindex="-1" bind:this={frontEl}>{currentContent.front}</p>
+      <p class="front" tabindex="-1" bind:this={frontEl}>{@render symbols(currentContent.front)}</p>
 
       {#if revealed}
         <hr />
-        <p class="back" tabindex="-1" bind:this={backEl}>{currentContent.back}</p>
+        <p class="back" tabindex="-1" bind:this={backEl}>{@render symbols(currentContent.back)}</p>
       {/if}
     </article>
 

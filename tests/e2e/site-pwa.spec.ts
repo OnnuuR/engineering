@@ -1,3 +1,4 @@
+import { symbolText } from '@/lib/symbols';
 import { expect, MOBIL, test, type Page } from './support/test';
 import { BERNOULLI, PAGES } from './support/concepts';
 
@@ -48,7 +49,7 @@ test('sorgu dizgisi ve eğik çizgisiz adres ön-önbellekteki sayfayı gizlemez
   await expect(heading(page)).toHaveText('Tekrar');
   for (const concept of PAGES) {
     await page.goto(`${concept.url}?ref=paylasim#formul`);
-    await expect(heading(page)).toHaveText(concept.title);
+    await expect(heading(page)).toHaveText(symbolText(concept.title));
   }
 
   // Eğik çizgisiz adres cihazdaki sayfayı açar; adres, sorgu ve parça korunarak düzelir.

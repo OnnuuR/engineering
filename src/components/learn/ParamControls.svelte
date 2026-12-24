@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { formatNumber, joinValue } from '@/lib/format';
   import { formatQuantity } from '@/lib/sim/display';
   import { onDestroy } from 'svelte';
   import { resetParams, setParam, setParams, simParams, simUserAction, startParams } from '@/lib/sim/store';
   import type { ParamMeta, SimDefinition } from '@/lib/sim/types';
+  import { symbolText } from '@/lib/symbols';
   import type { PresetConfig } from './types';
 
   /**
@@ -109,14 +111,18 @@
   }
 </script>
 
+{#snippet hintOf({ id, hint }: ParamMeta)}
+  {#if hint}<p id="{uid}-{id}-hint" class="hint small muted">{@render symbols(hint)}</p>{/if}
+{/snippet}
+
 {#snippet control(param: ParamMeta)}
-  {@const hint = param.hint}
+  {@const describedBy = param.hint && `${uid}-${param.id}-hint`}
   {#if param.kind === 'number'}
     {@const range = sim.range(param.id, $simParams)}
     {@const value = Number($simParams[param.id])}
     <div class="field">
       <label for="{uid}-{param.id}">
-        <span>{param.label} <span class="symbol">{param.symbol}</span></span>
+        <span>{@render symbols(param.label)} <span class="symbol">{@render symbols(param.symbol)}</span></span>
         <!-- <output> değil: o bir canlı bölgedir ve her adımda okunur; değeri ekran okuyucuya
              zaten aria-valuetext söyler. -->
         <span class="value" aria-hidden="true">{display(param)}</span>
@@ -130,18 +136,18 @@
         {value}
         {disabled}
         aria-valuetext={valueText(param)}
-        aria-describedby={hint ? `${uid}-${param.id}-hint` : undefined}
+        aria-describedby={describedBy}
         oninput={(event) => change(param.id, event.currentTarget.valueAsNumber)}
         onpointerdown={(event) => onRangePointerDown(event, param.id)}
         onpointerup={() => (touchStart = null)}
         onpointercancel={onRangePointerCancel}
       />
-      {#if hint}<p id="{uid}-{param.id}-hint" class="hint small muted">{hint}</p>{/if}
+      {@render hintOf(param)}
     </div>
   {:else if param.kind === 'choice'}
     <!-- Yerel radyo düğmeleri: ok tuşlarıyla gezinme ve ekran okuyucu desteği tarayıcıdan gelir. -->
-    <fieldset class="field choice" aria-describedby={hint ? `${uid}-${param.id}-hint` : undefined}>
-      <legend>{param.label}</legend>
+    <fieldset class="field choice" aria-describedby={describedBy}>
+      <legend>{@render symbols(param.label)}</legend>
       <div class="segmented">
         {#each param.options as option (option.value)}
           {@const selected = $simParams[param.id] === option.value}
@@ -154,11 +160,11 @@
               {disabled}
               onchange={() => change(param.id, option.value)}
             />
-            <span>{option.label}</span>
+            {@render symbols(option.label)}
           </label>
         {/each}
       </div>
-      {#if hint}<p id="{uid}-{param.id}-hint" class="hint small muted">{hint}</p>{/if}
+      {@render hintOf(param)}
     </fieldset>
   {:else}
     <div class="field">
@@ -167,12 +173,12 @@
           type="checkbox"
           checked={$simParams[param.id] === true}
           {disabled}
-          aria-describedby={hint ? `${uid}-${param.id}-hint` : undefined}
+          aria-describedby={describedBy}
           onchange={(event) => change(param.id, event.currentTarget.checked)}
         />
-        <span>{param.label}</span>
+        {@render symbols(param.label)}
       </label>
-      {#if hint}<p id="{uid}-{param.id}-hint" class="hint small muted">{hint}</p>{/if}
+      {@render hintOf(param)}
     </div>
   {/if}
 {/snippet}
@@ -194,14 +200,14 @@
         <button
           type="button"
           class="chip"
-          title={preset.description}
+          title={preset.tooltip ?? preset.description}
           aria-describedby={preset.description ? `${uid}-preset-${preset.id}` : undefined}
           {disabled}
           onclick={() => applyPreset(preset)}
         >
-          {preset.label}
+          {@render symbols(preset.label)}
         </button>
-        {#if preset.description}<span id="{uid}-preset-{preset.id}" hidden>{preset.description}</span>{/if}
+        {#if preset.description}<span id="{uid}-preset-{preset.id}" hidden>{symbolText(preset.description)}</span>{/if}
       {/each}
       <button type="button" class="chip chip--ghost" {disabled} onclick={reset}>Sıfırla</button>
     </div>

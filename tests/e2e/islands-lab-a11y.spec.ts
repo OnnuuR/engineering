@@ -60,12 +60,25 @@ test('kaydırıcı değeri canlı bölge değildir; değeri aria-valuetext taş�
   await expect(controls.locator('output, [role="status"], [aria-live]')).toHaveCount(0);
 
   await throatSlider(page).fill('12.5');
-  await expect(throatSlider(page)).toHaveAccessibleName('Boğaz kesit alanı A₂');
+  // Adın içindeki alt simge işaretlemedir; ekran okuyucu "alt çizgi" ya da özel bir karakter değil "A2" duyar.
+  await expect(throatSlider(page)).toHaveAccessibleName('Boğaz kesit alanı A2');
+  await expect(controls.locator('label sub').first()).toHaveText('2');
   await expect(throatSlider(page)).toHaveAttribute('aria-valuetext', /^12,5\scm²$/);
   // Görünen değer yerinde durur, yalnızca ekran okuyucuya ikinci kez okunmaz.
   const shown = controls.locator('label .value').first();
   await expect(shown).toHaveText('12,5 cm²');
   await expect(shown).toHaveAttribute('aria-hidden', 'true');
+
+  // Alt simge satırı yükseltmez: etiket, alt simgesi düz harfe çevrilince de aynı boydadır (global.css, `sub`).
+  const lines = await controls.locator('label:has(sub)').evaluateAll((labels) =>
+    labels.map((label) => {
+      const marked = label.getBoundingClientRect().height;
+      for (const sub of label.querySelectorAll('sub')) sub.replaceWith(sub.textContent ?? '');
+      return { marked, plain: label.getBoundingClientRect().height };
+    }),
+  );
+  expect(lines.length).toBeGreaterThan(0);
+  for (const { marked, plain } of lines) expect(marked).toBe(plain);
 });
 
 test('ipuçları ve hazır ayar açıklamaları kontrollerine bağlıdır', async ({ page }) => {

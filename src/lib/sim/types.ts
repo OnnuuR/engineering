@@ -22,7 +22,7 @@ export interface QuantityMeta {
   kind: QuantityKind;
   /** Ekran okuyucu ve tablo etiketleri için Türkçe ad */
   label: string;
-  /** Düz metin simge (ör. "v₂") */
+  /** Simge, kaynaktaki yazımıyla (`v₂`, `T_H`, `σ_{x′}`; src/lib/symbols.ts); ekranda alt simge gerçek alt simge olur */
   symbol: string;
   unit?: string;
   digits?: number;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { matchesExpected } from '@/lib/format';
   import type { FadedField } from './types';
 
@@ -85,10 +86,10 @@
 
 <div class="faded" {id}>
   <header>
-    <h3>{title}</h3>
+    <h3>{@render symbols(title)}</h3>
     <span class="tag" class:tag--ok={solved === fields.length}>{solved} / {fields.length}</span>
   </header>
-  <p>{prompt}</p>
+  <p>{@render symbols(prompt)}</p>
 
   <ol>
     {#each fields as field (field.id)}
@@ -97,7 +98,7 @@
         {@const locked = s.status === 'correct' || s.status === 'revealed'}
         <li>
           <form onsubmit={(event) => onSubmit(event, field)} novalidate>
-            <label for="{uid}-{field.id}">{field.label}</label>
+            <label for="{uid}-{field.id}">{@render symbols(field.label)}</label>
             <div class="row">
               <div class="input" class:ok={s.status === 'correct'} class:bad={s.status === 'wrong' || s.status === 'invalid'}>
                 <!-- Çözülünce alan `disabled` değil `readonly`, düğme `aria-disabled` olur: kapanan
@@ -149,7 +150,7 @@
                 <button type="button" class="link" onclick={() => reveal(field)}>Cevabı göster</button>
               {/if}
             </div>
-            {#if s.hintOpen}<p class="small muted hint">{field.hint}</p>{/if}
+            {#if s.hintOpen}<p class="small muted hint">{@render symbols(field.hint)}</p>{/if}
           {/if}
         </li>
       {/if}

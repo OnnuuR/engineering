@@ -9,6 +9,7 @@
  * saklanmaz. Açılan kapı yalnızca kendi özetinin altını büyütür: üstündeki içerik yerinden oynamaz.
  */
 import type { DoorId } from '@/lib/content/doors';
+import SymbolText from './SymbolText.astro';
 
 interface Props {
   id: DoorId;
@@ -21,8 +22,8 @@ const { id, title, teaser } = Astro.props;
 
 <details class="door" id={id} data-door>
   <summary>
-    <h2 id={`${id}-baslik`}>{title}</h2>
-    {teaser && <span class="teaser">{teaser}</span>}
+    <h2 id={`${id}-baslik`}><SymbolText text={title} /></h2>
+    {teaser && <span class="teaser"><SymbolText text={teaser} /></span>}
     <span class="mark" aria-hidden="true"></span>
   </summary>
   <div class="body">

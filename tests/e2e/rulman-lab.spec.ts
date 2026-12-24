@@ -3,6 +3,7 @@ import { FAILURE_ORDER, centerOf, computeLayout, rulerX } from '@/components/sim
 import { BALLS, LEGEND } from '@/components/sims/bearinglife/renderer';
 import { readoutRows, stageLabel, summaryText } from '@/components/sims/bearinglife/text';
 import { bearinglifeSim, type BearinglifeParams } from '@/lib/sim/bearinglife.sim';
+import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { BEARING, setBearing } from './support/pages/rulman-omru-l10';
@@ -107,7 +108,7 @@ test('çalışanlar devir sayısıyla orantılı döner ve durdurulur; iki göre
   await expect(taskState(page, 0)).toHaveText('✓');
 
   const status = page.locator('.view > [role="status"]');
-  const says = (state: BearinglifeParams) => expect(status).toHaveText(summaryText(solve(state), false));
+  const says = (state: BearinglifeParams) => expect(status).toHaveText(symbolText(summaryText(solve(state), false)));
   await says({ load: 5, speed: 600, elapsed: 3000 });
   await slider(page, BEARING, SPEED).fill('1440');
   await says({ load: 5, speed: 1440, elapsed: 3000 });

@@ -93,7 +93,7 @@ test.describe('hareket azaltılmış', () => {
     await expectAllLive(page, 'v2', /^5,00\sm\/s$/);
     await expect(live(page, 'deltaP')).toHaveText(/^10,5\skPa$/);
     await expect(page.getByRole('img', { name: /^Venturi borusu:/ })).toBeAttached();
-    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A₁/A₂ = 2,50');
+    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A1/A2 = 2,50');
 
     // Hazır gelen bu durum görev saydırmaz; küçük bir oynama da.
     await expect(counter(page)).toHaveText('0 / 1');
@@ -116,7 +116,7 @@ test.describe('hareket azaltılmış', () => {
     // Çözümlü örnek (Derinleş kapısında) ile quiz aynı oranı gösterir.
     await openDoors(page);
     await expect(page.locator('#ornek [data-live="areaRatio"]').first()).toHaveText('2,50');
-    await expect(item.locator('.prompt')).toContainText('A₁/A₂ = 2,50');
+    await expect(item.locator('.prompt')).toContainText('A1/A2 = 2,50');
 
     // Düz borunun cevabı (1) artık doğru sayılmaz.
     await item.getByRole('textbox').fill('1');
@@ -124,7 +124,7 @@ test.describe('hareket azaltılmış', () => {
     await expect(item.locator('.feedback')).toContainText('Yanlış.');
 
     await page.reload();
-    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A₁/A₂ = 2,50');
+    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A1/A2 = 2,50');
     await quizItem(page, 2).getByRole('textbox').fill('6,25');
     await quizItem(page, 2).getByRole('textbox').press('Enter');
     await expect(quizItem(page, 2).locator('.feedback')).toContainText('Doğru.');
@@ -133,7 +133,7 @@ test.describe('hareket azaltılmış', () => {
   test('kapı açıldıktan ve gösteri oynadıktan sonra canlı quiz maddesi simülasyonu izler', async ({ page }) => {
     await openGate(page);
     await throatSlider(page).fill('10');
-    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A₁/A₂ = 5,00');
+    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A1/A2 = 5,00');
   });
 
   // ------------------------------------------------------------ görevler: hazır gelen durum
@@ -163,7 +163,7 @@ test.describe('hareket azaltılmış', () => {
     // Hedeften çıkınca uyarı kalkar; kendi kaydırıcısıyla dönünce görev tamamlanır.
     await throatSlider(page).fill('50');
     await expect(givenNote(page)).toHaveCount(0);
-    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d2/d1 = 0,50');
     await throatSlider(page).fill('12.5');
     await expect(counter(page)).toHaveText('1 / 1');
     await expect(task(page, 1)).toHaveClass(/done/);
@@ -280,10 +280,10 @@ test.describe('hareket azaltılmış', () => {
 
     await task(page, 1).getByRole('button', { name: '4 katına' }).click();
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d2/d1 = 0,50');
     // Satır göreve götüren bir düğmedir; adı görünen metinle başlar ve eylemi söyler (ok yalnızca görünür).
     await expect(taskLine(page)).toHaveRole('button');
-    await expect(taskLine(page)).toHaveAccessibleName('Görev 1/1: d₂/d₁ = 0,50, göreve git');
+    await expect(taskLine(page)).toHaveAccessibleName('Görev 1/1: d2/d1 = 0,50, göreve git');
     await expectBenchOnOneScreen(page, taskLine(page));
     // Görev listesinin kendisi bu sırada ekranın dışındadır.
     await expect(task(page, 1)).not.toBeInViewport();
@@ -346,7 +346,7 @@ test.describe('hareket azaltılmış', () => {
     await seedProgress(page, { prediction: 'azalir', asks: { 'cap-yari': 'dort' } });
     await page.goto(CONCEPT);
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d2/d1 = 0,50');
     // Dokunuş ya da tıklama: tarayıcı böyle gelen odağa çerçeve çizmez; görev yine de nereye
     // gelindiğini gösterir. Odak görevden ayrılınca çerçeve kalkar.
     await taskLine(page).click();
@@ -656,7 +656,7 @@ test.describe('animasyonlu', () => {
     await page.waitForTimeout(1200);
     await expectAllLive(page, 'v2', 'DERLEME');
     await expect(page.locator('#ornek [data-live="deltaP"]').first()).toHaveText(/^10,5\skPa$/);
-    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A₁/A₂ = 2,50');
+    await expect(quizItem(page, 2).locator('.prompt')).toContainText('A1/A2 = 2,50');
     await expect(throatSlider(page)).toHaveValue('50');
 
     // Çizime dönünce gösteri oynar; metin artık simülasyonu izler.
@@ -716,7 +716,7 @@ test.describe('animasyonlu', () => {
     await expect(page.getByRole('button', { name: 'Akışı duraklat' })).toBeVisible();
 
     await speedSlider(page).fill('2.1');
-    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d2/d1 = 0,50');
     await expectBenchOnOneScreen(page, taskLine(page));
 
     await page.locator('#formul [data-hl="static"]').first().click();
@@ -725,7 +725,7 @@ test.describe('animasyonlu', () => {
     await expect(stage(page)).toBeInViewport({ ratio: 1 });
     await expectBenchOnOneScreen(page, unpinChip(page));
     // En kalabalık durum: vurgu düğmesi, duraklatma düğmesi ve altlarında görev satırı.
-    await expect(taskLine(page)).toHaveText('Görev 1/1: d₂/d₁ = 0,50');
+    await expect(taskLine(page)).toHaveText('Görev 1/1: d2/d1 = 0,50');
     await expect(taskLine(page)).toBeInViewport({ ratio: 1 });
 
     // Geniş yazı tipinde düğmenin ve görev satırının yazısı kendi içinde kırılır; kaydırıcılar yine ekrandadır.

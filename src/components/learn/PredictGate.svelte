@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { symbols } from '@/components/ui/symbols.svelte';
+  import { symbolText } from '@/lib/symbols';
   import AnswerMark from './AnswerMark.svelte';
   import GateFigure from './GateFigure.svelte';
   import type { PredictConfig } from './types';
@@ -32,7 +34,7 @@
 
   const chosenOption = $derived(predict.options.find((o) => o.id === chosen));
   const answered = $derived(chosenOption !== undefined);
-  const stacked = $derived(predict.options.some((o) => o.label.length > SIDE_BY_SIDE_MAX_CHARS));
+  const stacked = $derived(predict.options.some((o) => symbolText(o.label).length > SIDE_BY_SIDE_MAX_CHARS));
 </script>
 
 <fieldset class="gate" class:answered class:figured={predict.figure !== undefined}>
@@ -40,7 +42,7 @@
     <!-- İki blok görsel olarak alt alta durur; grubun erişilebilir adında ise art arda okunur
          ("Tahminin Su, ortası daralan…"). Gizli iki nokta ikisini ayırır. -->
     <span class="eyebrow">{answered ? 'Tahminin' : 'Önce tahmin et'}</span><span class="sr-only">:</span>
-    <span class="prompt">{predict.prompt}</span>
+    <span class="prompt">{@render symbols(predict.prompt)}</span>
   </legend>
 
   {#if predict.figure}
@@ -62,7 +64,7 @@
         aria-disabled={answered}
         onclick={() => onchoose(option.id)}
       >
-        {option.label}
+        {@render symbols(option.label)}
         {#if answered && option.correct}
           <AnswerMark correct />
         {:else if isChosen}
@@ -76,7 +78,7 @@
     {#if chosenOption}
       <p>
         <strong>{chosenOption.correct ? 'Doğru tahmin.' : 'Yaygın bir tahmin, ama yanlış.'}</strong>
-        {chosenOption.feedback}
+        {@render symbols(chosenOption.feedback)}
       </p>
     {:else}
       <p class="muted small">{invite}</p>

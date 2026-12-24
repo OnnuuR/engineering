@@ -21,6 +21,8 @@ export interface PresetConfig {
   id: string;
   label: string;
   description?: string;
+  /** Açıklamanın fare ipucundaki düz yazısı (`symbolPlain`, derlemede); açıklama zaten düz yazıysa yoktur. */
+  tooltip?: string;
   /** O anki duruma yama olarak uygulanır: atlanan parametre (yalnızca sayfadaki bir kontrol) öğrencinin değerinde kalır. */
   values: SimParams;
 }
@@ -36,6 +38,7 @@ export interface DemoConfig {
  * (sorusu bekliyorsa sorusunu) görev listesinde gösterir ve odağı oraya taşır.
  */
 export interface StatusLine {
+  /** Kaynaktaki yazımıyla (`d₂/d₁ = 0,50`); alt simgeyi araç satırı işaretler. */
   text: string;
   /** Düğmenin ne yaptığı ("göreve git"); erişilebilir adın sonunda okunur, görünmez. */
   action: string;

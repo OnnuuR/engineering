@@ -1,8 +1,10 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte';
   import type { StatusLine } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { simPinned, togglePin } from '@/lib/sim/store';
   import type { SimDefinition } from '@/lib/sim/types';
+  import { symbolText } from '@/lib/symbols';
 
   /**
    * Çizimin hemen altındaki satır: sabitlenen vurgunun düğmesi, laboratuvarın kısa görev satırı
@@ -48,7 +50,7 @@
     <!-- Formülde sabitlenen vurgu çizimin geri kalanını soluklaştırır; formül ekranlarca aşağıdadır.
          Nedeni ve geri alma yolu çizimin yanında durur; kullanım ipucunun yerini alır. -->
     <button type="button" class="pin-chip" onclick={unpin}>
-      Vurgu: {pinnedLabel}
+      Vurgu: {@render symbols(pinnedLabel!)}
       <span aria-hidden="true">✕</span><span class="sr-only">(vurguyu kaldır)</span>
     </button>
   {/if}
@@ -57,8 +59,8 @@
          satır da yalnızca kısa hedefi söyler. Tamamlanma duyurusu listenin canlı bölgesindedir;
          düğmenin adı odaklanınca okunur, değiştikçe duyurulmaz. Görünen ok eylemi yalnızca gören
          kullanıcıya söyler; ad, görünen metinle başlar ve eylemle biter ("…, göreve git"). -->
-    <button type="button" class="small status" aria-label="{status.text}, {status.action}" onclick={status.show}>
-      {status.text}
+    <button type="button" class="small status" aria-label="{symbolText(status.text)}, {status.action}" onclick={status.show}>
+      {@render symbols(status.text)}
     </button>
   {:else if !pinned}
     <p class="small muted">{@render hint()}</p>

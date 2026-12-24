@@ -8,6 +8,7 @@
 
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { releaseHoldAfterFrames } from '@/lib/layout/hold';
   import { joinValue, matchesExpected } from '@/lib/format';
   import { getProgress, updateProgress } from '@/lib/progress';
@@ -243,7 +244,7 @@
                 {#if 'live' in part}
                   <!-- Dondurulan değer artık simülasyonu izlemez; canlı değer görünümünü de taşımaz. -->
                   <span class:live={!answer.frozen}>{answer.frozen?.[part.live] ?? liveText(part.live)}</span>
-                {:else}{part.text}{/if}
+                {:else}{@render symbols(part.text)}{/if}
               {/each}
             </span>
           </p>
@@ -265,7 +266,7 @@
                   aria-disabled={graded}
                   onclick={() => chooseOption(item, option.id)}
                 >
-                  <span>{option.label}</span>
+                  <span>{@render symbols(option.label)}</span>
                   {#if isCorrect}
                     <AnswerMark correct />
                   {:else if isWrong}
@@ -309,13 +310,13 @@
                 {#if item.type === 'numeric' && answer.verdict === 'wrong'}
                   Doğru cevap: {expectedText(item, answer)}.
                 {/if}
-                {item.explanation}
+                {@render symbols(item.explanation)}
               </p>
               {#if answer.verdict === 'wrong' && item.misconceptionId && item.misconceptionTitle}
                 <!-- Yanılgının kartına gider; kart derinleş katmanındaki kapalı kapıdadır, bağlantı kapıyı açar. -->
                 <p class="small">
                   <a class="tag tag--warn misconception-link" href="#yanilgi-{item.misconceptionId}">
-                    Yaygın yanılgı: {item.misconceptionTitle}
+                    {@render symbols(`Yaygın yanılgı: ${item.misconceptionTitle}`)}
                   </a>
                 </p>
               {/if}
@@ -347,7 +348,7 @@
 
   {#if showAfter}
     <div class="after">
-      <label for="{uid}-explain">{selfExplainPrompt}</label>
+      <label for="{uid}-explain">{@render symbols(selfExplainPrompt)}</label>
       <textarea
         id="{uid}-explain"
         rows="2"

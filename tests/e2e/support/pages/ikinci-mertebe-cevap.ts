@@ -26,11 +26,11 @@ export const SECONDORDER: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: 'ωₙ iki katına çıktı, ζ aynı kaldı', exact: true }).click();
+      await quiz.getByRole('button', { name: 'ωn iki katına çıktı, ζ aynı kaldı', exact: true }).click();
       await quiz.getByRole('button', { name: "0,8'e indirilmeli", exact: true }).click();
       await quiz.getByRole('button', { name: '5,32\u202fm', exact: true }).click();
     },
-    wrong: ['ωₙ de ζ de iki katına çıktı', "1,8'e çıkarılmalı", /^5,80\sm$/],
+    wrong: ['ωn de ζ de iki katına çıktı', "1,8'e çıkarılmalı", /^5,80\sm$/],
   },
   flashcards: 4,
   fadedFields: 2,

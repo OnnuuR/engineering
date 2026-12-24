@@ -1,5 +1,6 @@
 ---
 import Formula from './Formula.astro';
+import SymbolText from './SymbolText.astro';
 
 /**
  * Kavram sayfasındaki bir formül kartı: etiket, formül ve notu. Çekirdek formüller formül
@@ -17,9 +18,9 @@ const { label, latex, note, main = false } = Astro.props;
 ---
 
 <figure class:list={['formula', { 'formula--main': main }]}>
-  <figcaption>{label}</figcaption>
+  <figcaption><SymbolText text={label} /></figcaption>
   <Formula latex={latex} display />
-  {note && <p class="small muted">{note}</p>}
+  {note && <p class="small muted"><SymbolText text={note} /></p>}
 </figure>
 
 <style>

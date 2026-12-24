@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { listNumbers } from '@/lib/format';
   import { addAskAnswer, addCompletedChallenge, getProgress } from '@/lib/progress';
   import { evaluateConditions } from '@/lib/sim/conditions';
   import { simContext, unlock } from '@/lib/sim/store';
+  import { symbolText } from '@/lib/symbols';
   import AnswerMark from './AnswerMark.svelte';
   import type { ChallengeConfig, StatusLine } from './types';
 
@@ -115,7 +117,7 @@
     completed = [...completed, challenge.id];
     addCompletedChallenge(conceptId, challenge.id);
     if (challenge.unlocks) unlock(challenge.unlocks);
-    announcement = `Görev tamamlandı: ${challenge.goal}`;
+    announcement = `Görev tamamlandı: ${symbolText(challenge.goal)}`;
     justDone = [...justDone, challenges.indexOf(challenge) + 1].sort((a, b) => a - b);
     clearTimeout(justDoneTimer);
     justDoneTimer = setTimeout(() => (justDone = []), DONE_NOTICE_MS);
@@ -219,6 +221,12 @@
   }
 </script>
 
+<!-- Görev sorusunun hükmü ve açıklaması: cevap verilince sorunun altında, görev tamamlanınca onun yerinde. -->
+{#snippet verdictOf(ask: NonNullable<ChallengeConfig['ask']>, answer: string)}
+  <strong>{answer === ask.correct ? 'Doğru.' : 'Yanlış.'}</strong>
+  {@render symbols(ask.explanation)}
+{/snippet}
+
 <section class="challenges" aria-labelledby="gorevler-baslik" bind:this={section}>
   <header>
     <h3 id="gorevler-baslik">Görevler</h3>
@@ -241,14 +249,14 @@
         <span class="state" aria-hidden="true">{done ? '✓' : index + 1}</span>
         <div class="body">
           <p class="goal">
-            {challenge.goal}
+            {@render symbols(challenge.goal)}
             {#if done}<span class="sr-only">(tamamlandı)</span>{/if}
           </p>
 
           {#if challenge.ask && !done}
             {@const ask = challenge.ask}
             <div class="ask" class:landed={landed?.index === index && landed.question} tabindex="-1">
-              <p class="small">{ask.prompt}</p>
+              <p class="small">{@render symbols(ask.prompt)}</p>
               <div class="ask-options">
                 {#each ask.options as option (option.id)}
                   <!-- `disabled` değil `aria-disabled`: odak cevaplanan düğmede kalır (bkz. PredictGate). -->
@@ -261,7 +269,7 @@
                     aria-disabled={answer !== undefined}
                     onclick={() => answerAsk(challenge, option.id)}
                   >
-                    {option.label}
+                    {@render symbols(option.label)}
                     {#if answer !== undefined && option.id === ask.correct}
                       <AnswerMark correct />
                     {:else if answer === option.id}
@@ -274,8 +282,7 @@
               <div class="ask-feedback" aria-live="polite">
                 {#if answer !== undefined}
                   <p class="small">
-                    <strong>{answer === ask.correct ? 'Doğru.' : 'Yanlış.'}</strong>
-                    {ask.explanation} Şimdi simülasyonda dene.
+                    {@render verdictOf(ask, answer)} Şimdi simülasyonda dene.
                   </p>
                 {/if}
               </div>
@@ -292,12 +299,11 @@
             {#if challenge.ask && answer !== undefined}
               {@const ask = challenge.ask}
               <p class="ask-result small">
-                Tahminin: {ask.options.find((option) => option.id === answer)?.label}.
-                <strong>{answer === ask.correct ? 'Doğru.' : 'Yanlış.'}</strong>
-                {ask.explanation}
+                Tahminin: {@render symbols(ask.options.find((option) => option.id === answer)?.label ?? '')}.
+                {@render verdictOf(ask, answer)}
               </p>
             {/if}
-            <p class="success small">{challenge.success}</p>
+            <p class="success small">{@render symbols(challenge.success)}</p>
             {#if challenge.unlocks}
               <!-- Görevin açtığı gerçek dünya kartı derinleş katmanındaki kapalı kapıdadır; bağlantı kapıyı açar. -->
               <a class="unlocked-link small" href="#uygulama-{challenge.unlocks}">Gerçek dünyada gör</a>
@@ -312,7 +318,7 @@
               {hintsOpen[challenge.id] ? 'İpucunu gizle' : 'İpucu'}
             </button>
             {#if hintsOpen[challenge.id]}
-              <p class="hint small muted">{challenge.hint}</p>
+              <p class="hint small muted">{@render symbols(challenge.hint)}</p>
             {/if}
           {/if}
         </div>

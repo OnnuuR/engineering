@@ -23,11 +23,11 @@ export const GOODMAN: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: "σ_D'nin dörtte üçü", exact: true }).click();
+      await quiz.getByRole('button', { name: "σD'nin dörtte üçü", exact: true }).click();
       await quiz.getByRole('button', { name: 'Artar, genlik küçülür', exact: true }).click();
       await quiz.getByRole('button', { name: "Yorulma emniyeti 1'in altındaydı", exact: true }).click();
     },
-    wrong: ["σ_D'nin tamamı", 'Değişmez, tepe aynıdır', 'Gerilme bir an akmayı aşmıştı'],
+    wrong: ["σD'nin tamamı", 'Değişmez, tepe aynıdır', 'Gerilme bir an akmayı aşmıştı'],
   },
   flashcards: 4,
   fadedFields: 2,

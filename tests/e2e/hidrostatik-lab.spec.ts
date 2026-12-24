@@ -295,7 +295,7 @@ test.describe('hareket azaltılmış', () => {
     await page.setViewportSize({ width: 320, height: 740 });
     await seedProgress(page, { prediction: 'ayni' });
     await page.goto(PAGE);
-    await expect(areaSlider(page)).toHaveAccessibleName('Üst bölüm kesiti A₂');
+    await expect(areaSlider(page)).toHaveAccessibleName('Üst bölüm kesiti A2');
     for (const no of [0, 1]) {
       const label = page.locator('.controls .field label').nth(no);
       await expect

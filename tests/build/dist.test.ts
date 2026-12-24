@@ -3,6 +3,7 @@ import { VERDICTS, answersOf, verdictOf } from '@/lib/content/classify';
 import { formatById } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
+import { symbolText } from '@/lib/symbols';
 import { UNIT_PATTERN } from '@/lib/units';
 import { PAGES as FIXTURES } from '../e2e/support/concepts';
 import { loadConcepts, type ConceptEntry } from './support/content';
@@ -19,6 +20,7 @@ import { attr, parseHtml, textOf, textWithout, type Element, type Html } from '.
 const BERNOULLI = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
 const HIDROSTATIK = 'me.fluid-mechanics.fluid-statics.hydrostatic-pressure';
 const SUREKLILIK = 'me.fluid-mechanics.kinematics.continuity';
+const RULMAN = 'me.machine-design.rolling-bearings.l10-life';
 
 /** Şablonun derlediği kavram sayfaları: taslaklar üretim derlemesinde yoktur. */
 const PAGES = loadConcepts().filter((concept) => concept.data.status !== 'draft');
@@ -143,7 +145,8 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
   });
 
   it('başlık, formül ve yapılandırılmış veri HTML içindedir; JavaScript beklenmez', () => {
-    expect(squash(textOf(html().one('h1')))).toBe(concept.data.title);
+    // Başlıktaki alt simge de işaretlidir (`L<sub>10</sub>`): öğenin metni "L10"dur, "L₁₀" değil.
+    expect(squash(textOf(html().one('h1')))).toBe(symbolText(concept.data.title));
     expect(distSource(concept.url)).toContain('class="katex"');
     const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { name?: string };
     expect(jsonLd.name).toBe(concept.data.title);
@@ -510,6 +513,31 @@ describe('sayfaya özgü metinler', () => {
   });
 });
 
+describe('alt simge', () => {
+  it('Rulman: L₁₀ sayfanın her bölümünde işaretli alt simgedir; işaretleme taşımayan yerde Unicode kalır', () => {
+    const html = distPage(pageOf(RULMAN).url);
+    // Şablonun metin yollarının her biri: başlık, MDX gövdesi, formül kartının adı, kart, yanılgının adı ve metni, kapının
+    // tanıtım satırı, canlı değerli çözümlü örnek, türetim ve sunucuda çizilen "Sıra sende" adası.
+    const places = ['h1', '#aciklama p', '#formul figcaption', '#akilda-kalsin .card p', '#yanilgilar h3', '#yanilgilar .correct', '#yanilgilar .teaser', '#ornek .prose > p', '#turetim .steps p', '.faded label'];
+    for (const place of places) expect(html.texts(`${place} sub`), place).toContain('10');
+    // Kırıntı düz metindir; geri kalan hiçbir görünen metinde işaretlenmemiş alt simge yoktur.
+    const body = html.one('body');
+    const plain = html.all('.crumbs, script, style, noscript, .katex', body);
+    expect(plain.map(textOf).join()).toContain('L₁₀');
+    expect(textWithout(body, plain)).not.toMatch(/[₀-₉ₐ-ₜᵢ-ᵥ]|\p{L}_\p{L}/u);
+    expect(textOf(html.one('title'))).toContain('L₁₀');
+    expect(attr(html.one('meta[name="description"]'), 'content')).toContain('L₁₀');
+  });
+
+  it('Carnot: meta, paylaşım ve yapılandırılmış veri ham alt çizgi taşımaz', () => {
+    // Unicode'da H ve L alt simgesi yoktur: açıklamadaki `T_L/T_H` düz metinde "TL/TH" olur.
+    const html = distPage(pageOf('me.thermodynamics.second-law.carnot-cycle').url);
+    const jsonLd = JSON.parse(textOf(html.one('script[type="application/ld+json"]'))) as { description?: string };
+    const plain = [attr(html.one('meta[name="description"]'), 'content'), attr(html.one('meta[property="og:description"]'), 'content'), jsonLd.description];
+    for (const text of plain) expect(text).toContain('1 − TL/TH?');
+  });
+});
+
 describe('site sayfaları', () => {
   it('alt bilgi, sitede olmayan bir bildirim yolunu göstermez', () => {
     for (const url of distUrls()) {
@@ -532,7 +560,7 @@ describe('site sayfaları', () => {
     );
     const discipline = squash(textOf(distPage('/makine/').one('main')));
     expect(discipline).toContain('Hareket hâlindeki cisimler');
-    // Alt simge sayfanın geri kalanındaki gibi Unicode ile yazılır (v₁, p₂).
+    // Liste düz metindir, işaretleme taşımaz: alt simge orada Unicode ile yazılır.
     expect(discipline).toContain('Rulman ömrü: L₁₀');
   });
 
