@@ -1,6 +1,9 @@
+import { symbolText } from '@/lib/symbols';
 import { expect, test, YALNIZ_MOBIL, type Page } from './support/test';
 import { CONCEPT, finishQuiz, quizOf } from './support/concept';
 import { BERNOULLI, cardKeysOf } from './support/concepts';
+import { BEARING } from './support/pages/rulman-omru-l10';
+import { written } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -155,9 +158,11 @@ test.describe('tekrar oturumu', () => {
   });
 
   test('karttaki kavram bağlantısı parmakla tutulacak yüksekliktedir', { tag: YALNIZ_MOBIL }, async ({ page }) => {
-    await openWithCards(page, 1, BERNOULLI.id);
+    // Adında alt simge olan kavram: bağlantıda da kartın sorusundaki gibi gerçek alt simgedir.
+    await openWithCards(page, 1, BEARING.id);
     const link = page.locator('.card-face a.eyebrow');
-    await expect(link).toHaveText(BERNOULLI.title);
+    await expect(link).toHaveText(symbolText(BEARING.title));
+    expect(await written(link)).toEqual([BEARING.title]);
     expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
 });

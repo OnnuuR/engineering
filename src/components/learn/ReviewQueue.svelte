@@ -75,6 +75,15 @@
    * hiçbir şey çalışmamış birine yanlış şeyi söylerdi.
    */
   const awaitingFirst = $derived(reviewedThisSession === 0 && events.length === 0);
+  /** Oturum bitince yazılanlar. Tek metindir: `{/if}` ile `{#if}` arasında kalan boşluk ekran okuyucuya ulaşmaz (symbols.svelte.ts). */
+  const closing = $derived(
+    [
+      reviewedThisSession > 0 && `Bu oturumda ${reviewedThisSession} kart çalıştın.`,
+      nextUp && `Sıradaki kart ${formatDueIn(nextUp.dueAt - now)} hazır olacak.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
 
   /** Kuyruğu depodan yeniden kurar. `afterGrade`: az önce not verildi, kart her durumda soru yüzüne döner. */
   async function refresh(afterGrade = false): Promise<void> {
@@ -249,7 +258,7 @@
     </p>
 
     <article class="card-face">
-      <a class="eyebrow" href={currentContent.url}>{currentContent.concept}</a>
+      <a class="eyebrow" href={currentContent.url}>{@render symbols(currentContent.concept)}</a>
       <p class="front" tabindex="-1" bind:this={frontEl}>{@render symbols(currentContent.front)}</p>
 
       {#if revealed}
@@ -288,8 +297,7 @@
         {#if awaitingFirst}
           {#if nextUp}İlk tekrar {formatDueIn(nextUp.dueAt - now)}; o zaman burada sorulacaklar.{/if}
         {:else}
-          {#if reviewedThisSession > 0}Bu oturumda {reviewedThisSession} kart çalıştın.{/if}
-          {#if nextUp}Sıradaki kart {formatDueIn(nextUp.dueAt - now)} hazır olacak.{/if}
+          {closing}
         {/if}
       </p>
       <button type="button" class="button" onclick={recheck}>Yeniden kontrol et</button>

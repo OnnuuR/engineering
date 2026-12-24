@@ -411,14 +411,24 @@ test.describe('tekrar sayfası', { tag: MOBIL }, () => {
     expect(await violations(page)).toEqual([]);
   });
 
-  test('kartın ön ve arka yüzünde ihlalsizdir', async ({ page }) => {
+  test('kartın ön ve arka yüzünde ve oturum bitince ihlalsizdir', async ({ page }) => {
     const { found, scan } = collector(page);
     await openDueCard(page);
     await scan('ön yüz');
     await page.getByRole('button', { name: 'Cevabı göster' }).click();
     await expect(page.locator('.review .back')).toBeVisible();
-    await expect(page.locator('.review .grades .grade')).not.toHaveCount(0);
+    const grades = page.locator('.review .grades .grade');
+    await expect(grades).not.toHaveCount(0);
     await scan('arka yüz');
+
+    // Kalan kartlar da notlanır; bitiş ekranı ne çalışıldığını ve sıradaki kartın zamanını söyler.
+    for (let left = FIXTURES[0].flashcards; left > 0; left--) {
+      if (left < FIXTURES[0].flashcards) await page.getByRole('button', { name: 'Cevabı göster' }).click();
+      await grades.last().click();
+      await expect(page.locator('.review .back')).toHaveCount(0);
+    }
+    await expect(page.locator('.review .empty')).toContainText(`Bu oturumda ${FIXTURES[0].flashcards} kart çalıştın. Sıradaki kart`);
+    await scan('oturum bitince');
     expect(found).toEqual([]);
   });
 });
