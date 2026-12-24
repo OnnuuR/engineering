@@ -1,4 +1,4 @@
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { ARROW, EXAGGERATION, GAUGE_FULL, columnLine, effectiveSpan, gaugeY, onColumn, type Layout, type Point } from './geometry';
 import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -47,20 +47,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawColumn(ctx, l, s, theme);
   drawGauge(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = {
     text: theme.text, muted: theme.muted, load: theme.dynamic, critical: theme.mark, crush: theme.muted, length: theme.elevation, warn: theme.bad,
   };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `400 ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

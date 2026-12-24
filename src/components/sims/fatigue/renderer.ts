@@ -1,7 +1,7 @@
 import { tieUnits } from '@/lib/format';
 import { MATERIALS, cyclesToFailure, type MaterialId } from '@/lib/physics/fatigue';
 import { START } from '@/lib/sim/fatigue.sim';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { ARROW, DECADES, FAINT, LINEAR_AXIS, SPARK, curve, lifeX, linearX, plotFuse, stressY, stripFuse, type Fuse, type Layout, type Pixel } from './geometry';
 import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -62,18 +62,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawPlot(ctx, l, s, theme);
   drawStrip(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, START, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, START, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, first: theme.staticColor, now: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

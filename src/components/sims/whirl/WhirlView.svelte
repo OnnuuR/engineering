@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { simParams } from '@/lib/sim/store';
   import { parseWhirlParams, whirlSim } from '@/lib/sim/whirl.sim';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -134,13 +135,13 @@
 
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.swatch)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
 
     {#if q.near && !locked}
       <div class="alerts" data-sim-key="alerts">
-        <p class="alert alert--warn">{NEAR_TEXT}</p>
+        <p class="alert alert--warn">{@render symbols(NEAR_TEXT)}</p>
       </div>
     {/if}
   </div>
@@ -152,7 +153,7 @@
       <caption class="sr-only">Milin rijitliği, kritik hızı ve kavisi</caption>
       <tbody>
         {#each rows as row (row.id)}
-          <tr><th scope="row">{row.label} <span class="symbol">{row.symbol}</span></th><td>{row.value}</td></tr>
+          <tr><th scope="row">{@render symbols(`${row.label} `)}<span class="symbol">{@render symbols(row.symbol)}</span></th><td>{row.value}</td></tr>
         {/each}
       </tbody>
     </table>

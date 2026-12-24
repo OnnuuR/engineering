@@ -1,5 +1,5 @@
 import type { Shaft } from '@/lib/physics/torsion';
-import { BACKDROP, FONT, haloText, mix, parseHex, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, mix, parseHex, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { barsOf, endMark, paintLine, RINGS, RING_SHARES, shearArrows, shearProfile, torqueArc, type Layout, type Point } from './geometry';
 import type { Label } from './labels';
 
@@ -199,13 +199,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
     drawShear(ctx, l, frame.shaft, t);
     drawBars(ctx, l, frame.shaft, t);
   }
-  ctx.textBaseline = 'middle';
   const tones = { text: t.text, muted: t.muted, torque: t.staticColor, stress: t.dynamic, twist: t.mark, mass: t.loss };
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, tones[label.tone]);
   ctx.restore();
 }

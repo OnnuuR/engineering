@@ -3,9 +3,10 @@
   import { cubicOut } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { parseTorsionParams, shaftOf, torsionSim } from '@/lib/sim/torsion.sim';
   import { simParams } from '@/lib/sim/store';
-  import { FONT, readTheme, type Theme } from '../shared/canvas';
+  import { measureIn, readTheme, type Theme } from '../shared/canvas';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
@@ -58,10 +59,7 @@
     if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     const shaft = shaftOf(drawn.current);
-    const labels = placeLabels(layout, texts, (shaft.k * shaft.d * layout.metre) / 2, (text, px, weight) => {
-      ctx.font = `${weight} ${px}px ${FONT}`;
-      return ctx.measureText(text).width;
-    });
+    const labels = placeLabels(layout, texts, (shaft.k * shaft.d * layout.metre) / 2, measureIn(ctx));
     drawScene(ctx, layout, { shaft, labels, locked }, theme);
   });
 
@@ -106,7 +104,7 @@
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
         <li>
-          <i class="swatch swatch--{item.swatch}" style:background={item.swatch === 'rings' && theme ? ringSwatch(theme) : undefined}></i>{item.text}
+          <i class="swatch swatch--{item.swatch}" style:background={item.swatch === 'rings' && theme ? ringSwatch(theme) : undefined}></i>{@render symbols(item.text)}
         </li>
       {/each}
     </ul>
@@ -127,7 +125,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label}{#if row.symbol}{' '}<span class="symbol">{row.symbol}</span>{/if}</th>
+            <th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th>
             <td>{row.value}</td>
             <td>{row.solid}</td>
           </tr>

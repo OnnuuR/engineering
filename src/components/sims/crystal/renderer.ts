@@ -1,5 +1,5 @@
 import { ballsIn, isClosePacked, letterAt, openingsIn, type Letter } from '@/lib/physics/crystal';
-import { BACKDROP, FONT, haloText, mix, parseHex, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, mix, parseHex, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { CELL_BALL, cellDrawing, sideColumns, sidePlace, topFrame, topPlace, type Layout, type Pixel } from './geometry';
 import { ROW, placeLabels, rowVerdict, type Placed, type Scene, type Tone } from './labels';
 
@@ -52,19 +52,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: Scene, th
   drawSide(ctx, l, s, theme);
   if (l.cell) drawCell(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, ink: BACKDROP, ...letterColors(theme) };
-  ctx.textBaseline = 'middle';
   for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
     // Bilyenin üstündeki koyu harfin arkasına koyu hale konmaz.
-    if (label.tone === 'ink') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, tones[label.tone], label.tone !== 'ink');
   }
   return labels;
 }

@@ -184,7 +184,8 @@ describe('zaman cetveli', () => {
     // Açılışta bayrak ile imleç aynı yerdedir: iki yazı yer değiştirse bunu ancak gösteri sonu ve öbür durumlar gösterir.
     const states = [END, ...TIMES.map((elapsed) => ({ ...END, elapsed })), ...LOADS.flatMap((load) => SPEEDS.map((speed) => ({ load, speed, elapsed: 20_000 })))];
     for (const width of WIDTHS) for (const params of states) {
-      const drawing = draw(layoutFor(width), params);
+      const l = layoutFor(width);
+      const drawing = draw(l, params);
       const { track, cursor, pennant, pole } = rulerOf(drawing);
       const where = `${width} ${JSON.stringify(params)}`;
       const written = (start: string) => drawing.texts.find(({ text }) => squash(text).startsWith(start))!;
@@ -193,7 +194,7 @@ describe('zaman cetveli', () => {
       const [flag, now] = [written('L₁₀: '), written('şimdi: ')];
       for (const [name, text, mark] of [['L₁₀', flag, pole![1]![0]], ['şimdi', now, cursor![0]![0]]] as const) {
         // Ortası işarette dursa cetvelden taşacak pay: yazı içeri yalnızca o kadar kayar.
-        const half = dejavuMeasure(text.text, text.bottom - text.top, 700) / 2;
+        const half = dejavuMeasure(text.text, l.font, 700) / 2;
         off(name, centre(text) - mark - Math.max(track.left + half - mark, 0) + Math.max(mark + half - track.right, 0));
       }
       if (flag.bottom > pennant![0]![1] || now.top < cursor![1]![1]) failures.push(`${where}: yazı işaretinin yanlış yanında`);

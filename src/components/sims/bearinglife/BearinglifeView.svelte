@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { bearinglifeSim, parseBearinglifeParams } from '@/lib/sim/bearinglife.sim';
   import { simParams } from '@/lib/sim/store';
-  import { FONT, readTheme, type Theme } from '../shared/canvas';
+  import { symbolText } from '@/lib/symbols';
+  import { measureIn, readTheme, type Theme } from '../shared/canvas';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
@@ -56,10 +58,7 @@
     const ctx = surface?.getContext('2d');
     if (!root || !surface || !ctx) return;
     theme = readTheme(document.documentElement);
-    const measure = (text: string, px: number, weight: number) => {
-      ctx.font = `${weight} ${px}px ${FONT}`;
-      return ctx.measureText(text).width;
-    };
+    const measure = measureIn(ctx);
 
     let frame = 0;
     let last = 0;
@@ -129,7 +128,7 @@
       <canvas
         bind:this={canvas}
         role="img"
-        aria-label={label}
+        aria-label={symbolText(label)}
         style:width={size.width > 0 ? `${size.width}px` : undefined}
         style:height={size.height > 0 ? `${size.height}px` : undefined}
       ></canvas>
@@ -143,7 +142,7 @@
 
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
   </div>
@@ -156,7 +155,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label} {#if row.symbol}<span class="symbol">{row.symbol}</span>{/if}</th><td>{row.value}</td>
+            <th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td>
           </tr>
         {/each}
       </tbody>

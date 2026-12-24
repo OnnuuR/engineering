@@ -1,6 +1,6 @@
 import { STEEL } from '@/lib/physics/goodman';
 import { PARTS } from '@/lib/sim/goodman.sim';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   HEIGHT, STRESS, barX, ceilingLine, crestY, figureAt, halfWidth, heightY, overhead, place, stressX, wallLine, wave,
   type Figure, type Layout, type Pixel,
@@ -50,19 +50,12 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawStrip(ctx, l, s, theme);
   drawAttic(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = {
     text: theme.text, muted: theme.muted, mean: theme.staticColor, amplitude: theme.dynamic, ceiling: theme.elevation, wall: theme.mark,
   };
-  ctx.textBaseline = 'middle';
   for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, tones[label.tone]);
     // Emniyet satırının işareti, ışının o engele vardığı noktadakiyle aynıdır.
     if (label.id === 'fatigue') dot(ctx, theme.elevation, [label.x - MARK + 5, label.y], 4);
     if (label.id === 'yield') square(ctx, theme.mark, [label.x - MARK + 5, label.y]);

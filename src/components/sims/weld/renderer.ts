@@ -1,6 +1,6 @@
 import { COOLING, MELTING_T } from '@/lib/physics/weld';
 import { tieUnits } from '@/lib/format';
-import { FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
+import { measureIn, mix, parseHex, withAlpha, writeLabel, type Box, type Theme } from '../shared/canvas';
 import { ARROW, PAD, cometOf, quickness, sectionOf, stripX, topX, trailOf, type Layout, type Point } from './geometry';
 import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -95,23 +95,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   measure(ctx, theme.text, axis + s.bead * scale, axis + s.outer * scale, surface - 4);
 
   drawStrip(ctx, l, theme, quick);
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   // Kaynak yönü: ark sağa ilerler, kuyruk solda kalır.
   const [tip, y] = [l.width - PAD, l.top.title];
   line(ctx, theme.muted, 1.75, [[tip - ARROW, y], [tip, y]]);
   line(ctx, theme.muted, 1.75, [[tip - 5, y - 4], [tip, y], [tip - 5, y + 4]]);
 
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, band: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

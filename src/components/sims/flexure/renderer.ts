@@ -1,5 +1,5 @@
 import { PLATE_DEPTH, PLATE_WIDTH } from '@/lib/physics/flexure';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   BEAM_LENGTH, COMPRESSION_FULL, CURVATURE_SCALE, DEPTH_FULL, LINE_PITCH, TENSION_FULL, beamPoint, depthY, fibre, momentArc, stressX,
   type Layout, type Point,
@@ -60,20 +60,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   if (!s.locked) drawWings(ctx, l, s, theme);
   drawAxes(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = {
     text: theme.text, muted: theme.muted, tension: theme.dynamic, compression: theme.staticColor, moment: theme.mark, distance: theme.elevation,
   };
-  ctx.font = `400 ${l.font}px ${FONT}`;
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, { ...label, size: l.font }, tones[label.tone]);
   return labels;
 }
 

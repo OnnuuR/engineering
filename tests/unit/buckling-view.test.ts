@@ -7,6 +7,7 @@ import type { Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { bucklingSim, parseBucklingParams, type BucklingParams } from '@/lib/sim/buckling.sim';
+import { recordingCanvas } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 const layoutAt = (width: number) => computeLayout(width, stageBoxHeight(STAGES.buckling!, width));
@@ -66,33 +67,24 @@ describe('Burkulma görünümü: yerleşim', () => {
   });
 });
 
-/** Çağrıları sayan tuval: yazılar, çizgi renkleri, `rect` ile çizilen kesit ve kesikli çizgiler. */
+/** Yazılar, çizgi renkleri ve kesikli çizgiler; `rect` ile çizilen kesit de ayrıca. */
 function record(p: BucklingParams, locked = false) {
-  const texts: string[] = [];
-  const colors: string[] = [];
+  const { ctx, recording } = recordingCanvas();
   const rects: number[][] = [];
-  const dashed: number[][][] = [];
-  let dash: number[] = [];
-  let points: number[][] = [];
-  const ctx = {
-    font: '', fillStyle: '', strokeStyle: '',
-    measureText: (text: string) => ({ width: text.length * 7 }),
-    fillText: (text: string) => texts.push(text.replace(/\s/g, ' ')),
-    stroke() {
-      colors.push(String(this.strokeStyle));
-      if (dash.length > 0) dashed.push(points);
-    },
-    beginPath: () => { points = []; },
-    moveTo: (x: number, y: number) => points.push([x, y]),
-    lineTo: (x: number, y: number) => points.push([x, y]),
-    setLineDash: (next: number[]) => { dash = next; },
-    rect: (...box: number[]) => rects.push(box),
+  const rect = ctx.rect.bind(ctx);
+  ctx.rect = (...box) => {
+    rects.push(box);
+    rect(...box);
   };
-  const noop = () => undefined;
-  const proxy = new Proxy(ctx, { get: (target, key) => (key in target ? (target as never)[key] : noop) });
   const theme = { text: '#ffffff', muted: '#aaaaaa', border: '#333333', staticColor: '#0000ff', staticPale: '#ddddff', dynamic: '#ff8800', mark: '#ff00aa', elevation: '#00ff00', bad: '#ff0000' } as Theme;
-  drawScene(proxy as unknown as CanvasRenderingContext2D, layoutAt(330), stateOf(p, locked), theme);
-  return { texts, colors, rects, dashed };
+  drawScene(ctx, layoutAt(330), stateOf(p, locked), theme);
+  const strokes = recording.shapes.filter(({ kind }) => kind === 'stroke');
+  return {
+    texts: recording.texts.map(({ text }) => text.replace(/\s/g, ' ')),
+    colors: strokes.map(({ color }) => color),
+    rects,
+    dashed: strokes.filter(({ dash }) => dash.length > 0).map(({ points }) => points),
+  };
 }
 
 describe('Burkulma görünümü: çizim ve metin', () => {

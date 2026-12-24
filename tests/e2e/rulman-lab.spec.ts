@@ -187,14 +187,14 @@ test('kilitli kapıda çarpı, bayrak, imleç ve okuma yok; gösteri sonu durağ
   expect(await crossed()).toEqual([]);
   for (const hours of [2500, 20_000]) expect(await ruler(hours), String(hours)).toEqual([false, false, false]);
   expect(await tableOf(page)).toEqual(['—', '—', '—', '—', '—']);
-  await expect(canvas(page)).toHaveAttribute('aria-label', stageLabel(solve({ ...END, load: 2.5 }), true));
+  await expect(canvas(page)).toHaveAttribute('aria-label', symbolText(stageLabel(solve({ ...END, load: 2.5 }), true)));
 
   await predictOn(page, BEARING);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(slider(page, BEARING)).toHaveValue('5');
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['yorulmuş 91', 'çalışan 9', 'L₁₀: 2500 saat', 'şimdi: 20.000 saat']));
   expect(await tableOf(page)).toEqual(rowsOf(END));
-  await expect(canvas(page)).toHaveAttribute('aria-label', stageLabel(solve(END), false));
+  await expect(canvas(page)).toHaveAttribute('aria-label', symbolText(stageLabel(solve(END), false)));
   expect(await crossed()).toEqual(FAILURE_ORDER.slice(0, 91).sort((a, b) => a - b));
   expect(await ruler(2500)).toEqual([true, false, true]);
   expect(await ruler(20_000)).toEqual([false, true, true]);
@@ -203,7 +203,7 @@ test('kilitli kapıda çarpı, bayrak, imleç ve okuma yok; gösteri sonu durağ
   // Lejantın renkleri çizimdekilerdir.
   const { texts } = await recordedFrame(page);
   const inkOf = (text: string) => texts.find((item) => squash(item.text) === text)!.color.replace('#', '').match(/../g)!.map((part) => Number.parseInt(part, 16));
-  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
+  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => symbolText(squash(text))));
   const inks = { running: 'çalışan 9', failed: 'yorulmuş 91', flag: 'L₁₀: 2500 saat', now: 'şimdi: 20.000 saat' } as const;
   for (const { swatch } of LEGEND) expect(inkOf(inks[swatch]), swatch).toEqual(await keyColor(swatch));
 

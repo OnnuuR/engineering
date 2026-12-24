@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { simParams } from '@/lib/sim/store';
   import { parseTttParams, tttSim } from '@/lib/sim/ttt.sim';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -84,7 +85,7 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
   </div>
@@ -96,7 +97,7 @@
       <caption class="sr-only">Dönüşümün başlama süresi, yapıdaki paylar ve son sıcaklık</caption>
       <tbody>
         {#each rows as row (row.id)}
-          <tr><th scope="row">{row.label}{#if row.symbol}{' '}<span class="symbol">{row.symbol}</span>{/if}</th><td>{row.value}</td></tr>
+          <tr><th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td></tr>
         {/each}
       </tbody>
     </table>

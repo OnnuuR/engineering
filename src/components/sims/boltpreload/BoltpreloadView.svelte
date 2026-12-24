@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { boltpreloadSim, parseBoltParams } from '@/lib/sim/boltpreload.sim';
   import { simParams } from '@/lib/sim/store';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -85,14 +86,14 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
-      <li>{EXAGGERATED}</li>
+      <li>{@render symbols(EXAGGERATED)}</li>
     </ul>
 
     {#if alert}
       <div class="alerts" data-sim-key="alerts">
-        <p class="alert alert--{alert.tone}">{alert.text}</p>
+        <p class="alert alert--{alert.tone}">{@render symbols(alert.text)}</p>
       </div>
     {/if}
   </div>
@@ -104,7 +105,7 @@
       <caption class="sr-only">Bağlantının durumu, kuvvetler ve cıvatanın yük payı</caption>
       <tbody>
         {#each rows as row (row.id)}
-          <tr><th scope="row">{row.label}{#if row.symbol}{' '}<span class="symbol">{row.symbol}</span>{/if}</th><td>{row.value}</td></tr>
+          <tr><th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td></tr>
         {/each}
       </tbody>
     </table>

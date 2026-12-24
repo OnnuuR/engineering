@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { parseTensileParams, tensileSim } from '@/lib/sim/tensile.sim';
   import { simParams } from '@/lib/sim/store';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -85,13 +86,13 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND[params.view] as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
 
     {#if alert}
       <div class="alerts" data-sim-key="alerts">
-        <p class="alert alert--bad">{alert}</p>
+        <p class="alert alert--bad">{@render symbols(alert)}</p>
       </div>
     {/if}
   </div>
@@ -103,7 +104,7 @@
       <caption class="sr-only">Çubuğun durumu, gerilme ve uzama değerleri</caption>
       <tbody>
         {#each rows as row (row.id)}
-          <tr><th scope="row">{row.label}{#if row.symbol}{' '}<span class="symbol">{row.symbol}</span>{/if}</th><td>{row.value}</td></tr>
+          <tr><th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td></tr>
         {/each}
       </tbody>
     </table>

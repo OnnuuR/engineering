@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { parseSpringbackParams, springbackSim } from '@/lib/sim/springback.sim';
   import { simParams } from '@/lib/sim/store';
   import { SHEETS } from '@/lib/physics/springback';
@@ -85,7 +86,7 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
   </div>
@@ -104,7 +105,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label} <span class="symbol">{row.symbol}</span></th>
+            <th scope="row">{@render symbols(`${row.label} `)}<span class="symbol">{@render symbols(row.symbol)}</span></th>
             {#each row.cells as cell, i (i)}<td>{cell}</td>{/each}
           </tr>
         {/each}

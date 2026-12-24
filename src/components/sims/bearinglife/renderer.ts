@@ -1,5 +1,5 @@
 import { BEARINGS } from '@/lib/sim/bearinglife.sim';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { CURSOR, FAILURE_ORDER, POLE, centerOf, onRuler, rulerX, type Layout } from './geometry';
 import { TICKS, type Label } from './labels';
 import { CAGE_RATIO } from './loop';
@@ -140,12 +140,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   drawPanel(ctx, l, frame.locked ? 0 : frame.failed, frame.turns, t);
   ctx.lineCap = 'butt';
   drawRuler(ctx, l, frame, t);
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colorOf(label.tone, t);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, colorOf(label.tone, t));
   ctx.restore();
 }

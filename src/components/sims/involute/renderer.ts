@@ -1,5 +1,5 @@
 import { lineOfAction, pointOnLine, type GearPair, type Point } from '@/lib/physics/involute';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { closeProject, pitchPoint, wholeProject, type Layout, type Moment, type Project, type Rect } from './geometry';
 import type { Label } from './labels';
 
@@ -201,12 +201,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   const [cx, cy] = whole([frame.pair.gears[0].pitch, 0]);
   const k = l.wholeScale / l.closeScale;
   ctx.strokeRect(cx - (l.close.w * k) / 2, cy - (l.close.h * k) / 2, l.close.w * k, l.close.h * k);
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colorOf(label.tone, t);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, colorOf(label.tone, t));
   ctx.restore();
 }

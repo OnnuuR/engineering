@@ -41,25 +41,23 @@ export interface PairRow {
   id: string;
   label: string;
   symbol: string;
-  sub: string;
   plate: string;
   riser: string;
 }
 
 export function pairRows(q: SimQuantities, locked: boolean): PairRow[] {
-  const row = (id: 'Volume' | 'Surface' | 'Modulus' | 'Time', label: string, symbol: string, sub = ''): PairRow => {
+  const row = (id: 'Volume' | 'Surface' | 'Modulus' | 'Time', label: string, symbol: string): PairRow => {
     // Kapı hacimleri söyler; yüzey, modül ve süre cevabı verir.
     const secret = locked && id !== 'Volume';
     return {
       id,
       label,
       symbol,
-      sub,
       plate: secret ? HIDDEN : say(q, `plate${id}`),
       riser: secret || q.d === 0 ? HIDDEN : say(q, `riser${id}`),
     };
   };
-  return [row('Volume', 'Hacim', 'V'), row('Surface', 'Soğuyan yüzey', 'A'), row('Modulus', 'Katılaşma modülü', 'M'), row('Time', 'Katılaşma süresi', 't', 's')];
+  return [row('Volume', 'Hacim', 'V'), row('Surface', 'Soğuyan yüzey', 'A'), row('Modulus', 'Katılaşma modülü', 'M'), row('Time', 'Katılaşma süresi', 't_s')];
 }
 
 export interface SingleRow {

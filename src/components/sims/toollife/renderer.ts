@@ -1,5 +1,5 @@
 import { sampleHour } from '@/lib/physics/toollife';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { MINUTE_TICKS, PARTS_AXIS, minuteX, partsCurve, partsY, speedX, stackSquares, wearFreeLine, type Layout, type Pixel } from './geometry';
 import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -55,19 +55,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawHour(ctx, l, s, theme);
   if (!s.locked) drawParts(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { cut: theme.elevation, change: theme.bad, now: theme.dynamic, best: theme.mark, muted: theme.muted, ink: BACKDROP };
-  ctx.textBaseline = 'middle';
   for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
     // Renkli çubuğun içindeki koyu yazının halesi olmaz: hale de koyudur.
-    if (label.tone === 'ink') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, tones[label.tone], label.tone !== 'ink');
     if (label.id === 'best') flag(ctx, theme.mark, [label.box.left - ICON, label.y + ICON / 2], ICON);
   }
   return labels;

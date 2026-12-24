@@ -1,7 +1,7 @@
 import { PROOF_LOAD } from '@/lib/physics/boltpreload';
 import type { BoltParams } from '@/lib/sim/boltpreload.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { BACKDROP, FONT, haloText, mix, parseHex, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, mix, parseHex, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { FORCE_MAX, TICK, forceX, sectionOf, type Layout, type Section } from './geometry';
 import { placeLabels, type Placed } from './labels';
 import type { Texts } from './text';
@@ -148,18 +148,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, { params, q,
   drawArrows(ctx, l, section, theme);
   drawBolt(ctx, l, section, boltColor(q.bolt as number, theme));
   drawBars(ctx, l, params, q, locked, theme);
-  const labels = placeLabels(l, params, q, texts, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, params, q, texts, measureIn(ctx));
   const tones: Record<Placed['tone'], string> = { bolt: theme.dynamic, clamp: theme.staticColor, load: theme.mark, text: theme.text, muted: theme.muted };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   ctx.restore();
   return labels;
 }

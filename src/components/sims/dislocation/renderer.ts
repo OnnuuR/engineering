@@ -1,5 +1,5 @@
 import { forest, type Point } from '@/lib/physics/dislocation';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { STRESS_AXIS, movingRope, place, restingRope, scaleBar, slipped, stressX, treeSize, type Layout, type Pixel } from './geometry';
 import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -36,19 +36,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawPlane(ctx, l, s, theme);
   if (!s.locked) drawBars(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, ink: BACKDROP, rope: theme.mark, stress: theme.dynamic, strength: theme.elevation };
-  ctx.textBaseline = 'middle';
   for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
     // Renkli çubuğun içindeki koyu yazının halesi olmaz: hale de koyudur.
-    if (label.tone === 'ink') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, tones[label.tone], label.tone !== 'ink');
   }
   return labels;
 }

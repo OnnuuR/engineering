@@ -3,6 +3,7 @@ import { computeLayout } from '@/components/sims/fatigue/geometry';
 import { LEGEND } from '@/components/sims/fatigue/renderer';
 import { readoutRows, summaryText } from '@/components/sims/fatigue/text';
 import { fatigueSim, type FatigueParams } from '@/lib/sim/fatigue.sim';
+import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { YORULMA } from './support/pages/yorulma-ve-s-n-egrisi';
@@ -156,7 +157,7 @@ test('kilitli kapıda yalnızca ilk fitil var; kapıdan sonra gösteri sonu dura
     .locator('.legend[data-sim-key] li')
     .evaluateAll((items) => items.map((item) => ({ text: item.textContent ?? '', color: getComputedStyle(item.querySelector('.swatch')!).backgroundColor })));
   const colors = [orange, blue, white, grey, red, orange];
-  expect(key.map(({ text, color }) => [squash(text), color])).toEqual(LEGEND.map(({ text }, i) => [squash(text), `rgb(${colors[i]!.join(', ')})`]));
+  expect(key.map(({ text, color }) => [squash(text), color])).toEqual(LEGEND.map(({ text }, i) => [symbolText(squash(text)), `rgb(${colors[i]!.join(', ')})`]));
   const digest = () => digestPixels(page, 0, 0, width, height);
   const still = await digest();
   await page.waitForTimeout(400);

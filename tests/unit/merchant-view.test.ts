@@ -10,6 +10,7 @@ import { overlaps, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
+import { recordingCanvas, type DrawnShape } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 const RAD = Math.PI / 180;
@@ -163,43 +164,24 @@ describe('Merchant görünümü: yerleşim', () => {
   });
 });
 
-interface Shape { kind: 'fill' | 'stroke'; color: string; width: number; dash: number[]; points: Point[] }
 interface Arc { x: number; y: number; r: number; from: number; to: number; ccw: boolean; color: string }
 
-/** Çağrıları kaydeden tuval: hangi renkte hangi çizgi, hangi yay, hangi yazı */
+/** Hangi renkte hangi çizgi, hangi yazı; ortak kaydedicinin tutmadığı yay açıları da ayrıca */
 function record(state: SceneState, width = 330) {
-  const texts: string[] = [];
-  const shapes: Shape[] = [];
+  const { ctx, recording } = recordingCanvas();
   const arcs: Arc[] = [];
-  let path: Point[] = [];
-  let dash: number[] = [];
-  const ctx = {
-    font: '', fillStyle: '', strokeStyle: '', lineWidth: 1,
-    measureText: (text: string) => ({ width: text.length * 7 }),
-    fillText: (text: string) => texts.push(text.replace(/\s/g, ' ')),
-    beginPath: () => (path = []),
-    moveTo: (x: number, y: number) => path.push([x, y]),
-    lineTo: (x: number, y: number) => path.push([x, y]),
-    setLineDash: (next: number[]) => (dash = next),
-    arc(x: number, y: number, r: number, from: number, to: number, ccw = false) {
-      arcs.push({ x, y, r, from, to, ccw, color: String(this.strokeStyle) });
-    },
-    stroke() {
-      if (path.length > 0) shapes.push({ kind: 'stroke', color: String(this.strokeStyle), width: this.lineWidth, dash, points: path });
-    },
-    fill() {
-      if (path.length > 0) shapes.push({ kind: 'fill', color: String(this.fillStyle), width: 0, dash, points: path });
-    },
+  const arc = ctx.arc.bind(ctx);
+  ctx.arc = (x, y, r, from, to, ccw = false) => {
+    arcs.push({ x, y, r, from, to, ccw, color: String(ctx.strokeStyle) });
+    arc(x, y, r, from, to, ccw);
   };
-  const noop = () => undefined;
-  const proxy = new Proxy(ctx, { get: (target, key) => (key in target ? (target as never)[key] : noop) });
   const theme = { text: '#ffffff', muted: '#aaaaaa', border: '#333333', surface: '#111111', staticColor: '#0000ff', dynamic: '#ff8800', elevation: '#00ff00', mark: '#ff00aa' } as Theme;
   const layout = layoutAt(width);
-  drawScene(proxy as unknown as CanvasRenderingContext2D, layout, state, theme);
-  return { texts, shapes, arcs, layout };
+  drawScene(ctx, layout, state, theme);
+  return { texts: recording.texts.map(({ text }) => text.replace(/\s/g, ' ')), shapes: recording.shapes, arcs, layout };
 }
 /** Çizilen okların uçları: dolu üçgenin ilk köşesi */
-const heads = (shapes: readonly Shape[], color: string) => shapes.filter((s) => s.kind === 'fill' && s.color === color && s.points.length === 3).map((s) => s.points[0]!);
+const heads = (shapes: readonly DrawnShape[], color: string) => shapes.filter((s) => s.kind === 'fill' && s.color === color && s.points.length === 3).map((s) => s.points[0]!);
 const near = (a: Point, b: Point, tolerance = 1e-6) => Math.hypot(a[0] - b[0], a[1] - b[1]) < tolerance;
 const COLORS: Readonly<Record<ForceId, string>> = {
   resultant: '#ffffff', cutting: '#0000ff', thrust: '#0000ff', shear: '#ff8800', planeNormal: '#ff8800', friction: '#00ff00', normal: '#00ff00',
@@ -213,7 +195,7 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
       const { shapes, arcs, layout: l } = record(stateOf(p));
       const phi = (merchantSim.solve({ ...p }).phi as number) * RAD;
       const plane = shapes.find((s) => s.kind === 'stroke' && s.color === '#ff8800' && s.points.length === 2 && near(s.points[0]!, l.tip))!;
-      const [from, to] = plane.points as [Point, Point];
+      const [from, to] = plane.points as [[number, number], [number, number]];
       // Sola ve yukarı: takım sola keser.
       expect(Math.atan2(from[1] - to[1], from[0] - to[0])).toBeCloseTo(phi, 9);
       expect(from[1] - to[1]).toBeCloseTo(p.depth * l.mm, 9);
@@ -257,7 +239,7 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
   it('takım yüzü seçilen talaş açısı kadar yatık çizilir: artı açıda geriye, eksi açıda öne', () => {
     for (const rake of [-5, 0, 8, 15, 20]) {
       const { shapes, layout: l } = record(stateOf({ ...OPEN, rake }));
-      const [tip, top] = shapes.find((s) => s.kind === 'fill' && s.color === '#111111')!.points as [Point, Point];
+      const [tip, top] = shapes.find((s) => s.kind === 'fill' && s.color === '#111111')!.points as [[number, number], [number, number]];
       expect(near(tip, l.tip)).toBe(true);
       // Ekranda sağa kayma: geriye yatık yüz.
       expect(Math.atan2(top[0] - tip[0], tip[1] - top[1]) / RAD).toBeCloseTo(rake, 9);

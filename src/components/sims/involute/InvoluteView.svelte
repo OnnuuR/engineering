@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { involuteSim, pairOf, parseInvoluteParams } from '@/lib/sim/involute.sim';
   import { formatById } from '@/lib/sim/display';
   import { simParams } from '@/lib/sim/store';
@@ -136,13 +137,13 @@
 
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND[params.view] as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
 
     {#if q.gapped && !locked}
       <div class="alerts" data-sim-key="alerts">
-        <p class="alert alert--bad">{GAPPED_TEXT}</p>
+        <p class="alert alert--bad">{@render symbols(GAPPED_TEXT)}</p>
       </div>
     {/if}
   </div>
@@ -155,7 +156,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label} {#if row.symbol}<span class="symbol">{row.symbol}</span>{/if}</th><td>{row.value}</td>
+            <th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td>
           </tr>
         {/each}
       </tbody>

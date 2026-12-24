@@ -1,5 +1,5 @@
 import { SHEETS, type SheetId } from '@/lib/physics/springback';
-import { BACKDROP, FONT, haloText, mix, parseHex, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, mix, parseHex, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { RING_END, TICK, arc, backArrow, dieBlock, holderBox, loadArrow, polar, sheetLine, thicknessOf, type Arrow, type Layout, type Point } from './geometry';
 import { SAMPLE, placeLabels, rowY, type Placed, type RowId, type SceneState, type Tone } from './labels';
 
@@ -64,19 +64,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
     const y = rowY(l, i);
     line(ctx, colors[row.id], row.id === 'die' ? 1.5 : 4, [[l.rows.left, y], [l.rows.left + SAMPLE, y]], row.id === 'die' ? [5, 4] : []);
   });
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { ...colors, text: theme.text, muted: theme.muted };
-  ctx.textBaseline = 'middle';
   for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
     // Kalıbın adı gövdesinin üstündedir: orada zemin rengi hale leke gibi durur.
-    if (label.id === 'block') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, tones[label.tone], label.id !== 'block');
   }
   return labels;
 }

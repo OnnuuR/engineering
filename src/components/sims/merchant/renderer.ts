@@ -1,5 +1,5 @@
 import type { PairKind, Vec } from '@/lib/physics/merchant';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { arrowHead, chipShape, circleGeometry, onScene, planeEnd, sceneArrows, toolShape, type Arrow, type ForceId, type Layout, type Point } from './geometry';
 import { DEPTH_MARK, NAMES, phiArc, placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -73,17 +73,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   else line(ctx, [l.pane.left, 0], [l.pane.left, l.height]);
   if (!s.locked) drawCircle(ctx, l, s, theme, forceColor);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `400 ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colors[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  const labels = placeLabels(l, s, measureIn(ctx));
+  for (const label of labels) writeLabel(ctx, label, colors[label.tone]);
   return labels;
 }
 

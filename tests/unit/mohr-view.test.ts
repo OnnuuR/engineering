@@ -7,6 +7,7 @@ import type { Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { mohrSim, type MohrParams } from '@/lib/sim/mohr.sim';
+import { recordingCanvas } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
 const layoutAt = (width: number): Layout => computeLayout(width, stageBoxHeight(STAGES.mohr!, width));
@@ -95,23 +96,19 @@ describe('Mohr görünümü: yerleşim', () => {
 
 interface Arc { x: number; y: number; r: number; from: number; to: number; ccw: boolean }
 
-/** Çağrıları sayan tuval: hangi renkte ne yazıldı, hangi yaylar çizildi. */
+/** Yazılar ve çizgilerin renkleri; ortak kaydedicinin tutmadığı yay açıları da ayrıca */
 function record(s: LabelState) {
-  const texts: string[] = [];
+  const { ctx, recording } = recordingCanvas();
   const arcs: Arc[] = [];
-  const colors: string[] = [];
-  const ctx = {
-    font: '', fillStyle: '', strokeStyle: '',
-    measureText: (text: string) => ({ width: text.length * 7 }),
-    fillText: (text: string) => texts.push(text),
-    arc: (x: number, y: number, r: number, from: number, to: number, ccw = false) => arcs.push({ x, y, r, from, to, ccw }),
-    stroke() { colors.push(String(this.strokeStyle)); },
+  const arc = ctx.arc.bind(ctx);
+  ctx.arc = (x, y, r, from, to, ccw = false) => {
+    arcs.push({ x, y, r, from, to, ccw });
+    arc(x, y, r, from, to, ccw);
   };
-  const noop = () => undefined;
-  const proxy = new Proxy(ctx, { get: (target, key) => (key in target ? (target as never)[key] : noop) });
   const theme = { text: '#ffffff', muted: '#aaaaaa', border: '#333333', staticColor: '#0000ff', staticPale: '#ddddff', dynamic: '#ff8800', mark: '#ff00aa' } as Theme;
-  drawScene(proxy as unknown as CanvasRenderingContext2D, layoutAt(330), s, theme);
-  return { texts, arcs, radii: arcs.map(({ r }) => r), colors };
+  drawScene(ctx, layoutAt(330), s, theme);
+  const colors = recording.shapes.filter(({ kind }) => kind === 'stroke').map(({ color }) => color);
+  return { texts: recording.texts.map(({ text }) => text), arcs, radii: arcs.map(({ r }) => r), colors };
 }
 
 describe('Mohr görünümü: çizim ve metin', () => {

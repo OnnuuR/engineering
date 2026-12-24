@@ -1,7 +1,7 @@
 import { CEMENTITE_IN_PEARLITE, EUTECTOID_T } from '@/lib/physics/ironcarbon';
 import { FINISH_RATIO, MARTENSITE_START } from '@/lib/physics/ttt';
 import { coreRadius, hatch, hexagon, type Pixel } from '../ironcarbon/geometry';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { curveOf, grainCentres, laneOf, needlesIn, pathOf, rightOf, tempY, type Layout } from './geometry';
 import { EYE, POINT_R, eyeAt, placeLabels, type Placed, type Scene, type SceneState, type Tone } from './labels';
 
@@ -64,17 +64,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   if (s) drawPath(ctx, l, s, theme, colors);
   drawMicrostructure(ctx, l, s, theme, colors);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colors[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  const labels = placeLabels(l, s, measureIn(ctx));
+  for (const label of labels) writeLabel(ctx, label, colors[label.tone]);
   return labels;
 }
 

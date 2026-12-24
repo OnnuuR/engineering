@@ -1,4 +1,4 @@
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, FONT, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { ARC_GAP, DISC, bearingsOf, markOnFace, markOnRim, nearBand, onEnd, poseOf, shaftLine, speedX, type Layout, type Point, type Pose } from './geometry';
 import { ICON, sceneLabels, type Label, type SceneState, type Tone } from './labels';
 
@@ -143,6 +143,7 @@ function drawEnd(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, pose: 
   dot(ctx, centroid, r, t.dynamic);
   ctx.font = `700 ${1.5 * r}px ${FONT}`;
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillStyle = BACKDROP;
   ctx.fillText('G', centroid[0], centroid[1] + 0.5);
 }
@@ -160,21 +161,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.save();
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
-  ctx.textBaseline = 'middle';
   const pose = poseOf(s.bend, s.lead, angle);
   drawSide(ctx, l, s, pose, t);
   drawStrip(ctx, l, s, t);
   drawEnd(ctx, l, s, pose, t);
-  const labels = sceneLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
-  for (const label of labels) {
+  for (const label of sceneLabels(l, s, measureIn(ctx))) {
     drawIcon(ctx, label, t);
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colorOf(label.tone, t);
-    haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, colorOf(label.tone, t));
   }
   ctx.restore();
 }

@@ -1,4 +1,4 @@
-import { FONT, haloText, withAlpha, type Box, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Box, type Theme } from '../shared/canvas';
 import { castingOf, cutOf, hollowsOf, liquidOf, minuteX, outlines, ragged, type Hollow, type Layout, type Point } from './geometry';
 import { MINUTES, placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -59,23 +59,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   for (const points of outlines(whole)) shape(ctx, theme.loss, withAlpha(theme.text, 0.75), 1.5, points);
   for (const points of outlines(liquidOf(l, s))) shape(ctx, theme.dynamic, '#ffd7a8', 1, points);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   drawHollows(ctx, l, s, theme);
   const cut = cutOf(l, s);
   if (cut) line(ctx, theme.text, 1.75, cut, [5, 4]);
   drawBars(ctx, l, s, theme);
 
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, bad: theme.bad };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 
