@@ -1,0 +1,9 @@
+title: İki akım çizgisi birbirini kesebilir
+claim: >-
+  İki akım karşılaşınca akım çizgileri de birbirinin içinden geçer.
+whyWrong: >-
+  Akım çizgisi her noktasında hıza teğettir. Kesişme noktasında hız iki çizgiye birden teğet olamaz: bir noktada, bir anda
+  hızın tek yönü vardır.
+correct: >-
+  Aynı ana ait akım çizgileri kesişmez; yalnızca hızın sıfır olduğu bir durma noktasında birleşebilirler. Yörüngeler ise
+  kesişebilir: iki parçacık aynı noktadan farklı anlarda, farklı yönlere geçebilir.

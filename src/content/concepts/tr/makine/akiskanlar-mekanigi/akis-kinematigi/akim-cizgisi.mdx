@@ -1,0 +1,235 @@
+---
+canonical_id: me.fluid-mechanics.kinematics.streamlines
+short_id: Ak5dZn7w
+title: Akım Çizgisi
+seo_title: "Akım Çizgisi, Yörünge ve İz Çizgisi: Farkları ve Örnekler"
+description: >-
+  Akım çizgisi, yörünge ve iz çizgisi ne zaman aynıdır, ne zaman ayrılır? Baca dumanı simülasyonu, çözümlü örnek ve
+  quiz.
+hook: >-
+  Bir bacanın dumanı havada bir çizgi çizer. Bu çizgi neyin resmidir: rüzgârın şimdiki yönünün mü, bir duman topunun
+  geçtiği yolun mu, yoksa başka bir şeyin mi?
+topic: makine/akiskanlar-mekanigi/akis-kinematigi
+tier: A
+level: 1
+requires: []
+
+# Yönler pusulayla söylenir: "yukarı" dumanın yükselmesiyle karışırdı.
+predict:
+  prompt: >-
+    Haritaya tepeden bakıyorsun; kuzey yukarıda, doğu sağda. Baca 20 saniyedir tütüyor. 2 m/s'lik rüzgâr önce 10 saniye
+    doğuya, sonra 10 saniye kuzeye esti. Dumanı şu anda bacadan ucuna doğru izlersen hangi şekli görürsün?
+  options:
+    - id: dogu-kuzey
+      label: Önce doğuya →, sonra kuzeye ↑
+      misconception: smoke-is-particle-path
+      feedback: >-
+        Bu, ilk topun geçtiği yoldur. Duman, farklı anlarda çıkmış topların şu anki yeridir: son 10 saniyede çıkanlar
+        yalnızca kuzeye gitti (20 m), eskiler oradan doğuya uzanır.
+    - id: kuzey-dogu
+      label: Önce kuzeye ↑, sonra doğuya →
+      correct: true
+      feedback: >-
+        Son 10 saniyede çıkan toplar yalnızca kuzeye gitti: bacadan 20 m kuzeye onlar dizilir. Daha önce çıkanlar doğuya
+        açılmıştı; ikinci rüzgâr hepsini birlikte kuzeye taşıdı.
+    - id: duz
+      label: Dümdüz kuzeydoğu ↗
+      feedback: >-
+        Rüzgâr hiçbir anda kuzeydoğuya esmedi. Son 10 saniyede çıkan toplar yalnızca kuzeye gitti (20 m), eskiler
+        oradan doğuya uzanır: duman köşelidir.
+
+sim:
+  component: streakline
+  defaults: { t: 0, turn: 90 }
+  # Rüzgârın hızı (2 m/s) ve dönüş anı (10. saniye) sabittir.
+  primary: [t, turn]
+  demo: { param: t, to: 20, durationMs: 7000 }
+  presets:
+    - id: sabit
+      label: Sabit rüzgâr
+      description: "Rüzgâr hiç dönmüyor: 40 m'lik duman, topun yolu ve akım çizgisi üst üste."
+      values: { t: 20, turn: 0 }
+    - id: hafif
+      label: Hafif dönüş
+      description: "İkinci rüzgâr kuzeydoğuya esiyor: ilk top bacadan 37,0 m, dumanın köşesi 20 m uzakta."
+      values: { t: 20, turn: 45 }
+    - id: geri
+      label: Rüzgâr geri döner
+      description: "İlk top 40 m yol alıp bacaya döndü; duman 20 m batıya uzandı ve kendi üstüne katlandı."
+      values: { t: 20, turn: 180 }
+  challenges:
+    # θ = 105-165° ve t = 15-17 s: iki kaydırıcı da oynar.
+    - id: fotograf
+      goal: "Dumanın köşesini bacadan 10-14 m uzağa, kuzey ile batı arasına getir."
+      short: "köşe 10-14 m kuzeybatıda"
+      hint: "Köşe, rüzgâr dönerken bacadan çıkan toptur. Yönünü ikinci rüzgâr, uzaklığını dönüşten sonra geçen süre belirler."
+      conditions:
+        - { quantity: turn, op: gt, value: 90 }
+        - { quantity: turn, op: lt, value: 180 }
+        - { quantity: corner, op: gte, value: 10 }
+        - { quantity: corner, op: lte, value: 14 }
+      success: >-
+        Köşenin yeri ikinci rüzgârın yönünü ve süresini söyler. Şimdiki rüzgâr, dumanın bacaya değen ucundan okunur.
+      unlocks: yangin
+    # θ = 0° ve t = 12,5-17,5 s. t ≤ 10 s iken de üst üstedirler, ama duman en çok 20 m'dir.
+    - id: ust-uste
+      goal: "Duman 25-35 m uzunken üç çizgiyi üst üste getir."
+      short: "duman 25-35 m, üst üste"
+      hint: "Rüzgâr dönene dek üçü zaten üst üste, ama duman en çok 20 m. Daha uzun dumanda da ayrılmamaları için rüzgâr ne yapmalı?"
+      conditions:
+        - { quantity: together, op: is, value: true }
+        - { quantity: length, op: gte, value: 25 }
+        - { quantity: length, op: lte, value: 35 }
+      success: >-
+        Rüzgâr hiç değişmedi: akış daimi. Böyle bir akışta dumanın fotoğrafı akım çizgisini de, topların yolunu da
+        gösterir.
+      unlocks: tunel
+
+formulas:
+  - id: streamline
+    label: "Akım çizgisi: her noktada hıza teğet"
+    latex: "\\frac{dy}{dx} = \\frac{V_y}{V_x}"
+    note: "V_x ve V_y, hızın o andaki doğu ve kuzey bileşenleridir. V_x sıfırsa çizgi tam kuzeye ya da güneye uzanır."
+  - id: puff
+    label: "Topun yeri: yörünge ve iz çizgisi aynı bağıntıdan"
+    latex: "\\vec r(t_0, t) = \\int_{t_0}^{t} \\vec V(t')\\,dt'"
+    depth: true
+    note: >-
+      Hız her yerde aynıyken. t₀ topun bacadan çıktığı an, r bacadan topun yerine uzanan vektördür. t₀ sabit kalıp t
+      değişirse yörünge, t sabit kalıp t₀ değişirse iz çizgisi çizilir.
+
+assumptions:
+  - Rüzgâr her an haritanın her yerinde aynıdır; hızı hep 2 m/s'dir, yönünü yalnızca bir kez ve bir anda değiştirir
+  - "Toplar havayla birlikte gider: ona göre kaymaz, yayılmaz, seyrelmez"
+  - Harita yalnızca yatay hareketi gösterir; dumanın yükselmesi çizilmez
+  - Baca t = 0'da tütmeye başlar ve yerinden kıpırdamaz
+
+# HAKEM: streakline için "iz çizgisi" adı (öbür adları "çıkış çizgisi", "duman çizgisi") ve pathline için "yörünge"
+# ("yörünge çizgisi") bir Türkçe akışkanlar mekaniği kitabının kinematik bölümüyle doğrulanmalı.
+derivation:
+  - title: "Akım çizgisi: zamanı dondur"
+    latex: "\\frac{dx}{V_x} = \\frac{dy}{V_y}"
+    text: >-
+      Çizginin küçük bir parçası o noktadaki hıza koşuttur: bileşenlerinin oranı hızınkiyle aynıdır. Rüzgâr her yerde
+      aynıyken akım çizgileri koşut doğrulardır.
+  - title: "Yörünge: bir topu izle"
+    latex: "\\frac{d\\vec r}{dt} = \\vec V"
+    text: >-
+      Top, çıktığı andan beri rüzgârla gider. Rüzgâr havayı önce A kadar doğuya, sonra B kadar yeni yönüne taşıdıysa ilk
+      topun yolu önce A, sonra B'dir.
+  - title: "İz çizgisi: zamanı dondur, çıkış anını değiştir"
+    latex: "\\vec r(t_0) = \\int_{t_0}^{t} \\vec V(t')\\,dt'"
+    text: >-
+      Bacadan uca doğru çıkış anı t₀ küçülür. Dönüşten sonra çıkanlar B'nin yalnızca bir bölümünü almıştır;
+      dönüşten önce çıkanlar B'nin tamamını ve A'nın bir bölümünü. Çizgi bu yüzden önce B, sonra A'dır.
+  - title: Daimi akışta üçü birdir
+    latex: "\\frac{\\partial \\vec V}{\\partial t} = 0"
+    text: >-
+      Bir noktadan geçen her top oradan aynı hızla geçer, yani bacadan çıkan her top öncekinin yolunu izler. Yol da her
+      noktada hıza teğettir: akım çizgisidir.
+
+breaks:
+  - condition: Rüzgâr yerden yere farklıysa
+    why: >-
+      Akım çizgileri kıvrılır, dumanın parçaları da düz kalmaz. Üç çizginin tanımı değişmez, ama topların yeri artık tek
+      bir toplamla değil, adım adım hesaplanır.
+  - condition: Duman yayılıyorsa
+    why: >-
+      Türbülans topları büyütür ve seyreltir: gerçek duman bir çizgi değil, bacadan uzaklaştıkça genişleyen bir şerittir.
+      Simülasyondaki toplar büyümez.
+  - condition: Duman yükseliyorsa
+    why: >-
+      Sıcak duman yükselir; yüksekte rüzgârın yönü de hızı da başka olabilir. Harita tek bir yükseklikteki rüzgârla
+      çizilir.
+  - condition: İzlenen tanecik akışla gitmiyorsa
+    why: >-
+      Ağır bir toz tanesi rüzgârın dönmesine geç uyar; yolu havanın yolu değildir. Akışı görünür kılmak için bu yüzden
+      ince duman, boya ya da çok küçük tanecikler kullanılır.
+
+applications:
+  - id: tunel
+    title: Rüzgâr tünelinde duman telleri
+    verdict: genuine
+    preset: sabit
+    see: me.fluid-mechanics.bernoulli.airfoil-lift
+    description: >-
+      Tünelin rüzgârı sabit, model de hareketsizse akış çoğu yerde daimidir: ince duman teli akım çizgisini gösterir,
+      fotoğraf bu yüzden işe yarar. Modelin ardında akış dalgalanıyorsa oradaki duman akım çizgisi değildir.
+  - id: yangin
+    title: Yangın dumanından rüzgâr okumak
+    verdict: genuine
+    description: >-
+      Kıvrılan uzun bir duman şeridi rüzgârın geçmişini taşır. Şimdiki rüzgâr yalnızca ateşin hemen yanındaki dumandan
+      okunur. Uzaktaki duman, çıktığından beri esmiş bütün rüzgârların toplamı kadar yer değiştirmiştir.
+  - id: ucak
+    title: Uçağın ardındaki beyaz iz
+    verdict: partial
+    description: >-
+      İz çizgisine benzer, ama kaynağı yerinde durmaz: her parça uçağın o anda bulunduğu yerde bırakılır. Rüzgâr yoksa iz
+      uçağın yoludur. Yan rüzgârda ise eski parçalar daha çok sürüklenir; gökteki çizgi uçağın yolu değildir.
+  - id: nehir
+    title: Nehrin boğazında sıklaşan akım çizgileri
+    verdict: genuine
+    see: me.fluid-mechanics.kinematics.continuity
+    description: >-
+      Akım çizgisinden akış geçmediği için iki çizginin arası bir boru gibidir. Derinliği değişmeyen nehir daralınca
+      çizgiler sıklaşır, aradan geçen debi aynı kalır ve su hızlanır. "Sık çizgi, hızlı akış" yalnızca iki boyutlu ve
+      sıkışmayan akışta doğrudur.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - streamlines-are-fixed
+  - streamlines-can-cross
+  - smoke-is-particle-path
+
+worked:
+  title: "Çözümlü örnek: iki rüzgârda duman"
+  intro: >-
+    Bir baca 16 s'dir tütüyor. Rüzgâr önce 5 m/s ile 6 s doğuya, sonra 4 m/s ile 10 s kuzeye esti. Duman ne biçimdedir,
+    ilk çıkan top nerededir?
+  steps:
+    - title: İlk topun yolu
+      text: "Önce 5 m/s × 6 s = 30 m doğuya, sonra 4 m/s × 10 s = 40 m kuzeye gitti. Yörüngesi bu iki parçadır."
+    - title: Dumanın köşesi
+      text: "Rüzgâr dönerken çıkan top yalnızca ikinci rüzgârla gitti: şimdi bacanın 40 m kuzeyindedir."
+    - title: Duman
+      text: "Bacadan 40 m kuzeye, köşeden 30 m doğuya uzanır. Ucu ilk toptur. İz çizgisi ile yörünge aynı iki parçadan, ters sırayla kurulur."
+    - title: Uzaklık ve boy
+      latex: "\\sqrt{30^2 + 40^2} = 50"
+      text: "İlk top bacadan 50 m uzaktadır, ama 30 m + 40 m = 70 m yol almıştır. Dumanın boyu da 70 m'dir."
+    - title: Akım çizgileri
+      text: "Şimdi rüzgâr kuzeye estiği için hepsi kuzeye bakan doğrulardır. Dönüşten önce doğuya bakıyorlardı."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Bir baca 17,5 s'dir tütüyor. 2 m/s'lik rüzgâr önce 10 s doğuya, sonra 7,5 s kuzeye esti. Dumanın köşesi ve ilk çıkan
+      top bacadan ne kadar uzaktadır?
+    given: { t: 17.5, turn: 90 }
+    fields:
+      - id: kose
+        label: Dumanın köşesinin bacadan uzaklığı
+        unit: m
+        quantity: corner
+        hint: "Köşe, rüzgâr dönerken çıkan toptur: onu yalnızca ikinci rüzgâr taşıdı."
+      - id: top
+        label: İlk topun bacadan uzaklığı
+        unit: m
+        quantity: distance
+        hint: "Topun yolunun iki parçası birbirine diktir: karelerinin toplamının karekökünü al."
+
+# HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; bu yüzden listeye yazılmadı. Adaylar: Çengel ve Cimbala,
+# Akışkanlar Mekaniği, akışkan kinematiği bölümü (akış desenleri); White, Fluid Mechanics, streamlines, streaklines, pathlines.
+sources:
+  - title: "Dersin genel akışkanlar mekaniği bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-24
+version: 1
+---
+Haritanın her noktasına o anki rüzgârın okunu koy. Oklara teğet çizilen çizgi **akım çizgisidir**; akış onu kesip geçmez. Tek bir anın resmidir: rüzgâr dönünce bütün akım çizgileri bir anda değişir. Hızın sıfır olmadığı yerde iki akım çizgisi kesişmez; kesişselerdi rüzgâr orada aynı anda iki yöne eserdi.
+
+Tek bir topu izlersen **yörüngesini**, yani çıktığı andan beri geçtiği yolu çizersin. İşaretli top bacadan ilk çıkandır; şu an <Canli id="length" /> yol almış.
+
+Dumanın çizgisi ise **iz çizgisidir** (streakline): aynı bacadan çıkmış bütün topların şu anki yerleri. Bacadan ucuna doğru izledikçe toplar eskir.
+
+Hiçbir noktada hız zamanla değişmiyorsa akış **daimidir** (kararlı da denir). O zaman üç çizgi üst üste gelir ve dumanın fotoğrafı akım çizgisini gösterir. Bunu bilmeden fotoğraftaki dumana akım çizgisi deme. [Bernoulli denklemi](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/) de daimi akışta, aynı akım çizgisi boyunca geçerlidir.

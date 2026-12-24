@@ -1,0 +1,8 @@
+title: Akım çizgileri akışın içinde hep aynı yerde durur
+claim: >-
+  Akım çizgileri akışkanın izlediği hazır yollardır; bir kez çizilince akışı her zaman anlatırlar.
+whyWrong: >-
+  Çizgi, tek bir andaki hızlara teğet çizilir. Hızların yönü değişince eski çizgi artık onlara teğet değildir.
+correct: >-
+  Akım çizgileri tek bir anın resmidir. Yalnızca daimi akışta yerlerinde kalırlar; hızların yönü zamanla değişiyorsa her
+  an yeniden çizilirler.

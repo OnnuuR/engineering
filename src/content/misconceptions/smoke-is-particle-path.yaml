@@ -1,0 +1,9 @@
+title: Duman, parçacığın gittiği yolu çizer
+claim: >-
+  Baca dumanının havadaki çizgisi, bacadan çıkan bir parçacığın geçtiği yoldur.
+whyWrong: >-
+  Duman çizgisindeki parçacıklar bacadan farklı anlarda çıkmıştır; her birini yalnızca kendi çıkışından sonra esen rüzgâr
+  taşımıştır. Rüzgâr yön değiştirdiyse uçtaki parçacık oraya bu çizgi boyunca gelmemiştir.
+correct: >-
+  Duman bir iz çizgisidir: aynı noktadan geçmiş parçacıkların şu anki yerleri. Bir parçacığın yolu ise yörüngesidir.
+  İkisi, akış zamanla değişmiyorsa aynıdır.

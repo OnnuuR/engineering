@@ -1,0 +1,67 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Akım çizgisi şu anın, yörünge tek bir topun geçmişinin, iz çizgisi aynı yerden çıkmış bütün topların resmidir."
+  - id: s2
+    kind: limit
+    text: "Akış daimiyse üç çizgi üst üste gelir; yönü değişen rüzgârda duman akım çizgisi değildir."
+  - id: s3
+    kind: magnitude
+    text: "2 m/s'lik rüzgârda bacadan 20 m uzaktaki duman en az 10 saniye önce çıkmıştır: eski rüzgârı da taşır."
+flashcards:
+  - id: f1
+    front: Akım çizgisi (streamline) nedir, hangi anı gösterir?
+    back: "Her noktada hıza teğet olan çizgidir; tek bir anı gösterir. Hızların yönü değişince yeniden çizilir."
+  - id: f2
+    front: Yörünge (pathline) ile iz çizgisi (streakline) arasındaki fark nedir?
+    back: "Yörünge tek bir parçacığın zaman içinde geçtiği yoldur. İz çizgisi, aynı noktadan geçmiş bütün parçacıkların şu anki yeridir."
+  - id: f3
+    front: Akım çizgisi, yörünge ve iz çizgisi hangi akışta üst üste gelir?
+    back: "Daimi akışta: hiçbir noktadaki hız zamanla değişmiyorsa."
+  - id: f4
+    front: İki akım çizgisi neden kesişmez?
+    back: "Kesişselerdi o noktada hızın aynı anda iki yönü olurdu. Yalnızca hızın sıfır olduğu noktada birleşebilirler."
+  - id: f5
+    front: Kıvrılmış bir baca dumanında şimdiki rüzgârın yönünü nereden okursun?
+    back: "Bacanın dibinden: oradaki duman en yenidir. Uzaktaki duman eski rüzgârları da taşır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Akıntısı gelgitle yön değiştiren bir koyda, dipteki bir borudan sürekli boya çıkıyor. Boya çizgisinin ucundaki damla
+      oraya nasıl vardı?
+    options:
+      - { id: a, label: "Boya çizgisi boyunca ilerleyerek" }
+      - { id: b, label: "Boya çizgisinden ayrı bir yoldan" }
+      - { id: c, label: "Şu anki akım çizgisi boyunca" }
+    correct: b
+    misconception: smoke-is-particle-path
+    explanation: >-
+      Boya çizgisindeki damlalar borudan farklı anlarda çıktı. Uçtaki damla, çıktığından beri akıntının değişen yönünü
+      izledi: kendi yörüngesinden geldi.
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir koyun akım çizgileri öğlen ölçülen hızlarla çizildi. Akşam akıntının yönü değişmişken bu harita ne gösterir?
+    options:
+      - { id: a, label: "Suyun akşam hangi yöne aktığını" }
+      - { id: b, label: "Suyun öğleden akşama aldığı yolu" }
+      - { id: c, label: "Suyun öğlen hangi yöne aktığını" }
+    correct: c
+    misconception: streamlines-are-fixed
+    explanation: >-
+      Akım çizgileri hızların ölçüldüğü ana aittir; akşamınkiler akşamın hızlarıyla yeniden çizilir.
+  - id: q3
+    type: choice
+    prompt: >-
+      Aynı yükseklikte rüzgârla sürüklenen iki balonun yolları haritada kesişti. Bundan ne anlarsın?
+    options:
+      - { id: a, label: "Rüzgâr orada yön değiştirdi" }
+      - { id: b, label: "Akım çizgileri orada kesişiyor" }
+      - { id: c, label: "Balonlar oradan birlikte geçti" }
+    correct: a
+    misconception: streamlines-can-cross
+    explanation: >-
+      Balonlar oradan farklı anlarda geçti, arada rüzgâr döndü. Yörüngeler bu yüzden kesişebilir; rüzgâr eserken aynı
+      ana ait iki akım çizgisi ise kesişmez.
+selfExplainPrompt: Baca dumanının fotoğrafı ne zaman akım çizgisini gösterir, ne zaman göstermez? Kendi kelimelerinle yaz.
