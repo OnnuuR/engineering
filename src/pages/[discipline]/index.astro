@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import SymbolText from '@/components/ui/SymbolText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { taxonomyUrl } from '@/lib/content/paths';
 import { getCourses, getDisciplines, type Discipline } from '@/lib/content/queries';
@@ -58,7 +59,7 @@ const titleById = new Map(courses.map((c) => [c.id, c.data.title]));
                     <summary class="small">Öne çıkan kavramlar ({course.data.highlights.length})</summary>
                     <ul class="small muted">
                       {course.data.highlights.map((h) => (
-                        <li>{h.tr}</li>
+                        <li><SymbolText text={h.tr} /></li>
                       ))}
                     </ul>
                   </details>

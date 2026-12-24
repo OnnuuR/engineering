@@ -602,8 +602,9 @@ describe('site sayfaları', () => {
     );
     const discipline = squash(textOf(distPage('/makine/').one('main')));
     expect(discipline).toContain('Hareket hâlindeki cisimler');
-    // Liste düz metindir, işaretleme taşımaz: alt simge orada Unicode ile yazılır.
-    expect(discipline).toContain('Rulman ömrü: L₁₀');
+    // Öne çıkan kavramların listesinde de alt simge işaretlidir; öğenin metni "L10"dur.
+    expect(discipline).toContain('Rulman ömrü: L10');
+    expect(distPage('/makine/').texts('.courses li sub')).toContain('10');
   });
 
   it('tekrar sayfasının açıklaması unutanın kim olduğunu söyler', () => {

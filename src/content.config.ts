@@ -39,6 +39,13 @@ const prose = (max?: number) =>
     : z.string()
   ).transform(tieUnits);
 
+/**
+ * İşaretlemesiz de basılan ad ve özet: kırıntı, listeler, sayfa bağları, JSON-LD. Alt simge orada ancak Unicode ile
+ * yazılabilir (`L₁₀`); `T_H` alt çizgisiyle görünür, ekran okuyucu da onu okurdu.
+ */
+const plain = () =>
+  z.string().refine((text) => !text.includes('_'), { error: 'düz yazı olarak da basılır, alt çizgi taşıyamaz: alt simge burada Unicode ile yazılır (L₁₀)' });
+
 const status = z.enum(['active', 'planned']);
 const tier = z.enum(['A', 'B', 'C']);
 const paramValue = z.union([z.number(), z.string(), z.boolean()]);
@@ -62,9 +69,9 @@ const disciplines = defineCollection({
   loader: glob({ base: './src/content/disciplines', pattern: '*.yaml', generateId: pathId }),
   schema: z.strictObject({
     canonical_id: canonicalId(1),
-    title: z.string(),
+    title: plain(),
     title_en: z.string(),
-    summary: z.string().max(240),
+    summary: plain().max(240),
     order: z.number().int(),
     status,
   }),
@@ -75,9 +82,9 @@ const courses = defineCollection({
   schema: z.strictObject({
     canonical_id: canonicalId(2),
     discipline: reference('disciplines'),
-    title: z.string(),
+    title: plain(),
     title_en: z.string(),
-    summary: z.string().max(240),
+    summary: plain().max(240),
     order: z.number().int(),
     status,
     requires: z.array(reference('courses')).default([]),
@@ -91,9 +98,9 @@ const topics = defineCollection({
   schema: z.strictObject({
     canonical_id: canonicalId(3),
     course: reference('courses'),
-    title: z.string(),
+    title: plain(),
     title_en: z.string(),
-    summary: z.string().max(240),
+    summary: plain().max(240),
     order: z.number().int(),
     /**
      * Konunun tüm kavramları, öğrenme sırasıyla. Planlanan ama henüz yazılmamış
@@ -105,7 +112,7 @@ const topics = defineCollection({
       .array(
         z.strictObject({
           canonical_id: canonicalId(4),
-          title: z.string(),
+          title: plain(),
           title_en: z.string(),
           tier,
         }),
@@ -269,7 +276,7 @@ const concepts = defineCollection({
     canonical_id: canonicalId(4),
     /** Kısa, opak kimlik: derin bağlantı ve QR için (ileride /c/<short_id>) */
     short_id: z.string().regex(/^[A-Za-z0-9]{8}$/),
-    title: z.string().max(70),
+    title: plain().max(70),
     // Bu ikisi `<title>`a, meta etiketlerine ve JSON-LD'ye gider; işaretleme taşıyamazlar (`T_L` → `TL`).
     seo_title: z.string().max(70).transform(symbolPlain),
     description: z.string().min(50).max(170).transform(symbolPlain),

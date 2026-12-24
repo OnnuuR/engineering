@@ -207,12 +207,30 @@ describe('içerik şeması', () => {
   it('başlık etiketine ve metaya giden alanlar düz yazıya çevrilir; sayfa başlığı kaynaktaki gibi kalır', () => {
     // `<title>`, meta ve JSON-LD işaretleme taşıyamaz. `title` sayfada `h1`dir, alt simgesi orada işaretlenir.
     const description = 'Carnot verimi neden 1 − T_L/T_H? Rulmanın L₁₀ ömrü ile v_1 hızı da bu cümlede geçer.';
-    const page = schemaOf('concepts').parse(concept({ title: 'T_H ve T_L', seo_title: 'Sıcaklıklar: T_H, L₁₀', description }));
+    const page = schemaOf('concepts').parse(concept({ title: 'Rulman Ömrü: L₁₀', seo_title: 'Sıcaklıklar: T_H, L₁₀', description }));
     expect(page).toMatchObject({
-      title: 'T_H ve T_L',
+      title: 'Rulman Ömrü: L₁₀',
       seo_title: 'Sıcaklıklar: TH, L₁₀',
       description: 'Carnot verimi neden 1 − TL/TH? Rulmanın L₁₀ ömrü ile v₁ hızı da bu cümlede geçer.',
     });
+  });
+
+  it('kırıntıya ve listelere düz yazı basılan ad alt çizgi taşıyamaz; alt simgesi Unicode ile yazılır', () => {
+    const problem = (name: keyof typeof collections, value: unknown) => {
+      const { error } = schemaOf(name).safeParse(value);
+      return error?.issues.map(({ path, message }) => [path.join('.'), /alt çizgi taşıyamaz/.test(message)]);
+    };
+    const listed = { title: 'Çevrimler', title_en: 'Cycles', summary: 'Isı makineleri.', order: 1 };
+    const stub = { canonical_id: 'me.thermodynamics.second-law.carnot-cycle', title: 'Carnot', title_en: 'Carnot', tier: 'A' };
+    const topic = { ...listed, canonical_id: 'me.thermodynamics.second-law', course: 'makine/termodinamik', concepts: [stub] };
+    const course = { ...listed, canonical_id: 'me.thermodynamics', discipline: 'makine', status: 'active' };
+    const discipline = { ...listed, canonical_id: 'me', status: 'active' };
+    for (const [name, value] of [['concepts', concept({ title: 'Rulman Ömrü: L₁₀' })], ['topics', topic], ['courses', course], ['disciplines', discipline]] as const) {
+      expect(problem(name, value), name).toBeUndefined();
+      expect(problem(name, { ...value, title: 'Sıcaklık T_H' }), name).toEqual([['title', true]]);
+    }
+    expect(problem('topics', { ...topic, concepts: [{ ...stub, title: 'Verim η_C' }] })).toEqual([['concepts.0.title', true]]);
+    expect(problem('courses', { ...course, summary: 'T_H ile T_L.' })).toEqual([['summary', true]]);
   });
 
   it('seçenek etiketinde de değer ile birim ayrılmaz', () => {
