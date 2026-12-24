@@ -260,4 +260,24 @@ test('kilitli kapıda çarpan ve oran yok, bir turun yükü sorudaki gibi; göst
   expect(Math.max(...seen), 'el sağdan geçer').toBeGreaterThan(half);
   await expect.poll(async () => (await scene(page)).side).toBe('solda');
   await expect.poll(async () => (await scene(page)).passes).toBe(1);
+
+  // Çizimin dörtte biri yukarı kaymışken bütün turlar gezilir: etiketler yer değiştirir ama tarayıcı onları çapa seçip
+  // sayfayı kaydırıcıyı süren parmağın altından kaydıramaz (sim-view.css, `overflow-anchor`).
+  const drift = await page.evaluate(async () => {
+    const stage = document.querySelector('[data-sim-stage]')!;
+    const turns = document.querySelector<HTMLInputElement>('.controls input[type=range]')!;
+    window.scrollBy({ top: stage.getBoundingClientRect().top - 60 + stage.clientHeight / 4, behavior: 'instant' });
+    const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await frames();
+    const start = window.scrollY;
+    let worst = 0;
+    for (let value = Number(turns.min); value <= Number(turns.max); value += Number(turns.step)) {
+      turns.value = String(value);
+      turns.dispatchEvent(new Event('input', { bubbles: true }));
+      await frames();
+      worst = Math.max(worst, Math.abs(window.scrollY - start));
+    }
+    return worst;
+  });
+  expect(drift, 'sayfanın kendiliğinden kayması [px]').toBe(0);
 });

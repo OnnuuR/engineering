@@ -18,6 +18,9 @@
   border-radius: var(--radius);
   background: linear-gradient(180deg, #0d1426, #0a0f1d);
   overflow: hidden;
+  /* Çizimin içi (SVG etiketleri) kaydırma çapası olamaz: yer değiştiren etiketi yerinde tutmak isteyen tarayıcı sayfayı,
+     kaydırıcıyı süren parmağın altından kaydırıyordu. */
+  overflow-anchor: none;
 }
 
 /* Boyutu ölçülen kutudan gelir (satır içi); ölçülene dek kutuyu doldurur. */
