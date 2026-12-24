@@ -1,0 +1,8 @@
+title: Yüzeyi alçak olan yanda basınç da küçüktür
+claim: >-
+  Manometrede sıvı bir yanda alçalmışsa o yanda basınç azdır; öbür yandaki yüksek sütun, basıncın orada büyük olduğunu gösterir.
+whyWrong: >-
+  Basıncı yüzeyin yüksekliği söylemez. İki yüzeyi karşılaştırmak için önce iki kolda aynı düzeyi seçmek gerekir: orada basınç
+  eşittir. Sonra o düzeyin üstünde her kolda ne durduğuna bakılır.
+correct: >-
+  Uçlardaki basınçları yüzeylerin yerinden tahmin etme, borunun içinde yürüyerek hesapla: inerken ρgh ekle, çıkarken çıkar.

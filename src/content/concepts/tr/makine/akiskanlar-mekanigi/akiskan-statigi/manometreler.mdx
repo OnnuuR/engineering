@@ -1,0 +1,248 @@
+---
+canonical_id: me.fluid-mechanics.fluid-statics.manometers
+short_id: Mn5tUb8w
+title: Manometreler
+seo_title: "Manometreler: U Borulu, Eğik ve Fark Manometresi Nasıl Okunur?"
+description: >-
+  U borulu manometre nasıl okunur? Borunun içinde yürü: inerken ρgh ekle, çıkarken çıkar. Etkileşimli simülasyon, eğik
+  kol, çözümlü fark manometresi örneği ve quiz.
+hook: >-
+  Tansiyonun birimi milimetre cıvadır: kan basıncı bir uzunlukla söylenir. Bir basınç nasıl olur da cetvelle ölçülür?
+topic: makine/akiskanlar-mekanigi/akiskan-statigi
+tier: A
+level: 1
+requires:
+  - me.fluid-mechanics.fluid-statics.hydrostatic-pressure
+
+predict:
+  prompt: >-
+    U biçimli bir boruda su var. Sol ucu kapalı bir gaz tankına bağlı, sağ ucu havaya açık. Soldaki su yüzeyi sağdakinden
+    204 mm aşağıda duruyor. Tanktaki gazın basıncı, dışarıdaki havanınkine göre nasıldır?
+  options:
+    - id: dusuk
+      label: Daha düşük
+      misconception: low-surface-low-pressure
+      feedback: >-
+        Alçak yüzey düşük basınç demek değildir. Soldaki yüzeyin düzeyinde iki kolda da basınç eşittir; sağda o düzeyin
+        üstünde 204 mm su var: 2 kPa. Gazın basıncı havanınkinden bu kadar yüksek.
+    - id: ayni
+      label: Aynı
+      feedback: >-
+        Öyle olsaydı iki yüzey aynı düzeyde dururdu. Soldaki yüzeyin düzeyinde iki kolda da basınç eşittir; sağda o
+        düzeyin üstünde 204 mm su var: 2 kPa. Gazın basıncı havanınkinden bu kadar yüksek.
+    - id: yuksek
+      label: Daha yüksek
+      correct: true
+      feedback: >-
+        Soldaki yüzeyin düzeyinde iki kolda da basınç eşittir; sağda o düzeyin üstünde 204 mm su var: 2 kPa. Gazın basıncı
+        havanınkinden bu kadar yüksek.
+
+# HAKEM: "manometre", "fark manometresi" (öbür adı: diferansiyel manometre) ve "açık kol" adları bir Türkçe akışkanlar ders
+# kitabıyla; cıvanın 13.600 (20 °C'de 13.546) ve manometre yağının 800 kg/m³ alınması bir özellik tablosuyla doğrulanmalı.
+sim:
+  component: manometer
+  defaults: { p: 0, fluid: water, tilt: 90 }
+  primary: [p, fluid, tilt]
+  secondary: []
+  # Gösteri kapının düzeneğini kurar: iki yüzey aynı düzeyden ayrılır, soldaki 204 mm aşağıda kalır.
+  demo: { param: p, to: 2, durationMs: 2600 }
+  presets:
+    - id: kanal
+      label: Havalandırma kanalı
+      description: "0,2 kPa'lık küçük bir basınç, yağ ve 10° eğik kol: h 25,5 mm, kol boyunca 146,8 mm."
+      values: { p: 0.2, fluid: oil, tilt: 10 }
+    - id: emis
+      label: Emişteki tank
+      description: "Gazın basıncı havanınkinden düşük: su soldaki kolda 152,9 mm daha yukarıda durur."
+      values: { p: -1.5, fluid: water, tilt: 90 }
+    - id: civa
+      label: Cıvalı manometre
+      description: "Dik kolda 2 kPa, bu kez cıvayla: yüzeylerin farkı yalnızca 15,0 mm."
+      values: { p: 2, fluid: mercury, tilt: 90 }
+  challenges:
+    - id: sol-yukari
+      goal: "Soldaki yüzeyi sağdakinden en az 250 mm yukarı çıkar."
+      short: "sol yüzey 250 mm yukarıda"
+      hint: "Soldaki yüzeyin üstünde gaz, sağdakinin üstünde hava var; basıncı küçük olan yanda sıvı yukarıda durur. Cıvayla bu kadar fark çıkmaz."
+      conditions:
+        - { quantity: leftHigher, op: is, value: true }
+        - { quantity: h, op: gte, value: 250 }
+      success: >-
+        Gazın basıncı havanınkinden düşük: sıvıyı tanka gaz çekmiyor, açık koldan bastıran hava itiyor.
+      unlocks: pipet
+    - id: egik-civa
+      goal: "Cıvayla 1 kPa ölç; kol boyunca en az 15 mm okunsun."
+      short: "cıva, 1 kPa, L ≥ 15 mm"
+      hint: "1 kPa cıvada düşeyde 7,5 mm açar, bunu eğim değiştirmez. Uzayan, kol boyunca okunandır: L = h/sin θ."
+      conditions:
+        - { quantity: fluid, op: is, value: mercury }
+        # Tablo bir ondalık yazar: 0,95 ile 1,05 arası "1,0 kPa", 14,95 ve üstü "15,0 mm"dir.
+        - { quantity: p, op: approx, value: 1, tolerance: 0.04 }
+        - { quantity: len, op: gte, value: 14.95 }
+      success: >-
+        Düşey fark yine 7,5 mm, ama kol boyunca en az iki katı okunuyor.
+      unlocks: egik-kol
+
+formulas:
+  - id: fark
+    label: İki uç arasındaki basınç farkı
+    latex: '\Delta p = \rho_m\, g\, h'
+    note: >-
+      Yüzeylerin üstünde gaz varken. h düşey fark, ρ_m manometre sıvısının yoğunluğudur; bir uç havaya açıksa Δp, gazın
+      gösterge basıncının büyüklüğüdür.
+  - id: ustte-sivi
+    label: Yüzeylerin üstünde sıvı varsa
+    latex: '\Delta p = (\rho_m - \rho)\, g\, h'
+    depth: true
+    note: "ρ üstteki sıvının yoğunluğudur; iki uç aynı yüksekliktedir."
+  - id: egik
+    label: Eğik kol boyunca okunan uzunluk
+    latex: 'L = \frac{h}{\sin\theta}'
+    depth: true
+    note: "θ kolun yatayla açısıdır."
+
+assumptions:
+  - "Sıvı durgundur ve yoğunluğu sabittir"
+  - "Bütün basınçlar gösterge basıncıdır; sağ kol havaya açıktır"
+  - "Gazın kendi sütunu ihmal edilir: 400 mm havanın basıncı yaklaşık 5 Pa'dır"
+  - "İki kolun kesiti eştir; yüzey gerilimi ihmal edilir"
+  - "Simülasyonda iki kolun boyu 400 mm'dir ve sıvının miktarı hiç değişmez; borunun kalınlığı ile dalgıç ölçekli değildir"
+
+derivation:
+  - title: Dipten dolaş
+    latex: 'p_1 + \rho_m g y - \rho_m g y = p_2'
+    text: >-
+      Bir kolda 1 noktasından y kadar in, dirsekten geç, öbür kolda y kadar çık: 2 noktasındasın. Aynı sıvıda eklenen ile
+      çıkan birbirini götürür; aynı yükseklikteki iki noktada basınç eşittir.
+  - title: Açık yüzeye çık
+    latex: 'p - \rho_m g h = 0 \quad\Rightarrow\quad p = \rho_m g h'
+    text: >-
+      Gazın değdiği yüzeyin düzeyinden, havanın değdiği yüzeye h kadar çıkılır; orada gösterge basıncı sıfırdır. Hava
+      yüzeyi alçaktaysa h kadar inilir ve p eksi çıkar.
+  - title: Üstte su varsa
+    latex: 'p_1 + \rho g\,(a + h) - \rho_m g h - \rho g a = p_2'
+    latexNarrow: '\begin{aligned} p_1 &+ \rho g\,(a + h) \\ &- \rho_m g h - \rho g a = p_2 \end{aligned}'
+    text: >-
+      Yatay borudaki iki delik aynı yüksekliktedir; a, yukarıdaki cıva yüzeyinin deliklerden düşey uzaklığıdır. a'lı
+      terimler birbirini götürür: p₁ − p₂ = (ρ_m − ρ)gh.
+  - title: Eğik kol
+    latex: 'h = L \sin\theta'
+    text: "Kol boyunca L hipotenüs, düşey fark h ise θ açısının karşısındaki kenardır."
+
+# HAKEM: kılcallığın eş kesitli iki kolda birbirini götürdüğü bir akışkanlar kitabıyla doğrulanmalı.
+breaks:
+  - condition: Yüzeyler oynuyorsa
+    why: "Bağıntı duran sıvı içindir. Basınç hızla değişirse sütun salınır; okumak için durmasını bekle."
+  - condition: Sıvı kolda kalmıyorsa
+    why: >-
+      Kolun boyu ölçülebilecek en büyük basıncı sınırlar. Simülasyondaki 400 mm'lik dik kol suyla en çok 3,9 kPa ölçer,
+      30°'ye yatırılınca bunun yarısını; fazlasında sıvı taşar.
+  - condition: Boru birkaç milimetreden inceyse
+    why: >-
+      Yüzey gerilimi dar borudaki suyu yükseltir, cıvayı alçaltır. İki kol aynı kalınlıktaysa etki iki yanda eşittir ve
+      farka girmez; kalınlıkları farklıysa girer.
+  - condition: Üstteki akışkan akıyorsa
+    why: >-
+      Manometre, bağlandığı deliğin ağzındaki basıncı okur. Çepere açılan delikte bu statik basınçtır; ağzı akışa dönük
+      tüpte ise durma basıncıdır.
+
+# HAKEM: beş kartın hükmü; filtre farkının çoğunlukla 1 kPa'nın altında kaldığı ve kombilerde Bourdon göstergesi
+# kullanıldığı bir tesisat kaynağıyla doğrulanmalı.
+applications:
+  - id: tansiyon
+    title: Cıvalı tansiyon aleti
+    verdict: genuine
+    description: >-
+      Koldaki manşetin basıncı bir cıva sütununu kaldırır; birim oradan kalmıştır. 120 mmHg, 16,0 kPa eder; su kullanılsaydı
+      sütun 1,6 m olurdu. Elektronik aletler manşetin basıncını sıvı sütunuyla değil bir algılayıcıyla ölçer.
+  - id: filtre
+    title: Filtre tıkanma göstergesi
+    verdict: genuine
+    description: >-
+      Klima santralinde hava filtresinin önü ve arkası bir manometreye bağlanır. Filtre kirlendikçe yüzeylerin farkı büyür;
+      imalatçının verdiği sınıra gelince filtre değişir. Fark çoğunlukla 1 kPa'nın altındadır, sütun bu yüzden cıva değil
+      su ya da yağdır.
+  - id: egik-kol
+    title: Eğik manometre
+    verdict: genuine
+    preset: kanal
+    description: >-
+      Kanallardaki birkaç yüz paskallık basınç eğik kolla okunur. 10°'ye yatan kolda düşey fark kol boyunca 5,8 kat uzun
+      görünür. Bedeli: aynı boydaki kol daha küçük basınçta taşar.
+  - id: pipet
+    title: Pipetle içmek
+    verdict: genuine
+    preset: emis
+    description: >-
+      Suyu pipete ağız çekmez, bardağın yüzeyine bastıran hava iter. Ağızdaki basınç havanınkinden 1 kPa düşükse su, bardaktaki
+      yüzeyin 102 mm üstüne çıkar.
+  - id: kombi
+    title: Kombinin basınç göstergesi
+    verdict: partial
+    description: >-
+      Günlük dilde ona da manometre denir ve okuduğu yine gösterge basıncıdır. Ama içinde sıvı sütunu yoktur: kıvrık, ince bir
+      metal boru (Bourdon borusu) basınçla açılır ve ibreyi çevirir.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricilerinin yanılgısı değildir.
+misconceptions:
+  - only-manometer-liquid-counts
+  - wider-arm-changes-reading
+  - low-surface-low-pressure
+
+worked:
+  title: "Çözümlü örnek: su borusunda fark manometresi"
+  intro: >-
+    Yatay bir su borusunda, bir vananın önündeki ve arkasındaki iki delik cıvalı bir U manometreye bağlı. Delikler aynı
+    yükseklikte, bağlantı hortumları suyla dolu. Cıva yüzeylerinin düşey farkı 150 mm. Vanada basınç kaç kPa düşüyor?
+  steps:
+    - title: Verilenler
+      text: "ρ_m = 13.600 kg/m³ (cıva), ρ = 1000 kg/m³ (su), h = 0,150 m, g = 9,81 m/s²."
+    - title: Bir delikten öbürüne yürü
+      latex: 'p_1 + \rho g h - \rho_m g h = p_2'
+      text: >-
+        1, vananın önündeki deliktir. Oradan alçaktaki cıva yüzeyine in, dirsekten geç, öbür cıva yüzeyine çık: suda h kadar
+        fazladan inilir, cıvada h kadar çıkılır. Geri kalan su sütunları iki yanda birbirini götürür.
+    - title: Fark
+      latex: '\Delta p = (\rho_m - \rho)\, g\, h'
+      text: "(13.600 − 1000) kg/m³ × 9,81 m/s² × 0,150 m = 18.541 Pa ≈ 18,5 kPa."
+    - title: Suyu unutsaydın
+      text: "13.600 kg/m³ × 9,81 m/s² × 0,150 m = 20.012 Pa ≈ 20,0 kPa bulurdun: %8 fazla."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Bir havalandırma kanalının basıncı, içinde manometre yağı (ρ_m = 800 kg/m³) olan eğik bir manometreyle ölçülüyor. Açık
+      kol yatayla 20° yapıyor. Soldaki yüzeyin düzeyinden sağdaki yüzeye, kol boyunca 224 mm okunuyor. Yüzeylerin düşey
+      farkını ve kanaldaki gösterge basıncını bul.
+    given: { p: 0.6, fluid: oil, tilt: 20 }
+    fields:
+      - id: h
+        label: Yüzeylerin düşey farkı h
+        unit: mm
+        quantity: h
+        # Dar pay: sinüs yerine tanjant alan öğrenci 81,5 mm bulur ve doğru sayılmamalıdır.
+        tolerance: 0.03
+        hint: "Eğik kol bir dik üçgenin hipotenüsüdür; düşey kenar 20°'lik açının karşısındadır."
+      - id: p
+        label: Kanaldaki gösterge basıncı p
+        unit: kPa
+        quantity: p
+        hint: "p = ρ_m·g·h. h'yi metre yaz; paskalı 1000'e bölünce kPa olur."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel akışkanlar bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-24
+version: 1
+---
+
+U borulu manometrede ibre yoktur, yalnızca bir sıvı durur. Bütün hesap tek kurala dayanır: **aynı sıvının içinde, kesintisiz bağlı ve aynı yükseklikteki iki noktada basınç eşittir.** Çizimdeki yatay çizgi böyle iki noktayı birleştirir.
+
+Gerisi, borunun içinde bir uçtan öbürüne yürümektir: **inerken ρgh ekle, çıkarken çıkar.** Buradaki h düşey uzaklıktır; yatay gitmek [hidrostatik basıncı](/makine/akiskanlar-mekanigi/akiskan-statigi/hidrostatik-basinc/) değiştirmez. Havaya açık yüzeyde gösterge basıncı sıfırdır, hesap orada kapanır.
+
+Yüzeylerin düşey farkını (şu an <Canli id="h" />) iki uç arasındaki basınç farkı ile manometre sıvısının yoğunluğu (ρ_m, şu an <Canli id="rho" />) belirler: $h = \Delta p/(\rho_m g)$. Sıvı taşmadıkça kolların kalınlığı, sıvının miktarı ve kolun eğimi hesaba girmez. 1 kPa suda 102 mm, cıvada 7,5 mm fark açar.
+
+Küçük farkta kol yatırılır: h değişmez, kol boyunca okunan $L = h/\sin\theta$ uzar.
+
+Yüzeylerin üstünde gaz varsa onun sütunu ihmal edilir. Su varsa edilmez, yürürken o da sayılır: iki uç aynı yükseklikteyse $\Delta p = (\rho_m - \rho)gh$ olur. Cıvanın üstünde su varken onu unutan %8 fazla bulur.

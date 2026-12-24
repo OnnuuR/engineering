@@ -1,0 +1,69 @@
+sticky:
+  - id: s1
+    kind: mechanism
+    text: "Aynı sıvıda, kesintisiz bağlı ve aynı yükseklikteki iki noktada basınç eşittir. İnerken ρgh ekle, çıkarken çıkar."
+  - id: s2
+    kind: magnitude
+    text: "1 kPa suda 102 mm, cıvada 7,5 mm fark açar. Farkı kolun kalınlığı değil, basınç ile yoğunluk belirler."
+  - id: s3
+    kind: limit
+    text: "Üstte gaz varken Δp = ρ_m·g·h. Üstte sıvı varsa ve iki uç aynı yükseklikteyse Δp = (ρ_m − ρ)gh."
+flashcards:
+  - id: f1
+    front: U manometrede hangi iki noktada basınç eşittir?
+    back: "Aynı sıvının içinde, kesintisiz bağlı ve aynı yükseklikte olan iki noktada."
+  - id: f2
+    front: Manometrenin bir ucundan öbürüne yürürken basınç nasıl hesaplanır?
+    back: "İnerken ρgh eklenir, çıkarken çıkarılır; h düşey uzaklıktır. Havaya açık yüzeyde gösterge basıncı sıfırdır."
+  - id: f3
+    front: 1 kPa'lık basınç farkı suda ve cıvada kaç milimetre açar?
+    back: "Suda 102 mm, cıvada 7,5 mm: h = Δp/(ρ_m·g)."
+  - id: f4
+    front: Su borusuna bağlı cıvalı fark manometresinde Δp nasıl bulunur?
+    back: "Δp = (ρ_m − ρ)gh; delikler aynı yükseklikteyken. Cıvanın üstündeki su da hesaba girer."
+  - id: f5
+    front: Eğik kol boyunca okunan L uzunluğundan düşey fark nasıl bulunur?
+    back: "h = L·sin θ; θ kolun yatayla açısıdır. 30°'de L, h'nin 2 katıdır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Su dolu üç manometrenin sol ucu birer gaz tankına bağlı, sağ ucu havaya açık. Soldaki yüzey sağdakine göre
+      birincide 50 mm aşağıda, ikincide 100 mm aşağıda, üçüncüde 100 mm yukarıda. En yüksek basınçlı tank hangisine bağlı?
+    options:
+      - { id: a, label: "Birinciye" }
+      - { id: b, label: "İkinciye" }
+      - { id: c, label: "Üçüncüye" }
+    correct: b
+    misconception: low-surface-low-pressure
+    explanation: >-
+      Gazın basıncı, soldaki yüzeyden açık yüzeye çıkılan suyun basıncıdır: ikincide 100 mm, 981 Pa. Üçüncüde çıkılmaz,
+      inilir: gazın basıncı havanınkinden düşüktür.
+  - id: q2
+    type: choice
+    prompt: >-
+      Bir U manometrenin açık kolu, çapı iki kat olan bir boruyla değiştiriliyor. Sıvı ve tanktaki basınç aynı. Yüzeylerin
+      düşey farkı ne olur?
+    options:
+      - { id: a, label: "Dörtte birine iner" }
+      - { id: b, label: "Yarısına iner" }
+      - { id: c, label: "Olduğu gibi kalır" }
+    correct: c
+    misconception: wider-arm-changes-reading
+    explanation: >-
+      Geniş kolda yüzey az, dar kolda çok oynar; düşey fark yine h = Δp/(ρ_m·g)'dir.
+  - id: q3
+    type: choice
+    prompt: >-
+      Cıvalı bir manometrenin iki ucu yatay bir boruya bağlı. Boruda önce hava, sonra su akarken hep 100 mm okunuyor.
+      Basınç farkı hangisinde daha büyüktür?
+    options:
+      - { id: a, label: "Hava akarken" }
+      - { id: b, label: "Su akarken" }
+      - { id: c, label: "İkisinde de eşit" }
+    correct: a
+    misconception: only-manometer-liquid-counts
+    explanation: >-
+      Havada 13.600 × 9,81 × 0,100 = 13.342 Pa. Suda, cıvanın üstündeki fazladan su düşülür:
+      (13.600 − 1000) × 9,81 × 0,100 = 12.361 Pa.
+selfExplainPrompt: Aynı basınç, neden suda uzun, cıvada kısa bir sütunla ölçülür? Kendi kelimelerinle yaz.

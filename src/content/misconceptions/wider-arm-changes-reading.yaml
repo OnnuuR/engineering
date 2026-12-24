@@ -1,0 +1,8 @@
+title: Geniş kolda sıvı çoktur, fark değişir
+claim: >-
+  Kollardan biri geniş olursa orada daha çok sıvı durur; bu ağırlık öbür kolu bastırır ve yüzeylerin farkı değişir.
+whyWrong: >-
+  Dipteki basınca kesit değil düşey yükseklik girer: geniş koldaki fazla sıvının ağırlığını o kolun kendi dibi taşır. Geniş
+  kolda yüzey az, dar kolda çok oynar; aralarındaki düşey fark aynıdır.
+correct: >-
+  Sıvı kollarda kaldıkça h = Δp/(ρ_m·g): kolun çapı ve sıvının miktarı hesaba girmez.

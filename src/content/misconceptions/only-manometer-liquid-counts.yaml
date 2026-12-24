@@ -1,0 +1,8 @@
+title: Hesaba yalnızca manometre sıvısı girer
+claim: >-
+  Fark manometresinde basınç farkı her zaman ρ_m·g·h'dir; borudaki akışkanın ne olduğu önemli değildir.
+whyWrong: >-
+  Bu, yüzeylerin üstünde gaz varken doğrudur: gazın sütunu çok hafiftir. Üstte su varsa alçaktaki yüzeyin üstünde h kadar
+  fazladan su durur ve cıvanın bir kısmını o dengeler.
+correct: >-
+  İki uç aynı yükseklikteyse Δp = (ρ_m − ρ)gh. Cıvanın üstünde su varken onu unutan, basınç farkını %8 fazla bulur.
