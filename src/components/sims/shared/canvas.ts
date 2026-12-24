@@ -116,7 +116,7 @@ type Draw = 'strokeText' | 'fillText';
  * etiketleri eğrilerin ve çizgilerin geçtiği yerde durur; halesiz metnin ortasından geçen eğri, üstü
  * çizili (yani "geçersiz") bir değer gibi okunur.
  */
-function withHalo(ctx: CanvasRenderingContext2D, write: (draw: Draw) => void): void {
+export function withHalo(ctx: CanvasRenderingContext2D, write: (draw: Draw) => void): void {
   ctx.save();
   ctx.globalAlpha = 1;
   ctx.lineJoin = 'round';
@@ -125,13 +125,6 @@ function withHalo(ctx: CanvasRenderingContext2D, write: (draw: Draw) => void): v
   write('strokeText');
   ctx.restore();
   write('fillText');
-}
-
-/** Alt simgesiz metni haleyle yazar; yazı tipini, hizayı ve rengi çağıran kurar. Alt simgeli etiketi `writeLabel` yazar. */
-export function haloText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
-  // Sonlu olmayan `maxWidth` ile tuval hiçbir şey çizmez; sınır yoksa bağımsız değişken verilmez.
-  const limit = Number.isFinite(maxWidth) ? [maxWidth] : [];
-  withHalo(ctx, (draw) => ctx[draw](text, x, y, ...limit));
 }
 
 /** Alt simgenin boyu [px]: HTML'deki `sub` ile aynı kat (0,75; global.css), ama 9 px'in altına inmez. */

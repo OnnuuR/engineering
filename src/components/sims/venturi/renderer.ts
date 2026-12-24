@@ -11,7 +11,7 @@ import {
   type VenturiResult,
 } from '@/lib/physics/venturi';
 import type { TermKind } from '@/lib/sim/terms';
-import { CASING, DIM_ALPHA, FONT, haloText, measureIn, mix, overlaps, parseHex, withAlpha, writeLabel, type Box, type Theme } from '../shared/canvas';
+import { CASING, DIM_ALPHA, FONT, measureIn, mix, overlaps, parseHex, withAlpha, withHalo, writeLabel, type Box, type Theme } from '../shared/canvas';
 import { ParticleField as SharedParticleField, mulberry32, type FlowProfile } from '../shared/particles';
 import { radiusAt, xToPx, type Layout } from './geometry';
 import {
@@ -560,6 +560,16 @@ export function machCue(mach: number, available: number, measure: (text: string)
 /** Hızın yazımı; tuvaldeki etiket, tablo ve ekran okuyucu özeti aynı metni kullanır. */
 export function speedLabel(speed: number): string {
   return joinValue({ value: formatNumber(speed, 2), unit: 'm/s' });
+}
+
+/**
+ * Yazıyı haleyle yazar; yazı tipini, hizayı ve rengi çağıran kurar. Yalnızca sütunlu ve tüplü çizimin alt simgesiz
+ * yazıları içindir; alt simge taşıyabilen etiketi `writeLabel` yazar.
+ */
+export function haloText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
+  // Sonlu olmayan `maxWidth` ile tuval hiçbir şey çizmez; sınır yoksa bağımsız değişken verilmez.
+  const limit = Number.isFinite(maxWidth) ? [maxWidth] : [];
+  withHalo(ctx, (draw) => ctx[draw](text, x, y, ...limit));
 }
 
 /** Metnin altına dalgalı çizgi: tablodaki "şüpheli değer" işaretinin tuvaldeki karşılığı. */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BACKDROP, FONT, haloText, measureIn, subSize, writeLabel, type WrittenLabel } from '@/components/sims/shared/canvas';
+import { BACKDROP, FONT, measureIn, subSize, writeLabel, type WrittenLabel } from '@/components/sims/shared/canvas';
+import { haloText } from '@/components/sims/venturi/renderer';
 import { callTrace } from './support/call-trace';
 import { recordingCanvas, type DrawnText } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
