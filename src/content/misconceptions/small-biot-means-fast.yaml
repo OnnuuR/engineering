@@ -6,5 +6,5 @@ whyWrong: >-
   belirler; o, Bi'de hiç yer almaz.
 correct: >-
   Bi, cismin içinin tek sıcaklığa ne kadar yakın olduğunu söyler. Yığık sistemde hız için zaman sabitine bakılır:
-  τ = ρ·c·Lc/h. Bi büyükse τ yetmez; içerideki yol da süreyi uzatır. Kocaman bir metal külçenin Bi'si küçük, τ'su büyük
+  τ = ρ·c·L_c/h. Bi büyükse τ yetmez; içerideki yol da süreyi uzatır. Kocaman bir metal külçenin Bi'si küçük, τ'su büyük
   olabilir.

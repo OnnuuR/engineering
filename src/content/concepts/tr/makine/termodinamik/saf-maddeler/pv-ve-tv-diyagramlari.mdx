@@ -86,16 +86,16 @@ formulas:
   - id: karisim
     label: Karışımın özgül hacmi
     latex: "v = v_f + x\\,(v_g - v_f)"
-    note: "vf doymuş sıvının, vg doymuş buharın özgül hacmidir; x buharın kütlece payıdır. Yalnızca doyma kubbesinin içinde geçerlidir."
+    note: "v_f doymuş sıvının, v_g doymuş buharın özgül hacmidir; x buharın kütlece payıdır. Yalnızca doyma kubbesinin içinde geçerlidir."
   - id: kuruluk
     label: Kuruluk derecesi
     latex: "x = \\frac{m_g}{m_f + m_g} = \\frac{h - h_f}{h_g - h_f}"
-    note: "mf suyun, mg buharın kütlesidir; h özgül entalpidir. Sabit basınçta 1 kg suya verilen ısı, h'yi o kadar artırır."
+    note: "m_f suyun, m_g buharın kütlesidir; h özgül entalpidir. Sabit basınçta 1 kg suya verilen ısı, h'yi o kadar artırır."
     depth: true
   - id: hacim-payi
     label: Buharın hacim payı
     latex: "\\frac{V_g}{V} = \\frac{x\\,v_g}{v}"
-    note: "Su ile buhar birlikteyken vg, v'den büyüktür; hacim payı bu yüzden x'ten büyüktür."
+    note: "Su ile buhar birlikteyken v_g, v'den büyüktür; hacim payı bu yüzden x'ten büyüktür."
     depth: true
 
 assumptions:
@@ -112,12 +112,12 @@ derivation:
   - title: Toplam kütleye böl
     latex: "v = \\frac{m_f}{m}\\,v_f + \\frac{m_g}{m}\\,v_g = (1 - x)\\,v_f + x\\,v_g"
     latexNarrow: "\\begin{aligned} v &= \\frac{m_f}{m}\\,v_f + \\frac{m_g}{m}\\,v_g \\\\ &= (1 - x)\\,v_f + x\\,v_g \\end{aligned}"
-    text: "Buharın payı mg/m, kuruluk derecesidir; kalan pay suyundur."
+    text: "Buharın payı m_g/m, kuruluk derecesidir; kalan pay suyundur."
   - title: Yatay çizgideki yer
     latex: "x = \\frac{v - v_f}{v_g - v_f}"
     text: "Nokta, çizginin sol ucundan başlayarak x oranında ilerler. Entalpi de aynı oranda ilerler; bu yüzden x verilen ısıdan da bulunur."
   - title: Kubbenin tepesi
-    text: "vg/vf oranı 1 MPa'da 172, 10 MPa'da 12, 20 MPa'da 2,9'dur. Kritik noktada 1 olur: iki faz ayırt edilemez ve buharlaşma ısısı sıfıra iner."
+    text: "v_g/v_f oranı 1 MPa'da 172, 10 MPa'da 12, 20 MPa'da 2,9'dur. Kritik noktada 1 olur: iki faz ayırt edilemez ve buharlaşma ısısı sıfıra iner."
 
 # HAKEM: aşırı ısınan sıvı ve tuzlu suyun kaynaması bir kaynakla doğrulanmalı.
 breaks:
@@ -172,13 +172,13 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: tankta su mu var, buhar mı?"
-  intro: "Hacmi 0,60 m³ olan kapalı bir tankta 2 kg su var; mutlak basınç 300 kPa. Tablodan: Td = 133,5 °C; vf = 0,001073 m³/kg; vg = 0,6058 m³/kg."
+  intro: "Hacmi 0,60 m³ olan kapalı bir tankta 2 kg su var; mutlak basınç 300 kPa. Tablodan: T_d = 133,5 °C; v_f = 0,001073 m³/kg; v_g = 0,6058 m³/kg."
   steps:
     - title: Özgül hacim
       latex: "v = \\frac{V}{m} = \\frac{0{,}60\\ \\text{m}^3}{2\\ \\text{kg}} = 0{,}30\\ \\text{m}^3/\\text{kg}"
       text: "Kabın hacmi ile suyun kütlesi belliyse v de bellidir."
     - title: Bölge
-      text: "0,30, vf ile vg arasındadır: durum kubbenin içindedir. Su ile buhar birliktedir ve sıcaklık doyma sıcaklığıdır, 133,5 °C."
+      text: "0,30, v_f ile v_g arasındadır: durum kubbenin içindedir. Su ile buhar birliktedir ve sıcaklık doyma sıcaklığıdır, 133,5 °C."
     - title: Kuruluk derecesi
       latex: "x = \\frac{v - v_f}{v_g - v_f}"
       text: "(0,30 − 0,001073) / (0,6058 − 0,001073) = 0,494"
@@ -187,20 +187,20 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Başka bir tankın hacmi 0,51 m³; içinde 500 kPa'da 2,5 kg su var. Tablodan: Td = 151,8 °C; vf = 0,001093 m³/kg;
-      vg = 0,3748 m³/kg. Kuruluk derecesini ve sıcaklığı bul.
+      Başka bir tankın hacmi 0,51 m³; içinde 500 kPa'da 2,5 kg su var. Tablodan: T_d = 151,8 °C; v_f = 0,001093 m³/kg;
+      v_g = 0,3748 m³/kg. Kuruluk derecesini ve sıcaklığı bul.
     given: { q: 1700, p: 500, diagram: tv }
     fields:
       - id: x
         label: Kuruluk derecesi x
         quantity: x
-        hint: "Önce v = V/m. Sonra v'nin, vf ile vg arasındaki yolun ne kadarını aldığına bak."
+        hint: "Önce v = V/m. Sonra v'nin, v_f ile v_g arasındaki yolun ne kadarını aldığına bak."
       - id: t
         label: Sıcaklık T
         unit: "°C"
         quantity: t
         tolerance: 0.02
-        hint: "v, vf ile vg arasındaysa sıcaklık doyma sıcaklığıdır."
+        hint: "v, v_f ile v_g arasındaysa sıcaklık doyma sıcaklığıdır."
 
 sources:
   - title: "Su ve buhar özellikleri: IAPWS-IF97, iapws 1.5.5 paketiyle üretilen tablo"
@@ -213,7 +213,7 @@ version: 1
 ---
 **Özgül hacim** (v), 1 kg maddenin hacmidir. Silindirde 1 kg su var ve piston basıncı sabit tutuyor; sıcaklık şu an <Canli id="t" />. Isı verdikçe **sıkıştırılmış sıvı** ısınır, piston neredeyse kıpırdamaz.
 
-Su **doyma sıcaklığında** kaynar; seçtiğin basınçta bu sıcaklık <Canli id="tsat" />. Artık ısı sıcaklığı değil, buharın payını artırır: termometre durur, piston ilerler. T-v diyagramındaki yatay çizgi budur. Sol ucu **doymuş sıvı** (vf), sağ ucu **doymuş buhardır** (vg). Son damla da bitince sıcaklık yeniden yükselir: **kızgın buhar**.
+Su **doyma sıcaklığında** kaynar; seçtiğin basınçta bu sıcaklık <Canli id="tsat" />. Artık ısı sıcaklığı değil, buharın payını artırır: termometre durur, piston ilerler. T-v diyagramındaki yatay çizgi budur. Sol ucu **doymuş sıvı** (v_f), sağ ucu **doymuş buhardır** (v_g). Son damla da bitince sıcaklık yeniden yükselir: **kızgın buhar**.
 
 Noktanın çizginin neresinde durduğunu **kuruluk derecesi** (x) söyler. Bu, buharın kütlece payıdır: kütlenin yarısı buharsa nokta çizginin ortasındadır.
 

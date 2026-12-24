@@ -1,6 +1,6 @@
 title: Carnot verimi °C ile hesaplanır
 claim: >-
-  1 − TL/TH bir oran olduğuna göre iki sıcaklığın birimi aynı olsun yeter; °C yazmak da olur.
+  1 − T_L/T_H bir oran olduğuna göre iki sıcaklığın birimi aynı olsun yeter; °C yazmak da olur.
 whyWrong: >-
   Oran ancak sıfırı gerçekten sıfır olan bir ölçekte anlamlıdır. 0 °C "ısı yok" demek değildir, suyun donduğu
   yere konmuş bir işarettir. °C ile hesaplanan verim gerçek sınırdan çok yüksek çıkar; soğuk kaynak 0 °C'nin

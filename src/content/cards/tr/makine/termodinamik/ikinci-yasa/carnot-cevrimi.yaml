@@ -4,17 +4,17 @@ sticky:
     text: "T-s diyagramında tersinir bir sürecin altındaki alan ısıdır; Carnot çevriminin içinde kalan alan iştir."
   - id: s2
     kind: scaling
-    text: "En yüksek verim 1 − TL/TH, sıcaklıklar kelvin. Yükseltmenin iki yolu var: TH'yi artırmak, TL'yi düşürmek."
+    text: "En yüksek verim 1 − T_L/T_H, sıcaklıklar kelvin. Yükseltmenin iki yolu var: T_H'yi artırmak, T_L'yi düşürmek."
   - id: s3
     kind: limit
     text: "Bu bir üst sınırdır. Ona varan makinenin gücü sıfıra gider."
 flashcards:
   - id: f1
     front: T-s diyagramında Carnot çevriminin alt kenarı ile 0 K arasındaki alan nedir?
-    back: "Soğuk kaynağa atılan ısı: QL = TL × ΔS. Dikdörtgenin içi iş, ikisinin toplamı alınan ısıdır."
+    back: "Soğuk kaynağa atılan ısı: Q_L = T_L × ΔS. Dikdörtgenin içi iş, ikisinin toplamı alınan ısıdır."
   - id: f2
     front: Carnot verimi hangi iki büyüklüğe bağlıdır, hangi birimle?
-    back: "Yalnızca iki kaynağın sıcaklığına, kelvin olarak: 1 − TL/TH. Gaza ve ısının miktarına bağlı değildir."
+    back: "Yalnızca iki kaynağın sıcaklığına, kelvin olarak: 1 − T_L/T_H. Gaza ve ısının miktarına bağlı değildir."
   - id: f3
     front: Sürtünmesiz bir ısı makinesi neden yine de ısı atar?
     back: "Isıyla gelen entropiyi geri vermesi gerekir. İş entropi taşımaz; entropi ancak ısıyla çıkar."

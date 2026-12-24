@@ -57,11 +57,17 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
   }
 });
 
-test('iki görev gösteri sonundan tamamlanır: ısı ve soğuk kaynak klavyeyle, sıcak kaynak fareyle; özet izler', async ({ page }) => {
+test('iki görev gösteri sonundan tamamlanır: ısı ve soğuk kaynak klavyeyle, sıcak kaynak fareyle; özet izler, hazır ayar düz okunur', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openGateAfterDemoOf(page, CARNOT);
   await expect(cold(page)).toHaveValue('300');
   await expect.poll(async () => (await tableOf(page)).slice(0, 4)).toEqual(['%50', '500 kJ', '500 kJ', '1000 kJ']);
+
+  // Hazır ayarın açıklaması işaretleme taşıyamaz (fare ipucu, ekran okuyucu): alt simge düz yazılır, alt çizgisi okunmaz.
+  const plant = page.getByRole('button', { name: 'Buhar santrali', exact: true });
+  const planted = /^TH\s=\s830\sK,\sTL\s=\s300\sK: Carnot verimi %64/;
+  await expect(plant).toHaveAttribute('title', planted);
+  await expect(plant).toHaveAccessibleDescription(planted);
 
   // Isı 800 kJ'ye iner: verim aynı kalır, iş azalır, görev bitmez.
   await heat(page).focus();

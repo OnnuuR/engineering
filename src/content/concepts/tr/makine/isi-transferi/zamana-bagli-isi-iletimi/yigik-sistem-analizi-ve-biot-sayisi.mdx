@@ -64,7 +64,7 @@ sim:
     - id: yigik-patates
       goal: "Patatesi yığık sistem yap: Bi'si 0,1'in altına insin."
       short: "Patateste Bi < 0,1"
-      hint: "Bi = h·Lc/k. Patatesin k'si değişmez; ortamı ve çapı sen seçiyorsun."
+      hint: "Bi = h·L_c/k. Patatesin k'si değişmez; ortamı ve çapı sen seçiyorsun."
       # Tablo iki ondalık yazar; 0,10 yazan durum (3 cm, tam 0,1) tamamlamaz.
       conditions:
         - { quantity: poBi, op: lt, value: 0.095 }
@@ -87,7 +87,7 @@ formulas:
   - id: biot
     label: Biot sayısı
     latex: "\\begin{gathered} \\mathrm{Bi} = \\frac{L_c/k}{1/h} = \\frac{h L_c}{k} \\\\[10pt] L_c = \\frac{V}{A} \\end{gathered}"
-    note: "V hacim, A yüzey alanı, k ısı iletim katsayısı, h yüzeydeki ısı taşınım katsayısıdır; kürede Lc çapın altıda biridir. h bütün yüzeyde aynıyken geçerlidir."
+    note: "V hacim, A yüzey alanı, k ısı iletim katsayısı, h yüzeydeki ısı taşınım katsayısıdır; kürede L_c çapın altıda biridir. h bütün yüzeyde aynıyken geçerlidir."
   - id: ustel
     label: Yığık sistemin soğuması
     latex: "\\begin{gathered} \\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = e^{-\\text{süre}/\\tau} \\\\[10pt] \\tau = \\frac{\\rho c L_c}{h} \\end{gathered}"
@@ -95,7 +95,7 @@ formulas:
   - id: seri
     label: Kürenin kesin çözümü
     latex: "\\begin{gathered} \\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = {} \\\\[4pt] \\sum_{n=1}^{\\infty} C_n\\, e^{-\\zeta_n^2\\,\\alpha\\,\\text{süre}/R^2}\\, \\frac{\\sin(\\zeta_n r/R)}{\\zeta_n r/R} \\\\[10pt] \\zeta_n \\cot \\zeta_n = 1 - \\frac{hR}{k} \\end{gathered}"
-    note: "Her Bi için geçerlidir; simülasyon bunu toplar. R yarıçap, r merkezden uzaklık, α = k/(ρ·c) ısıl yayınım katsayısı, Cn köklerden hesaplanan katsayılardır."
+    note: "Her Bi için geçerlidir; simülasyon bunu toplar. R yarıçap, r merkezden uzaklık, α = k/(ρ·c) ısıl yayınım katsayısı, C_n köklerden hesaplanan katsayılardır."
     depth: true
 
 assumptions:
@@ -113,7 +113,7 @@ derivation:
       sıcaklıkta olmalıdır; yığık sistem varsayımı buradadır.
   - title: Zaman sabiti
     latex: "\\begin{gathered} \\frac{\\Delta T}{\\Delta\\text{süre}} = -\\frac{T - T_\\text{ortam}}{\\tau} \\\\[10pt] \\tau = \\frac{\\rho c V}{h A} = \\frac{\\rho c L_c}{h} \\end{gathered}"
-    text: "V/A oranı Lc'dir. İletim katsayısı dengeye hiç girmedi: içi tek sıcaklıkta saymak, içerideki direnci sıfır saymaktır."
+    text: "V/A oranı L_c'dir. İletim katsayısı dengeye hiç girmedi: içi tek sıcaklıkta saymak, içerideki direnci sıfır saymaktır."
   - title: Üstel sönme
     latex: "\\frac{T - T_\\text{ortam}}{T_\\text{ilk} - T_\\text{ortam}} = e^{-\\text{süre}/\\tau}"
     text: "Kendi büyüklüğüyle orantılı azalan fark üstel söner. Bir τ sonra farkın %36,8'i, iki τ sonra %13,5'i, üç τ sonra %5,0'ı kalır."
@@ -132,10 +132,10 @@ breaks:
       h sabit kalmaz, yüzey sıcaklığıyla kat kat değişir. Soğuma üstel olmaz.
   - condition: Cismin içi sıvıysa
     why: >-
-      Sıvı kendi içinde dolaşır ve ısıyı iletimden hızlı taşır. İçerideki direnç Lc/k ile bulunmaz.
+      Sıvı kendi içinde dolaşır ve ısıyı iletimden hızlı taşır. İçerideki direnç L_c/k ile bulunmaz.
   - condition: İnce ve kalın yerleri olan parça
     why: >-
-      Tek bir Lc bütün parçayı anlatmaz: ince kanat çabuk, kalın gövde geç soğur. Parçalar ayrı ayrı ele alınır.
+      Tek bir L_c bütün parçayı anlatmaz: ince kanat çabuk, kalın gövde geç soğur. Parçalar ayrı ayrı ele alınır.
 
 # HAKEM: kartların hükmü ve "su verilen kalın parçada sertleşmenin yüzeyde kalması" anlatımı bir malzeme ve bir ısı geçişi
 # kaynağıyla doğrulanmalı. Dokunma kartı ısıl etkinlik (k·ρ·c'nin karekökü) anlatımına dayanır; terim karta yazılmadı.
@@ -144,13 +144,13 @@ applications:
     title: Küp küp doğranan patates
     verdict: genuine
     description: >-
-      Büyük patateste ısı içeride bekler; fırını daha da kızdırmak önce kabuğu yakar. Doğramak Lc'yi küçültür: ısının
+      Büyük patateste ısı içeride bekler; fırını daha da kızdırmak önce kabuğu yakar. Doğramak L_c'yi küçültür: ısının
       içeride yürüyeceği yol kısalır. Isınırken de soğurken de aynı iki direnç vardır.
   - id: termocift
     title: Termoçiftin küçücük ucu
     verdict: genuine
     description: >-
-      Sıcaklık ölçen iki telin birleştiği uç milimetre boyundadır. Küçük Lc hem Bi'yi hem τ'yu küçültür: ucun içi
+      Sıcaklık ölçen iki telin birleştiği uç milimetre boyundadır. Küçük L_c hem Bi'yi hem τ'yu küçültür: ucun içi
       neredeyse tek sıcaklıktadır ve uç, gazın sıcaklığına çabuk yaklaşır.
   - id: su-verme
     title: Kalın çelik parçaya su verme
@@ -185,7 +185,7 @@ worked:
       text: "0,1'in çok altında: uç yığık sistemdir."
     - title: Zaman sabiti
       latex: "\\tau = \\frac{3 \\times 10^{6} \\times 0{,}0002}{150} = 4\\ \\text{s}"
-      text: "Birimler: ρ·c J/(m³·K), Lc metre, h W/(m²·K)."
+      text: "Birimler: ρ·c J/(m³·K), L_c metre, h W/(m²·K)."
     - title: Bekleme süresi
       text: "Isınan uç da aynı yasayla yaklaşır. 3τ = 12 s sonra 100 °C'lik farkın yaklaşık 5 °C'si kalır: termoçift 115 °C gösterir."
   faded:
@@ -198,12 +198,12 @@ worked:
       - id: bi
         label: Biot sayısı Bi
         quantity: ssBi
-        hint: "Önce Lc'yi metre olarak bul: çapın altıda biri. Sonra h·Lc/k."
+        hint: "Önce L_c'yi metre olarak bul: çapın altıda biri. Sonra h·L_c/k."
       - id: tau
         label: Zaman sabiti τ
         unit: "dk"
         quantity: tauMin
-        hint: "ρ·c·Lc/h saniye verir; dakika için 60'a böl."
+        hint: "ρ·c·L_c/h saniye verir; dakika için 60'a böl."
 
 # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı (ağ erişimi yoktu); yığık sistem, 0,1 sınırı ve kürenin seri çözümü
 # için bir ısı geçişi kitabının bölümü hakemce doğrulanıp eklenmeli.
@@ -214,13 +214,13 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Soğurken ısı art arda iki dirençten geçer: içeride iletim (Lc/k), yüzeyde film (1/h). **Karakteristik uzunluk** (Lc), hacmin yüzey alanına bölümüdür.
+Soğurken ısı art arda iki dirençten geçer: içeride iletim (L_c/k), yüzeyde film (1/h). **Karakteristik uzunluk** (L_c), hacmin yüzey alanına bölümüdür.
 
 İlkinin ikincisine oranı **Biot sayısıdır** (Bi); patatesinki şu an <Canli id="poBi" />. Bi < 0,1 ise ısı kapıda bekler, içerisi neredeyse tek sıcaklıktadır: **yığık sistem**. Bi büyükse ısı içeride, yolda bekler.
 
 Kesitte her halka 10 °C'lik düşüştür: halkasız küre misket, çok halkalısı soğan gibidir. Patatesin merkezi şu an <Canli id="poCenter" />, yüzeyi <Canli id="poSurface" />.
 
-Yığık sistem üstel soğur: ortamla farkı her [**zaman sabitinde**](/makine/sistem-dinamigi-ve-kontrol/sistem-cevabi/birinci-mertebe-cevap/) (τ) yaklaşık %37'sine iner, 3τ'da yaklaşık %5'i kalır. τ'yu ısı sığası, Lc ve h belirler; k belirlemez.
+Yığık sistem üstel soğur: ortamla farkı her [**zaman sabitinde**](/makine/sistem-dinamigi-ve-kontrol/sistem-cevabi/birinci-mertebe-cevap/) (τ) yaklaşık %37'sine iner, 3τ'da yaklaşık %5'i kalır. τ'yu ısı sığası, L_c ve h belirler; k belirlemez.
 
 Soğumayı hızlandırmak için dar boğazı genişlet. Bi küçükken h iki katına çıkarsa süre neredeyse yarıya iner. Bi büyükken h'nin etkisi azalır; cismi küçültmek gerekir.
 

@@ -66,7 +66,7 @@ sim:
   challenges:
     - id: az-sikisma
       goal: "Otto'nun sıkıştırma oranı en çok 8 iken net işini en az 500 kJ/kg yap."
-      short: "Otto r ≤ 8, wnet ≥ 500 kJ/kg"
+      short: "Otto r ≤ 8, w_net ≥ 500 kJ/kg"
       hint: "Oran düşünce Otto'nun verimi de işi de azalır. Hangisini ısıyla geri alabilirsin?"
       # Tablo tam kJ/kg yazar: eşik, "500" yazılan en küçük değerdir.
       conditions:
@@ -88,20 +88,20 @@ sim:
       unlocks: dizel
 
 # HAKEM: γ yerine k yazan kitaplar yaygındır; "kesme oranı" yerine "ön genişleme oranı" da kullanılır. Dersin kitabıyla
-# karşılaştırılmalı. γ, Carnot sayfasıyla aynı simgedir ve rk'nin alt simgesiyle karışmaz.
+# karşılaştırılmalı. γ, Carnot sayfasıyla aynı simgedir ve r_k'nin alt simgesiyle karışmaz.
 formulas:
   - id: otto
     label: Otto verimi
     latex: "\\eta_{\\text{Otto}} = \\frac{w_{\\text{net}}}{q_g} = 1 - \\frac{1}{r^{\\gamma-1}}"
-    note: "İdeal çevrim içindir. r sıkıştırma oranı, γ ısı sığaları oranıdır: soğuk havada 1,4 (bazı kitaplarda k). wnet net iş, qg alınan ısıdır."
+    note: "İdeal çevrim içindir. r sıkıştırma oranı, γ ısı sığaları oranıdır: soğuk havada 1,4 (bazı kitaplarda k). w_net net iş, q_g alınan ısıdır."
   - id: diesel
     label: Diesel verimi
     latex: "\\eta_{\\text{Diesel}} = 1 - \\frac{1}{r^{\\gamma-1}} \\cdot \\frac{r_k^{\\gamma}-1}{\\gamma\\,(r_k-1)}"
-    note: "rk kesme oranıdır: çatının sonundaki hacmin başındakine oranı. Oran r aynıyken alınan ısı arttıkça rk büyür, verim düşer."
+    note: "r_k kesme oranıdır: çatının sonundaki hacmin başındakine oranı. Oran r aynıyken alınan ısı arttıkça r_k büyür, verim düşer."
     depth: true
 
 assumptions:
-  - "Soğuk hava standardı: gaz havadır, ideal gazdır, özgül ısıları sabittir (cv = 0,718, cp = 1,005 kJ/kg·K)"
+  - "Soğuk hava standardı: gaz havadır, ideal gazdır, özgül ısıları sabittir (c_v = 0,718, c_p = 1,005 kJ/kg·K)"
   - "Yanmanın yerini dışarıdan verilen ısı, egzozun yerini atılan ısı alır; silindirdeki hava hiç değişmez"
   - "Sıkıştırma ve genişleme izentropiktir: adyabatik ve tersinir"
   - "İki çevrim de 27 °C ve 100 kPa'da başlar; ısı ve iş 1 kg hava içindir"
@@ -115,7 +115,7 @@ derivation:
   - title: Otto'nun ısıları
     latex: "q_g = c_v (T_3 - T_2), \\qquad q_{\\text{ç}} = c_v (T_4 - T_1)"
     latexNarrow: "\\begin{aligned} q_g &= c_v (T_3 - T_2) \\\\ q_{\\text{ç}} &= c_v (T_4 - T_1) \\end{aligned}"
-    text: "Hacim değişmezken iş yapılmaz; ısının hepsi havanın sıcaklığını değiştirir. cv sabit hacimdeki özgül ısıdır."
+    text: "Hacim değişmezken iş yapılmaz; ısının hepsi havanın sıcaklığını değiştirir. c_v sabit hacimdeki özgül ısıdır."
   - title: Isı sadeleşir
     latex: "\\frac{T_3}{T_4} = \\frac{T_2}{T_1} = r^{\\gamma-1} \\;\\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{T_2} = \\frac{1}{r^{\\gamma-1}}"
     latexNarrow: "\\begin{gathered} \\frac{T_3}{T_4} = \\frac{T_2}{T_1} = r^{\\gamma-1} \\\\ \\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{T_2} = \\frac{1}{r^{\\gamma-1}} \\end{gathered}"
@@ -123,11 +123,11 @@ derivation:
   - title: Diesel'in çatısı
     latex: "q_g = c_p (T_3 - T_2), \\qquad r_k = \\frac{v_3}{v_2} = \\frac{T_3}{T_2}"
     latexNarrow: "\\begin{aligned} q_g &= c_p (T_3 - T_2) \\\\ r_k &= \\frac{v_3}{v_2} = \\frac{T_3}{T_2} \\end{aligned}"
-    text: "Basınç sabitken hacim mutlak sıcaklıkla orantılı büyür. cp = γ cv, sabit basınçtaki özgül ısıdır."
+    text: "Basınç sabitken hacim mutlak sıcaklıkla orantılı büyür. c_p = γ c_v, sabit basınçtaki özgül ısıdır."
   - title: Diesel'de atılan pay
     latex: "\\frac{T_4}{T_1} = r_k^{\\gamma} \\;\\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{\\gamma\\,T_2} \\cdot \\frac{r_k^{\\gamma}-1}{r_k-1}"
     latexNarrow: "\\begin{gathered} \\frac{T_4}{T_1} = r_k^{\\gamma} \\\\ \\Rightarrow\\; \\frac{q_{\\text{ç}}}{q_g} = \\frac{T_1}{\\gamma\\,T_2} \\cdot \\frac{r_k^{\\gamma}-1}{r_k-1} \\end{gathered}"
-    text: "Genişleme r değil, r/rk oranındadır; hava bu yüzden T1'e daha uzak bir sıcaklıkta kalır. T1/T2 yerine 1/r üssü γ − 1 yazılınca Diesel formülü çıkar."
+    text: "Genişleme r değil, r/r_k oranındadır; hava bu yüzden T₁'e daha uzak bir sıcaklıkta kalır. T₁/T₂ yerine 1/r üssü γ − 1 yazılınca Diesel formülü çıkar."
 
 # HAKEM: vuruntunun tanımı (kıvılcımdan sonra; kıvılcımdan önce tutuşma erken ateşlemedir, ayrı bir olaydır) ve etkisi,
 # sıcaklıkla değişen özgül ısı ve karma çevrimin Türkçe adı (Sabathé, dual) kaynakla doğrulanmalı.
@@ -182,20 +182,20 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: sıkıştırma oranı 16 olan Diesel çevrimi"
-  intro: "İdeal Diesel çevrimi 300 K ve 100 kPa'da başlıyor, 1 kg hava 1000 kJ ısı alıyor. cv = 0,718 kJ/kg·K; cp = 1,005 kJ/kg·K; γ = 1,4."
+  intro: "İdeal Diesel çevrimi 300 K ve 100 kPa'da başlıyor, 1 kg hava 1000 kJ ısı alıyor. c_v = 0,718 kJ/kg·K; c_p = 1,005 kJ/kg·K; γ = 1,4."
   steps:
     - title: Sıkıştırmanın sonu
       latex: "T_2 = T_1\\, r^{\\gamma-1}"
       text: "300 K × 16^0,4 = 300 K × 3,031 = 909 K"
     - title: Isı alma ve kesme oranı
       latex: "T_3 = T_2 + \\frac{q_g}{c_p}, \\qquad r_k = \\frac{T_3}{T_2}"
-      text: "1000/1,005 = 995 olduğundan T3 = 909 + 995 = 1904 K; rk = 1904/909 = 2,095"
+      text: "1000/1,005 = 995 olduğundan T₃ = 909 + 995 = 1904 K; r_k = 1904/909 = 2,095"
     - title: Genişlemenin sonu
       latex: "T_4 = T_1\\, r_k^{\\gamma}"
       text: "300 K × 2,095^1,4 = 300 K × 2,816 = 845 K"
     - title: Atılan ısı ve verim
       latex: "\\eta = 1 - \\frac{c_v (T_4 - T_1)}{q_g}"
-      text: "qç = 0,718 × (845 − 300) = 391 kJ/kg; net iş 1000 − 391 = 609 kJ/kg. Verim 0,609, yani %60,9."
+      text: "q_ç = 0,718 × (845 − 300) = 391 kJ/kg; net iş 1000 − 391 = 609 kJ/kg. Verim 0,609, yani %60,9."
   faded:
     title: Sıra sende
     prompt: >-
@@ -204,18 +204,18 @@ worked:
     given: { ro: 10, rd: 14, q: 1200 }
     fields:
       - id: rk
-        label: Kesme oranı rk
+        label: Kesme oranı r_k
         quantity: cutoff
-        # Dar pay: T2'yi yeni oranla bulmayıp çözümlü örneğin 909 K'ini alan öğrenci 2,31 bulur ve doğru sayılmamalıdır.
+        # Dar pay: T₂'yi yeni oranla bulmayıp çözümlü örneğin 909 K'ini alan öğrenci 2,31 bulur ve doğru sayılmamalıdır.
         tolerance: 0.02
-        hint: "Önce T2 = 300 × 14^0,4; sonra T3 = T2 + qg/cp. Aradığın T3/T2'dir."
+        hint: "Önce T₂ = 300 × 14^0,4; sonra T₃ = T₂ + q_g/c_p. Aradığın T₃/T₂'dir."
       - id: eta
         label: Diesel verimi
         unit: "%"
         quantity: etaD
-        # Dar pay: ısıyı cv ile verip rk = 2,94 bulan öğrenci Diesel formülünden %54,8 çıkarır ve doğru sayılmamalıdır.
+        # Dar pay: ısıyı c_v ile verip r_k = 2,94 bulan öğrenci Diesel formülünden %54,8 çıkarır ve doğru sayılmamalıdır.
         tolerance: 0.02
-        hint: "T4 = 300 × rk^1,4. Atılan ısı cv × (T4 − 300); kalanı iştir."
+        hint: "T₄ = 300 × r_k^1,4. Atılan ısı c_v × (T₄ − 300); kalanı iştir."
 
 sources:
   # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse bölümü hakem doğrulasın.

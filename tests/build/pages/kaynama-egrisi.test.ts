@@ -96,7 +96,7 @@ describe('Kaynama Eğrisi', () => {
       ["Su, basıncın belirlediği doyma sıcaklığında kaynar; açık kapta bu yaklaşık 100 °C'dir.", boils],
       ['Kaynadığı sürece de orada kalır.', boils],
       ['Isınan, altındaki yüzeydir: şu an {surface}.', (q) => q.surface > q.water],
-      ['Yüzeyin doyma sıcaklığını aşan kısmına sıcaklık fazlası (ΔTe) denir.', boils],
+      ['Yüzeyin doyma sıcaklığını aşan kısmına sıcaklık fazlası (ΔT_e) denir.', boils],
       ['Kaynama eğrisi, yüzeyin bir metrekaresinden geçen gücün, yani ısı akısının (q) bu fazlayla nasıl değiştiğini gösterir.', sabit],
       ['Önce çekirdekli kaynama gelir: kabarcıklar yüzeyde doğar, ısıyı alıp götürür ve suyu karıştırır.', sabit],
       ['Akı çok hızlı artar.', steep],
@@ -113,7 +113,7 @@ describe('Kaynama Eğrisi', () => {
       ['Gidişle dönüşün ayrı yollardan olmasına histerezis denir.', sabit],
       ['Geçiş bölümünün güvenilir bir formülü yoktur; kesikli çizgi yalnızca iki ucu birleştirir.', sabit],
       ["1 atm'de su ve bakır yüzey için, yalnızca çekirdekli kaynamada geçerlidir.", sabit],
-      ['Ty yüzeyin, Td suyun doyma sıcaklığıdır; q W/m² çıkar.', () => Math.abs(NUCLEATE - 140) < 0.5],
+      ['T_y yüzeyin, T_d suyun doyma sıcaklığıdır; q W/m² çıkar.', () => Math.abs(NUCLEATE - 140) < 0.5],
       ['Kaynamada ısı akısı önce tepeye çıkar, sonra düşer: buhar, suyu yüzeyden uzaklaştırır.', falls],
       ['Açık kaptaki suda kritik ısı akısı 1 MW/m² mertebesindedir; yüzey o anda 120 °C dolayındadır.', () => Math.round(Math.log10(Q_MAX)) === 6 && Math.abs(PEAK - 20) < 1],
       ['Gücü sen ayarlıyorsan tepeyi aşma: yüzey film koluna sıçrar ve gücü kısmak onu geri getirmeyebilir.', (q, state) => leap(q, state) && stays(q, state)],
@@ -125,7 +125,7 @@ describe('Kaynama Eğrisi', () => {
       ['Oraya varmak için yüzeyi ısıtman mı gerekir, soğutman mı?', () => [defaults, shown].every(({ dt }) => dt > PEAK)],
       ["Yüzey 130 °C'nin altında, akı ise 300 °C'deki yüzeyinkinin on katından fazla.", (q, state) => !holds(state, peakTask) || (q.surface < 130 && q.flux > 10 * flux(200))],
       ["Isıtıcının gücünü ayarla: akı en çok 300 kW/m² iken yüzey 500 °C'den sıcak olsun.", sabit],
-      ['q ≤ 300 kW/m², Ty > 500 °C', sabit],
+      ['q ≤ 300 kW/m², T_y > 500 °C', sabit],
       ['Gücü yavaşça artırmak yetmez.', (_, state) => state.film || !holds(state, loopTask)],
       ['Önce tepeyi aş, sonra gücü kıs.', (_, state) => !holds(state, loopTask) || state.film],
       ["Tepe aşılmadan önce bu akı yüzeyi 115 °C'nin altında tutuyordu.", (q, state) => !holds(state, loopTask) || 100 + atFlux(q.flux * 1000, false).excess < 115],
@@ -233,7 +233,7 @@ describe('Kaynama Eğrisi', () => {
     const vapour = water.steam[0]![1]!;
     const limit = ((sigma * 9.81 * (rho - vapour)) / vapour ** 2) ** 0.25;
     expect(squash(derivation[3]!.text!)).toBe(
-      `ρb = ${vapour.toFixed(3).replace('.', ',')} kg/m³, hsb = ${(hfg / 1000).toFixed(0)} kJ/kg, σ = ${sigma.toFixed(4).replace('.', ',')} N/m ve ρs = ${rho.toFixed(0)} kg/m³ ile sınır hız ${limit.toFixed(1).replace('.', ',')} m/s, kritik ısı akısı yaklaşık 1260 kW/m² çıkar.`,
+      `ρ_b = ${vapour.toFixed(3).replace('.', ',')} kg/m³, h_sb = ${(hfg / 1000).toFixed(0)} kJ/kg, σ = ${sigma.toFixed(4).replace('.', ',')} N/m ve ρ_s = ${rho.toFixed(0)} kg/m³ ile sınır hız ${limit.toFixed(1).replace('.', ',')} m/s, kritik ısı akısı yaklaşık 1260 kW/m² çıkar.`,
     );
     expect(0.149 * vapour * hfg * limit).toBeCloseTo(Q_MAX, 3);
     expect(formulas.map(({ latex }) => /0\{,\}149|0\{,\}09|140/.exec(latex)?.[0])).toEqual(['140', undefined, '0{,}149', '0{,}09']);

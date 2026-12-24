@@ -59,7 +59,7 @@ sim:
   challenges:
     - id: az-genisleme
       goal: "Gazı yalnızca 0,20 m³'e dek genişleterek en az 50 kJ iş al."
-      short: "V2 = 0,20 m³, W ≥ 50 kJ"
+      short: "V₂ = 0,20 m³, W ≥ 50 kJ"
       hint: "0,10'dan 0,20 m³'e tek bir karo sütunu sığar. 50 kJ için kaç karo üst üste gelmeli, basınç kaçta kalmalı?"
       # Tablo bir ondalık yazar: eşik, "50,0" yazılan en küçük değerdir.
       conditions:
@@ -71,7 +71,7 @@ sim:
       unlocks: motor
     - id: yuksek-basinc-az-is
       goal: "Başlangıç basıncı 600 kPa iken işi en çok 30 kJ'de tut."
-      short: "P1 = 600 kPa, W ≤ 30 kJ"
+      short: "P₁ = 600 kPa, W ≤ 30 kJ"
       hint: "Karoları azaltmanın iki yolu var: basıncı genişlemeden önce düşürmek ya da pistonu az ilerletmek."
       conditions:
         - { quantity: p1, op: gt, value: 595 }
@@ -96,8 +96,8 @@ assumptions:
   - "Süreç yavaştır: gazın basıncı her an, her yerinde aynıdır (sanki dengeli süreç)"
   - Silindirden gaz kaçmaz, piston sürtünmesizdir
   - "Alan kuralı her madde içindir; ideal gaz yalnızca bitiş basıncını ve sabit sıcaklık eğrisini belirler"
-  - "Bitiş basıncı, gazın başlangıçtaki sıcaklığına döndüğü basınçtır: P2 = P1·V1/V2"
-  - "Kaydırıcıların kurduğu yollar P1 ile P2 arasında kalır; en üst yol bunların en üstüdür, daha yüksek basınçtan geçen yollar da vardır"
+  - "Bitiş basıncı, gazın başlangıçtaki sıcaklığına döndüğü basınçtır: P₂ = P₁·V₁/V₂"
+  - "Kaydırıcıların kurduğu yollar P₁ ile P₂ arasında kalır; en üst yol bunların en üstüdür, daha yüksek basınçtan geçen yollar da vardır"
   - "Yolda sıcaklık, başlangıçtakinin üçte birine inebilir ya da üç katına çıkabilir; gazın yoğuşmadığı varsayılır"
 
 derivation:
@@ -110,7 +110,7 @@ derivation:
   - title: Üç parçalı yol
     latex: "W = \\left[P_2 + f\\,(P_1 - P_2)\\right](V_2 - V_1)"
     latexNarrow: "\\begin{aligned} W = {} & \\left[P_2 + f\\,(P_1 - P_2)\\right] \\\\ & \\times (V_2 - V_1) \\end{aligned}"
-    text: "f, genişlemenin P1'de yapılan payıdır. Basıncın düştüğü parçada hacim değişmez; o parçanın işi sıfırdır."
+    text: "f, genişlemenin P₁'de yapılan payıdır. Basıncın düştüğü parçada hacim değişmez; o parçanın işi sıfırdır."
   - title: Sabit sıcaklık
     latex: "W = \\int_{V_1}^{V_2} \\frac{P_1 V_1}{V}\\,dV = P_1 V_1 \\ln\\frac{V_2}{V_1}"
     latexNarrow: "\\begin{aligned} W &= \\int_{V_1}^{V_2} \\frac{P_1 V_1}{V}\\,dV \\\\ &= P_1 V_1 \\ln\\frac{V_2}{V_1} \\end{aligned}"
@@ -191,7 +191,7 @@ worked:
     given: { p1: 600, v2: 0.3 }
     fields:
       - id: p2
-        label: Bitiş basıncı P2
+        label: Bitiş basıncı P₂
         unit: kPa
         quantity: p2
         hint: "Sıcaklık sabitse P·V çarpımı değişmez."
@@ -201,7 +201,7 @@ worked:
         quantity: wIso
         # Dar pay: çözümlü örnekteki üst yolun işi 67,5 kJ'dür; kopyalanınca doğru sayılmamalıdır.
         tolerance: 0.02
-        hint: "Önce P1·V1 çarpımını kJ olarak bul, sonra ln(3) = 1,099 ile çarp."
+        hint: "Önce P₁·V₁ çarpımını kJ olarak bul, sonra ln(3) = 1,099 ile çarp."
 
 sources:
   # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.

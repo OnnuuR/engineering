@@ -14,10 +14,10 @@ sticky:
 flashcards:
   - id: f1
     front: T-v diyagramında, kaynayan suyun yatay çizgisinin iki ucu nedir?
-    back: "Sol uç doymuş sıvı (vf), sağ uç doymuş buhar (vg). Aralarında su ile buhar birlikte durur ve sıcaklık doyma sıcaklığıdır."
+    back: "Sol uç doymuş sıvı (v_f), sağ uç doymuş buhar (v_g). Aralarında su ile buhar birlikte durur ve sıcaklık doyma sıcaklığıdır."
   - id: f2
     front: Kuruluk derecesi buharın hacim payı mıdır?
-    back: "Hayır, kütlece payıdır. Hacim payı ayrıca hesaplanır: x·vg/v."
+    back: "Hayır, kütlece payıdır. Hacim payı ayrıca hesaplanır: x·v_g/v."
   - id: f3
     front: Basınç yükselince T-v diyagramındaki yatay çizgi nasıl değişir?
     back: "Yukarı çıkar ve kısalır. Kritik noktada iki ucu birleşir."

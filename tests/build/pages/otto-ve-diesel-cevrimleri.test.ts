@@ -121,7 +121,7 @@ describe('Otto ve Diesel çevrimleri', () => {
       // Ana formülün notu
       ['İdeal çevrim içindir.', sabit],
       ['r sıkıştırma oranı, γ ısı sığaları oranıdır: soğuk havada 1,4 (bazı kitaplarda k).', () => near(CP / CV, 1.4)],
-      ['wnet net iş, qg alınan ısıdır.', (p) => near(solved(p).etaO!, (100 * solved(p).wO!) / p.q)],
+      ['w_net net iş, q_g alınan ısıdır.', (p) => near(solved(p).etaO!, (100 * solved(p).wO!) / p.q)],
       // "Akılda kalsın"
       ['Otto ısıyı sabit hacimde alır: dik bir duvar.', sabit],
       ['Diesel sabit basınçta alır: düz bir çatı.', sabit],
@@ -133,7 +133,7 @@ describe('Otto ve Diesel çevrimleri', () => {
       ['Neyi sıkıştırdığından başlayarak kendi kelimelerinle yaz.', sabit],
       // Görevler
       ["Otto'nun sıkıştırma oranı en çok 8 iken net işini en az 500 kJ/kg yap.", done1(({ ro }) => ro <= 8)],
-      ['Otto r ≤ 8, wnet ≥ 500 kJ/kg', done1(({ ro }) => ro <= 8)],
+      ['Otto r ≤ 8, w_net ≥ 500 kJ/kg', done1(({ ro }) => ro <= 8)],
       ["Oran düşünce Otto'nun verimi de işi de azalır.", ({ ro, q }) => ro === 6 || (otto(ro - 1, q).eta < otto(ro, q).eta && otto(ro - 1, q).work < otto(ro, q).work)],
       ['Hangisini ısıyla geri alabilirsin?', heatWorks],
       ["İş geri geldi, verim gelmedi: ideal Otto'nun verimini yalnızca sıkıştırma oranı belirler.", done1((p) => heatWorks(p) && otto(p.ro, p.q).work > otto(10, 800).work && otto(p.ro, p.q).eta < otto(10, 800).eta - 3)],
@@ -204,12 +204,12 @@ describe('Otto ve Diesel çevrimleri', () => {
       const rk = q.cutoff!;
       return (
         Math.abs(q.etaO! - 100 * (1 - 1 / p.ro ** 0.4)) > 1e-9 || Math.abs(q.etaD! - 100 * (1 - (1 / p.rd ** 0.4) * ((rk ** 1.4 - 1) / (1.4 * (rk - 1))))) > 1e-9 ||
-        // Not: çatının sonundaki hacmin başındakine oranı rk'dir, ısı arttıkça büyür.
+        // Not: çatının sonundaki hacmin başındakine oranı r_k'dir, ısı arttıkça büyür.
         Math.abs(rk - diesel(p.rd, p.q).cutoff) > 1e-9 || (p.q < 1200 && !((sim.solve({ ...p, q: p.q + 100 }).cutoff as number) > rk))
       );
     });
     expect(wrong).toEqual([]);
-    // Türetimin iki ara sonucu: atılan pay Otto'da T1/T2; Diesel'de T4/T1 = rk^γ.
+    // Türetimin iki ara sonucu: atılan pay Otto'da T₁/T₂; Diesel'de T₄/T₁ = r_k^γ.
     const { derivation } = concept.data;
     expect(derivation.map(({ latex }) => latex)).toEqual([
       'T\\,v^{\\gamma-1} = \\text{sabit} \\;\\Rightarrow\\; \\frac{T_2}{T_1} = r^{\\gamma-1}',
@@ -289,7 +289,7 @@ describe('Otto ve Diesel çevrimleri', () => {
   it('çözümlü örneğin her adımı ve "Sıra sende"nin cevapları elle hesaptan', () => {
     const { worked } = concept.data;
     const text = worked.steps.map((step) => squash(step.text));
-    expect(squash(worked.intro)).toBe("İdeal Diesel çevrimi 300 K ve 100 kPa'da başlıyor, 1 kg hava 1000 kJ ısı alıyor. cv = 0,718 kJ/kg·K; cp = 1,005 kJ/kg·K; γ = 1,4.");
+    expect(squash(worked.intro)).toBe("İdeal Diesel çevrimi 300 K ve 100 kPa'da başlıyor, 1 kg hava 1000 kJ ısı alıyor. c_v = 0,718 kJ/kg·K; c_p = 1,005 kJ/kg·K; γ = 1,4.");
     // Yuvarlanmış değerlerle adım adım, öğrencinin yapacağı gibi.
     const t2 = Math.round(300 * 16 ** 0.4);
     const rise = Math.round(1000 / 1.005);
@@ -298,9 +298,9 @@ describe('Otto ve Diesel çevrimleri', () => {
     const lost = Math.round(0.718 * (t4 - 300));
     expect(text).toEqual([
       `300 K × 16^0,4 = 300 K × ${comma(16 ** 0.4, 3)} = ${t2} K`,
-      `1000/1,005 = ${rise} olduğundan T3 = ${t2} + ${rise} = ${t2 + rise} K; rk = ${t2 + rise}/${t2} = ${comma(rk, 3)}`,
+      `1000/1,005 = ${rise} olduğundan T₃ = ${t2} + ${rise} = ${t2 + rise} K; r_k = ${t2 + rise}/${t2} = ${comma(rk, 3)}`,
       `300 K × ${comma(rk, 3)}^1,4 = 300 K × ${comma(rk ** 1.4, 3)} = ${t4} K`,
-      `qç = 0,718 × (${t4} − 300) = ${lost} kJ/kg; net iş 1000 − ${lost} = ${1000 - lost} kJ/kg. Verim ${comma(1 - lost / 1000, 3)}, yani ${percent(100 - lost / 10)}.`,
+      `q_ç = 0,718 × (${t4} − 300) = ${lost} kJ/kg; net iş 1000 − ${lost} = ${1000 - lost} kJ/kg. Verim ${comma(1 - lost / 1000, 3)}, yani ${percent(100 - lost / 10)}.`,
     ]);
     expect(Math.abs(diesel(16, 1000).eta - (100 - lost / 10))).toBeLessThan(0.05);
     const { faded } = worked;

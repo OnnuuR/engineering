@@ -10,7 +10,7 @@ sticky:
     text: "Gücü sen ayarlıyorsan tepeyi aşma: yüzey film koluna sıçrar ve gücü kısmak onu geri getirmeyebilir."
 flashcards:
   - id: f1
-    front: Sıcaklık fazlası (ΔTe) nedir?
+    front: Sıcaklık fazlası (ΔT_e) nedir?
     back: "Isıtılan yüzeyin sıcaklığı ile suyun doyma sıcaklığı arasındaki fark."
   - id: f2
     front: Leidenfrost noktasında ne olur?

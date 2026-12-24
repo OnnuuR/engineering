@@ -152,9 +152,9 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
       ["Bir akımı 1 °C ısıtan güce ısı sığası debisi denir (C = ṁ·c: debi çarpı özgül ısı); küçüğü $C_\\text{min}$'dir.", rate],
       ['NTU (geçiş birimi sayısı) duvarın bu akıma göre büyüklüğü, etkenlik (ε) geçen ısının geçebilecek en çok ısıya oranıdır.', (s) => rate(s) && share(s)],
       ['Duvar uzadıkça ε artar, ama eklenen her metrekare öncekinden az kazandırır: fark küçülmüştür.', fading],
-      ['ΔT₁ ve ΔT₂ uçlardaki sıcak eksi soğuk farklardır; eşitlerse ΔTlm odur.', lm],
+      ['ΔT₁ ve ΔT₂ uçlardaki sıcak eksi soğuk farklardır; eşitlerse ΔT_lm odur.', lm],
       ['U sabitken ve dışarıya ısı kaçmazken geçerlidir.', sabit],
-      ['ΔTgiriş, giriş sıcaklıklarının farkıdır.', share],
+      ['ΔT_giriş, giriş sıcaklıklarının farkıdır.', share],
       ["ε'yi NTU, C'lerin oranı ve akış düzeni belirler.", (s) => share(s) && more(s)],
       ['Isıyı her noktada oradaki fark geçirir.', sabit],
       ['Aynı yönlü akışta fark hızla kapanır, ters akışta yola daha eşit dağılır.', (s) => closes(s) && evener(s)],
@@ -246,12 +246,12 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
       expect(near(q.effPar!, (1 - Math.exp(-ntu * (1 + cr))) / (1 + cr)), where).toBe(true);
       const left = Math.exp(-ntu * (1 - cr));
       expect(near(q.effCtr!, cr === 1 ? ntu / (1 + ntu) : (1 - left) / (1 - cr * left)), where).toBe(true);
-      // "ε, 1/(1 + Cr) değerini geçemez": aynı yönlü akış için
+      // "ε, 1/(1 + C_r) değerini geçemez": aynı yönlü akış için
       expect(q.effPar!, where).toBeLessThanOrEqual(1 / (1 + cr));
     }
     const note = (id: string) => squash(concept.data.formulas.find((entry) => entry.id === id)!.note!);
-    expect(note('etkenlik-ayni')).toBe('Cr = Cmin/Cmaks. Duvar ne kadar uzarsa uzasın ε, 1/(1 + Cr) değerini geçemez.');
-    expect(note('etkenlik-ters')).toBe('Cr = 1 iken kesir 0/0 olur; o zaman ε = NTU/(1 + NTU).');
+    expect(note('etkenlik-ayni')).toBe('C_r = C_min/C_maks. Duvar ne kadar uzarsa uzasın ε, 1/(1 + C_r) değerini geçemez.');
+    expect(note('etkenlik-ters')).toBe('C_r = 1 iken kesir 0/0 olur; o zaman ε = NTU/(1 + NTU).');
   });
 
   it('türetim: işaretler ve son adım elle hesapla tutar', () => {
@@ -265,8 +265,8 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
     const text = concept.data.derivation.map((step) => squash(step.text));
     expect(text[1]).toContain('Aynı yönlü akışta soğuk akım ısınır (+). Ters akışta onu girişine doğru izlersin: sıcaklığı azalır (−).');
     expect(text[2]).toContain("Artı aynı yönlü, eksi ters akış içindir; C'ler eşitse ters akışta P = 0 olur ve fark değişmez.");
-    expect(text[3]).toContain("ΔT₁ − ΔT₂'yi logaritmaya bölünce P gider, Q = U·A·ΔTlm kalır.");
-    expect(text[4]).toContain('Cmin·P = 1 + Cr ve U·A·P = NTU·(1 + Cr) olur.');
+    expect(text[3]).toContain("ΔT₁ − ΔT₂'yi logaritmaya bölünce P gider, Q = U·A·ΔT_lm kalır.");
+    expect(text[4]).toContain('C_min·P = 1 + C_r ve U·A·P = NTU·(1 + C_r) olur.');
     for (const s of states)
       for (const [side, sign] of [['par', 1], ['ctr', -1]] as const) {
         const { ends, heat, eff } = own(side, s);
@@ -278,9 +278,9 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
 
   it('tekrar kartları tam metniyle; söyledikleri modelden', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
-      ['Logaritmik ortalama sıcaklık farkı (ΔTlm) nasıl hesaplanır?', 'İki uçtaki farktan: ΔTlm = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂). Geçen ısı Q = U·A·ΔTlm.'],
-      ['Geçiş birimi sayısı (NTU) nedir?', 'NTU = U·A/Cmin: duvarın, küçük ısı sığası debisine göre ne kadar büyük olduğu.'],
-      ['Etkenlik (ε) nedir?', 'Geçen ısının geçebilecek en çok ısıya oranı: ε = Q/Qmaks. Qmaks = Cmin·ΔTgiriş; ΔTgiriş iki akımın giriş sıcaklıklarının farkıdır.'],
+      ['Logaritmik ortalama sıcaklık farkı (ΔT_lm) nasıl hesaplanır?', 'İki uçtaki farktan: ΔT_lm = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂). Geçen ısı Q = U·A·ΔT_lm.'],
+      ['Geçiş birimi sayısı (NTU) nedir?', 'NTU = U·A/C_min: duvarın, küçük ısı sığası debisine göre ne kadar büyük olduğu.'],
+      ['Etkenlik (ε) nedir?', 'Geçen ısının geçebilecek en çok ısıya oranı: ε = Q/Q_maks. Q_maks = C_min·ΔT_giriş; ΔT_giriş iki akımın giriş sıcaklıklarının farkıdır.'],
       ['Isı değiştirici hesabında ne zaman LMTD, ne zaman ε-NTU kullanılır?', 'Giriş ve çıkış sıcaklıkları biliniyorsa LMTD gereken alanı verir. Alan bilinip çıkışlar bilinmiyorsa ε-NTU geçen ısıyı ve çıkışları verir.'],
       ['Girişler, debiler ve alan aynıyken hangi akış düzeni daha çok ısı geçirir, neden?', 'Ters akış. Sıcaklık farkı yol boyunca daha eşit dağılır; aynı yönlü akışta fark girişte toplanır ve hızla kapanır.'],
     ]);
@@ -343,7 +343,7 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
     const parallel = lm(90 - 20, 50 - 40);
     const larger = heat / (250 * Number(parallel.toFixed(1)));
     expect(steps[3]).toBe(
-      `Uçlarda fark 90 − 20 = 70 °C ve 50 − 40 = 10 °C: ΔTlm = 60/ln 7 = ${comma(parallel, 1)} °C ve A = ${comma(larger, 1)} m². Yarı toplam iki düzende de ${(70 + 10) / 2} °C'dir; aradaki ${comma(larger - area, 1)} m²'yi göremezdi.`,
+      `Uçlarda fark 90 − 20 = 70 °C ve 50 − 40 = 10 °C: ΔT_lm = 60/ln 7 = ${comma(parallel, 1)} °C ve A = ${comma(larger, 1)} m². Yarı toplam iki düzende de ${(70 + 10) / 2} °C'dir; aradaki ${comma(larger - area, 1)} m²'yi göremezdi.`,
     );
     expect((50 + 30) / 2).toBe((70 + 10) / 2);
 
@@ -370,7 +370,7 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
     expect(card('double-area-doubles-heat')).toContain(
       `ısı ters akışta ${comma(at(0.4).ctr.heat, 1)} kW'tan ${comma(at(0.8).ctr.heat, 1)} kW'a, aynı yönlü akışta ${comma(at(0.4).par.heat, 1)} kW'tan ${comma(at(0.8).par.heat, 1)} kW'a çıkar`,
     );
-    expect(card('double-area-doubles-heat')).toContain('Alan büyüyünce sıcak akım daha çok soğur, soğuk akım daha çok ısınır; ΔTlm küçülür.');
+    expect(card('double-area-doubles-heat')).toContain('Alan büyüyünce sıcak akım daha çok soğur, soğuk akım daha çok ısınır; ΔT_lm küçülür.');
     for (const s of states.filter(({ area }) => area < 1.6))
       for (const side of ['par', 'ctr'] as const) {
         const [now, next] = [own(side, s), own(side, { ...s, area: s.area + 0.1 })];
@@ -392,7 +392,7 @@ describe('Isı Değiştiriciler: LMTD ve ε-NTU', () => {
     expect([own('par', { area: 50, cold: 0.1 }).eff <= 0.5 + 1e-12, own('ctr', { area: 1.6, cold: 0.1 }).eff > 0.5]).toEqual([true, true]);
     // Faz değiştiren akım: C_r = 0'da iki düzenin formülü aynıdır.
     const boiling = squash(concept.data.breaks.find(({ condition }) => condition.startsWith('Kaynayan'))!.why);
-    expect(boiling).toContain('O zaman Cr = 0 olur ve iki düzen aynı ısıyı geçirir.');
+    expect(boiling).toContain('O zaman C_r = 0 olur ve iki düzen aynı ısıyı geçirir.');
     expect(own('par', { area: 1, cold: 1e6 }).heat).toBeCloseTo(own('ctr', { area: 1, cold: 1e6 }).heat, 3);
   });
 });

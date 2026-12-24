@@ -5,7 +5,7 @@ whyWrong: >-
   Isı alan gazın entropisi artar. Çevrimin başa dönmesi için bu entropi geri verilmelidir; iş entropi taşımaz,
   yalnızca ısı taşır. Bu yüzden sürtünmesiz makine de soğuk kaynağa ısı atar.
 correct: >-
-  Atılan ısının en azı tersinir makinededir: QH × TL/TH. Sürtünme ve öbür tersinmezlikler bunun üstüne eklenir,
+  Atılan ısının en azı tersinir makinededir: Q_H × T_L/T_H. Sürtünme ve öbür tersinmezlikler bunun üstüne eklenir,
   onu oluşturmaz.
 sources:
   - title: "Dersin genel termodinamik bilgisi"

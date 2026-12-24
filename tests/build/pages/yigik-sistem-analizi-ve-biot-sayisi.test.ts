@@ -138,20 +138,20 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
       ['Fark bakırda 27,7 dk, çelikte 28,0 dk sonra yarıya iner.', gate],
       ['İletkenlik yalnızca içerideki yolu kolaylaştırır; ısı ise yüzeyde bekler.', gate],
       ['İkisinde de ısı yüzeydeki hava filminde bekler; film ikisinde aynıdır.', gate],
-      ['Soğurken ısı art arda iki dirençten geçer: içeride iletim (Lc/k), yüzeyde film (1/h).', (state) => outward(state) && ratio(state)],
-      ['Karakteristik uzunluk (Lc), hacmin yüzey alanına bölümüdür.', ({ s, q }) => Math.abs(q.lc! - (10 * ((Math.PI * s.d ** 3) / 6)) / (Math.PI * s.d ** 2)) < 1e-9],
+      ['Soğurken ısı art arda iki dirençten geçer: içeride iletim (L_c/k), yüzeyde film (1/h).', (state) => outward(state) && ratio(state)],
+      ['Karakteristik uzunluk (L_c), hacmin yüzey alanına bölümüdür.', ({ s, q }) => Math.abs(q.lc! - (10 * ((Math.PI * s.d ** 3) / 6)) / (Math.PI * s.d ** 2)) < 1e-9],
       ['İlkinin ikincisine oranı Biot sayısıdır (Bi); patatesinki şu an {poBi}.', (state) => ratio(state) && Math.abs(state.q.poBi! / state.balls[2]!.bi - 1) < 1e-9],
       ['Bi < 0,1 ise ısı kapıda bekler, içerisi neredeyse tek sıcaklıktadır: yığık sistem.', uniform],
       ['Bi büyükse ısı içeride, yolda bekler.', inside],
       ["Kesitte her halka 10 °C'lik düşüştür: halkasız küre misket, çok halkalısı soğan gibidir.", rings],
       ['Patatesin merkezi şu an {poCenter}, yüzeyi {poSurface}.', ({ q, balls }) => q.poCenter === balls[2]!.center && q.poSurface === balls[2]!.surface && q.poCenter! >= q.poSurface! - 1e-9],
       ["Yığık sistem üstel soğur: ortamla farkı her zaman sabitinde (τ) yaklaşık %37'sine iner, 3τ'da yaklaşık %5'i kalır.", (state) => exponential(state) && decay(state)],
-      ["τ'yu ısı sığası, Lc ve h belirler; k belirlemez.", common],
+      ["τ'yu ısı sığası, L_c ve h belirler; k belirlemez.", common],
       ['Soğumayı hızlandırmak için dar boğazı genişlet.', always],
       ['Bi küçükken h iki katına çıkarsa süre neredeyse yarıya iner.', speeds],
       ["Bi büyükken h'nin etkisi azalır; cismi küçültmek gerekir.", shrink],
       ['Bi, hızı değil, içerinin tek sıcaklığa yakınlığını söyler.', ({ balls }) => balls[0]!.center - balls[0]!.surface <= balls[1]!.center - balls[1]!.surface + 1e-9],
-      ['V hacim, A yüzey alanı, k ısı iletim katsayısı, h yüzeydeki ısı taşınım katsayısıdır; kürede Lc çapın altıda biridir.', ({ s, q }) => Math.abs(q.lc! - (10 * s.d) / 6) < 1e-9],
+      ['V hacim, A yüzey alanı, k ısı iletim katsayısı, h yüzeydeki ısı taşınım katsayısıdır; kürede L_c çapın altıda biridir.', ({ s, q }) => Math.abs(q.lc! - (10 * s.d) / 6) < 1e-9],
       ['h bütün yüzeyde aynıyken geçerlidir.', always],
       ['Yalnızca Bi < 0,1 iken geçerlidir.', exponential],
       ['ρ·c hacimce ısı sığasıdır: bir metreküpü 1 °C ısıtan ısı.', always],
@@ -162,7 +162,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
       ['Kendi kelimelerinle yaz.', always],
       ["Patatesi yığık sistem yap: Bi'si 0,1'in altına insin.", always],
       ['Patateste Bi < 0,1', always],
-      ['Bi = h·Lc/k.', ratio],
+      ['Bi = h·L_c/k.', ratio],
       ["Patatesin k'si değişmez; ortamı ve çapı sen seçiyorsun.", () => config.primary.includes('medium') && config.primary.includes('d')],
       ["Küçük patates durgun havada yığık sistemdir: içindeki fark 7 °C'yi hiç geçmez.", (state) => !lumpedDone(state) || (state.s.medium === 'hava' && state.s.d <= 2.5 && state.balls[2]!.center - state.balls[2]!.surface < 7)],
       ["Bakırın merkezi 40 °C'nin altındayken patatesinki 75 °C'nin üstünde olsun.", always],
@@ -245,7 +245,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     const left = twiceH(8);
     expect(q2.right).toBe(left < 0.6 ? 'Yarıya iner' : left > 0.995 ? 'Hiç değişmez' : 'Az kısalır');
     expect(q2.why).toContain(`yalnızca %${Math.round(100 * (1 - left))} kadar kısalır`);
-    // Dilimlemek: Lc üçte bire inse süre beşte birden aza iner.
+    // Dilimlemek: L_c üçte bire inse süre beşte birden aza iner.
     expect(halfTime(8 / 3) / 3 / halfTime(8)).toBeLessThan(0.2);
     // q3: eşit Bi, 27 kat ayrı τ; çabuk soğuyan, τ'su küçük olandır.
     const [ball, big] = [[0.3, K.ss], [8, K.cu]].map(([d, k]) => ({ bi: biotOf(10, d!, k!), tau: tauOf(10, d!) })) as [{ bi: number; tau: number }, { bi: number; tau: number }];
@@ -264,7 +264,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
 
   it('formüllerin metni aynen; aynı bağıntılar modelin sayılarını verir', () => {
     const raw = String.raw;
-    // Üflenen havada 9 cm'lik çelik küre, bir τ sonra: h = 50, Lc = 0,015 m, k = 15.
+    // Üflenen havada 9 cm'lik çelik küre, bir τ sonra: h = 50, L_c = 0,015 m, k = 15.
     const p: LumpedParams = { time: 1, medium: 'uflenen', d: 9 };
     const { q } = solve(p);
     const theta = (t: number) => (t - 20) / 60;
@@ -312,9 +312,9 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     const [one, three] = [0, 1].map((i) => lumped.map((row) => row[i]!)) as [number[], number[]];
     expect([one, three].map((values) => new Set(values.map((value) => Math.round(100 * value))))).toEqual([new Set([37]), new Set([5])]);
     expect(concept.cards.flashcards.map(({ id, front, back }) => [id, squash(front), squash(back)])).toEqual([
-      ['f1', 'Biot sayısı hangi iki direncin oranıdır?', 'İçerideki iletim direncinin (Lc/k) yüzeydeki film direncine (1/h) oranıdır: Bi = h·Lc/k.'],
+      ['f1', 'Biot sayısı hangi iki direncin oranıdır?', 'İçerideki iletim direncinin (L_c/k) yüzeydeki film direncine (1/h) oranıdır: Bi = h·L_c/k.'],
       ['f2', 'Bir cisim ne zaman yığık sistem sayılır?', 'Bi < 0,1 iken. İçi neredeyse tek sıcaklıktadır; tek bir T ile anlatılır.'],
-      ['f3', 'Yığık sistemin zaman sabiti nedir, ne anlatır?', "τ = ρ·c·Lc/h. Ortamla fark her τ'da yaklaşık %37'sine iner; 3τ sonra yaklaşık %5'i kalır."],
+      ['f3', 'Yığık sistemin zaman sabiti nedir, ne anlatır?', "τ = ρ·c·L_c/h. Ortamla fark her τ'da yaklaşık %37'sine iner; 3τ sonra yaklaşık %5'i kalır."],
     ]);
   });
 
@@ -328,12 +328,12 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     expect(squash(steps[3]!.text)).toBe(`Isınan uç da aynı yasayla yaklaşır. 3τ = ${Math.round(3 * tau)} s sonra 100 °C'lik farkın yaklaşık ${Math.round(rest)} °C'si kalır: termoçift ${Math.round(120 - rest)} °C gösterir.`);
     expect(faded.given).toEqual({ time: 0, medium: 'uflenen', d: 9 });
     expect(squash(faded.prompt)).toBe('9 cm çapında bir çelik küre üflenen havada soğuyor. k = 15 W/(m·K), ρ·c = 3,6 MJ/(m³·K), h = 50 W/(m²·K). Biot sayısını ve zaman sabitini bul.');
-    // Elle: Lc = 0,09/6 = 0,015 m; Bi = 50 × 0,015/15 = 0,05; τ = 3,6e6 × 0,015/50 = 1080 s = 18 dk
+    // Elle: L_c = 0,09/6 = 0,015 m; Bi = 50 × 0,015/15 = 0,05; τ = 3,6e6 × 0,015/50 = 1080 s = 18 dk
     const answers = sim.solve(faded.given);
     expect(faded.fields.map(({ id, quantity, unit }) => [id, quantity, unit, answers[quantity!]])).toEqual([
       ['bi', 'ssBi', undefined, expect.closeTo(0.05, 12)], ['tau', 'tauMin', 'dk', expect.closeTo(18, 9)],
     ]);
-    // Lc yerine yarıçapı ya da çapı koyan cevap kabul payının dışındadır.
+    // L_c yerine yarıçapı ya da çapı koyan cevap kabul payının dışındadır.
     expect(faded.fields[0]!.tolerance).toBeLessThan(0.1);
   });
 
@@ -353,7 +353,7 @@ describe('Yığık Sistem Analizi ve Biot Sayısı', () => {
     // sudaki 4 cm'lik patateste 17 τ'yu aşar, bir τ sonra merkez hâlâ 80,0 °C'dir.
     const fast = concept.misconceptions.find(({ id }) => id === 'small-biot-means-fast')!;
     expect(squash(fast.data.correct)).toBe(
-      "Bi, cismin içinin tek sıcaklığa ne kadar yakın olduğunu söyler. Yığık sistemde hız için zaman sabitine bakılır: τ = ρ·c·Lc/h. Bi büyükse τ yetmez; içerideki yol da süreyi uzatır. Kocaman bir metal külçenin Bi'si küçük, τ'su büyük olabilir.",
+      "Bi, cismin içinin tek sıcaklığa ne kadar yakın olduğunu söyler. Yığık sistemde hız için zaman sabitine bakılır: τ = ρ·c·L_c/h. Bi büyükse τ yetmez; içerideki yol da süreyi uzatır. Kocaman bir metal külçenin Bi'si küçük, τ'su büyük olabilir.",
     );
     expect([1e-4, 0.01, 0.0999].filter((bi) => halfTime(bi) < 0.69 || halfTime(bi) > 0.83)).toEqual([]);
     const potato = solve({ time: 1, medium: 'su', d: 4 }).balls[2]!;

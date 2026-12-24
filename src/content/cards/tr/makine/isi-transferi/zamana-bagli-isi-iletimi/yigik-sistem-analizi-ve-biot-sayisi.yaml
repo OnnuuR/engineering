@@ -11,13 +11,13 @@ sticky:
 flashcards:
   - id: f1
     front: Biot sayısı hangi iki direncin oranıdır?
-    back: "İçerideki iletim direncinin (Lc/k) yüzeydeki film direncine (1/h) oranıdır: Bi = h·Lc/k."
+    back: "İçerideki iletim direncinin (L_c/k) yüzeydeki film direncine (1/h) oranıdır: Bi = h·L_c/k."
   - id: f2
     front: Bir cisim ne zaman yığık sistem sayılır?
     back: "Bi < 0,1 iken. İçi neredeyse tek sıcaklıktadır; tek bir T ile anlatılır."
   - id: f3
     front: Yığık sistemin zaman sabiti nedir, ne anlatır?
-    back: "τ = ρ·c·Lc/h. Ortamla fark her τ'da yaklaşık %37'sine iner; 3τ sonra yaklaşık %5'i kalır."
+    back: "τ = ρ·c·L_c/h. Ortamla fark her τ'da yaklaşık %37'sine iner; 3τ sonra yaklaşık %5'i kalır."
 quiz:
   - id: q1
     type: choice

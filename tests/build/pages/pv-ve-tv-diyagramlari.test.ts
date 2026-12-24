@@ -122,7 +122,7 @@ describe('P-v ve T-v Diyagramları', () => {
       ['Su doyma sıcaklığında kaynar; seçtiğin basınçta bu sıcaklık {tsat}.', still],
       ['Artık ısı sıcaklığı değil, buharın payını artırır: termometre durur, piston ilerler.', boils],
       ['T-v diyagramındaki yatay çizgi budur.', sabit],
-      ['Sol ucu doymuş sıvı (vf), sağ ucu doymuş buhardır (vg).', between],
+      ['Sol ucu doymuş sıvı (v_f), sağ ucu doymuş buhardır (v_g).', between],
       ['Son damla da bitince sıcaklık yeniden yükselir: kızgın buhar.', superheated],
       ['Noktanın çizginin neresinde durduğunu kuruluk derecesi (x) söyler.', between],
       ['Bu, buharın kütlece payıdır: kütlenin yarısı buharsa nokta çizginin ortasındadır.', (q, state) => between(q, state) && (!inside(q) || Math.abs(q.steamMass - 100 * q.x) < 1e-9)],
@@ -132,7 +132,7 @@ describe('P-v ve T-v Diyagramları', () => {
       ['Şematik çizimlerde kubbe geniş ve simetrik görünür; gerçek ölçekte sıvı kolu sol kenara yapışır.', hugs],
       ['P-v diyagramında aynı ısıtma baştan sona yataydır, çünkü basınç değişmez.', (q, state) => next(state).p === q.p],
       ['Kubbenin içinde basınç ile sıcaklık birbirine bağlıdır: ikisini bilmek durumu bulmaya yetmez, v ya da x de gerekir.', undecided],
-      ['vf doymuş sıvının, vg doymuş buharın özgül hacmidir; x buharın kütlece payıdır.', sabit],
+      ['v_f doymuş sıvının, v_g doymuş buharın özgül hacmidir; x buharın kütlece payıdır.', sabit],
       ['Yalnızca doyma kubbesinin içinde geçerlidir.', between],
       ['Sabit basınçta kaynayan suda termometre durur: ısı suyu ısıtmaz, buhara çevirir.', boils],
       ["Su 100 kPa'da yaklaşık 100 °C'de, 200 kPa'da 120 °C'de, 1 MPa'da 180 °C'de kaynar.", boilingPoints],
@@ -258,7 +258,7 @@ describe('P-v ve T-v Diyagramları', () => {
     const { worked } = concept.data;
     const s = saturation(300);
     expect(squash(worked.intro)).toBe(
-      `Hacmi 0,60 m³ olan kapalı bir tankta 2 kg su var; mutlak basınç 300 kPa. Tablodan: Td = ${comma(s.t, 1)} °C; vf = ${comma(s.vf, 6)} m³/kg; vg = ${comma(s.vg, 4)} m³/kg.`,
+      `Hacmi 0,60 m³ olan kapalı bir tankta 2 kg su var; mutlak basınç 300 kPa. Tablodan: T_d = ${comma(s.t, 1)} °C; v_f = ${comma(s.vf, 6)} m³/kg; v_g = ${comma(s.vg, 4)} m³/kg.`,
     );
     const v = 0.6 / 2;
     expect(worked.steps[0]!.latex).toContain(`= ${comma(v, 2).replace(',', '{,}')}\\ \\text{m}^3/\\text{kg}`);
@@ -272,7 +272,7 @@ describe('P-v ve T-v Diyagramları', () => {
     // Sıra sende: verilen tablo değerleri modelinkidir; V/m, modelin hacmidir.
     const given = solve(worked.faded.given);
     const f = saturation(500);
-    expect(squash(worked.faded.prompt)).toContain(`hacmi 0,51 m³; içinde 500 kPa'da 2,5 kg su var. Tablodan: Td = ${comma(f.t, 1)} °C; vf = ${comma(f.vf, 6)} m³/kg; vg = ${comma(f.vg, 4)} m³/kg`);
+    expect(squash(worked.faded.prompt)).toContain(`hacmi 0,51 m³; içinde 500 kPa'da 2,5 kg su var. Tablodan: T_d = ${comma(f.t, 1)} °C; v_f = ${comma(f.vf, 6)} m³/kg; v_g = ${comma(f.vg, 4)} m³/kg`);
     expect(Math.abs(0.51 / 2.5 / given.v - 1)).toBeLessThan(0.001);
     const byHand = (0.51 / 2.5 - 0.001093) / (0.3748 - 0.001093);
     expect(Math.abs(byHand / given.x - 1)).toBeLessThan(0.002);
@@ -308,11 +308,11 @@ describe('P-v ve T-v Diyagramları', () => {
 
   it('bilgi kartları: ön ve arka yüz aynen; "sol/sağ" ile "yukarı/kısalır" modelin eğiliminden', () => {
     // v ekseni sağa doğru büyür: özgül hacmi küçük olan uç soldadır.
-    const [left, right] = SATURATION.slice(0, -1).every(({ vf, vg }) => vf < vg) ? ['sıvı (vf)', 'buhar (vg)'] : ['buhar (vg)', 'sıvı (vf)'];
+    const [left, right] = SATURATION.slice(0, -1).every(({ vf, vg }) => vf < vg) ? ['sıvı (v_f)', 'buhar (v_g)'] : ['buhar (v_g)', 'sıvı (v_f)'];
     const inside = states.map(solve).filter((q) => q.v > q.vf && q.v < q.vg);
     expect(inside.length).toBeGreaterThan(900);
     expect(inside.every((q) => q.t === q.tsat && q.steamMass > 0 && q.steamMass < 100)).toBe(true);
-    // Kuruluk derecesi kütle payıdır; hacim payı x·vg/v'dir ve her durumda ondan büyüktür.
+    // Kuruluk derecesi kütle payıdır; hacim payı x·v_g/v'dir ve her durumda ondan büyüktür.
     expect(inside.every((q) => Math.abs(q.steamMass / 100 - q.x) < 1e-9 && Math.abs(q.steamVolume / 100 - (q.x * q.vg) / q.v) < 1e-9)).toBe(true);
     const isVolumeShare = inside.every((q) => q.steamVolume > q.steamMass) ? 'Hayır' : 'Evet';
     // Doyma çizgisinin her basınç adımı, 60 kPa'dan kritik noktaya.
@@ -322,7 +322,7 @@ describe('P-v ve T-v Diyagramları', () => {
     expect(SATURATION.at(-1)!.vg).toBe(SATURATION.at(-1)!.vf);
     expect(concept.cards.flashcards.map(({ id, front, back }) => [id, squash(front), squash(back)])).toEqual([
       ['f1', 'T-v diyagramında, kaynayan suyun yatay çizgisinin iki ucu nedir?', `Sol uç doymuş ${left}, sağ uç doymuş ${right}. Aralarında su ile buhar birlikte durur ve sıcaklık doyma sıcaklığıdır.`],
-      ['f2', 'Kuruluk derecesi buharın hacim payı mıdır?', `${isVolumeShare}, kütlece payıdır. Hacim payı ayrıca hesaplanır: x·vg/v.`],
+      ['f2', 'Kuruluk derecesi buharın hacim payı mıdır?', `${isVolumeShare}, kütlece payıdır. Hacim payı ayrıca hesaplanır: x·v_g/v.`],
       ['f3', 'Basınç yükselince T-v diyagramındaki yatay çizgi nasıl değişir?', `${level} ve ${length}. Kritik noktada iki ucu birleşir.`],
     ]);
   });
@@ -330,7 +330,7 @@ describe('P-v ve T-v Diyagramları', () => {
   it('Derinleş: türetimin oranları, kartların ve varsayımların sayıları modelden', () => {
     const { derivation, applications, assumptions, breaks } = concept.data;
     const ratio = (p: number) => saturation(p).vg / saturation(p).vf;
-    expect(squash(derivation[3]!.text)).toContain(`vg/vf oranı 1 MPa'da ${ratio(1000).toFixed(0)}, 10 MPa'da ${ratio(10000).toFixed(0)}, 20 MPa'da ${comma(ratio(20000), 1)}'dur. Kritik noktada ${ratio(22064)} olur`);
+    expect(squash(derivation[3]!.text)).toContain(`v_g/v_f oranı 1 MPa'da ${ratio(1000).toFixed(0)}, 10 MPa'da ${ratio(10000).toFixed(0)}, 20 MPa'da ${comma(ratio(20000), 1)}'dur. Kritik noktada ${ratio(22064)} olur`);
     expect(squash(breaks.at(-1)!.condition)).toBe(`Basınç ${comma(SATURATION.at(-1)!.p / 1000, 2)} MPa'nın üstündeyse`);
     // Kazan: 1 MPa'da doymuş su 100 kPa'ya inince; entalpisi ya da entropisi korunsun, aynı cümle çıkar.
     const [hot, cold] = [saturation(1000), saturation(100)];

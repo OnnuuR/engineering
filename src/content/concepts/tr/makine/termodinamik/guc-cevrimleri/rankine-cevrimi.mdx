@@ -71,7 +71,7 @@ sim:
       unlocks: santral
     - id: kuru-cikis
       goal: "Kazan basıncı en az 6 MPa iken kuruluk derecesini en az 0,90 yap."
-      short: "Pb ≥ 6 MPa, x4 ≥ 0,90"
+      short: "P_b ≥ 6 MPa, x₄ ≥ 0,90"
       hint: "Basınç yükselince türbin çizgisi sola kayar. Onu sağa hangi kaydırıcı iter? Kondenserin sıcaklığı da işe yarar."
       # Tablo iki ondalık yazar: 0,895 "0,90" yazılır.
       conditions:
@@ -85,16 +85,16 @@ formulas:
   - id: verim
     label: Rankine verimi
     latex: "\\eta = \\frac{w_t - w_p}{q_g} = 1 - \\frac{q_{\\text{ç}}}{q_g}"
-    note: "wt türbin işi, wp pompa işi, qg kazanda alınan ısı, qç kondenserde atılan ısıdır; hepsi 1 kg su için."
+    note: "w_t türbin işi, w_p pompa işi, q_g kazanda alınan ısı, q_ç kondenserde atılan ısıdır; hepsi 1 kg su için."
   - id: elemanlar
     label: Dört eleman
     latex: "\\begin{aligned} w_p &= h_2 - h_1 \\approx v_1 (P_b - P_k) \\\\ q_g &= h_3 - h_2 \\\\ w_t &= h_3 - h_4 \\\\ q_{\\text{ç}} &= h_4 - h_1 \\end{aligned}"
-    note: "h özgül entalpi, v1 sıvının özgül hacmi, Pb kazanın, Pk kondenserin basıncıdır."
+    note: "h özgül entalpi, v₁ sıvının özgül hacmi, P_b kazanın, P_k kondenserin basıncıdır."
     depth: true
   - id: kuruluk
     label: Kuruluk derecesi
     latex: "x_4 = \\frac{s_3 - s_f}{s_g - s_f}"
-    note: "sf ve sg, kondenser basıncında doymuş sıvının ve doymuş buharın özgül entropisidir."
+    note: "s_f ve s_g, kondenser basıncında doymuş sıvının ve doymuş buharın özgül entropisidir."
     depth: true
 
 assumptions:
@@ -114,11 +114,11 @@ derivation:
     text: "Tersinir ve adyabatik sıkıştırmada iş, özgül hacmin basınç üzerinden toplamıdır. Sıvıda v neredeyse sabittir."
   - title: Ortalama sıcaklık
     latex: "T_m = \\frac{q_g}{s_3 - s_2}"
-    text: "Isının alındığı entropi ortalamalı sıcaklık. Aynı ısıyı aynı entropi artışıyla sabit Tm sıcaklığında almak aynı sonucu verirdi."
+    text: "Isının alındığı entropi ortalamalı sıcaklık. Aynı ısıyı aynı entropi artışıyla sabit T_m sıcaklığında almak aynı sonucu verirdi."
   - title: Verim iki sıcaklıktır
     latex: "\\eta = 1 - \\frac{T_k (s_4 - s_1)}{T_m (s_3 - s_2)} = 1 - \\frac{T_k}{T_m}"
     latexNarrow: "\\begin{aligned} \\eta &= 1 - \\frac{T_k (s_4 - s_1)}{T_m (s_3 - s_2)} \\\\ &= 1 - \\frac{T_k}{T_m} \\end{aligned}"
-    text: "Pompa ve türbin izentropik olduğundan iki entropi farkı eşittir. Tm, türbin girişinden soğuk olduğu için verim Carnot veriminin altındadır. Sıcaklıklar kelvindir."
+    text: "Pompa ve türbin izentropik olduğundan iki entropi farkı eşittir. T_m, türbin girişinden soğuk olduğu için verim Carnot veriminin altındadır. Sıcaklıklar kelvindir."
 
 breaks:
   - condition: Türbin ve pompa tersinir değilse
@@ -171,40 +171,40 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: 6 MPa, 450 °C, 20 kPa"
-  intro: "İdeal çevrim. Tablodan: h1 = 251,4 kJ/kg; v1 = 0,001017 m³/kg; 20 kPa'da sf = 0,832, sg = 7,907 kJ/kg·K ve hfg = 2357,5 kJ/kg; h3 = 3302,8 kJ/kg; s3 = 6,722 kJ/kg·K."
+  intro: "İdeal çevrim. Tablodan: h₁ = 251,4 kJ/kg; v₁ = 0,001017 m³/kg; 20 kPa'da s_f = 0,832, s_g = 7,907 kJ/kg·K ve h_fg = 2357,5 kJ/kg; h₃ = 3302,8 kJ/kg; s₃ = 6,722 kJ/kg·K."
   steps:
     - title: Pompa
       latex: "w_p = v_1 (P_b - P_k)"
-      text: "0,001017 m³/kg × (6000 − 20) kPa = 6,1 kJ/kg; h2 = 251,4 + 6,1 = 257,5 kJ/kg"
+      text: "0,001017 m³/kg × (6000 − 20) kPa = 6,1 kJ/kg; h₂ = 251,4 + 6,1 = 257,5 kJ/kg"
     - title: Türbin çıkışı
       latex: "x_4 = \\frac{s_3 - s_f}{s_g - s_f}"
-      text: "(6,722 − 0,832) / (7,907 − 0,832) = 0,833; h4 = 251,4 + 0,833 × 2357,5 = 2215 kJ/kg"
+      text: "(6,722 − 0,832) / (7,907 − 0,832) = 0,833; h₄ = 251,4 + 0,833 × 2357,5 = 2215 kJ/kg"
     - title: Isılar
-      text: "qg = 3302,8 − 257,5 = 3045 kJ/kg; qç = 2215 − 251,4 = 1964 kJ/kg"
+      text: "q_g = 3302,8 − 257,5 = 3045 kJ/kg; q_ç = 2215 − 251,4 = 1964 kJ/kg"
     - title: Verim
       latex: "\\eta = 1 - \\frac{q_{\\text{ç}}}{q_g}"
       text: "1 − 1964/3045 = 0,355; yani %35,5. Aynı uç sıcaklıklarda Carnot verimi 1 − 333/723 = 0,54."
   faded:
     title: Sıra sende
     prompt: >-
-      Kazan 10 MPa, türbin girişi 400 °C, kondenser 40 kPa. h1 = 317,6 kJ/kg; h2 = 327,8 kJ/kg; h3 = 3097 kJ/kg;
-      s3 = 6,214 kJ/kg·K; 40 kPa'da sf = 1,026 ve sg = 7,669 kJ/kg·K, hfg = 2318,5 kJ/kg. Kuruluk derecesini ve
+      Kazan 10 MPa, türbin girişi 400 °C, kondenser 40 kPa. h₁ = 317,6 kJ/kg; h₂ = 327,8 kJ/kg; h₃ = 3097 kJ/kg;
+      s₃ = 6,214 kJ/kg·K; 40 kPa'da s_f = 1,026 ve s_g = 7,669 kJ/kg·K, h_fg = 2318,5 kJ/kg. Kuruluk derecesini ve
       verimi bul.
     given: { pb: 10, t3: 400, pk: 40 }
     fields:
       - id: x
-        label: Kuruluk derecesi x4
+        label: Kuruluk derecesi x₄
         quantity: x4
-        # Dar pay: sf'yi unutup s4/sg yazan öğrenci 0,81 bulur ve doğru sayılmamalıdır; gösterinin sonunda da 0,81 yazar.
+        # Dar pay: s_f'yi unutup s₄/s_g yazan öğrenci 0,81 bulur ve doğru sayılmamalıdır; gösterinin sonunda da 0,81 yazar.
         tolerance: 0.02
-        hint: "s4 = s3; payda sg − sf."
+        hint: "s₄ = s₃; payda s_g − s_f."
       - id: eta
         label: Rankine verimi
         unit: "%"
         quantity: efficiency
         # Dar pay: çözümlü örneğin %35,5'i ile gösteri sonunun %33,4'ü doğru sayılmamalıdır.
         tolerance: 0.02
-        hint: "Önce h4 = h1 + x4 × hfg, sonra 1 − (h4 − h1)/(h3 − h2)."
+        hint: "Önce h₄ = h₁ + x₄ × h_fg, sonra 1 − (h₄ − h₁)/(h₃ − h₂)."
 
 sources:
   - title: "Su ve buhar özellikleri: IAPWS-IF97, iapws 1.5.5 paketiyle üretilen tablo"
@@ -223,4 +223,4 @@ T-s diyagramındaki kesikli eğri [doyma kubbesidir](/makine/termodinamik/saf-ma
 
 Kondenser basıncını düşürmek ısının atıldığı sıcaklığı indirir. Buharı kızdırmak ve kazan basıncını yükseltmek, ısının alındığı ortalama sıcaklığı yükseltir. Üçü de verimi artırır. Yine de ısının çoğu türbin girişinden soğukken alınır; verim bu yüzden [Carnot veriminin](/makine/termodinamik/ikinci-yasa/carnot-cevrimi/) altında kalır.
 
-Bedel türbinin çıkışındadır. **Kuruluk derecesi** (x4), çıkan karışımda buharın kütlece payıdır. Kabaca 0,9'un altında su damlaları son kanatları aşındırır. Kazan basıncını yükseltmek ve kondenser basıncını düşürmek x4'ü azaltır, buharı kızdırmak artırır.
+Bedel türbinin çıkışındadır. **Kuruluk derecesi** (x₄), çıkan karışımda buharın kütlece payıdır. Kabaca 0,9'un altında su damlaları son kanatları aşındırır. Kazan basıncını yükseltmek ve kondenser basıncını düşürmek x₄'ü azaltır, buharı kızdırmak artırır.

@@ -87,20 +87,20 @@ formulas:
   - id: lmtd
     label: "Geçen ısı: LMTD"
     latex: "\\begin{gathered} Q = U A\\,\\Delta T_{lm} \\\\[10pt] \\Delta T_{lm} = \\frac{\\Delta T_1 - \\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)} \\end{gathered}"
-    note: "ΔT₁ ve ΔT₂ uçlardaki sıcak eksi soğuk farklardır; eşitlerse ΔTlm odur. U sabitken ve dışarıya ısı kaçmazken geçerlidir."
+    note: "ΔT₁ ve ΔT₂ uçlardaki sıcak eksi soğuk farklardır; eşitlerse ΔT_lm odur. U sabitken ve dışarıya ısı kaçmazken geçerlidir."
   - id: ntu
     label: ε-NTU
     latex: "\\begin{gathered} \\mathrm{NTU} = \\frac{U A}{C_\\text{min}}, \\quad \\varepsilon = \\frac{Q}{Q_\\text{maks}} \\\\[10pt] Q_\\text{maks} = C_\\text{min}\\,\\Delta T_\\text{giriş} \\end{gathered}"
-    note: "ΔTgiriş, giriş sıcaklıklarının farkıdır. ε'yi NTU, C'lerin oranı ve akış düzeni belirler."
+    note: "ΔT_giriş, giriş sıcaklıklarının farkıdır. ε'yi NTU, C'lerin oranı ve akış düzeni belirler."
   - id: etkenlik-ayni
     label: Aynı yönlü akışın etkenliği
     latex: "\\varepsilon = \\frac{1 - e^{-\\mathrm{NTU}(1 + C_r)}}{1 + C_r}"
-    note: "Cr = Cmin/Cmaks. Duvar ne kadar uzarsa uzasın ε, 1/(1 + Cr) değerini geçemez."
+    note: "C_r = C_min/C_maks. Duvar ne kadar uzarsa uzasın ε, 1/(1 + C_r) değerini geçemez."
     depth: true
   - id: etkenlik-ters
     label: Ters akışın etkenliği
     latex: "\\varepsilon = \\frac{1 - e^{-\\mathrm{NTU}(1 - C_r)}}{1 - C_r\\,e^{-\\mathrm{NTU}(1 - C_r)}}"
-    note: "Cr = 1 iken kesir 0/0 olur; o zaman ε = NTU/(1 + NTU)."
+    note: "C_r = 1 iken kesir 0/0 olur; o zaman ε = NTU/(1 + NTU)."
     depth: true
 
 assumptions:
@@ -126,12 +126,12 @@ derivation:
       C'ler eşitse ters akışta P = 0 olur ve fark değişmez.
   - title: Logaritmik ortalama
     latex: "\\begin{gathered} \\ln\\frac{\\Delta T_1}{\\Delta T_2} = U A P \\\\[6pt] \\Delta T_1 - \\Delta T_2 = Q P \\end{gathered}"
-    text: "Logaritma önceki adımın, ΔT₁ − ΔT₂ ise enerji dengesinin duvar boyunca toplamıdır. ΔT₁ − ΔT₂'yi logaritmaya bölünce P gider, Q = U·A·ΔTlm kalır."
+    text: "Logaritma önceki adımın, ΔT₁ − ΔT₂ ise enerji dengesinin duvar boyunca toplamıdır. ΔT₁ − ΔT₂'yi logaritmaya bölünce P gider, Q = U·A·ΔT_lm kalır."
   - title: Etkenlik
     latex: "\\varepsilon = \\frac{Q}{C_\\text{min}\\,\\Delta T_1} = \\frac{1 - e^{-U A P}}{C_\\text{min} P}"
     text: >-
-      Aynı yönlü akışta ΔT₁ girişlerin farkıdır; ΔT₂ = ΔT₁·e^(−U·A·P) yerine konunca bu çıkar. Cmin·P = 1 + Cr ve U·A·P =
-      NTU·(1 + Cr) olur. Ters akışta aynı iki denklem öbür formülü verir.
+      Aynı yönlü akışta ΔT₁ girişlerin farkıdır; ΔT₂ = ΔT₁·e^(−U·A·P) yerine konunca bu çıkar. C_min·P = 1 + C_r ve U·A·P =
+      NTU·(1 + C_r) olur. Ters akışta aynı iki denklem öbür formülü verir.
 
 breaks:
   - condition: "U'nun değiştiği durum"
@@ -139,11 +139,11 @@ breaks:
       Debi artınca akım duvarı daha iyi yıkar ve U büyür. Zamanla biriken kireç ise ek bir ısıl dirençtir, U'yu küçültür.
   - condition: Kaynayan ya da yoğuşan akım
     why: >-
-      Faz değiştiren akımın sıcaklığı sabit kalır; C'si sonsuzmuş gibi davranır. O zaman Cr = 0 olur ve iki düzen aynı ısıyı
+      Faz değiştiren akımın sıcaklığı sabit kalır; C'si sonsuzmuş gibi davranır. O zaman C_r = 0 olur ve iki düzen aynı ısıyı
       geçirir.
   - condition: Çapraz akış ya da gövde-boru tipi
     why: >-
-      Fark tek bir doğrultuda değişmez. Ters akış için bulunan ΔTlm bir düzeltme çarpanıyla küçültülür ya da düzenin kendi ε-NTU
+      Fark tek bir doğrultuda değişmez. Ters akış için bulunan ΔT_lm bir düzeltme çarpanıyla küçültülür ya da düzenin kendi ε-NTU
       bağıntısı kullanılır.
   - condition: Yalıtımsız dış gövde
     why: "Sıcak akımın verdiği ısının bir kısmı dışarı kaçar; soğuk akım hepsini almaz ve enerji dengesi bu iki akımla kapanmaz."
@@ -201,7 +201,7 @@ worked:
       latexNarrow: "\\begin{aligned} A &= \\frac{Q}{U\\,\\Delta T_{lm}} \\\\[6pt] &= \\frac{40\\,000}{250 \\times 39{,}2} = 4{,}1\\ \\text{m}^2 \\end{aligned}"
       text: "Bütün sıcaklıklar bilindiği için LMTD yeter; ε-NTU gerekmez."
     - title: Aynı yönlü olsaydı
-      text: "Uçlarda fark 90 − 20 = 70 °C ve 50 − 40 = 10 °C: ΔTlm = 60/ln 7 = 30,8 °C ve A = 5,2 m². Yarı toplam iki düzende de 40 °C'dir; aradaki 1,1 m²'yi göremezdi."
+      text: "Uçlarda fark 90 − 20 = 70 °C ve 50 − 40 = 10 °C: ΔT_lm = 60/ln 7 = 30,8 °C ve A = 5,2 m². Yarı toplam iki düzende de 40 °C'dir; aradaki 1,1 m²'yi göremezdi."
   faded:
     title: Sıra sende
     prompt: >-

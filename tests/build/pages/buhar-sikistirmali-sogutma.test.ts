@@ -59,7 +59,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
   it('kapının tek doğru seçeneği modelden: mutfağa net giren enerji her durumda işin kendisidir, artıdır', () => {
     const { prompt, options } = concept.data.predict;
     expect(squash(prompt)).toBe('Mutfak kapalı, dışarıyla ısı alışverişi yok. Buzdolabının kapısını açık bırakıp dolabı saatlerce çalıştırıyorsun. Mutfağın ortalama sıcaklığı ne olur?');
-    // Kapı açıkken dolap ısıyı mutfaktan alır (QL) ve mutfağa verir (QH): farkın işareti sıcaklığın yönüdür.
+    // Kapı açıkken dolap ısıyı mutfaktan alır (Q_L) ve mutfağa verir (Q_H): farkın işareti sıcaklığın yönüdür.
     const trend = (q: Solved) => (q.qh > q.ql + 1e-9 ? 'yukselir' : q.qh < q.ql - 1e-9 ? 'duser' : 'degismez');
     expect(new Set(solved.map(({ q }) => trend(q)))).toEqual(new Set(['yukselir']));
     expect(options.filter((option) => option.correct).map(({ id }) => id)).toEqual([trend(solve(shown))]);
@@ -125,7 +125,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
       ['Kompresör buharı sıkıştırır; basıncı da sıcaklığı da artar.', (q, p) => q.high > q.low && q.t2 > p.tb],
       ['Kondenserde akışkan soğur, {ty} sıcaklıkta yoğuşur ve mutfağa ısı verir.', (q, p) => q.t2 > p.ty && q.qh > 0],
       ['Kısılma vanasında basıncı birden düşer; sıvının bir bölümü buharlaşır, akışkan soğur ve tur yeniden başlar.', (q, p) => flashes(q, p) && q.high > q.low && p.tb < p.ty],
-      ['Mutfağa verilen ısı (QH), dolaptan alınan ısı (QL) ile kompresörün işinin (W) toplamıdır.', sum],
+      ['Mutfağa verilen ısı (Q_H), dolaptan alınan ısı (Q_L) ile kompresörün işinin (W) toplamıdır.', sum],
       ['Etkinlik katsayısı (COP), kompresörün 1 kJ işi karşılığında dolaptan kaç kJ ısı alındığını söyler.', (q) => near(q.cop, q.ql / q.w)],
       ['Verim değildir: iş, alınan ısının kaynağı değil, taşınmasının bedelidir.', sabit],
       ["Bu yüzden 1'den büyük olabilir; çizimdeki her durumda öyledir.", (q) => q.cop > 1],
@@ -133,9 +133,9 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
       ['Aynı kompresörle bu yol kısaldıkça iş azalır, COP büyür.', shorter],
       // 1 °C sıcak kondenser: yol 1 °C uzar, iş artar.
       ['Tozlanan kondenser ısıyı ancak daha sıcakken atabilir: yol uzar.', (q, p) => p.ty === 60 || (solve({ ...p, ty: p.ty + 1 }).lift === q.lift + 1 && solve({ ...p, ty: p.ty + 1 }).w > q.w)],
-      ['Soğutma içindir: QL dolaptan alınan ısı, W kompresörün işidir.', (q) => near(q.cop, q.ql / q.w)],
+      ['Soğutma içindir: Q_L dolaptan alınan ısı, W kompresörün işidir.', (q) => near(q.cop, q.ql / q.w)],
       ['Tamamlanan her turda geçerlidir.', sabit],
-      ['QH mutfağa verilen ısıdır; H sıcak, L soğuk taraftır.', sum],
+      ['Q_H mutfağa verilen ısıdır; H sıcak, L soğuk taraftır.', sum],
       ['Isı asansörü: akışkan altta dolaptan soğuktur, ısıyı yükler; üstte mutfaktan sıcaktır, ısıyı boşaltır.', levels],
       ['Onu yukarı kompresör çeker.', sabit],
       ['Aynı kompresörle, buharlaşma ve yoğuşma sıcaklığı birbirine yaklaştıkça iş azalır, COP büyür.', shorter],
@@ -148,7 +148,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
       ['Daha verimli kompresör de işi azaltır.', (q, p) => p.eta === 100 || solve({ ...p, eta: p.eta + 5 }).w < q.w],
       ["Asansörün yolu 45 °C'nin altına indi: aynı ısı, en çok beşte biri kadar işle taşındı.", (q, p) => !holds(p, cheap, q) || (q.lift < solve(shown).lift && printed(q, 'w') <= q.ql / 5)],
       ["Buharlaşma −25 °C'de ya da daha soğukta iken COP'yi en az 2,50 yap.", sabit],
-      ['Tb ≤ −25 °C, COP ≥ 2,50', sabit],
+      ['T_b ≤ −25 °C, COP ≥ 2,50', sabit],
       ["Bu soğukta kondenseri 30 °C'ye indirmek tek başına yetmez.", once(() => values('tb').every((tb) => !holds({ tb, ty: 30, eta: shown.eta }, deep)))],
       ['Kompresörün verimi neyi değiştiriyor?', sabit],
       ['Alt durak soğudukça asansörün yolu uzar; farkı daha verimli bir kompresör kapattı.', (q, p) => !holds(p, deep, q) || p.eta > shown.eta],
@@ -241,7 +241,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
     // Koşul cümlededir: en az iş yalnızca ısı kaybetmeyen kompresörler arasında tersinir olanındır; soğutularak yapılan tersinir sıkıştırma daha az iş ister.
     expect(squash(concept.data.derivation[2]!.text)).toBe('Isı kaybetmeyen bir kompresörde, aynı basınca en az işi tersinir sıkıştırma ister. Gerçek kompresörün işi, bu işin verime bölümüdür.');
     expect(squash(concept.data.derivation[4]!.text)).toBe(
-      "Soğutmacılar çevrimi bu diyagramda okur. Buharlaştırıcı ve kondenser yatay çizgidir, çünkü basınç sabittir; vana düşey çizgidir, çünkü entalpi sabittir. Yatay uzunluklar doğrudan qL, w ve qH'dir.",
+      "Soğutmacılar çevrimi bu diyagramda okur. Buharlaştırıcı ve kondenser yatay çizgidir, çünkü basınç sabittir; vana düşey çizgidir, çünkü entalpi sabittir. Yatay uzunluklar doğrudan q_L, w ve q_H'dir.",
     );
     // Modelin sabitleri öğrencinin okuduğu varsayımlarda da yazar.
     const assumptions = concept.data.assumptions.map(squash);
@@ -268,7 +268,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
     expect(q2.labels).toEqual({ a: 'Olamaz: 2 kJ yoktan var olur', b: 'Olur: 3 kJ zaten içerideydi', c: 'Olur: 2 kJ mutfaktan gelir' });
     expect(q2.right).toBe(q2.labels.b);
     expect(q2.why).toBe(`Isı üretilmiyor, yer değiştiriyor. Denge tutar: 3 kJ dolaptan, 1 kJ elektrikten gelir, ${3 + 1} kJ mutfağa verilir.`);
-    // Üç yerin sıcaklığı: kompresörün girişi Tb, çıkışı T2, kondenserin çıkışı Ty.
+    // Üç yerin sıcaklığı: kompresörün girişi T_b, çıkışı T₂, kondenserin çıkışı T_y.
     const places = { a: DIRECT.quiz.t2, b: -10, c: 45 };
     expect(q3.ask).toBe('Buharlaşma −10 °C, yoğuşma 45 °C, kompresör verimi %70. Akışkan çevrimin neresinde en sıcaktır?');
     expect(q3.labels).toEqual({ a: 'Kompresörün çıkışında', b: 'Kompresörün girişinde', c: 'Kondenserin çıkışında' });
@@ -295,8 +295,8 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
   it('tekrar kartlarının cevapları tam metniyledir; bağıntıları modelle tutar', () => {
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['Buhar sıkıştırmalı soğutmanın dört elemanı akışkana sırayla ne yapar?', 'Buharlaştırıcı kaynatır (ısı girer), kompresör sıkıştırıp ısıtır (iş girer), kondenser yoğuşturur (ısı çıkar), kısılma vanası basıncını ve sıcaklığını düşürür.'],
-      ['Soğutmada etkinlik katsayısı (COP) nedir?', 'Dolaptan alınan ısının kompresörün işine oranı: COP = QL/W.'],
-      ['Buzdolabının mutfağa verdiği ısı neye eşittir?', 'Dolaptan alınan ısı ile kompresörün işinin toplamına: QH = QL + W.'],
+      ['Soğutmada etkinlik katsayısı (COP) nedir?', 'Dolaptan alınan ısının kompresörün işine oranı: COP = Q_L/W.'],
+      ['Buzdolabının mutfağa verdiği ısı neye eşittir?', 'Dolaptan alınan ısı ile kompresörün işinin toplamına: Q_H = Q_L + W.'],
       ['Soğutucu akışkan neden buharlaştırıcıda dolaptan soğuk, kondenserde mutfaktan sıcak olmalıdır?', 'Isı kendiliğinden yalnızca sıcaktan soğuğa akar: içeride akışkana girebilmesi, dışarıda ondan çıkabilmesi için.'],
     ]);
     expect(solved.every(({ state, q }) => q.t2 > state.tb && q.high > q.low && Math.abs(q.cop - q.ql / q.w) < 1e-9 && Math.abs(q.qh - q.ql - q.w) < 1e-9)).toBe(true);
@@ -307,7 +307,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
     // −20 / 40 °C, %80; entalpiler doğrudan paketten, metinde iki basamak.
     const [h1, h2s, h3] = [386.55, 429.03, 256.41];
     expect(squash(worked.intro)).toBe(
-      `Bir dolapta R-134a −20 °C'de buharlaşıyor, 40 °C'de yoğuşuyor; kompresör verimi %80. Tablodan: h1 = ${comma(h1, 2)} kJ/kg; h2s = ${comma(h2s, 2)} kJ/kg; h3 = ${comma(h3, 2)} kJ/kg. Dolabın içine günde 3 MJ ısı sızıyorsa kompresör günde ne kadar iş harcar?`,
+      `Bir dolapta R-134a −20 °C'de buharlaşıyor, 40 °C'de yoğuşuyor; kompresör verimi %80. Tablodan: h₁ = ${comma(h1, 2)} kJ/kg; h_2s = ${comma(h2s, 2)} kJ/kg; h₃ = ${comma(h3, 2)} kJ/kg. Dolabın içine günde 3 MJ ısı sızıyorsa kompresör günde ne kadar iş harcar?`,
     );
     const model = perKilogram({ tb: -20, ty: 40, eta: 80 });
     for (const [text, value] of [[h1, model.h1], [h2s, model.h2s], [h3, model.h3]] as const) expect(Math.abs(text - value)).toBeLessThan(0.01);
@@ -328,10 +328,10 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
     const { faded } = worked;
     const own = hand({ h1: 389.63, h2s: 433.2, h3: 271.62, eta: 0.75 });
     expect(squash(faded.prompt)).toBe(
-      "R-134a −15 °C'de buharlaşıyor, 50 °C'de yoğuşuyor; kompresör verimi %75. h1 = 389,63 kJ/kg; h2s = 433,20 kJ/kg; h3 = 271,62 kJ/kg. COP'yi ve dolaptan alınan her 100 kJ için mutfağa verilen ısıyı bul.",
+      "R-134a −15 °C'de buharlaşıyor, 50 °C'de yoğuşuyor; kompresör verimi %75. h₁ = 389,63 kJ/kg; h_2s = 433,20 kJ/kg; h₃ = 271,62 kJ/kg. COP'yi ve dolaptan alınan her 100 kJ için mutfağa verilen ısıyı bul.",
     );
     expect(faded.given).toEqual({ ty: 50, tb: -15, eta: 75 });
-    expect(faded.fields.map((field) => [squash(field.label), quantityOf(field), field.unit])).toEqual([['Etkinlik katsayısı COP', 'cop', undefined], ['Mutfağa verilen ısı QH', 'qh', 'kJ']]);
+    expect(faded.fields.map((field) => [squash(field.label), quantityOf(field), field.unit])).toEqual([['Etkinlik katsayısı COP', 'cop', undefined], ['Mutfağa verilen ısı Q_H', 'qh', 'kJ']]);
     const answers = solve(faded.given);
     expect([comma(own.cop, 2), comma(own.qh, 1)]).toEqual(['2,03', '149,2']);
     expect([answers.cop, answers.qh]).toEqual([expect.closeTo(own.cop, 2), expect.closeTo(own.qh, 1)]);
@@ -354,7 +354,7 @@ describe('Buhar Sıkıştırmalı Soğutma', () => {
     );
     // Isı pompasının COP'si aynı çevrimde her zaman 1 fazladır.
     expect(solved.every(({ q }) => Math.abs(q.qh / q.w - q.cop - 1) < 1e-9)).toBe(true);
-    expect(card('isi-pompasi')).toContain("Isıtma COP'si QH/W'dir, yani aynı çevrimin soğutma COP'sinden 1 fazladır.");
+    expect(card('isi-pompasi')).toContain("Isıtma COP'si Q_H/W'dir, yani aynı çevrimin soğutma COP'sinden 1 fazladır.");
     expect(card('klima')).toContain('Buharlaştırıcı odadadır, kondenser dışarıda.');
     expect(card('testi')).toContain('kompresör, kondenser ve geri dönen akışkan yoktur.');
     expect(card('vantilator')).toContain('ısıyı soğuk yerden sıcak yere taşımaz, havayı da soğutmaz.');

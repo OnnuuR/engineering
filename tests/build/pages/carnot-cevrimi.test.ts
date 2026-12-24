@@ -78,7 +78,7 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
     const split: Check = (q) => q.w > 0 && q.ql > 0 && near(q.w + q.ql, q.qh);
     const strip: Check = (q) => near(q.ql, q.tl * q.ds) && near(q.ds, q.qh / q.th);
     const law: Check = (q) => near(q.efficiency / 100, eta(q.th, q.tl));
-    // Verim ısının miktarından bağımsız; TH büyüyünce ve TL küçülünce artar.
+    // Verim ısının miktarından bağımsız; T_H büyüyünce ve T_L küçülünce artar.
     const twoWays: Check = (q) => law(q) && solve({ ...q, th: q.th + 10 }).efficiency > q.efficiency && solve({ ...q, tl: q.tl - 10 }).efficiency > q.efficiency && near(solve({ ...q, qh: q.qh / 2 }).efficiency, q.efficiency);
     const shrink: Check = (q) => solve({ ...q, tl: q.tl - 10 }).ql < q.ql && solve({ ...q, qh: q.qh - 100 }).ql < q.ql && strip(q);
     const gate: Check = () => near(eta(600, 300), 0.5) && solve(shown).ql === 500;
@@ -108,16 +108,16 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
       ['Aynı iki kaynak arasında hiçbir makine Carnot veriminin üstüne çıkamaz; gazın cinsi bu sınırı değiştirmez.', law],
       ['Sınıra varmak için gaz, kaynakla aynı sıcaklıkta ısı alıp vermelidir.', sabit],
       ['O zaman ısı sonsuz yavaş geçer ve makinenin gücü sıfıra gider.', sabit],
-      ['TH ve TL sıcak ve soğuk kaynağın mutlak sıcaklığı (kelvin), QH alınan ısı, QL atılan ısı, W iştir.', law],
+      ['T_H ve T_L sıcak ve soğuk kaynağın mutlak sıcaklığı (kelvin), Q_H alınan ısı, Q_L atılan ısı, W iştir.', law],
       ['T-s diyagramında tersinir bir sürecin altındaki alan ısıdır; Carnot çevriminin içinde kalan alan iştir.', (q) => near((q.th - q.tl) * q.ds, q.w)],
-      ['En yüksek verim 1 − TL/TH, sıcaklıklar kelvin.', law],
-      ["Yükseltmenin iki yolu var: TH'yi artırmak, TL'yi düşürmek.", twoWays],
+      ['En yüksek verim 1 − T_L/T_H, sıcaklıklar kelvin.', law],
+      ["Yükseltmenin iki yolu var: T_H'yi artırmak, T_L'yi düşürmek.", twoWays],
       ['Bu bir üst sınırdır.', sabit],
       ['Ona varan makinenin gücü sıfıra gider.', sabit],
       ['Soğuk kaynak soğudukça makine neden daha az ısı atar?', shrink],
       ['Entropiyi kullanarak kendi kelimelerinle yaz.', sabit],
       ['Yalnızca 800 kJ ısı alarak en az 500 kJ iş çıkar.', sabit],
-      ['QH = 800 kJ, W ≥ 500 kJ', sabit],
+      ['Q_H = 800 kJ, W ≥ 500 kJ', sabit],
       ['Isıyı azaltmak verimi değiştirmez.', twoWays],
       ['Çevrimi uzat: hangi kenarı kaydırabilirsin?', sabit],
       // 500 kJ iş için gereken en az ısı, açılıştaki ve gösteri sonundaki sıcaklıklarla 800 kJ'den çoktur.
@@ -125,9 +125,9 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
       ['Carnot verimini en az %75 yap.', sabit],
       ['η ≥ %75', sabit],
       ['Tek kaynak yetmez.', () => grid('th').every((th) => !holds({ ...shown, th }, threeQuarters)) && grid('tl').every((tl) => !holds({ ...shown, tl }, threeQuarters))],
-      ["TL, TH'nin dörtte biri kadar olmalı.", (q) => !holds(q, threeQuarters) || q.tl / q.th < 0.256],
+      ["T_L, T_H'nin dörtte biri kadar olmalı.", (q) => !holds(q, threeQuarters) || q.tl / q.th < 0.256],
       ['Alttaki şerit dikdörtgenin yaklaşık dörtte birine ya da altına indi.', (q) => !holds(q, threeQuarters) || q.ql / q.qh < 0.256],
-      ["%100 için TL'nin 0 K olması gerekirdi.", (q) => eta(q.th, 0) === 1 && q.efficiency < 100],
+      ["%100 için T_L'nin 0 K olması gerekirdi.", (q) => eta(q.th, 0) === 1 && q.efficiency < 100],
     ];
     const { predict } = concept.data;
     const core = [
@@ -173,7 +173,7 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
       // Hazır ayar üç kontrolü de yazar: sonuç başlangıca bağlı değildir.
       expect(Object.keys(preset.values).sort()).toEqual([...controls].sort());
       for (const challenge of config.challenges) expect(holds(after, challenge), preset.id).toBe(false);
-      expect(squash(preset.description!)).toBe(`TH = ${after.th} K, TL = ${after.tl} K: Carnot verimi %${Math.round(100 * eta(after.th, after.tl))}, iş ${Math.round(after.qh * eta(after.th, after.tl))} kJ.`);
+      expect(squash(preset.description!)).toBe(`T_H = ${after.th} K, T_L = ${after.tl} K: Carnot verimi %${Math.round(100 * eta(after.th, after.tl))}, iş ${Math.round(after.qh * eta(after.th, after.tl))} kJ.`);
     }
   });
 
@@ -204,9 +204,9 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
     expect(squash(worked.intro)).toMatch(/527 °C'deki kaynaktan 1200 kJ ısı alıyor, 47 °C'deki/u);
     const steps = worked.steps.map((step) => squash(step.text));
     const w = qh * eta(th, tl);
-    expect(steps[0]).toBe(`TH = 527 + 273 = ${th} K; TL = 47 + 273 = ${tl} K`);
+    expect(steps[0]).toBe(`T_H = 527 + 273 = ${th} K; T_L = 47 + 273 = ${tl} K`);
     expect(steps[1]).toBe(`1 − ${tl}/${th} = 1 − ${comma(tl / th, 2)} = ${comma(eta(th, tl), 2)}; yani %${percent(eta(th, tl))}`);
-    expect(steps[2]).toBe(`W = ${comma(eta(th, tl), 2)} × ${qh} kJ = ${Math.round(w)} kJ; QL = ${qh} kJ − ${Math.round(w)} kJ = ${Math.round(qh - w)} kJ`);
+    expect(steps[2]).toBe(`W = ${comma(eta(th, tl), 2)} × ${qh} kJ = ${Math.round(w)} kJ; Q_L = ${qh} kJ − ${Math.round(w)} kJ = ${Math.round(qh - w)} kJ`);
     expect(steps[3]).toContain(`${qh} kJ / ${th} K = ${comma(qh / th, 1)} kJ/K ve ${Math.round(qh - w)} kJ / ${tl} K = ${comma((qh - w) / tl, 1)} kJ/K`);
     expect(worked.faded.given).toEqual({ th: K(477), tl: K(57), qh: 900 });
     expect(squash(worked.faded.prompt)).toContain('Kaynak 477 °C, çevre 57 °C. Makine her çevrimde 900 kJ');

@@ -1,8 +1,8 @@
 title: Alan iki katına çıkarsa geçen ısı da iki katına çıkar
 claim: >-
-  Q = U·A·ΔTlm. Alanı iki katına çıkarırsam geçen ısı da iki katına çıkar.
+  Q = U·A·ΔT_lm. Alanı iki katına çıkarırsam geçen ısı da iki katına çıkar.
 whyWrong: >-
-  Alan büyüyünce sıcak akım daha çok soğur, soğuk akım daha çok ısınır; ΔTlm küçülür. Formülün iki çarpanı birlikte değişir.
+  Alan büyüyünce sıcak akım daha çok soğur, soğuk akım daha çok ısınır; ΔT_lm küçülür. Formülün iki çarpanı birlikte değişir.
 correct: >-
   Debiler 0,10 kg/s iken alan 0,4 m²'den 0,8 m²'ye çıkınca ısı ters akışta 12,3 kW'tan 16,5 kW'a, aynı yönlü akışta 10,7 kW'tan
   12,3 kW'a çıkar. Girişler, geçebilecek ısıya bir üst sınır koyar.

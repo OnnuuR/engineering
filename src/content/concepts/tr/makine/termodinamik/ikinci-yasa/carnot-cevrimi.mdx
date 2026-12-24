@@ -48,20 +48,20 @@ sim:
     # Hiçbiri görev tamamlamaz: alınan ısı 1000 kJ'dir ve verim %75'in altındadır.
     - id: santral
       label: Buhar santrali
-      description: "TH = 830 K, TL = 300 K: Carnot verimi %64, iş 639 kJ."
+      description: "T_H = 830 K, T_L = 300 K: Carnot verimi %64, iş 639 kJ."
       values: { th: 830, tl: 300, qh: 1000 }
     - id: sicak-gun
       label: Sıcak bir gün
-      description: "TH = 600 K, TL = 320 K: Carnot verimi %47, iş 467 kJ."
+      description: "T_H = 600 K, T_L = 320 K: Carnot verimi %47, iş 467 kJ."
       values: { th: 600, tl: 320, qh: 1000 }
     - id: yakin
       label: Yakın sıcaklıklar
-      description: "TH = 550 K, TL = 450 K: Carnot verimi %18, iş 182 kJ."
+      description: "T_H = 550 K, T_L = 450 K: Carnot verimi %18, iş 182 kJ."
       values: { th: 550, tl: 450, qh: 1000 }
   challenges:
     - id: az-isi
       goal: "Yalnızca 800 kJ ısı alarak en az 500 kJ iş çıkar."
-      short: "QH = 800 kJ, W ≥ 500 kJ"
+      short: "Q_H = 800 kJ, W ≥ 500 kJ"
       hint: "Isıyı azaltmak verimi değiştirmez. Çevrimi uzat: hangi kenarı kaydırabilirsin?"
       # Tablo tam kJ yazar: eşik, "500" yazılan en küçük değerdir.
       conditions:
@@ -74,18 +74,18 @@ sim:
     - id: dortte-uc
       goal: "Carnot verimini en az %75 yap."
       short: "η ≥ %75"
-      hint: "Tek kaynak yetmez. TL, TH'nin dörtte biri kadar olmalı."
+      hint: "Tek kaynak yetmez. T_L, T_H'nin dörtte biri kadar olmalı."
       conditions:
         - { quantity: efficiency, op: gte, value: 74.5 }
       success: >-
-        Alttaki şerit dikdörtgenin yaklaşık dörtte birine ya da altına indi. %100 için TL'nin 0 K olması gerekirdi.
+        Alttaki şerit dikdörtgenin yaklaşık dörtte birine ya da altına indi. %100 için T_L'nin 0 K olması gerekirdi.
       unlocks: jeotermal
 
 formulas:
   - id: verim
     label: Carnot verimi
     latex: "\\eta_C = \\frac{W}{Q_H} = 1 - \\frac{T_L}{T_H}"
-    note: "TH ve TL sıcak ve soğuk kaynağın mutlak sıcaklığı (kelvin), QH alınan ısı, QL atılan ısı, W iştir."
+    note: "T_H ve T_L sıcak ve soğuk kaynağın mutlak sıcaklığı (kelvin), Q_H alınan ısı, Q_L atılan ısı, W iştir."
   - id: alanlar
     label: T-s diyagramındaki alanlar
     latex: "\\begin{gathered} Q_H = T_H\\,\\Delta S, \\quad Q_L = T_L\\,\\Delta S \\\\ W = (T_H - T_L)\\,\\Delta S \\end{gathered}"
@@ -112,7 +112,7 @@ derivation:
   - title: Neden üst sınır?
     latex: "\\frac{Q_L}{T_L} - \\frac{Q_H}{T_H} \\ge 0 \\;\\Rightarrow\\; \\eta \\le 1 - \\frac{T_L}{T_H}"
     latexNarrow: "\\begin{gathered} \\frac{Q_L}{T_L} - \\frac{Q_H}{T_H} \\ge 0 \\\\ \\Rightarrow\\; \\eta \\le 1 - \\frac{T_L}{T_H} \\end{gathered}"
-    text: "İkinci yasa: kaynakların toplam entropisi azalamaz. Eşitlik yalnızca tersinir çevrimdedir; her tersinmezlik QL'yi büyütür."
+    text: "İkinci yasa: kaynakların toplam entropisi azalamaz. Eşitlik yalnızca tersinir çevrimdedir; her tersinmezlik Q_L'yi büyütür."
   - title: Pistonun hareketi
     latex: "\\frac{V_2}{V_1} = e^{\\Delta S/(nR)}, \\qquad \\frac{V_3}{V_2} = \\left(\\frac{T_H}{T_L}\\right)^{1/(\\gamma-1)}"
     latexNarrow: "\\begin{aligned} \\frac{V_2}{V_1} &= e^{\\Delta S/(nR)} \\\\ \\frac{V_3}{V_2} &= \\left(\\frac{T_H}{T_L}\\right)^{1/(\\gamma-1)} \\end{aligned}"
@@ -121,7 +121,7 @@ derivation:
 breaks:
   - condition: Isı değişen sıcaklıkta alınıyorsa
     why: >-
-      Kazanda su ısınırken sıcaklığı da artar; ısının bir bölümü TH'den daha soğukken alınır. Verim, en yüksek
+      Kazanda su ısınırken sıcaklığı da artar; ısının bir bölümü T_H'den daha soğukken alınır. Verim, en yüksek
       sıcaklıkla hesaplanan Carnot veriminin altında kalır.
   - condition: Makine güç veriyorsa
     why: >-
@@ -129,7 +129,7 @@ breaks:
       sıcaklık aralığı daralır, verim düşer.
   - condition: Isı makinesi olmayan dönüştürücüler
     why: >-
-      Yakıt pili, rüzgâr türbini ve elektrik motoru ısıyı işe çevirmez. 1 − TL/TH onların sınırı değildir.
+      Yakıt pili, rüzgâr türbini ve elektrik motoru ısıyı işe çevirmez. 1 − T_L/T_H onların sınırı değildir.
 
 applications:
   # HAKEM: buhar sıcaklığı ve gerçek santral verimi için bir enerji santrali kaynağı gerekir.
@@ -172,12 +172,12 @@ worked:
   intro: "Tersinir bir ısı makinesi her çevrimde 527 °C'deki kaynaktan 1200 kJ ısı alıyor, 47 °C'deki çevreye ısı atıyor."
   steps:
     - title: Kelvine çevir
-      text: "TH = 527 + 273 = 800 K; TL = 47 + 273 = 320 K"
+      text: "T_H = 527 + 273 = 800 K; T_L = 47 + 273 = 320 K"
     - title: Verim
       latex: "\\eta_C = 1 - \\frac{T_L}{T_H}"
       text: "1 − 320/800 = 1 − 0,40 = 0,60; yani %60"
     - title: İş ve atılan ısı
-      text: "W = 0,60 × 1200 kJ = 720 kJ; QL = 1200 kJ − 720 kJ = 480 kJ"
+      text: "W = 0,60 × 1200 kJ = 720 kJ; Q_L = 1200 kJ − 720 kJ = 480 kJ"
     - title: Entropiyle denetle
       latex: "\\Delta S = \\frac{Q_H}{T_H} = \\frac{Q_L}{T_L}"
       text: "1200 kJ / 800 K = 1,5 kJ/K ve 480 kJ / 320 K = 1,5 kJ/K. İkisi eşit: çevrim tersinirdir."
@@ -193,10 +193,10 @@ worked:
         quantity: efficiency
         hint: "Önce kelvin: 477 + 273 ve 57 + 273."
       - id: ql
-        label: Atılan ısı QL
+        label: Atılan ısı Q_L
         unit: kJ
         quantity: ql
-        hint: "Alınan ısıdan işi çıkar ya da QH × TL/TH."
+        hint: "Alınan ısıdan işi çıkar ya da Q_H × T_L/T_H."
 
 sources:
   # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.

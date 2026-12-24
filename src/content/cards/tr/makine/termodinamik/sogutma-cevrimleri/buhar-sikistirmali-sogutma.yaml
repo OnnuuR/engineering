@@ -14,10 +14,10 @@ flashcards:
     back: "Buharlaştırıcı kaynatır (ısı girer), kompresör sıkıştırıp ısıtır (iş girer), kondenser yoğuşturur (ısı çıkar), kısılma vanası basıncını ve sıcaklığını düşürür."
   - id: f2
     front: Soğutmada etkinlik katsayısı (COP) nedir?
-    back: "Dolaptan alınan ısının kompresörün işine oranı: COP = QL/W."
+    back: "Dolaptan alınan ısının kompresörün işine oranı: COP = Q_L/W."
   - id: f3
     front: Buzdolabının mutfağa verdiği ısı neye eşittir?
-    back: "Dolaptan alınan ısı ile kompresörün işinin toplamına: QH = QL + W."
+    back: "Dolaptan alınan ısı ile kompresörün işinin toplamına: Q_H = Q_L + W."
   - id: f4
     front: Soğutucu akışkan neden buharlaştırıcıda dolaptan soğuk, kondenserde mutfaktan sıcak olmalıdır?
     back: "Isı kendiliğinden yalnızca sıcaktan soğuğa akar: içeride akışkana girebilmesi, dışarıda ondan çıkabilmesi için."

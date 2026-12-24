@@ -10,14 +10,14 @@ sticky:
     text: "Ters akışta C'ler eşitken NTU 3 ise geçebilecek ısının dörtte üçü geçer (ε = 0,75)."
 flashcards:
   - id: f1
-    front: Logaritmik ortalama sıcaklık farkı (ΔTlm) nasıl hesaplanır?
-    back: "İki uçtaki farktan: ΔTlm = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂). Geçen ısı Q = U·A·ΔTlm."
+    front: Logaritmik ortalama sıcaklık farkı (ΔT_lm) nasıl hesaplanır?
+    back: "İki uçtaki farktan: ΔT_lm = (ΔT₁ − ΔT₂)/ln(ΔT₁/ΔT₂). Geçen ısı Q = U·A·ΔT_lm."
   - id: f2
     front: Geçiş birimi sayısı (NTU) nedir?
-    back: "NTU = U·A/Cmin: duvarın, küçük ısı sığası debisine göre ne kadar büyük olduğu."
+    back: "NTU = U·A/C_min: duvarın, küçük ısı sığası debisine göre ne kadar büyük olduğu."
   - id: f3
     front: Etkenlik (ε) nedir?
-    back: "Geçen ısının geçebilecek en çok ısıya oranı: ε = Q/Qmaks. Qmaks = Cmin·ΔTgiriş; ΔTgiriş iki akımın giriş sıcaklıklarının farkıdır."
+    back: "Geçen ısının geçebilecek en çok ısıya oranı: ε = Q/Q_maks. Q_maks = C_min·ΔT_giriş; ΔT_giriş iki akımın giriş sıcaklıklarının farkıdır."
   - id: f4
     front: Isı değiştirici hesabında ne zaman LMTD, ne zaman ε-NTU kullanılır?
     back: "Giriş ve çıkış sıcaklıkları biliniyorsa LMTD gereken alanı verir. Alan bilinip çıkışlar bilinmiyorsa ε-NTU geçen ısıyı ve çıkışları verir."
@@ -39,7 +39,7 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      İki akımın farkı bir uçta 40 °C, öbür uçta 10 °C. Q = U·A·ΔTlm hesabına hangi fark girer?
+      İki akımın farkı bir uçta 40 °C, öbür uçta 10 °C. Q = U·A·ΔT_lm hesabına hangi fark girer?
     options:
       - { id: a, label: "21,6 °C" }
       - { id: b, label: "25,0 °C" }

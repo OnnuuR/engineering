@@ -112,10 +112,10 @@ describe('Rankine Çevrimi', () => {
       ['Üçü de verimi artırır.', better],
       ['Yine de ısının çoğu türbin girişinden soğukken alınır; verim bu yüzden Carnot veriminin altında kalır.', underCarnot],
       ['Bedel türbinin çıkışındadır.', sabit],
-      ['Kuruluk derecesi (x4), çıkan karışımda buharın kütlece payıdır.', (q) => q.x4 > 0 && q.x4 < 1],
+      ['Kuruluk derecesi (x₄), çıkan karışımda buharın kütlece payıdır.', (q) => q.x4 > 0 && q.x4 < 1],
       ["Kabaca 0,9'un altında su damlaları son kanatları aşındırır.", sabit],
-      ["Kazan basıncını yükseltmek ve kondenser basıncını düşürmek x4'ü azaltır, buharı kızdırmak artırır.", wetter],
-      ['wt türbin işi, wp pompa işi, qg kazanda alınan ısı, qç kondenserde atılan ısıdır; hepsi 1 kg su için.', (q) => Math.abs((q.wt - q.wp) / q.qin - (1 - q.qout / q.qin)) < 1e-9],
+      ["Kazan basıncını yükseltmek ve kondenser basıncını düşürmek x₄'ü azaltır, buharı kızdırmak artırır.", wetter],
+      ['w_t türbin işi, w_p pompa işi, q_g kazanda alınan ısı, q_ç kondenserde atılan ısıdır; hepsi 1 kg su için.', (q) => Math.abs((q.wt - q.wp) / q.qin - (1 - q.qout / q.qin)) < 1e-9],
       ['Rankine çevrimi buharı tümüyle yoğuşturur, çünkü sıkıştırma işi özgül hacimle orantılıdır.', sabit],
       ['Verimin üç kolu: kondenser basıncını düşür, buharı kızdır, kazan basıncını yükselt.', better],
       ["Kuruluk derecesi kabaca 0,9'un altına inerse damlalar türbinin son kanatlarını aşındırır.", sabit],
@@ -128,7 +128,7 @@ describe('Rankine Çevrimi', () => {
       ["Verim %40'a ulaştı; kuruluk derecesi ise 0,85'in altında.", (q) => !holds(q, forty) || q.x4 < 0.845],
       ['Aynı uç sıcaklıklarda Carnot verimi hâlâ daha yüksek.', underCarnot],
       ['Kazan basıncı en az 6 MPa iken kuruluk derecesini en az 0,90 yap.', sabit],
-      ['Pb ≥ 6 MPa, x4 ≥ 0,90', sabit],
+      ['P_b ≥ 6 MPa, x₄ ≥ 0,90', sabit],
       ['Basınç yükselince türbin çizgisi sola kayar.', (q) => q.pb === 14 || superheated(q.pb + 1, q.t3).s < superheated(q.pb, q.t3).s],
       ['Onu sağa hangi kaydırıcı iter?', (q) => q.t3 === 550 || superheated(q.pb, q.t3 + 10).s > superheated(q.pb, q.t3).s],
       ['Kondenserin sıcaklığı da işe yarar.', wetter],
@@ -213,7 +213,7 @@ describe('Rankine Çevrimi', () => {
     const { worked } = concept.data;
     const [low, steam] = [saturation(20), superheated(6, 450)];
     expect(squash(worked.intro)).toBe(
-      `İdeal çevrim. Tablodan: h1 = ${comma(low.hf, 1)} kJ/kg; v1 = ${comma(low.vf, 6)} m³/kg; 20 kPa'da sf = ${comma(low.sf, 3)}, sg = ${comma(low.sg, 3)} kJ/kg·K ve hfg = ${comma(low.hg - low.hf, 1)} kJ/kg; h3 = ${comma(steam.h, 1)} kJ/kg; s3 = ${comma(steam.s, 3)} kJ/kg·K.`,
+      `İdeal çevrim. Tablodan: h₁ = ${comma(low.hf, 1)} kJ/kg; v₁ = ${comma(low.vf, 6)} m³/kg; 20 kPa'da s_f = ${comma(low.sf, 3)}, s_g = ${comma(low.sg, 3)} kJ/kg·K ve h_fg = ${comma(low.hg - low.hf, 1)} kJ/kg; h₃ = ${comma(steam.h, 1)} kJ/kg; s₃ = ${comma(steam.s, 3)} kJ/kg·K.`,
     );
     // Elle: yuvarlanmış değerlerle adım adım.
     const h2 = 251.4 + Number((0.001017 * 5980).toFixed(1));
@@ -221,9 +221,9 @@ describe('Rankine Çevrimi', () => {
     const h4 = Math.round(251.4 + x * 2357.5);
     const [qin, qout] = [Math.round(3302.8 - h2), Math.round(h4 - 251.4)];
     const steps = worked.steps.map((step) => squash(step.text));
-    expect(steps[0]).toContain(`= ${comma(0.001017 * 5980, 1)} kJ/kg; h2 = 251,4 + 6,1 = ${comma(h2, 1)} kJ/kg`);
-    expect(steps[1]).toContain(`= ${comma(x, 3)}; h4 = 251,4 + ${comma(x, 3)} × 2357,5 = ${h4} kJ/kg`);
-    expect(steps[2]).toBe(`qg = 3302,8 − ${comma(h2, 1)} = ${qin} kJ/kg; qç = ${h4} − 251,4 = ${qout} kJ/kg`);
+    expect(steps[0]).toContain(`= ${comma(0.001017 * 5980, 1)} kJ/kg; h₂ = 251,4 + 6,1 = ${comma(h2, 1)} kJ/kg`);
+    expect(steps[1]).toContain(`= ${comma(x, 3)}; h₄ = 251,4 + ${comma(x, 3)} × 2357,5 = ${h4} kJ/kg`);
+    expect(steps[2]).toBe(`q_g = 3302,8 − ${comma(h2, 1)} = ${qin} kJ/kg; q_ç = ${h4} − 251,4 = ${qout} kJ/kg`);
     expect(steps[3]).toContain(`1 − ${qout}/${qin} = ${comma(1 - qout / qin, 3)}; yani %${comma(100 * (1 - qout / qin), 1)}. Aynı uç sıcaklıklarda Carnot verimi 1 − 333/723 = ${comma(1 - 333 / 723, 2)}`);
     const model = solveRankine({ pb: 6, t3: 450, pk: 20 });
     expect(Math.abs(model.efficiency - (1 - qout / qin))).toBeLessThan(0.002);
@@ -233,9 +233,9 @@ describe('Rankine Çevrimi', () => {
     const at = saturation(40);
     expect(worked.faded.given).toEqual({ pb: 10, t3: 400, pk: 40 });
     expect(squash(worked.faded.prompt)).toContain(
-      `Kazan 10 MPa, türbin girişi 400 °C, kondenser 40 kPa. h1 = ${comma(f.h1, 1)} kJ/kg; h2 = ${comma(f.h2, 1)} kJ/kg; h3 = ${f.h3.toFixed(0)} kJ/kg; s3 = ${comma(f.s3, 3)} kJ/kg·K; 40 kPa'da sf = ${comma(at.sf, 3)} ve sg = ${comma(at.sg, 3)} kJ/kg·K, hfg = ${comma(at.hg - at.hf, 1)} kJ/kg`,
+      `Kazan 10 MPa, türbin girişi 400 °C, kondenser 40 kPa. h₁ = ${comma(f.h1, 1)} kJ/kg; h₂ = ${comma(f.h2, 1)} kJ/kg; h₃ = ${f.h3.toFixed(0)} kJ/kg; s₃ = ${comma(f.s3, 3)} kJ/kg·K; 40 kPa'da s_f = ${comma(at.sf, 3)} ve s_g = ${comma(at.sg, 3)} kJ/kg·K, h_fg = ${comma(at.hg - at.hf, 1)} kJ/kg`,
     );
-    // Elle, sorudaki yuvarlanmış sayılarla: x4 = 5,188/6,643 ve verim %34,6; ikisi de kabul edilir.
+    // Elle, sorudaki yuvarlanmış sayılarla: x₄ = 5,188/6,643 ve verim %34,6; ikisi de kabul edilir.
     const [xField, etaField] = worked.faded.fields;
     const byHand = (6.214 - 1.026) / (7.669 - 1.026);
     const eta = 100 * (1 - (byHand * 2318.5) / (3097 - 327.8));
