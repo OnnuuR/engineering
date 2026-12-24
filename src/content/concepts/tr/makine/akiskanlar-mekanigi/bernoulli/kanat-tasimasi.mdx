@@ -155,6 +155,7 @@ applications:
     title: Sırtüstü uçuş
     verdict: partial
     preset: sirtustu
+    see: me.fluid-mechanics.external-flow.stall
     description: >-
       Ters dönmüş kamburlu kanadın uzun yolu altta kalır; burnu yeterince kaldırılınca kanat yine yukarı
       taşır. Model taşımanın yönünü ve büyüklüğünü verir; gerçek kanadın bu durumda ne zaman tutunmasını
@@ -217,10 +218,10 @@ reviewedBy: []
 updated: 2026-12-20
 version: 1
 ---
-Taşıyan kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve basınç kıvrımın dışına doğru artar. Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür. Taşıma aşağıyken bu sıra tersine döner. Şu an taşımanın büyüklüğü <Canli id="liftAbs" />.
+Taşıyan kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve [basınç kıvrımın dışına doğru artar](/makine/akiskanlar-mekanigi/bernoulli/egri-akim-cizgileri/). Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür. Taşıma aşağıyken bu sıra tersine döner. Şu an taşımanın büyüklüğü <Canli id="liftAbs" />.
 
 Hız alanı bilinince Bernoulli denklemi yüzeydeki basınçları doğru verir, ama hızın nedenini söylemez. Basınç alanı ile hız alanı birlikte kurulur: Newton'un ikinci yasasına göre hava parçasını hızlandıran da yolunu kıvıran da basınç farkıdır.
 
 Duman çizgisindeki kopukluk, iki yolun hız farkının zamanla birikmiş hâlidir. Eşit geçiş süresi bu hız farkına uydurma bir neden gösterir: iki zerrenin firar kenarında buluşması gerektiğini varsayar ve hücum açısını hiç bilmez.
 
-Akışın yüzeyi neden izlediğini model söylemez: bunu sınır tabaka belirler; model akışın firar kenarından düzgünce ayrıldığını varsayar.
+Akışın yüzeyi neden izlediğini model söylemez: bunu [sınır tabaka](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/) belirler; model akışın firar kenarından düzgünce ayrıldığını varsayar.

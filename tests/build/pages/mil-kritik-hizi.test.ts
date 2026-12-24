@@ -13,6 +13,7 @@ import { loadConcepts, stringsIn } from '../support/content';
 const CONCEPTS = loadConcepts();
 const concept = CONCEPTS.find((entry) => entry.data.canonical_id === 'me.machine-design.shafts.critical-speed')!;
 const resonance = CONCEPTS.find((entry) => entry.data.canonical_id === 'me.vibrations.forced.resonance-and-phase')!;
+const balancing = CONCEPTS.find((entry) => entry.data.canonical_id === 'me.theory-of-machines.machine-dynamics.balancing')!;
 const config = concept.data.sim!;
 const sim = getSim(config.component);
 const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -189,13 +190,13 @@ describe('Mil Kritik Hızı', () => {
     expect(wrong.slice(0, 10)).toEqual([]);
   }, 30_000);
 
-  it('modelin eğilmesi, açısı ve kütle merkezinin yeri bütün ızgarada elle yazılan formülle aynıdır; Rezonans bağı gerçek sayfayadır', () => {
+  it('modelin eğilmesi, açısı ve kütle merkezinin yeri bütün ızgarada elle yazılan formülle aynıdır; Dengeleme ve Rezonans bağları gerçek sayfalaradır', () => {
     const wrong = states.filter((s) => {
       const [q, own] = [solve(s), rotor(s)];
       return !(near(q.ratio!, own.q) && near(q.bend!, own.bend) && near(q.offset!, own.offset) && (s.speed === 0 ? Number.isNaN(q.lead!) : near(q.lead!, own.lead)));
     });
     expect(wrong.slice(0, 5)).toEqual([]);
-    expect(concept.links).toEqual([{ text: resonance.data.title, href: resonance.url }]);
+    expect(concept.links).toEqual([{ text: 'Dengeleme', href: balancing.url }, { text: resonance.data.title, href: resonance.url }]);
     expect(concept.data.requires).toEqual([resonance.data.canonical_id]);
   });
 

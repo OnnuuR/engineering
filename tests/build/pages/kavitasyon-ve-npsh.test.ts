@@ -386,7 +386,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['vana', 'genuine', undefined, undefined],
       ['pervane', 'genuine', undefined, undefined],
       ['karides', 'genuine', undefined, undefined],
-      ['caydanlik', 'partial', undefined, undefined],
+      ['caydanlik', 'partial', undefined, 'me.heat-transfer.boiling-condensation.boiling-curve'],
     ]);
     const card = (id: string) => squash(applications.find((entry) => entry.id === id)!.description);
     expect(card('kazan')).toBe(

@@ -138,12 +138,14 @@ applications:
   - id: akarsu
     title: Akarsuda L tüpü
     verdict: genuine
+    see: me.fluid-mechanics.bernoulli.torricelli-and-siphon
     description: >-
       Ağzı akıntıya dönük bükük bir cam tüpte su, akarsu yüzeyinin v²/2g kadar üstüne çıkar.
       Akıntı 1 m/s ise fark yaklaşık 5,1 cm'dir (1² / (2 × 9,81) ≈ 0,051 m).
   - id: prandtl
     title: Pitot-statik (Prandtl) tüpü
     verdict: genuine
+    see: me.fluid-mechanics.bernoulli.pitot-tube
     description: >-
       Tek bir çubukta iki ölçer: uçtaki delik durma basıncını, yan yüzdeki delikler statik basıncı
       alır. Rüzgâr tünelinde ve kanalda hız ölçümü için kullanılır.
@@ -199,6 +201,6 @@ version: 1
 
 Her kesitte iki tüp var. Soldaki, çepere açılan küçük bir deliğe bağlı: su deliğin önünden akıp geçer. Bu tüp **statik basıncı** okur; girişte şu an <Canli id="p1" />. Boğaz daraldıkça su orada hızlanır (şu an <Canli id="v2" />) ve statik basınç düşer. Atmosferin altına inerse üstü açık tüp onu okuyamaz; sol tüp boş kalır.
 
-Sağdaki tüpün ağzı akışa dönük; ağzın önünde su durur. Hareketinin basınç karşılığı, **dinamik basınç** $\tfrac{1}{2}\rho v^2$, statik basınca eklenir. Bu tüp **durma basıncını** okur: $p_0 = p + \tfrac{1}{2}\rho v^2$, girişte şu an <Canli id="total" />. Kavitasyon uyarısı yokken sağdaki üç tüpte su aynı yüksekliktedir: sürtünme yoksa durma basıncı değişmez. Bu düzeyi gösteren kesikli çizginin adı Bernoulli sayfasında toplam basınçtı; yatay boruda ikisi aynı şeydir.
+Sağdaki tüpün ağzı akışa dönük; ağzın önünde su durur. Hareketinin basınç karşılığı, **dinamik basınç** $\tfrac{1}{2}\rho v^2$, statik basınca eklenir. Bu tüp **durma basıncını** okur: $p_0 = p + \tfrac{1}{2}\rho v^2$, girişte şu an <Canli id="total" />. Kavitasyon uyarısı yokken sağdaki üç tüpte su aynı yüksekliktedir: sürtünme yoksa durma basıncı değişmez. Bu düzeyi gösteren kesikli çizginin adı [Bernoulli](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/) sayfasında toplam basınçtı; yatay boruda ikisi aynı şeydir.
 
 Sol tüpte su varken iki tüpün düzey farkı $\tfrac{1}{2}\rho v^2$'dir, sağ tüpteki turuncu kısım: girişte <Canli id="dyn1" />. Hız bu farktan bulunur: suda 2 kPa fark 2 m/s, 32 kPa fark 8 m/s eder.

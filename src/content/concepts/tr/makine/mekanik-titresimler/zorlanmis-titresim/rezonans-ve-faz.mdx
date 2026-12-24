@@ -143,6 +143,7 @@ applications:
     title: Sıkmaya geçen çamaşır makinesi
     verdict: partial
     preset: rezonans
+    see: me.theory-of-machines.machine-dynamics.balancing
     description: >-
       Tambur hızlanırken makinenin asılı gövdesinin doğal frekansından geçer: sarsıntı kısa bir süre büyür,
       hız artınca azalır. Model bu geçişi anlatır; ama dengesiz çamaşırın kuvveti hızla büyür, burada ise
@@ -151,6 +152,7 @@ applications:
     title: Otomobilin amortisörü
     verdict: partial
     preset: tepesiz
+    see: me.vibrations.forced.transmissibility
     description: >-
       Amortisör gövdenin doğal frekansında genliği sınırlar; zayıflarsa araç tümsekten sonra uzun süre
       sallanır. Sönümün görevi buradakiyle aynıdır, ama yol kuvveti gövdeye değil tekerleğe uygular.
@@ -209,7 +211,7 @@ version: 1
 ---
 Zorlama başlayınca kütle önce düzensiz sallanır. Bu geçici hareketi sönüm yok eder; geriye kuvvetin frekansında, genliği sabit bir titreşim kalır. Buna **kalıcı rejim** denir. Buradaki okumalar kalıcı rejimindir.
 
-Kütleye üç etki karşı koyar: yayın kuvveti, kütlenin ataleti ve sönümleyicinin kuvveti. Yay ile atalet zıttır. Hangisinin ağır bastığını kuvvetin frekansının doğal frekansa oranı söyler (r, şu an <Canli id="r" />): oran 1'in altındaysa yay, üstündeyse atalet ağır basar. r = 1'de ikisi birbirini götürür; kuvveti yalnızca sönümleyici dengeler. Bu yüzden orada genliği sönüm belirler: şu anki sönümle genlik oranı <Canli id="resonantRatio" />.
+Kütleye üç etki karşı koyar: yayın kuvveti, kütlenin ataleti ve sönümleyicinin kuvveti. Yay ile atalet zıttır. Hangisinin ağır bastığını kuvvetin frekansının [doğal frekansa](/makine/mekanik-titresimler/serbest-titresim/dogal-frekans/) oranı söyler (r, şu an <Canli id="r" />): oran 1'in altındaysa yay, üstündeyse atalet ağır basar. r = 1'de ikisi birbirini götürür; kuvveti yalnızca sönümleyici dengeler. Bu yüzden orada genliği sönüm belirler: şu anki sönümle genlik oranı <Canli id="resonantRatio" />.
 
 Kütle kuvvetin gerisinden gelir. Bu gecikmenin açı olarak karşılığı **faz açısıdır** (φ): bir tam tur 360° sayılır. Frekans arttıkça φ büyür ve r = 1'de her sönümde 90° olur.
 

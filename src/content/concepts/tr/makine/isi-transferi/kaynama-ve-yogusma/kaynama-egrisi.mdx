@@ -153,6 +153,7 @@ applications:
   - id: su-verme
     title: Çeliğe su verme
     verdict: partial
+    see: me.heat-transfer.transient-conduction.lumped-capacitance
     description: >-
       Kızgın parça suya daldırılınca önce buhar filmi içinde yavaş soğur, film çökünce hızla. Suyu karıştırmak
       filmi erken bozar. Sıra kaynama eğrisinden okunur; parçanın içindeki sıcaklık farkını ve soğuk suyu bu model
@@ -221,7 +222,7 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Su, basıncın belirlediği **doyma sıcaklığında** kaynar; açık kapta bu yaklaşık 100 °C'dir. Kaynadığı sürece de orada kalır. Isınan, altındaki yüzeydir: şu an <Canli id="surface" />. Yüzeyin doyma sıcaklığını aşan kısmına **sıcaklık fazlası** (ΔTe) denir.
+Su, basıncın belirlediği [**doyma sıcaklığında**](/makine/termodinamik/saf-maddeler/pv-ve-tv-diyagramlari/) kaynar; açık kapta bu yaklaşık 100 °C'dir. Kaynadığı sürece de orada kalır. Isınan, altındaki yüzeydir: şu an <Canli id="surface" />. Yüzeyin doyma sıcaklığını aşan kısmına **sıcaklık fazlası** (ΔTe) denir.
 
 **Kaynama eğrisi**, yüzeyin bir metrekaresinden geçen gücün, yani **ısı akısının** (q) bu fazlayla nasıl değiştiğini gösterir. Önce **çekirdekli kaynama** gelir: kabarcıklar yüzeyde doğar, ısıyı alıp götürür ve suyu karıştırır. Akı çok hızlı artar.
 

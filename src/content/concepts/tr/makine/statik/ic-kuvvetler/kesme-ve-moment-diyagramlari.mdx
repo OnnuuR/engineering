@@ -156,6 +156,7 @@ applications:
     title: Kitap rafı
     verdict: genuine
     preset: ortada
+    see: me.mechanics-of-materials.bending.flexure-neutral-axis
     description: >-
       Kitapları ortaya yığarsan en büyük moment, aynı ağırlığı boydan boya dizmenin iki katına yaklaşır. Ağır kitaplar
       raf pimlerine yakın durunca raf daha az zorlanır.
@@ -175,6 +176,7 @@ applications:
   - id: kafes
     title: Kafes köprü
     verdict: genuine
+    see: me.statics.structures.method-of-sections
     description: >-
       Alt ve üst başlığı paralel kafeste başlıklar eğilme momentini, çaprazlar kesme kuvvetini taşır. Başlıktaki kuvvet
       M/h'dir; h kafesin yüksekliğidir. Kafes yükseldikçe bu kuvvet küçülür.
@@ -232,7 +234,7 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Kirişi sol mesnetten x kadar uzakta kes (şu an <Canli id="x" />) ve yalnızca sol parçaya bak. Mesnet onu yukarı iter, varsa üstündeki yük aşağı bastırır. Parça yine de dengededir, çünkü sağ parça ona kesitte bir düşey kuvvet ve bir moment uygular: **kesme kuvveti** (V) ve **eğilme momenti** (M). İç kuvvetler, kesince sol parçanın serbest cisim diyagramına girer.
+Kirişi sol mesnetten x kadar uzakta kes (şu an <Canli id="x" />) ve yalnızca sol parçaya bak. Mesnet onu yukarı iter, varsa üstündeki yük aşağı bastırır. Parça yine de dengededir, çünkü sağ parça ona kesitte bir düşey kuvvet ve bir moment uygular: **kesme kuvveti** (V) ve **eğilme momenti** (M). İç kuvvetler, kesince sol parçanın [serbest cisim diyagramına](/makine/statik/denge/serbest-cisim-diyagrami/) girer.
 
 Kesimi kaydırıp her x'te ikisini yazarsan iki diyagram çıkar. V, sol tepkiyle başlar. Yayılı yük onu her metrede 2 kN azaltır, tekil yük bir anda 12 kN düşürür.
 

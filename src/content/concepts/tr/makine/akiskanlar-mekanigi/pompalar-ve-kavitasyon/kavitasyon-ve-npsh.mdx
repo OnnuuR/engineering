@@ -178,6 +178,7 @@ applications:
   - id: caydanlik
     title: Kaynamadan önce uğuldayan çaydanlık
     verdict: partial
+    see: me.heat-transfer.boiling-condensation.boiling-curve
     description: >-
       Tabanda doğan buhar kabarcıkları, üstteki daha serin suda çöker; uğultu onların sesidir. Çökme aynıdır, ama
       kabarcığı basıncın düşmesi değil ısı doğurur. Buna kavitasyon denmez.
@@ -232,7 +233,7 @@ version: 1
 
 Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek. Su, mutlak basıncı **buhar basıncına** ($p_v$, şu an <Canli id="pv" />) inince kaynar. Buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa. Bu sayfada bütün basınçlar mutlaktır.
 
-Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar **yük kaybına** uğrayınca basıncı düşer. Girişteki durma basıncının buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSHa).
+Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar [**yük kaybına**](/makine/akiskanlar-mekanigi/boru-akisi/reynolds-sayisi-ve-moody-diyagrami/) uğrayınca basıncı düşer. Girişteki [durma basıncının](/makine/akiskanlar-mekanigi/bernoulli/statik-dinamik-durma-basinci/) buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSHa).
 
 Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Pompanın bu vadiyi geçmek için istediği yük **gerekli NPSH**'dir (NPSHr); imalatçı ölçer, kataloğa yazar.
 

@@ -333,7 +333,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
     const card = (id: string) => squash(concept.data.applications.find((entry) => entry.id === id)!.description);
     expect(concept.data.applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
       ['donus', 'genuine', undefined, undefined],
-      ['dalis', 'genuine', undefined, undefined],
+      ['dalis', 'genuine', undefined, 'me.dynamics.particle-kinematics.curvilinear-components'],
       ['uyari', 'genuine', 'kritik', undefined],
       ['girdap', 'partial', undefined, 'me.fluid-mechanics.external-flow.boundary-layer-separation'],
       ['turbin', 'genuine', undefined, undefined],

@@ -321,7 +321,10 @@ describe('Cıvata Ön Yükü', () => {
       ['Dış yük eksenden kaçıksa', "Kaçık yük parçaları kaldıraç gibi açar; cıvataya Φ·P'den çok yük biner ve cıvata eğilir."],
     ]);
     expect(applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
-      ['silindir', 'genuine', 'iyi', undefined], ['flans', 'partial', 'conta', undefined], ['bijon', 'partial', undefined, undefined], ['beton', 'genuine', undefined, undefined],
+      ['silindir', 'genuine', 'iyi', undefined],
+      ['flans', 'partial', 'conta', undefined],
+      ['bijon', 'partial', undefined, 'me.statics.friction.belt-wedge-screw'],
+      ['beton', 'genuine', undefined, 'me.mechanics-of-materials.bending.flexure-neutral-axis'],
     ]);
     // Yumuşak conta: parçaların rijitliği düşer, cıvatanın payı büyür.
     expect(squash(applications[1]!.description)).toContain('Yumuşak conta parçaların rijitliğini düşürür, cıvatanın payı büyür.');

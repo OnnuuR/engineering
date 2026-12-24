@@ -144,6 +144,7 @@ applications:
   - id: kafes
     title: Kafes kiriş
     verdict: genuine
+    see: me.statics.structures.method-of-sections
     description: >-
       Köprülerdeki ve çatılardaki kafes kirişler üçgenlerden kurulur. Pimli bir üçgende F = 0'dır; dörtgen bir göz çaprazsız kalırsa F = 1
       olur ve yana yatar. Gerçek kirişte düğümler çoğu zaman pim değildir; sayım bu basit model içindir.
@@ -152,6 +153,7 @@ applications:
     title: Lokomotifin tekerlek kolu
     verdict: partial
     preset: paralel
+    see: me.dynamics.rigid-body-kinematics.instantaneous-center
     description: >-
       Yandaki kol üç tekeri birbirine bağlar: gövde, üç teker ve kol ile n = 5, j = 6, sayım 0. Tren yine de gider, çünkü
       kolun pimleri üç tekerde de merkezden eşit uzaktadır ve aynı yöndedir. Formül burada tek başına yanıltır.
@@ -224,7 +226,7 @@ Düzlemde serbest duran bir çubuğun üç hareketi vardır: yana kayar, yukarı
 
 Mekanizmanın her çubuğuna **uzuv** denir. **Gövde** de uzuv sayılır, ama sabit olduğu için hareket getirmez. Şu an gövde dahil <Canli id="links" /> uzuv, <Canli id="joints" /> mafsal var. Çubukların getirdiği hareketten mafsalların aldığını çıkar; kalan, **serbestlik derecesidir** (F).
 
-Boylarda özel bir eşitlik yoksa artı F, gereken motor sayısıdır. F = 1 ise tek motor bütün çubukların yerini belirler: biyele bağlı kalem hep aynı çizgiyi çizer. F = 2 ise tek motor yetmez, kalemin izi bir lekeye yayılır. F sıfır ya da eksiyse, boylar özel olmadıkça hiçbir çubuk kıpırdamaz: elindeki makine değil, **yapıdır**.
+Boylarda özel bir eşitlik yoksa artı F, gereken motor sayısıdır. F = 1 ise tek motor bütün çubukların yerini belirler: [biyele](/makine/makine-teorisi/duzlemsel-mekanizmalar/dort-cubuk-mekanizmasi/) bağlı kalem hep aynı çizgiyi çizer. F = 2 ise tek motor yetmez, kalemin izi bir lekeye yayılır. F sıfır ya da eksiyse, boylar özel olmadıkça hiçbir çubuk kıpırdamaz: elindeki makine değil, **yapıdır**.
 
 Sayarken pimlere dikkat et: üç uzvu birleştiren tek pim iki mafsaldır.
 

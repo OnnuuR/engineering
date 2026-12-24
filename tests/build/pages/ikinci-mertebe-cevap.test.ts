@@ -390,7 +390,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(concept.data.applications.map(({ id, verdict, preset, see }) => [id, verdict, preset, see])).toEqual([
       ['terazi', 'genuine', 'hafif-sonum', undefined],
       ['firin', 'partial', undefined, 'me.control.feedback.pid-control'],
-      ['top', 'misattributed', undefined, undefined],
+      ['top', 'misattributed', undefined, 'me.dynamics.impulse-momentum.impact-restitution'],
     ]);
     expect(config.challenges.map(({ id, unlocks }) => [id, unlocks])).toEqual([['ipe-degme', 'terazi'], ['oturt', 'firin']]);
     // Fırın, bağlandığı PID sayfasının modeliyle. O sayfa aşımı hedefe göre yazar; I kapalıyken ζ'nin verdiği pay ise oturulan değere göredir.
