@@ -412,5 +412,9 @@ describe('Manometreler', () => {
     );
     expect(incoming.length).toBeGreaterThan(0);
     for (const sentence of incoming) expect(sentence).not.toMatch(/alçak|aşağı|yukarı|daha (?:yüksek|düşük)|gaz/iu);
+    // Atmosferin altını bu sayfanın açık kollu manometresi ölçer ("Emişteki tank"); bağ veren sayfa kapalısını istemez.
+    const vacuum = CONCEPTS.filter(({ links }) => links.some(({ href }) => href === concept.url)).flatMap(({ data }) => data.breaks.filter(({ condition }) => /vakum/iu.test(condition)).map((entry) => squash(entry.why))).join(' ');
+    expect(vacuum).toContain('böyle bir basıncı U borulu manometre ölçer.');
+    expect(vacuum).not.toMatch(/kapalı bir manometre/iu);
   });
 });
