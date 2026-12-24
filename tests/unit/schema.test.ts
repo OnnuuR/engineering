@@ -191,6 +191,30 @@ describe('içerik şeması', () => {
     expect(schemaOf('cards').safeParse(sticky(`${atLimit}.`)).success).toBe(false);
   });
 
+  it('üst sınır görünen uzunluktur: alt simgenin işareti sayılmaz', () => {
+    const sticky = (text: string) => ({
+      ...cards(),
+      sticky: ['scaling', 'magnitude', 'mechanism'].map((kind, i) => ({ id: `s${i}`, kind, text })),
+    });
+    // "w_net" ekranda dört, "σ_{x′}" üç karakterdir.
+    const shown = (length: number) => `${'a'.repeat(length - 9)} w_net σ_{x′}`;
+    expect(shown(200).length).toBe(204);
+    expect(schemaOf('cards').safeParse(sticky(shown(200))).success).toBe(true);
+    const tooLong = schemaOf('cards').safeParse(sticky(shown(201)));
+    expect(tooLong.error?.issues[0]?.message).toContain('en çok 200 karakter');
+  });
+
+  it('başlık etiketine ve metaya giden alanlar düz yazıya çevrilir; sayfa başlığı kaynaktaki gibi kalır', () => {
+    // `<title>`, meta ve JSON-LD işaretleme taşıyamaz. `title` sayfada `h1`dir, alt simgesi orada işaretlenir.
+    const description = 'Carnot verimi neden 1 − T_L/T_H? Rulmanın L₁₀ ömrü ile v_1 hızı da bu cümlede geçer.';
+    const page = schemaOf('concepts').parse(concept({ title: 'T_H ve T_L', seo_title: 'Sıcaklıklar: T_H, L₁₀', description }));
+    expect(page).toMatchObject({
+      title: 'T_H ve T_L',
+      seo_title: 'Sıcaklıklar: TH, L₁₀',
+      description: 'Carnot verimi neden 1 − TL/TH? Rulmanın L₁₀ ömrü ile v₁ hızı da bu cümlede geçer.',
+    });
+  });
+
   it('seçenek etiketinde de değer ile birim ayrılmaz', () => {
     // Etiket düğmenin içinde satır kırar: "29" bir satırın sonunda, "kN" ötekinin başında kalabilirdi.
     const page = schemaOf('concepts').parse(

@@ -213,6 +213,12 @@ describe('canlı metin', () => {
     );
   });
 
+  it('düz metindeki alt simgeyi işaretler; canlı değere dokunmaz', () => {
+    expect(renderLiveText('σ_akma < {{v2}} iken A₂', venturiSim, q)).toBe(
+      'σ<sub>akma</sub> &lt; <span class="live" data-live="v2">8,00\u202fm/s</span> iken A<sub>2</sub>',
+    );
+  });
+
   it('belirteç kimliklerini çıkarır', () => {
     expect(liveTokens('{{v1}} ve {{ areaRatio }} ama {tek} değil')).toEqual(['v1', 'areaRatio']);
     expect(liveTokens('belirteç yok')).toEqual([]);

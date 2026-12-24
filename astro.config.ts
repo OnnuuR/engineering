@@ -6,6 +6,7 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import serviceWorker from './integrations/service-worker';
+import { remarkSubscripts } from './src/lib/content/remark-subscripts';
 import { remarkTieUnits } from './src/lib/content/remark-tie-units';
 import { KATEX_OPTIONS } from './src/lib/math/katex-options';
 
@@ -37,7 +38,7 @@ export default defineConfig({
     processor: unified({
       // YAML ve şablon metinleri düz tırnak kullanır; MDX gövdesi de aynı kalsın diye kapalı.
       smartypants: false,
-      remarkPlugins: [remarkMath, remarkTieUnits],
+      remarkPlugins: [remarkMath, remarkTieUnits, remarkSubscripts],
       rehypePlugins: [[rehypeKatex, KATEX_OPTIONS]],
     }),
   },

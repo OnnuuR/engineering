@@ -1,4 +1,5 @@
 import { formatNumber, formatPressure, joinValue } from '@/lib/format';
+import { escapeHtml, symbolHtml } from '@/lib/symbols';
 import type { QuantityMeta, SimDefinition, SimQuantities } from './types';
 
 /** Bir büyüklüğü birimiyle birlikte Türkçe biçimlendirir. */
@@ -12,14 +13,6 @@ export function formatById(sim: SimDefinition, quantities: SimQuantities, id: st
   const meta = sim.quantities[id];
   if (!meta) throw new Error(`${sim.key}: "${id}" adında bir büyüklük yok`);
   return formatQuantity(meta, quantities[id]);
-}
-
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 const TOKEN = /\{\{\s*([A-Za-z][A-Za-z0-9]*)\s*\}\}/g;
@@ -67,11 +60,11 @@ export function tokenize(text: string): Array<{ text: string } | { live: string 
 }
 
 /**
- * İçerik metnini güvenli HTML'e çevirir: metin kaçışlanır, `{{id}}` belirteçleri
- * canlı değer span'larına dönüşür. YAML'daki düz metin alanları için kullanılır.
+ * İçerik metnini güvenli HTML'e çevirir: metin kaçışlanır, alt simgeler (`T_H`) işaretlenir, `{{id}}`
+ * belirteçleri canlı değer span'larına dönüşür. YAML'daki düz metin alanları için kullanılır.
  */
 export function renderLiveText(text: string, sim: SimDefinition, quantities: SimQuantities): string {
   return tokenize(text)
-    .map((part) => ('live' in part ? liveSpan(sim, quantities, part.live) : escapeHtml(part.text)))
+    .map((part) => ('live' in part ? liveSpan(sim, quantities, part.live) : symbolHtml(part.text)))
     .join('');
 }

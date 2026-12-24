@@ -2,6 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { tieUnits } from './lib/format';
+import { symbolPlain, symbolText } from './lib/symbols';
 
 /**
  * İçerik şeması. İçerik Git'te MDX + YAML olarak durur; şema ihlali derleme
@@ -29,8 +30,14 @@ const canonicalId = (segments: number) =>
  * ayrılmaz (bkz. `tieUnits`); hesaplanan değerlerde aynı kural zaten geçerlidir. Tek tek
  * dizgelerde elle düzeltmek tutmaz: hangi satırın bölüneceği yazı tipine ve genişliğe bağlıdır.
  * `<title>` ve meta etiketlerine giden alanlar (title, description, hook) bu yoldan geçmez.
+ *
+ * Üst sınır öğrencinin gördüğü uzunluktur: alt simgenin işareti sayılmaz (`w_net` dört karakterdir).
  */
-const prose = (max?: number) => (max ? z.string().max(max) : z.string()).transform(tieUnits);
+const prose = (max?: number) =>
+  (max
+    ? z.string().refine((text) => symbolText(text).length <= max, { error: `en çok ${max} karakter olmalı (alt simgenin işareti sayılmaz)` })
+    : z.string()
+  ).transform(tieUnits);
 
 const status = z.enum(['active', 'planned']);
 const tier = z.enum(['A', 'B', 'C']);
@@ -263,8 +270,9 @@ const concepts = defineCollection({
     /** Kısa, opak kimlik: derin bağlantı ve QR için (ileride /c/<short_id>) */
     short_id: z.string().regex(/^[A-Za-z0-9]{8}$/),
     title: z.string().max(70),
-    seo_title: z.string().max(70),
-    description: z.string().min(50).max(170),
+    // Bu ikisi `<title>`a, meta etiketlerine ve JSON-LD'ye gider; işaretleme taşıyamazlar (`T_L` → `TL`).
+    seo_title: z.string().max(70).transform(symbolPlain),
+    description: z.string().min(50).max(170).transform(symbolPlain),
     /**
      * Sayfanın açılış cümlesi; tahmin sorusunun üstünde durur. `predict` sorusunun cevabını
      * söylememelidir: cevabı okuyan öğrenci tahmin etmez, yineler; gösteriyi akılda tutan

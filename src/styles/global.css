@@ -145,6 +145,17 @@ p {
   text-wrap: pretty;
 }
 
+/*
+ * Alt simge (`T_H`): formüldekiyle aynı iniş (0,15 em). `line-height: 0` satırın uzamasını önler; uzasaydı
+ * alt simgeli satırlar ötekilerden aralıklı durur, adaların ayrılan yüksekliği de tutmazdı. Çizimdeki alt
+ * simge aynı boydadır (`subSize`, src/components/sims/shared/canvas.ts).
+ */
+sub {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: -0.2em;
+}
+
 a {
   color: var(--accent);
   text-underline-offset: 0.2em;

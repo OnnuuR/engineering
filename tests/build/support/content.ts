@@ -16,7 +16,7 @@ import { ROOT } from './dist';
  * YAML ayrıştırıcısı projenin doğrudan bağımlılığı değildir; içerik katmanını ayrıştıran
  * Astro'nun kendi kopyası kullanılır.
  */
-const yaml = createRequire(createRequire(import.meta.url).resolve('astro'))('yaml') as { parse(text: string): unknown };
+export const yaml = createRequire(createRequire(import.meta.url).resolve('astro'))('yaml') as { parse(text: string): unknown };
 
 export const CONTENT = path.join(ROOT, 'src/content');
 

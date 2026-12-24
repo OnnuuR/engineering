@@ -21,10 +21,11 @@ import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/q
 import { isDepthFormula } from '@/lib/content/reading-time';
 import { formatNumber, tieUnits } from '@/lib/format';
 import { reserveFor, reserveStyle } from '@/lib/layout/reserve';
-import { escapeHtml, formatById, renderLiveText, tokenize } from '@/lib/sim/display';
+import { formatById, renderLiveText, tokenize } from '@/lib/sim/display';
 import { getSim } from '@/lib/sim/registry';
 import { termKindsIn } from '@/lib/sim/terms';
 import type { SimParams } from '@/lib/sim/types';
+import { symbolHtml } from '@/lib/symbols';
 
 export const getStaticPaths = (async () => {
   return (await getConceptPages()).map((page) => {
@@ -70,7 +71,7 @@ const solveWith = (given: SimParams) => {
   return sim.solve(given);
 };
 // Simülasyonsuz sayfanın metninde canlı değer olamaz (içerik doğrulayıcı); metin aynı kaçışla yazılır.
-const live = (text: string) => (sim && shownQuantities ? renderLiveText(text, sim, shownQuantities) : escapeHtml(text));
+const live = (text: string) => (sim && shownQuantities ? renderLiveText(text, sim, shownQuantities) : symbolHtml(text));
 
 // Çözümlü örneğin geçerlilik notu yalnızca örnek, model geçersizken gerçek bir okuma olmayan bir
 // büyüklüğü (`validity.affected`) kullanıyorsa yazılır. Girişe bağlı bir örneğin üstündeki not,
