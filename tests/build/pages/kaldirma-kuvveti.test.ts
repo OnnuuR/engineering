@@ -400,4 +400,9 @@ describe('Kaldırma Kuvveti', () => {
     expect(cardText('heavy-sinks-light-floats')).toContain('Suyunkinden küçükse cisim yüzer.');
     expect(cardText('object-in-water-always-raises-level')).toContain('Düzeyi, suyun yerini alan toplam hacim belirler.');
   });
+
+  it('Hidrostatik Basınç bu sayfaya bağlanır; bağ, kaldırmanın nedeni olan cümlededir', () => {
+    const { links } = conceptOf('me.fluid-mechanics.fluid-statics.hydrostatic-pressure');
+    expect(links.filter(({ href }) => href === concept.url)).toEqual([{ text: 'her metre derinlik ona ρg ekler', href: concept.url }]);
+  });
 });
