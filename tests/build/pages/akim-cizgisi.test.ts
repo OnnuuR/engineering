@@ -240,7 +240,7 @@ describe('Akım Çizgisi', () => {
     }
   });
 
-  it('quiz: seçenekler ve açıklamalar tam metinle; doğru olan uzunluğuyla ayrılmaz, yeri değişir, çekirdekte aynen yazmaz', () => {
+  it('quiz: sorular, seçenekler ve açıklamalar tam metinle; doğru olan uzunluğuyla ayrılmaz, yeri değişir, çekirdekte aynen yazmaz', () => {
     const quiz = concept.cards.quiz.map((item) => {
       if (item.type !== 'choice') throw new Error(`${item.id} seçmeli olmalı`);
       return { ...item, right: squash(item.options.find((option) => option.id === item.correct)!.label) };
@@ -249,6 +249,11 @@ describe('Akım Çizgisi', () => {
       ['b', 'Boya çizgisinden ayrı bir yoldan', 'smoke-is-particle-path'],
       ['c', 'Suyun öğlen hangi yöne aktığını', 'streamlines-are-fixed'],
       ['a', 'Rüzgâr orada yön değiştirdi', 'streamlines-can-cross'],
+    ]);
+    expect(quiz.map((item) => squash(item.prompt))).toEqual([
+      'Koydaki akıntı sabah batıya aktı, şimdi güneye akıyor. Bir borudan sabahtan beri boya çıkıyor. Boya çizgisinin ucundaki damla oraya nasıl vardı?',
+      'Bir koyun akım çizgileri öğlen ölçülen hızlarla çizildi. Akşam akıntının yönü değişmişken bu harita ne gösterir?',
+      'Aynı yükseklikte rüzgârla sürüklenen iki balonun yolları haritada kesişti. Bundan ne anlarsın?',
     ]);
     // Yanılgıyı taşıyan öğrencinin cevabı seçeneklerdedir.
     expect(quiz.map((item) => item.options.filter(({ id }) => id !== item.correct).map(({ label }) => squash(label)))).toEqual([
@@ -261,14 +266,22 @@ describe('Akım Çizgisi', () => {
       'Akım çizgileri hızların ölçüldüğü ana aittir; akşamınkiler akşamın hızlarıyla yeniden çizilir.',
       'Balonlar oradan farklı anlarda geçti, arada rüzgâr döndü. Yörüngeler bu yüzden kesişebilir; rüzgâr eserken aynı ana ait iki akım çizgisi ise kesişmez.',
     ]);
-    // İlk maddenin olgusu modelde: rüzgâr dönmüşken ilk topun yolu ne duman ne de şu anki akım çizgisidir.
-    for (const { t, turn } of states.filter((state) => state.t > 11 && state.turn > 0)) {
-      const [x, y] = place(0, 10, turn);
-      const angle = (turn * Math.PI) / 180;
-      const middle = place(0, 5, turn);
-      expect(Math.abs(x * Math.sin(angle) - y * Math.cos(angle)) > 1e-6 || turn === 180, `θ${turn}`).toBe(true);
-      expect(Math.min(...Array.from({ length: 81 }, (_, i) => gap(place((i * t) / 80, t, turn), middle))) > 0.3 || turn === 180, `t${t} θ${turn}`).toBe(true);
-    }
+    // İlk maddenin tek doğru seçeneği, sorunun söylediği iki yönden: ilk damlanın yolu ne boyaya ne de borudan geçen şu anki
+    // akım çizgisine değer. Akıntı geri dönseydi (180°) yolun tamamı o akım çizgisinin üstünde kalırdı.
+    const COMPASS = ['doğuya', 'kuzeye', 'batıya', 'güneye'];
+    const [morning, now] = /sabah (\p{L}+) aktı, şimdi (\p{L}+) akıyor/u.exec(squash(quiz[0]!.prompt))!.slice(1).map((word) => COMPASS.indexOf(word)) as [number, number];
+    const bend = 90 * ((now - morning + 4) % 4);
+    /** Yolun, iki ucu dışında, boyanın ve o akım çizgisinin üstünde kalan payı */
+    const shared = (t: number, turn: number): [dye: number, streamline: number] => {
+      const [corner, tip] = [place(10, t, turn), place(0, t, turn)];
+      const route = Array.from({ length: 99 }, (_, i) => place(0, ((i + 1) * t) / 100, turn));
+      const share = (on: (point: Point) => boolean) => route.filter(on).length / route.length;
+      const between = (point: Point, a: Point, b: Point) => near(gap(point, a) + gap(point, b), gap(a, b));
+      return [share((point) => between(point, [0, 0], corner) || between(point, corner, tip)), share(([x, y]) => near(x * corner[1], y * corner[0]))];
+    };
+    for (const t of [12, 15, 20, 40]) expect(shared(t, bend), `t${t} θ${bend}`).toEqual([0, 0]);
+    expect(states.filter(({ t, turn }) => t > 10 && turn > 0 && turn < 180 && shared(t, turn).some((share) => share > 0))).toEqual([]);
+    expect(shared(15, 180)).toEqual([1 / 3, 1]);
     const core = [...body, ...concept.cards.sticky.map((entry) => entry.text)].map((text) => squash(text).toLocaleLowerCase('tr'));
     for (const item of quiz) {
       const longest = Math.max(...item.options.filter((option) => option.id !== item.correct).map((option) => [...option.label].length));

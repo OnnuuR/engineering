@@ -25,11 +25,12 @@ flashcards:
     front: Kıvrılmış bir baca dumanında şimdiki rüzgârın yönünü nereden okursun?
     back: "Bacanın dibinden: oradaki duman en yenidir. Uzaktaki duman eski rüzgârları da taşır."
 quiz:
+  # Dönüş soruda yazar ve diktir: akıntı geri dönseydi (gelgit) damla şu anki akım çizgisi boyunca gelmiş olurdu.
   - id: q1
     type: choice
     prompt: >-
-      Akıntısı gelgitle yön değiştiren bir koyda, dipteki bir borudan sürekli boya çıkıyor. Boya çizgisinin ucundaki damla
-      oraya nasıl vardı?
+      Koydaki akıntı sabah batıya aktı, şimdi güneye akıyor. Bir borudan sabahtan beri boya çıkıyor. Boya çizgisinin
+      ucundaki damla oraya nasıl vardı?
     options:
       - { id: a, label: "Boya çizgisi boyunca ilerleyerek" }
       - { id: b, label: "Boya çizgisinden ayrı bir yoldan" }
