@@ -193,22 +193,22 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Talaş açısı 10° olan takım, 3 mm genişlikte ve 0,30 mm kalınlıkta bir tabaka kaldırıyor. Takım yüzünde sürtünme
-      katsayısı 0,50; malzemenin kayma dayanımı 300 MPa. Merchant bağıntısıyla kayma açısını, sonra kayma kuvvetini bul.
-    given: { rake: 10, mu: 0.5, depth: 0.3, tau: "300" }
+      Talaş açısı 14° olan takım, 3 mm genişlikte ve 0,40 mm kalınlıkta bir tabaka kaldırıyor. Takım yüzünde sürtünme
+      katsayısı 0,65; malzemenin kayma dayanımı 300 MPa. Merchant bağıntısıyla kayma açısını, sonra kayma kuvvetini bul.
+    given: { rake: 14, mu: 0.65, depth: 0.4, tau: "300" }
     fields:
       - id: aci
         label: Kayma açısı φ
         unit: "°"
         quantity: phi
-        # Dar pay: β'yı 0,50 radyan sayan öğrenci 35,7°, sin β = 0,50 yazan 35° bulur; ikisi de doğru sayılmamalıdır.
+        # Dar pay: β'yı 0,65 radyan sayan öğrenci 33,4°, çözümlü örneğin açısını yazan 33,2° bulur; varsayılan pay ikisini ancak kıl payı eler.
         tolerance: 0.02
-        hint: "Önce β'yı bul: tan β = 0,50 ise β = 26,6°."
+        hint: "Önce β'yı bul: tan β = 0,65 ise β = 33,0°."
       - id: kayma
         label: Kayma kuvveti Fs
         unit: N
         quantity: shear
-        # Dar pay: ilk alanın yanlış açıları (35,7° ve 35°) buraya 463 ve 471 N olarak taşınır; ikisi de doğru sayılmamalıdır.
+        # Dar pay: ilk alanın yanlış açıları (33,4° ve 33,2°) buraya 654 ve 657 N olarak taşınır; varsayılan pay ikisini ancak kıl payı eler.
         tolerance: 0.02
         hint: "Kayma düzleminin alanı t₀ × w / sin φ'dir; onu 300 MPa ile çarp."
 

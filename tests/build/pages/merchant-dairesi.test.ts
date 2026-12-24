@@ -332,13 +332,13 @@ describe('Merchant Dairesi ve Talaş Oluşumu', () => {
     ]);
     // "Bağıntı ne derdi?" adımının sözü: sayı farklıdır.
     expect(merchant - phi / RAD).toBeGreaterThan(2);
-    expect(squash(worked.faded.prompt)).toBe('Talaş açısı 10° olan takım, 3 mm genişlikte ve 0,30 mm kalınlıkta bir tabaka kaldırıyor. Takım yüzünde sürtünme katsayısı 0,50; malzemenin kayma dayanımı 300 MPa. Merchant bağıntısıyla kayma açısını, sonra kayma kuvvetini bul.');
-    expect(worked.faded.given).toEqual({ rake: 10, mu: 0.5, depth: 0.3, tau: '300' });
+    expect(squash(worked.faded.prompt)).toBe('Talaş açısı 14° olan takım, 3 mm genişlikte ve 0,40 mm kalınlıkta bir tabaka kaldırıyor. Takım yüzünde sürtünme katsayısı 0,65; malzemenin kayma dayanımı 300 MPa. Merchant bağıntısıyla kayma açısını, sonra kayma kuvvetini bul.');
+    expect(worked.faded.given).toEqual({ rake: 14, mu: 0.65, depth: 0.4, tau: '300' });
     const given = solve(worked.faded.given);
-    const angle = 45 + 10 / 2 - Math.atan(0.5) / RAD / 2;
+    const angle = 45 + 14 / 2 - Math.atan(0.65) / RAD / 2;
     expect(given.phi).toBeCloseTo(angle, 9);
-    expect(given.shear).toBeCloseTo((300 * 0.3 * 3) / Math.sin(angle * RAD), 6);
-    expect(squash(worked.faded.fields[0]!.hint!)).toContain(`tan β = 0,50 ise β = ${comma(Math.atan(0.5) / RAD, 1)}°`);
+    expect(given.shear).toBeCloseTo((300 * 0.4 * 3) / Math.sin(angle * RAD), 6);
+    expect(squash(worked.faded.fields[0]!.hint!)).toContain(`tan β = 0,65 ise β = ${comma(Math.atan(0.65) / RAD, 1)}°`);
     // Kayma işinin kesme işindeki payı: Fs·vs/(Fc·v), vs/v = cos α/cos(φ − α).
     const splits = concept.misconceptions.find(({ id }) => id === 'chip-splits-ahead')!;
     expect(squash(splits.data.correct)).toContain('Kesme işinin yarıdan çoğu bu kaymaya gider');

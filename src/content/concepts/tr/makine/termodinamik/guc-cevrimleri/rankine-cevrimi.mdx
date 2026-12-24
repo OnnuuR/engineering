@@ -187,22 +187,22 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Kazan 4 MPa, türbin girişi 450 °C, kondenser 10 kPa. h1 = 191,8 kJ/kg; h2 = 195,8 kJ/kg; h3 = 3331 kJ/kg;
-      s3 = 6,938 kJ/kg·K; 10 kPa'da sf = 0,649 ve sg = 8,149 kJ/kg·K, hfg = 2392,1 kJ/kg. Kuruluk derecesini ve
+      Kazan 10 MPa, türbin girişi 400 °C, kondenser 40 kPa. h1 = 317,6 kJ/kg; h2 = 327,8 kJ/kg; h3 = 3097 kJ/kg;
+      s3 = 6,214 kJ/kg·K; 40 kPa'da sf = 1,026 ve sg = 7,669 kJ/kg·K, hfg = 2318,5 kJ/kg. Kuruluk derecesini ve
       verimi bul.
-    given: { pb: 4, t3: 450, pk: 10 }
+    given: { pb: 10, t3: 400, pk: 40 }
     fields:
       - id: x
         label: Kuruluk derecesi x4
         quantity: x4
-        # Dar pay: sf'yi unutup s4/sg yazan öğrenci 0,851 bulur ve doğru sayılmamalıdır.
-        tolerance: 0.01
+        # Dar pay: sf'yi unutup s4/sg yazan öğrenci 0,81 bulur ve doğru sayılmamalıdır; gösterinin sonunda da 0,81 yazar.
+        tolerance: 0.02
         hint: "s4 = s3; payda sg − sf."
       - id: eta
         label: Rankine verimi
         unit: "%"
         quantity: efficiency
-        # Dar pay: sf'siz bulunan x4 = 0,851 buraya %35,1 olarak taşınır ve doğru sayılmamalıdır.
+        # Dar pay: çözümlü örneğin %35,5'i ile gösteri sonunun %33,4'ü doğru sayılmamalıdır.
         tolerance: 0.02
         hint: "Önce h4 = h1 + x4 × hfg, sonra 1 − (h4 − h1)/(h3 − h2)."
 

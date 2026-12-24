@@ -182,23 +182,23 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      30 cm tuğla ve 4 cm yalıtımdan oluşan duvarda dışarısı 0 °C, içerisi 20 °C. Simülasyondaki katsayılar
+      25 cm tuğla ve 3 cm yalıtımdan oluşan duvarda dışarısı 2 °C, içerisi 20 °C. Simülasyondaki katsayılar
       geçerli: tuğla 0,7 ve yalıtım 0,035 W/(m·K); iç film 8, dış film 25 W/(m²·K). Toplam direnci ve ısı akısını bul.
-    given: { brick: 30, ins: 4, tout: 0, hout: 25 }
+    given: { brick: 25, ins: 3, tout: 2, hout: 25 }
     fields:
       - id: toplam
         label: Toplam direnç ΣR
         unit: "m²·K/W"
         quantity: total
-        # Dar pay: dış filmi unutan öğrenci 1,70 bulur ve doğru sayılmamalıdır.
-        tolerance: 0.015
-        hint: "Kalınlıkları metreye çevir: 0,30/0,7 + 0,04/0,035. İki filmi de ekle."
+        # Dar pay: dış filmi unutan öğrenci 1,34 ya da 1,3 yazar ve elenir; doğru toplamı 1,4'e yuvarlayan elenmez.
+        tolerance: 0.02
+        hint: "Kalınlıkları metreye çevir: 0,25/0,7 + 0,03/0,035. İki filmi de ekle."
       - id: aki
         label: Isı akısı q
         unit: "W/m²"
         quantity: flux
-        # Dar pay: ilk alandaki yanlış direnç (1,70) buraya 11,8 W/m² olarak taşınır ve doğru sayılmamalıdır.
-        tolerance: 0.015
+        # Dar pay: 1,34'lük yanlış direnç buraya 13,4 W/m² olarak taşınır ve elenir; 18/1,4 = 12,9 bulan elenmez.
+        tolerance: 0.02
         hint: "Sıcaklık farkını toplam dirence böl."
 
 # HAKEM: sayfanın adresi ağ erişimi olmadığı için doğrudan açılamadı; içeriği yalnızca arama sonucunun özetinden

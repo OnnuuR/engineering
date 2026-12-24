@@ -366,20 +366,22 @@ describe('Kutuplar ve Sıfırlar', () => {
     expect(Math.log(50) / solve(motor).period).toBeLessThan(2);
 
     const { faded } = worked;
-    expect(squash(faded.prompt)).toBe('Transfer fonksiyonu G(s) = 13/(s² + 4s + 13) olan sistemin zarfının zaman sabitini ve salınımının periyodunu bul.');
-    // Kökün düşey yeri (3) s'li terimin katsayısından (4) başkadır: kökleri bulmadan 2π/4 yazan doğru sayılmaz.
-    expect(faded.given).toEqual({ sigma: -4 / 2, omega: Math.sqrt(13 - 4), inverse: 0 });
+    expect(squash(faded.prompt)).toBe('Transfer fonksiyonu G(s) = 18,5/(s² + 5s + 18,5) olan sistemin zarfının zaman sabitini ve salınımının periyodunu bul.');
+    // Kökün düşey yeri (3,5) çözümlü örneğinkinden (3) ve s'li terimin katsayısından (5) başkadır: ikisinden birini yazan doğru sayılmaz.
+    expect(faded.given).toEqual({ sigma: -5 / 2, omega: Math.sqrt(18.5 - (5 / 2) ** 2), inverse: 0 });
     expect(faded.fields.map(({ id, unit, quantity, hint }) => [id, unit, quantity, squash(hint)])).toEqual([
-      ['sabit', 's', 'tau', "Paydanın kökleri −2 ± √(4 − 13)'tür. Zaman sabiti, yatay yerin büyüklüğünün tersidir."],
-      ['periyot', 's', 'period', "√(−9) = j3: kutbun düşey yeri 3 rad/s'dir. Periyot 2π'nin ona bölümüdür."],
+      ['sabit', 's', 'tau', "Paydanın kökleri −2,5 ± √(6,25 − 18,5)'tir. Zaman sabiti, yatay yerin büyüklüğünün tersidir."],
+      ['periyot', 's', 'period', "√(−12,25) = j3,5: kutbun düşey yeri 3,5 rad/s'dir. Periyot 2π'nin ona bölümüdür."],
     ]);
-    // Elle: 1/2 = 0,50 s ve 6,2832/3 = 2,0944 s; ikisi de artıdır.
+    // Elle: 1/2,5 = 0,40 s ve 6,2832/3,5 = 1,7952 s; ikisi de artıdır.
     const key = solve(faded.given);
-    expect(key.tau).toBe(0.5);
-    expect(key.period).toBeCloseTo(2.0944, 4);
-    // Merkeze uzaklığı (√13) kullanan cevap ikisinde de kabul edilmez.
-    expect(Math.abs(1 / Math.sqrt(13) - key.tau) / key.tau).toBeGreaterThan(faded.fields[0]!.tolerance);
-    expect(Math.abs((2 * Math.PI) / Math.sqrt(13) - key.period) / key.period).toBeGreaterThan(faded.fields[1]!.tolerance);
+    expect(key.tau).toBe(0.4);
+    expect(key.period).toBeCloseTo(1.7952, 4);
+    // Merkeze uzaklığı (√18,5) kullanan ve çözümlü örneğin sayısını yazan cevap ikisinde de kabul edilmez.
+    for (const [tau, period] of [[1 / Math.sqrt(18.5), (2 * Math.PI) / Math.sqrt(18.5)], [solve(motor).tau, solve(motor).period]] as const) {
+      expect(Math.abs(tau - key.tau) / key.tau).toBeGreaterThan(faded.fields[0]!.tolerance);
+      expect(Math.abs(period - key.period) / key.period).toBeGreaterThan(faded.fields[1]!.tolerance);
+    }
   });
 
   it('yanılgı ve gerçek dünya kartlarının sayıları, yönleri ve bağları', () => {

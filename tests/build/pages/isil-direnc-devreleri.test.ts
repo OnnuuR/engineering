@@ -269,13 +269,22 @@ describe('Isıl Direnç Devreleri', () => {
     const drops = r.map((part) => Math.round(q * part));
     expect(texts[2]).toContain(`= ${drops[0]} °C, yalıtımda 300 × 1 = ${drops[1]} °C, filmde ${drops[2]} °C. Sırayla: 380, ${380 - drops[0]!}, ${380 - drops[0]! - drops[1]!} ve 20 °C.`);
     expect(r[1] / total).toBeCloseTo(5 / 6, 9);
-    expect(faded.given).toEqual({ brick: 30, ins: 4, tout: 0, hout: 25 });
-    expect(squash(faded.prompt)).toMatch(/^30 cm tuğla ve 4 cm yalıtımdan oluşan duvarda dışarısı 0 °C, içerisi 20 °C\..*tuğla 0,7 ve yalıtım 0,035 .*iç film 8, dış film 25 /u);
-    expect(squash(faded.fields[0]!.hint)).toContain('0,30/0,7 + 0,04/0,035');
+    expect(faded.given).toEqual({ brick: 25, ins: 3, tout: 2, hout: 25 });
+    expect(squash(faded.prompt)).toMatch(/^25 cm tuğla ve 3 cm yalıtımdan oluşan duvarda dışarısı 2 °C, içerisi 20 °C\..*tuğla 0,7 ve yalıtım 0,035 .*iç film 8, dış film 25 /u);
+    expect(squash(faded.fields[0]!.hint)).toContain('0,25/0,7 + 0,03/0,035');
     const own = solve(faded.given as never);
-    expect([own.total, own.q]).toEqual([expect.closeTo(1.7364, 4), expect.closeTo(11.518, 3)]);
+    // Elle: 1/8 + 0,25/0,7 + 0,03/0,035 + 1/25 = 1,3793 m²·K/W; 18/1,3793 = 13,05 W/m².
+    const sum = 1 / 8 + 0.25 / 0.7 + 0.03 / 0.035 + 1 / 25;
+    expect([own.total, own.q]).toEqual([expect.closeTo(sum, 9), expect.closeTo((20 - 2) / sum, 9)]);
+    expect([comma(sum, 4), comma(18 / sum, 2)]).toEqual(['1,3793', '13,05']);
     // Filmleri unutan cevap kabul payının dışındadır.
-    expect(1 - (0.3 / 0.7 + 0.04 / 0.035) / own.total).toBeGreaterThan(faded.fields[0]!.tolerance);
-    expect(layerRows(sim.solve(faded.given), false).at(-1)!.resistance).toBe('1,736');
+    expect(1 - (0.25 / 0.7 + 0.03 / 0.035) / own.total).toBeGreaterThan(faded.fields[0]!.tolerance);
+    // Toplamı tek ondalıkla yazan öğrenci ayrılır: doğrusu 1,4 olur ve iki alanda da geçer, dış filmi unutanınki 1,3 olur ve geçmez.
+    const [total10, wrong10] = [sum, sum - 1 / 25].map((value) => Number(value.toFixed(1))) as [number, number];
+    expect([total10, wrong10]).toEqual([1.4, 1.3]);
+    const off = (value: number, right: number) => Math.abs(value - right) / right;
+    expect([off(total10, own.total) < faded.fields[0]!.tolerance, off(18 / total10, own.q) < faded.fields[1]!.tolerance]).toEqual([true, true]);
+    expect([off(wrong10, own.total) > faded.fields[0]!.tolerance, off(18 / wrong10, own.q) > faded.fields[1]!.tolerance]).toEqual([true, true]);
+    expect(layerRows(sim.solve(faded.given), false).at(-1)!.resistance).toBe('1,379');
   });
 });

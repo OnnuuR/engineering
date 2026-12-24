@@ -312,13 +312,13 @@ describe('Perdövites ve kritik hücum açısı', () => {
       `Yaklaşık ${whole(level * Math.SQRT2 * 3.6)} km/h. Düz uçuşta güvenli olan 40 m/s, bu dönüşte sınırın altındadır.`,
     ]);
     expect([40 > level, 40 < level * Math.SQRT2]).toEqual([true, true]);
-    // "Sıra sende", elle: 1,065 · 0,6 · 45² = 1294 N/m; √(2 · 1000/(1,2 · 1,065)) = 39,6 m/s
+    // "Sıra sende", elle: 1,314 · 0,6 · 48² = 1816 N/m; √(2 · 1000/(1,2 · 1,314)) = 35,6 m/s. Taşıma katsayısı 1'den uzaktır: onu unutan iki alanda da tutturamaz.
     const { faded } = worked;
-    expect(faded.given).toEqual({ alpha: 10, v: 45 });
-    expect(squash(faded.prompt)).toContain('10° hücum açısında 45 m/s ile uçuyor: veter 1 m, hava 1,2 kg/m³, taşıma katsayısı 1,065.');
-    expect(comma(coefficient(10), 3)).toBe('1,065');
-    expect([solve(faded.given).lift, solve(faded.given).carry]).toEqual([expect.closeTo(1.0653 * 0.6 * 45 ** 2, 0), expect.closeTo(Math.sqrt(2000 / (1.2 * 1.0653)), 2)]);
-    expect(faded.fields.map(({ id, quantity, unit }) => [id, unit, formatById(sim, sim.solve(faded.given), quantity!).replace(/\s/gu, ' ')])).toEqual([['tasima', 'N/m', '1294 N/m'], ['hiz', 'm/s', '39,6 m/s']]);
+    expect(faded.given).toEqual({ alpha: 13, v: 48 });
+    expect(squash(faded.prompt)).toContain('13° hücum açısında 48 m/s ile uçuyor: veter 1 m, hava 1,2 kg/m³, taşıma katsayısı 1,314.');
+    expect(comma(coefficient(13), 3)).toBe('1,314');
+    expect([solve(faded.given).lift, solve(faded.given).carry]).toEqual([expect.closeTo(1.31353 * 0.6 * 48 ** 2, 0), expect.closeTo(Math.sqrt(2000 / (1.2 * 1.31353)), 2)]);
+    expect(faded.fields.map(({ id, quantity, unit }) => [id, unit, formatById(sim, sim.solve(faded.given), quantity!).replace(/\s/gu, ' ')])).toEqual([['tasima', 'N/m', '1816 N/m'], ['hiz', 'm/s', '35,6 m/s']]);
     expect(faded.fields.map(({ hint }) => squash(hint))).toEqual(['L′ = cₗ · ½ρV² · c', "Taşımayı 1000 N/m yaz, V'yi çek; karekökü unutma."]);
   });
 

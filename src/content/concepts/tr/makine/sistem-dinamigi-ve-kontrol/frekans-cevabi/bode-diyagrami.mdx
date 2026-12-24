@@ -209,10 +209,14 @@ worked:
         label: Köşe frekansı
         unit: "rad/s"
         quantity: corner
+        # Dar pay: çözümlü örneğin köşe frekansını yazan öğrenci 4,13 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "ωₖ = 1/τ"
       - id: oran
         label: Genlik oranı M
         quantity: ratio
+        # Dar pay: ilk alandaki 4,13 rad/s buraya 0,103 olarak taşınır ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Önce ω/ωₖ oranını bul, sonra tek duvarın genlik oranı formülüne koy."
       - id: inis
         label: "Eğri 0 dB'nin kaç dB altında?"

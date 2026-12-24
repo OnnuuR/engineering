@@ -269,19 +269,21 @@ describe('Evolvent Dişli ve Kavrama Hattı', () => {
       `Baş daireleri 30 mm ve 84 mm: ${comma(g.reach1, 2)} mm + ${comma(g.reach2, 2)} mm − ${comma(g.reach1 + g.reach2 - g.way, 2)} mm = ${comma(g.way, 2)} mm`,
       `Temel hatve = π × 3 mm × cos 20° = ${comma(g.pitch, 2)} mm; ε = ${comma(g.way, 2)} mm / ${comma(g.pitch, 2)} mm = ${comma(g.contact, 2)}. Çift hâlâ kesintisiz kavrar.`,
     ]);
-    // "Sıra sende": 4 × 18/2 + 4 × 45/2 = 36 + 90 = 126 mm; miller 2 mm uzak.
-    expect(squash(worked.faded.prompt)).toContain('18 ve 45 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 126 mm; miller 128 mm aralıkla takılmış.');
-    expect(worked.faded.given).toEqual({ shift: 2, z1: 18, z2: 45, view: 'teeth', alpha: '20' });
+    // "Sıra sende": 4 × 18/2 + 4 × 45/2 = 36 + 90 = 126 mm; miller 1,6 mm uzak. Kapının 2 mm'si değildir: 22,4° kopyalanınca tutardı.
+    expect(squash(worked.faded.prompt)).toContain('18 ve 45 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 126 mm; miller 127,6 mm aralıkla takılmış.');
+    expect(worked.faded.given).toEqual({ shift: 1.6, z1: 18, z2: 45, view: 'teeth', alpha: '20' });
     const given = solve(worked.faded.given);
-    expect([given.ratio, given.center]).toEqual([expect.closeTo(2.5, 12), 128]);
-    const cosine = (126 * Math.cos(20 * RAD)) / 128;
+    expect([given.ratio, given.center]).toEqual([expect.closeTo(2.5, 12), expect.closeTo(127.6, 9)]);
+    const cosine = (126 * Math.cos(20 * RAD)) / 127.6;
     expect(given.angle).toBeCloseTo(Math.acos(cosine) / RAD, 9);
-    // Dar pay, kosinüsü ipucunun istediği gibi üç ondalıkla yazanı kabul eder; iki ondalık (0,93) açıyı payın dışına atar.
+    // Dar pay, kosinüsü ipucunun istediği gibi üç ondalıkla yazanı kabul eder; iki ondalıkla (0,93) yazan da elenmez.
+    // Kapının ve çözümlü örneğin açısı payın dışındadır.
     const [, field] = worked.faded.fields;
-    expect(squash(field!.hint)).toBe("Temel dairelerin toplamı 126 mm × cos 20°'dir; onu 128 mm'ye böl. Kosinüsü en az üç ondalıkla yaz.");
+    expect(squash(field!.hint)).toBe("Temel dairelerin toplamı 126 mm × cos 20°'dir; onu 127,6 mm'ye böl. Kosinüsü en az üç ondalıkla yaz.");
     const off = (digits: number) => Math.abs(Math.acos(Number(cosine.toFixed(digits))) / RAD / Number(given.angle) - 1);
     expect(off(3)).toBeLessThan(field!.tolerance);
-    expect(off(2)).toBeGreaterThan(field!.tolerance);
+    expect(off(2)).toBeLessThan(field!.tolerance);
+    for (const copied of [gears(shown).angle, g.angle]) expect(Math.abs(Number(comma(copied, 1).replace(',', '.')) / Number(given.angle) - 1)).toBeGreaterThan(field!.tolerance);
     const pairCard = concept.misconceptions.find(({ id }) => id === 'one-tooth-pair-at-a-time')!;
     expect(stringsIn(pairCard.data).map(({ text }) => squash(text)).join(' ')).toContain(`Kavrama oranı 1,6 olan çiftte sürenin yüzde ${Math.round((1.6 - 1) * 100)}'ında iki çift`);
     expect(squash(breaks[0]!.why)).toContain(`yaklaşık ${Math.round(2 / Math.sin(20 * RAD) ** 2)} dişin altında`);

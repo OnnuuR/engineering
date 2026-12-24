@@ -189,19 +189,22 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Transfer fonksiyonu G(s) = 13/(s² + 4s + 13) olan sistemin zarfının zaman sabitini ve salınımının periyodunu bul.
-    given: { sigma: -2, omega: 3, inverse: 0 }
+      Transfer fonksiyonu G(s) = 18,5/(s² + 5s + 18,5) olan sistemin zarfının zaman sabitini ve salınımının periyodunu
+      bul.
+    given: { sigma: -2.5, omega: 3.5, inverse: 0 }
     fields:
       - id: sabit
         label: Zarfın zaman sabiti
         unit: "s"
         quantity: tau
-        hint: "Paydanın kökleri −2 ± √(4 − 13)'tür. Zaman sabiti, yatay yerin büyüklüğünün tersidir."
+        hint: "Paydanın kökleri −2,5 ± √(6,25 − 18,5)'tir. Zaman sabiti, yatay yerin büyüklüğünün tersidir."
       - id: periyot
         label: Salınımın periyodu
         unit: "s"
         quantity: period
-        hint: "√(−9) = j3: kutbun düşey yeri 3 rad/s'dir. Periyot 2π'nin ona bölümüdür."
+        # Dar pay: kökün içinden 2,5² yerine 5 çıkaran öğrenci 1,71 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.03
+        hint: "√(−12,25) = j3,5: kutbun düşey yeri 3,5 rad/s'dir. Periyot 2π'nin ona bölümüdür."
 
 # HAKEM: Kaynak yazılırken açılamadı ve okunmadı; dersin öbür sayfalarındaki kitabın yalnızca adı verildi. Transfer
 # fonksiyonu, kutup ve sıfır, minimum fazlı olmayan sistem bölümleriyle karşılaştırılmalı.

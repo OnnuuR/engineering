@@ -336,18 +336,19 @@ describe('Kavitasyon ve NPSH', () => {
     expect(worked.steps[1]!.latex).toBe(`\\frac{p_\\text{atm} - p_v}{\\rho g} = \\frac{${tex(air, 1)} - ${tex(vapor, 1)}}{9{,}81} = ${tex(limit, 2)}\\ \\text{m}`);
     const { faded } = worked;
     expect(squash(faded.prompt)).toBe(
-      `Deniz seviyesindeki açık bir depodan 50 °C'lik su (p_v = ${comma(vaporOf(50) / 1000, 1)} kPa), su yüzeyinin 3,5 m üstündeki bir pompayla basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve çalışma koşulu bozulmadan pompanın su yüzeyinin en çok kaç metre üstüne konabileceğini bul.`,
+      `Deniz seviyesindeki açık bir depodan 55 °C'lik su (p_v = ${comma(vaporOf(55) / 1000, 1)} kPa), su yüzeyinin 3,5 m üstündeki bir pompayla basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve çalışma koşulu bozulmadan pompanın su yüzeyinin en çok kaç metre üstüne konabileceğini bul.`,
     );
-    // z + hL = 4,5 m, gerekli NPSH'den (3 m) başkadır: birini öbürünün yerine koyan aynı sayıyı bulamaz.
-    expect(faded.given).toEqual({ t: 50, z: 3.5 });
+    // z + hL = 4,5 m, gerekli NPSH'den (3 m) de iki cevaptan (4,22 ve 4,72 m) da başkadır: birini öbürünün yerine koyan aynı sayıyı bulamaz.
+    expect(faded.given).toEqual({ t: 55, z: 3.5 });
     const answers = Object.fromEntries(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!] as number]));
-    expect(answers.eldeki).toBeCloseTo(limitOf(50) - 3.5 - 1, 2);
-    expect(answers.yukseklik).toBeCloseTo(limitOf(50) - 1 - 3, 2);
+    expect(answers.eldeki).toBeCloseTo(limitOf(55) - 3.5 - 1, 2);
+    expect(answers.yukseklik).toBeCloseTo(limitOf(55) - 1 - 3, 2);
     // İki cevap da artıdır: ondalık tuş takımında eksi yoktur. Sorudaki yuvarlanmış basınçla bulan da doğru sayılır.
-    for (const [id, expected] of [['eldeki', (101.3 - 12.4) / G - 4.5], ['yukseklik', (101.3 - 12.4) / G - 4]] as const) {
+    for (const [id, expected] of [['eldeki', (101.3 - 15.8) / G - 4.5], ['yukseklik', (101.3 - 15.8) / G - 4]] as const) {
       const field = faded.fields.find((entry) => entry.id === id)!;
       expect(answers[id]).toBeGreaterThan(1);
       expect(Math.abs(expected - answers[id]!) / answers[id]!).toBeLessThan(field.tolerance);
+      expect(Math.abs(3.5 + 1 - answers[id]!) / answers[id]!).toBeGreaterThan(field.tolerance);
     }
   });
 

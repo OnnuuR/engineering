@@ -382,6 +382,9 @@ describe('Bode Diyagramı', () => {
     expect(key.ratio).toBeCloseTo(0.0995, 4);
     expect(key.drop).toBeCloseTo(20.043, 3);
     expect(faded.fields.map((field) => squash(field.hint))).toEqual(['ωₖ = 1/τ', 'Önce ω/ωₖ oranını bul, sonra tek duvarın genlik oranı formülüne koy.', "20 log₁₀ M'yi hesapla ve eksi işaretini at."]);
+    // Çözümlü örneğin köşe frekansını (4,13) yazan ve onunla devam eden cevap ilk iki alanda da kabul edilmez.
+    expect(Math.abs(wall.corner - key.corner) / key.corner).toBeGreaterThan(faded.fields[0]!.tolerance);
+    expect(Math.abs(amplitudeRatio(40, wall) - key.ratio) / key.ratio).toBeGreaterThan(faded.fields[1]!.tolerance);
     // Kökü unutan (1/101) ve 20 yerine 10 kullanan (10 dB) cevap kabul edilmez.
     expect(Math.abs(1 / 101 - key.ratio) / key.ratio).toBeGreaterThan(faded.fields[1]!.tolerance);
     expect(Math.abs(10.02 - key.drop) / key.drop).toBeGreaterThan(faded.fields[2]!.tolerance);

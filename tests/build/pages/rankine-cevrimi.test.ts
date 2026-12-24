@@ -230,9 +230,22 @@ describe('Rankine Çevrimi', () => {
 
     // Sıra sende: verilen tablo değerleri modelin girdisidir.
     const f = solveRankine(worked.faded.given as unknown as State);
-    const at = saturation(10);
+    const at = saturation(40);
+    expect(worked.faded.given).toEqual({ pb: 10, t3: 400, pk: 40 });
     expect(squash(worked.faded.prompt)).toContain(
-      `h1 = ${comma(f.h1, 1)} kJ/kg; h2 = ${comma(f.h2, 1)} kJ/kg; h3 = ${f.h3.toFixed(0)} kJ/kg; s3 = ${comma(f.s3, 3)} kJ/kg·K; 10 kPa'da sf = ${comma(at.sf, 3)} ve sg = ${comma(at.sg, 3)} kJ/kg·K, hfg = ${comma(at.hg - at.hf, 1)} kJ/kg`,
+      `Kazan 10 MPa, türbin girişi 400 °C, kondenser 40 kPa. h1 = ${comma(f.h1, 1)} kJ/kg; h2 = ${comma(f.h2, 1)} kJ/kg; h3 = ${f.h3.toFixed(0)} kJ/kg; s3 = ${comma(f.s3, 3)} kJ/kg·K; 40 kPa'da sf = ${comma(at.sf, 3)} ve sg = ${comma(at.sg, 3)} kJ/kg·K, hfg = ${comma(at.hg - at.hf, 1)} kJ/kg`,
     );
+    // Elle, sorudaki yuvarlanmış sayılarla: x4 = 5,188/6,643 ve verim %34,6; ikisi de kabul edilir.
+    const [xField, etaField] = worked.faded.fields;
+    const byHand = (6.214 - 1.026) / (7.669 - 1.026);
+    const eta = 100 * (1 - (byHand * 2318.5) / (3097 - 327.8));
+    expect([comma(byHand, 3), comma(eta, 1)]).toEqual(['0,781', '34,6']);
+    expect(Math.abs(byHand - f.x4) / f.x4).toBeLessThan(xField!.tolerance);
+    expect(Math.abs(eta / 100 - f.efficiency) / f.efficiency).toBeLessThan(etaField!.tolerance);
+    // Sayfanın başka durumlarda yazdığı kuruluk ve verim (çözümlü örnek, quiz, açılış, gösteri sonu, hazır ayarlar) kopyalanınca tutmaz.
+    for (const other of [model, a, b, solveRankine(defaults), solveRankine(shown), ...config.presets.map((preset) => solveRankine(preset.values as unknown as State))]) {
+      expect(Math.abs(Number(other.x4.toFixed(2)) - f.x4) / f.x4).toBeGreaterThan(xField!.tolerance);
+      expect(Math.abs(Number(other.efficiency.toFixed(3)) - f.efficiency) / f.efficiency).toBeGreaterThan(etaField!.tolerance);
+    }
   });
 });

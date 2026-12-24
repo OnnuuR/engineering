@@ -160,19 +160,23 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Simülasyondaki kolda tabela mafsaldan 0,6 m uzağa asılıyor. Kol 2 m ve 120 N, tabela 240 N; sin θ = 0,6,
+      Simülasyondaki kolda tabela mafsaldan 1,4 m uzağa asılıyor. Kol 2 m ve 120 N, tabela 240 N; sin θ = 0,6,
       cos θ = 0,8. Halatın çekmesini ve mafsalın yatay kuvvetini bul.
-    given: { d: 0.6 }
+    given: { d: 1.4 }
     fields:
       - id: t
         label: Halatın çekmesi T
         unit: N
         quantity: tension
+        # Dar pay: moment almayan öğrenci 120 + 240 = 360 N ya da 240/0,6 = 400 N bulur; varsayılan pay ikisini ancak kıl payı eler.
+        tolerance: 0.01
         hint: "Mafsala göre moment al: iki yükün momentini halatın düşey bileşeninin momenti karşılar."
       - id: ax
         label: Mafsalın yatay kuvveti Aₓ
         unit: N
         quantity: ax
+        # Dar pay: 240 N'u cos θ'ya bölen öğrenci 300 N bulur ve doğru sayılmamalıdır. İki alanda da hesap tam çıkar, yuvarlayan elenmez.
+        tolerance: 0.01
         hint: "Yatayda iki kuvvet var: Aₓ ve T cos θ."
 
 sources:

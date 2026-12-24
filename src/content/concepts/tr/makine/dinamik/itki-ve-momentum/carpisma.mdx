@@ -216,6 +216,8 @@ worked:
         label: Vurulanın sonraki hızı
         unit: "m/s"
         quantity: vB2
+        # Dar pay: ilk alanın yanlışları (10 ve 7 m/s) momentum denkleminden buraya 17,1 ve 18,4 olarak taşınır; ikisi de doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Vuranın hızına ayrılma hızını ekle."
 
 # HAKEM: "plastik çarpışma" (e = 0; öbür adı "tam esnek olmayan çarpışma") ve "yaklaşma hızı", "ayrılma hızı" terimleri bir Türkçe dinamik kitabıyla doğrulanmalı.

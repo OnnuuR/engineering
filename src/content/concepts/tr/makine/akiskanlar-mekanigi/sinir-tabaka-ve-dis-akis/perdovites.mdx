@@ -222,21 +222,23 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Simülasyondaki kanat 10° hücum açısında 45 m/s ile uçuyor: veter 1 m, hava 1,2 kg/m³, taşıma katsayısı 1,065.
+      Simülasyondaki kanat 13° hücum açısında 48 m/s ile uçuyor: veter 1 m, hava 1,2 kg/m³, taşıma katsayısı 1,314.
       Açıklığın metresi başına taşımayı ve bu açıda 1000 N/m ağırlığı tam taşıyan hızı bul.
-    given: { alpha: 10, v: 45 }
+    given: { alpha: 13, v: 48 }
     fields:
       - id: tasima
         label: Taşıma L′
         unit: N/m
         quantity: lift
-        # Dar pay: taşımayı cos 10° ile çarpan öğrenci 1274 bulur ve elenir; ½ρV²'yi sayfadan 1,2 kPa okuyup 1278 bulan elenmez.
-        tolerance: 0.014
+        # Dar pay: taşımayı cos 13° ile çarpan öğrenci 1769 bulur ve elenir; ½ρV²'yi sayfadan 1,4 kPa okuyup 1840 bulan elenmez.
+        tolerance: 0.02
         hint: "L′ = cₗ · ½ρV² · c"
       - id: hiz
         label: Ağırlığı taşıyan hız
         unit: m/s
         quantity: carry
+        # Dar pay: karekök sapmayı yarıya indirir. cos 13° buraya 36,1 olarak taşınır ve elenir; 35,6'yı 36'ya yuvarlayan elenmez.
+        tolerance: 0.012
         hint: "Taşımayı 1000 N/m yaz, V'yi çek; karekökü unutma."
 
 sources:

@@ -191,16 +191,14 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      60 km/h ile gelen araba, sürtünme katsayısı 0,60 olan yolda tutunma sınırında frene basıyor. 10 m sonraki
+      72 km/h ile gelen araba, sürtünme katsayısı 0,75 olan yolda tutunma sınırında frene basıyor. 16 m sonraki
       süratini ve durma yolunu bul.
-    given: { x: 10, v: 60, mu: 0.6 }
+    given: { x: 16, v: 72, mu: 0.75 }
     fields:
       - id: surat
-        label: 10 m sonraki sürat
+        label: 16 m sonraki sürat
         unit: "km/h"
         quantity: speedLower
-        # Dar pay: 10 m'nin kaç saniye sürdüğünü geliş süratinden bulan öğrenci 47,3 yazar ve doğru sayılmamalıdır.
-        tolerance: 0.03
         hint: "Kütle sadeleşir: v₂² = v₁² − 2μg·x. Önce m/s'ye çevir, sonucu 3,6 ile çarp."
       - id: durma
         label: Durma yolu

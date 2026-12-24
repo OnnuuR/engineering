@@ -331,15 +331,26 @@ describe('İş-Enerji İlkesi', () => {
       `${start} J / ${comma(force, 1)} N = ${comma(stop, 1)} m. Yolun %${comma((100 * 3) / stop, 0)}'inde süratin hâlâ %${comma((100 * speed) / 5, 0)}'ü duruyordu.`,
     ]);
     const { faded } = worked;
-    expect(squash(faded.prompt)).toBe('60 km/h ile gelen araba, sürtünme katsayısı 0,60 olan yolda tutunma sınırında frene basıyor. 10 m sonraki süratini ve durma yolunu bul.');
-    expect(faded.given).toEqual({ x: 10, v: 60, mu: 0.6 });
-    expect(squash(faded.fields[0]!.label)).toBe('10 m sonraki sürat');
+    expect(squash(faded.prompt)).toBe('72 km/h ile gelen araba, sürtünme katsayısı 0,75 olan yolda tutunma sınırında frene basıyor. 16 m sonraki süratini ve durma yolunu bul.');
+    expect(faded.given).toEqual({ x: 16, v: 72, mu: 0.75 });
+    expect(squash(faded.fields[0]!.label)).toBe('16 m sonraki sürat');
     const answers = Object.fromEntries(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!] as number]));
-    // v₂² = 16,67² − 2 × 0,60 × 9,81 × 10 = 160,1; d = 277,8/11,77. Sürat, sorudaki iki sayının çarpımı (0,60 × 60 = 36) değildir.
-    expect(comma(answers.surat!, 1)).toBe('45,5');
-    expect(comma(answers.durma!, 1)).toBe('23,6');
-    expect(answers.surat).toBeCloseTo(speedAt(60, 0.6, 10), 9);
-    expect(answers.durma).toBeCloseTo(stopOf(60, 0.6), 9);
+    // v₂² = 20² − 2 × 0,75 × 9,81 × 16 = 164,6; d = 400/14,7. Sürat, sorudaki iki sayının çarpımı (0,75 × 72 = 54) değildir.
+    expect(comma(answers.surat!, 1)).toBe('46,2');
+    expect(comma(answers.durma!, 1)).toBe('27,2');
+    expect(answers.surat).toBeCloseTo(speedAt(72, 0.75, 16), 9);
+    expect(answers.durma).toBeCloseTo(stopOf(72, 0.75), 9);
+    const given = faded.given as unknown as State;
+    const [surat, durma] = faded.fields;
+    const off = (value: number, right: number) => Math.abs(value - right) / right;
+    // Geliş süratini iki basamaklı m/s'ye yuvarlayan öğrenci elenmez: 72 km/h tam 20 m/s'dir (60 km/h 17'ye yuvarlanır ve elenirdi).
+    const rounded = Number((given.v / 3.6).toPrecision(2)) * 3.6;
+    expect(off(speedAt(rounded, given.mu, given.x), answers.surat!)).toBeLessThan(surat!.tolerance);
+    expect(off(stopOf(rounded, given.mu), answers.durma!)).toBeLessThan(durma!.tolerance);
+    // 2μ çarpanını tümüyle unutan cevap kabul edilmez: μ = 0,50 olsaydı çarpan 1 olur, o da aynı sayıyı bulurdu.
+    const arrival = given.v / 3.6;
+    expect(off(3.6 * Math.sqrt(arrival ** 2 - G * given.x), answers.surat!)).toBeGreaterThan(surat!.tolerance);
+    expect(off(arrival ** 2 / G, answers.durma!)).toBeGreaterThan(durma!.tolerance);
   });
 
   it('gerçek dünya ve yanılgı kartlarının sayıları elle hesapla tutar', () => {

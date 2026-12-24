@@ -206,10 +206,10 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Deniz seviyesindeki açık bir depodan 50 °C'lik su (p_v = 12,4 kPa), su yüzeyinin 3,5 m üstündeki bir pompayla
+      Deniz seviyesindeki açık bir depodan 55 °C'lik su (p_v = 15,8 kPa), su yüzeyinin 3,5 m üstündeki bir pompayla
       basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve çalışma koşulu bozulmadan
       pompanın su yüzeyinin en çok kaç metre üstüne konabileceğini bul.
-    given: { t: 50, z: 3.5 }
+    given: { t: 55, z: 3.5 }
     fields:
       - id: eldeki
         label: Eldeki NPSH
@@ -220,6 +220,8 @@ worked:
         label: Pompanın en büyük yüksekliği
         unit: m
         quantity: highest
+        # Dar pay: z ile hL'yi toplayan öğrenci 4,5 m bulur ve doğru sayılmamalıdır.
+        tolerance: 0.04
         hint: "NPSHa'yı 3 m'ye eşitle, z'yi çöz."
 
 sources:

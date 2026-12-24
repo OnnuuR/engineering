@@ -17,6 +17,18 @@ interface Row {
 const ROWS: Row[] = [
   {
     page: 'bode-diyagrami',
+    field: 'kose',
+    wrong: { 'çözümlü örneğin köşe frekansı yazılır': 4.13, 'τ, ω ile çarpılır, 0,25 × 40': 10 },
+    rounded: [4],
+  },
+  {
+    page: 'bode-diyagrami',
+    field: 'oran',
+    wrong: { 'ωₖ çözümlü örnekten alınır, 4,13 rad/s': 0.103, 'kareler ve kök atlanır, M = 1/11': 0.0909 },
+    rounded: [0.1, 0.099], // köşeli çizimdeki 4/40 ile 0,1
+  },
+  {
+    page: 'bode-diyagrami',
     field: 'inis',
     wrong: { 'ωₖ çözümlü örnekten alınır, 4,13 rad/s': 19.8, 'kareler ve kök atlanır, M = 1/11': 20.8 },
     rounded: [20, 20.1], // M = 0,10 ve M = 0,099
@@ -36,7 +48,13 @@ const ROWS: Row[] = [
   {
     page: 'carpisma',
     field: 'vurulan',
-    wrong: { "ilk alandaki yanlış 7'ye 10 eklenir": 17, 'ayrılma hızı iki diske eşit bölünür, 15 + 5': 20, 'momentum hız sanılır, 0,21 × 50': 10.5 },
+    wrong: {
+      'ilk alanın yanlışı 10, momentum denklemine konur': 17.14,
+      'ilk alanın yanlışı 7, momentum denklemine konur': 18.43,
+      "ilk alandaki yanlış 7'ye 10 eklenir": 17,
+      'ayrılma hızı iki diske eşit bölünür, 15 + 5': 20,
+      'momentum hız sanılır, 0,21 × 50': 10.5,
+    },
     rounded: [18],
   },
   {
@@ -108,14 +126,19 @@ const ROWS: Row[] = [
   {
     page: 'evolvent-disli',
     field: 'i',
-    wrong: { 'oran eksen aralığıyla büyütülür': 2.54, '2 mm iki çarka yarımşar bölünür': 2.46, '2 mm büyük çarka yazılır': 2.56 },
+    wrong: { 'oran eksen aralığıyla büyütülür': 2.53, '1,6 mm iki çarka yarımşar bölünür': 2.47, '1,6 mm büyük çarka yazılır': 2.54 },
     rounded: [2.5, 2.503],
   },
   {
     page: 'evolvent-disli',
     field: 'aci',
-    wrong: { '2 mm büyük çarka yazılır, açı tek çarkla bulunur': 23.2, 'çözümlü örneğin açısı yazılır': 21.4, 'açı eksen aralığıyla büyütülür': 20.3 },
-    rounded: [22.3, 22.8],
+    wrong: {
+      'kapının açısı yazılır': 22.4,
+      'çözümlü örneğin açısı yazılır': 21.4,
+      '1,6 mm büyük çarka yazılır, açı tek çarkla bulunur': 22.6,
+      'açı eksen aralığıyla büyütülür': 20.3,
+    },
+    rounded: [21.9, 21.6], // kosinüs iki ondalıkla 0,93 alınınca 21,6
   },
   {
     page: 'hidrostatik-basinc',
@@ -132,39 +155,56 @@ const ROWS: Row[] = [
   {
     page: 'is-enerji-ilkesi',
     field: 'surat',
-    wrong: { '10 m geliş süratiyle alınmış sayılır, 0,6 s': 47.3, 'yalnız giden enerjinin sürati yazılır, √(2μgx)': 39.1, 'süratin μ katı kalır sanılır': 36 },
-    rounded: [45.2, 46.8],
+    wrong: {
+      'kapının sürati yazılır': 49,
+      'yolun oranı sürate yazılır, 72 × 16/27,2': 42.4,
+      '16 m geliş süratiyle alınmış sayılır, 0,8 s': 50.8,
+      'süratin μ katı kalır sanılır': 54,
+      'yalnız giden enerjinin sürati yazılır, √(2μgx)': 55.2,
+    },
+    rounded: [45.5, 46.8], // g = 10 ile 45,5; 12,8 m/s yerine 13 ile 46,8
   },
   {
     page: 'is-enerji-ilkesi',
     field: 'durma',
-    wrong: { 'μ unutulur': 14.2, '½ unutulur': 47.2 },
-    rounded: [23.1, 24],
+    wrong: { 'hazır ayarın durma yolu yazılır': 24.6, 'μ unutulur': 20.4, '½ unutulur': 54.4 },
+    rounded: [26.7, 27], // g = 10 ile 26,7
   },
   {
     page: 'isil-direnc-devreleri',
     field: 'toplam',
-    wrong: { 'dış film unutulur': 1.7, 'tuğla 26 cm sanılır': 1.68, 'iki filme de 8 yazılır': 1.82 },
-    rounded: [1.73, 1.74], // iç film 0,12 ve 0,13
+    wrong: { 'dış film unutulur': 1.34, 'aynı yanlış, tek ondalıkla': 1.3, 'tuğla 22 cm sanılır': 1.336, 'iki filme de 8 yazılır': 1.46 },
+    rounded: [1.38, 1.4],
   },
   {
     page: 'isil-direnc-devreleri',
     field: 'aki',
-    wrong: { 'dış film unutulur': 11.79, 'tuğla 26 cm sanılır': 11.91, 'iki filme de 8 yazılır': 10.98 },
-    rounded: [11.4, 11.6], // U = 0,57 ve U = 0,58
+    wrong: { 'dış film unutulur': 13.44, 'tuğla 22 cm sanılır': 13.47, 'iki filme de 8 yazılır': 12.29 },
+    rounded: [12.9, 13], // 18/1,4 = 12,9
   },
   {
     page: 'kavitasyon-ve-npsh',
     field: 'eldeki',
-    wrong: { 'sınır 10 m sayılır, 10 − 3,5 − 1': 5.5, 'yük kaybı unutulur': 5.57, 'z + hL yerine gerekli NPSH düşülür': 6.07 },
+    wrong: {
+      'z ile hL toplanır': 4.5,
+      'gerekli NPSH ile kayıp toplanır, 3 + 1': 4,
+      'yük kaybı unutulur': 5.22,
+      'sınır 10 m sayılır, 10 − 3,5 − 1': 5.5,
+      'z + hL yerine gerekli NPSH düşülür': 5.72,
+    },
     // Hava basıncını 100 kPa ya da g'yi 10 alan: soru ikisini de vermez, pay bu yüzden daralmaz.
-    rounded: [4.43, 4.39],
+    rounded: [4.08, 4.05],
   },
   {
     page: 'kavitasyon-ve-npsh',
     field: 'yukseklik',
-    wrong: { 'eldeki NPSH yazılır': 4.57, 'sınır 10 m sayılır, 10 − 1 − 3': 6, "eldeki NPSH'den kayıp yeniden düşülür": 3.57 },
-    rounded: [4.93, 4.89],
+    wrong: {
+      'z ile hL toplanır': 4.5,
+      'eldeki NPSH yazılır': 4.22,
+      'sınır 10 m sayılır, 10 − 1 − 3': 6,
+      "eldeki NPSH'den kayıp yeniden düşülür": 3.22,
+    },
+    rounded: [4.58, 4.55],
   },
   {
     page: 'kaynama-egrisi',
@@ -175,26 +215,37 @@ const ROWS: Row[] = [
   {
     page: 'kutuplar-ve-sifirlar',
     field: 'sabit',
-    wrong: { 'düşey yerin tersi alınır': 0.333, 'merkeze uzaklığın tersi alınır': 0.277, "s'li terimin katsayısının tersi alınır": 0.25 },
-    rounded: [0.5],
+    wrong: {
+      'hazır ayarın zaman sabiti yazılır': 0.5,
+      'düşey yerin tersi alınır': 0.286,
+      'merkeze uzaklığın tersi alınır': 0.233,
+      "s'li terimin katsayısının tersi alınır": 0.2,
+    },
+    rounded: [0.4],
   },
   {
     page: 'kutuplar-ve-sifirlar',
     field: 'periyot',
-    wrong: { 'merkeze uzaklık kullanılır, 2π/√13': 1.74, "s'li terimin katsayısı kullanılır, 2π/4": 1.57 },
-    rounded: [2.1, 2],
+    wrong: {
+      'çözümlü örneğin periyodu yazılır': 2.09,
+      'kökün içinden 2,5² yerine 5 çıkarılır, 2π/√13,5': 1.71,
+      'kökün içinden 2,5² yerine 2,5 çıkarılır, 2π/√16': 1.57,
+      'merkeze uzaklık kullanılır, 2π/√18,5': 1.46,
+      "s'li terimin katsayısı kullanılır, 2π/5": 1.26,
+    },
+    rounded: [1.8, 1.79],
   },
   {
     page: 'merchant-dairesi',
     field: 'aci',
-    wrong: { 'β = 0,50 radyan sanılır': 35.7, 'sin β = 0,50 sanılır': 35 },
-    rounded: [36.5, 37], // β = 27° ile 36,5
+    wrong: { 'β = 0,65 radyan sanılır': 33.4, 'çözümlü örneğin açısı yazılır': 33.2, 'α + β yazılır': 47, 'sin β = 0,65 sanılır': 31.7 },
+    rounded: [35.5, 35],
   },
   {
     page: 'merchant-dairesi',
     field: 'kayma',
-    wrong: { 'φ = 35,7° taşınır': 462.7, 'φ = 35° taşınır': 470.7 },
-    rounded: [450, 458], // sin φ = 0,60 ve 0,59
+    wrong: { 'φ = 33,4° taşınır': 654, 'φ = 33,2° taşınır': 657, 'φ = 47° taşınır': 492 },
+    rounded: [621, 628], // sin φ = 0,58 ile 621, φ = 35° ile 628
   },
   {
     page: 'mohr-dairesi',
@@ -223,8 +274,20 @@ const ROWS: Row[] = [
   {
     page: 'perdovites',
     field: 'tasima',
-    wrong: { 'taşımanın düşey bileşeni alınır, cos 10°': 1274, 'verilen cₗ yerine 2πα yazılır': 1332 },
-    rounded: [1278, 1310], // sayfanın yazdığı 1,2 kPa ile 1278, cₗ = 1,07 ve 1220 Pa ile 1310
+    wrong: { 'taşımanın düşey bileşeni alınır, cos 13°': 1769, 'verilen cₗ yerine 2πα yazılır': 1971, 'cₗ unutulur': 1382 },
+    rounded: [1840, 1820], // sayfanın yazdığı 1,4 kPa ile 1840, yanında cₗ = 1,3 ile 1820
+  },
+  {
+    page: 'perdovites',
+    field: 'hiz',
+    wrong: {
+      'cos 13° taşınır': 36.1,
+      'perdövites hızı yazılır': 34.7,
+      'verilen cₗ yerine 2πα yazılır': 34.2,
+      'açılış durumunun hızı yazılır, 18°': 39.6,
+      'cₗ unutulur': 40.8,
+    },
+    rounded: [36, 35.4], // 0,6 · 1,314 = 0,8 ile 35,4
   },
   {
     page: 'pid-kontrol',
@@ -241,14 +304,14 @@ const ROWS: Row[] = [
   {
     page: 'rankine-cevrimi',
     field: 'x',
-    wrong: { 'sf unutulur, s4/sg': 0.851, 'aynı yanlış, iki ondalıkla': 0.85, 'sf yalnız paydada unutulur': 0.772 },
-    rounded: [0.839, 0.84],
+    wrong: { 'sf unutulur, s4/sg': 0.81, 'çözümlü örneğin kuruluk derecesi yazılır': 0.833, 'sf yalnız paydada unutulur': 0.677 },
+    rounded: [0.781, 0.78],
   },
   {
     page: 'rankine-cevrimi',
     field: 'eta',
-    wrong: { 'x4 = 0,851 taşınır': 35.1, 'h4 = x4·hg yazılır': 37 },
-    rounded: [35.9, 36], // x4 = 0,84 ile 35,9
+    wrong: { 'çözümlü örneğin verimi yazılır': 35.5, 'gösteri sonunun verimi yazılır': 33.4, 'x4 = 0,81 taşınır': 32.2, 'h4 = x4·hg yazılır': 37.1 },
+    rounded: [34.7, 35], // x4 = 0,78 ile 34,7
   },
   {
     page: 'rezonans-ve-faz',
@@ -265,14 +328,25 @@ const ROWS: Row[] = [
   {
     page: 'serbest-cisim-diyagrami',
     field: 't',
-    wrong: { 'halat yalnız tabelanın ağırlığı kadar çeker': 240, 'moment alınmaz, kol için 120/0,6': 200, 'moment alınmaz, tabela için 240/0,6': 400 },
-    rounded: [220],
+    wrong: {
+      'halat iki ağırlığın toplamı kadar çeker': 360,
+      'moment alınmaz, tabela için 240/0,6': 400,
+      'kolun ağırlığı da 1,4 m uzağa yazılır': 420,
+      'moment alınmaz, iki ağırlık sin θ ile çarpılır': 216,
+    },
+    rounded: [380, 379], // θ = 37° ile 379
   },
   {
     page: 'serbest-cisim-diyagrami',
     field: 'ax',
-    wrong: { 'T yerine tabelanın ağırlığı alınır, 240 × 0,8': 192, 'moment alınmaz, 200 × 0,8': 160, 'moment alınmaz, 400 × 0,8': 320 },
-    rounded: [176, 180],
+    wrong: {
+      "tabelanın ağırlığı cos θ'ya bölünür, 240/0,8": 300,
+      'halat iki ağırlık kadar çeker, 360 × 0,8': 288,
+      'moment alınmaz, 400 × 0,8': 320,
+      'moment alınmaz, 216 × 0,8': 172.8,
+      'yükün yarısı yazılır': 180,
+    },
+    rounded: [304, 303.5], // θ = 37° ile 303,5
   },
   {
     page: 'sinir-isi',
