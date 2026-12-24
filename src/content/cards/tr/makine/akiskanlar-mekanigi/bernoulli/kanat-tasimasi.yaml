@@ -11,7 +11,7 @@ sticky:
 flashcards:
   - id: f1
     front: Duman çizgisindeki kopukluk neyin ölçüsüdür?
-    back: "Dolaşımın (Γ): kanattan uzakta kopukluk Γ/V∞ uzunluğundadır ve taşıma L′ = ρV∞Γ'dır. Taşıma sıfırken uzaktaki kopukluk tamamen kapanır; kamburlu kanatta yüzeye yakın zerrelerde 0,4 ms kalır."
+    back: "Dolaşımın (Γ): kanattan uzakta kopukluk Γ/V_∞ uzunluğundadır ve taşıma L′ = ρV_∞Γ'dır. Taşıma sıfırken uzaktaki kopukluk tamamen kapanır; kamburlu kanatta yüzeye yakın zerrelerde 0,4 ms kalır."
   - id: f2
     front: Eşit geçiş kuramı simetrik bir kanada ne kadar taşıma verir? Gerçekte ne olur?
     back: "Sıfır: iki yüzün yolu eşittir. Oysa simetrik kanat hücum açısıyla taşır; taşımayı yol farkı değil, havanın saptırılması belirler."
@@ -31,7 +31,7 @@ quiz:
       - { id: c, label: Tamamı }
     correct: a
     misconception: equal-transit-time
-    explanation: "Kurama göre üstteki hava %2 daha hızlıdır; Bernoulli ile cₗ = 1,02² − 1 ≈ 0,04 çıkar: 0,5'in onda birinden azı (yaklaşık %8). Yol farkı taşımayı açıklamaz; taşımanın tamamı havanın saptırılmasından gelir."
+    explanation: "Kurama göre üstteki hava %2 daha hızlıdır; Bernoulli ile c_l = 1,02² − 1 ≈ 0,04 çıkar: 0,5'in onda birinden azı (yaklaşık %8). Yol farkı taşımayı açıklamaz; taşımanın tamamı havanın saptırılmasından gelir."
   - id: q2
     type: choice
     prompt: >-

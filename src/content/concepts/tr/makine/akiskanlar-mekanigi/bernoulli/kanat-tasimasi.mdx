@@ -119,16 +119,16 @@ derivation:
     latex: "t = \\int \\frac{ds}{|u|} \\approx \\frac{L}{V_\\infty} - \\frac{1}{V_\\infty^2}\\int u'\\,dx, \\qquad \\int_\\text{üst} u'\\,dx = \\frac{\\Gamma}{2}, \\quad \\int_\\text{alt} u'\\,dx = -\\frac{\\Gamma}{2}"
     latexNarrow: "\\begin{aligned} t &= \\int \\frac{ds}{|u|} \\approx \\frac{L}{V_\\infty} - \\frac{1}{V_\\infty^2}\\int u'\\,dx \\\\ \\int_\\text{üst} u'\\,dx &= \\frac{\\Gamma}{2}, \\quad \\int_\\text{alt} u'\\,dx = -\\frac{\\Gamma}{2} \\end{aligned}"
     text: >-
-      Kanattan uzak bir yolda hız V∞ + u′'dür ve u′ küçüktür. Üstten ve alttan geçen iki yolun ek
+      Kanattan uzak bir yolda hız V_∞ + u′'dür ve u′ küçüktür. Üstten ve alttan geçen iki yolun ek
       hızlarının integrali dolaşımın yarısı kadardır, işaretleri zıttır; ikisinin farkı tam Γ'dır. Üstteki
-      zerre alttakinden Γ/V∞² kadar önce varır (Γ eksiyse sonra); kopukluğun uzunluğu Δx∞ = Γ/V∞, yani
-      L′ = ρV∞²Δx∞. Sahnedeki ayraç ise yüzeye yakın zerre çiftinin farkıdır: kamburlu kanatta 4°'de
+      zerre alttakinden Γ/V_∞² kadar önce varır (Γ eksiyse sonra); kopukluğun uzunluğu Δx_∞ = Γ/V_∞, yani
+      L′ = ρV_∞²Δx_∞. Sahnedeki ayraç ise yüzeye yakın zerre çiftinin farkıdır: kamburlu kanatta 4°'de
       uzaktakinin yaklaşık dörtte üçüdür (oranı 0,72); oran açıya ve kanada göre değişir. Kamburlu kanat
       taşımazken uzaktaki kopukluk kapanır, yüzeye yakın fark 0,4 ms kalır.
   - title: "Eşit geçiş kuramı"
     latex: "c_{l,\\text{EGS}} = \\pm\\left[\\left(\\frac{s_\\text{uzun}}{s_\\text{kısa}}\\right)^2 - 1\\right]"
     text: >-
-      Kısa yolda hız V∞, uzun yolda yol oranı kadar fazla sayılır; fark Bernoulli ile basınca çevrilir,
+      Kısa yolda hız V_∞, uzun yolda yol oranı kadar fazla sayılır; fark Bernoulli ile basınca çevrilir,
       işaret uzun yolun bulunduğu yandan gelir. Bu kanatta iki yolun oranı 1,0155'tir; sonuç hücum
       açısından bağımsız 0,031, yani 17 N/m. Sırtüstü kanatta uzun yol altta kalır: 17 N/m aşağı.
 
@@ -184,14 +184,14 @@ worked:
   intro: Veteri 0,8 m bir planör kanadı 25 m/s ile uçuyor; taşıma katsayısı 0,9.
   steps:
     - title: Verilenler
-      text: "c = 0,8 m, V∞ = 25 m/s, cₗ = 0,9, ρ = 1,2 kg/m³."
+      text: "c = 0,8 m, V_∞ = 25 m/s, c_l = 0,9, ρ = 1,2 kg/m³."
     - title: Taşıma
       latex: "L' = c_l \\cdot \\tfrac{1}{2}\\rho V_\\infty^2 \\cdot c"
       text: "L′ = 0,9 × (0,5 × 1,2 kg/m³ × (25 m/s)²) × 0,8 m = 0,9 × 375 Pa × 0,8 m = 270 N/m"
     - title: Dolaşım
-      text: "Γ = L′/(ρV∞) = 270 N/m / (1,2 kg/m³ × 25 m/s) = 9,0 m²/s"
+      text: "Γ = L′/(ρV_∞) = 270 N/m / (1,2 kg/m³ × 25 m/s) = 9,0 m²/s"
     - title: Kopukluk (kanattan uzakta)
-      text: "Δx∞ = Γ/V∞ = 9,0 m²/s / 25 m/s = 0,36 m: veterin yüzde 45'i, yani cₗ/2."
+      text: "Δx_∞ = Γ/V_∞ = 9,0 m²/s / 25 m/s = 0,36 m: veterin yüzde 45'i, yani c_l/2."
   faded:
     title: Sıra sende
     prompt: >-
@@ -203,7 +203,7 @@ worked:
         label: Taşıma L′
         unit: N/m
         quantity: lift
-        hint: "L′ = cₗ · ½ρV∞² · c"
+        hint: "L′ = c_l · ½ρV_∞² · c"
 
 sources:
   - title: "NASA Glenn Research Center: Incorrect Lift Theory #1 (Equal Transit Theory)"

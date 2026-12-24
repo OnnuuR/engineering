@@ -79,7 +79,7 @@ export const moodySim: SimDefinition = {
     f: number('Sürtünme katsayısı', 'f', undefined, 4, true),
     /** Laminer akışta sonsuz: genel biçimlendirici "—", görünüm "tüm kesit" yazar. */
     sublayer: number('Viskoz alt tabaka', '', 'mm', 3),
-    head: number('Yük kaybı', 'hL', 'm', 2),
+    head: number('Yük kaybı', 'h_L', 'm', 2),
     dp: number('Basınç farkı', 'Δp', 'kPa', 1),
     turbulent: { kind: 'flag', label: 'Akış türbülanslı', symbol: '' },
   },

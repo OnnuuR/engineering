@@ -319,7 +319,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect(comma(coefficient(13), 3)).toBe('1,314');
     expect([solve(faded.given).lift, solve(faded.given).carry]).toEqual([expect.closeTo(1.31353 * 0.6 * 48 ** 2, 0), expect.closeTo(Math.sqrt(2000 / (1.2 * 1.31353)), 2)]);
     expect(faded.fields.map(({ id, quantity, unit }) => [id, unit, formatById(sim, sim.solve(faded.given), quantity!).replace(/\s/gu, ' ')])).toEqual([['tasima', 'N/m', '1816 N/m'], ['hiz', 'm/s', '35,6 m/s']]);
-    expect(faded.fields.map(({ hint }) => squash(hint))).toEqual(['L′ = cₗ · ½ρV² · c', "Taşımayı 1000 N/m yaz, V'yi çek; karekökü unutma."]);
+    expect(faded.fields.map(({ hint }) => squash(hint))).toEqual(['L′ = c_l · ½ρV² · c', "Taşımayı 1000 N/m yaz, V'yi çek; karekökü unutma."]);
   });
 
   it('tekrar kartları, gerçek dünya ve yanılgı kartları: cevaplar tam metniyle, sayılar elle hesaptan', () => {

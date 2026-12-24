@@ -17,7 +17,7 @@ flashcards:
     back: "Yaklaşık 2300'ün altında laminer, 4000'in üstünde türbülanslı. Arası geçiş bölgesidir."
   - id: f3
     front: Dolu bir boruda yük kaybı nasıl hesaplanır?
-    back: "hL = f·(L/D)·V²/(2g). f Darcy sürtünme katsayısıdır; yatay boruda basınç farkı Δp = ρ·g·hL."
+    back: "h_L = f·(L/D)·V²/(2g). f Darcy sürtünme katsayısıdır; yatay boruda basınç farkı Δp = ρ·g·h_L."
   - id: f4
     front: Viskoz alt tabaka nedir, hız artınca ne olur?
     back: "Türbülanslı akışta duvarın dibinde kalan çevrintisiz, ince tabaka. Hız artınca incelir ve pürüzler dışarı çıkar."

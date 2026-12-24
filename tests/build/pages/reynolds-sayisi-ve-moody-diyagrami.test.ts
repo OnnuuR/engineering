@@ -232,7 +232,7 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
     expect(concept.cards.flashcards.map(({ id, front, back }) => [id, squash(front), squash(back)])).toEqual([
       ['f1', 'Boruda Reynolds sayısı nasıl yazılır?', 'Re = V·D/ν: V kesitteki ortalama hız, D iç çap, ν kinematik viskozite.'],
       ['f2', 'Boruda akış hangi Re değerlerinde laminer, hangilerinde türbülanslıdır?', `Yaklaşık ${LAMINAR_BELOW}'ün altında laminer, ${TURBULENT_ABOVE}'in üstünde türbülanslı. Arası geçiş bölgesidir.`],
-      ['f3', 'Dolu bir boruda yük kaybı nasıl hesaplanır?', 'hL = f·(L/D)·V²/(2g). f Darcy sürtünme katsayısıdır; yatay boruda basınç farkı Δp = ρ·g·hL.'],
+      ['f3', 'Dolu bir boruda yük kaybı nasıl hesaplanır?', 'h_L = f·(L/D)·V²/(2g). f Darcy sürtünme katsayısıdır; yatay boruda basınç farkı Δp = ρ·g·h_L.'],
       ['f4', 'Viskoz alt tabaka nedir, hız artınca ne olur?', `Türbülanslı akışta duvarın dibinde kalan çevrintisiz, ince tabaka. Hız artınca ${thinner ? 'incelir' : 'kalınlaşır'} ve pürüzler dışarı çıkar.`],
     ]);
   });

@@ -385,7 +385,7 @@ describe('Kanat taşıması', () => {
     // Sorudaki kanadın yol farkı bu sayfanın kanadınınkinden büyük: payın küçüklüğü yalnızca bu kanadın özelliği değil.
     expect(ratio).toBeGreaterThan(airfoilPathRatio('cambered'));
     expect(squash(q1.explanation ?? '')).toBe(
-      `Kurama göre üstteki hava %${longer} daha ${ratio > 1 ? 'hızlıdır' : 'yavaştır'}; Bernoulli ile cₗ = ${comma(ratio, 2)}² − 1 ≈ ${comma(theoryCl, 2)} çıkar: ` +
+      `Kurama göre üstteki hava %${longer} daha ${ratio > 1 ? 'hızlıdır' : 'yavaştır'}; Bernoulli ile c_l = ${comma(ratio, 2)}² − 1 ≈ ${comma(theoryCl, 2)} çıkar: ` +
         `${comma(realCl, 1)}'in ${shareWord.toLocaleLowerCase('tr')} (yaklaşık %${Math.round(share * 100)}). ` +
         'Yol farkı taşımayı açıklamaz; taşımanın tamamı havanın saptırılmasından gelir.',
     );
@@ -533,7 +533,7 @@ describe('Kanat taşıması', () => {
     const known = new Map<string, string>([
       // Sabitler (fluids.ts, physics/airfoil.ts)
       [comma(FLUIDS.air.density, 1), 'ρ_hava'],
-      [String(AIRFOIL_SPEED), 'V∞'],
+      [String(AIRFOIL_SPEED), 'V_∞'],
       [String(AIRFOIL_CHORD), 'veter [m]; "1 m"'],
       ['2', 'c_l = 2Γ/(Vc) içindeki 2; "İki boyutlu"'],
       ['0,3', 'sıkıştırılamazlık sınırı Mach 0,3'],
@@ -564,8 +564,8 @@ describe('Kanat taşıması', () => {
       [String(0.5 * FLUIDS.air.density * example.v ** 2), 'örnek: dinamik basınç [Pa]'],
       [String(Math.round(exampleLift)), 'örnek: L′ [N/m]'],
       [comma(exampleGamma, 1), 'örnek: Γ [m²/s]'],
-      [comma(exampleGamma / example.v, 2), 'örnek: Δx∞ [m]'],
-      [String(Math.round((100 * exampleGamma) / example.v / example.c)), 'örnek: Δx∞ / c (%)'],
+      [comma(exampleGamma / example.v, 2), 'örnek: Δx_∞ [m]'],
+      [String(Math.round((100 * exampleGamma) / example.v / example.c)), 'örnek: Δx_∞ / c (%)'],
       // Kaynaklar
       ['1', 'NASA "Incorrect Lift Theory #1"'],
       ['2003', 'Babinsky, H. (2003)'],
