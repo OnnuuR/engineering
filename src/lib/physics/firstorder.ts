@@ -3,7 +3,7 @@
  *
  *   τ·y′ = r − y,  y(0) = 0   →   y = r·(1 − e^(−t/τ)),   kalan fark r − y = r·e^(−t/τ)
  *
- * y çıkışın BAŞLANGIÇTAN sapmasıdır (T − T₀), r basamağın boyu (Ts − T₀); kazanç 1'dir. Dersin öbür sayfaları
+ * y çıkışın BAŞLANGIÇTAN sapmasıdır (T − T₀), r basamağın boyu (T_s − T₀); kazanç 1'dir. Dersin öbür sayfaları
  * aynı simgeleri kullanır (`physics/pid.ts`). Sıcaklıklar °C, süreler s, hızlar °C/s cinsindendir.
  */
 export const START_TEMP = 20;

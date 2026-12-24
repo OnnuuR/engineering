@@ -6,7 +6,7 @@ Kullanan sayfa: Yığık Sistem Analizi ve Biot Sayısı.
 
 ## Kapsam ve model
 
-Yan yana üç küre: bakır, paslanmaz çelik, patates. Hepsi 80 °C'den, 20 °C'lik ortamda soğur. Çap, ortam ve hacimce ısı sığası ortaktır; tek fark ısı iletim katsayısıdır. Bu yüzden zaman sabiti τ = ρ·c·Lc/h de ortaktır ve üçü aynı saatle izlenir.
+Yan yana üç küre: bakır, paslanmaz çelik, patates. Hepsi 80 °C'den, 20 °C'lik ortamda soğur. Çap, ortam ve hacimce ısı sığası ortaktır; tek fark ısı iletim katsayısıdır. Bu yüzden zaman sabiti τ = ρ·c·L_c/h de ortaktır ve üçü aynı saatle izlenir.
 
 Sıcaklıklar kürenin kesin seri çözümüdür (`src/lib/physics/lumped.ts`). Serinin kökleri ikiye bölmeyle bulunur ve toplama, terim e⁻⁴⁵'in altına inince kesilir: en kısa süre ile en büyük Bi'de yaklaşık 165 terim. Birim testleri aynı sıcaklıkları seriyi hiç kullanmayan bir sonlu hacim çözümüyle ve enerji dengesiyle (ortalama sıcaklığın azalışı, yüzeyden çıkan ısıdır) yeniden bulur.
 
@@ -18,7 +18,7 @@ Sıcaklıklar kürenin kesin seri çözümüdür (`src/lib/physics/lumped.ts`). 
 | Ortam ve h | durgun hava 10, üflenen hava 50, akan su 1000 W/(m²·K) |
 | Çap | 1-10 cm, adım 0,5 |
 
-Biot sayısı karakteristik uzunlukla yazılır: Bi = h·Lc/k, Lc = V/A = D/6. Serideki hR/k bunun üç katıdır.
+Biot sayısı karakteristik uzunlukla yazılır: Bi = h·L_c/k, L_c = V/A = D/6. Serideki hR/k bunun üç katıdır.
 
 **Süre neden τ'nun katı.** Aynı kaydırıcı durgun havadaki 200 dakikaya da akan sudaki 12 saniyeye de yeter. Saatin kendisi çizimde ve özette dakika (hava) ya da saniye (su) yazar. Tablodaki yarıya inme süresi ise her ortamda dakikadır: ortam değişince satırın üç sayısı doğrudan karşılaştırılır.
 
@@ -39,4 +39,4 @@ Kapı kilitliyken küreler başlangıçtaki hâlleriyle, 80 °C'de ve halkasız 
 - Akan suda patatesin halkaları kabuğun ilk birkaç milimetresindedir. Çizginin kalınlığı komşu halkaya uzaklığın yarısını aşmaz; yine de 320 px'te, çok kısa sürede ve büyük çapta halkalar tek bir açık kenar gibi görünür. Sayıyı tuvalin adı ve ekran okuyucu özeti söyler.
 - h sabittir: gerçekte suya daldırılan sıcak cismin yüzeyinde su kaynayabilir, doğal taşınımda h sıcaklık farkıyla azalır.
 - Üç kürenin ρ·c değeri eşit alınır; tipik değerler bakırda 3,44, çelikte 3,77, patateste 3,84 MJ/(m³·K)'dir.
-- Yalnızca küre çözülür. Levha ve silindirin serisi başkadır; Bi = h·Lc/k tanımı aynıdır.
+- Yalnızca küre çözülür. Levha ve silindirin serisi başkadır; Bi = h·L_c/k tanımı aynıdır.

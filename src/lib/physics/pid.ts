@@ -3,15 +3,15 @@
  *
  * Süreç bir fırındır: τ₁ ısıl kütlenin, τ₂ algılayıcının gecikmesi. Bütün sıcaklıklar başlangıçtan (20 °C)
  * SAPMALARDIR. Kontrol sinyali u, sürekli verildiğinde fırını sonunda ısıtacağı miktarla [°C] ölçülür; bu
- * yüzden süreç kazancı 1'dir ve Kp boyutsuzdur. u eksi de olabilir: eyleyicinin doyması modelde yoktur.
+ * yüzden süreç kazancı 1'dir ve K_p boyutsuzdur. u eksi de olabilir: eyleyicinin doyması modelde yoktur.
  *
  *   τ₁·x′ = u − x        x: fırının sıcaklığı
  *   τ₂·y′ = x − y        y: ölçülen sıcaklık
- *   u = Kp·e + Ki·∫e dt − Kd·y′,   e = r − y
+ *   u = K_p·e + K_i·∫e dt − K_d·y′,   e = r − y
  *
  * Türev hatadan değil ölçümden alınır: hedef basamağının sonsuz türevi (türev darbesi) böylece oluşmaz;
  * hedef sabitken de/dt = −y′ olduğundan karakteristik denklem değişmez:
- *   τ₁τ₂s³ + (τ₁ + τ₂ + Kd)s² + (1 + Kp)s + Ki = 0
+ *   τ₁τ₂s³ + (τ₁ + τ₂ + K_d)s² + (1 + K_p)s + K_i = 0
  */
 export interface Gains {
   /** Oransal kazanç, > 0 */
@@ -39,12 +39,12 @@ export const SAMPLES = Math.round(HORIZON / DT) + 1;
 export const SETTLE_BAND = 0.02 * STEP;
 
 function check({ kp, ki, kd }: Gains): void {
-  if (!Number.isFinite(kp) || kp <= 0) throw new RangeError(`pid: Kp > 0 olmalı (gelen: ${kp})`);
-  if (!Number.isFinite(ki) || ki < 0) throw new RangeError(`pid: Ki ≥ 0 olmalı (gelen: ${ki})`);
-  if (!Number.isFinite(kd) || kd < 0) throw new RangeError(`pid: Kd ≥ 0 olmalı (gelen: ${kd})`);
+  if (!Number.isFinite(kp) || kp <= 0) throw new RangeError(`pid: K_p > 0 olmalı (gelen: ${kp})`);
+  if (!Number.isFinite(ki) || ki < 0) throw new RangeError(`pid: K_i ≥ 0 olmalı (gelen: ${ki})`);
+  if (!Number.isFinite(kd) || kd < 0) throw new RangeError(`pid: K_d ≥ 0 olmalı (gelen: ${kd})`);
 }
 
-/** Routh koşulunun sınırı: salınımın sönmediği en küçük Ki [1/dk]. */
+/** Routh koşulunun sınırı: salınımın sönmediği en küçük K_i [1/dk]. */
 export const integralLimit = ({ kp, kd }: Pick<Gains, 'kp' | 'kd'>): number =>
   ((TAU_OVEN + TAU_SENSOR + kd) * (1 + kp)) / (TAU_OVEN * TAU_SENSOR);
 
@@ -54,7 +54,7 @@ export function isStable(gains: Gains): boolean {
   return gains.ki < integralLimit(gains) - 1e-9;
 }
 
-/** Kalıcı hata [°C]: integral yoksa r/(1 + Kp), varsa sıfır. Kararsız sistemin kalıcı hatası yoktur (`null`). */
+/** Kalıcı hata [°C]: integral yoksa r/(1 + K_p), varsa sıfır. Kararsız sistemin kalıcı hatası yoktur (`null`). */
 export function steadyError(gains: Gains): number | null {
   if (!isStable(gains)) return null;
   return gains.ki > 0 ? 0 : STEP / (1 + gains.kp);

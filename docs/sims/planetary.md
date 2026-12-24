@@ -4,7 +4,7 @@ Planet Dişli Sistemleri sayfasının simülasyonu (2026-12-23): güneş, planet
 
 **Neden yeni simülasyon.** `involute` yalnızca milleri sabit iki dişliyi döndürür. Mili de dolanan bir dişli, iç dişli ve üç üyeden birini tutma seçimi hiçbir simülasyonda yoktur.
 
-**Karar.** Fizik `src/lib/physics/planetary.ts`, tanım `src/lib/sim/planetary.sim.ts`, görünüm `src/components/sims/planetary/`. Üç kontrol de birincildir: tutulan üye (çember, kol, güneş), girişin turu (0-4, adım 0,01) ve güneşin diş sayısı (18-54, adım 2). Çember hep 90 dişlidir; planetin dişi (90 − zg)/2 olduğundan güneşinki çifttir. Giriş güneştir, güneş tutuluyken koldur; çıkış koldur, kol ya da güneş tutuluyken çemberdir. "Gelişmiş" bölümü yoktur.
+**Karar.** Fizik `src/lib/physics/planetary.ts`, tanım `src/lib/sim/planetary.sim.ts`, görünüm `src/components/sims/planetary/`. Üç kontrol de birincildir: tutulan üye (çember, kol, güneş), girişin turu (0-4, adım 0,01) ve güneşin diş sayısı (18-54, adım 2). Çember hep 90 dişlidir; planetin dişi (90 − z_g)/2 olduğundan güneşinki çifttir. Giriş güneştir, güneş tutuluyken koldur; çıkış koldur, kol ya da güneş tutuluyken çemberdir. "Gelişmiş" bölümü yoktur.
 
 **Zaman kontrol değildir.** Hareketi girişin turu ilerletir, her durumun tek bir karesi vardır; duraklatma düğmesi bu yüzden yoktur. Adım 0,01 turdur, çünkü gösterinin ara kareleri de kaydırıcının adımına oturur; iri adımda planet sıçrardı.
 

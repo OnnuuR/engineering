@@ -27,7 +27,7 @@ export interface MohrCircle {
   radius: number;
   s1: number;
   s2: number;
-  /** σ₁ düzleminin normalinin x ekseniyle açısı [°], 0 ≤ θp < 180; daire noktaysa tanımsız (`null`) */
+  /** σ₁ düzleminin normalinin x ekseniyle açısı [°], 0 ≤ θ_p < 180; daire noktaysa tanımsız (`null`) */
   thetaP: number | null;
 }
 

@@ -12,7 +12,7 @@ export const FERRITE_MAX = 0.022;
 /** Östenitin çözebildiği en çok karbon ve sıcaklığı: çelik bölgesinin sağ sınırı */
 export const AUSTENITE_MAX = 2.14;
 export const AUSTENITE_MAX_T = 1147;
-/** Sementitin (Fe3C) karbonu */
+/** Sementitin (Fe₃C) karbonu */
 export const CEMENTITE_C = 6.7;
 /** Saf demirde ferritin östenite döndüğü sıcaklık */
 export const IRON_T = 912;

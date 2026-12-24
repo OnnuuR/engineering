@@ -144,7 +144,7 @@ export function liftCoefficient(id: ProfileId, alphaDeg: number): number {
 /** Dolaşım Γ [m²/s]: c_l·V·c/2. */
 export const circulation = (id: ProfileId, alphaDeg: number): number => (liftCoefficient(id, alphaDeg) * SPEED * CHORD) / 2;
 
-/** Taşıma L′ = ρV∞Γ [N/m]. */
+/** Taşıma L′ = ρV_∞Γ [N/m]. */
 export const liftPerSpan = (id: ProfileId, alphaDeg: number): number => AIR.density * SPEED * circulation(id, alphaDeg);
 
 // ------------------------------------------------------------------ yüzey: hız, basınç, uzunluk
@@ -289,7 +289,7 @@ export function surfaceArrivalGap(id: ProfileId, alphaDeg: number, samples = 200
 
 function surfaceArrivalGapRaw(g: Geometry, alpha: number, samples: number, eps: number): number {
   const sab = Math.sin(alpha + g.beta);
-  // Ön durma noktası: sin(θ − α) = −sin(α + β)  ⇒  θs = π + 2α + β
+  // Ön durma noktası: sin(θ − α) = −sin(α + β)  ⇒  θ_s = π + 2α + β
   const ths = Math.PI + 2 * alpha + g.beta;
   const integrand = (th: number): number => {
     const zeta = circlePoint(g.center, g.a, th);
@@ -297,7 +297,7 @@ function surfaceArrivalGapRaw(g: Geometry, alpha: number, samples: number, eps: 
     const j2 = (1 - inv2[0]) ** 2 + inv2[1] ** 2;
     return (j2 * g.a) / (2 * Math.abs(Math.sin(th - alpha) + sab));
   };
-  // Tekil uca logaritmik ölçekte yaklaşan orta nokta kuralı: u = ln|θ − θs|, ε'da kesilir.
+  // Tekil uca logaritmik ölçekte yaklaşan orta nokta kuralı: u = ln|θ − θ_s|, ε'da kesilir.
   const integrate = (from: number, to: number): number => {
     const sign = Math.sign(to - from);
     const u0 = Math.log(Math.abs(to - from));

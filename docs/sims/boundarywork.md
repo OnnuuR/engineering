@@ -4,9 +4,9 @@ Sınır İşi sayfasının simülasyonu (2026-12-23): P-V diyagramında iki çiv
 
 **Neden yeni simülasyon.** Var olanların hiçbirinde P-V diyagramı ve öğrencinin değiştirebildiği bir yol yoktur. `carnot` pistonu ve T-s dikdörtgenini çizer; orada yol sabittir, değişen iki sıcaklık ve ısıdır.
 
-**Karar.** Fizik `src/lib/physics/boundarywork.ts`, tanım `src/lib/sim/boundarywork.sim.ts`, görünüm `src/components/sims/boundarywork/`. Kontroller: yüksek basınçta genişleme payı f (%0-100, adım 5), bitiş hacmi V2 (0,15-0,30 m³, adım 0,01), başlangıç basıncı P1 (200-600 kPa, adım 50). Başlangıç hacmi 0,10 m³'te sabittir.
+**Karar.** Fizik `src/lib/physics/boundarywork.ts`, tanım `src/lib/sim/boundarywork.sim.ts`, görünüm `src/components/sims/boundarywork/`. Kontroller: yüksek basınçta genişleme payı f (%0-100, adım 5), bitiş hacmi V₂ (0,15-0,30 m³, adım 0,01), başlangıç basıncı P₁ (200-600 kPa, adım 50). Başlangıç hacmi 0,10 m³'te sabittir.
 
-**Yol.** Üç parçadır: P1'de genişle, sabit hacimde P2'ye in, P2'de genişle. İş W = [P2 + f (P1 − P2)] (V2 − V1), sabit sıcaklıkta P1 V1 ln(V2/V1). Bitiş basıncı P1 V1 / V2'dir: ideal gaz başlangıçtaki sıcaklığına döner, böylece uçlar yoldan bağımsız kalır. Birim testi iki formülü de bütün ızgarada sayısal P dV toplamıyla karşılaştırır. W, aralıkta 6,7 ile 120 kJ arasındadır; sabit sıcaklıktaki iş her durumda en alt yol ile en üst yolun arasındadır.
+**Yol.** Üç parçadır: P₁'de genişle, sabit hacimde P₂'ye in, P₂'de genişle. İş W = [P₂ + f (P₁ − P₂)] (V₂ − V₁), sabit sıcaklıkta P₁ V₁ ln(V₂/V₁). Bitiş basıncı P₁ V₁ / V₂'dir: ideal gaz başlangıçtaki sıcaklığına döner, böylece uçlar yoldan bağımsız kalır. Birim testi iki formülü de bütün ızgarada sayısal P dV toplamıyla karşılaştırır. W, aralıkta 6,7 ile 120 kJ arasındadır; sabit sıcaklıktaki iş her durumda en alt yol ile en üst yolun arasındadır.
 
 **Karolar.** Örgü sabittir (köşesi 0,10 m³ ve 0 kPa); yol değişince karolar kaymaz, kırpılır. Basıncın düştüğü hacim karonun içindeyse karo L biçimlidir. Boş karolar bu yol ile en üst yol arasındaki alandır; alanları, en üst yoldan gidip bu yoldan dönen çevrimin net işidir. Çubuk aynı işi 120 kJ'lik sabit ölçekte dizer: parçalar orada bütün karolara tamamlanır.
 
@@ -14,7 +14,7 @@ Sınır İşi sayfasının simülasyonu (2026-12-23): P-V diyagramında iki çiv
 
 **Telefonda ana etki.** Gösteri yolu 390 px'te yaklaşık 90, 320 px'te yaklaşık 80 piksel indirir, çubuğu 105 ve 80 piksel kısaltır; altı karodan ikisi kalır.
 
-**Model varsayımları.** Süreç yavaştır, gazın basıncı her an tektir. Alan kuralı her madde içindir; ideal gaz yalnızca P2'yi ve sabit sıcaklık eğrisini belirler. Sıcaklık yolda başlangıçtakinin üçte birine iner ya da üç katına çıkar; gazın yoğuşmadığı varsayılır. Model aralıkta her durumda geçerlidir, uyarı yoktur.
+**Model varsayımları.** Süreç yavaştır, gazın basıncı her an tektir. Alan kuralı her madde içindir; ideal gaz yalnızca P₂'yi ve sabit sıcaklık eğrisini belirler. Sıcaklık yolda başlangıçtakinin üçte birine iner ya da üç katına çıkar; gazın yoğuşmadığı varsayılır. Model aralıkta her durumda geçerlidir, uyarı yoktur.
 
 **Renklerin anlamı.** Yeşil (`--c-elevation`) iş, dersin öbür sayfalarındaki gibi; içi boş yeşil en üst yola göre eksik kalan iş. Turuncu (`--c-dynamic`) sabit sıcaklıktaki yol: gaz o yolda işi kadar ısı alır. Gri kesikli çizgi en üst yol, beyaz çizgi o anki yoldur.
 

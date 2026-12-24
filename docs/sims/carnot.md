@@ -4,7 +4,7 @@ Carnot Çevrimi ve T-s Diyagramı sayfasının simülasyonu (2026-12-22): dört 
 
 **Neden yeni simülasyon.** Isı, iş, entropi ve çevrim var olan simülasyonların hiçbirinde yoktur.
 
-**Karar.** Fizik `src/lib/physics/carnot.ts`, tanım `src/lib/sim/carnot.sim.ts`, görünüm `src/components/sims/carnot/`. Kontroller: TL (200-450 K), TH (550-1000 K), ikisi de 10 K adımla, ve bir çevrimde alınan ısı QH (600-1200 kJ, adım 100). Aralıklar örtüşmez; model her durumda geçerlidir, uyarı yoktur. Kontrol ΔS değil QH'dir: TH yükselince alınan ısı aynı kalır, dikdörtgen uzar ve daralır, atılan ısı küçülür.
+**Karar.** Fizik `src/lib/physics/carnot.ts`, tanım `src/lib/sim/carnot.sim.ts`, görünüm `src/components/sims/carnot/`. Kontroller: T_L (200-450 K), T_H (550-1000 K), ikisi de 10 K adımla, ve bir çevrimde alınan ısı Q_H (600-1200 kJ, adım 100). Aralıklar örtüşmez; model her durumda geçerlidir, uyarı yoktur. Kontrol ΔS değil Q_H'dir: T_H yükselince alınan ısı aynı kalır, dikdörtgen uzar ve daralır, atılan ısı küçülür.
 
 **Çizim.** Sıcaklık ekseni 0 K'den başlar ve ölçekler sabittir; birim testi çizilen alanları enerjiye karşı sınar. Piston, miktarı sabit tek atomlu ideal gazın hacmini izler (nR = 2,4 kJ/K); PdV toplamı aynı testte T-s alanına eşittir. Canlandırmanın hızı ölçek değildir. Kilitliyken dikdörtgen, çubuk ve değer çizilmez.
 

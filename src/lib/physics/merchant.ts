@@ -78,7 +78,7 @@ export interface ForceCircle {
 }
 
 /**
- * Köşeler bileşenlerin kendi yönleriyle kurulur (Fc x yönünde, Fs kayma düzlemi boyunca, F takım yüzünden aşağı);
+ * Köşeler bileşenlerin kendi yönleriyle kurulur (F_c x yönünde, F_s kayma düzlemi boyunca, F takım yüzünden aşağı);
  * daireye düştükleri varsayılmaz, sonuçtur (Thales).
  */
 export function forceCircle(cut: Cut, rake: number): ForceCircle {

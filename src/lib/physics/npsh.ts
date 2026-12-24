@@ -7,8 +7,8 @@ import { G, P_ATM } from './constants';
  *   p_atm/(ρg) = p/(ρg) + V²/(2g) + z + h_L
  *
  * Girişteki toplam yük (basınç yükü + hız yükü) bu yüzden p_atm/(ρg) − z − h_L'dir; hız ayrıca bilinmese de olur.
- * Eldeki NPSH, toplam yükün buhar basıncının üstünde kalan kısmıdır: NPSHa = (p_atm − p_v)/(ρg) − z − h_L. Çark gözünde
- * hızlanan suyun basıncı girişteki toplam yükün en çok NPSHr altına iner; dibi buhar basıncının altında kalıyorsa su
+ * Eldeki NPSH, toplam yükün buhar basıncının üstünde kalan kısmıdır: NPSH_a = (p_atm − p_v)/(ρg) − z − h_L. Çark gözünde
+ * hızlanan suyun basıncı girişteki toplam yükün en çok NPSH_r altına iner; dibi buhar basıncının altında kalıyorsa su
  * orada kaynar.
  */
 const KELVIN = 273.15;
@@ -50,7 +50,7 @@ export interface SuctionInput {
 /**
  * - `sound`: çark gözünde de kaynama yok;
  * - `cavitating`: su pompaya sıvı girer, çark gözünde kaynar;
- * - `starved`: su emme borusunda, pompaya varmadan kaynar. O zaman akış kesilir: NPSHa artık ölçülebilir bir pay
+ * - `starved`: su emme borusunda, pompaya varmadan kaynar. O zaman akış kesilir: NPSH_a artık ölçülebilir bir pay
  *   değildir, ham değeri eksi çıkar.
  */
 export type SuctionRegion = 'sound' | 'cavitating' | 'starved';
@@ -68,9 +68,9 @@ export interface SuctionResult {
   inletHead: number;
   /** Eldeki NPSH [m]; `starved` iken eksidir */
   available: number;
-  /** NPSHa − NPSHr [m] */
+  /** NPSH_a − NPSH_r [m] */
   margin: number;
-  /** Çalışma koşulunun (NPSHa ≥ NPSHr) izin verdiği en büyük yükseklik [m] */
+  /** Çalışma koşulunun (NPSH_a ≥ NPSH_r) izin verdiği en büyük yükseklik [m] */
   highest: number;
   /** `starved` iken suyun kaynamaya başladığı yer: emme borusunun başından oran (0-1) */
   boilsAt: number | null;
@@ -81,7 +81,7 @@ const written = (meters: number): number => Math.round(meters * 100) / 100;
 
 export function solveSuction({ temperature, height, loss, required, density = 1000, atmosphere = P_ATM }: SuctionInput): SuctionResult {
   if (!Number.isFinite(height)) throw new RangeError('npsh: pompanın yüksekliği sonlu olmalı');
-  if (!(loss >= 0) || !(required >= 0) || !(density > 0) || !(atmosphere > 0)) throw new RangeError('npsh: kayıp, NPSHr, yoğunluk ve hava basıncı eksi olamaz');
+  if (!(loss >= 0) || !(required >= 0) || !(density > 0) || !(atmosphere > 0)) throw new RangeError('npsh: kayıp, NPSH_r, yoğunluk ve hava basıncı eksi olamaz');
   const vapor = vaporPressure(temperature);
   const [airHead, vaporHead] = [atmosphere / (density * G), vapor / (density * G)];
   const limit = (atmosphere - vapor) / (density * G);
