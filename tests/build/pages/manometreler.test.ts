@@ -368,7 +368,7 @@ describe('Manometreler', () => {
       'Bütün basınçlar gösterge basıncıdır; sağ kol havaya açıktır',
       `Gazın kendi sütunu ihmal edilir: 400 mm havanın basıncı yaklaşık ${comma(1.2 * G * 0.4, 0)} Pa'dır`,
       'İki kolun kesiti eştir; yüzey gerilimi ihmal edilir',
-      "Simülasyonda iki kolun boyu 400 mm'dir ve sıvının miktarı hiç değişmez; borunun kalınlığı ile dalgıç ölçekli değildir",
+      "Simülasyonda iki kolun boyu da kollardaki sıvının toplam boyu da 400 mm'dir; borunun kalınlığı, dirsek ve dalgıç ölçekli değildir",
     ]);
     const why = Object.fromEntries(breaks.map((entry) => [squash(entry.condition), squash(entry.why)]));
     const limit = (tilt: number) => (1000 * G * 0.4 * Math.sin(tilt * RAD)) / 1000;
@@ -400,7 +400,7 @@ describe('Manometreler', () => {
       [
         'Yüzeyi alçak olan yanda basınç da küçüktür',
         'Manometrede sıvı bir yanda alçalmışsa o yanda basınç azdır; öbür yandaki yüksek sütun, basıncın orada büyük olduğunu gösterir.',
-        'Basıncı yüzeyin yüksekliği söylemez. İki yüzeyi karşılaştırmak için önce iki kolda aynı düzeyi seçmek gerekir: orada basınç eşittir. Sonra o düzeyin üstünde her kolda ne durduğuna bakılır.',
+        'Basıncı yüzeyin yüksekliği tek başına söylemez. İki yüzeyi karşılaştırmak için önce iki kolda aynı düzeyi seçmek gerekir: orada basınç eşittir. Sonra o düzeyin üstünde her kolda ne durduğuna bakılır.',
         'Uçlardaki basınçları yüzeylerin yerinden tahmin etme, borunun içinde yürüyerek hesapla: inerken ρgh ekle, çıkarken çıkar.',
       ].join(' '),
     );
