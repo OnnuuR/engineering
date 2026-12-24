@@ -1,5 +1,5 @@
 import { PUMP } from '@/lib/sim/npsh.sim';
-import { BACKDROP, FONT, haloText, withAlpha, type Measure, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { between, boilingSpan, bubblesOf, headY, heightY, pipeAxis, pressurePath, type Layout, type Pixel, type SceneState } from './geometry';
 import { placeLabels, type Placed, type Tone } from './labels';
 
@@ -7,8 +7,8 @@ import { placeLabels, type Placed, type Tone } from './labels';
 export const LEGEND = [
   { swatch: 'line', text: 'Suyun yolu boyunca mutlak basınç yükü' },
   { swatch: 'vapor', text: 'Buhar basıncı düzeyi: çizgi buna inince su kaynar' },
-  { swatch: 'npsha', text: 'NPSHa: girişte düzeyi aşan basınç' },
-  { swatch: 'npshr', text: 'NPSHr: vadinin derinliği' },
+  { swatch: 'npsha', text: 'NPSH_a: girişte düzeyi aşan basınç' },
+  { swatch: 'npshr', text: 'NPSH_r: vadinin derinliği' },
   { swatch: 'ghost', text: 'Kesik çizgi: su kaynamasaydı' },
   { swatch: 'burst', text: 'Çökme: metalin oyulduğu yer' },
 ] as const;
@@ -180,19 +180,9 @@ export function drawScene(ctx: Ctx, l: Layout, s: SceneState, t: Theme): Placed[
   ctx.lineCap = 'butt';
   drawPlant(ctx, l, s, t);
   drawValley(ctx, l, s, t);
-  const measure: Measure = (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  };
   const colors: Record<Tone, string> = { text: t.text, muted: t.muted, water: t.staticPale, vapor: t.bad, npshr: t.dynamic, height: t.elevation, warn: t.warn };
-  const labels = placeLabels(l, s, measure);
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colors[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  const labels = placeLabels(l, s, measureIn(ctx));
+  for (const label of labels) writeLabel(ctx, label, colors[label.tone]);
   ctx.restore();
   return labels;
 }

@@ -148,17 +148,17 @@ describe('Kavitasyon ve NPSH', () => {
       ['Bu sayfada bütün basınçlar mutlaktır.', (_s, q) => (q.pv as number) > 0 && (q.inlet as number) > 0],
       ['Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter.', always],
       ['Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar yük kaybına uğrayınca basıncı düşer.', falls],
-      ["Girişteki durma basıncının buhar basıncını kaç metre su aştığı eldeki NPSH'dir (net pozitif emme yükü, NPSHa).", available],
+      ["Girişteki durma basıncının buhar basıncını kaç metre su aştığı eldeki NPSH'dir (net pozitif emme yükü, NPSH_a).", available],
       ['Su çarkın girişinde, çark gözünde hızlanır; basıncı bir vadiye iner.', always],
-      ["Pompanın bu vadiyi geçmek için istediği yük gerekli NPSH'dir (NPSHr); imalatçı ölçer, kataloğa yazar.", required],
+      ["Pompanın bu vadiyi geçmek için istediği yük gerekli NPSH'dir (NPSH_r); imalatçı ölçer, kataloğa yazar.", required],
       ['Eldeki, gerekliden küçükse vadide buhar kabarcıkları doğar: kavitasyon.', regions],
       ['Zararı doğmaları değil, çökmeleri verir.', always],
       ['Basıncın yeniden yükseldiği yamaçta buhar bir anda suya döner; boşluğa dolan su metale çarpar, onu oyar.', always],
       ['Kabarcıklar yolu daraltır, pompanın debisi düşer.', always],
       ['İlk terim kayıpsız emme sınırıdır.', (s, q) => near(q.limit as number, limitOf(s.t))],
       ['Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir.', (s, q) => q.z === s.z],
-      ['Simülasyonda hL 1 m.', loss],
-      ['Simülasyondaki pompada NPSHr 3 m.', required],
+      ['Simülasyonda h_L 1 m.', loss],
+      ['Simülasyondaki pompada NPSH_r 3 m.', required],
       ['Aradaki fark paydır; sıfıra indirilmez, çünkü gerçekte ilk kabarcıklar pay bitmeden başlar.', margin],
       ["20 °C'lik su 2,3 kPa mutlak basınçta, 80 °C'lik su 47,4 kPa'da kaynar.", growth],
       ["Eldeki NPSH, gerekli NPSH'den küçük olmamalı.", regions],
@@ -264,7 +264,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['Kapalı depo', '\\mathrm{NPSH}_a = \\frac{p_\\text{depo} - p_v}{\\rho g} - z - h_L'],
     ]);
     expect(squash(concept.data.derivation[3]!.text)).toBe("Yüzeyde hava basıncı yerine deponun basıncı vardır. Depodaki su kaynama noktasındaysa ilk terim sıfırdır: eldeki NPSH'yi yalnızca pompayı su yüzeyinin altına indirmek sağlar.");
-    expect(concept.data.worked.faded.fields.map(({ hint }) => squash(hint))).toEqual(["Önce (p_atm − p_v)/(ρg): kPa farkını 9,81'e böl. Sonra z ile hL'yi çıkar.", "NPSHa'yı 3 m'ye eşitle, z'yi çöz."]);
+    expect(concept.data.worked.faded.fields.map(({ hint }) => squash(hint))).toEqual(["Önce (p_atm − p_v)/(ρg): kPa farkını 9,81'e böl. Sonra z ile h_L'yi çıkar.", "NPSH_a'yı 3 m'ye eşitle, z'yi çöz."]);
     // Türetimin adımları sayıyla: girişte 2 m/s, 20 °C, z = 4 m. Hız durma basıncının içinde kalır ve sadeleşir.
     const p = AIR - 1000 * G * (4 + 1) - 500 * 2 ** 2;
     expect(solve({ t: 20, z: 4 }).inlet as number).toBeCloseTo((p + 500 * 2 ** 2) / 1000, 9);
@@ -276,7 +276,7 @@ describe('Kavitasyon ve NPSH', () => {
 
     expect(concept.cards.flashcards.map(({ front, back }) => [squash(front), squash(back)])).toEqual([
       ['Su hangi koşulda kaynar?', `Mutlak basıncı, o sıcaklıktaki buhar basıncına inince: 20 °C'de ${comma(vaporOf(20) / 1000, 1)} kPa, 80 °C'de ${comma(vaporOf(80) / 1000, 1)} kPa.`],
-      ['Açık depodan emen pompada eldeki NPSH nasıl bulunur?', 'NPSHa = (p_atm − p_v)/(ρg) − z − hL. Basınçlar mutlaktır; pompa su yüzeyinin altındaysa z eksidir.'],
+      ['Açık depodan emen pompada eldeki NPSH nasıl bulunur?', 'NPSH_a = (p_atm − p_v)/(ρg) − z − h_L. Basınçlar mutlaktır; pompa su yüzeyinin altındaysa z eksidir.'],
       ['Kavitasyonda metali ne oyar?', 'Kabarcıkların çökmesi: basınç yeniden buhar basıncını aşınca buhar bir anda suya döner, dolan su metale çarpar.'],
       ['Pompanın debisi neden emme vanasıyla kısılmaz?', "Kısılan vana emme tarafında yük kaybını büyütür, eldeki NPSH'yi küçültür. Debi, pompadan sonraki basma vanasıyla kısılır."],
     ]);
@@ -329,7 +329,7 @@ describe('Kavitasyon ve NPSH', () => {
     expect(worked.steps.map((step) => squash(step.text))).toEqual([
       `p_atm = ${comma(air, 1)} kPa ve buhar tablosundan p_v = ${comma(vapor, 1)} kPa; ikisi de mutlak. ρg = 9,81 kN/m³.`,
       `20 °C'lik suda ${comma(limitOf(20), 2)} m olurdu.`,
-      `NPSHa = ${comma(limit, 2)} m − 2 m − 1,5 m = ${comma(available, 2)} m`,
+      `NPSH_a = ${comma(limit, 2)} m − 2 m − 1,5 m = ${comma(available, 2)} m`,
       `${comma(available, 2)} m, gerekli 3 m'den büyük: koşul sağlanır, ama pay yalnızca ${comma(available - 3, 2)} m. Pompa 1 m alçaltılırsa ya da daha kalın boruyla kayıp 1 m azaltılırsa pay ${comma(available - 3 + 1, 2)} m olur.`,
     ]);
     const tex = (value: number, digits: number) => comma(value, digits).replace(',', '{,}');
@@ -338,7 +338,7 @@ describe('Kavitasyon ve NPSH', () => {
     expect(squash(faded.prompt)).toBe(
       `Deniz seviyesindeki açık bir depodan 55 °C'lik su (p_v = ${comma(vaporOf(55) / 1000, 1)} kPa), su yüzeyinin 3,5 m üstündeki bir pompayla basılıyor. Emme borusunun yük kaybı 1 m, pompanın gerekli NPSH'si 3 m. Eldeki NPSH'yi ve çalışma koşulu bozulmadan pompanın su yüzeyinin en çok kaç metre üstüne konabileceğini bul.`,
     );
-    // z + hL = 4,5 m, gerekli NPSH'den (3 m) de iki cevaptan (4,22 ve 4,72 m) da başkadır: birini öbürünün yerine koyan aynı sayıyı bulamaz.
+    // z + h_L = 4,5 m, gerekli NPSH'den (3 m) de iki cevaptan (4,22 ve 4,72 m) da başkadır: birini öbürünün yerine koyan aynı sayıyı bulamaz.
     expect(faded.given).toEqual({ t: 55, z: 3.5 });
     const answers = Object.fromEntries(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!] as number]));
     expect(answers.eldeki).toBeCloseTo(limitOf(55) - 3.5 - 1, 2);
@@ -395,7 +395,7 @@ describe('Kavitasyon ve NPSH', () => {
       "Santralde kazana basılacak su, önce kaynama noktasında tutulan kapalı bir depoda gazından arıtılır. Orada yüzeydeki basınç buhar basıncına eşittir; eldeki NPSH yalnızca su sütunundan gelir. Depo bu yüzden pompanın metrelerce üstüne konur. Simülasyondaki depo açıktır; orada eldeki NPSH'ye hava basıncının katkısı da eklenir.",
     );
     // Kartın düğmesi kartın yerleşimini açar: pompa yüzeyin altında. Kaynayan kapalı depoda ilk terim sıfırdır, geriye
-    // su sütunu kalır (−z − hL) ve o da artıdır; açık depoda buna hava basıncının katkısı eklenir.
+    // su sütunu kalır (−z − h_L) ve o da artıdır; açık depoda buna hava basıncının katkısı eklenir.
     const boiler = config.presets.find((preset) => preset.id === applications[0]!.preset)!.values as unknown as State;
     const column = -boiler.z - 1;
     expect(column).toBeGreaterThan(0);

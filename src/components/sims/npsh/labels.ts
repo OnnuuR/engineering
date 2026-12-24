@@ -121,8 +121,8 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
       (mid) => [title, value].map((text, i) => make(i === 0 ? `${id}-name` : id, text, at(mid - line), mid + (i - 0.5) * line, align, tone)),
       (mid) => [make(id, `${title} ${value}`, at(mid - line / 2), mid, align, tone)],
     );
-  measured('npshr', 'NPSHr', s.texts.npshr, (top + bottom) / 2, 'left', 'npshr', (y) => slope(y) + 9);
-  measured('npsha', 'NPSHa', s.texts.npsha, (top + level) / 2, 'right', 'text', () => x.inlet - 10);
+  measured('npshr', 'NPSH_r', s.texts.npshr, (top + bottom) / 2, 'left', 'npshr', (y) => slope(y) + 9);
+  measured('npsha', 'NPSH_a', s.texts.npsha, (top + level) / 2, 'right', 'text', () => x.inlet - 10);
   fit(...zeros);
   return placed;
 }

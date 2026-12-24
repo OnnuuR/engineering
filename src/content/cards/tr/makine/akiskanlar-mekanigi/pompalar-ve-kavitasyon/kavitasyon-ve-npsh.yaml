@@ -14,7 +14,7 @@ flashcards:
     back: "Mutlak basıncı, o sıcaklıktaki buhar basıncına inince: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa."
   - id: f2
     front: Açık depodan emen pompada eldeki NPSH nasıl bulunur?
-    back: "NPSHa = (p_atm − p_v)/(ρg) − z − hL. Basınçlar mutlaktır; pompa su yüzeyinin altındaysa z eksidir."
+    back: "NPSH_a = (p_atm − p_v)/(ρg) − z − h_L. Basınçlar mutlaktır; pompa su yüzeyinin altındaysa z eksidir."
   - id: f3
     front: Kavitasyonda metali ne oyar?
     back: "Kabarcıkların çökmesi: basınç yeniden buhar basıncını aşınca buhar bir anda suya döner, dolan su metale çarpar."

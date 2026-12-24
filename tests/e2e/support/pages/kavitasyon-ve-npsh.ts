@@ -59,8 +59,8 @@ export const NPSH: ConceptFixture = {
   legend: [
     /^Suyun yolu boyunca mutlak basınç yükü$/,
     /^Buhar basıncı düzeyi: çizgi buna inince su kaynar$/,
-    /^NPSHa: girişte düzeyi aşan basınç$/,
-    /^NPSHr: vadinin derinliği$/,
+    /^NPSH_a: girişte düzeyi aşan basınç$/,
+    /^NPSH_r: vadinin derinliği$/,
     /^Kesik çizgi: su kaynamasaydı$/,
     /^Çökme: metalin oyulduğu yer$/,
   ],

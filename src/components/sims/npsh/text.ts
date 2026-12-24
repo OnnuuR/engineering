@@ -36,16 +36,13 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
     row('pv', 'Buhar basıncı (mutlak)', 'p_v', `${npshText(q, 'pv')} (${npshText(q, 'vaporHead')} su)`),
     row('limit', 'Kayıpsız emme sınırı', '(p_atm − p_v)/(ρg)'),
     row('z', 'Pompanın yüksekliği', 'z'),
-    row('loss', 'Emme borusunda yük kaybı', 'hL'),
-    row('npsha', 'Eldeki NPSH', 'NPSHa'),
-    row('npshr', 'Gerekli NPSH', 'NPSHr'),
-    row('margin', 'Pay', 'NPSHa − NPSHr'),
+    row('loss', 'Emme borusunda yük kaybı', 'h_L'),
+    row('npsha', 'Eldeki NPSH', 'NPSH_a'),
+    row('npshr', 'Gerekli NPSH', 'NPSH_r'),
+    row('margin', 'Pay', 'NPSH_a − NPSH_r'),
     row('region', 'Durum', '', VERDICTS[regionOf(q)]),
   ];
 }
-
-/** "(p_atm − p_v)" yazımındaki alt simgeler: tek sıradaki parçalar alt simgedir. */
-export const symbolParts = (symbol: string): string[] => symbol.split(/_([a-z]+)/);
 
 /** Tuvalin adı: tesisat, basınç çizgisi ve çizginin buhar basıncı düzeyine göre yeri */
 export function stageLabel({ z }: NpshParams, q: SimQuantities, s: SceneState): string {

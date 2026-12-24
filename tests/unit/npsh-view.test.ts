@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { computeLayout, sceneOf, type Layout } from '@/components/sims/npsh/geometry';
 import { placeLabels } from '@/components/sims/npsh/labels';
 import { LEGEND, drawScene } from '@/components/sims/npsh/renderer';
-import { CONSTANTS, readoutRows, sceneTexts, stageLabel, summaryText, symbolParts } from '@/components/sims/npsh/text';
+import { CONSTANTS, readoutRows, sceneTexts, stageLabel, summaryText } from '@/components/sims/npsh/text';
 import { overlaps, type Box, type Theme } from '@/components/sims/shared/canvas';
 import { stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
 import { npshSim } from '@/lib/sim/npsh.sim';
+import { symbolParts } from '@/lib/symbols';
 import { recordingCanvas, type DrawnShape, type Recording } from './support/recording-canvas';
 import { dejavuMeasure, narrowMeasure, wideSpacingMeasure } from './support/text-measure';
 
@@ -92,11 +93,11 @@ describe('emme hattının çizimi', () => {
           continue;
         }
         near(yAt(drawn.pressure, l.x.inlet), inlet, `${where}: giriş`);
-        near(drawn.available!.top, inlet, `${where}: NPSHa üst`);
-        near(drawn.available!.bottom, vapor, `${where}: NPSHa alt`);
-        near(drawn.required!.top, inlet, `${where}: NPSHr üst`);
-        near(drawn.required!.bottom, inlet - 3, `${where}: NPSHr alt`);
-        // Vadinin dibi, çark gözünün tam altındadır ve NPSHr ayracının ucudur.
+        near(drawn.available!.top, inlet, `${where}: NPSH_a üst`);
+        near(drawn.available!.bottom, vapor, `${where}: NPSH_a alt`);
+        near(drawn.required!.top, inlet, `${where}: NPSH_r üst`);
+        near(drawn.required!.bottom, inlet - 3, `${where}: NPSH_r alt`);
+        // Vadinin dibi, çark gözünün tam altındadır ve NPSH_r ayracının ucudur.
         near(yAt(drawn.ghost ? [drawn.ghost, ...drawn.pressure] : drawn.pressure, l.x.eye), inlet - 3, `${where}: vadinin dibi`);
         if (Math.abs(drawn.eye.x - drawn.required!.x) > 0.01) wrong.add(`${where}: göz ile vadi`);
       }
@@ -282,8 +283,8 @@ describe('emme hattının çizimi', () => {
           return texts[i]?.color;
         };
         const where = `${width} ${t} ${z}`;
-        expect(inkOf('NPSHa', table.npsha!), where).toBe(THEME.text);
-        expect(inkOf('NPSHr', table.npshr!), where).toBe(THEME.dynamic);
+        expect(inkOf('NPSH_a', table.npsha!), where).toBe(THEME.text);
+        expect(inkOf('NPSH_r', table.npshr!), where).toBe(THEME.dynamic);
         expect(inkOf('z', table.z!), where).toBe(THEME.elevation);
         expect(inkOf(width < 520 ? 'buhar' : 'buhar basıncı', npshHead(t)), where).toBe(THEME.bad);
         expect(table.pv, where).toContain(`(${npshHead(t)} su)`);
@@ -309,25 +310,25 @@ describe('emme hattının metinleri', () => {
       'Buhar basıncı (mutlak) p_v: 2,3 kPa (0,24 m su)',
       'Kayıpsız emme sınırı (p_atm − p_v)/(ρg): 10,09 m',
       'Pompanın yüksekliği z: 4,0 m',
-      'Emme borusunda yük kaybı hL: 1,0 m',
-      'Eldeki NPSH NPSHa: 5,09 m',
-      'Gerekli NPSH NPSHr: 3,00 m',
-      'Pay NPSHa − NPSHr: 2,09 m',
+      'Emme borusunda yük kaybı h_L: 1,0 m',
+      'Eldeki NPSH NPSH_a: 5,09 m',
+      'Gerekli NPSH NPSH_r: 3,00 m',
+      'Pay NPSH_a − NPSH_r: 2,09 m',
       'Durum: Kavitasyon yok',
     ]);
-    expect(table(30, 8).slice(4)).toEqual(['Eldeki NPSH NPSHa: 0,90 m', 'Gerekli NPSH NPSHr: 3,00 m', 'Pay NPSHa − NPSHr: −2,10 m', 'Durum: Çark gözünde kavitasyon']);
+    expect(table(30, 8).slice(4)).toEqual(['Eldeki NPSH NPSH_a: 0,90 m', 'Gerekli NPSH NPSH_r: 3,00 m', 'Pay NPSH_a − NPSH_r: −2,10 m', 'Durum: Çark gözünde kavitasyon']);
     expect(table(90, 4)).toEqual([
       'Buhar basıncı (mutlak) p_v: 70,2 kPa (7,15 m su)',
       'Kayıpsız emme sınırı (p_atm − p_v)/(ρg): 3,17 m',
       'Pompanın yüksekliği z: 4,0 m',
-      'Emme borusunda yük kaybı hL: 1,0 m',
-      'Eldeki NPSH NPSHa: —',
-      'Gerekli NPSH NPSHr: 3,00 m',
-      'Pay NPSHa − NPSHr: —',
+      'Emme borusunda yük kaybı h_L: 1,0 m',
+      'Eldeki NPSH NPSH_a: —',
+      'Gerekli NPSH NPSH_r: 3,00 m',
+      'Pay NPSH_a − NPSH_r: —',
       'Durum: Su pompaya varmadan kaynıyor',
     ]);
     expect(symbolParts('(p_atm − p_v)/(ρg)')).toEqual(['(p', 'atm', ' − p', 'v', ')/(ρg)']);
-    expect(symbolParts('NPSHa')).toEqual(['NPSHa']);
+    expect(symbolParts('NPSH_a')).toEqual(['NPSH', 'a']);
     expect(new Set(table(20, 4, true).map((row) => row.split(': ')[1]))).toEqual(new Set(['—']));
     expect(plain(CONSTANTS)).toBe('Depo açık ve deniz seviyesinde: hava basıncı 101,3 kPa (10,33 m su). Yük kaybı ve gerekli NPSH debiyle değişir; burada debi tektir, ikisi de sabittir.');
   });

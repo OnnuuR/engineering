@@ -97,11 +97,11 @@ formulas:
     label: Eldeki NPSH
     # İki satır: tek satırlık yazım 360 pikselden dar telefonda yana kayıyordu.
     latex: '\begin{aligned} \mathrm{NPSH}_a &= \frac{p_\text{atm} - p_v}{\rho g} \\[4pt] &\quad - z - h_L \end{aligned}'
-    note: "İlk terim kayıpsız emme sınırıdır. Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir. Simülasyonda hL 1 m."
+    note: "İlk terim kayıpsız emme sınırıdır. Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir. Simülasyonda h_L 1 m."
   - id: kosul
     label: Çalışma koşulu
     latex: '\mathrm{NPSH}_a \ge \mathrm{NPSH}_r'
-    note: "Simülasyondaki pompada NPSHr 3 m. Aradaki fark paydır; sıfıra indirilmez, çünkü gerçekte ilk kabarcıklar pay bitmeden başlar."
+    note: "Simülasyondaki pompada NPSH_r 3 m. Aradaki fark paydır; sıfıra indirilmez, çünkü gerçekte ilk kabarcıklar pay bitmeden başlar."
   - id: yukseklik
     label: Pompanın en büyük yüksekliği
     latex: '\begin{aligned} z_\text{en çok} &= \frac{p_\text{atm} - p_v}{\rho g} \\[4pt] &\quad - h_L - \mathrm{NPSH}_r \end{aligned}'
@@ -131,7 +131,7 @@ derivation:
     latex: '\mathrm{NPSH}_a = \frac{p_\text{depo} - p_v}{\rho g} - z - h_L'
     text: "Yüzeyde hava basıncı yerine deponun basıncı vardır. Depodaki su kaynama noktasındaysa ilk terim sıfırdır: eldeki NPSH'yi yalnızca pompayı su yüzeyinin altına indirmek sağlar."
 
-# HAKEM: NPSHr'nin "basılan yükün %3 düştüğü değer" tanımı ve ilk kabarcıkların daha büyük bir NPSH'de başladığı (çalışma
+# HAKEM: NPSH_r'nin "basılan yükün %3 düştüğü değer" tanımı ve ilk kabarcıkların daha büyük bir NPSH'de başladığı (çalışma
 # koşulunun notu da bunu söyler) bir pompa standardıyla; çözünmüş gazın çökmeyi yumuşattığı bir kavitasyon kitabıyla
 # doğrulanmalı.
 breaks:
@@ -200,7 +200,7 @@ worked:
       latexNarrow: '\begin{aligned} \frac{p_\text{atm} - p_v}{\rho g} &= \frac{101{,}3 - 31{,}2}{9{,}81} \\[4pt] &= 7{,}15\ \text{m} \end{aligned}'
       text: "20 °C'lik suda 10,09 m olurdu."
     - title: Eldeki NPSH
-      text: "NPSHa = 7,15 m − 2 m − 1,5 m = 3,65 m"
+      text: "NPSH_a = 7,15 m − 2 m − 1,5 m = 3,65 m"
     - title: Karşılaştır
       text: "3,65 m, gerekli 3 m'den büyük: koşul sağlanır, ama pay yalnızca 0,65 m. Pompa 1 m alçaltılırsa ya da daha kalın boruyla kayıp 1 m azaltılırsa pay 1,65 m olur."
   faded:
@@ -215,14 +215,14 @@ worked:
         label: Eldeki NPSH
         unit: m
         quantity: npsha
-        hint: "Önce (p_atm − p_v)/(ρg): kPa farkını 9,81'e böl. Sonra z ile hL'yi çıkar."
+        hint: "Önce (p_atm − p_v)/(ρg): kPa farkını 9,81'e böl. Sonra z ile h_L'yi çıkar."
       - id: yukseklik
         label: Pompanın en büyük yüksekliği
         unit: m
         quantity: highest
-        # Dar pay: z ile hL'yi toplayan öğrenci 4,5 m bulur ve doğru sayılmamalıdır.
+        # Dar pay: z ile h_L'yi toplayan öğrenci 4,5 m bulur ve doğru sayılmamalıdır.
         tolerance: 0.04
-        hint: "NPSHa'yı 3 m'ye eşitle, z'yi çöz."
+        hint: "NPSH_a'yı 3 m'ye eşitle, z'yi çöz."
 
 sources:
   # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
@@ -235,8 +235,8 @@ version: 1
 
 Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek. Su, mutlak basıncı **buhar basıncına** ($p_v$, şu an <Canli id="pv" />) inince kaynar. Buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa. Bu sayfada bütün basınçlar mutlaktır.
 
-Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar [**yük kaybına**](/makine/akiskanlar-mekanigi/boru-akisi/reynolds-sayisi-ve-moody-diyagrami/) uğrayınca basıncı düşer. Girişteki [durma basıncının](/makine/akiskanlar-mekanigi/bernoulli/statik-dinamik-durma-basinci/) buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSHa).
+Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar [**yük kaybına**](/makine/akiskanlar-mekanigi/boru-akisi/reynolds-sayisi-ve-moody-diyagrami/) uğrayınca basıncı düşer. Girişteki [durma basıncının](/makine/akiskanlar-mekanigi/bernoulli/statik-dinamik-durma-basinci/) buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSH_a).
 
-Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Pompanın bu vadiyi geçmek için istediği yük **gerekli NPSH**'dir (NPSHr); imalatçı ölçer, kataloğa yazar.
+Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Pompanın bu vadiyi geçmek için istediği yük **gerekli NPSH**'dir (NPSH_r); imalatçı ölçer, kataloğa yazar.
 
 Eldeki, gerekliden küçükse vadide buhar kabarcıkları doğar: **kavitasyon**. Zararı doğmaları değil, çökmeleri verir. Basıncın yeniden yükseldiği yamaçta buhar bir anda suya döner; boşluğa dolan su metale çarpar, onu oyar. Kabarcıklar yolu daraltır, pompanın debisi düşer.

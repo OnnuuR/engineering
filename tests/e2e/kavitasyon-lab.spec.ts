@@ -3,6 +3,7 @@ import { computeLayout, headY, heightY } from '@/components/sims/npsh/geometry';
 import { LEGEND } from '@/components/sims/npsh/renderer';
 import { readoutRows, summaryText } from '@/components/sims/npsh/text';
 import { npshSim, type NpshParams } from '@/lib/sim/npsh.sim';
+import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { NPSH } from './support/pages/kavitasyon-ve-npsh';
@@ -159,8 +160,8 @@ test('kilitli kapıda buhar basıncı düzeyi, NPSH ve durum yok; gösteri sonu 
   const key = await page
     .locator('.legend[data-sim-key] li')
     .evaluateAll((items) => items.map((item) => [item.textContent ?? '', getComputedStyle(item.querySelector('.swatch')!).backgroundColor] as const));
-  expect(key.map(([text]) => squash(text))).toEqual(LEGEND.map(({ text }) => squash(text)));
+  expect(key.map(([text]) => squash(text))).toEqual(LEGEND.map(({ text }) => squash(symbolText(text))));
   const colors = Object.fromEntries(LEGEND.map(({ swatch }, i) => [swatch, key[i]![1]]));
-  expect(['hava', 'buhar', 'NPSHa', 'NPSHr', 'çöker'].map(inkOf)).toEqual([colors.line, colors.vapor, colors.npsha, colors.npshr, colors.burst]);
+  expect(['hava', 'buhar', 'NPSH_a', 'NPSH_r', 'çöker'].map(inkOf)).toEqual([colors.line, colors.vapor, colors.npsha, colors.npshr, colors.burst]);
   expect(new Set(['line', 'vapor', 'npsha', 'npshr', 'burst'].map((id) => colors[id])).size).toBe(5);
 });
