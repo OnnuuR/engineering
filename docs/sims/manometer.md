@@ -21,9 +21,9 @@ Taşma bir hata değil, eğik kolun bedelidir: aynı boydaki kol yattıkça daha
 **Çizim.**
 
 - Ölçek sabittir ve hiçbir kontrolle değişmez. Telefonda onu 10°'ye yatan kolun boyu belirler: 390 px'te 0,52, 320 px'te 0,37, 1280 px'te 0,75 px/mm. Gösterinin sonunda iki yüzeyin arası sırasıyla 105, 76 ve 154 pikseldir.
-- Borunun kalınlığı ve dalgıç ölçekli değildir. Yüzey, eğik kolda borunun eksenine dik çizilir: gerçek boru incedir, düzeyi eksendeki nokta söyler.
-- Yatay çizgi alçak yüzeyin düzeyindedir. Sağdaki yüzey yukarıdayken çizgi, h ve L bir dik üçgen kurar; soldaki yukarıdayken h yatık kolda iki kolun arasına, dik kolda sağa geçer.
-- Yazılar gösterdikleri şeyin yanındaki en yakın boş yere konur (`labels.ts`). Basınçlar ile h her durumda yazılır; L, θ, "hava" ve açık yüzeyin sıfırı sığmazsa düşer.
+- Borunun kalınlığı ve dalgıç ölçekli değildir. Yüzey, eğik kolda ve dirsekte borunun eksenine dik çizilir, düzeyi eksendeki nokta söyler; öğrenci bunu tablonun altındaki notta okur. Yatay kesilseydi, boru olduğundan kalın çizildiği için, yatık kolun ağzından taşardı: 390 px'te, 10°'de iki yüzey eşitken kolun 341. milimetresindeki yüzey alt çeperde 440. milimetreye uzanırdı; kol 400 mm'dir.
+- Yatay çizgi alçak yüzeyin düzeyinde, bir dalgıçtan öbürüne uzanır. Açık kolun dışına çıkmaz: orada aynı düzeyde havanın basıncı vardır. h çubuğunun dibine sağdaki dalgıçtan ince, kesikli bir hiza çizgisi uzanır. Sağdaki yüzey yukarıdayken L, h ve bu çizgi bir dik üçgen kurar; soldaki yukarıdayken h yatık kolda iki kolun arasına, dik kolda sağa geçer.
+- Yazılar gösterdikleri şeyin yanındaki en yakın boş yere konur (`labels.ts`). Basınçlar, h ve yatık kolda okunabilen L her durumda yazılır; 12 pikselden kısa L'nin yalnızca oku çizilmez. "hava" ve açık yüzeyin sıfırı sığmazsa düşer; θ'nın yayı ile yazısı ya birlikte çizilir ya birlikte düşer.
 
 **Dalgıç.** Tanktan başlar, gazın içinden iner, dipten geçer, sağ kolda çıkar ve açık yüzeyde durur; çizginin iki ucunda bekler. Basıncı göğsündeki pembe noktanın yerinde okur, sayı telefonda üstteki, geniş ekranda soldaki göstergededir. Çizginin iki ucunda soluk birer eş bekler. Hareket azaltılmışsa yürüyen dalgıç yoktur: iki eş tam görünür, gösterge ortak basıncı yazar.
 
