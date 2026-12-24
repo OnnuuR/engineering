@@ -377,7 +377,7 @@ Bunlar bilinir ve sayfa içinde çözülmeye çalışılmaz. Değiştirmek şabl
 - **12.3 Çift oran.** "Saniyede 2 L/s" yazımı derleme testinde düşer.
 - **12.4 Tire.** İçerikte ve arayüz metinlerinde uzun tire (U+2014) ve kısa tire (U+2013) yasaktır; aralığı klavyedeki tire tuşunun verdiği karakterle (U+002D, "-") yaz. Eksi işareti (U+2212, "−") yasak değildir. Değeri olmayan okumanın tek başına "—" işareti serbesttir.
 - **12.5 Hazır ayar açıklamasındaki sayı.** Simülasyon o ayarda, atlanan kontrolün her değerinde aynı sayıyı göstermelidir.
-- **12.6 "Sıra sende" cevabı.** Modelin biçimlendirdiği cevap, alanın kabul payı içinde kalmalıdır.
+- **12.6 "Sıra sende" cevabı.** Modelin biçimlendirdiği cevap, alanın kabul payı içinde kalmalıdır. Soruyu yazarken doğru cevaba en yakın iki yanlış yolu da hesapla. Biri payın içine düşüyorsa önce veriyi değiştir (rastlantı payla çözülmez), yetmezse payı daralt, ama doğru yoldan gidip yuvarlayanı eleme. Yanlış yolları ve kaba yuvarlamaları `tests/build/wrong-answers.test.ts` tablosuna satır olarak ekle.
 - **12.7 Kapı etiketleri ile açılış cümlesi.** Seçeneklerdeki beş ve daha çok harfli sözcüklerin ilk beş harfi açılış cümlesinde geçemez. Yasaklı kısa sözcük seçerken alt dizelere dikkat et: "az", "yazar" içinde de geçer.
 - **12.8 Betikle çalışan düğme.** `dist.test.ts` her sayfada en az bir tane ister: formülde vurgu terimi, gövdede hazır ayar düğmesi ya da `preset` taşıyan bir gerçek dünya kartı.
 - **12.9 Ayrılan yer kaydı.** Yeni sayfa için `pnpm reserve` koşulmadıysa `tests/unit/reserve.test.ts` düşer.
@@ -420,7 +420,7 @@ Teslimden önce işaretle. Parantezdeki sayı kuralın numarasıdır.
 - [ ] Klavyeyle 1280x800 ve 1024x768'de gezildi; %200 yazı ve geniş aralık denendi (9.5, 9.6).
 - [ ] Bağımsız doğrulama yapıldı; düzeltmeler de ayrıca incelendi (10.2, 10.3).
 - [ ] Paylaşılan bir dosya değiştiyse öbür sayfaların testleri koşuldu ve etki yazıldı (10.6).
-- [ ] `git status --short` yalnızca yeni dosyaları ve yeni sayfaya bağ veren sayfayı gösteriyor ("Yeni sayfa hangi dosyaları ekler").
+- [ ] `git status --short` yalnızca yeni dosyaları, yeni sayfaya bağ veren sayfayı ve `wrong-answers.test.ts` dosyasını gösteriyor (3.11, 12.6, "Yeni sayfa hangi dosyaları ekler").
 - [ ] Ayrılan yer yalnızca bu sayfa için ölçüldü; bütün komutlar koşuldu ve çıktıları yazıldı (10.4, 10.7).
 
 ## Yeni sayfa hangi dosyaları ekler
@@ -443,7 +443,7 @@ Yeni simülasyon getiren sayfa ayrıca:
 - `tests/e2e/<kısa ad>-lab.spec.ts`
 - `docs/sims/<ad>.md`: kapsam, model varsayımları, renk anlamları, bilinen sınırlar
 
-Dokunulacak var olan dosya: yalnızca yeni sayfaya bağ veren sayfa (3.11). Kayıt defteri, görünümler, fikstür listeleri ve bütçe bu dosyaları dizinden bulur. Görünümün `<style>` bloğu kendi JavaScript parçasında iner ve öbür sayfalara girmez; ayrı `.css` dosyası içe aktarma, o her kavram sayfasına yazılır (`shared/sim-view.css` dışında; `tests/build/styles.test.ts` sınar). Tanım ve fizik de yalnızca kendi sayfalarına iner; başka bir simülasyonun `.sim.ts` dosyasını içe aktarma, `await import()` ile de: o tanım da sayfaya inerdi (`tests/build/sim-chunks.test.ts` sınar). İki simülasyonun ortak fiziği `src/lib/physics/` altındadır. README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
+Var olan dosyalardan yalnızca ikisi değişir: yeni sayfaya bağ veren sayfa (3.11) ve "Sıra sende" satırının girdiği `tests/build/wrong-answers.test.ts` (12.6). Kayıt defteri, görünümler, fikstür listeleri ve bütçe yeni dosyaları dizinden bulur. Görünümün `<style>` bloğu kendi JavaScript parçasında iner ve öbür sayfalara girmez; ayrı `.css` dosyası içe aktarma, o her kavram sayfasına yazılır (`shared/sim-view.css` dışında; `tests/build/styles.test.ts` sınar). Tanım ve fizik de yalnızca kendi sayfalarına iner; başka bir simülasyonun `.sim.ts` dosyasını içe aktarma, `await import()` ile de: o tanım da sayfaya inerdi (`tests/build/sim-chunks.test.ts` sınar). İki simülasyonun ortak fiziği `src/lib/physics/` altındadır. README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
 
 Kavram konusunun listesinde (`src/content/topics/…`, `concepts`) yoksa liste değişmez; sayfa yerini ön bilgisinde bildirir: `listing.after` ardına gireceği kavramın kimliği, `listing.title_en` İngilizce adıdır. Listede olan kavramda alan yazılmaz.
 
