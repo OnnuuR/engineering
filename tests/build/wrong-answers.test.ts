@@ -204,25 +204,25 @@ const ROWS: Row[] = [
     page: 'kaldirma-kuvveti',
     field: 'kaldirma',
     wrong: {
-      'tatlı suyun yoğunluğu alınır': 24.53,
-      'aletin yoğunluğu alınır': 36.8,
-      'kütle litre sanılır, 3,75 L batar': 37.7,
-      'g unutulur': 2.56,
+      'aletin yoğunluğu alınır ya da kütle litre sanılır, 3,75 L batar': 36.8,
+      'deniz suyunun yoğunluğu alınır': 25.14,
+      'deniz suyunun yoğunluğu alınır, g = 10': 25.63,
+      'g unutulur': 2.5,
       'çözümlü örneğin kaldırması yazılır': 29.43,
     },
-    rounded: [25, 25.6], // g = 10 ile 25,6
+    rounded: [24.5, 25], // g = 10 ile 25
   },
   {
     page: 'kaldirma-kuvveti',
     field: 'ip',
     wrong: {
-      'tatlı suyun yoğunluğu alınır': 12.26,
-      'kaldırma ağırlığa eklenir': 61.9,
+      'deniz suyunun yoğunluğu alınır': 11.65,
+      'kaldırma ağırlığa eklenir': 61.3,
       'ağırlığın kendisi yazılır': 36.8,
-      'kaldırma yazılır': 25.1,
+      'kaldırma yazılır': 24.5,
       'çözümlü örneğin cevabı yazılır': 50.03,
     },
-    rounded: [11.7, 11.8, 11.9], // 36,8 − 25,1 ile 36,8 − 25; g = 10 ile 11,9
+    rounded: [12.3, 12, 11.8, 12.5], // 36,8 − 24,5, 37 − 25 ve 36,8 − 25; g = 10 ile 12,5
   },
   {
     page: 'kavitasyon-ve-npsh',

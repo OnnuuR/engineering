@@ -190,22 +190,24 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Bir araştırma teknesi, hacmi 2,5 L ve ortalama yoğunluğu 1500 kg/m³ olan bir ölçü aletini deniz suyunda
-      (1025 kg/m³) ipte tutuyor. Alet tamamen suda, dibe değmiyor. Kaldırma kuvvetini ve ipin çektiği kuvveti bul.
-    given: { path: 90, rho: 1500, v: 2.5, water: sea }
+      Bir araştırma teknesi, hacmi 2,5 L ve ortalama yoğunluğu 1500 kg/m³ olan bir ölçü aletini gölün tatlı suyunda
+      (1000 kg/m³) ipte tutuyor. Alet tamamen suda, dibe değmiyor. Kaldırma kuvvetini ve ipin çektiği kuvveti bul.
+    # Soru tatlı sudadır: deniz suyunda doğru 1025 × 9,81 ile yanlış 1000 × 10 arasında yalnızca %0,55 vardır, pay ayıramaz.
+    given: { path: 90, rho: 1500, v: 2.5, water: fresh }
     fields:
       - id: kaldirma
         label: Kaldırma kuvveti F_k
         unit: N
         quantity: buoyancy
-        # Dar pay: tatlı suyun yoğunluğuyla bulunan 24,5 N %2,4 uzaktadır; g = 10 alan öğrenci (%1,9) yine geçer.
+        # Dar pay: deniz suyunun yoğunluğuyla bulunan 25,1 N %2,5 uzaktadır; g = 10 alan ya da 25 diye yuvarlayan (%1,9) geçer.
         tolerance: 0.02
         hint: "F_k = ρ·g·V_b. Alet tamamen suda; batan hacim kendi hacmidir: 2,5 L = 0,0025 m³. ρ hangi maddenin yoğunluğu?"
       - id: ip
         label: İpin çektiği kuvvet T
         unit: N
         quantity: rest
-        tolerance: 0.03
+        # 37 − 25 = 12 ve 36,8 − 25 = 11,8 (%3,8) diye yuvarlayan geçer; deniz suyuyla bulunan 11,65 (%5,0) elenir.
+        tolerance: 0.04
         hint: "Önce ağırlığı bul: W = ρ_c·g·V. İp, ağırlığın suyun taşımadığı kısmını çeker."
 
 sources:

@@ -342,16 +342,16 @@ describe('Kaldırma Kuvveti', () => {
 
     const { faded } = worked;
     expect(squash(faded.prompt)).toBe(
-      'Bir araştırma teknesi, hacmi 2,5 L ve ortalama yoğunluğu 1500 kg/m³ olan bir ölçü aletini deniz suyunda (1025 kg/m³) ipte tutuyor. Alet tamamen suda, dibe değmiyor. Kaldırma kuvvetini ve ipin çektiği kuvveti bul.',
+      'Bir araştırma teknesi, hacmi 2,5 L ve ortalama yoğunluğu 1500 kg/m³ olan bir ölçü aletini gölün tatlı suyunda (1000 kg/m³) ipte tutuyor. Alet tamamen suda, dibe değmiyor. Kaldırma kuvvetini ve ipin çektiği kuvveti bul.',
     );
-    expect(faded.given).toEqual({ path: 90, rho: 1500, v: 2.5, water: 'sea' });
+    expect(faded.given).toEqual({ path: 90, rho: 1500, v: 2.5, water: 'fresh' });
     expect(solve(faded.given).hanging).toBe(true);
     const answers = Object.fromEntries(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!] as number]));
-    const own = SEA * G * 0.0025;
-    expect(answers.kaldirma).toBeCloseTo(own, 9); // 25,14 N
-    expect(answers.ip).toBeCloseTo(1500 * G * 0.0025 - own, 9); // 11,65 N
-    expect([comma(answers.kaldirma!, 2), comma(answers.ip!, 2)]).toEqual(['25,14', '11,65']);
-    // İki cevap da artıdır: ondalık tuş takımında eksi yoktur. g = 10 alan da doğru sayılır.
+    const own = FRESH * G * 0.0025;
+    expect(answers.kaldirma).toBeCloseTo(own, 9); // 24,525 N
+    expect(answers.ip).toBeCloseTo(1500 * G * 0.0025 - own, 9); // 12,2625 N
+    expect([comma(answers.kaldirma!, 1), comma(answers.ip!, 1)]).toEqual(['24,5', '12,3']);
+    // İki cevap da artıdır: ondalık tuş takımında eksi yoktur. g = 10 alan iki alanda da doğru sayılır.
     const toleranceOf = (id: string) => faded.fields.find((field) => field.id === id)!.tolerance;
     for (const id of ['kaldirma', 'ip']) expect(isWithinTolerance((answers[id]! * 10) / G, answers[id]!, toleranceOf(id)), id).toBe(true);
     expect(faded.fields.map(({ hint }) => squash(hint))).toEqual([
