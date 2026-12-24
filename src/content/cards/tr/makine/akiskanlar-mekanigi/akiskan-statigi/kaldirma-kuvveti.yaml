@@ -1,0 +1,65 @@
+sticky:
+  - id: s1
+    kind: scaling
+    text: "F_k = ρ·g·V_b: su cismi, yerini aldığı suyun ağırlığı kadar kaldırır. ρ suyun yoğunluğudur."
+  - id: s2
+    kind: mechanism
+    text: "Kaldırmayı basınç farkı verir: alt yüzdeki basınç üst yüzdekinden büyüktür. Derinde ikisi de büyür, farkları büyümez."
+  - id: s3
+    kind: limit
+    text: "Yüzen cisim ağırlığı kadar, dibe çöken cisim hacmi kadar suyun yerini alır. Hangisi olacağını ortalama yoğunluk belirler."
+flashcards:
+  - id: f1
+    front: Arşimet ilkesi ne söyler?
+    back: "Su bir cismi, cismin yerini aldığı suyun ağırlığı kadar yukarı iter: F_k = ρ·g·V_b."
+  - id: f2
+    front: Kaldırma kuvveti nereden doğar?
+    back: "Basınç derinlikle arttığı için cismin altını iten kuvvet, üstünü bastırandan büyüktür. Kaldırma bu farktır."
+  - id: f3
+    front: Yüzen cisim ne kadar suyun yerini alır? Dibe çöken?
+    back: "Yüzen cisim ağırlığı kadar, dibe çöken cisim hacmi kadar suyun yerini alır."
+  - id: f4
+    front: Yüzen cismin ne kadarı suyun altında kalır?
+    back: "V_b/V = ρ_c/ρ. Buzun (917 kg/m³) deniz suyunda (1025 kg/m³) %89'u batar."
+  - id: f5
+    front: Tamamen batmış bir cisim daha derine inince kaldırma neden artmaz?
+    back: "Basınç cismin altında da üstünde de aynı kadar artar; kaldırma bu ikisinin farkıdır."
+quiz:
+  - id: q1
+    type: choice
+    prompt: >-
+      Ağzına kadar musluk suyu dolu bir bardakta bir parça buz yüzüyor. Buz eriyip bitince su düzeyi ne olur?
+    options:
+      - { id: a, label: "Yükselir, su taşar" }
+      - { id: b, label: "Alçalır, yer açılır" }
+      - { id: c, label: "Aynı kalır, su taşmaz" }
+    correct: c
+    misconception: object-in-water-always-raises-level
+    explanation: >-
+      Yüzen buz ağırlığı kadar suyun yerini alıyordu. Eriyince ağırlığı değişmez: oluşan su tam o yeri doldurur.
+  - id: q2
+    type: choice
+    prompt: >-
+      Gölde beton bir blok ipte asılı, tamamen suda. 5 m derinden 20 m derine indirilirse ipin yükü ne olur? İpin
+      ağırlığını sayma.
+    options:
+      - { id: a, label: "Azalır: derinde su daha çok kaldırır" }
+      - { id: b, label: "Değişmez: su onu yine aynı kaldırır" }
+      - { id: c, label: "Artar: üstteki su bloğu bastırır" }
+    correct: b
+    misconception: buoyancy-grows-with-depth
+    explanation: >-
+      Bloğun altındaki basınç da üstündeki de 147 kPa artar. Farkları, onunla kaldırma aynı kalır.
+  - id: q3
+    type: choice
+    prompt: >-
+      1 kg'lık oyun hamuru top biçimindeyken batıyor, kâse biçimi verilince yüzüyor. Kâseyi yüzdüren nedir?
+    options:
+      - { id: a, label: "Yerini alabildiği suyun artması" }
+      - { id: b, label: "Hamurun ağırlığının azalması" }
+      - { id: c, label: "Hamurun yoğunluğunun azalması" }
+    correct: a
+    misconception: heavy-sinks-light-floats
+    explanation: >-
+      Hamur da ağırlığı da aynıdır. Kâsenin içindeki boşluk da suyun yerini alır; 1 L'ye varınca kâse yüzer.
+selfExplainPrompt: Çelikten yapılmış bir gemi neden yüzer, delinince neden batar? Kendi kelimelerinle yaz.

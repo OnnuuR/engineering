@@ -1,0 +1,9 @@
+title: Suya giren her şey su düzeyini yükseltir
+claim: >-
+  Suya bir şey atılınca düzey hep yükselir, çünkü cisim suda yer kaplar.
+whyWrong: >-
+  Dışarıdan gelen cisimde böyledir. Yüzen bir şeyin üstünde duran cisim ise suya girmeden önce de suyun yerini alır:
+  taşıyıcısını kendi ağırlığı kadar fazladan batırır.
+correct: >-
+  Düzeyi, suyun yerini alan toplam hacim belirler. Cismin önce ve sonra kaç litre suyun yerini aldığını bul, ikisini
+  karşılaştır.

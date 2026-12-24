@@ -1,0 +1,226 @@
+---
+canonical_id: me.fluid-mechanics.fluid-statics.buoyancy
+short_id: By6kLd3r
+title: "Kaldırma Kuvveti"
+seo_title: "Kaldırma Kuvveti ve Arşimet İlkesi: Çelik Gemi Neden Yüzer?"
+description: >-
+  Suyun kaldırma kuvveti neye bağlıdır, neye bağlı değildir? Bir cismi sandaldan suya indir, batan hacmi ve iki
+  kuvveti izle; çözümlü örnek ve quiz.
+hook: >-
+  Küçücük bir çelik bilye suda batar, yüz bin tonluk çelik gemi yüzer. Suyun, içindeki bir cismi hangi kuvvetle
+  kaldıracağını ne belirler?
+topic: makine/akiskanlar-mekanigi/akiskan-statigi
+tier: A
+level: 1
+requires:
+  - me.fluid-mechanics.fluid-statics.hydrostatic-pressure
+
+predict:
+  prompt: >-
+    Havuzda, içinde büyük bir kaya duran bir sandaldasın. Kayayı suya bırakıyorsun, dibe çöküyor. Havuzun su düzeyi ne
+    olur?
+  options:
+    - id: yukselir
+      label: "Yükselir: kaya suda yer kaplar"
+      misconception: object-in-water-always-raises-level
+      feedback: >-
+        Kaya suda yer kaplar, ama sandaldayken daha çok suyun yerini alıyordu: su onun bütün ağırlığını taşıyordu.
+        Simülasyondaki kayada 8,1 L yerine 3 L: su 32 mm alçalır.
+    - id: degismez
+      label: "Değişmez: kaya zaten havuzdaydı"
+      feedback: >-
+        Kaya havuzdan çıkmadı, ama ağırlığının bir kısmını artık taban taşıyor: daha az suyun yerini alıyor.
+        Simülasyondaki kayada 8,1 L yerine 3 L: su 32 mm alçalır.
+    - id: alcalir
+      label: "Alçalır: sandal artık daha hafif"
+      correct: true
+      feedback: >-
+        Sandaldayken su, kayanın bütün ağırlığını taşıyordu; dipteki kaya yalnızca hacmi kadar suyun yerini alır.
+        Simülasyondaki kayada 8,1 L yerine 3 L: su 32 mm alçalır.
+
+# HAKEM: "kaldırma kuvveti", "batan hacim" ve "yerini aldığı su" adları (öbür adları: batma hacmi, taşırılan sıvı) bir Türkçe
+# akışkanlar kitabıyla; buzun 917 kg/m³'lük (0 °C) ve deniz suyunun 1025 kg/m³'lük yoğunluğu bir el kitabıyla doğrulanmalı.
+sim:
+  component: buoyancy
+  defaults: { path: 0, rho: 2700, v: 3, water: fresh }
+  primary: [path, rho, v]
+  secondary: [water]
+  # Gösteri kayayı vinçle sandaldan alıp suya indirir ve dipte bırakır: su, kesikli çizginin altında kalır.
+  demo: { param: path, to: 100, durationMs: 5000 }
+  presets:
+    # Hiçbiri görev tamamlamaz: kaya ipteyken kaldırma ağırlığın yarısını geçmez, yüzen ikisi 30 N'dan hafiftir.
+    - id: kaya
+      label: "Kaya, ipte"
+      description: "3 L kaya ipte, tamamen suda: ağırlığı 79,5 N, kaldırma 29,4 N. Kalan 50,0 N'u ip taşır."
+      values: { path: 90, rho: 2700, v: 3, water: fresh }
+    - id: buzdagi
+      label: Buzdağı
+      description: "Deniz suyunda yüzen 3 L buz, 900 kg/m³: 2,63 L'si suyun altında."
+      values: { path: 100, rho: 900, v: 3, water: sea }
+    - id: kopuk
+      label: Köpük
+      description: "Tatlı suda yüzen 3 L köpük, 200 kg/m³: yalnızca 0,6 L'si suyun altında."
+      values: { path: 100, rho: 200, v: 3, water: fresh }
+  challenges:
+    - id: agir-yuzen
+      goal: "Ağırlığı en az 30 N olan öyle bir cisim yap ki suya bırakılınca su düzeyi değişmesin."
+      short: "W ≥ 30 N, su aynı düzeyde"
+      hint: 'Çizimde "sandalda" ve "suda" adlı iki kaba bak: su düzeyi ancak ikisi eşitse değişmez. Önce yoğunluğu ayarla, ağırlık yetmezse hacmi büyüt.'
+      conditions:
+        - { quantity: released, op: is, value: true }
+        - { quantity: weight, op: gte, value: 30 }
+        - { quantity: drop, op: lte, value: 0 }
+      success: >-
+        Ağır, ama batmıyor: sandalda da suda da ağırlığı kadar suyun yerini alıyor.
+      unlocks: celik-gemi
+    - id: ipte
+      goal: "Cisim ipte ve tamamen suda dururken kaldırma, ağırlığının yarısını geçsin."
+      short: "İpte, suda, F_k > W/2"
+      hint: "Cismi suya indir, ama yolun sonuna varmadan dur. Derinliği, hacmi ve yoğunluğu sırayla değiştir: oranı yalnızca biri değiştirir."
+      conditions:
+        - { quantity: hanging, op: is, value: true }
+        - { quantity: liftRatio, op: gt, value: 0.5 }
+      success: >-
+        Tamamen batmış cisimde F_k/W = ρ/ρ_c: oranı yalnızca yoğunluklar belirler, derinlik ve hacim girmez.
+      unlocks: denizalti
+
+formulas:
+  - id: arsimet
+    label: Arşimet ilkesi
+    latex: 'F_k = \rho\, g\, V_b'
+    note: "ρ suyun yoğunluğu, V_b cismin batan hacmidir. Su durgun olmalı ve cismin altına girebilmelidir."
+  - id: batan-oran
+    label: Yüzen cismin batan oranı
+    latex: '\frac{V_b}{V} = \frac{\rho_c}{\rho}'
+    note: "ρ_c ortalama yoğunluktur: cismin içindeki boşluk da hacme sayılır. Oran 1'i aşarsa cisim batar."
+  - id: ip
+    label: Suda asılı cismin ipe yükü
+    latex: 'T = W - F_k = (\rho_c - \rho)\, g\, V'
+    depth: true
+    note: "Cisim tamamen suda, dibe değmiyorken geçerlidir. Dibe oturunca aynı yükü taban taşır."
+
+assumptions:
+  - "Su durgundur; su da cisim de sıkışmaz"
+  - "Dipteki cismin altına su girer"
+  - "Kabın tabanı 40 cm × 40 cm'dir. Boş sandal 1,5 kg'dır; onun payı iki yerde de aynıdır ve su düzeyinin farkına girmez"
+  - "İpin ağırlığı ve hacmi yok sayılır"
+  - "Çizimdeki her parçanın derinliği aynıdır: alanlar hacimle orantılıdır. Cisim düz yüzer çizilir; gerçek bir blok yana yatabilir, batan hacmi yine aynıdır"
+
+derivation:
+  - title: Alt yüz ile üst yüz
+    latex: 'p_{\text{alt}} - p_{\text{üst}} = \rho g h'
+    text: "Tamamen batmış bir kutu düşün: yüksekliği h, yatay yüzlerinin alanı A. Alt yüz üsttekinden h kadar derindedir. Yan yüzlerdeki itişler birbirini götürür."
+  - title: Basınç farkından kuvvete
+    latex: 'F_k = (p_{\text{alt}} - p_{\text{üst}})\, A = \rho g\, h A = \rho g V'
+    latexNarrow: '\begin{aligned} F_k &= (p_{\text{alt}} - p_{\text{üst}})\, A \\[4pt] &= \rho g\, h A = \rho g V \end{aligned}'
+    text: "h·A kutunun hacmi V'dir. Kutunun ne kadar derinde durduğu sadeleşti; geriye yalnızca yüksekliği kaldı."
+  - title: Herhangi bir biçim
+    text: "Cismi çıkar, yerini aynı biçimde suyla doldur. O su durgun kalır: demek ki çevresi onu tam ağırlığı kadar iter. Basınç orada neyin durduğunu bilmez, cismi de aynı kuvvetle iter. Yüzen cisimde yalnızca su altındaki kısım sayılır: V yerine V_b."
+  - title: Yüzen cismin dengesi
+    latex: '\rho g V_b = \rho_c\, g V'
+    text: "Serbest yüzen cisimde kaldırma ağırlığa eşittir. İki yandaki g sadeleşir, batan oran ρ_c/ρ kalır."
+
+# HAKEM: çamura gömülü cismin tutunması ve metasantr adı bir gemi mühendisliği kaynağıyla doğrulanmalı.
+breaks:
+  - condition: Cismin altına su giremiyorsa
+    why: "Dibe yapışan ya da çamura gömülen cismi alttan iten basınç eksiktir: kaldırma ρgV_b'den küçük kalır. Dipteki batığı yerinden oynatmayı bu da zorlaştırır."
+  - condition: Cisim derinde sıkışıyorsa
+    why: "Balonun ve dalgıç elbisesinin hacmi derinde küçülür: daha az suyun yerini alırlar, kaldırma azalır."
+  - condition: Cisim çok küçükse
+    why: "Bir ataç su yüzünde durabilir, oysa çelik sudan yoğundur. Onu asıl tutan kaldırma kuvveti değil, yüzey gerilimidir."
+  - condition: Yüzen cismin dik durup durmayacağı soruluyorsa
+    why: "Kaldırma ağırlığa eşitken de gemi devrilebilir. Bunu iki kuvvetin etki noktaları belirler; kararlılık hesabı (metasantr) bu sayfada yoktur."
+
+# HAKEM: beş kartın hükmü; denizaltının dalışta ağırlığını kaldırmaya eşitlediği bir gemi mühendisliği kaynağıyla,
+# çeliğin 7850 kg/m³'lük yoğunluğu bir malzeme tablosuyla doğrulanmalı.
+applications:
+  - id: celik-gemi
+    title: Çelik gemi
+    verdict: genuine
+    description: >-
+      Çelik suyun yaklaşık 8 katı yoğundur, ama geminin hacminin çoğu havadır: ortalama yoğunluğu suyunkinden küçüktür.
+      Gövde delinip içi suyla dolarsa ortalama yoğunluk suyunkini aşar, gemi batar.
+  - id: denizalti
+    title: Denizaltının balast tankı
+    verdict: genuine
+    description: >-
+      Tanka su alınınca denizaltının hacmi değişmez, ağırlığı artar; kaldırmayı aşınca dalar. Derinde kaldırma
+      büyümediği için kendiliğinden durmaz: istediği derinlikte kalmak için ağırlığını kaldırmaya eşitler.
+  - id: buzdagi
+    title: Buzdağı
+    verdict: genuine
+    preset: buzdagi
+    description: >-
+      Buzun yoğunluğu 917 kg/m³, deniz suyununki 1025 kg/m³: buzdağının hacminin %89'u suyun altındadır.
+      Simülasyonda yoğunluk 100'er artar; oradaki buz 900 kg/m³'tür ve %88'i batar.
+  - id: balon
+    title: Sıcak hava balonu
+    verdict: genuine
+    description: >-
+      Akışkan bu kez havadır: balon, yerini aldığı soğuk havanın ağırlığı kadar kaldırılır. Dışarısı 15 °C, içi
+      100 °C iken balonun her metreküpü, içindeki sıcak havadan başka 0,28 kg taşıyabilir.
+  - id: kanat
+    title: Uçağın kanadı
+    verdict: misattributed
+    see: me.fluid-mechanics.bernoulli.airfoil-lift
+    description: >-
+      Uçağı havada tutan kuvvete taşıma denir; günlük dilde ona da "kaldırma" dendiği olur. Uçağın yerini aldığı
+      havanın ağırlığı onu tutmaya yetmez. Taşıma, kanat havada ilerlerken doğar.
+
+# İlki "Derinleş" kapısının özetinde kilitli kapının altında görünür: kapının çeldiricisinin yanılgısı değildir.
+misconceptions:
+  - buoyancy-grows-with-depth
+  - heavy-sinks-light-floats
+  - object-in-water-always-raises-level
+
+worked:
+  title: "Çözümlü örnek: suda asılı kaya"
+  intro: "Kütlesi 8,1 kg, yoğunluğu 2700 kg/m³ olan bir kaya tatlı suda ipte asılı: tamamen suda, dibe değmiyor. İp kaç N çeker?"
+  steps:
+    - title: Ağırlık
+      text: "W = m·g = 8,1 kg × 9,81 m/s² = 79,46 N"
+    - title: Batan hacim
+      latex: 'V_b = V = \frac{m}{\rho_c} = \frac{8{,}1}{2700} = 0{,}0030\ \text{m}^3'
+      latexNarrow: '\begin{aligned} V_b &= V = \frac{m}{\rho_c} \\[4pt] &= \frac{8{,}1}{2700} = 0{,}0030\ \text{m}^3 \end{aligned}'
+      text: "Kaya tamamen suda: batan hacim kendi hacmidir, 3 L. Burada kayanın yoğunluğu kullanılır."
+    - title: Kaldırma
+      text: "F_k = ρ·g·V_b = 1000 kg/m³ × 9,81 m/s² × 0,0030 m³ = 29,43 N. Burada suyun yoğunluğu kullanılır."
+    - title: Denge
+      text: "T = W − F_k = 79,46 N − 29,43 N = 50,03 N. Kaya suda hafiflemiş gibi gelir; ağırlığı değişmemiştir, 29,43 N'unu su taşır."
+  faded:
+    title: Sıra sende
+    prompt: >-
+      Bir araştırma teknesi, hacmi 2,5 L ve ortalama yoğunluğu 1500 kg/m³ olan bir ölçü aletini deniz suyunda
+      (1025 kg/m³) ipte tutuyor. Alet tamamen suda, dibe değmiyor. Kaldırma kuvvetini ve ipin çektiği kuvveti bul.
+    given: { path: 90, rho: 1500, v: 2.5, water: sea }
+    fields:
+      - id: kaldirma
+        label: Kaldırma kuvveti F_k
+        unit: N
+        quantity: buoyancy
+        # Dar pay: tatlı suyun yoğunluğuyla bulunan 24,5 N %2,4 uzaktadır; g = 10 alan öğrenci (%1,9) yine geçer.
+        tolerance: 0.02
+        hint: "F_k = ρ·g·V_b. Alet tamamen suda; batan hacim kendi hacmidir: 2,5 L = 0,0025 m³. ρ hangi maddenin yoğunluğu?"
+      - id: ip
+        label: İpin çektiği kuvvet T
+        unit: N
+        quantity: rest
+        tolerance: 0.03
+        hint: "Önce ağırlığı bul: W = ρ_c·g·V. İp, ağırlığın suyun taşımadığı kısmını çeker."
+
+sources:
+  # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı; eklenecekse baskısını ve bölümünü hakem doğrulasın.
+  - title: "Dersin genel akışkanlar bilgisi; sayılar bu sayfanın modelinden hesaplandı"
+status: review
+reviewedBy: []
+updated: 2026-12-24
+version: 1
+---
+
+Su, içindeki cismi her yandan iter. Yanlardaki itişler birbirini götürür; alttaki ile üstteki götürmez, çünkü [basınç derinlikle artar](/makine/akiskanlar-mekanigi/akiskan-statigi/hidrostatik-basinc/). Aradaki fark cismi yukarı iter: **kaldırma kuvveti**, $F_k$.
+
+Büyüklüğünü Arşimet ilkesi söyler: su cismi, **yerini aldığı suyun ağırlığı** kadar kaldırır (şu an <Canli id="buoyancy" />). Hesaba yalnızca suyun yoğunluğu ile suyun altında kalan hacim, **batan hacim** $V_b$ girer. Cismin ağırlığı ve neden yapıldığı girmez. Tamamen battıktan sonra derinliği de girmez: basınç altında ve üstünde aynı kadar artar.
+
+Bırakılan cismin ne yapacağını iki kuvvet belirler. Cisim sudan yoğunsa, tamamen batmışken bile ağırlığı kaldırmayı aşar: dibe çöker, kalanı taban taşır. Değilse kaldırma ağırlığına eşit olana kadar batar, orada kalır.
+
+Böylece yüzen cisim **ağırlığı** kadar, dibe çöken cisim yalnızca **hacmi** kadar suyun yerini alır. Yüklü bir sandal da yüzen bir cisimdir.

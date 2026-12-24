@@ -1,0 +1,9 @@
+title: Ağır cisim batar, hafif cisim yüzer
+claim: >-
+  Bir cismin yüzüp yüzmeyeceğini ağırlığı belirler.
+whyWrong: >-
+  Bir gramlık çakıl batar, bir tonluk kütük yüzer. Ağır cisim büyükse, batarken çok suyun yerini alabilir; suyun
+  kaldırabileceği yük de onunla büyür.
+correct: >-
+  Belirleyen ortalama yoğunluktur: cismin kütlesinin, içindeki boşluk da sayılan hacmine oranı. Suyunkinden küçükse
+  cisim yüzer.
