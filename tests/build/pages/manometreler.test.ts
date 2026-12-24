@@ -97,6 +97,21 @@ describe('Manometreler', () => {
     for (const id of gated) expect(cardText(id), id).not.toMatch(/yüksektir|büyüktür|aşağıda|2 kPa|204/iu);
   });
 
+  it('kontrollerin ipuçları tam metniyle; yönleri ve sayıları elle ve modelden', () => {
+    expect(sim.params.map(({ id, hint = '' }) => [id, squash(hint)])).toEqual([
+      ['p', 'Gösterge basıncı: dışarıdaki havaya göre. Eksi değerde gazın basıncı havanınkinden düşüktür.'],
+      ['fluid', 'Yoğunluk ρ_m: su 1000, manometre yağı 800, cıva 13.600 kg/m³.'],
+      ['tilt', 'Yataydan ölçülür: 90° dik kol. Kolun boyu 400 mm; yattıkça daha küçük basınçta taşar.'],
+    ]);
+    expect(FLUIDS.map((fluid) => solve({ ...defaults, fluid }).rho)).toEqual([1000, 800, 13600]);
+    // Eksi basınçta hava ağır basar: sıvıyı tanka doğru iter, soldaki yüzey yükselir.
+    for (const p of grid('p')) expect([solve({ ...defaults, p }).leftHigher, leftOf({ ...defaults, p }) > rightOf({ ...defaults, p }) + 1e-9], String(p)).toEqual([p < 0, p < 0]);
+    // Suyun taşmaya başladığı basınç [kPa]: kol yattıkça küçülür, dik kol aralıkta hiç taşmaz.
+    const first = (tilt: number) => grid('p').find((p) => solve({ p, fluid: 'water', tilt }).spills === true);
+    expect([10, 20, 30, 40, 90].map(first)).toEqual([0.7, 1.4, 2, 2.6, undefined]);
+    for (const tilt of [10, 20, 30, 40]) expect(first(tilt)).toBe(grid('p').find((p) => spillsAt({ p, fluid: 'water', tilt })));
+  });
+
   it('çekirdeğin her cümlesi ulaşılabilen her durumda doğrudur; tabloda olmayan cümle yoktur', () => {
     expect(states).toHaveLength(61 * 3 * 17);
     type Check = (s: State, q: Quantities) => boolean;
@@ -374,11 +389,21 @@ describe('Manometreler', () => {
     // 1 mmHg = 133,322 Pa; aynı basınç metre su olarak
     const blood = 120 * 133.322;
     expect(card('tansiyon')).toContain(`120 mmHg, ${comma(blood / 1000, 1)} kPa eder; su kullanılsaydı sütun ${comma(blood / (1000 * G), 1)} m olurdu.`);
+    expect(card('filtre')).toBe("Klima santralinde hava filtresinin önü ve arkası bir manometreye bağlanır. Filtre kirlendikçe yüzeylerin farkı büyür; imalatçının verdiği sınıra gelince filtre değişir. Fark çoğunlukla 1 kPa'nın altındadır, sütun bu yüzden cıva değil su ya da yağdır.");
     expect(card('egik-kol')).toContain(`10°'ye yatan kolda düşey fark kol boyunca ${comma(1 / Math.sin(10 * RAD), 1)} kat uzun görünür. Bedeli: aynı boydaki kol daha küçük basınçta taşar.`);
     expect(card('pipet')).toBe(`Suyu pipete ağız çekmez, bardağın yüzeyine bastıran hava iter. Ağızdaki basınç havanınkinden 1 kPa düşükse su, bardaktaki yüzeyin ${comma(heightOf({ p: 1, fluid: 'water', tilt: 90 }), 0)} mm üstüne çıkar.`);
     expect(card('kombi')).toBe('Günlük dilde ona da manometre denir ve okuduğu yine gösterge basıncıdır. Ama içinde sıvı sütunu yoktur: kıvrık, ince bir metal boru (Bourdon borusu) basınçla açılır ve ibreyi çevirir.');
 
     expect(concept.misconceptions.map((entry) => squash(entry.data.title))).toEqual(['Hesaba yalnızca manometre sıvısı girer', 'Geniş kolda sıvı çoktur, fark değişir', 'Yüzeyi alçak olan yanda basınç da küçüktür']);
+    // Kapının yanılgı kartı tam metniyle: sayfanın ana kuralı burada da doğru yönde yazar, kapının cevabı yazmaz.
+    expect(cardText('low-surface-low-pressure')).toBe(
+      [
+        'Yüzeyi alçak olan yanda basınç da küçüktür',
+        'Manometrede sıvı bir yanda alçalmışsa o yanda basınç azdır; öbür yandaki yüksek sütun, basıncın orada büyük olduğunu gösterir.',
+        'Basıncı yüzeyin yüksekliği söylemez. İki yüzeyi karşılaştırmak için önce iki kolda aynı düzeyi seçmek gerekir: orada basınç eşittir. Sonra o düzeyin üstünde her kolda ne durduğuna bakılır.',
+        'Uçlardaki basınçları yüzeylerin yerinden tahmin etme, borunun içinde yürüyerek hesapla: inerken ρgh ekle, çıkarken çıkar.',
+      ].join(' '),
+    );
     expect(cardText('only-manometer-liquid-counts')).toContain('İki uç aynı yükseklikteyse Δp = (ρ_m − ρ)gh. Cıvanın üstünde su varken onu unutan, basınç farkını %8 fazla bulur.');
     expect(cardText('wider-arm-changes-reading')).toContain('Geniş kolda yüzey az, dar kolda çok oynar; aralarındaki düşey fark aynıdır.');
     // Bu sayfaya gövdesinden bağlanan her sayfada, bağı taşıyan cümle kapının sorusunu cevaplamaz.
