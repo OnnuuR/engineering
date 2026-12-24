@@ -40,6 +40,8 @@ const hand = (v: number, rho: number) => {
 
 const BRIGHT = 'rgb(106 168 255 / 0.35)';
 const FAINT = 'rgb(106 168 255 / 0.1)';
+/** Cismin taraması */
+const WET = 'rgb(207 225 255 / 0.75)';
 const strokes = (shapes: readonly DrawnShape[], color: string, width: number) => shapes.filter((s) => s.kind === 'stroke' && s.color === color && s.lineWidth === width);
 const fills = (shapes: readonly DrawnShape[], color: string) => shapes.filter((s) => s.kind === 'fill' && s.color === color);
 /** Çokgenin alanı [px²] */
@@ -69,6 +71,8 @@ function read(l: Layout, { shapes }: Recording) {
     start: start?.points[0]![1],
     hull: { bottom: hull!.bottom, top: hull!.top, left: hull!.left, right: hull!.right },
     body: { left: body.left, right: body.right, top: body.top, bottom: body.bottom, x: (body.left + body.right) / 2, y: (body.top + body.bottom) / 2 },
+    /** Cismin taralı kısmı */
+    wet: shapes.find((s) => s.color === WET),
     rope,
     weight: arrowOf(shapes, THEME.text),
     lift: arrowOf(shapes, THEME.staticColor),
@@ -144,6 +148,34 @@ describe('kabın ve ölçü kaplarının çizimi', () => {
       }
     }
     expect([...wrong].slice(0, 10)).toEqual([]);
+  });
+
+  it('cismin suyun altındaki kısmı taralıdır: üst kenarı su yüzeyi, tam batıkta cismin üstü; alt kenarı cismin altı', () => {
+    const wrong = new Set<string>();
+    for (const width of [262, 332, 842]) {
+      const l = layoutFor(width);
+      // Batan pay: yüzen köpük 0,2 ve buz 0,9; ipte yarı batmış kaya; ipte, dipte ve suyun içinde asılı tam batık cisim
+      const cases = [[{ path: 100, rho: 200 }, 0.2], [{ path: 100, rho: 900 }, 0.9], [{ path: 70 }, 0.5], [{ path: 90 }, 1], [{ path: 100 }, 1], [{ path: 100, rho: 1000 }, 1]] as const;
+      for (const [patch, share] of cases) {
+        const { wet, body, surface } = read(l, draw(l, patch));
+        const where = `${width} ${JSON.stringify(patch)}`;
+        const [top, height] = [Math.max(surface, body.top), body.bottom - body.top];
+        if (!wet || Math.abs(wet.top - top) > 0.6 || Math.abs(wet.bottom - body.bottom) > 0.3) wrong.add(`${where}: ${wet?.top} ${wet?.bottom} yerine ${top} ${body.bottom}`);
+        if (Math.abs((body.bottom - top) / height - share) > 0.1) wrong.add(`${where}: batan pay ${share} olmalı`);
+      }
+      for (const patch of [{}, { path: 40 }]) if (read(l, draw(l, patch)).wet) wrong.add(`${width} ${JSON.stringify(patch)}: kuru cisim taralı`);
+    }
+    expect([...wrong]).toEqual([]);
+  });
+
+  it('cetvelin sayıları kabın kendi ölçeğindedir: 0 tabanda, 200 tabanın 200 mm üstünde', () => {
+    for (const width of WIDTHS) {
+      const { shapes, texts } = draw(layoutFor(width), {});
+      const [tank] = strokes(shapes, THEME.muted, 2);
+      const mm = (tank!.right - tank!.left) / 400;
+      const heights = texts.filter(({ text, right }) => /^\d+$/.test(text) && right < tank!.left).map(({ text, top, bottom }) => [text, Math.round((tank!.bottom - (top + bottom) / 2) / mm)]);
+      expect(heights, String(width)).toEqual([['0', 0], ['50', 50], ['100', 100], ['150', 150], ['200', 200]]);
+    }
   });
 
   it('ağırlık oku aşağı, kaldırma oku yukarıdır; boyları aynı ölçekte kuvvetle orantılıdır', () => {

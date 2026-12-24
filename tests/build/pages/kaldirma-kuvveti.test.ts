@@ -6,6 +6,7 @@ import { parseBuoyancyParams, type BuoyancyParams } from '@/lib/sim/buoyancy.sim
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
 import { comma, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { symbolsIn } from '../support/symbols';
 
 /**
  * Kaldırma Kuvveti sayfasına özgü iddialar: çekirdek cümleleri, kapı, görevler, hazır ayarlar, formüller, quiz, tekrar
@@ -286,6 +287,19 @@ describe('Kaldırma Kuvveti', () => {
       ['Yüzen cismin ne kadarı suyun altında kalır?', `V_b/V = ρ_c/ρ. Buzun (${ICE} kg/m³) deniz suyunda (${SEA} kg/m³) %${sunkShare}'u batar.`],
       ['Tamamen batmış bir cisim daha derine inince kaldırma neden artmaz?', 'Basınç cismin altında da üstünde de aynı kadar artar; kaldırma bu ikisinin farkıdır.'],
     ]);
+  });
+
+  it('kontroller formüldeki simgeleri taşır: ρ_c cismin, yalın ρ suyun yoğunluğudur', () => {
+    const [submerged, own] = symbolsIn(concept.data.formulas.find(({ id }) => id === 'batan-oran')!.latex);
+    expect([submerged!.written, own!.written]).toEqual(['V_b', 'ρ_c']);
+    expect(sim.params.map(({ id, label, symbol }) => [id, label, symbol])).toEqual([
+      ['path', 'Cismi sandaldan suya indir', ''],
+      ['rho', 'Cismin yoğunluğu', own!.written],
+      ['v', 'Cismin hacmi', 'V'],
+      ['water', 'Suyun yoğunluğu ρ', ''],
+    ]);
+    const { rho, v, fluid } = sim.quantities;
+    expect([rho!.symbol, v!.symbol, fluid!.symbol]).toEqual([own!.written, 'V', 'ρ']);
   });
 
   it('quiz: doğru seçenekler elle hesapla; yerleri farklı, uzunluğuyla ayrılmaz, çekirdekte aynen yazmaz', () => {
