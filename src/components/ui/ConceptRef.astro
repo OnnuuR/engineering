@@ -1,0 +1,13 @@
+---
+import { conceptRef } from '@/lib/content/paths';
+
+/** Başka bir kavramın adı: sayfası varsa bağlantı, yoksa "(yakında)". `lead` adın önüne yazılır, bağlantının içinde kalır. */
+interface Props {
+  concept: { url: string | null; title: string };
+  lead?: string;
+}
+
+const { href, text } = conceptRef(Astro.props.concept, Astro.props.lead);
+---
+
+{href ? <a href={href}>{text}</a> : <span>{text}</span>}

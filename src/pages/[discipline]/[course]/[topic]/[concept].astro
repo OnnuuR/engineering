@@ -8,6 +8,7 @@ import GateFigure from '@/components/learn/GateFigure.svelte';
 import Quiz from '@/components/learn/Quiz.svelte';
 import type { FadedField, PresetConfig, QuizItemView } from '@/components/learn/types';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ConceptRef from '@/components/ui/ConceptRef.astro';
 import Canli from '@/components/ui/Canli.astro';
 import Door from '@/components/ui/Door.astro';
 import Formula from '@/components/ui/Formula.astro';
@@ -301,7 +302,7 @@ const jsonLd = JSON.stringify({
               {requires.map((item, index) => (
                 <>
                   {index > 0 && ', '}
-                  {item.url ? <a href={item.url}>{item.title}</a> : <span>{item.title} (yakında)</span>}
+                  <ConceptRef concept={item} />
                 </>
               ))}
             </p>
@@ -590,7 +591,7 @@ const jsonLd = JSON.stringify({
                       {/* Olguyu ayrıntısıyla anlatan sayfa: yazılmışsa bağlantı, yazılmamışsa "yakında". */}
                       {see && (
                         <p class="small see">
-                          {see.url ? <a href={see.url}>Ayrıntısı: {see.title}</a> : <span>Ayrıntısı: {see.title} (yakında)</span>}
+                          <ConceptRef concept={see} lead="Ayrıntısı: " />
                         </p>
                       )}
                       {/* Kartların düğmeleri aynı görünür metni taşır; erişilebilir ad, düğme listesinde
@@ -768,7 +769,7 @@ const jsonLd = JSON.stringify({
           next && (
             <p class="next">
               <span class="eyebrow">Sıradaki kavram</span>
-              {next.url ? <a href={next.url}>{next.title}</a> : <span>{next.title} (yakında)</span>}
+              <ConceptRef concept={next} />
             </p>
           )
         }

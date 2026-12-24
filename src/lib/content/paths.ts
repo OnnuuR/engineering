@@ -47,6 +47,11 @@ export function conceptUrl(conceptId: string): string {
   return `${localePrefix(locale)}/${discipline}/${course}/${topic}/${concept}/`;
 }
 
+/** Başka bir kavramın anılışı: sayfası yayımlanmışsa bağlantıdır (`href`), yoksa adının ardına "(yakında)" yazılır. */
+export function conceptRef({ url, title }: { url: string | null; title: string }, lead = ''): { href: string | null; text: string } {
+  return { href: url, text: `${lead}${title}${url ? '' : ' (yakında)'}` };
+}
+
 /** Tekrar kartı kimliği: kavramın dil-bağımsız kimliği + kart kimliği. */
 export function cardKey(canonicalId: string, cardId: string): string {
   return `${canonicalId}#${cardId}`;

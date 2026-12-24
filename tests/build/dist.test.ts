@@ -6,6 +6,7 @@ import type { SimParams } from '@/lib/sim/types';
 import { symbolText } from '@/lib/symbols';
 import { UNIT_PATTERN } from '@/lib/units';
 import { PAGES as FIXTURES } from '../e2e/support/concepts';
+import { nextInTopic } from '../e2e/support/taxonomy';
 import { loadConcepts, stringsIn, type ConceptEntry } from './support/content';
 import { distFile, distPage, distSource, distUrls } from './support/dist';
 import { attr, parseHtml, textNodes, textOf, textWithout, type Element, type Html } from './support/html';
@@ -162,7 +163,7 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     expect(jsonLd.timeRequired).toBe(`PT${time.core.minutes}M`);
   });
 
-  it('ön koşul, kart ve gövde bağları içerikte yazıldığı gibi çizilir; her biri derlenmiş başka bir kavram sayfasına gider', () => {
+  it('ön koşul, kart, gövde ve sıradaki kavram bağları içerikte yazıldığı gibi çizilir; her biri derlenmiş başka bir kavram sayfasına gider', () => {
     const linksIn = (selector: string, within?: Element) => html().all(selector, within).map((link) => [squash(textOf(link)), attr(link, 'href')]);
     // Henüz yazılmamış kavram bağ değildir, "(yakında)" diye anılır.
     const written = (ids: string[]) => ids.flatMap((id) => PAGES.filter((page) => page.data.canonical_id === id));
@@ -170,6 +171,9 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     expect(html().all('[data-application]').map((card) => [attr(card, 'data-application'), linksIn('.see a', card)])).toEqual(
       concept.data.applications.map(({ id, see }) => [id, written(see ? [see] : []).map((page) => [`Ayrıntısı: ${squash(page.data.title)}`, page.url])]),
     );
+    const next = nextInTopic(concept.data.canonical_id);
+    expect(html().all('article > footer .next').map((row) => squash(textOf(row)).replace(/^Sıradaki kavram/u, ''))).toEqual(next ? [`${next.title}${next.written ? '' : ' (yakında)'}`] : []);
+    expect(linksIn('article > footer .next a')).toEqual(next?.written ? [[next.title, pageOf(next.id).url]] : []);
     // Gövdedeki adres elle yazılır: içerik doğrulayıcı onu görmez, yanlış adres burada yakalanır.
     expect(linksIn('#aciklama a')).toEqual(concept.links.map(({ text, href }) => [squash(text), href]));
     for (const { text, href } of concept.links) {

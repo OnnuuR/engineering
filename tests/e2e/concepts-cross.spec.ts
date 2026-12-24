@@ -1,4 +1,5 @@
 import type { SimDefinition } from '@/lib/sim/types';
+import { symbolText } from '@/lib/symbols';
 import { expect, test, type Page } from './support/test';
 import {
   BERNOULLI,
@@ -135,7 +136,7 @@ test('bir kavramın quizinden eklenen kartlar yalnızca o kavramın kartlarıdı
   await expect(quizOf(page).getByRole('button', { name: 'Tekrar kuyruğuna ekle' })).toBeEnabled();
 });
 
-test('ön koşul ve sıradaki kavram: yazılmış sayfa bağlantıdır, yazılmamış olan "yakında" diye anılır', async ({ page }) => {
+test('ön koşul ve sıradaki kavram bağlantıdır ve o sayfayı açar', async ({ page }) => {
   // Bernoulli sayfası bu kavramı ön koşul sayar; sayfa artık var, adı bağlantıdır.
   await page.goto(BERNOULLI.url);
   const prerequisite = page.locator('.requires').getByRole('link', { name: HIDROSTATIK.title, exact: true });
@@ -146,13 +147,12 @@ test('ön koşul ve sıradaki kavram: yazılmış sayfa bağlantıdır, yazılma
   // Bu sayfanın ön koşulu yoktur.
   await expect(page.locator('.requires')).toHaveCount(0);
 
-  // Konusunda sıradaki kavramı henüz yazılmamış bir sayfa: kavram taksonomiden bulunur, adı elle yazılmaz.
-  const waiting = PAGES.map((concept) => ({ concept, next: nextInTopic(concept.id) })).find(({ next }) => next && !next.written);
-  if (!waiting?.next) throw new Error('PAGES içinde konusunun sıradaki kavramı yazılmamış sayfa kalmadı: "yakında" dalı sınanamıyor');
-  await page.goto(waiting.concept.url);
-  const next = page.locator('article > footer .next');
-  await expect(next).toHaveText(new RegExp(`Sıradaki kavram\\s*${waiting.next.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\(yakında\\)`));
-  await expect(next.getByRole('link')).toHaveCount(0);
+  // Konusunda sıradaki kavram taksonomiden bulunur, adı elle yazılmaz. Yazılmamış kavramın "(yakında)" diye anılması birim
+  // testindedir (`concept-ref.test.ts`): taksonomide öyle bir kavram kalmayabilir.
+  const follower = PAGES.map((concept) => ({ concept, next: nextInTopic(concept.id) })).find(({ next }) => next?.written)!;
+  await page.goto(follower.concept.url);
+  await page.locator('article > footer .next').getByRole('link', { name: follower.next!.title, exact: true }).click();
+  await expect(page.locator('main h1')).toHaveText(symbolText(follower.next!.title));
 });
 
 test('ana sayfa ve boş tekrar kuyruğu başlangıç kavramına götürür', async ({ page }) => {
