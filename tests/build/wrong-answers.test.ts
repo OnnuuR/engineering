@@ -221,6 +221,12 @@ const ROWS: Row[] = [
     rounded: [56.7, 57], // rk = 2,4 ile 56,7
   },
   {
+    page: 'perdovites',
+    field: 'tasima',
+    wrong: { 'taşımanın düşey bileşeni alınır, cos 10°': 1274, 'verilen cₗ yerine 2πα yazılır': 1332 },
+    rounded: [1278, 1310], // sayfanın yazdığı 1,2 kPa ile 1278, cₗ = 1,07 ve 1220 Pa ile 1310
+  },
+  {
     page: 'pid-kontrol',
     field: 'e',
     wrong: { 'r hedefin kendisi sayılır': 30, 'paydadaki 1 unutulur': 33.3 },
