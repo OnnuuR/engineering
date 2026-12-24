@@ -31,6 +31,28 @@ const pageOf = (canonicalId: string): ConceptEntry => {
   return concept;
 };
 
+/**
+ * Başka hiçbir kavram sayfasından yol çıkmayan sayfalar ve nedenleri. Yalnızca aynı sözcüğü taşıyan bir cümleden verilen
+ * bağ, öğrenciyi sorusunun cevabı olmayan bir sayfaya götürürdü. İyi bir kaynak yazılınca satır silinir: bağlanmış bir
+ * sayfanın satırı kalırsa test düşer.
+ */
+const UNLINKED: Record<string, string> = {
+  'me.control.frequency-response.bode-plot':
+    "Başka hiçbir sayfa frekans cevabını, desibeli ya da köşe frekansını anmıyor. Rezonans'taki genlik eğrisi o sayfanın kendi çizimidir.",
+  'me.dynamics.spatial-rotation.gyroscopic-effect':
+    'Konuyu soran tek yer Mil Kritik Hızı\'nın "Disk milin ortasında değilse" maddesi ("jiroskop gibi direnir"). "Nerede bozulur?" düz metin basılır, bağ taşımaz.',
+  'me.heat-transfer.steady-conduction.fins':
+    "Başka hiçbir kart ya da gövde kanatçığı anmıyor. En yakını, Isı Değiştiriciler'deki soğutma kulesi kartı, kulenin radyatör olmadığını söyler.",
+  'me.manufacturing.casting.chvorinov-rule':
+    'Dökümü anan kartlar (magnezyum kasa, dökme demir, döküm boru) katılaşmanın süresini sormuyor.',
+  'me.theory-of-machines.cams.cam-profiles':
+    "Kamı anan tek yer Grübler'in formül notu (gövde, kam, izleyici). O da düz metin basılır, bağ taşımaz.",
+  'me.theory-of-machines.gear-trains.planetary-gears':
+    'Başka hiçbir kart ya da gövde vitesi, diferansiyeli ya da planet dişliyi anmıyor.',
+  'me.vibrations.forced.tuned-mass-damper':
+    "Kule salınımını ya da kütle sönümleyiciyi anan yer yok. Tacoma kartı yıkılışın basit rezonans olmadığını anlatır; ona bağ, düzelttiği yanılgıyı geri getirirdi.",
+};
+
 /** Yalnızca sınıflandırma alıştırmasının (ClassifyLab) ve şemalarının (ClassifyFigure) kullandığı sınıflar */
 const CLASSIFY_STYLE = /\.(?:claim|reply|pick|tissue|brass)\.svelte-/;
 
@@ -88,6 +110,21 @@ it('içerik, fikstürler ve derlenmiş çıktı aynı sayfaları ve aynı simül
   for (const page of CLASSIFY_PAGES) expect(page.data.tier, page.file).toBe('C');
 });
 
+it('her kavram sayfasına konu dizini dışında en az bir yol çıkar; yolu olmayanlar adıyla ve nedeniyle yazılıdır', () => {
+  // Sayfalar birbirine dokunmadan yazılır: kimse bağlamazsa yeni sayfaya yalnızca konu listesinden varılır. Sayılan yol,
+  // okuyanın izleyebildiğidir: ön koşul satırı, kartın "Ayrıntısı" bağı, gövdedeki bağ ve alıştırmanın bitmiş örneğindeki
+  // bağ (onu ada çizer, aşağıda sınanır). Kırıntı yolu ile "Sıradaki kavram" konu dizininden gelir, sayılmaz.
+  const reached = new Set(
+    PAGES.flatMap((from) => {
+      const drawn = distPage(from.url).all('.requires a, [data-application] .see a, #aciklama a').map((link) => attr(link, 'href') ?? '');
+      const examples = (from.data.classify?.items ?? []).flatMap(({ see }) => (see ? [pageOf(see).url] : []));
+      return [...drawn, ...examples].map((href) => href.replace(/#.*$/, '')).filter((href) => href !== from.url);
+    }),
+  );
+  const unlinked = PAGES.filter((page) => !reached.has(page.url)).map((page) => page.data.canonical_id);
+  expect(unlinked.sort(), 'yolu olmayan sayfalar').toEqual(Object.keys(UNLINKED).sort());
+});
+
 describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_url, concept) => {
   const html = (): Html => distPage(concept.url);
   const root = (): Element => html().one('[data-concept-root]');
@@ -119,6 +156,23 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
     expect(squash(textOf(html().one('#derinles-baslik .depth-time')))).toBe(`+${time.depth.minutes} dk`);
     const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { timeRequired?: string };
     expect(jsonLd.timeRequired).toBe(`PT${time.core.minutes}M`);
+  });
+
+  it('ön koşul, kart ve gövde bağları içerikte yazıldığı gibi çizilir; her biri derlenmiş başka bir kavram sayfasına gider', () => {
+    const linksIn = (selector: string, within?: Element) => html().all(selector, within).map((link) => [squash(textOf(link)), attr(link, 'href')]);
+    // Henüz yazılmamış kavram bağ değildir, "(yakında)" diye anılır.
+    const written = (ids: string[]) => ids.flatMap((id) => PAGES.filter((page) => page.data.canonical_id === id));
+    expect(linksIn('.requires a')).toEqual(written(concept.data.requires).map((page) => [squash(page.data.title), page.url]));
+    expect(html().all('[data-application]').map((card) => [attr(card, 'data-application'), linksIn('.see a', card)])).toEqual(
+      concept.data.applications.map(({ id, see }) => [id, written(see ? [see] : []).map((page) => [`Ayrıntısı: ${squash(page.data.title)}`, page.url])]),
+    );
+    // Gövdedeki adres elle yazılır: içerik doğrulayıcı onu görmez, yanlış adres burada yakalanır.
+    expect(linksIn('#aciklama a')).toEqual(concept.links.map(({ text, href }) => [squash(text), href]));
+    for (const { text, href } of concept.links) {
+      const [url = '', anchor] = href.split('#');
+      expect(PAGES.filter((page) => page !== concept).map((page) => page.url), `[${text}](${href})`).toContain(url);
+      if (anchor !== undefined) expect(distPage(url).all(`[id="${anchor}"]`), href).toHaveLength(1);
+    }
   });
 
   it('kartların "Simülasyonda göster" düğmeleri adlarında kartın başlığını taşır', () => {

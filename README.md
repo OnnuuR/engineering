@@ -198,7 +198,7 @@ Aşağıdaki davranışların her biri bilinçli bir karardır; değiştirmeden 
 
 Yazmaya başlamadan önce [docs/sayfa-yazim-rehberi.md](docs/sayfa-yazim-rehberi.md) dosyasını oku: önceki sayfalarda yapılmış hatalar, onlardan çıkan kurallar ve teslim denetim listesi.
 
-Sayfa eklemek yalnızca yeni dosya eklemektir; var olan dosyaya dokunulmaz (dosya listesi rehberde, "Yeni sayfa hangi dosyaları ekler"). İstisna, yeni bir ders açan sayfadır: dersin dosyasında bir satır değişir (`status: active`).
+Sayfa eklemek yeni dosya eklemektir (dosya listesi rehberde, "Yeni sayfa hangi dosyaları ekler"). Var olan dosyaya iki yerde dokunulur: yeni sayfaya en az bir eski sayfadan bağ açılır (rehber, 3.11) ve yeni bir ders açan sayfa dersin dosyasında bir satır değiştirir (`status: active`).
 
 1. Kavram, konusunun listesinde (`src/content/topics/<disiplin>/<ders>/<konu>.yaml`, `concepts`) var mı bak. Yoksa listeye dokunma: sayfa yerini kendi ön bilgisinde bildirir (`listing.after`: ardına gireceği kavramın kimliği, `listing.title_en`: İngilizce adı). Konu yeniyse dosyasını kavramla birlikte ekle.
 2. Sayfayı yaz: `src/content/concepts/tr/<disiplin>/<ders>/<konu>/<kavram>.mdx`. Örnek olarak `hidrostatik-basinc.mdx` ya da `bernoulli-denklemi.mdx` dosyasını kullan. Sayfa `status: draft` iken yalnızca `pnpm dev` ile görünür; derlemeye `review` olunca girer. Taslağın fikstürü (6. adım) ve ölçümü (5. adım) olmaz, ikisi de `review` ile birlikte eklenir. Hangi öğenin çekirdeğe, hangisinin derinleşe gideceği aşağıda, "İki katman: ne nereye gider" başlığındadır; süre bütçesini baştan hesaba kat.

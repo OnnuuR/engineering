@@ -115,7 +115,7 @@ Kurallarda geçen öbür terimler:
 
 **3.8 Öbür sayfaların söylediğini tekrar etme, üstüne kur; onlarla çelişen kartı düzelt.**
 - Neden: Bernoulli'nin üflenen kâğıt kartı "Coanda etkisi" adını basınç farkına veriyordu ve Eğri jet ile çelişiyordu. Tek cümlesi düzeltildi ve kart yeni sayfaya bağlandı.
-- Nasıl korunur: bağ `applications[].see` alanıyla kurulur ve `src/lib/content/validate.ts` içinde doğrulanır. Çelişkiyi test bulmaz.
+- Nasıl korunur: bağ `applications[].see` alanıyla kurulur ve `src/lib/content/validate.ts` içinde doğrulanır (gövdeden bağ: 3.11). Çelişkiyi test bulmaz.
 
 **3.9 İşaret değiştiren büyüklüğü metinde yönüyle ya da mutlak değeriyle yaz; yönü iki kez söyleme.**
 - Neden: Kanat'ta "Şu an taşımanın büyüklüğü 771 N/m" cümlesi aşağı taşımada da doğru kalır; yönü tablo ve ok söyler ("259 N/m aşağı", "−259 N/m aşağı" değil).
@@ -123,6 +123,10 @@ Kurallarda geçen öbür terimler:
 **3.10 Çekirdeği en çok 420 s için tasarla; her metin değişikliğinden sonra süreyi yeniden ölç.**
 - Neden: Derleme sınırı 480 s'dir. Hidrostatik'te 0,9 s pay kaldı, eklenen tek cümle sınırı aşabilir. Son dört sayfa 420 s hedefiyle yazıldı; eklenen sözcüğün karşılığı aynı yerden kısılır.
 - Nasıl korunur: `src/lib/content/reading-time.ts` süreyi hesaplar, 480 s'yi aşan sayfa derlenmez. Son üç sayfada 420 s testi vardır ("çekirdek süresi en çok 420 s").
+
+**3.11 Yeni sayfaya var olan bir sayfadan en az bir yol aç: ön koşul satırı, bir kartın `see` alanı ya da gövdede var olan bir sözcük (`[sözcük](/makine/<ders>/<konu>/<sayfa>/)`).**
+- Neden: Sayfalar aynı anda, birbirine dokunmadan yazıldı; 72 sayfanın 39'una yalnızca konu listesinden varılıyordu. İyi bağ, okuyanın "bunun nasılı nerede?" diye sorduğu cümleden çıkar ve hedef tam onu anlatır; yalnızca aynı sözcüğün geçmesi yetmez. Kaynak cümle hedefle çelişmesin ve hedefin kapısının cevabını söylemesin: Gerilme-Şekil Değiştirme'nin sac kartı, bağlandığı Geri Yaylanma'nın kapısını cevaplıyordu ve kısaltıldı.
+- Nasıl korunur: `tests/build/dist.test.ts` ("her kavram sayfasına konu dizini dışında en az bir yol çıkar"). İyi bir kaynak yoksa sayfa oradaki `UNLINKED` listesine nedeniyle yazılır. Gövdedeki adres elle yazılır; aynı dosya her birinin derlenmiş bir sayfaya gittiğini sınar. Çelişkiyi ve kapıyı test bulmaz.
 
 ## 4. Görevler ve hazır ayarlar
 
@@ -398,6 +402,7 @@ Teslimden önce işaretle. Parantezdeki sayı kuralın numarasıdır.
 - [ ] Nedensellik dili doğru: hız basıncın nedeni diye yazılmıyor; genel cümleler aynı kartın ve sayfanın öbür cümleleriyle çelişmiyor (3.5, 3.6).
 - [ ] Terimler tek; öbür sayfaların kartlarıyla çelişki yok; doğrulanmamış terimler hakem notunda (3.7, 3.8).
 - [ ] Çekirdek süresi ölçüldü ve en çok 420 s (3.10).
+- [ ] Var olan bir sayfadan yeni sayfaya en az bir bağ açıldı; kaynak cümle hedefin kapısının cevabını söylemiyor (3.11).
 - [ ] Görev ızgaraları açılıştan ve gösteri sonundan sayıldı; tek dokunuşla biten görev yok (4.1, 4.3, 4.9).
 - [ ] Hedef cümlesi koşulu aynen anlatıyor; başarı cümlesi görevi tamamlayan her durumda doğru (4.4).
 - [ ] Ham koşul ile tablodaki yuvarlanmış değer her durumda aynı sonucu veriyor (4.5).
@@ -415,7 +420,7 @@ Teslimden önce işaretle. Parantezdeki sayı kuralın numarasıdır.
 - [ ] Klavyeyle 1280x800 ve 1024x768'de gezildi; %200 yazı ve geniş aralık denendi (9.5, 9.6).
 - [ ] Bağımsız doğrulama yapıldı; düzeltmeler de ayrıca incelendi (10.2, 10.3).
 - [ ] Paylaşılan bir dosya değiştiyse öbür sayfaların testleri koşuldu ve etki yazıldı (10.6).
-- [ ] `git status --short` yalnızca yeni dosya gösteriyor ("Yeni sayfa hangi dosyaları ekler").
+- [ ] `git status --short` yalnızca yeni dosyaları ve yeni sayfaya bağ veren sayfayı gösteriyor ("Yeni sayfa hangi dosyaları ekler").
 - [ ] Ayrılan yer yalnızca bu sayfa için ölçüldü; bütün komutlar koşuldu ve çıktıları yazıldı (10.4, 10.7).
 
 ## Yeni sayfa hangi dosyaları ekler
@@ -438,13 +443,13 @@ Yeni simülasyon getiren sayfa ayrıca:
 - `tests/e2e/<kısa ad>-lab.spec.ts`
 - `docs/sims/<ad>.md`: kapsam, model varsayımları, renk anlamları, bilinen sınırlar
 
-Dokunulacak var olan dosya: yok. Kayıt defteri, görünümler, fikstür listeleri ve bütçe bu dosyaları dizinden bulur. Görünümün `<style>` bloğu kendi JavaScript parçasında iner ve öbür sayfalara girmez; ayrı `.css` dosyası içe aktarma, o her kavram sayfasına yazılır (`shared/sim-view.css` dışında; `tests/build/styles.test.ts` sınar). Tanım ve fizik de yalnızca kendi sayfalarına iner; başka bir simülasyonun `.sim.ts` dosyasını içe aktarma, `await import()` ile de: o tanım da sayfaya inerdi (`tests/build/sim-chunks.test.ts` sınar). İki simülasyonun ortak fiziği `src/lib/physics/` altındadır. README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
+Dokunulacak var olan dosya: yalnızca yeni sayfaya bağ veren sayfa (3.11). Kayıt defteri, görünümler, fikstür listeleri ve bütçe bu dosyaları dizinden bulur. Görünümün `<style>` bloğu kendi JavaScript parçasında iner ve öbür sayfalara girmez; ayrı `.css` dosyası içe aktarma, o her kavram sayfasına yazılır (`shared/sim-view.css` dışında; `tests/build/styles.test.ts` sınar). Tanım ve fizik de yalnızca kendi sayfalarına iner; başka bir simülasyonun `.sim.ts` dosyasını içe aktarma, `await import()` ile de: o tanım da sayfaya inerdi (`tests/build/sim-chunks.test.ts` sınar). İki simülasyonun ortak fiziği `src/lib/physics/` altındadır. README'ye ve ADR'lere sayfa satırı ya da sayı yazılmaz.
 
 Kavram konusunun listesinde (`src/content/topics/…`, `concepts`) yoksa liste değişmez; sayfa yerini ön bilgisinde bildirir: `listing.after` ardına gireceği kavramın kimliği, `listing.title_en` İngilizce adıdır. Listede olan kavramda alan yazılmaz.
 
 `status: draft` sayfa yalnızca içerik dosyalarıyla durabilir: fikstür ve ölçüm `review` ile birlikte eklenir (taslağın fikstürü testi düşürür), derleme testi taslakta isteğe bağlıdır.
 
-Seyrek istisnalar: yeni bir ders açılıyorsa dersin dosyasına (`status: active`), yeni bir birim gerekiyorsa iki dosyaya (12.2) birer satır girer. Var olan simülasyona yeni `sim.view` seçeneği eklemek de o simülasyonun dosyalarını değiştirir (aşağıda). Eski sayfaların kartlarını yeni sayfaya bağlamak ya da paylaşılan yanılgı kartını güncellemek (aşağıda, 6. adım) sayfanın eklenmesi için şart değildir; ayrı bir commit yap. Paylaşılan bir dosyaya dokunduysan 10.6 geçerlidir.
+Seyrek istisnalar: yeni bir ders açılıyorsa dersin dosyasına (`status: active`), yeni bir birim gerekiyorsa iki dosyaya (12.2) birer satır girer. Var olan simülasyona yeni `sim.view` seçeneği eklemek de o simülasyonun dosyalarını değiştirir (aşağıda). Eski bir sayfadan yeni sayfaya bağ açmak şarttır (3.11), paylaşılan yanılgı kartını güncellemek (aşağıda, 6. adım) değildir; ikisini de ayrı bir commit yap. Paylaşılan bir dosyaya dokunduysan 10.6 geçerlidir.
 
 ## Var olan simülasyonu kullanan sayfa
 
@@ -496,7 +501,7 @@ Ayrıntı README'de, "Yeni simülasyon eklemek" başlığındadır. `<ad>` simü
 3. **Tanım:** `src/lib/sim/<ad>.sim.ts`: parametreler, aralıklar, büyüklükler, gerekiyorsa `validity` ve `valueText`. Yeni birim varsa 12.2'deki iki dosya.
 4. **Görünüm:** `src/components/sims/<ad>/`: `<Ad>View.svelte`, `geometry.ts`, `labels.ts`, `renderer.ts`, `text.ts`. Ortak parçalar `src/components/sims/shared/` içindedir. Sahne sürekli hareketliyse döngünün durumlarını da saf bir modülde tut (örnek `airfoil/loop.ts`; 7.6). Birim testi `tests/unit/<ad>-view.test.ts`.
 5. **Kayıt:** satır yazılmaz; tanım ve görünüm dosya adından bulunur. Klasöre kutu oranını veren `stage.ts` dosyasını ekle (`stage` dışa aktarımı). Eşlikleri `tests/unit/registry.test.ts`, `views.test.ts` ve `stage.test.ts` sınar.
-6. **İçerik:** MDX `src/content/concepts/tr/…`, kartlar `src/content/cards/tr/…`, yanılgılar `src/content/misconceptions/`, kavram konusunun listesinde yoksa ön bilgide `listing`. Sayfanın derleme testleri `tests/build/pages/<slug>.test.ts` dosyasına yazılır; dosya zorunludur ve sayfanın kimliğini anar. İsteğe bağlı ve ayrı commit: konuyu önceden anan eski sayfaların kartını `applications[].see` ile yeni sayfaya bağla, paylaşılan yanılgı kartını yeni terimlerle güncelle (3.7, 3.8).
+6. **İçerik:** MDX `src/content/concepts/tr/…`, kartlar `src/content/cards/tr/…`, yanılgılar `src/content/misconceptions/`, kavram konusunun listesinde yoksa ön bilgide `listing`. Sayfanın derleme testleri `tests/build/pages/<slug>.test.ts` dosyasına yazılır; dosya zorunludur ve sayfanın kimliğini anar. Ayrı commit: konuyu önceden anan en az bir eski sayfayı yeni sayfaya bağla (3.11); isteğe bağlı olarak paylaşılan yanılgı kartını yeni terimlerle güncelle (3.7, 3.8).
 7. **Fikstür:** `tests/e2e/support/pages/<slug>.ts`, tek bir `ConceptFixture` dışa aktarır; sayfaya özgü yardımcılar da orada durur. Türleri ve ortak yardımcıları `../fixture` yolundan al, `../concepts` yolundan değil: o dosya fikstürleri yükler, geri dönen içe aktarma yüklemeyi kilitler. Uyarı vermeyen simülasyonda `presets.alert`, uyarısız hazır ayarı olmayan sayfada `presets.calm` `null` olur. `sim` simülasyonun anahtarıdır, `lede` açılış cümlesi testini besler (2.6), `unmodeled` isteğe bağlıdır (8.1). `units` alanını hiçbir test okumaz: asıl denetim `PLAIN_UNIT` ile yapılır (12.2).
 8. **Uçtan uca testler:** görünümün spec dosyasına (`tests/e2e/<kısa ad>-lab.spec.ts`) üç test: 320 px'te yazılar ve tablo değerleri; iki görev, fareyle ve klavyeyle; kilitli kapı ve durağan gösteri sonu.
 9. **Bütçe:** `TABAN + SIM_BASINA × simülasyon + SAYFA_BASINA × sayfa`. Sayılar elle yazılmaz, `pnpm test:budget` derlenmiş sayfalardan hesaplar.
