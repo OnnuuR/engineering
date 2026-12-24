@@ -33,7 +33,7 @@ export interface ReadoutRow {
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const row = (id: string, label: string, symbol: string, value = say(q, id)): ReadoutRow => ({ id, label, symbol, value: locked ? HIDDEN : value });
   return [
-    row('efficiency', 'Carnot verimi', 'η'),
+    row('efficiency', 'Carnot verimi', 'η_C'),
     row('w', 'İş', 'W'),
     row('ql', 'Atılan ısı', 'Q_L'),
     row('qh', 'Alınan ısı', 'Q_H'),
@@ -61,7 +61,7 @@ export function sceneState(p: CarnotParams, q: SimQuantities, step: Step, locked
           qh: `${long('alınan ısı')}Q_H ${say(q, 'qh')}`,
           ql: `${long('atılan ısı')}Q_L ${say(q, 'ql')}`,
           w: `${long('iş')}W ${say(q, 'w')}`,
-          efficiency: `η = ${say(q, 'efficiency')}`,
+          efficiency: `η_C = ${say(q, 'efficiency')}`,
         },
   };
 }

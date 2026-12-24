@@ -5,6 +5,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
 import { comma, conceptOf, gridOf, incomingCards, simOf, squash } from '../support/page';
+import { symbolsIn } from '../support/symbols';
 
 /**
  * PID Kontrol sayfasına özgü iddialar: çekirdek cümleleri, görevler, hazır ayarlar, quiz ve çözümlü örnek,
@@ -117,7 +118,7 @@ describe('PID Kontrol', () => {
       ['Hata sıfırken ikisi ne yapar?', always],
       ['Kendi kelimelerinle yaz.', always],
       ["K_d = 0 iken kalıcı hatayı sıfırla; sıcaklık en çok 20 dk'da otursun.", always],
-      ['K_d = 0, e = 0, en çok 20 dk', always],
+      ['K_d = 0, e_∞ = 0, en çok 20 dk', always],
       ['Birikmiş hataya bakan kazancı aç.', always],
       ['Azı geç siler, fazlası uzun süre salınır.', always],
       ['Isıtıcıyı artık I açık tutuyor: hata sıfırken bile birikmiş katkısı yerinde duruyor.', erased],
@@ -258,7 +259,7 @@ describe('PID Kontrol', () => {
     const e = r / (1 + kp);
     const steps = concept.data.worked.steps.map((step) => squash(step.text));
     expect(steps[0]).toBe(`r = ${target} − ${start} = ${r} °C`);
-    expect(steps[1]).toBe(`e = ${r}/(1 + ${kp}) = ${e} °C; havya ${target} − ${e} = ${target - e} °C'de durur.`);
+    expect(steps[1]).toBe(`e_∞ = ${r}/(1 + ${kp}) = ${e} °C; havya ${target} − ${e} = ${target - e} °C'de durur.`);
     expect(steps[2]).toBe(`Kontrol sinyali ${kp} × ${e} = ${kp * e} °C; havya da başlangıcın ${target - e} − ${start} = ${target - e - start} °C üstündedir.`);
     expect(kp * e).toBe(target - e - start);
     expect(steps[3]).toContain(`${r}/(1 + K_p) = 10 için K_p = ${r / 10 - 1} gerekir.`);
@@ -273,6 +274,16 @@ describe('PID Kontrol', () => {
     // İkisi de payın en az iki katı uzaktadır; varsayılan %5'lik pay 90'ı ancak kıl payı elerdi (%5,3).
     for (const wrong of [TARGET_TEMP, TARGET_TEMP - TARGET_TEMP / 4]) expect(Math.abs(wrong - 95) / 95, String(wrong)).toBeGreaterThan(2 * faded.fields[1]!.tolerance);
     expect(squash(concept.data.assumptions[0]!)).toContain(`ısıl kütlesi (${TAU_OVEN} dk) ile algılayıcı (${TAU_SENSOR} dk)`);
+  });
+
+  it('tablo ve tanım kalıcı hatayı formüldeki simgesiyle yazar (e_∞); yalın e o anki hatadır', () => {
+    // Sitenin ortak yargısı bunu göremez: tabloda yalın e, bitişik yazım değildir.
+    const formula = (id: string) => concept.data.formulas.find((entry) => entry.id === id)!;
+    const [steady] = symbolsIn(formula('kalici').latex);
+    expect(steady!.written).toBe('e_∞');
+    expect(readoutRows(sim.solve(shown), false).find((entry) => entry.id === 'error')!.symbol).toBe(steady!.written);
+    expect(sim.quantities.steadyError!.symbol).toBe(steady!.written);
+    expect(formula('pid').note).toMatch(/^e hata, /);
   });
 
   it('°C ve dk sayıya dar bölünemez boşlukla bağlıdır (dk ortak birim listesinde değil)', () => {

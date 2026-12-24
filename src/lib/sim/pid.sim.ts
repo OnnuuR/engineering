@@ -52,7 +52,7 @@ export const pidSim: SimDefinition = {
     ki: { kind: 'number', label: 'İntegral kazancı', symbol: 'K_i', unit: 'dk⁻¹', digits: 1 },
     kd: { kind: 'number', label: 'Türev kazancı', symbol: 'K_d', unit: 'dk', digits: 0 },
     /** Kararsızken bu beş büyüklük yoktur (NaN, "—" yazılır); oturma süresi benzetim boyunca oturmayan cevapta da yoktur. */
-    steadyError: { kind: 'number', label: 'Kalıcı hata', symbol: 'e', unit: '°C', digits: 1 },
+    steadyError: { kind: 'number', label: 'Kalıcı hata', symbol: 'e_∞', unit: '°C', digits: 1 },
     finalTemp: { kind: 'number', label: 'Son sıcaklık', symbol: 'T', unit: '°C', digits: 1 },
     /** Oturunca ısıtıcıyı açık tutan kontrol sinyali: son sıcaklığın başlangıçtan farkı */
     holdingSignal: { kind: 'number', label: 'Oturunca kontrol sinyali', symbol: 'u', unit: '°C', digits: 1 },

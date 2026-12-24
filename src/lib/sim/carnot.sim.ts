@@ -50,7 +50,7 @@ export const carnotSim: SimDefinition = {
     qh: number('Alınan ısı', 'Q_H', 'kJ', 0),
     ql: number('Atılan ısı', 'Q_L', 'kJ', 0),
     w: number('İş', 'W', 'kJ', 0),
-    efficiency: number('Carnot verimi', 'η', '%', 0),
+    efficiency: number('Carnot verimi', 'η_C', '%', 0),
     ds: number('Entropi değişimi', 'ΔS', 'kJ/K', 2),
   },
   highlights: [],

@@ -4,6 +4,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
 import { loadConcepts, stringsIn } from '../support/content';
+import { symbolsIn } from '../support/symbols';
 
 /**
  * Carnot Çevrimi ve T-s Diyagramı sayfasına özgü iddialar: kapı, çekirdek cümleleri, görevler, hazır ayarlar, quiz
@@ -123,7 +124,7 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
       // 500 kJ iş için gereken en az ısı, açılıştaki ve gösteri sonundaki sıcaklıklarla 800 kJ'den çoktur.
       ["Sıcaklıkların arası açılınca bu iş için daha az ısı yetti; atılan ısı da 300 kJ'yi aşmıyor.", (q) => !holds(q, less) || (q.th - q.tl > shown.th - shown.tl && Math.round(q.ql) <= 300)],
       ['Carnot verimini en az %75 yap.', sabit],
-      ['η ≥ %75', sabit],
+      ['η_C ≥ %75', sabit],
       ['Tek kaynak yetmez.', () => grid('th').every((th) => !holds({ ...shown, th }, threeQuarters)) && grid('tl').every((tl) => !holds({ ...shown, tl }, threeQuarters))],
       ["T_L, T_H'nin dörtte biri kadar olmalı.", (q) => !holds(q, threeQuarters) || q.tl / q.th < 0.256],
       ['Alttaki şerit dikdörtgenin yaklaşık dörtte birine ya da altına indi.', (q) => !holds(q, threeQuarters) || q.ql / q.qh < 0.256],
@@ -175,6 +176,16 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
       for (const challenge of config.challenges) expect(holds(after, challenge), preset.id).toBe(false);
       expect(squash(preset.description!)).toBe(`T_H = ${after.th} K, T_L = ${after.tl} K: Carnot verimi %${Math.round(100 * eta(after.th, after.tl))}, iş ${Math.round(after.qh * eta(after.th, after.tl))} kJ.`);
     }
+  });
+
+  it('tablo ve tanım Carnot verimini formüldeki simgesiyle yazar (η_C); yalın η herhangi bir makinenin verimidir', () => {
+    // Sitenin ortak yargısı bunu göremez: tabloda yalın η, bitişik yazım değildir.
+    const { formulas, derivation } = concept.data;
+    const [efficiency] = symbolsIn(formulas.find((entry) => entry.id === 'verim')!.latex);
+    expect(efficiency!.written).toBe('η_C');
+    expect(readoutRows(sim.solve(shown), false).find((entry) => entry.id === 'efficiency')!.symbol).toBe(efficiency!.written);
+    expect(sim.quantities.efficiency!.symbol).toBe(efficiency!.written);
+    expect(derivation.find((step) => step.title === 'Neden üst sınır?')!.latex).toContain('\\eta \\le 1 -');
   });
 
   it('quiz, çözümlü örnek ve kartların sayıları elle hesapla tutar', () => {

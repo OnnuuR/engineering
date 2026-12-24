@@ -35,7 +35,7 @@ export interface ReadoutRow {
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const shown = (value: string) => (locked ? NONE : value);
   return [
-    { id: 'error', label: 'Kalıcı hata', symbol: 'e', value: shown(errorText(q)) },
+    { id: 'error', label: 'Kalıcı hata', symbol: 'e_∞', value: shown(errorText(q)) },
     { id: 'overshoot', label: 'Aşım', symbol: '', value: shown(overshootText(q)) },
     { id: 'settling', label: 'Oturma süresi', symbol: '', value: shown(settlingText(q)) },
     { id: 'holder', label: 'Oturunca iten katkı', symbol: '', value: shown(holderText(q)) },

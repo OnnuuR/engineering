@@ -57,4 +57,4 @@ Hepsi aynı yargıyı kullanır (`tests/build/support/symbols.ts`): hangi büyü
 - Kaydeden tuvaller (`tests/unit/support/label-runs.ts`): `writeLabel`dan geçmeden çizilen `F_c` ya da `v₁` hatadır.
 - `tests/e2e/support/concepts.spec.ts`: lejant ve tablonun son satırı fikstürdeki yazımla birebir karşılaştırılır.
 
-Yargının göremediği: sayfanın hiçbir yerinde alt simgeli yazılmamış büyüklük. Formülün η_C dediğine tabloda η demek bitişik yazım değil, içerik kararıdır.
+Yargı iki şeyi göremez: sayfanın hiçbir yerinde alt simgeli yazılmamış büyüklüğü ve alt simgesi düşürülmüş olanı. Formülün `η_C` dediğine tabloda `η` demek bitişik yazım değildir; ama Carnot'nun türetiminde yalın `η` herhangi bir makinenin verimidir. Carnot (`η_C`) ve PID (`e_∞`) elle düzeltildi, tablodaki simgeyi formüle iki sayfanın kendi derleme testi bağlar. Yeni sayfada bunu yazan denetler (rehber, 3.12).
