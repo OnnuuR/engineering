@@ -160,6 +160,15 @@
     return joinValue({ value: text, unit: ownUnit ? '' : (item.unit ?? '') });
   }
 
+  /**
+   * Hükmün ardındaki açıklama; yanlış sayısal cevapta doğru değerle başlar. Tek metindir: araya `{#if}` girseydi hükümle
+   * açıklamanın arasındaki boşluk ekran okuyucuya ulaşmaz, "Doğru.Kütle" okunurdu (symbols.svelte.ts).
+   */
+  function explanationOf(item: QuizItemView, answer: Answer): string {
+    if (item.type !== 'numeric' || answer.verdict !== 'wrong') return item.explanation;
+    return `Doğru cevap: ${expectedText(item, answer)}. ${item.explanation}`;
+  }
+
   /** Sayısal alanın açıklaması: birim (varsa) ve geri bildirim. Ekran okuyucu ikisini de alanla birlikte okur. */
   function describedBy(item: Extract<QuizItemView, { type: 'numeric' }>): string {
     const feedback = `${uid}-${item.id}-fb`;
@@ -307,10 +316,7 @@
                 <strong class={answer.verdict === 'correct' ? 'ok-text' : 'bad-text'}>
                   {answer.verdict === 'correct' ? 'Doğru.' : 'Yanlış.'}
                 </strong>
-                {#if item.type === 'numeric' && answer.verdict === 'wrong'}
-                  Doğru cevap: {expectedText(item, answer)}.
-                {/if}
-                {@render symbols(item.explanation)}
+                {@render symbols(explanationOf(item, answer))}
               </p>
               {#if answer.verdict === 'wrong' && item.misconceptionId && item.misconceptionTitle}
                 <!-- Yanılgının kartına gider; kart derinleş katmanındaki kapalı kapıdadır, bağlantı kapıyı açar. -->

@@ -122,7 +122,8 @@
     {@const value = Number($simParams[param.id])}
     <div class="field">
       <label for="{uid}-{param.id}">
-        <span>{@render symbols(param.label)} <span class="symbol">{@render symbols(param.symbol)}</span></span>
+        <!-- Boşluk adın içindedir; dışında dursaydı kaydırıcının adı ekran okuyucuda "Kütlem" olurdu (symbols.svelte.ts). -->
+        <span>{@render symbols(`${param.label} `)}<span class="symbol">{@render symbols(param.symbol)}</span></span>
         <!-- <output> değil: o bir canlı bölgedir ve her adımda okunur; değeri ekran okuyucuya
              zaten aria-valuetext söyler. -->
         <span class="value" aria-hidden="true">{display(param)}</span>

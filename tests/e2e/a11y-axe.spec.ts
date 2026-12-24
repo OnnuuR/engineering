@@ -15,6 +15,7 @@ import {
   type PageFixture,
 } from './support/concepts';
 import { DOOR, openDoors } from './support/doors';
+import { lostSpaces } from './support/spaces';
 
 /**
  * Erişilebilirlik taraması (axe-core): adlar, roller, iç içe etkileşimli öğeler, etiketler,
@@ -57,7 +58,10 @@ const DRAWN = '.lab :is(canvas, [data-sim-stage] svg, [data-case])';
 const quizItems = (page: Page) => page.locator('.quiz .items > li');
 const fadedFields = (page: Page) => page.locator('.faded ol > li');
 
-/** İhlaller, kural adı ve düğümleriyle; boş dizi sayfanın temiz olduğunu gösterir. */
+/**
+ * İhlaller, kural adı ve düğümleriyle; boş dizi sayfanın temiz olduğunu gösterir. Son kural axe'ın değildir: o, adları kendisi
+ * hesaplar ve tarayıcının ağacına girmeyen boşluğu göremez.
+ */
 async function violations(page: Page): Promise<string[]> {
   await page.addStyleTag({
     content: `
@@ -71,9 +75,10 @@ async function violations(page: Page): Promise<string[]> {
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   // "incomplete" (karar verilemeyen) düğümler sayılmaz: yapışkan çubuğun altında kalan ya da
   // KaTeX'in üst üste bindirdiği parçalar motorun ölçemediği, ama ihlal de olmayan yerlerdir.
-  return results.violations.map(
-    (violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
-  );
+  return [
+    ...results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`),
+    ...(await lostSpaces(page)).map((text) => `ekran okuyucuya ulaşmayan boşluk: ${text}`),
+  ];
 }
 
 /**

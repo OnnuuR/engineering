@@ -1,6 +1,7 @@
 import { expect, MOBIL, test, YALNIZ_MOBIL, type Locator, type Page } from './support/test';
 import { activate, CONCEPT, openGate, throatSlider } from './support/concept';
 import { openDoors } from './support/doors';
+import { lostSpaces } from './support/spaces';
 
 /**
  * Kavram laboratuvarının erişilebilirliği: odak yönetimi, canlı bölgeler, kontrollere
@@ -79,6 +80,12 @@ test('kaydırıcı değeri canlı bölge değildir; değeri aria-valuetext taş�
   );
   expect(lines.length).toBeGreaterThan(0);
   for (const { marked, plain } of lines) expect(marked).toBe(plain);
+
+  // Yukarıdaki adı Playwright hesapladı; adla simge arasındaki boşluk tarayıcının kendi ağacında da yerindedir.
+  expect(await lostSpaces(page)).toEqual([]);
+  // Denetim kör değildir: boşluk metnin dışına, Svelte'in bıraktığı yorumun yanına alınınca kaybolur ve görülür.
+  await controls.locator('label > span').first().evaluate((name) => (name.innerHTML = '<span>Kütle</span><!----> <span>m</span>'));
+  expect(await lostSpaces(page)).toEqual(['Kütle m']);
 });
 
 test('ipuçları ve hazır ayar açıklamaları kontrollerine bağlıdır', async ({ page }) => {
