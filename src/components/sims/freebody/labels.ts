@@ -3,38 +3,29 @@ import { SIGN, type Body, type ForceMark, type Layout, type MarkId } from './geo
 
 /** Çizimdeki yazıların yeri: saf işlev. Yazı ölçüsü dışarıdan gelir (tarayıcıda gerçek, testte sabit tablo). */
 export const LABEL_SIZE = 14;
-/** Alt indis: 12 px sınırının altına inmez */
-export const SUB_SIZE = 12;
 export const CAPTION_SIZE = 13;
 
 export interface Label {
   id: MarkId | 'scene' | 'diagram';
-  /** Simge ve alt indisi; başlıklarda `text` bütün yazıdır */
+  /** Kuvvetin simgesi ve biliniyorsa değeri ("A_x 272 N"); başlıklarda resmin adı */
   text: string;
-  sub: string;
-  /** Simgeden sonraki değer ("340 N") ya da boş */
-  value: string;
   x: number;
   y: number;
   width: number;
   size: number;
 }
 
-const SYMBOL: Record<MarkId, readonly [string, string]> = {
-  ax: ['A', 'x'], ay: ['A', 'y'], m: ['M', ''], t: ['T', ''], p: ['P', ''], pUp: ['P', ''], g: ['G', ''], w: ['W', ''],
-};
+const SYMBOL: Record<MarkId, string> = { ax: 'A_x', ay: 'A_y', m: 'M', t: 'T', p: 'P', pUp: 'P', g: 'G', w: 'W' };
 
-/** Yazının kutusu: taban çizgisinin üstünde büyük harf boyu, altında alt indis payı. */
+/** Yazının kutusu: taban çizgisinin üstünde büyük harf boyu, altında alt simge payı. */
 export const labelBox = ({ x, y, width, size }: Label): Box => ({ left: x, right: x + width, top: y - size * 0.76, bottom: y + size * 0.24 });
 
 export function placeLabels(l: Layout, body: Body, newtons: (n: number) => string, measure: Measure): Label[] {
   const out: Label[] = [];
   const at = (id: MarkId): ForceMark | undefined => body.marks.find((m) => m.id === id);
   const make = (m: ForceMark): Omit<Label, 'x' | 'y'> => {
-    const [text, sub] = SYMBOL[m.id];
-    const value = m.value === null || m.id === 'w' || m.id === 'pUp' ? '' : newtons(m.value);
-    const width = measure(text, LABEL_SIZE, 700) + (sub ? measure(sub, SUB_SIZE, 700) : 0) + (value ? measure(` ${value}`, LABEL_SIZE, 700) : 0);
-    return { id: m.id, text, sub, value, width, size: LABEL_SIZE };
+    const text = SYMBOL[m.id] + (m.value === null || m.id === 'w' || m.id === 'pUp' ? '' : ` ${newtons(m.value)}`);
+    return { id: m.id, text, width: measure(text, LABEL_SIZE, 700), size: LABEL_SIZE };
   };
   const right = (m: ForceMark, edge: number, y: number) => out.push({ ...make(m), x: edge - make(m).width, y });
   const left = (m: ForceMark, edge: number, y: number) => out.push({ ...make(m), x: edge, y });
@@ -96,7 +87,7 @@ export function placeLabels(l: Layout, body: Body, newtons: (n: number) => strin
 
 /** İki resmin adı. Diyagramınki kol çekilmeye başlayınca yazılır. */
 export function captions(l: Layout, moved: boolean, measure: Measure): Label[] {
-  const make = (id: 'scene' | 'diagram', text: string) => ({ id, text, sub: '', value: '', width: measure(text, CAPTION_SIZE, 400), size: CAPTION_SIZE });
+  const make = (id: 'scene' | 'diagram', text: string) => ({ id, text, width: measure(text, CAPTION_SIZE, 400), size: CAPTION_SIZE });
   const scene = make('scene', 'gerçek sahne');
   const diagram = make('diagram', 'diyagram');
   const out: Label[] = [{ ...scene, x: l.compact ? l.width - 10 - scene.width : l.scene.x + 14, y: l.compact ? 20 : 24 }];

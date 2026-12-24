@@ -3,12 +3,13 @@
   import { cubicOut } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { capstanSim, parseCapstanParams } from '@/lib/sim/capstan.sim';
   import { simParams } from '@/lib/sim/store';
-  import { FONT, type Measure } from '../shared/canvas';
   import { observeStageSize } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
+  import { svgHalo, svgMeasure, svgText } from '../shared/SvgText.svelte';
   import { drum, layoutOf, sceneOf, TILT, type Strand } from './geometry';
   import { handScale, placeLabels } from './labels';
   import { LEGEND, readoutRows, stageLabel, stageTexts } from './text';
@@ -50,19 +51,7 @@
   const rows = $derived(readoutRows(q, locked));
   const label = $derived(stageLabel(p, q, locked));
 
-  let pen: CanvasRenderingContext2D | null = null;
-  /** Yazı ölçüsü gerçek yazı tipiyle; öğrencinin açtığı harf aralığı da sayılır. */
-  function ruler(root: Element): Measure {
-    pen ??= document.createElement('canvas').getContext('2d');
-    const { letterSpacing, wordSpacing } = getComputedStyle(root);
-    const [letter, word] = [letterSpacing, wordSpacing].map((value) => parseFloat(value) || 0) as [number, number];
-    return (text, px, weight) => {
-      if (!pen) return text.length * px * 0.7;
-      pen.font = `${weight} ${px}px ${FONT}`;
-      return pen.measureText(text).width + text.length * letter + (text.match(/\s/g)?.length ?? 0) * word;
-    };
-  }
-  const labels = $derived(l && stage ? placeLabels(l, sceneOf(l, p), stageTexts(p, q), ruler(stage), locked) : []);
+  const labels = $derived(l && stage ? placeLabels(l, sceneOf(l, p), stageTexts(p, q), svgMeasure(stage), locked) : []);
 
   onMount(() => (stage ? observeStageSize(stage, (measured) => (size = measured)) : undefined));
 </script>
@@ -120,7 +109,9 @@
           {#if !scene.tail.behind}{@render tail()}{/if}
 
           {#each labels as entry (entry.id)}
-            <text x={entry.x} y={entry.y} font-size={entry.size} font-weight={entry.weight} class={entry.tone} data-label={entry.id}>{entry.text}</text>
+            {@const id = `${uid}-${entry.id}`}
+            {@render svgHalo(id)}
+            <text {id} x={entry.x} y={entry.y} font-size={entry.size} font-weight={entry.weight} class={entry.tone} data-label={entry.id}>{@render svgText(entry.text)}</text>
           {/each}
         </svg>
       {/if}
@@ -133,7 +124,7 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
   </div>
@@ -145,7 +136,7 @@
       <caption class="sr-only">Sarım açısı, çekmeler ve yük</caption>
       <tbody>
         {#each rows as row (row.id)}
-          <tr><th scope="row">{row.name}{#if row.symbol}{' '}<span class="symbol">{row.symbol}</span>{/if}</th><td>{row.value}</td></tr>
+          <tr><th scope="row">{@render symbols(`${row.name} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td></tr>
         {/each}
       </tbody>
     </table>
@@ -178,7 +169,7 @@
   .limb { fill: none; stroke: #cfd8ea; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
   .line { fill: none; stroke: #7f8dab; stroke-width: 1.8; stroke-linejoin: round; }
 
-  text { fill: var(--text); paint-order: stroke; stroke: #0c1324; stroke-width: 4; stroke-linejoin: round; }
+  text { fill: var(--text); }
   text.pull { fill: var(--c-dynamic); }
   text.soft { fill: var(--muted); }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bodyOf, DROP, HANGER, layoutOf, MARGIN, sceneCuts, segmentOf, SLIDE, type Layout } from '@/components/sims/freebody/geometry';
-import { captions, labelBox, LABEL_SIZE, placeLabels, signBox, SUB_SIZE } from '@/components/sims/freebody/labels';
+import { CAPTION_SIZE, captions, labelBox, LABEL_SIZE, placeLabels, signBox } from '@/components/sims/freebody/labels';
 import { newtons, readoutRows, stageLabel, verdictOf } from '@/components/sims/freebody/text';
 import type { Box, Measure } from '@/components/sims/shared/canvas';
 import { solveArm } from '@/lib/physics/arm';
@@ -44,9 +44,9 @@ function clashes(l: Layout, p: FreebodyParams, measure: Measure): string[] {
   const found: string[] = [];
   labels.forEach((label, i) => {
     const b = labelBox(label);
-    const name = label.text + label.sub;
+    const name = label.text;
     if (b.left < 1 || b.right > l.width - 1 || b.top < 1 || b.bottom > l.height - 1) found.push(`${name} taşıyor`);
-    for (const other of labels.slice(i + 1)) if (hits(b, labelBox(other))) found.push(`${name} ile ${other.text}${other.sub}`);
+    for (const other of labels.slice(i + 1)) if (hits(b, labelBox(other))) found.push(`${name} ile ${other.text}`);
     for (const m of body.marks) {
       if (m.id === 'm') continue;
       const { from, to } = segmentOf(m);
@@ -71,8 +71,8 @@ describe('serbest cisim diyagramının çizimi', () => {
     expect([...found]).toEqual([]);
   }, 60_000);
 
-  it('en küçük yazı 12 px; numaralar sınırın dışında, birbirinden ve tabeladan ayrıdır', () => {
-    expect(Math.min(LABEL_SIZE, SUB_SIZE)).toBeGreaterThanOrEqual(12);
+  it('alt simge dışında en küçük yazı 12 px; numaralar sınırın dışında, birbirinden ve tabeladan ayrıdır', () => {
+    expect(Math.min(LABEL_SIZE, CAPTION_SIZE)).toBeGreaterThanOrEqual(12);
     for (const l of layouts) {
       for (const d of places) {
         const cuts = sceneCuts(l, d);

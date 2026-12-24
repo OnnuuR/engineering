@@ -66,5 +66,5 @@ export const SERBEST: ConceptFixture = {
   lede: { forbidden: ['yukarı', 'duvar', 'iter', 'çeker'], asks: 'ona tam olarak ne yapıyor?' },
   units: /\d\u202f(?:N|m)(?!\p{L})/u,
   legend: [],
-  tableEnd: 'ΣMA',
+  tableEnd: 'ΣM_A',
 };

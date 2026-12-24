@@ -5,23 +5,25 @@
   import { cubicIn } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { ARM } from '@/lib/physics/arm';
   import { FAULTS, faultOf, freebodySim, isolated, parseFreebody, SITES, type Fault, type SiteId } from '@/lib/sim/freebody.sim';
   import { setParam, simParams } from '@/lib/sim/store';
-  import { FONT, type Measure } from '../shared/canvas';
   import { observeStageSize } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
+  import { svgHalo, svgMeasure, svgText } from '../shared/SvgText.svelte';
   import Arrow from '../statics/Arrow.svelte';
   import Support from '../statics/Support.svelte';
   import { bodyOf, HALF, HANGER, layoutOf, MARGIN, progress, sceneCuts, WALL } from './geometry';
-  import { captions, LABEL_SIZE, placeLabels, signBox, SUB_SIZE } from './labels';
+  import { captions, placeLabels, signBox } from './labels';
   import { newtons, readoutRows, stageLabel, verdictOf } from './text';
   import '../shared/sim-view.css';
 
   /** Kapı kilitliyken seçeneklerin adı yazılmaz: kapının cevabını çağrıştırırlar. */
   let { locked = false, reducedMotion = false, oninteract, status, children }: SimViewProps = $props();
 
+  const uid = $props.id();
   let stage = $state<HTMLDivElement>();
   let size = $state({ width: 0, height: 0 });
   /** Açık kesim; yalnızca ekranın durumudur */
@@ -53,20 +55,10 @@
     wasFalling = falling;
   });
 
-  let pen: CanvasRenderingContext2D | null = null;
-  /** Yazı ölçüsü gerçek yazı tipiyle; öğrencinin açtığı harf aralığı da sayılır. */
-  const measure: Measure = (text, px, weight) => {
-    pen ??= document.createElement('canvas').getContext('2d');
-    if (!pen) return text.length * px * 0.7;
-    pen.font = `${weight} ${px}px ${FONT}`;
-    const style = stage ? getComputedStyle(stage) : null;
-    const extra = (value: string | undefined) => parseFloat(value ?? '') || 0;
-    return pen.measureText(text).width + text.length * extra(style?.letterSpacing) + (text.match(/\s/g)?.length ?? 0) * extra(style?.wordSpacing);
-  };
-
   const t = $derived(progress(p.pull));
   const body = $derived(l ? bodyOf(l, p, fall.current) : null);
-  const labels = $derived(l && body ? [...(locked ? [] : placeLabels(l, body, newtons, measure)), ...captions(l, t.moved > 0, measure)] : []);
+  const labels = $derived(l && body && stage && !locked ? placeLabels(l, body, newtons, svgMeasure(stage)) : []);
+  const names = $derived(l && stage ? captions(l, t.moved > 0, svgMeasure(stage)) : []);
   const len = $derived(l ? ARM.length * l.metre : 0);
   /** Diyagramda henüz kuvvet konmamış kesimler: numaraları yerlerinde durur. */
   const open = $derived(
@@ -156,12 +148,11 @@
           {/if}
           <text x={s.x + 5} y={s.y - 19} class="point">A</text>
           {#each labels as m (m.id)}
-            {#if m.id === 'scene' || m.id === 'diagram'}
-              <text x={m.x} y={m.y} class="cap" data-label>{m.text}</text>
-            {:else}
-              <text x={m.x} y={m.y} class="label" font-size={LABEL_SIZE} data-label>{m.text}{#if m.sub}<tspan dy="3" font-size={SUB_SIZE}>{m.sub}</tspan>{/if}{#if m.value}<tspan dy={m.sub ? -3 : 0}>{` ${m.value}`}</tspan>{/if}</text>
-            {/if}
+            {@const id = `${uid}-${m.id}`}
+            {@render svgHalo(id)}
+            <text {id} x={m.x} y={m.y} class="label" font-size={m.size} data-label>{@render svgText(m.text)}</text>
           {/each}
+          {#each names as m (m.id)}<text x={m.x} y={m.y} class="cap" font-size={m.size} data-label>{m.text}</text>{/each}
         </svg>
       {/if}
     </div>
@@ -211,7 +202,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.name} <span class="symbol">{row.symbol}{#if row.sub}<sub>{row.sub}</sub>{/if}</span></th>
+            <th scope="row">{@render symbols(`${row.name} `)}<span class="symbol">{@render symbols(row.symbol)}</span></th>
             <td>{row.value ?? '—'}</td>
           </tr>
         {/each}
@@ -237,8 +228,8 @@
   .sign { fill: var(--surface-2); stroke: #d9dfec; stroke-width: 1.5; }
   .sign-text { fill: var(--text); font-size: 12px; font-weight: 700; text-anchor: middle; }
   .point { fill: var(--text); font-size: 14px; font-weight: 700; }
-  .cap { fill: var(--muted); font-size: 13px; }
-  .label { fill: var(--text); font-weight: 700; paint-order: stroke; stroke: #0c1324; stroke-width: 4; stroke-linejoin: round; }
+  .cap { fill: var(--muted); }
+  .label { fill: var(--text); font-weight: 700; }
   .arc { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-dasharray: 6 4; }
   .arc-head { fill: var(--accent); }
   .bad .arc { stroke: var(--bad); }

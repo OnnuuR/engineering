@@ -56,7 +56,6 @@ export interface Row {
   id: string;
   name: string;
   symbol: string;
-  sub: string;
   value: string | null;
 }
 export function readoutRows(p: FreebodyParams): Row[] {
@@ -64,14 +63,14 @@ export function readoutRows(p: FreebodyParams): Row[] {
   const { tension: T, ax, ay } = solveArm(p.d);
   const [tx, ty, mt, m] = [0.8 * T, 0.6 * T, 1.2 * T, loadMoment(p.d)];
   const sum = (v: number) => n0(Math.abs(v) < 0.5 ? 0 : v);
-  const row = (id: string, name: string, symbol: string, sub: string, value: string): Row => ({ id, name, symbol, sub, value: known ? value : null });
+  const row = (id: string, name: string, symbol: string, value: string): Row => ({ id, name, symbol, value: known ? value : null });
   return [
-    row('t', 'Halatın çekmesi', 'T', '', newtons(T)),
-    row('ax', 'Mafsal, yatay', 'A', 'x', newtons(ax)),
-    row('ay', 'Mafsal, düşey', 'A', 'y', newtons(ay)),
-    row('fx', '', 'ΣF', 'x', `${n0(ax)} − ${n0(tx)} = ${joinValue({ value: sum(ax - tx), unit: 'N' })}`),
-    row('fy', '', 'ΣF', 'y', `${n0(ay)} + ${n0(ty)} − ${n0(ARM.weight)} − ${n0(ARM.load)} = ${joinValue({ value: sum(ay + ty - ARM.weight - ARM.load), unit: 'N' })}`),
-    row('ma', '', 'ΣM', 'A', `${n0(mt)} − ${n0(m)} = ${joinValue({ value: sum(mt - m), unit: 'N·m' })}`),
+    row('t', 'Halatın çekmesi', 'T', newtons(T)),
+    row('ax', 'Mafsal, yatay', 'A_x', newtons(ax)),
+    row('ay', 'Mafsal, düşey', 'A_y', newtons(ay)),
+    row('fx', '', 'ΣF_x', `${n0(ax)} − ${n0(tx)} = ${joinValue({ value: sum(ax - tx), unit: 'N' })}`),
+    row('fy', '', 'ΣF_y', `${n0(ay)} + ${n0(ty)} − ${n0(ARM.weight)} − ${n0(ARM.load)} = ${joinValue({ value: sum(ay + ty - ARM.weight - ARM.load), unit: 'N' })}`),
+    row('ma', '', 'ΣM_A', `${n0(mt)} − ${n0(m)} = ${joinValue({ value: sum(mt - m), unit: 'N·m' })}`),
   ];
 }
 

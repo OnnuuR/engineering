@@ -23,14 +23,16 @@ describe('SVG çizimindeki yazı (`SvgText.svelte`)', () => {
       .replace(/^export default /m, '')
       .replace(/^export (\{.+\});$/m, '') + `\nreturn ${/^export (\{.+\});$/m.exec(js.code)![1]};`,
   );
-  const { svgText, svgMeasure } = run({ 'svelte/internal/server': internal, '@/lib/symbols': grammar, './canvas': canvas }) as {
-    svgText(writer: { push(part: string): void }, text: string): void;
+  type Snippet = (writer: { push(part: string): void }, value: string) => void;
+  const { svgHalo, svgMeasure, svgText } = run({ 'svelte/internal/server': internal, '@/lib/symbols': grammar, './canvas': canvas }) as {
+    svgHalo: Snippet;
     svgMeasure(root: Element): Measure;
+    svgText: Snippet;
   };
-  const markup = (text: string): string => {
+  const markup = (value: string, snippet = svgText): string => {
     const parts: string[] = [];
-    svgText({ push: (part) => parts.push(part) }, text);
-    return parts.join('').replace(/<!--.*?-->/g, '');
+    snippet({ push: (part) => parts.push(part) }, value);
+    return parts.join('').replace(/<!--.*?-->/g, '').trim();
   };
 
   it('alt simge küçük boyla iner, ardındaki yazı satırına geri çıkar', () => {
@@ -42,10 +44,16 @@ describe('SVG çizimindeki yazı (`SvgText.svelte`)', () => {
     expect(shifts.reduce((sum, dy) => sum + dy, 0)).toBeCloseTo(0, 9);
   });
 
+  it('hale yazının ayrı çizilen kopyasıdır: çizgi kopyanındır, tuvaldeki haleyle aynı renk ve kalınlıktadır', () => {
+    expect(markup('s1-hand', svgHalo)).toBe(`<use href="#s1-hand" stroke="${canvas.BACKDROP}" stroke-width="4" stroke-linejoin="round"></use>`);
+    expect(markup('F_c = 5 N')).not.toContain('stroke');
+  });
+
   it('uyarısız derlenir ve tarayıcıda SVG öğesi olarak kurulur', () => {
     expect(warnings).toEqual([]);
-    // HTML ad alanında kurulan `tspan` çizilmez.
-    expect(compile(source, { filename: file, generate: 'client' }).js.code).toMatch(/\$\.from_svg\(`<tspan>/);
+    // HTML ad alanında kurulan `tspan` ile `use` çizilmez.
+    const { code } = compile(source, { filename: file, generate: 'client' }).js;
+    for (const tag of ['tspan', 'use']) expect(code).toMatch(new RegExp(`\\$\\.from_svg\\(\`<${tag}[ >]`));
   });
 
   describe('ölçüsü', () => {

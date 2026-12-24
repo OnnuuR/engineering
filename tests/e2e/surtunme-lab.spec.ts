@@ -63,7 +63,7 @@ const scene = (page: Page) =>
     };
   });
 
-/** Birbirine, halata, babaya, ele ya da yüke binen, çizimden taşan ya da 12 px'ten küçük yazılar. */
+/** Birbirine, halata, babaya, ele ya da yüke binen, çizimden taşan, 12 px'ten küçük ya da halesi arkasında durmayan yazılar. */
 const textProblems = (page: Page) =>
   svg(page).evaluate((root) => {
     const el = root as unknown as SVGSVGElement;
@@ -77,6 +77,10 @@ const textProblems = (page: Page) =>
     const solids = ['drum', 'hand', 'thing'].map((name) => ({ text: name, ...el.querySelector(`[data-${name}]`)!.getBoundingClientRect().toJSON() })) as Array<(typeof boxes)[number]>;
     const ropes = [...el.querySelectorAll<SVGPathElement>('[data-rope]')];
     const found: string[] = [];
+    // Hale, yazıdan önce çizilen kopyasıdır: yazının kendi çizgisi olsaydı alt simgeninki tabanın kenarını örterdi.
+    for (const node of el.querySelectorAll('[data-label]')) {
+      if (getComputedStyle(node).stroke !== 'none' || !el.querySelector(`use[href="#${node.id}"] ~ [id="${node.id}"]`)) found.push(`${node.textContent}: halesi`);
+    }
     boxes.forEach((a, i) => {
       if (a.size < 12) found.push(`${a.text}: ${a.size} px`);
       if (a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom) found.push(`${a.text} taşıyor`);
@@ -125,8 +129,8 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       await expect.poll(async () => (await texts(page)).factors, { message: where }).toEqual(factors);
       const drawn = await texts(page);
       // Dar yerde adsız, yalnızca sayıyla yazılabilir; sayı tablodakidir.
-      expect(drawn.hand, where).toMatch(/^(T₁ = )?100 N$/);
-      expect(drawn.load?.replace(/^T₂ = /, ''), where).toBe(load);
+      expect(drawn.hand, where).toMatch(/^(T1 = )?100 N$/);
+      expect(drawn.load?.replace(/^T2 = /, ''), where).toBe(load);
       expect(drawn.mass, where).toBe(mass);
       expect(drawn.thing, where).toContain(thing);
       await expect.poll(() => textProblems(page), { message: where }).toEqual([]);
@@ -215,7 +219,7 @@ test('kilitli kapıda çarpan ve oran yok, bir turun yükü sorudaki gibi; göst
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(SURTUNME.url);
   await expect(svg(page)).toBeAttached();
-  expect(await texts(page)).toMatchObject({ hand: expect.stringMatching(/^(T₁ = )?100 N$/), load: 'T₂ = 659 N', mass: '67 kg', thing: 'bir insan kadar', factors: [] });
+  expect(await texts(page)).toMatchObject({ hand: expect.stringMatching(/^(T1 = )?100 N$/), load: 'T2 = 659 N', mass: '67 kg', thing: 'bir insan kadar', factors: [] });
   expect(await cells(page)).toEqual(['6,28 rad', '1,26 m', '100 N', '—', '—', '—', '67 kg', '659 N']);
   await expect(svg(page)).toHaveAttribute('aria-label', /Turların etkisi tahminden sonra çizilir\.$/);
   // Kapının cevabı ve çarpan kilitli laboratuvarın hiçbir yerinde yazmaz.
@@ -224,7 +228,7 @@ test('kilitli kapıda çarpan ve oran yok, bir turun yükü sorudaki gibi; göst
   await predictOn(page, SURTUNME);
   await svg(page).scrollIntoViewIfNeeded();
   await expect(slider(page, SURTUNME)).toHaveValue(SURTUNME.demo.value);
-  await expect.poll(() => texts(page)).toMatchObject({ load: 'T₂ = 4338 N', mass: '442 kg', thing: 'bir at kadar', factors: ['×6,6', '×6,6'] });
+  await expect.poll(() => texts(page)).toMatchObject({ load: 'T2 = 4338 N', mass: '442 kg', thing: 'bir at kadar', factors: ['×6,6', '×6,6'] });
   expect(await cells(page)).toEqual(['12,57 rad', '2,51 m', '100 N', '6,6', '43,4', '4238 N', '442 kg', '4338 N']);
   expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
   const still = await svg(page).innerHTML();

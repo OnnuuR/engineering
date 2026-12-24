@@ -1,16 +1,21 @@
 <script lang="ts" module>
   import { symbolParts, symbolText } from '@/lib/symbols';
-  import { measureIn, type Measure } from './canvas';
+  import { BACKDROP, measureIn, type Measure } from './canvas';
 
   /**
-   * SVG ile çizen görünümlerin yazısı: `svgText` alt simgeli metni `<text>` içine yazar, `svgMeasure` genişliğini ölçer.
+   * SVG ile çizen görünümlerin yazısı: `svgText` alt simgeli metni `<text>` içine yazar, `svgHalo` onun halesini çizer,
+   * `svgMeasure` genişliğini ölçer.
    *
-   *   <text x={m.x} y={m.y}>{@render svgText(m.text)}</text>
+   *   {@render svgHalo(m.id)}<text id={m.id} x={m.x} y={m.y}>{@render svgText(m.text)}</text>
+   *
+   * Hale yazıdan önce ve ayrı çizilir; yazının kendi `stroke`u yoktur. Olsaydı her parça halesini bir öncekinin üstüne
+   * çizer, alt simgeninki tabanın kenarını örterdi (`writeLabel` ile aynı sıra).
    *
    * `y` taban çizgisidir (`dominant-baseline` verilmez): orta hizada her parça kendi ortasına oturur, iniş kaybolurdu.
-   * Tuvale çizenler bunu indirmesin diye `canvas.ts`ten ayrıdır. Alt simge oradakiyle aynı boyda ve aynı iniştedir.
+   * Tuvale çizenler bunu indirmesin diye `canvas.ts`ten ayrıdır. Alt simge oradakiyle aynı boyda ve aynı iniştedir (12 px ve
+   * üstündeki yazıda: tuvaldeki alt sınır burada yoktur).
    */
-  export { svgText, svgMeasure };
+  export { svgHalo, svgMeasure, svgText };
 
   let pen: CanvasRenderingContext2D | null = null;
 
@@ -29,4 +34,9 @@
 <!-- `dy` parçanın kendi boyuyla ölçülür: 0,2 × 0,75 = 0,15 em iner, sonraki parça o kadar çıkar. -->
 {#snippet svgText(text: string)}
   {#each symbolParts(text) as part, i}<tspan dy={i ? (i % 2 ? '0.2em' : '-0.15em') : undefined} font-size={i % 2 ? '75%' : undefined}>{part}</tspan>{/each}
+{/snippet}
+
+<!-- Yazının kopyası: çizgisi olmayan yazı, çizgiyi `<use>`tan alır. -->
+{#snippet svgHalo(id: string)}
+  <use href="#{id}" stroke={BACKDROP} stroke-width="4" stroke-linejoin="round" />
 {/snippet}

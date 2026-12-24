@@ -16,7 +16,7 @@ const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 const cells = async (page: Page) => (await page.locator('.readout tbody td').allTextContents()).map(squash);
 const labels = async (page: Page) => (await svg(page).locator('[data-label]').allTextContents()).map(squash);
 
-/** Çizimin yazı kutuları (tuval eksenine göre): birbirine binen ya da çizimden taşan yazılar */
+/** Çizimin yazı kutuları (tuval eksenine göre): birbirine binen, çizimden taşan ya da halesi arkasında durmayan yazılar */
 const textProblems = (page: Page) =>
   svg(page).evaluate((el) => {
     const frame = el.getBoundingClientRect();
@@ -27,6 +27,10 @@ const textProblems = (page: Page) =>
       return { text: node.textContent ?? '', size: parseFloat(getComputedStyle(node).fontSize), left: b.left, right: b.right, top: b.top + pad, bottom: b.bottom - pad };
     });
     const found: string[] = [];
+    // Hale, yazıdan önce çizilen kopyasıdır: yazının kendi çizgisi olsaydı alt simgeninki tabanın kenarını örterdi.
+    for (const node of el.querySelectorAll('[data-label]:not(.cap)')) {
+      if (getComputedStyle(node).stroke !== 'none' || !el.querySelector(`use[href="#${node.id}"] ~ [id="${node.id}"]`)) found.push(`${node.textContent}: halesi`);
+    }
     boxes.forEach((a, i) => {
       if (a.size < 12) found.push(`${a.text}: ${a.size} px`);
       if (a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom) found.push(`${a.text} taşıyor`);
