@@ -1,4 +1,4 @@
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   OMEGA_TICKS, RULER, RUNGS, TURNS, angleX, breakOf, crestOf, curveOf, dbY, omegaX, straightOf, wallsOf, waveOf,
   type Layout, type Pixel, type Rect,
@@ -50,18 +50,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawBars(ctx, l, s, theme);
   ctx.setLineDash([]);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, input: theme.mark, corner: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

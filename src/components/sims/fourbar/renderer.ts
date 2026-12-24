@@ -1,5 +1,5 @@
 import type { Arc, Linkage, Point, Pose } from '@/lib/physics/fourbar';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { balanceBars, projectOf, type Layout, type Role } from './geometry';
 import { LOW_TRANSMISSION, type Label } from './labels';
 
@@ -151,12 +151,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   ctx.setLineDash([]);
   drawLinkage(ctx, l, frame, t);
   drawBalance(ctx, l, frame, t);
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = toneColor(label.tone, t);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, toneColor(label.tone, t));
   ctx.restore();
 }

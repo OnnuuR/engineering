@@ -1,6 +1,6 @@
 import { STRING_HEIGHT, TARGET_HEIGHT } from '@/lib/sim/secondorder.sim';
 import { SETTLE_BAND } from '@/lib/physics/secondorder';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { GHOST_OMEGA, HEIGHT_AXIS, capsOf, heightY, peakOf, settlingX, traceOf, type Layout, type Pixel } from './geometry';
 import { placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -68,18 +68,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   else drawFlight(ctx, l, s, theme);
   ctx.setLineDash([]);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, target: theme.mark, string: theme.bad, settling: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

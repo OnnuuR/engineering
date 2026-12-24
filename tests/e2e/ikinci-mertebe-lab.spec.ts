@@ -4,6 +4,7 @@ import { LEGEND } from '@/components/sims/secondorder/renderer';
 import { readoutRows, summaryText } from '@/components/sims/secondorder/text';
 import type { SecondOrder } from '@/lib/physics/secondorder';
 import { secondorderSim } from '@/lib/sim/secondorder.sim';
+import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { SECONDORDER } from './support/pages/ikinci-mertebe-cevap';
@@ -121,7 +122,7 @@ test('kilitli kapıda iz, tepe, bayrak ve değer yok; açılınca gösteri sonu 
   expect(await tableOf(page)).toEqual(expected(at(2, 0.3)));
   await expect(canvas(page)).toHaveAttribute('aria-label', /1,65\ss sonra 1,37\sm yükseklikte tepe yapar/);
   for (const [name, seen] of [['kırmızı parça', await cap()], ['aşım çubuğu', await bar()], ['bayrak', await pole()], ['iz', await rise()]] as const) expect(seen, name).toBeGreaterThan(20);
-  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(text)));
+  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => squash(symbolText(text))));
   const still = await digestPixels(page, 0, 0, width, height);
   await page.waitForTimeout(400);
   expect(await digestPixels(page, 0, 0, width, height)).toBe(still);

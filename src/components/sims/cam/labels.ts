@@ -34,7 +34,7 @@ const GUIDE = { row: TOP_RADIUS + 17.6, outer: 14 } as const;
 /** Yol, kamın üstünde adını taşıyacak kadar uzun mu? [px] */
 const PATH_ROOM = 15;
 
-export function sceneLabels(l: Layout, { theta }: CamParams, q: SimQuantities, locked: boolean, measure: Measure): Label[] {
+export function sceneLabels(l: Layout, { theta }: CamParams, q: SimQuantities, locked: boolean): Label[] {
   const { cam, strips, font, head, axis } = l;
   const put = (id: string, text: string, x: number, y: number, align: Label['align'], tone: Tone, weight: Label['weight'] = 500): Label => ({ id, text, x, y, size: font, weight, align, tone });
   const above = (radius: number): number => cam.cy - radius * cam.scale;
@@ -49,8 +49,7 @@ export function sceneLabels(l: Layout, { theta }: CamParams, q: SimQuantities, l
     put('follower', 'izleyici', cam.cx - GUIDE.outer * cam.scale - 6, above(GUIDE.row), 'right', 'text', 700),
     put('speed', `ω ${formatById(camSim, q, 'speed')}`, cam.cx + GUIDE.outer * cam.scale + 6, above(GUIDE.row), 'left', 'muted'),
     put('cam', 'kam', cam.cx, above(-20), 'center', 'muted', 700),
-    put('base', 'r', cam.cx + 5, above(18), 'left', 'muted'),
-    { ...put('base-index', 'b', cam.cx + 5 + measure('r', font, 500), above(18) + 4, 'left', 'muted'), size: font - 3 },
+    put('base', 'r_b', cam.cx + 5, above(18), 'left', 'muted'),
     ...(path * cam.scale >= PATH_ROOM ? [put('path', 's', cam.cx + side * 6, above(BASE + path / 2), side > 0 ? 'left' : 'right', 's', 700)] : []),
     // Sınırsız ivmenin yanında birim yazmaz; şeridin sayıları birimsiz kalmasın.
     ...ids.map((id) => put(`${id}-name`, id === 'a' && !locked && !bounded(id) ? `${NAMES.a}, m/s²` : NAMES[id], strips[id].x, strips[id].y - head / 2, 'left', id, 700)),

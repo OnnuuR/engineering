@@ -1,6 +1,6 @@
 import type { ImpactParams } from '@/lib/sim/impact.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { FONT, haloText, withAlpha, type Measure, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Measure, type Theme } from '../shared/canvas';
 import { FLASHES, gapOf, momentumArrows, sceneOf, type Layout, type Scene } from './geometry';
 import { sceneLabels, type Label, type Tone } from './labels';
 import { canvasTexts } from './text';
@@ -103,16 +103,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, state: State
   drawMomentum(ctx, l, state, theme);
 
   const tones: Record<Tone, string> = { a: theme.dynamic, b: theme.staticColor, gap: theme.text, centre: theme.mark, muted: theme.muted };
-  const measure: Measure = (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  };
-  ctx.textBaseline = 'middle';
-  for (const item of labelsOf(l, state, measure)) {
-    ctx.font = `${item.weight} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = tones[item.tone];
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of labelsOf(l, state, measureIn(ctx))) writeLabel(ctx, item, tones[item.tone]);
   ctx.restore();
 }

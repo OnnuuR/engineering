@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { simParams } from '@/lib/sim/store';
   import { parseWorkParams, workenergySim } from '@/lib/sim/workenergy.sim';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -86,9 +87,9 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
-      <li>{SAME_POINT}</li>
+      <li>{@render symbols(SAME_POINT)}</li>
     </ul>
   </div>
 
@@ -106,7 +107,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label}{#if row.symbol}{' '}<span class="symbol">{row.symbol}</span>{/if}</th>
+            <th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th>
             <td>{row.upper}</td>
             <td>{row.lower}</td>
           </tr>

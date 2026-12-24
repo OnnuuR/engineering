@@ -1,5 +1,5 @@
 import { TARGET_TEMP } from '@/lib/physics/pid';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { PART_AXIS, TEMP_AXIS, partY, tempY, timeX, type Curves, type Layout, type Moment, type Rect } from './geometry';
 import type { Label } from './labels';
 
@@ -169,12 +169,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
       ctx.fill();
     }
   }
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colorOf(label.tone, t);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, colorOf(label.tone, t));
   ctx.restore();
 }

@@ -41,7 +41,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       await expect.poll(() => tableOf(page), { message: where }).toEqual(cells);
       await canvas(page).scrollIntoViewIfNeeded();
       const [, , arrival, , , , , frequency, period, sag] = cells;
-      const values = [`δ = ${sag}`, `T = ${period}`, `T/4 = ${arrival}`, `fₙ = ${frequency}`];
+      const values = [`δ = ${sag}`, `T = ${period}`, `T/4 = ${arrival}`, `f_n = ${frequency}`];
       await expect.poll(async () => (await drawn(page)).filter((text) => text.includes('=')), { message: where }).toEqual(values);
       const { texts, width } = await recordedFrame(page);
       const found: string[] = [];
@@ -160,7 +160,7 @@ test('kilitli kapıda ikinci eğri, düğüm ve süre yok; kapıdan sonra göste
   await predictOn(page, DOGAL_FREKANS);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(aSlider(page)).toHaveValue('60');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['T = 0,628 s', 'T/4 = 0,157 s', 'fₙ = 1,59 Hz']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['T = 0,628 s', 'T/4 = 0,157 s', 'f_n = 1,59 Hz']));
   expect(await drawn(page)).not.toContain('yavaş gösterim');
   expect(await tableOf(page)).toEqual(expected({ a: 60, m: 2, k: 200 }));
   for (const count of [...(await peaks()), ...(await nodes())]) expect(count).toBeGreaterThan(8);

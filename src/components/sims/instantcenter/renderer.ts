@@ -2,7 +2,7 @@ import { tieUnits } from '@/lib/format';
 import type { Vec } from '@/lib/physics/instantcenter';
 import type { InstantcenterParams } from '@/lib/sim/instantcenter.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { exposureOf, lengthOf, momentOf, poseOf, type Instant, type Layout, type Pose, type Segment } from './geometry';
 import { WEIGHT, fixedLabels, pointLabels, type Label, type Tone } from './labels';
 import { speedTexts, statusLines } from './text';
@@ -199,12 +199,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
     ctx.fillStyle = theme.dynamic;
     disc(ctx, pose.p, l.compact ? 5 : 6);
   }
-  ctx.textBaseline = 'middle';
-  for (const item of sceneLabels(l, scene)) {
-    ctx.font = `${WEIGHT} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = colorOf(item.tone, theme);
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of sceneLabels(l, scene)) writeLabel(ctx, { ...item, weight: WEIGHT }, colorOf(item.tone, theme));
   ctx.restore();
 }

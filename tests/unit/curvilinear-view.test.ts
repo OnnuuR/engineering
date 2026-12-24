@@ -242,7 +242,7 @@ describe('curvilinear metinleri', () => {
 
   it('tablo iki takımı ve toplamı yazar; kilitliyken hepsi gizlidir', () => {
     const rows = (patch: Partial<CurvilinearParams>, locked = false) => readoutRows(stateOf(patch).q, locked);
-    expect(rows({ s: 110 }).map(({ label, symbol, value }) => `${label} ${symbol.base}${symbol.sub ? `_${symbol.sub}` : ''}${symbol.rest ?? ''}: ${squash(value)}`)).toEqual([
+    expect(rows({ s: 110 }).map(({ label, symbol, value }) => `${label} ${symbol}: ${squash(value)}`)).toEqual([
       'Teğetsel ivme a_t = v̇: 0,00 m/s²',
       'Normal ivme a_n = v²/ρ: 5,63 m/s²',
       'Uzaklığın ikinci türevi r̈: −2,37 m/s²',

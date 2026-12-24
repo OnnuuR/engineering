@@ -1,4 +1,4 @@
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { MASS_HAND, handTip, phaseY, plotXOf, ratioY, type Curves, type Layout, type Motion, type Rect } from './geometry';
 import type { Label } from './labels';
 
@@ -209,12 +209,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
     dot(ctx, plotXOf(l.amplitude, live.r), ratioY(l.amplitude, live.ratio), theme.dynamic, theme);
     dot(ctx, plotXOf(l.phase, live.r), phaseY(l.phase, live.phase), theme.mark, theme);
   }
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colorOf(label.tone, theme);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, colorOf(label.tone, theme));
   ctx.restore();
 }

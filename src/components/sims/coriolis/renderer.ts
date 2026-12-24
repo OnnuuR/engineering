@@ -1,4 +1,4 @@
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { polar, type Point } from '@/lib/physics/coriolis';
 import type { CoriolisParams } from '@/lib/sim/coriolis.sim';
 import type { SimQuantities } from '@/lib/sim/types';
@@ -175,12 +175,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
     arrow(ctx, arrows.growing, theme.mark, 5);
     drawHalves(ctx, l, params, theme);
   }
-  ctx.textBaseline = 'middle';
-  for (const item of sceneLabels(l, scene)) {
-    ctx.font = `${item.weight} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = colorOf(item.tone, theme);
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of sceneLabels(l, scene)) writeLabel(ctx, item, colorOf(item.tone, theme));
   ctx.restore();
 }

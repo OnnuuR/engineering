@@ -77,20 +77,19 @@ interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;
-  sub: string;
   value: string;
 }
 
 /** Kilitliyken yalnızca sol tepki yazar: gerisi kapının sorduğu kuvvete götürür. */
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
-  const row = (id: string, label: string, symbol = '', sub = '', value = say(q, id)): ReadoutRow => ({ id, label, symbol, sub, value: locked && id !== 'ra' ? HIDDEN : value });
+  const row = (id: string, label: string, symbol = '', value = say(q, id)): ReadoutRow => ({ id, label, symbol, value: locked && id !== 'ra' ? HIDDEN : value });
   return [
-    row('ra', 'Sol tepki', 'R', 'A'),
+    row('ra', 'Sol tepki', 'R_A'),
     row('v', 'Solda düşey dış kuvvet toplamı', 'V'),
     // Tuval denklemi saat yönünün tersini artı alır, M orada eksiyle yazar. Yön 36 başlık durumunda da saat yönüdür.
-    row('m', 'Raptiyeye göre momentleri, saat yönünde', 'M', '', Number.isFinite(q.m) ? say(q, 'm') : 'raptiye yok'),
+    row('m', 'Raptiyeye göre momentleri, saat yönünde', 'M', Number.isFinite(q.m) ? say(q, 'm') : 'raptiye yok'),
     row('n', 'Aranan çubuğun kuvveti', 'N'),
-    row('state', 'Çekme mi, basma mı?', '', '', word(q)),
+    row('state', 'Çekme mi, basma mı?', '', word(q)),
   ];
 }
 

@@ -1,7 +1,7 @@
 import type { Vec } from '@/lib/physics/curvilinear';
 import type { CurvilinearParams } from '@/lib/sim/curvilinear.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { GAUGE, ROW, arrowLength, barY, gaugeX, poseOf, roadLine, type Arrow, type Layout, type Pose } from './geometry';
 import { bandLabels, carLabels, gaugeLabels, gaugeReadings, radarLabels, type Label, type Tone } from './labels';
 import { GAUGES, bandLines, gaugeValue } from './text';
@@ -204,12 +204,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
   drawCar(ctx, l, pose, theme);
   if (!locked) drawAcceleration(ctx, l, pose, theme);
   drawGauges(ctx, l, q, locked, theme);
-  ctx.textBaseline = 'middle';
-  for (const item of sceneLabels(l, scene)) {
-    ctx.font = `${item.weight} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = colorOf(item.tone, theme);
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of sceneLabels(l, scene)) writeLabel(ctx, item, colorOf(item.tone, theme));
   ctx.restore();
 }

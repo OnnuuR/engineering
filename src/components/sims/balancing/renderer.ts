@@ -1,6 +1,6 @@
 import { unbalance } from '@/lib/physics/balancing';
 import { ROTOR, massesOf, pullsOf, type BalancingParams, type PlacedMass } from '@/lib/sim/balancing.sim';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { DISC, TURN_GAP, endPoint, inFront, sideY, stationX, verticalOf, type Layout } from './geometry';
 import type { Label } from './labels';
 
@@ -192,12 +192,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   drawEnd(ctx, l, frame, theme);
   drawSide(ctx, l, frame, theme);
   const tones: Record<Label['tone'], string> = { text: theme.text, muted: theme.muted, weight: theme.elevation, pull: theme.staticColor };
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, tones[label.tone]);
   ctx.restore();
 }

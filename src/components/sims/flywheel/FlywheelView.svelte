@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { flywheelSim, parseFlywheelParams, wheelOf } from '@/lib/sim/flywheel.sim';
   import { simParams } from '@/lib/sim/store';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -132,9 +133,9 @@
 
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
-      <li>{SLOW_NOTE}</li>
+      <li>{@render symbols(SLOW_NOTE)}</li>
     </ul>
   </div>
 
@@ -146,7 +147,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label} {#if row.symbol}<span class="symbol">{row.symbol}</span>{/if}</th><td>{row.value}</td>
+            <th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td>
           </tr>
         {/each}
       </tbody>

@@ -142,7 +142,7 @@ test('kilitli kapıda eğri, top, çıkış ve kat yok; açılınca gösteri son
   await predictOn(page, BODE);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(slider(page, BODE)).toHaveValue('2');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['−40,0 dB', '0,010', '89° geride', '1/100', '÷10', 'ωₖ = 1 rad/s']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['−40,0 dB', '0,010', '89° geride', '1/100', '÷10', 'ω_k = 1 rad/s']));
   expect(await tableOf(page)).toEqual(expected(at(2, 0, 'bir')));
   expect(await look()).toEqual({ ball: 'output', flat: 'boş', corner: 'corner', output: 'output', beyond: 'boş', input: 'input', brick: 'wall' });
   await expect(canvas(page)).toHaveAttribute('aria-label', /genlik eğrisi −40,0\sdB, çıkışın genliği girişin 0,010 katı, çıkış 89° geride\.$/);

@@ -1,5 +1,5 @@
 import type { Count, Pose, Trace } from '@/lib/physics/mobility';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, FONT, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { beadX, movingBars, projectOf, tallyOf, type Layout, type Point, type Role } from './geometry';
 import type { Label } from './labels';
 
@@ -154,12 +154,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   ctx.setLineDash([]);
   drawLinkage(ctx, l, frame, t);
   if (!frame.locked) drawTally(ctx, l, frame, t);
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.fillStyle = label.tone === 'text' ? t.text : t.muted;
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, label.tone === 'text' ? t.text : t.muted);
   ctx.restore();
 }

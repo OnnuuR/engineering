@@ -3,6 +3,7 @@
   import { cubicInOut } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { cutAt, diagonalAt } from '@/lib/physics/truss';
   import { simParams } from '@/lib/sim/store';
   import { parseTrussParams, trussSim } from '@/lib/sim/truss.sim';
@@ -105,7 +106,7 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
   </div>
@@ -118,7 +119,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row">{row.label}{#if row.symbol}{' '}<span class="symbol">{row.symbol}{#if row.sub}<sub>{row.sub}</sub>{/if}</span>{/if}</th>
+            <th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th>
             <td>{row.value}</td>
           </tr>
         {/each}

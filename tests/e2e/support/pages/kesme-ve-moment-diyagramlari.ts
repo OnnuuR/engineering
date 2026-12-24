@@ -66,5 +66,5 @@ export const KIRIS: ConceptFixture = {
     /^Kesim; sağında kalan parça soluk$/,
     /^Yük; mavi oklar mesnet tepkileri$/,
   ],
-  tableEnd: 'Sağ tepki RB',
+  tableEnd: 'Sağ tepki R_B',
 };

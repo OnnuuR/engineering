@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { curvilinearSim, parseCurvilinearParams } from '@/lib/sim/curvilinear.sim';
   import { setParam, simParams } from '@/lib/sim/store';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -93,7 +94,7 @@
 
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
   </div>
@@ -112,7 +113,7 @@
             disabled={locked}
             onchange={() => split(option.value)}
           />
-          <span>{option.label}</span>
+          {@render symbols(option.label)}
         </label>
       {/each}
     </div>
@@ -126,10 +127,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr class="row--{row.id}">
-            <th scope="row">
-              {row.label}
-              <span class="symbol">{row.symbol.base}{#if row.symbol.sub}<sub>{row.symbol.sub}</sub>{/if}{row.symbol.rest ?? ''}</span>
-            </th>
+            <th scope="row">{@render symbols(`${row.label} `)}<span class="symbol">{@render symbols(row.symbol)}</span></th>
             <td>{row.value}</td>
           </tr>
         {/each}
@@ -237,10 +235,5 @@
   /* Toplam, iki takımın da altındadır: onları kalın bir çizgi ayırır. */
   .row--total :is(th, td) {
     border-top: 2px solid var(--muted);
-  }
-
-  .readout sub {
-    font-size: 0.75em;
-    line-height: 0;
   }
 </style>

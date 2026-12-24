@@ -10,12 +10,13 @@ export interface Label {
   y: number;
   size: number;
   weight: 500 | 700;
+  align: 'left';
   tone: 'text' | 'muted';
 }
 
 export function sceneLabels({ width, compact, font, linkage, board }: Layout, scene: SceneText): Label[] {
   const label = (id: Label['id'], x: number, y: number, weight: Label['weight'], tone: Label['tone'], size = font): Label => ({
-    id, text: scene[id], x, y, size, weight, tone,
+    id, text: scene[id], x, y, size, weight, align: 'left', tone,
   });
   return [
     // En dar telefonda, geniş harf aralığında uzun başlık sığmaz.
@@ -27,4 +28,4 @@ export function sceneLabels({ width, compact, font, linkage, board }: Layout, sc
 }
 
 export const labelBox = (label: Label, measure: Measure): Box =>
-  textBox(label.x, label.y, measure(label.text, label.size, label.weight), label.size, 'left', 'middle');
+  textBox(label.x, label.y, measure(label.text, label.size, label.weight), label.size, label.align, 'middle');

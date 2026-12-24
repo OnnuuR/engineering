@@ -45,21 +45,20 @@ interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;
-  sub: string;
   value: string;
 }
 
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
-  const row = (id: string, label: string, symbol: string, sub = '', value = say(q, id)): ReadoutRow => ({ id, label, symbol, sub, value });
+  const row = (id: string, label: string, symbol: string, value = say(q, id)): ReadoutRow => ({ id, label, symbol, value });
   // Kilitliyken M'yi söyleyen üç satır boştur; V ile tepkiler çizimde de durur.
-  const secret = (id: string, label: string, symbol = '') => row(id, label, symbol, '', locked ? HIDDEN : say(q, id));
+  const secret = (id: string, label: string, symbol = '') => row(id, label, symbol, locked ? HIDDEN : say(q, id));
   return [
-    row('shear', 'Kesme kuvveti', 'V', '', shearText(q)),
+    row('shear', 'Kesme kuvveti', 'V', shearText(q)),
     secret('area', 'Boyanan alan'),
     secret('moment', 'Eğilme momenti', 'M'),
     secret('peak', 'Kirişteki en büyük M'),
-    row('ra', 'Sol tepki', 'R', 'A'),
-    row('rb', 'Sağ tepki', 'R', 'B'),
+    row('ra', 'Sol tepki', 'R_A'),
+    row('rb', 'Sağ tepki', 'R_B'),
   ];
 }
 

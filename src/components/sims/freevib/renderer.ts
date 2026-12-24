@@ -1,6 +1,6 @@
 import { tieUnits } from '@/lib/format';
 import { FIRST_AMPLITUDE } from '@/lib/sim/freevib.sim';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { A_MAX, FREE_LENGTH, WINDOW, ceilingY, levelY, timeX, type Layout, type Moment, type Scene } from './geometry';
 import type { Label } from './labels';
 
@@ -178,13 +178,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
     }
   }
 
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = { ruler: t.elevation, text: t.text, muted: t.muted }[label.tone];
-    if (label.plain) ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
-  }
+  const tones: Record<Label['tone'], string> = { ruler: t.elevation, text: t.text, muted: t.muted };
+  for (const label of frame.labels) writeLabel(ctx, label, tones[label.tone], !label.plain);
   ctx.restore();
 }

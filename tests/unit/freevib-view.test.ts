@@ -238,7 +238,7 @@ describe('serbest titreşim sahnesi', () => {
     expect(locked.shapes.filter((shape) => shape.color === THEME.text && shape.points.length !== 18)).toEqual([]);
     const equations = (texts: typeof open.texts) => texts.map(({ text }) => text.replace(/\s/g, ' ')).filter((text) => text.includes('='));
     expect(equations(locked.texts)).toEqual(['δ = 98,1 mm']);
-    expect(equations(open.texts)).toEqual(['δ = 98,1 mm', 'T = 0,628 s', 'T/4 = 0,157 s', 'fₙ = 1,59 Hz']);
+    expect(equations(open.texts)).toEqual(['δ = 98,1 mm', 'T = 0,628 s', 'T/4 = 0,157 s', 'f_n = 1,59 Hz']);
     // Hareket azaltılmışsa ya da kapı kilitliyse "yavaş gösterim" denmez.
     const says = (texts: typeof open.texts) => texts.some(({ text }) => text === 'yavaş gösterim');
     expect([says(open.texts), says(locked.texts), says(draw(l, state(20, 2, 200), { slow: false }).texts)]).toEqual([true, false, false]);

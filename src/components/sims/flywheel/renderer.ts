@@ -1,6 +1,6 @@
 import { STROKE } from '@/lib/physics/flywheel';
 import type { FlywheelParams } from '@/lib/sim/flywheel.sim';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { SPEED_TICKS, levelY, powerY, ramAt, rpmAt, tankWidth, tapReach, timeX, type Layout, type Moment } from './geometry';
 import type { Label } from './labels';
 
@@ -191,12 +191,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   drawTank(ctx, l, frame, theme);
   drawStrip(ctx, l, frame, theme);
   const tones: Record<Label['tone'], string> = { text: theme.text, muted: theme.muted, motor: theme.elevation, stroke: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, tones[label.tone]);
   ctx.restore();
 }

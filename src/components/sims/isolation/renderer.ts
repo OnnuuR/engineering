@@ -1,5 +1,5 @@
 import { ISOLATION_LIMIT } from '@/lib/physics/isolation';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { BAND, LEG, MAX_STRETCH, PLATE, SLAB, STILL, rX, transY, type Curve, type Layout, type Motion } from './geometry';
 import type { Label } from './labels';
 
@@ -203,14 +203,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
     const y = transY(l, live.trans);
     dashed(ctx, withAlpha(theme.dynamic, 0.7), [2, 4], () => line(ctx, l.bars.deviceX + l.bars.halfW, y, rX(l, live.r) - 7, y));
   }
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colorOf(label.tone, theme);
-    // Renkli şeridin üstündeki iki sözün arkasında çizgi geçmez; hale orada leke gibi durur.
-    if (label.id === 'amplify' || label.id === 'isolate') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
-  }
+  // Renkli şeridin üstündeki iki sözün arkasında çizgi geçmez; hale orada leke gibi durur.
+  for (const label of frame.labels) writeLabel(ctx, label, colorOf(label.tone, theme), label.id !== 'amplify' && label.id !== 'isolate');
   ctx.restore();
 }

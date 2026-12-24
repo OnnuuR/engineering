@@ -1,5 +1,5 @@
 import { moment, reactions } from '@/lib/physics/beam';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   ARROW, COMB, atM, atV, atX, crossingOf, faceArc, faceArrow, headingOf, paintedOf, rollerOf, shearLine, type Layout, type Point,
 } from './geometry';
@@ -58,10 +58,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const paint = { plus: theme.staticColor, minus: theme.mark };
 
   drawShear(ctx, l, s, theme, paint);
@@ -74,14 +71,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   }
 
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, load: theme.dynamic, reaction: theme.staticColor, plus: theme.text, minus: theme.text };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    if (label.id.startsWith('sign')) ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone], !label.id.startsWith('sign'));
   return labels;
 }
 

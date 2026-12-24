@@ -1,5 +1,5 @@
 import { BARS, HEIGHT, onLeft, PANEL, reactions, SPAN, type Bar, type Found, type Point } from '@/lib/physics/truss';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   barArrow, CLEAR, FOOT, forcesAt, inZoom, loadArrow, mapOf, onBar, place, reactionArrow, zoomFrame, type Arrow, type Frame, type Layout, type Px,
 } from './geometry';
@@ -49,22 +49,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const labelled = (id: string) => labels.find((label) => label.id === id);
   drawOverview(ctx, l, s, theme, labelled);
   drawZoom(ctx, l, s, theme, labelled);
 
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, pin: theme.mark, tension: theme.dynamic, compression: theme.staticColor };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

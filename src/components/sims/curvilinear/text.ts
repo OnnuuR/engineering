@@ -35,22 +35,21 @@ export function bandLines(q: SimQuantities, axes: Axes): [Line, Line] {
 export interface ReadoutRow {
   id: string;
   label: string;
-  /** Simge: taban, alt simge ve gerisi (a_t = v̇) */
-  symbol: { base: string; sub?: string; rest?: string };
+  symbol: string;
   value: string;
 }
 
 /** Tablo iki takımı birden yazar: üstte yola, altta radara göre; toplam ikisinin de altındadır. */
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
-  const row = (id: string, label: string, symbol: ReadoutRow['symbol']): ReadoutRow => ({ id, label, symbol, value: locked ? HIDDEN : text(q, id) });
+  const row = (id: string, label: string, symbol: string): ReadoutRow => ({ id, label, symbol, value: locked ? HIDDEN : text(q, id) });
   return [
-    row('at', 'Teğetsel ivme', { base: 'a', sub: 't', rest: ' = v̇' }),
-    row('an', 'Normal ivme', { base: 'a', sub: 'n', rest: ' = v²/ρ' }),
-    row('rDotDot', 'Uzaklığın ikinci türevi', { base: 'r̈' }),
-    row('spin', 'Eksenlerin dönmesi', { base: 'r·ω²' }),
-    row('radial', 'Radyal ivme', { base: 'a', sub: 'r', rest: ' = r̈ − r·ω²' }),
-    row('transverse', 'Enine ivme', { base: 'a', sub: 'θ' }),
-    row('total', 'Toplam ivme', { base: 'a' }),
+    row('at', 'Teğetsel ivme', 'a_t = v̇'),
+    row('an', 'Normal ivme', 'a_n = v²/ρ'),
+    row('rDotDot', 'Uzaklığın ikinci türevi', 'r̈'),
+    row('spin', 'Eksenlerin dönmesi', 'r·ω²'),
+    row('radial', 'Radyal ivme', 'a_r = r̈ − r·ω²'),
+    row('transverse', 'Enine ivme', 'a_θ'),
+    row('total', 'Toplam ivme', 'a'),
   ];
 }
 

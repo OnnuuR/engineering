@@ -1,6 +1,6 @@
 import type { GyroscopeParams } from '@/lib/sim/gyroscope.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { dialScene, sideScene, type Arrow, type Layout, type Point } from './geometry';
 import { sceneLabels, type Tone } from './labels';
 import type { Phase } from './loop';
@@ -143,12 +143,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
   line(ctx, l.compact ? [[0, box.y], [l.width, box.y]] : [[box.x, 0], [box.x, l.height]], theme.border, 1);
   drawSide(ctx, l, scene, theme);
   drawDial(ctx, l, scene, theme);
-  ctx.textBaseline = 'middle';
-  for (const item of sceneLabels(l, scene.params, sceneTexts(scene.q), scene.locked)) {
-    ctx.font = `${item.weight} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = inkOf(item.tone, theme);
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of sceneLabels(l, scene.params, sceneTexts(scene.q), scene.locked)) writeLabel(ctx, item, inkOf(item.tone, theme));
   ctx.restore();
 }

@@ -1,7 +1,7 @@
 import type { Member } from '@/lib/physics/planetary';
 import { RING_TEETH, teethOf, type PlanetaryParams } from '@/lib/sim/planetary.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { BACKDROP, FONT, haloText, withAlpha, type Measure, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { RIM, gearOutline, polar, poseOf, toScreen, type Layout, type PlanetPose, type Point, type Pose } from './geometry';
 import { sceneLabels, type Tone } from './labels';
 import { turnsOf } from './text';
@@ -202,16 +202,6 @@ export function drawScene(ctx: Ctx, l: Layout, scene: Scene, t: Theme): void {
   }
   polygon(ctx, arrowPolygon(now, radius.planet).map((p) => toScreen(l, p)), t.text, BACKDROP, 1.5);
 
-  ctx.textBaseline = 'middle';
-  const measure: Measure = (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  };
-  for (const item of sceneLabels(l, params, q, locked, measure)) {
-    ctx.font = `${item.weight} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = colorOf(item.tone, t);
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of sceneLabels(l, params, q, locked, measureIn(ctx))) writeLabel(ctx, item, colorOf(item.tone, t));
   ctx.restore();
 }

@@ -1,5 +1,5 @@
 import { START_TEMP, respond } from '@/lib/physics/firstorder';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { GHOST_WATER, TEMP_AXIS, curveOf, hangersOf, tempY, timeX, type Layout, type Pixel } from './geometry';
 import { PENNANT, placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -53,18 +53,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   if (!s.locked) drawResponse(ctx, l, s, theme);
   ctx.setLineDash([]);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, water: theme.mark, tau: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

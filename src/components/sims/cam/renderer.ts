@@ -1,7 +1,7 @@
 import { jumpsOf, motionAt, type Jump } from '@/lib/physics/cam';
 import { BASE, driveOf, type CamParams } from '@/lib/sim/cam.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { BACKDROP, FONT, haloText, withAlpha, type Measure, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { TOP_RADIUS, angleX, curve, directionOf, inUnit, polar, profile, toScreen, valueY, type Layout, type Point, type StripId } from './geometry';
 import { sceneLabels, type Tone } from './labels';
 
@@ -198,16 +198,6 @@ export function drawScene(ctx: Ctx, l: Layout, params: CamParams, q: SimQuantiti
   if (corners.some(({ angle, from, to }) => to.v > from.v && params.theta >= angle && params.theta <= angle + STRIKE)) drawStrike(ctx, l, path, t);
   drawStrips(ctx, l, params, jumps, locked, t);
 
-  ctx.textBaseline = 'middle';
-  const measure: Measure = (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  };
-  for (const label of sceneLabels(l, params, q, locked, measure)) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = colorOf(label.tone, t);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of sceneLabels(l, params, q, locked)) writeLabel(ctx, label, colorOf(label.tone, t));
   ctx.restore();
 }

@@ -1,5 +1,5 @@
 import { CLOSED_BAND, RELEASE_ANGLE } from '@/lib/physics/doorcloser';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { WALL, WINDOW, angleY, closedWedge, onDoor, sideOf, timeX, type Layout, type Moment, type Pixel, type Scene, type Side } from './geometry';
 import { placeLabels, type Label, type LabelTexts, type Tone } from './labels';
 
@@ -110,18 +110,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   disc(ctx, BACKDROP, hinge, 2.5);
   ctx.setLineDash([]);
 
-  const labels = placeLabels(l, frame.scene, frame.texts, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, frame.scene, frame.texts, measureIn(ctx));
   const tones: Record<Tone, string> = { text: t.text, muted: t.muted, open: t.staticColor, other: t.mark, closed: t.elevation };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   ctx.restore();
   return labels;
 }

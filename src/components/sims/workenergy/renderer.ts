@@ -1,6 +1,6 @@
 import type { SimQuantities } from '@/lib/sim/types';
 import type { WorkParams } from '@/lib/sim/workenergy.sim';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { AXIS_TICKS, roadX, sceneOf, type Bar, type Layout, type Run } from './geometry';
 import { sceneLabels, type Label, type Tone } from './labels';
 import { obstacleNote, readings } from './text';
@@ -126,12 +126,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, scene: Scene
     drawCar(ctx, l, run.now.x, ground, theme);
   }
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, energy: theme.dynamic, obstacle: theme.bad };
-  ctx.textBaseline = 'middle';
-  for (const item of labelsOf(l, scene)) {
-    ctx.font = `${item.weight} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = tones[item.tone];
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of labelsOf(l, scene)) writeLabel(ctx, item, tones[item.tone]);
   ctx.restore();
 }

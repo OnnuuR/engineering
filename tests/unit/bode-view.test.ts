@@ -119,7 +119,7 @@ describe('Bode görünümü: merdiven, eğri ve top', () => {
       expect(corner![0]).toBeCloseTo(x, 9);
       expect(end![1]).toBeGreaterThan(corner![1] + 60);
       expect(discs(drawn, THEME.dynamic).map((d) => [d.x, d.y])).toEqual([[x, dbY(l, 0)]]);
-      const name = drawn.texts.find(({ text }) => text.startsWith('ωₖ'))!;
+      const name = drawn.texts.find(({ text }) => text.startsWith('ω_k'))!;
       expect((name.left + name.right) / 2).toBeCloseTo(x, 6);
       expect(name.color).toBe(THEME.dynamic);
     }

@@ -346,8 +346,8 @@ describe('kafes görünümü: kayma, kilit ve metin', () => {
   });
 
   it('özet her kontrolle değişir; tablo ve lejant neyi gösterdiğini adıyla söyler', () => {
-    expect(readoutRows(solve(START), false).map(({ label, symbol, sub }) => `${label} ${symbol}${sub}`.trim())).toEqual([
-      'Sol tepki RA', 'Solda düşey dış kuvvet toplamı V', 'Raptiyeye göre momentleri, saat yönünde M', 'Aranan çubuğun kuvveti N', 'Çekme mi, basma mı?',
+    expect(readoutRows(solve(START), false).map(({ label, symbol }) => `${label} ${symbol}`.trim())).toEqual([
+      'Sol tepki R_A', 'Solda düşey dış kuvvet toplamı V', 'Raptiyeye göre momentleri, saat yönünde M', 'Aranan çubuğun kuvveti N', 'Çekme mi, basma mı?',
     ]);
     const said = (p: TrussParams) => summaryText(p, solve(p), false);
     for (const change of [{ cut: 3 }, { seek: 'top' }, { a: 9 }] as const) expect(said({ ...START, ...change }), JSON.stringify(change)).not.toBe(said(START));

@@ -1,5 +1,5 @@
 import type { Link } from '@/lib/physics/tmd';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { frequencyX, leanAt, ratioY, type Layout, type Moment, type Pixel } from './geometry';
 import { keyAt, type Label } from './labels';
 
@@ -190,12 +190,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
   if (live) drawForces(ctx, l, moment, t);
   ctx.setLineDash([]);
   const tones: Record<Label['tone'], string> = { tower: t.staticColor, block: t.dynamic, bare: t.muted, wind: t.mark, muted: t.muted };
-  ctx.textBaseline = 'middle';
-  for (const label of frame.labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of frame.labels) writeLabel(ctx, label, tones[label.tone]);
   ctx.restore();
 }

@@ -389,12 +389,11 @@ describe('kam görünümü: yazılar', () => {
             for (const [m, table] of [dejavuMeasure, narrowMeasure, wideSpacingMeasure].entries()) {
               // Ölçü tablosunda olmayan °, θ ve ² "n" kadar geniş sayılır: gerçek genişlikleri ondan dardır.
               const measure: Measure = (text, size, weight) => table(text.replace(/[°θ²]/gu, 'n'), size, weight);
-              const boxes = sceneLabels(l, p, solve(p), locked, measure).map((label) => ({ id: label.id, box: labelBox(label, measure) }));
+              const boxes = sceneLabels(l, p, solve(p), locked).map((label) => ({ id: label.id, box: labelBox(label, measure) }));
               const where = `${law} ${speed} ${theta}${locked ? ' kilitli' : ''}`;
               for (const [i, a] of boxes.entries()) {
                 if (a.box.left < 0 || a.box.right > l.width || a.box.top < 0 || a.box.bottom > l.height) found.set(`${m} ${a.id} tuvalin dışında`, where);
-                // İndisin kutusu bilerek harfinin yanındadır.
-                for (const b of boxes.slice(i + 1)) if (b.id !== 'base-index' && touches(a.box, b.box)) found.set(`${m} ${a.id} × ${b.id}`, where);
+                for (const b of boxes.slice(i + 1)) if (touches(a.box, b.box)) found.set(`${m} ${a.id} × ${b.id}`, where);
                 for (const s of obstacles) if (enters(a.box, s)) found.set(`${m} ${a.id} × ${s.kind} ${s.color}`, where);
               }
             }
