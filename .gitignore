@@ -9,6 +9,7 @@ dist/
 # test çıktıları
 test-results/
 playwright-report/
+.phone-check/
 coverage/
 
 # ortam ve yerel dosyalar

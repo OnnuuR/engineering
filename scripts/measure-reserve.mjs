@@ -4,16 +4,15 @@
 // Bir sayfayı yeniden ölçmek: pnpm reserve --page <sayfanın adresindeki son ad ya da kavram kimliği>
 // Hepsini yeniden ölçmek: pnpm reserve --all   (merdiven değişince; sayfası kalmamış dosyaları da siler)
 // Yalnızca denetim: pnpm reserve --check [--page <ad>]   (hiçbir şey yazmaz; sözleşme dışı genişlik varsa tablo basıp hata verir)
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { preview } from 'astro';
 import { RESERVE_TOLERANCE, RESERVE_WIDTHS } from '../src/lib/layout/reserve-ladder.ts';
+import { conceptPages, DistError } from './dist-pages.mjs';
 import { MeasureError, modeOf, pagesToMeasure, serialize } from './reserve-pages.mjs';
 
 const ROOT = new URL('../', import.meta.url);
-const DIST = new URL('dist/', ROOT);
-const SRC = new URL('src/', ROOT);
 /** Kavram başına bir ölçüm dosyası */
 const OUT = new URL('src/data/island-reserve/', ROOT);
 /** Dosyaların ölçüldüğü merdiven; yeni sayfa eklemek bunu değiştirmez. */
@@ -44,46 +43,6 @@ const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / 
 const SWEEP = [
   ...new Set([...range(320, 800, 8), ...range(880, 1440, 80), ...RESERVE_WIDTHS, ...RESERVE_WIDTHS.slice(1).map((w) => w - 1)]),
 ].sort((a, b) => a - b);
-
-/** Derlenmiş kavram sayfaları, kimlik sırasıyla: `data-concept-root` taşıyan her `index.html`. */
-async function conceptPages() {
-  const files = await readdir(DIST, { recursive: true }).catch(() => {
-    throw new MeasureError('dist/ bulunamadı. Önce `pnpm build` çalıştır.');
-  });
-  /** @type {Map<string, string>} kimlik -> sayfanın yolu */
-  const pages = new Map();
-  let oldestBuild = Infinity;
-  for (const file of files.map((name) => name.replaceAll('\\', '/')).filter((name) => /(^|\/)index\.html$/.test(name))) {
-    const html = await readFile(new URL(file, DIST), 'utf8');
-    if (!html.includes('data-concept-root')) continue;
-    const id = /data-concept-id="([^"]+)"/.exec(html)?.[1];
-    if (!id) throw new MeasureError(`dist/${file}: kavram sayfasında data-concept-id yok.`);
-    if (pages.has(id)) throw new MeasureError(`${id}: iki sayfa aynı kimliği taşıyor.`);
-    pages.set(id, `/${file.replace(/index\.html$/, '')}`);
-    oldestBuild = Math.min(oldestBuild, (await stat(new URL(file, DIST))).mtimeMs);
-  }
-  if (pages.size === 0) throw new MeasureError('dist/ içinde kavram sayfası yok. Önce `pnpm build` çalıştır.');
-  await assertFresh(oldestBuild);
-  return [...pages].sort(([a], [b]) => a.localeCompare(b));
-}
-
-/**
- * dist/ kaynaktan eskiyse betik bir önceki derlemenin sayfalarını ölçer ve makul görünen ama yanlış
- * sayılar yazardı. Ölçümün çıktısı olan dosyalar hariç, src/ altındaki en yeni dosya derlemeden sonra
- * değiştiyse çalışmayı reddeder.
- */
-async function assertFresh(oldestBuild) {
-  let newest = { time: 0, name: '' };
-  for (const name of await readdir(SRC, { recursive: true })) {
-    const path = name.replaceAll('\\', '/');
-    if (/^data\/island-reserve(\.json$|\/|$)/.test(path)) continue;
-    const info = await stat(new URL(path, SRC));
-    if (info.isFile() && info.mtimeMs > newest.time) newest = { time: info.mtimeMs, name: path };
-  }
-  if (newest.time > oldestBuild) {
-    throw new MeasureError(`dist/ eski: src/${newest.name} derlemeden sonra değişti. Önce \`pnpm build\` çalıştır.`);
-  }
-}
 
 /**
  * İki yazı tipi de kurulu mu? Kurulu olmayan aile sıradaki aileye düşer; arkasına eş aralıklı
@@ -331,7 +290,7 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  if (!(error instanceof MeasureError)) throw error;
+  if (!(error instanceof MeasureError || error instanceof DistError)) throw error;
   if (error.message) console.error(error.message);
   process.exitCode = 1;
 }

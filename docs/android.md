@@ -70,6 +70,28 @@ Servis çalışanının doğru çalışması barındırıcıdan dört şey ister
 
 Yerel bildirim ya da uygulama içi satın alma gerektiğinde aynı `dist/` klasörü Capacitor ile sarılır. Bilinen tuzak: Capacitor'ın Android yerel sunucusu uzantısız yollarda kök `index.html` dosyasını döndürür; Astro'nun varsayılan dizin çıktısı uygulamada her rotada ana sayfayı gösterir. Uygulama derlemesinde `build.format: 'file'` kullanılmalı ve bağlantılar buna göre üretilmelidir. Ayrıntı: [docs/PLAN.md](PLAN.md), "APK aynı kod tabanından nasıl çıkar".
 
+## Gerçek telefonda sınama
+
+Testler masaüstündeki tarayıcıda koşar; dokunuşun gecikmesini, ekran klavyesini, adres çubuğuyla kısalan ekranı ve telefonun kare hızını göstermez. Bunun için telefonu USB ile bağla, siteyi derle, sonra sınamayı başlat:
+
+```bash
+pnpm build
+```
+
+```bash
+pnpm phone
+```
+
+Komut, telefonun Chrome'unda bir sekme açar ve öğrencinin yolunu yürür: kapıya dokunur, gösteriyi izler, kaydırıcıyı parmakla sürükler (simülasyonsuz sayfada alıştırmayı cevaplar), quizi ve "Sıra sende"yi cevaplar, kartları kuyruğa ekler, sonunda siteyi çevrim dışı açar. Bulguları terminale, ekran görüntülü raporu `.phone-check/rapor.html` dosyasına yazar; bir hata bulursa sıfırdan farklı bir kodla çıkar. Ölçemediği şeyi (örneğin hiç açılmayan klavyeyi) sorunsuz saymaz, "ÖLÇÜLMEDİ" diye yazar.
+
+- **Gerekenler:** bilgisayarda Node 24, pnpm ve `adb`; telefonda Chrome, açık "USB hata ayıklama" ve kilidi açık ekran. Biri eksikse komut ne yapılacağını söyler.
+- **Hangi sayfalar:** bayraksız koşu her dersin ilk sayfasını gezer. `--all` hepsini, `--page <kavram>` adı verilenleri (yinelenebilir).
+- **Telefonda neye dokunur:** yalnızca kendi açtığı sekmeyi sürer ve hiçbir ayarı değiştirmez. Bitince kendi verisini siler, sekmesini kapatır; gezilen `localhost` adresleri tarayıcı geçmişinde kalır. Kablo koşu ortasında çıkarsa sekmeyi elle kapatman gerekir.
+- **Uygulamada:** `pnpm phone --app <paket adı>` aynı yolu telefonda kurulu uygulamanın `WebView`'unda yürür (çevrim dışı adımı dışında: uygulama zaten internetsiz çalışır). Uygulama hata ayıklamaya açık derlenmiş olmalıdır. İçinde kayıtlı ilerleme varsa komut başlamadan durur ve hiçbir şeye dokunmaz.
+- **Rapor klasörü:** `--out <klasör>`. Dolu bir klasörü silmez: içinde önceki bir rapor varsa yalnızca o raporun dosyalarını yeniler, başka bir şey varsa durur.
+- **Birden çok telefon:** `--serial <seri no>`.
+- **Betiğin kendisini telefonsuz denemek:** `--cdp http://127.0.0.1:9222`, bu bilgisayarda `--remote-debugging-port=9222` ile açılmış bir tarayıcıya bağlanır. Raporun ilk satırı bunun telefon olmadığını söyler; kare hızı da o bilgisayarındır.
+
 ## Emülatörde deneme
 
 Donanım sanallaştırması olmayan bir bulut makinesinde yapılan bir denemenin bulguları; tekrarlanmasın diye kayıtlıdır.

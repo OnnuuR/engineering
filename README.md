@@ -53,6 +53,7 @@ Geliştirme sunucusu `http://localhost:4321` adresinde açılır. Servis çalı�
 | `pnpm reserve --page <kavram>` | Tek sayfayı yeniden ölçer; ad, adresin son parçası ya da kavram kimliğidir |
 | `pnpm reserve --all` | Bütün sayfaları yeniden ölçer (merdiven değişince) ve sayfası kalmamış dosyaları siler |
 | `pnpm reserve --check` | Hiçbir şey yazmadan bütün sayfaları denetler; `--page <slug>` eklenirse yalnızca o sayfayı |
+| `pnpm phone` | Siteyi USB ile bağlı Android telefonda gezer ve ekran görüntülü rapor yazar (önce `pnpm build`; ayrıntı [docs/android.md](docs/android.md), "Gerçek telefonda sınama") |
 
 Uçtan uca testler için tarayıcı bir kez kurulur:
 
