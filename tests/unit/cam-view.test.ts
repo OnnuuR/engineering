@@ -408,7 +408,7 @@ describe('kam görünümü: yazılar', () => {
       expect.arrayContaining([
         ['yol s', THEME.staticColor], ['tepe 20,0 mm', THEME.staticColor], ['s', THEME.staticColor],
         ['hız v', THEME.dynamic], ['tepe 0,628 m/s', THEME.dynamic], ['ivme a', THEME.text], ['tepe 39,5 m/s²', THEME.text],
-        ['izleyici', THEME.text], ['kam', THEME.muted], ['ω 300 d/dk', THEME.muted], ['r', THEME.muted], ['b', THEME.muted],
+        ['izleyici', THEME.text], ['kam', THEME.muted], ['ω 300 d/dk', THEME.muted], ['r_b', THEME.muted],
       ]),
     );
     // Tepe sınırsızken birim şeridin adındadır: 50 ve −50 birimsiz kalmaz.
@@ -476,7 +476,7 @@ describe('kam görünümü: yazılar', () => {
   it('kilitliyken yalnızca yol vardır: hız ile ivmenin eğrisi, değeri ve ölçeği çizilmez', () => {
     const { shapes, texts } = draw(layoutAt(332), at({ theta: 0 }), true);
     expect(texts.map(({ text }) => plain(text))).toEqual([
-      'izleyici', 'ω 300 d/dk', 'kam', 'r', 'b', 'yol s', 'hız v', 'ivme a', 'tepe 20,0 mm', '20', '0', ...WAITING, 'θ', '0', '30', '120', '180', '270', '360°',
+      'izleyici', 'ω 300 d/dk', 'kam', 'r_b', 'yol s', 'hız v', 'ivme a', 'tepe 20,0 mm', '20', '0', ...WAITING, 'θ', '0', '30', '120', '180', '270', '360°',
     ]);
     const strips = stripsOf({ shapes, texts });
     expect(strokes(shapes, THEME.staticColor).filter((s) => inside(strips[0]!.box, s))).toHaveLength(1);

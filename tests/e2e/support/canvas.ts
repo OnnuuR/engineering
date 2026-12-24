@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { runCollector } from '../../unit/support/label-runs';
 
 /**
  * Tuvale çizen her görünümün testlerinde ortak olan parçalar: tuvalin kendisi ve çizilen
@@ -102,19 +103,27 @@ export async function recordCanvas(page: Page, widen = 1): Promise<void> {
         bottom: top + size,
         color: String(this.fillStyle),
         squeezed: natural > width,
+        size,
       });
       return maxWidth === undefined ? fillText.call(this, text, x, y) : fillText.call(this, text, x, y, maxWidth);
     };
   }, widen);
 }
 
-/** `recordCanvas` ile kaydedilen son kare. Karenin güncel olduğunu çağıran güvenceye alır. */
-export function recordedFrame(page: Page): Promise<Frame> {
-  return page.evaluate(() => {
-    const frame = (window as unknown as { __frame: Omit<Frame, 'width'> }).__frame;
+/**
+ * `recordCanvas` ile kaydedilen son kare; alt simgeli etiketin parçaları tek yazıdır (`F_c = 5 N`, bkz. `runCollector`).
+ * Karenin güncel olduğunu çağıran güvenceye alır.
+ */
+export async function recordedFrame(page: Page): Promise<Frame> {
+  const { runs, ...frame } = await page.evaluate(() => {
+    const { texts, ...rest } = (window as unknown as { __frame: Omit<Frame, 'width' | 'texts'> & { texts: Array<Recorded & { size: number }> } }).__frame;
     const element = document.querySelector('.stage canvas') as HTMLCanvasElement;
-    return { ...frame, width: element.clientWidth };
+    return { ...rest, runs: texts, width: element.clientWidth };
   });
+  const texts: Recorded[] = [];
+  const add = runCollector(texts);
+  for (const { size, ...run } of runs) add(run, size);
+  return { ...frame, texts };
 }
 
 export type Rgba = [number, number, number, number];

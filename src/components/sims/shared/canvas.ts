@@ -1,3 +1,5 @@
+import { symbolParts } from '@/lib/symbols';
+
 /**
  * Tuvale çizen görünümlerin ortak parçaları: site renklerinin okunması, renk hesabı ve
  * halelenmiş yazı. Hangi simülasyonun çizildiğinden bağımsızdır; sahneye özgü her şey
@@ -107,20 +109,91 @@ export function withAlpha(color: string, alpha: number): string {
   return `rgb(${r} ${g} ${b} / ${alpha})`;
 }
 
+type Draw = 'strokeText' | 'fillText';
+
 /**
- * Metni, arkasında zemin renginde bir haleyle yazar. Değer etiketleri eğrilerin
- * ve çizgilerin geçtiği yerde durur; halesiz metnin ortasından geçen eğri, üstü
+ * Yazıyı, arkasında zemin renginde bir haleyle yazdırır: `write` önce hale, sonra dolgu için çağrılır. Değer
+ * etiketleri eğrilerin ve çizgilerin geçtiği yerde durur; halesiz metnin ortasından geçen eğri, üstü
  * çizili (yani "geçersiz") bir değer gibi okunur.
  */
-export function haloText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
-  // Sonlu olmayan `maxWidth` ile tuval hiçbir şey çizmez; sınır yoksa bağımsız değişken verilmez.
-  const limit = maxWidth !== undefined && Number.isFinite(maxWidth) ? [maxWidth] : [];
+function withHalo(ctx: CanvasRenderingContext2D, write: (draw: Draw) => void): void {
   ctx.save();
   ctx.globalAlpha = 1;
   ctx.lineJoin = 'round';
   ctx.lineWidth = 4;
   ctx.strokeStyle = BACKDROP;
-  ctx.strokeText(text, x, y, ...limit);
+  write('strokeText');
   ctx.restore();
-  ctx.fillText(text, x, y, ...limit);
+  write('fillText');
+}
+
+/** Alt simgesiz metni haleyle yazar; yazı tipini, hizayı ve rengi çağıran kurar. Alt simgeli etiketi `writeLabel` yazar. */
+export function haloText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
+  // Sonlu olmayan `maxWidth` ile tuval hiçbir şey çizmez; sınır yoksa bağımsız değişken verilmez.
+  const limit = Number.isFinite(maxWidth) ? [maxWidth] : [];
+  withHalo(ctx, (draw) => ctx[draw](text, x, y, ...limit));
+}
+
+/** Alt simgenin boyu [px]: HTML'deki `sub` ile aynı kat (0,75; global.css), ama 9 px'in altına inmez. */
+export const subSize = (size: number): number => Math.max(9, 0.75 * size);
+/** Alt simgenin satırın ortasından inişi, yazı boyunun katı olarak; taban çizgisine göre yaklaşık 0,15 em eder. */
+const SUB_DROP = 0.24;
+
+/** Etiketin tek yazı tipiyle yazılan bir parçası; `drop` satırın ortasından inişidir. */
+type Run = [text: string, font: string, width: number, drop: number];
+
+/** Metnin soldan sağa parçaları, her biri kendi yazı tipiyle ölçülmüş (alt simge küçük boyla). */
+const runsOf = (ctx: CanvasRenderingContext2D, text: string, size: number, weight: number): Run[] =>
+  symbolParts(text).map((part, i) => {
+    const font = `${weight} ${i % 2 ? subSize(size) : size}px ${FONT}`;
+    ctx.font = font;
+    return [part, font, ctx.measureText(part).width, i % 2 ? size * SUB_DROP : 0];
+  });
+
+const widthOf = (runs: readonly Run[]): number => runs.reduce((sum, [, , width]) => sum + width, 0);
+
+/** Tuvalin yazı ölçüsü; `placeLabels` bunu alır. Alt simge kendi boyuyla sayılır: genişlik, `writeLabel`in yazdığıdır. */
+export const measureIn =
+  (ctx: CanvasRenderingContext2D): Measure =>
+  (text, size, weight) =>
+    widthOf(runsOf(ctx, text, size, weight));
+
+/** Yeri belli bir etiket: `x` hizaya, `y` satırın ortasına göredir. `maxWidth`ten geniş yazı ona sıkıştırılır. */
+export interface WrittenLabel {
+  text: string;
+  x: number;
+  y: number;
+  align: 'left' | 'center' | 'right';
+  size: number;
+  weight?: number;
+  maxWidth?: number;
+}
+
+/**
+ * Etiketi alt simgeleriyle (`T_H`), arkasında haleyle yazar. `halo: false`: yazı açık renkli bir şeklin üstündedir, hale orada
+ * leke olurdu. Tuvalin yazı tipini, hizasını ve dolgu rengini değiştirir; ardından yazan kod kendininkini kurar.
+ */
+export function writeLabel(
+  ctx: CanvasRenderingContext2D,
+  { text, x, y, align, size, weight = 400, maxWidth = Infinity }: WrittenLabel,
+  color: string,
+  halo = true,
+): void {
+  const runs = runsOf(ctx, text, size, weight);
+  const natural = widthOf(runs);
+  const squeeze = Math.min(1, maxWidth / natural);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  // Bütün parçaların halesi dolgularından önce çizilir; sırayla çizilseydi alt simgenin halesi tabanın kenarını örterdi.
+  const write = (draw: Draw): void => {
+    let left = x - { left: 0, center: 0.5, right: 1 }[align] * natural * squeeze;
+    for (const [part, font, width, drop] of runs) {
+      ctx.font = font;
+      ctx[draw](part, left, y + drop, ...(squeeze < 1 ? [width * squeeze] : []));
+      left += width * squeeze;
+    }
+  };
+  if (halo) withHalo(ctx, write);
+  else write('fillText');
 }

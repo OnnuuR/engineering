@@ -1,4 +1,5 @@
 import type { Box } from '@/components/sims/shared/canvas';
+import { runCollector } from './label-runs';
 
 /**
  * Çizim çağrılarını kaydeden sahte tuval. Tuval metni ve şekilleri DOM'da değildir; neyin nereye
@@ -98,6 +99,7 @@ class RecordingContext {
   font = '10px sans-serif';
 
   readonly recording: Recording = { texts: [], shapes: [] };
+  private readonly addText = runCollector(this.recording.texts);
   private dash: number[] = [];
   private clipBox: Box | null = null;
   private path: Point[] = [];
@@ -252,15 +254,8 @@ class RecordingContext {
     const width = Math.min(this.measureText(text).width, maxWidth ?? Infinity);
     const left = this.textAlign === 'right' ? x - width : this.textAlign === 'center' ? x - width / 2 : x;
     const top = this.textBaseline === 'bottom' ? y - size : this.textBaseline === 'top' ? y : y - size / 2;
-    this.recording.texts.push({
-      text,
-      left,
-      right: left + width,
-      top,
-      bottom: top + size,
-      color: String(this.fillStyle),
-      alpha: this.globalAlpha,
-    });
+    const box = { left, right: left + width, top, bottom: top + size };
+    this.addText({ text, ...box, color: String(this.fillStyle), alpha: this.globalAlpha }, size);
   }
 }
 

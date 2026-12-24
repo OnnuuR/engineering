@@ -1,4 +1,5 @@
-import type { Measure } from '@/components/sims/shared/canvas';
+import { subSize, type Measure } from '@/components/sims/shared/canvas';
+import { symbolParts } from '@/lib/symbols';
 
 /**
  * Tuval yazısının genişliği, uçtan uca koşunun yazı tipinde (DejaVu Sans; bkz. `DEJAVU_ADVANCE`)
@@ -73,13 +74,20 @@ const table = (rows: ReadonlyArray<readonly [string, number]>) =>
   new Map(rows.flatMap(([chars, em]) => [...chars].map((ch) => [ch, em] as const)));
 const WIDTHS = { regular: table(REGULAR), bold: table(BOLD) };
 
-export const dejavuMeasure: Measure = (text, size, weight) => {
+/** Alt simge kendi boyuyla sayılır (`T_H`: tam boy `T`, küçük `H`); tarayıcıdaki ölçü de öyledir (`measureIn`). */
+const byRuns =
+  (measure: Measure): Measure =>
+  (text, size, weight) =>
+    symbolParts(text).reduce((sum, part, i) => sum + measure(part, i % 2 ? subSize(size) : size, weight), 0);
+
+const dejavu: Measure = (text, size, weight) => {
   const widths = weight >= 600 ? WIDTHS.bold : WIDTHS.regular;
   return [...text].reduce((sum, ch) => sum + (widths.get(ch) ?? 1), 0) * size;
 };
+export const dejavuMeasure: Measure = byRuns(dejavu);
 
 /** Dar bir yazı tipinin karşılığı (ortalama 0,5 em): yerleşim yazı daraldığında da çakışmasız kalmalı. */
-export const narrowMeasure: Measure = (text, size) => text.length * size * 0.5;
+export const narrowMeasure: Measure = byRuns((text, size) => text.length * size * 0.5);
 
 /**
  * WCAG 1.4.12 metin aralığı (harf arası 0,12 em, sözcük arası 0,16 em) uygulanmış DejaVu: kullanıcı
@@ -88,7 +96,9 @@ export const narrowMeasure: Measure = (text, size) => text.length * size * 0.5;
  * gövde yazısı, 17 px), tuvale yazılan yazınınki değil.
  */
 const CANVAS_EM = 17;
-export const wideSpacingMeasure: Measure = (text, size, weight) =>
-  dejavuMeasure(text, size, weight) +
-  [...text].length * 0.12 * CANVAS_EM +
-  [...text].filter((ch) => ch === ' ' || ch === '\u202f').length * 0.16 * CANVAS_EM;
+export const wideSpacingMeasure: Measure = byRuns(
+  (text, size, weight) =>
+    dejavu(text, size, weight) +
+    [...text].length * 0.12 * CANVAS_EM +
+    [...text].filter((ch) => ch === ' ' || ch === '\u202f').length * 0.16 * CANVAS_EM,
+);

@@ -50,8 +50,6 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       const found: string[] = [];
       texts.forEach((a, i) => {
         for (const b of texts.slice(i + 1)) {
-          // Temel dairenin indisi harfine bitişiktir.
-          if (a.text === 'r' && b.text === 'b') continue;
           if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) found.push(`"${a.text}" ile "${b.text}"`);
         }
         if (a.left < -0.5 || a.right > width + 0.5 || a.top < -0.5) found.push(`"${a.text}" taşıyor`);
@@ -129,7 +127,7 @@ test('kilitli kapıda hız, ivme ve çekiç yok; gösteri sonu durağan karedir:
   await recordCanvas(page);
   await page.goto(KAM.url);
   await canvas(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => drawn(page)).toEqual(['izleyici', 'ω 300 d/dk', 'kam', 'r', 'b', 'yol s', 'hız v', 'ivme a', 'tepe 20,0 mm', '20', '0', ...WAITING, 'θ', '0', '30', '120', '180', '270', '360°']);
+  await expect.poll(() => drawn(page)).toEqual(['izleyici', 'ω 300 d/dk', 'kam', 'r_b', 'yol s', 'hız v', 'ivme a', 'tepe 20,0 mm', '20', '0', ...WAITING, 'θ', '0', '30', '120', '180', '270', '360°']);
   expect(await tableOf(page)).toEqual(['0,0 mm', '20,0 mm', '—', '—', '—', '—', '—']);
   await expect(page.locator('[data-sim-toolbar] p')).toHaveText('Kam açısını oynat: uç, kama sarılı eğriyi okuyor. Sonra yasayı değiştir.');
   await expect(canvas(page)).toHaveAttribute('aria-label', /Kam açısı 0°: izleyici altta bekliyor, yol 0,0\smm\. Hız ve ivme tahminden sonra çizilir\.$/);
