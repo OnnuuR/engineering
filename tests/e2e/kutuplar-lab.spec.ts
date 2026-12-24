@@ -107,7 +107,7 @@ test('kilitli kapıda harita var, cevap yok; açılınca gösteri sonu durağan 
   await recordCanvas(page);
   await page.goto(SPLANE.url);
   await canvas(page).scrollIntoViewIfNeeded();
-  await expect.poll(() => drawn(page)).toEqual(['×: söner', '×: büyür', 'kare: 1 rad/s', 'σ = −1,00', 'ωd = 3,00', 'z = −2,00', '−1', '0', '1', '2', '3', '0', '2', '4', '6 s']);
+  await expect.poll(() => drawn(page)).toEqual(['×: söner', '×: büyür', 'kare: 1 rad/s', 'σ = −1,00', 'ω_d = 3,00', 'z = −2,00', '−1', '0', '1', '2', '3', '0', '2', '4', '6 s']);
   expect(new Set(await tableOf(page))).toEqual(new Set(['—']));
   await expect(canvas(page)).toHaveAttribute('aria-label', /Grafik boştur; eğri ve okumalar tahminden sonra görünür\.$/);
   expect(await canvas(page).getAttribute('aria-label')).not.toMatch(/aşağı|oturur/);

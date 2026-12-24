@@ -169,8 +169,8 @@ describe('Planet Dişli Sistemleri', () => {
       ['Güneşten kola en az 4,5 kat yavaşlatan bir takım kur.', always],
       ['güneşten kola i ≥ 4,50', always],
       ['Çıkışın kol olması için hangi üye durmalı?', always],
-      ['Sonra diş sayısıyla i = 1 + zç/zg oranını büyüt.', smaller],
-      ['Güneş küçüldükçe zç/zg büyür, kol daha yavaş döner.', slowDone],
+      ['Sonra diş sayısıyla i = 1 + z_ç/z_g oranını büyüt.', smaller],
+      ['Güneş küçüldükçe z_ç/z_g büyür, kol daha yavaş döner.', slowDone],
       ['Çıkışı ters döndüren, ama en çok 2 kat yavaşlatan bir takım kur.', always],
       ['ters yön, i ≥ −2,00', always],
       ['Yönü, hangi üyenin durduğu belirler.', kinds],
@@ -305,7 +305,7 @@ describe('Planet Dişli Sistemleri', () => {
     const teethRatio = 5 - 1;
     expect(held.labels).toEqual([`−${comma(teethRatio, 2)}`, '5,00', '−5,00']);
     expect(held.right).toBe(`−${comma(teethRatio, 2)}`);
-    expect(held.why).toBe(`Çember tutuluyken 1 + zç/zg = 5, yani zç/zg = ${teethRatio}. Kol tutulunca i = −zç/zg = −${teethRatio}: çember ters yöne, dört kat yavaş döner.`);
+    expect(held.why).toBe(`Çember tutuluyken 1 + z_ç/z_g = 5, yani z_ç/z_g = ${teethRatio}. Kol tutulunca i = −z_ç/z_g = −${teethRatio}: çember ters yöne, dört kat yavaş döner.`);
 
     expect(more.ask).toBe('Çemberi tutulu, üç planetli bir kutuda güneş 1500 d/dk, kol 300 d/dk ile dönüyor. Aynı planetten bir tane daha takılınca kol kaç d/dk döner?');
     // Kutu kurulabilir: 24, 36 ve 96 diş sorunun oranını verir; üç planet de dört planet de eşit aralıkla oturur. Komşu

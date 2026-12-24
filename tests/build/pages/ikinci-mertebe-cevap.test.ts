@@ -287,7 +287,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     const notes = formulas.map((formula) => squash(formula.note ?? ''));
     expect(notes[1]).toBe(`ζ < 1 iken geçerlidir. Formülde ωₙ yoktur: aşımı yalnızca ζ belirler. ζ = 0,3'te ${percent(0.3)}, 0,5'te ${percent(0.5)}, 0,7'de ${percent(0.7)}.`);
     const rough = (zeta: number) => Math.round(100 * (4 / zeta / settlingTime(at(1, zeta)) - 1));
-    expect(notes[2]).toBe('ωd sönümlü açısal frekanstır: az sönümlü sistem hedefin çevresinde bu frekansla salınır. ζ sabitken bütün süreler ωₙ ile ters orantılıdır.');
+    expect(notes[2]).toBe('ω_d sönümlü açısal frekanstır: az sönümlü sistem hedefin çevresinde bu frekansla salınır. ζ sabitken bütün süreler ωₙ ile ters orantılıdır.');
     for (const zeta of [0.1, 0.5, 0.9]) for (const id of ['peakTime', 'settling'] as const) expect(3 * solve(at(3, zeta))[id], `${id} ${zeta}`).toBeCloseTo(solve(at(1, zeta))[id], 9);
     expect(notes[3]).toBe(`Yalnızca hafif sönümde iyi bir kestirimdir. ζ = 0,8'de gerçek süreden %${rough(0.8)} uzun, ζ = 1,5'te %${-rough(1.5)} kısa çıkar. Simülasyon süreyi eğriden okur.`);
     // "Hafif sönümde iyi": ζ ≤ 0,2 iken hata %5'i geçmez.
@@ -299,10 +299,10 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
       '\\begin{gathered} \\dot{y} = 0 \\;\\Rightarrow\\; t_p = \\frac{\\pi}{\\omega_d} \\\\ \\frac{y(t_p) - r}{r} = e^{-\\zeta\\omega_n\\pi/\\omega_d} \\end{gathered}',
     ]);
     expect(derivation.map((step) => [step.title, squash(step.text)])).toEqual([
-      ['Kuvvetler', 'Kp kalan farkın, Kd hızın kazancıdır. Askıdaki itki ağırlığı taşır; denklemde yalnızca ek itki vardır.'],
-      ['Standart biçim', "İki yan kütleye bölünür. Kp hem ωₙ'yi hem ζ'yi değiştirir: yalnız Kp büyürse ωₙ büyür, ζ küçülür."],
+      ['Kuvvetler', 'K_p kalan farkın, K_d hızın kazancıdır. Askıdaki itki ağırlığı taşır; denklemde yalnızca ek itki vardır.'],
+      ['Standart biçim', "İki yan kütleye bölünür. K_p hem ωₙ'yi hem ζ'yi değiştirir: yalnız K_p büyürse ωₙ büyür, ζ küçülür."],
       ['Az sönümlü çözüm', 'Başta yükseklik de hız da sıfırdır. Zaman yalnızca ωₙt çarpımıyla girer: ωₙ eğriyi yatayda sıkıştırır, biçimini ζ belirler.'],
-      ['Tepe', 'Hız, e^(−ζωₙt)·sin(ωd·t) ile orantılıdır; ilk kez yarım dönem sonra sıfırlanır. ωd yerine ωₙ√(1 − ζ²) yazınca üstte ωₙ sadeleşir.'],
+      ['Tepe', 'Hız, e^(−ζωₙt)·sin(ω_d·t) ile orantılıdır; ilk kez yarım dönem sonra sıfırlanır. ω_d yerine ωₙ√(1 − ζ²) yazınca üstte ωₙ sadeleşir.'],
     ]);
     // Üçüncü adımın yazdığı çözüm ile dördüncünün üssü, modelin eğrisidir.
     for (const p of [at(1.5, 0.5), at(2, 0.3), at(3, 0.8)]) {
@@ -332,14 +332,14 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     const [m, kp, kd] = [2, 4.5, 3];
     const gains = (stiffness: number) => at(Math.sqrt(stiffness / m), kd / (2 * Math.sqrt(stiffness * m)));
     expect(squash(worked.intro)).toBe(
-      "Kütlesi 2 kg olan bir drone'un kontrolcüsü, hedefe kalan her metre için 4,5 N iter (Kp = 4,5 N/m) ve hızın her 1 m/s'si için 3 N frenler (Kd = 3 N·s/m).",
+      "Kütlesi 2 kg olan bir drone'un kontrolcüsü, hedefe kalan her metre için 4,5 N iter (K_p = 4,5 N/m) ve hızın her 1 m/s'si için 3 N frenler (K_d = 3 N·s/m).",
     );
     // Öğrenci hesabı bu iki formülle yapar.
     expect(worked.steps.map(({ title, latex }) => [title, latex])).toEqual([
       ['Doğal açısal frekans', '\\omega_n = \\sqrt{K_p/m}'],
       ['Sönüm oranı', '\\zeta = \\frac{K_d}{2\\sqrt{K_p m}}'],
       ['Aşım ve tepe zamanı', undefined],
-      ['Yalnız Kp iki katına çıkarsa', undefined],
+      ['Yalnız K_p iki katına çıkarsa', undefined],
     ]);
     const steps = worked.steps.map((step) => squash(step.text));
     const [first, second] = [gains(kp), gains(2 * kp)];
@@ -351,7 +351,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect([comma(Math.exp((-3.14 * 0.5) / root), 2), comma(3.14 / (1.5 * root), 1)]).toEqual(['0,16', '2,4']);
     expect(steps[2]).toBe(`√(1 − 0,50²) = ${comma(root, 2)}. Aşım e^(−3,14 × 0,50/0,87) = 0,16, yani ${percent(0.5)}. Tepe zamanı 3,14/(1,50 × 0,87) = ${comma(summit(first), 1)} s.`);
     expect(steps[3]).toBe(
-      `Kp = 9 N/m olur: ωₙ = √(9/2) = ${comma(second.omega, 2)} rad/s, ζ = 3/(2√(9 × 2)) = ${comma(second.zeta, 2)}. Drone çabuklaşır, aşım da ${percent(second.zeta)}'e çıkar. Aşımı büyüten hız değil, küçülen ζ'dir.`,
+      `K_p = 9 N/m olur: ωₙ = √(9/2) = ${comma(second.omega, 2)} rad/s, ζ = 3/(2√(9 × 2)) = ${comma(second.zeta, 2)}. Drone çabuklaşır, aşım da ${percent(second.zeta)}'e çıkar. Aşımı büyüten hız değil, küçülen ζ'dir.`,
     );
     expect(percent(second.zeta)).toBe('%31');
 
@@ -359,7 +359,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(faded.given).toEqual({ omega: 2.5, zeta: 0.6 });
     expect(squash(faded.prompt)).toContain('Sönüm oranı 0,60, doğal açısal frekansı 2,50 rad/s olan');
     expect(faded.fields.map(({ id, unit, quantity }) => [id, unit, quantity])).toEqual([['tepe', 's', 'peakTime'], ['asim', '%', 'overshoot']]);
-    expect(squash(faded.fields[0]!.hint)).toBe("√(1 − 0,60²) = 0,80 ve ωd = 2,50 × 0,80 rad/s. Tepe zamanı π/ωd'dir.");
+    expect(squash(faded.fields[0]!.hint)).toBe("√(1 − 0,60²) = 0,80 ve ω_d = 2,50 × 0,80 rad/s. Tepe zamanı π/ω_d'dir.");
     expect(squash(faded.fields[1]!.hint)).toBe("Aşım e^(−π × 0,60/0,80)'dir; yüzdesi için 100 ile çarp.");
     const key = solve(faded.given);
     // Elle: √(1 − 0,36) = 0,8; ωd = 2 rad/s; π/2 = 1,571 s; 100·e^(−0,75π) = 9,48

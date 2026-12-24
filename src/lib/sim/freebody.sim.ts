@@ -177,7 +177,7 @@ export const freebodySim: SimDefinition = {
   // Tepkiler her durumda DOĞRU diyagramın çözümüdür; görünüm onları diyagram kurulmadan yazmaz.
   quantities: {
     tension: { kind: 'number', label: 'Halatın çekmesi', symbol: 'T', unit: 'N', digits: 0 },
-    ax: { kind: 'number', label: 'Mafsal, yatay', symbol: 'Aₓ', unit: 'N', digits: 0 },
+    ax: { kind: 'number', label: 'Mafsal, yatay', symbol: 'A_x', unit: 'N', digits: 0 },
     ay: { kind: 'number', label: 'Mafsal, düşey', symbol: 'A_y', unit: 'N', digits: 0 },
     moment: { kind: 'number', label: 'Yüklerin mafsala göre momenti', symbol: 'M_A', unit: 'N·m', digits: 0 },
     cuts: { kind: 'number', label: 'Sınırın kestiği bağ sayısı', symbol: '', unit: '', digits: 0 },

@@ -107,13 +107,13 @@ describe('Kutuplar ve Sıfırlar', () => {
       ['Şu anki kutuplarla bu süre {tau}.', live('tau')],
       ['Bütün kutupları solda olan sistem kararlıdır: cevap bir değere oturur.', edge],
       ['Bir kutup bile sağa geçerse zarf açılır, cevap kaçar; sistem kararsızdır.', (p, q) => escapes(p, q) && edge(p, q)],
-      ["Kutbun düşey yeri ωd'dir: salınımın açısal frekansı.", denser],
+      ["Kutbun düşey yeri ω_d'dir: salınımın açısal frekansı.", denser],
       ['Kutup düz yukarı çıktıkça cevap daha sık salınır, ama zarfın daralma hızı değişmez.', denser],
       ['Şu anki periyot {period}.', live('period')],
       ["Sıfırın düşey eksene yakınlığı 1/z'dir, şu an {inverse}; 0 ise ○ yoktur.", closeness],
       ['Ne yaptığını haritada dene.', always],
-      ["Pay s = z'de, payda s = σ ± jωd'de sıfır olur.", roots],
-      ['ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ωd².', distance],
+      ["Pay s = z'de, payda s = σ ± jω_d'de sıfır olur.", roots],
+      ['ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ω_d².', distance],
       ['Doğrusal ve katsayıları sabit sistemde geçerlidir.', always],
       ['Düşey eksen uçurumun kenarıdır: bütün kutuplar solundaysa salınım söner, biri bile sağındaysa büyür.', edge],
       ['Sol yarıda, kutbun düşey eksene uzaklığı iki katına çıkarsa zarf iki kat çabuk daralır.', twice],
@@ -305,10 +305,10 @@ describe('Kutuplar ve Sıfırlar', () => {
     const notes = formulas.map((formula) => squash(formula.note ?? ''));
     expect(notes[1]).toBe("Başta her şey durgundur. z yalnızca B'dedir: eğrinin biçimini değiştirir, e^(σt)'yi ve son değeri değiştirmez.");
     const share = (p: PoleZero) => Math.round(100 * overshoot(-p.sigma / Math.hypot(p.sigma, p.omega)));
-    expect(notes[2]).toBe(`ωd sönümlü açısal frekanstır. Merkezden çıkan bir ışının üstündeki bütün kutupların ζ'si aynıdır. Sıfır yoksa aşımları da aynıdır: −1 ± j2 ve −1,5 ± j3 ikisi de %${share(at(-1, 2))} aşar.`);
+    expect(notes[2]).toBe(`ω_d sönümlü açısal frekanstır. Merkezden çıkan bir ışının üstündeki bütün kutupların ζ'si aynıdır. Sıfır yoksa aşımları da aynıdır: −1 ± j2 ve −1,5 ± j3 ikisi de %${share(at(-1, 2))} aşar.`);
     expect([share(at(-1, 2)), share(at(-1.5, 3))]).toEqual([21, 21]);
     expect(derivation.map(({ title, latex, text }) => [title, latex, squash(text)])).toEqual([
-      ['Kutup neden üstel verir', '\\ddot{y} - 2\\sigma\\dot{y} + \\omega_n^2 y = 0', "Girişin sustuğu denklemdir; katsayıları G'nin paydasındandır. e^(st) denenince s'ye paydanın kökleri kalır: s = σ ± jωd."],
+      ['Kutup neden üstel verir', '\\ddot{y} - 2\\sigma\\dot{y} + \\omega_n^2 y = 0', "Girişin sustuğu denklemdir; katsayıları G'nin paydasındandır. e^(st) denenince s'ye paydanın kökleri kalır: s = σ ± jω_d."],
       ['Yatay ve düşey yerin işi', 'e^{(\\sigma + j\\omega_d)t} = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right)', "Boyu e^(σt)'dir, parantez yalnızca döner. Eşlenik çiftin katkıları toplanınca sanal kısımlar birbirini götürür."],
       ['Sıfırın katkısı', 'y = y_0 - \\frac{1}{z}\\,\\dot{y}_0', "y₀ aynı kutupların sıfırsız cevabıdır. s ile çarpmak türev almaktır: sıfırın cevaba katkısı y₀'ın eğiminden gelir. Kararlı sistemde eğim sonunda söner, son değer değişmez."],
       ['Ters başlangıç', '\\dot{y}(0) = -\\frac{\\omega_n^2}{z}', "y₀'ın eğimi başta sıfırdır ve saniyede ωₙ² kadar artmaya başlar. z > 0 ise sıfırın katkısı eksiye düşer, eğri aşağı doğru yola çıkar."],
@@ -361,7 +361,7 @@ describe('Kutuplar ve Sıfırlar', () => {
       ['Sıfır', undefined, "Pay sabit 10'dur; hiçbir s onu sıfır yapmaz. Haritada ○ yoktur."],
       ['Kutuplar', 's = \\frac{-2 \\pm \\sqrt{4 - 40}}{2} = -1 \\pm j3', `Paydanın kökleridir; karekökün içi ${signed(b * b - 4 * c, 0)}, kökü j${Math.sqrt(4 * c - b * b)}'dır.`],
       ['Sönme', undefined, `σ = −1 rad/s eksidir: sistem kararlıdır. Zarfın zaman sabiti 1/1 = ${comma(solve(motor).tau, 2)} s'dir; 3 s sonra zarfın %${Math.round((100 * envelopeAt(motor, 3)) / envelopeAt(motor, 0))}'i kalır.`],
-      ['Salınım', undefined, `ωd = 3 rad/s: periyot 6,28/3 = ${comma(solve(motor).period, 2)} s. Zarf %2'sine ${comma(Math.log(50), 1)} s'de iner; o ana dek iki salınım bile tamamlanmaz.`],
+      ['Salınım', undefined, `ω_d = 3 rad/s: periyot 6,28/3 = ${comma(solve(motor).period, 2)} s. Zarf %2'sine ${comma(Math.log(50), 1)} s'de iner; o ana dek iki salınım bile tamamlanmaz.`],
     ]);
     expect(Math.log(50) / solve(motor).period).toBeLessThan(2);
 
@@ -399,7 +399,7 @@ describe('Kutuplar ve Sıfırlar', () => {
       title: 'Sık salınan cevap daha geç söner',
       claim: 'Kutup yukarı çıkınca cevap daha sert sallanır; öyleyse durulması da daha uzun sürer.',
       whyWrong: "Salınımın sıklığı ile zarfın daralması haritanın ayrı eksenlerindedir. Düz yukarı çıkan kutbun σ'sı değişmez.",
-      correct: `Zarf e^(σt) ile daralır; ωd bu üste girmez. Kutuplar −1 ± j2 de olsa −1 ± j4 de olsa zarf ${comma(solve(at(-1, 2)).tau, 2)} s'de %37'sine iner.`,
+      correct: `Zarf e^(σt) ile daralır; ω_d bu üste girmez. Kutuplar −1 ± j2 de olsa −1 ± j4 de olsa zarf ${comma(solve(at(-1, 2)).tau, 2)} s'de %37'sine iner.`,
     });
     expect(card('every-right-half-mark-is-unstable')).toEqual({
       title: 'Sağ yarıdaki her işaret kararsızlıktır',

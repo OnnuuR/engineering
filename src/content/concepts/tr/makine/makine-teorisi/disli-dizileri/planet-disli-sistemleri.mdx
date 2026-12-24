@@ -68,12 +68,12 @@ sim:
     - id: yavas
       goal: "Güneşten kola en az 4,5 kat yavaşlatan bir takım kur."
       short: "güneşten kola i ≥ 4,50"
-      hint: "Çıkışın kol olması için hangi üye durmalı? Sonra diş sayısıyla i = 1 + zç/zg oranını büyüt."
+      hint: "Çıkışın kol olması için hangi üye durmalı? Sonra diş sayısıyla i = 1 + z_ç/z_g oranını büyüt."
       conditions:
         - { quantity: held, op: is, value: ring }
         - { quantity: ratio, op: gte, value: 4.5 }
       success: >-
-        Güneş küçüldükçe zç/zg büyür, kol daha yavaş döner.
+        Güneş küçüldükçe z_ç/z_g büyür, kol daha yavaş döner.
       unlocks: matkap
     - id: geri
       goal: "Çıkışı ters döndüren, ama en çok 2 kat yavaşlatan bir takım kur."
@@ -211,7 +211,7 @@ worked:
       - id: oran
         label: Çevrim oranı i
         quantity: ratio
-        hint: "Çember tutuluyken i = 1 + zç/zg."
+        hint: "Çember tutuluyken i = 1 + z_ç/z_g."
       - id: kol
         label: Kolun turu
         unit: tur

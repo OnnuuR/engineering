@@ -25,7 +25,7 @@ export interface Placed {
 
 /**
  * Yazılar satırlara ayrılmıştır ki hiçbir durumda çakışmasınlar: haritanın üst satırı (iki yarının hükmü), alt satırı
- * (ölçek), gerçek eksenin hemen üstü (sıfır) ve hemen altı (σ), düşey eksenin × olmayan yanı (ωd). Grafiğin yazıları
+ * (ölçek), gerçek eksenin hemen üstü (sıfır) ve hemen altı (σ), düşey eksenin × olmayan yanı (ω_d). Grafiğin yazıları
  * çerçevesinin dışındadır.
  */
 export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[] {

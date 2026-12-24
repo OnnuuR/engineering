@@ -5,7 +5,7 @@ import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './typ
  * PID: sıcaklığı 20 °C'den 120 °C'ye çıkarılan fırının basamak cevabı (`physics/pid.ts`). Öğrenci yalnızca üç
  * kazancı seçer; süreç, hedef ve benzetim süresi sabittir.
  *
- * Aralıklar: Kp sıfırdan başlamaz (kontrolsüz fırının anlatacağı yoktur); Ki 4'e çıkar ki Kp = 4 iken kararlılık
+ * Aralıklar: K_p sıfırdan başlamaz (kontrolsüz fırının anlatacağı yoktur); K_i 4'e çıkar ki K_p = 4 iken kararlılık
  * sınırı (3,13) kaydırıcının içinde kalsın. 10 × 41 × 13 = 5330 durum.
  */
 const KP_RANGE: NumberRange = { min: 1, max: 10, step: 1 };
@@ -43,14 +43,14 @@ function applyPatch(patch: SimParams, previous?: SimParams): Gains {
 export const pidSim: SimDefinition = {
   key: 'pid',
   params: [
-    { id: 'kp', kind: 'number', label: 'Oransal kazanç', symbol: 'Kp', unit: '', digits: 0 },
-    { id: 'ki', kind: 'number', label: 'İntegral kazancı', symbol: 'Ki', unit: 'dk⁻¹', digits: 1 },
-    { id: 'kd', kind: 'number', label: 'Türev kazancı', symbol: 'Kd', unit: 'dk', digits: 0 },
+    { id: 'kp', kind: 'number', label: 'Oransal kazanç', symbol: 'K_p', unit: '', digits: 0 },
+    { id: 'ki', kind: 'number', label: 'İntegral kazancı', symbol: 'K_i', unit: 'dk⁻¹', digits: 1 },
+    { id: 'kd', kind: 'number', label: 'Türev kazancı', symbol: 'K_d', unit: 'dk', digits: 0 },
   ],
   quantities: {
-    kp: { kind: 'number', label: 'Oransal kazanç', symbol: 'Kp', digits: 0 },
-    ki: { kind: 'number', label: 'İntegral kazancı', symbol: 'Ki', unit: 'dk⁻¹', digits: 1 },
-    kd: { kind: 'number', label: 'Türev kazancı', symbol: 'Kd', unit: 'dk', digits: 0 },
+    kp: { kind: 'number', label: 'Oransal kazanç', symbol: 'K_p', digits: 0 },
+    ki: { kind: 'number', label: 'İntegral kazancı', symbol: 'K_i', unit: 'dk⁻¹', digits: 1 },
+    kd: { kind: 'number', label: 'Türev kazancı', symbol: 'K_d', unit: 'dk', digits: 0 },
     /** Kararsızken bu beş büyüklük yoktur (NaN, "—" yazılır); oturma süresi benzetim boyunca oturmayan cevapta da yoktur. */
     steadyError: { kind: 'number', label: 'Kalıcı hata', symbol: 'e', unit: '°C', digits: 1 },
     finalTemp: { kind: 'number', label: 'Son sıcaklık', symbol: 'T', unit: '°C', digits: 1 },
@@ -58,8 +58,8 @@ export const pidSim: SimDefinition = {
     holdingSignal: { kind: 'number', label: 'Oturunca kontrol sinyali', symbol: 'u', unit: '°C', digits: 1 },
     overshoot: { kind: 'number', label: 'Aşım', symbol: '', unit: '%', digits: 0 },
     settling: { kind: 'number', label: 'Oturma süresi', symbol: '', unit: 'dk', digits: 0 },
-    /** Aynı Kp ve Kd ile salınımın sönmediği en küçük Ki */
-    integralLimit: { kind: 'number', label: 'Kararlılık sınırı', symbol: 'Ki', unit: 'dk⁻¹', digits: 2 },
+    /** Aynı K_p ve K_d ile salınımın sönmediği en küçük K_i */
+    integralLimit: { kind: 'number', label: 'Kararlılık sınırı', symbol: 'K_i', unit: 'dk⁻¹', digits: 2 },
     unstable: { kind: 'flag', label: 'Kararsız: salınım sönmüyor', symbol: '' },
   },
   highlights: [],

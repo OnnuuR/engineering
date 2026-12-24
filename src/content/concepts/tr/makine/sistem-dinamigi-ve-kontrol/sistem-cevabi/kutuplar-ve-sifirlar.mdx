@@ -93,7 +93,7 @@ formulas:
   - id: transfer
     label: Haritadaki sistemin transfer fonksiyonu
     latex: "G(s) = \\frac{\\omega_n^2\\,(1 - s/z)}{(s - \\sigma)^2 + \\omega_d^2}"
-    note: "Pay s = z'de, payda s = σ ± jωd'de sıfır olur. ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ωd². Doğrusal ve katsayıları sabit sistemde geçerlidir."
+    note: "Pay s = z'de, payda s = σ ± jω_d'de sıfır olur. ωₙ kutupların merkeze uzaklığıdır: ωₙ² = σ² + ω_d². Doğrusal ve katsayıları sabit sistemde geçerlidir."
   - id: cevap
     label: Birim basamak cevabı
     latex: "\\begin{aligned} y &= 1 - e^{\\sigma t}\\,\\bigl(\\cos\\omega_d t \\\\ &\\qquad\\quad {}+ B\\sin\\omega_d t\\bigr) \\\\ B &= \\frac{\\omega_n^2/z - \\sigma}{\\omega_d} \\end{aligned}"
@@ -102,7 +102,7 @@ formulas:
   - id: kopru
     label: Sönüm oranı ile köprü
     latex: "\\begin{gathered} \\sigma = -\\zeta\\,\\omega_n \\\\ \\omega_d = \\omega_n\\sqrt{1 - \\zeta^2} \\end{gathered}"
-    note: "ωd sönümlü açısal frekanstır. Merkezden çıkan bir ışının üstündeki bütün kutupların ζ'si aynıdır. Sıfır yoksa aşımları da aynıdır: −1 ± j2 ve −1,5 ± j3 ikisi de %21 aşar."
+    note: "ω_d sönümlü açısal frekanstır. Merkezden çıkan bir ışının üstündeki bütün kutupların ζ'si aynıdır. Sıfır yoksa aşımları da aynıdır: −1 ± j2 ve −1,5 ± j3 ikisi de %21 aşar."
     depth: true
 
 assumptions:
@@ -114,7 +114,7 @@ assumptions:
 derivation:
   - title: Kutup neden üstel verir
     latex: "\\ddot{y} - 2\\sigma\\dot{y} + \\omega_n^2 y = 0"
-    text: "Girişin sustuğu denklemdir; katsayıları G'nin paydasındandır. e^(st) denenince s'ye paydanın kökleri kalır: s = σ ± jωd."
+    text: "Girişin sustuğu denklemdir; katsayıları G'nin paydasındandır. e^(st) denenince s'ye paydanın kökleri kalır: s = σ ± jω_d."
   - title: Yatay ve düşey yerin işi
     latex: "e^{(\\sigma + j\\omega_d)t} = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right)"
     latexNarrow: "\\begin{aligned} &e^{(\\sigma + j\\omega_d)t} \\\\ &\\quad = e^{\\sigma t}\\left(\\cos\\omega_d t + j\\sin\\omega_d t\\right) \\end{aligned}"
@@ -185,7 +185,7 @@ worked:
     - title: Sönme
       text: "σ = −1 rad/s eksidir: sistem kararlıdır. Zarfın zaman sabiti 1/1 = 1,00 s'dir; 3 s sonra zarfın %5'i kalır."
     - title: Salınım
-      text: "ωd = 3 rad/s: periyot 6,28/3 = 2,09 s. Zarf %2'sine 3,9 s'de iner; o ana dek iki salınım bile tamamlanmaz."
+      text: "ω_d = 3 rad/s: periyot 6,28/3 = 2,09 s. Zarf %2'sine 3,9 s'de iner; o ana dek iki salınım bile tamamlanmaz."
   faded:
     title: Sıra sende
     prompt: >-
@@ -230,6 +230,6 @@ Kutbun yatay yeri σ'dır: düşey eksenin solunda eksi, sağında artı. Salın
 
 Bütün kutupları solda olan sistem **kararlıdır**: cevap bir değere oturur. Bir kutup bile sağa geçerse zarf açılır, cevap kaçar; sistem **kararsızdır**.
 
-Kutbun düşey yeri ωd'dir: salınımın açısal frekansı. Kutup düz yukarı çıktıkça cevap daha sık salınır, ama zarfın daralma hızı değişmez. Şu anki periyot <Canli id="period" />.
+Kutbun düşey yeri ω_d'dir: salınımın açısal frekansı. Kutup düz yukarı çıktıkça cevap daha sık salınır, ama zarfın daralma hızı değişmez. Şu anki periyot <Canli id="period" />.
 
 Sıfırın düşey eksene yakınlığı 1/z'dir, şu an <Canli id="inverse" />; 0 ise ○ yoktur. Ne yaptığını haritada dene.

@@ -72,13 +72,13 @@ export const planetarySim: SimDefinition = {
       ],
     },
     { id: 'turns', kind: 'number', label: 'Girişin turu', symbol: '', unit: 'tur', digits: 2, hint: 'Giriş güneştir; güneş tutuluyken koldur.' },
-    { id: 'zs', kind: 'number', label: 'Güneşin diş sayısı', symbol: 'zg', unit: '', digits: 0, hint: 'Çember hep 90 dişlidir; planetinki, aradaki farkın yarısıdır.' },
+    { id: 'zs', kind: 'number', label: 'Güneşin diş sayısı', symbol: 'z_g', unit: '', digits: 0, hint: 'Çember hep 90 dişlidir; planetinki, aradaki farkın yarısıdır.' },
   ],
   quantities: {
     turns: turnQuantity('Girişin turu'),
-    zs: { kind: 'number', label: 'Güneşin diş sayısı', symbol: 'zg', digits: 0 },
-    zp: { kind: 'number', label: 'Planetin diş sayısı', symbol: 'zp', digits: 0 },
-    zr: { kind: 'number', label: 'Çemberin diş sayısı', symbol: 'zç', digits: 0 },
+    zs: { kind: 'number', label: 'Güneşin diş sayısı', symbol: 'z_g', digits: 0 },
+    zp: { kind: 'number', label: 'Planetin diş sayısı', symbol: 'z_p', digits: 0 },
+    zr: { kind: 'number', label: 'Çemberin diş sayısı', symbol: 'z_ç', digits: 0 },
     /** Girişin hızı bölü çıkışınki; eksiyse çıkış ters döner */
     ratio: { kind: 'number', label: 'Çevrim oranı', symbol: 'i', digits: 2 },
     /** Dışarıdan görülen turlar; saat yönünün tersi artıdır */

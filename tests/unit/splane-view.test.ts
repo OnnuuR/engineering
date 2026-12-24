@@ -277,7 +277,7 @@ describe('s düzlemi sahnesi', () => {
     expect([curve(shapes), bare(shapes), share(shapes), dip(shapes), pole(shapes), envelopes(shapes)]).toEqual([undefined, undefined, undefined, undefined, undefined, []]);
     expect(crosses(shapes)).toEqual(crosses(draw(l, OPEN).shapes));
     expect(ring(shapes)).toEqual(ring(draw(l, OPEN).shapes));
-    expect(texts.map(({ text }) => text)).toEqual(['×: söner', '×: büyür', 'kare: 1 rad/s', 'σ = −1,00', 'ωd = 3,00', 'z = −2,00', '−1', '0', '1', '2', '3', '0', '2', '4', '6 s']);
+    expect(texts.map(({ text }) => text)).toEqual(['×: söner', '×: büyür', 'kare: 1 rad/s', 'σ = −1,00', 'ω_d = 3,00', 'z = −2,00', '−1', '0', '1', '2', '3', '0', '2', '4', '6 s']);
     // Kilidin kendisi sınanır: grafiğin bölümü hiçbir ayarda değişmez.
     const plot = (p: PoleZero) => draw(l, p, true).shapes.filter((shape) => shape.top >= l.map.h);
     expect(plot(SHOWN)).toEqual(plot(OPEN));
@@ -293,7 +293,7 @@ describe('s düzlemi sahnesi', () => {
       expect([squash(start.text), start.color]).toEqual([`ilk hareket ${cells.start}`, THEME.staticColor]);
       expect([squash(settling.text).replace(' →', ''), settling.color]).toEqual([`oturma ${cells.settling}`, THEME.dynamic]);
       expect([zero.text.replace(/[←→]|z = /g, '').trim(), zero.color]).toEqual([cells.zero!.replace(' rad/s', ''), THEME.staticColor]);
-      expect([find(/^σ = /).color, find(/^ωd = /).color, find(/^1$/).color]).toEqual([THEME.dynamic, THEME.dynamic, THEME.mark]);
+      expect([find(/^σ = /).color, find(/^ω_d = /).color, find(/^1$/).color]).toEqual([THEME.dynamic, THEME.dynamic, THEME.mark]);
     }
   });
 });

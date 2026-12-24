@@ -29,7 +29,7 @@ predict:
       label: Hedefin altında
       correct: true
       feedback: >-
-        Sıcaklık 100 °C'de durur. Kalan 20 °C'lik hata, Kp = 4 ile 80 °C'lik kontrol sinyali üretir; fırını
+        Sıcaklık 100 °C'de durur. Kalan 20 °C'lik hata, K_p = 4 ile 80 °C'lik kontrol sinyali üretir; fırını
         başlangıcın 80 °C üstünde tutan da budur.
     - id: ustunde
       label: Hedefin üstünde
@@ -45,30 +45,30 @@ sim:
   defaults: { kp: 1, ki: 0, kd: 0 }
   primary: [kp, ki, kd]
   secondary: []
-  # Gösteri yalnızca Kp'yi büyütür: eğri hedefe yaklaşır, ama varmaz.
+  # Gösteri yalnızca K_p'yi büyütür: eğri hedefe yaklaşır, ama varmaz.
   demo: { param: kp, to: 4, durationMs: 4000 }
   presets:
-    # Hiçbiri görev tamamlamaz: PI 20 dakikadan geç oturur, PID'de Kd sıfır değildir, Ki ikisinde de 1'in altındadır.
+    # Hiçbiri görev tamamlamaz: PI 20 dakikadan geç oturur, PID'de K_d sıfır değildir, K_i ikisinde de 1'in altındadır.
     - id: yalniz-p
       label: Yalnız P
-      description: "Kp = 8: kalıcı hata 11,1 °C, aşım %10, oturma süresi 11 dk."
+      description: "K_p = 8: kalıcı hata 11,1 °C, aşım %10, oturma süresi 11 dk."
       values: { kp: 8, ki: 0, kd: 0 }
     - id: pi
       label: PI
-      description: "Kp = 8, Ki = 0,4 dk⁻¹: kalıcı hata 0,0 °C, aşım %19, oturma süresi 27 dk."
+      description: "K_p = 8, K_i = 0,4 dk⁻¹: kalıcı hata 0,0 °C, aşım %19, oturma süresi 27 dk."
       values: { kp: 8, ki: 0.4, kd: 0 }
     - id: pid
       label: PID
-      description: "PI ile aynı Kp ve Ki, Kd = 6 dk: aşım %3, oturma süresi 14 dk."
+      description: "PI ile aynı K_p ve K_i, K_d = 6 dk: aşım %3, oturma süresi 14 dk."
       values: { kp: 8, ki: 0.4, kd: 6 }
     - id: fazla-i
       label: Çok fazla I
-      description: "Kp = 4, Ki = 3,5 dk⁻¹: kararlılık sınırı 3,13 dk⁻¹ aşıldı, salınım sönmez."
+      description: "K_p = 4, K_i = 3,5 dk⁻¹: kararlılık sınırı 3,13 dk⁻¹ aşıldı, salınım sönmez."
       values: { kp: 4, ki: 3.5, kd: 0 }
   challenges:
     - id: sifirla
-      goal: "Kd = 0 iken kalıcı hatayı sıfırla; sıcaklık en çok 20 dk'da otursun."
-      short: "Kd = 0, e = 0, en çok 20 dk"
+      goal: "K_d = 0 iken kalıcı hatayı sıfırla; sıcaklık en çok 20 dk'da otursun."
+      short: "K_d = 0, e = 0, en çok 20 dk"
       hint: "Birikmiş hataya bakan kazancı aç. Azı geç siler, fazlası uzun süre salınır."
       # Oturma süresi tam sayı yazılır: eşik "20 dk" yazılan en büyük değerdir.
       conditions:
@@ -79,25 +79,25 @@ sim:
         Isıtıcıyı artık I açık tutuyor: hata sıfırken bile birikmiş katkısı yerinde duruyor. Bedeli aşımdır.
       unlocks: hiz
     - id: frenle
-      goal: "Ki en az 1,0 dk⁻¹ iken aşımı en çok %15 yap."
-      short: "Ki ≥ 1,0 ve aşım ≤ %15"
+      goal: "K_i en az 1,0 dk⁻¹ iken aşımı en çok %15 yap."
+      short: "K_i ≥ 1,0 ve aşım ≤ %15"
       hint: "D frenler, ama tek başına yetmeyebilir: P'yi de büyüt."
       conditions:
         - { quantity: ki, op: gt, value: 0.95 }
         - { quantity: overshoot, op: lt, value: 15.5 }
       success: >-
-        Ki'yi küçültmeden aşımı Kp ile Kd indirdi. Üç kazanç birlikte ayarlanır.
+        K_i'yi küçültmeden aşımı K_p ile K_d indirdi. Üç kazanç birlikte ayarlanır.
       unlocks: yazici
 
 formulas:
   - id: pid
     label: PID kontrol
     latex: "u = K_p\\,e + K_i\\int e\\,dt + K_d\\,\\frac{de}{dt}"
-    note: "e hata, u kontrol sinyalidir; Kp, Ki ve Kd kazançlardır. Isıtıcı, istenen her u değerini verebildiği sürece geçerlidir."
+    note: "e hata, u kontrol sinyalidir; K_p, K_i ve K_d kazançlardır. Isıtıcı, istenen her u değerini verebildiği sürece geçerlidir."
   - id: kalici
     label: İntegral yokken kalıcı hata
     latex: "e_\\infty = \\frac{r}{1 + K K_p} \\qquad (K_i = 0)"
-    note: "r hedefin başlangıçtan farkı, K sürecin kazancıdır (simülasyonda 1). Ki > 0 ve sistem kararlıysa kalıcı hata sıfırdır."
+    note: "r hedefin başlangıçtan farkı, K sürecin kazancıdır (simülasyonda 1). K_i > 0 ve sistem kararlıysa kalıcı hata sıfırdır."
     depth: true
   - id: kararlilik
     label: Kararlılık koşulu
@@ -119,7 +119,7 @@ derivation:
   - title: P ile kalıcı hata
     latex: "y_\\infty = K K_p\\,e_\\infty, \\quad e_\\infty = r - y_\\infty \\;\\Rightarrow\\; e_\\infty = \\frac{r}{1 + K K_p}"
     latexNarrow: "\\begin{aligned} y_\\infty &= K K_p\\,e_\\infty \\\\ e_\\infty &= r - y_\\infty \\\\ e_\\infty &= \\frac{r}{1 + K K_p} \\end{aligned}"
-    text: "Oturunca hiçbir şey değişmez, türev katkısı sıfırdır. Kp büyüdükçe hata küçülür; sonlu hiçbir Kp onu sıfır yapmaz."
+    text: "Oturunca hiçbir şey değişmez, türev katkısı sıfırdır. K_p büyüdükçe hata küçülür; sonlu hiçbir K_p onu sıfır yapmaz."
   - title: I ile kalıcı hata
     latex: "\\frac{d}{dt}\\left(K_i\\int e\\,dt\\right) = K_i\\,e = 0 \\;\\Rightarrow\\; e_\\infty = 0"
     latexNarrow: "\\begin{aligned} \\frac{d}{dt}\\left(K_i\\int e\\,dt\\right) &= K_i\\,e = 0 \\\\ e_\\infty &= 0 \\end{aligned}"
@@ -143,7 +143,7 @@ breaks:
       sabitken ikisi aynıdır.
   - condition: Ölü zaman
     why: >-
-      Etki bir borudan taşınarak geliyorsa cevap bir süre hiç başlamaz. Böyle süreçlerde büyük Kp tek başına da
+      Etki bir borudan taşınarak geliyorsa cevap bir süre hiç başlamaz. Böyle süreçlerde büyük K_p tek başına da
       sistemi kararsız yapabilir; bu modelde yapamaz.
 
 applications:
@@ -176,7 +176,7 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: yalnız P ile çalışan havya"
-  intro: "25 °C'deki havyanın hedefi 325 °C. Süreç kazancı 1, kontrolcü yalnız P ve Kp = 5."
+  intro: "25 °C'deki havyanın hedefi 325 °C. Süreç kazancı 1, kontrolcü yalnız P ve K_p = 5."
   steps:
     - title: Hedefin başlangıçtan farkı
       text: "r = 325 − 25 = 300 °C"
@@ -186,11 +186,11 @@ worked:
     - title: Sağlama
       text: "Kontrol sinyali 5 × 50 = 250 °C; havya da başlangıcın 275 − 25 = 250 °C üstündedir."
     - title: Hatayı 10 °C'ye indirmek
-      text: "300/(1 + Kp) = 10 için Kp = 29 gerekir. I eklenirse Kp büyümeden hata sıfırlanır; 300 °C'lik sinyali I taşır."
+      text: "300/(1 + K_p) = 10 için K_p = 29 gerekir. I eklenirse K_p büyümeden hata sıfırlanır; 300 °C'lik sinyali I taşır."
   faded:
     title: Sıra sende
     prompt: >-
-      Simülasyondaki fırın 20 °C'den 120 °C'ye yalnız P ile ısıtılıyor ve Kp = 3. Kalıcı hatayı ve sıcaklığın
+      Simülasyondaki fırın 20 °C'den 120 °C'ye yalnız P ile ısıtılıyor ve K_p = 3. Kalıcı hatayı ve sıcaklığın
       durduğu değeri bul.
     given: { kp: 3, ki: 0, kd: 0 }
     fields:
@@ -226,4 +226,4 @@ Kontrolcü her an **hatayı** hesaplar: hedef eksi ölçülen sıcaklık. Buna g
 
 **D (türev)** hatanın gidişine bakar. Sıcaklık yükselirken katkısı eksidir: hedefe varmadan frenler. Bu, çoğu ayarda aşımı küçültür. Ölçümdeki gürültüyü ise büyütür.
 
-Ki'yi büyütmek aşımı artırır. Ki [**kararlılık**](/makine/sistem-dinamigi-ve-kontrol/sistem-cevabi/kutuplar-ve-sifirlar/) sınırına ulaşınca salınım sönmez. Bu sınır öbür iki kazanca bağlıdır: şu anki Kp ve Kd ile sınır <Canli id="integralLimit" />.
+K_i'yi büyütmek aşımı artırır. K_i [**kararlılık**](/makine/sistem-dinamigi-ve-kontrol/sistem-cevabi/kutuplar-ve-sifirlar/) sınırına ulaşınca salınım sönmez. Bu sınır öbür iki kazanca bağlıdır: şu anki K_p ve K_d ile sınır <Canli id="integralLimit" />.

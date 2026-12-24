@@ -60,7 +60,7 @@ export function sceneState(p: PoleZero, q: SimQuantities, locked: boolean): Scen
     locked,
     texts: {
       sigma: `σ = ${formatNumber(p.sigma, 2)}`,
-      omega: `ωd = ${formatNumber(p.omega, 2)}`,
+      omega: `ω_d = ${formatNumber(p.omega, 2)}`,
       zero: p.inverse === 0 ? 'sıfır yok' : `z = ${formatNumber(Number(q.zero), 2)}`,
       start: `ilk hareket ${startText(q)}`,
       settling: q.unstable ? 'oturmaz' : `oturma ${say(q, 'settling')}`,

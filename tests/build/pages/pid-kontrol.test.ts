@@ -86,7 +86,7 @@ describe('PID Kontrol', () => {
       ["Hedefte hata sıfır olurdu; P'nin itmesi de sıfırlanır, fırın soğurdu.", proportional],
       ["Sıcaklık 100 °C'de durur: hedefin 20 °C altında.", gate],
       ["Sıcaklık 100 °C'de durur.", gate],
-      ["Kalan 20 °C'lik hata, Kp = 4 ile 80 °C'lik kontrol sinyali üretir; fırını başlangıcın 80 °C üstünde tutan da budur.", gate],
+      ["Kalan 20 °C'lik hata, K_p = 4 ile 80 °C'lik kontrol sinyali üretir; fırını başlangıcın 80 °C üstünde tutan da budur.", gate],
       ['Hedefin üstünde hata eksidir: P ısıtmaz, kısar.', proportional],
       ['Bu kazançla salınım kısa sürede söner.', () => settlingTime(respond(shown as unknown as Gains), 20)! < HORIZON / 3],
       ['Kontrolcü her an hatayı hesaplar: hedef eksi ölçülen sıcaklık.', proportional],
@@ -104,28 +104,28 @@ describe('PID Kontrol', () => {
       ['Sıcaklık yükselirken katkısı eksidir: hedefe varmadan frenler.', brakes],
       ['Bu, çoğu ayarda aşımı küçültür.', always],
       ['Ölçümdeki gürültüyü ise büyütür.', always],
-      ["Ki'yi büyütmek aşımı artırır.", more],
-      ['Ki kararlılık sınırına ulaşınca salınım sönmez.', limit],
-      ['Bu sınır öbür iki kazanca bağlıdır: şu anki Kp ve Kd ile sınır {integralLimit}.', (s) => limitGrows(s) && live(s)],
-      ['e hata, u kontrol sinyalidir; Kp, Ki ve Kd kazançlardır.', always],
+      ["K_i'yi büyütmek aşımı artırır.", more],
+      ['K_i kararlılık sınırına ulaşınca salınım sönmez.', limit],
+      ['Bu sınır öbür iki kazanca bağlıdır: şu anki K_p ve K_d ile sınır {integralLimit}.', (s) => limitGrows(s) && live(s)],
+      ['e hata, u kontrol sinyalidir; K_p, K_i ve K_d kazançlardır.', always],
       ['Isıtıcı, istenen her u değerini verebildiği sürece geçerlidir.', always],
       ['P şimdiki hataya, I birikmiş hataya, D hatanın gidişine bakar.', (s) => proportional(s) && accumulates(s) && slope(s)],
-      ["P'nin katkısı Kp × hatadır: Kp = 5 iken 10 °C'lik hata 50 °C'lik sinyal üretir.", (s) => proportional(s) && 5 * 10 === 50],
-      ['Ki sınırını aşarsa salınım büyür: sistem kararsızdır.', limit],
-      ['Sınırı Kp ve Kd yükseltir.', limitGrows],
+      ["P'nin katkısı K_p × hatadır: K_p = 5 iken 10 °C'lik hata 50 °C'lik sinyal üretir.", (s) => proportional(s) && 5 * 10 === 50],
+      ['K_i sınırını aşarsa salınım büyür: sistem kararsızdır.', limit],
+      ['Sınırı K_p ve K_d yükseltir.', limitGrows],
       ["I ile P'nin işi neden farklı?", always],
       ['Hata sıfırken ikisi ne yapar?', always],
       ['Kendi kelimelerinle yaz.', always],
-      ["Kd = 0 iken kalıcı hatayı sıfırla; sıcaklık en çok 20 dk'da otursun.", always],
-      ['Kd = 0, e = 0, en çok 20 dk', always],
+      ["K_d = 0 iken kalıcı hatayı sıfırla; sıcaklık en çok 20 dk'da otursun.", always],
+      ['K_d = 0, e = 0, en çok 20 dk', always],
       ['Birikmiş hataya bakan kazancı aç.', always],
       ['Azı geç siler, fazlası uzun süre salınır.', always],
       ['Isıtıcıyı artık I açık tutuyor: hata sıfırken bile birikmiş katkısı yerinde duruyor.', erased],
       ['Bedeli aşımdır.', erased],
-      ['Ki en az 1,0 dk⁻¹ iken aşımı en çok %15 yap.', always],
-      ['Ki ≥ 1,0 ve aşım ≤ %15', always],
+      ['K_i en az 1,0 dk⁻¹ iken aşımı en çok %15 yap.', always],
+      ['K_i ≥ 1,0 ve aşım ≤ %15', always],
       ["D frenler, ama tek başına yetmeyebilir: P'yi de büyüt.", braked],
-      ["Ki'yi küçültmeden aşımı Kp ile Kd indirdi.", braked],
+      ["K_i'yi küçültmeden aşımı K_p ile K_d indirdi.", braked],
       ['Üç kazanç birlikte ayarlanır.', always],
     ];
     const { predict } = concept.data;
@@ -173,7 +173,7 @@ describe('PID Kontrol', () => {
     }
   });
 
-  it('görevler: gösteri sonundan beş Ki değeriyle; ikincisi tek kazançla bitmez; koşul tablonun yazdığıyla aynı', () => {
+  it('görevler: gösteri sonundan beş K_i değeriyle; ikincisi tek kazançla bitmez; koşul tablonun yazdığıyla aynı', () => {
     const along = (id: keyof Gains, start: SimParams, challenge: Challenge) => grid(id).filter((value) => holds(sim.normalize({ [id]: value }, start), challenge));
     expect(along('ki', shown, erase)).toEqual([0.4, 0.5, 0.6, 0.7, 0.8]);
     expect(along('ki', defaults, erase)).toEqual([]);
@@ -215,10 +215,10 @@ describe('PID Kontrol', () => {
       const s = solve(config.presets[k]!.values as unknown as Gains);
       return { os: `aşım %${Math.round(s.os)}`, ts: `oturma süresi ${Math.round(s.ts!)} dk`, e: `kalıcı hata ${comma(s.ki > 0 ? 0 : STEP / (1 + s.kp), 1)} °C` };
     };
-    expect(text[0]).toBe(`Kp = 8: ${result(0).e}, ${result(0).os}, ${result(0).ts}.`);
-    expect(text[1]).toBe(`Kp = 8, Ki = 0,4 dk⁻¹: ${result(1).e}, ${result(1).os}, ${result(1).ts}.`);
-    expect(text[2]).toBe(`PI ile aynı Kp ve Ki, Kd = 6 dk: ${result(2).os}, ${result(2).ts}.`);
-    expect(text[3]).toBe(`Kp = 4, Ki = 3,5 dk⁻¹: kararlılık sınırı ${comma(50 / 16 + 1e-9, 2)} dk⁻¹ aşıldı, salınım sönmez.`);
+    expect(text[0]).toBe(`K_p = 8: ${result(0).e}, ${result(0).os}, ${result(0).ts}.`);
+    expect(text[1]).toBe(`K_p = 8, K_i = 0,4 dk⁻¹: ${result(1).e}, ${result(1).os}, ${result(1).ts}.`);
+    expect(text[2]).toBe(`PI ile aynı K_p ve K_i, K_d = 6 dk: ${result(2).os}, ${result(2).ts}.`);
+    expect(text[3]).toBe(`K_p = 4, K_i = 3,5 dk⁻¹: kararlılık sınırı ${comma(50 / 16 + 1e-9, 2)} dk⁻¹ aşıldı, salınım sönmez.`);
   });
 
   it('quizin doğru seçenekleri modelden gelir; doğru seçenek tek başına en uzun değildir', () => {
@@ -261,10 +261,10 @@ describe('PID Kontrol', () => {
     expect(steps[1]).toBe(`e = ${r}/(1 + ${kp}) = ${e} °C; havya ${target} − ${e} = ${target - e} °C'de durur.`);
     expect(steps[2]).toBe(`Kontrol sinyali ${kp} × ${e} = ${kp * e} °C; havya da başlangıcın ${target - e} − ${start} = ${target - e - start} °C üstündedir.`);
     expect(kp * e).toBe(target - e - start);
-    expect(steps[3]).toContain(`${r}/(1 + Kp) = 10 için Kp = ${r / 10 - 1} gerekir.`);
+    expect(steps[3]).toContain(`${r}/(1 + K_p) = 10 için K_p = ${r / 10 - 1} gerekir.`);
     expect(steps[3]).toContain(`${r} °C'lik sinyali I taşır`);
     const { faded } = concept.data.worked;
-    expect(squash(faded.prompt)).toContain(`${START_TEMP} °C'den ${TARGET_TEMP} °C'ye yalnız P ile ısıtılıyor ve Kp = ${faded.given.kp}.`);
+    expect(squash(faded.prompt)).toContain(`${START_TEMP} °C'den ${TARGET_TEMP} °C'ye yalnız P ile ısıtılıyor ve K_p = ${faded.given.kp}.`);
     expect(squash(faded.fields[0]!.hint)).toBe(`r = ${STEP} °C, payda 1 + ${faded.given.kp}`);
     // Kp = 3: e = 100/(1 + 3) = 25 °C, sıcaklık 120 − 25 = 95 °C'de durur.
     const result = sim.solve(faded.given);

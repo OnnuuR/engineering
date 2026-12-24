@@ -60,7 +60,7 @@ export const PID: ConceptFixture = {
   lede: { forbidden: ['hata', 'altı', 'üstü', 'hedef', 'eksik', 'durur', 'oran'], asks: 'neye bakarak karar veriyor?' },
   units: /\d\u202f(?:°C|dk(?:⁻¹)?)(?!\p{L})/u,
   legend: [/^Ölçülen sıcaklık$/, /^Hedef \(kesikli\) ve hata:/, /^P: şimdiki hata$/, /^I: birikmiş hata$/, /^D: hatanın gidişi$/],
-  tableEnd: 'Kararlılık sınırı Ki',
+  tableEnd: 'Kararlılık sınırı K_i',
   unmodeled: [
     { at: 'predict.prompt', token: '120 °C', why: 'Hedef sıcaklık bir girdidir (TARGET_TEMP), büyüklük değildir.' },
     { at: 'predict.prompt', token: '20 °C', why: 'Başlangıç sıcaklığı bir girdidir (START_TEMP), büyüklük değildir.' },

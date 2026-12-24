@@ -62,7 +62,7 @@ export const splaneSim: SimDefinition = {
   key: 'splane',
   params: [
     { id: 'sigma', ...number('Kutbun yatay yeri', 'σ', 'rad/s', 2), valueText: sideText },
-    { id: 'omega', ...number('Kutbun düşey yeri', 'ωd', 'rad/s', 2) },
+    { id: 'omega', ...number('Kutbun düşey yeri', 'ω_d', 'rad/s', 2) },
     {
       id: 'inverse',
       ...number('Sıfırın yakınlığı', '1/z', 's', 2),
@@ -72,7 +72,7 @@ export const splaneSim: SimDefinition = {
   ],
   quantities: {
     sigma: number('Kutbun yatay yeri', 'σ', 'rad/s', 2),
-    omega: number('Kutbun düşey yeri', 'ωd', 'rad/s', 2),
+    omega: number('Kutbun düşey yeri', 'ω_d', 'rad/s', 2),
     inverse: number('Sıfırın yakınlığı', '1/z', 's', 2),
     /** Sıfır yoksa NaN */
     zero: number('Sıfırın yeri', 'z', 'rad/s', 2),

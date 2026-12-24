@@ -1,11 +1,11 @@
-title: Kp yeterince büyükse hata sıfırlanır
+title: K_p yeterince büyükse hata sıfırlanır
 claim: >-
-  Oransal kazancı büyüttükçe hata küçülüyor. Demek ki yeterince büyük bir Kp hatayı tam sıfır yapar.
+  Oransal kazancı büyüttükçe hata küçülüyor. Demek ki yeterince büyük bir K_p hatayı tam sıfır yapar.
 whyWrong: >-
-  P'nin katkısı Kp ile hatanın çarpımıdır; hata sıfırsa Kp ne olursa olsun katkı sıfırdır. Oysa sistemi yeni
+  P'nin katkısı K_p ile hatanın çarpımıdır; hata sıfırsa K_p ne olursa olsun katkı sıfırdır. Oysa sistemi yeni
   değerinde tutmak sürekli bir sinyal ister.
 correct: >-
-  Büyük Kp aynı sinyali daha küçük bir hatayla üretir: hata küçülür, bitmez. Bedeli daha güçlü salınım ve gürültüye
+  Büyük K_p aynı sinyali daha küçük bir hatayla üretir: hata küçülür, bitmez. Bedeli daha güçlü salınım ve gürültüye
   duyarlılıktır. Hatayı bitirmek integralin işidir.
 sources:
   - title: "Ogata, K. Modern Control Engineering."

@@ -4,10 +4,10 @@ sticky:
     text: "P şimdiki hataya, I birikmiş hataya, D hatanın gidişine bakar."
   - id: s2
     kind: magnitude
-    text: "P'nin katkısı Kp × hatadır: Kp = 5 iken 10 °C'lik hata 50 °C'lik sinyal üretir."
+    text: "P'nin katkısı K_p × hatadır: K_p = 5 iken 10 °C'lik hata 50 °C'lik sinyal üretir."
   - id: s3
     kind: limit
-    text: "Ki sınırını aşarsa salınım büyür: sistem kararsızdır. Sınırı Kp ve Kd yükseltir."
+    text: "K_i sınırını aşarsa salınım büyür: sistem kararsızdır. Sınırı K_p ve K_d yükseltir."
 flashcards:
   - id: f1
     front: Yalnız P ile çalışan kontrolcü neden kalıcı hata bırakır?
@@ -22,15 +22,15 @@ quiz:
   - id: q1
     type: choice
     prompt: >-
-      Bir su ısıtıcısı yalnız P ile çalışıyor. Kp iki katına çıkınca kalıcı hata 12 °C'den 7 °C'ye indi. Kp daha
+      Bir su ısıtıcısı yalnız P ile çalışıyor. K_p iki katına çıkınca kalıcı hata 12 °C'den 7 °C'ye indi. K_p daha
       da büyütülür ve sistem kararlı kalırsa kalıcı hata ne olur?
     options:
       - { id: a, label: "Azalır, ama hiç bitmez" }
-      - { id: b, label: "Bir Kp değerinde sıfır olur" }
+      - { id: b, label: "Bir K_p değerinde sıfır olur" }
       - { id: c, label: "Sıfırı geçip eksiye döner" }
     correct: a
     misconception: big-kp-removes-error
-    explanation: "Suyu sıcak tutan sinyali P ancak bir hatadan üretir. Büyük Kp aynı sinyali daha küçük hatayla verir; hata sıfır olsaydı sinyal de sıfır olurdu."
+    explanation: "Suyu sıcak tutan sinyali P ancak bir hatadan üretir. Büyük K_p aynı sinyali daha küçük hatayla verir; hata sıfır olsaydı sinyal de sıfır olurdu."
   - id: q2
     type: choice
     prompt: >-

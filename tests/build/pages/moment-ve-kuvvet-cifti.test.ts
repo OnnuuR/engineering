@@ -139,7 +139,7 @@ describe('Moment ve kuvvet çifti', () => {
       ['Çift yalnızca moment yükler.', couple],
       ['Direksiyonu tek elle çevirince mil, elinin kuvvetini de karşılar.', twoLoads],
       // Formülün notu
-      ['d⊥: noktanın etki çizgisine dik uzaklığı.', product],
+      ['d_⊥: noktanın etki çizgisine dik uzaklığı.', product],
       ['d: çiftin iki çizgisinin arası.', couple],
       ['Kuvvetler tek bir düzlemdedir.', sabit],
       // "Akılda kalsın"

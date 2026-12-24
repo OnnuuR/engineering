@@ -94,7 +94,7 @@ formulas:
   - id: tepe-zamani
     label: Tepe zamanı
     latex: "t_p = \\frac{\\pi}{\\omega_d}, \\qquad \\omega_d = \\omega_n\\sqrt{1-\\zeta^2}"
-    note: "ωd sönümlü açısal frekanstır: az sönümlü sistem hedefin çevresinde bu frekansla salınır. ζ sabitken bütün süreler ωₙ ile ters orantılıdır."
+    note: "ω_d sönümlü açısal frekanstır: az sönümlü sistem hedefin çevresinde bu frekansla salınır. ζ sabitken bütün süreler ωₙ ile ters orantılıdır."
     depth: true
   - id: oturma
     label: Oturma süresi (kaba kural)
@@ -112,16 +112,16 @@ assumptions:
 derivation:
   - title: Kuvvetler
     latex: "m\\ddot{y} = K_p\\,(r - y) - K_d\\,\\dot{y}"
-    text: "Kp kalan farkın, Kd hızın kazancıdır. Askıdaki itki ağırlığı taşır; denklemde yalnızca ek itki vardır."
+    text: "K_p kalan farkın, K_d hızın kazancıdır. Askıdaki itki ağırlığı taşır; denklemde yalnızca ek itki vardır."
   - title: Standart biçim
     latex: "\\begin{gathered} \\ddot{y} + 2\\zeta\\omega_n\\dot{y} + \\omega_n^2 y = \\omega_n^2 r \\\\ \\omega_n = \\sqrt{\\frac{K_p}{m}}, \\quad \\zeta = \\frac{K_d}{2\\sqrt{K_p m}} \\end{gathered}"
-    text: "İki yan kütleye bölünür. Kp hem ωₙ'yi hem ζ'yi değiştirir: yalnız Kp büyürse ωₙ büyür, ζ küçülür."
+    text: "İki yan kütleye bölünür. K_p hem ωₙ'yi hem ζ'yi değiştirir: yalnız K_p büyürse ωₙ büyür, ζ küçülür."
   - title: Az sönümlü çözüm
     latex: "\\begin{aligned} y &= r\\left(1 - e^{-\\zeta\\omega_n t}\\,s\\right) \\\\ s &= \\cos\\omega_d t + \\frac{\\zeta\\omega_n}{\\omega_d}\\sin\\omega_d t \\end{aligned}"
     text: "Başta yükseklik de hız da sıfırdır. Zaman yalnızca ωₙt çarpımıyla girer: ωₙ eğriyi yatayda sıkıştırır, biçimini ζ belirler."
   - title: Tepe
     latex: "\\begin{gathered} \\dot{y} = 0 \\;\\Rightarrow\\; t_p = \\frac{\\pi}{\\omega_d} \\\\ \\frac{y(t_p) - r}{r} = e^{-\\zeta\\omega_n\\pi/\\omega_d} \\end{gathered}"
-    text: "Hız, e^(−ζωₙt)·sin(ωd·t) ile orantılıdır; ilk kez yarım dönem sonra sıfırlanır. ωd yerine ωₙ√(1 − ζ²) yazınca üstte ωₙ sadeleşir."
+    text: "Hız, e^(−ζωₙt)·sin(ω_d·t) ile orantılıdır; ilk kez yarım dönem sonra sıfırlanır. ω_d yerine ωₙ√(1 − ζ²) yazınca üstte ωₙ sadeleşir."
 
 breaks:
   - condition: Motorlar sınırına dayanınca
@@ -169,8 +169,8 @@ misconceptions:
 worked:
   title: "Çözümlü örnek: kazançlardan aşıma"
   intro: >-
-    Kütlesi 2 kg olan bir drone'un kontrolcüsü, hedefe kalan her metre için 4,5 N iter (Kp = 4,5 N/m) ve hızın her
-    1 m/s'si için 3 N frenler (Kd = 3 N·s/m).
+    Kütlesi 2 kg olan bir drone'un kontrolcüsü, hedefe kalan her metre için 4,5 N iter (K_p = 4,5 N/m) ve hızın her
+    1 m/s'si için 3 N frenler (K_d = 3 N·s/m).
   steps:
     - title: Doğal açısal frekans
       latex: "\\omega_n = \\sqrt{K_p/m}"
@@ -180,8 +180,8 @@ worked:
       text: "2√(4,5 N/m × 2 kg) = 6 N·s/m, ζ = 3/6 = 0,50"
     - title: Aşım ve tepe zamanı
       text: "√(1 − 0,50²) = 0,87. Aşım e^(−3,14 × 0,50/0,87) = 0,16, yani %16. Tepe zamanı 3,14/(1,50 × 0,87) = 2,4 s."
-    - title: Yalnız Kp iki katına çıkarsa
-      text: "Kp = 9 N/m olur: ωₙ = √(9/2) = 2,12 rad/s, ζ = 3/(2√(9 × 2)) = 0,35. Drone çabuklaşır, aşım da %31'e çıkar. Aşımı büyüten hız değil, küçülen ζ'dir."
+    - title: Yalnız K_p iki katına çıkarsa
+      text: "K_p = 9 N/m olur: ωₙ = √(9/2) = 2,12 rad/s, ζ = 3/(2√(9 × 2)) = 0,35. Drone çabuklaşır, aşım da %31'e çıkar. Aşımı büyüten hız değil, küçülen ζ'dir."
   faded:
     title: Sıra sende
     prompt: >-
@@ -193,7 +193,7 @@ worked:
         label: Tepe zamanı
         unit: "s"
         quantity: peakTime
-        hint: "√(1 − 0,60²) = 0,80 ve ωd = 2,50 × 0,80 rad/s. Tepe zamanı π/ωd'dir."
+        hint: "√(1 − 0,60²) = 0,80 ve ω_d = 2,50 × 0,80 rad/s. Tepe zamanı π/ω_d'dir."
       - id: asim
         label: Aşım
         unit: "%"

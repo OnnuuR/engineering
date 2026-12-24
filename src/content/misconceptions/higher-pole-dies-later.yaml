@@ -4,4 +4,4 @@ claim: >-
 whyWrong: >-
   Salınımın sıklığı ile zarfın daralması haritanın ayrı eksenlerindedir. Düz yukarı çıkan kutbun σ'sı değişmez.
 correct: >-
-  Zarf e^(σt) ile daralır; ωd bu üste girmez. Kutuplar −1 ± j2 de olsa −1 ± j4 de olsa zarf 1,00 s'de %37'sine iner.
+  Zarf e^(σt) ile daralır; ω_d bu üste girmez. Kutuplar −1 ± j2 de olsa −1 ± j4 de olsa zarf 1,00 s'de %37'sine iner.

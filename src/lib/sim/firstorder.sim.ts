@@ -51,12 +51,12 @@ const number = (label: string, symbol: string, unit: string, digits: number) => 
 export const firstorderSim: SimDefinition = {
   key: 'firstorder',
   params: [
-    { id: 'water', ...number('Suyun sıcaklığı', 'Ts', '°C', 0) },
+    { id: 'water', ...number('Suyun sıcaklığı', 'T_s', '°C', 0) },
     { id: 'tau', ...number('Zaman sabiti', 'τ', 's', 0) },
     { id: 'time', ...number('Geçen süre', 't', 's', 0) },
   ],
   quantities: {
-    water: number('Suyun sıcaklığı', 'Ts', '°C', 0),
+    water: number('Suyun sıcaklığı', 'T_s', '°C', 0),
     tau: number('Zaman sabiti', 'τ', 's', 0),
     time: number('Geçen süre', 't', 's', 0),
     /** Basamağın boyu: suyun sıcaklığının başlangıçtan farkı */

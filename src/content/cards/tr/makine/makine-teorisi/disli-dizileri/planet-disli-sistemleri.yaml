@@ -42,7 +42,7 @@ quiz:
       - { id: c, label: "−5,00" }
     correct: a
     misconception: train-ratio-is-fixed
-    explanation: "Çember tutuluyken 1 + zç/zg = 5, yani zç/zg = 4. Kol tutulunca i = −zç/zg = −4: çember ters yöne, dört kat yavaş döner."
+    explanation: "Çember tutuluyken 1 + z_ç/z_g = 5, yani z_ç/z_g = 4. Kol tutulunca i = −z_ç/z_g = −4: çember ters yöne, dört kat yavaş döner."
   - id: q3
     type: choice
     prompt: >-

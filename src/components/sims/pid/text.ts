@@ -3,6 +3,7 @@ import { HORIZON } from '@/lib/physics/pid';
 import { formatById } from '@/lib/sim/display';
 import { pidSim } from '@/lib/sim/pid.sim';
 import type { SimQuantities } from '@/lib/sim/types';
+import { symbolText } from '@/lib/symbols';
 
 /**
  * Görünümün metinleri (saf). Kapı kilitliyken kalıcı hata (kapının cevabı) ve öbür sonuçlar yazılmaz; yalnızca
@@ -38,13 +39,14 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
     { id: 'overshoot', label: 'Aşım', symbol: '', value: shown(overshootText(q)) },
     { id: 'settling', label: 'Oturma süresi', symbol: '', value: shown(settlingText(q)) },
     { id: 'holder', label: 'Oturunca iten katkı', symbol: '', value: shown(holderText(q)) },
-    { id: 'limit', label: 'Kararlılık sınırı', symbol: 'Ki', value: text(q, 'integralLimit') },
+    { id: 'limit', label: 'Kararlılık sınırı', symbol: 'K_i', value: text(q, 'integralLimit') },
   ];
 }
 
-export const UNSTABLE_TEXT = 'Kararsız: Ki, kararlılık sınırına ulaştı. Salınım sönmez; sıcaklık hiçbir değerde oturmaz. Eğri, grafiğin kenarında kırpılır.';
+export const UNSTABLE_TEXT = 'Kararsız: K_i, kararlılık sınırına ulaştı. Salınım sönmez; sıcaklık hiçbir değerde oturmaz. Eğri, grafiğin kenarında kırpılır.';
 
-const gainsText = (q: SimQuantities): string => `Kp ${text(q, 'kp')}, Ki ${text(q, 'ki')}, Kd ${text(q, 'kd')}`;
+/** Yalnızca ekran okuyucuya söylenir: alt simgenin işareti burada kalkar. */
+const gainsText = (q: SimQuantities): string => symbolText(`K_p ${text(q, 'kp')}, K_i ${text(q, 'ki')}, K_d ${text(q, 'kd')}`);
 
 export function stageLabel(q: SimQuantities, locked: boolean): string {
   const scenery = 'Üstte sıcaklığın, altta P, I ve D katkılarının zaman grafiği; sağda ısıtıcısı ve termometresi olan fırın.';
