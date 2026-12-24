@@ -57,9 +57,10 @@ quiz:
     options:
       - { id: a, label: "Yerini alabildiği suyun artması" }
       - { id: b, label: "Hamurun ağırlığının azalması" }
-      - { id: c, label: "Hamurun yoğunluğunun azalması" }
+      - { id: c, label: "Suyun yoğunluğunun yükselmesi" }
     correct: a
     misconception: heavy-sinks-light-floats
     explanation: >-
-      Hamur da ağırlığı da aynıdır. Kâsenin içindeki boşluk da suyun yerini alır; 1 L'ye varınca kâse yüzer.
+      Hamurun ağırlığı ve yoğunluğu değişmez. Kâse, boşluğuyla birlikte 1 L suyun yerini alınca yüzer: azalan, ortalama
+      yoğunluğudur.
 selfExplainPrompt: Çelikten yapılmış bir gemi neden yüzer, delinince neden batar? Kendi kelimelerinle yaz.

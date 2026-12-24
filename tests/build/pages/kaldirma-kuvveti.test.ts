@@ -312,9 +312,10 @@ describe('Kaldırma Kuvveti', () => {
     expect(block.why).toBe(`Bloğun altındaki basınç da üstündeki de ${comma((FRESH * G * 15) / 1000, 0)} kPa artar. Farkları, onunla kaldırma aynı kalır.`);
 
     expect(dough.ask).toBe("1 kg'lık oyun hamuru top biçimindeyken batıyor, kâse biçimi verilince yüzüyor. Kâseyi yüzdüren nedir?");
-    expect(dough.labels).toEqual(['Yerini alabildiği suyun artması', 'Hamurun ağırlığının azalması', 'Hamurun yoğunluğunun azalması']);
+    // Kâsenin ortalama yoğunluğu gerçekten azalır: "hamurun yoğunluğunun azalması" yarı doğru okunurdu, çeldirici olamaz.
+    expect(dough.labels).toEqual(['Yerini alabildiği suyun artması', 'Hamurun ağırlığının azalması', 'Suyun yoğunluğunun yükselmesi']);
     // Soruda aynı hamur 1 kg kalır; değişen yalnızca su altında kalabilecek hacimdir. 1 kg'ı taşımak için 1 L su gerekir.
-    expect(dough.why).toBe(`Hamur da ağırlığı da aynıdır. Kâsenin içindeki boşluk da suyun yerini alır; ${comma((1 / FRESH) * 1000, 0)} L'ye varınca kâse yüzer.`);
+    expect(dough.why).toBe(`Hamurun ağırlığı ve yoğunluğu değişmez. Kâse, boşluğuyla birlikte ${comma((1 / FRESH) * 1000, 0)} L suyun yerini alınca yüzer: azalan, ortalama yoğunluğudur.`);
 
     const core = [...body, ...concept.cards.sticky.map((entry) => entry.text)].map(squash);
     for (const item of quiz) {
