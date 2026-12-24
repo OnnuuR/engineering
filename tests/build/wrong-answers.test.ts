@@ -293,6 +293,12 @@ const ROWS: Row[] = [
     rounded: [36, 36.6], // üs −0,9 ile 36,6
   },
   {
+    page: 'takim-omru-taylor',
+    field: 'parca',
+    wrong: { 'değiştirme süresi ömrün içinde sayılır': 87.2, 'uç saatte bir kez değişir sanılır': 91.7 },
+    rounded: [88, 89], // kesmeye saatin 0,88'i ve 0,89'u kalır
+  },
+  {
     page: 'venturi-etkisi',
     field: 'v1',
     wrong: { '1 − β⁴ bağıntısına alan oranı konur': 2.91, 'girişteki hız ihmal edilir': 2.905 },

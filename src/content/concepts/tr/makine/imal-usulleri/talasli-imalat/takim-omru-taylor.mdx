@@ -185,7 +185,7 @@ worked:
     title: Sıra sende
     prompt: >-
       Bu sayfadaki karbür uç (C = 500 m/dk, n = 0,25) 200 m/dk hızla kesiyor. Uç değiştirmek 5 dk sürüyor, parça başına
-      kesme yolu 120 m. Takım ömrünü ve saatte çıkan parça sayısını bul.
+      kesme yolu 120 m. Takım ömrünü ve uzun bir vardiyada saatte ortalama kaç parça çıktığını bul.
     given: { speed: 200, change: 5 }
     fields:
       - id: omur
@@ -197,6 +197,8 @@ worked:
         label: Saatte çıkan parça P
         unit: parça
         quantity: parts
+        # Dar pay: ucun saatte bir kez değiştiğini sanan öğrenci 91,7, değiştirme süresini ömrün içinde sayan 87,2 bulur; ikisi de doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "Kesmeye 60 dk × T/(T + t_d) kalır. Onu hızla çarp, 120 m'ye böl."
 
 sources:

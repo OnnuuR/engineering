@@ -338,12 +338,23 @@ describe('Takım Ömrü: Taylor Denklemi', () => {
     // Deney sayıları gerçekten bu takımındır.
     expect([(70 / 40) ** 8, (70 / 50) ** 8].map((minutes) => Math.round(minutes * 10) / 10)).toEqual([88, 14.8]);
 
-    expect(squash(worked.faded.prompt)).toBe('Bu sayfadaki karbür uç (C = 500 m/dk, n = 0,25) 200 m/dk hızla kesiyor. Uç değiştirmek 5 dk sürüyor, parça başına kesme yolu 120 m. Takım ömrünü ve saatte çıkan parça sayısını bul.');
+    expect(squash(worked.faded.prompt)).toBe('Bu sayfadaki karbür uç (C = 500 m/dk, n = 0,25) 200 m/dk hızla kesiyor. Uç değiştirmek 5 dk sürüyor, parça başına kesme yolu 120 m. Takım ömrünü ve uzun bir vardiyada saatte ortalama kaç parça çıktığını bul.');
     expect(worked.faded.given).toEqual({ speed: 200, change: 5 });
     const given = solve(worked.faded.given);
     expect(worked.faded.fields.map(({ id, unit, quantity }) => [id, unit, quantity])).toEqual([['omur', 'dk', 'life'], ['parca', 'parça', 'parts']]);
     // 2,5⁴ = 39,0625; 60 × 39,0625/44,0625 × 200/120
     expect([given.life, given.parts]).toEqual([expect.closeTo(39.0625, 9), expect.closeTo(88.652, 3)]);
+    // Soru uzun vardiyanın ortalamasını sorar: yeni uçla başlayan ilk saatte uç bir kez değişir ve 91,7 parça çıkar.
+    // Vardiyanın uçlarını tek tek sayan öğrenci, 8 saatte bile kabul payının içindedir.
+    const counted = (hours: number) => {
+      const cycle = lifeOf(200) + 5;
+      const full = Math.floor((60 * hours) / cycle);
+      return ((full * lifeOf(200) + Math.min(lifeOf(200), 60 * hours - full * cycle)) * 200) / 120 / hours;
+    };
+    const slack = given.parts! * worked.faded.fields[1]!.tolerance;
+    expect(comma(counted(1), 1)).toBe('91,7');
+    expect(counted(1) - given.parts!).toBeGreaterThan(slack);
+    for (const hours of [8, 12, 24]) expect(Math.abs(counted(hours) - given.parts!), `${hours} saat`).toBeLessThan(slack);
     expect(squash(worked.faded.fields[0]!.hint)).toContain(`500/200 = ${comma(500 / 200, 1)}. 1/n = ${1 / 0.25} olduğundan ömür bu oranın dördüncü kuvvetidir`);
     expect(squash(worked.faded.fields[1]!.hint)).toBe("Kesmeye 60 dk × T/(T + t_d) kalır. Onu hızla çarp, 120 m'ye böl.");
   });
