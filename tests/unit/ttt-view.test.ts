@@ -377,12 +377,14 @@ describe('TTT görünümü: metinler', () => {
       [state(600, '10'), 'başlama eğrisini geçer, bir bölümü perlite döner. Parça hâlâ banyoda.'],
       [state(650, '100', true), 'bitiş eğrisini de geçer, neredeyse bütünüyle perlite döner. Sonra 20 °C\'lik suya iner; yapı değişmez.'],
       [state(450, '10', true), 'başlama eğrisini geçer, bir bölümü beynite döner. Sonra 20 °C\'lik suya iner; kalan östenitin çoğu martenzite döner.'],
-      [state(150, '1000'), 'M_s çizgisinin altında bekler; martenzitin payı beklerken değişmez. Parça hâlâ banyoda.'],
-      [state(20, '1', true), 'M_s çizgisinin altında bekler; martenzitin payı beklerken değişmez. Banyo zaten suyun sıcaklığında.'],
+      [state(150, '1000'), 'martenzitin başladığı çizginin altında bekler; martenzitin payı beklerken değişmez. Parça hâlâ banyoda.'],
+      [state(20, '1', true), 'martenzitin başladığı çizginin altında bekler; martenzitin payı beklerken değişmez. Banyo zaten suyun sıcaklığında.'],
       [state(720, '1000', true), 'başlama eğrisine varmaz, östenit kalır. Sonra 20 °C\'lik suya iner; kalan östenitin çoğu martenzite döner.'],
       [state(25, '10', true), 'martenzitin payı beklerken değişmez. Sonra 20 °C\'lik suya iner; kalan östenitin bir bölümü daha martenzite döner.'],
     ];
     for (const [p, part] of cases) expect(said(p)).toContain(part);
+    // Simge değil söz: ekran okuyucu "M_s"yi "M alt çizgi s" diye okurdu.
+    expect(STATES.map(said).filter((text) => /[_₀-₉]/u.test(text)).slice(0, 3)).toEqual([]);
     // Eğrilere göre yer, her durumda payla uyuşur: %1 başlama, %99 bitiş.
     const wrong = STATES.filter((p) => {
       const text = said(p);

@@ -27,7 +27,7 @@ function partsOf(q: SimQuantities): Array<{ tone: Tone; text: string }> {
 
 /** Bekleme, eğrilere göre nerede bitti? */
 function holdText(p: TttParams): string {
-  if (p.temp < MARTENSITE_START) return 'M_s çizgisinin altında bekler; martenzitin payı beklerken değişmez';
+  if (p.temp < MARTENSITE_START) return 'martenzitin başladığı çizginin altında bekler; martenzitin payı beklerken değişmez';
   const ratio = Number(p.hold) / startTime(p.temp);
   const product = `${productAt(p.temp)}e`;
   if (ratio < 1) return 'başlama eğrisine varmaz, östenit kalır';
@@ -47,7 +47,7 @@ export function stageLabel(p: TttParams, q: SimQuantities, locked: boolean): str
       ? 'Banyo zaten suyun sıcaklığında.'
       : `Sonra ${say(q, 'final')}'lik suya iner; ${change}.`;
   return (
-    'TTT diyagramı: C biçimli başlama eğrisi, sağı dolu, burnu sola bakan bir yüz gibi; altında yatay M_s çizgisi. ' +
+    'TTT diyagramı: C biçimli başlama eğrisi, sağı dolu, burnu sola bakan bir yüz gibi; altında, martenzitin başladığı yatay çizgi. ' +
     `Parça ${say(q, 'temp')}'lik banyoya bir anda iner, ${say(q, 'time')} bekler: ${holdText(p)}. ${water} Mikroyapı şemasında paylar alanla gösterilir; değerler tabloda.`
   );
 }
