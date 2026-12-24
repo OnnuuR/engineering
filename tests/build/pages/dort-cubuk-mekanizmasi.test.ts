@@ -334,13 +334,16 @@ describe('Dört Çubuk Mekanizması ve Grashof Koşulu', () => {
       `En küçük aktarma açısı ${comma(hand.worst, 1)}°: alışılmış 40° sınırının üstünde.`,
     ]);
     expect(hand.worst).toBeGreaterThan(40);
-    expect(squash(worked.faded.prompt)).toContain('Giriş 4 cm, biyel 8 cm, çıkış 6 cm, sabit çubuk 9 cm.');
-    expect(worked.faded.given).toEqual({ a: 4, b: 8, c: 6, d: 9 });
-    const given = bars({ a: 4, b: 8, c: 6, d: 9 });
-    expect([given.extremes, given.middles]).toEqual([13, 14]);
+    expect(squash(worked.faded.prompt)).toContain('Giriş 2 cm, biyel 6 cm, çıkış 6 cm, sabit çubuk 7 cm.');
+    expect(worked.faded.given).toEqual({ a: 2, b: 6, c: 6, d: 7 });
+    const given = bars({ a: 2, b: 6, c: 6, d: 7 });
+    expect([given.extremes, given.middles]).toEqual([9, 12]);
     expect(squash(worked.faded.fields[0]!.hint)).toContain(`${given.middles} cm ile karşılaştır`);
     expect(solve(worked.faded.given).transmission).toBeCloseTo(given.worst, 9);
     expect(given.worst).toBe(given.near);
+    // En kısa köşegen 7 − 2 = 5 cm; 5-6-6 üçgeni ikizkenardır, dik değildir: μ = 49,2°.
+    expect(squash(worked.faded.fields[1]!.hint)).toContain("En kısa köşegen 7 cm − 2 cm = 5 cm'dir;");
+    expect(comma(given.worst, 1)).toBe(comma(2 * Math.asin(2.5 / 6) * DEG, 1));
     expect(formulas.find(({ id }) => id === 'serbestlik')!.latex.endsWith(`= ${3 * (4 - 1) - 2 * 4}`)).toBe(true);
     const push = concept.misconceptions.find(({ id }) => id === 'linkage-pushes-equally-everywhere')!;
     expect(Math.sin(30 / DEG)).toBeCloseTo(0.5, 12);

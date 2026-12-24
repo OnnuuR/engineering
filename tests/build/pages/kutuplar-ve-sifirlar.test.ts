@@ -366,19 +366,20 @@ describe('Kutuplar ve Sıfırlar', () => {
     expect(Math.log(50) / solve(motor).period).toBeLessThan(2);
 
     const { faded } = worked;
-    expect(squash(faded.prompt)).toBe('Transfer fonksiyonu G(s) = 20/(s² + 4s + 20) olan sistemin zarfının zaman sabitini ve salınımının periyodunu bul.');
-    expect(faded.given).toEqual({ sigma: -4 / 2, omega: Math.sqrt(20 - 4), inverse: 0 });
+    expect(squash(faded.prompt)).toBe('Transfer fonksiyonu G(s) = 13/(s² + 4s + 13) olan sistemin zarfının zaman sabitini ve salınımının periyodunu bul.');
+    // Kökün düşey yeri (3) s'li terimin katsayısından (4) başkadır: kökleri bulmadan 2π/4 yazan doğru sayılmaz.
+    expect(faded.given).toEqual({ sigma: -4 / 2, omega: Math.sqrt(13 - 4), inverse: 0 });
     expect(faded.fields.map(({ id, unit, quantity, hint }) => [id, unit, quantity, squash(hint)])).toEqual([
-      ['sabit', 's', 'tau', "Paydanın kökleri −2 ± √(4 − 20)'dir. Zaman sabiti, yatay yerin büyüklüğünün tersidir."],
-      ['periyot', 's', 'period', "√(−16) = j4: kutbun düşey yeri 4 rad/s'dir. Periyot 2π'nin ona bölümüdür."],
+      ['sabit', 's', 'tau', "Paydanın kökleri −2 ± √(4 − 13)'tür. Zaman sabiti, yatay yerin büyüklüğünün tersidir."],
+      ['periyot', 's', 'period', "√(−9) = j3: kutbun düşey yeri 3 rad/s'dir. Periyot 2π'nin ona bölümüdür."],
     ]);
-    // Elle: 1/2 = 0,50 s ve 6,2832/4 = 1,5708 s; ikisi de artıdır.
+    // Elle: 1/2 = 0,50 s ve 6,2832/3 = 2,0944 s; ikisi de artıdır.
     const key = solve(faded.given);
     expect(key.tau).toBe(0.5);
-    expect(key.period).toBeCloseTo(1.5708, 4);
-    // Merkeze uzaklığı (√20) kullanan cevap ikisinde de kabul edilmez.
-    expect(Math.abs(1 / Math.sqrt(20) - key.tau) / key.tau).toBeGreaterThan(faded.fields[0]!.tolerance);
-    expect(Math.abs((2 * Math.PI) / Math.sqrt(20) - key.period) / key.period).toBeGreaterThan(faded.fields[1]!.tolerance);
+    expect(key.period).toBeCloseTo(2.0944, 4);
+    // Merkeze uzaklığı (√13) kullanan cevap ikisinde de kabul edilmez.
+    expect(Math.abs(1 / Math.sqrt(13) - key.tau) / key.tau).toBeGreaterThan(faded.fields[0]!.tolerance);
+    expect(Math.abs((2 * Math.PI) / Math.sqrt(13) - key.period) / key.period).toBeGreaterThan(faded.fields[1]!.tolerance);
   });
 
   it('yanılgı ve gerçek dünya kartlarının sayıları, yönleri ve bağları', () => {

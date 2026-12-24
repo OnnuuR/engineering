@@ -186,8 +186,9 @@ describe('Serbest cisim diyagramı', () => {
     expect(steps).toContain(`= ${b} N, yukarı`);
     expect(steps).toContain(`900 N − ${b} N = ${900 - b} N`);
     const faded = sim.solve(sim.normalize({ ...defaults, ...worked!.faded!.given }));
-    expect([faded.tension, faded.ax].map((value) => Math.round(Number(value)))).toEqual([400, 320]);
-    expect(squash(worked!.faded!.prompt)).toContain('tabela mafsaldan 1,5 m uzağa');
+    // Mafsala göre moment: T × 0,6 × 2 m = 120 N × 1 m + 240 N × 0,6 m = 264 N·m; Aₓ = 0,8 T. Moment almadan 240/0,6 = 400 çıkmaz.
+    expect([faded.tension, faded.ax]).toEqual([expect.closeTo(264 / 1.2, 9), expect.closeTo((264 / 1.2) * 0.8, 9)]);
+    expect(squash(worked!.faded!.prompt)).toContain('tabela mafsaldan 0,6 m uzağa');
     // İki yanda 5° açı: 2 T sin 5° = yük
     const rope = 1 / (2 * Math.sin((5 * Math.PI) / 180));
     const known = new Map([
@@ -198,14 +199,13 @@ describe('Serbest cisim diyagramı', () => {
       ['120', 'kolun ağırlığı [N]'],
       ['240', 'tabelanın ağırlığı [N]'],
       ['360', 'iki ağırlığın toplamı [N]'],
-      ['0,6', 'sin θ'],
+      ['0,6', 'sin θ; "Sıra sende": d [m]'],
       ['0,8', 'cos θ'],
       ['3', 'üçüncü kesim'],
       ['6', 'kiriş [m]'],
       ['900', 'kirişin yükü [N]'],
       ['300', 'B [N]'],
       ['600', 'A düşey [N]'],
-      ['1,5', '"Sıra sende": d [m]'],
       ['200', 'q2: ağırlık [N]'],
       ['50', 'q2: ip [N]'],
       ['150', 'q2: zemin [N]'],

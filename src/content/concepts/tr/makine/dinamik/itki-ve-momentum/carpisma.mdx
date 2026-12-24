@@ -203,15 +203,15 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      100 g'lık disk 50 m/s ile gelip duran 300 g'lık diske merkezden çarpıyor; esneklik katsayısı 0,2. İki diskin son
+      90 g'lık disk 50 m/s ile gelip duran 210 g'lık diske merkezden çarpıyor; esneklik katsayısı 0,2. İki diskin son
       hızlarını bul.
-    given: { e: 0.2, mA: 100, mB: 300 }
+    given: { e: 0.2, mA: 90, mB: 210 }
     fields:
       - id: vuran
         label: Vuranın sonraki hızı
         unit: "m/s"
         quantity: vA2
-        hint: "Kütleler gram kalabilir: 100·v_A′ + 300·v_B′ = 100 × 50. Ayrılma hızı ikinci denklemi verir: v_B′ = v_A′ + 0,2 × 50."
+        hint: "Kütleler gram kalabilir: 90·v_A′ + 210·v_B′ = 90 × 50. Ayrılma hızı ikinci denklemi verir: v_B′ = v_A′ + 0,2 × 50."
       - id: vurulan
         label: Vurulanın sonraki hızı
         unit: "m/s"

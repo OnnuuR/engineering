@@ -253,8 +253,8 @@ describe('Sınır İşi', () => {
 
     const given = worked.faded.given as unknown as Pick<State, 'p1' | 'v2'>;
     expect([numbers(worked.faded.prompt, 'kPa'), numbers(worked.faded.prompt, 'm³')]).toEqual([[given.p1], [0.1, given.v2]]);
-    expect(worked.faded.fields.map(({ quantity }) => solve(given)[quantity as keyof Solved])).toEqual([expect.closeTo(250, 9), expect.closeTo(50 * Math.LN2, 9)]);
-    expect(worked.faded.fields[1]!.hint).toContain(`ln(2) = ${comma(Math.LN2, 3)}`.replace(' = ', '\u00a0=\u00a0'));
+    expect(worked.faded.fields.map(({ quantity }) => solve(given)[quantity as keyof Solved])).toEqual([expect.closeTo(200, 9), expect.closeTo(60 * Math.log(3), 9)]);
+    expect(worked.faded.fields[1]!.hint).toContain(`ln(3) = ${comma(Math.log(3), 3)}`.replace(' = ', '\u00a0=\u00a0'));
 
     // Sıcaklık yolda PV ile orantılıdır: üçte bir ve üç kat, ızgaranın uçlarıdır.
     const ratios = states.flatMap(({ f, v2, p1: start }) => processPath({ f: f / 100, v2, p1: start }).map(([v, p]) => (p * v) / (start * 0.1)));

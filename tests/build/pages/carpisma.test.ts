@@ -353,14 +353,14 @@ describe('Çarpışma ve Esneklik Katsayısı', () => {
       `Önce ½ × 3 kg × (4 m/s)² + ½ × 1 kg × (2 m/s)² = ${before} J; sonra ${comma(after, 1)} J. Çarpışma ${comma(before - after, 1)} J harcadı.`,
     ]);
     const { faded } = worked;
-    expect(squash(faded.prompt)).toBe("100 g'lık disk 50 m/s ile gelip duran 300 g'lık diske merkezden çarpıyor; esneklik katsayısı 0,2. İki diskin son hızlarını bul.");
-    expect(faded.given).toEqual({ e: 0.2, mA: 100, mB: 300 });
-    // 100·v + 300·(v + 10) = 5000 → v = 5; öbürü 15. İkisi de artıdır: ondalık tuş takımında eksi yoktur.
-    const mine = hit(100, 300, 0.2);
-    expect([mine.a, mine.b]).toEqual([expect.closeTo(5, 9), expect.closeTo(15, 9)]);
-    expect(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!], field.unit])).toEqual([['vuran', expect.closeTo(5, 9), 'm/s'], ['vurulan', expect.closeTo(15, 9), 'm/s']]);
-    expect(squash(faded.fields[0]!.hint)).toBe('Kütleler gram kalabilir: 100·v_A′ + 300·v_B′ = 100 × 50. Ayrılma hızı ikinci denklemi verir: v_B′ = v_A′ + 0,2 × 50.');
-    expect(100 * mine.a + 300 * mine.b).toBeCloseTo(100 * 50, 9);
+    expect(squash(faded.prompt)).toBe("90 g'lık disk 50 m/s ile gelip duran 210 g'lık diske merkezden çarpıyor; esneklik katsayısı 0,2. İki diskin son hızlarını bul.");
+    expect(faded.given).toEqual({ e: 0.2, mA: 90, mB: 210 });
+    // 90·v + 210·(v + 10) = 4500 → v = 8; öbürü 18. İkisi de artıdır: ondalık tuş takımında eksi yoktur. Kütle (kg) × 50 ikisini de vermez.
+    const mine = hit(90, 210, 0.2);
+    expect([mine.a, mine.b]).toEqual([expect.closeTo(8, 9), expect.closeTo(18, 9)]);
+    expect(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!], field.unit])).toEqual([['vuran', expect.closeTo(8, 9), 'm/s'], ['vurulan', expect.closeTo(18, 9), 'm/s']]);
+    expect(squash(faded.fields[0]!.hint)).toBe('Kütleler gram kalabilir: 90·v_A′ + 210·v_B′ = 90 × 50. Ayrılma hızı ikinci denklemi verir: v_B′ = v_A′ + 0,2 × 50.');
+    expect(90 * mine.a + 210 * mine.b).toBeCloseTo(90 * 50, 9);
     expect(mine.a + 0.2 * 50).toBeCloseTo(mine.b, 9);
   });
 

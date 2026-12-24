@@ -186,9 +186,9 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Başka bir silindirde ideal gaz 500 kPa ve 0,10 m³'ten 0,20 m³'e, sıcaklığı sabit tutularak yavaşça genişliyor.
+      Başka bir silindirde ideal gaz 600 kPa ve 0,10 m³'ten 0,30 m³'e, sıcaklığı sabit tutularak yavaşça genişliyor.
       Bitiş basıncını ve yaptığı işi bul.
-    given: { p1: 500, v2: 0.2 }
+    given: { p1: 600, v2: 0.3 }
     fields:
       - id: p2
         label: Bitiş basıncı P2
@@ -199,7 +199,7 @@ worked:
         label: Yaptığı iş W
         unit: kJ
         quantity: wIso
-        hint: "Önce P1·V1 çarpımını kJ olarak bul, sonra ln(2) = 0,693 ile çarp."
+        hint: "Önce P1·V1 çarpımını kJ olarak bul, sonra ln(3) = 1,099 ile çarp."
 
 sources:
   # HAKEM: kaynak yazarken açılıp okunmadı; ders kitabı eklenecekse bölümü hakem doğrulasın.

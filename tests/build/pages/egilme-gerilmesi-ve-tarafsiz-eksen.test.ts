@@ -276,13 +276,13 @@ describe('Eğilme gerilmesi ve tarafsız eksen', () => {
     expect(worked.steps[2]!.latex).toContain(`50 \\cdot 150^2}{6} = 187\\,500\\ \\text{mm}^3, \\quad \\sigma = ${1.5e6 / upright}\\ \\text{MPa}`);
     expect(worked.steps[2]!.latexNarrow).toContain(`187\\,500\\ \\text{mm}^3 \\\\ \\sigma &= ${1.5e6 / upright}\\ \\text{MPa}`);
     expect(squash(worked.steps[2]!.text)).toBe(`Alan ikisinde de ${50 * 150} mm². Yükseklik üç katına çıktı, genişlik üçte bire indi: gerilme üçte bire indi.`);
-    // Kâğıtta: ȳ = (2000·10 + 400·40)/2400 = 15; c = 45; σ = 700 000·45/420 000 = 75.
+    // Kâğıtta: ȳ = (2000·10 + 2800·40)/4800 = 27,5; c = 32,5; σ = 700 000·32,5/1 490 000 = 15,3.
     const { given, prompt, fields } = worked.faded;
-    expect(given).toEqual({ h: 40, b: 10, moment: 700 });
+    expect(given).toEqual({ h: 40, b: 70, moment: 700 });
     const hand = byHand(given as unknown as Beam);
-    expect([hand.y, hand.inertia, hand.c, hand.tension]).toEqual([15, 420_000, 45, 75].map((value) => expect.closeTo(value, 6)));
-    expect(squash(prompt)).toBe('100 × 20 mm levhanın altında 10 mm kalın, 40 mm yüksek gövde var. Moment 700 N·m, I = 420.000 mm⁴. Tarafsız eksenin üst yüzden uzaklığını ve alt yüzdeki çekmeyi bul.');
-    expect(fields.map((field) => [field.id, say(given as unknown as Beam, quantityOf(field))])).toEqual([['eksen', '15,0 mm'], ['cekme', '75,0 MPa']]);
+    expect([hand.y, hand.inertia, hand.c, hand.tension]).toEqual([27.5, 1_490_000, 32.5, (700_000 * 32.5) / 1_490_000].map((value) => expect.closeTo(value, 6)));
+    expect(squash(prompt)).toBe('100 × 20 mm levhanın altında 70 mm kalın, 40 mm yüksek gövde var. Moment 700 N·m, I = 1.490.000 mm⁴. Tarafsız eksenin üst yüzden uzaklığını ve alt yüzdeki çekmeyi bul.');
+    expect(fields.map((field) => [field.id, say(given as unknown as Beam, quantityOf(field))])).toEqual([['eksen', '27,5 mm'], ['cekme', '15,3 MPa']]);
     const largest = Math.max(...states.map((p) => byHand(p).tension));
     expect(largest).toBeCloseTo(217.53, 2);
     expect(squash(breaks[0]!.why)).toContain("Simülasyondaki hiçbir kesit 250 MPa'lık çeliği akıtmaz.");

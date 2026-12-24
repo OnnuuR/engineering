@@ -266,8 +266,12 @@ describe('PID Kontrol', () => {
     const { faded } = concept.data.worked;
     expect(squash(faded.prompt)).toContain(`${START_TEMP} °C'den ${TARGET_TEMP} °C'ye yalnız P ile ısıtılıyor ve Kp = ${faded.given.kp}.`);
     expect(squash(faded.fields[0]!.hint)).toBe(`r = ${STEP} °C, payda 1 + ${faded.given.kp}`);
-    // İkinci alana kalıcı hatayı çıkarmayı unutan (120) cevap kabul edilmez.
-    expect((TARGET_TEMP - 110) / 110).toBeGreaterThan(faded.fields[1]!.tolerance);
+    // Kp = 3: e = 100/(1 + 3) = 25 °C, sıcaklık 120 − 25 = 95 °C'de durur.
+    const result = sim.solve(faded.given);
+    expect(faded.fields.map(({ quantity }) => result[quantity!])).toEqual([expect.closeTo(25, 9), expect.closeTo(95, 9)]);
+    // İkinci alana kalıcı hatayı çıkarmayı unutan (120) ya da r'yi hedefin kendisi sayan (120 − 120/4 = 90) cevap kabul edilmez.
+    // İkisi de payın en az iki katı uzaktadır; varsayılan %5'lik pay 90'ı ancak kıl payı elerdi (%5,3).
+    for (const wrong of [TARGET_TEMP, TARGET_TEMP - TARGET_TEMP / 4]) expect(Math.abs(wrong - 95) / 95, String(wrong)).toBeGreaterThan(2 * faded.fields[1]!.tolerance);
     expect(squash(concept.data.assumptions[0]!)).toContain(`ısıl kütlesi (${TAU_OVEN} dk) ile algılayıcı (${TAU_SENSOR} dk)`);
   });
 

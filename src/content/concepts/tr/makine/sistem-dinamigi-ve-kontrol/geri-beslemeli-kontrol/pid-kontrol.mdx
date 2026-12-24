@@ -190,19 +190,20 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Simülasyondaki fırın 20 °C'den 120 °C'ye yalnız P ile ısıtılıyor ve Kp = 9. Kalıcı hatayı ve sıcaklığın
+      Simülasyondaki fırın 20 °C'den 120 °C'ye yalnız P ile ısıtılıyor ve Kp = 3. Kalıcı hatayı ve sıcaklığın
       durduğu değeri bul.
-    given: { kp: 9, ki: 0, kd: 0 }
+    given: { kp: 3, ki: 0, kd: 0 }
     fields:
       - id: e
         label: Kalıcı hata
         unit: "°C"
         quantity: steadyError
-        hint: "r = 100 °C, payda 1 + 9"
+        hint: "r = 100 °C, payda 1 + 3"
       - id: t
         label: Son sıcaklık
         unit: "°C"
         quantity: finalTemp
+        # Dar pay: r yerine hedefin kendisini (120) alan öğrenci 90 bulur; varsayılan pay onu ancak kıl payı eler.
         tolerance: 0.02
         hint: "Hedeften kalıcı hatayı çıkar."
 

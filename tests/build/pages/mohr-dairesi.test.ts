@@ -219,8 +219,9 @@ describe('Mohr dairesi', () => {
     const thetaP = Number(sim.solve({ sx: 120, sy: 0, txy: 80 }).thetaP);
     expect(steps).toContain(`2θp = ${(2 * thetaP).toFixed(1).replace('.', ',')}°; eleman saat yönünün tersine bunun yarısı, ${thetaP.toFixed(1).replace('.', ',')}°`);
     const faded = n(concept.data.worked.faded.given);
-    expect([faded.radius, faded.s1]).toEqual([50, 80]);
-    expect(squash(concept.data.worked.faded.prompt)).toContain('σx = 60 MPa, σy = 0 MPa, τxy = 40 MPa');
+    // σy sıfır değildir: C'deki toplam ile R'deki fark ayrı sayıdır. C = (40 − 80)/2 = −20, R = √(60² + 40²) = 72,1.
+    expect([faded.center, faded.radius, faded.s1]).toEqual([-20, expect.closeTo(Math.hypot(60, 40), 9), expect.closeTo(Math.hypot(60, 40) - 20, 9)]);
+    expect(squash(concept.data.worked.faded.prompt)).toContain('σx = 40 MPa, σy = −80 MPa, τxy = 40 MPa');
     // Mutlak en büyük kayma: üçüncü asal gerilme sıfırken 60 MPa'lık eşit çekmede 60/2.
     const equal = n({ sx: 60, sy: 60, txy: 0, theta: 0 });
     expect(equal.radius).toBe(0);

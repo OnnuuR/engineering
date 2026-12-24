@@ -175,20 +175,20 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Giriş 4 cm, biyel 8 cm, çıkış 6 cm, sabit çubuk 9 cm. Öbür ikisinin toplamını koşulla karşılaştır, sonra en
+      Giriş 2 cm, biyel 6 cm, çıkış 6 cm, sabit çubuk 7 cm. Öbür ikisinin toplamını koşulla karşılaştır, sonra en
       küçük aktarma açısını bul.
-    given: { a: 4, b: 8, c: 6, d: 9 }
+    given: { a: 2, b: 6, c: 6, d: 7 }
     fields:
       - id: toplam
         label: En kısa + en uzun
         unit: cm
         quantity: extremes
-        hint: "En kısa çubuk giriş, en uzun çubuk sabit olandır. Sonucu 14 cm ile karşılaştır."
+        hint: "En kısa çubuk giriş, en uzun çubuk sabit olandır. Sonucu 12 cm ile karşılaştır."
       - id: aci
         label: En küçük aktarma açısı μ
         unit: "°"
         quantity: transmission
-        hint: "En kısa köşegen 9 cm − 4 cm = 5 cm'dir; kosinüs teoremini ona uygula."
+        hint: "En kısa köşegen 7 cm − 2 cm = 5 cm'dir; kosinüs teoremini ona uygula."
 
 sources:
   # HAKEM: baskı ve bölüm numarası doğrulanmalı.
