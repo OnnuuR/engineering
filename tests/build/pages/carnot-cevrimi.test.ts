@@ -208,8 +208,8 @@ describe('Carnot Çevrimi ve T-s Diyagramı', () => {
     expect(steps[1]).toBe(`1 − ${tl}/${th} = 1 − ${comma(tl / th, 2)} = ${comma(eta(th, tl), 2)}; yani %${percent(eta(th, tl))}`);
     expect(steps[2]).toBe(`W = ${comma(eta(th, tl), 2)} × ${qh} kJ = ${Math.round(w)} kJ; QL = ${qh} kJ − ${Math.round(w)} kJ = ${Math.round(qh - w)} kJ`);
     expect(steps[3]).toContain(`${qh} kJ / ${th} K = ${comma(qh / th, 1)} kJ/K ve ${Math.round(qh - w)} kJ / ${tl} K = ${comma((qh - w) / tl, 1)} kJ/K`);
-    expect(worked.faded.given).toEqual({ th: K(477), tl: K(57), qh: 1100 });
-    expect(squash(worked.faded.prompt)).toContain('Kaynak 477 °C, çevre 57 °C. Makine her çevrimde 1100 kJ');
+    expect(worked.faded.given).toEqual({ th: K(477), tl: K(57), qh: 900 });
+    expect(squash(worked.faded.prompt)).toContain('Kaynak 477 °C, çevre 57 °C. Makine her çevrimde 900 kJ');
 
     const card = (id: string) => squash(applications.find((entry) => entry.id === id)!.description);
     expect(card('santral')).toContain(`560 °C, çevre 27 °C ise Carnot verimi %${percent(eta(830, 300))}`);

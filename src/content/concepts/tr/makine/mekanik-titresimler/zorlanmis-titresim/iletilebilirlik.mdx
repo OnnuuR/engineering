@@ -205,6 +205,8 @@ worked:
       - id: oran
         label: Frekans oranı r
         quantity: r
+        # Dar pay: sönümlü doğal frekansa bölen öğrenci 2,62 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Zeminin frekansını doğal frekansa böl."
       - id: gecen
         label: İletilebilirlik T

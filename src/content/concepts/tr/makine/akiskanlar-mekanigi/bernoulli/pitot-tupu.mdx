@@ -186,6 +186,8 @@ worked:
         label: Gösterge hızı V_g
         unit: m/s
         quantity: vIndicated
+        # Dar pay: çözümlü örneğin göstergesi 45 m/s'dir; kopyalanınca doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Önce fark: ½ρV². Sonra V_g = √(2Δp/ρ₀), ρ₀ = 1,225 kg/m³."
       - id: ma
         label: Mach sayısı

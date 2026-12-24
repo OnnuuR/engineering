@@ -179,16 +179,16 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Levhada iki kuvvet de 50 N; sağdaki yukarı, soldaki aşağı. Çiftin kolu 0,6 m, cıvata ortanın 0,5 m solunda.
+      Levhada iki kuvvet de 50 N; sağdaki yukarı, soldaki aşağı. Çiftin kolu 0,5 m, cıvata ortanın 0,45 m solunda.
       Cıvataya göre önce sağdaki kuvvetin momentini, sonra toplam momenti bul; saat yönünün tersi artı.
-    given: { x: -0.5, d: 0.6, pair: true }
+    given: { x: -0.45, d: 0.5, pair: true }
     # İki cevap da artıdır: telefonun ondalık tuş takımında eksi tuşu olmayabilir.
     fields:
       - id: sag
         label: Sağdaki kuvvetin momenti
         unit: N·m
         quantity: mRight
-        hint: "Sağdaki çizgi ortadan 0,3 m sağda. Cıvataya uzaklığını bul, sonra kuvvetle çarp."
+        hint: "Sağdaki çizgi ortadan 0,25 m sağda. Cıvataya uzaklığını bul, sonra kuvvetle çarp."
       - id: toplam
         label: Toplam moment
         unit: N·m

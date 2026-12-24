@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isWithinTolerance } from '@/lib/format';
+import { isWithinTolerance, parseUserNumber } from '@/lib/format';
 import { CONCEPTS, quantityOf, simOf } from './support/page';
 
 /**
@@ -15,6 +15,12 @@ interface Row {
 }
 
 const ROWS: Row[] = [
+  {
+    page: 'ayarli-kutle-sonumleyici',
+    field: 'kule',
+    wrong: { 'kapının ayar oranı 0,98 iken yazdığı değer kopyalanır': 6.6, 'çekiş çıkarılmaz, çarpılır': 18.7 },
+    rounded: [6.3, 6.25], // çekiş 0,748 ve 0,75
+  },
   {
     page: 'bode-diyagrami',
     field: 'kose',
@@ -38,6 +44,12 @@ const ROWS: Row[] = [
     field: 'qh',
     wrong: { "iş 0,75'e bölünmez, 1,25 ile çarpılır": 146.2, "100 kJ'ye h2s − h1 eklenir": 143.6 },
     rounded: [149, 150], // COP = 2,03 ve COP = 2
+  },
+  {
+    page: 'carnot-cevrimi',
+    field: 'ql',
+    wrong: { 'çözümlü örneğin cevabı kopyalanır': 480, "çözümlü örneğin %60'ı kullanılır": 360, 'işin kendisi yazılır': 504 },
+    rounded: [396],
   },
   {
     page: 'carpisma',
@@ -145,6 +157,12 @@ const ROWS: Row[] = [
     field: 'f',
     wrong: { 'derinlik yalnız borudaki 9 m sayılır': 132.4, 'gövde derinliğe eklenir, 11 m': 161.9 },
     rounded: [150],
+  },
+  {
+    page: 'iletilebilirlik',
+    field: 'oran',
+    wrong: { 'sönümlü doğal frekansa bölünür': 2.62, 'ters bölünür': 0.4 },
+    rounded: [2.5],
   },
   {
     page: 'iletilebilirlik',
@@ -260,6 +278,18 @@ const ROWS: Row[] = [
     rounded: [52, 50],
   },
   {
+    page: 'moment-ve-kuvvet-cifti',
+    field: 'sag',
+    wrong: { 'uzaklık cıvatadan ortaya alınır, 0,45 m': 22.5, 'uzaklık yerine çiftin kolu alınır': 25, 'kapının sayısı kopyalanır': 40 },
+    rounded: [35],
+  },
+  {
+    page: 'moment-ve-kuvvet-cifti',
+    field: 'toplam',
+    wrong: { 'çözümlü örneğin ve görevin sayısı kopyalanır': 30, 'soldakinin yönüne bakılmaz, eklenir': 45 },
+    rounded: [25],
+  },
+  {
     page: 'otto-ve-diesel-cevrimleri',
     field: 'rk',
     wrong: { 'T2 çözümlü örnekten alınır, 909 K': 2.314, 'sıkıştırma oranı 10 alınır': 2.58, 'ısı cv ile verilir': 2.94 },
@@ -300,6 +330,12 @@ const ROWS: Row[] = [
     field: 't',
     wrong: { 'r hedefin kendisi sayılır': 90, 'gösteri sonundaki sıcaklık yazılır': 100, 'paydadaki 1 unutulur': 86.7 },
     rounded: [95],
+  },
+  {
+    page: 'pitot-tupu',
+    field: 'vg',
+    wrong: { 'çözümlü örneğin göstergesi kopyalanır': 45, 'yoğunluk oranı yerine basınç oranı yarı sayılır': 42.4 },
+    rounded: [44, 44.5], // ρ₀ = 1,2 ile 44,5
   },
   {
     page: 'rankine-cevrimi',
@@ -357,7 +393,7 @@ const ROWS: Row[] = [
   {
     page: 'sinir-isi',
     field: 'w',
-    wrong: { 'orta hacimdeki basınç ΔV ile çarpılır': 60, 'uçların ortalama basıncı ΔV ile çarpılır': 80, 'P1·ΔV ln ile çarpılır': 131.8 },
+    wrong: { 'çözümlü örnekteki üst yolun işi kopyalanır': 67.5, 'orta hacimdeki basınç ΔV ile çarpılır': 60, 'uçların ortalama basıncı ΔV ile çarpılır': 80, 'P1·ΔV ln ile çarpılır': 131.8 },
     rounded: [66, 65.9],
   },
   {
@@ -398,6 +434,14 @@ const ROWS: Row[] = [
   },
 ];
 
+/** Çözümlü örneğin yazdığı bu sayılar "Sıra sende"nin cevabına eşittir, ama başka bir büyüklüğündür ya da kuralın kendisidir. */
+const SAME_NUMBER = [
+  'bode-diyagrami inis', // bir dekatta 20 dB
+  'pid-kontrol e', // odanın sıcaklığı, 25 °C
+  'kesme-ve-moment-diyagramlari ra', // yayılı yük, metrede 4 kN
+  'kafes-kesim-yontemi ra', // asılan yük, 6 kN
+];
+
 describe('"Sıra sende" kabul payı', () => {
   it.each(ROWS)('$page, $field: bilinen yanlış çözüm kabul edilmez, yuvarlayan elenmez', ({ page, field: id, wrong, rounded }) => {
     const concept = CONCEPTS.find((entry) => entry.id.endsWith(`/${page}`))!;
@@ -407,5 +451,20 @@ describe('"Sıra sende" kabul payı', () => {
     const accepted = (value: number) => isWithinTolerance(value, expected, field.tolerance);
     expect(Object.entries(wrong).filter(([, value]) => accepted(value)), `beklenen ${expected}`).toEqual([]);
     expect(rounded.filter((value) => !accepted(value)), `beklenen ${expected}`).toEqual([]);
+  });
+
+  it('çözümlü örneğin yazdığı sayı, aynı birimle, cevap diye kabul edilmez', () => {
+    const copied = CONCEPTS.filter(({ data }) => data.sim).flatMap((concept) => {
+      const { faded, title, intro, steps } = concept.data.worked;
+      const solved = simOf(concept).solve(faded.given);
+      const text = [title, intro, ...steps.map((step) => step.text)].join(' ');
+      return faded.fields.filter(({ unit }) => unit).flatMap((field) => {
+        const unit = field.unit!.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+        const numbers = text.matchAll(field.unit === '%' ? /%([\d.,]*\d)/gu : new RegExp(`(\\d[\\d.,]*)\\s*${unit}(?![\\p{L}/·²³])`, 'gu'));
+        const same = [...numbers].some(([, number]) => isWithinTolerance(parseUserNumber(number!)!, solved[quantityOf(field)] as number, field.tolerance));
+        return same ? [`${concept.id.split('/').at(-1)} ${field.id}`] : [];
+      });
+    });
+    expect(copied).toEqual(SAME_NUMBER);
   });
 });
