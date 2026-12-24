@@ -342,12 +342,12 @@ describe('Akım Çizgisi', () => {
       'Şimdi rüzgâr kuzeye estiği için hepsi kuzeye bakan doğrulardır. Dönüşten önce doğuya bakıyorlardı.',
     ]);
     const { faded } = worked;
-    expect(faded.given).toEqual({ t: 17.5, turn: 90 });
-    expect(squash(faded.prompt)).toBe("Bir baca 17,5 s'dir tütüyor. 2 m/s'lik rüzgâr önce 10 s doğuya, sonra 7,5 s kuzeye esti. Dumanın köşesi ve ilk çıkan top bacadan ne kadar uzaktadır?");
+    expect(faded.given).toEqual({ t: 14, turn: 90 });
+    expect(squash(faded.prompt)).toBe("Bir baca 14 s'dir tütüyor. 2 m/s'lik rüzgâr önce 10 s doğuya, sonra 4 s kuzeye esti. Dumanın köşesi ve ilk çıkan top bacadan ne kadar uzaktadır?");
     const solved = solve(faded.given);
     expect(faded.fields.map(({ id, quantity, unit }) => [id, quantity, unit])).toEqual([['kose', 'corner', 'm'], ['top', 'distance', 'm']]);
-    expect([solved.corner, solved.distance]).toEqual([2 * 7.5, expect.closeTo(Math.hypot(20, 15), 9)]);
-    expect(Math.hypot(20, 15)).toBe(25);
+    expect([solved.corner, solved.distance]).toEqual([2 * 4, expect.closeTo(Math.hypot(20, 8), 9)]);
+    expect(Math.hypot(20, 8)).toBeCloseTo(21.54, 2);
     expect(assumptions.map(squash)).toContain("Rüzgâr her an haritanın her yerinde aynıdır; hızı hep 2 m/s'dir, yönünü yalnızca bir kez ve bir anda değiştirir");
     expect(sim.params.map(({ hint }) => squash(hint!))).toEqual([
       'Rüzgârın hızı hep 2 m/s; yönünü yalnızca 10. saniyede değiştirir.',

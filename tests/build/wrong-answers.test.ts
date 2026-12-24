@@ -18,14 +18,21 @@ const ROWS: Row[] = [
   {
     page: 'akim-cizgisi',
     field: 'kose',
-    wrong: { 'köşe ilk rüzgârın ucunda sanılır, 2 × 10': 20, 'bütün süre alınır, 2 × 17,5': 35, 'süre yazılır, hızla çarpılmaz': 7.5 },
-    rounded: [15],
+    wrong: { 'köşe ilk rüzgârın ucunda sanılır, 2 × 10': 20, 'bütün süre alınır, 2 × 14': 28, 'süre yazılır, hızla çarpılmaz': 4 },
+    rounded: [8],
   },
   {
     page: 'akim-cizgisi',
     field: 'top',
-    wrong: { 'aldığı yol yazılır, 20 + 15': 35, 'kapının sonundaki uzaklık kopyalanır': 28.3, 'yalnızca ilk parça yazılır': 20 },
-    rounded: [25],
+    wrong: {
+      'aldığı yol yazılır, 20 + 8': 28,
+      "aldığı yol √2'ye bölünür, 28/√2": 19.8,
+      'kapının sonundaki uzaklık kopyalanır': 28.3,
+      'kapının sonundaki uzaklık süreyle orantılanır, 28,3 × 14/20': 19.8,
+      'yalnızca ilk parça yazılır': 20,
+      'ilk alandaki yanlış 4 ile hesaplanır, √(20² + 4²)': 20.4,
+    },
+    rounded: [21.5, 22], // √464 = 21,54
   },
   {
     page: 'ayarli-kutle-sonumleyici',
