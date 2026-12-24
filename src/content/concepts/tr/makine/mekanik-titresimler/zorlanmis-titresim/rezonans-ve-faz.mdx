@@ -194,11 +194,15 @@ worked:
       - id: m
         label: Genlik oranı M
         quantity: ratio
+        # Dar pay: 0,90'ın karesini almayan öğrenci 0,637, yuvarlayınca 0,64 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "1 − r² = −1,25 ve 2ζr = 0,90"
       - id: phi
         label: Faz açısı φ
         unit: "°"
         quantity: phase
+        # Dar pay: cevabın 180°'si sabittir. Tanjanta 0,90 yerine karesini, 0,81'i yazan öğrenci 147° bulur ve doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "Payda eksi: hesap makinesi eksi açı verirse 180° ekle."
 
 sources:

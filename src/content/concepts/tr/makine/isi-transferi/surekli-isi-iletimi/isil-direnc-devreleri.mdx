@@ -190,11 +190,15 @@ worked:
         label: Toplam direnç ΣR
         unit: "m²·K/W"
         quantity: total
+        # Dar pay: dış filmi unutan öğrenci 1,70 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.015
         hint: "Kalınlıkları metreye çevir: 0,30/0,7 + 0,04/0,035. İki filmi de ekle."
       - id: aki
         label: Isı akısı q
         unit: "W/m²"
         quantity: flux
+        # Dar pay: ilk alandaki yanlış direnç (1,70) buraya 11,8 W/m² olarak taşınır ve doğru sayılmamalıdır.
+        tolerance: 0.015
         hint: "Sıcaklık farkını toplam dirence böl."
 
 # HAKEM: sayfanın adresi ağ erişimi olmadığı için doğrudan açılamadı; içeriği yalnızca arama sonucunun özetinden

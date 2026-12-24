@@ -209,6 +209,8 @@ worked:
       - id: gecen
         label: İletilebilirlik T
         quantity: trans
+        # Dar pay: sönüm terimini kesrin altında unutan öğrenci 0,343, yuvarlayınca 0,34 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "2ζr = 1,50 ve (1 − r²)² = 27,56. 1,50'nin karesi kesrin hem üstünde hem altındadır."
 
 # HAKEM: yazarken açılıp okunan bir kaynak yok; "iletilebilirlik" (öbür adları: geçirgenlik, iletim oranı) ve "taban

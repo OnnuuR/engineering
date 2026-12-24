@@ -219,11 +219,15 @@ worked:
         label: Girişteki hız v₁
         unit: m/s
         quantity: v1
+        # Dar pay: girişteki hızı ihmal eden, yani formüldeki −1'i unutan öğrenci 2,90 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Δp = ½ρv₁²[(A₁/A₂)² − 1]; A₁/A₂ = 4."
       - id: q
         label: Debi Q
         unit: L/s
         quantity: q
+        # Dar pay: ilk alandaki yanlış hız (2,90 m/s) buraya 14,5 L/s olarak taşınır ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Q = A₁v₁; 50 cm² = 0,005 m², 1 m³/s = 1000 L/s."
 
 sources:

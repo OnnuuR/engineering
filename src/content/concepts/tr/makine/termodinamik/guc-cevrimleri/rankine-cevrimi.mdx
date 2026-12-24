@@ -195,11 +195,15 @@ worked:
       - id: x
         label: Kuruluk derecesi x4
         quantity: x4
+        # Dar pay: sf'yi unutup s4/sg yazan öğrenci 0,851 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "s4 = s3; payda sg − sf."
       - id: eta
         label: Rankine verimi
         unit: "%"
         quantity: efficiency
+        # Dar pay: sf'siz bulunan x4 = 0,851 buraya %35,1 olarak taşınır ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Önce h4 = h1 + x4 × hfg, sonra 1 − (h4 − h1)/(h3 − h2)."
 
 sources:

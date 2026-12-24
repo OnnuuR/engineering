@@ -206,11 +206,15 @@ worked:
       - id: rk
         label: Kesme oranı rk
         quantity: cutoff
+        # Dar pay: T2'yi yeni oranla bulmayıp çözümlü örneğin 909 K'ini alan öğrenci 2,31 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Önce T2 = 300 × 14^0,4; sonra T3 = T2 + qg/cp. Aradığın T3/T2'dir."
       - id: eta
         label: Diesel verimi
         unit: "%"
         quantity: etaD
+        # Dar pay: ısıyı cv ile verip rk = 2,94 bulan öğrenci Diesel formülünden %54,8 çıkarır ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "T4 = 300 × rk^1,4. Atılan ısı cv × (T4 − 300); kalanı iştir."
 
 sources:

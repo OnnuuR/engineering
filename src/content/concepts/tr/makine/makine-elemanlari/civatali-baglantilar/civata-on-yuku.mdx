@@ -210,11 +210,15 @@ worked:
         label: Cıvatadaki çekme F_c
         unit: kN
         quantity: bolt
+        # Dar pay: Φ'yi 1/5 alan öğrenci 20,4, 1/7 alan 19,7 bulur; ikisi de doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "Φ = 1/(1 + 5). Ön yüke Φ·P'yi ekle."
       - id: ayrilma
         label: Parçaları ayıran dış yük
         unit: kN
         quantity: separation
+        # Dar pay: Φ'yi 1/5 alan öğrenci 22,5, bölmek yerine ön yüke Φ kadarını ekleyen 21 bulur; ikisi de doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "Ön yükü 1\u00a0−\u00a0Φ'ye böl."
 
 sources:

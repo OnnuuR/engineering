@@ -218,6 +218,8 @@ worked:
         label: "Eğri 0 dB'nin kaç dB altında?"
         unit: "dB"
         quantity: drop
+        # Dar pay: logaritma sapmayı küçültür. Kareleri ve kökü atlayıp M = 1/11 alan öğrenci 20,8 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "20 log₁₀ M'yi hesapla ve eksi işaretini at."
 
 # HAKEM: Kaynak yazılırken açılamadı ve okunmadı; dersin öbür sayfalarındaki kitabın yalnızca adı verildi. Frekans cevabı

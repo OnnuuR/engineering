@@ -208,7 +208,8 @@ worked:
         label: Yüzey sıcaklığı Ty
         unit: "°C"
         quantity: surface
-        tolerance: 0.02
+        # Dar pay: cevabın 100 °C'si sabittir. Çözümlü örneğin 113 °C'sini yazan öğrenci doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "Suyun doyma sıcaklığına ekle."
 
 # HAKEM: Rohsenow, Zuber ve Berenson bağıntılarının özgün yayınlarına ağ erişimi olmadığı için ulaşılamadı; kaynak

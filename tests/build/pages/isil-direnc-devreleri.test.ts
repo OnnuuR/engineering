@@ -275,7 +275,7 @@ describe('Isıl Direnç Devreleri', () => {
     const own = solve(faded.given as never);
     expect([own.total, own.q]).toEqual([expect.closeTo(1.7364, 4), expect.closeTo(11.518, 3)]);
     // Filmleri unutan cevap kabul payının dışındadır.
-    expect((0.3 / 0.7 + 0.04 / 0.035) / own.total).toBeLessThan(0.95);
+    expect(1 - (0.3 / 0.7 + 0.04 / 0.035) / own.total).toBeGreaterThan(faded.fields[0]!.tolerance);
     expect(layerRows(sim.solve(faded.given), false).at(-1)!.resistance).toBe('1,736');
   });
 });
