@@ -5,7 +5,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
 import { loadConcepts, stringsIn } from '../support/content';
-import { comma, gridOf, squash } from '../support/page';
+import { comma, conceptOf, gridOf, squash } from '../support/page';
 
 /**
  * Sınır İşi sayfasına özgü iddialar: kapı, çekirdek cümleleri, görevler, hazır ayarlar, quiz ve çözümlü örnek,
@@ -272,5 +272,13 @@ describe('Sınır İşi', () => {
     expect(processPath({ ...shown, f: 0 }).filter(([v]) => v === 0.1).map(([, p]) => Math.round(p))).toEqual([300, 300, 100]);
     const step = concept.data.derivation.find(({ title }) => title === 'Küçük işlerin toplamı')!;
     expect(squash(step.text!)).toBe('Süreç yavaşsa gazın her an tek bir basıncı vardır. Yol, gazın geçtiği durumları birleştiren çizgidir; toplam, onun altındaki alandır.');
+  });
+
+  it('motor kartı, bağlandığı sayfayla çelişmez: basıncı yükselten yanma benzinli motorundur', () => {
+    const card = concept.data.applications.find(({ id }) => id === 'motor')!;
+    expect(card.see).toBe('me.thermodynamics.power-cycles.otto-diesel-cycles');
+    // O sayfada dizel motorun ideali ısıyı sabit basınçta alır: orada yanma basıncı yükseltmez.
+    expect(squash(conceptOf(card.see!).body)).toContain('**Diesel** sabit basınçta alır');
+    expect(squash(card.description)).toMatch(/^Benzinli motorda yanma, basıncı yükseltir;/u);
   });
 });

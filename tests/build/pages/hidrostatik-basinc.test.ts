@@ -79,4 +79,13 @@ describe('sayfaya özgü iddialar', () => {
     if (item?.type !== 'numeric' || !('value' in item.answer)) throw new Error('q3 sabit değerli sayısal madde olmalı');
     for (const raw of ['4', '3,9']) expect(isWithinTolerance(parseUserNumber(raw)!, item.answer.value, item.tolerance), raw).toBe(true);
   });
+
+  it('Hidrostatik: açık musluk kartı, bağlandığı Bernoulli sayfasının kapısının cevabını söylemez', () => {
+    // O kapı, hızlanan suyun basıncına ne olduğunu sorar. Kart basıncın değiştiğini ve nedenlerini söyler, yönünü söylemez.
+    const tap = conceptOf(HIDROSTATIK).data.applications.find(({ id }) => id === 'acik-musluk')!;
+    expect(tap.see).toBe('me.fluid-mechanics.bernoulli.bernoulli-equation');
+    expect(conceptOf(tap.see!).data.predict.options.find((option) => option.correct)!.label).toBe('Azalır');
+    expect(squash(tap.description)).toContain('Musluk açılınca basınç değişir: borudaki sürtünme kayıpları ve suyun kazandığı hız da hesaba girer.');
+    expect(squash(tap.description)).not.toMatch(/azal|düş|küçül/iu);
+  });
 });

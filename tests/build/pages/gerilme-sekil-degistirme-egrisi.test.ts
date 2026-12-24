@@ -255,7 +255,7 @@ describe('Gerilme-Şekil Değiştirme Eğrisi', () => {
   });
 
   it('çözümlü örnek, "Sıra sende" ve Derinleş sayıları elle hesapla ve modelle tutar', () => {
-    const { worked, derivation, breaks, formulas, applications } = concept.data;
+    const { worked, derivation, breaks, formulas } = concept.data;
     // 200 mm'lik çubuk, 250 MPa, 2,0 mm; E = 110 GPa.
     const [strain, back] = [2 / 200, 250 / 110_000];
     expect(squash(worked.intro)).toBe('200 mm boyundaki çubuk 250 MPa gerilmeyle çekildi ve 2,0 mm uzadı. E = 110 GPa. Yük kalkınca boyu ne olur?');
@@ -284,7 +284,22 @@ describe('Gerilme-Şekil Değiştirme Eğrisi', () => {
     expect(squash(derivation[2]!.text)).toContain(`n = 0,15 için birim uzama yaklaşık %${Math.round(hand('aluminium', 0).peak)}'dır`);
     expect(squash(formulas[2]!.note!)).toContain(`alüminyumda ve sıradan çelikte ${comma(HAND.steel[2], 2)}; yüksek dayanımlı çelikte ${comma(HAND.strong[2], 2)}.`);
     expect([HAND.aluminium[2], hand('steel', 0).peak]).toEqual([HAND.steel[2], hand('aluminium', 0).peak]);
-    expect(squash(applications.find(({ id }) => id === 'sac')!.description)).toContain('alüminyumun payı çeliğinkinin yaklaşık üç katıdır');
+    // Üç kat ilişkisini "Akılda kalsın" söyler; sac kartı söylemez (aşağıdaki test).
     expect(Math.round(HAND.steel[0] / HAND.aluminium[0])).toBe(3);
+  });
+
+  it('sac ve tel kartları, bağlandıkları sayfaların kapılarının cevabını söylemez', () => {
+    const card = (id: string) => concept.data.applications.find((entry) => entry.id === id)!;
+    // Geri Yaylanma: akma dayanımları eşit iki sacdan hangisi daha çok geri açılır? Cevap metalin adıdır.
+    expect(card('sac').see).toBe('me.manufacturing.metal-forming.springback');
+    const right = conceptOf(card('sac').see!).data.predict.options.find((option) => option.correct)!.label.toLocaleLowerCase('tr');
+    expect(right).toBe('alüminyum');
+    const sheet = squash(card('sac').description);
+    expect(sheet).toBe('Sac kalıptan çıkınca elastik payı kadar geri açılır; kalıp bu yüzden sacı biraz fazla büker.');
+    expect(sheet.toLocaleLowerCase('tr')).not.toContain(right);
+    // Dislokasyon ve Pekleşme: soğuk dövülmüş çubuk kızdırılınca ne olur? Kart tavlamayı anmaz.
+    expect(card('tel').see).toBe('me.materials.dislocations.strain-hardening');
+    expect(squash(card('tel').description)).toContain('akma dayanımı yükselir; kopana dek uzayabileceği pay azalır.');
+    expect(squash(card('tel').description)).not.toMatch(/tavla|ısıt|kızdır|yumuşa/iu);
   });
 });

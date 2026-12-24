@@ -261,7 +261,11 @@ describe('Demir-Karbon Diyagramı', () => {
     // İki ferrit payı iki ayrı simgedir.
     expect(worked.steps.flatMap(({ latex }) => (latex ? [latex.split(' = ')[0]] : []))).toEqual(['W_{\\text{ilk ferrit}}', 'W_{\\text{toplam ferrit}}']);
     expect(Math.round(pearliteAt(model) * 4)).toBe(1);
-    expect(squash(applications.find(({ id }) => id === 'yapi-celigi')!.description)).toContain('kabaca dörtte biri perlit');
+    const structural = applications.find(({ id }) => id === 'yapi-celigi')!;
+    expect(squash(structural.description)).toContain('kabaca dörtte biri perlit');
+    // Kaynağa uygunluğu yavaş soğumuş yapıya bağlamaz: bağlandığı ITAB sayfasında dikişin yanı çabuk soğur, belirleyen karbondur.
+    expect(structural.see).toBe('me.manufacturing.welding.heat-affected-zone');
+    expect(squash(structural.description)).toContain('bu yüzden kolay bükülür. Kaynağa uygunluğu ise karbonunun azlığından gelir.');
     const carbon = concept.misconceptions.find(({ id }) => id === 'carbon-percent-is-cementite-percent')!.data;
     expect(squash(carbon.whyWrong)).toContain(`yaklaşık ${Math.round(1 / 0.067)} birim sementit`);
     expect(squash(carbon.correct)).toContain(`%1 karbonda bu yaklaşık %${Math.round(100 * sharesAt({ c: 1, t: 20 }).sementit)} eder`);

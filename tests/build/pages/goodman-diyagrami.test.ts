@@ -365,8 +365,10 @@ describe('Goodman Diyagramı', () => {
     const [loose, tight] = [bolt(0, 1), bolt(20, 0.2)];
     const walk = tight.mean > loose.mean ? 'sağa' : 'sola';
     const jump = tight.amplitude < loose.amplitude ? 'daha az' : 'daha çok';
+    const than = (a: number, b: number) => (a > b ? 'daha büyük' : 'daha küçük');
+    // "Sıktıkça küçülür" demez: parçalar ayrılmadıkça genlik ön yüke bağlı değildir, karşılaştırma gevşek cıvatayladır (bağlandığı sayfa: Cıvata Ön Yükü).
     expect(card('civata')).toBe(
-      `Cıvatayı sıkmak ortalama gerilmesini büyütür, ama dış yükün cıvatada yarattığı genliği küçültür. Figür ${walk} yürür ve ${jump} zıplar. Akma duvarı orada yakındır; sıkmanın sınırını o koyar. Dış yük artınca ön yük büyümez: cıvatanın emniyeti bu sayfanın formülleriyle bulunmaz.`,
+      `Gevşek cıvataya göre sıkılı cıvatada ortalama gerilme ${than(tight.mean, loose.mean)}, dış yükün yarattığı genlik ${than(tight.amplitude, loose.amplitude)}tür. Figür ${walk} yürür ve ${jump} zıplar. Akma duvarı orada yakındır; sıkmanın sınırını o koyar. Dış yük artınca ön yük büyümez: cıvatanın emniyeti bu sayfanın formülleriyle bulunmaz.`,
     );
     // Ön yük 250, dış yükün payı 0-40, σ_D = 100 MPa: formüller 1,54 ve 1,38 der; dış yük tavana 2,50, duvara 3,75 katında varır.
     const grown = (times: number) => hand(250 + 20 * times, 20 * times, 100);

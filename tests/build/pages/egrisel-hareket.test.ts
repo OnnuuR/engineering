@@ -304,6 +304,9 @@ describe('Eğrisel Hareket', () => {
     expect(worked.faded.fields.map(({ quantity }) => quantity)).toEqual(['an', 'total']);
     const card = (id: string) => squash(applications.find((entry) => entry.id === id)!.description);
     expect(card('viraj-fren')).toContain(`içe doğru 3,2 m/s² ivmelenen araba 2,4 m/s² ile de frenlerse toplam ivmesi ${comma(Math.hypot(3.2, 2.4), 1)} m/s² olur`);
+    // Tutunma sınırındaki frenin kuvveti (F = μmg) İş-Enerji sayfasındadır; Sürtünme sayfası kayışı, kamayı ve vidayı anlatır.
+    expect(card('viraj-fren')).toContain('Lastiğin en çok ne kadar ivme verebileceğini sürtünme katsayısı belirler.');
+    expect(applications.find((entry) => entry.id === 'viraj-fren')!.see).toBe('me.dynamics.work-energy.work-energy-principle');
     expect(card('izleme')).toContain('r̈ sıfır değildir');
     expect(applications.find((entry) => entry.id === 'tabla')!.see).toBe('me.dynamics.relative-motion.coriolis-acceleration');
     // Tabladaki blok: ikinci türevler sıfırken kalan terimler Coriolis sayfasının ω²r ve 2ωv ivmeleridir.

@@ -347,6 +347,14 @@ describe('Torricelli ve sifon', () => {
     ]);
   });
 
+  it('10 m kartı, bağlandığı Kavitasyon sayfasıyla aynı şeyi söyler: pompa suyu çekmez, sınır emmededir', () => {
+    const card = concept.data.applications.find((app) => app.id === 'sifon-10m')!;
+    expect(card.see).toBe('me.fluid-mechanics.pumps.cavitation-npsh');
+    expect(squash(conceptOf(card.see!).body)).toContain('Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter.');
+    expect(squash(card.description)).toContain(`Hiçbir pompa suyu yaklaşık ${Math.round(limit)} m'den yukarı ememez;`);
+    expect(squash(card.description)).not.toMatch(/(?<!\p{L})çek/iu);
+  });
+
   it('kapının, quizin, kartların ve çözümlü örneğin sayıları modelden; quizde doğru seçenek tek başına en uzun değil', () => {
     expect([show(defaults, 'vSiphon'), show(defaults, 'pCrest'), show(shown, 'vSiphon'), show(shown, 'pCrest')]).toEqual([
       '4,43 m/s',

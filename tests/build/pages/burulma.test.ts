@@ -450,7 +450,7 @@ describe('Burulma', () => {
     expect([...known.keys()].filter((token) => !seen.some(([other]) => other === token))).toEqual([]);
   });
 
-  it('gerçek dünya ve "Nerede bozulur?" metinleri: yön sözcükleri modelden çıkar, tebeşir Mohr Dairesi sayfasına bağlanır', () => {
+  it('gerçek dünya ve "Nerede bozulur?" metinleri: yön sözcükleri modelden çıkar; kardan Mil Kritik Hızı, tebeşir Mohr Dairesi sayfasına bağlanır', () => {
     const cards = Object.fromEntries(concept.data.applications.map((entry) => [entry.id, entry]));
     expect(concept.data.applications.map((entry) => [entry.id, entry.verdict])).toEqual([['kardan', 'genuine'], ['burulma-cubugu', 'genuine'], ['tebesir', 'partial'], ['yarik-boru', 'partial']]);
     // "Aynı torkta çubuk uzadıkça ucu daha çok döner, gerilme ise değişmez."
@@ -463,12 +463,16 @@ describe('Burulma', () => {
     const shown = config.presets.find((preset) => preset.id === cards.kardan!.preset)!.values as unknown as TorsionParams;
     expect([byHand(shown).mass / byHand(open).mass, byHand(shown).tau < byHand(open).tau, byHand(shown).phi < byHand(open).phi]).toEqual([expect.closeTo(1, 12), true, true]);
     const hundred = { ...shown, k: 0 };
+    // Kütlesi boyuna yayılmış milin kritik hızı aynı boy ve kütlede √I ile, yani √j ile büyür: boruda yaklaşık 1,46 katı.
+    const critical = Math.sqrt(byHand(shown).j / byHand(open).j);
+    expect(comma(critical, 2)).toBe('1,46');
     expect(squash(cards.kardan!.description)).toBe(
       `Göbekteki çelik torkun azını taşır; aynı çelik merkezden uzakta çok daha fazla iş görür. 1 m boyunda, ikisi de ${comma(byHand(open).mass, 2)} kg olan iki mil ${shown.torque} N·m taşısın: ` +
         `${open.d} mm çaplı dolu milde en büyük kayma gerilmesi ${comma(byHand(open).tau, 1)} MPa, ${shown.d} mm çaplı boruda ${comma(byHand(shown).tau, 1)} MPa'dır. ` +
-        `Çizimdeki %100 ise ${hundred.d} mm çaplı dolu mildir; onun kütlesi ${comma(byHand(hundred).mass, 2)} kg'dır. Geniş boru ayrıca daha yüksek devire dek titreşmeden döner: onu bu sayfanın modeli hesaplamaz.`,
+        `Çizimdeki %100 ise ${hundred.d} mm çaplı dolu mildir; onun kütlesi ${comma(byHand(hundred).mass, 2)} kg'dır. Geniş borunun kritik hızı da daha ${critical > 1 ? 'yüksektir' : 'düşüktür'}: onu bu sayfanın modeli hesaplamaz.`,
     );
     expect([solve(shown).massPercent, solve(shown).tauPercent]).toEqual([expect.closeTo((100 * byHand(shown).mass) / byHand(hundred).mass, 9), expect.closeTo((100 * byHand(shown).tau) / byHand(hundred).tau, 9)]);
+    expect(cards.kardan!.see).toBe('me.machine-design.shafts.critical-speed');
     expect(cards.tebesir!.see).toBe('me.mechanics-of-materials.stress-transformation.mohrs-circle');
     expect(conceptOf(cards.tebesir!.see!).data.applications.find((entry) => entry.id === 'tebesir')!.description).toContain('45°');
     const limit = concept.data.breaks.find((entry) => entry.condition === 'Cidar çok inceyse')!;

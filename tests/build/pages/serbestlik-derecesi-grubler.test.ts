@@ -360,6 +360,9 @@ describe('Serbestlik Derecesi: Grübler', () => {
     expect(locomotive).toEqual({ links: 5, joints: 6, mobility: 1 });
     expect(mobilityByRank([...wheel(0, 1), ...wheel(1, 1), ...wheel(2, 1.6)]).mobility).toBe(0);
     expect(text('lokomotif')).toContain(`gövde, üç teker ve kol ile n = ${locomotive.links}, j = ${locomotive.joints}, sayım ${count(5, 6)}. Tren yine de gider`);
+    // Kartın bağlandığı sayfa ötelenmeyi tanımlar; kart kolun ötelendiğini söylemezse bağ havada kalır.
+    expect(concept.data.applications.find((app) => app.id === 'lokomotif')!.see).toBe('me.dynamics.rigid-body-kinematics.instantaneous-center');
+    expect(text('lokomotif')).toContain('merkezden eşit uzaktadır ve aynı yöndedir: kol dönmez, yalnızca ötelenir.');
     // Düğmesi her durumdan iki tekerli hâli açar (gövde, iki teker, kol). Ara çubuk sayımı 0'a indirir, izi değiştirmez.
     const { values } = config.presets.find(({ id }) => id === 'paralel')!;
     const circle = `çizgi, ${comma(2 * Math.PI * LENGTHS.input, 1)} cm`;
