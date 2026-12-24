@@ -1,7 +1,7 @@
 import { formatNumber, joinValue } from '@/lib/format';
 import type { VenturiInput, VenturiResult } from '@/lib/physics/venturi';
 import { PITOT_ALTITUDE_KM, PITOT_CAL_DENSITY, PITOT_V1_RANGE, indicatedAirspeed, type AltitudeId } from '@/lib/sim/venturi.sim';
-import { CASING, FONT, haloText, mix, overlaps, parseHex, textBox, type Box, type Measure, type Theme } from '../shared/canvas';
+import { CASING, measureIn, mix, overlaps, parseHex, textBox, writeLabel, type Box, type Measure, type Theme } from '../shared/canvas';
 import { xToPx, type Layout } from './geometry';
 import { niceCeil } from './meter';
 
@@ -513,17 +513,9 @@ export function drawPitotGauge(
   ctx.restore();
 
   // Yazılar; yerleri ve çakışma denetimi `pitotTexts`te
-  const measure = (text: string, size: number, weight: number) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  };
-  ctx.textBaseline = 'bottom';
-  for (const text of pitotTexts(layout, scene, result, measure)) {
-    ctx.font = `${text.weight} ${text.size}px ${FONT}`;
-    ctx.fillStyle = theme[text.ink];
-    ctx.textAlign = text.align;
-    if (text.role === 'probe') haloText(ctx, text.text, text.x, text.y, text.maxWidth);
-    else ctx.fillText(text.text, text.x, text.y, ...(text.maxWidth === undefined ? [] : [text.maxWidth]));
+  for (const text of pitotTexts(layout, scene, result, measureIn(ctx))) {
+    // Göstergenin kutusu düz zemindir; hale yalnızca akımın üstündeki yazılara gerekir.
+    writeLabel(ctx, { ...text, y: text.y - text.size / 2 }, theme[text.ink], text.role === 'probe');
   }
 
   // Gerçek hava hızının işareti (pembe), aynı yazılara göre. Kilitliyken çizilmez.

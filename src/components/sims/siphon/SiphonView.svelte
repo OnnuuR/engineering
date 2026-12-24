@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { parseSiphonParams, SIPHON_NOTICES, siphonRegion, siphonSim, siphonText } from '@/lib/sim/siphon.sim';
   import { setParam, simParams } from '@/lib/sim/store';
   import { readTheme, type Theme } from '../shared/canvas';
@@ -166,13 +167,13 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
 
     {#if notice}
       <div class="alerts" data-sim-key="alerts">
-        <p class="alert" class:alert--bad={notice.tone === 'bad'} class:alert--warn={notice.tone === 'warn'}>{notice.text}</p>
+        <p class="alert" class:alert--bad={notice.tone === 'bad'} class:alert--warn={notice.tone === 'warn'}>{@render symbols(notice.text)}</p>
       </div>
     {/if}
   </div>

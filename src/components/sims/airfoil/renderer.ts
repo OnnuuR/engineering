@@ -1,6 +1,6 @@
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import type { Layout, SceneGeometry, SmokeVertex } from './geometry';
-import type { Placed } from './labels';
+import { LABEL_WEIGHT, type Placed } from './labels';
 
 /**
  * Kanat sahnesinin çizimi. Geometri `geometry.ts`'ten, yazıların yeri `labels.ts`'ten gelir; bu dosya
@@ -137,11 +137,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, frame: Scene
     for (const label of frame.labels) {
       // Ayraç yazısı yalnızca ayraçla birlikte: darbe yoldayken (ayraç yok) yazı da yok.
       if (label.id === 'gap' && !g.bracket) continue;
-      ctx.font = `600 ${label.size}px ${FONT}`;
-      ctx.textAlign = label.align;
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = toneColor(label.tone, theme);
-      label.lines.forEach((line, i) => haloText(ctx, line, label.x, label.y + i * label.lineHeight));
+      const color = toneColor(label.tone, theme);
+      label.lines.forEach((text, i) => writeLabel(ctx, { ...label, text, y: label.y + i * label.lineHeight, weight: LABEL_WEIGHT }, color));
     }
   }
   ctx.restore();

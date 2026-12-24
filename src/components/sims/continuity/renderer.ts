@@ -3,7 +3,7 @@ import { CONTINUITY_PROFILE } from '@/lib/physics/continuity';
 import { CONTINUITY_A1_CM2, CONTINUITY_SLICE_L, continuitySim, type ContinuityParams } from '@/lib/sim/continuity.sim';
 import { formatById } from '@/lib/sim/display';
 import type { SimQuantities } from '@/lib/sim/types';
-import { CASING, FONT, haloText, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
+import { CASING, FONT, measureIn, parseHex, withAlpha, writeLabel, type Box, type Measure, type Theme } from '../shared/canvas';
 import { VolumeCoordinate, type ParticleField } from '../shared/particles';
 import {
   STATIONS,
@@ -96,7 +96,8 @@ export interface PlacedLabels {
   texts: PlacedText[];
 }
 
-export type Measure = (text: string, bold: boolean, size: number) => number;
+/** Kesit yazılarının kalınlığı: debi satırı kalındır. */
+const weightOf = (bold: boolean): number => (bold ? 700 : 500);
 
 /**
  * Üç kesitin yazılarını yerleştirir. Her kesitin satırları kendi kesit çizgisinin üstünde ortalanır;
@@ -109,7 +110,7 @@ export function placeLabels(layout: Layout, quantities: SimQuantities, measure: 
   const variants = labelVariants(quantities);
   const place = (variant: StationLines[], size: number): PlacedText[] =>
     variant.flatMap((lines, station) => {
-      const widths = lines.map((text, row) => measure(text, row === 2, size));
+      const widths = lines.map((text, row) => measure(text, size, weightOf(row === 2)));
       const block = Math.max(...widths);
       const anchor = xToPx(layout, STATIONS[station] as number);
       const x = Math.min(layout.width - LABEL_EDGE - block / 2, Math.max(LABEL_EDGE + block / 2, anchor));
@@ -357,7 +358,7 @@ export function placeMarkTags(
   measure: Measure,
 ): MarkTag[] {
   const size = layout.compact ? TAG_FONT.compact : TAG_FONT.wide;
-  const width = measure(text, true, size);
+  const width = measure(text, size, weightOf(true));
   const { boxes, lines } = tagGuards(layout, a2);
   const tags: MarkTag[] = [];
   const clear = (box: Box) =>
@@ -463,13 +464,7 @@ function drawMarkTags(ctx: CanvasRenderingContext2D, tags: readonly MarkTag[], t
   ctx.beginPath();
   for (const { bracket } of tags) bracket.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.stroke();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.mark;
-  for (const tag of tags) {
-    ctx.font = labelFont(true, tag.size);
-    haloText(ctx, tag.text, tag.x, tag.y);
-  }
+  for (const tag of tags) writeLabel(ctx, { ...tag, align: 'center', weight: weightOf(true) }, theme.mark);
   ctx.restore();
 }
 
@@ -576,22 +571,9 @@ function drawStations(ctx: CanvasRenderingContext2D, layout: Layout, theme: Them
   });
 }
 
-function labelFont(bold: boolean, size: number): string {
-  return `${bold ? 700 : 500} ${size}px ${FONT}`;
-}
-
 function drawLabels(ctx: CanvasRenderingContext2D, layout: Layout, quantities: SimQuantities, theme: Theme): void {
-  const measure: Measure = (text, bold, size) => {
-    ctx.font = labelFont(bold, size);
-    return ctx.measureText(text).width;
-  };
-  const { texts } = placeLabels(layout, quantities, measure);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const label of texts) {
-    ctx.font = labelFont(label.bold, label.size);
-    ctx.fillStyle = label.bold ? theme.text : theme.muted;
-    haloText(ctx, label.text, label.x, label.y);
+  for (const label of placeLabels(layout, quantities, measureIn(ctx)).texts) {
+    writeLabel(ctx, { ...label, align: 'center', weight: weightOf(label.bold) }, label.bold ? theme.text : theme.muted);
   }
 }
 
@@ -644,11 +626,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
 
   drawWalls(ctx, layout, a2, theme);
   drawSectionLines(ctx, layout, theme);
-  const measure: Measure = (text, bold, size) => {
-    ctx.font = labelFont(bold, size);
-    return ctx.measureText(text).width;
-  };
-  drawMarkTags(ctx, placeMarkTags(layout, a2, references, MARK_TEXT, measure), theme);
+  drawMarkTags(ctx, placeMarkTags(layout, a2, references, MARK_TEXT, measureIn(ctx)), theme);
   drawStations(ctx, layout, theme);
   drawLabels(ctx, layout, quantities, theme);
 }

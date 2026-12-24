@@ -42,20 +42,17 @@ interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;
-  /** Alt simge ve ardından gelen yazı */
-  sub: string;
-  after: string;
   value: string;
 }
 
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
-  const row = (id: string, label: string, value: string, symbol = '', sub = '', after = ''): ReadoutRow => ({ id, label, symbol, sub, after, value });
+  const row = (id: string, label: string, value: string, symbol = ''): ReadoutRow => ({ id, label, symbol, value });
   const reading = (text: string): string => (locked ? HIDDEN : text);
   return [
     row('lift', 'Taşıma', reading(say(q, 'lift')), 'L′'),
     row('weight', 'Ağırlık', say(q, 'weight'), 'W′'),
-    row('cl', 'Taşıma katsayısı', reading(say(q, 'cl')), 'c', 'l'),
-    row('xa', 'Ayrılma noktası', reading(say(q, 'xa')), 'x', 'a', '/c'),
+    row('cl', 'Taşıma katsayısı', reading(say(q, 'cl')), 'c_l'),
+    row('xa', 'Ayrılma noktası', reading(say(q, 'xa')), 'x_a/c'),
     row('state', 'Kanat', reading(stateText(q))),
     row('carry', 'Bu açıda ağırlığı taşıyan hız', reading(Number.isFinite(q.carry as number) ? say(q, 'carry') : 'yok')),
     row('fixed', 'Veter, hava yoğunluğu', '1\u202fm; 1,2\u202fkg/m³'),

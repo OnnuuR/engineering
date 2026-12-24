@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
   import type { StatusLine } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { CONTINUITY_A1_CM2, continuitySim, parseContinuityParams } from '@/lib/sim/continuity.sim';
   import { formatById } from '@/lib/sim/display';
   import { setParam, simParams } from '@/lib/sim/store';
@@ -234,7 +235,7 @@
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
         <li>
-          {#if item.swatch}<i class="swatch swatch--{item.swatch}"></i>{/if}{item.text}
+          {#if item.swatch}<i class="swatch swatch--{item.swatch}"></i>{/if}{@render symbols(item.text)}
         </li>
       {/each}
     </ul>

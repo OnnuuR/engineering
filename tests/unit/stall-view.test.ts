@@ -22,7 +22,7 @@ const sceneOf = (p: StallParams, locked = false) => sceneState(p, solve(p), lock
 const plain = (text: string) => text.replace(/\s/g, ' ');
 /** Tablonun satırları öğrencinin okuduğu gibi: ad, simge (alt simge `_` ile) ve değer */
 const tableOf = (p: StallParams, locked = false) =>
-  readoutRows(solve(p), locked).map(({ label, symbol, sub, after, value }) => `${plain(`${label} ${symbol}${sub && `_${sub}`}${after}`).trim()}: ${plain(value)}`);
+  readoutRows(solve(p), locked).map(({ label, symbol, value }) => `${plain(`${label} ${symbol}`).trim()}: ${plain(value)}`);
 
 /** Ürünün fiziğinden bağımsız ikinci yol: bağıntılar burada elle yazılır. */
 const separation = (a: number) => (a <= 15 ? 1 - 0.3 * Math.exp((a - 15) / 3) : 0.04 + 0.66 * Math.exp((15 - a) / 2.3));

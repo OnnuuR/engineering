@@ -1,4 +1,4 @@
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { PLATE_OFFSET, T_MM, dpArrows, forceArrow, jetPath, nozzleShape, platePath, px, type Arrow, type Layout, type Point } from './geometry';
 import { placeLabels, type LabelState, type Placed } from './labels';
 
@@ -89,17 +89,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
     }
   }
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `400 ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = label.tone === 'muted' ? theme.muted : theme.text;
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  const labels = placeLabels(l, s, measureIn(ctx));
+  for (const label of labels) writeLabel(ctx, label, label.tone === 'muted' ? theme.muted : theme.text);
   return labels;
 }
 

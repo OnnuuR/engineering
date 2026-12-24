@@ -11,7 +11,7 @@ import {
   type VenturiResult,
 } from '@/lib/physics/venturi';
 import type { TermKind } from '@/lib/sim/terms';
-import { CASING, DIM_ALPHA, FONT, haloText, mix, overlaps, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
+import { CASING, DIM_ALPHA, FONT, haloText, measureIn, mix, overlaps, parseHex, withAlpha, writeLabel, type Box, type Theme } from '../shared/canvas';
 import { ParticleField as SharedParticleField, mulberry32, type FlowProfile } from '../shared/particles';
 import { radiusAt, xToPx, type Layout } from './geometry';
 import {
@@ -1165,18 +1165,10 @@ function drawMeterChart(
   ctx.globalAlpha = 1;
 
   // Yazılar (okumalar dahil); yerleri ve çakışma denetimi `meterTexts`te.
-  const measure = (text: string, size: number, weight: number) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  };
   const ink = { staticColor: 'static', dynamic: 'dynamic' } as const;
-  for (const text of meterTexts(layout, input, result, measure, showElevation ? AXIS_LABELS : [])) {
-    ctx.font = `${text.weight} ${text.size}px ${FONT}`;
-    ctx.fillStyle = theme[text.ink];
+  for (const text of meterTexts(layout, input, result, measureIn(ctx), showElevation ? AXIS_LABELS : [])) {
     ctx.globalAlpha = text.ink === 'staticColor' || text.ink === 'dynamic' ? alphaOf(ink[text.ink]) : 1;
-    ctx.textAlign = text.align;
-    ctx.textBaseline = text.baseline;
-    haloText(ctx, text.text, text.x, text.y, text.maxWidth);
+    writeLabel(ctx, { ...text, y: (text.box.top + text.box.bottom) / 2 }, theme[text.ink]);
   }
   ctx.globalAlpha = 1;
 

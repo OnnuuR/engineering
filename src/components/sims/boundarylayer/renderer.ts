@@ -1,5 +1,5 @@
 import type { LayerKind } from '@/lib/physics/boundarylayer';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   GRIT, KINDS, PLATE, atRise, atX, climbOf, combsOf, edgeLine, hillLine, reverseLine, thicknessBar, type Layout, type Point,
 } from './geometry';
@@ -56,23 +56,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
 
   drawHill(ctx, l, s, theme);
   for (const kind of KINDS) drawDrop(ctx, l, s, kind, theme, labels);
   for (const kind of KINDS) drawStrip(ctx, l, s, kind, theme);
 
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, mark: theme.warn, pressure: theme.staticColor };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

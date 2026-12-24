@@ -20,7 +20,7 @@ const solve = (state: StallParams) => stallSim.solve({ ...state });
 const taskState = (page: Page, index: number) => page.locator('.challenges li').nth(index).locator('.state');
 /** Tablonun satırları: ad, simge (alt simge `_` ile) ve değer. İlki beklenen, ikincisi bileşenin yazdığıdır. */
 const rowsOf = (state: StallParams, locked = false) =>
-  readoutRows(solve(state), locked).map(({ label, symbol, sub, after, value }) => `${squash(`${label} ${symbol}${sub && `_${sub}`}${after}`)}: ${squash(value)}`);
+  readoutRows(solve(state), locked).map(({ label, symbol, value }) => `${squash(`${label} ${symbol}`)}: ${squash(value)}`);
 const tableOf = (page: Page) =>
   page.locator('.readout tbody tr').evaluateAll((rows) =>
     rows.map((row) => {

@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { SimViewProps } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import type { ProfileId } from '@/lib/physics/airfoil';
   import { AIRFOIL_ALPHA_RANGE, AIRFOIL_PROFILES, airfoilSim, parseAirfoilParams } from '@/lib/sim/airfoil.sim';
   import { simParams } from '@/lib/sim/store';
-  import { FONT, readTheme, type Theme } from '../shared/canvas';
+  import { measureIn, readTheme, type Theme } from '../shared/canvas';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
   import SettledStatus from '../shared/SettledStatus.svelte';
   import SimToolbar from '../shared/SimToolbar.svelte';
@@ -60,13 +61,11 @@
   // Yazı genişlikleri önbellekte: tuvalin `font` ataması pahalıdır.
   const widths = new Map<string, number>();
   function measure(text: string, px: number, weight: number): number {
-    const ctx = measureCtx;
-    if (!ctx) return text.length * px * 0.6;
+    if (!measureCtx) return text.length * px * 0.6;
     const key = `${weight}|${px}|${text}`;
     let w = widths.get(key);
     if (w === undefined) {
-      ctx.font = `${weight} ${px}px ${FONT}`;
-      w = ctx.measureText(text).width;
+      w = measureIn(measureCtx)(text, px, weight);
       widths.set(key, w);
     }
     return w;
@@ -90,10 +89,7 @@
    * yerleşmiş yazılar geçersizdir. Olay yoktur; imza her kahraman karesi istenirken bir kez ölçülür.
    */
   function measureSignature(): string {
-    const ctx = measureCtx;
-    if (!ctx) return '';
-    ctx.font = `${LABEL_WEIGHT} 12px ${FONT}`;
-    return ctx.measureText('üstteki 0,0 ms önce').width.toFixed(2);
+    return measureCtx ? measureIn(measureCtx)('üstteki 0,0 ms önce', 12, LABEL_WEIGHT).toFixed(2) : '';
   }
   function currentSignature(): string {
     const now = performance.now();
@@ -321,7 +317,7 @@
     <!-- Liste: ekran okuyucu girdileri tek cümle gibi art arda okumasın. -->
     <ul class="legend small muted" data-sim-key>
       {#each LEGEND as item (item.text)}
-        <li><i class="swatch swatch--{item.swatch}"></i>{item.text}</li>
+        <li><i class="swatch swatch--{item.swatch}"></i>{@render symbols(item.text)}</li>
       {/each}
     </ul>
   </div>
@@ -334,10 +330,7 @@
       <tbody>
         {#each rows as row (row.id)}
           <tr>
-            <th scope="row"
-              >{row.label}
-              {#if row.id === 'cl'}<span class="symbol">c<sub>l</sub></span>{:else if row.symbol}<span class="symbol">{row.symbol}</span>{/if}</th
-            ><td>{row.value}</td>
+            <th scope="row">{@render symbols(`${row.label} `)}{#if row.symbol}<span class="symbol">{@render symbols(row.symbol)}</span>{/if}</th><td>{row.value}</td>
           </tr>
         {/each}
       </tbody>

@@ -1,4 +1,4 @@
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   angleMark, criticalX, curveLine, onCurve, onWing, separatedRegion, separationAt, tuftsOf, wingOutline, type Layout, type Point, type Tuft,
 } from './geometry';
@@ -65,10 +65,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
 
   drawSeparated(ctx, l, s, theme);
   line(ctx, withAlpha(theme.text, 0.75), 1.5, [[l.wind.x, l.weight], [l.edge - 6, l.weight]], [6, 4]);
@@ -77,13 +74,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawCurve(ctx, l, s, theme);
 
   const tones = { text: theme.text, muted: theme.muted, wind: theme.dynamic, lift: theme.mark, warn: theme.warn };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

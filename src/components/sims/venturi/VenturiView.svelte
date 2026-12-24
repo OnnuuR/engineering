@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
   import type { SimViewOptions, StatusLine } from '@/components/learn/types';
+  import { symbols } from '@/components/ui/symbols.svelte';
   import { formatNumber, formatPressure, joinValue } from '@/lib/format';
   import { FLUIDS } from '@/lib/physics/fluids';
   import { MACH_LIMIT, solveVenturi } from '@/lib/physics/venturi';
@@ -13,6 +14,7 @@
     toVenturiInput,
     venturiSim,
   } from '@/lib/sim/venturi.sim';
+  import { symbolText } from '@/lib/symbols';
   import DragHandle from '../shared/DragHandle.svelte';
   import { drawnHighlight, hoverHighlight as hover } from '../shared/highlight';
   import { canvasPixelRatio, observeStageSize, watchPixelRatio } from '../shared/observe';
@@ -152,6 +154,16 @@
       : (result.areaRatio > 1.01
           ? 'Venturi borusu: akışkan soldan sağa akar, ortadaki boğazda hızlanır ve basıncı düşer.'
           : 'Düz boru: daralma yok, hız ve basınç her kesitte aynı.') + ' Güncel değerler tabloda.',
+  );
+
+  /** Tablonun altındaki not. */
+  const note = $derived(
+    pitotScene
+      ? pitotNote(pitotScene, input)
+      : meter
+        ? meterNote(result)
+        : `Basınçlar gösterge basıncıdır (atmosfer basıncına göre). Alan oranı A₁/A₂ = ${formatNumber(result.areaRatio, 2)}, ` +
+          `çap oranı d₂/d₁ = ${formatNumber(result.diameterRatio, 2)}.`,
   );
 
   const hasAlerts = $derived(
@@ -357,7 +369,7 @@
       <canvas
         bind:this={canvas}
         role="img"
-        aria-label={stageLabel}
+        aria-label={symbolText(stageLabel)}
         style:width={size.width > 0 ? `${size.width}px` : undefined}
         style:height={size.height > 0 ? `${size.height}px` : undefined}
       ></canvas>
@@ -393,16 +405,16 @@
          anahtarıyla başlar; sayfanın metni dilimleri renk adıyla anar ("mavi dilim", "turuncu dilim"). -->
     <ul class="legend small muted" data-sim-key>
       {#if pitot}
-        <li><i class="swatch swatch--dynamic"></i>turuncu bant ve beyaz ibre: okunan fark Δp = p₀ − p; üst yazılar onu deniz seviyesi havasıyla hıza çevirir</li>
+        <li><i class="swatch swatch--dynamic"></i>{@render symbols('turuncu bant ve beyaz ibre: okunan fark Δp = p₀ − p; üst yazılar onu deniz seviyesi havasıyla hıza çevirir')}</li>
         <li><i class="swatch swatch--mark"></i>pembe işaret: gerçek hava hızı, aynı yazılara göre</li>
-        <li><i class="swatch swatch--pitot"></i>sonda: durma deliği p₀ (turuncu), statik delikler p (mavi)</li>
+        <li><i class="swatch swatch--pitot"></i>{@render symbols('sonda: durma deliği p₀ (turuncu), statik delikler p (mavi)')}</li>
       {:else if meter}
         <li><i class="swatch swatch--tube"></i>ince borular: girişteki (+) ve boğazdaki (−) çeper delikleri</li>
-        <li><i class="swatch swatch--tick"></i>iç bölmeler: okunan fark Δp = p₁ − p₂</li>
+        <li><i class="swatch swatch--tick"></i>{@render symbols('iç bölmeler: okunan fark Δp = p₁ − p₂')}</li>
         <li><i class="swatch swatch--dynamic"></i>dış bölmeler: debi Q; kesikli ibre: Q/2'deki fark</li>
       {:else if probes}
         <li><i class="swatch swatch--tube"></i>sol tüp, çeperdeki delik: statik basınç p</li>
-        <li><i class="swatch swatch--pitot"></i>sağ tüp, akışa bakan uç: durma basıncı p₀; turuncu kısım ½ρv²</li>
+        <li><i class="swatch swatch--pitot"></i>{@render symbols('sağ tüp, akışa bakan uç: durma basıncı p₀; turuncu kısım ½ρv²')}</li>
         <li><i class="swatch swatch--empty"></i>boş sol tüp: basınç atmosferin altında</li>
       {:else}
         <li><i class="swatch swatch--static"></i>mavi: statik basınç (koyu: yüksek, açık: düşük; girişe göre)</li>
@@ -482,13 +494,12 @@
         <tbody>
           {#each pitotRows(pitotScene, input, result) as row (row.label)}
             <tr class:row-dynamic={row.tone === 'dynamic'} class:row-mark={row.tone === 'mark'}>
-              <th scope="row">{row.label} <span class="symbol">{row.symbol}</span></th>
+              <th scope="row">{@render symbols(`${row.label} `)}<span class="symbol">{@render symbols(row.symbol)}</span></th>
               <td>{@render quantity(row.value)}</td>
             </tr>
           {/each}
         </tbody>
       </table>
-      <p class="small muted">{pitotNote(pitotScene, input)}</p>
     {:else}
     <table>
       <caption class="sr-only">Kesitlere göre hız ve basınç</caption>
@@ -525,20 +536,13 @@
         </tr>
         <tr class="row-total">
           <!-- Ölçme tüplü sayfa bu satırı akışa bakan tüpün okumasıyla, durma basıncı diye adlandırır. -->
-          <th scope="row">{#if probes}Durma basıncı <span class="symbol">p₀</span>{:else}Toplam{/if}</th>
+          <th scope="row">{#if probes}Durma basıncı <span class="symbol">{@render symbols('p₀')}</span>{:else}Toplam{/if}</th>
           {#each stations as station (station.no)}{@render cell(pressure(station.p + station.q), station.totalTrust)}{/each}
         </tr>
       </tbody>
     </table>
-    <p class="small muted">
-      {#if meter}
-        {meterNote(result)}
-      {:else}
-        Basınçlar gösterge basıncıdır (atmosfer basıncına göre). Alan oranı A₁/A₂ = {formatNumber(result.areaRatio, 2)}, çap
-        oranı d₂/d₁ = {formatNumber(result.diameterRatio, 2)}.
-      {/if}
-    </p>
     {/if}
+    <p class="small muted">{@render symbols(note)}</p>
   </div>
 
   <SettledStatus text={summary} />

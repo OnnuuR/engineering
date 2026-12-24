@@ -1,7 +1,7 @@
 import { HYDRO_BASE_AREA_M2, HYDRO_BODY_HEIGHT_M } from '@/lib/sim/hydrostatic.sim';
 import type { SteppedVesselInput, SteppedVesselResult } from '@/lib/physics/hydrostatic';
 import type { TermKind } from '@/lib/sim/terms';
-import { CASING, DIM_ALPHA, FONT, haloText, mix, parseHex, withAlpha, type Box, type Theme } from '../shared/canvas';
+import { CASING, DIM_ALPHA, measureIn, mix, parseHex, withAlpha, writeLabel, type Box, type Theme } from '../shared/canvas';
 import {
   MARK_HEAD_WIDTH,
   PRESSURE_FULL_SCALE,
@@ -78,6 +78,8 @@ const HATCH_SPACING = 6;
  * derinliğin tonuna boyar ve "orada basınç düşük" der; bu, sayfanın çürüttüğü yanılgıdır.
  */
 const LEDGE_HATCH = { color: 'rgb(6 18 31 / 0.45)', spacing: 9 } as const;
+/** Bütün etiketler yarı kalındır. */
+const LABEL_WEIGHT = 600;
 const SWATCH_GAP = 5;
 /** Sığmayan satırın yazı boyu bu adımlarla küçültülür [px]. */
 const FIT_STEP = 0.5;
@@ -456,7 +458,8 @@ const toRuns = (parts: ReadonlyArray<string | TextPart>): TextPart[] =>
 
 /** Parçaların genişlikleri; renk anahtarı yazının önündeki kare ve aralığıdır. */
 function runWidths(ctx: CanvasRenderingContext2D, runs: readonly TextPart[], fontSize: number): number[] {
-  return runs.map((run) => ctx.measureText(run.text).width + (run.swatch ? fontSize - 3 + SWATCH_GAP : 0));
+  const measure = measureIn(ctx);
+  return runs.map((run) => measure(run.text, fontSize, LABEL_WEIGHT) + (run.swatch ? fontSize - 3 + SWATCH_GAP : 0));
 }
 
 /** Etiketin bütün genişliği. */
@@ -472,7 +475,6 @@ function fittingSize(
   room: number,
 ): number {
   for (let fitted = size; fitted > FIT_STEP; fitted -= FIT_STEP) {
-    ctx.font = `600 ${fitted}px ${FONT}`;
     if (lines.every((parts) => labelWidth(ctx, parts, fitted) <= room)) return fitted;
   }
   return FIT_STEP;
@@ -486,16 +488,15 @@ function drawLabel(
   ctx: CanvasRenderingContext2D,
   anchor: LabelAnchor,
   parts: ReadonlyArray<string | TextPart>,
+  color: string,
   fontSize: number,
-  halo = false,
+  halo: boolean,
 ): void {
   const runs = toRuns(parts);
   const swatchSize = fontSize - 3;
   const widths = runWidths(ctx, runs, fontSize);
   const total = widths.reduce((sum, width) => sum + width, 0);
   let x = anchor.align === 'right' ? anchor.x - total : anchor.align === 'center' ? anchor.x - total / 2 : anchor.x;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
   runs.forEach((run, index) => {
     if (run.swatch) {
       ctx.save();
@@ -503,8 +504,7 @@ function drawLabel(
       ctx.restore();
     }
     const textX = x + (run.swatch ? swatchSize + SWATCH_GAP : 0);
-    if (halo) haloText(ctx, run.text, textX, anchor.y);
-    else ctx.fillText(run.text, textX, anchor.y);
+    writeLabel(ctx, { text: run.text, x: textX, y: anchor.y, align: 'left', size: fontSize, weight: LABEL_WEIGHT }, color, halo);
     x += widths[index] ?? 0;
   });
 }
@@ -519,9 +519,7 @@ function drawLabels(ctx: CanvasRenderingContext2D, scene: Scene): void {
   const equation = (id: SceneQuantity): string[] => [`${labels[id].symbol} = `, labels[id].value];
   const write = (anchor: LabelAnchor, parts: ReadonlyArray<string | TextPart>, color: string, alpha: number, halo = false, size = fontSize) => {
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
-    ctx.font = `600 ${size}px ${FONT}`;
-    drawLabel(ctx, anchor, parts, size, halo);
+    drawLabel(ctx, anchor, parts, color, size, halo);
   };
 
   write(anchors.force, equation('force'), theme.staticColor, pressure);

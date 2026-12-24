@@ -78,7 +78,7 @@ export const VENTURI_ETKISI: ConceptFixture = {
         const note = readout.locator('p.small');
         const inlet = readout.locator('tbody tr.row-static td').first();
         await slider(page, VENTURI_ETKISI, 0).fill('3.3');
-        await expect(note).toContainText(/Δp = p₁ − p₂ = 81,7\skPa/);
+        await expect(note).toContainText(/Δp = p1 − p2 = 81,7\skPa/);
         await expect(inlet).toHaveText(/^\s*200,0\skPa\s*$/);
         const noteBefore = await note.textContent();
         // Tuvalin ibre okuması: fark ve debi.

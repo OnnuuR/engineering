@@ -56,7 +56,6 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
     { id: 'gap', label: 'Firar kenarına varış', symbol: '', value: locked ? HIDDEN : gapWords(q) },
     { id: 'lift', label: 'Taşıma (model)', symbol: 'L′', value: directed(q.lift as number) },
     { id: 'equalTransit', label: 'Eşit geçiş kuramının taşıması', symbol: '', value: locked ? HIDDEN : directed(q.liftEqualTransit as number) },
-    // Simge görünümde alt simgeyle yazılır (c<sub>l</sub>).
     { id: 'cl', label: 'Taşıma katsayısı', symbol: 'c_l', value: text(q, 'cl') },
     { id: 'tunnel', label: 'Hava hızı, veter', symbol: '', value: `${text(q, 'speed')}, ${joinValue({ value: '1', unit: 'm' })}` },
   ];

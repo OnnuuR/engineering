@@ -72,7 +72,8 @@ export const PITOT: ConceptFixture = {
           }
           await expect(pitotRow(fresh, 'Gerçek hava hızı')).toHaveText(/^\s*50,0\sm\/s\s*$/);
           await expect(canvas(fresh)).toHaveAttribute('aria-label', /Okumalar tahminden sonra görünür\.$/);
-          await expect(canvas(fresh)).not.toHaveAttribute('aria-label', /\d/);
+          // Metindeki tek rakam p₀'ın alt simgesidir; ekran okuyucu metni onu "p0" yazar.
+          await expect(canvas(fresh)).not.toHaveAttribute('aria-label', /(?<!p)\d/);
         } finally {
           await visitor.close();
         }

@@ -37,10 +37,9 @@ import {
   slicePolygons,
   stillMarks,
   type MarkTag,
-  type Measure,
   type SlicePolygon,
 } from '@/components/sims/continuity/renderer';
-import { withAlpha, type Box, type Theme } from '@/components/sims/shared/canvas';
+import { withAlpha, type Box, type Measure, type Theme } from '@/components/sims/shared/canvas';
 import { ParticleField } from '@/components/sims/shared/particles';
 import { COMPACT_STAGE_BELOW, stageBoxHeight } from '@/components/sims/stage';
 import { STAGES } from '@/components/sims/views';
@@ -277,7 +276,7 @@ const STATES: ContinuityParams[] = [
 
 const measureWith =
   (charWidth: number): Measure =>
-  (text, _bold, size) =>
+  (text, size) =>
     [...text].length * charWidth * (size / 11);
 
 function overlaps(a: Box, b: Box, slack = 0): boolean {

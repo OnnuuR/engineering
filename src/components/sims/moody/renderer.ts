@@ -1,5 +1,5 @@
 import { LAMINAR_BELOW, TURBULENT_ABOVE } from '@/lib/physics/moody';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   F_AXIS, LAMINAR_LINE, REFERENCE_CURVES, RE_AXIS, eddies, fY, layers, lensY, place, reX, roughnessCurve, stones, type Eddy, type Layout, type Pixel,
 } from './geometry';
@@ -57,19 +57,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   drawLens(ctx, l, s, theme);
   drawPlot(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, point: theme.dynamic, calm: theme.staticColor, inside: theme.text };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    if (label.tone === 'inside') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone], label.tone !== 'inside');
   return labels;
 }
 

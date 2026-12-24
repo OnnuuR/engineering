@@ -1,4 +1,4 @@
-import { BACKDROP, FONT, haloText, withAlpha, type Measure, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   BREAK_HALF,
   HANDLE_R,
@@ -160,15 +160,6 @@ function toneColor(theme: Theme, tone: Tone): string {
   ];
 }
 
-const fontOf = (size: number, bold: boolean) => `${bold ? 'bold ' : ''}${size}px ${FONT}`;
-
-function canvasMeasure(ctx: CanvasRenderingContext2D): Measure {
-  return (text, size, weight) => {
-    ctx.font = fontOf(size, weight >= 600);
-    return ctx.measureText(text).width;
-  };
-}
-
 /** Sahneyi çizer; tuvale yazılan yazıları (yerleşimleriyle) döndürür. */
 export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme: Theme): Placed[] {
   ctx.clearRect(0, 0, l.width, l.height);
@@ -272,14 +263,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   }
 
   // Yazılar
-  const labels = placeLabels(l, s, canvasMeasure(ctx));
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = fontOf(label.size, label.bold);
-    ctx.textAlign = label.align;
-    ctx.fillStyle = toneColor(theme, label.tone);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  const labels = placeLabels(l, s, measureIn(ctx));
+  for (const label of labels) writeLabel(ctx, { ...label, weight: label.bold ? 700 : 400 }, toneColor(theme, label.tone));
   return labels;
 }
 
