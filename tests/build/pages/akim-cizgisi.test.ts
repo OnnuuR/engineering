@@ -252,7 +252,7 @@ describe('Akım Çizgisi', () => {
     ]);
     expect(quiz.map((item) => squash(item.prompt))).toEqual([
       'Koydaki akıntı sabah batıya aktı, şimdi güneye akıyor. Bir borudan sabahtan beri boya çıkıyor. Boya çizgisinin ucundaki damla oraya nasıl vardı?',
-      'Bir koyun akım çizgileri öğlen ölçülen hızlarla çizildi. Akşam akıntının yönü değişmişken bu harita ne gösterir?',
+      'Bir körfezin akım çizgileri öğlen ölçülen hızlarla çizildi. Akşam akıntının yönü değişmişken bu harita ne gösterir?',
       'Aynı yükseklikte rüzgârla sürüklenen iki balonun yolları haritada kesişti. Bundan ne anlarsın?',
     ]);
     // Yanılgıyı taşıyan öğrencinin cevabı seçeneklerdedir.
@@ -320,7 +320,7 @@ describe('Akım Çizgisi', () => {
       ['Yörünge (pathline) ile iz çizgisi (streakline) arasındaki fark nedir?', 'Yörünge tek bir parçacığın zaman içinde geçtiği yoldur. İz çizgisi, aynı noktadan geçmiş bütün parçacıkların şu anki yeridir.'],
       ['Akım çizgisi, yörünge ve iz çizgisi hangi akışta üst üste gelir?', 'Daimi akışta: hiçbir noktadaki hız zamanla değişmiyorsa.'],
       ['İki akım çizgisi neden kesişmez?', 'Kesişselerdi o noktada hızın aynı anda iki yönü olurdu. Yalnızca hızın sıfır olduğu noktada birleşebilirler.'],
-      ['Kıvrılmış bir baca dumanında şimdiki rüzgârın yönünü nereden okursun?', 'Bacanın dibinden: oradaki duman en yenidir. Uzaktaki duman eski rüzgârları da taşır.'],
+      ['Kıvrılmış bir baca dumanında şimdiki rüzgârın yönünü nereden okursun?', 'Bacanın hemen yanından: oradaki duman en yenidir. Uzaktaki duman eski rüzgârları da taşır.'],
     ]);
     expect(concept.misconceptions.map(({ id, data }) => [id, squash(data.correct)])).toEqual([
       ['streamlines-are-fixed', 'Akım çizgileri tek bir anın resmidir. Yalnızca daimi akışta yerlerinde kalırlar; hızların yönü zamanla değişiyorsa her an yeniden çizilirler.'],

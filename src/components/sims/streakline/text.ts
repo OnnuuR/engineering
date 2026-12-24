@@ -62,6 +62,7 @@ export const summaryText = (p: StreaklineParams, q: SimQuantities, locked: boole
   locked ? `${windNow(p)}.` : `${windNow(p)}. ${shapes(p, q)}.${bent(p) ? ` Üç çizgi ${apart(p)}.` : ''}`;
 
 export function stageLabel(p: StreaklineParams, q: SimQuantities, locked: boolean): string {
-  const scene = `Tepeden bakılan bir harita, kuzeyi yukarıda: içinde bir baca, üstünde rüzgâr günlüğü. İlk ${TURN_AT} saniye rüzgâr doğuya, sonra ${towards(p.turn)} eser; hızı hep ${text(q, 'speed')}.`;
+  const wind = p.turn === 0 ? 'Rüzgâr hep doğuya eser' : `İlk ${TURN_AT} saniye rüzgâr doğuya, sonra ${towards(p.turn)} eser`;
+  const scene = `Tepeden bakılan bir harita, kuzeyi yukarıda: içinde bir baca, üstünde rüzgâr günlüğü. ${wind}; hızı hep ${text(q, 'speed')}.`;
   return locked ? `${scene} Duman ve çizgiler tahminden sonra görünür.` : `${scene} ${shapes(p, q)}. Akım çizgileri ${towards(nowTurn(p))} bakan koşut doğrular.`;
 }

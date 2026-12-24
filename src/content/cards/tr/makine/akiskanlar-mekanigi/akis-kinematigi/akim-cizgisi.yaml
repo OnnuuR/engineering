@@ -23,7 +23,7 @@ flashcards:
     back: "Kesişselerdi o noktada hızın aynı anda iki yönü olurdu. Yalnızca hızın sıfır olduğu noktada birleşebilirler."
   - id: f5
     front: Kıvrılmış bir baca dumanında şimdiki rüzgârın yönünü nereden okursun?
-    back: "Bacanın dibinden: oradaki duman en yenidir. Uzaktaki duman eski rüzgârları da taşır."
+    back: "Bacanın hemen yanından: oradaki duman en yenidir. Uzaktaki duman eski rüzgârları da taşır."
 quiz:
   # Dönüş soruda yazar ve diktir: akıntı geri dönseydi (gelgit) damla şu anki akım çizgisi boyunca gelmiş olurdu.
   - id: q1
@@ -43,7 +43,7 @@ quiz:
   - id: q2
     type: choice
     prompt: >-
-      Bir koyun akım çizgileri öğlen ölçülen hızlarla çizildi. Akşam akıntının yönü değişmişken bu harita ne gösterir?
+      Bir körfezin akım çizgileri öğlen ölçülen hızlarla çizildi. Akşam akıntının yönü değişmişken bu harita ne gösterir?
     options:
       - { id: a, label: "Suyun akşam hangi yöne aktığını" }
       - { id: b, label: "Suyun öğleden akşama aldığı yolu" }

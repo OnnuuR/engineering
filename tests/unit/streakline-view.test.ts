@@ -297,6 +297,7 @@ describe('streakline metinleri', () => {
     expect(label(0, 90, true)).toBe(
       'Tepeden bakılan bir harita, kuzeyi yukarıda: içinde bir baca, üstünde rüzgâr günlüğü. İlk 10 saniye rüzgâr doğuya, sonra kuzeye eser; hızı hep 2 m/s. Duman ve çizgiler tahminden sonra görünür.',
     );
+    expect(label(0, 0, true)).toContain('rüzgâr günlüğü. Rüzgâr hep doğuya eser; hızı hep 2 m/s.');
     expect(label(20, 90, false)).toContain('Duman bacadan 20,0 m kuzeye, oradan 20,0 m doğuya uzanıyor.');
     expect(label(20, 90, false)).toMatch(/Akım çizgileri kuzeye bakan koşut doğrular\.$/);
     expect(label(8, 90, false)).toMatch(/Akım çizgileri doğuya bakan koşut doğrular\.$/);
