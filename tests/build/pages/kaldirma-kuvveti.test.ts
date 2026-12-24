@@ -5,7 +5,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { parseBuoyancyParams, type BuoyancyParams } from '@/lib/sim/buoyancy.sim';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { comma, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { comma, conceptOf, gridOf, incomingCards, simOf, squash } from '../support/page';
 import { symbolsIn } from '../support/symbols';
 
 /**
@@ -416,8 +416,12 @@ describe('Kaldırma Kuvveti', () => {
     expect(cardText('object-in-water-always-raises-level')).toContain('Düzeyi, suyun yerini alan toplam hacim belirler.');
   });
 
-  it('Hidrostatik Basınç bu sayfaya bağlanır; bağ, kaldırmanın nedeni olan cümlededir', () => {
-    const { links } = conceptOf('me.fluid-mechanics.fluid-statics.hydrostatic-pressure');
-    expect(links.filter(({ href }) => href === concept.url)).toEqual([{ text: 'her metre derinlik ona ρg ekler', href: concept.url }]);
+  it('Hidrostatik Basınç bu sayfaya boş depo kartıyla bağlanır; bağlanan kart kaldırmanın nedenini söyler, kapıyı cevaplamaz', () => {
+    const { applications } = conceptOf('me.fluid-mechanics.fluid-statics.hydrostatic-pressure').data;
+    const tank = applications.find(({ see }) => see === concept.data.canonical_id)!;
+    expect(squash(tank.description)).toBe(
+      'Yeraltı suyu yükselince, gömülü boş bir depo topraktan yukarı çıkabilir. Suyun basıncı deponun altında üstündekinden büyüktür; bu fark depoyu yukarı iter, boş depo ise hafiftir. Bu yüzden depolar beton tabana bağlanır.',
+    );
+    for (const text of incomingCards(concept.data.canonical_id)) expect(text).not.toMatch(/sandal|alçal|düzey|hacmi kadar/iu);
   });
 });

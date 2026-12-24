@@ -169,6 +169,14 @@ applications:
       Duvara etkiyen basınç derinlikle doğrusal artar: 100 m derinlikte 981 kPa (gösterge); duvar
       bu yüzden tabana doğru kalınlaşır. Gölün ne kadar uzandığı hesaba girmez, yalnızca duvarın
       önündeki su derinliği girer.
+  # HAKEM: yeraltı suyu yükselince boş gömülü deponun yüzebildiği ve bu yüzden beton tabana bağlandığı bir kaynakla doğrulanmalı.
+  - id: bos-depo
+    title: Topraktan yükselen boş depo
+    verdict: genuine
+    see: me.fluid-mechanics.fluid-statics.buoyancy
+    description: >-
+      Yeraltı suyu yükselince, gömülü boş bir depo topraktan yukarı çıkabilir. Suyun basıncı deponun altında üstündekinden
+      büyüktür; bu fark depoyu yukarı iter, boş depo ise hafiftir. Bu yüzden depolar beton tabana bağlanır.
   - id: acik-musluk
     title: Açık musluktaki basınç
     verdict: misattributed
@@ -231,7 +239,7 @@ updated: 2026-12-17
 version: 3
 ---
 
-Depoda sıvı yüksekliği <Canli id="h" />, tabandaki gösterge basıncı <Canli id="pBottom" />. Bu sayı yalnızca sıvının yoğunluğuna (<Canli id="rho" />) ve serbest yüzeyden ölçülen derinliğe bağlıdır: p = ρgh. Aynı derinlikteki her noktada basınç aynıdır; [her metre derinlik ona ρg ekler](/makine/akiskanlar-mekanigi/akiskan-statigi/kaldirma-kuvveti/), şu an <Canli id="gradient" />. Üst bölümün kesitini (<Canli id="a2" />) değiştir: depodaki sıvı (<Canli id="volume" />) değişir, taban basıncı değişmez.
+Depoda sıvı yüksekliği <Canli id="h" />, tabandaki gösterge basıncı <Canli id="pBottom" />. Bu sayı yalnızca sıvının yoğunluğuna (<Canli id="rho" />) ve serbest yüzeyden ölçülen derinliğe bağlıdır: p = ρgh. Aynı derinlikteki her noktada basınç aynıdır; her metre derinlik ona ρg ekler, şu an <Canli id="gradient" />. Üst bölümün kesitini (<Canli id="a2" />) değiştir: depodaki sıvı (<Canli id="volume" />) değişir, taban basıncı değişmez.
 
 Hidrostatik paradoks buradan doğar: sıvı tabanı <Canli id="force" /> ile itiyor, ağırlığı ise <Canli id="weight" />. Tabandaki kuvvet ρghA'dır: kesikli yeşil sütunun (<Canli id="columnVolume" />) ağırlığı kadar, depoda o kadar sıvı olmasa da. Farkı (<Canli id="stepForce" />) deponun yatay çeperi karşılar: dar üst bölümde tavan sıvıyı aşağı bastırır, genişte fazla sıvıyı basamak taşır. Terazi her zaman sıvının ağırlığını gösterir.
 
