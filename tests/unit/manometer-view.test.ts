@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeLayout, gaugeAt, sceneOf, type Layout } from '@/components/sims/manometer/geometry';
-import { placeLabels } from '@/components/sims/manometer/labels';
+import { placeLabels, type Placed } from '@/components/sims/manometer/labels';
 import { START, advance, legsOf, whereabouts } from '@/components/sims/manometer/loop';
 import { drawScene, type Diver } from '@/components/sims/manometer/renderer';
 import { CONSTANTS, LEGEND, panelTexts, readoutRows, sceneTexts, stageLabel, summaryText } from '@/components/sims/manometer/text';
@@ -41,20 +41,31 @@ const hand = ({ p, fluid, tilt }: ManometerParams) => {
   const right = left + rise;
   return { h: Math.abs(rise), left, right, low: Math.min(left, right), high: Math.max(left, right), slope, spills: rise > 400 * slope, readable: rise <= 400 * slope && (p >= 0 || left <= 400 * slope) };
 };
-/** Durağan kare; `at` verilirse o saniyede yürüyen dalgıçla */
-const draw = (l: Layout, { params, q, scene }: State, at?: number): Recording => {
+/** Durağan kare; `at` verilirse o saniyede yürüyen dalgıçla, `labels` verilirse o yazılarla */
+const draw = (l: Layout, { params, q, scene }: State, at?: number, labels?: Placed[]): Recording => {
   const { ctx, recording } = recordingCanvas();
   const legs = legsOf(scene);
   const walks = at !== undefined && !scene.locked && !scene.spills;
   const { s, pace } = walks ? whereabouts(advance(START, legs, at), legs, params.tilt) : { s: scene.at.rightEnd, pace: 'level' as const };
   const [value, note] = panelTexts(walks ? gaugeAt(scene, s) : (q.level as number), pace);
   const diver: Diver = { s, value, note };
-  drawScene(ctx, l, scene, THEME, { labels: placeLabels(l, scene, measureIn(ctx)), walker: walks ? diver : null, panel: scene.locked ? null : diver });
+  drawScene(ctx, l, scene, THEME, { labels: labels ?? placeLabels(l, scene, measureIn(ctx)), walker: walks ? diver : null, panel: scene.locked ? null : diver });
   return recording;
 };
 
 const strokes = (shapes: readonly DrawnShape[], color: string, width: number) => shapes.filter((s) => s.kind === 'stroke' && s.color === color && s.lineWidth === width);
 const middle = (s: DrawnShape): Point => [(s.left + s.right) / 2, (s.top + s.bottom) / 2];
+/** Bir noktanın kutuya ve kırık çizgiye uzaklığı [px] */
+const toBox = ([x, y]: Point, { left, right, top, bottom }: Box): number => Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+const toPath = ([x, y]: Point, points: readonly Point[]): number =>
+  Math.min(...points.slice(1).map(([bx, by], i) => {
+    const [ax, ay] = points[i]!;
+    const long = (bx - ax) ** 2 + (by - ay) ** 2;
+    const t = long === 0 ? 0 : Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long));
+    return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
+  }));
+/** Eğim açısının çizilenleri: borunun ekseni, yay, köşeden sağa giden yatay çizgi */
+const angleOf = (shapes: readonly DrawnShape[], l: Layout) => ({ axis: strokes(shapes, THEME.muted, l.bore + 2 * l.wall)[0]!.points, arc: strokes(shapes, THEME.muted, 1.5)[0], base: strokes(shapes, THEME.muted, 1)[0] });
 /** Çizilenler, okuyarak: sıvı, iki yüzey, yatay çizgi, h ve L ölçüsü, dalgıçların göğsündeki noktalar */
 function read({ shapes, texts }: Recording, l: Layout, fluid: ManometerLiquid) {
   const liquid = strokes(shapes, LIQUID[fluid], l.bore).map((s) => s.points as Point[]);
@@ -67,6 +78,8 @@ function read({ shapes, texts }: Recording, l: Layout, fluid: ManometerLiquid) {
     liquid,
     surfaces: strokes(shapes, THEME.text, 2).map(middle),
     line: strokes(shapes, THEME.staticPale, 1.75)[0],
+    /** Kesikli hiza çizgileri */
+    guides: shapes.filter((s) => s.kind === 'stroke' && s.dash.length > 0),
     bar,
     length: length?.points as [Point, Point] | undefined,
     divers: divers.filter((s) => !inside(s)).map((s) => ({ at: middle(s), alpha: s.alpha })),
@@ -104,7 +117,7 @@ describe('manometrenin çizimi', () => {
     expect([...wrong].slice(0, 10)).toEqual([]);
   });
 
-  it('gaz havadan yüksek basınçtaysa soldaki yüzey, düşükse sağdaki alçaktadır; çizgi alçağın düzeyindedir ve iki ucunda birer dalgıç durur', () => {
+  it('gaz havadan yüksek basınçtaysa soldaki yüzey, düşükse sağdaki alçaktadır; çizgi alçağın düzeyinde bir dalgıçtan öbürüne uzanır, iki ucu da sıvının içindedir', () => {
     const wrong = new Set<string>();
     for (const width of [262, 332, 842]) {
       const l = layoutFor(width);
@@ -113,7 +126,7 @@ describe('manometrenin çizimi', () => {
         const { low, slope, spills } = hand(given);
         if (spills) continue;
         const where = `${width} ${JSON.stringify(given)}`;
-        const { line, divers, surfaces } = read(draw(l, stateOf(given.p, given.fluid, given.tilt)), l, given.fluid);
+        const { line, guides, bar, liquid, divers, surfaces } = read(draw(l, stateOf(given.p, given.fluid, given.tilt)), l, given.fluid);
         // Ekranda y aşağı büyür: soldaki yüzeyin y'si büyükse o alçaktadır.
         if (given.p !== 0 && Math.sign(surfaces[0]![1] - surfaces[1]![1]) !== Math.sign(given.p)) wrong.add(`${where}: yön`);
         const level = y0 - low * l.scale;
@@ -123,13 +136,21 @@ describe('manometrenin çizimi', () => {
         if ([first, second].some((diver) => Math.abs(diver!.at[1] - level) > 0.05)) wrong.add(`${where}: dalgıçların düzeyi`);
         // Sağdaki dalgıç açık kolun ekseninde, soldaki çizginin başındadır.
         if (Math.abs(second!.at[0] - (x0 + (low / slope) * Math.cos(given.tilt * RAD) * l.scale)) > 0.05) wrong.add(`${where}: sağdaki dalgıç`);
-        if (Math.abs(first!.at[0] - line!.left) > 0.05 || first!.at[0] >= x0 - 45 * l.scale || line!.right < second!.at[0]) wrong.add(`${where}: soldaki dalgıç`);
+        if (Math.abs(first!.at[0] - line!.left) > 0.05 || first!.at[0] >= x0 - 45 * l.scale) wrong.add(`${where}: soldaki dalgıç`);
+        // Çizgi sağdaki dalgıçta biter: iki ucu da borunun içinde, sıvıdadır. Dışarıda aynı düzeyde havanın basıncı vardır.
+        if (Math.abs(line!.right - second!.at[0]) > 0.05) wrong.add(`${where}: çizginin sağ ucu`);
+        for (const x of [line!.left, line!.right]) if (toPath([x, level], liquid[0]!) > l.bore / 2) wrong.add(`${where}: çizginin ucu sıvının dışında`);
+        // h'nin çubuğu daha sağdaysa dibine dalgıçtan kesikli bir hiza çizgisi gider; değilse gitmez.
+        const [foot, ...more] = guides.filter((s) => Math.abs(s.top - level) < 0.05 && Math.abs(s.bottom - level) < 0.05);
+        const beyond = bar !== undefined && bar.left > second!.at[0];
+        if (more.length > 0 || (foot !== undefined) !== beyond) wrong.add(`${where}: hiza çizgisi`);
+        else if (foot && (Math.abs(foot.left - second!.at[0]) > 0.05 || Math.abs(foot.right - bar!.left) > 0.05 || foot.lineWidth > 1)) wrong.add(`${where}: hiza çizgisinin uçları`);
       }
     }
     expect([...wrong].slice(0, 10)).toEqual([]);
   });
 
-  it('çizginin iki ucunda aynı sayı yazar ve tablodakidir; h ile L çizildiği boydadır', () => {
+  it('çizginin iki ucunda, dalgıçların yanında aynı sayı yazar ve tablodakidir; h ile L çizildiği boydadır, okunabilen L her eğimde yazar', () => {
     const wrong = new Set<string>();
     let lengths = 0;
     for (const width of [262, 332, 842]) {
@@ -148,7 +169,7 @@ describe('manometrenin çizimi', () => {
         const [first, second] = divers.map(({ at }) => at) as [Point, Point];
         const readings = recording.texts.filter(({ text, top }) => text === level && top > l.tank.bottom);
         const nearer = readings.filter((t) => Math.abs((t.left + t.right) / 2 - second[0]) < Math.abs((t.left + t.right) / 2 - first[0]));
-        if (table.level !== level || !readings.some((t) => t.right < first[0]) || nearer.length === 0) wrong.add(`${where}: iki uçtaki basınç`);
+        if (table.level !== level || !readings.some((t) => t.right < first[0] && toBox(first, t) < 45) || nearer.length !== 1 || toBox(second, nearer[0]!) > 45) wrong.add(`${where}: iki uçtaki basınç`);
         if (given.p === 0) {
           if (bar || length) wrong.add(`${where}: fark yokken ölçü`);
           continue;
@@ -156,10 +177,13 @@ describe('manometrenin çizimi', () => {
         // h düşeydir: alçak yüzeyin düzeyinden yükseğinkine.
         if (!bar || Math.abs(bar.left - bar.right) > 1e-6 || Math.abs(bar.bottom - (y0 - low * l.scale)) > 0.05 || Math.abs(bar.top - (y0 - high * l.scale)) > 0.05) wrong.add(`${where}: h`);
         if (!recording.texts.some(({ text, color }) => text === `h ${table.h}` && color === THEME.elevation)) wrong.add(`${where}: h yazısı`);
-        // L açık kola koşuttur ve h/sin θ boyundadır.
+        // L açık kola koşuttur ve h/sin θ boyundadır. Yazısı ok sığmayınca da kalır; dik kolda (L = h) ve ölçülemezken yoktur.
         const long = (h / slope) * l.scale;
+        const measured = readable && given.tilt < 90;
+        const written = recording.texts.filter(({ text }) => text.startsWith('L '));
+        if (written.length !== Number(measured) || written.some(({ text, color }) => text !== `L ${table.len}` || color !== THEME.dynamic)) wrong.add(`${where}: L yazısı`);
         if (length === undefined) {
-          if (readable && given.tilt < 90 && long > 12.01) wrong.add(`${where}: L yok`);
+          if (measured && long > 12.01) wrong.add(`${where}: L yok`);
           continue;
         }
         lengths++;
@@ -170,6 +194,42 @@ describe('manometrenin çizimi', () => {
     }
     expect([...wrong].slice(0, 10)).toEqual([]);
     expect(lengths).toBeGreaterThan(500);
+  });
+
+  it('θ yayı yataydan yukarı, açık kola dek açılır; yazısı yanındadır ve kaydırıcının değeridir', () => {
+    const wrong = new Set<string>();
+    let [drawn, tilted] = [0, 0];
+    for (const width of [262, 332, 842]) {
+      const l = layoutFor(width);
+      for (const given of GRID) {
+        if (hand(given).spills) continue;
+        const where = `${width} ${JSON.stringify(given)}`;
+        const { shapes, texts } = draw(l, stateOf(given.p, given.fluid, given.tilt));
+        const { axis, arc, base } = angleOf(shapes, l);
+        const names = texts.filter(({ text }) => /[θ°]/u.test(text));
+        tilted += Number(given.tilt < 90);
+        // Yay, yatay çizgisi ve yazısı ya birlikte vardır ya hiç yoktur; dik kolda yoktur.
+        if (!arc || !base || names.length !== 1 || given.tilt === 90) {
+          if (arc || base || names.length > 0) wrong.add(`${where}: eksik ya da fazla`);
+          continue;
+        }
+        drawn++;
+        const [[ax, ay], [bx, by]] = axis.slice(-2) as unknown as [Point, Point];
+        const [[cx, cy], [dx, dy]] = base.points as unknown as [Point, Point];
+        // Köşe kolun alt çeperindedir, çizgi oradan sağa yatay gider.
+        const lean = Math.atan2(ay - by, bx - ax);
+        if (Math.abs((cx - ax) * Math.sin(lean) + (cy - ay) * Math.cos(lean) - l.bore / 2 - l.wall) > 0.05 || Math.abs(cy - dy) > 1e-6 || dx <= cx) wrong.add(`${where}: köşe`);
+        // Yayın noktalarının köşeden görülen açısı 0'dan başlar, hep büyür, çizilen kolun eğiminde biter.
+        const turns = (arc.points as Point[]).map(([x, y]) => Math.atan2(cy - y, x - cx) / RAD);
+        if (Math.abs(turns[0]!) > 0.01 || turns.some((turn, i) => i > 0 && turn <= turns[i - 1]!)) wrong.add(`${where}: yayın yönü`);
+        if (Math.abs(turns.at(-1)! - lean / RAD) > 0.01 || Math.abs(lean / RAD - given.tilt) > 0.01) wrong.add(`${where}: yayın açısı`);
+        const [name] = names;
+        if (name!.text !== `θ ${given.tilt}°` || Math.min(...(arc.points as Point[]).map((point) => toBox(point, name!))) > 40) wrong.add(`${where}: "${name!.text}"`);
+      }
+    }
+    expect([...wrong].slice(0, 10)).toEqual([]);
+    // Yazı yer bulamazsa yay da düşer; bu seyrektir.
+    expect(drawn / tilted).toBeGreaterThan(0.95);
   });
 
   it('ana etki telefonda: gösteride iki yüzeyin arası 390 px’te 100, 320 px’te 70 pikselden çok açılır', () => {
@@ -287,8 +347,7 @@ describe('manometrenin çizimi', () => {
       expect(liquid, fluid).toHaveLength(1);
       expect(strokes(recording.shapes, BACKDROP, l.bore)).toHaveLength(1);
       const ink = (start: string) => recording.texts.find(({ text }) => text.startsWith(start))?.color;
-      expect([ink('0,5'), ink('h '), ink('p ')], fluid).toEqual([THEME.staticPale, THEME.elevation, THEME.staticPale]);
-      if (fluid !== 'mercury') expect(ink('L '), fluid).toBe(THEME.dynamic);
+      expect([ink('0,5'), ink('h '), ink('L '), ink('p ')], fluid).toEqual([THEME.staticPale, THEME.elevation, THEME.dynamic, THEME.staticPale]);
     }
   });
 });
@@ -304,20 +363,32 @@ describe('tuval yazıları', () => {
         const parts = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 2));
         return Array.from({ length: parts + 1 }, (_, k): Point => [from[0] + ((to[0] - from[0]) * k) / parts, from[1] + ((to[1] - from[1]) * k) / parts]);
       });
-    const touches = ([x, y]: Point, { left, right, top, bottom }: Box, reach: number) => Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom)) < reach;
     for (const width of WIDTHS) {
       const l = layoutFor(width);
       const states = GRID.filter(({ p, tilt }) => width === 262 || (width === 842 && tilt % 10 === 0) || (tilt % 20 === 10 && [-3, -1, -0.1, 0.1, 0.6, 2].includes(p)));
       for (const given of states) for (const locked of given.p === 0 && given.fluid === 'water' ? [false, true] : [false]) {
-        const { scene } = stateOf(given.p, given.fluid, given.tilt, locked);
-        const { shapes } = draw(l, stateOf(given.p, given.fluid, given.tilt, locked));
-        const wall = samples(strokes(shapes, THEME.muted, l.bore + 2 * l.wall)[0]!.points);
-        const marks = [...strokes(shapes, THEME.staticPale, 1.75), ...strokes(shapes, THEME.elevation, l.compact ? 3 : 4), ...strokes(shapes, THEME.dynamic, 2)].flatMap((s) => samples(s.points));
+        const state = stateOf(given.p, given.fluid, given.tilt, locked);
+        const { scene } = state;
+        const { readable } = hand(given);
         for (const [name, measure] of measures) {
           const labels = placeLabels(l, scene, measure);
+          const recording = draw(l, state, undefined, labels);
+          const { shapes } = recording;
+          const { axis, arc, base } = angleOf(shapes, l);
+          const wall = samples(axis);
+          const marks = [
+            ...strokes(shapes, THEME.staticPale, 1.75), ...strokes(shapes, THEME.elevation, l.compact ? 3 : 4), ...strokes(shapes, THEME.dynamic, 2),
+            ...shapes.filter((s) => s.dash.length > 0), ...(arc && base ? [arc, base] : []),
+          ].flatMap((s) => samples(s.points));
           const where = `${width} ${name} ${JSON.stringify(given)}${locked ? ' kilitli' : ''}`;
-          const needed = locked ? ['tank'] : scene.spills ? ['tank', 'p', 'spill'] : ['tank', 'p', 'left', 'right', ...(given.p === 0 ? [] : ['h'])];
+          const measured = given.p === 0 ? [] : given.tilt < 90 && readable ? ['h', 'length'] : ['h'];
+          const needed = locked ? ['tank'] : scene.spills ? ['tank', 'p', 'spill'] : ['tank', 'p', 'left', 'right', ...measured];
           for (const id of needed) if (!labels.some((label) => label.id === id)) failures.add(`${where}: ${id} yok`);
+          // İki basınç dalgıçların yanındadır; hiçbiri çizginin ötesine, havaya kaçmaz.
+          read(recording, l, given.fluid).divers.forEach(({ at }, i) => {
+            const label = labels.find(({ id }) => id === ['left', 'right'][i]);
+            if (!label || toBox(at, label.box) > 45) failures.add(`${where}: ${i ? 'sağdaki' : 'soldaki'} basınç dalgıçtan uzak`);
+          });
           labels.forEach((label, i) => {
             const { box, id } = label;
             if (box.left < 0 || box.right > l.width || box.top < 0 || box.bottom > l.height) failures.add(`${where}: ${id} taşıyor`);
@@ -327,8 +398,8 @@ describe('tuval yazıları', () => {
               return;
             }
             if (overlaps(box, l.tank, 0) || (!locked && overlaps(box, l.panel, 0))) failures.add(`${where}: ${id} kutunun üstünde`);
-            if (wall.some((point) => touches(point, box, l.bore / 2 + l.wall - 0.5))) failures.add(`${where}: ${id} borunun üstünde`);
-            if (marks.some((point) => touches(point, box, 0.5))) failures.add(`${where}: ${id} bir ölçünün üstünde`);
+            if (wall.some((point) => toBox(point, box) < l.bore / 2 + l.wall - 0.5)) failures.add(`${where}: ${id} borunun üstünde`);
+            if (marks.some((point) => toBox(point, box) < 0.5)) failures.add(`${where}: ${id} bir ölçünün üstünde`);
           });
         }
       }

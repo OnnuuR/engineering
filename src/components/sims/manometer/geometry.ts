@@ -158,8 +158,9 @@ export interface HeightMark {
 }
 
 /**
- * h ölçüsü. Sağdaki yüzey yukarıdayken çubuk onun altındadır: yatık kolda L, h ve yatay çizgi bir dik üçgen kurar. Dik
- * kolda borunun dışına kayar. Soldaki yüzey yukarıdayken çubuk yatık kolda iki kolun arasında, dikte yine sağdadır.
+ * h ölçüsü. Sağdaki yüzey yukarıdayken çubuk onun altındadır: yatık kolda L, h ve çubuğun dibine uzanan hiza çizgisi bir dik
+ * üçgen kurar. Dik kolda borunun dışına kayar. Soldaki yüzey yukarıdayken çubuk yatık kolda iki kolun arasında, dikte yine
+ * sağdadır.
  */
 export function heightMark(l: Layout, s: SceneState): HeightMark | null {
   const { p, tilt } = s.params;
@@ -178,12 +179,12 @@ export function heightMark(l: Layout, s: SceneState): HeightMark | null {
   return { x: toPixel(l, axisPoint(tilt, rightStation(tilt, highest)))[0] + beside, top, bottom, from: left };
 }
 
-/** L ölçüsü: açık kola koşut, üstünde; kol dikse (L = h) ya da ölçülemiyorsa yoktur. Uçları [px] */
+/** L ölçüsünün yeri: açık kola koşut, üstünde; kol dikse (L = h) ya da ölçülemiyorsa yoktur. Uçları [px] */
 export function lengthMark(l: Layout, s: SceneState): [Point, Point] | null {
   const { p, tilt } = s.params;
   const angle = tilt * RAD;
   const slope = Math.sin(angle);
-  if (p === 0 || tilt === MANOMETER_RANGES.tilt.max || !s.readable || ((s.high - s.low) / slope) * l.scale < 12) return null;
+  if (p === 0 || tilt === MANOMETER_RANGES.tilt.max || !s.readable) return null;
   const off = l.bore / 2 + l.wall + (l.compact ? 6 : 9);
   const at = (height: number): Point => {
     const [x, y] = toPixel(l, axisPoint(tilt, rightStation(tilt, height / slope)));
@@ -191,15 +192,19 @@ export function lengthMark(l: Layout, s: SceneState): [Point, Point] | null {
   };
   return [at(s.low), at(s.high)];
 }
+/** L'nin oku çizilir mi: 12 pikselden kısa ok okunmaz, o zaman yalnızca yazısı kalır. */
+export const drawsLength = ([[ax, ay], [bx, by]]: [Point, Point]): boolean => Math.hypot(bx - ax, by - ay) >= 12;
 
 /**
  * Eğim açısının yeri: köşesi açık kolun alt çeperinde, kolun dibinin hizasındadır; oradan sağa yatay bir çizgi ve çepere
  * uzanan bir yay çizilir. Dik kolda yoktur.
  */
-export function angleMark({ pivot, bore, wall, compact }: Layout, tilt: number): { at: Point; radius: number } | null {
+export function angleMark({ pivot, bore, wall, compact }: Layout, tilt: number): { base: [Point, Point]; arc: Point[] } | null {
   if (tilt === MANOMETER_RANGES.tilt.max) return null;
-  const half = bore / 2 + wall;
-  return { at: [pivot[0] + half * Math.sin(tilt * RAD), pivot[1] + half * Math.cos(tilt * RAD)], radius: compact ? 32 : 44 };
+  const [half, radius] = [bore / 2 + wall, compact ? 24 : 32];
+  const [x, y] = [pivot[0] + half * Math.sin(tilt * RAD), pivot[1] + half * Math.cos(tilt * RAD)];
+  const arc = Array.from({ length: 13 }, (_, i): Point => [x + radius * Math.cos((tilt * RAD * i) / 12), y - radius * Math.sin((tilt * RAD * i) / 12)]);
+  return { base: [[x, y], [x + radius + 6, y]], arc };
 }
 
 /** Sıvıların düz renkleri; suyunki temadan gelir (`--c-static`), lejant öbür ikisini stilinde yineler. */

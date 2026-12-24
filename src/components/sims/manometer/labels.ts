@@ -1,11 +1,11 @@
-import { TUBE } from '@/lib/sim/manometer.sim';
+import { MANOMETER_RANGES, TUBE } from '@/lib/sim/manometer.sim';
 import { overlaps, textBox, type Box, type Measure } from '../shared/canvas';
-import { angleMark, axisPath, axisPoint, heightMark, lengthMark, rightStation, toPixel, type Layout, type Point, type SceneState } from './geometry';
+import { angleMark, axisPath, axisPoint, drawsLength, heightMark, lengthMark, rightStation, toPixel, type Layout, type Point, type SceneState } from './geometry';
 
 /**
  * Tuval yazılarının yerleşimi (saf). Her yazı gösterdiği şeyin yanındaki en yakın boş yere konur: boruya, ölçü çizgilerine,
- * tanka ve öbür yazılara binmez. Zorunlu yazılar (basınçlar ve h) her durumda yazılır; öbürleri yer yoksa düşer, değerleri
- * tabloda durur.
+ * tanka ve öbür yazılara binmez. Zorunlu yazılar (basınçlar, h ve yatık kolda okunabilen L) her durumda yazılır; öbürleri yer
+ * yoksa düşer, değerleri tabloda durur.
  */
 export type Tone = 'text' | 'muted' | 'pressure' | 'height' | 'length' | 'warn';
 
@@ -33,6 +33,9 @@ const UP_RIGHT: Direction = [D, -D];
 const UP_LEFT: Direction = [-D, -D];
 const DOWN_RIGHT: Direction = [D, D];
 const DOWN_LEFT: Direction = [-D, D];
+/** Yatay çizginin hemen altında ve üstünde, sağa doğru */
+const BELOW_LINE: Direction = [0.9, 0.42];
+const ABOVE_LINE: Direction = [0.9, -0.42];
 
 /** Kırık çizgiyi üç pikselde bir kutuya böler; `half` çizginin yarı kalınlığıdır. */
 function band(points: readonly Point[], half: number): Box[] {
@@ -47,40 +50,41 @@ function band(points: readonly Point[], half: number): Box[] {
 }
 
 /** Yazıların üstüne binmeyeceği şekiller */
-export function obstacles(l: Layout, s: SceneState): Box[] {
+function obstacles(l: Layout, s: SceneState, angled: boolean): Box[] {
   const { tilt } = s.params;
   const tube = band(axisPath(l, tilt, 0, rightStation(tilt, TUBE.arm)), l.bore / 2 + l.wall);
   if (s.locked) return [...tube, l.tank];
   if (s.spills) return [...tube, l.tank, l.panel];
   const mark = heightMark(l, s);
   const length = lengthMark(l, s);
-  const angle = angleMark(l, tilt);
+  const angle = angled && angleMark(l, tilt);
   const [start, end] = lineEnds(l, s);
   return [
     ...tube,
     l.tank,
     l.panel,
-    { left: start[0], right: end[0], top: start[1] - 1, bottom: end[1] + 1 },
+    // Yatay çizgi ve ardından h'nin dibine uzanan hiza çizgisi
+    { left: start[0], right: Math.max(end[0], mark ? mark.x + 4 : 0), top: start[1] - 1, bottom: end[1] + 1 },
     ...(mark ? [{ left: mark.x - 4, right: mark.x + 4, top: mark.top, bottom: mark.bottom }, { left: Math.min(mark.from, mark.x), right: Math.max(mark.from, mark.x), top: mark.top - 1, bottom: mark.top + 1 }] : []),
-    ...(length ? band(length, 4.5) : []),
-    ...(angle ? [{ left: angle.at[0], right: angle.at[0] + angle.radius + 6, top: angle.at[1] - 1, bottom: angle.at[1] + 1 }] : []),
+    ...(length && drawsLength(length) ? band(length, 4.5) : []),
+    ...(angle ? [...band(angle.base, 1), ...band(angle.arc, 1)] : []),
   ];
 }
 
-/** Yatay çizginin iki ucu [px]: soldaki dalgıçtan sağdakine, h ölçüsü daha sağdaysa onun dibine */
-export function lineEnds(l: Layout, s: SceneState): [Point, Point] {
-  const start = toPixel(l, axisPoint(s.params.tilt, s.at.leftEnd));
-  const end = toPixel(l, axisPoint(s.params.tilt, s.at.rightEnd));
-  const mark = heightMark(l, s);
-  return [start, [Math.max(end[0], mark ? mark.x + 4 : 0), end[1]]];
-}
+/** Yatay çizginin iki ucu [px]: soldaki dalgıçtan sağdakine. Açık kolun dışına uzamaz: orada aynı düzeyde havanın basıncı vardır. */
+export const lineEnds = (l: Layout, { params, at }: SceneState): [Point, Point] => [toPixel(l, axisPoint(params.tilt, at.leftEnd)), toPixel(l, axisPoint(params.tilt, at.rightEnd))];
 
-export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[] {
+/**
+ * Yazıların yerleri. Eğim yayı yer kaplar: zorunlu bir yazı onun yüzünden sığmıyorsa yerleşim yaysız yeniden kurulur
+ * (`angled`). Yay, θ yazısı yerleşmişse çizilir.
+ */
+export function placeLabels(l: Layout, s: SceneState, measure: Measure, angled = true): Placed[] {
   const { font, tank } = l;
   const { tilt, p } = s.params;
   const small = font - 1;
   const placed: Placed[] = [];
-  const blocks = obstacles(l, s);
+  const blocks = obstacles(l, s, angled);
+  let cramped = false;
   const make = (id: string, text: string, [x, y]: Point, align: Placed['align'], tone: Tone, size = font, weight: Placed['weight'] = 700, width = measure(text, size, weight)): Placed => ({
     id, text, x, y, align, tone, size, weight, box: textBox(x, y, width, size, align, 'middle'),
   });
@@ -104,6 +108,7 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
         }
       }
     }
+    cramped ||= must;
     return must && placed.push(make(id, text, anchors[0]!, 'left', tone)) > 0;
   };
   /** Bir ölçü çizgisinin üstündeki yerler, ortasından uçlarına doğru */
@@ -127,21 +132,24 @@ export function placeLabels(l: Layout, s: SceneState, measure: Measure): Placed[
     return placed;
   }
 
-  // Çizginin iki ucunda aynı basınç: solda borunun solunda, sağda çizginin bittiği yerde.
+  // Çizginin iki ucunda aynı basınç, dalgıçların yanında: solda borunun solunda, sağda borunun sağında ya da altında.
   const [start, end] = lineEnds(l, s);
   near('left', s.texts.level, [[start[0] - half, start[1]]], [LEFT, DOWN_LEFT, UP_LEFT], 'pressure', { from: 3, to: 30, must: true });
-  near('right', s.texts.level, [end], [RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT, UP_RIGHT], 'pressure', { from: 5, to: 130, must: true });
+  near('right', s.texts.level, [end], tilt === MANOMETER_RANGES.tilt.max ? [RIGHT] : [BELOW_LINE, DOWN, DOWN_RIGHT, RIGHT, ABOVE_LINE, DOWN_LEFT], 'pressure', { from: half + 3, to: half + 30, must: true });
 
   const mark = heightMark(l, s);
   if (mark) near('h', `h ${s.texts.h}`, along([[mark.x + 1, mark.bottom], [mark.x + 1, mark.top]]), p < 0 && tilt <= 55 ? [RIGHT, UP_RIGHT, UP, DOWN_RIGHT] : [RIGHT, UP_RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT], 'height', { from: 5, to: 150, must: true });
   const line = lengthMark(l, s);
-  if (line) near('length', `L ${s.texts.length}`, along(line), [UP_LEFT, UP, LEFT], 'length', { from: 5, to: 22 });
+  if (line && !near('length', `L ${s.texts.length}`, along(line), [UP_LEFT, UP, LEFT], 'length', { from: 5, to: 22 })) {
+    // Dike yakın kolda iki kolun arası yazıya dardır: L, h yazısının altına ya da üstüne, orası da doluysa kolun öbür yanına geçer.
+    const { left, right, top, bottom } = placed.find(({ id }) => id === 'h')!.box;
+    near('length', `L ${s.texts.length}`, [[(left + right) / 2, (top + bottom) / 2], ...along(line)], [DOWN, UP, RIGHT, DOWN_RIGHT], 'length', { from: font + GAP, to: 150, must: true });
+  }
   if (p > 0) near('zero', '0,0\u202fkPa', [toPixel(l, axisPoint(tilt, s.at.rightSurface))], steep ? [RIGHT, UP_RIGHT] : [UP_RIGHT, UP, UP_LEFT], 'pressure', { from: half + 3, to: half + 34, size: small });
-  const angle = angleMark(l, tilt);
+  const angle = angled && angleMark(l, tilt);
   if (angle) {
-    const lean = (tilt * Math.PI) / 360;
-    near('tilt', `θ ${s.texts.tilt}`, [[angle.at[0] + angle.radius * Math.cos(lean), angle.at[1] - angle.radius * Math.sin(lean)]], [RIGHT, DOWN_RIGHT, DOWN], 'muted', { from: 4, to: 34, size: small });
+    near('tilt', `θ ${s.texts.tilt}`, [angle.arc[6]!], [RIGHT, DOWN_RIGHT, DOWN], 'muted', { from: 4, to: 34, size: small });
   }
   near('air', 'hava', [mouth], steep ? [RIGHT, UP_RIGHT] : [UP, UP_LEFT, DOWN], 'muted', { from: half + 3, size: small, weight: 400 });
-  return placed;
+  return cramped && angled ? placeLabels(l, s, measure, false) : placed;
 }

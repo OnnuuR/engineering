@@ -1,12 +1,13 @@
 import { TUBE, lowestPoint } from '@/lib/sim/manometer.sim';
 import { BACKDROP, CASING, withAlpha, writeLabel, type Theme } from '../shared/canvas';
-import { LIQUID_COLOR, angleMark, axisPath, axisPoint, heightMark, leftStation, lengthMark, rightStation, toPixel, type Layout, type Point, type SceneState } from './geometry';
+import { LIQUID_COLOR, angleMark, axisPath, axisPoint, drawsLength, heightMark, leftStation, lengthMark, rightStation, toPixel, type Layout, type Point, type SceneState } from './geometry';
 import { lineEnds, type Placed, type Tone } from './labels';
 
 /**
- * Sahnenin çizimi: tank, boru, sıvı, iki yüzeyi karşılaştıran yatay çizgi, h ile L ölçüleri ve dalgıçlar. Eğik kolda yüzey
- * borunun eksenine dik çizilir: gerçek boru incedir, düzeyi eksendeki nokta söyler. Dalgıcın basıncı okuduğu yer göğsündeki
- * pembe noktadır; nokta her zaman eksendedir.
+ * Sahnenin çizimi: tank, boru, sıvı, iki dalgıcı birleştiren yatay çizgi, h ile L ölçüleri ve dalgıçlar. Eğik kolda yüzey
+ * borunun eksenine dik çizilir, düzeyi eksendeki nokta söyler: boru olduğundan kalın çizildiği için yatay bir yüzey kolun
+ * ağzından taşardı. Öğrenciye bunu tablonun altındaki not söyler. Dalgıcın basıncı okuduğu yer göğsündeki pembe noktadır;
+ * nokta her zaman eksendedir.
  */
 export interface Diver {
   /** Eksendeki yeri [mm] */
@@ -114,30 +115,26 @@ function drawTube(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme
   ctx.restore();
 }
 
-function drawMeasures(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme: Theme): void {
-  const { tilt } = s.params;
+function drawMeasures(ctx: CanvasRenderingContext2D, l: Layout, s: SceneState, theme: Theme, angled: boolean): void {
   const [start, end] = lineEnds(l, s);
   const mark = heightMark(l, s);
-  const angle = angleMark(l, tilt);
+  const angle = angled && angleMark(l, s.params.tilt);
   if (angle) {
-    const { at: [x, y], radius } = angle;
-    line(ctx, [[x, y], [x + radius + 6, y]], theme.muted, 1);
-    const arc = Array.from({ length: 13 }, (_, i): Point => {
-      const turn = (tilt * Math.PI * i) / (180 * 12);
-      return [x + radius * Math.cos(turn), y - radius * Math.sin(turn)];
-    });
-    line(ctx, arc, theme.muted, 1.5);
+    line(ctx, angle.base, theme.muted, 1);
+    line(ctx, angle.arc, theme.muted, 1.5);
   }
   if (mark) {
+    // h'nin hiza çizgileri: üstte yüksek yüzeyden, altta sağdaki dalgıçtan çubuğa. Yatay çizginin kendisi dalgıçta biter.
     ctx.save();
     ctx.setLineDash([3, 3]);
     line(ctx, [[mark.from, mark.top], [mark.x, mark.top]], withAlpha(theme.elevation, 0.8), 1);
+    if (mark.x > end[0]) line(ctx, [end, [mark.x, end[1]]], withAlpha(theme.elevation, 0.8), 1);
     ctx.restore();
   }
   cased(ctx, [start, end], theme.staticPale, 1.75);
   if (mark) measure(ctx, [mark.x, mark.bottom], [mark.x, mark.top], theme.elevation, l.compact ? 3 : 4);
   const length = lengthMark(l, s);
-  if (length) measure(ctx, length[0], length[1], theme.dynamic, 2);
+  if (length && drawsLength(length)) measure(ctx, length[0], length[1], theme.dynamic, 2);
 }
 
 function drawPanel(ctx: CanvasRenderingContext2D, l: Layout, { value, note }: Diver, theme: Theme): void {
@@ -184,7 +181,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.clearRect(0, 0, l.width, l.height);
   drawTube(ctx, l, s, theme);
   if (!s.locked && !s.spills) {
-    drawMeasures(ctx, l, s, theme);
+    drawMeasures(ctx, l, s, theme, labels.some(({ id }) => id === 'tilt'));
     const size = l.bore - 1;
     for (const place of [s.at.leftEnd, s.at.rightEnd]) drawDiver(ctx, toPixel(l, axisPoint(s.params.tilt, place)), size, theme, walker ? WAITING : 1);
     if (walker) drawDiver(ctx, toPixel(l, axisPoint(s.params.tilt, walker.s)), size, theme);
