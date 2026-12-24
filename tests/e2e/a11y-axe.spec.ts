@@ -16,8 +16,9 @@ import {
   type PageFixture,
 } from './support/concepts';
 import { DOOR, openDoors } from './support/doors';
+import { ISI_DEGISTIRICI } from './support/pages/isi-degistiriciler-lmtd-ve-ntu';
 import { lostSpaces } from './support/spaces';
-import { wrongSymbols } from './support/symbols';
+import { written, wrongSymbols } from './support/symbols';
 
 /**
  * Erişilebilirlik taraması (axe-core): adlar, roller, iç içe etkileşimli öğeler, etiketler,
@@ -206,9 +207,8 @@ async function enroll(page: Page, concept: PageFixture): Promise<void> {
  * Kartları kuyruğa ekler ve tekrar sayfasını iki gün sonrasında açar: kartın ilk vadesi
  * eklendiği anda da, ertesi güne ertelenmiş olsa da gelmiştir.
  */
-async function openDueCard(page: Page): Promise<void> {
-  // Tekrar sayfası için hangi kavramın kartlarının sorulduğu fark etmez.
-  await enroll(page, FIXTURES[0]);
+async function openDueCard(page: Page, concept: PageFixture): Promise<void> {
+  await enroll(page, concept);
   await page.clock.setFixedTime(Date.now() + 2 * DAY);
   await page.goto(REVIEW);
   await expect(page.locator('.review .front')).toBeVisible();
@@ -412,22 +412,26 @@ test.describe('tekrar sayfası', { tag: MOBIL }, () => {
   });
 
   test('kartın ön ve arka yüzünde ve oturum bitince ihlalsizdir', async ({ page }) => {
+    // Simge yargısı alt simge taşımayan kartta hiçbir şey sınamaz: bu sayfanın ilk kartının iki yüzünde de ΔT_lm vardır.
+    const concept = ISI_DEGISTIRICI;
     const { found, scan } = collector(page);
-    await openDueCard(page);
+    await openDueCard(page, concept);
+    expect((await written(page.locator('.review .front')))[0]).toContain('ΔT_lm');
     await scan('ön yüz');
     await page.getByRole('button', { name: 'Cevabı göster' }).click();
     await expect(page.locator('.review .back')).toBeVisible();
+    expect((await written(page.locator('.review .back')))[0]).toContain('ΔT_lm');
     const grades = page.locator('.review .grades .grade');
     await expect(grades).not.toHaveCount(0);
     await scan('arka yüz');
 
     // Kalan kartlar da notlanır; bitiş ekranı ne çalışıldığını ve sıradaki kartın zamanını söyler.
-    for (let left = FIXTURES[0].flashcards; left > 0; left--) {
-      if (left < FIXTURES[0].flashcards) await page.getByRole('button', { name: 'Cevabı göster' }).click();
+    for (let left = concept.flashcards; left > 0; left--) {
+      if (left < concept.flashcards) await page.getByRole('button', { name: 'Cevabı göster' }).click();
       await grades.last().click();
       await expect(page.locator('.review .back')).toHaveCount(0);
     }
-    await expect(page.locator('.review .empty')).toContainText(`Bu oturumda ${FIXTURES[0].flashcards} kart çalıştın. Sıradaki kart`);
+    await expect(page.locator('.review .empty')).toContainText(`Bu oturumda ${concept.flashcards} kart çalıştın. Sıradaki kart`);
     await scan('oturum bitince');
     expect(found).toEqual([]);
   });

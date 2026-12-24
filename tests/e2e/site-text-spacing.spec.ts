@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './support/test';
 import { answerQuizWrongOf, finishCases, PAGES, predictOn, TEMPLATE_FIXTURE } from './support/concepts';
 import { openDoors } from './support/doors';
+import { wrongSymbols } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -102,6 +103,8 @@ test.describe('telefon genişliğinde metin aralığı genişletilince', () => {
       // "Yaygın yanılgı: …" etiketi serbest uzunlukta bir başlık taşır; tek satıra zorlanırsa soru
       // kartını, onunla birlikte bütün sayfayı yana taşırır. Quiz yanlış cevaplanınca da sığar.
       await answerQuizWrongOf(page, concept);
+      // Etiketlerin hepsi yalnızca burada görünür: erişilebilirlik yürüyüşü her maddenin ilk seçeneğini işaretler.
+      expect(await wrongSymbols(page)).toEqual([]);
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), {

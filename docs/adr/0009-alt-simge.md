@@ -52,7 +52,8 @@ Hepsi aynı yargıyı kullanır (`tests/build/support/symbols.ts`): hangi büyü
 
 - `tests/build/content.test.ts`: kaynakta (kavram, kartlar, yanılgılar, simülasyonun adları) bitişik yazım.
 - `tests/build/dist.test.ts`: derlenmiş bütün sayfalarda ham alt çizgi (öznitelik, meta ve JSON-LD dahil), işaretlenmemiş `₁` ve bitişik yazım. Simgeyle aynı yazılan sözcükler sayfa adıyla bağışlanır (`SAME_AS_WORD`); kullanılmayan bağış testi düşürür.
-- `tests/e2e/a11y-axe.spec.ts`: aynı yargı, öğrencinin ulaştığı her durumda, tuvalin yazıları dahil. Yalnızca istemcide çizilen laboratuvarı, quizi ve tekrar kartını bu görür.
+- `tests/e2e/a11y-axe.spec.ts`: aynı yargı, yürüyüşün uğradığı her durumda, tuvalin yazıları dahil. Yalnızca istemcide çizilen laboratuvarı, quizi ve tekrar kartını bu görür. Tekrar testinin ilk kartı iki yüzünde de alt simge taşır; alt simgesiz kartta yargı hiçbir şey sınamazdı.
+- Yürüyüşün uğramadığı iki yazı: quizin yanılgı etiketleri, yanlış cevapların hepsi açıkken `tests/e2e/site-text-spacing.spec.ts` içinde aynı yargıdan geçer; görevin başarı cümlesi `tests/e2e/carnot-lab.spec.ts` içinde, görev bitince sınanır.
 - `tests/unit/sim-contract.test.ts`: tanımdaki simgede yan yana iki harf ancak nedeni yazılı listeyle durur.
 - Kaydeden tuvaller (`tests/unit/support/label-runs.ts`): `writeLabel`dan geçmeden çizilen `F_c` ya da `v₁` hatadır.
 - `tests/e2e/support/concepts.spec.ts`: lejant ve tablonun son satırı fikstürdeki yazımla birebir karşılaştırılır.

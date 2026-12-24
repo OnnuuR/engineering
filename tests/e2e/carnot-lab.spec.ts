@@ -6,6 +6,7 @@ import { carnotSim, type CarnotParams } from '@/lib/sim/carnot.sim';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { CARNOT } from './support/pages/carnot-cevrimi';
+import { written } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -93,6 +94,8 @@ test('iki görev gösteri sonundan tamamlanır: ısı ve soğuk kaynak klavyeyle
   await page.keyboard.press('Home');
   await expect(cold(page)).toHaveValue('200');
   await expect(taskState(page, 1)).toHaveText('✓');
+  // Başarı cümlesi ancak görev bitince görünür; erişilebilirlik yürüyüşü görev bitirmez, cümlenin alt simgesi burada sınanır.
+  expect((await written(page.locator('.challenges li').nth(1).locator('.success')))[0]).toContain('T_L');
   await expect(page.locator('.view > [role="status"]')).toHaveText(summaryText(carnotSim.solve({ th, tl: 200, qh: 800 }), false));
 });
 
