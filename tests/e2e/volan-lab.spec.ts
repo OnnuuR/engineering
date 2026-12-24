@@ -144,10 +144,11 @@ test('iki görev gösteri sonundan fareyle, açılıştan klavyeyle tamamlanır;
   expect(Math.abs(rpm(Math.max(...depths)) - 240)).toBeLessThan(1);
   expect(Math.abs(rpm(Math.min(...depths)) - 202.9)).toBeLessThan(1);
   // İzleme dönemin rastgele bir anında başlar; bu yüzden art arda iki alt nokta arasına, yani tam bir döneme bakılır: dört
-  // saniye sürer (dört kat yavaş), bunun yalnızca 0,4 saniyesinde seviye iner.
+  // saniye sürer (dört kat yavaş), bunun yalnızca 0,4 saniyesinde seviye iner. Son ikisi alınır: saat değiştikten sonra
+  // görünümün ilk karesi 0,1 saniyelik en büyük adımı atar ve izlemenin başında sahte bir alt nokta bırakabilir.
   const lows = path.flatMap(([time, depth], i) => (i > 0 && i < path.length - 1 && depth < depths[i - 1]! && depth < depths[i + 1]! ? [time] : []));
-  const [first, second] = lows as [number, number];
   expect(lows.length).toBeGreaterThanOrEqual(2);
+  const [first, second] = lows.slice(-2) as [number, number];
   expect(second - first).toBeCloseTo(4, 1);
   const falling = path.filter(([time, depth], i) => time > first && time <= second && depth < depths[i - 1]!);
   expect(falling.length * 0.016).toBeCloseTo(0.4, 1);
