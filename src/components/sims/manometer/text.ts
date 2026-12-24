@@ -47,7 +47,7 @@ const ZERO = pressure(0);
 
 /** Modelin sabit tuttukları; tablonun altında durur. Yürüyüşün iki satırı bunlarla elle bulunabilir. */
 export const CONSTANTS = tieUnits(
-  `Basınçlar gösterge basıncıdır; gazın kendi sütunu ihmal edilir. Kollar ${TUBE.arm} mm boyunda ve eş kesitlidir. Dik kolda, basınçlar eşitken her kolda ${TUBE.arm / 2} mm sıvı durur; dirsek bunun ${TUBE.bend} mm altına iner.`,
+  `Basınçlar gösterge basıncıdır; gazın kendi sütunu ihmal edilir. Kollar ${TUBE.arm} mm boyunda ve eş kesitlidir. Dik kolda, basınçlar eşitken her kolda ${TUBE.arm / 2} mm sıvı durur; dirsek bunun ${TUBE.bend} mm altına iner. Eğik kolda ve dirsekte yüzey boruya dik çizilir; gerçekte yataydır, düzeyi borunun ortasından okunur.`,
 );
 
 export const sceneTexts = (q: SimQuantities): SceneTexts => ({
@@ -64,7 +64,7 @@ const PACES: Readonly<Record<Pace, string>> = {
   gas: 'gazda: değişmiyor',
   down: 'iniyor: artıyor',
   up: 'çıkıyor: azalıyor',
-  level: 'iki uçta basınç eşit',
+  level: 'çizgide basınç eşit',
   open: 'açık yüzey: sıfır',
 };
 /** Dalgıcın göstergesi: değer ve altındaki söz. Sıvı taşarken dalgıç ve okuma yoktur. */

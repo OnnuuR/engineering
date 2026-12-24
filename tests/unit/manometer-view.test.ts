@@ -277,9 +277,9 @@ describe('manometrenin çizimi', () => {
           if (note === 'gazda: değişmiyor' && value !== before.value) wrong.add(`${where}: gazda`);
         }
         // Yürüyüş tanktan başlar: önce gaz, sonra çizginin sol ucu, sağ ucu ve açık yüzey.
-        const firsts = [seen.findIndex(({ note }) => note === 'gazda: değişmiyor'), seen.findIndex(({ note, onLeft }) => note === 'iki uçta basınç eşit' && onLeft), seen.findIndex(({ note, onLeft }) => note === 'iki uçta basınç eşit' && !onLeft), seen.findIndex(({ note }) => note === 'açık yüzey: sıfır')];
+        const firsts = [seen.findIndex(({ note }) => note === 'gazda: değişmiyor'), seen.findIndex(({ note, onLeft }) => note === 'çizgide basınç eşit' && onLeft), seen.findIndex(({ note, onLeft }) => note === 'çizgide basınç eşit' && !onLeft), seen.findIndex(({ note }) => note === 'açık yüzey: sıfır')];
         if (firsts[0] !== 0 || firsts.some((at, i) => i > 0 && at <= firsts[i - 1]!)) wrong.add(`${where}: sıra ${firsts.join(' ')}`);
-        const stops = seen.filter(({ note }) => note === 'iki uçta basınç eşit');
+        const stops = seen.filter(({ note }) => note === 'çizgide basınç eşit');
         if (!stops.some(({ onLeft }) => onLeft) || !stops.some(({ onLeft }) => !onLeft)) wrong.add(`${where}: iki uçta da durmuyor`);
         if (new Set(stops.map(({ value }) => value)).size !== 1 || stops.some(({ height }) => Math.abs(height - low) > 0.1)) wrong.add(`${where}: uçların basıncı`);
         const open = seen.filter(({ note }) => note === 'açık yüzey: sıfır');
@@ -442,7 +442,7 @@ describe('manometrenin metinleri', () => {
     expect(open).toEqual([]);
     // Notta yazan ölçülerle: 2 kPa'da soldaki yüzey 200 − 101,9 mm'dedir, dibe 45 mm daha inilir.
     expect(((200 - 1e6 / 9810 + 45) * 9.81) / 1000).toBeCloseTo(1.4, 1);
-    expect(plain(CONSTANTS)).toBe('Basınçlar gösterge basıncıdır; gazın kendi sütunu ihmal edilir. Kollar 400 mm boyunda ve eş kesitlidir. Dik kolda, basınçlar eşitken her kolda 200 mm sıvı durur; dirsek bunun 45 mm altına iner.');
+    expect(plain(CONSTANTS)).toBe('Basınçlar gösterge basıncıdır; gazın kendi sütunu ihmal edilir. Kollar 400 mm boyunda ve eş kesitlidir. Dik kolda, basınçlar eşitken her kolda 200 mm sıvı durur; dirsek bunun 45 mm altına iner. Eğik kolda ve dirsekte yüzey boruya dik çizilir; gerçekte yataydır, düzeyi borunun ortasından okunur.');
   });
 
   it('tuvalin metni beş durumda ve aralığın uçlarında doğrudur; basıncı eksi işaretiyle değil sözle söyler', () => {
