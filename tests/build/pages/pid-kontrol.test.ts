@@ -4,7 +4,7 @@ import { HORIZON, START_TEMP, STEP, TARGET_TEMP, TAU_OVEN, TAU_SENSOR, integralL
 import { evaluateConditions } from '@/lib/sim/conditions';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { comma, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { comma, conceptOf, gridOf, incomingCards, simOf, squash } from '../support/page';
 
 /**
  * PID Kontrol sayfasına özgü iddialar: çekirdek cümleleri, görevler, hazır ayarlar, quiz ve çözümlü örnek,
@@ -160,9 +160,10 @@ describe('PID Kontrol', () => {
     expect(right.map((option) => [option.id, option.label])).toEqual([[id, 'Hedefin altında']]);
   });
 
-  it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
+  it('kilitli kapının altındaki çekirdek ve bu sayfaya bağlanan kartlar kapının cevabını vermez', () => {
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...concept.data.formulas.filter((f) => !f.depth).map((f) => f.note ?? '')];
     for (const text of locked) expect(squash(text)).not.toMatch(/yalnız P|altında (?:durur|kalır)|hedefe varmaz|kalıcı hata bırakır|sıfır olmaz/iu);
+    for (const text of incomingCards(concept.data.canonical_id)) expect(text).not.toMatch(/hedefin (?:altında|üstünde)|hedefe (?:varmaz|değil)|kalıcı hata/iu);
     expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['integralLimit']);
     const gated = concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : []));
     expect(gated).toEqual(['big-kp-removes-error']);

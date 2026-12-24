@@ -22,7 +22,7 @@ export const TTT: ConceptFixture = {
     numeric: false,
     async solve(page) {
       const quiz = quizOf(page);
-      await quiz.getByRole('button', { name: 'Olduğu gibi kalır', exact: true }).click();
+      await quiz.getByRole('button', { name: 'Değişmeden kalır', exact: true }).click();
       await quiz.getByRole('button', { name: 'Daha erken', exact: true }).click();
       await quiz.getByRole('button', { name: "−80\u202f°C'lik banyoya indirilirse", exact: true }).click();
     },

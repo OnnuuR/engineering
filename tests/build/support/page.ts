@@ -15,6 +15,16 @@ export const conceptOf = (canonicalId: string): ConceptEntry => {
   if (!concept) throw new Error(`${canonicalId}: içerik dosyası yok`);
   return concept;
 };
+
+/**
+ * Sayfaya bağlanan gerçek dünya kartlarının metni, hangi sayfada durursa dursun. "Ayrıntısı" bağı öğrenciyi karttan
+ * doğrudan sayfanın kapısına getirir: kapının cevabı bu metinlerde de geçemez.
+ */
+export const incomingCards = (canonicalId: string): string[] => {
+  const texts = CONCEPTS.flatMap(({ data }) => data.applications.filter(({ see }) => see === canonicalId).map(({ description }) => squash(description)));
+  if (texts.length === 0) throw new Error(`${canonicalId}: sayfaya bağlanan kart yok`);
+  return texts;
+};
 /**
  * Sayfanın yanında durması gereken test dosyalarının eksikleri ve fazlaları. Yayımlanan her sayfanın fikstürü ve
  * kendi kimliğini anan derleme testi vardır. Taslak derlemede yoktur: fikstürü olamaz, derleme testi isteğe bağlıdır.

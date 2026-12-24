@@ -7,7 +7,7 @@ import { FLUIDS } from '@/lib/physics/fluids';
 import { ARC_LENGTH, JET_THICKNESS, JET_WIDTH, irrotationalProfileDrop, solveWallJet, uniformProfileDrop } from '@/lib/physics/walljet';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { bodyProse, CARD_KEY, conceptOf, gridOf, PROSE_KEY, simOf, squash } from '../support/page';
+import { bodyProse, CARD_KEY, conceptOf, gridOf, incomingCards, PROSE_KEY, simOf, squash } from '../support/page';
 
 const EGRI = 'me.fluid-mechanics.bernoulli.normal-pressure-gradient';
 
@@ -307,6 +307,8 @@ describe('Eğri akım çizgileri', () => {
       ['ayni', 'Aynı', true],
       ['yuksek', 'Yüksek', false],
     ]);
+    // Bağlanan kartlar düz jetin basıncını söylemez.
+    for (const text of incomingCards(concept.data.canonical_id)) expect(text).not.toMatch(/atmosfer basınc|çevre(?:nin)? basınc|basınç(?:ları)? (?:aynı|eşit)/iu);
     // S18: "Düşük" seçeneğinin açıklaması deliğin okuduğunu söyler, jetin içini değil.
     const low = squash(concept.data.predict.options[0]!.feedback);
     expect(low).toContain('masadaki delik çevre basıncını okur');

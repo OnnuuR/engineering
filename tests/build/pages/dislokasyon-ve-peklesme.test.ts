@@ -4,15 +4,15 @@ import { bowRadius } from '@/lib/physics/dislocation';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
-import { loadConcepts, stringsIn } from '../support/content';
+import { stringsIn } from '../support/content';
+import { conceptOf, incomingCards } from '../support/page';
 
 /**
  * Dislokasyon ve Pekleşme sayfasına özgü iddialar: çekirdek cümleleri, kapı, görevler, hazır ayarlar, quiz, kartlar ve
  * çözümlü örneğin sayıları. Beklenen değerler burada elle yazılmış formüllerden gelir. Bütün sayfaların ortak kuralları
  * `content.test.ts`tedir.
  */
-const concepts = loadConcepts();
-const concept = concepts.find((entry) => entry.data.canonical_id === 'me.materials.dislocations.strain-hardening')!;
+const concept = conceptOf('me.materials.dislocations.strain-hardening');
 const config = concept.data.sim!;
 const sim = getSim(config.component);
 const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -80,11 +80,8 @@ describe('Dislokasyon ve Pekleşme', () => {
 
   it('kilitli kapının altındaki çekirdek ve bu sayfaya bağlanan kartlar kapının cevabını vermez: ısıtma, tav ve su geçmez', () => {
     const locked = [...body, ...concept.cards.sticky.map((entry) => entry.text), ...coreFormulas.map((formula) => formula.note ?? ''), ...config.challenges.flatMap((c) => [c.goal, c.hint])];
-    // "Ayrıntısı" bağı öğrenciyi karttan doğrudan kapıya getirir: yasak, hangi sayfada durursa dursun ona bağlanan her kartta koşar.
-    const incoming = concepts.flatMap((page) => page.data.applications.filter(({ see }) => see === concept.data.canonical_id).map(({ description }) => description));
-    expect(incoming.length).toBeGreaterThan(0);
     // Küçük harfe Türkçe çevrilir: /ısıt/i, cümle başındaki "Isıtılan"ı görmez.
-    for (const sentence of [...locked, ...incoming].flatMap(sentencesOf)) expect(sentence.toLocaleLowerCase('tr')).not.toMatch(/ısıt|ısın|kız(?:dır|gın|ar)|tav(?:la|ı)|\bsu(?:ya|yu|da)?\b|yumuşa(?!k)|elle bük|kristalleş/u);
+    for (const sentence of [...locked, ...incomingCards(concept.data.canonical_id)].flatMap(sentencesOf)) expect(sentence.toLocaleLowerCase('tr')).not.toMatch(/ısıt|ısın|kız(?:dır|gın|ar)|tav(?:la|ı)|\bsu(?:ya|yu|da)?\b|yumuşa(?!k)|elle bük|kristalleş/u);
     // Kapı kilitliyken canlı değer gösteri sonunu yazar: gövdede yalnızca ağaç aralığı canlıdır, kapının sorduğu dayanım değil.
     expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['spacing']);
     const gated = [...new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])))];

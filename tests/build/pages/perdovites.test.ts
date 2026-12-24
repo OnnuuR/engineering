@@ -339,7 +339,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
       ['turbin', 'genuine', undefined, undefined],
     ]);
     expect(card('donus')).toContain(`perdövites hızı ${comma(Math.SQRT2, 2)} katına çıkar. Düz uçuşta sınırı ${comma(STALL_SPEED, 1)} m/s olan kanadın bu dönüşteki sınırı ${comma(STALL_SPEED * Math.SQRT2, 1)} m/s'dir.`);
-    expect(card('girdap')).toContain('ayrılma gecikir, kritik açı büyür');
+    expect(card('girdap')).toContain('ayrılmayı geciktirir, kritik açı büyür');
     expect(card('turbin')).toContain('taşıma düşer, güç sınırlanır');
     const [slow, engine, nose] = concept.misconceptions.map(({ data }) => stringsIn(data).map((entry) => squash(entry.text)).join(' ')) as [string, string, string];
     expect(slow).toContain(`Simülasyondaki kanat 18°'de 50 m/s ile uçarken taşıması ${whole(lift(18, 50))} N/m'dir, 1000 N/m olan ağırlıktan büyüktür; on ipliğin ${raised(18)}'i yine ayaktadır.`);

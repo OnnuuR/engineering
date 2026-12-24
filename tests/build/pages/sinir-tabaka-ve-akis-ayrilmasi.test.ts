@@ -5,7 +5,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { formatById } from '@/lib/sim/display';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { bodyProse, comma, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { bodyProse, comma, conceptOf, gridOf, incomingCards, simOf, squash } from '../support/page';
 
 const SINIR_TABAKA = 'me.fluid-mechanics.external-flow.boundary-layer-separation';
 
@@ -87,6 +87,8 @@ describe('Sınır tabaka ve akış ayrılması', () => {
     ].flatMap(sentencesOf);
     for (const text of locked) if (/türbülans|karış|çevrinti/iu.test(text)) expect(text).not.toMatch(/ayrıl|kopar|yapış|dayan|erken|geç|bırak/u);
     expect(locked.join(' ')).not.toMatch(/zımpara|pürüzlü|gecik|daha (?:geç|erken|önde|ileri)/u);
+    // Bağlanan kartlar da karışan havanın ayrılmaya ne yaptığını söylemez.
+    for (const text of incomingCards(SINIR_TABAKA)) expect(text).not.toMatch(/türbülans|laminer|karış|pürüz/iu);
     expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['thickLam', 'thickTurb', 'rise']);
     const gate = new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])));
     expect([...gate]).toEqual(['turbulent-separates-sooner']);

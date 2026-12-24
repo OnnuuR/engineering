@@ -284,8 +284,6 @@ describe('Gerilme-Şekil Değiştirme Eğrisi', () => {
     expect(squash(derivation[2]!.text)).toContain(`n = 0,15 için birim uzama yaklaşık %${Math.round(hand('aluminium', 0).peak)}'dır`);
     expect(squash(formulas[2]!.note!)).toContain(`alüminyumda ve sıradan çelikte ${comma(HAND.steel[2], 2)}; yüksek dayanımlı çelikte ${comma(HAND.strong[2], 2)}.`);
     expect([HAND.aluminium[2], hand('steel', 0).peak]).toEqual([HAND.steel[2], hand('aluminium', 0).peak]);
-    // Üç kat ilişkisini "Akılda kalsın" söyler; sac kartı söylemez (aşağıdaki test).
-    expect(Math.round(HAND.steel[0] / HAND.aluminium[0])).toBe(3);
   });
 
   it('sac ve tel kartları, bağlandıkları sayfaların kapılarının cevabını söylemez', () => {

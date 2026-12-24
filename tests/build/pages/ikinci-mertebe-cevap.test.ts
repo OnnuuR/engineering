@@ -395,7 +395,7 @@ describe('İkinci Mertebe Cevap ve Aşım', () => {
     expect(config.challenges.map(({ id, unlocks }) => [id, unlocks])).toEqual([['ipe-degme', 'terazi'], ['oturt', 'firin']]);
     // Fırın, bağlandığı PID sayfasının modeliyle. O sayfa aşımı hedefe göre yazar; I kapalıyken ζ'nin verdiği pay ise oturulan değere göredir.
     expect(squash(concept.data.applications.find(({ id }) => id === 'firin')!.description)).toBe(
-      "Fırının sıcaklığı da hedefi aşıp salınarak oturabilir. I kapalıyken sistem ikinci mertebedendir, ama hedefin altında oturur: ζ'nin verdiği aşım hedefe değil, oturduğu değere göredir. I açılınca mertebe üçe çıkar ve aşım yalnızca ζ'den hesaplanamaz.",
+      "Fırının sıcaklığı da hedefi aşıp salınarak oturabilir. I kapalıyken sistem ikinci mertebedendir: ζ'nin verdiği aşım, sıcaklığın oturduğu değere göre ölçülür. I açılınca mertebe üçe çıkar ve aşım yalnızca ζ'den hesaplanamaz.",
     );
     const oven = (kp: number, ki: number) => {
       const response = respond({ kp, ki, kd: 0 });
