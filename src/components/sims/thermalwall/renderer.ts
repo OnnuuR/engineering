@@ -1,5 +1,5 @@
 import type { SimQuantities } from '@/lib/sim/types';
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { R_TICKS, T_TICKS, chainSpans, profile, sectionSpans, tempY, type Layout, type Part } from './geometry';
 import { sceneLabels, type Label } from './labels';
 
@@ -86,12 +86,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, q: SimQuanti
     ctx.arc(l.wall, tempY(l, q.surface as number), 4.5, 0, 2 * Math.PI);
     ctx.fill();
   }
-  ctx.textBaseline = 'middle';
-  for (const label of sceneLabels(l, q, locked)) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = toneColor(label.tone, theme);
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of sceneLabels(l, q, locked)) writeLabel(ctx, label, toneColor(label.tone, theme));
   ctx.restore();
 }

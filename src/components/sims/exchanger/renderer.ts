@@ -1,7 +1,7 @@
 import { formatNumber } from '@/lib/format';
 import type { Arrangement } from '@/lib/physics/exchanger';
 import { AREA_FULL, COLD_IN, HOT_IN } from '@/lib/sim/exchanger.sim';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import {
   CELL, CELL_HEAT, CHANNEL, KINDS, atArea, atDegrees, channelArrow, downstream, heatArrows, outletLine, outletTip, stripsOf, type Layout, type Point,
 } from './geometry';
@@ -51,10 +51,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, width: number, height: 
   ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
-  const measure = (text: string, size: number, weight: number) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  };
+  const measure = measureIn(ctx);
   const l = layoutFor(width, height, measure);
   const labels = placeLabels(l, s, measure);
   for (const kind of KINDS) {
@@ -64,13 +61,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, width: number, height: 
     drawStrips(ctx, l, s, kind, theme);
   }
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, hot: theme.bad, cold: theme.staticColor, heat: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

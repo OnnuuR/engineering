@@ -1,4 +1,4 @@
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { PISTON_W, curvesOf, fillOf, levelY, splitOf, volumeX, type Layout, type Pixel, type Rect } from './geometry';
 import { LEVEL_TICKS, VOLUME_TICKS, placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -53,18 +53,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
     ctx.strokeRect(band.x, band.y, band.w, band.h);
   }
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, point: theme.dynamic };
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  for (const label of labels) writeLabel(ctx, label, tones[label.tone]);
   return labels;
 }
 

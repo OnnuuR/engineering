@@ -1,6 +1,6 @@
 import { tieUnits } from '@/lib/format';
 import { V1 } from '@/lib/physics/boundarywork';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { NAIL, TILE, barLength, place, pressureY, volumeX, type Layout } from './geometry';
 import { isotherm, placeLabels, type Placed, type SceneState, type Tone } from './labels';
 
@@ -73,19 +73,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   }
   drawBar(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, work: theme.elevation, iso: theme.dynamic, nail: BACKDROP };
-  ctx.textBaseline = 'middle';
   for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
     // Numara çivinin açık renkli başındadır: koyu hale onu lekeye çevirirdi.
-    if (label.tone === 'nail') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, tones[label.tone], label.tone !== 'nail');
   }
   return labels;
 }

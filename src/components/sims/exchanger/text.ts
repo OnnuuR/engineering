@@ -44,22 +44,21 @@ interface ReadoutRow {
   id: string;
   label: string;
   symbol: string;
-  sub: string;
   /** Aynı yönlü ve ters akışın hücreleri; iki düzende ortak olan satırda bir öğe */
   values: string[];
 }
 
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
-  const row = (id: keyof (typeof IDS)['parallel'], label: string, symbol = '', sub = ''): ReadoutRow => ({
-    id, label, symbol, sub, values: (['parallel', 'counter'] as const).map((kind) => (locked ? HIDDEN : say(q, IDS[kind][id]))),
+  const row = (id: keyof (typeof IDS)['parallel'], label: string, symbol = ''): ReadoutRow => ({
+    id, label, symbol, values: (['parallel', 'counter'] as const).map((kind) => (locked ? HIDDEN : say(q, IDS[kind][id]))),
   });
   return [
     row('heat', 'Geçen ısı', 'Q'),
     row('hotOut', 'Sıcak suyun çıkışı'),
     row('coldOut', 'Soğuk suyun çıkışı'),
-    row('mean', 'Logaritmik ortalama fark', 'ΔT', 'lm'),
+    row('mean', 'Logaritmik ortalama fark', 'ΔT_lm'),
     row('eff', 'Etkenlik', 'ε'),
-    { id: 'ntu', label: 'Geçiş birimi sayısı', symbol: 'NTU', sub: '', values: [say(q, 'ntu')] },
+    { id: 'ntu', label: 'Geçiş birimi sayısı', symbol: 'NTU', values: [say(q, 'ntu')] },
   ];
 }
 

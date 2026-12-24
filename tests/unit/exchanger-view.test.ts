@@ -322,12 +322,12 @@ describe('ısı değiştirici görünümü: kilit ve metin', () => {
   });
 
   it('tablo elle hesapla tutar; NTU iki düzende ortaktır', () => {
-    const cells = (p: ExchangerParams) => readoutRows(solve(p), false).map(({ label, symbol, sub, values }) => [`${label} ${symbol}${sub}`.trim(), ...values.map(plain)]);
+    const cells = (p: ExchangerParams) => readoutRows(solve(p), false).map(({ label, symbol, values }) => [`${label} ${symbol}`.trim(), ...values.map(plain)]);
     expect(cells(DEMO)).toEqual([
       ['Geçen ısı Q', '12,5 kW', '18,6 kW'],
       ['Sıcak suyun çıkışı', '50,1 °C', '35,5 °C'],
       ['Soğuk suyun çıkışı', '49,9 °C', '64,5 °C'],
-      ['Logaritmik ortalama fark ΔTlm', '10,4 °C', '15,5 °C'],
+      ['Logaritmik ortalama fark ΔT_lm', '10,4 °C', '15,5 °C'],
       ['Etkenlik ε', '0,50', '0,74'],
       ['Geçiş birimi sayısı NTU', '2,87'],
     ]);

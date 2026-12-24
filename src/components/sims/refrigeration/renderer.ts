@@ -1,5 +1,5 @@
 import { ABSORBED, ROOM } from '@/lib/sim/refrigeration.sim';
-import { BACKDROP, FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { BACKDROP, measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { CAR, FLOOR, SCALE, intakeArrow, outletArrow, tempY, workArrow, type BlockArrow, type Layout, type Pixel, type Span } from './geometry';
 import { placeLabels, valveY, type Placed, type SceneState, type Tone } from './labels';
 
@@ -50,19 +50,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   bar(ctx, theme.muted, l.kitchen, warm, warm + FLOOR);
   if (s.texts) drawCycle(ctx, l, s, theme);
 
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
+  const labels = placeLabels(l, s, measureIn(ctx));
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, heat: theme.staticColor, work: theme.elevation, ink: BACKDROP };
-  ctx.textBaseline = 'middle';
   for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = tones[label.tone];
     // Okun içindeki simge koyudur ve açık renkli gövdenin üstünde durur: hale onu silerdi.
-    if (label.tone === 'ink') ctx.fillText(label.text, label.x, label.y);
-    else haloText(ctx, label.text, label.x, label.y);
+    writeLabel(ctx, label, tones[label.tone], label.tone !== 'ink');
   }
   return labels;
 }

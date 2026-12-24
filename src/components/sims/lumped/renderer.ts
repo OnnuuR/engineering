@@ -1,4 +1,4 @@
-import { FONT, haloText, withAlpha, type Theme } from '../shared/canvas';
+import { measureIn, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { COLD, HOT, heatColor, ringWidths, type Layout, type Section } from './geometry';
 import { placeLabels, type Placed } from './labels';
 import type { SceneState } from './text';
@@ -61,16 +61,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, s: SceneStat
   ctx.clearRect(0, 0, l.width, l.height);
   drawBand(ctx, l, s, theme);
   s.sections.forEach((section, i) => drawSection(ctx, l, l.centers[i]!.x, section, theme));
-  const labels = placeLabels(l, s, (text, size, weight) => {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-    return ctx.measureText(text).width;
-  });
-  ctx.textBaseline = 'middle';
-  for (const label of labels) {
-    ctx.font = `${label.weight} ${label.size}px ${FONT}`;
-    ctx.textAlign = label.align;
-    ctx.fillStyle = label.tone === 'text' ? theme.text : theme.muted;
-    haloText(ctx, label.text, label.x, label.y);
-  }
+  const labels = placeLabels(l, s, measureIn(ctx));
+  for (const label of labels) writeLabel(ctx, label, label.tone === 'text' ? theme.text : theme.muted);
   return labels;
 }

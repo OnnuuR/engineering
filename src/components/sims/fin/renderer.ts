@@ -1,6 +1,6 @@
 import { FIN_RANGES, type FinParams } from '@/lib/sim/fin.sim';
 import type { SimQuantities } from '@/lib/sim/types';
-import { FONT, haloText, mix, parseHex, withAlpha, type Theme } from '../shared/canvas';
+import { mix, parseHex, withAlpha, writeLabel, type Theme } from '../shared/canvas';
 import { alongX, arrowsOf, restStrips, rulerMarks, type HeatArrow, type Layout, type Strip } from './geometry';
 import { sceneLabels, type Tone } from './labels';
 import type { Moment } from './motion';
@@ -118,13 +118,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, l: Layout, { params, q,
   ctx.fillRect(0, l.top, l.root, l.ruler.y + l.ruler.height - l.top);
   if (!locked) drawBar(ctx, l, heat, q.ideal as number, theme);
   const tones: Record<Tone, string> = { text: theme.text, muted: theme.muted, temperature: theme.mark, heat: theme.dynamic };
-  ctx.textBaseline = 'middle';
   // Yazılar kayma boyunca da duran karedeki yerlerindedir.
-  for (const item of sceneLabels(l, sceneTexts(q, locked), restStrips(l, params), marks)) {
-    ctx.font = `${item.weight} ${item.size}px ${FONT}`;
-    ctx.textAlign = item.align;
-    ctx.fillStyle = tones[item.tone];
-    haloText(ctx, item.text, item.x, item.y);
-  }
+  for (const item of sceneLabels(l, sceneTexts(q, locked), restStrips(l, params), marks)) writeLabel(ctx, item, tones[item.tone]);
   ctx.restore();
 }
