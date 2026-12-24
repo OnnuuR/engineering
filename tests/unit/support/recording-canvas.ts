@@ -1,5 +1,5 @@
 import type { Box } from '@/components/sims/shared/canvas';
-import { runCollector } from './label-runs';
+import { refuseRawSub, runCollector } from './label-runs';
 
 /**
  * Çizim çağrılarını kaydeden sahte tuval. Tuval metni ve şekilleri DOM'da değildir; neyin nereye
@@ -243,6 +243,7 @@ class RecordingContext {
   }
 
   measureText(text: string): { width: number } {
+    refuseRawSub(text);
     return { width: lengthOf(text) * this.charWidth * (this.fontPx / 11) };
   }
 

@@ -1,7 +1,7 @@
-import { symbolText } from '@/lib/symbols';
 import { expect, test } from './test';
 import { activate, cardKeysOf, CASE_STATUS, caseOf, finishCases, islandsSettled, PAGES, predictOn, quizOf, STORAGE_KEY } from './concepts';
 import { openDoors } from './doors';
+import { asWritten, written } from './symbols';
 
 /**
  * Fikstürlerin kendi güvencesi. Her kavram sayfasında geçerli olması gereken testler `PAGES` ve
@@ -19,7 +19,7 @@ test('fikstür listesi boş değildir ve her kavramı bir kez içerir', () => {
 for (const concept of PAGES) {
   test(`${concept.key}: fikstür derlenmiş sayfayı tarif eder`, async ({ page }) => {
     await page.goto(concept.url);
-    await expect(page.locator('main h1')).toHaveText(symbolText(concept.title));
+    expect(await written(page.locator('main h1'))).toEqual([asWritten(concept.title)]);
     await expect(page.locator(`.crumbs a[href="${concept.topicUrl}"]`)).toHaveCount(1);
 
     // Kapının iki cevabı da düğme olarak durur; biri doğru, öteki yanlıştır.
@@ -57,15 +57,14 @@ for (const concept of PAGES) {
       const labels = await page.locator('.controls .field:has(input[type="range"]) label').allInnerTexts();
       for (const name of concept.sliders) expect(labels.some((label) => name.test(label)), String(name)).toBe(true);
 
-      // Lejant çizimin hangi yoldan geçtiğini gösterir (sayfa düzeyindeki seçenek görünüme ulaştı mı). Fikstür alt
-      // simgeyi kaynaktaki gibi yazar; ekranda işaretleme de olsa Unicode da olsa görünen metin karşılaştırılır.
-      const shown = (text: string | null) => symbolText((text ?? '').replace(/\s+/g, ' ').trim());
-      const legend = (await page.locator('.lab [data-sim-key] > li').allTextContents()).map(shown);
+      // Lejant çizimin hangi yoldan geçtiğini gösterir (sayfa düzeyindeki seçenek görünüme ulaştı mı). Fikstür alt simgeyi
+      // kaynaktaki gibi yazar: bitişik ya da işaretlenmeden kalan simge ona uymaz.
+      const legend = await written(page.locator('.lab [data-sim-key] > li'));
       expect(legend).toHaveLength(concept.legend.length);
-      concept.legend.forEach((item, i) => expect(legend[i], String(item)).toMatch(new RegExp(symbolText(item.source), item.flags)));
+      concept.legend.forEach((item, i) => expect(legend[i], String(item)).toMatch(new RegExp(asWritten(item.source), item.flags)));
       // Tablonun son satırının adı da seçeneğe bağlıdır (üç basınç sayfasında durma basıncı).
       const end = page.locator('.lab table').first().locator('tr').last().locator('th').first();
-      await expect.poll(async () => shown(await end.textContent())).toBe(symbolText(concept.tableEnd));
+      await expect.poll(() => written(end)).toEqual([asWritten(concept.tableEnd)]);
 
       await expect(page.locator(`[data-live="${concept.liveProbe}"]`).first()).toBeVisible();
     }

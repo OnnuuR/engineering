@@ -3,10 +3,10 @@ import { computeLayout, headY, heightY } from '@/components/sims/npsh/geometry';
 import { LEGEND } from '@/components/sims/npsh/renderer';
 import { readoutRows, summaryText } from '@/components/sims/npsh/text';
 import { npshSim, type NpshParams } from '@/lib/sim/npsh.sim';
-import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { NPSH } from './support/pages/kavitasyon-ve-npsh';
+import { asWritten, written } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -157,11 +157,10 @@ test('kilitli kapıda buhar basıncı düzeyi, NPSH ve durum yok; gösteri sonu 
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['çöker', 'pay −2,10 m']));
   const { texts } = await recordedFrame(page);
   const inkOf = (name: string) => `rgb(${texts.find((item) => item.text.startsWith(name))!.color.replace('#', '').match(/../g)!.map((part) => Number.parseInt(part, 16)).join(', ')})`;
-  const key = await page
-    .locator('.legend[data-sim-key] li')
-    .evaluateAll((items) => items.map((item) => [item.textContent ?? '', getComputedStyle(item.querySelector('.swatch')!).backgroundColor] as const));
-  expect(key.map(([text]) => squash(text))).toEqual(LEGEND.map(({ text }) => squash(symbolText(text))));
-  const colors = Object.fromEntries(LEGEND.map(({ swatch }, i) => [swatch, key[i]![1]]));
+  const key = page.locator('.legend[data-sim-key] li');
+  expect(await written(key)).toEqual(LEGEND.map(({ text }) => asWritten(squash(text))));
+  const swatches = await key.evaluateAll((items) => items.map((item) => getComputedStyle(item.querySelector('.swatch')!).backgroundColor));
+  const colors = Object.fromEntries(LEGEND.map(({ swatch }, i) => [swatch, swatches[i]!]));
   expect(['hava', 'buhar', 'NPSH_a', 'NPSH_r', 'çöker'].map(inkOf)).toEqual([colors.line, colors.vapor, colors.npsha, colors.npshr, colors.burst]);
   expect(new Set(['line', 'vapor', 'npsha', 'npshr', 'burst'].map((id) => colors[id])).size).toBe(5);
 });

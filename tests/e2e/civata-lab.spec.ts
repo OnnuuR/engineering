@@ -3,11 +3,11 @@ import { computeLayout, forceX, sectionOf } from '@/components/sims/boltpreload/
 import { LIGHT } from '@/components/sims/boltpreload/renderer';
 import { LEGEND, readoutRows, stageLabel, summaryText } from '@/components/sims/boltpreload/text';
 import { boltpreloadSim, type BoltParams } from '@/lib/sim/boltpreload.sim';
-import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { openDoors } from './support/doors';
 import { CIVATA } from './support/pages/civata-on-yuku';
+import { asWritten, written } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -152,7 +152,7 @@ test('kilitli kapıda çubuk ve değer yok; açılınca gösteri sonu durağan k
   // Çekme 22 kN'da biter; basma 12 kN'da biter, dış yük oradan 22 kN'a uzanır.
   expect(await names(0, 5, 17, 21.4, 23)).toEqual(['çekme', 'çekme', 'çekme', 'boş']);
   expect(await names(1, 5, 11, 13, 21.4, 23)).toEqual(['basma', 'basma', 'dış yük', 'dış yük', 'boş']);
-  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash).slice(0, LEGEND.length)).toEqual(LEGEND.map(({ text }) => symbolText(squash(text))));
+  expect((await written(page.locator('.legend[data-sim-key] li'))).slice(0, LEGEND.length)).toEqual(LEGEND.map(({ text }) => asWritten(squash(text))));
   const digest = () => digestPixels(page, 0, 0, l.width, l.height);
   const still = await digest();
   await page.waitForTimeout(400);

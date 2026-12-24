@@ -8,7 +8,8 @@ import { UNIT_PATTERN } from '@/lib/units';
 import { PAGES as FIXTURES } from '../e2e/support/concepts';
 import { loadMisconceptions, stringsIn } from './support/content';
 import { ROOT } from './support/dist';
-import { bodyProse, CONCEPTS, pageFileProblems, presetStates, quantityOf, scanNumbers, simOf, squash } from './support/page';
+import { bodyProse, CONCEPTS, latexOf, pageFileProblems, presetStates, quantityOf, scanNumbers, simOf, squash, writtenTexts } from './support/page';
+import { joinedSymbols, SAME_AS_WORD } from './support/symbols';
 
 /**
  * Gerçek içeriğin, şemanın tek tek alanlara bakarak göremediği kuralları: elle yazılmış metnin
@@ -98,6 +99,14 @@ describe('elle yazılmış metnin biçimi', () => {
       ),
     ];
     expect(found).toEqual([]);
+  });
+
+  it('formülde ya da metinde alt simgeli yazılan büyüklük sayfanın hiçbir yerinde bitişik yazılmaz', () => {
+    // Öğrenci formülde `T_H`, kartta "TH" görmesin. Sayfanın kendi LaTeX'i ve yazıları hangi büyüklüğün alt simgeli olduğunu söyler.
+    const joined = CONCEPTS.flatMap((concept) =>
+      joinedSymbols(writtenTexts(concept), latexOf(concept), SAME_AS_WORD[path.basename(concept.id)]).map((problem) => `${concept.file}: ${problem}`),
+    );
+    expect(joined).toEqual([]);
   });
 
   it('simülasyonların, adaların ve şablonların öğrenciye yazdığı metinde uzun tire ve kısa tire yoktur', () => {

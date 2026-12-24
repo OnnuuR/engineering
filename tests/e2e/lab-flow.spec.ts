@@ -143,7 +143,7 @@ test.describe('hareket azaltılmış', () => {
     // Sorusu cevaplanmış görev: sayılmamasının tek nedeni hedefin hazır gelmesidir.
     await task(page, 1).getByRole('button', { name: '4 katına' }).click();
     await chip(page, 'Venturimetre').click();
-    await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
+    await expect(page.locator('.readout')).toContainText('d2/d1 = 0,50');
     await page.waitForTimeout(PAST_DWELL_MS);
     await expect(counter(page)).toHaveText('0 / 1');
     await expect(givenNote(page)).toHaveCount(1);
@@ -176,7 +176,7 @@ test.describe('hareket azaltılmış', () => {
     await task(page, 1).getByRole('button', { name: '4 katına' }).click();
     await openDoors(page);
     await cardButton(page, 'venturimetre').click();
-    await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
+    await expect(page.locator('.readout')).toContainText('d2/d1 = 0,50');
     await page.waitForTimeout(PAST_DWELL_MS);
     await expect(counter(page)).toHaveText('0 / 1');
     await expect(page.locator('[data-application="venturimetre"]')).not.toHaveClass(/is-unlocked/);
@@ -291,7 +291,8 @@ test.describe('hareket azaltılmış', () => {
     await throatSlider(page).fill('12.5');
     await expect(taskLine(page)).toHaveText('✓ Görev 1 tamamlandı');
     await expectBenchOnOneScreen(page, taskLine(page));
-    await expect(page.locator('.challenges [role="status"]')).toContainText('Görev tamamlandı: Boğaz çapını');
+    // Ekran okuyucuya giden cümlenin tamamı: alt simge orada da "alt çizgi" ya da minik rakam değildir.
+    await expect(page.locator('.challenges [role="status"]')).toHaveText('Görev tamamlandı: Boğaz çapını giriş çapının yarısına indir (d2/d1 = 0,50).');
 
     // İleti birkaç saniye sonra kalkar; bütün görevler bittiği için satır kullanım ipucuna döner.
     await letNoticeExpire(page);
@@ -309,7 +310,7 @@ test.describe('hareket azaltılmış', () => {
 
     // Hedefe varmak görevi saydırmaz; satır hedefi gösterseydi öğrenci nedenini göremezdi.
     await throatSlider(page).fill('12.5');
-    await expect(page.locator('.readout')).toContainText('d₂/d₁ = 0,50');
+    await expect(page.locator('.readout')).toContainText('d2/d1 = 0,50');
     await page.waitForTimeout(PAST_DWELL_MS);
     await expect(counter(page)).toHaveText('0 / 1');
     await expect(taskLine(page)).toHaveText('Görev 1/1: önce soruyu cevapla');

@@ -3,10 +3,10 @@ import { computeLayout } from '@/components/sims/fatigue/geometry';
 import { LEGEND } from '@/components/sims/fatigue/renderer';
 import { readoutRows, summaryText } from '@/components/sims/fatigue/text';
 import { fatigueSim, type FatigueParams } from '@/lib/sim/fatigue.sim';
-import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { YORULMA } from './support/pages/yorulma-ve-s-n-egrisi';
+import { asWritten, written } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -153,11 +153,12 @@ test('kilitli kapıda yalnızca ilk fitil var; kapıdan sonra gösteri sonu dura
   expect(now - first).toBeGreaterThan(150);
   expect(now / first).toBeGreaterThan(3.2);
   for (const drawnPixels of await counts()) expect(drawnPixels).toBeGreaterThan(100);
-  const key = await page
-    .locator('.legend[data-sim-key] li')
-    .evaluateAll((items) => items.map((item) => ({ text: item.textContent ?? '', color: getComputedStyle(item.querySelector('.swatch')!).backgroundColor })));
+  const key = page.locator('.legend[data-sim-key] li');
+  expect(await written(key)).toEqual(LEGEND.map(({ text }) => asWritten(squash(text))));
   const colors = [orange, blue, white, grey, red, orange];
-  expect(key.map(({ text, color }) => [squash(text), color])).toEqual(LEGEND.map(({ text }, i) => [symbolText(squash(text)), `rgb(${colors[i]!.join(', ')})`]));
+  expect(await key.evaluateAll((items) => items.map((item) => getComputedStyle(item.querySelector('.swatch')!).backgroundColor))).toEqual(
+    LEGEND.map((_, i) => `rgb(${colors[i]!.join(', ')})`),
+  );
   const digest = () => digestPixels(page, 0, 0, width, height);
   const still = await digest();
   await page.waitForTimeout(400);

@@ -6,9 +6,10 @@ import type { SimParams } from '@/lib/sim/types';
 import { symbolText } from '@/lib/symbols';
 import { UNIT_PATTERN } from '@/lib/units';
 import { PAGES as FIXTURES } from '../e2e/support/concepts';
-import { loadConcepts, type ConceptEntry } from './support/content';
+import { loadConcepts, stringsIn, type ConceptEntry } from './support/content';
 import { distFile, distPage, distSource, distUrls } from './support/dist';
-import { attr, parseHtml, textOf, textWithout, type Element, type Html } from './support/html';
+import { attr, parseHtml, textNodes, textOf, textWithout, type Element, type Html } from './support/html';
+import { joinedSymbols, LATEX, META, READ_ATTRIBUTES, SAME_AS_WORD, symbolProblems, symbolsIn, UNREAD, UNSEEN, type PageTexts } from './support/symbols';
 
 /**
  * Derlenmiş sitenin kendisi: betik çalışmadan sunulan HTML. Buradaki her denetim bütün kavram
@@ -513,7 +514,48 @@ describe('sayfaya özgü metinler', () => {
   });
 });
 
+/** Derlenmiş sayfada öğrenciye ulaşan bütün metin, simge yargısının ayırdığı gibi. */
+function readerTexts(url: string): PageTexts {
+  const html = distPage(url);
+  const [unread, unseen] = [html.all(UNREAD), html.all(UNSEEN)];
+  // `noscript`in içi ayrıştırıcı için tek metindir; betiksiz okuyan onu sayfa olarak görür.
+  const plain = html.all('noscript').map((node) => parseHtml(textOf(node), `${url} noscript`).one('body'));
+  // Laboratuvar istemcide çizilir, ama hazır ayarın fare ipucu derlemede hesaplanır: adanın özelliklerindedir.
+  const presets = html.all('#simulasyon astro-island').flatMap((island) => (islandProps(island) as { presets: { description?: string; tooltip?: string }[] }).presets);
+  return {
+    seen: [html.one('html'), ...plain].flatMap((node) => textNodes(node, [...unread, ...unseen])),
+    unseen: [
+      ...unseen.flatMap((node) => textNodes(node, unread)),
+      ...READ_ATTRIBUTES.flatMap((name) => html.all(`[${name}]`).map((element) => attr(element, name)!)),
+      ...html.all(META).map((element) => attr(element, 'content')!),
+      ...html.all('script[type="application/ld+json"]').flatMap((node) => stringsIn(JSON.parse(textOf(node))).map(({ text }) => text)),
+      ...presets.map(({ description = '', tooltip = description }) => tooltip),
+    ],
+  };
+}
+
 describe('alt simge', () => {
+  const latexOf = (url: string): string => distPage(url).texts(LATEX).join('\n');
+
+  it('hiçbir sayfa ham alt çizgi, işaretlenmemiş ya da bitişik alt simge yazmaz', () => {
+    const titles = PAGES.map((concept) => concept.data.title);
+    const problems = distUrls().flatMap((url) =>
+      symbolProblems(readerTexts(url), latexOf(url), { words: SAME_AS_WORD[url.split('/').at(-2)!], titles }).map((problem) => `${url} ${problem}`),
+    );
+    expect(problems).toEqual([]);
+    // Yargı formülleri gerçekten okur: hangi büyüklüğün alt simgeli olduğunu bilmeseydi bitişik yazımı hiç bulamazdı.
+    for (const { url } of PAGES) expect(latexOf(url), url).not.toBe('');
+    expect(PAGES.filter(({ url }) => symbolsIn(latexOf(url)).length > 0).length).toBeGreaterThan(PAGES.length / 2);
+  });
+
+  it('bağışlanan her sözcük, adı yazılı sayfada gerçekten geçer', () => {
+    const found = PAGES.flatMap(({ url }) => {
+      const words = joinedSymbols(readerTexts(url).seen, latexOf(url)).map((problem) => problem.split(' → ')[0]!);
+      return words.length > 0 ? [[url.split('/').at(-2)!, [...new Set(words)].sort()] as const] : [];
+    });
+    expect(Object.fromEntries(found)).toEqual(SAME_AS_WORD);
+  });
+
   it('Rulman: L₁₀ sayfanın her bölümünde işaretli alt simgedir; işaretleme taşımayan yerde Unicode kalır', () => {
     const html = distPage(pageOf(RULMAN).url);
     // Şablonun metin yollarının her biri: başlık, MDX gövdesi, formül kartının adı, kart, yanılgının adı ve metni, kapının

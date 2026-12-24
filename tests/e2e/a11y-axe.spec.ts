@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
+import { recordCanvas } from './support/canvas';
 import { expect, MOBIL, test, type Page } from './support/test';
 import {
   answerCase,
@@ -16,6 +17,7 @@ import {
 } from './support/concepts';
 import { DOOR, openDoors } from './support/doors';
 import { lostSpaces } from './support/spaces';
+import { wrongSymbols } from './support/symbols';
 
 /**
  * Erişilebilirlik taraması (axe-core): adlar, roller, iç içe etkileşimli öğeler, etiketler,
@@ -59,8 +61,9 @@ const quizItems = (page: Page) => page.locator('.quiz .items > li');
 const fadedFields = (page: Page) => page.locator('.faded ol > li');
 
 /**
- * İhlaller, kural adı ve düğümleriyle; boş dizi sayfanın temiz olduğunu gösterir. Son kural axe'ın değildir: o, adları kendisi
- * hesaplar ve tarayıcının ağacına girmeyen boşluğu göremez.
+ * İhlaller, kural adı ve düğümleriyle; boş dizi sayfanın temiz olduğunu gösterir. Son iki kural axe'ın değildir: o, adları
+ * kendisi hesaplar ve tarayıcının ağacına girmeyen boşluğu göremez; "alt çizgi" diye okunan ya da bitişik kalan simgeyi de
+ * bilmez. Laboratuvar, quiz ve tekrar kartı yalnızca istemcide çizilir: oradaki simgeleri derleme testleri görmez.
  */
 async function violations(page: Page): Promise<string[]> {
   await page.addStyleTag({
@@ -72,12 +75,15 @@ async function violations(page: Page): Promise<string[]> {
       *, *::before, *::after { transition: none !important; }
     `,
   });
+  // Simgeler axe'tan önce okunur: axe yazıyı kendi tuvaline çizerek ölçer ve çizimin kayıttaki karesini siler.
+  const symbols = await wrongSymbols(page);
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   // "incomplete" (karar verilemeyen) düğümler sayılmaz: yapışkan çubuğun altında kalan ya da
   // KaTeX'in üst üste bindirdiği parçalar motorun ölçemediği, ama ihlal de olmayan yerlerdir.
   return [
     ...results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`),
     ...(await lostSpaces(page)).map((text) => `ekran okuyucuya ulaşmayan boşluk: ${text}`),
+    ...symbols,
   ];
 }
 
@@ -276,6 +282,8 @@ for (const concept of CONCEPT_PAGES) {
     test('kapılar, yanlış tahmin, laboratuvarın durumları, görev ipucu ve biten quiz ihlalsizdir', async ({ page }) => {
       test.setTimeout(120_000);
       const { found, scan } = collector(page);
+      // Tuvalin yazısı DOM'da yoktur: simge yargısı onu kaydından okur.
+      await recordCanvas(page);
 
       await page.goto(concept.url);
       // Öğrencinin ilk gördüğü sayfa: kapılar kapalı, yalnızca özetleri (başlık ve tanıtım satırı) taranır.

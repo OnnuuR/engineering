@@ -72,15 +72,18 @@ export function parseHtml(source: string, where: string): Html {
 export const attr = (element: Element, name: string): string | undefined => adapter.getAttributeValue(element, name);
 
 /**
- * Öğenin metni, verilen alt öğeler çıkarılmış olarak (ör. hesaplanan değerler ve formüller).
- * Ağaç değiştirilmez; çıkarılan öğelerin metni yalnızca bu okumada atlanır.
+ * Öğenin altındaki metin düğümleri, belgedeki sırayla; verilen öğelerin içi atlanır. Ağaç değiştirilmez; çıkarılan
+ * öğelerin metni yalnızca bu okumada atlanır.
  */
-export function textWithout(element: Element, removed: Element[]): string {
+export function textNodes(element: Element, removed: Element[]): string[] {
   const skip = new Set<Node>(removed);
-  const walk = (node: Node): string => {
-    if (skip.has(node)) return '';
-    if (node.nodeName === '#text') return (node as DefaultTreeAdapterMap['textNode']).value;
-    return childrenOf(node).map(walk).join('');
+  const walk = (node: Node): string[] => {
+    if (skip.has(node)) return [];
+    if (node.nodeName === '#text') return [(node as DefaultTreeAdapterMap['textNode']).value];
+    return childrenOf(node).flatMap(walk);
   };
   return walk(element);
 }
+
+/** Öğenin metni, verilen alt öğeler çıkarılmış olarak (ör. hesaplanan değerler ve formüller). */
+export const textWithout = (element: Element, removed: Element[]): string => textNodes(element, removed).join('');

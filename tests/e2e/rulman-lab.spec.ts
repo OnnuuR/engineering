@@ -7,6 +7,7 @@ import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, recordCanvas, recordedFrame, type Frame } from './support/canvas';
 import { activate, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { BEARING, setBearing } from './support/pages/rulman-omru-l10';
+import { asWritten, written } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -203,7 +204,7 @@ test('kilitli kapıda çarpı, bayrak, imleç ve okuma yok; gösteri sonu durağ
   // Lejantın renkleri çizimdekilerdir.
   const { texts } = await recordedFrame(page);
   const inkOf = (text: string) => texts.find((item) => squash(item.text) === text)!.color.replace('#', '').match(/../g)!.map((part) => Number.parseInt(part, 16));
-  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => symbolText(squash(text))));
+  expect(await written(page.locator('.legend[data-sim-key] li'))).toEqual(LEGEND.map(({ text }) => asWritten(squash(text))));
   const inks = { running: 'çalışan 9', failed: 'yorulmuş 91', flag: 'L₁₀: 2500 saat', now: 'şimdi: 20.000 saat' } as const;
   for (const { swatch } of LEGEND) expect(inkOf(inks[swatch]), swatch).toEqual(await keyColor(swatch));
 

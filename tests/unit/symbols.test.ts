@@ -10,7 +10,7 @@ import { countWords } from '@/lib/content/reading-time';
 import { remarkSubscripts } from '@/lib/content/remark-subscripts';
 import { remarkTieUnits } from '@/lib/content/remark-tie-units';
 import { symbolHtml, symbolParts, symbolPlain, symbolText } from '@/lib/symbols';
-import { stringsIn, yaml } from '../build/support/content';
+import { NOT_TEXT, stringsIn, yaml } from '../build/support/content';
 import { ROOT } from '../build/support/dist';
 
 /** Sitenin MDX derleyicisi (`@astrojs/mdx`in bağımlılığı): gövde gerçek ayrıştırıcıdan geçer. */
@@ -124,8 +124,6 @@ describe('depodaki bütün gerçek metinler', () => {
       .sort();
   const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
 
-  /** Öğrencinin okumadığı alanlar: formüller, adresler, kimlikler. */
-  const NOT_TEXT = /latex(?:Narrow)?$|(?:^|\.)(?:url|canonical_id|short_id|id|component|topic|see|preset|unlocks|quantity|param|misconception|after|course|discipline)$|(?:requires|misconceptions|primary|secondary|stops|laterNo)\[/;
   const fields = (file: string, source: string): Source[] =>
     stringsIn(yaml.parse(source)).flatMap(({ at, text }) => (NOT_TEXT.test(at) ? [] : [{ where: `${file} ${at}`, text }]));
 

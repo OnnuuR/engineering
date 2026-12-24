@@ -2,7 +2,7 @@ import path from 'node:path';
 import { getSim } from '@/lib/sim/registry';
 import type { SimDefinition, SimParams, SimQuantities } from '@/lib/sim/types';
 import { CONCEPTS as SIM_FIXTURES } from '../../e2e/support/concepts';
-import { loadConcepts, type ConceptEntry } from './content';
+import { loadConcepts, NOT_TEXT, stringsIn, type ConceptEntry } from './content';
 
 /**
  * İçerik testlerinin ortak yardımcıları: bütün sayfalarda koşan kurallar (`content.test.ts`) ve sayfaya özgü
@@ -98,6 +98,26 @@ export function bodyProse(body: string): string {
     .replace(/\$[^$\n]*\$/g, ' ')
     .replace(/<[^>]+>/g, ' ');
 }
+
+/** Sayfanın kendi LaTeX'i: formül alanları ve gövdedeki `$…$`. */
+export const latexOf = ({ raw, body }: ConceptEntry): string =>
+  [
+    ...stringsIn(raw).flatMap(({ at, text }) => (/latex(?:Narrow)?$/.test(at) ? [text] : [])),
+    ...Array.from(body.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g), ([, block, inline]) => block ?? inline ?? ''),
+  ].join('\n');
+
+/**
+ * Sayfanın öğrenciye yazdıkları, kaynaktaki yazımıyla: ön bilgi, gövde, kartlar, yanılgılar ve simülasyonun kaydırıcılarda ve
+ * tabloda çıkan adları. Şemadan geçmemiş hâli okunur: şema meta açıklamasındaki `T_L`yi "TL" yapar.
+ */
+export const writtenTexts = (concept: ConceptEntry): string[] => [
+  ...[concept.raw, concept.cardsRaw, ...concept.misconceptions.map(({ raw }) => raw)].flatMap((raw) =>
+    stringsIn(raw).flatMap(({ at, text }) => (NOT_TEXT.test(at) ? [] : [text])),
+  ),
+  // MDX'te süslü parantez kaçışla yazılır: `σ_\{x′\}`.
+  bodyProse(concept.body).replace(/\\([{}])/g, '$1'),
+  ...(concept.data.sim ? stringsIn(simOf(concept)).flatMap(({ at, text }) => (/(?:^|\.)(?:label|symbol|hint|note)$/.test(at) ? [text] : [])) : []),
+];
 
 /** Ondalık virgülle sabit basamak. */
 export const comma = (value: number, digits: number) => value.toFixed(digits).replace('.', ',');

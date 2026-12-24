@@ -4,10 +4,10 @@ import { NAMES, crosses, onRim } from '@/components/sims/merchant/labels';
 import { LEGEND } from '@/components/sims/merchant/renderer';
 import { readoutRows, sceneState, summaryText } from '@/components/sims/merchant/text';
 import { merchantSim, type MerchantParams } from '@/lib/sim/merchant.sim';
-import { symbolText } from '@/lib/symbols';
 import { canvas, digestPixels, readPixels, recordCanvas, recordedFrame } from './support/canvas';
 import { activate, openAdvanced, openGateAfterDemoOf, predictOn, slider } from './support/concepts';
 import { MERCHANT } from './support/pages/merchant-dairesi';
+import { asWritten, written } from './support/symbols';
 import { applyWideText } from './support/wide-text';
 
 /**
@@ -133,7 +133,7 @@ test('kilitli kapıda kuvvet, daire ve değer yok; kapıdan sonra gösteri sonu 
   await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['φ = 33,2°', 'F_c = 1836 N', 'R = 2004 N', 'F_s', 'F_n', 'F', 'N', 'F_t']));
   expect(await tableOf(page)).toEqual(rowsOf(END));
   for (const count of await counts()) expect(count).toBeGreaterThan(80);
-  expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => symbolText(squash(text))));
+  expect(await written(page.locator('.legend[data-sim-key] li'))).toEqual(LEGEND.map(({ text }) => asWritten(squash(text))));
   // Daire gerçekten model boyunda çizilmiştir: alt noktasında çizgi var, açılış dairesinin alt noktası boş.
   const l = computeLayout(size.width, size.height);
   const [now, before] = [circleOf(size, END).r, circleOf(size, OPEN).r];

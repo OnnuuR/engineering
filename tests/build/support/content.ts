@@ -130,6 +130,10 @@ export function loadConcepts(): ConceptEntry[] {
   });
 }
 
+/** Öğrencinin okumadığı alanlar: formüller, adresler, kimlikler ve kimliğe giden bağlar. */
+export const NOT_TEXT =
+  /latex(?:Narrow)?$|(?:^|\.)(?:url|canonical_id|short_id|id|component|topic|see|preset|unlocks|quantity|param|misconception|after|course|discipline)$|(?:requires|misconceptions|primary|secondary|stops|laterNo)\[/;
+
 /** Bir YAML/ön bilgi ağacındaki bütün dizgeler, yollarıyla (`predict.options[1].feedback`). */
 export function stringsIn(value: unknown, at = ''): Array<{ at: string; text: string }> {
   if (typeof value === 'string') return [{ at, text: value }];

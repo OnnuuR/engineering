@@ -7,6 +7,41 @@ import { isTermKind } from '@/lib/sim/terms';
 import type { SimDefinition } from '@/lib/sim/types';
 import { modelState } from '@/lib/sim/validity';
 import { venturiSim } from '@/lib/sim/venturi.sim';
+import { symbolParts } from '@/lib/symbols';
+
+/**
+ * Simgede yan yana durabilen harfler ve nedenleri. Geri kalanı bitişik yazılmış bir alt simgedir (`T_H` yerine `TH`): simge
+ * kaydırıcıda ve tabloda çıkar, formüldekinden başka görünür. Δ ile Σ işleçtir, ardındaki harfe yapışır (`ΔT`, `ΣR`).
+ */
+const TOGETHER: Readonly<Record<string, string>> = {
+  Bi: 'Biot sayısı',
+  Ma: 'Mach sayısı',
+  Re: 'Reynolds sayısı',
+  COP: 'etkinlik katsayısının kısaltması',
+  NPSH: 'net pozitif emme yükünün kısaltması; alt simge ardındadır (NPSH_a)',
+  NTU: 'geçiş birimi sayısının kısaltması',
+  Fe: 'demirin simgesi (Fe₃C)',
+  KL: 'çarpım: burkulmadaki etkin boy',
+  mv: 'çarpım: ½mv²',
+  ρg: 'çarpım: ρg × 1 m',
+  ρv: 'çarpım: ½ρv²',
+  ρV: 'çarpım: ½ρV²',
+  ωv: 'çarpım: 2ωv',
+  CG: 'uzunluk: ani dönme merkezi C ile göbek G arası',
+  CP: 'uzunluk: ani dönme merkezi C ile P noktası arası',
+  OG: 'uzunluk: dönme ekseni O ile kütle merkezi G arası',
+};
+/** Simgede sözle yazılan sözcükler: `p (taban)`, `h (su)`, `mutlak basınç / atmosfer basıncı`. */
+const SPELLED = 'taban tavan mutlak su cıva devir saat beklenen basınç basıncı atmosfer'.split(' ');
+
+/** Simülasyonun, çizim seçenekleriyle değişen tanımları da dahil, bütün simgeleri. */
+const symbolsOf = (key: string): string[] =>
+  [getSim(key), ...Object.keys(getSim(key).viewOptions ?? {}).map((option) => getSim(key, { [option]: true }))].flatMap((sim) =>
+    [...sim.params, ...Object.values(sim.quantities)].map(({ symbol }) => symbol),
+  );
+/** Simgelerin alt simge dışında kalan yan yana harfleri ve harfe yapışık rakamları; Δ ve Σ sayılmaz. */
+const runsIn = (symbols: readonly string[]): string[] =>
+  symbols.flatMap((symbol) => symbolParts(symbol).flatMap((part, i) => (i % 2 ? [] : (part.match(/(?![ΔΣ])\p{L}[\p{L}\d]+/gu) ?? []))));
 
 /**
  * Kayıt defterindeki her simülasyonun uyması gereken kurallar. Yeni bir
@@ -31,6 +66,10 @@ describe.each(SIM_KEYS)('%s: simülasyon sözleşmesi', (key) => {
     };
     collect(sim);
     for (const hint of hints) expect(tieUnits(hint), hint).toBe(hint);
+  });
+
+  it('simgede alt simge bitişik yazılmaz: yan yana duran harflerin her biri izinli listededir', () => {
+    expect(runsIn(symbolsOf(key)).filter((run) => !Object.hasOwn(TOGETHER, run) && !SPELLED.includes(run))).toEqual([]);
   });
 
   it('hem parametre hem büyüklük olan kimlik iki yerde de aynı sayıdır', () => {
@@ -109,6 +148,13 @@ describe.each(SIM_KEYS)('%s: simülasyon sözleşmesi', (key) => {
       expect(evaluateConditions([condition], context), param.id).toBe(true);
     }
   });
+});
+
+it('simgenin izinli listesi yalnızca kullanılanları taşır; kural bitişik yazılmış alt simgeyi tanır', () => {
+  const used = new Set(runsIn(SIM_KEYS.flatMap(symbolsOf)));
+  expect([...Object.keys(TOGETHER), ...SPELLED].filter((run) => !used.has(run))).toEqual([]);
+  expect(runsIn(['T_H', 'ΔT_lm', 'ΣR', '|CG|', 'ω²r', 'ρgh_L', 'v₂/v₁', 'Q̇_L'])).toEqual(['CG', 'ρgh']);
+  expect(runsIn(['TH', 'ωd', 'ΔTlm', 'σakma', 'v1', 'k_p/kc'])).toEqual(['TH', 'ωd', 'Tlm', 'σakma', 'v1', 'kc']);
 });
 
 describe('koşulun sağlanabilirliği', () => {

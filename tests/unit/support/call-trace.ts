@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { refuseRawSub } from './label-runs';
 
 /**
  * Tuvale yapılan her şeyin sırasıyla dökümü: yöntem çağrıları, özellik atamaları, `Path2D`
@@ -54,6 +55,7 @@ export function callTrace(charWidth = 7.2): CallTrace {
           return gradient;
         }
         log(key, ...args);
+        if (key.endsWith('Text')) refuseRawSub(String(args[0]));
         if (key === 'measureText') {
           const px = Number(/([\d.]+)px/.exec(font)?.[1] ?? 10);
           return { width: [...String(args[0])].length * charWidth * (px / 11) };
