@@ -16,6 +16,18 @@ interface Row {
 
 const ROWS: Row[] = [
   {
+    page: 'akim-cizgisi',
+    field: 'kose',
+    wrong: { 'köşe ilk rüzgârın ucunda sanılır, 2 × 10': 20, 'bütün süre alınır, 2 × 17,5': 35, 'süre yazılır, hızla çarpılmaz': 7.5 },
+    rounded: [15],
+  },
+  {
+    page: 'akim-cizgisi',
+    field: 'top',
+    wrong: { 'aldığı yol yazılır, 20 + 15': 35, 'kapının sonundaki uzaklık kopyalanır': 28.3, 'yalnızca ilk parça yazılır': 20 },
+    rounded: [25],
+  },
+  {
     page: 'ayarli-kutle-sonumleyici',
     field: 'kule',
     wrong: { 'kapının ayar oranı 0,98 iken yazdığı değer kopyalanır': 6.6, 'çekiş çıkarılmaz, çarpılır': 18.7 },
