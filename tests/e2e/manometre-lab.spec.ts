@@ -37,8 +37,9 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordCanvas(page);
   await openGateAfterDemoOf(page, MANOMETRE);
-  // Gösteri sonu, en kısa sütun, en yatık kol, iki kolun arasındaki ölçü, en yüksek soldaki yüzey ve taşma.
-  const states: ManometerParams[] = [END, { p: 0.1, fluid: 'mercury', tilt: 90 }, { p: 0.6, fluid: 'water', tilt: 10 }, { p: -1.5, fluid: 'water', tilt: 45 }, { p: -3, fluid: 'oil', tilt: 10 }, { p: 3, fluid: 'oil', tilt: 65 }];
+  // Gösteri sonu, en kısa sütun, ikinci görevin sınırı (oku sığmayan L), en yatık kol, dike yakın kol, iki kolun arasındaki
+  // ölçü, en yüksek soldaki yüzey ve taşma.
+  const states: ManometerParams[] = [END, { p: 0.1, fluid: 'mercury', tilt: 90 }, { p: 1, fluid: 'mercury', tilt: 30 }, { p: 0.6, fluid: 'water', tilt: 10 }, { p: 2, fluid: 'water', tilt: 80 }, { p: -1.5, fluid: 'water', tilt: 45 }, { p: -3, fluid: 'oil', tilt: 10 }, { p: 3, fluid: 'oil', tilt: 65 }];
   for (const spacing of [false, true]) {
     if (spacing) await applyWideText(page);
     for (const state of states) {
@@ -47,7 +48,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
       const rows = rowsOf(state);
       await expect.poll(() => tableOf(page), { message: where }).toEqual(rows);
       await canvas(page).scrollIntoViewIfNeeded();
-      const [p, , , , level, h] = rows;
+      const [p, , , , level, h, len] = rows;
       const spills = h === '—';
       await expect
         .poll(async () => {
@@ -58,6 +59,8 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: tuval yazıla
         .toBe(true);
       const { texts, width } = await recordedFrame(page);
       expect(texts.map(({ text }) => squash(text)), where).toContain(`p ${p}`);
+      // Kol yatıkken tablonun yazdığı L tuvalde de yazar.
+      expect(texts.map(({ text }) => squash(text)).filter((text) => text.startsWith('L ')), where).toEqual(state.tilt === 90 || len === '—' ? [] : [`L ${len}`]);
       const found: string[] = [];
       texts.forEach((a, i) => {
         for (const b of texts.slice(i + 1)) {
@@ -217,7 +220,7 @@ test('kilitli kapıda yalnızca düzenek çizilir; gösteri sonu durağan karedi
   await predictOn(page, MANOMETRE);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(slider(page, MANOMETRE)).toHaveValue('2');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['p 2,0 kPa', 'h 203,9 mm', 'iki uçta basınç eşit', '0,0 kPa']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['p 2,0 kPa', 'h 203,9 mm', 'çizgide basınç eşit', '0,0 kPa']));
   expect((await drawn(page)).filter((text) => text === '2,0 kPa')).toHaveLength(3);
   expect(await tableOf(page)).toEqual(rowsOf(END));
   await expect(canvas(page)).toHaveAttribute('aria-label', stageLabel(solve(END), END, false));
