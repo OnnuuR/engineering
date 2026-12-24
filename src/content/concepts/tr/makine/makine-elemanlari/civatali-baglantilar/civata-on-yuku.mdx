@@ -160,14 +160,16 @@ applications:
     description: >-
       Yumuşak conta parçaların rijitliğini düşürür, cıvatanın payı büyür. Sızdırmazlık için ayrılmamak da yetmez: contada
       yeterli basma kalmalıdır. Gerçek conta doğrusal bir yay değildir, bu sayfadaki hesap onu kabaca anlatır.
-  # HAKEM: tekerlek yükünün sürtünmeyle aktarıldığı bir otomotiv ya da makine elemanları kaynağıyla doğrulanmalı.
+  # HAKEM: tekerlek yükünün sürtünmeyle aktarıldığı ve bijonun gevşemesine vida dişlerindeki sürtünmenin karşı koyduğu bir
+  # otomotiv ya da makine elemanları kaynağıyla doğrulanmalı.
   - id: bijon
     title: Araba tekerinin bijonları
     verdict: partial
     see: me.statics.friction.belt-wedge-screw
     description: >-
       Burada da ön yük gerekir, ama işi başkadır: jantı göbeğe bastırır. Arabanın ağırlığını ve freni bu basmanın
-      doğurduğu sürtünme aktarır. Yük cıvatanın eksenine diktir; Φ hesabı onu anlatmaz.
+      doğurduğu sürtünme aktarır. Yük cıvatanın eksenine diktir; Φ hesabı onu anlatmaz. Bijonun kendiliğinden
+      gevşemesine ise vida dişlerindeki sürtünme karşı koyar.
   - id: beton
     title: Ön gerilmeli beton kiriş
     verdict: genuine

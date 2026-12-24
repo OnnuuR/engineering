@@ -4,6 +4,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { getSim } from '@/lib/sim/registry';
 import type { SimParams } from '@/lib/sim/types';
 import { loadConcepts, stringsIn } from '../support/content';
+import { conceptOf } from '../support/page';
 
 /**
  * Takım Ömrü sayfasına özgü iddialar: çekirdek cümleleri, kapı, görevler, hazır ayarlar, quiz, kartlar ve çözümlü
@@ -257,6 +258,17 @@ describe('Takım Ömrü: Taylor Denklemi', () => {
     expect(squash(card('freze').description)).toContain('değiştirmek uzun sürer; bu, en çok parçayı veren hızı düşürür.');
     expect(solve({ speed: 250, change: 1 }).bestSpeed! > solve(defaults).bestSpeed! && solve({ speed: 250, change: 10 }).bestSpeed! < solve(defaults).bestSpeed!).toBe(true);
     expect(squash(card('bicak').description)).toContain(`${lifeOf(250) / lifeOf(500)} kat çabuk köreltmez`);
+  });
+
+  it('freze kartı, bağlandığı Merchant sayfasının anlattığı şeyi anar: eksi talaş açısı ucu kalınlaştırır; o sayfanın kapısının cevabını söylemez', () => {
+    const card = concept.data.applications.find(({ id }) => id === 'freze')!;
+    expect(card.see).toBe('me.manufacturing.machining.merchant-circle');
+    const { applications, predict } = conceptOf(card.see!).data;
+    expect(squash(applications.find(({ id }) => id === 'karbur')!.description)).toContain('Talaş açısı eksi olunca uç kalınlaşır ve kırılmaya daha iyi dayanır.');
+    expect(squash(card.description)).toContain('aşınmadan da kırılabilir; Taylor denklemi bunu saymaz. Kırılmaya karşı bir önlem eksi talaş açısıdır: ucu kalınlaştırır.');
+    // O kapı, talaş açısı değişince kesme kuvvetine ne olduğunu sorar: kart açıyı anar, kuvveti anmaz.
+    expect(squash(predict.prompt)).toMatch(/talaş açısı 0°'den 15°'ye çıktı.*kesme kuvveti ne olur\?$/u);
+    expect(squash(card.description)).not.toMatch(/kuvvet/iu);
   });
 
   it('quiz: doğru seçenekler elle hesapla; uzunluğuyla ayrılmaz, çekirdekte aynen yazmaz', () => {

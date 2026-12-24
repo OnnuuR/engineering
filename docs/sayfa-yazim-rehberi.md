@@ -125,8 +125,8 @@ Kurallarda geçen öbür terimler:
 - Nasıl korunur: `src/lib/content/reading-time.ts` süreyi hesaplar, 480 s'yi aşan sayfa derlenmez. Son üç sayfada 420 s testi vardır ("çekirdek süresi en çok 420 s").
 
 **3.11 Yeni sayfaya var olan bir sayfadan en az bir yol aç: ön koşul satırı, bir kartın `see` alanı ya da gövdede var olan bir sözcük (`[sözcük](/makine/<ders>/<konu>/<sayfa>/)`).**
-- Neden: Sayfalar aynı anda, birbirine dokunmadan yazıldı; 72 sayfanın 39'una yalnızca konu listesinden varılıyordu. İyi bağ, okuyanın "bunun nasılı nerede?" diye sorduğu cümleden çıkar ve hedef tam onu anlatır; yalnızca aynı sözcüğün geçmesi yetmez. Kaynak cümle hedefle çelişmesin ve hedefin kapısının cevabını söylemesin: Gerilme-Şekil Değiştirme'nin sac kartı, bağlandığı Geri Yaylanma'nın kapısını cevaplıyordu ve kısaltıldı.
-- Nasıl korunur: `tests/build/dist.test.ts` ("her kavram sayfasına konu dizini dışında en az bir yol çıkar"). İyi bir kaynak yoksa sayfa oradaki `UNLINKED` listesine nedeniyle yazılır. Gövdedeki adres elle yazılır; aynı dosya her birinin derlenmiş bir sayfaya gittiğini sınar. Çelişkiyi ve kapıyı test bulmaz.
+- Neden: Sayfalar aynı anda, birbirine dokunmadan yazıldı; 72 sayfanın 39'una yalnızca konu listesinden varılıyordu. İyi bağ, okuyanın "bunun nasılı nerede?" diye sorduğu cümleden çıkar ve hedef tam onu anlatır; yalnızca aynı sözcüğün geçmesi yetmez. Kaynak cümle hedefle çelişmesin ve hedefin kapısının cevabını söylemesin: Gerilme-Şekil Değiştirme'nin sac kartı, bağlandığı Geri Yaylanma'nın kapısını cevaplıyordu ve kısaltıldı. Dislokasyon'un kapısını iki ayrı sayfanın tel kartı cevaplıyordu; yasak yalnızca birinin testine yazılınca öbürü gözden kaçtı.
+- Nasıl korunur: `tests/build/dist.test.ts` ("her kavram sayfasına konu dizini dışında en az bir yol çıkar"). İyi bir kaynak yoksa sayfa oradaki `UNLINKED` listesine nedeniyle yazılır. Gövdedeki adres elle yazılır; aynı dosya her birinin derlenmiş bir sayfaya gittiğini sınar. Çelişkiyi test bulmaz. Kapının yasaklı sözcüklerini hedefin testine yaz ve ona bağlanan bütün kartlarda koştur (örnek: `dislokasyon-ve-peklesme.test.ts`).
 
 ## 4. Görevler ve hazır ayarlar
 

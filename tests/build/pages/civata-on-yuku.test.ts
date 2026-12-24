@@ -343,4 +343,18 @@ describe('Cıvata Ön Yükü', () => {
     expect(squash(card('loose-bolt-lasts-longer').whyWrong)).toContain('o andan sonra dış yükteki her artış olduğu gibi cıvataya biner');
     expect(joints.filter(({ p, open, bolt }) => open && Math.abs(joint({ ...p, load: p.load + 1 }).bolt - bolt - 1) > 1e-9)).toEqual([]);
   });
+
+  it('bijon kartı, bağlandığı Sürtünme sayfasının anlattığı şeyi anar: vida, yükün altında geri dönmez', () => {
+    const card = concept.data.applications.find(({ id }) => id === 'bijon')!;
+    expect(card.see).toBe('me.statics.friction.belt-wedge-screw');
+    // O sayfa, bastırılan iki yüzeyin ne kadar yük taşıyacağını anlatmaz; vidanın neden kendinden kilitlendiğini anlatır.
+    expect(plain(conceptOf(card.see!).body)).toContain('Eğim açısı sürtünme açısından φ (tan φ = μ) küçükse yük kaydıramaz; buna kendinden kilitlenme denir. Vida, silindire sarılmış bir eğik düzlemdir.');
+    // Elle: M12 bijonun adımı 1,5 mm, dişlerinin ortalama çapı 11,03 mm: eğim açısı 2,5°. Yağlı dişte bile (μ = 0,1) sürtünme açısı 5,7°'dir.
+    const [slope, friction] = [Math.atan(1.5 / (Math.PI * 11.03)), Math.atan(0.1)];
+    expect([slope, friction].map((angle) => comma((angle * 180) / Math.PI, 1))).toEqual(['2,5', '5,7']);
+    expect(squash(card.description)).toBe(
+      'Burada da ön yük gerekir, ama işi başkadır: jantı göbeğe bastırır. Arabanın ağırlığını ve freni bu basmanın doğurduğu sürtünme aktarır. Yük cıvatanın eksenine diktir; Φ hesabı onu anlatmaz. ' +
+        `Bijonun kendiliğinden gevşemesine ise vida dişlerindeki sürtünme ${slope < friction ? 'karşı koyar' : 'yetmez'}.`,
+    );
+  });
 });

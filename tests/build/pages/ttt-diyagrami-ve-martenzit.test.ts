@@ -371,12 +371,14 @@ describe('TTT Diyagramı ve Martenzit', () => {
     const { applications } = concept.data;
     const card = (id: string) => applications.find((entry) => entry.id === id)!;
     expect(applications.map(({ id, verdict }) => [id, verdict])).toEqual([['bicak', 'genuine'], ['kilic', 'genuine'], ['kesintili', 'genuine'], ['kalin', 'partial'], ['tel', 'misattributed']]);
-    expect([card('bicak').preset, card('kalin').see]).toEqual(['dogrudan', 'me.heat-transfer.transient-conduction.lumped-capacitance']);
+    expect([card('bicak').preset, card('kalin').see, card('tel').see]).toEqual(['dogrudan', 'me.heat-transfer.transient-conduction.lumped-capacitance', 'me.materials.dislocations.strain-hardening']);
     expect(config.challenges.map(({ unlocks }) => unlocks)).toEqual(['kilic', 'kesintili']);
     // M_s'nin hemen üstünde beynit dakikalar sonra başlar: 250 °C'de 14 dk; 100 s'lik bekleme sonra suda %88,9 martenzit bırakır.
     expect(squash(card('kesintili').description)).toContain("M_s'nin hemen üstündeki bir banyoda, içi ile yüzeyi aynı sıcaklığa gelene dek bekletilir; beynit başlamadan çıkarılıp soğutulur.");
     expect(start(250) / 60).toBeGreaterThan(13);
     expect(row({ temp: 250, hold: '100', quench: true }, 'martensite')).toBe('%88,9');
+    // Tel kartı pekleşmede biter. Isıtılan tele ne olduğu, bağlandığı sayfanın kapısıdır; o sayfanın testi yasağı bu kartta da koşar.
+    expect(squash(card('tel').description)).toBe('Yumuşak demir tel büküldükçe sertleşir, ama bu martenzit değildir. Telin içinde dislokasyon denen kristal kusurları çoğalır ve birbirini engeller; buna pekleşme denir.');
     // "Nerede bozulur?"un yön sözcükleri; sürekli soğumanın daha geç ve daha soğukta başladığını birim testi sayısal çözümle sınar.
     expect(concept.data.breaks.map(({ why }) => squash(why))).toEqual([
       'TTT eğrisi sabit sıcaklık içindir. Sürekli soğumada dönüşüm daha geç ve daha düşük sıcaklıkta başlar; onu sürekli soğuma (CCT) diyagramı gösterir. TTT burnuna hiç değmeyen sabit hızlı bir soğuma bu yüzden güvenli taraftadır.',
