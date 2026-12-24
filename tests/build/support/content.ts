@@ -53,6 +53,9 @@ export interface MisconceptionEntry {
   data: MisconceptionData;
 }
 
+/** Gövdedeki sayfa bağı: `[sözcük](/makine/…/)`. Yalnızca site içi adres aranır; formüllerdeki ayraçlara dokunulmaz. */
+const BODY_LINK = /\[([^\]]+)\]\((\/[^)\s]+)\)/gu;
+
 export interface ConceptEntry {
   /** Dosya yolundan türeyen kimlik (`tr/makine/…/bernoulli-denklemi`) */
   id: string;
@@ -61,7 +64,10 @@ export interface ConceptEntry {
   /** Şemadan geçmemiş, dosyadaki hâliyle */
   raw: unknown;
   data: ConceptData;
+  /** Öğrencinin okuduğu gövde: bağların yalnızca metni durur. Sayfa testleri cümleleri bağın yerinden bağımsız sınar. */
   body: string;
+  /** Gövdedeki sayfa bağları, sırasıyla: görünen metin ve yazılan adres. Nereye gittiklerini `dist.test.ts` sınar. */
+  links: Array<{ text: string; href: string }>;
   cardsFile: string;
   cardsRaw: unknown;
   cards: CardsData;
@@ -89,7 +95,7 @@ export function loadConcepts(): ConceptEntry[] {
     const id = name.replace(/\.mdx$/, '').split(path.sep).join('/');
     const file = path.join('src/content/concepts', name);
     const source = readFileSync(path.join(directory, name), 'utf8');
-    const [, front = '', body = ''] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(source) ?? [];
+    const [, front = '', mdx = ''] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(source) ?? [];
     const raw = yaml.parse(front);
     const data = parseWith('concepts', file, raw);
     const cardsFile = path.join('src/content/cards', `${id}.yaml`);
@@ -102,7 +108,7 @@ export function loadConcepts(): ConceptEntry[] {
     });
     const time = readingTime({
       concept: data,
-      body,
+      body: mdx,
       cards,
       misconceptions: own.map((entry) => ({ id: entry.id, ...entry.data })),
     });
@@ -112,7 +118,8 @@ export function loadConcepts(): ConceptEntry[] {
       file,
       raw,
       data,
-      body,
+      body: mdx.replace(BODY_LINK, '$1'),
+      links: Array.from(mdx.matchAll(BODY_LINK), ([, text = '', href = '']) => ({ text: text.replaceAll('**', ''), href })),
       cardsFile,
       cardsRaw,
       cards,

@@ -53,7 +53,7 @@ const holds = (params: SimParams | State, challenge: Challenge) => evaluateCondi
 const body = concept.body
   .trim()
   .split(/\n\s*\n/u)
-  .map((paragraph) => paragraph.replace(/<Canli id="(\w+)" \/>/gu, '{$1}').replaceAll('**', '').replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1'));
+  .map((paragraph) => paragraph.replace(/<Canli id="(\w+)" \/>/gu, '{$1}').replaceAll('**', ''));
 const coreFormulas = concept.data.formulas.filter((formula) => !formula.depth);
 
 describe('Mil Kritik Hızı', () => {
@@ -195,7 +195,7 @@ describe('Mil Kritik Hızı', () => {
       return !(near(q.ratio!, own.q) && near(q.bend!, own.bend) && near(q.offset!, own.offset) && (s.speed === 0 ? Number.isNaN(q.lead!) : near(q.lead!, own.lead)));
     });
     expect(wrong.slice(0, 5)).toEqual([]);
-    expect([...concept.body.matchAll(/\[([^\]]+)\]\(([^)]+)\)/gu)].map(([, text, href]) => [text, href])).toEqual([[resonance.data.title, resonance.url]]);
+    expect(concept.links).toEqual([{ text: resonance.data.title, href: resonance.url }]);
     expect(concept.data.requires).toEqual([resonance.data.canonical_id]);
   });
 

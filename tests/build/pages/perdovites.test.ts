@@ -39,7 +39,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
   const STALL_SPEED = Math.sqrt(2000 / (1.2 * coefficient(15)));
   const whole = (value: number) => value.toFixed(0);
 
-  const sentencesOf = (text: string) => squash(text.replaceAll('**', '').replace(/\[([^\]]*)\]\([^)]*\)/gu, '$1')).split(/(?<=[.!?])\s+/u).filter(Boolean);
+  const sentencesOf = (text: string) => squash(text.replaceAll('**', '')).split(/(?<=[.!?])\s+/u).filter(Boolean);
   const paragraphs = concept.body.trim().split(/\n\s*\n/u).map((entry) => entry.replace(/<Canli id="(\w+)" \/>/gu, '{$1}'));
 
   it('çekirdek süresi en çok 420 s; kapının tek doğru seçeneği modelden: 18°\'den 12°\'ye inince taşıma artar', () => {

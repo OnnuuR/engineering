@@ -15,8 +15,7 @@ import { comma, gridOf, squash } from '../support/page';
 const concept = loadConcepts().find((entry) => entry.data.canonical_id === 'me.theory-of-machines.machine-dynamics.balancing')!;
 const config = concept.data.sim!;
 const sim = getSim(config.component);
-const sentencesOf = (text: string) =>
-  squash(text.replaceAll('**', '').replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1')).split(/(?<=[.!?])\s+(?=[\p{Lu}\d])/u).filter(Boolean);
+const sentencesOf = (text: string) => squash(text.replaceAll('**', '')).split(/(?<=[.!?])\s+(?=[\p{Lu}\d])/u).filter(Boolean);
 const near = (a: number, b: number, slack = 1e-9) => Math.abs(a - b) <= slack;
 
 type State = BalancingParams;
