@@ -254,6 +254,18 @@ const ROWS: Row[] = [
     rounded: [1.8, 1.79],
   },
   {
+    page: 'manometreler',
+    field: 'h',
+    wrong: { 'sinüs yerine kosinüs alınır': 210.5, 'sinüs yerine tanjant alınır': 81.5, 'kol boyunca okunan yazılır': 224, 'çözümlü örneğin farkı yazılır': 150 },
+    rounded: [76.6, 76, 77], // sin 20° = 0,342
+  },
+  {
+    page: 'manometreler',
+    field: 'p',
+    wrong: { 'sinüs yerine kosinüs alınır': 1.65, 'kol boyu düşey fark sanılır': 1.76, 'sinüs yerine tanjant alınır': 0.64, 'yağ yerine suyun yoğunluğu alınır': 0.75 },
+    rounded: [0.6, 0.61], // g = 10 m/s² ile 0,61
+  },
+  {
     page: 'merchant-dairesi',
     field: 'aci',
     wrong: { 'β = 0,65 radyan sanılır': 33.4, 'çözümlü örneğin açısı yazılır': 33.2, 'α + β yazılır': 47, 'sin β = 0,65 sanılır': 31.7 },
