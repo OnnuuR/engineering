@@ -84,7 +84,7 @@ describe('Mohr dairesi', () => {
       ['Yük altındaki bir parçanın içinden küçük bir kare seç.', sabit],
       ['Yükü değiştirmeden kareyi döndür: yüzlerindeki gerilmeler değişebilir.', sabit],
       ['Bütün açıları tek bir çizimde görebilir misin?', sabit],
-      ['Bir çubuk yalnızca çekiliyor: σx = 100 MPa.', sabit],
+      ['Bir çubuk yalnızca çekiliyor: σ_x = 100 MPa.', sabit],
       ['En büyük kayma gerilmesi hangi düzlemde ve kaç MPa?', sabit],
       ['0°, çubuğa dik kesittir.', sabit],
       ["0°'de öyle; ama eğik kesitte kuvvetin yüzey boyunca bileşeni vardır: 45°'de 50 MPa.", pull],
@@ -93,7 +93,7 @@ describe('Mohr dairesi', () => {
       ["45°'de nokta dairenin tepesindedir: kayma yarıçap kadar, 50 MPa.", (q) => pull(q) && n(shown).tau < 0],
       ['Açı doğru.', sabit],
       ['Kayma ise dairenin çapı değil yarıçapı kadardır: 50 MPa.', pull],
-      ['Her açıdaki normal gerilme ve kayma gerilmesi çifti (σx′, τx′y′) tek bir dairenin üstündedir: merkezi ortalama gerilme $C$, yarıçapı $R$.', onCircle],
+      ['Her açıdaki normal gerilme ve kayma gerilmesi çifti (σ_\\{x′\\}, τ_\\{x′y′\\}) tek bir dairenin üstündedir: merkezi ortalama gerilme $C$, yarıçapı $R$.', onCircle],
       ['Eleman θ kadar dönünce nokta dairede aynı yöne 2θ döner; şu an {twoTheta}.', (q) => twice(q) && q.twoTheta === 2 * q.theta],
       ['Birbirine dik iki yüz bu yüzden dairenin karşılıklı iki ucudur.', opposite],
       ['Dairenin yatay ekseni kestiği uçlarda kayma yoktur; oradaki normal gerilmeler asal gerilmelerdir.', ends],
@@ -112,15 +112,15 @@ describe('Mohr dairesi', () => {
       ['Kendi kelimelerinle yaz.', sabit],
       ['En az 20 MPa kayma uygula.', sabit],
       ["Sonra elemanı döndür ve x′ yüzündeki kaymayı en çok 2 MPa'ya indir.", sabit],
-      ['τxy ≥ 20 MPa, τx′y′ ≈ 0', sabit],
+      ['τ_xy ≥ 20 MPa, τ_{x′y′} ≈ 0', sabit],
       ['Noktayı yatay eksene getir.', ends],
-      ['Tablodaki θp doğrudan bu açıyı verir.', ends],
+      ['Tablodaki θ_p doğrudan bu açıyı verir.', ends],
       [
         'Nokta yatay eksenin yanında: x′ yüzünde kayma neredeyse yok, normal gerilme de asal gerilmelerden birine neredeyse eşit.',
         (q) => !holds(q as never, principal) || (q.tauAbs < 2.5 && Math.min(Math.abs(q.sigmaN - q.s1), Math.abs(q.sigmaN - q.s2)) < 0.2),
       ],
-      ['σx en az 40 MPa, kayma en az 20 MPa iken x′ yüzünü kaymanın en büyük olduğu düzleme getir.', sabit],
-      ['τx′y′ = ±R', sabit],
+      ['σ_x en az 40 MPa, kayma en az 20 MPa iken x′ yüzünü kaymanın en büyük olduğu düzleme getir.', sabit],
+      ['τ_{x′y′} = ±R', sabit],
       ['Noktayı dairenin tepesine ya da dibine getir: asal düzlemden 45° daha döndür.', top],
       ['Kayma yarıçap kadar.', (q) => !holds(q as never, shear) || q.radius - q.tauAbs < 0.2],
       [
@@ -168,7 +168,7 @@ describe('Mohr dairesi', () => {
       for (const theta of grid('theta')) {
         const params = { ...load, theta };
         const q = n(params);
-        // Tablo tam sayı yazar: "en çok 2 MPa" ve "σx′ ile C en çok 2 ayrı" ham koşulla aynı sonucu verir.
+        // Tablo tam sayı yazar: "en çok 2 MPa" ve "σ_{x′} ile C en çok 2 ayrı" ham koşulla aynı sonucu verir.
         const done = [holds(params, principal), holds(params, shear)];
         const byTable = [Math.abs(load.txy) >= 20 && Math.abs(read(q, 'tau')) <= 2, load.sx >= 40 && Math.abs(load.txy) >= 20 && Math.abs(read(q, 'sigmaN') - q.center) <= 2];
         if (done[0] !== byTable[0] || done[1] !== byTable[1]) failures.push(`tablo ${JSON.stringify(params)}`);
@@ -185,7 +185,7 @@ describe('Mohr dairesi', () => {
     for (const params of starts) for (const challenge of config.challenges) expect(holds(params, challenge), `${JSON.stringify(params)} ${challenge.id}`).toBe(false);
     // Gösteri sonundan tek kontrolle hiçbir görev bitmez.
     for (const id of controls) for (const value of grid(id)) for (const challenge of config.challenges) expect(holds(sim.normalize({ [id]: value }, shown), challenge)).toBe(false);
-    // Çekme ve kayma ayarından θ ile: görev 1 θp = 18,4° ve 108,4° çevresinde, görev 2 63,4° ve 153,4° çevresinde.
+    // Çekme ve kayma ayarından θ ile: görev 1 θ_p = 18,4° ve 108,4° çevresinde, görev 2 63,4° ve 153,4° çevresinde.
     const mil = { sx: 80, sy: 0, txy: 30 };
     const along = (challenge: Challenge) => grid('theta').filter((theta) => holds({ ...mil, theta }, challenge));
     expect(along(principal)).toEqual([18, 19, 108, 109]);
@@ -212,16 +212,16 @@ describe('Mohr dairesi', () => {
     // Çözümlü örnek: 120, 0, 80.
     const mil = n({ sx: 120, sy: 0, txy: 80, theta: 0 });
     const steps = squash(concept.data.worked.steps.map((step) => step.text).join(' '));
-    expect(squash(concept.data.worked.intro)).toContain('σx = 120 MPa, σy = 0 MPa, τxy = 80 MPa');
+    expect(squash(concept.data.worked.intro)).toContain('σ_x = 120 MPa, σ_y = 0 MPa, τ_xy = 80 MPa');
     expect(steps).toContain(`Ortalama gerilme ${mil.center} MPa.`);
     expect(steps).toContain(`en büyük kayma da budur: ${mil.radius} MPa.`);
     expect(steps).toContain(`σ₁ = 60 + 100 = ${mil.s1} MPa, σ₂ = 60 − 100 = −${-mil.s2} MPa.`);
     const thetaP = Number(sim.solve({ sx: 120, sy: 0, txy: 80 }).thetaP);
-    expect(steps).toContain(`2θp = ${(2 * thetaP).toFixed(1).replace('.', ',')}°; eleman saat yönünün tersine bunun yarısı, ${thetaP.toFixed(1).replace('.', ',')}°`);
+    expect(steps).toContain(`2θ_p = ${(2 * thetaP).toFixed(1).replace('.', ',')}°; eleman saat yönünün tersine bunun yarısı, ${thetaP.toFixed(1).replace('.', ',')}°`);
     const faded = n(concept.data.worked.faded.given);
-    // σy sıfır değildir: C'deki toplam ile R'deki fark ayrı sayıdır. C = (40 − 80)/2 = −20, R = √(60² + 40²) = 72,1.
+    // σ_y sıfır değildir: C'deki toplam ile R'deki fark ayrı sayıdır. C = (40 − 80)/2 = −20, R = √(60² + 40²) = 72,1.
     expect([faded.center, faded.radius, faded.s1]).toEqual([-20, expect.closeTo(Math.hypot(60, 40), 9), expect.closeTo(Math.hypot(60, 40) - 20, 9)]);
-    expect(squash(concept.data.worked.faded.prompt)).toContain('σx = 40 MPa, σy = −80 MPa, τxy = 40 MPa');
+    expect(squash(concept.data.worked.faded.prompt)).toContain('σ_x = 40 MPa, σ_y = −80 MPa, τ_xy = 40 MPa');
     // Mutlak en büyük kayma: üçüncü asal gerilme sıfırken 60 MPa'lık eşit çekmede 60/2.
     const equal = n({ sx: 60, sy: 60, txy: 0, theta: 0 });
     expect(equal.radius).toBe(0);

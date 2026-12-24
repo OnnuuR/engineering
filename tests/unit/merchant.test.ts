@@ -16,7 +16,7 @@ const near = (a: number, b: number, tolerance = 1e-6) => Math.abs(a - b) < toler
 
 describe('dik kesme modeli', () => {
   it('elle: α = 0°, μ = 0,8, t₀ = 0,4 mm, w = 3 mm, τ = 400 MPa', () => {
-    // β = 38,66°; φ = 25,67°; tan φ = √(1 + μ²) − μ = 0,4806; τt₀w = 480 N; Fc = 2 × 480 N / tan φ.
+    // β = 38,66°; φ = 25,67°; tan φ = √(1 + μ²) − μ = 0,4806; τt₀w = 480 N; F_c = 2 × 480 N / tan φ.
     const tangent = Math.sqrt(1.64) - 0.8;
     const cut = solveCut({ rake: 0, mu: 0.8, depth: 0.4, width: 3, tau: 400 });
     expect(cut.beta / RAD).toBeCloseTo(38.66, 2);
@@ -28,7 +28,7 @@ describe('dik kesme modeli', () => {
     expect(cut.chip).toBeCloseTo(0.4 / tangent, 12);
   });
 
-  it('elle: ölçülen kuvvetlerden geri hesap (α = 10°, t₀ = 0,5 mm, t_c = 1,125 mm, w = 3 mm, Fc = 1559 N, Ft = 1271 N)', () => {
+  it('elle: ölçülen kuvvetlerden geri hesap (α = 10°, t₀ = 0,5 mm, t_c = 1,125 mm, w = 3 mm, F_c = 1559 N, F_t = 1271 N)', () => {
     const r = 0.5 / 1.125;
     const phi = Math.atan((r * Math.cos(10 * RAD)) / (1 - r * Math.sin(10 * RAD)));
     expect(phi / RAD).toBeCloseTo(25.4, 1);
@@ -87,7 +87,7 @@ describe('dik kesme modeli', () => {
     expect(each((p, c) => near(at(p, c.phi), c.cutting) && at(p, c.phi - 0.05) > c.cutting && at(p, c.phi + 0.05) > c.cutting)).toEqual([]);
   });
 
-  it('eğilim: talaş açısı büyür ya da sürtünme azalırsa φ büyür, talaş incelir, düzlem kısalır, Fc düşer; t₀ ve τ yalnızca ölçekler', () => {
+  it('eğilim: talaş açısı büyür ya da sürtünme azalırsa φ büyür, talaş incelir, düzlem kısalır, F_c düşer; t₀ ve τ yalnızca ölçekler', () => {
     expect(
       each((p, c) =>
         [cutOf({ ...p, rake: p.rake + 1 }), cutOf({ ...p, mu: p.mu - 0.05 })].every((d) => d.phi > c.phi && d.chip < c.chip && d.plane < c.plane && d.shear < c.shear && d.cutting < c.cutting) &&

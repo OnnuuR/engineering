@@ -265,7 +265,7 @@ describe('Kristal Yapılar', () => {
     expect(texts[0]).toContain(`Buradan a = ${comma(4 / ROOT3, 2)}R çıkar; 2R'den büyük olduğu için komşu köşeler değmez.`);
     expect(texts[1]).toContain(`Doluluk oranı 2 × (4/3)πR³ / a³ = ${comma(BCC, 2)}.`);
     expect(texts[2]).toContain(`a = ${comma(2 * Math.SQRT2, 2)}R olunca doluluk oranı 4 × (4/3)πR³ / a³ = ${comma(FCC, 2)}.`);
-    expect(texts[3]).toContain(`katların aralığı (${comma(layerGap('ymk'), 2)}R). (4/3)πR³ / V1 yine ${comma(BALL / (4 * Math.SQRT2), 2)} verir.`);
+    expect(texts[3]).toContain(`katların aralığı (${comma(layerGap('ymk'), 2)}R). (4/3)πR³ / V₁ yine ${comma(BALL / (4 * Math.SQRT2), 2)} verir.`);
     expect(2 * ROOT3 * 2 * Math.sqrt(2 / 3)).toBeCloseTo(4 * Math.SQRT2, 12);
   });
 

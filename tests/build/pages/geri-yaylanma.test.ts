@@ -39,7 +39,7 @@ describe('Geri Yaylanma', () => {
   const kept = (sheet: Sheet, radius: number) => keptOf(...METALS[sheet], radius);
   /** Yükün tamamı kalkınca bükme açısı */
   const free = (sheet: Sheet, { radius, die }: { radius: number; die: number }) => die * kept(sheet, radius);
-  /** Pekleşen sacın geri dönen bölümü: çekme deneyinin eğrisiyle toplanan moment, M·Rₖ/(E·I). */
+  /** Pekleşen sacın geri dönen bölümü: çekme deneyinin eğrisiyle toplanan moment, M·R_k/(E·I). */
   const hardenedBack = (sheet: Sheet, radius: number) => {
     const [e, y] = METALS[sheet];
     const n = sheet === 'strong' ? 0.1 : 0.15;
@@ -106,10 +106,10 @@ describe('Geri Yaylanma', () => {
     const [steelBack, aluminiumBack] = [90 - free('steel', shown), 90 - free('aluminium', shown)];
     /** Yük kalktıkça her sacın bükme açısı küçülür, yarıçapı büyür; hiçbiri düzleşmez. */
     const opens: Check = (q, p) => SHEETS.every((sheet) => (p.release === 0 ? near(q[`${sheet}Angle`], p.die) && near(q[`${sheet}Radius`], p.radius) : q[`${sheet}Angle`] < p.die && q[`${sheet}Radius`] > p.radius) && q[`${sheet}Angle`] > 0);
-    /** Geri dönen bölüm σ_akma/E sırasıyla artar; Rₖ genişledikçe her sacda artar. */
+    /** Geri dönen bölüm σ_akma/E sırasıyla artar; R_k genişledikçe her sacda artar. */
     const byShare: Check = (q, p) => p.release === 0 || (q.steelBack < q.strongBack && q.strongBack < q.aluminiumBack && q.steelShare < q.strongShare && q.strongShare < q.aluminiumShare);
     const byRadius: Check = (_q, p) => p.radius === 40 || SHEETS.every((sheet) => kept(sheet, p.radius + 2) < kept(sheet, p.radius));
-    /** Dış yüzün uzaması t/(2Rₖ); akmayan orta tabaka kalınlığın 2x'i. */
+    /** Dış yüzün uzaması t/(2R_k); akmayan orta tabaka kalınlığın 2x'i. */
     const milder: Check = (_q, p) => SHEETS.every((sheet) => {
       const [strain, share] = [1 / p.radius, METALS[sheet][1] / METALS[sheet][0]];
       return strain > share && (p.radius === 40 || share / strain < share * (p.radius + 2));
@@ -149,15 +149,15 @@ describe('Geri Yaylanma', () => {
       ['Buna geri yaylanma denir.', (q, p) => SHEETS.every((sheet) => near(q[`${sheet}Back`], p.die - q[`${sheet}Angle`]))],
       ['Geri dönen bölümü iki oran belirler:', approx],
       ['σ_akma/E: akma dayanımı yükseldikçe ya da elastisite modülü (E) küçüldükçe elastik pay büyür.', byShare],
-      ['Rₖ/t: kalıbın yarıçapı kalınlığa göre genişledikçe sac daha az zorlanır, uzamanın daha büyük bölümü elastik kalır.', (q, p) => byRadius(q, p) && milder(q, p)],
+      ['R_k/t: kalıbın yarıçapı kalınlığa göre genişledikçe sac daha az zorlanır, uzamanın daha büyük bölümü elastik kalır.', (q, p) => byRadius(q, p) && milder(q, p)],
       ['Çare, kalıbı baştan düzeltmektir: sac istenen açıdan fazla bükülür (fazla bükme), geri yaylanınca istenen açıya gelir.', overbent],
       ['Her malzemenin ve yarıçapın kalıbı ayrıdır.', (q, p) => q.steelDie < q.strongDie && q.strongDie < q.aluminiumDie && byRadius(q, p)],
       // Formül notu
-      ["θₖ kalıpta, θₛ yük kalkınca bükme açısı; Rₖ kalıbın yarıçapı, t sacın kalınlığı.", (q) => q.thickness === 2],
+      ["θ_k kalıpta, θ_s yük kalkınca bükme açısı; R_k kalıbın yarıçapı, t sacın kalınlığı.", (q) => q.thickness === 2],
       ['Akınca pekleşmeyen metal içindir; gerçek sac daha çok geri yaylanır.', once(hardened)],
       // "Akılda kalsın"
       ['Yük kalkınca sacın yalnızca elastik payı geri döner: bükme açısı küçülür, yarıçap büyür.', opens],
-      ["Geri dönen bölüm yaklaşık 3·(σ_akma/E)·(Rₖ/t)'dir: iki orandan biri iki katına çıkarsa o da yaklaşık iki katına çıkar.", (q, p) => approx(q, p) && near((1 - kept('strong', p.radius)) / (1 - kept('steel', p.radius)), 2, 0.01)],
+      ["Geri dönen bölüm yaklaşık 3·(σ_akma/E)·(R_k/t)'dir: iki orandan biri iki katına çıkarsa o da yaklaşık iki katına çıkar.", (q, p) => approx(q, p) && near((1 - kept('strong', p.radius)) / (1 - kept('steel', p.radius)), 2, 0.01)],
       ['Sac istenen açıdan fazla bükülür.', overbent],
       ['Geri yaylanma kadar eklemek yetmez: eklenen açının bir bölümü de geri döner.', again],
       // Aralık bu üç sacındır, bütün metallerin değil: yumuşak çelikte %4, çok dayanımlı alüminyumda %31 olurdu.
@@ -250,7 +250,7 @@ describe('Geri Yaylanma', () => {
       kalip: String.raw`\theta_k = \frac{\theta_{\text{istenen}}}{1 - 3x + 4x^3}`,
     });
     expect(concept.data.formulas.filter((entry) => entry.depth).map((entry) => squash(entry.note ?? ''))).toEqual([
-      'Rₛ yük kalkınca yarıçaptır. Simülasyon bu bağıntıyı kullanır. x küçükken 4x³ yok sayılır, yaklaşık bağıntı kalır; x = 0,5 olunca hiçbir lif akmaz ve sac düzleşir.',
+      'R_s yük kalkınca yarıçaptır. Simülasyon bu bağıntıyı kullanır. x küçükken 4x³ yok sayılır, yaklaşık bağıntı kalır; x = 0,5 olunca hiçbir lif akmaz ve sac düzleşir.',
       'İstenen bükme açısı, geri dönmeyen bölüme bölünür.',
     ]);
     expect(1 - 3 * 0.5 + 4 * 0.5 ** 3).toBe(0);
@@ -261,7 +261,7 @@ describe('Geri Yaylanma', () => {
       String.raw`\frac{R_k}{R_s} = 1 - 3x + 4x^3`,
       String.raw`R_k\,\theta_k = R_s\,\theta_s`,
     ]);
-    // Türetim adım adım: yₐ, gerilmelerin toplamıyla bulunan moment, eğriliğin azalması, oran ve açı.
+    // Türetim adım adım: y_a, gerilmelerin toplamıyla bulunan moment, eğriliğin azalması, oran ve açı.
     for (const [e, y, radius, t, b] of [[200_000, 280, 30, 2, 7], [70_000, 280, 40, 2, 3], [110_000, 220, 25, 1, 11]] as const) {
       const elastic = (y / e) * radius;
       const [moment, n] = [y * b * (t ** 2 / 4 - elastic ** 2 / 3), 20_000];
@@ -280,7 +280,7 @@ describe('Geri Yaylanma', () => {
       expect(radius / looser).toBeCloseTo(keptOf(e, y, radius, t), 9);
       expect(elastic / t).toBeCloseTo((y / e) * (radius / t), 12);
     }
-    expect(squash(concept.data.derivation[0]!.text)).toContain("yₐ bölü t, x'in kendisidir.");
+    expect(squash(concept.data.derivation[0]!.text)).toContain("y_a bölü t, x'in kendisidir.");
     expect(squash(concept.data.derivation[2]!.text)).toContain('Moment sıfırlanır, gerilmeler sıfırlanmaz: sacın içinde artık gerilme kalır.');
   });
 
@@ -340,12 +340,12 @@ describe('Geri Yaylanma', () => {
     expect(q2.right).toBe(copper > steel ? 'Bakır alaşımı sac' : copper < steel ? 'Çelik sac' : 'İkisi aynı kadar');
     expect(copperE).toBeLessThan(steelE);
     expect(q2.why).toContain(`σ_akma/E ikisinde de ${String(copper).replace('.', ',')}'dir`);
-    // q3: kalınlık yarıya inince Rₖ/t iki katına çıkar.
+    // q3: kalınlık yarıya inince R_k/t iki katına çıkar.
     const [thin, thick] = [1, 2].map((t) => 1 - keptOf(200_000, 280, 30, t)) as [number, number];
     expect(q3.labels).toEqual(["1 mm'lik sac", "2 mm'lik sac", 'Fark etmez']);
     expect(q3.right).toBe(thin > thick ? "1 mm'lik sac" : "2 mm'lik sac");
     for (const radius of radii) expect((1 - keptOf(200_000, 280, radius, 1)) / (1 - keptOf(200_000, 280, radius, 2))).toBeCloseTo(2, 1);
-    expect(q3.why).toBe("İnce sac aynı yarıçapta daha az zorlanır: Rₖ/t iki katıdır, uzamanın daha büyük bölümü elastik kalır. Geri yaylanması yaklaşık iki katıdır.");
+    expect(q3.why).toBe("İnce sac aynı yarıçapta daha az zorlanır: R_k/t iki katıdır, uzamanın daha büyük bölümü elastik kalır. Geri yaylanması yaklaşık iki katıdır.");
     expect(quiz.map(({ correct }) => correct)).toEqual(['c', 'b', 'a']);
     for (const item of quiz) {
       const longest = Math.max(...item.options.filter((option) => option.id !== item.correct).map((option) => option.label.length));
@@ -360,7 +360,7 @@ describe('Geri Yaylanma', () => {
   it('tekrar kartları tam metinleriyle; sayıları elle hesaptan', () => {
     expect(concept.cards.flashcards.map(({ back }) => squash(back))).toEqual([
       'Kalıp açılınca sacın elastik payının geri dönmesidir: bükme açısı küçülür, bükme yarıçapı büyür.',
-      "Yaklaşık 3·(σ_akma/E)·(Rₖ/t)'ye. Akma dayanımı yüksek, elastisite modülü düşük, yarıçapı kalınlığına göre geniş sac daha çok geri yaylanır.",
+      "Yaklaşık 3·(σ_akma/E)·(R_k/t)'ye. Akma dayanımı yüksek, elastisite modülü düşük, yarıçapı kalınlığına göre geniş sac daha çok geri yaylanır.",
       `90°, geri dönmeyen bölüme bölünür: %12'si geri dönüyorsa 90° / 0,88 = ${degrees(90 / (1 - 0.12))}.`,
       `${180 - 60}°: ikisinin toplamı 180°'dir. Geri yaylanma bükme açısını küçültür, iç açıyı büyütür.`,
     ]);
@@ -381,7 +381,7 @@ describe('Geri Yaylanma', () => {
     const wider = amount(...SHEETS.flatMap((sheet) => steps.map(([narrow, wide]): Pair => [back(sheet, wide), back(sheet, narrow)])));
     const share = (sheet: Sheet) => METALS[sheet][1] / METALS[sheet][0];
     const larger = amount(...SHEETS.flatMap((one) => SHEETS.filter((other) => share(one) > share(other)).flatMap((other) => radii.map((radius): Pair => [back(one, radius), back(other, radius)]))));
-    // Dış yüzün uzaması t/(2Rₖ): yarıçap daralınca toplam ve kalıcı uzama büyür, elastik pay aynı kalır.
+    // Dış yüzün uzaması t/(2R_k): yarıçap daralınca toplam ve kalıcı uzama büyür, elastik pay aynı kalır.
     const permanent = (sheet: Sheet, radius: number) => 1 / radius - share(sheet);
     expect(SHEETS.every((sheet) => permanent(sheet, 10) > permanent(sheet, 40) && share(sheet) * 10 < 0.05)).toBe(true);
     expect(tools.every((tool) => SHEETS.every((sheet) => free(sheet, tool) < tool.die))).toBe(true);
@@ -405,7 +405,7 @@ describe('Geri Yaylanma', () => {
     // Kaput: çeliği 90°'ye getiren kalıptan alüminyum çok daha küçük açıyla çıkar.
     const tuned = { radius: 30, die: 96 };
     expect([degrees(free('steel', tuned)), degrees(free('aluminium', tuned))]).toEqual(['90,0°', '78,8°']);
-    // Tel: çap iki katına çıkınca Rₖ/t yarıya iner. Yuvarlak kesitte 3'ün yerine 3,4 geçer, yön değişmez.
+    // Tel: çap iki katına çıkınca R_k/t yarıya iner. Yuvarlak kesitte 3'ün yerine 3,4 geçer, yön değişmez.
     const thin = amount(...radii.map((radius): Pair => [1 - keptOf(200_000, 280, radius, 1), 1 - keptOf(200_000, 280, radius, 2)]));
     // Sıcak basma: akma dayanımı beşte birine inerse, E yarıya düşse bile geri dönen bölüm yarıdan aza iner.
     const [hot, cold] = [1 - keptOf(200_000 / 2, 560 / 5, 30), back('strong', 30)];
@@ -445,6 +445,6 @@ describe('Geri Yaylanma', () => {
     // Yaklaşık bağıntıyla bulunan cevap kabul edilir, geri yaylanmayı ekleyen kestirme edilmez.
     expect(Math.abs(90 / 0.88 / (90 / 0.880256) - 1)).toBeLessThan(0.01);
     expect(Math.abs((90 + 10.8) / (90 / 0.880256) - 1)).toBeGreaterThan(0.01);
-    expect(squash(fields[0]!.hint)).toContain('Elastik pay 0,004, Rₖ/t 10.');
+    expect(squash(fields[0]!.hint)).toContain('Elastik pay 0,004, R_k/t 10.');
   });
 });

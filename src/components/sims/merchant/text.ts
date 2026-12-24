@@ -49,8 +49,8 @@ export function sceneState(p: MerchantParams, q: SimQuantities, locked: boolean)
     depth: p.depth,
     locked,
     phi: `φ = ${text(q, 'phi')}`,
-    chip: `tc = ${text(q, 'chip')}`,
-    cutting: `Fc = ${text(q, 'cutting')}`,
+    chip: `t_c = ${text(q, 'chip')}`,
+    cutting: `F_c = ${text(q, 'cutting')}`,
     resultant: `R = ${text(q, 'resultant')}`,
   };
 }

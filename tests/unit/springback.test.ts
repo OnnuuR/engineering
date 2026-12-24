@@ -63,7 +63,7 @@ describe('geri yaylanma: değişmezler', () => {
     expect(summedKept(400, 200_000, (strain) => Math.min(200_000 * strain, 560))).toBeCloseTo(0, 6);
   });
 
-  it('geri dönen bölüm σ_akma/E ve Rₖ/t ile artar; 3x yaklaşımı aralıkta binde 9 içinde kalır', () => {
+  it('geri dönen bölüm σ_akma/E ve R_k/t ile artar; 3x yaklaşımı aralıkta binde 9 içinde kalır', () => {
     for (const sheet of SHEETS) {
       const back = RADII.map((radius) => 1 - keptOf(sheet, radius));
       expect(back, sheet).toEqual([...back].sort((a, b) => a - b));

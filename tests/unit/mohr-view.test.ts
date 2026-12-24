@@ -76,7 +76,7 @@ describe('Mohr görünümü: yerleşim', () => {
     expect(pull.x1).toBeGreaterThan(pull.x0);
     expect(push.x1).toBeLessThan(push.x0);
     expect(shear.y1).toBeLessThan(shear.y0);
-    // Üst yüzde artı kayma sağa: elemanın momenti dengede (τxy = τyx).
+    // Üst yüzde artı kayma sağa: elemanın momenti dengede (τ_xy = τ_yx).
     const top = elementArrows(l, { sx: 0, sy: 0, txy: 50 }, 0).sort((a, b) => a.y0 + a.y1 - b.y0 - b.y1)[0]!;
     expect(top.x1).toBeGreaterThan(top.x0);
     // Dairede artı τ aşağıda; 10° dönünce nokta ekranda saat yönünün tersine 20° döner.
@@ -118,7 +118,7 @@ describe('Mohr görünümü: çizim ve metin', () => {
     expect(locked.radii).toEqual([]);
     expect(locked.colors).not.toContain('#ff8800');
     expect(locked.colors).not.toContain('#ff00aa');
-    expect(locked.texts.map((text) => text.replace(/\s/g, ' '))).toEqual(['−100', '0', '100', '+τ aşağı', 'σ (MPa)', 'σx =', '100 MPa']);
+    expect(locked.texts.map((text) => text.replace(/\s/g, ' '))).toEqual(['−100', '0', '100', '+τ aşağı', 'σ (MPa)', 'σ_x =', '100 MPa']);
     expect(readoutRows(q, true).every(({ value }) => value === HIDDEN)).toBe(true);
     expect(stageLabel(q, true)).not.toMatch(/\d/);
     const open = record(stateOf({ ...OPEN, theta: 45 }));

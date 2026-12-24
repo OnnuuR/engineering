@@ -58,7 +58,7 @@ sim:
   challenges:
     - id: kuvvet
       goal: "τ 400 MPa ve t₀ 0,50 mm iken kesme kuvvetini en çok 1770 N yap."
-      short: "Fc ≤ 1770 N; t₀ 0,50 mm"
+      short: "F_c ≤ 1770 N; t₀ 0,50 mm"
       hint: "Kuvveti kayma düzleminin boyu belirler. Düzlemi, kayma açısını büyüterek kısalt; bunu yapan iki kaydırıcı var."
       conditions:
         - { quantity: tau, op: is, value: "400" }
@@ -91,7 +91,7 @@ formulas:
     label: Bileşke, kesme ve itme kuvveti
     latex: "\\begin{aligned} R &= \\frac{F_s}{\\cos(\\varphi + \\beta - \\alpha)} \\\\ F_c &= R\\cos(\\beta - \\alpha) \\\\ F_t &= R\\sin(\\beta - \\alpha) \\end{aligned}"
     depth: true
-    note: "Açılar daireden okunur: R ile Fs arasında φ + β − α, R ile Fc arasında β − α vardır."
+    note: "Açılar daireden okunur: R ile F_s arasında φ + β − α, R ile F_c arasında β − α vardır."
   - id: oran
     label: Kayma açısı ve talaş oranı
     latex: "\\tan\\varphi = \\frac{r\\cos\\alpha}{1 - r\\sin\\alpha},\\quad r = \\frac{t_0}{t_c}"
@@ -113,7 +113,7 @@ assumptions:
 
 derivation:
   - title: Talaş dengededir
-    text: "Talaş hızlanmadan akar. Takımdan aldığı R'yi kayma düzleminden iş parçasına geçirir; F ile N'nin bileşkesi, Fs ile Fn'nin bileşkesine eşittir."
+    text: "Talaş hızlanmadan akar. Takımdan aldığı R'yi kayma düzleminden iş parçasına geçirir; F ile N'nin bileşkesi, F_s ile F_n'nin bileşkesine eşittir."
   - title: Köşeler neden dairede
     text: "Bir çapı gören çevre açısı 90°'dir (Thales). Tersi de doğrudur: R'yi 90° ile gören her köşe, çapı R olan dairenin üstündedir."
   - title: Kesme kuvveti kayma açısına bağlıdır
@@ -205,7 +205,7 @@ worked:
         tolerance: 0.02
         hint: "Önce β'yı bul: tan β = 0,65 ise β = 33,0°."
       - id: kayma
-        label: Kayma kuvveti Fs
+        label: Kayma kuvveti F_s
         unit: N
         quantity: shear
         # Dar pay: ilk alanın yanlış açıları (33,4° ve 33,2°) buraya 654 ve 657 N olarak taşınır; varsayılan pay ikisini ancak kıl payı eler.
@@ -230,8 +230,8 @@ Düzlemin kesme yönüyle yaptığı açı **kayma açısıdır** (φ, şu an <C
 
 Takım talaşı tek kuvvetle iter: **bileşke** R. Talaş onu kayma düzleminden iş parçasına aynen geçirir. R üç ayrı dik çifte ayrılır:
 
-- **Kesme** ve **itme kuvveti** (Fc, Ft): kesme yönünde ve ona dik. Dinamometre bunları ölçer.
-- Fs ve Fn: kayma düzlemi boyunca ve ona dik. Tabakayı kaydıran Fs'dir.
+- **Kesme** ve **itme kuvveti** (F_c, F_t): kesme yönünde ve ona dik. Dinamometre bunları ölçer.
+- F_s ve F_n: kayma düzlemi boyunca ve ona dik. Tabakayı kaydıran F_s'dir.
 - F ve N: takım yüzü boyunca sürtünme ve yüze dik kuvvet. F/N = μ = tan β; β **sürtünme açısıdır**.
 
 Her çift, hipotenüsü R olan bir dik üçgen kurar. Böyle üçgenlerin dik köşeleri hep çapı R olan dairenin üstündedir: **Merchant dairesi**.

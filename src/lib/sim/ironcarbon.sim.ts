@@ -43,7 +43,7 @@ export const ironcarbonSim: SimDefinition = {
     right: number('Bağ çizgisinin sağ ucu', '', '%', 2),
     ferrite: number('Ferritin payı', 'α', '%', 1),
     austenite: number('Östenitin payı', 'γ', '%', 1),
-    cementite: number('Sementitin payı', 'Fe3C', '%', 1),
+    cementite: number('Sementitin payı', 'Fe₃C', '%', 1),
     before: number('Önce ayrılan fazın payı', '', '%', 1),
     pearlite: number('Perlitin payı', '', '%', 1),
   },

@@ -138,7 +138,7 @@ describe('Merchant görünümü: yerleşim', () => {
       for (const measure of MEASURES) {
         const names = namesOf(placeLabels(l, stateOf(p), measure));
         const where = `${width} ${JSON.stringify(p)}`;
-        expect(names.map(({ text }) => text).toSorted(), where).toEqual(['F', 'Fc', 'Fn', 'Fs', 'Ft', 'N', 'R']);
+        expect(names.map(({ text }) => text).toSorted(), where).toEqual(['F', 'F_c', 'F_n', 'F_s', 'F_t', 'N', 'R']);
         expect(names.filter(({ box }) => inks.some(({ shaft, head }) => gapOf(box, [...shaft, ...head]) === 0)).map(({ text }) => text), where).toEqual([]);
       }
     }
@@ -273,7 +273,7 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
     }
   });
 
-  it('yönler: Fc sola, Ft aşağı, Fs düzlem boyunca yukarı, F takım yüzünden aşağı; R\'nin doğrusu kayma düzleminin ortasından geçer', () => {
+  it('yönler: F_c sola, F_t aşağı, F_s düzlem boyunca yukarı, F takım yüzünden aşağı; R\'nin doğrusu kayma düzleminin ortasından geçer', () => {
     for (const p of SAMPLES) {
       const state = stateOf(p);
       const l = layoutAt(842);
@@ -290,7 +290,7 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
       close(arrows.planeNormal, -Math.sin(phi), Math.cos(phi));
       close(arrows.friction, -Math.sin(rake), Math.cos(rake));
       close(arrows.normal, -Math.cos(rake), -Math.sin(rake));
-      // Fs ve Fn düzlemin ortasından çıkar; R takım yüzünden çıkar ve aynı noktaya yönelir.
+      // F_s ve F_n düzlemin ortasından çıkar; R takım yüzünden çıkar ve aynı noktaya yönelir.
       const [ex, ey] = planeEnd(state);
       const middle = onScene(l, [ex / 2, ey / 2]);
       expect(near(arrows.shear.from, middle)).toBe(true);
@@ -310,25 +310,25 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
     expect(readoutRows(q, true).every(({ value }) => value === HIDDEN)).toBe(true);
     expect(stageLabel(q, true)).not.toMatch(/\d/);
     const open = record(stateOf(OPEN));
-    expect(open.texts).toEqual(expect.arrayContaining(['φ = 25,7°', 'tc = 1,04 mm', 'Fc = 2497 N', 'R = 3197 N', ...Object.values(NAMES).map(([text]) => text)]));
+    expect(open.texts).toEqual(expect.arrayContaining(['φ = 25,7°', 't_c = 1,04 mm', 'F_c = 2497 N', 'R = 3197 N', ...Object.values(NAMES).map(([text]) => text)]));
     expect(heads(open.shapes, '#ffffff')).toHaveLength(2);
     expect(LEGEND).toHaveLength(4);
   });
 
   it('tablo gösteri sonunda her kuvveti kendi adı, simgesi ve sayısıyla yazar; dairedeki adlar tablonun simgeleridir', () => {
     // Elle: φ = 45° + 15°/2 − 38,66°/2 = 33,17°; R = τ·t₀·w/sin²φ = 600 N/0,2993 = 2004 N; β − α = 23,66°.
-    // Fc = R cos 23,66°, Ft = R sin 23,66°; Fs = 600 N/sin φ, Fn = R cos φ; F = R sin β, N = R cos β.
+    // F_c = R cos 23,66°, F_t = R sin 23,66°; F_s = 600 N/sin φ, F_n = R cos φ; F = R sin β, N = R cos β.
     const rows = readoutRows(merchantSim.solve({ ...END }), false);
     expect(rows.map(({ label, symbol, value }) => `${label} ${symbol} ${value}`.replace(/\s/g, ' '))).toEqual([
-      'Kesme kuvveti Fc 1836 N',
-      'İtme kuvveti Ft 804 N',
-      'Kayma kuvveti Fs 1097 N',
-      'Kayma düzlemine dik kuvvet Fn 1678 N',
+      'Kesme kuvveti F_c 1836 N',
+      'İtme kuvveti F_t 804 N',
+      'Kayma kuvveti F_s 1097 N',
+      'Kayma düzlemine dik kuvvet F_n 1678 N',
       'Sürtünme kuvveti F 1252 N',
       'Takım yüzüne dik kuvvet N 1565 N',
       'Bileşke (dairenin çapı) R 2004 N',
       'Kayma açısı φ 33,2°',
-      'Talaş kalınlığı tc 0,87 mm',
+      'Talaş kalınlığı t_c 0,87 mm',
       'Talaş oranı r 0,58',
     ]);
     expect(FORCES.map((id) => [id, NAMES[id][0]])).toEqual(FORCES.map((id) => [id, rows.find((row) => row.id === id)!.symbol]));
@@ -340,7 +340,7 @@ describe('Merchant görünümü: çizim modelin söylediğini söyler', () => {
     const q = merchantSim.solve({ ...END });
     const rows = new Map(readoutRows(q, false).map((row) => [row.id, row.value]));
     const drawn = stateOf(END);
-    expect([drawn.phi, drawn.chip, drawn.cutting, drawn.resultant]).toEqual([`φ = ${rows.get('phi')}`, `tc = ${rows.get('chip')}`, `Fc = ${rows.get('cutting')}`, `R = ${rows.get('resultant')}`]);
+    expect([drawn.phi, drawn.chip, drawn.cutting, drawn.resultant]).toEqual([`φ = ${rows.get('phi')}`, `t_c = ${rows.get('chip')}`, `F_c = ${rows.get('cutting')}`, `R = ${rows.get('resultant')}`]);
     expect(stageLabel(q, false)).toContain(rows.get('resultant')!);
   });
 });

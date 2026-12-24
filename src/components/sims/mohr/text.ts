@@ -35,13 +35,13 @@ export interface ReadoutRow {
 
 export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
   const rows: ReadoutRow[] = [
-    { label: 'x′ yüzünde normal gerilme', symbol: 'σx′', value: text(q, 'sigmaN') },
-    { label: 'x′ yüzünde kayma', symbol: 'τx′y′', value: text(q, 'tau') },
+    { label: 'x′ yüzünde normal gerilme', symbol: 'σ_{x′}', value: text(q, 'sigmaN') },
+    { label: 'x′ yüzünde kayma', symbol: 'τ_{x′y′}', value: text(q, 'tau') },
     { label: 'Ortalama gerilme (merkez)', symbol: 'C', value: text(q, 'center') },
     { label: 'En büyük kayma (yarıçap)', symbol: 'R', value: text(q, 'radius') },
     { label: 'Büyük asal gerilme', symbol: 'σ₁', value: text(q, 's1') },
     { label: 'Küçük asal gerilme', symbol: 'σ₂', value: text(q, 's2') },
-    { label: 'σ₁ düzleminin açısı', symbol: 'θp', value: q.isPoint ? UNDEFINED_ANGLE : text(q, 'thetaP') },
+    { label: 'σ₁ düzleminin açısı', symbol: 'θ_p', value: q.isPoint ? UNDEFINED_ANGLE : text(q, 'thetaP') },
   ];
   return locked ? rows.map((row) => ({ ...row, value: HIDDEN })) : rows;
 }
@@ -50,9 +50,9 @@ export function readoutRows(q: SimQuantities, locked: boolean): ReadoutRow[] {
 export function sceneTexts(q: SimQuantities): SceneTexts {
   return {
     theta: `θ = ${text(q, 'theta')}`,
-    sigma: `σx′ = ${text(q, 'sigmaN')}`,
-    tau: `τx′y′ = ${text(q, 'tau')}`,
+    sigma: `σ_{x′} = ${text(q, 'sigmaN')}`,
+    tau: `τ_{x′y′} = ${text(q, 'tau')}`,
     twoTheta: `2θ = ${text(q, 'twoTheta')}`,
-    applied: `σx = ${text(q, 'sx')}`,
+    applied: `σ_x = ${text(q, 'sx')}`,
   };
 }

@@ -51,7 +51,7 @@ export const GERI_YAYLANMA: ConceptFixture = {
   lede: { forbidden: ['rijit', 'elast', 'akma', 'yarıçap', 'dayanım', 'modül', 'fazla'], asks: 'ne kadar geri geleceğini ne belirler?' },
   units: /\d\u202f(?:mm|MPa|GPa)(?!\p{L})/u,
   legend: [/^Çelik$/, /^Yüksek dayanımlı çelik$/, /^Alüminyum$/, /^Üç sac üst üste: aynı kalıpta sırayla bükülürler$/, /^Kalıbın bükme açısı$/],
-  tableEnd: 'Geri yaylanma θₖ − θ',
+  tableEnd: 'Geri yaylanma θ_k − θ',
 };
 
 /** Tablodaki "Bükme açısı" satırının üç hücresi */

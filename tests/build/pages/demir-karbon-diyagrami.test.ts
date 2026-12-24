@@ -132,7 +132,7 @@ describe('Demir-Karbon Diyagramı', () => {
       ['Çizimdeki sınırlar, ders kitaplarının verdiği noktalar arasına çekilmiş doğrulardır; gerçek sınırlar biraz eğridir.', () => close(a3(819.5), 0.38) && close(acm(937), 1.45)],
       ['Mikroyapı çizimi bir şemadır, gerçek fotoğraf değil; yalnızca alan oranları modeldendir.', sabit],
       ['Diyagram yavaş soğumayı anlatır; hızlı soğuma başka sayfanın konusudur.', sabit],
-      ['C0 alaşımın, C1 ve C2 iki fazın karbonudur; W1 ve W2 fazların ağırlıkça payıdır.', phaseShare],
+      ['C₀ alaşımın, C₁ ve C₂ iki fazın karbonudur; W₁ ve W₂ fazların ağırlıkça payıdır.', phaseShare],
       ['Yalnızca dengede geçerlidir.', sabit],
       ['Bağ çizgisinin uçları fazların bileşimidir; bir fazın payı karşı kolun bütün çizgiye oranıdır.', phaseShare],
       ['Ötektoid nokta: 727 °C ve %0,76 karbon.', eutectoid],

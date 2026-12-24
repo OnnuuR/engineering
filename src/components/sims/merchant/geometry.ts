@@ -141,7 +141,7 @@ export const toolShape = (rake: number): Vec[] => [
   [TOOL_BACK, -TOOL_BACK * Math.tan((5 * Math.PI) / 180)],
 ];
 
-/** Sahnedeki okların tuttuğu yerler: Fc ve Ft takımın sapında, Fs ve Fn kayma düzleminin ortasında, F, N ve R takım yüzünde. */
+/** Sahnedeki okların tuttuğu yerler: F_c ve F_t takımın sapında, F_s ve F_n kayma düzleminin ortasında, F, N ve R takım yüzünde. */
 export function sceneArrows(l: Layout, c: Cutting): Arrow[] {
   const { cut, rake } = c;
   const [d, m] = [faceUp(rake), faceOut(rake)];

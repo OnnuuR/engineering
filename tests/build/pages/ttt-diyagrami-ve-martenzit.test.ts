@@ -149,7 +149,7 @@ describe('TTT Diyagramı ve Martenzit', () => {
       ['Suda dönüşmeyen östenite artık östenit denir.', retained],
       ['Eğriler sabit sıcaklık ve %0,76 karbonlu çelik içindir.', sabit],
       ['Sürekli soğumada dönüşüm daha geç ve daha soğukta başlar: onu CCT diyagramı gösterir, TTT kaba bir tahmindir.', continuous],
-      ["Wγ, M_s'ye dönüşmeden varan östenitin payı; T_son, inilen en düşük sıcaklıktır (°C).", lowest],
+      ["W_γ, M_s'ye dönüşmeden varan östenitin payı; T_son, inilen en düşük sıcaklıktır (°C).", lowest],
       ["Yalnızca M_s'nin altında geçerlidir.", below],
       ['Formülde süre yoktur.', coldHold],
       ["Burnun önünden geçip M_s'nin altına inen östenit karbonu hapseder ve martenzit olur: çok sert, ama gevrek.", hardens],

@@ -79,7 +79,7 @@ test('iki görev gösteri sonundan tamamlanır: açı fareyle ve klavyeyle; tabl
   await expect(theta(page)).toHaveValue('45');
   await expect.poll(async () => (await tableOf(page)).slice(0, 2)).toEqual(['50 MPa', '−50 MPa']);
 
-  // Kayma klavyeyle 0 → 50; θp = 22,5°. Açı fareyle oraya sürüklenir, son adımlar ok tuşlarıyla.
+  // Kayma klavyeyle 0 → 50; θ_p = 22,5°. Açı fareyle oraya sürüklenir, son adımlar ok tuşlarıyla.
   await shear(page).focus();
   await page.keyboard.press('End');
   await expect(shear(page)).toHaveValue('50');

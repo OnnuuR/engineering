@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { symbolText } from '@/lib/symbols';
 import { openAdvanced, quizOf, slider, type ConceptFixture } from '../fixture';
 
-/** Mohr sayfasının değer tablosunda bir satırın değeri (simgesiyle bulunur). */
+/** Mohr sayfasının değer tablosunda bir satırın değeri (simgesinin kaynaktaki yazımıyla bulunur). */
 const mohrRow = (page: Page, symbol: string): Locator =>
-  page.locator('.readout tr', { has: page.locator('.symbol', { hasText: new RegExp(`^${symbol}$`) }) }).locator('td');
+  page.locator('.readout tr', { has: page.locator('.symbol', { hasText: new RegExp(`^${symbolText(symbol)}$`) }) }).locator('td');
 
 export const MOHR: ConceptFixture = {
   key: 'mohr',
@@ -47,7 +48,7 @@ export const MOHR: ConceptFixture = {
         await page.getByRole('slider', { name: /y yüzünde normal gerilme/ }).fill('100');
         await slider(page, MOHR).fill('167');
         await expect(mohrRow(page, 'R')).toHaveText(/^\s*112\sMPa\s*$/);
-        await expect(mohrRow(page, 'σx′')).toHaveText(/^\s*−68\sMPa\s*$/);
+        await expect(mohrRow(page, 'σ_{x′}')).toHaveText(/^\s*−68\sMPa\s*$/);
         await expect(page.locator('.alerts')).toHaveCount(0);
       },
     },
@@ -57,7 +58,7 @@ export const MOHR: ConceptFixture = {
       async reach(page) {
         await page.locator('.controls').getByRole('button', { name: 'Her yönde eşit çekme', exact: true }).click();
         await expect(mohrRow(page, 'R')).toHaveText(/^\s*0\sMPa\s*$/);
-        await expect(mohrRow(page, 'θp')).toHaveText(/tanımsız/);
+        await expect(mohrRow(page, 'θ_p')).toHaveText(/tanımsız/);
       },
     },
   ],
@@ -65,5 +66,5 @@ export const MOHR: ConceptFixture = {
   lede: { forbidden: ['kayma', '45', '50', 'yarı', 'çekil'], asks: 'tek bir çizimde görebilir misin?' },
   units: /\d\u202fMPa(?!\p{L})/u,
   legend: [/^Normal gerilme: ok boyu gerilmeyle orantılı$/, /^Kayma gerilmesi: yüz boyunca$/, /^Dönüş: elemanda θ, dairede 2θ; boş halka θ = 0$/],
-  tableEnd: 'σ₁ düzleminin açısı θp',
+  tableEnd: 'σ₁ düzleminin açısı θ_p',
 };

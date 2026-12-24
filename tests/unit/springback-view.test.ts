@@ -112,7 +112,7 @@ describe('geri yaylanma görünümü: yerleşim', () => {
     expect([...found].slice(0, 12)).toEqual([]);
   });
 
-  it('ölçek sabittir ve her şey tuvalin içindedir: sac 2 mm, kalıbın köşesi Rₖ; en uzun teğette tutucuya yer kalır', () => {
+  it('ölçek sabittir ve her şey tuvalin içindedir: sac 2 mm, kalıbın köşesi R_k; en uzun teğette tutucuya yer kalır', () => {
     for (const [width, height] of SIZES) {
       const { l } = draw(GRID[0]!, width, height);
       for (const p of GRID) {
@@ -123,7 +123,7 @@ describe('geri yaylanma görünümü: yerleşim', () => {
           expect(path!.lineWidth / l.mm, where).toBeCloseTo(2, 9);
           for (const [x, y] of path!.points) expect(x >= 0 && x <= width && y >= 0 && y <= height, `${where} ${sheet}`).toBe(true);
         }
-        // Kalıbın köşesi sacın iç yüzüne oturur: yarıçapı Rₖ eksi yarım kalınlık.
+        // Kalıbın köşesi sacın iç yüzüne oturur: yarıçapı R_k eksi yarım kalınlık.
         const corner = circleOf(block.points[1]!, block.points[13]!, block.points[25]!);
         expect(corner.r / l.mm, where).toBeCloseTo(p.radius - 1, 6);
         for (const part of [ring, dieLine]) expect(part.left >= 0 && part.right <= width && part.bottom <= height, where).toBe(true);
@@ -367,7 +367,7 @@ describe('geri yaylanma görünümü: kilit ve metin', () => {
       ['Elastik pay', 'σ_akma/E', '%0,14', '%0,28', '%0,40'],
       ['Bükme yarıçapı', 'R (mm)', '32,0', '34,3', '36,5'],
       ['Bükme açısı', 'θ', '84,3°', '78,7°', '73,9°'],
-      ['Geri yaylanma', 'θₖ\u00a0−\u00a0θ', '5,7°', '11,3°', '16,1°'],
+      ['Geri yaylanma', 'θ_k\u00a0−\u00a0θ', '5,7°', '11,3°', '16,1°'],
     ]);
     // Satırın birimi büyüklüğün kendi birimidir.
     for (const { id, symbol } of rows) expect(/\((\p{L}+)\)/u.exec(symbol)?.[1] ?? null, id).toBe({ Modulus: 'GPa', Yield: 'MPa', Radius: 'mm' }[id as string] ?? null);

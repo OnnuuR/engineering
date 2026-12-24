@@ -84,7 +84,7 @@ export function placeLabels(l: Layout, s: LabelState, measure: Measure): Placed[
   put('tauAxis', TAU_AXIS, l.left + 5, l.bottom - 27, 'left', 'muted', small);
   put('sigmaAxis', SIGMA_AXIS, l.right - 5, l.bottom - 27, 'right', 'muted', small);
 
-  // Elemanın değerleri. Telefonda ad ile değer iki satırda ("σx′" / "50 MPa"), geniş tuvalde tek satırda.
+  // Elemanın değerleri. Telefonda ad ile değer iki satırda ("σ_{x′}" / "50 MPa"), geniş tuvalde tek satırda.
   const rows: ReadonlyArray<readonly [string, string, Tone]> = s.locked
     ? [['applied', s.applied, 'normal']]
     : [['theta', s.theta, 'angle'], ['sigma', s.sigma, 'normal'], ['tau', s.tau, 'shear']];

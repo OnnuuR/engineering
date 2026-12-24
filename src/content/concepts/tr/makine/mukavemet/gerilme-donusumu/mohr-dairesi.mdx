@@ -16,7 +16,7 @@ requires: []
 
 predict:
   prompt: >-
-    Bir çubuk yalnızca çekiliyor: σx = 100 MPa. En büyük kayma gerilmesi hangi düzlemde ve kaç MPa?
+    Bir çubuk yalnızca çekiliyor: σ_x = 100 MPa. En büyük kayma gerilmesi hangi düzlemde ve kaç MPa?
     0°, çubuğa dik kesittir.
   options:
     - id: yok
@@ -63,8 +63,8 @@ sim:
   challenges:
     - id: asal
       goal: "En az 20 MPa kayma uygula. Sonra elemanı döndür ve x′ yüzündeki kaymayı en çok 2 MPa'ya indir."
-      short: "τxy ≥ 20 MPa, τx′y′ ≈ 0"
-      hint: "Noktayı yatay eksene getir. Tablodaki θp doğrudan bu açıyı verir."
+      short: "τ_xy ≥ 20 MPa, τ_{x′y′} ≈ 0"
+      hint: "Noktayı yatay eksene getir. Tablodaki θ_p doğrudan bu açıyı verir."
       # Tam sayı açılarda kalan kayma en çok R·sin 1° ≈ 1,95 MPa: her yükte çözüm var; tablo 2'ye kadar yazar.
       conditions:
         - { quantity: txyAbs, op: gte, value: 20 }
@@ -74,10 +74,10 @@ sim:
         birine neredeyse eşit.
       unlocks: mil
     - id: kayma
-      goal: "σx en az 40 MPa, kayma en az 20 MPa iken x′ yüzünü kaymanın en büyük olduğu düzleme getir."
-      short: "τx′y′ = ±R"
+      goal: "σ_x en az 40 MPa, kayma en az 20 MPa iken x′ yüzünü kaymanın en büyük olduğu düzleme getir."
+      short: "τ_{x′y′} = ±R"
       hint: "Noktayı dairenin tepesine ya da dibine getir: asal düzlemden 45° daha döndür."
-      # Bayrak: |σx′ − C| < 2,5 MPa (tablodaki iki tam sayı en çok 2 ayrılır).
+      # Bayrak: |σ_{x′} − C| < 2,5 MPa (tablodaki iki tam sayı en çok 2 ayrılır).
       conditions:
         - { quantity: sx, op: gte, value: 40 }
         - { quantity: txyAbs, op: gte, value: 20 }
@@ -104,7 +104,7 @@ formulas:
 assumptions:
   - Düzlem gerilme; üçüncü yöndeki yüzde gerilme yok
   - Tek bir noktanın gerilme durumu; eleman çok küçük
-  - Kaymalar dengededir (τxy = τyx)
+  - Kaymalar dengededir (τ_xy = τ_yx)
 
 derivation:
   - title: "Dönüşüm denklemleri"
@@ -168,7 +168,7 @@ misconceptions:
 
 worked:
   title: "Çözümlü örnek: mil yüzeyi"
-  intro: Bir milin yüzeyindeki noktada σx = 120 MPa, σy = 0 MPa, τxy = 80 MPa.
+  intro: Bir milin yüzeyindeki noktada σ_x = 120 MPa, σ_y = 0 MPa, τ_xy = 80 MPa.
   steps:
     - title: Merkez
       latex: "C = \\tfrac{120 + 0}{2} = 60\\ \\text{MPa}"
@@ -180,17 +180,17 @@ worked:
       text: "σ₁ = 60 + 100 = 160 MPa, σ₂ = 60 − 100 = −40 MPa."
     - title: Açı
       latex: "\\tan 2\\theta_p = \\tfrac{80}{60}"
-      text: "Dairede 2θp = 53,1°; eleman saat yönünün tersine bunun yarısı, 26,6° döndürülür."
+      text: "Dairede 2θ_p = 53,1°; eleman saat yönünün tersine bunun yarısı, 26,6° döndürülür."
   faded:
     title: Sıra sende
-    prompt: "Başka bir noktada σx = 40 MPa, σy = −80 MPa, τxy = 40 MPa. Yarıçapı ve büyük asal gerilmeyi bul."
+    prompt: "Başka bir noktada σ_x = 40 MPa, σ_y = −80 MPa, τ_xy = 40 MPa. Yarıçapı ve büyük asal gerilmeyi bul."
     given: { theta: 0, sx: 40, sy: -80, txy: 40 }
     fields:
       - id: r
         label: Yarıçap R
         unit: MPa
         quantity: radius
-        hint: "R² = ((σx − σy)/2)² + τxy²"
+        hint: "R² = ((σ_x − σ_y)/2)² + τ_xy²"
       - id: s1
         label: Büyük asal gerilme σ₁
         unit: MPa
@@ -210,7 +210,7 @@ reviewedBy: []
 updated: 2026-12-22
 version: 1
 ---
-Her açıdaki normal gerilme ve kayma gerilmesi çifti (σx′, τx′y′) tek bir dairenin üstündedir: merkezi ortalama gerilme $C$, yarıçapı $R$.
+Her açıdaki normal gerilme ve kayma gerilmesi çifti (σ_\{x′\}, τ_\{x′y′\}) tek bir dairenin üstündedir: merkezi ortalama gerilme $C$, yarıçapı $R$.
 
 Eleman θ kadar dönünce nokta dairede aynı yöne 2θ döner; şu an <Canli id="twoTheta" />. Birbirine dik iki yüz bu yüzden dairenin karşılıklı iki ucudur.
 

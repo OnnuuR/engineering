@@ -66,8 +66,8 @@ export const MERCHANT: ConceptFixture = {
   units: /\d\u202f(?:mm|N|MPa)(?!\p{L})/u,
   legend: [
     /^R: takımın talaşa uyguladığı kuvvet$/,
-    /^Fc kesme yönünde, Ft itme: ona dik$/,
-    /^Fs kayma düzlemi boyunca, Fn ona dik$/,
+    /^F_c kesme yönünde, F_t itme: ona dik$/,
+    /^F_s kayma düzlemi boyunca, F_n ona dik$/,
     /^F takım yüzü boyunca sürtünme, N ona dik$/,
   ],
   tableEnd: 'Talaş oranı r',

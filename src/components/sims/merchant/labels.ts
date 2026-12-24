@@ -30,10 +30,10 @@ export interface Placed {
 
 export const NAMES: Readonly<Record<ForceId, readonly [text: string, tone: Tone]>> = {
   resultant: ['R', 'text'],
-  cutting: ['Fc', 'tool'],
-  thrust: ['Ft', 'tool'],
-  shear: ['Fs', 'plane'],
-  planeNormal: ['Fn', 'plane'],
+  cutting: ['F_c', 'tool'],
+  thrust: ['F_t', 'tool'],
+  shear: ['F_s', 'plane'],
+  planeNormal: ['F_n', 'plane'],
   friction: ['F', 'face'],
   normal: ['N', 'face'],
 };

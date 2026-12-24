@@ -98,11 +98,11 @@ formulas:
   - id: kaldirac
     label: Kaldıraç kuralı
     latex: "\\begin{aligned} W_1 &= \\frac{C_2 - C_0}{C_2 - C_1} \\\\ W_2 &= \\frac{C_0 - C_1}{C_2 - C_1} \\end{aligned}"
-    note: "C0 alaşımın, C1 ve C2 iki fazın karbonudur; W1 ve W2 fazların ağırlıkça payıdır. Yalnızca dengede geçerlidir."
+    note: "C₀ alaşımın, C₁ ve C₂ iki fazın karbonudur; W₁ ve W₂ fazların ağırlıkça payıdır. Yalnızca dengede geçerlidir."
   - id: perlit
     label: Ötektoid altı çelikte perlitin payı
     latex: "W_P = \\frac{C_0 - 0{,}022}{0{,}76 - 0{,}022}"
-    note: "727 °C'ye inildiğinde kalan östenitin payıdır. C0, 0,022 ile 0,76 arasında olmalıdır."
+    note: "727 °C'ye inildiğinde kalan östenitin payıdır. C₀, 0,022 ile 0,76 arasında olmalıdır."
     depth: true
 
 assumptions:
@@ -117,16 +117,16 @@ assumptions:
 derivation:
   - title: Kütle iki faza bölünür
     latex: "W_1 + W_2 = 1"
-    text: "Alaşımın bütün ağırlığı iki fazdadır. W1 ve W2 ağırlıkça paylardır."
+    text: "Alaşımın bütün ağırlığı iki fazdadır. W₁ ve W₂ ağırlıkça paylardır."
   - title: Karbon da bölünür
     latex: "W_1 C_1 + W_2 C_2 = C_0"
     text: "Her fazın taşıdığı karbon, payı ile bileşiminin çarpımıdır; ikisinin toplamı alaşımın karbonudur."
   - title: Tahterevalli dengesi
     latex: "W_1 (C_0 - C_1) = W_2 (C_2 - C_0)"
-    text: "İlk eşitlik C0 ile çarpılıp ikinciden çıkarılınca kalır. Ağırlık çarpı kol iki yanda eşittir: dayanağın dengesi budur."
+    text: "İlk eşitlik C₀ ile çarpılıp ikinciden çıkarılınca kalır. Ağırlık çarpı kol iki yanda eşittir: dayanağın dengesi budur."
   - title: Pay karşı koldur
     latex: "W_1 = \\frac{C_2 - C_0}{C_2 - C_1}"
-    text: "W2 yerine 1 − W1 yazılır. Paydada bütün çizgi, payda öbür faza uzanan kol durur."
+    text: "W₂ yerine 1 − W₁ yazılır. Paydada bütün çizgi, payda öbür faza uzanan kol durur."
 
 breaks:
   - condition: Çelik hızlı soğutulursa

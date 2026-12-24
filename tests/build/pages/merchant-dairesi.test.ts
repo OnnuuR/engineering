@@ -132,10 +132,10 @@ describe('Merchant Dairesi ve Talaş Oluşumu', () => {
       ['Takım talaşı tek kuvvetle iter: bileşke R.', always],
       ['Talaş onu kayma düzleminden iş parçasına aynen geçirir.', pairs],
       ['R üç ayrı dik çifte ayrılır:', pairs],
-      ['Kesme ve itme kuvveti (Fc, Ft): kesme yönünde ve ona dik.', (s) => same(s, 'cutting', 'thrust')],
+      ['Kesme ve itme kuvveti (F_c, F_t): kesme yönünde ve ona dik.', (s) => same(s, 'cutting', 'thrust')],
       ['Dinamometre bunları ölçer.', always],
-      ['Fs ve Fn: kayma düzlemi boyunca ve ona dik.', (s) => same(s, 'shear', 'planeNormal')],
-      ["Tabakayı kaydıran Fs'dir.", (s) => near(solve(s).shear! / (cut(s).plane * WIDTH), Number(s.tau))],
+      ['F_s ve F_n: kayma düzlemi boyunca ve ona dik.', (s) => same(s, 'shear', 'planeNormal')],
+      ["Tabakayı kaydıran F_s'dir.", (s) => near(solve(s).shear! / (cut(s).plane * WIDTH), Number(s.tau))],
       ['F ve N: takım yüzü boyunca sürtünme ve yüze dik kuvvet.', (s) => same(s, 'friction', 'normal')],
       ['F/N = μ = tan β; β sürtünme açısıdır.', (s) => near(solve(s).friction! / solve(s).normal!, s.mu) && near(Math.tan(solve(s).beta! * RAD), s.mu)],
       ['Her çift, hipotenüsü R olan bir dik üçgen kurar.', pairs],
@@ -152,7 +152,7 @@ describe('Merchant Dairesi ve Talaş Oluşumu', () => {
       ['Takım talaşa tek kuvvet uyguluyorsa altı kuvvet adı nereden geliyor?', always],
       ['Daireyi kullanıp kendi kelimelerinle yaz.', always],
       ['τ 400 MPa ve t₀ 0,50 mm iken kesme kuvvetini en çok 1770 N yap.', always],
-      ['Fc ≤ 1770 N; t₀ 0,50 mm', always],
+      ['F_c ≤ 1770 N; t₀ 0,50 mm', always],
       ['Kuvveti kayma düzleminin boyu belirler.', (s) => near(solve(s).shear! / cut(s).plane, Number(s.tau) * WIDTH) && steeper(s).every(({ from, to, q }) => to.plane < from.plane && q.cutting! < from.cutting)],
       ['Düzlemi, kayma açısını büyüterek kısalt; bunu yapan iki kaydırıcı var.', (s) => steeper(s).every(({ from, q }) => q.phi! > from.phi) && near(solve({ ...s, depth: s.depth + 0.05 }).phi!, cut(s).phi)],
       ["Kayma açısı 34°'nin üstünde: düzlem kısa, kuvvet küçük.", (s) => !holds(s, forceTask) || (cut(s).phi > 34 && cut(s).plane < cut(defaults).plane && cut(s).cutting < cut(defaults).cutting)],
@@ -339,7 +339,7 @@ describe('Merchant Dairesi ve Talaş Oluşumu', () => {
     expect(given.phi).toBeCloseTo(angle, 9);
     expect(given.shear).toBeCloseTo((300 * 0.4 * 3) / Math.sin(angle * RAD), 6);
     expect(squash(worked.faded.fields[0]!.hint!)).toContain(`tan β = 0,65 ise β = ${comma(Math.atan(0.65) / RAD, 1)}°`);
-    // Kayma işinin kesme işindeki payı: Fs·vs/(Fc·v), vs/v = cos α/cos(φ − α).
+    // Kayma işinin kesme işindeki payı: F_s·v_s/(F_c·v), v_s/v = cos α/cos(φ − α).
     const splits = concept.misconceptions.find(({ id }) => id === 'chip-splits-ahead')!;
     expect(squash(splits.data.correct)).toContain('Kesme işinin yarıdan çoğu bu kaymaya gider');
     const work = states.map((s) => (cut(s).shear * Math.cos(s.rake * RAD)) / (cut(s).cutting * Math.cos((cut(s).phi - s.rake) * RAD)));

@@ -45,7 +45,7 @@ const ROWS: ReadonlyArray<readonly [id: SheetQuantity, label: string, symbol: st
   ['Share', 'Elastik pay', 'σ_akma/E'],
   ['Radius', 'Bükme yarıçapı', 'R (mm)'],
   ['Angle', 'Bükme açısı', 'θ'],
-  ['Back', 'Geri yaylanma', 'θₖ\u00a0−\u00a0θ'],
+  ['Back', 'Geri yaylanma', 'θ_k\u00a0−\u00a0θ'],
 ];
 
 /** Her sac bir sütundur. Kapı kapalıyken bütün hücreler gizlidir. */

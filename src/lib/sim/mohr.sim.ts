@@ -4,15 +4,15 @@ import type { NumberRange, SimDefinition, SimParams, SimQuantities } from './typ
 
 /**
  * Mohr dairesi: düzlem gerilme durumundaki eleman ve daire. Dört kontrol: elemanın dönme açısı θ ve
- * yükü veren σx, σy, τxy (MPa). Model kesindir (denge bağıntısı): uyarı bölgesi yoktur. Tek özel durum
- * dairenin noktaya inmesidir (σx = σy, τxy = 0): θp tanımsızdır ve `NaN` verilir, tablo sözle yazar.
+ * yükü veren σ_x, σ_y, τ_xy (MPa). Model kesindir (denge bağıntısı): uyarı bölgesi yoktur. Tek özel durum
+ * dairenin noktaya inmesidir (σ_x = σ_y, τ_xy = 0): θ_p tanımsızdır ve `NaN` verilir, tablo sözle yazar.
  * 181 açı × 11³ gerilme durumu.
  */
 const THETA_RANGE: NumberRange = { min: 0, max: 180, step: 1 };
 const SIGMA_RANGE: NumberRange = { min: -100, max: 100, step: 20 };
 const TAU_RANGE: NumberRange = { min: -50, max: 50, step: 10 };
 
-/** Kaymanın en büyük olduğu düzlem sayılan pay [MPa]: tabloda σx′ ile C arasında en çok 2 MPa görünür. */
+/** Kaymanın en büyük olduğu düzlem sayılan pay [MPa]: tabloda σ_{x′} ile C arasında en çok 2 MPa görünür. */
 export const SHEAR_PLANE_SLACK = 2.5;
 
 export interface MohrParams {
@@ -66,28 +66,28 @@ export const mohrSim: SimDefinition = {
   key: 'mohr',
   params: [
     { id: 'theta', kind: 'number', label: 'Elemanın dönme açısı', symbol: 'θ', unit: '°', digits: 0, valueText: thetaText },
-    { id: 'sx', kind: 'number', label: 'x yüzünde normal gerilme', symbol: 'σx', unit: 'MPa', digits: 0, valueText: sigmaText },
-    { id: 'txy', kind: 'number', label: 'Uygulanan kayma gerilmesi', symbol: 'τxy', unit: 'MPa', digits: 0, valueText: tauText },
-    { id: 'sy', kind: 'number', label: 'y yüzünde normal gerilme', symbol: 'σy', unit: 'MPa', digits: 0, valueText: sigmaText },
+    { id: 'sx', kind: 'number', label: 'x yüzünde normal gerilme', symbol: 'σ_x', unit: 'MPa', digits: 0, valueText: sigmaText },
+    { id: 'txy', kind: 'number', label: 'Uygulanan kayma gerilmesi', symbol: 'τ_xy', unit: 'MPa', digits: 0, valueText: tauText },
+    { id: 'sy', kind: 'number', label: 'y yüzünde normal gerilme', symbol: 'σ_y', unit: 'MPa', digits: 0, valueText: sigmaText },
   ],
   quantities: {
     theta: { kind: 'number', label: 'Elemanın dönme açısı', symbol: 'θ', unit: '°', digits: 0 },
     /** Noktanın dairedeki dönüşü */
     twoTheta: { kind: 'number', label: 'Noktanın dairedeki dönüşü', symbol: '2θ', unit: '°', digits: 0 },
-    sx: stress('x yüzünde normal gerilme', 'σx'),
-    sy: stress('y yüzünde normal gerilme', 'σy'),
-    txy: stress('Uygulanan kayma gerilmesi', 'τxy'),
-    txyAbs: stress('Uygulanan kaymanın büyüklüğü', '|τxy|'),
-    sigmaN: stress('x′ yüzünde normal gerilme', 'σx′'),
-    sigmaT: stress('y′ yüzünde normal gerilme', 'σy′'),
-    tau: stress('x′ yüzünde kayma gerilmesi', 'τx′y′'),
-    tauAbs: stress('x′ yüzündeki kaymanın büyüklüğü', '|τx′y′|'),
+    sx: stress('x yüzünde normal gerilme', 'σ_x'),
+    sy: stress('y yüzünde normal gerilme', 'σ_y'),
+    txy: stress('Uygulanan kayma gerilmesi', 'τ_xy'),
+    txyAbs: stress('Uygulanan kaymanın büyüklüğü', '|τ_xy|'),
+    sigmaN: stress('x′ yüzünde normal gerilme', 'σ_{x′}'),
+    sigmaT: stress('y′ yüzünde normal gerilme', 'σ_{y′}'),
+    tau: stress('x′ yüzünde kayma gerilmesi', 'τ_{x′y′}'),
+    tauAbs: stress('x′ yüzündeki kaymanın büyüklüğü', '|τ_{x′y′}|'),
     center: stress('Ortalama gerilme', 'C'),
     radius: stress('Düzlem içi en büyük kayma', 'R'),
     s1: stress('Büyük asal gerilme', 'σ₁'),
     s2: stress('Küçük asal gerilme', 'σ₂'),
     /** Daire noktaysa `NaN` */
-    thetaP: { kind: 'number', label: 'σ₁ düzleminin açısı', symbol: 'θp', unit: '°', digits: 1 },
+    thetaP: { kind: 'number', label: 'σ₁ düzleminin açısı', symbol: 'θ_p', unit: '°', digits: 1 },
     isPoint: { kind: 'flag', label: 'Daire bir noktadır', symbol: '' },
     atMaxShear: { kind: 'flag', label: 'x′ yüzü kaymanın en büyük olduğu düzlemdedir', symbol: '' },
   },

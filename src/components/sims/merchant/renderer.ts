@@ -9,8 +9,8 @@ export type { SceneState } from './labels';
 /** Çizim sırası ve renkler; bütün konumlar `geometry.ts` ve `labels.ts` içindeki saf işlevlerden gelir. */
 export const LEGEND = [
   { swatch: 'resultant', text: 'R: takımın talaşa uyguladığı kuvvet' },
-  { swatch: 'tool', text: 'Fc kesme yönünde, Ft itme: ona dik' },
-  { swatch: 'plane', text: 'Fs kayma düzlemi boyunca, Fn ona dik' },
+  { swatch: 'tool', text: 'F_c kesme yönünde, F_t itme: ona dik' },
+  { swatch: 'plane', text: 'F_s kayma düzlemi boyunca, F_n ona dik' },
   { swatch: 'face', text: 'F takım yüzü boyunca sürtünme, N ona dik' },
 ] as const;
 

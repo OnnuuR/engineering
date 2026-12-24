@@ -11,13 +11,13 @@ sticky:
 flashcards:
   - id: f1
     front: Mohr dairesinin merkezi ve yarıçapı neye eşittir?
-    back: "Merkez ortalama gerilme, C = (σx + σy)/2. Yarıçap düzlem içi en büyük kayma, R = √(((σx − σy)/2)² + τxy²)."
+    back: "Merkez ortalama gerilme, C = (σ_x + σ_y)/2. Yarıçap düzlem içi en büyük kayma, R = √(((σ_x − σ_y)/2)² + τ_xy²)."
   - id: f2
     front: Asal düzlemler ile en büyük kayma düzlemleri arasında elemanda kaç derece vardır?
     back: "45°. Dairede aralarında 90° vardır, elemanda bunun yarısı."
   - id: f3
     front: Daire ne zaman bir noktaya iner ve bu ne demektir?
-    back: "σx = σy ve τxy = 0 ise. Düzlem içinde kayma hiçbir açıda çıkmaz; her düzlem asaldır."
+    back: "σ_x = σ_y ve τ_xy = 0 ise. Düzlem içinde kayma hiçbir açıda çıkmaz; her düzlem asaldır."
 quiz:
   - id: q1
     type: choice

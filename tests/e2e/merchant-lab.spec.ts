@@ -41,7 +41,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
       const rows = rowsOf(state);
       await expect.poll(() => tableOf(page), { message: where }).toEqual(rows);
       await canvas(page).scrollIntoViewIfNeeded();
-      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([`Fc = ${rows[0]}`, `R = ${rows[6]}`, `φ = ${rows[7]}`, `tc = ${rows[8]}`]));
+      await expect.poll(() => drawn(page), { message: where }).toEqual(expect.arrayContaining([`F_c = ${rows[0]}`, `R = ${rows[6]}`, `φ = ${rows[7]}`, `t_c = ${rows[8]}`]));
       const { texts } = await recordedFrame(page);
       const size = await sizeOf(page);
       const l = computeLayout(size.width, size.height);
@@ -51,7 +51,7 @@ test('320 px, gerçek yazı tipiyle ve geniş metin aralığıyla: yazılar çak
         for (const b of texts.slice(i + 1)) {
           if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) found.push(`"${a.text}" ile "${b.text}"`);
         }
-        if (/^(?:Fc|R) = /.test(a.text) && onRim(a, l.center, g.r)) found.push(`"${a.text}" dairenin çizgisinde`);
+        if (/^(?:F_c|R) = /.test(a.text) && onRim(a, l.center, g.r)) found.push(`"${a.text}" dairenin çizgisinde`);
         const over = names.has(a.text) ? g.arrows.filter(({ from, to }) => crosses(a, from, to)) : [];
         for (const { id } of over) found.push(`"${a.text}" ${id} okunun üstünde`);
         if (a.left < -0.5 || a.right > size.width + 0.5 || a.top < -0.5 || a.bottom > size.height + 0.5) found.push(`"${a.text}" taşıyor`);
@@ -130,7 +130,7 @@ test('kilitli kapıda kuvvet, daire ve değer yok; kapıdan sonra gösteri sonu 
   await predictOn(page, MERCHANT);
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(slider(page, MERCHANT)).toHaveValue('15');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['φ = 33,2°', 'Fc = 1836 N', 'R = 2004 N', 'Fs', 'Fn', 'F', 'N', 'Ft']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['φ = 33,2°', 'F_c = 1836 N', 'R = 2004 N', 'F_s', 'F_n', 'F', 'N', 'F_t']));
   expect(await tableOf(page)).toEqual(rowsOf(END));
   for (const count of await counts()) expect(count).toBeGreaterThan(80);
   expect((await page.locator('.legend[data-sim-key] li').allTextContents()).map(squash)).toEqual(LEGEND.map(({ text }) => symbolText(squash(text))));
@@ -156,6 +156,6 @@ test('kilitli kapıda kuvvet, daire ve değer yok; kapıdan sonra gösteri sonu 
   await activate(page, page.locator('.controls').getByRole('button', { name: 'Sıfırla' }));
   await canvas(page).scrollIntoViewIfNeeded();
   await expect(slider(page, MERCHANT)).toHaveValue('0');
-  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['φ = 25,7°', 'Fc = 2497 N', 'R = 3197 N']));
+  await expect.poll(() => drawn(page)).toEqual(expect.arrayContaining(['φ = 25,7°', 'F_c = 2497 N', 'R = 3197 N']));
   expect(Math.abs(await lean())).toBeLessThan(2);
 });
