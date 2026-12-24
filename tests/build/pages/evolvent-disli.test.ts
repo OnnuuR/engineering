@@ -269,11 +269,19 @@ describe('Evolvent Dişli ve Kavrama Hattı', () => {
       `Baş daireleri 30 mm ve 84 mm: ${comma(g.reach1, 2)} mm + ${comma(g.reach2, 2)} mm − ${comma(g.reach1 + g.reach2 - g.way, 2)} mm = ${comma(g.way, 2)} mm`,
       `Temel hatve = π × 3 mm × cos 20° = ${comma(g.pitch, 2)} mm; ε = ${comma(g.way, 2)} mm / ${comma(g.pitch, 2)} mm = ${comma(g.contact, 2)}. Çift hâlâ kesintisiz kavrar.`,
     ]);
-    expect(squash(worked.faded.prompt)).toContain('24 ve 36 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 120 mm; miller 121 mm aralıkla takılmış.');
-    expect(worked.faded.given).toEqual({ shift: 1, z1: 24, z2: 36, view: 'teeth', alpha: '20' });
+    // "Sıra sende": 4 × 18/2 + 4 × 45/2 = 36 + 90 = 126 mm; miller 2 mm uzak.
+    expect(squash(worked.faded.prompt)).toContain('18 ve 45 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 126 mm; miller 128 mm aralıkla takılmış.');
+    expect(worked.faded.given).toEqual({ shift: 2, z1: 18, z2: 45, view: 'teeth', alpha: '20' });
     const given = solve(worked.faded.given);
-    expect([given.ratio, given.center]).toEqual([expect.closeTo(1.5, 12), 121]);
-    expect(given.angle).toBeCloseTo(Math.acos((120 * Math.cos(20 * RAD)) / 121) / RAD, 9);
+    expect([given.ratio, given.center]).toEqual([expect.closeTo(2.5, 12), 128]);
+    const cosine = (126 * Math.cos(20 * RAD)) / 128;
+    expect(given.angle).toBeCloseTo(Math.acos(cosine) / RAD, 9);
+    // Dar pay, kosinüsü ipucunun istediği gibi üç ondalıkla yazanı kabul eder; iki ondalık (0,93) açıyı payın dışına atar.
+    const [, field] = worked.faded.fields;
+    expect(squash(field!.hint)).toBe("Temel dairelerin toplamı 126 mm × cos 20°'dir; onu 128 mm'ye böl. Kosinüsü en az üç ondalıkla yaz.");
+    const off = (digits: number) => Math.abs(Math.acos(Number(cosine.toFixed(digits))) / RAD / Number(given.angle) - 1);
+    expect(off(3)).toBeLessThan(field!.tolerance);
+    expect(off(2)).toBeGreaterThan(field!.tolerance);
     const pairCard = concept.misconceptions.find(({ id }) => id === 'one-tooth-pair-at-a-time')!;
     expect(stringsIn(pairCard.data).map(({ text }) => squash(text)).join(' ')).toContain(`Kavrama oranı 1,6 olan çiftte sürenin yüzde ${Math.round((1.6 - 1) * 100)}'ında iki çift`);
     expect(squash(breaks[0]!.why)).toContain(`yaklaşık ${Math.round(2 / Math.sin(20 * RAD) ** 2)} dişin altında`);

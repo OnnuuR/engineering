@@ -207,22 +207,24 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Saniyede bir vuran presin volanı 40 kg·m². Her vuruş 0,1 s sürüyor ve 3 kJ istiyor; volan vuruşa 240 d/dk ile
+      Saniyede bir vuran presin volanı 20 kg·m². Her vuruş 0,1 s sürüyor ve 3 kJ istiyor; volan vuruşa 210 d/dk ile
       giriyor. Vuruşun volandan aldığı enerjiyi ve vuruşun sonundaki hızı bul.
-    given: { inertia: 40, speed: 240, work: 3 }
+    given: { inertia: 20, speed: 210, work: 3 }
     fields:
       - id: alinan
         label: Volandan alınan enerji ΔE
         unit: kJ
         quantity: taken
+        # Dar pay: motorun gücünü vuruşlar arasındaki 0,9 saniyeden bulan öğrenci 2,67 yazar ve doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "Motor saniyede 3 kJ koyar. Vuruş sürerken koyduğu 0,1 saniyelik payı işten düş."
       - id: son-hiz
         label: Vuruşun sonundaki hız
         unit: "d/dk"
         quantity: slowest
-        # Dar pay: motorun vuruş sırasındaki payını unutan öğrenci 209,6 bulur ve doğru sayılmamalıdır.
+        # Dar pay: 210 d/dk'yı ortalama hız sayıp motorun payını da unutan öğrenci 144,9 bulur ve doğru sayılmamalıdır.
         tolerance: 0.01
-        hint: "240 d/dk = 25,13 rad/s. ½Iω²'den ΔE'yi düş, kalandan hızı bul; rad/s'yi 60/(2π) = 9,55 ile çarp."
+        hint: "210 d/dk = 21,99 rad/s. ½Iω²'den ΔE'yi düş, kalandan hızı bul; rad/s'yi 60/(2π) = 9,55 ile çarp."
 
 # HAKEM: "hız dalgalanması" adı ve onun "düzgünsüzlük derecesi" karşılığı (öbür adı: düzgünsüzlük katsayısı) derste kullanılan Türkçe makine dinamiği kitabıyla doğrulanmalı.
 # HAKEM: ders kitabı kaynağı yazarken açılıp okunmadı, bu yüzden listeye yazılmadı; bir makine dinamiği ya da makine tasarımı kitabının volan bölümü eklenmeli.

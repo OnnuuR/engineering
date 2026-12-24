@@ -331,21 +331,23 @@ describe('Volan', () => {
 
     const { faded } = worked;
     const given = faded.given as State;
-    expect(given).toEqual({ inertia: 40, speed: 240, work: 3 });
-    expect(squash(faded.prompt)).toMatch(/^Saniyede bir vuran presin volanı 40 kg·m²\. Her vuruş 0,1 s sürüyor ve 3 kJ istiyor; volan vuruşa 240 d\/dk ile giriyor\./u);
-    // Cevap anahtarı, elle: 3 − 0,3 = 2,7 kJ; ω² = 25,13² − 2 × 2700/40.
+    expect(given).toEqual({ inertia: 20, speed: 210, work: 3 });
+    expect(squash(faded.prompt)).toMatch(/^Saniyede bir vuran presin volanı 20 kg·m²\. Her vuruş 0,1 s sürüyor ve 3 kJ istiyor; volan vuruşa 210 d\/dk ile giriyor\./u);
+    // Cevap anahtarı, elle: 3 − 0,3 = 2,7 kJ; 210 d/dk = 7π rad/s, ω² = 21,99² − 2 × 2700/20.
     expect(faded.fields.map(({ quantity }) => quantity)).toEqual(['taken', 'slowest']);
     const answers = faded.fields.map(({ quantity }) => sim.solve(given)[quantity!] as number);
-    expect(answers).toEqual([expect.closeTo(2.7, 9), expect.closeTo((Math.sqrt((8 * Math.PI) ** 2 - 135) * 30) / Math.PI, 9)]);
-    expect(faded.fields.map(({ quantity }) => squash(formatById(sim, sim.solve(given), quantity!)))).toEqual(['2,70 kJ', '212,8 d/dk']);
-    // Yanlış kuran öğrenci payın dışında kalır: ortalama hızı ya da vuruştan önceki hızı yazan, motorun payını unutup ΔE = 3 kJ alan.
+    expect(answers).toEqual([expect.closeTo(2.7, 9), expect.closeTo((Math.sqrt((7 * Math.PI) ** 2 - 270) * 30) / Math.PI, 9)]);
+    expect(faded.fields.map(({ quantity }) => squash(formatById(sim, sim.solve(given), quantity!)))).toEqual(['2,70 kJ', '139,6 d/dk']);
+    // Yanlış kuran öğrenci payın dışında kalır: ortalama hızı ya da vuruştan önceki hızı yazan, motorun payını unutup ΔE = 3 kJ
+    // alan, üstüne 210 d/dk'yı δ'nın ortalama hızı sayan.
     const slack = answers[1]! * faded.fields[1]!.tolerance;
-    const forgotMotor = (Math.sqrt((8 * Math.PI) ** 2 - 150) * 30) / Math.PI;
-    expect(comma(forgotMotor, 1)).toBe('209,6');
-    expect(Math.min(240 - answers[1]!, (240 + answers[1]!) / 2 - answers[1]!, answers[1]! - forgotMotor)).toBeGreaterThan(slack);
+    const forgotMotor = (Math.sqrt((7 * Math.PI) ** 2 - 300) * 30) / Math.PI;
+    const alsoMean = 210 * (1 - 3000 / (20 * (7 * Math.PI) ** 2));
+    expect([comma(forgotMotor, 1), comma(alsoMean, 1)]).toEqual(['129,4', '144,9']);
+    expect(Math.min(210 - answers[1]!, (210 + answers[1]!) / 2 - answers[1]!, answers[1]! - forgotMotor, alsoMean - answers[1]!)).toBeGreaterThan(slack);
     // Ara değerleri ipucundaki gibi yuvarlayan öğrenci payın içindedir.
-    expect(Math.abs(Math.sqrt(25.13 ** 2 - 135) * 9.55 - answers[1]!)).toBeLessThan(slack);
-    expect(squash(faded.fields[1]!.hint)).toBe(`240 d/dk = ${comma((240 * Math.PI) / 30, 2)} rad/s. ½Iω²'den ΔE'yi düş, kalandan hızı bul; rad/s'yi 60/(2π) = ${comma(30 / Math.PI, 2)} ile çarp.`);
+    expect(Math.abs(Math.sqrt(21.99 ** 2 - 270) * 9.55 - answers[1]!)).toBeLessThan(slack);
+    expect(squash(faded.fields[1]!.hint)).toBe(`210 d/dk = ${comma((210 * Math.PI) / 30, 2)} rad/s. ½Iω²'den ΔE'yi düş, kalandan hızı bul; rad/s'yi 60/(2π) = ${comma(30 / Math.PI, 2)} ile çarp.`);
 
     const card = (id: string) => squash(applications.find((entry) => entry.id === id)!.description);
     // Üç kat hızlı mil: aynı ΔE ve δ için I hızın karesiyle azalır.

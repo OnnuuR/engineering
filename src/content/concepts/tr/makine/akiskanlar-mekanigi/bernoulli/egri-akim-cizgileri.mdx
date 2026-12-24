@@ -205,9 +205,9 @@ worked:
     title: Sıra sende
     prompt: >-
       Aynı üfleyicinin jeti 5 mm kalınlığında ve 50 mm genişliğinde, hızı 30 m/s. Jet, 40 mm uzunluğunda
-      ve yarıçapı 120 mm olan eğri bir levhayı sonuna kadar izliyor. Yüzeydeki basınç farkını ve levhaya
+      ve yarıçapı 50 mm olan eğri bir levhayı sonuna kadar izliyor. Yüzeydeki basınç farkını ve levhaya
       etkiyen net kuvveti bul.
-    given: { v: 30, r: 120 }
+    given: { v: 30, r: 50 }
     fields:
       - id: dp
         label: Yüzeydeki basınç farkı Δp
@@ -218,6 +218,8 @@ worked:
         label: Levhaya etkiyen net kuvvet F
         unit: mN
         quantity: force
+        # Dar pay: basınç farkını eğri yüzeyin alanıyla çarpan öğrenci 216 mN bulur ve doğru sayılmamalıdır.
+        tolerance: 0.02
         hint: "θ = L/R radyan; F = 2ρV²tb·sin(θ/2)."
 
 sources:

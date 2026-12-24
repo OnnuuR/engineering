@@ -185,19 +185,23 @@ worked:
   faded:
     title: Sıra sende
     prompt: >-
-      Modülü 4 mm olan 24 ve 36 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 120 mm; miller 121 mm
+      Modülü 4 mm olan 18 ve 45 dişli bir çift, 20° takımla kesilmiş. Anma eksen aralığı 126 mm; miller 128 mm
       aralıkla takılmış. Çevrim oranını ve çalışırkenki kavrama açısını bul.
-    given: { shift: 1, z1: 24, z2: 36, view: teeth, alpha: "20" }
+    given: { shift: 2, z1: 18, z2: 45, view: teeth, alpha: "20" }
     fields:
       - id: i
         label: Çevrim oranı i
         quantity: ratio
+        # Dar pay: oranı eksen aralığıyla büyüten öğrenci 2,54 bulur ve doğru sayılmamalıdır.
+        tolerance: 0.01
         hint: "Büyüğün diş sayısını küçüğünkine böl."
       - id: aci
         label: Kavrama açısı α′
         unit: "°"
         quantity: angle
-        hint: "Temel dairelerin toplamı 120 mm × cos 20°'dir; onu 121 mm'ye böl."
+        # Dar pay: çözümlü örneğin 21,4°'si ile 2 mm'yi yalnız büyük çarka yazanın 23,2°'si doğru sayılmamalıdır.
+        tolerance: 0.03
+        hint: "Temel dairelerin toplamı 126 mm × cos 20°'dir; onu 128 mm'ye böl. Kosinüsü en az üç ondalıkla yaz."
 
 sources:
   # HAKEM: baskı ve bölüm numarası doğrulanmalı.

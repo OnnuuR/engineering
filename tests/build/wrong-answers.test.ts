@@ -57,10 +57,47 @@ const ROWS: Row[] = [
     rounded: [15, 15.5],
   },
   {
+    page: 'egri-akim-cizgileri',
+    field: 'dp',
+    wrong: { 'yarıçapa jetin kalınlığı eklenir, 55 mm': 98.2, 'havanın yoğunluğu unutulur': 90 },
+    // İkincisi türetimdeki logaritmalı bağıntıdan: pay bu yüzden daralmaz.
+    rounded: [110, 102.9],
+  },
+  {
+    page: 'egri-akim-cizgileri',
+    field: 'f',
+    wrong: { 'basınç farkı eğri yüzeyin alanıyla çarpılır': 216, 'yalnız gelen jete dik bileşen alınır': 193.7 },
+    rounded: [210, 210.6],
+  },
+  {
+    page: 'evolvent-disli',
+    field: 'i',
+    wrong: { 'oran eksen aralığıyla büyütülür': 2.54, '2 mm iki çarka yarımşar bölünür': 2.46, '2 mm büyük çarka yazılır': 2.56 },
+    rounded: [2.5, 2.503],
+  },
+  {
+    page: 'evolvent-disli',
+    field: 'aci',
+    wrong: { '2 mm büyük çarka yazılır, açı tek çarkla bulunur': 23.2, 'çözümlü örneğin açısı yazılır': 21.4, 'açı eksen aralığıyla büyütülür': 20.3 },
+    rounded: [22.3, 22.8],
+  },
+  {
     page: 'hidrostatik-basinc',
     field: 'f',
     wrong: { 'derinlik yalnız borudaki 9 m sayılır': 132.4, 'gövde derinliğe eklenir, 11 m': 161.9 },
     rounded: [150],
+  },
+  {
+    page: 'is-enerji-ilkesi',
+    field: 'surat',
+    wrong: { '10 m geliş süratiyle alınmış sayılır, 0,6 s': 47.3, 'yalnız giden enerjinin sürati yazılır, √(2μgx)': 39.1, 'süratin μ katı kalır sanılır': 36 },
+    rounded: [45.2, 46.8],
+  },
+  {
+    page: 'is-enerji-ilkesi',
+    field: 'durma',
+    wrong: { 'μ unutulur': 14.2, '½ unutulur': 47.2 },
+    rounded: [23.1, 24],
   },
   {
     page: 'kavitasyon-ve-npsh',
@@ -134,6 +171,18 @@ const ROWS: Row[] = [
     field: 'w',
     wrong: { 'orta hacimdeki basınç ΔV ile çarpılır': 60, 'uçların ortalama basıncı ΔV ile çarpılır': 80, 'P1·ΔV ln ile çarpılır': 131.8 },
     rounded: [66, 65.9],
+  },
+  {
+    page: 'volan',
+    field: 'alinan',
+    wrong: { "motorun gücü 0,9 s'den bulunur": 2.67, 'motorun gücü kapıdaki 2 kW sanılır': 2.8 },
+    rounded: [2.7],
+  },
+  {
+    page: 'volan',
+    field: 'son-hiz',
+    wrong: { 'ilk alandaki yanlış 2,8 kJ ile hesaplanır': 136.3, '210 ortalama hız sayılır, motorun payı unutulur': 144.9, 'motorun payı unutulur': 129.4 },
+    rounded: [139.7, 138.4],
   },
 ];
 

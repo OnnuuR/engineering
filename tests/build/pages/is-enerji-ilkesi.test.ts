@@ -331,13 +331,14 @@ describe('İş-Enerji İlkesi', () => {
       `${start} J / ${comma(force, 1)} N = ${comma(stop, 1)} m. Yolun %${comma((100 * 3) / stop, 0)}'inde süratin hâlâ %${comma((100 * speed) / 5, 0)}'ü duruyordu.`,
     ]);
     const { faded } = worked;
-    expect(squash(faded.prompt)).toBe('60 km/h ile gelen araba, sürtünme katsayısı 0,60 olan yolda tutunma sınırında frene basıyor. 15 m sonraki süratini ve durma yolunu bul.');
-    expect(faded.given).toEqual({ x: 15, v: 60, mu: 0.6 });
+    expect(squash(faded.prompt)).toBe('60 km/h ile gelen araba, sürtünme katsayısı 0,60 olan yolda tutunma sınırında frene basıyor. 10 m sonraki süratini ve durma yolunu bul.');
+    expect(faded.given).toEqual({ x: 10, v: 60, mu: 0.6 });
+    expect(squash(faded.fields[0]!.label)).toBe('10 m sonraki sürat');
     const answers = Object.fromEntries(faded.fields.map((field) => [field.id, solve(faded.given)[field.quantity!] as number]));
-    // v₂² = 16,67² − 2 × 0,60 × 9,81 × 15 = 101,2; d = 277,8/11,77
-    expect(comma(answers.surat!, 1)).toBe('36,2');
+    // v₂² = 16,67² − 2 × 0,60 × 9,81 × 10 = 160,1; d = 277,8/11,77. Sürat, sorudaki iki sayının çarpımı (0,60 × 60 = 36) değildir.
+    expect(comma(answers.surat!, 1)).toBe('45,5');
     expect(comma(answers.durma!, 1)).toBe('23,6');
-    expect(answers.surat).toBeCloseTo(speedAt(60, 0.6, 15), 9);
+    expect(answers.surat).toBeCloseTo(speedAt(60, 0.6, 10), 9);
     expect(answers.durma).toBeCloseTo(stopOf(60, 0.6), 9);
   });
 

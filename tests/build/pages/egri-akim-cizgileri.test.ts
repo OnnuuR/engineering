@@ -419,10 +419,13 @@ describe('Eğri akım çizgileri', () => {
       expect(worked).toContain(text);
     }
     expect(worked).not.toContain('kesin model');
-    // "Sıra sende": V 30, R 120: 45,0 Pa ve 90 mN.
+    // "Sıra sende": V 30, R 50: 1,2 × 900 × 5/50 = 108 Pa; θ = 40/50 = 0,8 rad, 2 × 0,27 N × sin 0,4 = 210 mN. Kıvrım
+    // keskindir: farkı yüzeyin alanıyla çarpan yol (108 Pa × 40 mm × 50 mm = 216 mN) payın dışında kalır.
     const faded = sim.normalize(concept.data.worked.faded.given, defaults);
-    expect(faded).toEqual({ v: 30, r: 120 });
-    expect([show(faded, 'deltaPFine'), show(faded, 'force')]).toEqual(['45,0 Pa', '90 mN']);
+    expect(faded).toEqual({ v: 30, r: 50 });
+    expect(squash(concept.data.worked.faded.prompt)).toContain('5 mm kalınlığında ve 50 mm genişliğinde, hızı 30 m/s. Jet, 40 mm uzunluğunda ve yarıçapı 50 mm olan eğri bir levhayı');
+    expect([show(faded, 'deltaPFine'), show(faded, 'force')]).toEqual(['108,0 Pa', '210 mN']);
+    expect(n(faded).force).toBeCloseTo(2 * 0.27 * Math.sin(0.4) * 1000, 9);
     // "Nerede bozulur?": en keskin kıvrımda t/R = 0,14; iki profil %6,5 aşağı, %7,1 yukarı.
     const [low35, high35] = deviation(0.035);
     expect([show({ v: 25, r: 35 }, 'thinRatio'), percent(low35), percent(high35)]).toEqual(['0,14', '6,5', '7,1']);
