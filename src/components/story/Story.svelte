@@ -5,6 +5,7 @@
   import { clamp, TRANSITION_S, type SceneProps } from './engine';
   import { READING } from '@/lib/content/reading-time';
   import { SCENES } from './scenes';
+  import { ICONS } from './icons';
 
   /**
    * Canlı anlatım: sayfanın konusu, gerçek nesnelerle ve adım adım. Ekrana gelince kendiliğinden oynar, her adım altyazısı
@@ -116,7 +117,9 @@
     </div>
     <div class="story-actions">
       <button type="button" class="button" onclick={() => pick(step - 1)} disabled={step === 0} aria-label="Önceki adım">‹</button>
-      <button type="button" class="button" onclick={toggle}>{mode !== 'stopped' ? 'Durdur' : done ? 'Baştan' : 'Oynat'}</button>
+      <button type="button" class="button story-toggle" onclick={toggle} aria-label={mode !== 'stopped' ? 'Durdur' : done ? 'Baştan' : 'Oynat'}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={mode !== 'stopped' ? ICONS.pause : done ? ICONS.again : ICONS.play} /></svg>
+      </button>
       {#if last}
         <a class="button button--primary story-next" href={next.href}>{next.label}</a>
       {:else}

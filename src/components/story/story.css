@@ -71,11 +71,13 @@
 /* Bütün altyazılar üst üste durur, yalnızca biri görünür: kutu en uzununa göre yer tutar, adım değişince zıplamaz. */
 .story-say {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .story-say > p {
   grid-area: 1 / 1;
   margin: 0;
+  overflow-wrap: anywhere; /* iki kat yazıda, dar telefonda uzun sözcük kutudan taşmaz */
   visibility: hidden;
   font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
   font-weight: 550;
@@ -89,7 +91,7 @@
 .story-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 0.6rem;
 }
 
@@ -98,10 +100,22 @@
   padding-inline: 0.9rem;
 }
 
-/* Dar telefonda (360 px) "Formülü gör ↓" tek satıra sığsın. */
+/* Oynat ve durdur aynı genişlikte simgelerdir: durum değişince yanındaki düğme yerinden oynamaz. */
+.story-actions .story-toggle {
+  width: 3.4rem;
+  padding-inline: 0;
+}
+
+.story-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: currentColor;
+}
+
+/* "Formülü gör ↓" dar telefonda da tek satıra sığsın. */
 .story-actions .story-next {
   flex: 1;
-  padding-inline: 0.6rem;
+  padding-inline: 0.5rem;
 }
 
 /* Sahnelerin denklemleri */

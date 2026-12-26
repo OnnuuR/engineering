@@ -717,11 +717,16 @@ test.describe('telefonda gezinme hedefleri', () => {
   const heights = (page: Page, selector: string) =>
     page.locator(selector).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
 
-  test('konum bağlantıları alt alta gelen satırlarda da tutulabilir', async ({ page }) => {
-    await page.goto(BERNOULLI.url);
+  test('konum bağlantıları alt alta gelen satırlarda da tutulabilir; canlı anlatımlı sayfada yalnızca bir üst basamak görünür', async ({ page }) => {
+    await page.goto(PAGES.find(({ url }) => !url.startsWith(COURSE))!.url);
     const links = await heights(page, '.crumbs a');
     expect(links.length).toBeGreaterThanOrEqual(4);
     for (const height of links) expect(height).toBeGreaterThanOrEqual(24);
+
+    await page.goto(BERNOULLI.url);
+    const shown = (await heights(page, '.crumbs a')).filter((height) => height > 0);
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toBeGreaterThanOrEqual(24);
   });
 
   test('kavram listesinde bütün satır bağlantıdır', async ({ page }) => {

@@ -6,12 +6,14 @@ interface Crumb {
 
 interface Props {
   items: Crumb[];
+  /** Telefonda yalnızca bir üst basamak görünür: canlı anlatım ilk ekrana sığsın. */
+  short?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, short = false } = Astro.props;
 ---
 
-<nav class="crumbs" aria-label="Konum">
+<nav class:list={['crumbs', { 'crumbs--short': short }]} aria-label="Konum">
   <ol>
     <li><a href="/">Ana sayfa</a></li>
     {
@@ -60,5 +62,21 @@ const { items } = Astro.props;
 
   a:hover {
     color: var(--text);
+  }
+
+  @media (max-width: 40rem) {
+    .crumbs--short ol {
+      margin-bottom: 0.4rem;
+    }
+
+    .crumbs--short li:not(:nth-last-child(2)) {
+      display: none;
+    }
+
+    .crumbs--short li:nth-last-child(2)::before {
+      content: '‹';
+      margin-right: 0.35rem;
+      opacity: 1;
+    }
   }
 </style>

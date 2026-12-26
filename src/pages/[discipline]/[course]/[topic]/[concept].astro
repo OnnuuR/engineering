@@ -19,6 +19,7 @@ import PageGlossary from '@/components/concept/PageGlossary.astro';
 import Story from '@/components/story/Story.svelte';
 import '@/components/story/story.css';
 import type { SceneProps } from '@/components/story/engine';
+import { ICONS } from '@/components/story/icons';
 import { SCENES } from '@/components/story/scenes';
 import SourceRef from '@/components/ui/SourceRef.astro';
 import SymbolText from '@/components/ui/SymbolText.astro';
@@ -334,6 +335,7 @@ const jsonLd = JSON.stringify({
             { label: topic.data.title, href: taxonomyUrl(topic.id) },
             { label: data.title },
           ]}
+          short={!!story}
         />
         <h1><SymbolText text={data.title} /></h1>
         <p class="lede"><SymbolText text={data.hook} /></p>
@@ -357,7 +359,7 @@ const jsonLd = JSON.stringify({
                 <div class="story-side">
                   <div class="story-bars">{story.map(() => <span><i /></span>)}</div>
                   <div class="story-say">{story.map(({ html }, i) => <p class:list={{ on: i === 0 }} set:html={html} />)}</div>
-                  <div class="story-actions"><span class="button">‹</span><span class="button">Oynat</span><span class="button button--primary story-next">Devam ›</span></div>
+                  <div class="story-actions"><span class="button">‹</span><span class="button story-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS.play} /></svg></span><span class="button button--primary story-next">Devam ›</span></div>
                 </div>
               </div>
             </Story>
