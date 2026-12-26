@@ -50,8 +50,6 @@ export const AKIM: ConceptFixture = {
       },
     },
   ],
-  // Kapının seçenekleri yönler ve sıradır; cümle yalnızca çizginin neyin resmi olduğunu sorar.
-  lede: { forbidden: ['kuzey', 'doğu', 'önce', 'sonra', 'köşe', 'ters', 'eski'], asks: 'bu çizgi neyin resmidir' },
   units: /\d\u202f(?:m\/s|m|s)(?!\p{L})/u,
   legend: [/^İz çizgisi: bacadan çıkan bütün toplar, yani duman$/, /^Soluk toplar: ilk rüzgârda çıkanlar$/, /^Yörünge: ilk topun yolu$/, /^Akım çizgileri: şu anki rüzgâr$/],
   tableEnd: 'Üç çizgi',

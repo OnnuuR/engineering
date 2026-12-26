@@ -52,7 +52,6 @@ export const MOODY: ConceptFixture = {
       },
     },
   ],
-  lede: { forbidden: ['pürüz', 'pas', 'hız', 'kat ', '64', 'sayısı', 'laminer'], asks: 'huyu ne belirler, fatura nereden okunur?' },
   units: /\d\u202f(?:kPa|m\/s|mm)(?!\p{L})/u,
   legend: [/^Çevrintisiz, sakin akış$/, /^Pürüz$/, /^Pürüzün sakin tabakadan taşan kısmı$/, /^Bu akışın noktası$/, /^Geçiş bölgesi: tek bir f yok$/],
   tableEnd: 'Basınç farkı Δp',

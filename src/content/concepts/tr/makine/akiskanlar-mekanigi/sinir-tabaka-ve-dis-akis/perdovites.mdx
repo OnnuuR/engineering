@@ -6,10 +6,8 @@ seo_title: "Perdövites (Stall) Nedir? Kritik Hücum Açısı ve Perdövites Hı
 description: >-
   Perdövites nedir, kanadın taşıması hangi açıdan sonra düşer? İplikli kanatta hücum açısını ve hızı değiştir;
   kritik açı, perdövites hızı, çözümlü örnek ve quiz.
-# HAKEM: sözcüğün Fransızca "perte de vitesse" kökeni ve Türkçe yazımı TDK sözlüğüyle doğrulanmalı.
 hook: >-
-  Perdövitesin adı Fransızca "hız kaybı"ndan gelir; oysa hızla dalan bir uçak da, burnu sertçe kaldırılınca perdövitese
-  girebilir. O anda kanadın üstündeki havaya ne olur?
+  Uçak burnunu fazla kaldırırsa hava kanadın üstünden kopar, kanat uçağı taşıyamaz olur. Buna perdövites denir.
 topic: makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis
 listing:
   after: me.fluid-mechanics.external-flow.boundary-layer-separation
@@ -20,12 +18,13 @@ requires:
   - me.fluid-mechanics.external-flow.boundary-layer-separation
   - me.fluid-mechanics.bernoulli.airfoil-lift
 
+# HAKEM: gövdedeki "hız kaybı" (Fransızca "perte de vitesse") kökeni ve sözcüğün Türkçe yazımı TDK sözlüğüyle doğrulanmalı.
 # HAKEM: terimler bir Türkçe akışkanlar ya da uçuş mekaniği kaynağıyla doğrulanmalı: "perdövites" (tutunma kaybı),
 # "kritik hücum açısı", "perdövites hızı" (Pitot sayfasında "tutunma hızı"), "yük katsayısı", "yatış açısı".
 predict:
   prompt: >-
-    Bir kanadın burnu, 38 m/s ile gelen havaya göre 18° yukarıda. Üst yüzündeki akışın büyük bölümü kopmuş, taşıma
-    ağırlığa yetmiyor. Hız aynı kalırken burun 12°'ye indirilirse taşıma ne olur?
+    Uçak 38 m/s ile gidiyor, kanadı gelen havaya göre 18° kalkık. Üstteki havanın çoğu kopmuş, taşıma ağırlığa
+    yetmiyor. Hız aynı kalırken pilot burnu 12°'ye indirirse taşıma ne olur?
   options:
     - id: azalir
       label: Azalır
@@ -42,6 +41,15 @@ predict:
       label: Değişmez
       feedback: >-
         Hız aynı, akış değil: küçülen açı onu yüzeye geri yapıştırır, taşıma 921 N/m'den 1076 N/m'ye çıkar.
+
+story:
+  - say: "Küçük bir uçak düz uçuyor. Hava, kanadın üstünü de altını da izleyerek akıyor."
+  - say: "Pilot burnu kaldırıyor: kanadın gelen havayla açısı, yani hücum açısı büyüyor. Havanın yukarı itmesi, yani taşıma da artıyor."
+  - say: "Açı sınırı geçince hava kanadın üstünü izleyemiyor, kopuyor. Geride dönüp duran girdaplar kalıyor."
+  - say: "Taşıma düşüyor, ağırlığa yetmiyor ve uçak alçalıyor: bu perdövitestir. Motor durmadı, hava koptu."
+  - say: "Hızlanmak havayı geri yapıştırmaz. Sınırı hız değil, açı koyar: bu kanatta 15 derece."
+  - say: "Çözüm burnu indirmek. Açı küçülünce hava kanada yeniden yapışıyor, taşıma geri geliyor."
+  - say: "Formül bunu söyler: taşıma; açının payı, hızın payı ve kanat eninin çarpımıdır. Açının payı 15 dereceden sonra düşer."
 
 # HAKEM: ayrılma noktasının açıya bağlılığı (Beddoes-Leishman biçimi; 0,3, 3°, 0,04, 0,66, 2,3°) ve 15°'lik kritik açı
 # temsilîdir; simetrik, %12 kalınlıktaki bir kanadın ölçümleriyle karşılaştırılmalı.
@@ -93,17 +101,20 @@ formulas:
   - id: tasima
     label: Taşıma ve perdövites hızı
     latex: "\\begin{gathered} L' = c_l(\\alpha)\\,\\tfrac{1}{2}\\rho V^2 c \\\\[6pt] V_s = \\sqrt{\\frac{2W'}{\\rho\\,c\\,c_{l,\\text{maks}}}} \\end{gathered}"
-    note: "L′ ve W′ açıklığın metresi başına taşıma ve ağırlık, c veterdir. Kareköklü bağıntı perdövites hızını verir: düz uçuşta taşımanın ağırlığa yetebildiği en düşük hız."
+    says: "Taşıma; açının payı, havanın hızından gelen basınç ve kanat eninin çarpımıdır. Alttaki formül, uçağın düz uçabildiği en düşük hızı verir."
+    note: "L′ ve W′, kanadın bir metrelik dilimine düşen taşıma ve ağırlıktır. c, kanadın önden arkaya enidir (veter). Perdövites hızı V_s düz uçuş içindir; yük artarsa o da artar."
   - id: kirchhoff
     label: Ayrılan akışın taşıması
     latex: "c_l = 2\\pi\\alpha\\left(\\frac{1+\\sqrt{x_a/c}}{2}\\right)^{2}"
     depth: true
-    note: "Simetrik kanatta Kirchhoff bağıntısı; α radyandır. Akış firar kenarına dek yapışıksa parantezin değeri 1'dir. Ayrılma noktası buruna yaklaştıkça küçülür."
+    says: "Hava buruna ne kadar yakın koparsa kanat o kadar çok taşıma yitirir."
+    note: "Simetrik kanat içindir; α radyan yazılır. Hava arka kenara dek yapışıksa parantez 1'dir, kopma noktası buruna yaklaştıkça 1'in altına düşer."
   - id: donus
     label: Dönüşte perdövites hızı
     latex: "n = \\frac{1}{\\cos\\varphi}, \\qquad V_{s,\\varphi} = V_s\\sqrt{n}"
     depth: true
-    note: "φ yatış açısı, n yük katsayısıdır (taşımanın ağırlığa oranı). İrtifanın korunduğu düzgün dönüş içindir."
+    says: "Uçak yan yatıp dönerken kanat daha çok taşımak zorundadır; perdövites hızı da bu yüzden yükselir."
+    note: "φ, uçağın ne kadar yattığıdır; n, taşımanın ağırlığın kaç katı olduğudur. Yüksekliği değişmeyen düzgün dönüş içindir."
 
 assumptions:
   - "Akış iki boyutlu, durağan ve sıkıştırılamaz; ρ = 1,2 kg/m³, veter 1 m, ağırlık açıklığın metresi başına 1000 N"
@@ -162,12 +173,14 @@ breaks:
 # kenarındaki kapakçıkla çalışması, girdap üreteçlerinin kritik açıyı büyütmesi, gücü perdövitesle sınırlanan türbinler.
 applications:
   - id: donus
+    icon: airplane
     title: Dik dönüşte perdövites
     verdict: genuine
     description: >-
       60° yatışlı düzgün dönüşte taşıma ağırlığın iki katı olmalıdır; perdövites hızı 1,41 katına çıkar. Düz uçuşta
       sınırı 34,7 m/s olan kanadın bu dönüşteki sınırı 49,0 m/s'dir. Simülasyon yalnızca düz uçuşun ağırlığını çizer.
   - id: dalis
+    icon: small-airplane
     title: Dalıştan sert çıkış
     verdict: genuine
     see: me.dynamics.particle-kinematics.curvilinear-components
@@ -175,6 +188,7 @@ applications:
       Dalıştan çıkarken uçağın yolu yukarı kıvrılır; dalışın dibinde bunun için taşıma ağırlıktan büyük olmalıdır. Burun
       çok sert kaldırılırsa kanat, perdövites hızının çok üstünde uçarken kritik açıyı aşar.
   - id: uyari
+    icon: warning
     title: Açıyı duyan uyarı düdüğü
     verdict: genuine
     preset: kritik
@@ -182,6 +196,7 @@ applications:
       Birçok hafif uçakta perdövites uyarısı hız göstergesine değil, kanadın burnundaki küçük bir kapakçığa bağlıdır.
       Hücum açısı büyüyünce hava kapakçığı yukarı iter, düdük öter: dinlenen hız değil, açıdır.
   - id: girdap
+    icon: wind-face
     title: Kanadın üstüne dizilen küçük levhalar
     verdict: partial
     see: me.fluid-mechanics.external-flow.boundary-layer-separation
@@ -189,6 +204,7 @@ applications:
       Girdap üreteci denen bu levhalar ayrılmayı geciktirir, kritik açı büyür. Nedeni sınır tabakadadır; buradaki model
       onu hesaba katmaz.
   - id: turbin
+    icon: leaf-fluttering-in-wind
     title: Perdövitesi isteyen türbin
     verdict: genuine
     description: >-
@@ -249,12 +265,8 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Gelen hava ile veter (burnu firar kenarına bağlayan doğru) arasındaki açı **hücum açısıdır** ($\alpha$, şu an <Canli id="alpha" />). Küçük açılarda, açı büyüdükçe kanat havayı daha çok saptırır ve taşıma artar.
+Kanadın gelen havayla yaptığı açıya **hücum açısı** denir ($\alpha$, şu an <Canli id="alpha" />). Arabanın camından uzattığın elini eğmek gibi: açı büyüdükçe taşıma artar.
 
-Kanadın üst yüzünde basınç burnun hemen ardında en düşüktür, firar kenarına doğru artar: havanın tırmandığı bir [basınç yokuşu](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/). Açı büyüdükçe yokuş dikleşir, **ayrılma noktası** ($x_a$) firar kenarından buruna doğru yürür. Yüzeye yapıştırılmış yün iplikler noktanın önünde yatar; ardında akış kopuktur, iplikler kalkıp çırpınır.
+Ama kanadın üstünde hava, arkaya doğru artan bir basınca karşı ilerler; [yokuş](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/) tırmanır gibi. Açı büyüdükçe yokuş dikleşir, hava buruna daha yakın bir yerde kopar. Simülasyondaki yün iplikler yapışık havada yatar, kopuk havada çırpınır. Aynı hızda en büyük taşıma **kritik hücum açısındadır** (bu kanatta 15°). Ötesinde taşıma düşer: **perdövites**, öbür adıyla tutunma kaybı.
 
-Kopan akış taşımanın bir bölümünü götürür. **Kritik hücum açısında** (bu kanatta 15°) taşıma katsayısı $c_l$ en büyüktür. Ötesinde kayıp kazancı geçer ve taşıma düşer: **perdövites** (tutunma kaybı).
-
-Açı aynıyken taşıma dinamik basınçla orantılıdır: $\tfrac{1}{2}\rho V^2$, şu an <Canli id="q" />. Hız akışın hangi açıda koptuğunu değiştirmez; bu modelin varsayımıdır, gerçek kanatta da etkisi küçüktür.
-
-Düz uçuşta yavaşlayan uçak, ağırlığını taşımak için hücum açısını büyütür. Açının kritik değere vardığı hız **perdövites hızıdır** ($V_s$; [Pitot](/makine/akiskanlar-mekanigi/bernoulli/pitot-tupu/) sayfasındaki tutunma hızı): bu ağırlıkta 34,7 m/s. Dönüşte ya da dalıştan çıkarken taşıma ağırlıktan büyük olmalıdır; kanat kritik açıya daha yüksek hızda varır.
+Adı Fransızca "hız kaybı"ndan gelir, oysa sınırı hız değil açı koyar. Hız yalnızca itmenin gücünü belirler: $\tfrac{1}{2}\rho V^2$ şu an <Canli id="q" />. Yavaşlayan uçak, ağırlığını taşımak için burnunu kaldırır. Sınıra vardığı hıza **perdövites hızı** denir ([Pitot](/makine/akiskanlar-mekanigi/bernoulli/pitot-tupu/) sayfasındaki tutunma hızı); burada 34,7 m/s. Dönüşte kanat daha çok taşır, sınıra daha hızlıyken varır.

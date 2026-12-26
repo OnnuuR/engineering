@@ -7,8 +7,8 @@ description: >-
   Reynolds sayısı akışın türünü, Moody diyagramı sürtünme katsayısını verir. Boru duvarına büyüteçle bak, akışkanı,
   hızı ve pürüzü değiştir; çözümlü örnek ve quiz.
 hook: >-
-  Aynı boruda su çevrintilerle, yağ düzgün katmanlarla akabilir. Pompanın ödediği fatura bu huya bağlıdır.
-  Huyu ne belirler, fatura nereden okunur?
+  Su borudan düzgün de akar, çalkalanarak da. Hangisi olacağını Reynolds sayısı söyler; pompanın ne kadar yorulacağı
+  Moody diyagramından okunur.
 topic: makine/akiskanlar-mekanigi/boru-akisi
 tier: A
 level: 2
@@ -20,9 +20,8 @@ requires:
 # akışkanlar kaynağıyla doğrulanmalı.
 predict:
   prompt: >-
-    50 mm'lik, 10 m boyunda bir borunun içi paslanıyor: pürüzler 0,045 mm'den 0,26 mm'ye çıkıyor, iç çap aynı kalıyor.
-    Su 1 m/s ile akarken pas, gereken basınç farkını yaklaşık üçte bir artırıyor. Aynı hızla yağ, düzgün katmanlarla
-    (laminer) akarsa pas bu farkı ne yapar?
+    Bir borunun içi paslanıp pürüzleniyor, çapı aynı kalıyor. Su 1 m/s ile akarken pas, gereken basınç farkını yaklaşık
+    üçte bir artırıyor. Aynı boruda aynı hızla yağ laminer, yani düzgün katmanlarla akarsa pas bu farkı ne yapar?
   options:
     - id: ucte-bir
       label: Yine yaklaşık üçte bir artırır
@@ -42,6 +41,16 @@ predict:
       feedback: >-
         Ağdalı yağ büyük bir fark ister, ama pas onu büyütmez: düzgün katmanlarda çevrinti yoktur. Model iki durumda da
         11,5 kPa verir.
+
+# Sahnedeki boru 2 cm'dir: su 0,1 m/s'de Re 2000 (çizgi düz), 0,3 m/s'de Re 6000 (çizgi dağılır); balın kinematik
+# viskozitesi temsilîdir (7·10⁻³ m²/s), aynı hızda Re yaklaşık 1 olur. Pürüzün payı sayfanın modelinden gelir.
+story:
+  - say: "Bal ağdalıdır: kaşıktan düzgün ve ağır ağır akar. Sonuna kadar açık musluktan ise su çalkalanarak dökülür."
+  - say: "Musluğun borusu camdan olsun, suya ince bir mürekkep çizgisi bırakalım. Su yavaşken çizgi dümdüz kalır: buna laminer akış denir."
+  - say: "Musluğu açınca su hızlanır, çizgi kıvrılır ve bütün boruya dağılır. Bu çalkantılı akışa türbülanslı akış denir."
+  - say: "Akışın nasıl olacağını tek bir sayı söyler: Reynolds sayısı. Su hızlanınca büyür, bal gibi ağdalı sıvıda küçük kalır."
+  - say: "Çalkantı enerji yer: su boru boyunca basınç kaybeder, tüplerdeki su alçalır. Böyle akışta pürüzlü duvar kaybı büyütür, pompa daha güçlü iter."
+  - say: "Reynolds sayısı, hız çarpı boru çapı bölü ağdalılıktır. Boruda yaklaşık 2300'ün altında akış düzgün, 4000'in üstünde çalkantılıdır."
 
 # HAKEM: terimler bir Türkçe akışkanlar ders kitabıyla doğrulanmalı: "çevrinti" (girdap), "viskoz alt tabaka", "bağıl
 # pürüz" (bağıl pürüzlülük), "yük kaybı", "geçiş bölgesi". Yağın kinematik viskozitesi (1,0·10⁻⁴ m²/s) temsilîdir.
@@ -99,11 +108,13 @@ formulas:
   - id: zincir
     label: "Re'den basınç farkına"
     latex: "\\begin{aligned} \\mathrm{Re} &= \\frac{V D}{\\nu} \\\\[4pt] h_L &= f\\,\\frac{L}{D}\\,\\frac{V^2}{2g} \\\\[4pt] \\Delta p &= \\rho g h_L \\end{aligned}"
-    note: "Dolu, düz, dairesel boruda tam gelişmiş akış için; son satır yatay boru içindir. L borunun boyudur, simülasyonda 10 m. ν su için 1,0·10⁻⁶, buradaki yağ için 1,0·10⁻⁴ m²/s."
+    says: "Reynolds sayısı akışın türünü söyler. Sürtünme kaybı ondan, pompanın vereceği basınç farkı da kayıptan bulunur."
+    note: "İçi dolu, düz ve yuvarlak boruda, girişten uzakta geçerlidir; son satır yatay boru içindir. Simülasyonda L = 10 m; ν su için 1,0·10⁻⁶, yağ için 1,0·10⁻⁴ m²/s."
   - id: colebrook
     label: Colebrook bağıntısı
     latex: "\\frac{1}{\\sqrt f} = -2\\log_{10}\\left(\\frac{\\varepsilon/D}{3{,}7} + \\frac{2{,}51}{\\mathrm{Re}\\sqrt f}\\right)"
-    note: "Diyagramdaki türbülanslı eğrilerin formülü. f iki yanda da vardır: sağdaki 1/√f yerine 8 koyarak başla, bulduğunu yeniden koy; birkaç adımda oturur."
+    says: "Türbülanslı akışta sürtünme katsayısını Reynolds sayısı ile duvarın pürüzü birlikte belirler."
+    note: "Moody diyagramındaki türbülanslı eğriler bu formülle çizilir. f iki yanda da vardır: sağdaki 1/√f yerine 8 koyarak başla, bulduğunu yeniden koy; birkaç adımda oturur."
     depth: true
 
 assumptions:
@@ -123,9 +134,9 @@ derivation:
     text: "Gerilme, hızın karesine göre boyutsuz yazılır. Δp'yi ρg'ye bölünce yük kaybı h_L çıkar."
   - title: Laminer akışta f hesaplanır
     latex: "V = \\frac{\\Delta p\\,D^2}{32\\,\\rho\\nu L} \\;\\Rightarrow\\; f = \\frac{64\\,\\nu}{V D} = \\frac{64}{\\mathrm{Re}}"
-    text: "Kayan katmanların sürtünmesi hız farkıyla orantılıdır; hız profili bir parabol çıkar. Soldaki, o parabolün kesit ortalamasıdır."
+    text: "Kayan katmanların sürtünmesi hız farkıyla orantılıdır; hız profili bir parabol çıkar. Soldaki, o parabolün kesit ortalamasıdır. Hız iki katına çıkınca f yarıya iner, kayıp iki katına çıkar."
   - title: Türbülanslı akışta f ölçülür
-    text: "Çevrintili akışın böyle bir çözümü yoktur. Colebrook bağıntısı pürüzsüz ve çok pürüzlü borularda ölçülen iki yasayı tek formülde birleştirir; Moody diyagramı onun çizimidir."
+    text: "Çevrintili akışın böyle bir çözümü yoktur. Colebrook bağıntısı pürüzsüz ve çok pürüzlü borularda ölçülen iki yasayı tek formülde birleştirir; Moody diyagramı onun çizimidir. Eksenleri logaritmiktir, eşit aralık eşit kat demektir. Re büyüdükçe eğri yataylaşır, kayıp hızın karesine yaklaşır: bu boruda hız iki katına çıkınca suyun kaybı 3,4-3,95 katına çıkar."
 
 breaks:
   - condition: "Re 2300 ile 4000 arasında"
@@ -142,18 +153,21 @@ breaks:
 # HAKEM: beş kartın hükmü ve ağır petrolün ısıtılarak pompalanması bir kaynakla doğrulanmalı.
 applications:
   - id: musluk
+    icon: potable-water
     title: Musluktan akan suyun huyu
     verdict: partial
     description: >-
       Musluk az açıkken su cam gibi akar, çok açılınca pürüzlenir. Çap ve su aynı kaldığı için Re'yi burada yalnızca hız
       büyütür. Ucunda havalandırıcı olan muslukta beyazlık ise türbülanstan değil, karışan hava kabarcıklarındandır.
   - id: cap
+    icon: straight-ruler
     title: Kalın boru kendini nasıl öder?
     verdict: genuine
     description: >-
       Aynı debide çapı iki katına çıkarmak yük kaybını laminer akışta 1/16'ya indirir. Simülasyondaki çelik boruda
       2 m/s ile akan suda kayıp yaklaşık 1/31'e iner; pompanın elektrik faturası yıllarca düşük kalır.
   - id: eski-boru
+    icon: wrench
     title: Yıllanmış döküm su borusu
     verdict: partial
     preset: dokum
@@ -161,12 +175,14 @@ applications:
       Pas ve kireç pürüzü artırır, suyun noktası üst eğriye çıkar. Ama birikinti iç çapı da daraltır: aynı debide çap
       onda bir azalırsa kayıp yaklaşık 1,7 katına çıkar. Simülasyon yalnızca pürüzün payını gösterir.
   - id: petrol
+    icon: oil-drum
     title: Isıtılan ağır petrol hattı
     verdict: genuine
     description: >-
       Soğuk ağır petrol boruda laminer akabilir; o zaman basınç farkı viskoziteyle doğru orantılıdır. Isıtılınca
       viskozite düşer, aynı debi için pompanın vermesi gereken fark da düşer.
   - id: vana
+    icon: gear
     title: Yarı kapalı vana
     verdict: misattributed
     description: >-
@@ -224,12 +240,8 @@ updated: 2026-12-23
 version: 1
 ---
 
-**Laminer** akışta komşu katmanlar karışmadan birbirinin üstünden kayar. **Türbülanslı** akışta çevrintiler hızlı ve yavaş akışkanı durmadan karıştırır.
+Musluğu az açınca su cam gibi akar, sonuna kadar açınca çalkalanır. İlkinde katmanlar karışmadan kayar: **laminer** akış. İkincisinde küçük girdaplar, yani çevrintiler suyu karıştırır: **türbülanslı** akış.
 
-Akışın türünü **Reynolds sayısı** söyler: $\mathrm{Re} = VD/\nu$ (şu an <Canli id="re" />). V kesitteki ortalama hız, D iç çap, ν **kinematik viskozitedir**. Boruda Re yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır. Arası **geçiş bölgesidir**: akış iki tür arasında gidip gelir.
+Hangisi olacağını **Reynolds sayısı** söyler (şu an <Canli id="re" />). Hız (<Canli id="v" />) ve boru çapı onu büyütür, sıvının ağdalılığı, yani **viskozitesi** küçültür. Boruda yaklaşık 2300'ün altında akış laminer, 4000'in üstünde türbülanslıdır. Arası **geçiş bölgesidir**: akış iki tür arasında gidip gelir.
 
-Akış için gereken basınç farkını **yük kaybı** $h_L$ belirler. O da **sürtünme katsayısı** f ile hızın karesinin çarpımıyla büyür. **Moody diyagramı** f'yi okutur: Re'den yukarı çık, borunun çizgisine varınca sola dön. Eksenleri logaritmiktir, eşit aralık eşit kat demektir.
-
-Laminer akışta nokta $f = 64/\mathrm{Re}$ doğrusundadır: hız iki katına çıkınca f yarıya iner, kayıp iki katına çıkar.
-
-Türbülanslı akışta f'yi Re ile **bağıl pürüz** ε/D (şu an <Canli id="relRough" />) birlikte belirler. Duvarın dibinde çevrintisiz, ince bir **viskoz alt tabaka** kalır: pürüzlerin üstüne serilmiş bir battaniye. Su hızlandıkça battaniye incelir; dışarı çıkan pürüzler çevrinti koparır. Eğri yataylaşır, kayıp hızın karesine yaklaşır: bu boruda hız iki katına çıkınca suyun kaybı 3,4-3,95 katına çıkar.
+Akan sıvı sürtünmeyle basınç yitirir; anlatımdaki tüplerde suyun alçaldığı boy **yük kaybıdır**. Kayıp, **sürtünme katsayısı** f ile hızın karesinin çarpımıyla büyür. Laminer akışta $f = 64/\mathrm{Re}$ olur. Türbülanslı akışta f'yi **Moody diyagramından** okursun: Re'den yukarı çık, borunun eğrisinde sola dön. Eğriyi **bağıl pürüz** seçer: pürüzün çapa oranı (şu an <Canli id="relRough" />). Bu akışta duvarı ince, sakin bir **viskoz alt tabaka** örter. Su hızlandıkça incelir, dışarı çıkan pürüzler çevrinti koparır.

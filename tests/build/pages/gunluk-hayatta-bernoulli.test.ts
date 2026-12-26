@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LAYOUTS } from '@/components/learn/classify-figures/layouts';
 import type { ClassifyFigureName } from '@/components/learn/classify-figures';
 import { replyOf } from '@/lib/content/classify';
+import { BUDGET } from '@/lib/content/reading-time';
 import { formatNumber } from '@/lib/format';
 import { G } from '@/lib/physics/constants';
 import { jetPressureDrop } from '@/lib/physics/doppler';
@@ -193,7 +194,19 @@ describe('Günlük hayatta Bernoulli: sayılar ve cevaplar', () => {
     expect(field.value).toBe(Number(jetPressureDrop(5).toFixed(1)));
   });
 
-  it('çekirdek süresi 420 s altında', () => {
-    expect(page.time.core.seconds).toBeLessThanOrEqual(420);
+  it('canlı anlatım kendi örnekleriyle sınar: alıştırmanın örneklerini ve kapının borusunu anmaz', () => {
+    const says = page.data.story!.map(({ say }) => squash(say));
+    // Alıştırmadaki beş örneğin adları (vantilatör, dönen top, kalp kapağı, saç kurutma makinesi, hortum memesi).
+    for (const say of says) expect(say).not.toMatch(/vantilatör|fan(?!\p{L})|top(?!l)|kalp|kapa[kğ]|kurutma|hortum|meme/iu);
+    // Kapı dik boruyu sorar: yükseklik ve iniş anlatımda yoktur.
+    for (const say of says) expect(say).not.toMatch(/dik boru|iniyor|aşağı|yükseklik/iu);
+    // Son adımın iki iddiası: fark ½ρv², hız iki katına çıkınca dört katına çıkar.
+    expect(says.at(-1)).toContain('yoğunluğun yarısı çarpı dar yerdeki hızın karesidir');
+    expect(says.at(-1)).toContain('Hız iki katına çıkarsa fark dört katına çıkar.');
+    expect(half(water, 2 * 3) / half(water, 3)).toBe(4);
+  });
+
+  it('çekirdek süresi en çok 420 s ve canlı anlatımın payı', () => {
+    expect(page.time.core.seconds).toBeLessThanOrEqual(420 + BUDGET.story);
   });
 });

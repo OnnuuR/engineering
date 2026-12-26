@@ -7,8 +7,8 @@ description: >-
   Pitot-statik sonda neyi okur, yüksekte gösterge hızı gerçek hava hızından neden ayrılır? Etkileşimli
   simülasyon, çözümlü örnek, yaygın yanılgılar ve quiz.
 hook: >-
-  Uçağın dışında, ucu akışa bakan ince bir tüp akıma sokulur. Kokpitteki gösterge, tüpün aldığı basınçla
-  statik basıncın farkından bir hız yazar.
+  Pitot tüpü, uçağın burnundaki ince bir tüptür: gelen havanın basıncını ölçer. Kokpitteki gösterge bu
+  ölçümden bir hız yazar.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: B
 level: 2
@@ -20,8 +20,8 @@ predict:
   # Kapının sorusu açılış durumunun kendisidir (6 km, 50 m/s). Kilitliyken çizim pembe işareti ve sayısal
   # okumaları göstermez; gövde cevabın yönünü söylemez.
   prompt: >-
-    Deniz seviyesinde havaya göre 50 m/s ile uçan bir uçağın hız göstergesi 50 m/s okuyor. Uçak 6 km'ye
-    çıkıyor ve havaya göre yine 50 m/s ile uçuyor. Gösterge şimdi ne okur?
+    Bir uçak havaya göre hep 50 m/s ile uçuyor. Deniz seviyesinde hız göstergesi 50 m/s yazıyor; 6 km'ye
+    çıkınca ne yazar?
   options:
     - id: az
       label: 50 m/s'den az
@@ -41,6 +41,16 @@ predict:
       feedback: >-
         Dış basınç iki deliğe de biner ve farkta sadeleşir. Fark yalnızca ρ ve V'ye bağlıdır; ρ küçüldüğü için
         fark da küçülür: 36,7 m/s.
+
+story:
+  - say: "Araba hızını dönen tekerleğinden bilir. Havadaki uçak ise burnundaki ince bir tüpten öğrenir: Pitot tüpü."
+    poster: true
+  - say: "Yakından bakalım. Tüpün ağzı öne bakar ama arkası kapalıdır; gelen hava ağızda durur."
+  - say: "Araba camından uzattığın elini hava nasıl iterse, tüpteki havayı da öyle iter. Tüpte yükselen bu basınca durma basıncı denir."
+  - say: "Tüpün yanında da delikler var; hava önlerinden durmadan geçer. Onlar havanın kendi basıncını alır: statik basınç."
+  - say: "Gösterge bu iki basıncın farkını ölçer. Uçak hızlandıkça fark büyür, ibre yükselir."
+  - say: "Yükseldikçe hava seyrelir, tüpe daha az hava çarpar. Göstergenin yazıları ise deniz seviyesinin havasına göre basılıdır."
+  - say: "Formül aynı şeyi söyler: fark, havanın yoğunluğu ve hızın karesiyle büyür. Farkı ve yoğunluğu bilen, hızı bulur."
 
 sim:
   component: venturi
@@ -87,12 +97,16 @@ formulas:
   - id: pitot
     label: Farktan hız
     latex: 'V = \sqrt{\frac{2\,(p_0 - \st{p})}{\rho}}'
-    note: Uçtaki durma deliği p₀'ı, yandaki statik delikler p'yi alır; yoğunluk ölçülmez, bilinmelidir.
+    says: "Basınç farkının iki katını havanın yoğunluğuna böl, karekökünü al: uçağın havaya göre hızı çıkar."
+    note: >-
+      Öndeki delik p₀'ı, yandaki delikler p'yi alır; havanın yoğunluğunu ayrıca bilmek gerekir. Ne zaman geçerli?
+      Uçak, havayı sıkıştıracak kadar hızlı değilse.
   - id: ias
     label: Gösterge hızı
     latex: 'V_g = \sqrt{\frac{2\,(p_0 - p)}{\rho_0}} = V\sqrt{\frac{\rho}{\rho_0}}'
     depth: true
-    note: ρ₀ = 1,225 kg/m³, deniz seviyesinde standart hava. Sıkıştırılamaz akışta geçerlidir.
+    says: "Gösterge aynı hesabı hep deniz seviyesi havasının yoğunluğuyla yapar. Hava seyrekse yazdığı hız gerçek hızdan küçük kalır."
+    note: ρ₀ = 1,225 kg/m³, deniz seviyesindeki standart havanın yoğunluğudur. Havanın sıkışmadığı hızlarda geçerlidir.
 
 assumptions:
   - Daimi, sıkıştırılamaz ve sürtünmesiz akış (Ma < 0,3); durma deliğinde akış kayıpsız durur
@@ -134,6 +148,7 @@ breaks:
 
 applications:
   - id: ias-tas
+    icon: airplane
     title: Uçakta gösterge ve gerçek hava hızı
     verdict: genuine
     description: >-
@@ -141,6 +156,7 @@ applications:
       gerçek hava hızından küçüktür. Navigasyon için gerçek hız gerekir; tutunma ve kalkış hızları ise gösterge
       hızıyla verilir, çünkü kanat da farkı hisseder.
   - id: ruzgar-tuneli
+    icon: dashing-away
     title: Rüzgâr tünelinde yoğunluk düzeltmesi
     verdict: genuine
     description: >-
@@ -148,6 +164,7 @@ applications:
       tünelin sıcaklığından ve basıncından hesaplanır. Deniz seviyesi havasıyla çevrilen fark burada da yalnızca
       gösterge hızı verir.
   - id: birgenair
+    icon: warning
     title: Birgenair 301 (1996)
     verdict: genuine
     description: >-
@@ -211,8 +228,8 @@ updated: 2026-12-20
 version: 1
 ---
 
-Sondanın ucundaki [durma deliği](/makine/akiskanlar-mekanigi/bernoulli/statik-dinamik-durma-basinci/) p₀'ı, yanındaki statik delikler p'yi alır; gösterge yalnızca farkı, ½ρV²'yi okur. Hız yazıları bu farkın deniz seviyesi standart havasıyla, $\rho_0 = 1{,}225\ \text{kg/m}^3$ ile hesaplanmış karşılığıdır. İbrenin gösterdiği yazı gösterge hızıdır; pembe işaret gerçek hava hızını (şu an <Canli id="v1" />) aynı yazılara göre gösterir.
+Simülasyondaki sonda, uçağın Pitot tüpüdür. [Durma deliği](/makine/akiskanlar-mekanigi/bernoulli/statik-dinamik-durma-basinci/) öne bakar: hava orada durur ve p₀ okunur. Statik delikler yandadır: hava önlerinden akıp geçer ve p okunur. Gösterge yalnızca farkı, ½ρV²'yi ölçer.
 
-Hızı sabit tutup irtifayı değiştir: ibre mi kıpırdıyor, işaret mi, hiçbiri mi? Sonra hızı değiştir: gösterge hızı ile gerçek hız arasındaki açıklık hızla nasıl değişiyor?
+Göstergedeki hız yazıları, bu farkın deniz seviyesi havasındaki karşılığıdır. İbrenin gösterdiği yazıya gösterge hızı denir; pembe işaret gerçek hava hızını (şu an <Canli id="v1" />) gösterir. Hızı sabit tutup irtifayı, yani uçuş yüksekliğini değiştir: ibre mi kıpırdıyor, işaret mi, hiçbiri mi? Sonra hızı değiştir: ikisinin arası nasıl değişiyor?
 
-Kanadın taşıması da, aynı hücum açısında, ½ρV² ile orantılıdır. Gösterge kanadın hissettiği farkı okur; [tutunma](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/perdovites/) ve kalkış hızları bu yüzden gösterge hızıyla izlenir.
+Uçağı havada tutan kuvvete taşıma denir. Kanadın taşıması da, hücum açısı (kanadın havaya eğimi) aynıyken, ½ρV² ile orantılıdır: gösterge kanadın hissettiği farkı okur. Bu yüzden pilot [tutunma](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/perdovites/) hızını, yani havada kalmaya yeten hızı, göstergeden izler.

@@ -54,6 +54,10 @@ describe('sayfaya özgü iddialar', () => {
     // Kapının sorusu ağırlığı yuvarlak verir: "yaklaşık 29 kN" ve "yaklaşık 118 kN".
     expect(Math.round(shown.weight as number)).toBe(29);
     expect(Math.round(shown.force as number)).toBe(118);
+    // "Soldaki su, tabanı yaklaşık 118 kN ile itiyor: 12 ton yük gibi": dik çeperli depodaki suyun kendisi.
+    const straight = sim.solve(sim.normalize(config.defaults));
+    expect(Math.round(straight.force as number)).toBe(118);
+    expect(squash(concept.data.predict.prompt)).toContain(`yaklaşık 118 kN ile itiyor: ${squash(formatById(sim, straight, 'mass'))} yük gibi`);
   });
 
   it('Hidrostatik "Sıra sende": g = 10 ile bulunan sonuç kabul edilir, kuvvet yerine ağırlık edilmez', () => {

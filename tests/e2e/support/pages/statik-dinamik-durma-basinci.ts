@@ -56,9 +56,6 @@ export const UC_BASINC: ConceptFixture = {
       },
     },
   ],
-  // Kapının doğru cevabı ve iki yanlış seçeneğin yeri: aynı, eşit, yüksek; boğaz.
-  // Doğru cevap (aynı yükseklikte) ve yanlış seçeneklerin yeri (boğaz); giriş cümlesi iki tüpü anar, kesitleri değil.
-  lede: { forbidden: ['aynı', 'eşit', 'yüksek', 'boğaz'], asks: 'neyi okur' },
   units: /\d\u202f(?:kPa|Pa|m\/s|cm²|cm|m)(?!\p{L})/u,
   // Ölçme tüpleri (`sim.view.probes`): sütunlu çizimin lejantı yerine tüplerin üç maddesi.
   legend: [

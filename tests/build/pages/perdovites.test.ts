@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { BUDGET } from '@/lib/content/reading-time';
 import { liftCoefficient as attachedLift, upperSurfaceSpeeds } from '@/lib/physics/airfoil';
 import type { StallParams } from '@/lib/sim/stall.sim';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { formatById } from '@/lib/sim/display';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { bodyProse, comma, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { bodyProse, comma, conceptOf, gridOf, readingCore, simOf, squash } from '../support/page';
 
 const PERDOVITES = 'me.fluid-mechanics.external-flow.stall';
 
 /**
- * Perdövites ve Kritik Hücum Açısı sayfasına özgü iddialar: kapı, çekirdek cümleleri, görevler, hazır ayarlar, quiz,
+ * Perdövites ve Kritik Hücum Açısı sayfasına özgü iddialar: canlı anlatım, kapı, çekirdek cümleleri, görevler, hazır ayarlar, quiz,
  * kartlar, formüller ve çözümlü örnek, ulaşılabilen bütün durumların modeline ve elle hesaba karşı.
  */
 describe('Perdövites ve kritik hücum açısı', () => {
@@ -40,28 +41,35 @@ describe('Perdövites ve kritik hücum açısı', () => {
   const whole = (value: number) => value.toFixed(0);
 
   const sentencesOf = (text: string) => squash(text.replaceAll('**', '')).split(/(?<=[.!?])\s+/u).filter(Boolean);
+  const story = concept.data.story!.map(({ say }) => say);
+  /** Çekirdek formülün günlük cümlesi ve notu */
+  const formulaTexts = concept.data.formulas.filter((entry) => !entry.depth).flatMap((entry) => [entry.says ?? '', entry.note ?? '']);
   const paragraphs = concept.body.trim().split(/\n\s*\n/u).map((entry) => entry.replace(/<Canli id="(\w+)" \/>/gu, '{$1}'));
 
-  it('çekirdek süresi en çok 420 s; kapının tek doğru seçeneği modelden: 18°\'den 12°\'ye inince taşıma artar', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s; kapının tek doğru seçeneği modelden: 18°\'den 12°\'ye inince taşıma artar', () => {
+    expect(concept.time.core.seconds - readingCore(concept)).toBeLessThanOrEqual(BUDGET.story);
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
     expect([defaults, shown]).toEqual([{ alpha: 18, v: 38 }, { alpha: 12, v: 38 }]);
     const { options, prompt } = concept.data.predict;
     expect(options.map(({ id, label }) => [id, label])).toEqual([['azalir', 'Azalır'], ['artar', 'Artar'], ['degismez', 'Değişmez']]);
     const [before, after] = [lift(defaults.alpha, defaults.v), lift(shown.alpha, shown.v)];
     const right = near(before, after, 0.02 * before) ? 'degismez' : after > before ? 'artar' : 'azalir';
     expect(options.filter((option) => option.correct).map(({ id }) => id)).toEqual([right]);
-    expect(squash(prompt)).toBe(`Bir kanadın burnu, ${defaults.v} m/s ile gelen havaya göre ${defaults.alpha}° yukarıda. Üst yüzündeki akışın büyük bölümü kopmuş, taşıma ağırlığa yetmiyor. Hız aynı kalırken burun ${shown.alpha}°'ye indirilirse taşıma ne olur?`);
+    expect(squash(prompt)).toBe(`Uçak ${defaults.v} m/s ile gidiyor, kanadı gelen havaya göre ${defaults.alpha}° kalkık. Üstteki havanın çoğu kopmuş, taşıma ağırlığa yetmiyor. Hız aynı kalırken pilot burnu ${shown.alpha}°'ye indirirse taşıma ne olur?`);
     // Sorunun verisi: akışın yarıdan çoğu kopmuş, taşıma ağırlıktan küçük.
     expect([point(18) < 0.5, before < 1000, after > 1000]).toEqual([true, true, true]);
     for (const option of options) expect(squash(option.feedback), option.id).toContain(`${whole(before)} N/m'den ${whole(after)} N/m'ye çıkar`);
     expect([solve(defaults).lift, solve(shown).lift]).toEqual([expect.closeTo(before, 6), expect.closeTo(after, 6)]);
   });
 
-  it('kilitli kapının altındaki metin cevabı vermez', () => {
-    // Hiçbir kilitli cümle açının küçülmesini, burnun indirilmesini ya da kapının iki açısını anmaz.
+  it('kilitli kapının altındaki metin cevabı yinelemez; onu yalnızca canlı anlatım gösterir', () => {
+    // Kapı anlatımdan sonra gelir ve izleneni hatırlatır: kurtarmayı 6. adım gösterir, kapı onu sayılarla sorar. Öbür
+    // kilitli cümlelerin hiçbiri açının küçülmesini, burnun indirilmesini ya da kapının iki açısını anmaz.
+    expect(story.map((say) => /indir/u.test(say))).toEqual([false, false, false, false, false, true, false]);
+    expect(story.join(' ')).not.toMatch(/921|1076|12°|18°|12 derece|18 derece/u);
     const locked = [
       concept.data.hook, bodyProse(concept.body), concept.cards.selfExplainPrompt,
-      ...concept.data.formulas.filter((entry) => !entry.depth).map((entry) => entry.note ?? ''), ...concept.cards.sticky.map((entry) => entry.text),
+      ...formulaTexts, ...concept.cards.sticky.map((entry) => entry.text),
     ].join(' ');
     expect(locked).not.toMatch(/indir|küçül|azal|geri yapış|921|1076|12°|18°/u);
     // Kilitliyken canlı değerler gösteri sonunu gösterir: taşıma, katsayı ve ayrılma noktası aralarında yoktur.
@@ -116,34 +124,51 @@ describe('Perdövites ve kritik hücum açısı', () => {
     const done2 = (check: Check): Check => (q, p) => !holds(p, fastStall) || check(q, p);
 
     const table: ReadonlyArray<[string, Check]> = [
-      ['Perdövitesin adı Fransızca "hız kaybı"ndan gelir; oysa hızla dalan bir uçak da, burnu sertçe kaldırılınca perdövitese girebilir.', falls],
-      ['O anda kanadın üstündeki havaya ne olur?', sabit],
+      ['Uçak burnunu fazla kaldırırsa hava kanadın üstünden kopar, kanat uçağı taşıyamaz olur.', (q, p) => falls(q, p) && walks(q, p)],
+      ['Buna perdövites denir.', sabit],
+      // Canlı anlatım: adımların açısı ve hızı `src/components/story/scenes/perdovites.svelte` içindedir.
+      ['Küçük bir uçak düz uçuyor.', () => near(lift(6, 50), 1000, 25)],
+      ['Hava, kanadın üstünü de altını da izleyerek akıyor.', () => point(6) > 0.98],
+      ['Pilot burnu kaldırıyor: kanadın gelen havayla açısı, yani hücum açısı büyüyor.', sabit],
+      ['Havanın yukarı itmesi, yani taşıma da artıyor.', (q, p) => rises(q, p) && lift(13, 44) > lift(6, 50)],
+      ['Açı sınırı geçince hava kanadın üstünü izleyemiyor, kopuyor.', (q, p) => walks(q, p) && point(18) < 0.5],
+      ['Geride dönüp duran girdaplar kalıyor.', sabit],
+      ['Taşıma düşüyor, ağırlığa yetmiyor ve uçak alçalıyor: bu perdövitestir.', () => lift(18, 36) < 1000 && lift(13, 44) > 1000],
+      ['Motor durmadı, hava koptu.', sabit],
+      ['Hızlanmak havayı geri yapıştırmaz.', speedless],
+      ['Sınırı hız değil, açı koyar: bu kanatta 15 derece.', (q, p) => speedless(q, p) && peak(q, p)],
+      ['Çözüm burnu indirmek.', gate],
+      ['Açı küçülünce hava kanada yeniden yapışıyor, taşıma geri geliyor.', () => point(10) > 0.9 && lift(10, 44) > 1000],
+      ['Formül bunu söyler: taşıma; açının payı, hızın payı ve kanat eninin çarpımıdır.', scales],
+      ['Açının payı 15 dereceden sonra düşer.', (q, p) => peak(q, p) && falls(q, p)],
       // Kapı
-      ['Bir kanadın burnu, 38 m/s ile gelen havaya göre 18° yukarıda.', sabit],
-      ['Üst yüzündeki akışın büyük bölümü kopmuş, taşıma ağırlığa yetmiyor.', () => point(18) < 0.5 && lift(18, 38) < 1000],
-      ["Hız aynı kalırken burun 12°'ye indirilirse taşıma ne olur?", sabit],
+      ['Uçak 38 m/s ile gidiyor, kanadı gelen havaya göre 18° kalkık.', sabit],
+      ['Üstteki havanın çoğu kopmuş, taşıma ağırlığa yetmiyor.', () => point(18) < 0.5 && lift(18, 38) < 1000],
+      ["Hız aynı kalırken pilot burnu 12°'ye indirirse taşıma ne olur?", sabit],
       // Kanat sayfasının ideal kanadında akış hiç kopmaz.
       ['Akış yapışık olsaydı azalırdı.', () => attachedLift('symmetric', 12) < attachedLift('symmetric', 18)],
       ["Burada küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar.", gate],
       ["Küçülen açı akışı yüzeye geri yapıştırır: taşıma 921 N/m'den 1076 N/m'ye çıkar, ağırlığı yeniden taşır.", (q, p) => gate(q, p) && lift(12, 38) > 1000],
       ["Hız aynı, akış değil: küçülen açı onu yüzeye geri yapıştırır, taşıma 921 N/m'den 1076 N/m'ye çıkar.", gate],
       // "Ne oluyor?"
-      ['Gelen hava ile veter (burnu firar kenarına bağlayan doğru) arasındaki açı hücum açısıdır ($\\alpha$, şu an {alpha}).', (q, p) => q.alpha === p.alpha],
-      ['Küçük açılarda, açı büyüdükçe kanat havayı daha çok saptırır ve taşıma artar.', rises],
-      ['Kanadın üst yüzünde basınç burnun hemen ardında en düşüktür, firar kenarına doğru artar: havanın tırmandığı bir basınç yokuşu.', slope],
-      ['Açı büyüdükçe yokuş dikleşir, ayrılma noktası ($x_a$) firar kenarından buruna doğru yürür.', steeper],
-      ['Yüzeye yapıştırılmış yün iplikler noktanın önünde yatar; ardında akış kopuktur, iplikler kalkıp çırpınır.', tufts],
-      ['Kopan akış taşımanın bir bölümünü götürür.', loses],
-      ['Kritik hücum açısında (bu kanatta 15°) taşıma katsayısı $c_l$ en büyüktür.', peak],
-      ['Ötesinde kayıp kazancı geçer ve taşıma düşer: perdövites (tutunma kaybı).', falls],
-      ['Açı aynıyken taşıma dinamik basınçla orantılıdır: $\\tfrac{1}{2}\\rho V^2$, şu an {q}.', scales],
-      ['Hız akışın hangi açıda koptuğunu değiştirmez; bu modelin varsayımıdır, gerçek kanatta da etkisi küçüktür.', speedless],
-      ['Düz uçuşta yavaşlayan uçak, ağırlığını taşımak için hücum açısını büyütür.', slower],
-      ['Açının kritik değere vardığı hız perdövites hızıdır ($V_s$; Pitot sayfasındaki tutunma hızı): bu ağırlıkta 34,7 m/s.', limit],
-      ['Dönüşte ya da dalıştan çıkarken taşıma ağırlıktan büyük olmalıdır; kanat kritik açıya daha yüksek hızda varır.', loaded],
-      // Formülün notu
-      ['L′ ve W′ açıklığın metresi başına taşıma ve ağırlık, c veterdir.', sabit],
-      ['Kareköklü bağıntı perdövites hızını verir: düz uçuşta taşımanın ağırlığa yetebildiği en düşük hız.', limit],
+      ['Kanadın gelen havayla yaptığı açıya hücum açısı denir ($\\alpha$, şu an {alpha}).', (q, p) => q.alpha === p.alpha],
+      ['Arabanın camından uzattığın elini eğmek gibi: açı büyüdükçe taşıma artar.', rises],
+      ['Ama kanadın üstünde hava, arkaya doğru artan bir basınca karşı ilerler; yokuş tırmanır gibi.', slope],
+      ['Açı büyüdükçe yokuş dikleşir, hava buruna daha yakın bir yerde kopar.', steeper],
+      ['Simülasyondaki yün iplikler yapışık havada yatar, kopuk havada çırpınır.', tufts],
+      ['Aynı hızda en büyük taşıma kritik hücum açısındadır (bu kanatta 15°).', (q, p) => peak(q, p) && lift(p.alpha, p.v) <= lift(15, p.v)],
+      ['Ötesinde taşıma düşer: perdövites, öbür adıyla tutunma kaybı.', falls],
+      ['Adı Fransızca "hız kaybı"ndan gelir, oysa sınırı hız değil açı koyar.', speedless],
+      ['Hız yalnızca itmenin gücünü belirler: $\\tfrac{1}{2}\\rho V^2$ şu an {q}.', scales],
+      ['Yavaşlayan uçak, ağırlığını taşımak için burnunu kaldırır.', slower],
+      ['Sınıra vardığı hıza perdövites hızı denir (Pitot sayfasındaki tutunma hızı); burada 34,7 m/s.', limit],
+      ['Dönüşte kanat daha çok taşır, sınıra daha hızlıyken varır.', loaded],
+      // Formülün cümlesi ve notu
+      ['Taşıma; açının payı, havanın hızından gelen basınç ve kanat eninin çarpımıdır.', scales],
+      ['Alttaki formül, uçağın düz uçabildiği en düşük hızı verir.', limit],
+      ['L′ ve W′, kanadın bir metrelik dilimine düşen taşıma ve ağırlıktır.', sabit],
+      ['c, kanadın önden arkaya enidir (veter).', sabit],
+      ['Perdövites hızı V_s düz uçuş içindir; yük artarsa o da artar.', (q, p) => limit(q, p) && loaded(q, p)],
       // "Akılda kalsın"
       ['Hücum açısı büyüdükçe ayrılma noktası firar kenarından buruna yürür.', walks],
       ['Hız aynıyken taşıma kritik açıda en büyüktür, ötesinde düşer: perdövites.', (q, p) => peak(q, p) && falls(q, p)],
@@ -167,9 +192,9 @@ describe('Perdövites ve kritik hücum açısı', () => {
     ];
     const { predict } = concept.data;
     const core = [
-      ...sentencesOf(concept.data.hook), ...sentencesOf(predict.prompt), ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
+      ...sentencesOf(concept.data.hook), ...story.flatMap(sentencesOf), ...sentencesOf(predict.prompt), ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...paragraphs.flatMap(sentencesOf),
-      ...concept.data.formulas.filter((entry) => !entry.depth).flatMap((entry) => sentencesOf(entry.note ?? '')),
+      ...formulaTexts.flatMap(sentencesOf),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)), ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((challenge) => [challenge.goal, challenge.short ?? '', challenge.hint, challenge.success].flatMap(sentencesOf)),
     ];
@@ -272,8 +297,14 @@ describe('Perdövites ve kritik hücum açısı', () => {
     expect(separated).toBe(`Kirchhoff'un levha çözümü, ayrılma noktasının ardındaki basıncı serbest akımın basıncına eşit sayar. Nokta firar kenarındayken çarpan 1'dir; veterin ${comma(point(15), 2)}'indeyken (15°) ${comma(factor(15), 2)}'e, ${comma(point(18), 2)}'sindeyken (18°) ${comma(factor(18), 2)}'e iner.`);
     expect(speed).toBe(`Düz uçuşta taşıma ağırlığa eşittir. Gereken hız, taşıma katsayısı en büyükken en küçüktür: kritik açıda ${comma(STALL_SPEED, 1)} m/s.`);
     expect(turn).toBe(`Yatan kanatta ağırlığı taşımanın yalnızca düşey bileşeni karşılar. 60° yatışta n = 2'dir: perdövites hızı ${comma(STALL_SPEED, 1)} m/s'den ${comma(STALL_SPEED * Math.SQRT2, 1)} m/s'ye çıkar.`);
-    expect(squash(concept.data.formulas[1]!.note!)).toBe("Simetrik kanatta Kirchhoff bağıntısı; α radyandır. Akış firar kenarına dek yapışıksa parantezin değeri 1'dir. Ayrılma noktası buruna yaklaştıkça küçülür.");
-    expect(squash(concept.data.formulas[2]!.note!)).toBe('φ yatış açısı, n yük katsayısıdır (taşımanın ağırlığa oranı). İrtifanın korunduğu düzgün dönüş içindir.');
+    expect(squash(concept.data.formulas[1]!.note!)).toBe("Simetrik kanat içindir; α radyan yazılır. Hava arka kenara dek yapışıksa parantez 1'dir, kopma noktası buruna yaklaştıkça 1'in altına düşer.");
+    expect(squash(concept.data.formulas[2]!.note!)).toBe('φ, uçağın ne kadar yattığıdır; n, taşımanın ağırlığın kaç katı olduğudur. Yüksekliği değişmeyen düzgün dönüş içindir.');
+    // Günlük cümleler: kopma buruna yaklaştıkça çarpan küçülür; yatan uçakta yük ve perdövites hızı büyür.
+    expect(concept.data.formulas.slice(1).map(({ says }) => squash(says!))).toEqual([
+      'Hava buruna ne kadar yakın koparsa kanat o kadar çok taşıma yitirir.',
+      'Uçak yan yatıp dönerken kanat daha çok taşımak zorundadır; perdövites hızı da bu yüzden yükselir.',
+    ]);
+    expect([factor(18) < factor(15), factor(15) < factor(10), 1 / Math.cos(Math.PI / 3) > 1]).toEqual([true, true, true]);
   });
 
   it('varsayımların ve sınırların sayıları ve yön sözcükleri elle hesapla aynıdır', () => {

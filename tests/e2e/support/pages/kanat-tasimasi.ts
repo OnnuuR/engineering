@@ -89,10 +89,6 @@ export const KANAT: ConceptFixture = {
       },
     },
   ],
-  // Doğru cevabın (üstteki önce, erken) ve iki yanlışın (aynı anda, alttaki) sözcükleri; kopukluk ve buluşma da yok.
-  // Doğru cevabın (üstteki önce, erken) ve iki yanlışın (aynı anda, alttaki) sözcükleri; kopukluk ve buluşma da yok.
-  // Cümle duman çizgisinin ikiye ayrıldığını söyler, firar kenarındaki sonucu kapıya bırakır.
-  lede: { forbidden: ['önce', 'aynı', 'erken', 'buluş', 'birleş', 'kopa', 'kopu', 'üstte', 'altta'], asks: 'firar kenarında ne olur?' },
   units: /\d\u202f(?:ms|N\/m|m\/s|m)(?!\p{L})/u,
   legend: [/^Kanadın üstünden geçen duman$/, /^Kanadın altından geçen duman$/, /^Taşıma \(model\): ok boyu taşımayla orantılı$/],
   tableEnd: 'Hava hızı, veter',

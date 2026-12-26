@@ -7,7 +7,8 @@ description: >-
   Süreklilik denklemi nedir, debi ile hız nasıl ilişkilidir? Etkileşimli boru simülasyonu,
   türetim, çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
 hook: >-
-  Bir boru daralıyor. Dar yerden saniyede ne kadar su geçer ve su orada ne yapar?
+  Dolu bir boruda su birikemez: bir uçtan ne kadar girerse öbür uçtan o kadar çıkar. Süreklilik denklemi, dar yerdeki
+  hızı bu kuraldan bulur.
 topic: makine/akiskanlar-mekanigi/akis-kinematigi
 tier: A
 level: 1
@@ -15,9 +16,8 @@ requires: []
 
 predict:
   prompt: >-
-    Bir borunun kesiti 20 cm²; boru bir yerde 5 cm²'ye daralıp yine genişliyor. Boru dolu ve akış
-    uzun süredir değişmiyor. Geniş kısımdan her saniye 2 litre su geçiyor. Dar kısımdan her saniye
-    kaç litre geçer?
+    Dolu bir borunun kesiti 20 cm²'den 5 cm²'ye iniyor. Geniş yerden her saniye 2 litre su geçiyor.
+    Dar yerden her saniye kaç litre geçer?
   options:
     - id: az
       label: 0,5 litre
@@ -38,6 +38,15 @@ predict:
       feedback: >-
         Su dar kısımda gerçekten dört kat hızlı akar, ama kesit de dörtte bire iner; ikisinin çarpımı
         değişmez. Hız debi değildir: dar kısımdan da her saniye 2 litre geçer.
+
+story:
+  - say: "İtfaiye aracı hortuma her saniye bir kova su basıyor. Ama su hortumdan ağır ağır çıkıyor, ateşe ulaşamıyor."
+  - say: "Hortumun ucunu daraltalım. Araç yine saniyede bir kova basıyor, ama su bu kez fışkırıyor ve ateşe ulaşıyor."
+    poster: true
+  - say: "Nasıl oldu? Hortumun içine bakalım: su geniş yerde yavaş, dar yerde hızlı akıyor."
+  - say: "Dolu boruda su birikemez ve sıkışmaz. Geniş yerden saniyede bir kova geçiyorsa dar yerden de bir kova geçer."
+  - say: "Kesit, suyun geçtiği açıklığın alanıdır. Yarıya inince hız iki katına, dörtte bire inince dört katına çıkar."
+  - say: "Süreklilik denklemi bunun kısa yazılışıdır: kesit çarpı hız her yerde aynıdır. Kesit küçülürse hız o oranda büyür."
 
 sim:
   component: continuity
@@ -81,21 +90,24 @@ formulas:
   - id: continuity
     label: Süreklilik denklemi
     latex: 'Q = A_1 v_1 = A_2 v_2'
+    says: "Borunun her yerinden saniyede aynı miktar su geçer. Kesit küçülürse hız o oranda büyür."
     note: >-
-      Akış daimi, boru dolu ve şekli değişmiyor, iki kesit arasında kol yok, yoğunluk sabit (sıvılar;
-      Mach sayısı 0,3'ü aşan gazda değil). v kesitteki ortalama hızdır; 1 L/s = 0,001 m³/s, 1 cm² = 0,0001 m².
+      Boru doluysa, arada kol ya da sızıntı yoksa ve akışkan sıkışmıyorsa geçerlidir. Su böyledir; Mach sayısı 0,3'ü
+      aşan hızlı gaz değildir. v, kesitteki ortalama hızdır. 1 L/s = 0,001 m³/s, 1 cm² = 0,0001 m².
   - id: mass
     label: Kütlesel debi
     latex: '\dot m = \rho_1 A_1 v_1 = \rho_2 A_2 v_2'
     depth: true
-    note: Daimi akışta her akışkan için geçerlidir. Yoğunluk değişmiyorsa ρ sadeleşir ve süreklilik denklemi kalır.
+    says: "Borunun her yerinden saniyede aynı kütle geçer; akışkan yolda sıkışsa bile."
+    note: Akış zamanla değişmiyorsa her akışkan için geçerlidir. Yoğunluk da değişmiyorsa ρ iki yandan sadeleşir, süreklilik denklemi kalır.
   - id: storage
     label: Biriken hacim
     latex: '\frac{dV}{dt} = \sum Q_{\text{giren}} - \sum Q_{\text{çıkan}}'
     depth: true
+    says: "Girenden çıkanı çıkar: kalan, içeride her saniye biriken sudur."
     note: >-
-      Dolan ya da boşalan bir depo ve kollara ayrılan boru için (sabit yoğunluk). Daimi akışta sol
-      taraf sıfırdır: giren debilerin toplamı çıkanların toplamına eşittir.
+      Dolan ya da boşalan depo ve kollara ayrılan boru içindir; yoğunluk değişmemelidir. Su birikmiyorsa sol taraf
+      sıfırdır: girenlerin toplamı çıkanların toplamına eşittir.
 
 assumptions:
   - Akış daimi (bir noktadaki hız zamanla değişmez); ya da boru dolu, şekli değişmiyor ve sıvı sıkışmıyor
@@ -143,6 +155,7 @@ breaks:
 
 applications:
   - id: musluk
+    icon: potable-water
     title: Musluktan akan su incelir
     verdict: genuine
     description: >-
@@ -150,6 +163,7 @@ applications:
       10 cm aşağıda yaklaşık 1,49 m/s hızdadır, kesiti yaklaşık üçte birine iner. Sonunda ince
       akış damlalara ayrılır.
   - id: boru-secimi
+    icon: straight-ruler
     title: Boru kesiti nasıl seçilir?
     verdict: genuine
     see: me.fluid-mechanics.pipe-flow.reynolds-moody
@@ -158,6 +172,7 @@ applications:
       debide hızı yarıya indirmek kesiti iki katına çıkarır. Dairesel boruda alan çapın karesiyle
       büyüdüğü için çap yalnızca yaklaşık 1,41 katına çıkar.
   - id: hortum
+    icon: sunflower
     title: Hortumun ucunu başparmakla kısmak
     verdict: partial
     description: >-
@@ -165,6 +180,7 @@ applications:
       direnç ekler. v = Q/A hızı debiden hesaplar; debinin kaç olacağını söylemez. Kovanın dolma
       süresi farkı gösterir.
   - id: nehir
+    icon: national-park
     title: Nehrin dar boğazı
     verdict: genuine
     preset: dortte-bir
@@ -223,8 +239,8 @@ updated: 2026-12-19
 version: 1
 ---
 
-Çizimdeki her gri dilim 0,2 litre sudur: kesit küçüldükçe dilim uzar ve incelir, büyüdükçe kısalır.
+Ağzına kadar dolu bir hortum düşün. Su sıkışmaz ve birikecek yer bulamaz. Bu yüzden bir uçtan bir litre girdiği anda öbür uçtan bir litre çıkar. Bir kesitten saniyede geçen su miktarına **debi** denir; şu an borunun her yerinde <Canli id="q" />.
 
-Boru dolu, arada kol yok ve su sıkışmıyor: girişten bir litre girdiği anda öbür uçtan da bir litre çıkar, hiçbir yerde birikemez. Bu yüzden bir kesitten saniyede geçen hacim, yani **hacimsel debi**, her kesitte aynıdır: şu an <Canli id="q" />. Debi, kesit alanı ile ortalama hızın çarpımıdır: $Q = A\,v$. Girişte kesit <Canli id="a1" />, hız <Canli id="v1" />; orta bölümde kesit <Canli id="a2" />, hız <Canli id="v2" />. Kesit kaçta bire inerse hız o kadar katına çıkar; çarpım değişmez.
+Debi, kesit alanı ile ortalama hızın çarpımıdır: $Q = A\,v$. Girişte kesit <Canli id="a1" />, hız <Canli id="v1" />; orta bölümde kesit <Canli id="a2" />, hız <Canli id="v2" />. Kesit kaçta bire inerse hız o kadar katına çıkar.
 
-Hız debi değildir: $v = Q/A$. Aynı 1 L/s, 10 cm²'lik kesitten 1 m/s, 1 cm²'lik kesitten 10 m/s ile geçer. Debiyi değiştirirsen her kesitteki hız aynı oranda değişir.
+Hız ile debi aynı şey değildir. Aynı 1 L/s, 10 cm²'lik kesitten 1 m/s, 1 cm²'lik kesitten 10 m/s ile geçer. Simülasyondaki her gri dilim 0,2 litre sudur: dar yerde uzayıp incelir, geniş yerde kısalır.

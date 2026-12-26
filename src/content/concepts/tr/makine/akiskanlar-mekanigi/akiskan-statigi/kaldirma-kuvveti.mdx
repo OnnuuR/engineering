@@ -7,8 +7,8 @@ description: >-
   Suyun kaldırma kuvveti neye bağlıdır, neye bağlı değildir? Bir cismi sandaldan suya indir, batan hacmi ve iki
   kuvveti izle; çözümlü örnek ve quiz.
 hook: >-
-  Küçücük bir çelik bilye suda batar, yüz bin tonluk çelik gemi yüzer. Suyun, içindeki bir cismi hangi kuvvetle
-  kaldıracağını ne belirler?
+  Su, içindeki her cismi yukarı iter; buna kaldırma kuvveti denir. Cisim ne kadar çok suyun yerini alırsa su onu o kadar
+  güçlü iter.
 topic: makine/akiskanlar-mekanigi/akiskan-statigi
 tier: A
 level: 1
@@ -17,8 +17,7 @@ requires:
 
 predict:
   prompt: >-
-    Havuzda, içinde büyük bir kaya duran bir sandaldasın. Kayayı suya bırakıyorsun, dibe çöküyor. Havuzun su düzeyi ne
-    olur?
+    Havuzdaki sandalında büyük bir kaya var; kayayı suya bırakıyorsun, dibe çöküyor. Havuzun su düzeyi ne olur?
   options:
     - id: yukselir
       label: "Yükselir: kaya suda yer kaplar"
@@ -37,6 +36,14 @@ predict:
       feedback: >-
         Sandaldayken su, kayanın bütün ağırlığını taşıyordu; dipteki kaya yalnızca hacmi kadar suyun yerini alır.
         Simülasyondaki kayada 8,1 L yerine 3 L: su 32 mm alçalır.
+
+story:
+  - say: "Taş suda batar, lastik ördek yüzer. Ördeği suya bastırıp bırakırsan geri fırlar: su onu yukarı iter."
+  - say: "Su derinde daha güçlü iter. Taşı alttan iten su, üstten bastıran sudan güçlüdür; bu farka kaldırma kuvveti denir."
+  - say: "Ağzına kadar dolu kaba taş girince su taşar. Taş, kendi hacmi kadar suyun yerini almıştır; taşan su işte odur."
+  - say: "Kantar havada 8 kiloyu, suda 5 kiloyu gösterir. Aradaki 3 kiloyu su kaldırır; ölçü kabına taşan su da tam 3 kilodur."
+  - say: "8 kiloluk çelik bilye 1 kilo suyun yerini alır; bu itiş yetmez, batar. 8 kiloluk geminin içi boştur: 8 kilo suyun yerini alır, yüzer."
+  - say: "Formül bunu söyler: kaldırma kuvveti, cismin yerini aldığı suyun ağırlığıdır. Batan hacim ne kadar büyükse su o kadar güçlü kaldırır."
 
 # HAKEM: "kaldırma kuvveti", "batan hacim" ve "yerini aldığı su" adları (öbür adları: batma hacmi, taşırılan sıvı) bir Türkçe
 # akışkanlar kitabıyla; buzun 917 kg/m³'lük (0 °C) ve deniz suyunun 1025 kg/m³'lük yoğunluğu bir el kitabıyla doğrulanmalı.
@@ -88,15 +95,18 @@ formulas:
   - id: arsimet
     label: Arşimet ilkesi
     latex: 'F_k = \rho\, g\, V_b'
-    note: "ρ suyun yoğunluğu, V_b cismin batan hacmidir. Su durgun olmalı ve cismin altına girebilmelidir."
+    says: "Su bir cismi, cismin yerini aldığı suyun ağırlığı kadar yukarı iter."
+    note: "Su durgunsa ve cismin altına girebiliyorsa geçerlidir."
   - id: batan-oran
     label: Yüzen cismin batan oranı
     latex: '\frac{V_b}{V} = \frac{\rho_c}{\rho}'
-    note: "ρ_c ortalama yoğunluktur: cismin içindeki boşluk da hacme sayılır. Oran 1'i aşarsa cisim batar."
+    says: "Yüzen cismin ne kadarının battığını yoğunluk belirler: cisim suyun yarısı kadar yoğunsa yarısı batar."
+    note: "Geminin içindeki hava da hacmine sayılır. Oran 1'i aşarsa cisim dibe çöker."
   - id: ip
     label: Suda asılı cismin ipe yükü
     latex: 'T = W - F_k = (\rho_c - \rho)\, g\, V'
     depth: true
+    says: "Suda asılı cisim ipi bütün ağırlığıyla çekmez; suyun kaldırdığı kadarı eksilir."
     note: "Cisim tamamen suda, dibe değmiyorken geçerlidir. Dibe oturunca aynı yükü taban taşır."
 
 assumptions:
@@ -135,18 +145,21 @@ breaks:
 # çeliğin 7850 kg/m³'lük yoğunluğu bir malzeme tablosuyla doğrulanmalı.
 applications:
   - id: celik-gemi
+    icon: ship
     title: Çelik gemi
     verdict: genuine
     description: >-
       Çelik suyun yaklaşık 8 katı yoğundur, ama geminin hacminin çoğu havadır: ortalama yoğunluğu suyunkinden küçüktür.
       Gövde delinip içi suyla dolarsa ortalama yoğunluk suyunkini aşar, gemi batar.
   - id: denizalti
+    icon: anchor
     title: Denizaltının balast tankı
     verdict: genuine
     description: >-
       Tanka su alınınca denizaltının hacmi değişmez, ağırlığı artar; kaldırmayı aşınca dalar. Derinde kaldırma
       büyümediği için kendiliğinden durmaz: istediği derinlikte kalmak için ağırlığını kaldırmaya eşitler.
   - id: buzdagi
+    icon: ice
     title: Buzdağı
     verdict: genuine
     preset: buzdagi
@@ -154,12 +167,14 @@ applications:
       Buzun yoğunluğu 917 kg/m³, deniz suyununki 1025 kg/m³: buzdağının hacminin %89'u suyun altındadır.
       Simülasyonda yoğunluk 100'er artar; oradaki buz 900 kg/m³'tür ve %88'i batar.
   - id: balon
+    icon: cloud
     title: Sıcak hava balonu
     verdict: genuine
     description: >-
       Akışkan bu kez havadır: balon, yerini aldığı soğuk havanın ağırlığı kadar kaldırılır. Dışarısı 15 °C, içi
       100 °C iken balonun her metreküpü, içindeki sıcak havadan başka 0,28 kg taşıyabilir.
   - id: kanat
+    icon: airplane
     title: Uçağın kanadı
     verdict: misattributed
     see: me.fluid-mechanics.bernoulli.airfoil-lift
@@ -219,10 +234,8 @@ updated: 2026-12-24
 version: 1
 ---
 
-Su, içindeki cismi her yandan iter. Yanlardaki itişler birbirini götürür; alttaki ile üstteki götürmez, çünkü [basınç derinlikle artar](/makine/akiskanlar-mekanigi/akiskan-statigi/hidrostatik-basinc/). Aradaki fark cismi yukarı iter: **kaldırma kuvveti**, $F_k$.
+Suyun içinde bir taşı kaldırmak, dışarıda kaldırmaktan kolaydır: ağırlığın bir kısmını su taşır. Çünkü [basınç derinlikle artar](/makine/akiskanlar-mekanigi/akiskan-statigi/hidrostatik-basinc/) ve su, cismin altını üstünden daha güçlü iter. Aradaki farka **kaldırma kuvveti** denir: $F_k$, şu an <Canli id="buoyancy" />.
 
-Büyüklüğünü Arşimet ilkesi söyler: su cismi, **yerini aldığı suyun ağırlığı** kadar kaldırır (şu an <Canli id="buoyancy" />). Hesaba yalnızca suyun yoğunluğu ile suyun altında kalan hacim, **batan hacim** $V_b$ girer. Cismin ağırlığı ve neden yapıldığı girmez. Tamamen battıktan sonra derinliği de girmez: basınç altında ve üstünde aynı kadar artar.
+Bu kuvvet, cismin **yerini aldığı suyun ağırlığı** kadardır. İki şeye bakar: suyun yoğunluğuna ve cismin suyun altında kalan hacmine, **batan hacme** $V_b$. Cismin neden yapıldığı hesaba girmez. Tamamen battıktan sonra derinliği de girmez.
 
-Bırakılan cismin ne yapacağını iki kuvvet belirler. Cisim sudan yoğunsa, tamamen batmışken bile ağırlığı kaldırmayı aşar: dibe çöker, kalanı taban taşır. Değilse kaldırma ağırlığına eşit olana kadar batar, orada kalır.
-
-Böylece yüzen cisim **ağırlığı** kadar, dibe çöken cisim yalnızca **hacmi** kadar suyun yerini alır. Yüklü bir sandal da yüzen bir cisimdir.
+Cisim, kaldırma ağırlığına eşit olana kadar batar ve yüzer. Tamamen batınca bile kaldırma yetmiyorsa dibe çöker. Böylece yüzen cisim **ağırlığı** kadar, dibe çöken yalnızca **hacmi** kadar suyun yerini alır. Yüklü bir sandal da yüzen bir cisimdir.

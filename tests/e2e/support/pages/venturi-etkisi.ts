@@ -16,8 +16,8 @@ export const VENTURI_ETKISI: ConceptFixture = {
   sliders: [/Giriş hızı/],
   // Gösteri giriş hızını 2 m/s'den 4 m/s'ye çıkarır.
   demo: { value: '4', valueText: /^4,00\sm\/s$/ },
-  // Gösteriden önce 10,00 L/s, sonra 20,00 L/s. Fark (Δp) gövdede canlı yazılmaz: derlemede gösterinin
-  // sonuyla yazılan 120 kPa, kilitli kapının altında doğru seçeneğin sayısını ele verirdi.
+  // Gösteriden önce 10,00 L/s, sonra 20,00 L/s. Fark (Δp) ve iki kesitin basıncı gövdede canlı yazılmaz: derlemede
+  // gösterinin sonuyla yazılan 120 kPa, kilitli kapının altında doğru seçeneğin sayısını ele verirdi.
   liveProbe: 'q',
   quiz: {
     total: 4,
@@ -97,9 +97,6 @@ export const VENTURI_ETKISI: ConceptFixture = {
       },
     },
   ],
-  // Kapının doğru cevabının sözcükleri: dört kat, kare yasası.
-  // Doğru cevabın sözcükleri: fark dört katına çıkar, debinin karesiyle büyür.
-  lede: { forbidden: ['dört', 'kare', 'kat'], asks: 'ölçebilir misin' },
   units: /\d\u202f(?:kPa|Pa|m\/s|L\/s|cm²|m²|m³\/s)(?!\p{L})/u,
   // Fark basınç göstergesi (`sim.view.meter`): sütunlu çizimin lejantı yerine göstergenin üç maddesi.
   legend: [

@@ -41,10 +41,12 @@ describe('sayfaya özgü iddialar', () => {
     const { data, cards } = concept;
     const core = [
       data.hook,
+      ...data.story!.map(({ say }) => say),
       ...stringsIn(data.predict).map((entry) => entry.text),
       ...stringsIn(config.challenges).map((entry) => entry.text),
       ...stringsIn(config.presets).map((entry) => entry.text),
       data.formulas[0]!.label,
+      data.formulas[0]!.says ?? '',
       data.formulas[0]!.note ?? '',
       bodyProse(concept.body),
       ...stringsIn(cards.quiz).map((entry) => entry.text),
@@ -123,7 +125,8 @@ describe('sayfaya özgü iddialar', () => {
       expect([solved.cavitating, solved.unphysical, modelState(sim, solved)], JSON.stringify(params)).toEqual([false, false, 'ok']);
       if (solved.belowAtmosphere) vacuum++;
     }
-    // Vakum ulaşılır (200 kPa'lık hatta 5,2 m/s'den başlar); uyarısı kapalı göstergenin okumaya devam ettiğini söyler.
+    // Vakum ulaşılır (200 kPa'lık hatta 5,2 m/s'den başlar); uyarısı kapalı göstergenin okumaya devam ettiğini söyler. Canlı
+    // anlatımın beşinci adımı da buna dayanır: su iyice hızlanınca dar yerdeki basınç dışarıdakinin altına iner.
     expect(vacuum).toBeGreaterThan(0);
   });
 
@@ -197,24 +200,26 @@ describe('sayfaya özgü iddialar', () => {
   it('Venturi: çekirdek cümleleri ulaşılabilen her durumda doğrudur (vakum, iki hat basıncı ve kayıp dahil)', () => {
     const { concept, defaults, states, solve, full, speeds } = venturiStates();
     const body = squash(bodyProse(concept.body));
-    // Gövdede elle yazılmış sayı yoktur: farkı ve debiyi canlı değerler yazar.
+    // Gövdede elle yazılmış sayı yoktur: iki hızı ve debiyi canlı değerler yazar.
     expect(body).not.toMatch(/\d/);
     for (const phrase of [
+      'her saniye giren su kadarı dar yerden de geçer',
+      'dar yerde basınç düşüktür',
       'Gösterge iki basıncı değil, farklarını okur',
-      'Hattın basıncı iki deliğe de aynı biçimde biner ve farkta sadeleşir',
-      'fark debinin karesiyle büyür: debi yarıya inince fark dörtte bire iner. Kesikli ibre tam bunu gösterir',
-      'Küçük debide gösterge neredeyse kördür',
+      'Fark debinin karesiyle büyür: debi yarıya inince fark dörtte bire iner',
+      'az su akarken ibre neredeyse kıpırdamaz',
       'basıncın çoğu geri gelir',
-      '"Kayıplı ölçer" ayarında kırmızı işaret, geri gelmeyen kısmı aynı ölçekte gösterir',
     ]) {
       expect(body).toContain(phrase);
     }
     const sticky = concept.cards.sticky.map((entry) => squash(entry.text));
     expect(sticky).toContain('Göstergedeki fark kayıp değildir: boğazdan sonra genişleyen bölümde basıncın çoğu geri gelir.');
-    // Kilitli kapının altında görünen metin kapının cevabını yazmaz: ne "iki katı → dört katı" çifti ne de
-    // derlemede gösterinin sonuyla yazılan fark (120 kPa, doğru seçeneğin açıklamasındaki sayı).
-    for (const text of [body, ...sticky]) expect(text).not.toMatch(/dört kat/u);
-    expect(concept.body).not.toMatch(/<Canli id="deltaP"/u);
+    // Kapıdan önceki anlatım ve formül ile kilitli kapının altında görünen metin kapının cevabını yazmaz: ne "iki katı →
+    // dört katı" çifti ne de derlemede gösterinin sonuyla yazılan fark (120 kPa, doğru seçeneğin açıklamasındaki sayı).
+    // İki kesitin basıncı da canlı yazılmaz: farkları o sayıyı verirdi.
+    const before = [...concept.data.story!.map(({ say }) => say), ...concept.data.formulas.flatMap(({ says, note }) => [says ?? '', note ?? ''])].map(squash);
+    for (const text of [body, ...sticky, ...before]) expect(text).not.toMatch(/dört kat|120/u);
+    expect(Array.from(concept.body.matchAll(/<Canli id="(\w+)"/gu), ([, id]) => id)).toEqual(['v1', 'v2', 'q']);
     const byLine = new Map<string, number>();
     for (const params of states) {
       const n = solve(params);
@@ -222,6 +227,10 @@ describe('sayfaya özgü iddialar', () => {
       // Δp = p₁ − p₂ = ½ρ(v₂² − v₁²): kayıp ve hattın basıncı farkı değiştirmez.
       expect(n.deltaP, where).toBeCloseTo(n.p1! - n.p2!, 6);
       expect(n.deltaP, where).toBeCloseTo(n.dyn2! - n.dyn1!, 6);
+      // Aynı su dar yerden de geçer: orada hızlıdır ve basıncı düşüktür.
+      expect(n.v2! * n.a2!, where).toBeCloseTo(n.v1! * n.a1!, 9);
+      expect(n.v2!, where).toBeGreaterThan(n.v1!);
+      expect(n.p2!, where).toBeLessThan(n.p1!);
       const same = byLine.get(String(params.v1));
       if (same === undefined) byLine.set(String(params.v1), n.deltaP!);
       else expect(n.deltaP, where).toBeCloseTo(same, 6);
@@ -240,7 +249,7 @@ describe('sayfaya özgü iddialar', () => {
       expect(solve({ ...defaults, v1: half }).deltaP! / solve({ ...defaults, v1 }).deltaP!).toBeCloseTo(0.25, 9);
     }
     expect(halves).toBeGreaterThan(20);
-    // Küçük debide gösterge neredeyse kör: en küçük debide fark tam ölçeğin binde birinden azdır.
+    // Az su akarken ibre neredeyse kıpırdamaz: en küçük debide fark tam ölçeğin binde ikisinden azdır.
     expect(solve({ ...defaults, v1: speeds[0]! }).deltaP! / full).toBeLessThan(0.002);
   });
 
@@ -254,10 +263,10 @@ describe('sayfaya özgü iddialar', () => {
       if (entry?.type !== 'choice') throw new Error(`${item} seçmeli madde olmalı`);
       return { ...entry, labels: entry.options.map((option) => squash(option.label)), prompt: squash(entry.prompt), explanation: squash(entry.explanation ?? '') };
     };
-    // Kapı: "debi Q iken 30 kPa, debi 2Q olursa": gösteri giriş hızını, dolayısıyla debiyi iki katına çıkarır.
+    // Kapı: 30 kPa okunurken debi iki katına çıkarsa: gösteri giriş hızını, dolayısıyla debiyi iki katına çıkarır.
     const shown = sim.normalize({ [config.demo!.param]: config.demo!.to }, defaults);
     expect(solve(shown).q! / solve(defaults).q!).toBe(2);
-    expect(squash(concept.data.predict.prompt)).toContain(`gösterge ${kpa(defaults)} okuyor. Debi 2Q olursa`);
+    expect(squash(concept.data.predict.prompt)).toBe(`Venturimetrenin göstergesi ${kpa(defaults)} fark okuyor. Borudan her saniye geçen su iki katına çıkarsa gösterge ne okur?`);
     // q1: 30 kPa'dan 270 kPa'ya (varsayılan ve en büyük hız): fark 9, debi 3 katı; 81, farkın karesi.
     const fastest = { ...defaults, v1: speeds.at(-1)! };
     const q1 = choice('q1');

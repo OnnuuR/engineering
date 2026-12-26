@@ -55,9 +55,6 @@ export const SUREKLILIK: ConceptFixture = {
       },
     },
   ],
-  // Doğru cevabın sözcükleri: debi aynı kalır, su dört kat hızlanır.
-  // Doğru cevabın sözcükleri: debi aynı kalır, su hızlanır.
-  lede: { forbidden: ['aynı', 'eşit', 'değiş', 'korun', 'hızlan', 'dört'], asks: 'ne kadar su geçer' },
   units: /\d\u202f(?:cm²|m²|m³\/s|m\/s|L\/s|litre|mm|cm)(?!\p{L})/u,
   legend: [/^dilim: her biri/, /^işaretli dilim:/, /^izler ve oklar: hız/, /^Çizimde borunun yüksekliği kesit alanıyla orantılıdır/],
   tableEnd: 'Debi Q = A·v',

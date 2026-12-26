@@ -64,8 +64,6 @@ export const HIDROSTATIK: ConceptFixture = {
       },
     },
   ],
-  // Kapının cevabını ele veren özellikler: ağırlık, miktar, şekil, yükseklik, derinlik, kalınlık.
-  lede: { forbidden: ['ağırlı', 'miktar', 'şekl', 'şekil', 'yüksek', 'derin', 'kalın'], asks: 'aynı kısa bağıntı' },
   units: /\d\u202f(?:m²|m³|m|kN|kPa|atm|bar|mm|ton)(?!\p{L})/u,
   legend: [/^mavi: basınç/, /^yeşil: derinlik h/, /^F: sıvının tabana/, /^W: sıvının ağırlığı/, /^taralı: tavanın ya da basamağın/],
   tableEnd: 'Taban',

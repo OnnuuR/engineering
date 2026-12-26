@@ -49,7 +49,6 @@ export const PERDOVITES: ConceptFixture = {
       },
     },
   ],
-  lede: { forbidden: ['kritik', 'kopar', 'ayrıl', 'iplik', 'yapış', 'taşıma'], asks: 'kanadın üstündeki havaya ne olur?' },
   units: /\d\u202f(?:N\/m|m\/s|kg\/m³|km\/h|m²|N|m)(?!\p{L})/u,
   legend: [
     /^Yatan iplik: akış yapışık$/,

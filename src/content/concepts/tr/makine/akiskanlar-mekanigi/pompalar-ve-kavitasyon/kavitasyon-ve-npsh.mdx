@@ -7,8 +7,8 @@ description: >-
   Kavitasyon nedir, eldeki ve gerekli NPSH nasıl bulunur? Suyu ısıt, pompayı yükselt, basınç vadisinde kabarcıkların
   nerede doğup çöktüğünü gör; çözümlü örnek ve quiz.
 hook: >-
-  Bir pompa, içinden çakıl geçiyormuş gibi ses çıkarıyor. Sökülünce çarkının metali oyulmuş bulunuyor; oysa içinden
-  yalnızca temiz su geçti. Metali ne oydu?
+  Basınç çok düşerse su soğukken bile kaynar; çöken kabarcıklar pompanın metalini oyar. Buna kavitasyon denir; NPSH da
+  ona ne kadar pay kaldığını söyler.
 topic: makine/akiskanlar-mekanigi/pompalar-ve-kavitasyon
 tier: A
 level: 2
@@ -19,8 +19,7 @@ requires:
 
 predict:
   prompt: >-
-    Deniz seviyesindeki açık bir depodan, su yüzeyinin 4 m üstündeki bir pompa 20 °C'lik suyu rahatça basıyor. Depodaki
-    su 90 °C'ye ısıtılırsa aynı pompa suyu yine basar mı?
+    Bir pompa, 4 m aşağıdaki açık depodan 20 °C'lik suyu rahatça basıyor. Su 90 °C'ye ısıtılırsa pompa yine basar mı?
   options:
     - id: sinir
       label: "Basar: emme sınırı yine yaklaşık 10 m'dir"
@@ -45,6 +44,16 @@ predict:
       feedback: >-
         Su kaynamasaydı pompa girişinde 52,3 kPa mutlak basınç kalırdı; oysa 90 °C'lik su 70,2 kPa'da kaynar. Pompaya
         su yerine buhar gelir.
+
+# Dağ: Ağrı Dağı 5137 m, standart atmosferde 53,0 kPa; suyun buhar basıncı 82,8 °C'de o kadardır (derleme testi).
+story:
+  - say: "Su deniz kenarında 100 °C'de kaynar. Ağrı Dağı'nın tepesinde 83 °C yeter: orada hava suya daha az bastırır."
+    poster: true
+  - say: "Basınç düştükçe su daha kolay kaynar. Bu pompa da çalışırken girişindeki basıncı düşürür; suyu boruya dışarıdaki hava iter."
+  - say: "Pompa çok yukarıdaysa girişteki basınç çok düşer. Su soğukken bile kaynar, buhar kabarcıkları doğar: buna kavitasyon denir."
+  - say: "Dönen çarkın kenarına doğru basınç yeniden artar, kabarcıklar bir anda çöker. Boşluğa dolan su metale çekiç gibi vurur, onu oyar."
+  - say: "Çözüm, girişteki basıncı yüksek tutmak. Pompayı suya yakın koy, gelen boruyu kısa ve geniş yap, suyu serin tut."
+  - say: "Havanın itişinden buhar basıncını, yüksekliği ve boru kaybını çıkar: kalan pay NPSH'dir. Pay azsa su pompanın içinde kaynar."
 
 # HAKEM: "eldeki NPSH" ve "gerekli NPSH" (öbür adları: mevcut ve gerekli net pozitif emme yükü), "çark gözü" ve "yük kaybı"
 # adları bir Türkçe akışkanlar ya da pompa kitabıyla doğrulanmalı. Buhar basıncı IAPWS-IF97'nin doyma denklemindendir.
@@ -97,16 +106,19 @@ formulas:
     label: Eldeki NPSH
     # İki satır: tek satırlık yazım 360 pikselden dar telefonda yana kayıyordu.
     latex: '\begin{aligned} \mathrm{NPSH}_a &= \frac{p_\text{atm} - p_v}{\rho g} \\[4pt] &\quad - z - h_L \end{aligned}'
-    note: "İlk terim kayıpsız emme sınırıdır. Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir. Simülasyonda h_L 1 m."
+    says: "Suyun kaynamasına kaç metrelik pay kaldığını verir: havanın itişinden buhar basıncını, yüksekliği ve boru kaybını çıkar."
+    note: "Üstü açık depo içindir. Basınçlar mutlaktır: sıfırı, hiç hava olmayan boşluktur. Pompa su yüzeyinin altındaysa z eksidir; simülasyonda h_L 1 m."
   - id: kosul
     label: Çalışma koşulu
     latex: '\mathrm{NPSH}_a \ge \mathrm{NPSH}_r'
-    note: "Simülasyondaki pompada NPSH_r 3 m. Aradaki fark paydır; sıfıra indirilmez, çünkü gerçekte ilk kabarcıklar pay bitmeden başlar."
+    says: "Suyun elindeki pay, pompanın istediği paydan küçük olmamalı; yoksa çarkta kabarcıklar doğar."
+    note: "NPSH_r pompanın kataloğunda yazar; simülasyonda 3 m. İkisini eşitlemek yetmez, arada pay bırak: ilk kabarcıklar daha önce başlar."
   - id: yukseklik
     label: Pompanın en büyük yüksekliği
     latex: '\begin{aligned} z_\text{en çok} &= \frac{p_\text{atm} - p_v}{\rho g} \\[4pt] &\quad - h_L - \mathrm{NPSH}_r \end{aligned}'
     depth: true
-    note: "Paysız sınırdır. Simülasyondaki pompada 20 °C'lik su için 6,09 m, 80 °C'lik su için 1,50 m."
+    says: "Pompayı su yüzeyinin en çok bu kadar üstüne koyabilirsin; daha yukarıda çarkta kabarcıklar doğar."
+    note: "Hiç pay bırakmayan sınırdır. Simülasyondaki pompada 20 °C'lik su için 6,09 m, 80 °C'lik su için 1,50 m."
 
 assumptions:
   - "Bütün basınçlar mutlaktır; depo açıktır ve deniz seviyesindedir"
@@ -149,6 +161,7 @@ breaks:
 # HAKEM: beş kartın hükmü; tabanca karidesinin sesinin kabarcığın çökmesinden geldiği bir kaynakla doğrulanmalı.
 applications:
   - id: kazan
+    icon: factory
     title: Kazan besleme pompası
     verdict: genuine
     preset: alcakta
@@ -158,24 +171,28 @@ applications:
       yüzeydeki basınç buhar basıncına eşittir; eldeki NPSH yalnızca su sütunundan gelir. Depo bu yüzden pompanın
       metrelerce üstüne konur. Simülasyondaki depo açıktır; orada eldeki NPSH'ye hava basıncının katkısı da eklenir.
   - id: vana
+    icon: gear
     title: Debi neden basma vanasıyla kısılır?
     verdict: genuine
     description: >-
       Emme vanası kısılınca pompaya gelen suyun yük kaybı büyür, eldeki NPSH küçülür. Basma vanası ise pompadan sonradır:
       debiyi azaltır, girişteki basıncı düşürmez.
   - id: pervane
+    icon: motor-boat
     title: Gemi pervanesi
     verdict: genuine
     description: >-
       Hızlı dönen kanadın emme yüzünde basınç buhar basıncına inebilir. Çöken kabarcıklar kanadı oyar ve gürültü
       yapar; kanadı kaplayan buhar itişi azaltır. Emme borusu ve NPSH hesabı yoktur, olay aynıdır.
   - id: karides
+    icon: lobster
     title: Tabanca karidesi
     verdict: genuine
     description: >-
       Kıskacını o kadar hızlı kapatır ki fırlayan su jetinde basınç düşer, bir buhar kabarcığı doğar. Çıt sesini kıskaç
       değil, çöken kabarcık çıkarır; çökme küçük avı sersemletir.
   - id: caydanlik
+    icon: teapot
     title: Kaynamadan önce uğuldayan çaydanlık
     verdict: partial
     see: me.heat-transfer.boiling-condensation.boiling-curve
@@ -233,10 +250,8 @@ updated: 2026-12-23
 version: 1
 ---
 
-Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek. Su, mutlak basıncı **buhar basıncına** ($p_v$, şu an <Canli id="pv" />) inince kaynar. Buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa. Bu sayfada bütün basınçlar mutlaktır.
+Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek. Suyun kaynadığı basınca **buhar basıncı** ($p_v$) denir; sıcaklıkla hızla büyür, şu an <Canli id="pv" />. Soğuk suda küçüktür, ama sıfır değildir.
 
-Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter. Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar [**yük kaybına**](/makine/akiskanlar-mekanigi/boru-akisi/reynolds-sayisi-ve-moody-diyagrami/) uğrayınca basıncı düşer. Girişteki [durma basıncının](/makine/akiskanlar-mekanigi/bernoulli/statik-dinamik-durma-basinci/) buhar basıncını kaç metre su aştığı **eldeki NPSH**'dir (net pozitif emme yükü, NPSH_a).
+Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona dışarıdaki hava iter. Su yükseldikçe ($z$) ve boruda [sürtündükçe](/makine/akiskanlar-mekanigi/boru-akisi/reynolds-sayisi-ve-moody-diyagrami/) ($h_L$) basıncı azalır. Girişteki basınç, [hız payıyla](/makine/akiskanlar-mekanigi/bernoulli/statik-dinamik-durma-basinci/) birlikte, buhar basıncını ne kadar aşıyorsa o kadar pay vardır. Bu paya **eldeki NPSH** (net pozitif emme yükü) denir.
 
-Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Pompanın bu vadiyi geçmek için istediği yük **gerekli NPSH**'dir (NPSH_r); imalatçı ölçer, kataloğa yazar.
-
-Eldeki, gerekliden küçükse vadide buhar kabarcıkları doğar: **kavitasyon**. Zararı doğmaları değil, çökmeleri verir. Basıncın yeniden yükseldiği yamaçta buhar bir anda suya döner; boşluğa dolan su metale çarpar, onu oyar. Kabarcıklar yolu daraltır, pompanın debisi düşer.
+Su çarkın girişinde, **çark gözünde** hızlanır; basıncı bir vadiye iner. Vadinin derinliği, pompanın istediği en az paydır: **gerekli NPSH**. Eldeki ondan küçükse vadide kabarcıklar doğar: **kavitasyon**. İleride basınç yeniden yükselince kabarcıklar bir anda çöker; boşluğa dolan su metale çarpar, onu oyar.

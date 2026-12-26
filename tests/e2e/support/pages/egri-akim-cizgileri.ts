@@ -78,10 +78,6 @@ export const EGRI: ConceptFixture = {
       },
     },
   ],
-  // Doğru cevabın (aynı, fark yok, çevre basıncı) ve iki yanlışın sözcükleri; cümle yalnızca gözlemi söyler.
-  // Doğru cevabın (aynı, fark yok, çevre basıncı) ve iki yanlışın (düşük, yüksek) sözcükleri; cümle yalnızca gözlemi
-  // söyler, nedeni (basınç) kapıya bırakır (S6).
-  lede: { forbidden: ['aynı', 'eşit', 'çevre', 'fark', 'düşük', 'yüksek', 'basınç', 'bastır', 'emer', 'çeker'], asks: 'şeridi ne kaldırır?' },
   units: /\d\u202f(?:Pa|mN|m\/s|mm|N)(?!\p{L})/u,
   legend: [
     /^Hava jeti, 5\smm kalınlığında: levhayı sonuna kadar izlediği varsayılır$/,

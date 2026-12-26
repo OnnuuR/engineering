@@ -80,9 +80,6 @@ export const SIFON: ConceptFixture = {
       },
     },
   ],
-  // Doğru cevabın sözcükleri (hız aynı kalır) ve iki yanlışın yönü; cümle yalnızca soruyu kurar.
-  // Doğru cevabın sözcükleri (hız aynı kalır) ve iki yanlışın yönü; cümle yalnızca soruyu kurar.
-  lede: { forbidden: ['değiş', 'aynı', 'sabit', 'azal', 'artar', 'yavaş', 'hızlan'], asks: 'hızını hangi yükseklik belirler?' },
   units: /\d\u202f(?:kPa|Pa|m\/s|m)(?!\p{L})/u,
   legend: [
     /^Jetler 0,35\ss uçuş boyunca çizilir: boyu hızla orantılı$/,

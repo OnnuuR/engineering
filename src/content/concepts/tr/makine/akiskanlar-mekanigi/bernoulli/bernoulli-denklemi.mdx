@@ -7,8 +7,7 @@ description: >-
   Bernoulli denklemi nedir, nerede geçerlidir? Etkileşimli Venturi simülasyonu,
   türetim, çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
 hook: >-
-  Su, daralan bir borudan geçerken hızlanmak zorundadır. Peki basıncına ne olur?
-  Cevap; karbüratörü, Pitot tüpünü ve sığ suda dibe doğru çekilen gemiyi birlikte açıklar.
+  Suyun hızı, basıncı ve yüksekliği birbirine bağlıdır: biri artarsa öbürlerinden eksilir. Bernoulli denklemi bu alışverişin hesabıdır.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: A
 level: 2
@@ -18,7 +17,7 @@ requires:
   - me.fluid-mechanics.kinematics.streamlines
 
 predict:
-  prompt: Su, ortası daralan yatay bir borudan sabit debiyle akıyor. Geniş kısımdan dar kısma (boğaza) geçerken basınç ne olur?
+  prompt: Boru yatay, ortası dar. Su geniş yerden dar yere (boğaza) geçerken basıncı ne olur?
   options:
     - id: artar
       label: Artar
@@ -40,6 +39,14 @@ predict:
         Değişmeseydi akışkanı boğaza doğru hızlandıracak net bir kuvvet
         olmazdı. Hız arttığına göre bir basınç farkı olmak zorunda: boğazda
         basınç düşer.
+
+story:
+  - say: "Bu boru eve su götürüyor. Her yeri aynı genişlikte olduğu için su da hep aynı hızda akıyor."
+  - say: "Şimdi ortasını daraltalım. Aynı miktarda su dar yerden de geçmek zorunda; o yüzden orada hızlanıyor."
+  - say: "Suyu hızlandıran ne? Arkasındaki suyun, önündekinden daha güçlü itmesi. Demek ki basınç geniş yerde yüksek, dar yerde düşük."
+  - say: "Boru tepeye çıkarsa su yükselmek için de basıncından harcar. Yukarıdaki göstergede basınç daha düşük."
+  - say: "Her noktada üç payı üst üste koyalım: basınç, hız payı, yükseklik payı. Paylar değişir, toplam hep aynı kalır."
+  - say: "Bernoulli denklemi bu cümlenin kısa yazılışıdır. Sürtünmeyi saymadık; gerçek boruda toplam yol boyunca biraz azalır."
 
 sim:
   component: venturi
@@ -92,24 +99,27 @@ formulas:
   - id: bernoulli
     label: Bernoulli denklemi (basınç biçimi)
     latex: '\st{p} + \dy{\tfrac{1}{2}\rho v^2} + \el{\rho g z} = \text{sabit}'
+    says: "Basınç, hız payı ve yükseklik payının toplamı yol boyunca değişmez. Biri artarsa öbürleri azalır."
     note: >-
-      Daimi, sıkıştırılamaz (gazda Ma < 0,3; havada yaklaşık 100 m/s'ye kadar) ve sürtünmesiz akışta, aynı akım çizgisi boyunca.
-      Her terim Pa birimindedir: birim hacim başına enerji. Yatay boruda yükseklik terimi iki
-      tarafta aynıdır ve sadeleşir.
+      Ne zaman geçerli? Akış zamanla değişmiyorsa, sürtünme küçükse ve akışkan sıkışmıyorsa: su ya da hızı 100 m/s'yi geçmeyen hava.
+      Boru yataysa yükseklik payı iki tarafta aynıdır, hesaba katmayabilirsin.
   - id: head
     label: Yük (head) biçimi
     latex: '\st{\frac{p}{\rho g}} + \dy{\frac{v^2}{2g}} + \el{z} = H'
     depth: true
-    note: Aynı denklemin ρg'ye bölünmüş hâli. Her terim metre birimindedir; boru hesaplarında bu biçim kullanılır.
+    says: "Aynı denklem, basınç yerine metre ile: her pay, suyu kaç metre yükseltebileceğini söyler."
+    note: Aynı denklemin ρg'ye bölünmüş hâli. Boru ve pompa hesaplarında bu biçim kullanılır.
   - id: continuity
     label: Süreklilik (sıkıştırılamaz akış)
     latex: 'A_1 v_1 = A_2 v_2'
-    note: Bernoulli tek başına yetmez; hızı kesit alanına bağlayan denklem budur.
+    says: "Boru daralırsa su hızlanır: her saniye giren su kadarı çıkmak zorundadır."
+    note: Bernoulli tek başına yetmez; hızı borunun genişliğine bu denklem bağlar.
   - id: stagnation
     label: Durma basıncı
     latex: 'p_0 = \st{p} + \dy{\tfrac{1}{2}\rho v^2}'
     depth: true
-    note: Akışkan bir noktada durdurulursa dinamik basıncın tamamı statik basınca dönüşür. Pitot tüpü bunu ölçer. Yatay akışta toplam basınçla aynıdır.
+    says: "Akan suyu bir noktada durdurursan hız payı da basınca dönüşür; oradaki basınç bu kadar yükselir."
+    note: Uçakların hız ölçeri (Pitot tüpü) bunu kullanır.
 
 assumptions:
   - Daimi akış (kararlı akış da denir; bir noktadaki hız ve basınç zamanla değişmez)
@@ -166,36 +176,43 @@ breaks:
 
 applications:
   - id: venturimetre
+    icon: magnifying-glass-tilted-left
     title: Venturimetre
     verdict: genuine
     preset: venturimetre
     description: Giriş ile boğaz arasındaki basınç farkı ölçülür; süreklilik ve Bernoulli birlikte debiyi verir. Hareketli parçası yoktur, kalıcı kaybı düşüktür.
     see: me.fluid-mechanics.bernoulli.venturi-effect
   - id: pitot
+    icon: small-airplane
     title: Pitot tüpü
     verdict: genuine
     description: Akışa bakan ucunda akışkan durur ve basınç p₀ = p + ½ρv² değerine çıkar. Durma basıncı ile statik basınç arasındaki fark hızı verir; uçakların hız göstergesi böyle çalışır.
     see: me.fluid-mechanics.bernoulli.pitot-tube
   - id: karburator
+    icon: fuel-pump
     title: Karbüratör ve su trompu
     verdict: genuine
     preset: karburator
     description: Hava dar bir boğazdan geçerken basıncı atmosfer basıncının altına iner; boğaza açılan kanaldan yakıt akışa emilir. Laboratuvar su trompu (aspiratör) aynı şeyi suyla yapar; boğazdaki düşük basınç yan koldan hava çeker.
   - id: kavitasyon
+    icon: bubbles
     title: Kavitasyon
     verdict: genuine
     description: Pompa girişinde ya da yarı kapalı bir vananın dar aralığında akış hızlanır, basınç buhar basıncına inebilir. Oluşan kabarcıklar çökerken metali oyar; pompa seçiminde NPSH (net pozitif emme yükü) hesabı bunu önlemek içindir.
     see: me.fluid-mechanics.pumps.cavitation-npsh
   - id: squat
+    icon: ferry
     title: Sığ suda gemi çökmesi (squat)
     verdict: genuine
     description: Gemi sığ suda ilerlerken tekne ile dip arasındaki dar aralıktan geçen su tekneye göre hızlanır; basınç ve su seviyesi düşer, gemi daha derine oturur. Çökme yaklaşık olarak hızın karesiyle büyür; sığ kanallardaki hız sınırlarının bir nedeni budur.
   - id: kanat
+    icon: airplane
     title: Uçak kanadı
     verdict: partial
     description: Taşıyan bir kanadın üst yüzeyindeki hızlı akış ve düşük basınç Bernoulli denklemiyle tutarlıdır. Ama denklem havanın neden üstte hızlandığını söylemez; "eşit geçiş süresi" açıklaması ise yanlıştır.
     see: me.fluid-mechanics.bernoulli.airfoil-lift
   - id: uflenen-kagit
+    icon: page-facing-up
     title: Üflenen kâğıt şeridi
     verdict: misattributed
     description: Sık sık Bernoulli deneyi diye gösterilir. Ama üflenen jet ile çevredeki durgun hava aynı akım çizgisinde değildir, denklem ikisini karşılaştıramaz. Kâğıdı kaldıran, eğri yüzeyi izleyen akışın akım çizgilerine dik yönde yarattığı basınç farkıdır.
@@ -255,8 +272,8 @@ updated: 2026-12-17
 version: 2
 ---
 
-Yukarıdaki boruda akışkan soldan sağa akıyor. Girişte hız <Canli id="v1" />, boğazda <Canli id="v2" />. Borudan birim zamanda geçen akışkan hacmi (debi, <Canli id="q" />) her kesitte aynı olmak zorunda; çünkü akışkan sıkışmıyor ve boruda birikemiyor. Bu yüzden kesit daraldıkça hız artar: $A_1 v_1 = A_2 v_2$.
+Boruya <Canli id="q" /> su giriyor, aynı miktarda su da çıkıyor. Su sıkışmaz; dar yerden geçebilmesinin tek yolu hızlanmaktır. Hız girişte <Canli id="v1" />, boğazda <Canli id="v2" />.
 
-Peki akışkanı boğaza doğru **hızlandıran** nedir? Bir akışkan parçacığı ancak üzerine net kuvvet etkirse hızlanır. Borunun içinde bu kuvveti basınç farkı sağlar: parçacığın arkasındaki basınç önündekinden büyüktür. Yani hızın arttığı yönde basınç düşmek zorundadır. Model şu an girişte <Canli id="p1" />, boğazda <Canli id="p2" /> veriyor. Simülasyonda debiyi sen seçiyorsun; gerçek bir tesisatta akışı süren basınç farkını pompa ya da depo sağlar.
+Peki suyu hızlandıran ne? Bir arabayı hızlandırmak için arkadan itmek gerekir; suyu da **arkasındaki basınç** iter. Arkadaki basınç öndekinden büyükse su hızlanır. Bu yüzden basınç girişte yüksek (<Canli id="p1" />), boğazda düşüktür (<Canli id="p2" />).
 
-Bernoulli denklemi bu alışverişin muhasebesidir. Yatay bir boruda statik basınç ($p$) ile dinamik basıncın ($\tfrac{1}{2}\rho v^2$) toplamına toplam basınç denir; girişte şu an <Canli id="total" />. Sürtünmesiz akışta toplam değişmez: biri artarsa diğeri aynı miktarda azalır, sütunlarda mavi dilim küçülürken turuncu dilim büyür; giriş ve çıkış basıncı eşittir. "Gelişmiş" altındaki "Gerçek akışkan" anahtarı açıkken ise toplam, boğazdan sonra genişleyen bölümde kalıcı kayıp kadar düşer.
+Basınç ile hız payını topla: buna **toplam basınç** denir. Sürtünme yoksa toplam her yerde aynıdır, girişte şu an <Canli id="total" />. Simülasyondaki sütunlarda mavi küçülürken turuncunun büyümesi bunu gösterir.

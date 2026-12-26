@@ -7,8 +7,8 @@ description: >-
   Vantilatör, dönen top, kalp kapağı, saç kurutma makinesinde duran top: hangisini Bernoulli açıklar?
   Üç soruluk ölçüt, beş örneklik alıştırma ve quiz.
 hook: >-
-  Dönen top, daralmış kalp kapağı, saç kurutma makinesinde duran top: hepsi "Bernoulli"
-  ile açıklanır. Hangisinde bu doğru?
+  Günlük hayatta pek çok olaya “Bernoulli yüzünden” denir; bu bazen doğru, bazen yanlıştır.
+  Üç kısa soru hangisi olduğunu gösterir.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: C
 level: 2
@@ -25,7 +25,7 @@ requires:
 predict:
   prompt: >-
     Su, boyu boyunca giderek daralan dik bir borudan iniyor. Hızı üstte 2 m/s,
-    3 m aşağıda 4 m/s; sürtünme küçük. Aşağıdaki basınç yukarıdakine göre nasıldır?
+    3 m aşağıda 4 m/s. Sürtünmeyi saymazsak aşağıdaki basınç yukarıdakine göre nasıldır?
   options:
     - id: dusuk
       label: Daha düşük
@@ -44,6 +44,14 @@ predict:
       feedback: >-
         Hız artışının payı −6 kPa, 3 m'lik inişin payı +29 kPa: basınç 23 kPa artar. Suyu
         basınç değil, ağırlığı hızlandırır.
+
+story:
+  - say: "“Hızlıysa basıncı düşük” sözünü çok duyarsın. Daralan boruda tutar: su 2 numaralı yerde hızlı, basınç da orada düşük."
+  - say: "Şimdi borudaki su ile leğendeki suyu karşılaştır. Hızlı olanın basıncı bu kez daha büyük: ayrı sularda bu söz işe yaramaz."
+  - say: "Fıskiyede su hızla fışkırır, ama basıncı havuzun yüzeyindekiyle aynıdır. Hızını aradaki pompanın verdiği enerjiden alır."
+  - say: "Önce üç soru sor: aynı akış mı, enerjisi aynı mı, hızın nedeni belli mi? Leğen birincide, fıskiye ikincide takıldı."
+  - say: "Daralan boruda üçü de evet: aynı su, arada pompa yok, hızın nedeni daralma. Burada Bernoulli denklemini kullanabilirsin."
+  - say: "Geniş yerde su çok yavaşsa basınç farkı, yoğunluğun yarısı çarpı dar yerdeki hızın karesidir. Hız iki katına çıkarsa fark dört katına çıkar."
 
 classify:
   before: "Önce iddianın hızlarını karşılaştırdığı iki yeri bul. Sonra sırayla sor; ilk “hayır”da iddia takılır."
@@ -159,7 +167,8 @@ formulas:
   - id: doppler
     label: Kalp kapağında hızdan basınca
     latex: "\\begin{aligned} \\Delta p &= \\tfrac{1}{2}\\rho v^2 \\\\ \\Delta P &\\approx 4v^2 \\end{aligned}"
-    note: "v m/s; ilk satır Pa, ikincisi mmHg. Kapaktan önceki hız ihmal edilir."
+    says: "Dar kapaktan fışkıran kanın hızını ölç, basınç farkını bul: fark, hızın karesiyle büyür."
+    note: "v m/s ile yazılır; ilk satır Pa, ikincisi tansiyonun birimi mmHg verir. Kapaktan önceki hız çok küçükse geçerlidir."
 
 assumptions:
   - Akış daimi; gazsa yavaş (Ma < 0,3)
@@ -215,6 +224,7 @@ applications:
   # HAKEM: olay tartışmalı ve iki öneri için de açılıp okunmuş kaynak yok; planın andığı haber (ScienceDaily, 2001, Schmidt)
   # açılamadı ve kaynak listesine alınmadı. Girdap ve sıcak hava önerilerinin aktarımı doğrulanmalı.
   - id: dus-perdesi
+    icon: shower
     title: İçeri çekilen duş perdesi
     verdict: misattributed
     description: >-
@@ -257,8 +267,8 @@ reviewedBy: []
 updated: 2026-12-22
 version: 1
 ---
-İlk iki sorudan birinde takılan iddia **yanlış atfedilmiştir**. Bu, Bernoulli yanlıştır demek değildir; o iki yer arasında tek başına kullanılamaz.
+İlk iki sorudan birine “hayır” diyorsan iddia **yanlış atfedilmiştir**: olay Bernoulli ile açıklanamaz. Denklemin kendisi yanlış değildir; yalnızca o iki yer arasında tek başına kullanılamaz.
 
-Yalnızca üçüncüde takılan iddia **kısmen** doğrudur: basınçlar doğru, hızın nedeni eksiktir.
+Yalnızca üçüncüye “hayır” diyorsan iddia **kısmen** doğrudur. Basınçlar tutar, ama hızın nedeni eksik kalır.
 
-Üç soru en sık hataları yakalar, bütün [varsayımlar](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/#varsayimlar) değildir: akış daimi, gaz da yavaş olmalıdır ($\text{Ma} < 0{,}3$). İki kol ancak ayrılmadan önce akış düzgünse karşılaştırılır.
+Üç “evet” de her zaman yetmez: akış zamanla değişmemeli, gaz da yavaş akmalıdır. Bütün [varsayımlar](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/#varsayimlar) denklemin kendi sayfasındadır.

@@ -49,7 +49,6 @@ export const SINIR_TABAKA: ConceptFixture = {
       },
     },
   ],
-  lede: { forbidden: ['laminer', 'türbülans', 'basınç', 'dip', 'yokuş', 'geri'], asks: 'hava yüzeyi neden bırakır, nerede?' },
   units: /\d\u202f(?:m\/s|mm|Pa|m)(?!\p{L})/u,
   legend: [
     /^Hız; kalın ok yüzeyin dibi$/,

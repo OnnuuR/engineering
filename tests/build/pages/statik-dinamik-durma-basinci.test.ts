@@ -44,7 +44,7 @@ describe('sayfaya özgü iddialar', () => {
     ];
     // Çeper deliği "paralel" ya da "dik" diye anlatılmaz; "su önünden akıp geçer" biçimi çekirdekte durur.
     expect(all.filter((text) => /(?<!\p{L})(?:paralel|dik)(?!\p{L})/iu.test(text))).toEqual([]);
-    expect(squash(bodyProse(concept.body))).toContain('çepere açılan küçük bir deliğe bağlı: su deliğin önünden akıp geçer');
+    expect(squash(bodyProse(concept.body))).toContain('borunun çeperine (duvarına) açılan küçük bir deliğe bağlı: su deliğin önünden akıp geçer');
     // "Bağlı" yönelme durumu ister: "delikten bağlı" yazılmaz.
     expect(all.filter((text) => /delikten bağlı/u.test(text))).toEqual([]);
     // "Sıra sende" çizimin adlarını kullanır (sol tüp); sayfada geçmeyen "çeper tüpü" terimi yoktur.
@@ -152,9 +152,12 @@ describe('sayfaya özgü iddialar', () => {
     const { concept, sim, defaults, states, solve } = threePressureStates();
     const body = squash(bodyProse(concept.body));
     // Cümleler koşullarıyla yazılır; aşağıdaki denetimler bu koşulları sınar.
-    for (const phrase of ['Boğaz daraldıkça su orada hızlanır', 'Atmosferin altına inerse üstü açık tüp onu okuyamaz; sol tüp boş kalır', 'Kavitasyon uyarısı yokken sağdaki üç tüpte su aynı yüksekliktedir', 'Sol tüpte su varken iki tüpün düzey farkı']) {
+    for (const phrase of ['Boğaz daraldıkça su orada hızlanır', 'Uyarı çıkmadıkça ikisinin toplamı değişmez: sağdaki üç tüpte su aynı yüksekliktedir', 'Sol tüpte su varken iki tüpün düzey farkı hızı verir']) {
       expect(body).toContain(phrase);
     }
+    // Sol tüpün boş kaldığı durumu "Nerede bozulur?" anlatır: gövde onu yalnızca "sol tüpte su varken" diye ayırır.
+    const vacuumWhy = squash(concept.data.breaks.find((entry) => /atmosferin altına inerse/u.test(squash(entry.condition)))!.why);
+    expect(vacuumWhy).toContain('atmosferin altındaki basıncı okuyamaz: tüp boşalır');
     let vacuum = 0;
     let cavitation = 0;
     for (const v1 of new Set(states.map((params) => params.v1))) {

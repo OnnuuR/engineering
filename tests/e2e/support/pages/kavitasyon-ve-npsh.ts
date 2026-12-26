@@ -53,8 +53,6 @@ export const NPSH: ConceptFixture = {
       },
     },
   ],
-  // Kapının cevabı suyun boruda kaynamasıdır; cümle metali neyin oyduğunu sorar.
-  lede: { forbidden: ['kayna', 'buhar', 'ısın', 'ısıt', 'kabarcık', 'basınç', 'çök'], asks: 'metali ne oydu?' },
   units: /\d\u202fkPa(?!\p{L})/u,
   legend: [
     /^Suyun yolu boyunca mutlak basınç yükü$/,

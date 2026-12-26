@@ -5,7 +5,7 @@ import { isa } from '@/lib/physics/atmosphere';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { comma, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { comma, conceptOf, gridOf, simOf, squash, readingCore } from '../support/page';
 
 /**
  * Kavitasyon ve NPSH sayfasına özgü iddialar: çekirdek cümleleri, kapı, görevler, hazır ayarlar, formüller, quiz, tekrar
@@ -53,14 +53,14 @@ const body = concept.body
 const cardText = (id: string) => stringsIn(concept.misconceptions.find((entry) => entry.id === id)!.data).map(({ text }) => squash(text)).join(' ');
 
 describe('Kavitasyon ve NPSH', () => {
-  it('çekirdek süresi en çok 420 s', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
   });
 
   it('kapının tek doğru seçeneği modelden: 90 °C’lik su 4 m yukarıdaki pompaya varmadan, boruda kaynar', () => {
     expect([defaults, shown]).toEqual([{ t: 20, z: 4 }, { t: 90, z: 4 }]);
     expect(squash(concept.data.predict.prompt)).toBe(
-      "Deniz seviyesindeki açık bir depodan, su yüzeyinin 4 m üstündeki bir pompa 20 °C'lik suyu rahatça basıyor. Depodaki su 90 °C'ye ısıtılırsa aynı pompa suyu yine basar mı?",
+      "Bir pompa, 4 m aşağıdaki açık depodan 20 °C'lik suyu rahatça basıyor. Su 90 °C'ye ısıtılırsa pompa yine basar mı?",
     );
     // Sorunun düzeneği açılış ile gösterinin sonudur: soğukta sağlam, sıcakta eldeki NPSH elle hesapta da eksi.
     expect([solve(defaults).sound, solve(shown).starved]).toEqual([true, true]);
@@ -90,11 +90,12 @@ describe('Kavitasyon ve NPSH', () => {
     expect(options.map((option) => option.misconception?.id)).toEqual(['suction-limit-always-ten', undefined, 'stronger-pump-lifts-higher', undefined]);
   });
 
-  it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
+  it('kapıdan önceki anlatım ile kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
     const locked = [
+      ...concept.data.story!.map(({ say }) => say),
       ...body,
       ...concept.cards.sticky.map((entry) => entry.text),
-      ...concept.data.formulas.map((formula) => formula.note ?? ''),
+      ...concept.data.formulas.flatMap((formula) => [formula.says ?? '', formula.note ?? '']),
       concept.cards.selfExplainPrompt,
       ...sim.params.map((param) => param.hint ?? ''),
     ];
@@ -131,35 +132,55 @@ describe('Kavitasyon ve NPSH', () => {
     const hotDone: Check = (s) => !holds(s, hotTask) || (s.z < 0 && near(availableOf({ ...s, z: s.z - 1 }) - availableOf(s), 1, 1e-9));
     const hotHint: Check = (s) => !holds(s, hotTask) || inletOf(s) > vaporOf(s.t) / 1000 + G * 2.99;
     const coldDone: Check = (s, q) => !holds(s, coldTask) || (q.cavitating === true && s.t <= 20 && s.z > 6);
+    /** Ağrı Dağı'nın tepesinde (5137 m, standart atmosfer) su 83 °C'de kaynar; kıyıda 100 °C'de */
+    const summit: Check = () => vaporOf(82.5) < isa(5.137).pressure && isa(5.137).pressure < vaporOf(83.5) && near(vaporOf(99.974) / 1000, 101.325, 0.05);
+    /** Anlatımın çizdiği pompa: 20 °C'lik suda 4 m'de sağlam, 8 m'de çarkında kabarcık var */
+    const tooHigh: Check = () => solve({ t: 20, z: 4 }).sound === true && solve({ t: 20, z: 8 }).cavitating === true;
+    /** Pompayı alçaltmak, kaybı azaltmak ve suyu soğutmak eldeki NPSH'yi büyütür. */
+    const remedies: Check = (s) => availableOf({ ...s, z: s.z - 1 }) > availableOf(s) && availableOf(s, 0.2) > availableOf(s) && availableOf({ ...s, t: s.t - 5 }) > availableOf(s);
     const table: ReadonlyArray<[string, Check]> = [
-      ['Bir pompa, içinden çakıl geçiyormuş gibi ses çıkarıyor.', always],
-      ['Sökülünce çarkının metali oyulmuş bulunuyor; oysa içinden yalnızca temiz su geçti.', always],
-      ['Metali ne oydu?', always],
-      ["Deniz seviyesindeki açık bir depodan, su yüzeyinin 4 m üstündeki bir pompa 20 °C'lik suyu rahatça basıyor.", cold],
-      ["Depodaki su 90 °C'ye ısıtılırsa aynı pompa suyu yine basar mı?", always],
+      ['Basınç çok düşerse su soğukken bile kaynar; çöken kabarcıklar pompanın metalini oyar.', tooHigh],
+      ['Buna kavitasyon denir; NPSH da ona ne kadar pay kaldığını söyler.', available],
+      // Canlı anlatım
+      ["Su deniz kenarında 100 °C'de kaynar.", summit],
+      ["Ağrı Dağı'nın tepesinde 83 °C yeter: orada hava suya daha az bastırır.", summit],
+      ['Basınç düştükçe su daha kolay kaynar.', growth],
+      ['Bu pompa da çalışırken girişindeki basıncı düşürür; suyu boruya dışarıdaki hava iter.', falls],
+      ['Pompa çok yukarıdaysa girişteki basınç çok düşer.', falls],
+      ['Su soğukken bile kaynar, buhar kabarcıkları doğar: buna kavitasyon denir.', tooHigh],
+      ['Dönen çarkın kenarına doğru basınç yeniden artar, kabarcıklar bir anda çöker.', always],
+      ['Boşluğa dolan su metale çekiç gibi vurur, onu oyar.', always],
+      ['Çözüm, girişteki basıncı yüksek tutmak.', available],
+      ['Pompayı suya yakın koy, gelen boruyu kısa ve geniş yap, suyu serin tut.', remedies],
+      ["Havanın itişinden buhar basıncını, yüksekliği ve boru kaybını çıkar: kalan pay NPSH'dir.", available],
+      ['Pay azsa su pompanın içinde kaynar.', regions],
+      // Kapı
+      ["Bir pompa, 4 m aşağıdaki açık depodan 20 °C'lik suyu rahatça basıyor.", cold],
+      ["Su 90 °C'ye ısıtılırsa pompa yine basar mı?", always],
       ['10 m soğuk suyun sınırıdır.', () => limitOf(20).toFixed(0) === '10' && limitOf(90) < 4],
       ["Su kaynamasaydı pompa girişinde 52,3 kPa mutlak basınç kalırdı; oysa 90 °C'lik su 70,2 kPa'da kaynar.", gate],
       ['Akıcılık yalnızca borudaki kaybı azaltır, bu yetmez.', () => availableOf(shown, 0) < 0],
       ['Suyu pompaya motor değil, hava basıncı iter.', always],
       ['Pompaya su yerine buhar gelir.', gate],
       ['Suyu kaynatmanın iki yolu vardır: ısıtmak ya da basıncını düşürmek.', growth],
-      ['Su, mutlak basıncı buhar basıncına ($p_v$, şu an {pv}) inince kaynar.', vapor],
-      ["Buhar basıncı sıcaklıkla hızla büyür: 20 °C'de 2,3 kPa, 80 °C'de 47,4 kPa.", growth],
-      ['Bu sayfada bütün basınçlar mutlaktır.', (_s, q) => (q.pv as number) > 0 && (q.inlet as number) > 0],
-      ['Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter.', always],
-      ['Su $z$ kadar yükselince ve emme borusunda $h_L$ kadar yük kaybına uğrayınca basıncı düşer.', falls],
-      ["Girişteki durma basıncının buhar basıncını kaç metre su aştığı eldeki NPSH'dir (net pozitif emme yükü, NPSH_a).", available],
+      ['Suyun kaynadığı basınca buhar basıncı ($p_v$) denir; sıcaklıkla hızla büyür, şu an {pv}.', (s, q) => vapor(s, q) && growth(s, q)],
+      ['Soğuk suda küçüktür, ama sıfır değildir.', () => vaporOf(20) > 0 && vaporOf(20) < 0.03 * AIR],
+      ['Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona dışarıdaki hava iter.', always],
+      ['Su yükseldikçe ($z$) ve boruda sürtündükçe ($h_L$) basıncı azalır.', falls],
+      ['Girişteki basınç, hız payıyla birlikte, buhar basıncını ne kadar aşıyorsa o kadar pay vardır.', available],
+      ['Bu paya eldeki NPSH (net pozitif emme yükü) denir.', available],
       ['Su çarkın girişinde, çark gözünde hızlanır; basıncı bir vadiye iner.', always],
-      ["Pompanın bu vadiyi geçmek için istediği yük gerekli NPSH'dir (NPSH_r); imalatçı ölçer, kataloğa yazar.", required],
-      ['Eldeki, gerekliden küçükse vadide buhar kabarcıkları doğar: kavitasyon.', regions],
-      ['Zararı doğmaları değil, çökmeleri verir.', always],
-      ['Basıncın yeniden yükseldiği yamaçta buhar bir anda suya döner; boşluğa dolan su metale çarpar, onu oyar.', always],
-      ['Kabarcıklar yolu daraltır, pompanın debisi düşer.', always],
-      ['İlk terim kayıpsız emme sınırıdır.', (s, q) => near(q.limit as number, limitOf(s.t))],
-      ['Basınçlar mutlak, depo açıktır; pompa su yüzeyinin altındaysa z eksidir.', (s, q) => q.z === s.z],
-      ['Simülasyonda h_L 1 m.', loss],
-      ['Simülasyondaki pompada NPSH_r 3 m.', required],
-      ['Aradaki fark paydır; sıfıra indirilmez, çünkü gerçekte ilk kabarcıklar pay bitmeden başlar.', margin],
+      ['Vadinin derinliği, pompanın istediği en az paydır: gerekli NPSH.', required],
+      ['Eldeki ondan küçükse vadide kabarcıklar doğar: kavitasyon.', regions],
+      ['İleride basınç yeniden yükselince kabarcıklar bir anda çöker; boşluğa dolan su metale çarpar, onu oyar.', always],
+      // Formüllerin cümlesi ve notu
+      ['Suyun kaynamasına kaç metrelik pay kaldığını verir: havanın itişinden buhar basıncını, yüksekliği ve boru kaybını çıkar.', (s, q) => available(s, q) && near(q.limit as number, limitOf(s.t))],
+      ['Üstü açık depo içindir.', always],
+      ['Basınçlar mutlaktır: sıfırı, hiç hava olmayan boşluktur.', (_s, q) => (q.pv as number) > 0 && (q.inlet as number) > 0],
+      ['Pompa su yüzeyinin altındaysa z eksidir; simülasyonda h_L 1 m.', (s, q) => q.z === s.z && loss(s, q)],
+      ['Suyun elindeki pay, pompanın istediği paydan küçük olmamalı; yoksa çarkta kabarcıklar doğar.', regions],
+      ['NPSH_r pompanın kataloğunda yazar; simülasyonda 3 m.', required],
+      ['İkisini eşitlemek yetmez, arada pay bırak: ilk kabarcıklar daha önce başlar.', margin],
       ["20 °C'lik su 2,3 kPa mutlak basınçta, 80 °C'lik su 47,4 kPa'da kaynar.", growth],
       ["Eldeki NPSH, gerekli NPSH'den küçük olmamalı.", regions],
       ['Pompa yükseldikçe ve emme borusunda kayıp arttıkça eldeki azalır.', falls],
@@ -182,10 +203,11 @@ describe('Kavitasyon ve NPSH', () => {
     const { predict } = concept.data;
     const core = [
       ...sentencesOf(concept.data.hook),
+      ...concept.data.story!.flatMap(({ say }) => sentencesOf(say)),
       ...sentencesOf(predict.prompt),
       ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...body.flatMap(sentencesOf),
-      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
+      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => [formula.says ?? '', formula.note ?? ''].flatMap(sentencesOf)),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)),
       ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((c) => [c.goal, c.hint, c.success].flatMap(sentencesOf)),
@@ -252,7 +274,7 @@ describe('Kavitasyon ve NPSH', () => {
       ['kosul', 'Çalışma koşulu', '\\mathrm{NPSH}_a \\ge \\mathrm{NPSH}_r', false],
       ['yukseklik', 'Pompanın en büyük yüksekliği', `\\begin{aligned} z_\\text{en çok} &= ${difference} \\\\[4pt] &\\quad - h_L - \\mathrm{NPSH}_r \\end{aligned}`, true],
     ]);
-    expect(squash(concept.data.formulas[2]!.note!)).toBe(`Paysız sınırdır. Simülasyondaki pompada 20 °C'lik su için ${comma(limitOf(20) - 1 - 3, 2)} m, 80 °C'lik su için ${comma(limitOf(80) - 1 - 3, 2)} m.`);
+    expect(squash(concept.data.formulas[2]!.note!)).toBe(`Hiç pay bırakmayan sınırdır. Simülasyondaki pompada 20 °C'lik su için ${comma(limitOf(20) - 1 - 3, 2)} m, 80 °C'lik su için ${comma(limitOf(80) - 1 - 3, 2)} m.`);
     for (const state of states) {
       const q = solve(state) as Record<string, number>;
       if (!near(q.highest!, limitOf(state.t) - 1 - 3) || (!q.starved && !near(q.npsha!, (AIR - vaporOf(state.t)) / (1000 * G) - state.z - 1))) throw new Error(JSON.stringify(state));

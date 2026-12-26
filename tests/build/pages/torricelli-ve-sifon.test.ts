@@ -7,7 +7,7 @@ import { FLUIDS } from '@/lib/physics/fluids';
 import { SIPHON_NOTICES, siphonText } from '@/lib/sim/siphon.sim';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { bodyProse, CARD_KEY, conceptOf, gridOf, PROSE_KEY, simOf, squash } from '../support/page';
+import { bodyProse, CARD_KEY, conceptOf, gridOf, PROSE_KEY, readingCore, simOf, squash } from '../support/page';
 
 const SIFON = 'me.fluid-mechanics.bernoulli.torricelli-and-siphon';
 
@@ -52,8 +52,28 @@ describe('Torricelli ve sifon', () => {
     .split(/\n\s*\n/u)
     .flatMap((paragraph) => sentencesOf(paragraph.replace(/<Canli id="(\w+)" \/>/gu, '{$1}')));
 
-  it('çekirdek süresi en çok 420 s (deponun okuma süresi işleviyle)', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s (deponun okuma süresi işleviyle)', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
+  });
+
+  it('canlı anlatımın sözleri modelle tutar; kapının sorduğu tepeyi anmaz', () => {
+    const says = (concept.data.story ?? []).map(({ say }) => squash(say));
+    expect(says).toHaveLength(6);
+    // Kapı tepeyi yükseltmenin hıza etkisini sorar.
+    expect(says.join(' ')).not.toMatch(/tepe|değişmez/iu);
+    // "En alttaki en hızlısı", "hortumun ucunu indir: su hızlanır": hız yüzeyden çıkışa düşüyle büyür.
+    const drops = grid('drop').filter((drop) => drop > 0);
+    const speeds = drops.map((drop) => n({ drop, crest: 1 }));
+    for (const [i, now] of speeds.entries()) {
+      if (i > 0) expect(now.vHole).toBeGreaterThan(speeds[i - 1]!.vHole);
+      // "Delikte de hortumda da kural budur": aynı düşüde iki çıkış aynı hızdadır.
+      expect(now.vSiphon).toBe(now.vHole);
+    }
+    // "Ucu yüzeyin hizasına gelince durur"
+    expect([n({ drop: 0, crest: 1 }).vSiphon, n({ drop: 0, crest: 1 }).flowing]).toEqual([0, false]);
+    // "Yüzeyden bırakılan bir taş da h kadar düşünce bu hıza varır": v² = 2gh
+    expect(says[5]).toContain('V = √(2gh)');
+    for (const drop of drops) expect((torricelliSpeed(drop) ** 2) / (2 * G)).toBeCloseTo(drop, 9);
   });
 
   it('dört bölge: 2821 durum (1700 akıyor, 250 sınıra yakın, 325 geçersiz, 546 akış yok); geçersizde ve akış yokken kesin sayı yok', () => {
@@ -102,42 +122,43 @@ describe('Torricelli ve sifon', () => {
       q.running ? close(q.pCrest, P_ATM - rho * G * (H + h), 6) && q.pCrestGauge < 0 : Number.isNaN(q.pCrest);
     const limitClaim: Check = (_p, q, h, H) =>
       !q.flowing || (q.vaporAtCrest === H + h > limit && (!q.vaporAtCrest || (Number.isNaN(q.vSiphon) && Number.isNaN(q.pCrest))));
+    // Çıkış ne kadar aşağıdaysa su o kadar hızlı: 10 cm yukarıdaki çıkışın hızı daha küçüktür.
+    const faster: Check = (_p, q, h) => !q.flowing || torricelliSpeed(h - 0.1) < q.vHole;
     // Tepe hıza girmez: aynı h'de en alçak tepe aynı hızı verir.
     const crestFree: Check = (_p, q, h) => !q.running || n({ drop: h, crest: 1 }).vSiphon === q.vSiphon;
     const table: ReadonlyArray<[string, Check]> = [
-      ['Depo delikten çok genişse serbest yüzey neredeyse durur.', sabit],
+      ['Su dolu şişeyi yandan delersen su fışkırır; delik aşağıdaysa daha hızlı.', faster],
+      ['Yüzeydeki su da çıkan su da havaya açıktır, basınçları aynıdır.', sabit],
+      ['Geriye bir takas kalır, su yükseklik verip hız alır: $\\tfrac{1}{2}\\rho V^2 = \\rho g h$, yani $V = \\sqrt{2gh}$.', torricelli],
       [
-        'Yüzeyde de jette de basınç atmosfer basıncıdır; Bernoulli yüzeyden çıkışa yazılınca yükseklik ile hızın takası kalır: $\\tfrac{1}{2}\\rho V^2 = \\rho g h$, yani $V = \\sqrt{2gh}$.',
-        torricelli,
-      ],
-      ['Bu, $h$ kadar serbest düşen bir taşın hızıdır.', (_p, q, h) => !q.flowing || close((q.vHole * q.vHole) / (2 * G), h)],
-      [
-        '$h$, serbest yüzeyden çıkışa düşüdür; yoğunluk sadeleşir, deliğin kesiti girmez.',
+        'Deliğin genişliği ve sıvının yoğunluğu hesaba girmez.',
         (_p, q, h, H) => q.drop === h && solveSiphon({ drop: h, crest: H, density: 800 }).vHole === q.vHole,
       ],
-      ['Sifonun ucu da bir çıkıştır.', sabit],
+      ['**Sifon**, kabın duvarını aşan su dolu hortumdur.', sabit],
       [
-        'Hortum dolu akarken aynı denklem yüzeyden uca, aynı $h$ ile yazılır: uçtan, aynı derinlikteki delikle aynı hızla su çıkar.',
+        'Dolu akarken ucu da bir deliktir: yüzeyden $h$ kadar aşağıdaysa su yine $\\sqrt{2gh}$ hızıyla çıkar.',
         (...args) => siphonSpeed(...args) && crestFree(...args),
       ],
       // Tepedeki hız çıkıştakidir: tepe basıncı p_atm − ρgH − ½ρV², V çıkış hızı.
       [
-        'Akarken kesit her yerde aynı olduğundan su tepede de çıkış hızıyla akar.',
-        (_p, q, _h, H) => !q.running || close(q.pCrest, P_ATM - rho * G * H - 0.5 * rho * q.vSiphon * q.vSiphon, 6),
+        'Akarken hortumun tepesinde basınç havanınkinden düşüktür.',
+        (...args) => {
+          const [, q, , H] = args;
+          return crestPressure(...args) && (!q.running || close(q.pCrest, P_ATM - rho * G * H - 0.5 * rho * q.vSiphon * q.vSiphon, 6));
+        },
       ],
       [
-        'Bernoulli tepe ile çıkış arasında yazılınca $p_\\text{tepe} = p_\\text{atm} - \\rho g (H + h)$ çıkar: tepedeki basınç, tepe ile çıkış arasındaki su sütunu kadar atmosferin altındadır.',
-        crestPressure,
-      ],
-      ['Bu uzaklık şu an {crestAboveOutlet}.', (_p, q, h, H) => close(q.crestAboveOutlet, H + h)],
-      [
-        'Basınç buhar basıncına (yaklaşık 2,3 kPa) inince su kaynar.',
-        (_p, q, h, H) => comma(pv / 1000, 1) === '2,3' && q.vaporAtCrest === (q.flowing && P_ATM - rho * G * (H + h) < pv),
+        'Tepe çıkıştan ne kadar yukarıdaysa o kadar düşer; aradaki uzaklık şu an {crestAboveOutlet}.',
+        (...args) => {
+          const [, q, h, H] = args;
+          return crestPressure(...args) && close(q.crestAboveOutlet, H + h);
+        },
       ],
       [
-        'Tepe çıkıştan yaklaşık 10,1 m yukarıda bu sınıra varır; ötesinde sifonun hesabı geçerli değildir: gerçek sifon yavaşlar ya da kopar.',
-        (...args) => comma(limit, 1) === '10,1' && limitClaim(...args),
+        "Bu uzaklık yaklaşık 10 m'yi bulunca basınç **buhar basıncına** iner: tepedeki su kaynar.",
+        (_p, q, h, H) => Math.round(limit) === 10 && q.vaporAtCrest === (q.flowing && P_ATM - rho * G * (H + h) < pv),
       ],
+      ['Gerçek sifon orada yavaşlar ya da kopar.', limitClaim],
       // "Akılda kalsın"
       [
         'Delikten de dolu akan sifondan da çıkış hızı V = √(2gh): h kadar serbest düşen bir taşın hızı.',
@@ -153,15 +174,20 @@ describe('Torricelli ve sifon', () => {
         (...args) => Math.round(limit) === 10 && limitClaim(...args),
       ],
       ['Çıkış yüzeyden aşağıda değilse akış olmaz.', (_p, q, h) => h > 0 || (!q.flowing && q.vHole === 0 && q.vSiphon === 0)],
-      // Açılış: uç yüzeyden aşağıda ve duvar sınırın altındaysa sifon akar.
+      // Açılış: hızı yüzeyden çıkışa düşü belirler, delikte de sifonda da.
+      ['Bir delikten fışkıran suyun hızını, deliğin su yüzeyinden ne kadar aşağıda olduğu belirler.', (...args) => torricelli(...args) && faster(...args)],
+      ['Kabın duvarını aşan su dolu hortumda, yani sifonda da kural budur.', siphonSpeed],
+      // Çekirdek formüllerin günlük dilde cümlesi ve notu
       [
-        'Suyla dolu bir hortumun bir ucu depoda, öbür ucu su yüzeyinden aşağıdaysa ve duvar çok yüksek değilse su, deponun duvarını aşıp akar.',
-        (_p, q) => !(q.flowing && !q.vaporAtCrest) || q.running,
+        'Çıkış, su yüzeyinden ne kadar aşağıdaysa su o kadar hızlı çıkar: h kadar yüksekten düşen bir taşın hızıyla.',
+        (...args) => {
+          const [, q, h] = args;
+          return torricelli(...args) && faster(...args) && (!q.flowing || close((q.vHole * q.vHole) / (2 * G), h));
+        },
       ],
-      ['Hızını hangi yükseklik belirler?', sabit],
-      // Çekirdek formüllerin notları (tanım)
-      ['h: serbest yüzeyden çıkışa düşü.', (_p, q, h) => q.drop === h],
-      ['H: tepenin yüzeyden yüksekliği.', (_p, q, _h, H) => q.crest === H],
+      ['Kap delikten çok genişse ve sürtünme azsa geçerlidir.', sabit],
+      ['Hortumun tepesinde basınç havanınkinden düşüktür; tepe çıkıştan ne kadar yukarıdaysa o kadar düşer.', crestPressure],
+      ['Hortum dolu akarken geçerlidir.', crestPressure],
       // Kendi kelimelerinle: soru, hortum doluyken
       ['Hortum doluyken tepe neden hızı değil, basıncı değiştiriyor?', crestFree],
       ['Kendi kelimelerinle yaz.', sabit],
@@ -205,7 +231,7 @@ describe('Torricelli ve sifon', () => {
     const core = [
       ...sentencesOf(concept.data.hook),
       ...bodySentences,
-      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
+      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => [...sentencesOf(formula.says ?? ''), ...sentencesOf(formula.note ?? '')]),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)),
       ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((challenge) =>
@@ -350,7 +376,7 @@ describe('Torricelli ve sifon', () => {
   it('10 m kartı, bağlandığı Kavitasyon sayfasıyla aynı şeyi söyler: pompa suyu çekmez, sınır emmededir', () => {
     const card = concept.data.applications.find((app) => app.id === 'sifon-10m')!;
     expect(card.see).toBe('me.fluid-mechanics.pumps.cavitation-npsh');
-    expect(squash(conceptOf(card.see!).body)).toContain('Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona depodaki hava basıncı iter.');
+    expect(squash(conceptOf(card.see!).body)).toContain('Pompa suyu çekmez: girişindeki basıncı düşürür, suyu ona dışarıdaki hava iter.');
     expect(squash(card.description)).toContain(`Hiçbir pompa suyu yaklaşık ${Math.round(limit)} m'den yukarı ememez;`);
     expect(squash(card.description)).not.toMatch(/(?<!\p{L})çek/iu);
   });

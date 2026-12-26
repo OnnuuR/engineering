@@ -7,8 +7,7 @@ description: >-
   Kanadın üzerinden ve altından geçen hava firar kenarında buluşur mu? Duman çizgileriyle etkileşimli
   kanat, eşit geçiş süresi yanılgısı, çözümlü örnek ve quiz.
 hook: >-
-  Rüzgâr tünelinde kanadın önüne, akışa dik bir duman çizgisi bırakılıyor. Çizgi kanadın burnunda (hücum
-  kenarında) ikiye ayrılıyor: bir parçası kanadın üzerinden, öbürü altından geçiyor. Firar kenarında ne olur?
+  Uçağın kanadı havayı aşağı çevirir, hava da kanadı yukarı iter. Uçağı havada tutan bu itmeye taşıma denir.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: A
 level: 2
@@ -18,9 +17,8 @@ requires:
 
 predict:
   prompt: >-
-    Kamburlu bir kanat 30 m/s'lik hava akımında, 4° hücum açısıyla taşıma kuvveti (günlük dilde
-    kaldırma) üretiyor. Burunda ayrılan iki duman zerresinden biri üstünden, öbürü altından geçiyor.
-    Firar kenarına nasıl varırlar?
+    Rüzgâr tünelindeki kamburlu (sırtı kabarık) kanadın burnu 4° yukarıda, hava 30 m/s ile geliyor. Burunda
+    ayrılan iki duman zerresinden biri üstten, öbürü alttan geçiyor. Arka kenara (firar kenarına) nasıl varırlar?
   options:
     - id: ayni
       label: Aynı anda varırlar
@@ -37,6 +35,14 @@ predict:
       feedback: >-
         Üst yol daha uzun ama üstteki hava daha hızlıdır: 11,5 ms önce varır. Taşıma aşağı dönünce sıra
         tersine döner.
+
+story:
+  - say: "Arabanın camından uzanan bir el düşün. Avucunun önü biraz kalkınca hava eli yukarı iter."
+  - say: "Uçağın kanadı da böyledir. Burnu hafif kalkıktır; üstünden ve altından geçen havayı aşağı çevirir."
+  - say: "Kanat havayı aşağı iter, hava da kanadı yukarı iter. Havanın bu itmesine taşıma denir."
+  - say: "Bu itme basınçtan gelir. Kanadın üstünde basınç, altındakinden düşüktür; alttan gelen itme ağır basar."
+  - say: "\"Üst yol uzun olduğu için uçar\" sözü yanlıştır. Kâğıt uçağın kanadı dümdüz, iki yolu eşit; yine de uçar."
+  - say: "Formül bunu söyler: taşıma; yoğunluk, hız ve dolaşımın çarpımıdır. Dolaşım, kanadın havayı ne kadar döndürdüğünü anlatır."
 
 sim:
   component: airfoil
@@ -91,12 +97,18 @@ formulas:
   - id: kj
     label: Kutta-Joukowski
     latex: "L' = \\rho V_\\infty \\Gamma"
-    note: "Γ (dolaşım) duman çizgisindeki kopukluğun ölçüsüdür; L′ açıklığın metresi başına taşımadır."
+    says: "Hava yoğunlaştıkça, hızlandıkça ve kanat onu daha çok döndürdükçe taşıma büyür."
+    note: >-
+      L′, kanadın bir metrelik diliminin taşımasıdır. Duman çizgisinde açılan kopukluk dolaşımın (Γ) ölçüsüdür.
+      Sürtünme önemsizse ve hava sesten çok yavaşsa geçerlidir.
   - id: thin
     label: İnce kanat
     latex: "c_l \\approx 2\\pi \\sin(\\alpha - \\alpha_0)"
     depth: true
-    note: "α₀: sıfır taşıma açısı; kamburlu kanatta −4°. Kalınlık bu kanatta katsayıyı yaklaşık %10 artırır."
+    says: "Küçük açılarda, burun ne kadar kalkarsa kanat o kadar iyi taşır."
+    note: >-
+      α₀, kanadın hiç taşımadığı açıdır; bu sayfadaki kamburlu kanatta −4°. Kanadın kalınlığı katsayıyı yaklaşık %10
+      artırır. Hava kanadın yüzeyinden kopmadıkça geçerlidir.
 
 assumptions:
   - İki boyutlu akış; kanat sonsuz uzun
@@ -152,6 +164,7 @@ breaks:
 
 applications:
   - id: sirtustu-ucus
+    icon: small-airplane
     title: Sırtüstü uçuş
     verdict: partial
     preset: sirtustu
@@ -161,12 +174,14 @@ applications:
       taşır. Model taşımanın yönünü ve büyüklüğünü verir; gerçek kanadın bu durumda ne zaman tutunmasını
       yitirdiğini vermez.
   - id: yaris-kanadi
+    icon: racing-car
     title: Yarış arabasının ters kanadı
     verdict: partial
     description: >-
       Ters takılmış kanat havayı yukarı saptırır ve arabayı yola bastırır (bastırma kuvveti). İşaret,
       taşıması aşağı dönmüş kanattaki gibidir; yere yakınlığın etkisini ve üç boyutu model vermez.
   - id: yelken
+    icon: sailboat
     title: Yelken
     verdict: partial
     description: >-
@@ -218,10 +233,8 @@ reviewedBy: []
 updated: 2026-12-20
 version: 1
 ---
-Taşıyan kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve [basınç kıvrımın dışına doğru artar](/makine/akiskanlar-mekanigi/bernoulli/egri-akim-cizgileri/). Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür. Taşıma aşağıyken bu sıra tersine döner. Şu an taşımanın büyüklüğü <Canli id="liftAbs" />.
+Kanat, çevresinden geçen havayı çevirir. Uçakta kanat havayı aşağı iter, hava da kanadı yukarı iter; bu itmeye **taşıma** denir. Yarış arabasının ters kanadında ikisi de tersine döner. Simülasyondaki kanatta taşımanın büyüklüğü şu an <Canli id="liftAbs" />.
 
-Hız alanı bilinince Bernoulli denklemi yüzeydeki basınçları doğru verir, ama hızın nedenini söylemez. Basınç alanı ile hız alanı birlikte kurulur: Newton'un ikinci yasasına göre hava parçasını hızlandıran da yolunu kıvıran da basınç farkıdır.
+Hava kanadı basıncıyla iter. Kıvrılan akışta [basınç kıvrımın dışına doğru artar](/makine/akiskanlar-mekanigi/bernoulli/egri-akim-cizgileri/). Taşıma yukarıyken bu, üst yüzeyde ortalamada alt yüzeydekinden düşük basınç demektir. Havayı hızlandıran da yolunu büken de basınç farkıdır; hız, düşük basıncın nedeni değildir.
 
-Duman çizgisindeki kopukluk, iki yolun hız farkının zamanla birikmiş hâlidir. Eşit geçiş süresi bu hız farkına uydurma bir neden gösterir: iki zerrenin firar kenarında buluşması gerektiğini varsayar ve hücum açısını hiç bilmez.
-
-Akışın yüzeyi neden izlediğini model söylemez: bunu [sınır tabaka](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/) belirler; model akışın firar kenarından düzgünce ayrıldığını varsayar.
+Duman çizgisi kanatta ikiye ayrılır. İki parça arasında açılan kopukluk, iki yolun hız farkının birikmiş hâlidir. İki parçanın arkada buluşması gerektiği düşüncesine eşit geçiş süresi denir; böyle bir kural yoktur. Havanın yüzeyi neden izlediğini ise [sınır tabaka](/makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis/sinir-tabaka-ve-akis-ayrilmasi/) belirler.

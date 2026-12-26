@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { BUDGET } from '@/lib/content/reading-time';
 import { formatById } from '@/lib/sim/display';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import { modelState } from '@/lib/sim/validity';
@@ -23,7 +24,7 @@ import { readoutRows as airfoilReadoutRows } from '@/components/sims/airfoil/tex
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
 import { ROOT } from '../support/dist';
-import { bodyProse, CARD_KEY, conceptOf, gridOf, PROSE_KEY, simOf, squash } from '../support/page';
+import { bodyProse, CARD_KEY, conceptOf, gridOf, PROSE_KEY, readingCore, simOf, squash } from '../support/page';
 
 const BERNOULLI = 'me.fluid-mechanics.bernoulli.bernoulli-equation';
 const EGRI = 'me.fluid-mechanics.bernoulli.normal-pressure-gradient';
@@ -62,7 +63,8 @@ describe('Kanat taşıması', () => {
   const bodySentences = concept.body
     .trim()
     .split(/\n\s*\n/u)
-    .flatMap((paragraph) => sentencesOf(paragraph.replace(/<Canli id="(\w+)" \/>/gu, '{$1}')));
+    .flatMap((paragraph) => sentencesOf(paragraph.replaceAll('**', '').replace(/<Canli id="(\w+)" \/>/gu, '{$1}')));
+  const story = concept.data.story!.map(({ say }) => say);
   const choice = (id: string) => {
     const entry = concept.cards.quiz.find((quiz) => quiz.id === id);
     if (entry?.type !== 'choice') throw new Error(`${id} seçmeli olmalı`);
@@ -82,8 +84,9 @@ describe('Kanat taşıması', () => {
   };
   const gate = n(defaults);
 
-  it('çekirdek süresi en çok 420 s (deponun okuma süresi işleviyle)', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s (deponun okuma süresi işleviyle)', () => {
+    expect(concept.time.core.seconds - readingCore(concept)).toBeLessThanOrEqual(BUDGET.story);
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
   });
 
   it('63 durum (21 açı × 3 kanat); uyarısız, her büyüklük bir sayı, yüzeyde Mach 0,3\'ün altında', () => {
@@ -107,8 +110,8 @@ describe('Kanat taşıması', () => {
   });
 
   /**
-   * Çekirdeğin her cümlesi (açılış, kapının sorusu ve açıklamaları, gövde, formül notu, "Akılda kalsın", kendi
-   * kelimelerinle, görevler) ve 63 durumun her birinde sınanan iddiası. Tabloda olmayan bir cümle çekirdeğe
+   * Çekirdeğin her cümlesi (açılış, canlı anlatım, kapının sorusu ve açıklamaları, gövde, formülün cümlesi ve notu, "Akılda
+   * kalsın", kendi kelimelerinle, görevler) ve 63 durumun her birinde sınanan iddiası. Tabloda olmayan bir cümle çekirdeğe
    * eklenirse ya da bir cümlenin tek sözcüğü değişirse test düşer. `sabit` cümleler durumdan bağımsızdır.
    * Kapının cümleleri kapının durumunu (kamburlu, 4°) anlatır; onlar o durumda sınanır.
    */
@@ -167,44 +170,59 @@ describe('Kanat taşıması', () => {
         q.gapMs === 0 &&
         row(p, 'gap') === 'ikisi aynı anda');
     const onlyAtZero: Check = () => alphas.filter((alpha) => n({ alpha, profile: 'symmetric' }).lift === 0).length === 1;
+    // Taşıma yukarıyken hava aşağı döner, aşağıyken yukarı (dolaşımın işareti taşımanınkidir).
+    const turnsDown: Check = (p, q) => !(q.lift > 0) || airfoilCirculation(profileOf(p), Number(p.alpha)) > 0;
+    const turnsUp: Check = (p, q) => !(q.lift < 0) || airfoilCirculation(profileOf(p), Number(p.alpha)) < 0;
+    /** Düz el ve kâğıt: iki yüzü eşit bir kesit, burnu kalkınca yukarı taşır. */
+    const flatLifts: Check = () => alphas.every((alpha) => alpha <= 0 || n({ alpha, profile: 'symmetric' }).lift > 0) && Math.abs(airfoilPathRatio('symmetric') - 1) < 1e-9;
+    /** Kutta-Joukowski: L′ = ρVΓ */
+    const product: Check = (p, q) => Math.abs(FLUIDS.air.density * AIRFOIL_SPEED * airfoilCirculation(profileOf(p), Number(p.alpha)) - q.lift) < 1e-6;
+    const gateSetup: Check = () => gate.alpha === 4 && profileOf(defaults) === 'cambered' && AIRFOIL_SPEED === 30;
+    const slowAir: Check = (_p, q) => q.peakMach < 0.3;
     const table: ReadonlyArray<[string, Check]> = [
-      // Açılış: gözlem ve soru.
-      ['Rüzgâr tünelinde kanadın önüne, akışa dik bir duman çizgisi bırakılıyor.', sabit],
-      ['Çizgi kanadın burnunda (hücum kenarında) ikiye ayrılıyor: bir parçası kanadın üzerinden, öbürü altından geçiyor.', sabit],
-      ['Firar kenarında ne olur?', sabit],
+      // Açılış
+      ['Uçağın kanadı havayı aşağı çevirir, hava da kanadı yukarı iter.', turnsDown],
+      ['Uçağı havada tutan bu itmeye taşıma denir.', sabit],
+      // Canlı anlatım
+      ['Arabanın camından uzanan bir el düşün.', sabit],
+      ['Avucunun önü biraz kalkınca hava eli yukarı iter.', flatLifts],
+      ['Uçağın kanadı da böyledir.', sabit],
+      ['Burnu hafif kalkıktır; üstünden ve altından geçen havayı aşağı çevirir.', turnsDown],
+      ['Kanat havayı aşağı iter, hava da kanadı yukarı iter.', turnsDown],
+      ['Havanın bu itmesine taşıma denir.', sabit],
+      ['Bu itme basınçtan gelir.', pressureSum],
+      ['Kanadın üstünde basınç, altındakinden düşüktür; alttan gelen itme ağır basar.', upLowPressure],
+      ['"Üst yol uzun olduğu için uçar" sözü yanlıştır.', (p, q) => threePercent(p, q) && symmetricZeroButLifts(p, q)],
+      ['Kâğıt uçağın kanadı dümdüz, iki yolu eşit; yine de uçar.', flatLifts],
+      ['Formül bunu söyler: taşıma; yoğunluk, hız ve dolaşımın çarpımıdır.', product],
+      ['Dolaşım, kanadın havayı ne kadar döndürdüğünü anlatır.', (p, q) => turnsDown(p, q) && turnsUp(p, q)],
       // Kapı
-      ["Kamburlu bir kanat 30 m/s'lik hava akımında, 4° hücum açısıyla taşıma kuvveti (günlük dilde kaldırma) üretiyor.", sabit],
-      ['Burunda ayrılan iki duman zerresinden biri üstünden, öbürü altından geçiyor.', sabit],
-      ['Firar kenarına nasıl varırlar?', sabit],
+      ['Rüzgâr tünelindeki kamburlu (sırtı kabarık) kanadın burnu 4° yukarıda, hava 30 m/s ile geliyor.', gateSetup],
+      ['Burunda ayrılan iki duman zerresinden biri üstten, öbürü alttan geçiyor.', sabit],
+      ['Arka kenara (firar kenarına) nasıl varırlar?', sabit],
       ['Böyle bir zorunluluk yok: üstteki zerre 11,5 ms önce varır ve alttakiyle bir daha buluşmaz.', gateUpperFirst],
       ['Üstteki 11,5 ms önce varır ve alttakiyle bir daha buluşmaz.', gateUpperFirst],
       ['Yolu daha uzun olsa da daha hızlıdır.', (p, q) => gateUpperLonger(p, q) && gateUpperFirst(p, q)],
       ['Üst yol daha uzun ama üstteki hava daha hızlıdır: 11,5 ms önce varır.', (p, q) => gateUpperLonger(p, q) && gateUpperFirst(p, q)],
       ['Taşıma aşağı dönünce sıra tersine döner.', reversed],
       // Gövde
-      ['Taşıyan kanat çevresindeki havayı saptırır: akım çizgileri kıvrılır ve basınç kıvrımın dışına doğru artar.', deflects],
-      [
-        'Taşıma yukarıyken akış kanadın çevresinde aşağı kıvrılır; üst yüzeyde basınç, veter boyunca ortalamada alt yüzeydekinden düşüktür.',
-        (p, q) => upLowPressure(p, q) && deflects(p, q),
-      ],
-      ['Taşıma aşağıyken bu sıra tersine döner.', downLowPressure],
-      ['Şu an taşımanın büyüklüğü {liftAbs}.', liveAbs],
-      ['Hız alanı bilinince Bernoulli denklemi yüzeydeki basınçları doğru verir, ama hızın nedenini söylemez.', pressureSum],
-      [
-        "Basınç alanı ile hız alanı birlikte kurulur: Newton'un ikinci yasasına göre hava parçasını hızlandıran da yolunu kıvıran da basınç farkıdır.",
-        sabit,
-      ],
-      ['Duman çizgisindeki kopukluk, iki yolun hız farkının zamanla birikmiş hâlidir.', sameDirection],
-      [
-        'Eşit geçiş süresi bu hız farkına uydurma bir neden gösterir: iki zerrenin firar kenarında buluşması gerektiğini varsayar ve hücum açısını hiç bilmez.',
-        angleBlind,
-      ],
-      [
-        'Akışın yüzeyi neden izlediğini model söylemez: bunu sınır tabaka belirler; model akışın firar kenarından düzgünce ayrıldığını varsayar.',
-        sabit,
-      ],
-      // Çekirdek formülün notu
-      ['Γ (dolaşım) duman çizgisindeki kopukluğun ölçüsüdür; L′ açıklığın metresi başına taşımadır.', measure],
+      ['Kanat, çevresinden geçen havayı çevirir.', deflects],
+      ['Uçakta kanat havayı aşağı iter, hava da kanadı yukarı iter; bu itmeye taşıma denir.', turnsDown],
+      ['Yarış arabasının ters kanadında ikisi de tersine döner.', turnsUp],
+      ['Simülasyondaki kanatta taşımanın büyüklüğü şu an {liftAbs}.', liveAbs],
+      ['Hava kanadı basıncıyla iter.', pressureSum],
+      ['Kıvrılan akışta basınç kıvrımın dışına doğru artar.', sabit],
+      ['Taşıma yukarıyken bu, üst yüzeyde ortalamada alt yüzeydekinden düşük basınç demektir.', upLowPressure],
+      ['Havayı hızlandıran da yolunu büken de basınç farkıdır; hız, düşük basıncın nedeni değildir.', sabit],
+      ['Duman çizgisi kanatta ikiye ayrılır.', sabit],
+      ['İki parça arasında açılan kopukluk, iki yolun hız farkının birikmiş hâlidir.', sameDirection],
+      ['İki parçanın arkada buluşması gerektiği düşüncesine eşit geçiş süresi denir; böyle bir kural yoktur.', opens],
+      ['Havanın yüzeyi neden izlediğini ise sınır tabaka belirler.', sabit],
+      // Çekirdek formülün cümlesi ve notu
+      ['Hava yoğunlaştıkça, hızlandıkça ve kanat onu daha çok döndürdükçe taşıma büyür.', (p, q) => product(p, q) && grows(p, q)],
+      ['L′, kanadın bir metrelik diliminin taşımasıdır.', sabit],
+      ['Duman çizgisinde açılan kopukluk dolaşımın (Γ) ölçüsüdür.', measure],
+      ['Sürtünme önemsizse ve hava sesten çok yavaşsa geçerlidir.', slowAir],
       // "Akılda kalsın"
       ['Taşıyan kanat havayı saptırır; taşıma saptırmanın ters yönündedir.', deflects],
       ['Aynı kuvvet, yüzeydeki basınçların toplamıdır.', pressureSum],
@@ -234,10 +252,11 @@ describe('Kanat taşıması', () => {
     const { predict } = concept.data;
     const core = [
       ...sentencesOf(concept.data.hook),
+      ...story.flatMap(sentencesOf),
       ...sentencesOf(predict.prompt),
       ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...bodySentences,
-      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
+      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => [formula.says ?? '', formula.note ?? ''].flatMap(sentencesOf)),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)),
       ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((challenge) =>
@@ -253,8 +272,8 @@ describe('Kanat taşıması', () => {
       for (const [sentence, check] of checks) if (!check(params, q)) wrong.push(`${JSON.stringify(params)}: ${sentence}`);
     }
     expect(wrong.slice(0, 10)).toEqual([]);
-    // W34c: kilitli kapının altındaki gövde ve "Akılda kalsın" kapının cevabını sonucuyla vermez (kim önce varır).
-    const lockedText = [squash(bodyProse(concept.body)), ...concept.cards.sticky.map((entry) => squash(entry.text))];
+    // W34c: canlı anlatım, kilitli kapının altındaki gövde ve "Akılda kalsın" kapının cevabını vermez (kim önce varır).
+    const lockedText = [bodyProse(concept.body), ...concept.cards.sticky.map((entry) => entry.text), ...story].map(squash);
     for (const text of lockedText) expect(text).not.toMatch(/(?<!\p{L})(?:önce|erken|üstteki|alttaki)(?!\p{L})|öne geç|üst parça|alt parça/iu);
     expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['liftAbs']);
     // W14: nedensellik ve ikilik. "Coanda", yarım Venturi, alttan çarpan hava, "doğru açıklama" yazılmaz.
@@ -474,20 +493,21 @@ describe('Kanat taşıması', () => {
     expect(f2).toBe('Sıfır: iki yüzün yolu eşittir. Oysa simetrik kanat hücum açısıyla taşır; taşımayı yol farkı değil, havanın saptırılması belirler.');
   });
 
-  it('W3: terim "taşıma"; "kaldırma" yalnızca SEO başlığında ve kapıdaki ilk geçişte; ön koşul sekizinci sayfa (W32)', () => {
+  it('W3: terim "taşıma"; "kaldırma" yalnızca SEO başlığında; ön koşul sekizinci sayfa (W32)', () => {
     expect(concept.data.title).toBe('Kanat Nasıl Taşıma Üretir? Eşit Geçiş Süresi Yanılgısı');
     expect(concept.data.seo_title).toContain('(Kaldırma)');
     expect(concept.url).toBe('/makine/akiskanlar-mekanigi/bernoulli/kanat-tasimasi/');
-    expect(squash(concept.data.predict.prompt)).toContain('taşıma kuvveti (günlük dilde kaldırma)');
     const texts = [
       ...stringsIn(concept.data)
         .filter((entry) => PROSE_KEY.test(entry.at) && entry.at !== 'seo_title')
         .map((entry) => entry.text),
+      ...story,
+      ...concept.data.formulas.map((formula) => formula.says ?? ''),
       bodyProse(concept.body),
       ...stringsIn(concept.cards).map((entry) => entry.text),
       ...concept.misconceptions.flatMap((entry) => stringsIn(entry.data).map((item) => item.text)),
     ].map(squash);
-    expect(texts.flatMap((text) => text.match(/kaldırm\p{L}*/giu) ?? [])).toEqual(['kaldırma']);
+    expect(texts.flatMap((text) => text.match(/kaldırm\p{L}*/giu) ?? [])).toEqual([]);
     expect(concept.data.requires).toEqual([BERNOULLI, EGRI]);
     // Konu dosyası ve Bernoulli sayfasının kanat kartı yeni sayfaya bağlanır.
     const topic = readFileSync(path.join(ROOT, 'src/content/topics/makine/akiskanlar-mekanigi/bernoulli.yaml'), 'utf8');

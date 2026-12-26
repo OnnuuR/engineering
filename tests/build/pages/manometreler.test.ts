@@ -4,12 +4,12 @@ import { isWithinTolerance } from '@/lib/format';
 import { evaluateConditions } from '@/lib/sim/conditions';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { comma, CONCEPTS, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { comma, CONCEPTS, conceptOf, gridOf, simOf, squash, readingCore } from '../support/page';
 
 /**
- * Manometreler sayfasına özgü iddialar: kapı, çekirdek cümleleri, görevler, hazır ayarlar, formüller, quiz, tekrar kartları,
- * çözümlü örnek ve Derinleş'in sayıları. Beklenen değerler burada elle yazılmış hidrostatikten gelir. Bütün sayfaların
- * ortak kuralları `content.test.ts`tedir.
+ * Manometreler sayfasına özgü iddialar: canlı anlatım, kapı, çekirdek cümleleri, görevler, hazır ayarlar, formüller, quiz,
+ * tekrar kartları, çözümlü örnek ve Derinleş'in sayıları. Beklenen değerler burada elle yazılmış hidrostatikten gelir.
+ * Bütün sayfaların ortak kuralları `content.test.ts`tedir.
  */
 const concept = conceptOf('me.fluid-mechanics.fluid-statics.manometers');
 const config = concept.data.sim!;
@@ -53,8 +53,8 @@ const body = concept.body
 const cardText = (id: string) => stringsIn(concept.misconceptions.find((entry) => entry.id === id)!.data).map(({ text }) => squash(text)).join(' ');
 
 describe('Manometreler', () => {
-  it('çekirdek süresi en çok 420 s', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
   });
 
   it('kapının tek doğru seçeneği modelden: soldaki yüzey 204 mm alçaktaysa gazın basıncı havanınkinden yüksektir', () => {
@@ -63,7 +63,7 @@ describe('Manometreler', () => {
     expect(leftOf(shown)).toBeLessThan(rightOf(shown));
     expect(comma(heightOf(shown), 0)).toBe('204');
     expect(squash(concept.data.predict.prompt)).toBe(
-      'U biçimli bir boruda su var. Sol ucu kapalı bir gaz tankına bağlı, sağ ucu havaya açık. Soldaki su yüzeyi sağdakinden 204 mm aşağıda duruyor. Tanktaki gazın basıncı, dışarıdaki havanınkine göre nasıldır?',
+      'Bu kez balonun yerinde kapalı bir gaz tankı var; sağ uç yine havaya açık. Soldaki su yüzeyi sağdakinden 204 mm aşağıda duruyor. Tanktaki gazın basıncı, dışarıdaki havanınkine göre nasıldır?',
     );
     const { options } = concept.data.predict;
     expect(options.map(({ id, label }) => [id, squash(label)])).toEqual([['dusuk', 'Daha düşük'], ['ayni', 'Aynı'], ['yuksek', 'Daha yüksek']]);
@@ -131,37 +131,57 @@ describe('Manometreler', () => {
     const height: Check = (s, q) => spillsAt(s) || (near(q.h as number, heightOf(s)) && near(q.rho as number, RHO[s.fluid]) && near(solve({ ...s, tilt: 90 }).h as number, heightOf(s)));
     const tilted: Check = (s, q) => spillsAt(s) || Number.isNaN(q.len) || (near((q.len as number) * Math.sin(s.tilt * RAD), q.h as number) && (s.tilt === 90 || s.p === 0 || (q.len as number) > (q.h as number)));
     const scale: Check = () => comma(1e6 / (1000 * G), 0) === '102' && comma(1e6 / (13600 * G), 1) === '7,5';
-    const water: Check = () => comma((13600 / 12600 - 1) * 100, 0) === '8';
     const gate: Check = () => shown.p === 2 && comma(heightOf(shown), 0) === '204' && solve(shown).rightHigher === true;
     const leftDone: Check = (s, q) => !holds(s, leftTask) || (s.p < 0 && q.leftHigher === true && leftOf(s) - rightOf(s) >= 250);
     const leftHint: Check = (s, q) => (s.p === 0 || spillsAt(s) || (s.p < 0 ? q.leftHigher === true : q.rightHigher === true)) && !(s.fluid === 'mercury' && holds(s, leftTask));
     const tiltDone: Check = (s, q) => !holds(s, tiltTask) || (comma(q.h as number, 1) === '7,5' && Math.round((q.len as number) * 10) >= 2 * Math.round((q.h as number) * 10));
+    /** Balonun bastırdığı yanda (soldaki kol) su iner, öbür yanda yükselir. */
+    const pushed: Check = (s, q) => spillsAt(s) || s.p <= 0 || (leftOf(s) < rightOf(s) && q.rightHigher === true);
+    /** Okunan fark, gazın gösterge basıncını (büyüklüğüyle) geri verir. */
+    const main: Check = (s, q) => spillsAt(s) || near(((q.rho as number) * G * (q.h as number)) / 1e6, Math.abs(q.p as number));
+    /** Canlı anlatımın balonu 1 kPa, ayıcık oturunca 2 kPa'dır (`scenes/manometreler.svelte`); fark santimetreyle okunur. */
+    const cm = (p: number, fluid: Fluid, digits: number) => comma(heightOf({ p, fluid, tilt: 90 }) / 10, digits);
+    const above: Check = () => cm(1, 'water', 0) === '10' && rightOf({ p: 1, fluid: 'water', tilt: 90 }) > leftOf({ p: 1, fluid: 'water', tilt: 90 });
+    const doubled: Check = () => cm(1, 'water', 0) === '10' && cm(2, 'water', 0) === '20';
+    const heavy: Check = () => comma(RHO.mercury / RHO.water, 1) === '13,6' && cm(2, 'mercury', 1) === '1,5';
     const table: ReadonlyArray<[string, Check]> = [
-      ['Tansiyonun birimi milimetre cıvadır: kan basıncı bir uzunlukla söylenir.', always],
-      ['Bir basınç nasıl olur da cetvelle ölçülür?', always],
-      ['U biçimli bir boruda su var.', gate],
-      ['Sol ucu kapalı bir gaz tankına bağlı, sağ ucu havaya açık.', always],
+      ['Manometre, içinde sıvı duran U biçimli bir borudur.', always],
+      ['İki yandaki sıvının farkını cetvelle ölçer, basıncı bulursun.', main],
+      ['U biçimli cam boruya renkli su döküyoruz.', always],
+      ['İki ucu da açık: su iki kolda, yani iki dik yanda, aynı düzeye geliyor.', (s) => s.p !== 0 || near(leftOf(s), rightOf(s))],
+      ['Sol uca şişirilmiş bir balon takalım.', always],
+      ['İçindeki sıkışmış hava suyu itiyor: su solda iniyor, sağda yükseliyor.', pushed],
+      ['Sağdaki su soldakinden 10 santimetre yukarıda ve orada duruyor.', above],
+      ['Çizginin üstünde kalan suyun ağırlığı, balonun itmesine eşit.', main],
+      ['Ayıcık oturunca balondaki basınç iki katına çıkıyor.', always],
+      ['Sudaki fark da iki katına: 10 santimetreden 20 santimetreye.', doubled],
+      ['Cıva sudan 13,6 kat ağır; aynı basınç onda yalnızca 1,5 santimetre fark açıyor.', heavy],
+      ['Eski tansiyon aletleri, boru kısa kalsın diye cıvalıydı.', always],
+      ['Manometre böyle çalışır: yükseklik farkını ölçersin, basınç farkını bulursun.', main],
+      ['Yoğunluk, yerçekimi ve yükseklik çarpılır: Δp = ρ_m·g·h.', main],
+      ['Bu kez balonun yerinde kapalı bir gaz tankı var; sağ uç yine havaya açık.', always],
       ['Soldaki su yüzeyi sağdakinden 204 mm aşağıda duruyor.', gate],
       ['Tanktaki gazın basıncı, dışarıdaki havanınkine göre nasıldır?', always],
       ['Alçak yüzey düşük basınç demek değildir.', gate],
       ['Öyle olsaydı iki yüzey aynı düzeyde dururdu.', (s, q) => s.p !== 0 || (q.h === 0 && near(leftOf(s), rightOf(s)))],
       ['Soldaki yüzeyin düzeyinde iki kolda da basınç eşittir; sağda o düzeyin üstünde 204 mm su var: 2 kPa.', gate],
       ['Gazın basıncı havanınkinden bu kadar yüksek.', gate],
-      ['U borulu manometrede ibre yoktur, yalnızca bir sıvı durur.', always],
-      ['Bütün hesap tek kurala dayanır: aynı sıvının içinde, kesintisiz bağlı ve aynı yükseklikteki iki noktada basınç eşittir.', equal],
+      ['Manometrede ibre yoktur, yalnızca bir sıvı durur.', always],
+      ['Hesap tek kurala dayanır: aynı sıvının içinde, kesintisiz bağlı ve aynı yükseklikteki iki noktada basınç eşittir.', equal],
       ['Çizimdeki yatay çizgi böyle iki noktayı birleştirir.', equal],
-      ['Gerisi, borunun içinde bir uçtan öbürüne yürümektir: inerken ρgh ekle, çıkarken çıkar.', walk],
-      ['Buradaki h düşey uzaklıktır; yatay gitmek hidrostatik basıncı değiştirmez.', equal],
+      ['Gerisi borunun içinde yürümektir: inerken ρgh ekle, çıkarken çıkar.', walk],
+      ['Yana doğru gitmek hidrostatik basıncı değiştirmez.', equal],
       ['Havaya açık yüzeyde gösterge basıncı sıfırdır, hesap orada kapanır.', walk],
-      ['Yüzeylerin düşey farkını (şu an {h}) iki uç arasındaki basınç farkı ile manometre sıvısının yoğunluğu (ρ_m, şu an {rho}) belirler: $h = \\Delta p/(\\rho_m g)$.', height],
-      ['Sıvı taşmadıkça kolların kalınlığı, sıvının miktarı ve kolun eğimi hesaba girmez.', height],
+      ['İki yüzeyin yükseklik farkı şu an {h}.', height],
+      ['Onu basınç farkı ile sıvının yoğunluğu (ρ_m, şu an {rho}) belirler.', height],
+      ['Borunun kalınlığı ve eğimi hesaba girmez.', height],
       ['1 kPa suda 102 mm, cıvada 7,5 mm fark açar.', scale],
-      ['Küçük farkta kol yatırılır: h değişmez, kol boyunca okunan $L = h/\\sin\\theta$ uzar.', tilted],
-      ['Yüzeylerin üstünde gaz varsa onun sütunu ihmal edilir.', always],
-      ['Su varsa edilmez, yürürken o da sayılır: iki uç aynı yükseklikteyse $\\Delta p = (\\rho_m - \\rho)gh$ olur.', always],
-      ['Cıvanın üstünde su varken onu unutan %8 fazla bulur.', water],
-      ['Yüzeylerin üstünde gaz varken.', always],
-      ['h düşey fark, ρ_m manometre sıvısının yoğunluğudur; bir uç havaya açıksa Δp, gazın gösterge basıncının büyüklüğüdür.', (s, q) => spillsAt(s) || near(((q.rho as number) * G * (q.h as number)) / 1e6, Math.abs(q.p as number))],
+      ['Yüzeylerin üstünde gaz varsa onun ağırlığı sayılmaz.', always],
+      ['Su varsa sayılır: iki uç aynı yükseklikteyse $\\Delta p = (\\rho_m - \\rho)gh$ olur.', always],
+      ['İki yüzeyin yükseklik farkını ölç, sıvının yoğunluğu ve yerçekimiyle çarp: basınç farkını bulursun.', main],
+      ['Yüzeylerin üstünde gaz varken geçerlidir.', always],
+      ['Buradaki ρ_m, manometrenin içindeki sıvının yoğunluğudur.', height],
+      ['Bir uç havaya açıksa Δp, gaz ile hava arasındaki basınç farkıdır.', main],
       ['Aynı sıvıda, kesintisiz bağlı ve aynı yükseklikteki iki noktada basınç eşittir.', equal],
       ['İnerken ρgh ekle, çıkarken çıkar.', walk],
       ['Farkı kolun kalınlığı değil, basınç ile yoğunluk belirler.', height],
@@ -183,10 +203,11 @@ describe('Manometreler', () => {
     const { predict } = concept.data;
     const core = [
       ...sentencesOf(concept.data.hook),
+      ...concept.data.story!.flatMap(({ say }) => sentencesOf(say)),
       ...sentencesOf(predict.prompt),
       ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...body.flatMap(sentencesOf),
-      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
+      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => [formula.says ?? '', formula.note ?? ''].flatMap(sentencesOf)),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)),
       ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((c) => [c.goal, c.hint, c.success].flatMap(sentencesOf)),

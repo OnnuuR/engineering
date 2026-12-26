@@ -108,10 +108,6 @@ export const PITOT: ConceptFixture = {
       },
     },
   ],
-  // Kapının sözcükleri; "az" yok ("yazar" içinde geçer). Cümle bir hız yazıldığını söyler, hangisini değil.
-  // Doğru cevabın ve yanlış seçeneklerin sözcükleri. "az" yok: "yazar"ın içinde geçer, alt dize olarak aranır.
-  // Cümle bir hız yazıldığını söyler, hangi hız olduğunu kapıya bırakır.
-  lede: { forbidden: ['fazla', 'yine', 'aynı', 'seyrek', 'küçük', 'düşük'], asks: 'bir hız yazar' },
   units: /\d\u202f(?:Pa|kPa|m\/s|kg\/m³|km|K)(?!\p{L})/u,
   // Pitot sondası (`sim.view.pitot`): sütunlu çizimin lejantı yerine göstergenin ve sondanın üç maddesi.
   legend: [

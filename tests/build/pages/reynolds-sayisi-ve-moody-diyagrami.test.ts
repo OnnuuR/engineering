@@ -5,7 +5,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { PIPE_FLUIDS } from '@/lib/sim/moody.sim';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { comma, conceptOf, gridOf, simOf, squash } from '../support/page';
+import { comma, conceptOf, gridOf, simOf, squash, readingCore } from '../support/page';
 
 /**
  * Reynolds Sayısı ve Moody Diyagramı sayfasına özgü iddialar: kapı, çekirdek cümleleri, görevler, hazır ayarlar, quiz
@@ -37,18 +37,20 @@ const body = concept.body
   .trim()
   .split(/\n\s*\n/u)
   .map((paragraph) => paragraph.replace(/<Canli id="(\w+)" \/>/gu, '{$1}'));
-const coreNotes = concept.data.formulas.filter((entry) => !entry.depth).map((entry) => entry.note ?? '');
+const coreNotes = concept.data.formulas.filter((entry) => !entry.depth).flatMap((entry) => [entry.says ?? '', entry.note ?? '']);
+const story = concept.data.story!.map(({ say }) => say);
 
 describe('Reynolds Sayısı ve Moody Diyagramı', () => {
-  it('çekirdek süresi en çok 420 s', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
   });
 
   it('kapının tek doğru seçeneği modelden: pas, laminer yağda basınç farkını değiştirmez, suda üçte bir artırır', () => {
     const { prompt, options } = concept.data.predict;
     // Açılış ve gösteri sonu sorunun iki borusudur; ikisinde de 1 m/s ile yağ akar.
     expect([defaults, shown].map(({ fluid, v }) => [fluid, v])).toEqual([['yag', 1], ['yag', 1]]);
-    expect(squash(prompt)).toContain(`${solve(defaults).diameter} mm'lik, ${solve(defaults).length} m boyunda bir borunun içi paslanıyor: pürüzler ${comma(defaults.eps, 3)} mm'den ${comma(shown.eps, 2)} mm'ye çıkıyor`);
+    expect(squash(prompt)).toContain('Bir borunun içi paslanıp pürüzleniyor, çapı aynı kalıyor.');
+    expect([shown.eps > defaults.eps, solve(shown).diameter]).toEqual([true, solve(defaults).diameter]);
     const rust = (fluid: State['fluid']) => at(fluid, 1, shown.eps).dp / at(fluid, 1, defaults.eps).dp;
     expect(squash(prompt)).toContain('Su 1 m/s ile akarken pas, gereken basınç farkını yaklaşık üçte bir artırıyor.');
     expect(Math.abs(rust('su') - 4 / 3)).toBeLessThan(0.05);
@@ -64,13 +66,13 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
   });
 
   it('kilitli kapının altındaki metin cevabı vermez', () => {
-    const locked = [...body, ...coreNotes, ...concept.cards.sticky.map((entry) => entry.text), concept.cards.selfExplainPrompt].flatMap(sentencesOf);
+    const locked = [...story, ...body, ...coreNotes, ...concept.cards.sticky.map((entry) => entry.text), concept.cards.selfExplainPrompt].flatMap(sentencesOf);
     // Laminer akış (yağ, düzgün katman) ile pürüz aynı cümlede geçmez; pas hiç anılmaz.
     for (const sentence of locked) {
       expect(sentence).not.toMatch(/(?<!\p{L})pas(?!\p{L})|paslı|paslan/iu);
       if (/laminer|yağ|64|düzgün/iu.test(sentence)) expect(sentence).not.toMatch(/pürüz|ε/iu);
     }
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['re', 'relRough']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['re', 'v', 'relRough']);
     const gate = [...new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])))];
     expect(gate).toEqual(['rough-pipe-always-costs']);
     expect(gate).not.toContain(concept.data.misconceptions[0]!.id);
@@ -105,37 +107,65 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
       }
     });
     const l = computeLayout(330, 480);
+    /** Musluk: aynı boruda çok yavaş su laminer, hızlı su türbülanslıdır. */
+    const tap: Check = () => !pipeFlow(0.03, PIPE_FLUIDS.su, steel(0.05)).turbulent && pipeFlow(1, PIPE_FLUIDS.su, steel(0.05)).turbulent;
+    /** Sahnenin 2 cm'lik borusu; balın kinematik viskozitesi 7·10⁻³ m²/s alınır. */
+    const scene = (v: number, viscosity = 1e-6) => (v * 0.02) / viscosity;
+    const isRe: Check = (q, { fluid, v }) => near(q.re, (v * 0.05) / (fluid === 'su' ? 1e-6 : 1e-4));
+    const isDrop: Check = (q, { fluid }) => q.head > 0 && near(q.dp * 1000, (fluid === 'su' ? 1000 : 900) * 9.81 * q.head);
     const slow = (check: Check): Check => (q, state) => !holds(state, slowTask) || check(q, state);
     const pump = (check: Check): Check => (q, state) => !holds(state, pumpTask) || check(q, state);
     const table: ReadonlyArray<[string, Check]> = [
-      ['Aynı boruda su çevrintilerle, yağ düzgün katmanlarla akabilir.', (q, { fluid }) => q.turbulent === (fluid === 'su')],
-      ['Pompanın ödediği fatura bu huya bağlıdır.', (q, state) => doubles(q, state) && nearFour(q, state)],
-      ['Huyu ne belirler, fatura nereden okunur?', sabit],
-      ["50 mm'lik, 10 m boyunda bir borunun içi paslanıyor: pürüzler 0,045 mm'den 0,26 mm'ye çıkıyor, iç çap aynı kalıyor.", (q) => q.diameter === 50 && q.length === 10],
+      ['Su borudan düzgün de akar, çalkalanarak da.', tap],
+      ['Hangisi olacağını Reynolds sayısı söyler; pompanın ne kadar yorulacağı Moody diyagramından okunur.', limits],
+      // Canlı anlatım
+      ['Bal ağdalıdır: kaşıktan düzgün ve ağır ağır akar.', sabit],
+      ['Sonuna kadar açık musluktan ise su çalkalanarak dökülür.', sabit],
+      ['Musluğun borusu camdan olsun, suya ince bir mürekkep çizgisi bırakalım.', sabit],
+      ['Su yavaşken çizgi dümdüz kalır: buna laminer akış denir.', () => scene(0.1) < LAMINAR_BELOW],
+      ['Musluğu açınca su hızlanır, çizgi kıvrılır ve bütün boruya dağılır.', () => scene(0.3) > TURBULENT_ABOVE],
+      ['Bu çalkantılı akışa türbülanslı akış denir.', sabit],
+      ['Akışın nasıl olacağını tek bir sayı söyler: Reynolds sayısı.', limits],
+      ['Su hızlanınca büyür, bal gibi ağdalı sıvıda küçük kalır.', (q, state) => isRe(q, state) && scene(0.3, 7e-3) < 1],
+      ['Çalkantı enerji yer: su boru boyunca basınç kaybeder, tüplerdeki su alçalır.', isDrop],
+      // Koşulu cümlededir: "böyle akış" çalkantılı akıştır, laminer akış için bir şey söylemez.
+      ['Böyle akışta pürüzlü duvar kaybı büyütür, pompa daha güçlü iter.', inWater((q, { v, eps }) => at('su', v, eps + 0.005).dp > q.dp)],
+      ['Reynolds sayısı, hız çarpı boru çapı bölü ağdalılıktır.', isRe],
+      ["Boruda yaklaşık 2300'ün altında akış düzgün, 4000'in üstünde çalkantılıdır.", limits],
+      // Kapı
+      ['Bir borunun içi paslanıp pürüzleniyor, çapı aynı kalıyor.', (q) => q.diameter === 50 && shown.eps > defaults.eps],
       ['Su 1 m/s ile akarken pas, gereken basınç farkını yaklaşık üçte bir artırıyor.', () => Math.abs(wet.dp / at('su', 1, defaults.eps).dp - 4 / 3) < 0.05],
-      ['Aynı hızla yağ, düzgün katmanlarla (laminer) akarsa pas bu farkı ne yapar?', gate],
+      ['Aynı boruda aynı hızla yağ laminer, yani düzgün katmanlarla akarsa pas bu farkı ne yapar?', gate],
       ['Suda farkı büyüten, pürüzün kopardığı çevrintilerdi.', () => wet.turbulent && wet.eps > wet.sublayer],
       ['Düzgün katmanlarda çevrinti yoktur: model iki durumda da 11,5 kPa verir.', gate],
       ['Düzgün katmanlarda pürüz çevrinti koparamaz; farkı, bütün kesitte kayan katmanların sürtünmesi belirler.', gate],
       ['Model iki durumda da 11,5 kPa verir.', gate],
       ['Ağdalı yağ büyük bir fark ister, ama pas onu büyütmez: düzgün katmanlarda çevrinti yoktur.', (q, state) => gate(q, state) && solve(shown).dp > 3 * wet.dp],
-      ['Laminer akışta komşu katmanlar karışmadan birbirinin üstünden kayar.', sabit],
-      ['Türbülanslı akışta çevrintiler hızlı ve yavaş akışkanı durmadan karıştırır.', sabit],
-      ['Akışın türünü Reynolds sayısı söyler: $\\mathrm{Re} = VD/\\nu$ (şu an {re}).', (q, { fluid, v }) => near(q.re, (v * 0.05) / (fluid === 'su' ? 1e-6 : 1e-4))],
-      ['V kesitteki ortalama hız, D iç çap, ν kinematik viskozitedir.', sabit],
-      ["Boruda Re yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır.", limits],
+      // "Ne oluyor?"
+      ['Musluğu az açınca su cam gibi akar, sonuna kadar açınca çalkalanır.', tap],
+      ['İlkinde katmanlar karışmadan kayar: laminer akış.', sabit],
+      ['İkincisinde küçük girdaplar, yani çevrintiler suyu karıştırır: türbülanslı akış.', sabit],
+      ['Hangisi olacağını Reynolds sayısı söyler (şu an {re}).', limits],
+      ['Hız ({v}) ve boru çapı onu büyütür, sıvının ağdalılığı, yani viskozitesi küçültür.', isRe],
+      ["Boruda yaklaşık 2300'ün altında akış laminer, 4000'in üstünde türbülanslıdır.", limits],
       ['Arası geçiş bölgesidir: akış iki tür arasında gidip gelir.', between],
-      ['Akış için gereken basınç farkını yük kaybı $h_L$ belirler.', (q, { fluid }) => near(q.dp * 1000, (fluid === 'su' ? 1000 : 900) * 9.81 * q.head)],
-      ['O da sürtünme katsayısı f ile hızın karesinin çarpımıyla büyür.', (q) => near(q.head, (q.f * q.v ** 2 * 200) / 19.62)],
-      ["Moody diyagramı f'yi okutur: Re'den yukarı çık, borunun çizgisine varınca sola dön.", sabit],
+      ['Akan sıvı sürtünmeyle basınç yitirir; anlatımdaki tüplerde suyun alçaldığı boy yük kaybıdır.', isDrop],
+      ['Kayıp, sürtünme katsayısı f ile hızın karesinin çarpımıyla büyür.', (q) => near(q.head, (q.f * q.v ** 2 * 200) / 19.62)],
+      ['Laminer akışta $f = 64/\\mathrm{Re}$ olur.', (q) => q.turbulent || near(q.f * q.re, 64)],
+      ["Türbülanslı akışta f'yi Moody diyagramından okursun: Re'den yukarı çık, borunun eğrisinde sola dön.", sabit],
+      ['Eğriyi bağıl pürüz seçer: pürüzün çapa oranı (şu an {relRough}).', (q, state) => rough(q, state) && Math.abs(q.relRough - q.eps / 50) < 1e-9],
+      ['Bu akışta duvarı ince, sakin bir viskoz alt tabaka örter.', thins],
+      ['Su hızlandıkça incelir, dışarı çıkan pürüzler çevrinti koparır.', (q, state) => thins(q, state) && grows(q, state)],
+      // Türetimde duran üç cümle: laminer ve türbülanslı akışta hızın payı, diyagramın eksenleri
+      ['Hız iki katına çıkınca f yarıya iner, kayıp iki katına çıkar.', doubles],
       ['Eksenleri logaritmiktir, eşit aralık eşit kat demektir.', () => near(reX(l, 1000) - reX(l, 100), reX(l, 1e6) - reX(l, 1e5))],
-      ['Laminer akışta nokta $f = 64/\\mathrm{Re}$ doğrusundadır: hız iki katına çıkınca f yarıya iner, kayıp iki katına çıkar.', (q, state) => doubles(q, state) && (q.turbulent || near(q.f * q.re, 64))],
-      ["Türbülanslı akışta f'yi Re ile bağıl pürüz ε/D (şu an {relRough}) birlikte belirler.", rough],
-      ['Duvarın dibinde çevrintisiz, ince bir viskoz alt tabaka kalır: pürüzlerin üstüne serilmiş bir battaniye.', thins],
-      ['Su hızlandıkça battaniye incelir; dışarı çıkan pürüzler çevrinti koparır.', thins],
-      ['Eğri yataylaşır, kayıp hızın karesine yaklaşır: bu boruda hız iki katına çıkınca suyun kaybı 3,4-3,95 katına çıkar.', (q, state) => flattens(q, state) && nearFour(q, state)],
-      ['Dolu, düz, dairesel boruda tam gelişmiş akış için; son satır yatay boru içindir.', sabit],
-      ['L borunun boyudur, simülasyonda 10 m. ν su için 1,0·10⁻⁶, buradaki yağ için 1,0·10⁻⁴ m²/s.', (q) => q.length === 10 && PIPE_FLUIDS.su.viscosity === 1e-6 && PIPE_FLUIDS.yag.viscosity === 1e-4],
+      ['Re büyüdükçe eğri yataylaşır, kayıp hızın karesine yaklaşır: bu boruda hız iki katına çıkınca suyun kaybı 3,4-3,95 katına çıkar.', (q, state) => flattens(q, state) && nearFour(q, state)],
+      // Çekirdek formülün cümlesi ve notu
+      ['Reynolds sayısı akışın türünü söyler.', limits],
+      ['Sürtünme kaybı ondan, pompanın vereceği basınç farkı da kayıptan bulunur.', isDrop],
+      ['İçi dolu, düz ve yuvarlak boruda, girişten uzakta geçerlidir; son satır yatay boru içindir.', sabit],
+      ['Simülasyonda L = 10 m; ν su için 1,0·10⁻⁶, yağ için 1,0·10⁻⁴ m²/s.', (q) => q.length === 10 && PIPE_FLUIDS.su.viscosity === 1e-6 && PIPE_FLUIDS.yag.viscosity === 1e-4],
+      // "Akılda kalsın" ve görevler
       ["Boruda Re = VD/ν yaklaşık 2300'ün altındaysa akış laminer, 4000'in üstündeyse türbülanslıdır.", limits],
       ['Hız tek başına karar vermez.', (_, { v, eps }) => at('su', v, eps).turbulent && !at('yag', v, eps).turbulent],
       ['Hız iki katına çıkınca yük kaybı laminer akışta iki katına çıkar, türbülanslı akışta dört kata yaklaşır.', (q, state) => doubles(q, state) && nearFour(q, state)],
@@ -159,9 +189,10 @@ describe('Reynolds Sayısı ve Moody Diyagramı', () => {
     ];
     const { predict } = concept.data;
     const core = [
-      ...sentencesOf(concept.data.hook), ...sentencesOf(predict.prompt), ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
+      ...sentencesOf(concept.data.hook), ...story.flatMap(sentencesOf), ...sentencesOf(predict.prompt), ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...body.flatMap(sentencesOf),
       ...coreNotes.flatMap(sentencesOf),
+      ...concept.data.derivation.flatMap(({ text }) => sentencesOf(text)).filter((sentence) => /iki katına çıkınca|logaritmiktir/u.test(sentence)),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)), ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((challenge) => [challenge.goal, challenge.short ?? '', challenge.hint, challenge.success].flatMap(sentencesOf)),
     ];

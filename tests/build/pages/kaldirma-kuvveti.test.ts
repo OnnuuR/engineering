@@ -5,7 +5,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { parseBuoyancyParams, type BuoyancyParams } from '@/lib/sim/buoyancy.sim';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { comma, conceptOf, gridOf, incomingCards, simOf, squash } from '../support/page';
+import { comma, conceptOf, gridOf, incomingCards, readingCore, simOf, squash } from '../support/page';
 import { symbolsIn } from '../support/symbols';
 
 /**
@@ -52,16 +52,28 @@ const body = concept.body
   .trim()
   .split(/\n\s*\n/u)
   .map((paragraph) => paragraph.replace(/<Canli id="(\w+)" \/>/gu, '{$1}').replaceAll('**', ''));
+/** Canlı anlatımın altyazıları */
+const says = (concept.data.story ?? []).map(({ say }) => squash(say));
 const cardText = (id: string) => stringsIn(concept.misconceptions.find((entry) => entry.id === id)!.data).map(({ text }) => squash(text)).join(' ');
 
 describe('Kaldırma Kuvveti', () => {
-  it('çekirdek süresi en çok 420 s', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
+  });
+
+  it('canlı anlatımın sayıları elle hesapla tutar: taş, bilye ve gemi 8 kg', () => {
+    expect(says).toHaveLength(6);
+    // 3 litrelik taş suda 3 kg suyun yerini alır; kantar o kadar eksilir, ölçü kabına o kadar su taşar.
+    const lifted = (3 * FRESH) / 1000;
+    expect(says[3]).toBe(`Kantar havada 8 kiloyu, suda ${8 - lifted} kiloyu gösterir. Aradaki ${lifted} kiloyu su kaldırır; ölçü kabına taşan su da tam ${lifted} kilodur.`);
+    // 8 kg çelik (7850 kg/m³) 1,02 litredir. Yüzen gemi ağırlığı kadar suyun yerini alır.
+    const ball = comma((8 / 7850) * FRESH, 0);
+    expect(says[4]).toBe(`8 kiloluk çelik bilye ${ball} kilo suyun yerini alır; bu itiş yetmez, batar. 8 kiloluk geminin içi boştur: 8 kilo suyun yerini alır, yüzer.`);
   });
 
   it('kapının tek doğru seçeneği modelden: kaya sandaldan suya bırakılınca su alçalır', () => {
     expect([defaults, shown]).toEqual([{ path: 0, rho: 2700, v: 3, water: 'fresh' }, { path: 100, rho: 2700, v: 3, water: 'fresh' }]);
-    expect(squash(concept.data.predict.prompt)).toBe('Havuzda, içinde büyük bir kaya duran bir sandaldasın. Kayayı suya bırakıyorsun, dibe çöküyor. Havuzun su düzeyi ne olur?');
+    expect(squash(concept.data.predict.prompt)).toBe('Havuzdaki sandalında büyük bir kaya var; kayayı suya bırakıyorsun, dibe çöküyor. Havuzun su düzeyi ne olur?');
     const { options } = concept.data.predict;
     expect(options.map(({ id, label }) => [id, squash(label)])).toEqual([
       ['yukselir', 'Yükselir: kaya suda yer kaplar'],
@@ -87,9 +99,11 @@ describe('Kaldırma Kuvveti', () => {
 
   it('kilitli kapının altındaki çekirdek kapının cevabını vermez', () => {
     const locked = [
+      concept.data.hook,
+      ...says,
       ...body,
       ...concept.cards.sticky.map((entry) => entry.text),
-      ...concept.data.formulas.map((formula) => formula.note ?? ''),
+      ...concept.data.formulas.flatMap((formula) => [formula.says ?? '', formula.note ?? '']),
       concept.cards.selfExplainPrompt,
       ...sim.params.map((param) => param.hint ?? ''),
     ];
@@ -134,31 +148,30 @@ describe('Kaldırma Kuvveti', () => {
     const ropeDone: Check = (s, q) => !holds(s, ropeTask) || (near(q.buoyancy! / q.weight!, fluidOf(s) / s.rho) && !q.released);
     const ropeHint: Check = (s, q) => !q.hanging || (s.path < 100 && near(q.liftRatio!, fluidOf(s) / s.rho, 1e-8));
     const table: ReadonlyArray<[string, Check]> = [
-      ['Küçücük bir çelik bilye suda batar, yüz bin tonluk çelik gemi yüzer.', always],
-      ['Suyun, içindeki bir cismi hangi kuvvetle kaldıracağını ne belirler?', always],
-      ['Havuzda, içinde büyük bir kaya duran bir sandaldasın.', always],
-      ['Kayayı suya bırakıyorsun, dibe çöküyor.', () => solve(shown).sunk === true],
+      ['Su, içindeki her cismi yukarı iter; buna kaldırma kuvveti denir.', (_s, q) => !(q.submerged! > 0) || q.buoyancy! > 0],
+      ['Cisim ne kadar çok suyun yerini alırsa su onu o kadar güçlü iter.', archimedes],
+      ['Havuzdaki sandalında büyük bir kaya var; kayayı suya bırakıyorsun, dibe çöküyor.', () => solve(shown).sunk === true],
       ['Havuzun su düzeyi ne olur?', always],
       ['Kaya suda yer kaplar, ama sandaldayken daha çok suyun yerini alıyordu: su onun bütün ağırlığını taşıyordu.', gate],
       ['Simülasyondaki kayada 8,1 L yerine 3 L: su 32 mm alçalır.', gate],
       ['Kaya havuzdan çıkmadı, ama ağırlığının bir kısmını artık taban taşıyor: daha az suyun yerini alıyor.', gate],
       ['Sandaldayken su, kayanın bütün ağırlığını taşıyordu; dipteki kaya yalnızca hacmi kadar suyun yerini alır.', gate],
-      ['Su, içindeki cismi her yandan iter.', always],
-      ['Yanlardaki itişler birbirini götürür; alttaki ile üstteki götürmez, çünkü basınç derinlikle artar.', pressure],
-      ['Aradaki fark cismi yukarı iter: kaldırma kuvveti, $F_k$.', pressure],
-      ['Büyüklüğünü Arşimet ilkesi söyler: su cismi, yerini aldığı suyun ağırlığı kadar kaldırır (şu an {buoyancy}).', archimedes],
-      ['Hesaba yalnızca suyun yoğunluğu ile suyun altında kalan hacim, batan hacim $V_b$ girer.', archimedes],
-      ['Cismin ağırlığı ve neden yapıldığı girmez.', depthless],
-      ['Tamamen battıktan sonra derinliği de girmez: basınç altında ve üstünde aynı kadar artar.', (s, q) => depthless(s, q) && pressure(s, q)],
-      ['Bırakılan cismin ne yapacağını iki kuvvet belirler.', sinks],
-      ['Cisim sudan yoğunsa, tamamen batmışken bile ağırlığı kaldırmayı aşar: dibe çöker, kalanı taban taşır.', sunk],
-      ['Değilse kaldırma ağırlığına eşit olana kadar batar, orada kalır.', floats],
-      ['Böylece yüzen cisim ağırlığı kadar, dibe çöken cisim yalnızca hacmi kadar suyun yerini alır.', displaced],
+      ['Suyun içinde bir taşı kaldırmak, dışarıda kaldırmaktan kolaydır: ağırlığın bir kısmını su taşır.', (s, q) => !q.hanging || (q.rest! < hand(s).weight && q.buoyancy! > 0)],
+      ['Çünkü basınç derinlikle artar ve su, cismin altını üstünden daha güçlü iter.', pressure],
+      ['Aradaki farka kaldırma kuvveti denir: $F_k$, şu an {buoyancy}.', pressure],
+      ['Bu kuvvet, cismin yerini aldığı suyun ağırlığı kadardır.', archimedes],
+      ['İki şeye bakar: suyun yoğunluğuna ve cismin suyun altında kalan hacmine, batan hacme $V_b$.', archimedes],
+      ['Cismin neden yapıldığı hesaba girmez.', depthless],
+      ['Tamamen battıktan sonra derinliği de girmez.', (s, q) => depthless(s, q) && pressure(s, q)],
+      ['Cisim, kaldırma ağırlığına eşit olana kadar batar ve yüzer.', floats],
+      ['Tamamen batınca bile kaldırma yetmiyorsa dibe çöker.', (s, q) => sunk(s, q) && sinks(s, q)],
+      ['Böylece yüzen cisim ağırlığı kadar, dibe çöken yalnızca hacmi kadar suyun yerini alır.', displaced],
       ['Yüklü bir sandal da yüzen bir cisimdir.', loaded],
-      ['ρ suyun yoğunluğu, V_b cismin batan hacmidir.', archimedes],
-      ['Su durgun olmalı ve cismin altına girebilmelidir.', always],
-      ["ρ_c ortalama yoğunluktur: cismin içindeki boşluk da hacme sayılır.", always],
-      ["Oran 1'i aşarsa cisim batar.", (s, q) => share(s, q) && sinks(s, q)],
+      ['Su bir cismi, cismin yerini aldığı suyun ağırlığı kadar yukarı iter.', archimedes],
+      ['Su durgunsa ve cismin altına girebiliyorsa geçerlidir.', always],
+      ['Yüzen cismin ne kadarının battığını yoğunluk belirler: cisim suyun yarısı kadar yoğunsa yarısı batar.', share],
+      ['Geminin içindeki hava da hacmine sayılır.', always],
+      ["Oran 1'i aşarsa cisim dibe çöker.", (s, q) => share(s, q) && sinks(s, q)],
       ['F_k = ρ·g·V_b: su cismi, yerini aldığı suyun ağırlığı kadar kaldırır. ρ suyun yoğunluğudur.', archimedes],
       ['Kaldırmayı basınç farkı verir: alt yüzdeki basınç üst yüzdekinden büyüktür.', pressure],
       ['Derinde ikisi de büyür, farkları büyümez.', pressure],
@@ -183,7 +196,7 @@ describe('Kaldırma Kuvveti', () => {
       ...sentencesOf(predict.prompt),
       ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...body.flatMap(sentencesOf),
-      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
+      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => [...sentencesOf(formula.says ?? ''), ...sentencesOf(formula.note ?? '')]),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)),
       ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((c) => [c.goal, c.hint, c.success].flatMap(sentencesOf)),
@@ -263,6 +276,7 @@ describe('Kaldırma Kuvveti', () => {
       ['batan-oran', 'Yüzen cismin batan oranı', '\\frac{V_b}{V} = \\frac{\\rho_c}{\\rho}', false],
       ['ip', 'Suda asılı cismin ipe yükü', 'T = W - F_k = (\\rho_c - \\rho)\\, g\\, V', true],
     ]);
+    expect(squash(concept.data.formulas[2]!.says!)).toBe('Suda asılı cisim ipi bütün ağırlığıyla çekmez; suyun kaldırdığı kadarı eksilir.');
     expect(squash(concept.data.formulas[2]!.note!)).toBe('Cisim tamamen suda, dibe değmiyorken geçerlidir. Dibe oturunca aynı yükü taban taşır.');
     for (const state of states) {
       const q = solve(state) as Record<string, number>;
@@ -331,7 +345,7 @@ describe('Kaldırma Kuvveti', () => {
     // Soruda aynı hamur 1 kg kalır; değişen yalnızca su altında kalabilecek hacimdir. 1 kg'ı taşımak için 1 L su gerekir.
     expect(dough.why).toBe(`Hamurun ağırlığı ve yoğunluğu değişmez. Kâse, boşluğuyla birlikte ${comma((1 / FRESH) * 1000, 0)} L suyun yerini alınca yüzer: azalan, ortalama yoğunluğudur.`);
 
-    const core = [...body, ...concept.cards.sticky.map((entry) => entry.text)].map(squash);
+    const core = [...says, ...body, ...concept.cards.sticky.map((entry) => entry.text)].map(squash);
     for (const item of quiz) {
       const longest = Math.max(...item.options.filter((option) => option.id !== item.correct).map((option) => [...option.label].length));
       expect([...item.right].length, item.id).toBeLessThanOrEqual(longest + 2);

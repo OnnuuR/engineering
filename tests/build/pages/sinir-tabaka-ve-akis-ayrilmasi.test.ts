@@ -5,7 +5,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { formatById } from '@/lib/sim/display';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { bodyProse, comma, conceptOf, gridOf, incomingCards, simOf, squash } from '../support/page';
+import { bodyProse, comma, conceptOf, gridOf, incomingCards, simOf, squash, readingCore } from '../support/page';
 
 const SINIR_TABAKA = 'me.fluid-mechanics.external-flow.boundary-layer-separation';
 
@@ -61,10 +61,13 @@ describe('Sınır tabaka ve akış ayrılması', () => {
   const thick = (v: number) => ({ lam: 5000 / Math.sqrt(v / NU), turb: 370 / (v / NU) ** 0.2 });
 
   const sentencesOf = (text: string) => squash(text.replaceAll('**', '')).split(/(?<=[.!?])\s+/u).filter(Boolean);
+  const story = concept.data.story!.map(({ say }) => say);
+  /** Çekirdek formülün günlük cümlesi ve notu */
+  const formulaTexts = concept.data.formulas.filter((entry) => !entry.depth).flatMap((entry) => [entry.says ?? '', entry.note ?? '']);
   const paragraphs = concept.body.trim().split(/\n\s*\n/u).map((entry) => entry.replace(/<Canli id="(\w+)" \/>/gu, '{$1}'));
 
-  it('çekirdek süresi en çok 420 s; kapının tek doğru seçeneği modelden: laminer tabaka her durumda ön kenara daha yakın ayrılır', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi, canlı anlatım dışında en çok 420 s; kapının tek doğru seçeneği modelden: laminer tabaka her durumda ön kenara daha yakın ayrılır', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
     expect([defaults, shown]).toEqual([{ k: 0, v: 7 }, { k: 50, v: 7 }]);
     const order = states.filter(({ k }) => k > 0).map((p) => Math.sign(own(p).turb - own(p).lam));
     // Levhada ayrılma olan her durumda türbülanslı nokta daha ileridedir (ya da yoktur); eşitlik yalnızca ikisi de yokken.
@@ -82,14 +85,14 @@ describe('Sınır tabaka ve akış ayrılması', () => {
   it('kilitli kapının altındaki metin cevabı vermez', () => {
     // Hiçbir kilitli cümle türbülanslı tabakanın ayrılmasını anmaz; iki tabakanın sırasını da söylemez.
     const locked = [
-      concept.data.hook, bodyProse(concept.body), concept.cards.selfExplainPrompt,
-      ...concept.data.formulas.filter((entry) => !entry.depth).map((entry) => entry.note ?? ''), ...concept.cards.sticky.map((entry) => entry.text),
+      concept.data.hook, ...story, bodyProse(concept.body), concept.cards.selfExplainPrompt,
+      ...formulaTexts, ...concept.cards.sticky.map((entry) => entry.text),
     ].flatMap(sentencesOf);
     for (const text of locked) if (/türbülans|karış|çevrinti/iu.test(text)) expect(text).not.toMatch(/ayrıl|kopar|yapış|dayan|erken|geç|bırak/u);
     expect(locked.join(' ')).not.toMatch(/zımpara|pürüzlü|gecik|daha (?:geç|erken|önde|ileri)/u);
     // Bağlanan kartlar da karışan havanın ayrılmaya ne yaptığını söylemez.
     for (const text of incomingCards(SINIR_TABAKA)) expect(text).not.toMatch(/türbülans|laminer|karış|pürüz/iu);
-    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['thickLam', 'thickTurb', 'rise']);
+    expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['rise', 'thickLam', 'thickTurb']);
     const gate = new Set(concept.data.predict.options.flatMap((option) => (option.misconception ? [option.misconception.id] : [])));
     expect([...gate]).toEqual(['turbulent-separates-sooner']);
     expect(gate.has(concept.data.misconceptions[0]!.id)).toBe(false);
@@ -125,40 +128,59 @@ describe('Sınır tabaka ve akış ayrılması', () => {
     const sorted: Check = (_q, p) => own(p).lam === Infinity || own(p).lam < own(p).turb;
     const bernoulli: Check = (q, p) => near(q.rise, risen(p, 1));
     const wallSlope: Check = () => everyKind((kind) => speedShare(kind, 0, 1e-4) / 1e-4 < 1e-3);
+    /** Yüzeyin kendisinde hız sıfırdır, ayrılmadan önce de sonra da. */
+    const still: Check = (_q, p) => everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 0), 0)));
+    /** Basınç sabitken kalınlık [mm], elle */
+    const layerDepth = (kind: LayerKind, v: number, x: number) => 1000 * x * (kind === 'laminar' ? 5 / Math.sqrt((v * x) / NU) : 0.37 / ((v * x) / NU) ** 0.2);
     const done1 = (check: Check): Check => (q, p) => !holds(p, onlyLaminar) || check(q, p);
     const done2 = (check: Check): Check => (q, p) => !holds(p, lowHill) || check(q, p);
 
     const table: ReadonlyArray<[string, Check]> = [
-      ['Uçan bir topun önünde hava yüzeyi izler; arkasında yüzeyi bırakır ve çalkalanır.', sabit],
-      ['Topu en çok bu çalkantı yavaşlatır.', sabit],
-      ['Hava yüzeyi neden bırakır, nerede?', sabit],
+      ['Yüzeye değen hava durur, hemen üstünde ince ve yavaş bir katman kalır: sınır tabaka.', (q, p) => still(q, p) && bottomFirst(q, p)],
+      ['Bu katman yüzeyden ayrılırsa cismin arkasında çalkantı oluşur.', returns],
+      // Canlı anlatım
+      ['Araba otoyolda hızla gidiyor, ama kaputundaki ince toz yerinden kıpırdamıyor.', still],
+      ['Rüzgâr onu neden süpüremiyor?', sabit],
+      ['Kaputa yaklaşalım: yüzeye değen hava durur, yukarı çıktıkça hava hızlanır.', (q, p) => still(q, p) && bottomFirst(q, p)],
+      ['Yüzeydeki bu ince, yavaş katmana sınır tabaka denir.', sabit],
+      ['Önde basınç yüksek, tavanda düşüktür.', sabit],
+      ['Bu fark havayı ileri iter; yavaş katman da yüzeyi izleyerek akar.', flat],
+      ['Tavandan sonra basınç yeniden artar ve havayı geri iter.', slows],
+      ['Dipteki yavaş hava durur, geri döner: akış yüzeyden ayrılır.', (q, p) => bottomFirst(q, p) && stops(q, p) && returns(q, p)],
+      ['Akış kopunca arkada basınç düşük kalır, çalkantı arabayı geri çeker.', sabit],
+      // Yokuş yatıklaşınca laminer nokta geriye gider: arkası incelen biçimin yaptığı budur.
+      ['Arkayı uzatıp inceltirsek basınç yavaş artar, çalkantı küçülür.', (_q, p) => p.k < 2 || own({ ...p, k: p.k - 1 }).lam >= own(p).lam],
+      ['Dışarıdaki hava ne kadar yavaşlamışsa basınç o kadar artmıştır: formül bu artışı bulur.', (q, p) => bernoulli(q, p) && slows(q, p)],
+      ['Dipteki havanın durduğu yerde akış ayrılır.', stops],
       // Kapı
-      ['İki levhada hava aynı, basınç da akış yönünde aynı biçimde artıyor.', slows],
-      ['Birinde yüzeyin dibindeki hava düzgün katmanlarla akıyor (laminer), öbüründe ön kenardaki zımpara şeridi onu karıştırıyor (türbülanslı).', sabit],
+      ['İki levhanın üstünden aynı hava akıyor, basınç da ikisinde aynı biçimde artıyor.', slows],
+      ['Birinde dipteki hava düzgün katmanlarla akıyor (laminer), öbüründe baştaki zımpara şeridi onu karıştırıyor (türbülanslı).', sabit],
       ['Akış yüzeyden hangisinde ön kenara daha yakın ayrılır?', sorted],
       ['Düzgün katmanlarda dipteki hava çok yavaştır, basınca karşı ilk o durur.', (q, p) => mixing(q, p) && bottomFirst(q, p) && sorted(q, p)],
       ['Karışmak hızlı havayı dibe taşır, dip basınca daha uzun dayanır.', (q, p) => mixing(q, p) && sorted(q, p)],
       ['Basınç aynı, dipteki hız değil: karışan tabakada daha büyüktür.', mixing],
       ["Simülasyonda laminer tabaka 0,25 m'de, türbülanslısı yaklaşık 0,56 m'de ayrılır.", shownPoints],
       // "Ne oluyor?"
-      ['Yüzeye değen hava durur (kaymazlık).', (_q, p) => everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 0), 0)))],
-      ['Hız, ince bir tabakanın içinde sıfırdan dış hıza çıkar.', (_q, p) => everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 1), 1)))],
-      ['Bu sınır tabaka akış yönünde kalınlaşır; basınç sabitken levhanın sonunda laminerse {thickLam}, türbülanslıysa {thickTurb} kalınlığındadır.', thickness],
-      ['Dış hız akış yönünde azalıyorsa basınç artar (şu an levhanın sonunda {rise}): bu ters basınç gradyanıdır, kısaca basınç yokuşu.', (q, p) => slows(q, p) && bernoulli(q, p)],
-      ['Yokuş bütün havayı geri iter, ama yüzeyin hemen üstü (dip) zaten yavaştır: önce o durur.', bottomFirst],
-      ['Durduğu yer ayrılma noktasıdır ($x_a$).', stops],
-      ['Ötesinde dipte geri akış başlar, akış yüzeyden kopar ve arkada çalkantılı bir iz kalır.', returns],
-      ['İzde basınç düşük, cismin önünde yüksektir; fark cismi geriye iter (basınç sürüklemesi).', sabit],
+      ['Yüzeye değen hava durur (kaymazlık); kaputtaki toz bu yüzden uçmaz.', still],
+      ['Yukarı doğru hız, ince bir katmanda sıfırdan dış hıza, yani dışarıdaki havanın hızına çıkar.', (q, p) => still(q, p) && everyKind((kind) => places.every((x) => near(speedShare(kind, bottomState(kind, flow(p), x), 1), 1)))],
+      ['Bu katman sınır tabakadır, akış yönünde kalınlaşır.', (_q, p) => everyKind((kind) => places.slice(1).every((x, i) => layerDepth(kind, p.v, x) > layerDepth(kind, p.v, places[i]!)))],
+      ['Basınç akış yönünde artıyorsa havayı geri iter.', slows],
+      ['Buna ters basınç gradyanı, kısaca basınç yokuşu denir (şu an levhanın sonunda {rise}).', (q, p) => slows(q, p) && bernoulli(q, p)],
+      ['Dipteki hava zaten yavaştır, önce o durur: burası ayrılma noktasıdır ($x_a$).', (q, p) => bottomFirst(q, p) && stops(q, p)],
+      ['Ötesinde dipte geri akış başlar, akış yüzeyden kopar, arkada çalkantılı bir iz kalır.', returns],
       ['Düz levhada basınç artmıyorsa ayrılma olmaz.', flat],
-      ['Yokuşta da laminer ayrılma noktasını hız değil, dış hızın yitirdiği pay belirler.', share],
-      ['Laminer tabakada katmanlar karışmadan kayar.', sabit],
-      ["Türbülanslı tabakada çevrintiler hızlı havayı dibe taşır: basınç sabitken, kalınlığın onda birinde hız laminerde dış hızın %16'sı, türbülanslıda %72'sidir.", mixing],
-      ['Pürüzsüz levhada türü Reynolds sayısı söyler: $\\mathrm{Re} = Vx/\\nu$; x ön kenardan uzaklık, ν kinematik viskozitedir.', laminarPlate],
-      ["Tabaka yaklaşık $\\mathrm{Re} = 5\\cdot10^5$'e dek laminer kalır.", laminarPlate],
+      ['Laminer tabakada katmanlar karışmadan kayar, türbülanslı tabakada çevrintiler hızlı havayı dibe taşır.', mixing],
+      ['Basınç sabitken levhanın sonunda ilki {thickLam}, ikincisi {thickTurb} kalındır.', thickness],
+      ['Türü Reynolds sayısı söyler: $\\mathrm{Re} = Vx/\\nu$; x ön kenardan uzaklıktır.', laminarPlate],
+      ["Pürüzsüz levhada tabaka yaklaşık $\\mathrm{Re} = 5\\cdot10^5$'e dek laminer kalır.", laminarPlate],
       ['Borudaki 2300, çapla yazılan sayının sınırıdır.', sabit],
-      // Formülün notu
-      ['Üstteki satır tabakanın dışı içindir: p₁ ön kenardaki statik basınç, V serbest akım hızı, U dış hız.', bernoulli],
-      ['Alttaki, ayrılma noktasını tanımlar: tabakanın içindeki hızın (u) duvardaki eğimi sıfırdır; y yüzeyden uzaklıktır.', wallSlope],
+      // Türetimde duran cümle: laminer noktayı hız değil, dış hızın yitirdiği pay belirler
+      ['Laminer tabaka, dış hız %12,3 azalınca ayrılır (kx/L = 0,123); havanın hızı bunu değiştirmez.', share],
+      // Formülün cümlesi ve notu
+      ['Dışarıdaki hava ne kadar yavaşlamışsa basınç o kadar artmıştır.', (q, p) => bernoulli(q, p) && slows(q, p)],
+      ['Yüzeyin hemen üstündeki hava da durunca akış ayrılır.', stops],
+      ['Üst satır tabakanın dışı içindir: p₁ ve V ön kenardaki basınç ve hız, p ve U ilerideki değerlerdir.', bernoulli],
+      ['Alt satır ayrılma noktasını tanımlar: orada yüzeyden yukarı çıkarken hız (u) önce hiç artmaz.', wallSlope],
       // "Akılda kalsın"
       ['Basınç yokuşunu önce dipteki yavaş akışkan bırakır; o geri dönünce akış yüzeyden kopar.', (q, p) => bottomFirst(q, p) && returns(q, p)],
       ['Akışı düz levhadan ancak akış yönünde artan basınç koparır; hız tek başına koparmaz.', flat],
@@ -179,9 +201,10 @@ describe('Sınır tabaka ve akış ayrılması', () => {
     ];
     const { predict } = concept.data;
     const core = [
-      ...sentencesOf(concept.data.hook), ...sentencesOf(predict.prompt), ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
+      ...sentencesOf(concept.data.hook), ...story.flatMap(sentencesOf), ...sentencesOf(predict.prompt), ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...paragraphs.flatMap(sentencesOf),
-      ...concept.data.formulas.filter((entry) => !entry.depth).flatMap((entry) => sentencesOf(entry.note ?? '')),
+      ...formulaTexts.flatMap(sentencesOf),
+      ...sentencesOf(concept.data.derivation[3]!.text).filter((sentence) => sentence.startsWith('Laminer tabaka, dış hız')),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)), ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((challenge) => [challenge.goal, challenge.short ?? '', challenge.hint, challenge.success].flatMap(sentencesOf)),
     ];
@@ -301,7 +324,7 @@ describe('Sınır tabaka ve akış ayrılması', () => {
     expect(steps[1]).toContain('Basınç artıyorsa hız profili dipte içe çöker: hızın eğimi duvarda, biraz yukarıdakinden küçüktür.');
     // Momentum kalınlığının karesi, aynı yerde düz levhadakinin ((1 − ξ)^−6 − 1)/(6ξ) katıdır: her yokuşta büyüktür.
     for (const pay of [0.01, 0.05, 0.12]) expect(((1 - pay) ** -6 - 1) / (6 * pay)).toBeGreaterThan(1);
-    expect(noteOf('kalinlik')).toBe('Basınç sabitken; ikincisi baştan türbülanslı tabaka içindir. Basınç yokuşunda tabaka bundan daha kalındır.');
+    expect(noteOf('kalinlik')).toBe('Basınç sabitken geçerlidir; ikincisi baştan türbülanslı tabaka içindir. Basınç yokuşunda tabaka bundan daha kalındır.');
     expect(noteOf('laminer')).toContain("Nokta L'nin ötesine düşerse tabaka levhada ayrılmaz.");
     expect(solve({ k: 12, v: 7 }).lamSeparates).toBe(LAMINAR / 0.12 <= 1);
     // Stratford: sol yan akış yönünde büyür.

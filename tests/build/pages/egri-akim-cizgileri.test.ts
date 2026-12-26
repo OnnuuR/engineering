@@ -7,7 +7,7 @@ import { FLUIDS } from '@/lib/physics/fluids';
 import { ARC_LENGTH, JET_THICKNESS, JET_WIDTH, irrotationalProfileDrop, solveWallJet, uniformProfileDrop } from '@/lib/physics/walljet';
 import type { SimParams } from '@/lib/sim/types';
 import { stringsIn } from '../support/content';
-import { bodyProse, CARD_KEY, conceptOf, gridOf, incomingCards, PROSE_KEY, simOf, squash } from '../support/page';
+import { bodyProse, CARD_KEY, conceptOf, gridOf, incomingCards, PROSE_KEY, simOf, squash, readingCore } from '../support/page';
 
 const EGRI = 'me.fluid-mechanics.bernoulli.normal-pressure-gradient';
 
@@ -46,8 +46,8 @@ describe('Eğri akım çizgileri', () => {
     return entry;
   };
 
-  it('çekirdek süresi en çok 420 s (deponun okuma süresi işleviyle)', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('çekirdek süresi en çok 420 s ve canlı anlatımın payı (deponun okuma süresi işleviyle)', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
   });
 
   it('714 durum (21 hız × 34 yarıçap); hepsi ince jet sınırında, uyarısız ve her büyüklük bir sayı', () => {
@@ -65,9 +65,9 @@ describe('Eğri akım çizgileri', () => {
   });
 
   /**
-   * Çekirdeğin her cümlesi (açılış, kapının sorusu ve açıklamaları, gövde, formül notu, "Akılda kalsın", kendi
-   * kelimelerinle, görevler) ve 714 durumun her birinde sınanan iddiası. Tabloda olmayan bir cümle çekirdeğe
-   * eklenirse test düşer. `sabit` cümleler durumdan bağımsızdır (gözlem, soru, tanım, modelin sınırı).
+   * Çekirdeğin her cümlesi (açılış, canlı anlatım, kapının sorusu ve açıklamaları, gövde, formülün cümlesi ve notu,
+   * "Akılda kalsın", kendi kelimelerinle, görevler) ve 714 durumun her birinde sınanan iddiası. Tabloda olmayan bir
+   * cümle çekirdeğe eklenirse test düşer. `sabit` cümleler durumdan bağımsızdır (gözlem, soru, tanım, modelin sınırı).
    */
   it('çekirdeğin her cümlesi, kapının açıklamaları ve görev cümleleri ulaşılabilen her durumda doğrudur', () => {
     type Check = (params: SimParams, q: Solved) => boolean;
@@ -91,14 +91,28 @@ describe('Eğri akım çizgileri', () => {
         .filter((r) => grid('r').includes(r))
         .every((r) => (r < q.r ? n({ v: q.v, r }).deltaP > q.deltaP && n({ v: q.v, r }).turn > q.turn : n({ v: q.v, r }).deltaP < q.deltaP));
     const faster: Check = (_p, q) => !grid('v').includes(q.v + 1) || n({ v: q.v + 1, r: q.r }).deltaP > q.deltaP;
+    const stronger: Check = (_p, q) => !grid('r').includes(q.r - 5) || n({ v: q.v, r: q.r - 5 }).force > q.force;
     const live: (id: string, unit: string) => Check = (id, unit) => (p) => new RegExp(`^\\d+ ${unit}$`, 'u').test(show(p, id));
     const table: ReadonlyArray<[string, Check]> = [
-      // Açılış: gerçek bir gözlem; nedenini söylemez (S6).
-      ['Bir kâğıt şeridini alt dudağının hemen altına tut ve üstünden üfle: sarkan şerit kalkar.', sabit],
-      ['Şeridi ne kaldırır?', sabit],
+      // Açılış: konunun kendisi. Düz akışta ne olduğunu söylemez, onu kapı sorar.
+      ['Akan su ya da hava kıvrılınca, dönüşün dış yanında basınç iç yanındakinden büyük olur.', lower],
+      ['Musluktan akan suyun kaşığı kendine çekmesi bundandır.', pulled],
+      // Canlı anlatım
+      ['Akan suya bir kaşığın sırtını değdir.', sabit],
+      ['Su dümdüz inmeyi bırakır, kaşığın yuvarlak sırtını izleyip yana döner.', sabit],
+      ['Aynı kıvrımı bir viraj gibi düşün.', sabit],
+      ['Arabayı içeri iten bir şey olmazsa dümdüz gider; su için de böyle.', straight],
+      ['Basınç, yani havanın ve suyun itmesi, dış yanda yüksek, kaşık yanında düşük.', lower],
+      ['Suyu içeri bu fark iter.', lower],
+      ['Kaşığın öbür yüzünü hava itiyor, su yanında ise basınç düşük.', lower],
+      ['Bu yüzden askıyı çeksen bile kaşık sudan ayrılmaz.', pulled],
+      ['Kâğıt şeridin üstünden üfle: hava kıvrık kâğıdı izler ve üstünde basınç düşer.', lower],
+      ['Alttaki hava da kâğıdı yukarı iter.', pulled],
+      ['Akış ne kadar hızlı ve dönüş ne kadar keskinse basınç farkı o kadar büyür.', (p, q) => faster(p, q) && monotone(p, q)],
+      ['Formül de bunu söyler: R küçülürse itme büyür.', monotone],
       // Kapı
-      ['Yassı ağızlı bir üfleyici masaya dayalı; hava jeti masanın düz yüzeyi boyunca 25 m/s ile akıyor.', sabit],
-      ['Jetin altında masaya açılmış küçük bir delik, çevredeki durgun havaya göre nasıl bir basınç okur?', sabit],
+      ['Düz bir masa boyunca 25 m/s hızla ince bir hava akımı, yani bir jet üfleniyor.', sabit],
+      ['Masadaki küçük bir delik, çevredeki durgun havaya göre nasıl bir basınç okur?', sabit],
       ['Jet hızlı, akım çizgileri ise düz: masadaki delik çevre basıncını okur.', straight],
       ['Masa 55 mm yarıçapla kıvrılıp jet onu izlerse delik 68 Pa düşük okur.', demoEnd],
       ['Akım çizgileri düz: akışa dik yönde basınç değişmez.', straight],
@@ -108,30 +122,24 @@ describe('Eğri akım çizgileri', () => {
         (p) => demoEnd(p, n({ v: 25, r: 55 })) && pulled(p, n({ v: 25, r: 55 })),
       ],
       // Gövde
-      ['Eğri yolda giden her akışkan parçacığı merkeze doğru $V^2/R$ ile ivmelenir.', formula],
-      [
-        "Newton'un ikinci yasası bunun için merkeze doğru net kuvvet ister; yerçekimi ihmal edilirse onu yalnızca basınç farkı verir: dış yandaki basınç iç yandakinden büyüktür.",
-        lower,
-      ],
-      ['Bernoulli akım çizgisi boyunca konuşur; bu bağıntı ona dik yönde.', sabit],
-      [
-        'Jet eğri bölümü izlerken basınç dış kenarından yüzeye doğru düşer: yüzey çevreden {deltaP} düşük ($\\Delta p \\approx \\rho V^2 t/R$).',
-        (p, q) => lower(p, q) && formula(p, q) && live('deltaP', 'Pa')(p, q),
-      ],
-      ['Kıvrım keskinleştikçe fark büyür; yarıçap büyüdükçe levha düzleşir.', monotone],
-      [
-        'Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, yani levha jete çekilir: şu an {force}, jeti kıvıran kuvvetin tepkisi.',
-        (p, q) => pulled(p, q) && live('force', 'mN')(p, q),
-      ],
+      ['Eğri yolda giden her şey dönüşün merkezine doğru ivmelenir.', sabit],
+      ['Bunun için onu içeri iten bir kuvvet gerekir.', sabit],
+      ['Suda da havada da bu kuvveti basınç farkı verir.', lower],
+      ['Dönüşün dış yanında basınç iç yanındakinden büyüktür.', lower],
+      ['Simülasyonda bir hava jeti kıvrık bir levhayı izliyor.', sabit],
+      ['Levhanın yüzeyinde basınç çevredekinden {deltaP} düşük.', (p, q) => lower(p, q) && live('deltaP', 'Pa')(p, q)],
+      ['Öbür yüzündeki durgun hava da levhayı jete doğru itiyor: şu an {force}.', (p, q) => pulled(p, q) && live('force', 'mN')(p, q)],
+      ['Dönüş keskinleştikçe ikisi de büyür.', (p, q) => monotone(p, q) && stronger(p, q)],
       // S29c: düz masa karşılaştırması kapı kilitliyken görünen gövdede yok (kapı açıklamasında, görev 1'in onayında ve kâğıt kartında).
-      ['Kâğıt şeridi de böyledir: şerit aşağı kıvrıktır, jet onu izlerken kıvrılır ve üst yüzde basınç düşer.', lower],
-      ['Sıradaki kavram, kanat, aynı bağıntıya yaslanır.', sabit],
-      [
-        'Model jetin yüzeyi izlediğini varsayar, nedenini ve nerede ayrılacağını hesaplamaz; jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir.',
-        sabit,
-      ],
-      // Çekirdek formülün notu
-      ['n eğrilik merkezinden dışarı bakar: basınç kıvrımın dışına doğru artar.', lower],
+      ['Üflenen kâğıt da böyle kalkar.', pulled],
+      ['Kanat da aynı kurala dayanır.', sabit],
+      ['Jetin yakınındaki yüzeyi izleme eğilimine Coanda etkisi denir.', sabit],
+      ['Model bunun nedenini hesaplamaz, jetin yüzeyi izlediğini varsayar.', sabit],
+      // Çekirdek formülün cümlesi ve notu
+      ['Dönüşün merkezinden dışarı gittikçe basınç artar.', lower],
+      ['Akış hızlandıkça ve dönüş keskinleştikçe bu artış büyür.', (p, q) => faster(p, q) && monotone(p, q)],
+      ['n yönü dönüşün merkezinden dışarı bakar.', sabit],
+      ['Akış zamanla değişmiyorsa, sürtünme ve ağırlık da önemsizse geçerlidir.', sabit],
       // "Akılda kalsın"
       ['Akım çizgileri kıvrılıyorsa basınç kıvrımın dışına doğru artar: ∂p/∂n = ρV²/R.', (p, q) => lower(p, q) && straight(p, q)],
       ['Bernoulli akım çizgisi boyunca, bu bağıntı ona dik yönde konuşur.', sabit],
@@ -170,10 +178,11 @@ describe('Eğri akım çizgileri', () => {
     const { predict } = concept.data;
     const core = [
       ...sentencesOf(concept.data.hook),
+      ...concept.data.story!.flatMap(({ say }) => sentencesOf(say)),
       ...sentencesOf(predict.prompt),
       ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...bodySentences,
-      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
+      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => [formula.says ?? '', formula.note ?? ''].flatMap(sentencesOf)),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)),
       ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((challenge) =>
@@ -191,10 +200,10 @@ describe('Eğri akım çizgileri', () => {
     expect(wrong.slice(0, 10)).toEqual([]);
     // S7: kapının cevabı çekirdekte tekrarlanmaz: gövde ve "Akılda kalsın" düz bölümü çevre basıncıyla anlatmaz,
     // gövdede canlı yazılan iki değer eğri bölümün farkı ve kuvvettir. S19: "ve fark sıfıra gider" gövdede yok.
-    const lockedText = [squash(bodyProse(concept.body)), ...concept.cards.sticky.map((entry) => squash(entry.text))];
+    const lockedText = [bodyProse(concept.body), ...concept.cards.sticky.map((entry) => entry.text), ...concept.data.story!.map(({ say }) => say)].map(squash);
     for (const text of lockedText) expect(text).not.toMatch(/çevre basıncında|çevre basıncını|fark yok|aynı basınç|sıfıra gider/u);
-    // S29c: kilitli kapının altındaki gövde kapının düz masasını anmaz (cevabı sonucuyla vermez).
-    expect(squash(bodyProse(concept.body))).not.toMatch(/masa/iu);
+    // S29c: anlatım ve kilitli kapının altındaki metin kapının düz masasını anmaz (cevabı sonucuyla vermez).
+    for (const text of lockedText) expect(text).not.toMatch(/masa/iu);
     expect([...concept.body.matchAll(/<Canli id="(\w+)"/gu)].map((match) => match[1])).toEqual(['deltaP', 'force']);
     // S14: nedensellik dili; "hız basıncı düşürür" ve tek başına "düşük basınç kıvırır" yazılmaz.
     for (const sentence of core) expect(sentence).not.toMatch(/hız basıncı düşürür|düşük basınç (?:jeti )?kıvırır/iu);
@@ -467,8 +476,8 @@ describe('Eğri akım çizgileri', () => {
     ];
     const sentences = texts.flatMap(sentencesOf).filter((sentence) => /Coanda/u.test(sentence));
     expect(sentences).toEqual([
-      // Gövdenin son cümlesi; "Nerede bozulur?" ve kaşık kartı ("Derinleş")
-      'Model jetin yüzeyi izlediğini varsayar, nedenini ve nerede ayrılacağını hesaplamaz; jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir.',
+      // Gövde; "Nerede bozulur?" ve kaşık kartı ("Derinleş")
+      'Jetin yakınındaki yüzeyi izleme eğilimine Coanda etkisi denir.',
       'Jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir; jetin çevre havasını sürüklemesi ve sürtünmeyle ilgilidir ve bu model onu hesaplamaz.',
       'Suyun kaşığa neden yapıştığında ıslatma ve yüzey gerilimi başroldedir (çaydanlık etkisi); buna Coanda etkisi demek tartışmalıdır.',
     ].sort((a, b) => texts.join(' ').indexOf(a) - texts.join(' ').indexOf(b)));

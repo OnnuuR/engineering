@@ -7,8 +7,8 @@ description: >-
   Statik, dinamik ve durma basıncı nedir, hangi tüp hangisini okur? Etkileşimli Venturi simülasyonu,
   çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
 hook: >-
-  Akan suyun basıncını iki tüple ölçebilirsin: biri çepere açılan küçük bir deliğe bağlı, öbürünün
-  ağzı akışa dönük. Hangisi neyi okur, aradaki fark sana ne söyler?
+  Statik basınç, akan suyun kendi basıncıdır. Su bir yerde durunca hızı da basınca katılır: bu paya dinamik,
+  toplama durma basıncı denir.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: B
 level: 2
@@ -18,8 +18,8 @@ requires:
 
 predict:
   prompt: >-
-    Su, ortası daralan yatay bir borudan sabit debiyle akıyor; sürtünme yok. Girişte ve boğazda,
-    ağzı akışa dönük, üstü açık birer ince tüp var; tüpün ağzında su durur. Hangi tüpte su daha yükseğe çıkar?
+    Su, ortası daralan yatay bir borudan akıyor; sürtünme yok. Girişte ve dar yerde (boğazda) ağzı akışa
+    dönük birer tüp var. Hangisinde su daha yükseğe çıkar?
   options:
     - id: dar
       label: Boğazdaki tüpte
@@ -39,6 +39,14 @@ predict:
       feedback: >-
         Bernoulli sayfasında boğazda basıncın düştüğünü gördün; o düşen, çepere açılan delikten okunan
         statik basınçtı. Akışa bakan tüp ona hızın payını da ekler: iki tüpte su aynı yüksekliktedir.
+
+story:
+  - say: "Rüzgâra karşı yürürken yüzünde bir itme hissedersin. Akıntıya karşı yüzen balık da aynı itmeyi burnunda hisseder."
+  - say: "Borunun duvarına küçük bir delik açıp cam tüp takalım. Su deliğin önünden akıp geçer; tüpte, kendi basıncı kadar yükselir: statik basınç."
+  - say: "Bu tüpün ağzı balığın burnu gibi akışa dönük. Su ağızda durur, tüpte daha yükseğe çıkar: durma basıncı."
+  - say: "Aradaki fark suyun hızından gelir. Bu paya dinamik basınç denir."
+  - say: "Su iki kat hızlanınca fark dört katına çıkar. İki tüpe bakıp suyun hızını böyle buluruz."
+  - say: "Formül bunu söyler: durma basıncı, statik basınçla dinamik basıncın toplamıdır."
 
 sim:
   component: venturi
@@ -93,12 +101,16 @@ formulas:
   - id: stagnation
     label: Durma basıncı
     latex: 'p_0 = \st{p} + \dy{\tfrac{1}{2}\rho v^2}'
-    note: Yatay, sürtünmesiz ve sıkıştırılamaz akışta; basınçlar gösterge basıncıdır.
+    says: "Durma basıncı, suyun kendi basıncıyla hızından gelen payın toplamıdır."
+    note: >-
+      Ne zaman geçerli? Boru yataysa, sürtünme küçükse ve akışkan su gibi sıkışmıyorsa. Basınçlar gösterge
+      basıncıdır: dışarıdaki basıncın üstünde kalan kısım.
   - id: speed
     label: İki okumadan hız
     latex: 'v = \sqrt{\frac{2\,(p_0 - \st{p})}{\rho}}'
     depth: true
-    note: Akışa bakan tüp p₀'ı, çepere açılan delik p'yi okur.
+    says: "İki tüpün basınç farkının iki katını suyun yoğunluğuna böl, karekökünü al: suyun hızı çıkar."
+    note: Akışa bakan tüp p₀'ı, borunun duvarındaki (çeperindeki) delik p'yi okur.
 
 assumptions:
   - Daimi, sıkıştırılamaz ve sürtünmesiz akış (Bernoulli denkleminin varsayımları)
@@ -136,6 +148,7 @@ breaks:
 
 applications:
   - id: akarsu
+    icon: water-wave
     title: Akarsuda L tüpü
     verdict: genuine
     see: me.fluid-mechanics.bernoulli.torricelli-and-siphon
@@ -143,6 +156,7 @@ applications:
       Ağzı akıntıya dönük bükük bir cam tüpte su, akarsu yüzeyinin v²/2g kadar üstüne çıkar.
       Akıntı 1 m/s ise fark yaklaşık 5,1 cm'dir (1² / (2 × 9,81) ≈ 0,051 m).
   - id: prandtl
+    icon: small-airplane
     title: Pitot-statik (Prandtl) tüpü
     verdict: genuine
     see: me.fluid-mechanics.bernoulli.pitot-tube
@@ -199,8 +213,8 @@ updated: 2026-12-19
 version: 1
 ---
 
-Her kesitte iki tüp var. Soldaki, çepere açılan küçük bir deliğe bağlı: su deliğin önünden akıp geçer. Bu tüp **statik basıncı** okur; girişte şu an <Canli id="p1" />. Boğaz daraldıkça su orada hızlanır (şu an <Canli id="v2" />) ve statik basınç düşer. Atmosferin altına inerse üstü açık tüp onu okuyamaz; sol tüp boş kalır.
+Simülasyonda borunun üç yerinde ikişer tüp var. Soldaki, borunun çeperine (duvarına) açılan küçük bir deliğe bağlı: su deliğin önünden akıp geçer. Bu tüp **statik basıncı** okur: girişte şu an <Canli id="p1" />.
 
-Sağdaki tüpün ağzı akışa dönük; ağzın önünde su durur. Hareketinin basınç karşılığı, **dinamik basınç** $\tfrac{1}{2}\rho v^2$, statik basınca eklenir. Bu tüp **durma basıncını** okur: $p_0 = p + \tfrac{1}{2}\rho v^2$, girişte şu an <Canli id="total" />. Kavitasyon uyarısı yokken sağdaki üç tüpte su aynı yüksekliktedir: sürtünme yoksa durma basıncı değişmez. Bu düzeyi gösteren kesikli çizginin adı [Bernoulli](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/) sayfasında toplam basınçtı; yatay boruda ikisi aynı şeydir.
+Sağdaki tüpün ağzı akışa dönük; su ağızda durur. Hızın payı, yani **dinamik basınç** ($\tfrac{1}{2}\rho v^2$), statik basınca eklenir. Tüp bu toplamı, **durma basıncını** okur: girişte şu an <Canli id="total" />.
 
-Sol tüpte su varken [iki tüpün düzey farkı](/makine/akiskanlar-mekanigi/akiskan-statigi/manometreler/) $\tfrac{1}{2}\rho v^2$'dir, sağ tüpteki turuncu kısım: girişte <Canli id="dyn1" />. Hız bu farktan bulunur: suda 2 kPa fark 2 m/s, 32 kPa fark 8 m/s eder.
+Boğaz daraldıkça su orada hızlanır (şu an <Canli id="v2" />). Statik basınç düşer, dinamik basınç artar. Uyarı çıkmadıkça ikisinin toplamı değişmez: sağdaki üç tüpte su aynı yüksekliktedir. Kesikli çizgi bu düzeydir; [Bernoulli](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/) sayfasında adı toplam basınçtı. Sol tüpte su varken [iki tüpün düzey farkı](/makine/akiskanlar-mekanigi/akiskan-statigi/manometreler/) hızı verir: suda 2 kPa fark 2 m/s, 32 kPa fark 8 m/s eder.

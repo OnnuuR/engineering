@@ -7,8 +7,8 @@ description: >-
   Venturimetre nasıl çalışır, basınç farkı debiyle nasıl değişir? Etkileşimli fark basınç göstergesi,
   çözümlü örnek, yaygın yanılgılar ve quiz ile öğren.
 hook: >-
-  Borudan ne kadar su geçtiğini, akışa hareketli bir parça ya da sonda sokmadan ölçebilir misin?
-  Venturimetre bunu daralan bir boru ve çepere açılmış iki delikle yapar.
+  Dar yerden geçen su hızlanır, basıncı düşer: Venturi etkisi. Venturimetre bu düşüşe bakıp borudan ne kadar su
+  geçtiğini ölçer.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: B
 level: 2
@@ -19,8 +19,7 @@ requires:
 
 predict:
   prompt: >-
-    Bir venturimetrenin girişteki ve boğazdaki çeper delikleri bir fark basınç göstergesine bağlı;
-    suyun debisi Q iken gösterge 30 kPa okuyor. Debi 2Q olursa gösterge ne okur?
+    Venturimetrenin göstergesi 30 kPa fark okuyor. Borudan her saniye geçen su iki katına çıkarsa gösterge ne okur?
   options:
     - id: iki-kat
       label: İki katını
@@ -39,6 +38,14 @@ predict:
       feedback: >-
         Hattın basıncı iki deliğe de aynı biçimde biner ve farkta sadeleşir; fark yalnızca debiye bağlıdır:
         120 kPa.
+
+story:
+  - say: "Bu boru bahçeyi suluyor. Her saniye kaç litre su geçtiğini, suyu kesmeden nasıl ölçeriz?"
+  - say: "Araya ortası dar bir parça takalım. Dar yerde su hızlanır, basıncı düşer: oradaki cam boruda su daha alçakta durur."
+  - say: "İki yeri ince hortumlarla bir göstergeye bağlayalım: ibre, iki basıncın farkını gösterir. Bu ölçerin adı venturimetre."
+  - say: "Vanayı açalım, borudan daha çok su geçsin. Fark büyür, ibre yükselir: ne kadar su aktığını artık ibreden okuruz."
+  - say: "Su iyice hızlanırsa dar yerdeki basınç dışarıdakinin altına iner. Dış basınç da kaptaki bitki besinini borunun içine iter."
+  - say: "Basınç farkını oku, ölçerin boyutlarını bil: her saniye geçen su, yani debi, çıkar. Formül bunun kısa yazılışıdır."
 
 sim:
   component: venturi
@@ -103,12 +110,16 @@ formulas:
   - id: venturimeter
     label: Venturimetre bağıntısı (ideal)
     latex: 'Q = A_2 \sqrt{\frac{2\,\st{\Delta p}}{\rho\,\left(1 - (A_2/A_1)^2\right)}}'
-    note: Δp = p₁ − p₂. Gerçek ölçerde sağ taraf bir boşaltma katsayısıyla çarpılır.
+    says: "Borudan her saniye geçen su, dar yerin alanı ile oradaki hızın çarpımıdır; o hızı da basınç farkından buluruz."
+    note: >-
+      Su düzgün akıyorsa ve sürtünme küçükse geçerlidir. Gerçek ölçerde sonuç biraz küçük çıkar, bir düzeltme sayısıyla
+      (boşaltma katsayısı) çarpılır. Δp = p₁ − p₂: geniş yerdeki basınçtan dar yerdekini çıkar.
   - id: square
     label: Kare yasası
     latex: '\Delta p \propto Q^2'
     depth: true
-    note: Ölçer değişmiyorsa fark debinin karesiyle büyür.
+    says: "Daha çok su, çok daha büyük fark demektir: debi yarıya inerse fark dörtte bire iner."
+    note: Aynı ölçerde ve aynı sıvıda geçerlidir. Az su akarken ibre bu yüzden neredeyse kıpırdamaz.
 
 assumptions:
   - Daimi, sıkıştırılamaz ve sürtünmesiz akış girişten boğaza kadar
@@ -152,12 +163,14 @@ breaks:
 
 applications:
   - id: venturimetre
+    icon: magnifying-glass-tilted-left
     title: Su hatlarında debi ölçümü
     verdict: genuine
     description: >-
       Büyük çaplı su hatlarında kullanılır. Hareketli parçası yoktur; boğazdan sonraki genişleyen bölüm
       basıncın çoğunu geri kazandırır, ölçer pompaya az yük bindirir.
   - id: gubre
+    icon: seedling
     title: Gübre enjektörü
     verdict: genuine
     description: >-
@@ -166,6 +179,7 @@ applications:
       kalmalı. Genişleyen bölüm basıncın hepsini geri getiremediği için girişin çıkıştan belirgin biçimde
       yüksek olması gerekir.
   - id: karburator
+    icon: fuel-pump
     title: Karbüratör
     verdict: genuine
     description: >-
@@ -173,12 +187,14 @@ applications:
       açılan memenin biraz altında tutulur; vakum bu küçük yüksekliği aşınca yakıt havaya karışır. Hava
       debisi arttıkça fark da büyür.
   - id: venturi-maskesi
+    icon: stethoscope
     title: '"Venturi" oksijen maskesi'
     verdict: misattributed
     description: >-
       Adı Venturi'dir ama oda havasını çeken şey boğazdaki düşük basınç değil, dar bir memeden çıkan oksijen
       jetinin çevresindeki havayı sürüklemesidir (jet karışımı).
   - id: sprey
+    icon: bubbles
     title: Tetikli sprey şişesi
     verdict: misattributed
     see: me.fluid-mechanics.bernoulli.everyday-gallery
@@ -242,10 +258,8 @@ updated: 2026-12-19
 version: 1
 ---
 
-Venturimetre, ortası daralan kısa bir boru parçasıdır. Girişteki ve boğazdaki çeper delikleri tek bir göstergeye bağlanır. Gösterge iki basıncı değil, farklarını okur; bilinmeyen debi bu tek sayıdan bulunur.
+Dere dar yerde hızlı akar, boruda da öyle: her saniye giren su kadarı dar yerden de geçer ([süreklilik](/makine/akiskanlar-mekanigi/akis-kinematigi/sureklilik-denklemi/)). Şu an suyun hızı geniş yerde <Canli id="v1" />, dar yerde (boğazda) <Canli id="v2" />. Su hızlanırken basıncından harcar ([Bernoulli](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/)); dar yerde basınç düşüktür. Buna **Venturi etkisi** denir.
 
-[Süreklilik](/makine/akiskanlar-mekanigi/akis-kinematigi/sureklilik-denklemi/) boğazdaki hızı girişteki hıza, [Bernoulli](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/) de farkı iki hıza bağlar: $\Delta p = \tfrac{1}{2}\rho(v_2^2 - v_1^2)$. Hattın basıncı iki deliğe de aynı biçimde biner ve farkta sadeleşir. Okunan fark şu an <Canli id="q" /> debi verir.
+**Venturimetre** geniş ve dar yerdeki birer küçük deliği aynı göstergeye bağlar. Gösterge iki basıncı değil, farklarını okur. Bu tek sayıdan her saniye geçen su, yani **debi** bulunur: şu an <Canli id="q" />.
 
-İki hız da debiyle orantılı olduğu için fark debinin karesiyle büyür: debi yarıya inince fark dörtte bire iner. Kesikli ibre tam bunu gösterir; dış halkadaki debi bölmeleri de bu yüzden başta sıkışıktır. Küçük debide gösterge neredeyse kördür.
-
-Bu fark ölçerin akıştan aldığı basınç değildir: boğazdan sonra boru yavaşça genişler ve basıncın çoğu geri gelir. "Kayıplı ölçer" ayarında kırmızı işaret, geri gelmeyen kısmı aynı ölçekte gösterir.
+Fark debinin karesiyle büyür: debi yarıya inince fark dörtte bire iner. Bu yüzden az su akarken ibre neredeyse kıpırdamaz. Dar yerden sonra boru yavaşça genişler, basıncın çoğu geri gelir.

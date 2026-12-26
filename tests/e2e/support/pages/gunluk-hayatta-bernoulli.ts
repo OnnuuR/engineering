@@ -78,7 +78,5 @@ export const GUNLUK: ClassifyFixture = {
   },
   flashcards: 4,
   fadedFields: 1,
-  // Doğru cevabın ve iki yanlışın sözcükleri; cümle sayfanın sorusunu kurar, ölçütü anmaz.
-  lede: { forbidden: ['düşük', 'yüksek', 'aynı', 'basınç'], asks: 'hangisinde bu doğru?' },
   units: /\d\u202f(?:m\/s|Pa|kPa|mmHg)(?!\p{L})/u,
 };

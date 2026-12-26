@@ -61,8 +61,6 @@ export const MANOMETRE: ConceptFixture = {
       },
     },
   ],
-  // Kapının cevabı gazın basıncının yönüdür; cümle cetvelin nasıl basınç ölçtüğünü sorar.
-  lede: { forbidden: ['yüksek', 'düşük', 'aynı', 'gaz', 'tank', 'yüzey', 'alçak', 'sütun'], asks: 'cetvelle ölçülür?' },
   units: /\d\u202f(?:mm|kPa|kg\/m³)(?!\p{L})/u,
   legend: [
     /^Su$/,

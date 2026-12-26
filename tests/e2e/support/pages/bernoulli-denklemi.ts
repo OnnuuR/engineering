@@ -58,8 +58,6 @@ export const BERNOULLI: ConceptFixture = {
       },
     },
   ],
-  // Kapının üç seçeneği ve doğru cevabın metinlerdeki eş anlamlısı.
-  lede: { forbidden: ['artar', 'azalır', 'değişmez', 'düşer'], asks: 'basıncına ne olur?' },
   units: /\d (?:kPa|Pa|m\/s)/,
   legend: [/^mavi: statik basınç/, /^turuncu: hız ve dinamik basınç$/, /^taralı: atmosfer basıncının altı/, /^gri taralı: kalıcı kayıp$/],
   tableEnd: 'Toplam',

@@ -1,0 +1,1561 @@
+# Akışkanlar Mekaniği'nin sembol ve terim sözlüğü. Okur konuyu ilk kez görüyor: lise fiziği var, mühendislik dili yok.
+# Harfin ders genelindeki anlamı üstte, yalnızca bir sayfadaki anlamı `pages` altındadır ve orada üsttekini ezer.
+# `latex` formülde yazıldığı gibidir; üstü işaretli harf süslü parantezle yazılır (`\dot{m}`, `\vec{r}`): eşleme öyle arar.
+#
+# HAKEM: `feel` satırlarında sayfalardan gelmeyen gündelik büyüklükler bir el kitabıyla doğrulanmalı: musluğun debisi, ev
+# tesisatındaki hız ve çap, küvetin hacmi, lastik basıncı, zeytinyağının viskozitesi (suyunkinin 90 katı), saç telinin
+# kalınlığı, küçük uçağın veteri (1,5 m), kanat alanı (16 m²) ve perdövites hızı (100 km/h).
+
+symbols:
+  # ---------------------------------------------------------------- basınç
+  - id: p
+    latex: 'p'
+    name: Basınç
+    plain: Akışkanın, dokunduğu yüzeyin her metrekaresini ne kadar kuvvetle ittiği. Suda derine indikçe artar.
+    unit: Pa
+    unitName: paskal, yani metrekareye 1 newton
+    feel: "Üstümüzdeki havanın basıncı yaklaşık 100 000 Pa'dır."
+  - id: delta-p
+    latex: '\Delta p'
+    name: Basınç farkı
+    plain: İki yerdeki basınçların farkı. Akışkan, basıncı yüksek yandan alçak yana itilir.
+    unit: Pa
+    unitName: paskal
+    feel: "Pipetteki suyu 10 cm yükseltmeye yaklaşık 1000 Pa'lık fark yeter."
+  - id: p0
+    latex: 'p_0'
+    name: Durma basıncı
+    plain: Akışkan bir noktada durdurulunca orada ölçülen basınç. Rüzgâra tuttuğun avucunun ortasındaki basınç gibi.
+    unit: Pa
+    unitName: paskal
+    feel: 72 km/h rüzgâr, avucundaki basıncı yaklaşık 240 Pa artırır.
+  - id: p-atm
+    latex: 'p_\text{atm}'
+    name: Atmosfer basıncı
+    plain: Üstümüzdeki havanın, ağırlığıyla her yüzeye yaptığı basınç. İçimizde de aynısı olduğu için hissetmeyiz.
+    unit: Pa
+    unitName: paskal
+    feel: Deniz kıyısında yaklaşık 101 300 Pa, 10 m suyun basıncı kadar.
+  - id: p-buhar
+    latex: 'p_v'
+    name: Buhar basıncı
+    plain: Suyun kaynamaya başladığı basınç. Su ısındıkça bu sınır yükselir; basınç sınıra inerse soğuk su bile kaynar.
+    unit: Pa
+    unitName: paskal
+    feel: "20 °C'lik suda 2,3 kPa, 80 °C'lik suda 47,4 kPa."
+
+  # ---------------------------------------------------------------- akış
+  - id: v
+    latex: 'v'
+    name: Hız
+    plain: "Akışkanın ne kadar çabuk aktığı: bir saniyede aldığı yol."
+    unit: m/s
+    unitName: saniyede metre
+    feel: "Sakin bir yürüyüş yaklaşık 1,4 m/s'dir."
+  - id: v-buyuk
+    latex: 'V'
+    name: Hız
+    plain: Akışkanın ya da uçağın bir saniyede aldığı yol. Küçük v ile yazıldığı sayfalar da var; ikisi aynı şeydir.
+    unit: m/s
+    unitName: saniyede metre
+    feel: 14 m/s, şehir içinde 50 km/h ile giden arabanın hızıdır.
+  - id: q-debi
+    latex: 'Q'
+    name: Debi
+    plain: Bir kesitten her saniye geçen akışkanın hacmi. Kovanın ne kadar çabuk dolacağını söyler.
+    unit: m³/s
+    unitName: saniyede metreküp, yani saniyede 1000 litre
+    feel: Mutfak musluğundan saniyede yaklaşık 0,1-0,2 litre akar.
+  - id: m-nokta
+    latex: '\dot{m}'
+    name: Kütlesel debi
+    plain: "Bir kesitten her saniye kaç kilogram akışkan geçtiği. Harfin üstündeki nokta \"her saniye\" demektir."
+    unit: kg/s
+    unitName: saniyede kilogram
+    feel: Saniyede 1 litre su, 1 kg/s eder.
+  - id: a-kesit
+    latex: 'A'
+    name: Kesit alanı
+    plain: Boruyu enine kesince görünen açıklığın alanı. Akışkan bu açıklıktan geçer.
+    unit: m²
+    unitName: metrekare (1 m² = 10 000 cm²)
+    feel: "İç çapı 2 cm olan hortumda yaklaşık 3 cm²'dir."
+  - id: s
+    latex: 's'
+    name: Akış boyunca yol
+    plain: Akışkanın izlediği çizgi üstünde, kıvrımları da sayarak ölçülen yol.
+    unit: m
+    unitName: metre
+  - id: x
+    latex: 'x'
+    name: Akış yönünde uzaklık
+    plain: Başlangıç noktasından, akışın gittiği yöne doğru ölçülen uzaklık.
+    unit: m
+    unitName: metre
+  - id: x-ayrilma
+    latex: 'x_a'
+    name: Ayrılma noktası
+    plain: Akışın yüzeyi bırakıp koptuğu yerin, yüzeyin ön ucundan uzaklığı.
+    unit: m
+    unitName: metre
+
+  # ---------------------------------------------------------------- akışkanın kendisi
+  - id: rho
+    latex: '\rho'
+    name: Yoğunluk
+    plain: Bir metreküpünün kaç kilogram geldiği. Yağınki suyunkinden küçüktür, bu yüzden suyun üstünde durur.
+    unit: kg/m³
+    unitName: metreküp başına kilogram
+    feel: Su 1000 kg/m³, hava yaklaşık 1,2 kg/m³.
+  - id: nu
+    latex: '\nu'
+    name: Kinematik viskozite
+    plain: Akışkanın ağdalılığı, yoğunluğuna bölünmüş olarak. Balda büyük, suda küçüktür.
+    unit: m²/s
+    unitName: saniyede metrekare
+    feel: Oda sıcaklığında zeytinyağınınki, suyunkinin yaklaşık 90 katıdır.
+
+  # ---------------------------------------------------------------- birimsiz sayılar
+  - id: re
+    latex: '\mathrm{Re}'
+    name: Reynolds sayısı
+    plain: Hızın akışı karıştırma gücünün, ağdalılığın onu yatıştırma gücüne oranı. Küçükse akış düzgün, büyükse çalkantılıdır.
+    feel: "Boruda 2300'ün altı düzgün, 4000'in üstü çalkantılı akıştır."
+  - id: ma
+    latex: '\mathrm{Ma}'
+    name: Mach sayısı
+    plain: "Hızın, ses hızının kaçta kaçı olduğu. 0,3'ün altında hava akarken neredeyse hiç sıkışmaz."
+    feel: Yolcu uçağı yaklaşık 0,8 ile uçar; ses havada yaklaşık 340 m/s gider.
+
+  # ---------------------------------------------------------------- yükseklik, ağırlık, kuvvet
+  - id: h
+    latex: 'h'
+    name: Derinlik
+    plain: Sıvının üst yüzeyinden aşağıya, dümdüz ölçülen uzaklık. Kabın genişliği ya da biçimi onu değiştirmez.
+    unit: m
+    unitName: metre
+    feel: Suda 10 m derinlik, neredeyse üstümüzdeki havanınki kadar basınç ekler.
+  - id: z
+    latex: 'z'
+    name: Yükseklik
+    plain: Yerden ya da seçtiğin başka bir düzeyden yukarı doğru ölçülür. Sıfırı nereye koyarsan koy, sonuç değişmez.
+    unit: m
+    unitName: metre
+  - id: h-kayip
+    latex: 'h_L'
+    name: Yük kaybı
+    plain: "Sürtünmenin yediği enerji, metreyle: pompa suyu sanki bu kadar daha yukarı basıyormuş gibi yorulur."
+    unit: m
+    unitName: metre, akan sıvının yüksekliği olarak
+    feel: "100 m'lik, 10 cm çaplı boruda 2 m/s'lik suyun kaybı yaklaşık 3,8 m'dir."
+  - id: g
+    latex: 'g'
+    name: Yerçekimi ivmesi
+    plain: Yerin çekiminin, düşen bir cismi ne kadar çabuk hızlandırdığı. Kütleyle çarpılınca ağırlığı verir.
+    unit: m/s²
+    unitName: hızın her saniye kaç m/s arttığı
+    feel: "Yeryüzünde 9,81 m/s²: bırakılan taş 1 saniyede yaklaşık 35 km/h hıza çıkar."
+  - id: m
+    latex: 'm'
+    name: Kütle
+    plain: "Cisimdeki madde miktarı, kilogramla ölçülür. Ağırlıkla karıştırma: ağırlık, yerin onu çektiği kuvvettir."
+    unit: kg
+    unitName: kilogram
+    feel: "1 litre suyun kütlesi 1 kg'dır."
+  - id: w
+    latex: 'W'
+    name: Ağırlık
+    plain: "Yerin, cismi aşağı çektiği kuvvet: kütlesi ile g'nin çarpımı."
+    unit: 'N'
+    unitName: newton, yaklaşık 100 gramın ağırlığı
+    feel: "60 kg'lık bir insanın ağırlığı yaklaşık 590 N'dur."
+  - id: f-kuvvet
+    latex: 'F'
+    name: Kuvvet
+    plain: İtme ya da çekme. Cismi hızlandırır, yavaşlatır ya da yolundan saptırır.
+    unit: 'N'
+    unitName: newton, yaklaşık 100 gramın ağırlığı
+    feel: 1 litre suyu havada tutmak yaklaşık 10 N ister.
+  - id: t
+    latex: 't'
+    name: Zaman
+    plain: Geçen süre ya da saatin gösterdiği an.
+    unit: s
+    unitName: saniye
+
+  # ---------------------------------------------------------------- kanat
+  - id: alfa
+    latex: '\alpha'
+    name: Hücum açısı
+    plain: Kanadın, karşıdan gelen havaya göre burnunu ne kadar kaldırdığı. Arabanın camından çıkardığın elini eğmek gibi.
+    unit: °
+    unitName: derece
+    feel: Düz uçuşta çoğunlukla birkaç derecedir.
+  - id: c
+    latex: 'c'
+    name: Veter
+    plain: Kanat kesitinin burnundan arka ucuna dümdüz ölçülen boyu, yani kanadın önden arkaya genişliği.
+    unit: m
+    unitName: metre
+    feel: "Küçük bir uçakta yaklaşık 1,5 m'dir."
+  - id: cl
+    latex: 'c_l'
+    name: Taşıma katsayısı
+    plain: Kanadın biçimi ile eğikliğinin taşımaya ne kadar yaradığını söyleyen birimsiz sayı.
+    feel: "Düz uçuşta çoğunlukla 1'den küçüktür."
+  - id: l-metre
+    latex: "L'"
+    name: Metre başına taşıma
+    plain: "Kanadın bir metrelik diliminin ürettiği taşıma, yani havanın onu akışa dik itişi. Üstteki çizgi \"metre başına\" demektir."
+    unit: N/m
+    unitName: kanadın her metresi için newton
+    feel: "1000 N/m: kanadın her metresi yaklaşık 100 kg taşır."
+
+  # ---------------------------------------------------------------- değişim harfleri
+  - id: delta
+    latex: '\Delta'
+    name: Fark
+    plain: "İki yerdeki ya da iki andaki değerin farkı. Önüne geldiği harfle okunur: Δp, basınç farkı."
+  - id: d
+    latex: 'd'
+    name: Çok küçük değişim
+    plain: "Önüne geldiği şeyin çok küçük bir parçası ya da değişimi. İki d'nin oranı, birinin öbürüne göre ne hızla değiştiğini söyler."
+
+subscripts:
+  - latex: '1'
+    plain: birinci nokta (çoğu zaman borunun girişi)
+  - latex: '2'
+    plain: ikinci nokta (çoğu zaman borunun en dar yeri)
+
+# Harf olmayan işaretler: dokununca açıklanır, formülün altındaki listede yer almaz.
+signs:
+  - latex: '\int'
+    name: Toplama işareti (integral)
+    plain: Sayısız küçük parçayı yol boyunca toplar. Altındaki ve üstündeki, toplamanın nerede başlayıp nerede bittiğini söyler.
+  - latex: '\sum'
+    name: Toplam
+    plain: Ardından gelenlerin hepsini topla demektir. Boruların debileri böyle tek tek toplanır.
+  - latex: '\partial'
+    name: Çok küçük değişim (kısmi türev)
+    plain: d gibi çok küçük değişim; ama yalnızca bir şey değişir, öbürleri sabit tutulur.
+  - latex: '\pi'
+    name: Pi sayısı
+    plain: "Çemberin çevresinin çapına oranı: her çemberde yaklaşık 3,14."
+  - latex: '\infty'
+    name: Sonsuz
+    plain: "Sınırsız büyük ya da çok uzak. Kanatta: havanın, kanadı henüz hissetmediği kadar uzak yer."
+  - latex: '\ln'
+    name: Doğal logaritma
+    plain: "Hesap makinesindeki ln tuşu: 2,72'nin (e sayısı) hangi kuvveti bu sayıyı verir?"
+  - latex: '\log'
+    name: Logaritma
+    plain: "Hesap makinesindeki log tuşu: 10'un hangi kuvveti bu sayıyı verir? 1000 için cevap 3'tür."
+  - latex: '\sin'
+    name: Sinüs
+    plain: "Dik üçgende, açının karşısındaki kenarın en uzun kenara oranı. 0 ile 90 derece arasında 0'dan 1'e çıkar."
+  - latex: '\cos'
+    name: Kosinüs
+    plain: "Dik üçgende, açıya komşu kısa kenarın en uzun kenara oranı. 0 ile 90 derece arasında 1'den 0'a iner."
+  - latex: '\propto'
+    name: Orantılı
+    plain: "İki yan aynı oranda değişir demektir: sağdaki iki katına çıkarsa soldaki de iki katına çıkar."
+  - latex: '\approx'
+    name: Yaklaşık eşit
+    plain: İki yan tam eşit değil, ama aradaki fark önemsenmeyecek kadar küçük.
+  - latex: '\le'
+    name: Küçük ya da eşit
+    plain: Soldaki, sağdakinden büyük olamaz.
+  - latex: '\ge'
+    name: Büyük ya da eşit
+    plain: Soldaki, sağdakinden küçük olamaz.
+  - latex: '\pm'
+    name: Artı ya da eksi
+    plain: İşaret duruma göre seçilir; hangisinin geçerli olduğunu metin söyler.
+  - latex: '\Rightarrow'
+    name: Buradan şu çıkar
+    plain: Soldaki doğruysa sağdaki de doğrudur demektir; hesabın bir sonraki adımını gösterir.
+
+terms:
+  # ---------------------------------------------------------------- basınç ve birimleri
+  - id: basinc
+    title: Basınç
+    plain: "Akışkanın, dokunduğu her metrekareyi ne kadar kuvvetle ittiği. Aynı kuvvet küçük yere binince büyür: raptiyenin sivri ucu bu yüzden batar."
+    match: [basınç, basınc]
+  - id: basinc-farki
+    title: Basınç farkı
+    plain: İki yerdeki basınçların farkı. Akışkan, basıncı yüksek yandan alçak yana itilir; pipette suyu yükselten de budur.
+    match: [basınç farkı, basınç farkları]
+  - id: statik-basinc
+    title: Statik basınç
+    plain: Akışkanla birlikte sürüklenseydin hissedeceğin basınç. Borunun duvarına açılan küçük bir delik bunu okur.
+    match: [statik basınç, statik basınc]
+  - id: dinamik-basinc
+    title: Dinamik basınç
+    plain: "Akışkanın hızından gelen basınç payı: durdurulursa basıncı bu kadar artar. Rüzgâra tuttuğun avucundaki fazladan itme budur."
+    match: [dinamik basınç, dinamik basınc]
+  - id: durma-basinci
+    title: Durma basıncı
+    plain: "Akışkan bir noktada durdurulunca orada ölçülen basınç. Rüzgâra tuttuğun avucunun ortasındaki gibi: havanın basıncına hızın payı da eklenir."
+    match: [durma basınc]
+  - id: toplam-basinc
+    title: Toplam basınç
+    plain: Basınç, hız payı ve yükseklik payının toplamı. Sürtünmesiz akışta yol boyunca değişmez; sürtünme varsa yol aldıkça azalır.
+    match: [toplam basınç, toplam basınc]
+  - id: gosterge-basinci
+    title: Gösterge basıncı
+    plain: Basıncın, çevredeki hava basıncını aşan kısmı. Patlak lastikte gösterge sıfır okur; oysa içinde yine hava basıncı vardır.
+    match: [gösterge basınc]
+  - id: mutlak-basinc
+    title: Mutlak basınç
+    plain: Tam boşluğu sıfır sayarak ölçülen basınç; havanınki de içindedir. Göstergenin okuduğuna hava basıncını ekleyince bulunur.
+    match: [mutlak basınç, mutlak basınc]
+  - id: atmosfer-basinci
+    title: Atmosfer basıncı
+    plain: "Üstümüzdeki havanın ağırlığıyla yaptığı basınç. Deniz kıyısında yaklaşık 101 kPa'dır: her metrekarede 10 ton duruyormuş gibi."
+    match: [atmosfer basınc]
+  - id: buhar-basinci
+    title: Buhar basıncı
+    plain: "Suyun kaynadığı basınç; su ısındıkça yükselir. Dağda hava basıncı düşük olduğu için su 100 °C'ye varmadan kaynar."
+    match: [buhar basınc]
+  - id: hidrostatik-basinc
+    title: Hidrostatik basınç
+    plain: Durgun sıvının, derinlikle artan basıncı. Havuzun dibine daldığında kulaklarında duyduğun baskı budur.
+    match: [hidrostatik]
+  - id: paskal
+    title: Paskal (Pa) ve kPa
+    plain: "Adını Pascal'dan alan basınç birimi: metrekareye 1 newton. Masadaki tek bir kâğıt yaklaşık 1 Pa yapar; 1 kPa 1000 Pa'dır."
+    match: [paskal, pascal, kpa]
+  - id: mmhg
+    title: mmHg (milimetre cıva)
+    plain: "Tansiyonun söylendiği basınç birimi. 120 mmHg, cıvayı ince bir boruda 120 mm yükselten basınçtır; 1 mmHg yaklaşık 133 Pa eder."
+    match: [mmhg]
+  - id: sutun
+    title: Su sütunu, cıva sütunu
+    plain: "Dik bir borunun içinde duran sıvı. Basınç onun yüksekliğiyle söylenebilir: 10 m su, yaklaşık 98 kPa eder."
+    match: [su sütun, cıva sütun, sıvı sütun, hava sütun]
+
+  # ---------------------------------------------------------------- kuvvet ve hareket
+  - id: kuvvet
+    title: Kuvvet
+    plain: İtme ya da çekme. Cismi hızlandırır, yavaşlatır, yolundan saptırır ya da biçimini değiştirir. Birimi newtondur (N).
+    match: [kuvvet]
+  - id: newton
+    title: Newton
+    plain: "Kuvvet birimi (N): yaklaşık 100 gramın ağırlığı. Newton'un ikinci yasası ise der ki: cismi hızlandıran, üstündeki kuvvetlerin toplamıdır."
+    match: [newton]
+  - id: ivme
+    title: İvme
+    plain: Hızın her saniye ne kadar değiştiği. Viraj almak da ivmelenmektir, çünkü hızın yönü değişir.
+    match: [ivme]
+  - id: hareket-enerjisi
+    title: Hareket enerjisi (kinetik enerji)
+    plain: Hareket eden şeyin, hızından gelen enerjisi. Hız iki katına çıkınca dört katına çıkar.
+    match: [hareket enerji, kinetik enerji]
+  - id: momentum
+    title: Momentum
+    plain: "Kütle ile hızın çarpımı: hareketin ne kadar zor durdurulacağını söyler. Yavaş giden kamyonunki bile bisikletinkinden büyüktür."
+    match: [momentum]
+  - id: egrilik
+    title: Eğrilik merkezi ve yarıçapı
+    plain: Kıvrılan yol bir çemberin parçası sayılır; merkez ve yarıçap o çemberinkidir. Viraj ne kadar keskinse yarıçap o kadar küçüktür.
+    match: [eğrilik]
+
+  # ---------------------------------------------------------------- akışkanın kendisi
+  - id: akiskan
+    title: Akışkan
+    plain: "Akabilen, kabının biçimini alan her şey: su, yağ, hava, kan. Sıvı da gaz da akışkandır."
+    match: [akışkan]
+  - id: yogunluk
+    title: Yoğunluk
+    plain: "Bir metreküpünün kaç kilogram geldiği. Suda 1000 kg, havada yaklaşık 1,2 kg'dır."
+    match: [yoğunluk, yoğunluğ]
+  - id: viskozite
+    title: Viskozite (ağdalılık)
+    plain: "Akışkanın ağdalılığı: balda büyük, suda küçüktür. Yoğunluğa bölünmüş hâline kinematik viskozite denir."
+    match: [viskozite, viskoz]
+  - id: yuzey-gerilimi
+    title: Yüzey gerilimi
+    plain: Suyun yüzünün gergin bir zar gibi davranması. Damlayı yuvarlak tutan, böceği su üstünde yürüten budur.
+    match: [yüzey gerilim]
+  - id: serbest-yuzey
+    title: Serbest yüzey
+    plain: "Sıvının havaya değen üst yüzeyi: bardaktaki suyun üstü gibi. Derinlik oradan başlayarak ölçülür."
+    match: [serbest yüzey]
+  - id: sikistirilamaz
+    title: Sıkıştırılamaz, sıkıştırılabilir akış
+    plain: "Sıkıştırılamaz: akarken yoğunluğu neredeyse hiç değişmeyen akış; su ve yavaş hava böyledir. Çok hızlı giden hava ise sıkışır, hesabı başkadır."
+    match: [sıkıştırılamaz, sıkıştırılabil]
+
+  # ---------------------------------------------------------------- boru ve parçaları
+  - id: debi
+    title: Debi
+    plain: "Borudan her saniye geçen akışkan miktarı: kovanın ne çabuk dolduğu. Litreyle değil kilogramla söylenirse adı kütlesel debidir."
+    match: [debi, kütlesel debi]
+  - id: kesit
+    title: Kesit, kesit alanı
+    plain: Bir şeyi enine kesince görünen yüz. Boruda bu yüzün alanı büyüdükçe aynı hızda daha çok su geçer.
+    match: [kesit]
+  - id: ceper
+    title: Çeper
+    plain: Borunun ya da kabın duvarı; akışkanın değdiği iç yüz.
+    match: [çeper]
+  - id: bogaz
+    title: Boğaz
+    plain: Borunun, kanalın ya da nehrin en dar yeri. Aynı su dar yerden geçebilmek için orada hızlanır.
+    match: [boğaz]
+  - id: difuzor
+    title: Difüzör
+    plain: Yavaş yavaş genişleyen boru ya da kanal. Akış orada yavaşlar, basıncı yeniden yükselir.
+    match: [difüzör]
+  - id: venturi
+    title: Venturi borusu, venturimetre
+    plain: Ortası daralıp yeniden genişleyen boru. Geniş ve dar yerdeki basınçların farkına bakarak ne kadar su geçtiğini ölçenine venturimetre denir.
+    match: [venturimetre, venturi]
+  - id: vana
+    title: Vana
+    plain: Boruyu kısan ya da kapatan parça. Evdeki musluk da bir vanadır.
+    match: [vana]
+  - id: su-darbesi
+    title: Su darbesi
+    plain: "Vana birden kapanınca, akan suyun yarattığı basınç vuruşu. Musluğu hızla kapatınca borudan gelen \"güm\" sesi budur."
+    match: [su darbe]
+  - id: puruz
+    title: Pürüz, bağıl pürüz
+    plain: "Boru duvarındaki küçük girinti çıkıntılar: pas, kireç. Boylarının boru çapına oranına bağıl pürüz denir."
+    match: [pürüz, bağıl pürüz]
+  - id: yuk
+    title: Yük
+    plain: "Akışkanın enerjisini metreyle söylemek: su bu enerjiyle kaç metre yükselebilirdi? Hızın metre olarak karşılığına hız yükü denir."
+    match: [hız yük, basılan yük, istediği yük]
+  - id: yuk-kaybi
+    title: Yük kaybı
+    plain: Sürtünmenin yediği enerji, metreyle. 3 m kayıpta pompa, suyu 3 m daha yukarı basıyormuş gibi yorulur.
+    match: [yük kayb]
+  - id: surtunme-katsayisi
+    title: Sürtünme katsayısı
+    plain: Borunun akışı ne kadar zorladığını söyleyen birimsiz sayı; su borularında çoğunlukla 0,02 dolayındadır. Akışın türüne ve pürüze göre değişir.
+    match: [sürtünme katsayı]
+  - id: moody
+    title: Moody diyagramı, Colebrook bağıntısı
+    plain: Borunun akışı ne kadar zorladığını, yani sürtünme katsayısını okutan çizim. Eğrilerinin formülü Colebrook bağıntısıdır.
+    match: [moody diyagram, colebrook]
+
+  # ---------------------------------------------------------------- akışın türü ve resmi
+  - id: akim-cizgisi
+    title: Akım çizgisi
+    plain: Akışın o anki yönünü gösteren çizgi. Akışkan her noktada onun boyunca gider, onu kesip geçmez.
+    match: [akım çizgi]
+  - id: yorunge
+    title: Yörünge
+    plain: Tek bir parçacığın gerçekten geçtiği yol. Nehre bırakılan yaprağı baştan sona izlersen onun yörüngesini çizersin.
+    match: [yörünge]
+  - id: iz-cizgisi
+    title: İz çizgisi
+    plain: Aynı yerden ardı ardına çıkan parçacıkların o anda dizildiği çizgi. Bacanın dumanı böyledir.
+    match: [iz çizgi]
+  - id: daimi-akis
+    title: Daimi (kararlı) akış
+    plain: "Zamanla değişmeyen akış: aynı noktaya ne zaman baksan hız ve basınç aynıdır. Çoktandır açık duran musluktaki su gibi."
+    match: [daimi, durağan]
+  - id: surtunmesiz
+    title: Sürtünmesiz akış
+    plain: Hesap kolaylaşsın diye sürtünmesi yok sayılan akış. Gerçekte yoktur, ama kısa yolda sonuç gerçeğe çok yakın çıkar.
+    match: [sürtünmesiz]
+  - id: donumsuz
+    title: Dönümsüz (potansiyel) akış
+    plain: "Parçacıkların giderken kendi çevresinde dönmediği akış. Dönme dolap gibi: dolap döner, kabinler hep dik durur."
+    match: [dönümsüz, dönmesiz, potansiyel]
+  - id: laminer
+    title: Laminer akış
+    plain: Katmanların karışmadan, kâğıt destesi gibi birbirinin üstünden kaydığı düzgün akış. Az açılmış musluğun cam gibi suyu böyledir.
+    match: [laminer]
+  - id: turbulans
+    title: Türbülans, türbülanslı akış
+    plain: Akışkanın dönüp karışarak ilerlediği düzensiz akış. Tütsü dumanının yukarıda dağılıp kıvrılması böyledir.
+    match: [türbülans]
+  - id: girdap
+    title: Girdap, çevrinti
+    plain: Kendi çevresinde dönen su ya da hava. Küvet boşalırken deliğin üstünde görürsün; küçüklerine çevrinti denir.
+    match: [girdap, girdab, çevrinti]
+  - id: reynolds
+    title: Reynolds sayısı
+    plain: Akışın düzgün mü çalkantılı mı olacağını söyleyen sayı. Hız ve boru çapı onu büyütür, ağdalılık küçültür.
+    match: [reynolds]
+  - id: mach
+    title: Mach sayısı
+    plain: "Hızın, ses hızının kaçta kaçı olduğu. Yolcu uçağı yaklaşık 0,8 ile uçar; 0,3'ün altında hava neredeyse hiç sıkışmaz."
+    match: [mach]
+  - id: hiz-profili
+    title: Hız profili, tam gelişmiş akış
+    plain: "Hızın kesit boyunca nasıl değiştiği: boruda dipte sıfır, ortada en büyüktür. Bu biçim yol boyunca artık değişmiyorsa akış tam gelişmiştir."
+    match: [hız profil, tam gelişmiş]
+  - id: sureklilik
+    title: Süreklilik
+    plain: Dolu bir boruya giren su kadarı, aynı anda çıkmak zorundadır. Boru daralınca suyun hızlanması bundandır.
+    match: [süreklilik]
+  - id: bernoulli
+    title: Bernoulli denklemi
+    plain: Sürtünmesiz akışta basınç, hız ve yükseklik paylarının toplamının yol boyunca değişmediğini söyleyen denklem. Biri artarsa öbürlerinden eksilir.
+    match: [bernoulli]
+
+  # ---------------------------------------------------------------- yüzey boyunca akış
+  - id: sinir-tabaka
+    title: Sınır tabaka
+    plain: Yüzeyin yavaşlattığı incecik hava ya da su tabakası. Vantilatör kanadındaki toz bu yavaş tabakada kaldığı için uçup gitmez.
+    match: [sınır tabaka]
+  - id: ayrilma
+    title: Akış ayrılması, ayrılma noktası
+    plain: Akışın yüzeyi izlemeyi bırakıp kopması; koptuğu yere ayrılma noktası denir. Arkasında çalkantılı bir bölge kalır.
+    match: [akış ayrılma, ayrılma nokta]
+  - id: basinc-yokusu
+    title: Basınç gradyanı, basınç yokuşu
+    plain: Basıncın her metrede ne kadar değiştiği. Akış yönünde artıyorsa (ters gradyan) hava, yokuş tırmanır gibi yavaşlar.
+    match: [ters basınç gradyan, basınç gradyan, basınç yokuş]
+  - id: surukleme
+    title: Sürükleme
+    plain: Havanın ya da suyun, içinden geçen cismi yavaşlatan kuvveti. Bisiklette hızlandıkça büyüyen rüzgâr direnci budur.
+    match: [sürükleme]
+  - id: jet
+    title: Jet
+    plain: "Dar bir ağızdan hızla çıkan su ya da hava: hortumdan fışkıran su, saç kurutma makinesinin üflediği hava."
+    match: [jet]
+  - id: jet-karisimi
+    title: Çevre havasını sürüklemek (jet karışımı)
+    plain: Hızlı bir jetin, kenarındaki durgun havayı da yanına katıp götürmesi.
+    match: [havasını sürükle, havayı sürükle, jet karışım]
+  - id: coanda
+    title: Coanda etkisi
+    plain: "Bir jetin, yakınındaki yüzeyi bırakmayıp izleme eğilimi: yüzey kıvrılırsa jet de onunla kıvrılır."
+    match: [coanda]
+
+  # ---------------------------------------------------------------- kanat
+  - id: tasima
+    title: Taşıma
+    plain: "Kanadı havada tutan kuvvet: havanın, akışa dik yöndeki itişi. Arabanın camından eğik tuttuğun elini yukarı kaldıran da budur."
+    match: [taşıma]
+  - id: tasima-katsayisi
+    title: Taşıma katsayısı
+    plain: Kanadın biçimi ile açısının taşımaya ne kadar yaradığını söyleyen sayı. Aynı hızda, aynı büyüklükteki iki kanattan katsayısı büyük olan daha çok taşır.
+    match: [taşıma katsayı]
+  - id: hucum-acisi
+    title: Hücum açısı
+    plain: Kanadın, karşıdan gelen havaya göre burnunu ne kadar kaldırdığı. Arabanın camından çıkardığın elini eğmek gibi.
+    match: [hücum açı]
+  - id: kritik-aci
+    title: Kritik hücum açısı
+    plain: Kanadın en iyi taşıdığı burun açısı. Burun daha çok kalkarsa akış kanadın üstünden kopar, taşıma düşer.
+    match: [kritik hücum açı, kritik açı]
+  - id: perdovites
+    title: Perdövites (tutunma kaybı)
+    plain: Burun fazla kalkınca akışın kanadın üstünden kopması ve taşımanın düşmesi. Arabanın camından çıkardığın eli iyice dikince yukarı itişin kaybolması gibi.
+    match: [perdövites, tutunma kayb, tutunmayı yitir, tutunmasını yitir]
+  - id: perdovites-hizi
+    title: Perdövites hızı
+    plain: Uçağın düz uçuşta kendini taşıyabildiği en düşük hız. Daha yavaşta burun ne kadar kalkarsa kalksın taşıma yetmez.
+    match: [perdövites hız, tutunma hız, tutunma ve kalkış hız]
+  - id: veter
+    title: Veter
+    plain: Kanat kesitinin burnundan arka ucuna çizilen düz çizgi. Boyu, kanadın önden arkaya genişliğidir.
+    match: [veter]
+  - id: firar-kenari
+    title: Firar kenarı
+    plain: "Kanadın ince arka kenarı: üstten ve alttan geçen hava kanadı orada bırakır."
+    match: [firar kenar]
+  - id: hucum-kenari
+    title: Hücum kenarı, ön kenar
+    plain: Kanadın ya da levhanın, havayı ilk karşılayan ön ucu. Kanatta yuvarlaktır, burun da denir.
+    match: [hücum kenar, ön kenar]
+  - id: kamburlu
+    title: Kamburlu kanat, simetrik kanat
+    plain: Kamburlu kanadın kesiti yukarı bombelidir; burnu tam karşıya bakarken bile biraz taşır. Simetrik kanadın üstü ile altı eştir.
+    match: [kamburlu, simetrik kanat, simetrik kanad]
+  - id: aciklik
+    title: Kanat açıklığı
+    plain: "Kanadın bir ucundan öbür ucuna uzunluğu. \"Açıklığın metresi başına\", kanadın bir metrelik dilimi için demektir."
+    match: [açıklığın metre]
+  - id: dolasim
+    title: Dolaşım
+    plain: Kanadın iki yüzündeki havanın hız farkının, yol boyunca toplanmış hâli. Ne kadar büyükse kanat o kadar çok taşır.
+    match: [dolaşım]
+  - id: kutta
+    title: Kutta koşulu
+    plain: Havanın, kanadın keskin arka ucunu dolanmadan düzgünce bırakıp gitmesi. Hesapta kanadın ne kadar taşıyacağını bu kural belirler.
+    match: [kutta koşul]
+  - id: esit-gecis
+    title: Eşit geçiş süresi
+    plain: "Yanlış bir açıklama: kanadın üstünden ve altından geçen havanın arkada aynı anda buluşması gerektiğini sanır. Böyle bir kural yoktur."
+    match: [eşit geçiş]
+
+  # ---------------------------------------------------------------- ölçme
+  - id: manometre
+    title: Manometre, fark manometresi
+    plain: İçindeki sıvının ne kadar yükseldiğinden basıncı okutan U biçimli boru. İki yere bağlanıp farkı gösterene fark manometresi denir.
+    match: [manometre, fark manometre]
+  - id: civa
+    title: Cıva
+    plain: Oda sıcaklığında sıvı olan tek metal; sudan 13,6 kat yoğundur. Bu yüzden büyük basınçları kısa bir boruda ölçtürür.
+    match: [cıva]
+  - id: pitot
+    title: Pitot tüpü, sonda
+    plain: Ucu akışa dönük ince ölçü tüpü. Uçtaki delikte hava durur, yandaki deliklerin önünden geçer; iki basıncın farkından hız bulunur.
+    match: [pitot, sonda, durma deliğ, statik delik]
+  - id: gosterge-hizi
+    title: Gösterge hızı, gerçek hava hızı
+    plain: Gösterge hızı, kokpitteki ibrenin yazdığıdır; alet deniz seviyesi havasına göre ayarlıdır. Gerçek hava hızı, uçağın havaya göre asıl hızıdır.
+    match: [gösterge hız, gerçek hava hız]
+  - id: standart-atmosfer
+    title: Standart atmosfer
+    plain: "Herkes aynı sayıyla hesap yapsın diye kabul edilmiş ortalama hava: deniz seviyesinde 15 °C ve 101 325 Pa."
+    match: [standart atmosfer, standart hava]
+
+  # ---------------------------------------------------------------- yüzme, sifon, pompa
+  - id: kaldirma-kuvveti
+    title: Kaldırma kuvveti, Arşimet ilkesi
+    plain: "Suyun, içindeki cismi yukarı itmesi. Arşimet ilkesi: bu itme, cismin yerini aldığı suyun ağırlığı kadardır."
+    match: [kaldırma kuvvet, arşimet]
+  - id: batan-hacim
+    title: Batan hacim
+    plain: Cismin su altında kalan kısmının hacmi. Buzdağında, buzun yaklaşık onda dokuzudur.
+    match: [batan hacim, batan hacm]
+  - id: sifon
+    title: Sifon
+    plain: Suyu deponun kenarından aşırıp aşağı akıtan dolu hortum. Akvaryum böyle boşaltılır; hortumun ucu su yüzeyinden aşağıda olmalıdır.
+    match: [sifon]
+  - id: karburator
+    title: Karbüratör
+    plain: Eski benzinli motorlarda yakıtı havaya karıştıran parça. Hava dar bir yerden geçerken oradaki düşük basınca benzin emilir.
+    match: [karbüratör]
+  - id: pompa
+    title: Pompa
+    plain: Akışkana enerji verip onu ileri ya da yukarı basan makine. Girişindeki basıncı düşürür, çıkışındakini yükseltir.
+    match: [pompa]
+  - id: cark
+    title: Çark, çark gözü
+    plain: Pompanın içinde dönen kanatlı tekerlek; suyu savurarak hızlandırır. Suyun girdiği orta açıklığına çark gözü denir.
+    match: [çark]
+  - id: emme-basma
+    title: Emme ve basma tarafı
+    plain: "Pompanın iki yanı: su emme borusundan gelir, basma borusundan gönderilir. Emme tarafında basınç düşüktür."
+    match: [emme boru, emme taraf, emme vana, basma vana]
+  - id: kavitasyon
+    title: Kavitasyon
+    plain: Basınç çok düşünce suyun, soğukken bile kaynayıp kabarcıklanması. Basınç yeniden yükselince kabarcıklar çöker ve metali oyar.
+    match: [kavitasyon]
+  - id: npsh
+    title: NPSH (net pozitif emme yükü)
+    plain: Suyun pompa girişinde kaynamaktan ne kadar uzak olduğu, metre su olarak. Eldeki, gerekenden azsa pompada kabarcıklar doğar.
+    match: [npsh, net pozitif emme yük]
+
+  # ---------------------------------------------------------------- hesap
+  - id: radyan
+    title: Radyan
+    plain: "Açı ölçüsü: bir tam tur 360 derece ya da yaklaşık 6,28 radyandır. 1 radyan yaklaşık 57,3 derece eder."
+    match: [radyan]
+  - id: integral
+    title: İntegral
+    plain: Sayısız küçük parçayı toplayıp bütünü bulma yolu. Hızı durmadan değişen arabanın yolunu saniye saniye toplamak gibi.
+    match: [integral, integre]
+
+# Harfin yalnızca o sayfadaki anlamı ve yalnız orada geçen semboller. Düz metinde geçip formülde yazılmayanlar da buradadır.
+pages:
+  akim-cizgisi:
+    symbols:
+      - id: vx
+        latex: 'V_x'
+        name: Hızın doğu payı
+        plain: Rüzgârın her saniye duman topunu ne kadar doğuya götürdüğü. Rüzgâr tam kuzeye eserse sıfırdır.
+        unit: m/s
+        unitName: saniyede metre
+      - id: vy
+        latex: 'V_y'
+        name: Hızın kuzey payı
+        plain: Rüzgârın her saniye duman topunu ne kadar kuzeye götürdüğü. Rüzgâr tam doğuya eserse sıfırdır.
+        unit: m/s
+        unitName: saniyede metre
+      - id: x-dogu
+        latex: 'x'
+        name: Doğuya uzaklık
+        plain: Haritada doğuya doğru ölçülen uzaklık.
+        unit: m
+        unitName: metre
+      - id: y-kuzey
+        latex: 'y'
+        name: Kuzeye uzaklık
+        plain: Haritada kuzeye doğru ölçülen uzaklık.
+        unit: m
+        unitName: metre
+      - id: d-adim
+        latex: 'd'
+        name: Minicik adım
+        plain: dx ile dy, çizgi üstünde minicik bir adımın doğuya ve kuzeye düşen payları; dt de minicik bir süre.
+      - id: r-vektor
+        latex: '\vec{r}'
+        name: Topun yeri
+        plain: Bacadan duman topuna çizilen ok. Harfin üstündeki ok, uzunluk kadar yönün de önemli olduğunu söyler.
+        unit: m
+        unitName: metre
+      - id: v-vektor
+        latex: '\vec{V}'
+        name: Rüzgârın hızı ve yönü
+        plain: Rüzgârın hem ne kadar hızlı hem ne yana estiği. Harfin üstündeki ok, yönün de sayıldığını söyler.
+        unit: m/s
+        unitName: saniyede metre
+      - id: t-harita
+        latex: 't'
+        name: Şu an
+        plain: "Bacanın tütmeye başlamasından beri geçen süre: haritaya baktığın an."
+        unit: s
+        unitName: saniye
+      - id: t0
+        latex: 't_0'
+        name: Çıkış anı
+        plain: İzlenen duman topunun bacadan çıktığı an.
+        unit: s
+        unitName: saniye
+      - id: t-ara
+        latex: "t'"
+        name: Aradaki an
+        plain: Topun çıkışı ile şu an arasındaki anların her biri. Toplama hepsini sırayla gezer.
+        unit: s
+        unitName: saniye
+      - id: a-yol
+        latex: 'A'
+        name: İlk rüzgârın yolu
+        plain: Rüzgâr dönmeden önce havanın doğuya kaydığı uzaklık.
+        unit: m
+        unitName: metre
+      - id: b-yol
+        latex: 'B'
+        name: İkinci rüzgârın yolu
+        plain: Rüzgâr döndükten sonra havanın yeni yönde kaydığı uzaklık.
+        unit: m
+        unitName: metre
+
+  sureklilik-denklemi:
+    symbols:
+      - id: v-ortalama
+        latex: 'v'
+        name: Ortalama hız
+        plain: Suyun bir saniyede aldığı yol, bütün kesitin ortalaması olarak. Ortadaki su hızlı, duvarın dibindeki yavaştır.
+        unit: m/s
+        unitName: saniyede metre
+        feel: "Sakin bir yürüyüş yaklaşık 1,4 m/s'dir."
+      - id: v-birikim
+        latex: 'V'
+        name: Hacim
+        plain: Depoda ya da boruda o anda duran akışkanın kapladığı yer.
+        unit: m³
+        unitName: metreküp, yani 1000 litre
+        feel: Dolu bir küvette yaklaşık 0,15 m³, yani 150 litre su vardır.
+      - id: d-saniye
+        latex: 'd'
+        name: Çok küçük değişim
+        plain: Minicik bir sürede olan değişim. dV/dt, hacmin her saniye ne kadar arttığı ya da azaldığıdır.
+    subscripts:
+      - { latex: '1', plain: birinci kesit (borunun girişi) }
+      - { latex: '2', plain: ikinci kesit (borunun orta bölümü) }
+      - { latex: '\text{giren}', plain: depoya ya da boruya giren }
+      - { latex: '\text{çıkan}', plain: depodan ya da borudan çıkan }
+      - { latex: '\text{KH}', plain: kontrol hacmi (hesap için seçilen boru parçasının içi) }
+
+  hidrostatik-basinc:
+    symbols:
+      - id: p-mutlak
+        latex: 'p'
+        name: Mutlak basınç
+        plain: Sıvının o derinlikteki basıncı; üstündeki havanınki de içindedir.
+        unit: Pa
+        unitName: paskal, yani metrekareye 1 newton
+        feel: "Suyun 10 m altında yaklaşık 200 000 Pa'dır; yarısını üstteki hava yapar."
+      - id: p-gosterge
+        latex: 'p_\text{gösterge}'
+        name: Gösterge basıncı
+        plain: Basıncın, çevredeki hava basıncını aşan kısmı. Göstergeler açık havada sıfır gösterir.
+        unit: Pa
+        unitName: paskal
+        feel: Araba lastiğinde yaklaşık 220 000 Pa, yani 2,2 bar.
+      - id: d-yukseklik
+        latex: 'd'
+        name: Çok küçük değişim
+        plain: Minicik bir yükseklikteki değişim. dp/dz, her metre yukarı çıkınca basıncın ne kadar değiştiğidir.
+      - id: z-yukari
+        latex: 'z'
+        name: Yükseklik
+        plain: Yukarı doğru ölçülen uzaklık. Yukarı çıkınca basınç azalır; formüldeki eksi işareti bunu söyler.
+        unit: m
+        unitName: metre
+      - id: a-taban
+        latex: 'A'
+        name: Taban alanı
+        plain: "Basıncın bastığı yatay yüzeyin alanı: formülde deponun tabanı, türetimde ince su dilimi."
+        unit: m²
+        unitName: metrekare
+      - id: a1-govde
+        latex: 'A_1'
+        name: Gövdenin alanı
+        plain: Deponun alt bölümünün yatay kesiti; tabanın alanı da budur.
+        unit: m²
+        unitName: metrekare
+        feel: "Sayfadaki depoda 2 m²: bir yemek masası kadar."
+      - id: a2-ust
+        latex: 'A_2'
+        name: Üst bölümün alanı
+        plain: Gövdenin üstündeki borunun ya da haznenin yatay kesiti.
+        unit: m²
+        unitName: metrekare
+      - id: h1-govde
+        latex: 'h_1'
+        name: Gövdenin yüksekliği
+        plain: Deponun alt bölümünün tabandan yüksekliği. Bundan yukarısı üst bölümdür.
+        unit: m
+        unitName: metre
+      - id: f-taban
+        latex: 'F'
+        name: Tabandaki kuvvet
+        plain: Sıvının, deponun tabanını aşağı doğru ittiği toplam kuvvet.
+        unit: 'N'
+        unitName: newton, yaklaşık 100 gramın ağırlığı
+        feel: 10 000 N, yaklaşık 1 tonluk yükün ağırlığıdır.
+      - id: v-depo
+        latex: 'V'
+        name: Sıvının hacmi
+        plain: Depodaki sıvının kapladığı yer.
+        unit: m³
+        unitName: metreküp, yani 1000 litre
+        feel: 1 m³ suyun kütlesi 1000 kg, yani 1 tondur.
+      - id: w-sivi
+        latex: 'W'
+        name: Sıvının ağırlığı
+        plain: Yerin, depodaki bütün sıvıyı aşağı çektiği kuvvet.
+        unit: 'N'
+        unitName: newton
+
+  kaldirma-kuvveti:
+    symbols:
+      - id: f-kaldirma
+        latex: 'F_k'
+        name: Kaldırma kuvveti
+        plain: Suyun, içindeki cismi yukarı itmesi. Cismin yerini aldığı suyun ağırlığı kadardır.
+        unit: 'N'
+        unitName: newton, yaklaşık 100 gramın ağırlığı
+        feel: "Suyun altındaki her litre için yaklaşık 10 N'dur."
+      - id: rho-su
+        latex: '\rho'
+        name: Suyun yoğunluğu
+        plain: Cismi çevreleyen suyun bir metreküpünün kaç kilogram geldiği. Cisminkiyle karıştırma.
+        unit: kg/m³
+        unitName: metreküp başına kilogram
+        feel: Tatlı suda 1000, deniz suyunda 1025 kg/m³.
+      - id: rho-cisim
+        latex: '\rho_c'
+        name: Cismin yoğunluğu
+        plain: Cismin kütlesi bölü hacmi; içindeki boşluklar da hacme sayılır. Suyunkinden küçükse cisim yüzer.
+        unit: kg/m³
+        unitName: metreküp başına kilogram
+        feel: Buz 917, çelik 7850 kg/m³.
+      - id: v-batan
+        latex: 'V_b'
+        name: Batan hacim
+        plain: Cismin suyun altında kalan kısmının hacmi. Cisim tamamen battıysa bütün hacmidir.
+        unit: m³
+        unitName: metreküp, yani 1000 litre
+        feel: Yüzen buzda, buzun yaklaşık onda dokuzudur.
+      - id: v-cisim
+        latex: 'V'
+        name: Cismin hacmi
+        plain: Cismin tamamının kapladığı yer, içindeki boşluklar da sayılarak.
+        unit: m³
+        unitName: metreküp, yani 1000 litre
+      - id: t-ip
+        latex: 'T'
+        name: İpteki kuvvet
+        plain: "Suda asılı cismi tutan ipin çektiği kuvvet: ağırlığın, suyun taşımadığı kısmı."
+        unit: 'N'
+        unitName: newton
+      - id: h-kutu
+        latex: 'h'
+        name: Kutunun yüksekliği
+        plain: Su altındaki kutunun alt yüzünden üst yüzüne kadar olan boyu.
+        unit: m
+        unitName: metre
+      - id: a-kutu
+        latex: 'A'
+        name: Yüzün alanı
+        plain: Kutunun yatay duran alt ya da üst yüzünün alanı.
+        unit: m²
+        unitName: metrekare
+    subscripts:
+      - { latex: '\text{alt}', plain: kutunun alt yüzü }
+      - { latex: '\text{üst}', plain: kutunun üst yüzü }
+
+  manometreler:
+    symbols:
+      - id: p-fazla
+        latex: 'p'
+        name: Gösterge basıncı
+        plain: Basıncın, havanın basıncını aşan kısmı. Borunun havaya açık yüzeyinde sıfırdır.
+        unit: Pa
+        unitName: paskal, yani metrekareye 1 newton
+      - id: rho-manometre
+        latex: '\rho_m'
+        name: Manometre sıvısının yoğunluğu
+        plain: U borusunun içinde duran sıvının bir metreküpünün kaç kilogram geldiği.
+        unit: kg/m³
+        unitName: metreküp başına kilogram
+        feel: Su 1000, cıva 13 600 kg/m³.
+      - id: rho-ust
+        latex: '\rho'
+        name: Üstteki sıvının yoğunluğu
+        plain: Manometre sıvısının üstündeki sıvının bir metreküpünün kaç kilogram geldiği. Üstte gaz varsa hesaba katılmayacak kadar küçüktür.
+        unit: kg/m³
+        unitName: metreküp başına kilogram
+      - id: h-fark
+        latex: 'h'
+        name: Yüzeylerin düşey farkı
+        plain: İki koldaki sıvı yüzeylerinden birinin, öbüründen ne kadar yukarıda olduğu.
+        unit: m
+        unitName: metre
+        feel: 1000 Pa suda 102 mm, cıvada 7,5 mm fark açar.
+      - id: l-kol
+        latex: 'L'
+        name: Kol boyunca uzunluk
+        plain: Eğik kolda, kolun kendisi boyunca okunan uzunluk. Kol yattıkça uzar, okuması kolaylaşır.
+        unit: m
+        unitName: metre
+      - id: teta-kol
+        latex: '\theta'
+        name: Kolun açısı
+        plain: "Eğik kolun yatayla yaptığı açı. Dik kolda 90°'dir."
+        unit: °
+        unitName: derece
+      - id: y-kol
+        latex: 'y'
+        name: Kolda gidilen yol
+        plain: Bir kolda inilen, öbür kolda geri çıkılan düşey uzaklık.
+        unit: m
+        unitName: metre
+      - id: a-delik
+        latex: 'a'
+        name: Delikle cıva arası
+        plain: Yukarıdaki cıva yüzeyinin, borudaki deliklerden ne kadar aşağıda durduğu.
+        unit: m
+        unitName: metre
+    subscripts:
+      - { latex: '1', plain: borunun içinde yürümeye başladığın nokta }
+      - { latex: '2', plain: yürüyüşün bittiği nokta }
+
+  bernoulli-denklemi:
+    symbols:
+      - id: h-toplam
+        latex: 'H'
+        name: Toplam yük
+        plain: Basınç, hız ve yükseklik paylarının metreyle yazılmış toplamı. Sürtünme yoksa yol boyunca değişmez.
+        unit: m
+        unitName: metre, akan sıvının yüksekliği olarak
+      - id: sabit
+        latex: '\text{sabit}'
+        name: Sabit
+        plain: Akışkanın izlediği yol boyunca hep aynı kalan sayı. Kaç olduğu değil, değişmemesi önemlidir.
+      - id: d-yol
+        latex: 'd'
+        name: Çok küçük değişim
+        plain: Yol boyunca minicik bir adımdaki değişim. dp/ds, basıncın her metrede ne kadar arttığı ya da azaldığıdır.
+      - id: d1-cap
+        latex: 'd_1'
+        name: Giriş çapı
+        plain: Borunun girişindeki iç çapı.
+        unit: m
+        unitName: metre
+      - id: d2-cap
+        latex: 'd_2'
+        name: Boğaz çapı
+        plain: Borunun en dar yerindeki iç çapı.
+        unit: m
+        unitName: metre
+
+  egri-akim-cizgileri:
+    symbols:
+      - id: n-disa
+        latex: 'n'
+        name: Dışarı doğru uzaklık
+        plain: Kıvrımın merkezinden dışarıya, akışa dik yönde ölçülen uzaklık.
+        unit: m
+        unitName: metre
+      - id: r-egrilik
+        latex: 'R'
+        name: Eğrilik yarıçapı
+        plain: Kıvrılan yolu bir çemberin parçası say; R o çemberin yarıçapıdır. Viraj keskinse küçük, yol düzse sonsuz büyüktür.
+        unit: m
+        unitName: metre
+        feel: "Bir kupa bardağın ağzında yaklaşık 4 cm'dir."
+      - id: r-merkez
+        latex: 'r'
+        name: Merkezden uzaklık
+        plain: Kıvrımın merkezinden, jetin içindeki bir noktaya olan uzaklık.
+        unit: m
+        unitName: metre
+      - id: v-jet
+        latex: 'V'
+        name: Jetin hızı
+        plain: Dar bir ağızdan üflenen hava akımının (jetin) bir saniyede aldığı yol.
+        unit: m/s
+        unitName: saniyede metre
+        feel: 25 m/s, 90 km/h eder.
+      - id: t-jet
+        latex: 't'
+        name: Jetin kalınlığı
+        plain: Yüzeyi izleyen hava akımının kalınlığı. Bu sayfada zaman değildir.
+        unit: m
+        unitName: metre
+      - id: b-jet
+        latex: 'b'
+        name: Jetin genişliği
+        plain: Hava akımının, akış yönüne dik eni.
+        unit: m
+        unitName: metre
+      - id: teta-donus
+        latex: '\theta'
+        name: Dönme açısı
+        plain: Jetin, eğri yüzeyi izlerken yönünü ne kadar değiştirdiği.
+        unit: rad
+        unitName: radyan; 1 radyan yaklaşık 57,3 derece
+      - id: f-levha
+        latex: 'F'
+        name: Levhaya etkiyen kuvvet
+        plain: Levhayı jete doğru iten toplam kuvvet. Jeti kıvıran kuvvetin tepkisidir.
+        unit: 'N'
+        unitName: newton, yaklaşık 100 gramın ağırlığı
+      - id: a-parca
+        latex: 'A'
+        name: Yüzün alanı
+        plain: Akışın içinden seçilen küçük kutunun, basıncın bastığı yüzünün alanı.
+        unit: m²
+        unitName: metrekare
+      - id: h-su-sutunu
+        latex: 'h'
+        name: Su sütunu farkı
+        plain: Basıncı ölçen U borunun iki kolundaki su yüzeylerinin yükseklik farkı.
+        unit: m
+        unitName: metre
+      - id: d-kiyi
+        latex: 'd'
+        name: Çok küçük değişim
+        plain: dp minicik bir basınç farkı, dn ile dr dışarı doğru atılan minicik birer adımdır.
+      - id: l-levha
+        latex: 'L'
+        name: Levhanın uzunluğu
+        plain: Eğri levhanın, jetin üstünden geçtiği yay boyunca uzunluğu.
+        unit: m
+        unitName: metre
+    subscripts:
+      - { latex: '\text{su}', plain: manometredeki su }
+
+  gunluk-hayatta-bernoulli:
+    symbols:
+      - id: delta-p-mmhg
+        latex: '\Delta P'
+        name: Basınç farkı (mmHg ile)
+        plain: Aynı basınç farkının, tansiyonda kullanılan birimle yazılmış hâli.
+        unit: mmHg
+        unitName: milimetre cıva, yaklaşık 133 Pa
+        feel: Büyük tansiyon çoğunlukla 120 mmHg dolayındadır.
+      - id: v-kan
+        latex: 'v'
+        name: Kanın hızı
+        plain: Kanın bir saniyede aldığı yol; tek başına yazılınca kapağın en dar yerindeki hız.
+        unit: m/s
+        unitName: saniyede metre
+      - id: rho-kan
+        latex: '\rho'
+        name: Kanın yoğunluğu
+        plain: Bir metreküp kanın kaç kilogram geldiği. Aynı hacimde sudan biraz ağırdır.
+        unit: kg/m³
+        unitName: metreküp başına kilogram
+        feel: Kan yaklaşık 1060, su 1000 kg/m³.
+    subscripts:
+      - { latex: '1', plain: kapaktan önceki yer }
+      - { latex: '2', plain: kapaktan fışkıran kanın en dar yeri }
+
+  kanat-tasimasi:
+    symbols:
+      - id: v-sonsuz
+        latex: 'V_\infty'
+        name: Gelen havanın hızı
+        plain: Kanattan çok uzakta, kanat havayı henüz bozmadan önceki hız. Uçakta, uçağın havaya göre hızıdır.
+        unit: m/s
+        unitName: saniyede metre
+        feel: 30 m/s, otoyolda 108 km/h ile giden arabanın hızıdır.
+      - id: gama
+        latex: '\Gamma'
+        name: Dolaşım
+        plain: Kanadın iki yüzündeki havanın hız farkının, yol boyunca toplanmış hâli. Sıfırsa taşıma da sıfırdır.
+        unit: m²/s
+        unitName: saniyede metrekare, yani hız çarpı uzunluk
+      - id: alfa-sifir
+        latex: '\alpha_0'
+        name: Sıfır taşıma açısı
+        plain: Kanadın hiç taşımadığı burun açısı. Yukarı bombeli kanatta eksidir, yani burun biraz aşağı bakarken olur.
+        unit: °
+        unitName: derece
+        feel: "Sayfadaki kamburlu kanatta −4°'dir."
+      - id: beta
+        latex: '\beta'
+        name: Bombenin açısı
+        plain: Sıfır taşıma açısının ters işaretlisi. Kanat ne kadar bombeliyse o kadar büyük, simetrik kanatta sıfırdır.
+        unit: °
+        unitName: derece
+      - id: a-daire
+        latex: 'a'
+        name: Dairenin yarıçapı
+        plain: Kanadın biçimi hesapta bir dairenin dönüştürülmesiyle elde edilir; a o dairenin yarıçapıdır.
+        unit: m
+        unitName: metre
+      - id: t-gecis
+        latex: 't'
+        name: Geçiş süresi
+        plain: Bir hava zerresinin, kanadın yanından geçip arkaya varması için gereken süre.
+        unit: s
+        unitName: saniye
+        feel: 1 metreyi 30 m/s ile geçmek yaklaşık 0,03 s sürer.
+      - id: d-yol-parcasi
+        latex: 'd'
+        name: Minicik adım
+        plain: ds ile dx, zerrenin yolu boyunca atılan minicik adımlardır. Toplama hepsini sırayla gezer.
+      - id: u-zerre
+        latex: 'u'
+        name: Zerrenin hızı
+        plain: Hava zerresinin, yolunun her noktasındaki hızı. İki dik çizgi, yönüne bakmadan büyüklüğünü al demektir.
+        unit: m/s
+        unitName: saniyede metre
+      - id: u-ek
+        latex: "u'"
+        name: Ek hız
+        plain: Kanadın, uzaktaki havanın hızına kattığı küçük fark. Bir yanda artı, öbür yanda eksidir.
+        unit: m/s
+        unitName: saniyede metre
+      - id: l-yol
+        latex: 'L'
+        name: Yolun boyu
+        plain: Hava zerresinin kanadın yanından geçerken aldığı yol. Üstü çizgili L′ ise taşımadır.
+        unit: m
+        unitName: metre
+      - id: cl-egs
+        latex: 'c_{l,\text{EGS}}'
+        name: Eşit geçiş kuramının katsayısı
+        plain: Yanlış olan eşit geçiş süresi (EGS) kuramına göre kanadın ne kadar iyi taşıyacağı. Gerçeği tutmaz.
+      - id: kopukluk
+        latex: '\Delta x_\infty'
+        name: Kopukluğun boyu
+        plain: Kanadın üstünden ve altından geçen duman parçaları arasında, kanattan uzakta kalan açıklık.
+        unit: m
+        unitName: metre
+    subscripts:
+      - { latex: '\text{üst}', plain: kanadın üstünden geçen yol }
+      - { latex: '\text{alt}', plain: kanadın altından geçen yol }
+      - { latex: '\text{uzun}', plain: kanadın uzun yüzü }
+      - { latex: '\text{kısa}', plain: kanadın kısa yüzü }
+
+  pitot-tupu:
+    symbols:
+      - id: v-gercek
+        latex: 'V'
+        name: Gerçek hava hızı
+        plain: Uçağın, içinden geçtiği havaya göre asıl hızı.
+        unit: m/s
+        unitName: saniyede metre
+        feel: 50 m/s, 180 km/h eder.
+      - id: v-gosterge
+        latex: 'V_g'
+        name: Gösterge hızı
+        plain: Kokpitteki ibrenin yazdığı hız. Alet, okuduğu basınç farkını deniz seviyesindeymiş gibi hıza çevirir.
+        unit: m/s
+        unitName: saniyede metre
+      - id: p-dis
+        latex: 'p'
+        name: Statik basınç
+        plain: Uçağın çevresindeki havanın basıncı. Ölçü tüpünün yanındaki delikler bunu alır.
+        unit: Pa
+        unitName: paskal, yani metrekareye 1 newton
+      - id: rho-hava
+        latex: '\rho'
+        name: Havanın yoğunluğu
+        plain: Uçağın içinden geçtiği havanın bir metreküpünün kaç kilogram geldiği. Yükseldikçe azalır.
+        unit: kg/m³
+        unitName: metreküp başına kilogram
+        feel: Deniz seviyesinde 1,225 kg/m³, 6 km yukarıda 0,660 kg/m³.
+      - id: rho-sifir
+        latex: '\rho_0'
+        name: Deniz seviyesindeki yoğunluk
+        plain: "Deniz seviyesindeki standart havanın yoğunluğu: hep 1,225 kg/m³. Göstergenin yazıları buna göre basılmıştır."
+        unit: kg/m³
+        unitName: metreküp başına kilogram
+      - id: t-hava
+        latex: 'T'
+        name: Havanın sıcaklığı
+        plain: "Kelvinle yazılan sıcaklık: santigrat dereceye 273,15 ekle."
+        unit: K
+        unitName: kelvin
+        feel: 15 °C, 288,15 K eder.
+      - id: h-irtifa
+        latex: 'h'
+        name: İrtifa
+        plain: Uçağın deniz seviyesinden yüksekliği. Bu formüle kilometreyle girer.
+        unit: km
+        unitName: kilometre
+        feel: "Yolcu uçakları çoğunlukla 10-12 km'de uçar."
+      - id: r-gaz
+        latex: 'R'
+        name: Havanın gaz sabiti
+        plain: Havanın basıncını, yoğunluğunu ve sıcaklığını birbirine bağlayan değişmez sayı.
+        unit: J/(kg·K)
+        unitName: kilogram ve kelvin başına joule
+        feel: Hava için hep 287,05 J/(kg·K).
+      - id: a-ses
+        latex: 'a'
+        name: Ses hızı
+        plain: Sesin havada bir saniyede aldığı yol. Hava soğudukça azalır.
+        unit: m/s
+        unitName: saniyede metre
+        feel: "15 °C'de yaklaşık 340 m/s."
+      - id: gama-hava
+        latex: '\gamma'
+        name: Özgül ısılar oranı
+        plain: "Havayı genleşmesine izin vererek ısıtmak, kapalı kutuda ısıtmaktan kaç kat çok ısı ister: 1,4."
+      # Sayfadaki formül Mach sayısını iki ayrı harfle yazar (`Ma = V/a`); eşleme ilk harfi tek başına görür.
+      - id: mach-m
+        latex: 'M'
+        name: Mach sayısı (Ma)
+        plain: "Ma, iki harfle yazılan tek bir addır: hızın, ses hızının kaçta kaçı olduğu."
+
+  statik-dinamik-durma-basinci:
+    symbols:
+      - id: p-statik
+        latex: 'p'
+        name: Statik basınç
+        plain: Akışkanla birlikte sürüklenseydin hissedeceğin basınç. Boru duvarındaki küçük delik bunu okur.
+        unit: Pa
+        unitName: paskal, yani metrekareye 1 newton
+      - id: q-dinamik
+        latex: 'q'
+        name: Dinamik basınç
+        plain: Akışın hızından gelen basınç payı. Akışkan durdurulursa basınç bu kadar artar.
+        unit: Pa
+        unitName: paskal
+        feel: "2 m/s'lik suda 2000 Pa, 20 m/s'lik havada 240 Pa."
+      - id: delta-h
+        latex: '\Delta h'
+        name: Su düzeyi farkı
+        plain: İki tüpteki su yüzeylerinden birinin, öbüründen ne kadar yukarıda olduğu.
+        unit: m
+        unitName: metre
+    subscripts:
+      - { latex: '1', plain: borunun girişi }
+      - { latex: '2', plain: boğaz (borunun en dar yeri) }
+
+  venturi-etkisi:
+    subscripts:
+      - { latex: '1', plain: borunun girişi }
+      - { latex: '2', plain: boğaz (borunun en dar yeri) }
+
+  torricelli-ve-sifon:
+    symbols:
+      - id: v-cikis
+        latex: 'V'
+        name: Çıkış hızı
+        plain: Suyun delikten ya da hortumun ucundan çıkarken bir saniyede aldığı yol.
+        unit: m/s
+        unitName: saniyede metre
+        feel: "1 m aşağıdaki delikten 4,4 m/s ile, koşan biri kadar hızlı çıkar."
+      - id: h-dusu
+        latex: 'h'
+        name: Düşü
+        plain: Su yüzeyi ile suyun çıktığı yer arasındaki düşey uzaklık.
+        unit: m
+        unitName: metre
+      - id: h-tepe
+        latex: 'H'
+        name: Tepenin yüksekliği
+        plain: Hortumun en yüksek yerinin, depodaki su yüzeyinden ne kadar yukarıda olduğu.
+        unit: m
+        unitName: metre
+      - id: t-dusme
+        latex: 't'
+        name: Düşme süresi
+        plain: Delikten çıkan suyun yere varana dek havada geçirdiği süre.
+        unit: s
+        unitName: saniye
+        feel: 1 m yüksekten düşmek yaklaşık 0,45 s sürer.
+      - id: x-menzil
+        latex: 'x'
+        name: Menzil
+        plain: Fışkıran suyun, delikten ne kadar uzağa düştüğü.
+        unit: m
+        unitName: metre
+      - id: y-delik
+        latex: 'y'
+        name: Deliğin yüksekliği
+        plain: Delikten, suyun düştüğü zemine olan düşey uzaklık.
+        unit: m
+        unitName: metre
+    subscripts:
+      - { latex: '\text{tepe}', plain: sifon hortumunun en yüksek noktası }
+
+  reynolds-sayisi-ve-moody-diyagrami:
+    symbols:
+      - id: v-boru
+        latex: 'V'
+        name: Ortalama hız
+        plain: Suyun ya da yağın boruda bir saniyede aldığı yol, bütün kesitin ortalaması olarak.
+        unit: m/s
+        unitName: saniyede metre
+        feel: Ev tesisatında su çoğunlukla 1 m/s dolayında akar.
+      - id: d-cap
+        latex: 'D'
+        name: İç çap
+        plain: Borunun içinin, bir duvardan karşı duvara genişliği.
+        unit: m
+        unitName: metre
+        feel: "Musluğa gelen borularda yaklaşık 1,5-2 cm'dir."
+      - id: f-surtunme
+        latex: 'f'
+        name: Sürtünme katsayısı
+        plain: Borunun akışı ne kadar zorladığını söyleyen birimsiz sayı. Akışın türüne ve duvarın pürüzüne göre değişir.
+        feel: Su borularında çoğunlukla 0,02 dolayındadır.
+      - id: l-boru
+        latex: 'L'
+        name: Borunun boyu
+        plain: Hesabı yapılan boru parçasının uzunluğu. Boru iki katı uzunsa sürtünme kaybı da iki katıdır.
+        unit: m
+        unitName: metre
+      - id: epsilon
+        latex: '\varepsilon'
+        name: Pürüz boyu
+        plain: Boru duvarındaki girinti çıkıntıların boyu. Pas ve kireç onu büyütür.
+        unit: mm
+        unitName: milimetre; ε/D oranında çap da milimetreyle yazılır
+        feel: "Yeni çelik boruda 0,045 mm: ince bir saç teli kadar."
+      - id: tau
+        latex: '\tau_w'
+        name: Duvardaki kesme gerilmesi
+        plain: Duvarın her metrekaresinin, üstünden kayan akışkanı ne kadar kuvvetle geri çektiği.
+        unit: Pa
+        unitName: paskal, yani metrekareye 1 newton
+      - id: u-yildiz
+        latex: 'u^*'
+        name: Sürtünme hızı
+        plain: Duvardaki sürtünmenin, hız birimiyle yazılmış hâli. Duvar dibindeki çevrintisiz tabakanın kalınlığı bununla bulunur.
+        unit: m/s
+        unitName: saniyede metre
+
+  kavitasyon-ve-npsh:
+    symbols:
+      # Alt simgesiz ad da kayıtlı olmalı: eşleme `\mathrm{NPSH}_a` yazımını ancak tabanı sözlükteyse tanır.
+      - id: npsh-adi
+        latex: '\mathrm{NPSH}'
+        name: Net pozitif emme yükü
+        plain: Suyun pompa girişinde kaynamaktan ne kadar uzak olduğu. Adı, İngilizcesinin baş harfleridir.
+        unit: m
+        unitName: metre, su sütununun yüksekliği olarak
+      - id: npsh-eldeki
+        latex: '\mathrm{NPSH}_a'
+        name: Eldeki NPSH
+        plain: Suyun pompa girişinde kaynamaktan ne kadar uzak olduğu. a harfi, İngilizce available (eldeki) sözcüğünden gelir.
+        unit: m
+        unitName: metre, su sütununun yüksekliği olarak
+      - id: npsh-gerekli
+        latex: '\mathrm{NPSH}_r'
+        name: Gerekli NPSH
+        plain: Pompanın düzgün çalışmak için girişinde istediği en küçük pay; imalatçı ölçer. r harfi, İngilizce required (gerekli) sözcüğünden gelir.
+        unit: m
+        unitName: metre, su sütununun yüksekliği olarak
+      - id: z-pompa
+        latex: 'z'
+        name: Pompanın yüksekliği
+        plain: Pompanın, depodaki su yüzeyinden ne kadar yukarıda olduğu. Aşağıdaysa eksi yazılır.
+        unit: m
+        unitName: metre
+      - id: z-en-cok
+        latex: 'z_\text{en çok}'
+        name: En büyük pompa yüksekliği
+        plain: Pompanın su yüzeyinden en çok ne kadar yukarı konabileceği. Fazlasında su pompada kaynar.
+        unit: m
+        unitName: metre
+      - id: p-giris
+        latex: 'p'
+        name: Girişteki basınç
+        plain: Suyun pompaya girerkenki basıncı. Havanınki de içindedir, yani mutlak basınçtır.
+        unit: Pa
+        unitName: paskal, yani metrekareye 1 newton
+      - id: v-giris
+        latex: 'V'
+        name: Girişteki hız
+        plain: Suyun pompaya girerken bir saniyede aldığı yol.
+        unit: m/s
+        unitName: saniyede metre
+      - id: p-depo
+        latex: 'p_\text{depo}'
+        name: Depodaki basınç
+        plain: Kapalı depoda, suyun üstündeki gazın ya da buharın basıncı.
+        unit: Pa
+        unitName: paskal
+      - id: t-su
+        latex: 'T'
+        name: Suyun sıcaklığı
+        plain: Depodaki suyun sıcaklığı. Arttıkça su daha kolay kaynar.
+        unit: °C
+        unitName: santigrat derece
+
+  perdovites:
+    symbols:
+      - id: v-ucus
+        latex: 'V'
+        name: Uçuş hızı
+        plain: Kanadın, karşıdan gelen havaya göre bir saniyede aldığı yol.
+        unit: m/s
+        unitName: saniyede metre
+        feel: 38 m/s, yaklaşık 137 km/h eder.
+      - id: v-perdovites
+        latex: 'V_s'
+        name: Perdövites hızı
+        plain: Uçağın düz uçuşta kendini taşıyabildiği en düşük hız. Daha yavaşta hiçbir burun açısı yetmez.
+        unit: m/s
+        unitName: saniyede metre
+        feel: Küçük uçaklarda çoğunlukla 100 km/h dolayında, yani 28 m/s.
+      - id: v-perdovites-donus
+        latex: 'V_{s,\varphi}'
+        name: Dönüşte perdövites hızı
+        plain: Uçak yana yatmış dönerken kendini taşıyabildiği en düşük hız. Düz uçuştakinden büyüktür.
+        unit: m/s
+        unitName: saniyede metre
+      - id: alfa-radyan
+        latex: '\alpha'
+        name: Hücum açısı
+        plain: Kanadın, karşıdan gelen havaya göre burnunu ne kadar kaldırdığı. 2πα çarpımında radyanla yazılır.
+        unit: rad
+        unitName: radyan; 1 radyan yaklaşık 57,3 derece
+        feel: Sayfadaki kritik açı 15°, yaklaşık 0,26 radyandır.
+      - id: cl-maks
+        latex: 'c_{l,\text{maks}}'
+        name: En büyük taşıma katsayısı
+        plain: Taşıma katsayısının çıkabildiği en büyük değer. Burun daha çok kalkarsa akış kopar, katsayı düşer.
+        feel: "Sayfadaki kanatta, 15°'de yaklaşık 1,39'dur."
+      - id: w-metre
+        latex: "W'"
+        name: Metre başına ağırlık
+        plain: Uçağın ağırlığından, kanadın bir metresine düşen pay.
+        unit: N/m
+        unitName: kanadın her metresi için newton
+      - id: n-yuk
+        latex: 'n'
+        name: Yük katsayısı
+        plain: Taşımanın, ağırlığın kaç katı olduğu. Pilot da kendini o kadar kat ağır hisseder.
+        feel: "60° yatık dönüşte 2'dir: 70 kg'lık pilot 140 kg gibi."
+      - id: fi
+        latex: '\varphi'
+        name: Yatış açısı
+        plain: Uçağın dönerken yana ne kadar yattığı. Düz uçuşta sıfırdır.
+        unit: °
+        unitName: derece
+      - id: w-ucak
+        latex: 'W'
+        name: Uçağın ağırlığı
+        plain: Yerin, yüküyle birlikte bütün uçağı aşağı çektiği kuvvet.
+        unit: 'N'
+        unitName: newton
+        feel: "12 000 N, yaklaşık 1200 kg'lık bir uçağın ağırlığıdır."
+      - id: s-kanat
+        latex: 'S'
+        name: Kanat alanı
+        plain: Kanada tepeden bakınca görünen alan.
+        unit: m²
+        unitName: metrekare
+        feel: "Dört kişilik küçük uçaklarda yaklaşık 16 m²'dir."
+      - id: cl-maks-kanat
+        latex: 'C_{L,\text{maks}}'
+        name: Bütün kanadın en büyük katsayısı
+        plain: En büyük taşıma katsayısının, kanadın tek bir dilimi için değil bütünü için yazılmış hâli.
+
+  sinir-tabaka-ve-akis-ayrilmasi:
+    symbols:
+      - id: v-gelen
+        latex: 'V'
+        name: Serbest akım hızı
+        plain: Havanın, levhaya varmadan önceki hızı.
+        unit: m/s
+        unitName: saniyede metre
+        feel: "7 m/s, yaklaşık 25 km/h: bayrağı dalgalandıran rüzgâr."
+      - id: u-dis
+        latex: 'U'
+        name: Dış hız
+        plain: Yüzeyin yavaşlattığı ince tabakanın hemen dışında akan havanın hızı.
+        unit: m/s
+        unitName: saniyede metre
+      - id: u-ic
+        latex: 'u'
+        name: Tabakanın içindeki hız
+        plain: "Yüzeye yakın havanın hızı: yüzeyde sıfır, yukarı çıktıkça dış hıza yaklaşır."
+        unit: m/s
+        unitName: saniyede metre
+      - id: x-on-kenar
+        latex: 'x'
+        name: Ön kenardan uzaklık
+        plain: Levhanın ön kenarından, akış yönünde ölçülen uzaklık.
+        unit: m
+        unitName: metre
+      - id: y-yuzey
+        latex: 'y'
+        name: Yüzeyden uzaklık
+        plain: Levhanın yüzeyinden, dik yönde ölçülen uzaklık.
+        unit: m
+        unitName: metre
+      - id: delta-kalinlik
+        latex: '\delta'
+        name: Sınır tabakanın kalınlığı
+        plain: Yüzeyin yavaşlattığı hava tabakasının kalınlığı. Akış yönünde gittikçe artar.
+        unit: m
+        unitName: metre
+        feel: "7 m/s'lik havada, 1 m'lik levhanın sonunda 7-27 mm'dir."
+      - id: re-levha
+        latex: '\mathrm{Re}'
+        name: Reynolds sayısı
+        plain: Hızın akışı karıştırma gücünün, ağdalılığın onu yatıştırma gücüne oranı. Burada boy olarak ön kenardan uzaklık alınır.
+        feel: "Pürüzsüz levhada akış yaklaşık 500 000'e dek düzgün kalır."
+      - id: l-levha-boyu
+        latex: 'L'
+        name: Levhanın boyu
+        plain: Levhanın, ön kenarından arka kenarına uzunluğu.
+        unit: m
+        unitName: metre
+      - id: k-pay
+        latex: 'k'
+        name: Hızın yitirdiği pay
+        plain: Dış hızın, levhanın sonuna dek yitirdiği oran. 0,25 ise hız dörtte bir azalmış demektir.
+      - id: cp
+        latex: 'C_p'
+        name: Basınç katsayısı
+        plain: "Basıncın baştan beri ne kadar arttığını söyleyen sayı: 0 hiç artmamış, 1 hava tamamen durmuş demektir."
+      - id: mu
+        latex: '\mu'
+        name: Dinamik viskozite
+        plain: "Akışkanın ağdalılığı: katmanlarını birbirinin üstünden kaydırmanın ne kadar zor olduğu."
+        unit: Pa·s
+        unitName: paskal saniye
+        feel: Suda yaklaşık 0,001 Pa·s; balda bunun binlerce katıdır.
+      - id: d-metre
+        latex: 'd'
+        name: Çok küçük değişim
+        plain: Levha boyunca minicik bir adımdaki değişim. dp/dx, basıncın her metrede ne kadar arttığı ya da azaldığıdır.
+      - id: teta-momentum
+        latex: '\theta'
+        name: Momentum kalınlığı
+        plain: Tabakanın akışı ne kadar yavaşlattığını kalınlık olarak söyleyen ölçü. Tabakanın kendisinden çok daha incedir.
+        unit: m
+        unitName: metre
+      - id: lambda
+        latex: '\lambda'
+        name: Yokuşun dikliği
+        plain: Basınç artışının bu tabakaya ne kadar dik geldiğini söyleyen sayı. Yaklaşık −0,09 olunca düzgün akan tabaka kopar.
+    subscripts:
+      - { latex: '1', plain: levhanın ön kenarı }
+      - { latex: '\text{laminer}', plain: düzgün katmanlarla akan tabaka }
+      - { latex: '\text{türbülanslı}', plain: çevrintilerin karıştırdığı tabaka }

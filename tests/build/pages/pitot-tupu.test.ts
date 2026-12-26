@@ -212,12 +212,14 @@ describe('sayfaya özgü iddialar', () => {
     // Delikler lejanttaki terimlerle; "durma deliği durma basıncını" tekrarı yok.
     expect(body).not.toMatch(/durma deliği durma/u);
     for (const phrase of [
-      "Sondanın ucundaki durma deliği p₀'ı, yanındaki statik delikler p'yi alır;",
-      'gösterge yalnızca farkı, ½ρV²\'yi okur',
-      'Hız yazıları bu farkın deniz seviyesi standart havasıyla',
+      'Simülasyondaki sonda, uçağın Pitot tüpüdür. Durma deliği öne bakar: hava orada durur ve p₀ okunur.',
+      'Statik delikler yandadır: hava önlerinden akıp geçer ve p okunur.',
+      'Gösterge yalnızca farkı, ½ρV²\'yi ölçer.',
+      'Göstergedeki hız yazıları, bu farkın deniz seviyesi havasındaki karşılığıdır.',
       'pembe işaret gerçek hava hızını',
       'ibre mi kıpırdıyor, işaret mi, hiçbiri mi?',
-      'Kanadın taşıması da, aynı hücum açısında, ½ρV² ile orantılıdır. Gösterge kanadın hissettiği farkı okur; tutunma ve kalkış hızları bu yüzden gösterge hızıyla izlenir.',
+      // Taşıma ½ρV² ile yalnızca hücum açısı değişmezken orantılıdır: koşul cümlede durur.
+      'Kanadın taşıması da, hücum açısı (kanadın havaya eğimi) aynıyken, ½ρV² ile orantılıdır: gösterge kanadın hissettiği farkı okur. Bu yüzden pilot tutunma hızını, yani havada kalmaya yeten hızı, göstergeden izler.',
     ]) {
       expect(body).toContain(phrase);
     }

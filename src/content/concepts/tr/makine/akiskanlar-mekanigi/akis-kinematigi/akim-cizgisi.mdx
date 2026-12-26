@@ -7,8 +7,8 @@ description: >-
   Akım çizgisi, yörünge ve iz çizgisi ne zaman aynıdır, ne zaman ayrılır? Baca dumanı simülasyonu, çözümlü örnek ve
   quiz.
 hook: >-
-  Bir bacanın dumanı havada bir çizgi çizer. Bu çizgi neyin resmidir: rüzgârın şimdiki yönünün mü, bir duman topunun
-  geçtiği yolun mu, yoksa başka bir şeyin mi?
+  Akım çizgisi, suyun ya da havanın tam şu anda hangi yöne aktığını gösteren çizgidir. Nehirdeki akıntı da rüzgâr da
+  böyle çizilir.
 topic: makine/akiskanlar-mekanigi/akis-kinematigi
 tier: A
 level: 1
@@ -17,8 +17,8 @@ requires: []
 # Yönler pusulayla söylenir: "yukarı" dumanın yükselmesiyle karışırdı.
 predict:
   prompt: >-
-    Haritaya tepeden bakıyorsun; kuzey yukarıda, doğu sağda. Baca 20 saniyedir tütüyor. 2 m/s'lik rüzgâr önce 10 saniye
-    doğuya, sonra 10 saniye kuzeye esti. Dumanı şu anda bacadan ucuna doğru izlersen hangi şekli görürsün?
+    Haritada kuzey yukarıda, doğu sağda. Baca 20 saniyedir tütüyor. 2 m/s'lik rüzgâr önce 10 saniye doğuya, sonra 10
+    saniye kuzeye esti. Dumanı bacadan ucuna doğru izlersen hangi şekli görürsün?
   options:
     - id: dogu-kuzey
       label: Önce doğuya →, sonra kuzeye ↑
@@ -37,6 +37,15 @@ predict:
       feedback: >-
         Rüzgâr hiçbir anda kuzeydoğuya esmedi. Son 10 saniyede çıkan toplar yalnızca kuzeye gitti (20 m), eskiler
         oradan doğuya uzanır: duman köşelidir.
+
+story:
+  - say: "Bir nehre kuş bakışı bakıyorsun. Suya düşen yapraklar, su nereye giderse oraya gidiyor."
+  - say: "Nehrin her yerine küçük bir ok koyalım. Ok, suyun tam orada, şu anda hangi yöne aktığını gösterir."
+  - say: "Okları birleştiren çizgiye akım çizgisi denir. Çizgi oklara teğettir: her noktada onlarla aynı yöne gider."
+  - say: "Nehir daralınca çizgiler sıklaşır. Aynı su daha dar yerden geçtiği için orada hızlanır."
+  - say: "Rüzgârın da akım çizgileri vardır. Rüzgâr hep aynı yöne eserse bacanın dumanı çizginin üstünde uzanır."
+  - say: "Rüzgâr dönünce akım çizgileri hemen döner: yalnızca şu anı gösterirler. Duman ise eski rüzgârın izini de taşır."
+  - say: "Formül de bunu söyler: çizginin eğimi, hızın yukarı payının (V_y) sağa payına (V_x) oranıdır. Çizgi hep akışın yönünde gider."
 
 sim:
   component: streakline
@@ -89,13 +98,15 @@ formulas:
   - id: streamline
     label: "Akım çizgisi: her noktada hıza teğet"
     latex: "\\frac{dy}{dx} = \\frac{V_y}{V_x}"
-    note: "V_x ve V_y, hızın o andaki doğu ve kuzey bileşenleridir. V_x sıfırsa çizgi tam kuzeye ya da güneye uzanır."
+    says: "Çizginin bir noktadaki eğimi, hızın kuzeye giden payının doğuya giden payına oranıdır. Yani çizgi her noktada akışın yönünde gider."
+    note: "Her akışta geçerlidir. Hızlar zamanla değişiyorsa çizgi her an yeniden çizilir. V_x sıfırsa çizgi tam kuzeye ya da güneye uzanır."
   - id: puff
     label: "Topun yeri: yörünge ve iz çizgisi aynı bağıntıdan"
     latex: "\\vec r(t_0, t) = \\int_{t_0}^{t} \\vec V(t')\\,dt'"
     depth: true
+    says: "Bir duman topunun yeri, bacadan çıktığından beri esen rüzgârların onu götürdüğü yolun toplamıdır."
     note: >-
-      Hız her yerde aynıyken. t₀ topun bacadan çıktığı an, r bacadan topun yerine uzanan vektördür. t₀ sabit kalıp t
+      Rüzgâr haritanın her yerinde aynıyken geçerlidir. t₀ topun bacadan çıktığı an, t şimdiki andır. t₀ sabit kalıp t
       değişirse yörünge, t sabit kalıp t₀ değişirse iz çizgisi çizilir.
 
 assumptions:
@@ -148,6 +159,7 @@ breaks:
 
 applications:
   - id: tunel
+    icon: dashing-away
     title: Rüzgâr tünelinde duman telleri
     verdict: genuine
     preset: sabit
@@ -156,18 +168,21 @@ applications:
       Tünelin rüzgârı sabit, model de hareketsizse akış çoğu yerde daimidir: ince duman teli akım çizgisini gösterir,
       fotoğraf bu yüzden işe yarar. Modelin ardında akış dalgalanıyorsa oradaki duman akım çizgisi değildir.
   - id: yangin
+    icon: fire
     title: Yangın dumanından rüzgâr okumak
     verdict: genuine
     description: >-
       Kıvrılan uzun bir duman şeridi rüzgârın geçmişini taşır. Şimdiki rüzgâr yalnızca ateşin hemen yanındaki dumandan
       okunur. Uzaktaki duman, çıktığından beri esmiş bütün rüzgârların toplamı kadar yer değiştirmiştir.
   - id: ucak
+    icon: airplane
     title: Uçağın ardındaki beyaz iz
     verdict: partial
     description: >-
       İz çizgisine benzer, ama kaynağı yerinde durmaz: her parça uçağın o anda bulunduğu yerde bırakılır. Rüzgâr yoksa iz
       uçağın yoludur. Yan rüzgârda ise eski parçalar daha çok sürüklenir; gökteki çizgi uçağın yolu değildir.
   - id: nehir
+    icon: national-park
     title: Nehrin boğazında sıklaşan akım çizgileri
     verdict: genuine
     see: me.fluid-mechanics.kinematics.continuity
@@ -226,10 +241,8 @@ reviewedBy: []
 updated: 2026-12-24
 version: 1
 ---
-Haritanın her noktasına o anki rüzgârın okunu koy. Oklara teğet çizilen çizgi **akım çizgisidir**; akış onu kesip geçmez. Tek bir anın resmidir: rüzgâr dönünce bütün akım çizgileri bir anda değişir. Hızın sıfır olmadığı yerde iki akım çizgisi kesişmez; kesişselerdi rüzgâr orada aynı anda iki yöne eserdi.
+Simülasyondaki her top, bacadan çıkmış bir duman parçasıdır; rüzgâr onu nereye iterse oraya gider. İşaretli top bacadan ilk çıkandır; şu an <Canli id="length" /> yol almış. Onun geçtiği yola **yörünge** denir.
 
-Tek bir topu izlersen **yörüngesini**, yani çıktığı andan beri geçtiği yolu çizersin. İşaretli top bacadan ilk çıkandır; şu an <Canli id="length" /> yol almış.
+Aynı bacadan çıkmış bütün topların şu anki yerini birleştirirsen **iz çizgisini** bulursun: gördüğün duman budur. **Akım çizgisi** ise yalnızca şu anki rüzgârı gösterir; rüzgâr dönünce hemen yeniden çizilir. Rüzgârın estiği yerde iki akım çizgisi kesişmez; kesişselerdi rüzgâr orada aynı anda iki yöne eserdi.
 
-Dumanın çizgisi ise **iz çizgisidir** (streakline): aynı bacadan çıkmış bütün topların şu anki yerleri. Bacadan ucuna doğru izledikçe toplar eskir.
-
-Hiçbir noktada hız zamanla değişmiyorsa akış **daimidir** (kararlı da denir). O zaman üç çizgi üst üste gelir ve dumanın fotoğrafı akım çizgisini gösterir. Bunu bilmeden fotoğraftaki dumana akım çizgisi deme. [Bernoulli denklemi](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/) de daimi akışta, aynı akım çizgisi boyunca geçerlidir.
+Rüzgâr hiç değişmezse üç çizgi üst üste gelir ve dumanın fotoğrafı akım çizgisini gösterir. Böyle akışa **daimi akış** denir: hiçbir noktada hız zamanla değişmez. [Bernoulli denklemi](/makine/akiskanlar-mekanigi/bernoulli/bernoulli-denklemi/) de daimi akışta, aynı akım çizgisi boyunca geçerlidir.

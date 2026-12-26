@@ -7,8 +7,8 @@ description: >-
   Delikten ve sifondan çıkan suyun hızını hangi yükseklik belirler, sifonun tepesi neyi değiştirir?
   Etkileşimli depo, çözümlü örnek ve quiz.
 hook: >-
-  Suyla dolu bir hortumun bir ucu depoda, öbür ucu su yüzeyinden aşağıdaysa ve duvar çok yüksek
-  değilse su, deponun duvarını aşıp akar. Hızını hangi yükseklik belirler?
+  Bir delikten fışkıran suyun hızını, deliğin su yüzeyinden ne kadar aşağıda olduğu belirler. Kabın duvarını aşan su dolu
+  hortumda, yani sifonda da kural budur.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: B
 level: 2
@@ -18,8 +18,8 @@ requires:
 
 predict:
   prompt: >-
-    Su, bir sifon hortumuyla duvarın üstünden akıyor: ucu yüzeyin 1 m altında, tepesi 2 m üstünde.
-    Tepe 8 m'ye çıkarılırsa, uç yerinde kalırken uçtan çıkan suyun hızı ne olur?
+    Su, sifonla bir duvarı aşıyor: hortumun ucu su yüzeyinin 1 m altında, tepesi 2 m üstünde. Ucu yerinde tutup tepeyi
+    8 m'ye çıkarırsan uçtan çıkan suyun hızı ne olur?
   options:
     - id: azalir
       label: Azalır
@@ -36,6 +36,15 @@ predict:
       misconception: siphon-fall-from-crest
       feedback: >-
         Su önce tepeye tırmanır; tırmanırken yitirdiği basıncı inerken geri alır. Hız 4,43 m/s'de kalır.
+
+story:
+  - say: "Su dolu kabın yanında üç delik var. Üçünden de su fışkırıyor, ama aynı hızda değil."
+    poster: true
+  - say: "En alttaki en hızlısı. Derinde basınç yüksektir: su deliğe daha güçlü itilir, daha hızlı çıkar."
+  - say: "Kabı genişletelim, daraltalım: su yine aynı fışkırıyor. Hızı suyun çokluğu değil, deliğin yüzeyden derinliği belirler."
+  - say: "Delikleri tıkayıp suyu hortumla alalım. Hortum suyla doluysa ve ucu su yüzeyinden aşağıdaysa, su duvarı aşıp akar."
+  - say: "Hortumun ucunu indir: yükseklik farkı büyür, su hızlanır. Yukarı kaldır: su yavaşlar, ucu yüzeyin hizasına gelince durur."
+  - say: "Çıkış hızı V = √(2gh). Yüzeyden bırakılan bir taş da h kadar düşünce bu hıza varır; delikte de hortumda da kural budur."
 
 sim:
   component: siphon
@@ -79,16 +88,19 @@ formulas:
   - id: torricelli
     label: Torricelli yasası
     latex: 'V = \sqrt{2 g h}'
-    note: "h: serbest yüzeyden çıkışa düşü."
+    says: "Çıkış, su yüzeyinden ne kadar aşağıdaysa su o kadar hızlı çıkar: h kadar yüksekten düşen bir taşın hızıyla."
+    note: "Kap delikten çok genişse ve sürtünme azsa geçerlidir."
   - id: crest
     label: Tepedeki basınç
     latex: 'p_\text{tepe} = p_\text{atm} - \rho g\,(H + h)'
-    note: "H: tepenin yüzeyden yüksekliği."
+    says: "Hortumun tepesinde basınç havanınkinden düşüktür; tepe çıkıştan ne kadar yukarıdaysa o kadar düşer."
+    note: "Hortum dolu akarken geçerlidir."
   - id: limit
     label: Buhar basıncı sınırı
     latex: 'H + h \le \frac{p_\text{atm} - p_v}{\rho g} \approx 10{,}1\ \text{m}'
     depth: true
-    note: "Su için, 20 °C'de."
+    says: "Sifonun tepesi çıkıştan en çok yaklaşık 10 m yukarıda olabilir; daha yukarıda tepedeki su kaynar."
+    note: "20 °C'deki su içindir. p_v buhar basıncıdır: basınç buna inince su kaynar."
 
 assumptions:
   - Depo delikten ve hortumdan çok geniş; serbest yüzey neredeyse durur, düzeyi sabit sayılır
@@ -138,6 +150,7 @@ breaks:
 
 applications:
   - id: sifon-10m
+    icon: straight-ruler
     title: "Sifon ve 10 m emme sınırı"
     verdict: genuine
     see: me.fluid-mechanics.pumps.cavitation-npsh
@@ -146,6 +159,7 @@ applications:
       buhar basıncına iner. İki sınır aynı sayıdan gelir: atmosfer basıncı ile buhar basıncının farkı. Daha
       derin kuyularda pompa suyun içine indirilir ve suyu iter.
   - id: akvaryum
+    icon: tropical-fish
     title: Akvaryum sifonu
     verdict: genuine
     preset: yuzey-ustu
@@ -153,6 +167,7 @@ applications:
       Hortumu doldurup ucunu akvaryumun altına indirmek yeter; hızı ucun ne kadar aşağıda olduğu belirler.
       Ucu yükseltince akış yavaşlar, su yüzeyinin üstüne çıkınca durur.
   - id: mariotte
+    icon: droplet
     title: Mariotte şişesi
     verdict: genuine
     description: >-
@@ -160,6 +175,7 @@ applications:
       hızını borunun ucu ile delik arasındaki yükseklik belirler: şişe boşalırken de jet aynı hızla akar.
       Laboratuvarda sabit debi için kullanılır.
   - id: depo-bosaltma
+    icon: oil-drum
     title: Depo ve baraj boşaltma ağızları
     verdict: genuine
     description: >-
@@ -212,10 +228,8 @@ updated: 2026-12-20
 version: 1
 ---
 
-Depo delikten çok genişse serbest yüzey neredeyse durur. Yüzeyde de jette de basınç atmosfer basıncıdır; Bernoulli yüzeyden çıkışa yazılınca yükseklik ile hızın takası kalır: $\tfrac{1}{2}\rho V^2 = \rho g h$, yani $V = \sqrt{2gh}$. Bu, $h$ kadar serbest düşen bir taşın hızıdır. $h$, serbest yüzeyden çıkışa düşüdür; yoğunluk sadeleşir, deliğin kesiti girmez.
+Su dolu şişeyi yandan delersen su fışkırır; delik aşağıdaysa daha hızlı. Yüzeydeki su da çıkan su da havaya açıktır, basınçları aynıdır. Geriye bir takas kalır, su yükseklik verip hız alır: $\tfrac{1}{2}\rho V^2 = \rho g h$, yani $V = \sqrt{2gh}$. Deliğin genişliği ve sıvının yoğunluğu hesaba girmez.
 
-Sifonun ucu da bir çıkıştır. Hortum dolu akarken aynı denklem yüzeyden uca, aynı $h$ ile yazılır: uçtan, aynı derinlikteki delikle aynı hızla su çıkar.
+**Sifon**, kabın duvarını aşan su dolu hortumdur. Dolu akarken ucu da bir deliktir: yüzeyden $h$ kadar aşağıdaysa su yine $\sqrt{2gh}$ hızıyla çıkar.
 
-Akarken kesit her yerde aynı olduğundan su tepede de çıkış hızıyla akar. Bernoulli tepe ile çıkış arasında yazılınca $p_\text{tepe} = p_\text{atm} - \rho g (H + h)$ çıkar: tepedeki basınç, tepe ile çıkış arasındaki su sütunu kadar atmosferin altındadır. Bu uzaklık şu an <Canli id="crestAboveOutlet" />.
-
-Basınç buhar basıncına (yaklaşık 2,3 kPa) inince su kaynar. Tepe çıkıştan yaklaşık 10,1 m yukarıda bu sınıra varır; ötesinde sifonun hesabı geçerli değildir: gerçek sifon yavaşlar ya da kopar.
+Akarken hortumun tepesinde basınç havanınkinden düşüktür. Tepe çıkıştan ne kadar yukarıdaysa o kadar düşer; aradaki uzaklık şu an <Canli id="crestAboveOutlet" />. Bu uzaklık yaklaşık 10 m'yi bulunca basınç **buhar basıncına** iner: tepedeki su kaynar. Gerçek sifon orada yavaşlar ya da kopar.

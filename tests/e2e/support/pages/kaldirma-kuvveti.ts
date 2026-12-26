@@ -63,8 +63,6 @@ export const BUOYANCY: ConceptFixture = {
       },
     },
   ],
-  // Kapının cevabı suyun düzeyidir; cümle kaldırma kuvvetini neyin belirlediğini sorar.
-  lede: { forbidden: ['düzey', 'seviye', 'hacim', 'hacmi', 'yoğun', 'ağırlı', 'yerini', 'alçal'], asks: 'ne belirler?' },
   units: /\d\u202fkg\/m³/u,
   legend: [
     /^F_k: suyun yukarı ittiği kuvvet$/,

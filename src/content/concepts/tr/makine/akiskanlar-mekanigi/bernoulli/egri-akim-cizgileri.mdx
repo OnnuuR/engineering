@@ -7,7 +7,8 @@ description: >-
   Akım çizgileri kıvrılınca basınç akışa dik yönde değişir: ∂p/∂n = ρV²/R. Eğri levhayı izleyen hava
   jeti simülasyonu, çözümlü örnek ve quiz.
 hook: >-
-  Bir kâğıt şeridini alt dudağının hemen altına tut ve üstünden üfle: sarkan şerit kalkar. Şeridi ne kaldırır?
+  Akan su ya da hava kıvrılınca, dönüşün dış yanında basınç iç yanındakinden büyük olur. Musluktan akan
+  suyun kaşığı kendine çekmesi bundandır.
 topic: makine/akiskanlar-mekanigi/bernoulli
 tier: A
 level: 2
@@ -17,8 +18,8 @@ requires:
 
 predict:
   prompt: >-
-    Yassı ağızlı bir üfleyici masaya dayalı; hava jeti masanın düz yüzeyi boyunca 25 m/s ile akıyor.
-    Jetin altında masaya açılmış küçük bir delik, çevredeki durgun havaya göre nasıl bir basınç okur?
+    Düz bir masa boyunca 25 m/s hızla ince bir hava akımı, yani bir jet üfleniyor.
+    Masadaki küçük bir delik, çevredeki durgun havaya göre nasıl bir basınç okur?
   options:
     - id: dusuk
       label: Düşük
@@ -38,6 +39,15 @@ predict:
       feedback: >-
         Jet masaya paralel akar, ona bastırmaz. Masa 55 mm yarıçapla kıvrılıp jet onu izlerse delik
         68 Pa düşük okur: masa jete doğru çekilir.
+
+story:
+  - say: "Akan suya bir kaşığın sırtını değdir. Su dümdüz inmeyi bırakır, kaşığın yuvarlak sırtını izleyip yana döner."
+    poster: true
+  - say: "Aynı kıvrımı bir viraj gibi düşün. Arabayı içeri iten bir şey olmazsa dümdüz gider; su için de böyle."
+  - say: "Basınç, yani havanın ve suyun itmesi, dış yanda yüksek, kaşık yanında düşük. Suyu içeri bu fark iter."
+  - say: "Kaşığın öbür yüzünü hava itiyor, su yanında ise basınç düşük. Bu yüzden askıyı çeksen bile kaşık sudan ayrılmaz."
+  - say: "Kâğıt şeridin üstünden üfle: hava kıvrık kâğıdı izler ve üstünde basınç düşer. Alttaki hava da kâğıdı yukarı iter."
+  - say: "Akış ne kadar hızlı ve dönüş ne kadar keskinse basınç farkı o kadar büyür. Formül de bunu söyler: R küçülürse itme büyür."
 
 sim:
   component: walljet
@@ -81,17 +91,20 @@ formulas:
   - id: normal
     label: Akım çizgisine dik basınç gradyanı
     latex: '\frac{\partial p}{\partial n} = \frac{\rho V^2}{R}'
-    note: "n eğrilik merkezinden dışarı bakar: basınç kıvrımın dışına doğru artar."
+    says: "Dönüşün merkezinden dışarı gittikçe basınç artar. Akış hızlandıkça ve dönüş keskinleştikçe bu artış büyür."
+    note: "n yönü dönüşün merkezinden dışarı bakar. Akış zamanla değişmiyorsa, sürtünme ve ağırlık da önemsizse geçerlidir."
   - id: thin-jet
     label: Eğri yüzeyi izleyen ince jet
     latex: '\Delta p \approx \frac{\rho V^2 t}{R}'
     depth: true
-    note: "t ≪ R. Δp, yüzeyde çevreye göre basınç düşüşüdür."
+    says: "Jet hızlandıkça, kalınlaştıkça ve daha keskin döndükçe, izlediği yüzeydeki basınç daha çok düşer."
+    note: "Jetin kalınlığı t, dönüşün yarıçapı R'den çok küçükse geçerlidir. Δp, yüzeydeki basıncın çevredekinden ne kadar düşük olduğudur."
   - id: force
     label: Levhaya etkiyen net kuvvet
     latex: 'F = 2\,\rho V^2 t\, b\,\sin\frac{\theta}{2}'
     depth: true
-    note: "b jetin genişliği, θ jetin döndüğü açı. Momentumdan."
+    says: "Jeti ne kadar çok döndürürsen, levha jete doğru o kadar güçlü çekilir."
+    note: "b jetin genişliği, θ jetin döndüğü açıdır. Jetin hızı ve kalınlığı yol boyunca değişmiyorsa geçerlidir."
 
 assumptions:
   - Daimi, sıkıştırılamaz ve sürtünmesiz akış; yerçekimi ihmal edilir
@@ -149,6 +162,7 @@ breaks:
 
 applications:
   - id: uflenen-kagit
+    icon: page-facing-up
     title: Üflenen kâğıt şeridi
     verdict: misattributed
     preset: ufleme
@@ -158,6 +172,7 @@ applications:
       kâğıdın ağırlığı metrekarede yaklaşık 0,8 N: 1 Pa'lık bir fark bile yeter. Açıklamadığı: jetin
       şeridi neden izlediği ve nerede bıraktığı.
   - id: kasik
+    icon: spoon
     # HAKEM: "çaydanlık etkisi" adı ve Coanda'nın dar anlamı kaynakla doğrulanmalı.
     title: Musluk suyu ve kaşık
     verdict: partial
@@ -167,12 +182,14 @@ applications:
       Suyun kaşığa neden yapıştığında ıslatma ve yüzey gerilimi başroldedir (çaydanlık etkisi); buna
       Coanda etkisi demek tartışmalıdır.
   - id: nehir
+    icon: national-park
     title: Nehir kıvrımı
     verdict: genuine
     see: me.fluid-mechanics.fluid-statics.hydrostatic-pressure
     description: >-
       Kıvrımda su yüzeyi dış kıyıda biraz yüksektir: suyu döndüren basınç farkını yüzeyin eğimi sağlar.
   - id: dirsek
+    icon: nut-and-bolt
     title: Dirsek debimetresi
     verdict: genuine
     description: >-
@@ -235,10 +252,8 @@ reviewedBy: []
 updated: 2026-12-20
 version: 1
 ---
-Eğri yolda giden her akışkan parçacığı merkeze doğru $V^2/R$ ile [ivmelenir](/makine/dinamik/nokta-kinematigi/egrisel-hareket/). Newton'un ikinci yasası bunun için merkeze doğru net kuvvet ister; yerçekimi ihmal edilirse onu yalnızca basınç farkı verir: dış yandaki basınç iç yandakinden büyüktür. Bernoulli akım çizgisi boyunca konuşur; bu bağıntı ona dik yönde.
+Eğri yolda giden her şey dönüşün merkezine doğru [ivmelenir](/makine/dinamik/nokta-kinematigi/egrisel-hareket/). Bunun için onu içeri iten bir kuvvet gerekir. Suda da havada da bu kuvveti basınç farkı verir. Dönüşün dış yanında basınç iç yanındakinden büyüktür.
 
-Jet eğri bölümü izlerken basınç dış kenarından yüzeye doğru düşer: yüzey çevreden <Canli id="deltaP" /> düşük ($\Delta p \approx \rho V^2 t/R$). Kıvrım keskinleştikçe fark büyür; yarıçap büyüdükçe levha düzleşir.
+Simülasyonda bir hava jeti kıvrık bir levhayı izliyor. Levhanın yüzeyinde basınç çevredekinden <Canli id="deltaP" /> düşük. Öbür yüzündeki durgun hava da levhayı jete doğru itiyor: şu an <Canli id="force" />. Dönüş keskinleştikçe ikisi de büyür.
 
-Levhanın alt yüzünde durgun havanın basıncı vardır; aradaki fark levhayı jete doğru iter, yani levha jete çekilir: şu an <Canli id="force" />, jeti kıvıran kuvvetin tepkisi.
-
-Kâğıt şeridi de böyledir: şerit aşağı kıvrıktır, jet onu izlerken kıvrılır ve üst yüzde basınç düşer. Sıradaki kavram, [kanat](/makine/akiskanlar-mekanigi/bernoulli/kanat-tasimasi/), aynı bağıntıya yaslanır. Model jetin yüzeyi izlediğini varsayar, nedenini ve nerede ayrılacağını hesaplamaz; jetin yakın bir yüzeyi izleme eğilimine Coanda etkisi denir.
+Üflenen kâğıt da böyle kalkar. [Kanat](/makine/akiskanlar-mekanigi/bernoulli/kanat-tasimasi/) da aynı kurala dayanır. Jetin yakınındaki yüzeyi izleme eğilimine Coanda etkisi denir. Model bunun nedenini hesaplamaz, jetin yüzeyi izlediğini varsayar.

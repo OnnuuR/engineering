@@ -7,8 +7,8 @@ description: >-
   Sınır tabaka nedir, akış yüzeyden neden ayrılır? Basınç yokuşunu dikleştir, hız oklarının geri döndüğünü gör;
   laminer ve türbülanslı tabaka, çözümlü örnek ve quiz.
 hook: >-
-  Uçan bir topun önünde hava yüzeyi izler; arkasında yüzeyi bırakır ve çalkalanır. Topu en çok bu çalkantı yavaşlatır.
-  Hava yüzeyi neden bırakır, nerede?
+  Yüzeye değen hava durur, hemen üstünde ince ve yavaş bir katman kalır: sınır tabaka. Bu katman yüzeyden ayrılırsa
+  cismin arkasında çalkantı oluşur.
 topic: makine/akiskanlar-mekanigi/sinir-tabaka-ve-dis-akis
 tier: A
 level: 2
@@ -20,8 +20,8 @@ requires:
 # sürüklemesi). "Basınç yokuşu" bu sayfanın takma adıdır.
 predict:
   prompt: >-
-    İki levhada hava aynı, basınç da akış yönünde aynı biçimde artıyor. Birinde yüzeyin dibindeki hava düzgün
-    katmanlarla akıyor (laminer), öbüründe ön kenardaki zımpara şeridi onu karıştırıyor (türbülanslı). Akış yüzeyden
+    İki levhanın üstünden aynı hava akıyor, basınç da ikisinde aynı biçimde artıyor. Birinde dipteki hava düzgün
+    katmanlarla akıyor (laminer), öbüründe baştaki zımpara şeridi onu karıştırıyor (türbülanslı). Akış yüzeyden
     hangisinde ön kenara daha yakın ayrılır?
   options:
     - id: duzgun
@@ -41,6 +41,17 @@ predict:
       feedback: >-
         Basınç aynı, dipteki hız değil: karışan tabakada daha büyüktür. Simülasyonda laminer tabaka 0,25 m'de,
         türbülanslısı yaklaşık 0,56 m'de ayrılır.
+
+# Sahnede tabakanın kalınlığı büyütülmüştür (100 km/sa ile giden arabanın kaputunda yaklaşık 1 cm'dir) ve hız okları basınç
+# sabitkenki laminer profildendir; karışan tabakanın ayrılmaya ne yaptığını anlatım söylemez, kapı sorar.
+story:
+  - say: "Araba otoyolda hızla gidiyor, ama kaputundaki ince toz yerinden kıpırdamıyor. Rüzgâr onu neden süpüremiyor?"
+    poster: true
+  - say: "Kaputa yaklaşalım: yüzeye değen hava durur, yukarı çıktıkça hava hızlanır. Yüzeydeki bu ince, yavaş katmana sınır tabaka denir."
+  - say: "Önde basınç yüksek, tavanda düşüktür. Bu fark havayı ileri iter; yavaş katman da yüzeyi izleyerek akar."
+  - say: "Tavandan sonra basınç yeniden artar ve havayı geri iter. Dipteki yavaş hava durur, geri döner: akış yüzeyden ayrılır."
+  - say: "Akış kopunca arkada basınç düşük kalır, çalkantı arabayı geri çeker. Arkayı uzatıp inceltirsek basınç yavaş artar, çalkantı küçülür."
+  - say: "Dışarıdaki hava ne kadar yavaşlamışsa basınç o kadar artmıştır: formül bu artışı bulur. Dipteki havanın durduğu yerde akış ayrılır."
 
 # HAKEM: Thwaites'in −0,09 ölçütü, Stratford bağıntısının 0,35 katsayısı (basınç eğrisi dışbükeyken) ve levhada geçiş
 # için 5·10⁵ değeri bir akışkanlar kaynağıyla doğrulanmalı.
@@ -94,21 +105,25 @@ formulas:
   - id: ayrilma
     label: Basınç yokuşu ve ayrılma noktası
     latex: "\\begin{gathered} p - p_1 = \\tfrac{1}{2}\\rho\\,(V^2 - U^2) \\\\[6pt] \\left.\\frac{\\partial u}{\\partial y}\\right|_{y=0} = 0 \\quad (x = x_a) \\end{gathered}"
-    note: "Üstteki satır tabakanın dışı içindir: p₁ ön kenardaki statik basınç, V serbest akım hızı, U dış hız. Alttaki, ayrılma noktasını tanımlar: tabakanın içindeki hızın (u) duvardaki eğimi sıfırdır; y yüzeyden uzaklıktır."
+    says: "Dışarıdaki hava ne kadar yavaşlamışsa basınç o kadar artmıştır. Yüzeyin hemen üstündeki hava da durunca akış ayrılır."
+    note: "Üst satır tabakanın dışı içindir: p₁ ve V ön kenardaki basınç ve hız, p ve U ilerideki değerlerdir. Alt satır ayrılma noktasını tanımlar: orada yüzeyden yukarı çıkarken hız (u) önce hiç artmaz."
   - id: kalinlik
     label: Tabakanın kalınlığı
     latex: "\\begin{gathered} \\delta_{\\text{laminer}} \\approx \\frac{5x}{\\sqrt{\\mathrm{Re}}} \\\\[8pt] \\delta_{\\text{türbülanslı}} \\approx \\frac{0{,}37x}{\\mathrm{Re}^{1/5}} \\end{gathered}"
     depth: true
-    note: "Basınç sabitken; ikincisi baştan türbülanslı tabaka içindir. Basınç yokuşunda tabaka bundan daha kalındır."
+    says: "Tabaka ön kenardan uzaklaştıkça kalınlaşır; hızlı havada daha incedir."
+    note: "Basınç sabitken geçerlidir; ikincisi baştan türbülanslı tabaka içindir. Basınç yokuşunda tabaka bundan daha kalındır."
   - id: laminer
     label: Laminer ayrılma noktası
     latex: "x_a \\approx \\frac{0{,}123\\,L}{k}"
     depth: true
-    note: "Dış hız, L boyundaki levhada U = V(1 − kx/L) gibi doğrusal azalırken (Thwaites yöntemi). Nokta L'nin ötesine düşerse tabaka levhada ayrılmaz."
+    says: "Basınç yokuşu ne kadar dikse laminer tabaka ön kenara o kadar yakın ayrılır."
+    note: "Dış hız levha boyunca eşit eşit azalırken geçerlidir: U = V(1 − kx/L) (Thwaites yöntemi). Nokta L'nin ötesine düşerse tabaka levhada ayrılmaz."
   - id: turbulansli
     label: Türbülanslı ayrılma noktası
     latex: "C_p \\sqrt{x\\,\\frac{dC_p}{dx}} = 0{,}35\\left(\\frac{\\mathrm{Re}}{10^6}\\right)^{0{,}1}"
     depth: true
+    says: "Türbülanslı tabakada basınç ne kadar çok ve ne kadar çabuk artarsa akış o kadar önde ayrılır."
     note: "Stratford bağıntısı; C_p = 1 − (U/V)². Sol yan akış yönünde büyür, sağ yana eşitlendiği x ayrılma noktasıdır. Yaklaşıktır."
 
 assumptions:
@@ -146,8 +161,9 @@ derivation:
 breaks:
   - condition: Ayrılma noktasının ötesi
     why: >-
-      Kopan akış dış akımı da yana iter; basınç gerçekte bu kadar artmaz. Model ilk basınç dağılımını korur ve
-      noktanın ötesinde hızlar için sayı vermez.
+      Kopan akış dış akımı da yana iter; basınç gerçekte bu kadar artmaz. İzde basınç düşük kalır, cismin önünde
+      yüksektir; bu fark cismi geriye iter (basınç sürüklemesi). Model ilk basınç dağılımını korur ve noktanın ötesinde
+      hızlar için sayı vermez.
   - condition: Yeniden yapışan tabaka
     why: >-
       Kopan laminer tabaka havada türbülansa geçip yüzeye geri dönebilir. Arada küçük bir ayrılma baloncuğu kalır;
@@ -160,10 +176,11 @@ breaks:
     why: >-
       Akış keskin kenarı dönemez ve orada ayrılır. Yerini kenar belirler, tabakanın türü değil.
 
-# HAKEM: golf topunun sürükleme katsayıları (pürüzsüz top için 0,5, çukurlu top için 0,25), dört kartın hükmü ve giriş
-# cümlesindeki "topu en çok bu çalkantı yavaşlatır" iddiası bir kaynakla doğrulanmalı. Çap 42,7 mm, kütle 45,9 g alındı.
+# HAKEM: golf topunun sürükleme katsayıları (pürüzsüz top için 0,5, çukurlu top için 0,25) ve dört kartın hükmü bir
+# kaynakla doğrulanmalı. Çap 42,7 mm, kütle 45,9 g alındı.
 applications:
   - id: golf
+    icon: flag-in-hole
     title: Golf topunun çukurları
     verdict: genuine
     description: >-
@@ -171,6 +188,7 @@ applications:
       katsayısı 0,5'ten 0,25'e inerse topu yavaşlatan kuvvet 1,07 N'dan 0,54 N'a iner; topun ağırlığı 0,45 N'dur.
       Simülasyon düz levha içindir, topun sayılarını vermez.
   - id: difuzor
+    icon: dashing-away
     title: Yavaş açılan difüzör
     verdict: genuine
     preset: hafif
@@ -178,6 +196,7 @@ applications:
       Genişleyen kanalda akış yavaşlar ve basınç artar: duvar boyunca bir basınç yokuşu vardır. Kanal hızlı açılırsa
       akış duvardan ayrılır, umulan basınç artışının bir bölümü kaybolur. Difüzör bu yüzden küçük açılı ve uzundur.
   - id: kanat
+    icon: airplane
     title: Burnu fazla kalkan kanat
     verdict: partial
     see: me.fluid-mechanics.external-flow.stall
@@ -185,6 +204,7 @@ applications:
       Hücum açısı büyüdükçe kanadın üst yüzünde basınç, burundan sonra daha dik artar; ayrılma noktası buruna doğru
       yürür, bir açıdan sonra taşıma düşer. Yüzey eğridir, basıncı kanadın biçimi kurar: bu model onu hesaplamaz.
   - id: kamyon
+    icon: delivery-truck
     title: Kamyonun kesik arkası
     verdict: partial
     description: >-
@@ -242,14 +262,9 @@ reviewedBy: []
 updated: 2026-12-23
 version: 1
 ---
-Yüzeye değen hava durur (**kaymazlık**). Hız, ince bir tabakanın içinde sıfırdan **dış hıza** çıkar. Bu **sınır tabaka** akış yönünde kalınlaşır; basınç sabitken levhanın sonunda laminerse <Canli id="thickLam" />, türbülanslıysa <Canli id="thickTurb" /> kalınlığındadır.
 
-Dış hız akış yönünde azalıyorsa basınç artar (şu an levhanın sonunda <Canli id="rise" />): bu **ters basınç gradyanıdır**, kısaca basınç yokuşu. Yokuş bütün havayı geri iter, ama yüzeyin hemen üstü (dip) zaten yavaştır: önce o durur. Durduğu yer **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar ve arkada çalkantılı bir **iz** kalır.
+Yüzeye değen hava durur (**kaymazlık**); kaputtaki toz bu yüzden uçmaz. Yukarı doğru hız, ince bir katmanda sıfırdan **dış hıza**, yani dışarıdaki havanın hızına çıkar. Bu katman **sınır tabakadır**, akış yönünde kalınlaşır.
 
-İzde basınç düşük, cismin önünde yüksektir; fark cismi geriye iter (**basınç sürüklemesi**).
+Basınç akış yönünde artıyorsa havayı geri iter. Buna **ters basınç gradyanı**, kısaca basınç yokuşu denir (şu an levhanın sonunda <Canli id="rise" />). Dipteki hava zaten yavaştır, önce o durur: burası **ayrılma noktasıdır** ($x_a$). Ötesinde dipte **geri akış** başlar, akış yüzeyden kopar, arkada çalkantılı bir **iz** kalır. Düz levhada basınç artmıyorsa ayrılma olmaz.
 
-Düz levhada basınç artmıyorsa ayrılma olmaz. Yokuşta da laminer ayrılma noktasını hız değil, dış hızın yitirdiği pay belirler.
-
-**Laminer** tabakada katmanlar karışmadan kayar. **Türbülanslı** tabakada çevrintiler hızlı havayı dibe taşır: basınç sabitken, kalınlığın onda birinde hız laminerde dış hızın %16'sı, türbülanslıda %72'sidir.
-
-Pürüzsüz levhada türü **Reynolds sayısı** söyler: $\mathrm{Re} = Vx/\nu$; x ön kenardan uzaklık, ν kinematik viskozitedir. Tabaka yaklaşık $\mathrm{Re} = 5\cdot10^5$'e dek laminer kalır. [Borudaki 2300](/makine/akiskanlar-mekanigi/boru-akisi/reynolds-sayisi-ve-moody-diyagrami/), çapla yazılan sayının sınırıdır.
+**Laminer** tabakada katmanlar karışmadan kayar, **türbülanslı** tabakada çevrintiler hızlı havayı dibe taşır. Basınç sabitken levhanın sonunda ilki <Canli id="thickLam" />, ikincisi <Canli id="thickTurb" /> kalındır. Türü **Reynolds sayısı** söyler: $\mathrm{Re} = Vx/\nu$; x ön kenardan uzaklıktır. Pürüzsüz levhada tabaka yaklaşık $\mathrm{Re} = 5\cdot10^5$'e dek laminer kalır. [Borudaki 2300](/makine/akiskanlar-mekanigi/boru-akisi/reynolds-sayisi-ve-moody-diyagrami/), çapla yazılan sayının sınırıdır.

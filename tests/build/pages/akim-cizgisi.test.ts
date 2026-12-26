@@ -7,7 +7,7 @@ import { evaluateConditions } from '@/lib/sim/conditions';
 import { parseStreaklineParams } from '@/lib/sim/streakline.sim';
 import type { SimParams } from '@/lib/sim/types';
 import { CONTENT, stringsIn, yaml } from '../support/content';
-import { comma, conceptOf, gridOf, presetStates, simOf, squash } from '../support/page';
+import { comma, conceptOf, gridOf, presetStates, readingCore, simOf, squash } from '../support/page';
 
 /**
  * Akım Çizgisi sayfasına özgü iddialar: çekirdek cümleleri, kapı, görevler, hazır ayarlar, quiz, kartlar, çözümlü örnek
@@ -57,8 +57,8 @@ const legs = (line: readonly Point[]): string[] =>
   });
 
 describe('Akım Çizgisi', () => {
-  it('çekirdek süresi en çok 420 s; konu listesindeki satır sayfanın adı ve katmanıdır; Bernoulli bu sayfayı ön koşul sayar', () => {
-    expect(concept.time.core.seconds).toBeLessThanOrEqual(420);
+  it('okunan çekirdek en çok 420 s; konu listesindeki satır sayfanın adı ve katmanıdır; Bernoulli bu sayfayı ön koşul sayar', () => {
+    expect(readingCore(concept)).toBeLessThanOrEqual(420);
     const topic = yaml.parse(readFileSync(path.join(CONTENT, 'topics', `${String((concept.raw as { topic: string }).topic)}.yaml`), 'utf8')) as {
       concepts: Array<{ canonical_id: string; title: string; tier: string }>;
     };
@@ -125,31 +125,46 @@ describe('Akım Çizgisi', () => {
     const older: Check = ({ t, turn }) => gap(streakline(t, turn)[0]!, place(t, t, turn)) < 1e-9 && gap(streakline(t, turn).at(-1)!, place(0, t, turn)) < 1e-9;
     const travelled: Check = ({ t }, q) => near(q.length as number, 2 * t);
     const table: ReadonlyArray<[string, Check]> = [
-      ['Bir bacanın dumanı havada bir çizgi çizer.', always],
-      ['Bu çizgi neyin resmidir: rüzgârın şimdiki yönünün mü, bir duman topunun geçtiği yolun mu, yoksa başka bir şeyin mi?', always],
-      ['Haritaya tepeden bakıyorsun; kuzey yukarıda, doğu sağda.', always],
+      ['Akım çizgisi, suyun ya da havanın tam şu anda hangi yöne aktığını gösteren çizgidir.', always],
+      ['Nehirdeki akıntı da rüzgâr da böyle çizilir.', always],
+      // Canlı anlatım: nehir ve bacalı ev. Çizimin hesabı sahnenin kendisindedir; rüzgâr cümleleri modelle de tutar.
+      ['Bir nehre kuş bakışı bakıyorsun.', always],
+      ['Suya düşen yapraklar, su nereye giderse oraya gidiyor.', always],
+      ['Nehrin her yerine küçük bir ok koyalım.', always],
+      ['Ok, suyun tam orada, şu anda hangi yöne aktığını gösterir.', always],
+      ['Okları birleştiren çizgiye akım çizgisi denir.', always],
+      ['Çizgi oklara teğettir: her noktada onlarla aynı yöne gider.', always],
+      ['Nehir daralınca çizgiler sıklaşır.', always],
+      ['Aynı su daha dar yerden geçtiği için orada hızlanır.', always],
+      ['Rüzgârın da akım çizgileri vardır.', always],
+      ['Rüzgâr hep aynı yöne eserse bacanın dumanı çizginin üstünde uzanır.', steadyOverlap],
+      ['Rüzgâr dönünce akım çizgileri hemen döner: yalnızca şu anı gösterirler.', redrawn],
+      ['Duman ise eski rüzgârın izini de taşır.', ({ t, turn }, q) => t <= 10 || turn === 0 || q.together === false],
+      ['Formül de bunu söyler: çizginin eğimi, hızın yukarı payının (V_y) sağa payına (V_x) oranıdır.', always],
+      ['Çizgi hep akışın yönünde gider.', always],
+      ['Haritada kuzey yukarıda, doğu sağda.', always],
       ['Baca 20 saniyedir tütüyor.', scenario],
       ["2 m/s'lik rüzgâr önce 10 saniye doğuya, sonra 10 saniye kuzeye esti.", scenario],
-      ['Dumanı şu anda bacadan ucuna doğru izlersen hangi şekli görürsün?', always],
+      ['Dumanı bacadan ucuna doğru izlersen hangi şekli görürsün?', always],
       ['Bu, ilk topun geçtiği yoldur.', once(gap(place(0, 10, 90), [20, 0]) < 1e-9 && gap(place(0, 20, 90), [20, 20]) < 1e-9)],
       ['Duman, farklı anlarda çıkmış topların şu anki yeridir: son 10 saniyede çıkanlar yalnızca kuzeye gitti (20 m), eskiler oradan doğuya uzanır.', smokeShape],
       ['Son 10 saniyede çıkan toplar yalnızca kuzeye gitti: bacadan 20 m kuzeye onlar dizilir.', smokeShape],
       ['Daha önce çıkanlar doğuya açılmıştı; ikinci rüzgâr hepsini birlikte kuzeye taşıdı.', once([0, 3, 9].every((released) => gap(place(released, 10, 90), [2 * (10 - released), 0]) < 1e-9) && old)],
       ['Rüzgâr hiçbir anda kuzeydoğuya esmedi.', once([5, 15].every((time) => Math.min(...windDirection(time, 90).map(Math.abs)) < 1e-9))],
       ['Son 10 saniyede çıkan toplar yalnızca kuzeye gitti (20 m), eskiler oradan doğuya uzanır: duman köşelidir.', smokeShape],
-      ['Haritanın her noktasına o anki rüzgârın okunu koy.', always],
-      ['Oklara teğet çizilen çizgi akım çizgisidir; akış onu kesip geçmez.', always],
-      ['Tek bir anın resmidir: rüzgâr dönünce bütün akım çizgileri bir anda değişir.', redrawn],
-      ['Hızın sıfır olmadığı yerde iki akım çizgisi kesişmez; kesişselerdi rüzgâr orada aynı anda iki yöne eserdi.', always],
-      ['Tek bir topu izlersen yörüngesini, yani çıktığı andan beri geçtiği yolu çizersin.', ({ t, turn }) => gap(pathline(0, t, turn).at(-1)!, place(0, t, turn)) < 1e-9],
+      ['Simülasyondaki her top, bacadan çıkmış bir duman parçasıdır; rüzgâr onu nereye iterse oraya gider.', ({ t, turn }) => gap(pathline(0, t, turn).at(-1)!, place(0, t, turn)) < 1e-9],
       ['İşaretli top bacadan ilk çıkandır; şu an {length} yol almış.', travelled],
-      ['Dumanın çizgisi ise iz çizgisidir (streakline): aynı bacadan çıkmış bütün topların şu anki yerleri.', always],
-      ['Bacadan ucuna doğru izledikçe toplar eskir.', older],
-      ['Hiçbir noktada hız zamanla değişmiyorsa akış daimidir (kararlı da denir).', always],
-      ['O zaman üç çizgi üst üste gelir ve dumanın fotoğrafı akım çizgisini gösterir.', steadyOverlap],
-      ['Bunu bilmeden fotoğraftaki dumana akım çizgisi deme.', ({ t, turn }, q) => t <= 10 || turn === 0 || q.together === false],
+      ['Onun geçtiği yola yörünge denir.', always],
+      ['Aynı bacadan çıkmış bütün topların şu anki yerini birleştirirsen iz çizgisini bulursun: gördüğün duman budur.', older],
+      ['Akım çizgisi ise yalnızca şu anki rüzgârı gösterir; rüzgâr dönünce hemen yeniden çizilir.', redrawn],
+      ['Rüzgârın estiği yerde iki akım çizgisi kesişmez; kesişselerdi rüzgâr orada aynı anda iki yöne eserdi.', always],
+      ['Rüzgâr hiç değişmezse üç çizgi üst üste gelir ve dumanın fotoğrafı akım çizgisini gösterir.', steadyOverlap],
+      ['Böyle akışa daimi akış denir: hiçbir noktada hız zamanla değişmez.', always],
       ['Bernoulli denklemi de daimi akışta, aynı akım çizgisi boyunca geçerlidir.', always],
-      ['V_x ve V_y, hızın o andaki doğu ve kuzey bileşenleridir.', always],
+      ['Çizginin bir noktadaki eğimi, hızın kuzeye giden payının doğuya giden payına oranıdır.', always],
+      ['Yani çizgi her noktada akışın yönünde gider.', always],
+      ['Her akışta geçerlidir.', always],
+      ['Hızlar zamanla değişiyorsa çizgi her an yeniden çizilir.', redrawn],
       ['V_x sıfırsa çizgi tam kuzeye ya da güneye uzanır.', once(near(windDirection(20, 90)[0], 0) && near(windDirection(20, 90)[1], 1))],
       ['Akım çizgisi şu anın, yörünge tek bir topun geçmişinin, iz çizgisi aynı yerden çıkmış bütün topların resmidir.', always],
       ['Akış daimiyse üç çizgi üst üste gelir; yönü değişen rüzgârda duman akım çizgisi değildir.', (state, q) => steadyOverlap(state, q) && (state.t <= 10 || state.turn === 0 || q.together === false)],
@@ -175,10 +190,11 @@ describe('Akım Çizgisi', () => {
     const { predict } = concept.data;
     const core = [
       ...sentencesOf(concept.data.hook),
+      ...concept.data.story!.flatMap(({ say }) => sentencesOf(say)),
       ...sentencesOf(predict.prompt),
       ...predict.options.flatMap((option) => sentencesOf(option.feedback)),
       ...body.flatMap(sentencesOf),
-      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap((formula) => sentencesOf(formula.note ?? '')),
+      ...concept.data.formulas.filter((formula) => !formula.depth).flatMap(({ says, note }) => [says ?? '', note ?? ''].flatMap(sentencesOf)),
       ...concept.cards.sticky.flatMap((entry) => sentencesOf(entry.text)),
       ...sentencesOf(concept.cards.selfExplainPrompt),
       ...config.challenges.flatMap((c) => [c.goal, c.hint, c.success].flatMap(sentencesOf)),

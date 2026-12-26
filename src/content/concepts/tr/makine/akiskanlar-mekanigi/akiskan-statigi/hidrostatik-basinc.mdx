@@ -7,8 +7,7 @@ description: >-
   Hidrostatik basınç neye bağlıdır, neye bağlı değildir? Etkileşimli depo simülasyonu, hidrostatik
   paradoks, gösterge ve mutlak basınç, çözümlü örnek ve quiz ile öğren.
 hook: >-
-  Baraj duvarı, su kulesi, akaryakıt tankı: üçünün hesabı aynı kısa bağıntıya dayanır. Onu önce
-  bir depoda sına.
+  Suya dalınca kulaklarında bir baskı duyarsın, indikçe artar. Hidrostatik basınç, duran suyun her yöne yaptığı bu itmedir.
 topic: makine/akiskanlar-mekanigi/akiskan-statigi
 tier: A
 level: 1
@@ -16,8 +15,8 @@ requires: []
 
 predict:
   prompt: >-
-    İki deponun tabanı aynı, su ikisinde de 6 m yükseklikte. Soldaki su, tabanı ağırlığı kadar,
-    yaklaşık 118 kN ile itiyor. Sağdaki su, tabanı kaç kN ile iter?
+    İki deponun tabanı aynı, su ikisinde de 6 m yükseklikte. Soldaki su, tabanı yaklaşık 118 kN ile
+    itiyor: 12 ton yük gibi. Sağdaki su, tabanı kaç kN ile iter?
   figure: stepped-tank
   options:
     - id: agirlik
@@ -42,6 +41,15 @@ predict:
         Dar boru basıncı artırmaz: durgun sıvıda çeper basınç üretmez, yalnızca sıvının basıncına
         karşılık verir. Sağdaki tabanda da basınç 58,86 kPa (gösterge), kuvvet 117,72 kN'dur.
         Şaşırtıcı olan, bu kuvvetin sağdaki suyun ağırlığının 4 katı olmasıdır.
+
+# HAKEM: araba lastiğinin gösterge basıncının 2,0-2,5 bar olduğu bir kaynakla doğrulanmalı (20 m suyunki yaklaşık 2 bar).
+story:
+  - say: "Dalgıç daha suyun yüzeyinde. Elindeki basınç göstergesi sıfırı gösteriyor, balon da kocaman."
+  - say: "Daldıkça ibre yükseliyor, her 10 metrede aynı kadar. 20 metrede basınç neredeyse araba lastiğindeki kadar."
+  - say: "Neden? Derine indikçe üstündeki su sütunu uzuyor. Uzun sütun daha ağır, altındakine daha çok bastırıyor."
+  - say: "Su yalnızca yukarıdan bastırmıyor, her yönden aynı güçle itiyor. Bak, balon küçüldü ama yuvarlak kaldı."
+  - say: "Kıyıdaki kuyu daracık, içinde az su var. Ama iki göstergenin üstünde de aynı boyda su duruyor: basınç aynı."
+  - say: "Basıncı üç şey belirler: suyun yoğunluğu, yerçekimi ve derinlik. Üçünü çarp, göstergenin okuduğu basıncı bul: p_gösterge = ρgh."
 
 sim:
   component: hydrostatic
@@ -100,17 +108,22 @@ formulas:
   - id: hydrostatic
     label: Hidrostatik basınç (mutlak)
     latex: '\st{p} = p_{\text{atm}} + \el{\rho g h}'
+    says: "Sıvının içindeki basınç iki payın toplamıdır: yüzeye bastıran havanınki ve üstte duran sıvınınki."
     note: >-
-      Durgun sıvıda: h, serbest yüzeyden ölçülen düşey derinliktir.
+      Sıvı duruyorsa geçerlidir. h, sıvının üst yüzeyinden dümdüz aşağı ölçülür; yana ne kadar gittiğin sayılmaz.
   - id: gauge
     label: Gösterge basıncı
     latex: '\st{p_{\text{gösterge}}} = \st{p} - p_{\text{atm}} = \el{\rho g h}'
+    says: "Gösterge yalnızca sıvının eklediği basıncı okur. Havanınkini saymaz; bu yüzden açık havada sıfırdır."
     note: >-
-      Gaz hacmi, buhar basıncı ve kavitasyon hesaplarında gösterge değil, mutlak basınç kullanılır.
+      Balonun ne kadar küçüleceğini ya da suyun ne zaman kaynayacağını gösterge değil, mutlak basınç belirler.
   - id: bottom-force
     label: Yatay tabana etkiyen kuvvet
     latex: 'F = \st{p_{\text{gösterge}}}\,A = \el{\rho g h}\,A'
-    note: Sıvının ağırlığı W = ρgV'dir; F = W ancak V = A·h iken olur.
+    says: "Tabanı iten kuvvet, tabandaki basınç ile taban alanının çarpımıdır."
+    note: >-
+      Bu kuvvet, simülasyondaki kesikli yeşil sütunun ağırlığı kadardır. Kabın duvarları dimdikse sıvının kendi ağırlığına
+      (W = ρgV) eşittir, değilse çoğunlukla eşit değildir.
 
 assumptions:
   - Sıvı durgun (hiçbir parçası diğerine göre hareket etmiyor)
@@ -147,6 +160,7 @@ breaks:
 
 applications:
   - id: ince-boru
+    icon: oil-drum
     title: Pascal fıçısı ve tank havalandırma borusu
     verdict: genuine
     preset: ince-boru
@@ -155,6 +169,7 @@ applications:
       kadar basınç ekler. Ağzına kadar dolu bir tankın 4 m'lik havalandırma borusu da dolarsa tank
       tavanına 39,24 kPa biner; 3 m × 3 m tavanda bu yaklaşık 353 kN eder.
   - id: su-kulesi
+    icon: droplet
     title: Su kulesi
     verdict: genuine
     preset: genis-hazne
@@ -163,6 +178,7 @@ applications:
       yükseklik, akış yokken yaklaşık 294 kPa (2,9 bar) gösterge basıncı verir. Hazne büyüdükçe basınç
       artmaz, yalnızca su daha uzun süre yeter.
   - id: baraj
+    icon: mountain
     title: Baraj duvarı
     verdict: genuine
     description: >-
@@ -171,6 +187,7 @@ applications:
       önündeki su derinliği girer.
   # HAKEM: yeraltı suyu yükselince boş gömülü deponun yüzebildiği ve bu yüzden beton tabana bağlandığı bir kaynakla doğrulanmalı.
   - id: bos-depo
+    icon: warning
     title: Topraktan yükselen boş depo
     verdict: genuine
     see: me.fluid-mechanics.fluid-statics.buoyancy
@@ -178,6 +195,7 @@ applications:
       Yeraltı suyu yükselince, gömülü boş bir depo topraktan yukarı çıkabilir. Suyun basıncı deponun altında üstündekinden
       büyüktür; bu fark depoyu yukarı iter, boş depo ise hafiftir. Bu yüzden depolar beton tabana bağlanır.
   - id: acik-musluk
+    icon: potable-water
     title: Açık musluktaki basınç
     verdict: misattributed
     see: me.fluid-mechanics.bernoulli.bernoulli-equation
@@ -239,8 +257,8 @@ updated: 2026-12-17
 version: 3
 ---
 
-Depoda sıvı yüksekliği <Canli id="h" />, tabandaki gösterge basıncı <Canli id="pBottom" />. Bu sayı yalnızca sıvının yoğunluğuna (<Canli id="rho" />) ve serbest yüzeyden ölçülen derinliğe bağlıdır: p = ρgh. Aynı derinlikteki her noktada basınç aynıdır; her metre derinlik ona ρg ekler, şu an <Canli id="gradient" />. Üst bölümün kesitini (<Canli id="a2" />) değiştir: depodaki sıvı (<Canli id="volume" />) değişir, taban basıncı değişmez.
+Havuzun dibine indikçe kulaklarındaki baskı artar. Depoda da öyledir: her metre sıvı, basınca <Canli id="gradient" /> ekler. Tabandaki gösterge şu an <Canli id="pBottom" /> okuyor. Deponun üstünü daralt ya da genişlet: içindeki sıvı (<Canli id="volume" />) değişir, tabandaki basınç değişmez. Aynı derinlikte basınç hep aynıdır.
 
-Hidrostatik paradoks buradan doğar: sıvı tabanı <Canli id="force" /> ile itiyor, ağırlığı ise <Canli id="weight" />. Tabandaki kuvvet ρghA'dır: kesikli yeşil sütunun (<Canli id="columnVolume" />) ağırlığı kadar, depoda o kadar sıvı olmasa da. Farkı (<Canli id="stepForce" />) deponun yatay çeperi karşılar: dar üst bölümde tavan sıvıyı aşağı bastırır, genişte fazla sıvıyı basamak taşır. Terazi her zaman sıvının ağırlığını gösterir.
+Bunun şaşırtıcı bir sonucu var. Sıvının ağırlığı <Canli id="weight" />, tabanı ittiği kuvvet ise <Canli id="force" />. Aradaki farkı yatay duvar karşılar. Üst bölüm darsa tavan sıvıyı aşağı bastırır, genişse basamak fazlasını taşır. Buna **hidrostatik paradoks** denir; terazi ise hep sıvının ağırlığını gösterir.
 
-Buraya kadarki basınçlar gösterge basıncıydı, yani atmosfer basıncının üstünde kalan kısım; göstergeler açık havada sıfır gösterir. Mutlak basınç için atmosfer basıncı (1 atm = 101,325 kPa, yaklaşık 10,3 m su) eklenir: tabanda şu an <Canli id="pBottomAbs" />. Derinliği iki katına çıkarmak gösterge basıncını iki katına çıkarır, mutlak basıncı çıkarmaz.
+Gösterge açık havada sıfır okur, çünkü havanın basıncını saymaz. Onu da ekleyince **mutlak basınç** çıkar: tabanda <Canli id="pBottomAbs" />. Hava, yaklaşık 10 metre su kadar bastırır; buna 1 atm denir. Derinlik iki katına çıkınca göstergenin okuduğu da iki katına çıkar, mutlak basınç çıkmaz.
