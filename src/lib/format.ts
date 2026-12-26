@@ -117,6 +117,7 @@ const MULTIPLE = /(\d) (?=katı(?:na|yla|ndan|dır)?(?!\p{L}))/gu;
  */
 export function tieUnits(text: string): string {
   return text
+    .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202f')
     .replace(UNIT, '$1\u202f')
     .replace(MULTIPLE, '$1\u00a0')
     .replace(/(\S) ([=≈<>≤≥]) (?=\d)/g, '$1\u00a0$2\u00a0');

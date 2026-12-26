@@ -59,6 +59,14 @@ Kurallarda geçen öbür terimler:
 
 ## 2. Tahmin kapısı ve kilitli kapının altı
 
+**Canlı anlatımlı sayfada bu bölüm nasıl okunur.** Ön bilgisinde `story` taşıyan sayfada (README, "Önce izle") kapı anlatımdan sonra gelir ve izleneni hatırlatır. O sayfada giriş cümlesi, anlatım, formül ve gövde cevabı söyleyebilir; "cevabı önceden verme" kuralları (2.2, 2.3) yalnızca anlatımsız sayfalar içindir. Yerine şunlar geçerlidir:
+
+- Anlatım gerçek nesnelerle kurulur, eksenli grafik yoktur. Her adımda bir şey hareket eder ve o adımın cümlesini gösterir.
+- Hareketin oranları modelden hesaplanır: dar yerde su, kesitin tersinin oranında hızlanır; derindeki delikten çıkan su gerçekten daha uzağa gider.
+- Altyazı en çok iki kısa cümledir, ekranda görüneni anlatır. Terim ilk geçtiği yerde aynı cümlede açıklanır.
+- Basitleştirmek serbesttir, yanlış söylemek değildir: "hız arttığı için basınç düşer" anlatımda da yasaktır.
+- Formüldeki her sembol dersin sözlüğündedir; `says`, formülü okumadan da anlaşılan tek cümledir.
+
 **2.1 Yanlış sezgiyle doğru cevaplanabilen kapı sorma.**
 - Neden: Eğri jet için önerilen dirsek sahnesi elendi, çünkü sorusu merkezkaç sezgisiyle de doğru biliniyordu. Böyle bir kapı yanılgıyı açığa çıkarmaz.
 

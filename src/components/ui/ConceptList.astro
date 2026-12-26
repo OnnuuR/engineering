@@ -1,4 +1,5 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { tieUnits } from '@/lib/format';
 import type { ConceptListing } from '@/lib/content/queries';
 
@@ -9,13 +10,22 @@ interface Props {
 const { listings } = Astro.props;
 // A ile B arasındaki fark (yeni sahne mi, var olan sahnenin başka ayarı mı) bir üretim
 // ayrıntısıdır; öğrenci için ikisi de simülasyonlu sayfadır.
+// Sahnesinden kare alınmış kavramlar (`pnpm posters`). Listede biri bile varsa liste resimli kartlara döner.
+const POSTERS = import.meta.glob<ImageMetadata>('@/assets/posters/*.webp', { eager: true, import: 'default' });
+const posterOf = ({ url }: ConceptListing) => (url ? POSTERS[`/src/assets/posters/${url.split('/').filter(Boolean).at(-1)}.webp`] : undefined);
+const illustrated = listings.some(posterOf);
 const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Alıştırma' } as const;
 ---
 
-<ol class="concepts">
+<ol class:list={['concepts', { 'concepts--posters': illustrated }]}>
   {
     listings.map((item, index) => (
       <li class:list={{ planned: item.url === null }}>
+        {illustrated && (
+          <span class="poster" aria-hidden="true">
+            {posterOf(item) && <img src={posterOf(item)?.src} width="480" height="360" alt="" loading="lazy" decoding="async" />}
+          </span>
+        )}
         <span class="no" aria-hidden="true">
           {index + 1}
         </span>
@@ -56,6 +66,56 @@ const TIER_LABEL = { A: 'Simülasyon', B: 'Simülasyon', C: 'Alıştırma' } as 
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
+  }
+
+  /* Resimli kartlar: üstte sahneden bir kare, altında ad. Telefonda iki, geniş ekranda üç dört sütun. */
+  .concepts--posters {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+    gap: 0.8rem;
+  }
+
+  @media (min-width: 48rem) {
+    .concepts--posters {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+  }
+
+  .concepts--posters li {
+    align-content: flex-start;
+    gap: 0.55rem;
+    padding: 0.55rem 0.55rem 0.8rem;
+    border-radius: var(--radius);
+  }
+
+  .concepts--posters li:has(a:hover) {
+    border-color: var(--accent);
+  }
+
+  .poster {
+    flex: 0 0 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  }
+
+  .poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .concepts--posters .no {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.78rem;
+  }
+
+  .concepts--posters .body {
+    display: grid;
+    gap: 0.4rem;
+    justify-content: start;
   }
 
   li.planned {

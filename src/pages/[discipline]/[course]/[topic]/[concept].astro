@@ -1,6 +1,6 @@
 ---
-import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
+import type { GetStaticPaths, ImageMetadata } from 'astro';
+import { getEntry, render } from 'astro:content';
 import ClassifyLab from '@/components/learn/ClassifyLab.svelte';
 import ConceptLab from '@/components/learn/ConceptLab.svelte';
 import FadedExample from '@/components/learn/FadedExample.svelte';
@@ -13,12 +13,20 @@ import Canli from '@/components/ui/Canli.astro';
 import Door from '@/components/ui/Door.astro';
 import Formula from '@/components/ui/Formula.astro';
 import FormulaCard from '@/components/ui/FormulaCard.astro';
+import ConceptMeta from '@/components/concept/ConceptMeta.astro';
+import FormulaSection from '@/components/concept/FormulaSection.astro';
+import PageGlossary from '@/components/concept/PageGlossary.astro';
+import Story from '@/components/story/Story.svelte';
+import '@/components/story/story.css';
+import type { SceneProps } from '@/components/story/engine';
+import { SCENES } from '@/components/story/scenes';
 import SourceRef from '@/components/ui/SourceRef.astro';
 import SymbolText from '@/components/ui/SymbolText.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { VERDICTS, answersOf, resultOf, verdictOf } from '@/lib/content/classify';
 import { DOOR_IDS, derivationDoorTitle, doorTeasers } from '@/lib/content/doors';
 import { cardKey, parseConceptId, taxonomyUrl } from '@/lib/content/paths';
+import { createExplainer } from '@/lib/explain/explain';
 import { conceptLatex, getConceptPages, type ConceptPage } from '@/lib/content/queries';
 import { isDepthFormula } from '@/lib/content/reading-time';
 import { formatNumber, tieUnits } from '@/lib/format';
@@ -42,6 +50,37 @@ interface Props {
 
 const { concept, cards, topic, course, discipline, misconceptions, requires, next, seeAlso, time } = Astro.props.page;
 const data = concept.data;
+
+// ---- canlı anlatım: sahne sayfanın adını taşır (`src/components/story/scenes/<sayfa>.svelte`)
+const slug = parseConceptId(concept.id).concept;
+const story = data.story?.map(({ say }) => ({ html: symbolHtml(say), text: symbolText(say) }));
+const loadScene = story && SCENES[slug];
+if (story && !loadScene) throw new Error(`${concept.id}: story var ama src/components/story/scenes/${slug}.svelte yok`);
+// Astro'nun tipleri çalışırken seçilen Svelte bileşenini tanımaz; ilk kareyi çizmek için özelliklerini bilmek yeter.
+const Scene = loadScene ? ((await loadScene()).default as unknown as (props: SceneProps) => any) : null;
+
+// ---- sembol ve terim açıklamaları: dersin sözlüğü, sayfanın kendi anlamlarıyla. Canlı anlatımla birlikte gelir.
+const glossary = story && (await getEntry('glossary', course.id))?.data;
+const own = glossary?.pages[slug];
+const byLatex = <T extends { latex: string }>(base: T[], page: T[] = []): T[] => [...page, ...base.filter(({ latex }) => !page.some((entry) => entry.latex === latex))];
+const explainer = glossary && createExplainer({ symbols: byLatex(glossary.symbols, own?.symbols), subscripts: byLatex(glossary.subscripts, own?.subscripts), signs: glossary.signs }, concept.id);
+const pageText = JSON.stringify([data, concept.body, cards.data]).toLocaleLowerCase('tr');
+const terms = glossary?.terms.filter(({ match }) => match.some((stem) => pageText.includes(stem))) ?? [];
+// Semboller burada, sayfadaki sırayla numaralanır: formüller çizilirken aynı numaraları alır.
+for (const { latex } of [...data.formulas, ...data.worked.steps, ...data.derivation]) if (latex) explainer?.annotate(latex);
+/** Dokununca açılan açıklamalar (`src/scripts/explain.ts`) */
+const explainJson =
+  explainer &&
+  JSON.stringify({
+    symbols: explainer?.page.map(({ entry, sub }) => ({
+      name: symbolText(entry.name),
+      plain: symbolText(entry.plain),
+      ...(sub && { sub: `Alttaki ${sub.latex.replace(/\\text\{([^}]*)\}/, '$1')}: ${sub.plain}.` }),
+      ...(entry.unit && { unit: entry.unit }),
+      ...((entry.unitName || entry.feel) && { feel: [entry.unit && entry.unitName && `${entry.unit}: ${entry.unitName}.`, entry.feel].filter(Boolean).join(' ') }),
+    })),
+    terms: terms.map(({ id, title, plain, match }) => ({ id, title, plain: symbolText(plain), match })),
+  }).replace(/</g, '\\u003c');
 
 // ---- etkileşim: simülasyon ya da, simülasyonsuz Katman C sayfasında, sınıflandırma alıştırması.
 // Hangi katmanın hangisini taşıyabileceğini içerik doğrulayıcı söyler; burada yalnızca biri aranır.
@@ -155,8 +194,14 @@ const highlightTerms = sim?.highlights.filter((term) => usedTerms.includes(term.
 
 // ---- formüller: ilki her zaman çekirdektir; `depth: true` olanlar türetim kapısında durur
 const formulas = data.formulas.map((formula, index) => ({ ...formula, main: index === 0, depth: isDepthFormula(formula, index) }));
-const coreFormulas = formulas.filter((formula) => !formula.depth);
-const depthFormulas = formulas.filter((formula) => formula.depth);
+// Sembol bir kez anlatılır: formülün altındaki liste, üstteki formüllerin anlattığını yinelemez (dokununca yine açılır).
+const listed = new Set<string>();
+const withSymbols = <T extends { latex: string }>(formula: T) => ({
+  ...formula,
+  symbols: (explainer?.listOf([formula.latex]) ?? []).filter(({ entry }) => !listed.has(entry.id) && listed.add(entry.id)),
+});
+const coreFormulas = formulas.filter((formula) => !formula.depth).map(withSymbols);
+const depthFormulas = formulas.filter((formula) => formula.depth).map(withSymbols);
 // Renkli terimi olan derinleş formülü kendi "Simülasyonda gör" düğmesini alır (sayfa betiği hepsini bağlar).
 const depthHasTerms = termKindsIn(depthFormulas.map((formula) => formula.latex).join('\n')).some((kind) =>
   highlightTerms.some((term) => term.kind === kind),
@@ -186,6 +231,14 @@ const predict = {
 // ---- adalar canlanmadan önce ayrılan yer (stil bloğundaki açıklamaya bak)
 const reserve = reserveFor(data.canonical_id);
 
+// ---- gerçek dünya kartlarının resimleri: canlı anlatımın nesneleriyle aynı dosyalar
+const SPRITES = import.meta.glob<ImageMetadata>('@/components/story/sprites/*.webp', { eager: true, import: 'default' });
+const spriteOf = (name: string): string => {
+  const sprite = SPRITES[`/src/components/story/sprites/${name}.webp`];
+  if (!sprite) throw new Error(`${concept.id}: src/components/story/sprites/${name}.webp yok`);
+  return sprite.src;
+};
+
 // ---- etiketler
 const LEVELS = ['Giriş', 'Temel', 'Orta', 'İleri'] as const;
 const STICKY_KINDS = {
@@ -198,16 +251,19 @@ const STICKY_KINDS = {
 
 // Şerit çekirdeğin bölümlerini ve derinleş katmanına tek bir bağlantıyı listeler; kapıların kendileri
 // şeritte yoktur.
+const interaction = classify ? { id: 'ornekler', label: 'Örnekler' } : { id: 'simulasyon', label: story ? 'Sen dene' : 'Simülasyon' };
 const sections = [
-  classify ? { id: 'ornekler', label: 'Örnekler' } : { id: 'simulasyon', label: 'Simülasyon' },
+  ...(story ? [{ id: 'izle', label: 'İzle' }, { id: 'formul', label: 'Formül' }, interaction] : [interaction]),
   { id: 'aciklama', label: 'Ne oluyor?' },
-  { id: 'formul', label: 'Formül' },
+  ...(story ? [] : [{ id: 'formul', label: 'Formül' }]),
   // "Akılda kalsın" quizden sonra gelir: özet kartları quizin hemen üstünde dursaydı
   // sorular hatırlamayı değil, aynı ekrandaki cevabı okumayı ölçerdi.
   { id: 'quiz', label: 'Quiz' },
   { id: 'akilda-kalsin', label: 'Akılda kalsın' },
   { id: 'derinles', label: 'Derinleş' },
 ];
+
+const meta = { core: time.core.minutes, depth: time.depth.minutes, level: LEVELS[data.level - 1]!, reviewPending, requires };
 
 const updated = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' }).format(data.updated);
 
@@ -269,7 +325,7 @@ const jsonLd = JSON.stringify({
     data-sim-defaults={simDefaults && JSON.stringify(simDefaults)}
     data-sim-view={simConfig?.view ? JSON.stringify(simConfig.view) : undefined}
   >
-    <header class="section head">
+    <header class:list={['section', 'head', { 'head--watch': story }]}>
       <div class="container">
         <Breadcrumbs
           items={[
@@ -281,35 +337,38 @@ const jsonLd = JSON.stringify({
         />
         <h1><SymbolText text={data.title} /></h1>
         <p class="lede"><SymbolText text={data.hook} /></p>
-        <p class="meta">
-          <span class="tag">{tieUnits(`${time.core.minutes} dk`)}</span>
-          <a class="tag tag--link tag--depth" href="#derinles">derinleş +{tieUnits(`${time.depth.minutes} dk`)}</a>
-          <span class="tag">{LEVELS[data.level - 1]}</span>
-          {
-            reviewPending ? (
-              <a class="tag tag--warn tag--link" href="#hakem-notu">
-                Hakem bekliyor
-              </a>
-            ) : (
-              <span class="tag tag--ok">Hakemli</span>
-            )
-          }
-        </p>
-        {
-          requires.length > 0 && (
-            <p class="small muted requires">
-              Ön koşullar:{' '}
-              {requires.map((item, index) => (
-                <>
-                  {index > 0 && ', '}
-                  <ConceptRef concept={item} />
-                </>
-              ))}
-            </p>
-          )
-        }
+        {!story && <ConceptMeta {...meta} />}
       </div>
     </header>
+
+    {
+      story && (
+        <section class="section watch" id="izle" data-poster={(data.story?.findIndex(({ poster }) => poster) ?? -1) + 1 || 3} aria-labelledby="izle-baslik">
+          <div class="container">
+            <h2 id="izle-baslik" class="sr-only">Önce izle</h2>
+            <Story client:only="svelte" scene={slug} steps={story} next={{ href: '#formul', label: 'Formülü gör ↓' }}>
+              {/* Ada gelene dek aynı kutuda ilk kare durur; JavaScript yoksa anlatımın metni altında okunur. */}
+              <div slot="fallback" class="story">
+                <div class="story-scene">
+                  <svg viewBox="0 0 400 300" role="img" aria-label={story[0]?.text}>
+                    {Scene && <Scene step={0} t={0} s={0} k={1} />}
+                  </svg>
+                </div>
+                <div class="story-side">
+                  <div class="story-bars">{story.map(() => <span><i /></span>)}</div>
+                  <div class="story-say">{story.map(({ html }, i) => <p class:list={{ on: i === 0 }} set:html={html} />)}</div>
+                  <div class="story-actions"><span class="button">‹</span><span class="button">Oynat</span><span class="button button--primary next">Devam ›</span></div>
+                </div>
+              </div>
+            </Story>
+            <div class="watch-meta"><ConceptMeta {...meta} /></div>
+            <noscript>
+              <ol>{story.map(({ html }) => <li set:html={html} />)}</ol>
+            </noscript>
+          </div>
+        </section>
+      )
+    }
 
     <nav class="toc" aria-label="Sayfa içi">
       <div class="container">
@@ -325,11 +384,13 @@ const jsonLd = JSON.stringify({
       </div>
     </nav>
 
+    {story && <FormulaSection formulas={coreFormulas} {highlightTerms} explain={explainer} formulasFirst />}
+
     {
       sim && simConfig && simDefaults && (
         <section class="section" id="simulasyon" aria-labelledby="simulasyon-baslik">
           <div class="container container--lab">
-            <h2 id="simulasyon-baslik">Tahmin et, sonra dene</h2>
+            <h2 id="simulasyon-baslik">{story ? 'Şimdi sen dene' : 'Tahmin et, sonra dene'}</h2>
             <div class="lab-slot" data-hold style={reserve ? reserveStyle(reserve.lab) : undefined}>
               <ConceptLab
                 client:only="svelte"
@@ -446,40 +507,7 @@ const jsonLd = JSON.stringify({
       </div>
     </section>
 
-    <section class="section" id="formul" aria-labelledby="formul-baslik">
-      <div class="prose">
-        <h2 id="formul-baslik">Formül</h2>
-        {
-          // Formüllerinde renkli terim olmayan sayfada vurgulanacak bir şey de yoktur.
-          highlightTerms.length > 0 && (
-            <>
-              <p class="small muted">
-                Renkli bir terime dokun, sonra "Simülasyonda gör" ile çizime dön: aynı renkli öğe öne çıkar.
-              </p>
-              {/* Düğmeler yerlerinde ve kapalı (`disabled`) çizilir; sayfa betiği bağlayınca açar ve basılı
-                  durumu `aria-pressed` ile bildirir. Betik geldiğinde satır belirmez: altındaki formüller ve
-                  sayfanın geri kalanı yerinden oynamaz. JavaScript yoksa grup gizlidir (stil). */}
-              <div class="actions hl-toggles" role="group" aria-labelledby="vurgu-etiketi">
-                <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
-                {highlightTerms.map(({ kind, label }) => (
-                  <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" disabled>
-                    <SymbolText text={label} />
-                  </button>
-                ))}
-              </div>
-              {/* Grubun dışındadır: bir vurgu düğmesi değildir, basılı durumu yoktur. Satır baştan yer tutar
-                  ve görünmezdir (`is-idle`); sayfa betiği yalnızca bir terim sabitken gösterir. */}
-              <p class="hl-show is-idle" data-hl-show>
-                <button type="button" class="button button--primary" disabled>Simülasyonda gör</button>
-              </p>
-            </>
-          )
-        }
-        <div class="stack">
-          {coreFormulas.map((formula) => <FormulaCard label={formula.label} latex={formula.latex} note={formula.note} main={formula.main} />)}
-        </div>
-      </div>
-    </section>
+    {!story && <FormulaSection formulas={coreFormulas} {highlightTerms} explain={explainer} />}
 
     <section class="section" id="quiz" aria-labelledby="quiz-baslik">
       <div class="prose">
@@ -523,6 +551,7 @@ const jsonLd = JSON.stringify({
             ))
           }
         </ul>
+        {terms.length > 0 && <PageGlossary {terms} />}
       </div>
     </section>
 
@@ -582,6 +611,7 @@ const jsonLd = JSON.stringify({
                 return (
                   <li>
                     <div class="card application" id={`uygulama-${app.id}`} data-application={app.id}>
+                      {app.icon && <img class="application-icon" src={spriteOf(app.icon)} width="64" height="64" alt="" loading="lazy" decoding="async" />}
                       <p class="tags">
                         <span class:list={['tag', verdict.tone]}>{verdict.label}</span>
                         <span class="tag tag--ok unlocked-tag">Görevde gördün</span>
@@ -626,7 +656,7 @@ const jsonLd = JSON.stringify({
               data.worked.steps.map((step) => (
                 <li>
                   <h3><SymbolText text={step.title} /></h3>
-                  {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
+                  {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display explain={explainer} />}
                   <p set:html={live(step.text)} />
                 </li>
               ))
@@ -663,7 +693,7 @@ const jsonLd = JSON.stringify({
                   </>
                 )}
                 <div class="stack">
-                  {depthFormulas.map((formula) => <FormulaCard label={formula.label} latex={formula.latex} note={formula.note} />)}
+                  {depthFormulas.map((formula) => <FormulaCard label={formula.label} latex={formula.latex} note={formula.note} says={formula.says} symbols={formula.symbols} explain={explainer} />)}
                 </div>
                 <h3>Türetim</h3>
               </>
@@ -679,7 +709,7 @@ const jsonLd = JSON.stringify({
                       <span class="step-no">{index + 1}</span>
                       <SymbolText text={step.title} />
                     </summary>
-                    {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display />}
+                    {step.latex && <Formula latex={step.latex} narrow={step.latexNarrow} display explain={explainer} />}
                     <p><SymbolText text={step.text} /></p>
                   </details>
                 </li>
@@ -782,6 +812,21 @@ const jsonLd = JSON.stringify({
   </article>
 
   {
+    explainJson && (
+      <>
+        <script is:inline type="application/json" data-explain set:html={explainJson} />
+        <div id="aciklama-balonu" popover="auto" role="note">
+          <p class="balloon-head">
+            <span class="glyph katex" /><strong /><span class="unit" />
+          </p>
+          <p class="plain" />
+          <p class="more" />
+        </div>
+      </>
+    )
+  }
+
+  {
     /*
      * Simülasyonun tanımını sayfa betiğinden önce ayrı bir betik ister. Modül betiği, durağan içe aktardıklarının
      * hepsi inmeden çalışmaz; sayfa betiğininkiler art arda iki istekte iner (depo, ardından biçimlendirici).
@@ -799,37 +844,89 @@ const jsonLd = JSON.stringify({
   </script>
 </BaseLayout>
 
+<style is:global>
+  /* Dokununca açıklanan her şey: terimin altı noktalı, sembolün üstüne gelince zemini açılır. */
+  .term {
+    text-decoration: underline dotted color-mix(in srgb, var(--accent) 80%, transparent);
+    text-underline-offset: 0.22em;
+    cursor: help;
+  }
+
+  .katex [data-sym] {
+    border-radius: 5px;
+    cursor: help;
+  }
+
+  .katex [data-sym]:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  #aciklama-balonu {
+    position: fixed;
+    inset: auto;
+    width: min(21rem, 100vw - 1.5rem);
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+    color: var(--text);
+  }
+
+  #aciklama-balonu p {
+    margin: 0;
+  }
+
+  #aciklama-balonu .balloon-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin-bottom: 0.3rem;
+  }
+
+  #aciklama-balonu .glyph {
+    color: var(--accent);
+    font-size: 1.35rem;
+  }
+
+  #aciklama-balonu .glyph:empty {
+    display: none;
+  }
+
+  #aciklama-balonu .unit {
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  #aciklama-balonu .more:not(:empty) {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+
 <style>
   .head {
     padding-bottom: 1.5rem;
   }
 
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+  /* Canlı anlatım başlığın hemen altındadır: telefonda ilk ekrana girsin. */
+  .head--watch {
+    padding-block: 1.25rem 0.25rem;
   }
 
-  /*
-   * Bağlantı olan etiketler (derinleş süresi, hakem notu) dokunma hedefi olarak en az 24 px yüksektir
-   * ve üzerine gelince altı çizilir. Derinleş süresi rengiyle de ayrılır; hakem etiketi kendi rengini korur.
-   */
-  .meta .tag--link {
-    min-height: 1.5rem;
-    text-decoration: none;
+  .head--watch .lede {
+    margin-bottom: 0.5rem;
   }
 
-  .meta .tag--link:hover {
-    text-decoration: underline;
+  .watch {
+    padding-block: 0.5rem 1.5rem;
   }
 
-  .meta .tag--depth {
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    color: var(--accent);
-  }
-
-  .requires {
-    margin-bottom: 1rem;
+  .watch-meta {
+    margin-top: 1rem;
   }
 
   /* Derinleş başlığındaki süre, sayfa başındaki "derinleş +M dk" etiketiyle aynı sayıdır. */
@@ -1137,54 +1234,6 @@ const jsonLd = JSON.stringify({
     }
   }
 
-  .hl-toggles {
-    align-items: center;
-    margin-bottom: 1rem;
-  }
-
-  /*
-   * Yalnızca betiğin çalıştırdığı düğmeler (vurgu grubu ve etiketi, "Simülasyonda gör", kartlardaki
-   * "Simülasyonda göster") yerlerinde ve kapalı çizilir, betik bağlayınca açılır: belirdiklerinde
-   * sayfayı itmezler (yenilemede okunan satır yerinde kalır). `hidden` kullanılmaz; global.css'teki
-   * `[hidden]` kuralı her `display`ı ezer. JavaScript yoksa hiç gelmeyecekleri için gizlenirler.
-   */
-  @media (scripting: none) {
-    .hl-toggles,
-    .hl-show,
-    button[data-preset] {
-      display: none;
-    }
-  }
-
-  /* Basılı düğme renkle değil çerçeveyle ayrışır: dolgu koyulaşırsa renkli yazının kontrastı düşer. */
-  .hl-toggles [aria-pressed='true'] {
-    border-color: currentColor;
-    box-shadow: inset 0 0 0 1px currentColor;
-  }
-
-  .hl-show {
-    margin: 0 0 1rem;
-  }
-
-  /* Sabit terim yokken (ve betik gelene dek) düğme görünmez ama satırı yer tutar: belirirken formülleri aşağı itmez. */
-  .hl-show.is-idle {
-    visibility: hidden;
-  }
-
-  /*
-   * Zorunlu renklerde (Windows karşıtlık temaları) çerçeve rengi de gölge de silinir ve basılı
-   * düğme ötekilerden ayırt edilemez. Seçim sistemin vurgu renkleriyle gösterilir; dış çizgi
-   * kullanılmaz, o odak çerçevesine ayrılmıştır.
-   */
-  @media (forced-colors: active) {
-    .hl-toggles [aria-pressed='true'] {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background: Highlight;
-      color: HighlightText;
-    }
-  }
-
   /* Kart yığınından ya da adım listesinden sonra gelen alt başlık yeni bir bloktur; karta yapışırsa onun alt yazısı gibi okunur. */
   .prose :is(.stack, .steps, .assumptions) + h3 {
     margin-top: 1.75rem;
@@ -1329,6 +1378,17 @@ const jsonLd = JSON.stringify({
     transition:
       border-color 0.3s ease,
       box-shadow 0.3s ease;
+  }
+
+  .application-icon {
+    float: inline-end;
+    width: 4rem;
+    height: 4rem;
+    margin: 0 0 0.4rem 0.8rem;
+  }
+
+  .application:has(.application-icon) {
+    display: flow-root;
   }
 
   .application .button {

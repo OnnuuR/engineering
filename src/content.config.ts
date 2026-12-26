@@ -319,6 +319,22 @@ const concepts = defineCollection({
         .max(4),
     }),
 
+    /**
+     * Canlı anlatımın altyazıları ("Önce izle"): konuyu ilk kez gören biri için, adım adım ve günlük dille. Her adımın çizimi
+     * `src/components/story/scenes/<sayfa>.svelte` içindedir. Sayfada `story` varsa sıra değişir: izle, formül, dene.
+     */
+    story: z
+      .array(
+        z.strictObject({
+          say: prose(190),
+          /** Listelerdeki küçük resim bu adımdan alınır (`pnpm posters`); hiçbiri taşımıyorsa üçüncüsünden */
+          poster: z.boolean().optional(),
+        }),
+      )
+      .min(3)
+      .max(8)
+      .optional(),
+
     sim: sim.optional(),
     /** Simülasyonsuz sayfanın etkileşimi; `sim` ile birlikte yazılamaz (içerik doğrulayıcı). */
     classify: classify.optional(),
@@ -329,6 +345,8 @@ const concepts = defineCollection({
           id: z.string(),
           label: z.string(),
           latex: z.string(),
+          /** Formülün günlük dille tek cümlesi: "Bu formül ne diyor?" */
+          says: prose(220).optional(),
           note: prose().optional(),
           /**
            * Formül derinleş katmanında, "Türetim ve sınırlar" kapısında durur. İlk formül her zaman
@@ -350,6 +368,8 @@ const concepts = defineCollection({
           id: z.string(),
           title: z.string(),
           description: prose(),
+          /** Kartın resmi: `src/components/story/sprites/` altındaki dosyanın adı */
+          icon: z.string().optional(),
           /** Bu olgu gerçekten bu kavramla mı açıklanır? */
           verdict: z.enum(['genuine', 'partial', 'misattributed']),
           preset: z.string().optional(),
@@ -395,6 +415,35 @@ const concepts = defineCollection({
     reviewedBy: z.array(z.string()).default([]),
     updated: z.coerce.date(),
     version: z.number().int().min(1),
+  }),
+});
+
+// ---------------------------------------------------------------- sözlük
+
+const symbolEntry = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** Formülde yazıldığı gibi: `\\rho`, `p_0`, `\\Delta p` */
+  latex: z.string(),
+  name: z.string().max(60),
+  plain: prose(200),
+  unit: z.string().optional(),
+  unitName: prose(110).optional(),
+  /** Gündelik bir büyüklük: sayı göz önüne gelsin */
+  feel: prose(140).optional(),
+});
+const subscriptEntry = z.strictObject({ latex: z.string(), plain: z.string().max(90) });
+
+/** Dersin sembol ve terim sözlüğü; dosya adı dersin adıdır. Formülde geçen her sembol burada açıklanır (`lib/explain`). */
+const glossary = defineCollection({
+  loader: glob({ base: './src/content/glossary', pattern: '*/*.yaml', generateId: pathId }),
+  schema: z.strictObject({
+    symbols: z.array(symbolEntry).min(1),
+    subscripts: z.array(subscriptEntry).default([]),
+    /** Harf olmayan işaretler (∫, ∂, ≈): yalnızca dokununca açıklanır */
+    signs: z.array(symbolEntry.pick({ latex: true, name: true, plain: true })).default([]),
+    terms: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9-]+$/), title: z.string().max(60), plain: prose(220), match: z.array(z.string().min(2)).min(1) })),
+    /** Yalnızca bir sayfada başka anlam taşıyan ya da yalnız orada geçen semboller; anahtar sayfanın adıdır */
+    pages: z.record(z.string(), z.strictObject({ symbols: z.array(symbolEntry).default([]), subscripts: z.array(subscriptEntry).default([]) })).default({}),
   }),
 });
 
@@ -458,4 +507,4 @@ const misconceptions = defineCollection({
   }),
 });
 
-export const collections = { disciplines, courses, topics, concepts, cards, misconceptions };
+export const collections = { disciplines, courses, topics, concepts, cards, misconceptions, glossary };

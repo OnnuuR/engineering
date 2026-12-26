@@ -1,0 +1,74 @@
+---
+import ConceptRef from '@/components/ui/ConceptRef.astro';
+import type { ConceptListing } from '@/lib/content/queries';
+import { tieUnits } from '@/lib/format';
+
+/** Sayfanın künyesi: süreler, düzey, hakem durumu ve ön koşullar. Canlı anlatımı olan sayfada anlatımın altında durur. */
+interface Props {
+  core: number;
+  depth: number;
+  level: string;
+  reviewPending: boolean;
+  requires: ConceptListing[];
+}
+
+const { core, depth, level, reviewPending, requires } = Astro.props;
+---
+
+<p class="meta">
+  <span class="tag">{tieUnits(`${core} dk`)}</span>
+  <a class="tag tag--link tag--depth" href="#derinles">derinleş +{tieUnits(`${depth} dk`)}</a>
+  <span class="tag">{level}</span>
+  {
+    reviewPending ? (
+      <a class="tag tag--warn tag--link" href="#hakem-notu">
+        Hakem bekliyor
+      </a>
+    ) : (
+      <span class="tag tag--ok">Hakemli</span>
+    )
+  }
+</p>
+{
+  requires.length > 0 && (
+    <p class="small muted requires">
+      Ön koşullar:{' '}
+      {requires.map((item, index) => (
+        <>
+          {index > 0 && ', '}
+          <ConceptRef concept={item} />
+        </>
+      ))}
+    </p>
+  )
+}
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /*
+   * Bağlantı olan etiketler (derinleş süresi, hakem notu) dokunma hedefi olarak en az 24 px yüksektir
+   * ve üzerine gelince altı çizilir. Derinleş süresi rengiyle de ayrılır; hakem etiketi kendi rengini korur.
+   */
+  .meta .tag--link {
+    min-height: 1.5rem;
+    text-decoration: none;
+  }
+
+  .meta .tag--link:hover {
+    text-decoration: underline;
+  }
+
+  .meta .tag--depth {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+  }
+
+  .requires {
+    margin-bottom: 1rem;
+  }
+</style>

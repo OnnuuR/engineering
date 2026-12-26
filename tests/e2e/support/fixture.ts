@@ -66,8 +66,9 @@ export interface ConceptFixture {
   /**
    * Giriş cümlesinde geçmemesi gereken, elle seçilmiş cevap sözcükleri ve cümlenin kurduğu soru
    * (tests/build/content.test.ts). Seçeneklerin beş harften uzun sözcükleri zaten kendiliğinden aranır.
+   * Canlı anlatımı olan sayfada bulunmaz: orada soru anlatımdan sonra gelir, giriş cümlesi konuyu düz söyler.
    */
-  lede: { forbidden: readonly string[]; asks: string };
+  lede?: { forbidden: readonly string[]; asks: string };
   /** Elle yazılmış metinde bağlanmış olması beklenen birimler */
   units: RegExp;
   /**

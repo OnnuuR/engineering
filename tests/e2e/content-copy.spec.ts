@@ -36,9 +36,7 @@ test('metnin andığı kontroller simülasyonda o adla ve söylenen yerde durur'
   // Kayıp anahtarı kapalı duran "Gelişmiş" bölümündedir; yerini söylemeyen cümle,
   // ekranda olmayan bir kontrolü aratır.
   await expect(lossSwitch(page)).toBeHidden();
-  for (const where of ['#aciklama', '#turetim .breaks']) {
-    await expect(page.locator(where), where).toContainText('"Gelişmiş" altındaki "Gerçek akışkan" anahtarı');
-  }
+  await expect(page.locator('#turetim .breaks')).toContainText('"Gelişmiş" altındaki "Gerçek akışkan" anahtarı');
   await advanced(page).click();
   await expect(lossSwitch(page)).toBeVisible();
 
@@ -55,13 +53,12 @@ test('toplam basıncın korunumu koşuluyla söylenir; tablo iki durumda da metn
   // Korunum koşulsuz bir cümle olarak durursa, kayıp açıkken tablodaki çıkış toplamıyla çelişir.
   const prose = await page.locator('#aciklama').innerText();
   expect(prose).not.toMatch(/\. Toplam değişmez/);
-  expect(prose).toContain('Sürtünmesiz akışta toplam değişmez');
+  expect(prose).toContain('Sürtünme yoksa toplam her yerde aynıdır');
   // Pompa ya da deponun sağladığı fark kayıpları karşılar. "Akışı borunun iki ucu arasındaki
   // basınç farkı sağlar" cümlesi, giriş ile çıkışı eşit gösteren aşağıdaki tabloyla çelişirdi.
   expect(prose).not.toContain('borunun iki ucu arasındaki basınç farkıdır');
-  expect(prose).toContain('giriş ve çıkış basıncı eşittir');
 
-  // Kayıp kapalı: "giriş ve çıkış basıncı eşittir", toplam üç kesitte aynıdır.
+  // Kayıp kapalı: giriş ve çıkış basıncı eşittir, toplam üç kesitte aynıdır.
   await expect(cells(page, 'static').nth(1)).toHaveText(/^20,0\skPa$/);
   expect(await numberIn(cells(page, 'static').nth(2))).toBe(await numberIn(cells(page, 'static').nth(0)));
   const total = await numberIn(cells(page, 'total').nth(0));

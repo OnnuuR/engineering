@@ -1,0 +1,141 @@
+/*
+ * Canlı anlatımın ("Önce izle") kutusu. Dosya küreseldir: ada (Story.svelte) ile sayfanın durağan ilk karesi
+ * ([concept].astro) aynı kutuyu çizer, ada gelince hiçbir şey yerinden oynamaz.
+ */
+.story {
+  display: grid;
+  /* `minmax(0, …)`: büyütülmüş yazıda düğme satırı kutuyu yana açmaz, alt satıra iner. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--surface);
+}
+
+.story-scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #cfe9fb;
+}
+
+.story-scene > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  font-family: var(--font);
+}
+
+.story-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+  padding-inline: 0.35rem;
+}
+
+/* Bölüm çubukları: ince çizgi, rahat dokunma alanı. */
+.story-bars {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.story-bars > * {
+  flex: 1;
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0.7rem 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.story-bars i {
+  display: block;
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--surface-2);
+}
+
+.story-bars b {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+/* Bütün altyazılar üst üste durur, yalnızca biri görünür: kutu en uzununa göre yer tutar, adım değişince zıplamaz. */
+.story-say {
+  display: grid;
+}
+
+.story-say > p {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.story-say > p.on {
+  visibility: visible;
+}
+
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.story-actions .button {
+  min-height: 2.9rem;
+  padding-inline: 0.9rem;
+}
+
+/* Dar telefonda (360 px) "Formülü gör ↓" tek satıra sığsın. */
+.story-actions .next {
+  flex: 1;
+  padding-inline: 0.6rem;
+}
+
+/* Sahnelerin denklemleri */
+.story-scene .tex {
+  font-family: KaTeX_Math, 'Times New Roman', serif;
+  font-style: italic;
+}
+
+.story-scene .tex--upright {
+  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-style: normal;
+}
+
+@media (min-width: 60rem) {
+  .story {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.4rem;
+    padding: 1rem;
+  }
+
+  .story-side {
+    align-content: center;
+  }
+}
+
+/* Kâğıtta oynatıcı yoktur: ilk kare ve bütün altyazılar basılır. */
+@media print {
+  .story-bars,
+  .story-actions {
+    display: none;
+  }
+
+  .story-say > p {
+    grid-area: auto;
+    visibility: visible;
+  }
+}

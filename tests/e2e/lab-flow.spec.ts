@@ -571,9 +571,9 @@ test.describe('hareket azaltılmış', () => {
 
   test('tahmin kapısının erişilebilir adında üst başlık ile soru birbirine yapışmaz', async ({ page }) => {
     await page.goto(CONCEPT);
-    await expect(page.getByRole('group', { name: /^Önce tahmin et\s?: Su, ortası daralan/ })).toBeVisible();
+    await expect(page.getByRole('group', { name: /^Önce tahmin et\s?: Boru yatay, ortası dar/ })).toBeVisible();
     await option(page, 'Artar').click();
-    await expect(page.getByRole('group', { name: /^Tahminin\s?: Su, ortası daralan/ })).toBeVisible();
+    await expect(page.getByRole('group', { name: /^Tahminin\s?: Boru yatay, ortası dar/ })).toBeVisible();
   });
 
   // ------------------------------------------------------------ çizim inemezse

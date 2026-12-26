@@ -16,6 +16,7 @@ import {
 import type { SimParams } from '@/lib/sim/types';
 import { modelState } from '@/lib/sim/validity';
 import { initDoors } from './doors';
+import { initExplain } from './explain';
 
 /**
  * Kavram sayfasının ada dışı (statik HTML) kısımlarını simülasyona bağlar:
@@ -241,6 +242,7 @@ const root = document.querySelector<HTMLElement>('[data-concept-root]');
 if (root) {
   // Önce kapılar (kayıt, bağlantılar, yazdırma); yenilemede kapıları sayfadaki satır içi betik zaten açtı.
   initDoors(root);
+  initExplain();
   // Önce: başlatma bir hatayla yarıda kalsa da yuvalar kırpılı kalmaz.
   releaseHoldsLater(root);
   skipLateRestore();

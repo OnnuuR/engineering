@@ -187,6 +187,8 @@ describe('tieUnits', () => {
     // Üslü yazımda birim üsse bağlanır; birimin kendi üssünden sonraki sözcük bağlanmaz.
     expect(tieUnits('1,0·10⁻⁴ m²/s, 3,30 × 10⁶ mm⁴')).toBe(`1,0·10⁻⁴${NARROW}m²/s, 3,30 × 10⁶${NARROW}mm⁴`);
     expect(tieUnits('kesit 50 cm² L biçiminde')).toBe(`kesit 50${NARROW}cm² L biçiminde`);
+    // Binlik öbekleri de ayrılmaz: "100" satır sonunda, "000 Pa" sonrakinde kalmaz.
+    expect(tieUnits('yaklaşık 100 000 Pa, 1 000 000 kez, 50 mm 2026')).toBe(`yaklaşık 100${NARROW}000${NARROW}Pa, 1${NARROW}000${NARROW}000 kez, 50${NARROW}mm 2026`);
     // Hesaplanan değerlerle aynı yazım: `joinValue` da aynı boşluğu koyar.
     expect(tieUnits('39,5 kPa')).toBe(joinValue({ value: '39,5', unit: 'kPa' }));
   });

@@ -21,6 +21,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "reserve": "node scripts/measure-reserve.mjs",
     "phone": "node scripts/phone-check.mjs",
+    "posters": "node scripts/story-posters.mjs",
     "preview:bundle": "node scripts/preview-bundle.mjs",
     "verify": "pnpm check && pnpm test && pnpm build && pnpm test:dist && pnpm test:budget"
   },

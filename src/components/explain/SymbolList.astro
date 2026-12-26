@@ -1,0 +1,94 @@
+---
+import katex from 'katex';
+import type { Explained } from '@/lib/explain/explain';
+import { KATEX_OPTIONS } from '@/lib/math/katex-options';
+import SymbolText from '@/components/ui/SymbolText.astro';
+
+/** Formülün altındaki sembol listesi: her harf için adı, günlük dille ne olduğu ve birimi. */
+interface Props {
+  symbols: Explained[];
+}
+
+const { symbols } = Astro.props;
+const render = (latex: string) => katex.renderToString(latex, { ...KATEX_OPTIONS, output: 'html' });
+---
+
+<dl class="symbols">
+  {
+    symbols.map(({ entry, latexes, subs }) => (
+      <div>
+        <dt>
+          <span class="glyph" set:html={render(latexes.join(',\\,'))} />
+          <strong><SymbolText text={entry.name} /></strong>
+          {entry.unit && <span class="unit">{entry.unit}</span>}
+        </dt>
+        <dd>
+          <SymbolText text={entry.plain} />
+          {subs.length > 0 && (
+            <span class="subs">
+              {subs.map((sub, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <span set:html={render(sub.latex)} />: <SymbolText text={sub.plain} />
+                </>
+              ))}
+            </span>
+          )}
+          {(entry.unitName || entry.feel) && (
+            <span class="feel">
+              <SymbolText text={[entry.unit && entry.unitName && `${entry.unit}: ${entry.unitName}.`, entry.feel].filter(Boolean).join(' ')} />
+            </span>
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .symbols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.6rem;
+    margin: 0.9rem 0 0;
+  }
+
+  .symbols > div {
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+
+  dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+
+  .glyph {
+    min-width: 1.6rem;
+    color: var(--accent);
+    font-size: 1.2rem;
+  }
+
+  .unit {
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .subs,
+  .feel {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+</style>

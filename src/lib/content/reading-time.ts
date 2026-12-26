@@ -15,6 +15,9 @@
 /** Okuma hızı ve etkileşimlerin sabit süreleri [s]. */
 export const READING = {
   wordsPerMinute: 160,
+  /** Canlı anlatımın her adımı: altyazının okunması ve çizimin izlenmesi (oynatıcının beklemesi, Story.svelte) */
+  storyStep: 1.6,
+  storyWord: 0.36,
   /** Tahmin kapısı (gösterinin süresi ayrıca eklenir) */
   gate: 15,
   /** Her görev; tahmin sorusu varsa `taskAsk` de eklenir */
@@ -39,8 +42,8 @@ export const READING = {
   fadedField: 60,
 } as const;
 
-/** Katman bütçeleri [s]; ham saniyelerle karşılaştırılır. */
-export const BUDGET = { core: 480, depth: 720 } as const;
+/** Katman bütçeleri [s]; ham saniyelerle karşılaştırılır. Canlı anlatım okunmaz, izlenir: çekirdeğe kendi payını (`story`) getirir. */
+export const BUDGET = { core: 480, depth: 720, story: 60 } as const;
 
 /**
  * Süreye sayılmayan metnin üst sınırları [sözcük]. İpuçları istenince, hazır ayar açıklamaları
@@ -138,11 +141,13 @@ interface Formula {
   label: string;
   latex: string;
   note?: string;
+  says?: string;
   depth?: boolean;
 }
 
 export interface ConceptForTiming {
   hook: string;
+  story?: ReadonlyArray<{ say: string }>;
   predict: { prompt: string; options: ReadonlyArray<{ label: string; feedback: string }> };
   sim?: {
     demo?: { durationMs: number };
@@ -275,7 +280,7 @@ function layerOf(parts: ReadonlyArray<Part>): LayerTime {
   };
 }
 
-const formulaWords = (formula: Formula) => sumWords([formula.label, formula.note]) + countLatexWords(formula.latex);
+const formulaWords = (formula: Formula) => sumWords([formula.label, formula.says, formula.note]) + countLatexWords(formula.latex);
 const stepWords = (step: Step) => sumWords([step.title, step.text]) + countLatexWords(step.latex);
 const s = (seconds: number) => Math.round(seconds * 1000);
 
@@ -289,6 +294,12 @@ export function readingTime({ concept, body, cards, misconceptions }: PageForTim
   const depth: Part[] = [];
 
   core.push({ id: 'hook', label: 'Açılış cümlesi', words: countWords(concept.hook), fixedMs: 0 });
+
+  // Anlatım okunmaz, izlenir: süresi oynatıcının kendisidir. Sembol listesi sayılmaz; başvuru içindir, takılan bakar.
+  if (concept.story) {
+    const seconds = concept.story.reduce((sum, { say }) => sum + READING.storyStep + READING.storyWord * countWords(say), 0);
+    core.push({ id: 'story', label: 'Canlı anlatım', words: 0, fixedMs: s(seconds) });
+  }
 
   const { predict } = concept;
   const longestFeedback = Math.max(0, ...predict.options.map((option) => countWords(option.feedback)));
@@ -448,7 +459,7 @@ export function checkBudget(time: ReadingTime, page: { file: string; status: str
   const findings: string[] = [];
   for (const layer of ['core', 'depth'] as const) {
     const { seconds, contributors } = time[layer];
-    const limit = BUDGET[layer];
+    const limit = BUDGET[layer] + (contributors.some(({ id }) => id === 'story') ? BUDGET.story : 0);
     if (seconds <= limit) continue;
     const largest = [...contributors]
       .sort((a, b) => b.seconds - a.seconds)

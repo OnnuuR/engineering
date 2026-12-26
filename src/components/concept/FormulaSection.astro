@@ -1,0 +1,118 @@
+---
+import FormulaCard from '@/components/ui/FormulaCard.astro';
+import SymbolText from '@/components/ui/SymbolText.astro';
+import type { Explained, Explainer } from '@/lib/explain/explain';
+import type { SimHighlight } from '@/lib/sim/terms';
+
+/** Çekirdek formüller ve vurgu düğmeleri. Canlı anlatımı olan sayfada simülasyondan önce, öbürlerinde anlatımdan sonra gelir. */
+interface Props {
+  formulas: { label: string; latex: string; note?: string | undefined; says?: string | undefined; symbols: Explained[]; main: boolean }[];
+  highlightTerms: readonly SimHighlight[];
+  explain?: Explainer | undefined;
+  /** Simülasyon formülün altındaysa vurgu düğmeleri de formüllerin altına iner. */
+  formulasFirst?: boolean;
+}
+
+const { formulas, highlightTerms, explain, formulasFirst = false } = Astro.props;
+---
+
+<section class="section" id="formul" aria-labelledby="formul-baslik">
+  <div class="prose">
+    <h2 id="formul-baslik">Formül</h2>
+    {explain && <p class="muted">Bir sembole dokun, ne olduğunu görsün.</p>}
+    <div class:list={['order', { 'order--formulas': formulasFirst }]}>
+    {
+        // Formüllerinde renkli terim olmayan sayfada vurgulanacak bir şey de yoktur.
+        highlightTerms.length > 0 && (
+          <>
+            <p class="small muted">
+              Renkli bir terime dokun, sonra "Simülasyonda gör" ile çizime dön: aynı renkli öğe öne çıkar.
+            </p>
+            {/* Düğmeler yerlerinde ve kapalı (`disabled`) çizilir; sayfa betiği bağlayınca açar ve basılı
+                durumu `aria-pressed` ile bildirir. Betik geldiğinde satır belirmez: altındaki formüller ve
+                sayfanın geri kalanı yerinden oynamaz. JavaScript yoksa grup gizlidir (stil). */}
+            <div class="actions hl-toggles" role="group" aria-labelledby="vurgu-etiketi">
+              <span id="vurgu-etiketi" class="small muted">Simülasyonda vurgula:</span>
+              {highlightTerms.map(({ kind, label }) => (
+                <button type="button" class="button" data-hl-toggle={kind} aria-pressed="false" disabled>
+                  <SymbolText text={label} />
+                </button>
+              ))}
+            </div>
+            {/* Grubun dışındadır: bir vurgu düğmesi değildir, basılı durumu yoktur. Satır baştan yer tutar
+                ve görünmezdir (`is-idle`); sayfa betiği yalnızca bir terim sabitken gösterir. */}
+            <p class="hl-show is-idle" data-hl-show>
+              <button type="button" class="button button--primary" disabled>Simülasyonda gör</button>
+            </p>
+          </>
+        )
+      }
+      <div class="stack">
+        {formulas.map((formula) => <FormulaCard label={formula.label} latex={formula.latex} note={formula.note} says={formula.says} symbols={formula.symbols} main={formula.main} {explain} />)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .order {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .order--formulas > .stack {
+    order: -1;
+    margin-bottom: 1.2rem;
+  }
+</style>
+
+{/* Aynı sınıflar türetim kapısındaki "Simülasyonda gör" ile kartlardaki düğmelerde de kullanılır: küresel. */}
+<style is:global>
+  .actions.hl-toggles {
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  /*
+   * Yalnızca betiğin çalıştırdığı düğmeler (vurgu grubu ve etiketi, "Simülasyonda gör", kartlardaki
+   * "Simülasyonda göster") yerlerinde ve kapalı çizilir, betik bağlayınca açılır: belirdiklerinde
+   * sayfayı itmezler (yenilemede okunan satır yerinde kalır). `hidden` kullanılmaz; global.css'teki
+   * `[hidden]` kuralı her `display`ı ezer. JavaScript yoksa hiç gelmeyecekleri için gizlenirler.
+   */
+  @media (scripting: none) {
+    .hl-toggles,
+    .hl-show,
+    button[data-preset] {
+      display: none !important; /* `.actions` ve `.button` da `display` verir; hangisinin sonra yüklendiği önemsiz kalsın */
+    }
+  }
+
+  /* Basılı düğme renkle değil çerçeveyle ayrışır: dolgu koyulaşırsa renkli yazının kontrastı düşer. */
+  .hl-toggles [aria-pressed='true'] {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .hl-show {
+    margin: 0 0 1rem;
+  }
+
+  /* Sabit terim yokken (ve betik gelene dek) düğme görünmez ama satırı yer tutar: belirirken formülleri aşağı itmez. */
+  .hl-show.is-idle {
+    visibility: hidden;
+  }
+
+  /*
+   * Zorunlu renklerde (Windows karşıtlık temaları) çerçeve rengi de gölge de silinir ve basılı
+   * düğme ötekilerden ayırt edilemez. Seçim sistemin vurgu renkleriyle gösterilir; dış çizgi
+   * kullanılmaz, o odak çerçevesine ayrılmıştır.
+   */
+  @media (forced-colors: active) {
+    .hl-toggles [aria-pressed='true'] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>

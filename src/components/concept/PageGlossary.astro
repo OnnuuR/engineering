@@ -1,0 +1,62 @@
+---
+import SymbolText from '@/components/ui/SymbolText.astro';
+
+/** Sayfada geçen terimlerin kısa sözlüğü. Metinde altı noktalı terime dokununca da aynı açıklama çıkar (`src/scripts/explain.ts`). */
+interface Props {
+  terms: { id: string; title: string; plain: string }[];
+}
+
+const terms = [...Astro.props.terms].sort((a, b) => a.title.localeCompare(b.title, 'tr'));
+---
+
+<details class="glossary">
+  <summary>Bu sayfanın sözlüğü <span class="muted">{terms.length} terim</span></summary>
+  <dl>
+    {
+      terms.map(({ title, plain }) => (
+        <div>
+          <dt><SymbolText text={title} /></dt>
+          <dd><SymbolText text={plain} /></dd>
+        </div>
+      ))
+    }
+  </dl>
+</details>
+
+<style>
+  .glossary {
+    margin-top: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  summary {
+    min-height: 3rem;
+    padding: 0.8rem 1rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  summary span {
+    margin-inline-start: 0.35rem;
+    font-weight: 400;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 0;
+    padding: 0.25rem 1rem 1.1rem;
+  }
+
+  dt {
+    font-weight: 650;
+  }
+
+  dd {
+    margin: 0.1rem 0 0;
+    color: var(--muted);
+  }
+</style>

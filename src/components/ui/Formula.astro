@@ -1,6 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import katex from 'katex';
+import type { Explainer } from '@/lib/explain/explain';
 import { KATEX_OPTIONS } from '@/lib/math/katex-options';
 
 /**
@@ -15,10 +16,12 @@ interface Props {
   latex: string;
   narrow?: string | undefined;
   display?: boolean;
+  /** Verilirse formüldeki her sembole dokununca açıklaması çıkar (`src/scripts/explain.ts`). */
+  explain?: Explainer | undefined;
 }
 
-const { latex, narrow, display = false } = Astro.props;
-const render = (source: string) => katex.renderToString(source, { ...KATEX_OPTIONS, displayMode: display });
+const { latex, narrow, display = false, explain } = Astro.props;
+const render = (source: string) => katex.renderToString(explain ? explain.annotate(source) : source, { ...KATEX_OPTIONS, displayMode: display });
 ---
 
 {

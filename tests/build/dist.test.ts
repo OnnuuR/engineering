@@ -156,8 +156,8 @@ describe.each(PAGES.map((concept) => [concept.url, concept] as const))('%s', (_u
 
   it('başlık, "Derinleş" ve yapılandırılmış veri içerikten hesaplanan süreleri yazar', () => {
     const { time } = concept;
-    expect(squash(textOf(html().one('header .meta > .tag')))).toBe(`${time.core.minutes} dk`);
-    expect(squash(textOf(html().one('header .meta a[href="#derinles"]')))).toBe(`derinleş +${time.depth.minutes} dk`);
+    expect(squash(textOf(html().one('article .meta > .tag')))).toBe(`${time.core.minutes} dk`);
+    expect(squash(textOf(html().one('article .meta a[href="#derinles"]')))).toBe(`derinleş +${time.depth.minutes} dk`);
     expect(squash(textOf(html().one('#derinles-baslik .depth-time')))).toBe(`+${time.depth.minutes} dk`);
     const jsonLd = JSON.parse(textOf(html().one('script[type="application/ld+json"]'))) as { timeRequired?: string };
     expect(jsonLd.timeRequired).toBe(`PT${time.core.minutes}M`);
@@ -339,7 +339,7 @@ describe.each(SIM_PAGES.map((concept) => [concept.url, concept] as const))('%s (
       .map((link) => distFile(attr(link, 'href')!.replace(/^\//, '')))
       .join('\n');
     const hiding = [...css.matchAll(/@media\s*\(scripting:\s*none\)\s*\{(.*?\})\s*\}/gs)]
-      .flatMap((block) => [...block[1]!.matchAll(/([^{}]+)\{display:\s*none;?\}/g)])
+      .flatMap((block) => [...block[1]!.matchAll(/([^{}]+)\{display:\s*none\s*(?:!important)?;?\}/g)])
       .flatMap((rule) => rule[1]!.split(',').map((selector) => selector.replace(/\[data-astro-cid-[^\]]+\]/g, '').trim()));
     expect(hiding).toEqual(expect.arrayContaining(['.hl-toggles', '.hl-show', 'button[data-preset]']));
   });
@@ -433,7 +433,7 @@ describe('sayfaya özgü metinler', () => {
     expect(kinds).not.toContain('Büyüklük');
     // Hakem uyarısı yazılım jargonu ("birim testli") kullanmaz ve etiketle aynı sözcüğü ("hakem") taşır.
     // Uyarı Kaynaklar kapısındadır; başlıktaki kısa etiket ona bağlanır.
-    expect(squash(textOf(html.one('header .meta a[href="#hakem-notu"]')))).toBe('Hakem bekliyor');
+    expect(squash(textOf(html.one('article .meta a[href="#hakem-notu"]')))).toBe('Hakem bekliyor');
     const notice = squash(textOf(html.one('#kaynaklar #hakem-notu')));
     expect(notice).toContain('Bu sayfa henüz hakem (alan uzmanı) incelemesinden geçmedi.');
     expect(notice).toContain('otomatik testlerle denetlenen fizik modelinden');
@@ -503,7 +503,7 @@ describe('sayfaya özgü metinler', () => {
     const note = html.one('#formul .formula--main .small');
     const item = html.all('.breaks > div').filter((entry) => gas(textOf(entry)));
     expect(item).toHaveLength(1);
-    expect(squash(textOf(note))).toContain("yoğunluk sabit (sıvılar; Mach sayısı 0,3'ü aşan gazda değil)");
+    expect(squash(textOf(note))).toContain("Mach sayısı 0,3'ü aşan hızlı gaz değildir");
     expect(squash(textOf(item[0]!))).toBe(
       squash(
         "Gaz hızlı akıyorsa (Ma > 0,3)Yoğunluk kesitten kesite belirgin biçimde değişir; aynı kalan A·v değil ρ·A·v'dir. " +
@@ -512,8 +512,9 @@ describe('sayfaya özgü metinler', () => {
           'Simülasyon yalnızca suyu gösterir.',
       ),
     );
-    // Sayfanın geri kalanında (çekirdek, görevler, quiz, kartlar, yanılgılar, tablo) gaz geçmez.
-    const rest = textWithout(html.one('body'), [note, item[0]!, ...html.all('script, style')]);
+    // Sayfanın geri kalanında (çekirdek, görevler, quiz, kartlar, yanılgılar, tablo) gaz geçmez. Sembol ve terim
+    // açıklamaları dersin ortak sözlüğündendir; havayı orada örnek olarak anar.
+    const rest = textWithout(html.one('body'), [note, item[0]!, ...html.all('script, style, .symbols, .glossary')]);
     expect(gas(rest), rest.match(/.{0,60}(?:hava|gaz|mach|Ma(?!\p{L})).{0,60}/iu)?.[0]).toBe(false);
   });
 });

@@ -29,7 +29,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -87,7 +86,8 @@ const oku = (yol) => fs.readFileSync(path.join(DIST, yol), 'utf8');
 
 /**
  * Kaynaktaki yolun paketteki adı. Barındırıcı "_" ile başlayan yol parçalarını kendine ayırır:
- * "_astro/_concept_.X.css" -> "varlik/concept.X.css". Derinlik değişmez, göreli önekler geçerli kalır.
+ * "_astro/_concept_.X.css" -> "varlik/concept.css". Derinlik değişmez, göreli önekler geçerli kalır. Stil ve betik adında
+ * içerik özeti yoktur: özet her derlemede değişir ve hiçbir satırı değişmeyen sayfaları da yeniden yükletirdi.
  */
 const VARLIK_DIZINI = 'varlik';
 const cikisAdi = (yol) =>
@@ -95,7 +95,8 @@ const cikisAdi = (yol) =>
     .replace(/^_astro\//, `${VARLIK_DIZINI}/`)
     .split('/')
     .map((p) => (p.startsWith('_') ? p.replace(/^_+/, '').replace(/^([^.]*?)_+(?=\.|$)/, '$1') : p))
-    .join('/');
+    .join('/')
+    .replace(new RegExp(`^(${VARLIK_DIZINI}/[^./]+)\\.[\\w-]{8}\\.css$`), '$1.css');
 const adlar = new Map();
 for (const d of dosyalar) {
   const c = cikisAdi(d);
@@ -125,7 +126,6 @@ const kokOf = (sayfa) => '../'.repeat(sayfa.split('/').length - 1) || './';
 const yazilan = new Map();
 /** `yol` kaynaktaki addır; pakete `cikisAdi` ile girer. Pakete yazılan başvurular da aynı işlevden geçer. */
 const koy = (yol, icerik) => yazilan.set(cikisAdi(yol), Buffer.isBuffer(icerik) ? icerik : Buffer.from(icerik));
-const ozet = (metin) => createHash('sha256').update(metin).digest('hex').slice(0, 10);
 const kacis = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const VARLIK = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#34;': '"', '&#39;': "'", '&#38;': '&' };
 const coz_ = (s) => s.replace(/&(?:amp|lt|gt|quot|#34|#39|#38);/g, (v) => VARLIK[v]);
@@ -290,7 +290,7 @@ async function jsPaketi() {
     if (!/href=$/.test(kod.slice(Math.max(0, m.index - 5), m.index)) && m[2] !== '/') dur(`JS içinde çevrilemeyen kök yol: ${m[2]}`);
     if (m[2] !== '/') kokBag.add(m[2]);
   }
-  const yol = `${VARLIK_DIZINI}/atlas.${ozet(kod)}.js`;
+  const yol = `${VARLIK_DIZINI}/atlas.js`;
   koy(yol, kod);
   return { yol, moduller: new Set(moduller), kokBag: [...kokBag] };
 }

@@ -16,6 +16,9 @@ export const conceptOf = (canonicalId: string): ConceptEntry => {
   return concept;
 };
 
+/** Okunan ve yapılan çekirdek [s]: canlı anlatımın izleme süresi (`BUDGET.story`) sayılmaz. Sayfa hedefi 420 s'dir. */
+export const readingCore = ({ time }: ConceptEntry): number => time.core.seconds - (time.core.contributors.find(({ id }) => id === 'story')?.seconds ?? 0);
+
 /**
  * Sayfaya bağlanan gerçek dünya kartlarının metni, hangi sayfada durursa dursun. "Ayrıntısı" bağı öğrenciyi karttan
  * doğrudan sayfanın kapısına getirir: kapının cevabı bu metinlerde de geçemez.

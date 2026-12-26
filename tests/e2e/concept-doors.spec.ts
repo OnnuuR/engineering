@@ -86,8 +86,8 @@ async function freshVisit(page: Page, concept: ConceptFixture, hash = ''): Promi
 /** Başlık, "Derinleş" başlığı ve JSON-LD, modülün içerikten hesapladığı dakikaları yazar. */
 async function expectReadingTimes(page: Page, concept: ConceptFixture): Promise<void> {
   const time = conceptTime(concept.id);
-  await expect(page.locator('header .meta > .tag').first(), concept.key).toHaveText(`${time.core.minutes} dk`);
-  const depthLink = page.locator('header .meta a[href="#derinles"]');
+  await expect(page.locator('article .meta > .tag').first(), concept.key).toHaveText(`${time.core.minutes} dk`);
+  const depthLink = page.locator('article .meta a[href="#derinles"]');
   await expect(depthLink, concept.key).toHaveText(`derinleş +${time.depth.minutes} dk`);
   await expect(page.locator('#derinles-baslik .depth-time'), concept.key).toHaveText(`+${time.depth.minutes} dk`);
   const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}') as {

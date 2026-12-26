@@ -158,8 +158,19 @@ it('taslağın fikstürü ve derleme testi istenmez; yayımlanan sayfada ikisi d
  * Giriş cümlesinin taşımaması gereken sözcükler: kapının seçeneklerindeki cevap sözcükleri. Her
  * sayfada seçeneklerin beş harften uzun sözcüklerinin kökü (ilk beş harf) aranır; elle seçilmiş
  * sözcükler ve cümlenin kurduğu soru sayfanın fikstüründedir (`lede`).
+ *
+ * Canlı anlatımı olan sayfada soru anlatımdan sonra gelir: tahmin değil, izleneni hatırlama sorusudur. Orada giriş
+ * cümlesi konuyu düz söyler.
  */
 describe.each(CONCEPTS.map((concept) => [concept.file, concept] as const))('%s', (_file, concept) => {
+  if (concept.data.story) {
+    it('giriş cümlesi konuyu düz söyler: kısadır, soru sormaz', () => {
+      const lede = squash(concept.data.hook);
+      expect(lede.length).toBeLessThanOrEqual(200);
+      expect(lede).not.toContain('?');
+    });
+    return;
+  }
   it('giriş cümlesi tahmin sorusunun cevabını önceden söylemez', () => {
     // Cevabı okuyan öğrenci tahmin etmez, tekrar eder; gösteriyi akılda tutan şaşkınlık da oluşmaz.
     const lede = squash(concept.data.hook).toLocaleLowerCase('tr');

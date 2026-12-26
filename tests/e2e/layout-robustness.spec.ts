@@ -244,7 +244,8 @@ test.describe('yapışkan çubuklar', () => {
                 window.scrollTo({ top: back ? document.documentElement.scrollHeight : 0, behavior: 'instant' });
                 all[all.indexOf(target as HTMLInputElement) + (back ? 1 : -1)]?.focus({ preventScroll: true });
               },
-              { back: backwards, selector: order },
+              // Metindeki açıklamalı terimler de duraktır (`.term`, tabindex=0).
+              { back: backwards, selector: `${order}, [tabindex="0"]` },
             );
             await page.keyboard.press(backwards ? 'Shift+Tab' : 'Tab');
             await expect(stops.nth(index), where).toBeFocused();
@@ -855,6 +856,8 @@ test.describe('kapı canlanırken', () => {
         const still = await browser.newContext({ viewport, javaScriptEnabled: false });
         const fallbackPage = await still.newPage();
         await fallbackPage.goto(concept.url);
+        // Canlı anlatımın düz yazısı yalnızca JavaScript'siz okura basılır; canlanacak sayfanın yedeğinde yoktur.
+        await fallbackPage.evaluate(() => document.querySelector('#izle noscript')?.remove());
         const before = await gateLayout(fallbackPage, '.lab-fallback');
         await still.close();
 

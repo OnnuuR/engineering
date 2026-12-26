@@ -1,4 +1,6 @@
 ---
+import type { Explained, Explainer } from '@/lib/explain/explain';
+import SymbolList from '@/components/explain/SymbolList.astro';
 import Formula from './Formula.astro';
 import SymbolText from './SymbolText.astro';
 
@@ -12,14 +14,21 @@ interface Props {
   latex: string;
   note?: string | undefined;
   main?: boolean;
+  /** Formülün günlük dille tek cümlesi */
+  says?: string | undefined;
+  /** Bu kartın altında anlatılacak semboller */
+  symbols?: Explained[];
+  explain?: Explainer | undefined;
 }
 
-const { label, latex, note, main = false } = Astro.props;
+const { label, latex, note, main = false, says, symbols = [], explain } = Astro.props;
 ---
 
 <figure class:list={['formula', { 'formula--main': main }]}>
   <figcaption><SymbolText text={label} /></figcaption>
-  <Formula latex={latex} display />
+  <Formula latex={latex} display {explain} />
+  {says && <p class="says"><SymbolText text={says} /></p>}
+  {symbols.length > 0 && <SymbolList {symbols} />}
   {note && <p class="small muted"><SymbolText text={note} /></p>}
 </figure>
 
@@ -53,5 +62,15 @@ const { label, latex, note, main = false } = Astro.props;
 
   p {
     margin: 0;
+  }
+
+  .says {
+    font-size: 1.08rem;
+    font-weight: 550;
+  }
+
+  :global(.symbols) + p,
+  .says + p {
+    margin-top: 0.8rem;
   }
 </style>
