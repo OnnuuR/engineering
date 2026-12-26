@@ -18,7 +18,15 @@ const render = (latex: string) => katex.renderToString(latex, { ...KATEX_OPTIONS
     symbols.map(({ entry, latexes, subs }) => (
       <div>
         <dt>
-          <span class="glyph" set:html={render(latexes.join(',\\,'))} />
+          {/* Her biri ayrı çizilir: yan yana sığmayan alt simgeli harfler alt satıra iner. */}
+          <span class="glyph">
+            {latexes.map((latex, i) => (
+              <>
+                <span set:html={render(latex)} />
+                {i < latexes.length - 1 && ', '}
+              </>
+            ))}
+          </span>
           <strong><SymbolText text={entry.name} /></strong>
           {entry.unit && <span class="unit">{entry.unit}</span>}
         </dt>
@@ -54,15 +62,23 @@ const render = (latex: string) => katex.renderToString(latex, { ...KATEX_OPTIONS
   }
 
   .symbols > div {
+    min-width: 0;
     padding: 0.65rem 0.8rem;
     border-radius: var(--radius-sm);
     background: var(--surface-2);
   }
 
+  /* Büyütülmüş yazıda birim alt satıra iner, uzun ad kendi içinde kırılır: kart telefondan taşmaz. */
   dt {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.55rem;
+    gap: 0 0.55rem;
+  }
+
+  dt strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .glyph {

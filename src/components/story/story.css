@@ -99,7 +99,7 @@
 }
 
 /* Dar telefonda (360 px) "Formülü gör ↓" tek satıra sığsın. */
-.story-actions .next {
+.story-actions .story-next {
   flex: 1;
   padding-inline: 0.6rem;
 }

@@ -168,7 +168,7 @@ describe('Perdövites ve kritik hücum açısı', () => {
       ['Alttaki formül, uçağın düz uçabildiği en düşük hızı verir.', limit],
       ['L′ ve W′, kanadın bir metrelik dilimine düşen taşıma ve ağırlıktır.', sabit],
       ['c, kanadın önden arkaya enidir (veter).', sabit],
-      ['Perdövites hızı V_s düz uçuş içindir; yük artarsa o da artar.', (q, p) => limit(q, p) && loaded(q, p)],
+      ['Perdövites hızı V_s düz uçuşta geçerlidir; yük artarsa o da artar.', (q, p) => limit(q, p) && loaded(q, p)],
       // "Akılda kalsın"
       ['Hücum açısı büyüdükçe ayrılma noktası firar kenarından buruna yürür.', walks],
       ['Hız aynıyken taşıma kritik açıda en büyüktür, ötesinde düşer: perdövites.', (q, p) => peak(q, p) && falls(q, p)],

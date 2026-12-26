@@ -41,7 +41,7 @@ export async function generateServiceWorker(distDir: string): Promise<{ count: n
     mode: 'production',
     globDirectory: distDir,
     swDest: path.join(distDir, 'sw.js'),
-    globPatterns: ['**/*.{html,js,css,svg,png,woff2,webmanifest,json}'],
+    globPatterns: ['**/*.{html,js,css,svg,png,webp,woff2,webmanifest,json}'],
     globIgnores: ['sw.js', 'workbox-*.js', '404.html', ...unusedFonts.map((file) => `**/${file}`)],
     // Astro'nun içerik-hash'li varlıkları zaten sürümlüdür; yeniden damgalanmaz.
     dontCacheBustURLsMatching: /^_astro\//,

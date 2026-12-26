@@ -118,9 +118,9 @@
       <button type="button" class="button" onclick={() => pick(step - 1)} disabled={step === 0} aria-label="Önceki adım">‹</button>
       <button type="button" class="button" onclick={toggle}>{mode !== 'stopped' ? 'Durdur' : done ? 'Baştan' : 'Oynat'}</button>
       {#if last}
-        <a class="button button--primary next" href={next.href}>{next.label}</a>
+        <a class="button button--primary story-next" href={next.href}>{next.label}</a>
       {:else}
-        <button type="button" class="button button--primary next" onclick={() => pick(step + 1)}>Devam ›</button>
+        <button type="button" class="button button--primary story-next" onclick={() => pick(step + 1)}>Devam ›</button>
       {/if}
     </div>
   </div>

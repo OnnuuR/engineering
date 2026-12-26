@@ -357,7 +357,7 @@ const jsonLd = JSON.stringify({
                 <div class="story-side">
                   <div class="story-bars">{story.map(() => <span><i /></span>)}</div>
                   <div class="story-say">{story.map(({ html }, i) => <p class:list={{ on: i === 0 }} set:html={html} />)}</div>
-                  <div class="story-actions"><span class="button">‹</span><span class="button">Oynat</span><span class="button button--primary next">Devam ›</span></div>
+                  <div class="story-actions"><span class="button">‹</span><span class="button">Oynat</span><span class="button button--primary story-next">Devam ›</span></div>
                 </div>
               </div>
             </Story>

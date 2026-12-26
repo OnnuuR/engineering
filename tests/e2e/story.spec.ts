@@ -27,7 +27,7 @@ test('anlatım ekrana gelince kendiliğinden oynar; durur, atlar ve sonunda form
   await expect(page.getByRole('button', { name: 'Oynat' })).toBeVisible();
   await expect(current(page)).toHaveAccessibleName('Adım 3');
   await page.locator('.story-bars button').last().tap();
-  await expect(page.locator('.story .next')).toHaveAttribute('href', '#formul');
+  await expect(page.locator('.story-next')).toHaveAttribute('href', '#formul');
 });
 
 test('hareket azaltılmışsa anlatım kendiliğinden oynamaz; adım son hâliyle, durağan görünür', async ({ page }) => {

@@ -817,12 +817,15 @@ test.describe('adalar için ayrılan yer', () => {
 
 test.describe('kapı canlanırken', () => {
   /**
-   * Kapının sorusu, üst satırı ve figürü: belgeye göre konumlar. Canlanan kapının yerini ada
-   * alır, düğüm kaydırılmaz; CLS bu yüzden sıçramayı görmez, satırlar doğrudan karşılaştırılır.
+   * Kapının sorusu, üst satırı ve figürü: bölümün başına göre konumlar. Canlanan kapının yerini ada
+   * alır, düğüm kaydırılmaz; CLS bu yüzden sıçramayı görmez, satırlar doğrudan karşılaştırılır. Bölümün üstü
+   * JavaScript'siz sayfada başkadır (anlatımın düz yazısı basılır, vurgu düğmeleri gizlidir); orada canlanan tek
+   * şey anlatımın kutusudur, onun boyu ayrıca karşılaştırılır.
    */
   const gateLayout = (page: Page, root: string) =>
     page.locator(root).evaluate((gate) => {
-      const top = (rect: DOMRect) => Math.round(rect.top + window.scrollY);
+      const start = gate.closest('section')?.getBoundingClientRect().top ?? 0;
+      const top = (rect: DOMRect) => Math.round(rect.top - start);
       const box = (element: Element | null) => {
         if (!element) return null;
         const rect = element.getBoundingClientRect();
@@ -840,6 +843,7 @@ test.describe('kapı canlanırken', () => {
         lines: [...new Set([...range.getClientRects()].map(top))],
         figure: box(gate.querySelector('.gate-figure')),
         smallestLabel: labels.length > 0 ? Math.round(Math.min(...labels) * 10) / 10 : null,
+        story: Math.round(document.querySelector('.story')?.getBoundingClientRect().height ?? 0),
       };
     });
 
@@ -856,8 +860,6 @@ test.describe('kapı canlanırken', () => {
         const still = await browser.newContext({ viewport, javaScriptEnabled: false });
         const fallbackPage = await still.newPage();
         await fallbackPage.goto(concept.url);
-        // Canlı anlatımın düz yazısı yalnızca JavaScript'siz okura basılır; canlanacak sayfanın yedeğinde yoktur.
-        await fallbackPage.evaluate(() => document.querySelector('#izle noscript')?.remove());
         const before = await gateLayout(fallbackPage, '.lab-fallback');
         await still.close();
 
